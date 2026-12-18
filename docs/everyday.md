@@ -1775,3 +1775,56 @@ scale and whether warping from an open menu closes it.
 
 **Not done yet.** Drag-and-drop editor, icon search, Command keys' `when` conditions, per-profile sets,
 custom heads and radial menus. Search and panels retain their existing functions.
+
+## To-do list (#627, `everyday.todos`)
+
+Keep up to 50 tasks on one card anywhere on Hypixel. The header counts completed tasks on
+this island. Open tasks come first. Hover for the command to tick one off. Definitions are
+shared across profiles. Progress follows the SkyBlock profile ID through renames. SAFE and
+entirely local, with no server sends.
+
+Try `/sbu todo template dungeons` to track five runs per day. For a manual reminder, run
+`/sbu todo add minions Collect minions`, then `/sbu todo reset minions hours 12`.
+
+After `/sbu todo`, use these commands.
+
+- `list` (also the default) shows IDs, labels, schedules, counts, automatic matches and problems.
+  Use `add <id> <label>`, `label <id> <text>`, `move <id> <position>` (from 1), `remove <id>`
+  or `clear`. IDs take 1–24 lowercase letters, digits or underscores. Labels take 1–40 characters.
+- `done <id>` adds one completion up to `count <id> <n>` (1–100, default 1). `undo <id>`
+  removes one. A finished task ignores further completions until it reopens.
+- `reset <id> once` keeps progress indefinitely. `reset <id> daily [hour]` starts a fresh
+  day at local hour 0–23 (default midnight), including daylight saving changes.
+  `reset <id> hours <n>` waits 1–168 hours from the final completion.
+- `only <id> [islands...]` limits display and totals to Mod API island IDs. Omit them to clear.
+- `on <id> <trigger> [field=value]` listens for a typed event from an active feature.
+  For example, `/sbu todo on runs dungeon.run_finished floor=F7` counts just that floor.
+  `chat <id> <text>` looks for at least three literal characters anywhere in a line, ignoring
+  `[SBU]` lines. Both field values and chat ignore case. Each replaces the other. `off <id>`
+  returns to manual completion.
+- `template` lists packs. `template mining` adds Fetchur, `template dungeons` adds dungeon runs,
+  and `template routine` adds manual minion and Bazaar checks. `share` gives a clickable copy
+  link for definitions only. `import clipboard` or `import <string>` reads a validated
+  `sbu-todo1:` share (up to 8000 characters). Packs and imports append, skipping existing IDs
+  and overflow. Chat matches are literal even in imported tasks.
+
+Rules can read `todos.open`, `todos.done`, `todos.total`, the first open label `todos.next`
+and the soonest finished task reset `todos.next_reset_seconds`. The last two are absent when
+inapplicable. Each increment fires `todos.done` with `id`, `label`, `source` (manual, trigger or
+chat), `progress`, `count`, `finished` and `open`. Undo and expiry fire `todos.undone` and
+`todos.reopened` with `id` and `label`. Finishing the last visible task fires `todos.all_done`
+with `total`. The manual input `everyday.todo_mark` takes `id` and `done`.
+
+### Settings
+
+Under `everyday.todos.`, `enabled` defaults on and `tasks` starts empty (advanced JSON list).
+`zone` defaults to `America/New_York`. Invalid zones show a hint and use that fallback.
+`show_done` keeps completed rows with time left. `max_rows` defaults to 8 (1–20).
+`alert` shows automatic progress, `all_done_alert` titles the last completion and `sound`
+controls sounds. All four toggles default on.
+
+### Not verified yet
+
+Record Fetchur and dungeon runs to check one event per completion. Check Fetchur's reset
+against midnight Eastern and try eight tasks alongside other widgets. This checkout has
+no King event. Check its timing and reset when the mining reader is available.

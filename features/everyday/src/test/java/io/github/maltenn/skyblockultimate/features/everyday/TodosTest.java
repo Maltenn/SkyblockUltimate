@@ -1,0 +1,181 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class TodosTest {
+    @TempDir Path folder;
+    private Instant now = Instant.parse("2026-03-08T08:59:59Z");
+    private ReplayHarness game;
+    private Settings settings;
+    private final List<String> events = new ArrayList<>();
+    private final List<Map<String, Object>> fields = new ArrayList<>();
+
+    @BeforeEach void start() {
+        game = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        settings = game.kernel().settings();
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        game.services().triggers().listenAll((id, data) -> {
+            if (id.value().startsWith("todos.")) {
+                events.add(id.value());
+                fields.add(data);
+            }
+        });
+    }
+
+    @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
+
+    private void edit(String input) {
+        settings.set(Todos.TASKS, TodoCommand.run(settings.get(Todos.TASKS), input).saved());
+    }
+
+    private Object value(String key) {
+        return game.session().values().get(Id.of("todos." + key)).orElse(null);
+    }
+
+    private void mark(String id, boolean done) {
+        game.services().triggers().fire(Id.of("everyday.todo_mark"), Map.of("id", id, "done", done));
+    }
+
+    private void chat(String text) { game.accept(new Facts.Chat(GameText.of(text), false)); }
+
+    private void profile(String name, int id) {
+        chat("You are playing on profile: " + name);
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private void advance(int seconds) {
+        now = now.plusSeconds(seconds);
+        game.ticks(20);
+    }
+
+    private String card() { return Todos.content(game.session().values()).toString(); }
+
+    @Test void manualProgressAndUndo() {
+        assertEquals(Element.EMPTY, Todos.content(game.session().values()));
+        edit("add x Task");
+        edit("count x 3");
+        mark("x", true);
+        assertEquals(Map.of("id", "x", "label", "Task", "source", "manual", "progress", 1L,
+                "count", 3L, "finished", false, "open", 1L), fields.getFirst());
+        mark("x", true);
+        assertEquals(1L, value("open"));
+        mark("x", true);
+        mark("x", true);
+        assertEquals(1L, value("done"));
+        assertNull(value("next"));
+        assertEquals(List.of("todos.done", "todos.done", "todos.done", "todos.all_done"), events);
+        mark("x", false);
+        assertEquals("todos.undone", events.getLast());
+        assertEquals("Task", value("next"));
+        assertTrue(card().contains("2/3"));
+        edit("remove x");
+        edit("add x Again");
+        assertEquals(0L, value("done"));
+    }
+
+    @Test void typedAndFiltered() {
+        edit("template mining");
+        edit("add item Special");
+        edit("on item mining.fetchur_done item=Wool");
+        var id = Id.of("mining.fetchur_done");
+        game.services().triggers().fire(id, Map.of("item", "Stone"));
+        assertEquals(1L, value("done"));
+        assertEquals("trigger", fields.getFirst().get("source"));
+        game.services().triggers().fire(id, Map.of("item", "wOOL"));
+        assertEquals(2L, value("done"));
+        assertEquals(1, Collections.frequency(events, "todos.all_done"));
+    }
+
+    @Test void subscriptions() throws ReflectiveOperationException {
+        var registry = game.services().triggers();
+        var field = registry.getClass().getDeclaredField("all");
+        field.setAccessible(true);
+        var listeners = (List<?>) field.get(registry);
+        int before = listeners.size();
+        edit("add x Test");
+        assertEquals(before, listeners.size());
+        edit("on x mining.fetchur_done");
+        assertEquals(before + 1, listeners.size());
+        edit("off x");
+        assertEquals(before, listeners.size());
+    }
+
+    @Test void literalChat() {
+        edit("add x Test");
+        edit("chat x a.*b");
+        chat("[SBU] a.*b");
+        chat("axxb");
+        assertTrue(events.isEmpty());
+        chat("prefix A.*B suffix");
+        chat("a.*b");
+        assertEquals("chat", fields.getFirst().get("source"));
+        assertEquals(List.of("todos.done", "todos.all_done"), events);
+    }
+
+    @Test void resetsAndFallback() {
+        edit("add x Test");
+        edit("reset x daily 5");
+        settings.set(Todos.ZONE, "bad zone");
+        assertTrue(card().contains("America/New_York"));
+        mark("x", true);
+        assertEquals(1L, value("next_reset_seconds"));
+        advance(1);
+        advance(1);
+        assertEquals(1L, value("open"));
+        assertEquals(1, Collections.frequency(events, "todos.reopened"));
+        assertNull(value("next_reset_seconds"));
+        edit("reset x hours 4");
+        mark("x", true);
+        advance(14399);
+        assertEquals(1L, value("done"));
+        advance(1);
+        assertEquals(2, Collections.frequency(events, "todos.reopened"));
+    }
+
+    @Test void profilesAndIslands() {
+        profile("Apple", 1);
+        edit("add x Test");
+        mark("x", true);
+        profile("Pear", 2);
+        assertEquals(0L, value("done"));
+        profile("Apple", 1);
+        assertEquals(1L, value("done"));
+        edit("only x garden");
+        assertEquals(0L, value("total"));
+        assertEquals(Element.EMPTY, Todos.content(game.session().values()));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        assertEquals(1L, value("done"));
+        assertEquals(List.of("todos.done", "todos.all_done"), events);
+    }
+
+    @Test void compactCard() {
+        for (int i = 0; i < 5; i++) edit("add t" + i + " Test" + i);
+        mark("t0", true);
+        mark("t1", true);
+        settings.set(Todos.MAX_ROWS, 1L);
+        assertTrue(card().contains("2/5"));
+        assertTrue(card().contains("Test2"));
+        assertTrue(card().contains("+4 more"));
+        settings.set(Todos.SHOW_DONE, false);
+        assertTrue(card().contains("+2 more"));
+    }
+}

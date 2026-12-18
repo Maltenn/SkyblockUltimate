@@ -1,0 +1,281 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.everyday.TodoClock.TodoState;
+import java.time.DateTimeException;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+/** The player's checklist with per-task resets, manual or automatic completion and per-profile state.
+ * Nothing is sent to the server. */
+@RegisterFeature(id = "everyday.todos", where = RegisterFeature.Where.HYPIXEL)
+public final class Todos implements Feature {
+    private static final String ID = "everyday.todos";
+    private static final String DEFAULT_ZONE = "America/New_York";
+    public static final Setting<String> TASKS = Setting.text(ID + ".tasks", "");
+    public static final Setting<String> ZONE = Setting.text(ID + ".zone", DEFAULT_ZONE);
+    public static final Setting<Boolean> SHOW_DONE = Setting.toggle(ID + ".show_done", true);
+    public static final Setting<Long> MAX_ROWS = Setting.wholeNumber(ID + ".max_rows", 8, 1, 20);
+    public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert", true);
+    public static final Setting<Boolean> ALL_DONE_ALERT = Setting.toggle(ID + ".all_done_alert", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", true);
+
+    private record Row(String id, String label, String status, Tone tone) {}
+    private record Card(int done, int total, List<Row> rows, int more, boolean invalidZone) {}
+    private static final ValueKey<Card> CARD = ValueKey.of("todos.card", Card.class);
+    private static final Card PREVIEW = new Card(1, 3, List.of(
+            new Row("runs", "Dungeon runs", "2/5", Tone.ACCENT),
+            new Row("minions", "Collect minions", "Open", Tone.NEUTRAL),
+            new Row("fetchur", "Fetchur", "✓ 4h 12m", Tone.SUCCESS)), 0, false);
+
+    private FeatureContext context;
+    private Settings settings;
+    private Tracker tracker;
+    private Triggers triggers;
+    private InstantSource time;
+    private Values values;
+    private Alerts alerts;
+    private ValuePublisher<Long> open, done, total, seconds;
+    private ValuePublisher<String> next;
+    private ValuePublisher<Card> card;
+    private Subscription listening, chatting, ticking;
+    private List<TodoTask> tasks = List.of();
+    private final Map<String, TodoState> states = new HashMap<>();
+    private ZoneId zone;
+    private boolean invalidZone;
+
+    @Override
+    public void activate(FeatureContext context) {
+        this.context = context;
+        settings = context.service(Settings.class);
+        tracker = context.service(Trackers.class).tracker(context.featureId());
+        triggers = context.service(Triggers.class);
+        time = context.service(InstantSource.class);
+        values = context.service(Values.class);
+        alerts = context.service(Alerts.class);
+        open = context.own(values.publish(ValueKey.of("todos.open", Long.class)));
+        done = context.own(values.publish(ValueKey.of("todos.done", Long.class)));
+        total = context.own(values.publish(ValueKey.of("todos.total", Long.class)));
+        seconds = context.own(values.publish(ValueKey.of("todos.next_reset_seconds", Long.class)));
+        next = context.own(values.publish(ValueKey.of("todos.next", String.class)));
+        card = context.own(values.publish(CARD));
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name(ID).settings(ID)
+                .placement(Placement.screen(Anchor.TOP_LEFT, 8, 80)).show(Show.WHEN_ACTIVE)
+                .happening(reader -> reader.get(HudWidget.CHAT_OPEN).orElse(false)
+                        || reader.get(CARD).map(c -> c.total > 0).orElse(false))
+                .preview(CARD, PREVIEW).content(Todos::content).build()));
+        for (Setting<?> key : List.of(TASKS, ZONE, SHOW_DONE, MAX_ROWS, ALERT, ALL_DONE_ALERT, SOUND))
+            context.own(settings.onChange(key, ignored -> configure()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reload()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> reload()));
+        context.own(triggers.listen(Id.of("everyday.todo_mark"), fields -> {
+            if (fields.get("done") instanceof Boolean mark)
+                for (var task : tasks)
+                    if (task.id().equals(fields.get("id"))) mark(task, mark, "manual");
+        }));
+        context.own(() -> {
+            if (listening != null) listening.close();
+            listening = chatting = ticking = null;
+        });
+        configure();
+    }
+
+    private void configure() {
+        var book = new TodoBook(settings.get(TASKS));
+        var previous = tasks;
+        tasks = book.tasks();
+        if (book.problems().isEmpty()) {
+            for (var old : previous)
+                if (tasks.stream().noneMatch(t -> t.id().equals(old.id()))) tracker.removeLabel("state." + old.id());
+        }
+        try {
+            zone = ZoneId.of(settings.get(ZONE).strip());
+            invalidZone = false;
+        } catch (DateTimeException e) {
+            zone = ZoneId.of(DEFAULT_ZONE);
+            invalidZone = true;
+        }
+        boolean listen = tasks.stream().anyMatch(t -> !t.trigger().isEmpty());
+        boolean chat = tasks.stream().anyMatch(t -> !t.chat().isEmpty());
+        if (listen && listening == null) listening = triggers.listenAll(this::trigger);
+        if (!listen && listening != null) {
+            listening.close();
+            listening = null;
+        }
+        if (chat && chatting == null) chatting = context.on(ChatReceived.class, this::chat);
+        if (!chat && chatting != null) {
+            chatting.close();
+            chatting = null;
+        }
+        if (!tasks.isEmpty() && ticking == null) ticking = context.scheduler().every(20, () -> refresh(time.instant(), true));
+        if (tasks.isEmpty() && ticking != null) {
+            ticking.close();
+            ticking = null;
+        }
+        reload();
+    }
+
+    private void trigger(Id id, Map<String, Object> fields) {
+        for (var task : tasks) {
+            if (!task.trigger().equals(id.value())) continue;
+            if (task.field().isEmpty() || fields.containsKey(task.field())
+                    && task.value().equalsIgnoreCase(String.valueOf(fields.get(task.field()))))
+                mark(task, true, "trigger");
+        }
+    }
+
+    private void chat(ChatReceived event) {
+        if (event.text().startsWith("[SBU]")) return;
+        String line = event.text().toLowerCase(Locale.ROOT);
+        for (var task : tasks)
+            if (!task.chat().isEmpty() && line.contains(task.chat().toLowerCase(Locale.ROOT))) mark(task, true, "chat");
+    }
+
+    private void reload() {
+        states.clear();
+        for (var task : tasks)
+            states.put(task.id(), tracker.label("state." + task.id()).map(TodoState::decode).orElse(TodoState.EMPTY));
+        refresh(time.instant(), false);
+    }
+
+    private void store(TodoTask task, TodoState state) {
+        states.put(task.id(), state);
+        String key = "state." + task.id();
+        if (state.progress() == 0) tracker.removeLabel(key);
+        else tracker.setLabel(key, state.encode());
+    }
+
+    private boolean visible(TodoTask task) {
+        return task.islands().isEmpty() || task.islands().contains(values.get(SkyblockValues.ISLAND).orElse(""));
+    }
+
+    private void refresh(Instant now, boolean announce) {
+        var reopened = new ArrayList<TodoTask>();
+        for (var task : tasks) {
+            var saved = states.get(task.id());
+            var current = TodoClock.current(task, saved, now, zone);
+            if (!current.equals(saved)) {
+                store(task, current);
+                if (announce && saved.progress() >= task.count() && current.progress() == 0) reopened.add(task);
+            }
+        }
+        render(now);
+        for (var task : reopened) fire("reopened", task);
+    }
+
+    private void fire(String event, TodoTask task) {
+        triggers.fire(Id.of("todos." + event), Map.of("id", task.id(), "label", task.label()));
+    }
+
+    private void mark(TodoTask task, boolean increment, String source) {
+        Instant now = time.instant();
+        refresh(now, true);
+        var state = states.get(task.id());
+        if (increment ? state.progress() >= task.count() : state.progress() == 0) return;
+        int progress = state.progress() + (increment ? 1 : -1);
+        boolean finished = progress == task.count();
+        store(task, new TodoState(state.period(), progress, finished ? now.toEpochMilli() : 0));
+        Card view = render(now);
+        if (!increment) {
+            fire("undone", task);
+            return;
+        }
+        long remaining = view.total - view.done;
+        triggers.fire(Id.of("todos.done"), Map.of("id", task.id(), "label", task.label(), "source", source,
+                "progress", (long) progress, "count", (long) task.count(), "finished", finished, "open", remaining));
+        if (settings.get(ALERT) && !source.equals("manual")) {
+            alerts.line(task.label() + (finished ? " done" : " " + progress + "/" + task.count()), 3);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+        }
+        if (finished && remaining == 0 && visible(task)) {
+            triggers.fire(Id.of("todos.all_done"), Map.of("total", (long) view.total));
+            if (settings.get(ALL_DONE_ALERT)) {
+                alerts.title("All tasks done", 2);
+                if (settings.get(SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);
+            }
+        }
+    }
+
+    private Card render(Instant now) {
+        List<Row> rows = new ArrayList<>(), completed = new ArrayList<>();
+        long soonest = Long.MAX_VALUE;
+        for (var task : tasks) {
+            if (!visible(task)) continue;
+            var state = states.get(task.id());
+            if (state.progress() < task.count()) {
+                boolean multiple = task.count() > 1;
+                rows.add(new Row(task.id(), task.label(), multiple ? state.progress() + "/" + task.count() : "Open",
+                        multiple ? Tone.ACCENT : Tone.NEUTRAL));
+            } else {
+                var reset = TodoClock.nextReset(task, now, zone, Optional.of(Instant.ofEpochMilli(state.finishedAtMillis())));
+                String status = "✓";
+                if (reset.isPresent()) {
+                    long left = Duration.between(now, reset.get()).toSeconds();
+                    soonest = Math.min(soonest, left);
+                    status += " " + (left < 3600 ? TimerFormat.compact(left) : left / 3600 + "h " + left / 60 % 60 + "m");
+                }
+                completed.add(new Row(task.id(), task.label(), status, Tone.SUCCESS));
+            }
+        }
+        int size = rows.size() + completed.size();
+        total.set((long) size);
+        done.set((long) completed.size());
+        open.set((long) rows.size());
+        if (rows.isEmpty()) next.clear();
+        else next.set(rows.getFirst().label);
+        if (soonest == Long.MAX_VALUE) seconds.clear();
+        else seconds.set(soonest);
+        if (settings.get(SHOW_DONE)) rows.addAll(completed);
+        int limit = Math.min(settings.get(MAX_ROWS).intValue(), rows.size());
+        var view = new Card(completed.size(), size, List.copyOf(rows.subList(0, limit)), rows.size() - limit, invalidZone);
+        card.set(view);
+        return view;
+    }
+
+    static Element content(ValueReader reader) {
+        var c = reader.get(CARD).orElse(null);
+        if (c == null || c.total == 0) return Element.EMPTY;
+        var rows = new ArrayList<Element>();
+        boolean hover = reader.get(HudWidget.HOVERED).orElse(false);
+        for (var row : c.rows) {
+            rows.add(Ui.row(row.label, row.status, row.tone));
+            if (hover && row.tone != Tone.SUCCESS) rows.add(Ui.hint("/sbu todo done " + row.id));
+        }
+        if (c.more > 0) rows.add(Ui.hint("+" + c.more + " more"));
+        if (c.invalidZone) rows.add(Ui.hint("Invalid zone · using " + DEFAULT_ZONE));
+        return Ui.card(Ui.header("To-do", Ui.value(c.done + "/" + c.total,
+                c.done == c.total ? Tone.SUCCESS : Tone.ACCENT)), rows);
+    }
+}

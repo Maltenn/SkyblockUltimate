@@ -18,6 +18,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check` |
 | [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`. Shares `garden.farming.price_source` |
 | [Farm guide](garden.md#farming-speed-and-angles-360-gardenfarm_guide) | Compare live speed and angles with lane targets and tune speed from measured breaks | `garden.farm_guide` with `enabled`, `layout_<crop>`, `speed_tolerance`, `yaw_tolerance`, `pitch_tolerance`, `speed_title`, `look_title`, `save_look`, `reset_look`, `sign_suggest` |
+| [Look](garden.md#yaw-and-pitch-624-gardenlook) | Live yaw, pitch, facing and axis offset | `garden.look` (hidden by default) with `enabled`, `decimals`, `idle_seconds`, `tool_only`, `outside_garden` |
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Kuudra supplies](combat-fishing.md#kuudra-supplies-373-combatkuudra_supplies) | Phase, supply progress or fuel count, carrying and nearest target | `combat.kuudra_supplies` with `markers`, `show`, `drop_spots`, `fuel`, `line`, `hud`, `alert_done`, `color_pile`, `color_target`, `color_drop` |
@@ -70,8 +71,10 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Honeyhives](foraging.md#honeyhives-589) | Ready hives, nearest, next and all-ready times | `foraging.honeyhive.enabled` with labels, beam, show_unknown, range, remind, remind_elsewhere, queen_alert, refill_minutes, ready_color, waiting_color |
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
 | [Phantom sounds](foraging.md#phantom-sounds-621-foragingphantoms) | Mute or thin phantom flaps, cries and hits on Galatea and in the Critter Safari | `foraging.phantoms.enabled` with flaps, cries, hits, gap_seconds, galatea, safari |
+| [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) | Mark Floor Drops on Galatea, Torrhus Canyon and the Critter Safari, visible blocks only | `foraging.floor_drops.enabled` with range, linger_seconds, min_particles, label, color |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
+| To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
@@ -176,6 +179,16 @@ Configure Plots exposes `garden.desk_pest_total` (menu count), `garden.desk_infe
 `garden.desk_top_plot` (label, absent at zero) and `garden.desk_pest_mismatch` (false if tab data is unknown).
 
 Pest profit exposes `garden.pest_profit_session`, `garden.pest_profit_per_hour`, `garden.pest_profit_total`, `garden.pest_profit_per_kill`, `garden.pest_kills_session`, `garden.pest_loot_value`, `garden.pest_coins_session`, `garden.pest_bits_session`, `garden.pest_spray_cost`, `garden.pest_last_drop`, `garden.pest_last_kill`, `garden.pest_top_drop`, `garden.pest_profit_by_pest`, `garden.pest_profit_unpriced`. Spray cost is positive. Per-kill profit appears after the first kill.
+
+Look works anywhere in SkyBlock, even with the card hidden. `look.yaw` and `look.pitch` give
+full-precision degrees. `look.yaw_text` and `look.pitch_text` use your chosen decimals.
+`look.facing` names the nearest compass direction and `look.axis_offset` gives the signed
+degrees from it. `look.still_seconds` counts whole seconds since turning, changing islands
+or taking out a farming tool. `look.shown` reports whether the place, tool and idle checks pass.
+
+```
+/sbu widget add Yaw {look.yaw_text} | Pitch {look.pitch_text}
+```
 
 ```
 /sbu widget add Purse: {skyblock.purse:short} | Bank: {skyblock.bank}
@@ -438,6 +451,11 @@ and `queen_ants_session` under `foraging.`. Triggers use the same prefix with
 `phantoms.quieted` (plays stopped this session) and `phantoms.quieted_total`
 (profile total) for widgets and rules.
 
+[Floor Drops](foraging.md#floor-drops-foragingfloor_drops) publishes `floor_drops_nearby`,
+`floor_drop_distance` (nearest), `floor_drops_found_session` and `floor_drops_available`
+under `foraging.`. Triggers use the same prefix with `floor_drop_seen` (x, y, z and
+distance when known) and `floor_drop_found` (shard).
+
 ### Rules
 
 ```
@@ -600,6 +618,16 @@ with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact J
 
 Rules can read `everyday.quicknav_current` (tab id, absent when none) and `everyday.quicknav_count`
 (number shown, zero when closed). `everyday.quicknav_used` carries `id` and `command` after a successful send.
+
+### To-do list
+
+Use `/sbu todo list`, then `add`, `label`, `move`, `remove` or `clear`. Set `reset` (once,
+daily or hours), `count` and `only` (islands). Tick with `done` or `undo`, automate with
+`on <id> <trigger> [field=value]` or `chat <id> <text>`, and clear matching with `off`.
+Use `template`, `share` and `import clipboard` to reuse lists. Values are `todos.open`,
+`todos.done`, `todos.total`, `todos.next` and `todos.next_reset_seconds`. Listen for
+`todos.done`, `todos.undone`, `todos.reopened` and `todos.all_done`. Manual marks use
+`everyday.todo_mark`. See [commands and fields](everyday.md#to-do-list-627-everydaytodos).
 
 ### Chat filter
 

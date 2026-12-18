@@ -727,6 +727,23 @@
           "features": ["item-evolving"],
           "enable": ["items.evolving"],
           "optional": true
+        },
+        {
+          "id": "todos",
+          "title": "To-do list",
+          "where": "Hub, then the Dwarven Mines",
+          "todo": ["Run /sbu todo template mining",
+                   "Add one: /sbu todo add test Test task",
+                   "Run /sbu todo done test, then undo test",
+                   "Give Fetchur his item",
+                   "Run /sbu todo share and import it again"],
+          "judge": ["Card shows 0/2, then counts the test task",
+                    "Fetchur ticks off by itself",
+                    "Reset time looks right for midnight ET",
+                    "Import adds nothing twice"],
+          "features": ["chat-todos"],
+          "enable": ["everyday.todos"],
+          "optional": true
         }
       ]
     },
@@ -1860,6 +1877,25 @@
             "foraging.phantoms"
           ],
           "optional": true
+        },
+        {
+          "id": "floor_drops",
+          "title": "Floor Drops",
+          "where": "Critter Safari, then Galatea and Torrhus Canyon",
+          "todo": [
+            "Walk until a Floor Drop sparkles on the ground",
+            "Look at it from behind a wall, then pick it up"
+          ],
+          "judge": [
+            "A box sits on the drop block, hidden behind walls",
+            "The box clears when you pick it up",
+            "No box where no drop is (other green sparkles)",
+            "Note how often it sparkles and how long it lies",
+            "Check the pickup line (foraging.shards.floor)"
+          ],
+          "features": ["forage-floor-drop"],
+          "enable": ["foraging.floor_drops"],
+          "optional": true
         }
       ]
     },
@@ -2079,6 +2115,25 @@
             "garden.pests",
             "garden.farming"
           ],
+          "optional": true
+        },
+        {
+          "id": "look",
+          "title": "Yaw and pitch",
+          "where": "Your Garden, F3 open, Look card added in /sbu hud",
+          "todo": [
+            "Hold a farming tool and turn slowly through north",
+            "Stand still for ten seconds, then turn a little",
+            "Put the tool away, then take it back"
+          ],
+          "judge": [
+            "Yaw and pitch match F3 to the chosen decimals",
+            "North shows -180, never 180 or -0",
+            "Card hides after 5 s still and returns on a turn",
+            "Taking the tool back shows the card at once"
+          ],
+          "features": ["farm-direction"],
+          "enable": ["garden.look"],
           "optional": true
         }
       ]
