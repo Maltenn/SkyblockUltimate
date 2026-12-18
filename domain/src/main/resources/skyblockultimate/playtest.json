@@ -2408,18 +2408,26 @@
           "title": "Composter",
           "todo": [
             "Go to the Composter",
-            "Right-click it"
+            "Right-click it",
+            "Open Composter Upgrades and hover all five",
+            "Buy one tier if you can afford it"
           ],
           "judge": [
             "Fuel, matter, time = the menu",
+            "Tier, Brass and items in the card = the lore",
+            "One upgrade is marked as the fastest payback",
+            "Both Composter cards fit beside the menu",
+            "Text of a max tier or locked upgrade (unknown)",
             "Cheapest input is suggested"
           ],
           "features": [
             "farm-composter",
+            "farm-composter-upgrade",
             "farm-composter-cost"
           ],
           "enable": [
             "garden.composter",
+            "garden.composter_upgrade",
             "garden.composter_cost"
           ]
         },

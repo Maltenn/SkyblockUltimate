@@ -2686,3 +2686,11 @@ Key | Confidence | Source · example
 `menu.items.bazaar_offer_price` | OBSERVED | SkyHanni BazaarApi.kt · `At what price are you selling?`
 `items.bazaar_sign_amount` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `Enter amount`
 `items.bazaar_sign_side` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `to order`, `to sell`
+## Composter upgrade costs
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.garden.composter_upgrade_cost` | OBSERVED | SkyHanni GardenComposterInventoryFeatures.kt · `Upgrade Cost:` |
+| `menu.garden.composter_upgrade_ready` | OBSERVED | SkyHanni GardenComposterInventoryFeatures.kt · `Click to upgrade!` |
+| `menu.garden.composter_upgrade_currency` | OBSERVED | SkyHanni GardenComposterInventoryFeatures.kt and SkyblockCurrency.kt · `250 Copper`, `1,400 Copper`. SBU sidebar supplies the word in `250 Brass` |
+| `menu.garden.composter_upgrade_item` | OBSERVED | SkyHanni ItemUtils.readItemAmount, ItemUtilsTest.kt examples from other menus · `Jacob's Ticket x32`, `1x Enchanted Sugar Cane`, `Hoe of Greatest Tilling`. Also accepts `Enchanted Hay Bale x1,024` |
