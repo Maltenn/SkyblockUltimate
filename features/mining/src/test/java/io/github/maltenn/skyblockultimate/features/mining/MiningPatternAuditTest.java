@@ -40,6 +40,7 @@ class MiningPatternAuditTest {
                 MetalPatterns.FOUND, SackPatterns.SUMMARY, SackPatterns.ROW, SackPatterns.HEADER, SackPatterns.MORE));
         patterns.addAll(CorpsePatterns.ALL);
         patterns.addAll(NucleusPatterns.ALL);
+        patterns.addAll(NucleusProfitPatterns.ALL);
         return patterns.stream().map(pattern -> DynamicTest.dynamicTest(pattern.key().value(), () -> {
             for (String example : pattern.examples()) {
                 assertTrue(pattern.compiled().matcher(example).matches(), example);

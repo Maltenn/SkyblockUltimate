@@ -35,7 +35,7 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
                 key.isPresent() && cost <= 0);
     }
 
-    private static Optional<String> priceId(Prices prices, String name) {
+    static Optional<String> priceId(Prices prices, String name) {
         String prefix = "Enchanted Book (";
         if (name.startsWith(prefix) && name.endsWith(")")) {
             int split = name.lastIndexOf(' ');
@@ -48,7 +48,7 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
         return prices.idForName(name);
     }
 
-    private static double price(Prices prices, String id) {
+    static double price(Prices prices, String id) {
         double market = prices.bazaarSell(id).orElse(0);
         if (market <= 0) market = prices.averageBin(id, 1).orElse(0);
         if (market <= 0) market = prices.averageBin(id, 3).orElse(0);
@@ -56,7 +56,7 @@ record CorpseLedger(CorpseLoot.Looted block, List<Reward> rewards, long powderCo
         return Math.max(prices.npcSell(id).orElse(0), market);
     }
 
-    private static double keyPrice(Prices prices, String id, boolean buy) {
+    static double keyPrice(Prices prices, String id, boolean buy) {
         OptionalDouble preferred = buy ? prices.bazaarBuy(id) : prices.bazaarSell(id);
         if (preferred.orElse(0) > 0) return preferred.getAsDouble();
         double other = (buy ? prices.bazaarSell(id) : prices.bazaarBuy(id)).orElse(0);

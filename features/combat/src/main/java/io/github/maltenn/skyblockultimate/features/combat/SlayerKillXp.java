@@ -86,11 +86,15 @@ final class SlayerKillXp {
         }
     }
 
+    static boolean countable(String name) {
+        return !name.isBlank() && !name.contains("|") && !name.contains("·") && !name.contains("\n")
+                && (!FightPatterns.PLAYER.compiled().matcher(name).matches()
+                        || FightPatterns.SINGLE_MOB.compiled().matcher(name).matches());
+    }
+
     void death(long now, String boss, MobDied event) {
         String name = event.name().strip();
-        if (name.isBlank() || name.contains("|") || name.contains("·") || name.contains("\n")
-                || (FightPatterns.PLAYER.compiled().matcher(name).matches()
-                        && !FightPatterns.SINGLE_MOB.compiled().matcher(name).matches())) {
+        if (!countable(name)) {
             return;
         }
         boolean skull = FightPatterns.SKULL.compiled().matcher(name).matches()
