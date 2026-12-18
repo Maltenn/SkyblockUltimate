@@ -1,0 +1,281 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.world.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+
+class HoneyhivesTest {
+    private static final String LOOT = HivePatterns.LOOT.examples().getFirst();
+    private static final String QUEEN = HivePatterns.QUEEN.examples().getFirst();
+    private final List<Object> output = new ArrayList<>();
+    private final List<Map<String, Object>> loot = new ArrayList<>(), ready = new ArrayList<>();
+    @TempDir Path folder;
+    private ReplayHarness game;
+    private Values values;
+    private long now;
+    private Vec3 feet = new Vec3(0, 64, 0);
+
+    @BeforeEach void start() { open(null); }
+
+    private void open(String saved) {
+        var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
+                m.features().stream().filter(f -> f.id().equals(Id.of("foraging.honeyhive"))).toList()));
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        if (saved != null) game.kernel().settings().loadJson(saved);
+        game.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.of(feet); }
+            @Override public Optional<Look> look() { return Optional.of(new Look(0, 0)); }
+        });
+        values = game.kernel().services().get(Values.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("foraging_3");
+        game.services().alerts().setOutput(new ClientOutput() {
+            @Override public void chat(String text) { output.add(text); }
+            @Override public void sound(Alerts.Sound sound) { output.add(sound); }
+        });
+        game.services().triggers().listen(Id.of("foraging.honeyhive_looted"), loot::add);
+        game.services().triggers().listen(Id.of("foraging.honeyhive_ready"), ready::add);
+        values.observe(Id.of("sbu.alert.line"), v -> v.ifPresent(output::add));
+        values.observe(Id.of("sbu.alert.title"), v -> v.ifPresent(output::add));
+        profile(1);
+    }
+
+    private void location(String mode) {
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, mode, null));
+    }
+
+    private void read(SeenEntity... entities) {
+        game.accept(new Facts.Entities("Me", feet.x(), feet.y(), feet.z(), List.of(entities)));
+    }
+
+    private List<Shape> marks() { return game.services().worldShapes().shapes(); }
+
+    @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
+
+    private void chat(String text) { game.accept(new Facts.Chat(GameText.of(text), false)); }
+
+    private void profile(int id) {
+        chat("You are playing on profile: " + (id == 1 ? "Apple" : "Pear"));
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private SeenEntity nest(int x, String above) {
+        return new SeenEntity(0, SeenEntity.BLOCK, Honeyhives.NEST, x, 64, 0, 1, 1, above, null);
+    }
+
+    private void click(int x) {
+        game.kernel().events().post(new BlockUsed(Honeyhives.NEST, new Vec3(x, 64, 0), now));
+    }
+
+    private void collect(int x) {
+        click(x);
+        chat(LOOT);
+    }
+
+    private void advance(int minutes) {
+        now += minutes * 60_000L;
+        game.ticks(20);
+    }
+
+    @Test void scanAndCard() {
+        assertEquals(Element.EMPTY, HiveCard.render(values));
+        assertEquals(Set.of(Honeyhives.NEST), game.session().mobs().watchedBlocks());
+        read(nest(1, "minecraft:air"), nest(4, "minecraft:air"), nest(7, Honeyhives.FENCE));
+        assertEquals(2L, values.get(Honeyhives.KNOWN).orElseThrow());
+        assertEquals(2L, values.get(Honeyhives.UNKNOWN).orElseThrow());
+        assertEquals("ok", values.get(Honeyhives.SCAN).orElseThrow());
+        assertTrue(marks().isEmpty());
+        collect(4);
+        assertEquals("click", loot.getFirst().get("matched"));
+        assertEquals(4, loot.getFirst().get("x"));
+        assertTrue(marks().contains(new Shape.Outline(Box.block(4, 64, 0), 0xFFAAAAAA, false, false)));
+        assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && !l.throughWalls() && l.text().equals("60m")));
+        assertEquals(0L, values.get(Honeyhives.READY).orElseThrow());
+        assertEquals(3600L, values.get(Honeyhives.NEXT).orElseThrow());
+        String card = HiveCard.render(values).toString();
+        for (String part : List.of("Honeyhives", "0/2", "Ready", "Next", "All ready", "Looted 1")) {
+            assertTrue(card.contains(part), part);
+        }
+    }
+
+    @Test void limitedScanNeedsLoot() {
+        read(nest(3, null));
+        assertEquals(0L, values.get(Honeyhives.KNOWN).orElseThrow());
+        assertEquals("scan_limited", values.get(Honeyhives.SCAN).orElseThrow());
+        chat(LOOT);
+        assertEquals("scan", loot.getFirst().get("matched"));
+        chat(LOOT);
+        assertEquals("nearest", loot.getLast().get("matched"));
+        feet = new Vec3(100, 64, 0);
+        chat(LOOT);
+        assertEquals("none", loot.getLast().get("matched"));
+        assertEquals(-1, loot.getLast().get("x"));
+        assertEquals(3L, values.get(Honeyhives.LOOTED).orElseThrow());
+    }
+
+    @Test void readyOnce() {
+        collect(2);
+        advance(60);
+        assertEquals(1L, values.get(Honeyhives.READY).orElseThrow());
+        assertTrue(values.get(Honeyhives.NEXT).isEmpty());
+        assertTrue(marks().contains(new Shape.Outline(Box.block(2, 64, 0), 0xFF55FF55, false, false)));
+        assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && l.throughWalls() && l.text().equals("Ready")));
+        assertTrue(marks().stream().anyMatch(Shape.Beam.class::isInstance));
+        assertTrue(HiveCard.render(values).toString().contains("Nearest"));
+        game.ticks(20);
+        assertEquals(1, ready.size());
+        assertEquals(List.of("Honeyhive ready · 1", Alerts.Sound.PING), output);
+    }
+
+    @Test void allReadyAndPersistentThrottle() {
+        collect(2);
+        collect(5);
+        advance(60);
+        assertTrue(output.contains("Honeyhives ready"));
+        assertEquals(1, marks().stream().filter(Shape.Beam.class::isInstance).count());
+        collect(5);
+        game.ticks(60);
+        game.services().flush();
+        healthy();
+        output.clear();
+        open(game.kernel().settings().toJson());
+        assertEquals(2L, values.get(Honeyhives.KNOWN).orElseThrow());
+        assertTrue(output.isEmpty());
+        int before = ready.size();
+        now += 60_000;
+        collect(2);
+        chat(QUEEN);
+        assertTrue(ready.size() > before);
+        assertFalse(output.contains(Alerts.Sound.PING));
+    }
+
+    @Test void emptyClickAndReset() {
+        collect(2);
+        advance(30);
+        click(2);
+        now += 3000;
+        game.ticks(60);
+        assertEquals(1L, values.get(Honeyhives.LOOTED).orElseThrow());
+        now = 3_000_000;
+        collect(2);
+        assertEquals(3000L, values.get(Honeyhives.REFILL).orElseThrow());
+        game.kernel().settings().set(Honeyhives.REFILL_MINUTES, 90L);
+        assertEquals(5400L, values.get(Honeyhives.REFILL).orElseThrow());
+    }
+
+    @Test void instantRefillSkipsNextInterval() {
+        collect(2);
+        chat(QUEEN);
+        assertEquals(1L, values.get(Honeyhives.READY).orElseThrow());
+        assertTrue(output.contains("Honeyhive refilled"));
+        assertEquals(1L, values.get(Honeyhives.QUEENS).orElseThrow());
+        advance(10);
+        collect(2);
+        advance(5);
+        click(2);
+        game.ticks(60);
+        assertEquals(3600L, values.get(Honeyhives.REFILL).orElseThrow());
+    }
+
+    @Test void buffRotationAndProfile() {
+        chat(HivePatterns.BUFF.examples().getFirst());
+        collect(2);
+        assertEquals(2880L, values.get(Honeyhives.NEXT).orElseThrow());
+        profile(2);
+        assertEquals(0L, values.get(Honeyhives.KNOWN).orElseThrow());
+        assertTrue(marks().isEmpty());
+        profile(1);
+        assertEquals(1L, values.get(Honeyhives.KNOWN).orElseThrow());
+        assertTrue(values.get(Honeyhives.FAST).orElseThrow());
+        chat(HivePatterns.DAY.examples().getFirst());
+        assertFalse(values.get(Honeyhives.FAST).orElseThrow());
+        assertEquals(2880L, values.get(Honeyhives.NEXT).orElseThrow());
+    }
+
+    @Test void elsewhereOffByDefault() {
+        collect(2);
+        collect(5);
+        location("hub");
+        advance(60);
+        assertTrue(output.isEmpty());
+        assertTrue(marks().isEmpty());
+        assertFalse(game.session().mobs().wanted());
+        assertTrue(game.session().mobs().watchedBlocks().isEmpty());
+        assertEquals("off_island", values.get(Honeyhives.SCAN).orElseThrow());
+        assertEquals(Element.EMPTY, HiveCard.render(values));
+    }
+
+    @Test void elsewhereOnlyWhenCompleteAndOutsideQuietAreas() {
+        game.kernel().settings().set(Honeyhives.REMIND_ELSEWHERE, true);
+        collect(2);
+        advance(10);
+        collect(5);
+        location("hub");
+        advance(50);
+        assertTrue(output.isEmpty());
+        advance(10);
+        assertEquals(List.of("[SBU] Honeyhives ready in Torrhus Canyon (/warp torrhus)"), output);
+        assertTrue(values.get(Honeyhives.NEAREST).isEmpty());
+        assertNotEquals(Element.EMPTY, HiveCard.render(values));
+        location("torrhus_canyon");
+        collect(2);
+        location("dungeon");
+        advance(60);
+        assertEquals(1, output.size());
+        assertTrue(marks().isEmpty());
+    }
+
+    @Test void separateReadyTransitionsDespiteThrottle() {
+        collect(2);
+        advance(1);
+        collect(5);
+        advance(59);
+        assertEquals(false, ready.getFirst().get("all"));
+        advance(1);
+        assertEquals(true, ready.getLast().get("all"));
+        assertEquals(2, ready.size());
+        assertEquals(List.of("Honeyhive ready · 1", Alerts.Sound.PING), output);
+    }
+
+    @Test void unknownMarkersAndMissingAboveService() {
+        game.kernel().settings().set(Honeyhives.SHOW_UNKNOWN, true);
+        game.kernel().settings().set(Honeyhives.WAITING_COLOR, "123abc");
+        read(nest(3, "minecraft:air"), nest(6, Honeyhives.FENCE));
+        assertEquals(2, marks().size());
+        assertTrue(marks().contains(new Shape.Outline(Box.block(3, 64, 0), 0xFF123ABC, false, false)));
+        assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && !l.throughWalls() && l.text().equals("?")));
+        game.session().mobs().blockAboveAvailable(false);
+        read(nest(9, "minecraft:air"));
+        assertEquals(1L, values.get(Honeyhives.KNOWN).orElseThrow());
+        assertEquals("scan_limited", values.get(Honeyhives.SCAN).orElseThrow());
+    }
+
+    @Test void customRateAndOtherPerks() {
+        var buffs = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("foraging.beekeeper_buff"), buffs::add);
+        chat("New buff: Honeyhives refill 25% faster.");
+        collect(2);
+        chat(HivePatterns.BUFF.examples().get(1));
+        assertEquals(false, buffs.getLast().get("refill_fast"));
+        assertEquals(2700L, values.get(Honeyhives.NEXT).orElseThrow());
+        assertEquals(3600L, values.get(Honeyhives.REFILL).orElseThrow());
+    }
+}

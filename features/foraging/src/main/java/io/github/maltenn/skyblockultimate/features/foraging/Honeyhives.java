@@ -1,0 +1,411 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.features.foraging.HiveBook.Hive;
+import java.time.InstantSource;
+import java.util.*;
+
+/**
+ * Positions come from blocks the client shows you and hives you loot yourself.
+ * Timers are our own estimates. No hidden game state is revealed.
+ */
+@RegisterFeature(id = "foraging.honeyhive")
+public final class Honeyhives implements Feature {
+    static final String NEST = "minecraft:bee_nest";
+    static final String FENCE = "minecraft:birch_fence";
+    private static final Set<String> CANYON = Set.of("torrhus_canyon", "foraging_3");
+    private static final Set<String> QUIET = Set.of("dungeon", "kuudra", "rift", "");
+    private static final int MAX = 24;
+    private static final String PREFIX = "foraging.honeyhive.";
+
+    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    public static final Setting<Boolean> SHOW_UNKNOWN = Setting.toggle(PREFIX + "show_unknown", false);
+    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 64, 16, 128);
+    public static final Setting<Boolean> REMIND = Setting.toggle(PREFIX + "remind", true);
+    public static final Setting<Boolean> REMIND_ELSEWHERE = Setting.toggle(PREFIX + "remind_elsewhere", false);
+    public static final Setting<Boolean> QUEEN_ALERT = Setting.toggle(PREFIX + "queen_alert", true);
+    public static final Setting<Long> REFILL_MINUTES = Setting.wholeNumber(PREFIX + "refill_minutes", 60, 5, 240);
+    public static final Setting<String> READY_COLOR = Setting.text(PREFIX + "ready_color", "FF55FF55");
+    public static final Setting<String> WAITING_COLOR = Setting.text(PREFIX + "waiting_color", "FFAAAAAA");
+
+    public static final ValueKey<Long> KNOWN = ValueKey.of("foraging.honeyhives_known", Long.class);
+    public static final ValueKey<Long> READY = ValueKey.of("foraging.honeyhives_ready", Long.class);
+    public static final ValueKey<Long> UNKNOWN = ValueKey.of("foraging.honeyhives_unknown", Long.class);
+    public static final ValueKey<Long> NEXT = ValueKey.of("foraging.honeyhive_next_ready", Long.class);
+    public static final ValueKey<Long> ALL = ValueKey.of("foraging.honeyhive_all_ready", Long.class);
+    public static final ValueKey<Double> NEAREST = ValueKey.of("foraging.honeyhive_nearest_ready", Double.class);
+    public static final ValueKey<Long> REFILL = ValueKey.of("foraging.honeyhive_refill", Long.class);
+    public static final ValueKey<Boolean> FAST = ValueKey.of("foraging.beekeeper_refill_fast", Boolean.class);
+    public static final ValueKey<Long> LOOTED = ValueKey.of("foraging.honeyhives_looted", Long.class);
+    public static final ValueKey<Long> QUEENS = ValueKey.of("foraging.queen_bee_procs", Long.class);
+    public static final ValueKey<String> SCAN = ValueKey.of("foraging.honeyhive_scan", String.class);
+
+    private ValuePublisher<Long> known;
+    private ValuePublisher<Long> ready;
+    private ValuePublisher<Long> unknown;
+    private ValuePublisher<Long> next;
+    private ValuePublisher<Long> all;
+    private ValuePublisher<Double> nearest;
+    private ValuePublisher<Long> refill;
+    private ValuePublisher<Boolean> fast;
+    private ValuePublisher<Long> looted;
+    private ValuePublisher<Long> queens;
+    private ValuePublisher<String> scan;
+    private ValuePublisher<HiveCard> card;
+    private Settings settings;
+    private Values values;
+    private Mobs mobs;
+    private PlayerPosition player;
+    private WorldShapes.Handle shapes;
+    private Alerts alerts;
+    private Triggers triggers;
+    private Tracker tracker;
+    private InstantSource clock;
+    private Subscription need, watch;
+    private final HiveBook book = new HiveBook();
+    private final List<Vec3> nests = new ArrayList<>();
+    private String island = "";
+    private BlockUsed pending;
+    private RefillLearn learning;
+    private int percent;
+    private long buffTime, lastSave;
+    private boolean dirty, limited, detached, hadReady, hadAll;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        mobs = context.service(Mobs.class);
+        player = context.service(PlayerPosition.class);
+        clock = context.service(InstantSource.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        tracker = context.service(Trackers.class).tracker(Id.of("foraging_honeyhive"));
+        shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        known = context.own(values.publish(KNOWN));
+        ready = context.own(values.publish(READY));
+        unknown = context.own(values.publish(UNKNOWN));
+        next = context.own(values.publish(NEXT));
+        all = context.own(values.publish(ALL));
+        nearest = context.own(values.publish(NEAREST));
+        refill = context.own(values.publish(REFILL));
+        fast = context.own(values.publish(FAST));
+        looted = context.own(values.publish(LOOTED));
+        queens = context.own(values.publish(QUEENS));
+        scan = context.own(values.publish(SCAN));
+        card = context.own(values.publish(HiveCard.KEY));
+        context.own(context.service(Hud.class).add(HiveCard.widget()));
+        context.own(() -> {
+            release();
+            save();
+        });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            // The tracker still targets the old profile during the gap before the next UUID.
+            if (id.isEmpty()) save();
+            profile(id.isEmpty());
+            update();
+        }));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));
+        context.own(settings.onChange(REFILL_MINUTES, ignored -> {
+            learning = RefillLearn.EMPTY;
+            dirty = true;
+            update();
+        }));
+        var chat = context.service(ChatPatterns.class);
+        var owner = context.featureId();
+        context.own(chat.on(owner, HivePatterns.LOOT, ignored -> loot()));
+        context.own(chat.on(owner, HivePatterns.QUEEN, ignored -> queen()));
+        context.own(chat.on(owner, HivePatterns.BUFF, match -> buff(match.group("perk"))));
+        context.own(chat.on(owner, HivePatterns.DAY, ignored -> buff("")));
+        context.on(MobsUpdated.class, ignored -> read());
+        context.on(BlockUsed.class, click -> {
+            if (watch == null || !NEST.equals(click.block())) return;
+            pending = click;
+            context.scheduler().after(60, () -> expire(click));
+        });
+        context.scheduler().every(20, this::update);
+        profile(false);
+        changeIsland();
+    }
+
+    private void profile(boolean waiting) {
+        detached = waiting;
+        dirty = hadReady = hadAll = false;
+        pending = null;
+        nests.clear();
+        lastSave = -10_000;
+        percent = 0;
+        book.decode(waiting ? "" : tracker.label("hives").orElse(""));
+        learning = RefillLearn.decode(waiting ? "" : tracker.label("refill_learn").orElse(""));
+        String[] rate = (waiting ? "" : tracker.label("refill_fast").orElse("")).split("@");
+        if (rate.length == 2) {
+            buffTime = number(rate[1], -1);
+            long value = number(rate[0], 0);
+            if (buffTime >= 0 && value > 0 && value < 100) percent = (int) value;
+        }
+    }
+
+    private static long number(String text, long fallback) {
+        try {
+            return Long.parseLong(text);
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
+    private void save() {
+        if (!dirty || detached) return;
+        tracker.setLabel("hives", book.encode());
+        tracker.setLabel("refill_learn", learning.encode());
+        if (percent == 0) tracker.removeLabel("refill_fast");
+        else tracker.setLabel("refill_fast", percent + "@" + buffTime);
+        dirty = false;
+        lastSave = clock.millis();
+    }
+
+    private void release() {
+        if (watch != null) {
+            watch.close();
+            need.close();
+            watch = null;
+        }
+        pending = null;
+        nests.clear();
+    }
+
+    private void changeIsland() {
+        release();
+        island = values.get(SkyblockValues.ISLAND).orElse("");
+        if (CANYON.contains(island)) {
+            need = mobs.need();
+            watch = mobs.watchBlocks(Set.of(NEST), 32, 12);
+            limited = !mobs.blocksAvailable() || !mobs.blockAboveAvailable();
+        }
+        update();
+    }
+
+    private Optional<Vec3> feet() { return player.feet().or(mobs::player); }
+
+    private void read() {
+        if (watch == null || detached) return;
+        nests.clear();
+        limited = !mobs.blocksAvailable() || !mobs.blockAboveAvailable();
+        if (mobs.blocksAvailable()) {
+            long now = clock.millis();
+            for (var row : mobs.blocks()) {
+                if (row.holder() != BlockSeen.Holder.PLACED || !NEST.equals(row.block())) continue;
+                Vec3 pos = row.position();
+                var above = mobs.blockAboveAvailable() ? mobs.blockAbove(pos) : Optional.<String>empty();
+                if (above.filter(FENCE::equals).isPresent()) continue;
+                nests.add(pos);
+                if (above.isEmpty()) limited = true;
+                else {
+                    book.learn(pos, now);
+                    dirty = true;
+                }
+            }
+        }
+        update();
+    }
+
+    private void observe(Hive hive, long at, boolean success) {
+        if (hive == null || hive.skipLearn() || hive.lastLoot() < 0) return;
+        learning = learning.observe(at - hive.lastLoot(), hive.fastAtLoot() ? book.percent(hive) : 0, success);
+        dirty = true;
+    }
+
+    private void expire(BlockUsed click) {
+        if (pending != click) return;
+        pending = null;
+        observe(book.nearest(click.position(), 1).orElse(null), click.atMillis(), false);
+        update();
+    }
+
+    private void loot() {
+        if (watch == null || detached) return;
+        long now = clock.millis();
+        Vec3 position = null;
+        String matched = "none";
+        if (pending != null && now >= pending.atMillis() && now - pending.atMillis() <= 3000) {
+            position = pending.position();
+            matched = "click";
+        } else if (feet().isPresent()) {
+            Vec3 here = feet().orElseThrow();
+            position = book.nearest(here, 6).map(Hive::position).orElse(null);
+            if (position != null) matched = "nearest";
+            else {
+                position = nests.stream().filter(p -> p.distanceTo(here) <= 6)
+                        .min(Comparator.comparingDouble(here::distanceTo)).orElse(null);
+                if (position != null) matched = "scan";
+            }
+        }
+        pending = null;
+        long previous = -1;
+        if (position != null) {
+            observe(book.nearest(position, 1).orElse(null), now, true);
+            previous = book.loot(position, percent, now);
+            dirty = true;
+        }
+        tracker.add("looted", 1);
+        var fields = coordinates(position);
+        fields.put("matched", matched);
+        fields.put("since_last", previous < 0 ? -1L : (now - previous) / 1000);
+        fields.put("fast", percent > 0);
+        triggers.fire(Id.of("foraging.honeyhive_looted"), fields);
+        update();
+    }
+
+    private static Map<String, Object> coordinates(Vec3 position) {
+        var fields = new HashMap<String, Object>();
+        fields.put("x", position == null ? -1 : (int) position.x());
+        fields.put("y", position == null ? -1 : (int) position.y());
+        fields.put("z", position == null ? -1 : (int) position.z());
+        return fields;
+    }
+
+    private void queen() {
+        if (watch == null || detached) return;
+        var hive = book.queenBee(clock.millis());
+        dirty |= hive.isPresent();
+        tracker.add("queen_bee", 1);
+        triggers.fire(Id.of("foraging.queen_bee"), coordinates(hive.map(Hive::position).orElse(null)));
+        update();
+        if (settings.get(QUEEN_ALERT)) alerts.title("Honeyhive refilled", 2);
+    }
+
+    private void buff(String perk) {
+        if (detached) return;
+        var match = HivePatterns.REFILL.compiled().matcher(perk);
+        percent = match.matches() ? Integer.parseInt(match.group("percent")) : 0;
+        buffTime = clock.millis();
+        dirty = true;
+        triggers.fire(Id.of("foraging.beekeeper_buff"), Map.of("perk", perk, "refill_fast", percent > 0));
+        update();
+    }
+
+    private record Countdown(Hive hive, long seconds, double distance) {
+        boolean ready() { return hive.confirmed() && seconds == 0; }
+    }
+
+    private void update() {
+        long now = clock.millis();
+        if (now - lastSave >= 10_000) save();
+        long base = learning.base(settings.get(REFILL_MINUTES) * 60_000);
+        Vec3 here = watch == null ? null : feet().orElse(null);
+        var timers = new ArrayList<Countdown>();
+        long count = 0, unseen = 0, first = Long.MAX_VALUE, last = 0;
+        Countdown closest = null;
+        for (var hive : book.hives()) {
+            long remaining = new HiveTimer(base, book.percent(hive)).remaining(hive, now);
+            long seconds = Math.ceilDiv(remaining, 1000L);
+            double distance = here == null ? Double.MAX_VALUE : here.distanceTo(hive.position());
+            var timer = new Countdown(hive, seconds, distance);
+            if (!hive.confirmed()) unseen++;
+            else {
+                first = Math.min(first, seconds);
+                last = Math.max(last, seconds);
+                if (timer.ready()) {
+                    count++;
+                    if (here != null && (closest == null || distance < closest.distance)) closest = timer;
+                }
+            }
+            if (distance <= settings.get(RANGE) && (hive.confirmed() || settings.get(SHOW_UNKNOWN))) {
+                timers.add(timer);
+            }
+        }
+        draw(timers);
+        long size = book.hives().size();
+        long session = detached ? 0 : (long) tracker.session("looted");
+        long procs = detached ? 0 : (long) tracker.session("queen_bee");
+        known.set(size);
+        unknown.set(unseen);
+        ready.set(count);
+        if (first == Long.MAX_VALUE || first == 0) next.clear();
+        else next.set(first);
+        all.set(last);
+        if (closest == null) nearest.clear();
+        else nearest.set(Math.round(closest.distance * 10) / 10.0);
+        refill.set(new HiveTimer(base, percent).refillMillis(percent > 0) / 1000);
+        fast.set(percent > 0);
+        looted.set(session);
+        queens.set(procs);
+        scan.set(watch == null ? "off_island" : limited ? "scan_limited" : "ok");
+
+        boolean elsewhere = settings.get(REMIND_ELSEWHERE) && !QUIET.contains(island);
+        if (size > 0 && (watch != null || (count > 0 && elsewhere))) {
+            var hint = new StringJoiner(" · ");
+            if (session > 0) hint.add("Looted " + session);
+            if (procs > 0) hint.add("Queen Bee " + procs);
+            if (percent > 0) hint.add("Beekeeper +" + percent + "%");
+            String direction = closest == null ? "" : CritterCard.direction(here, closest.hive.position(), player.look());
+            card.set(new HiveCard(count, size, direction, first == Long.MAX_VALUE ? 0 : first,
+                    unseen == size ? -1 : last, hint.toString()));
+        } else card.clear();
+        remind(now, count, size, count > 0 && count == size - unseen, elsewhere);
+    }
+
+    private void remind(long now, long count, long size, boolean complete, boolean elsewhere) {
+        boolean first = !hadReady && count > 0;
+        boolean finished = !hadAll && complete;
+        hadReady = count > 0;
+        hadAll = complete;
+        if ((!first && !finished) || QUIET.contains(island)) return;
+        triggers.fire(Id.of("foraging.honeyhive_ready"), Map.of("ready", count, "known", size,
+                "all", complete, "where", watch != null ? "island" : "elsewhere"));
+        if (!settings.get(REMIND) || (watch == null && !(finished && elsewhere))) return;
+        long previous = number(tracker.label("last_remind").orElse(""), -300_000);
+        if (now - previous < 300_000) return;
+        tracker.setLabel("last_remind", Long.toString(now));
+        if (watch == null) alerts.chat("Honeyhives ready in Torrhus Canyon (/warp torrhus)");
+        else {
+            if (first) alerts.line("Honeyhive ready · " + count, 3);
+            if (finished && size >= 2) alerts.title("Honeyhives ready", 2);
+            alerts.sound(Alerts.Sound.PING);
+        }
+    }
+
+    private void draw(List<Countdown> timers) {
+        var marks = new ArrayList<Shape>();
+        timers.sort(Comparator.comparingDouble(Countdown::distance));
+        boolean beam = settings.get(BEAM);
+        int green = color(settings.get(READY_COLOR), 0xFF55FF55);
+        int grey = color(settings.get(WAITING_COLOR), 0xFFAAAAAA);
+        for (var timer : timers.subList(0, Math.min(MAX, timers.size()))) {
+            Hive hive = timer.hive;
+            Box box = Box.block(hive.x(), hive.y(), hive.z());
+            int argb = timer.ready() ? green : grey;
+            marks.add(new Shape.Outline(box, argb, false, false));
+            // Only ready labels and one beam cross walls. These are fixed public waypoints
+            // and readiness comes from our own timer, never from hidden block state.
+            if (settings.get(LABELS)) {
+                String text = !hive.confirmed() ? "?" : timer.ready() ? "Ready" : HiveCard.minutes(timer.seconds);
+                marks.add(new Shape.Label(box.center().add(0, 1, 0), text, argb, timer.ready(), true));
+            }
+            if (beam && timer.ready()) {
+                marks.add(new Shape.Beam(box.center(), argb));
+                beam = false;
+            }
+        }
+        shapes.set(marks);
+    }
+
+    private static int color(String text, int fallback) {
+        if (text.length() != 6 && text.length() != 8) return fallback;
+        if (!text.chars().allMatch(c -> Character.digit(c, 16) >= 0)) return fallback;
+        return Integer.parseUnsignedInt(text.length() == 6 ? "FF" + text : text, 16);
+    }
+}

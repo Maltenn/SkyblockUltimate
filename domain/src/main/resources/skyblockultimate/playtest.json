@@ -1507,6 +1507,31 @@
             "foraging.hunting_box"
           ],
           "optional": true
+        },
+        {
+          "id": "honeyhive",
+          "title": "Honeyhives",
+          "where": "Torrhus Canyon",
+          "todo": [
+            "Walk past 3 Honeyhives and one beehive under a birch fence",
+            "Loot one Honeyhive, then right-click it again",
+            "Note the refill time; wait for or check the ready reminder",
+            "Check the Beekeeper buff line in chat if it rotates"
+          ],
+          "judge": [
+            "Fenced beehive not marked",
+            "Looted hive shows a countdown",
+            "Second click on an empty hive gives no loot count",
+            "Ready reminder once",
+            "Queen Bee title if it procs"
+          ],
+          "features": [
+            "forage-honey"
+          ],
+          "enable": [
+            "foraging.honeyhive"
+          ],
+          "optional": true
         }
       ]
     },

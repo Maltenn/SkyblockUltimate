@@ -1,0 +1,45 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import org.junit.jupiter.api.Test;
+
+class HiveBookTest {
+    private final HiveBook book = new HiveBook();
+    private final Vec3 a = new Vec3(-4, 64, 0);
+
+    @Test void mergeAndRestore() {
+        book.learn(a, 1);
+        book.learn(a.add(0, 1, 0), 2);
+        assertEquals(1, book.hives().size());
+        assertEquals(-1, book.loot(a, false, 3));
+        assertEquals(3, book.loot(a, 25, 4));
+        book.learn(a.add(5, 0, 0), 5);
+        var copy = new HiveBook();
+        copy.decode("broken;1,x,2,3,4;" + book.encode() + ";bad");
+        assertEquals(book.hives(), copy.hives());
+        assertEquals(25, copy.percent(copy.nearest(a, 0).orElseThrow()));
+        assertTrue(copy.nearest(a.add(2, 0, 0), 1).isEmpty());
+    }
+
+    @Test void capPrefersConfirmed() {
+        book.loot(a, false, 0);
+        for (int i = 1; i <= 64; i++) book.learn(a.add(i * 2, 0, 0), i);
+        assertEquals(64, book.hives().size());
+        assertTrue(book.nearest(a, 0).isPresent());
+        assertTrue(book.nearest(a.add(2, 0, 0), 0).isEmpty());
+    }
+
+    @Test void queenOnlyClearsLatestRecentLoot() {
+        book.loot(a, false, 0);
+        book.loot(a.add(3, 0, 0), true, 10);
+        var hive = book.queenBee(5010).orElseThrow();
+        assertEquals(-1, hive.lastLoot());
+        assertTrue(hive.skipLearn());
+        assertTrue(book.queenBee(5011).isEmpty());
+        assertEquals(0, book.nearest(a, 0).orElseThrow().lastLoot());
+        book.loot(hive.position(), false, 6000);
+        assertFalse(book.nearest(hive.position(), 0).orElseThrow().skipLearn());
+    }
+}

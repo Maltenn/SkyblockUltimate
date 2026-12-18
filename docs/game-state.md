@@ -1520,6 +1520,19 @@ These keys are feature-local. Live data overrides still need domain catalogue re
 | `menu.hunting_box.search` | observed | SkyHanni AttributeShardsData.kt. `Query: Voracious Spider` indicates filtered contents. |
 
 These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns cannot yet be corrected remotely because the domain catalogue has no registration hook for them.
+
+## Honeyhives (#589)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.foraging.honeyhive_looted` | observed | SkyHanni HoneyhiveReminder.kt. `You stick your hand into the honeyhive and feel around...`. Check whether an empty hive shows it too. |
+| `chat.foraging.queen_bee` | observed | SkyHanni HoneyhiveReminder.kt. `QUEEN BEE! The Honeyhive instantly refilled with loot!` |
+| `chat.foraging.beekeeper_buff` | observed | Skyblocker BeekeeperFilter.java, SkyHanni HotfApi.kt and HotxPatterns.kt. `New buff: Honeyhives refill 20% faster.` gives `perk`. |
+| `chat.foraging.beekeeper_refill` | observed | SkyHanni HotfApi.kt. `Honeyhives refill 20% faster` gives `percent`. |
+| `chat.foraging.beekeeper_new_day` | observed | Skyblocker BeekeeperFilter.java. `New day! Your Beekeeper buff changed!` |
+
+Hives are `minecraft:bee_nest` blocks without a `minecraft:birch_fence` above (Skyblocker HoneyhiveHighlighter.java). No reference gives the refill time, so a setting and learned intervals supply it.
+
 ## Bazaar orders (#403)
 
 | Pattern | Confidence | Expected text or form |
