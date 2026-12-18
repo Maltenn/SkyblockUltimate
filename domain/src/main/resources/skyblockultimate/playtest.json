@@ -927,6 +927,29 @@
             "combat.blaze_fire"
           ],
           "optional": true
+        },
+        {
+          "id": "special_mobs",
+          "title": "Runic and corrupted mobs",
+          "where": "Any combat island with Corrupt Soil or a Totem of Corruption",
+          "todo": [
+            "Kill mobs until a runic one spawns",
+            "Fight by a Corrupt Soil minion or fish in a Totem",
+            "Kill one runic and one corrupted mob"
+          ],
+          "judge": [
+            "Runic outline and one alert on the right mob",
+            "Corrupted outline with the plain name",
+            "Kills count once each",
+            "A rune drop is counted"
+          ],
+          "features": [
+            "combat-special"
+          ],
+          "enable": [
+            "combat.special_mobs"
+          ],
+          "optional": true
         }
       ]
     },

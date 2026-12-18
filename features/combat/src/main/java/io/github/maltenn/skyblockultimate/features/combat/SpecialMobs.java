@@ -1,0 +1,334 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.NameTag;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.combat.SpecialRead.Special;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Reads colour and words from the mob's own visible tag, confirmed by a session health ratio.
+ * Nothing hidden is revealed. */
+@RegisterFeature(id = "combat.special_mobs")
+public final class SpecialMobs implements Feature {
+    private static final String PREFIX = "combat.special_mobs.";
+    public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
+    public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", false);
+    public static final Setting<Boolean> ALERT_RUNIC = Setting.toggle(PREFIX + "alert_runic", true);
+    public static final Setting<Boolean> ALERT_CORRUPTED = Setting.toggle(PREFIX + "alert_corrupted", false);
+    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 4, 64);
+    public static final Setting<String> RUNIC_COLOR = Setting.text(PREFIX + "runic_color", "FFFF55FF");
+    public static final Setting<String> CORRUPTED_COLOR = Setting.text(PREFIX + "corrupted_color", "FFAA00AA");
+    public static final Setting<String> BOTH_COLOR = Setting.text(PREFIX + "both_color", "FFFF5555");
+
+    public static final ValueKey<Long> RUNIC_NEAR = ValueKey.of("combat.runic_near", Long.class);
+    public static final ValueKey<Long> CORRUPTED_NEAR = ValueKey.of("combat.corrupted_near", Long.class);
+    public static final ValueKey<String> SPECIAL_NEAREST = ValueKey.of("combat.special_nearest", String.class);
+    public static final ValueKey<Long> SPECIAL_DISTANCE = ValueKey.of("combat.special_distance", Long.class);
+    public static final ValueKey<Long> RUNIC_KILLS = ValueKey.of("combat.runic_kills", Long.class);
+    public static final ValueKey<Long> CORRUPTED_KILLS = ValueKey.of("combat.corrupted_kills", Long.class);
+    public static final ValueKey<Long> RUNES_DROPPED = ValueKey.of("combat.runes_dropped", Long.class);
+
+    static final Id TRACKER = Id.of("special_mobs");
+    private static final int MAX = 30;
+    private static final long WINDOW = 10_000;
+    private record Sighting(long first, long last, SpecialKind kind, String name, boolean killed) {}
+    private record Nearby(Special special, double distance) {}
+
+    private final NormalHealth normal = new NormalHealth();
+    private final Map<Integer, Sighting> seen = new HashMap<>();
+    private Settings settings;
+    private Values values;
+    private Tracker tracker;
+    private Mobs mobs;
+    private Alerts alerts;
+    private Triggers triggers;
+    private InstantSource clock;
+    private WorldShapes.Handle shapes;
+    private Subscription need;
+    private ValuePublisher<Long> runicNear;
+    private ValuePublisher<Long> corruptedNear;
+    private ValuePublisher<String> nearest;
+    private ValuePublisher<Long> distance;
+    private long lastAlert;
+    private long lastRunicKill;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        tracker = context.service(Trackers.class).tracker(TRACKER);
+        mobs = context.service(Mobs.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        clock = context.service(InstantSource.class);
+        shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        runicNear = context.own(values.publish(RUNIC_NEAR));
+        corruptedNear = context.own(values.publish(CORRUPTED_NEAR));
+        nearest = context.own(values.publish(SPECIAL_NEAREST));
+        distance = context.own(values.publish(SPECIAL_DISTANCE));
+        var runic = context.own(values.publish(RUNIC_KILLS));
+        var corrupted = context.own(values.publish(CORRUPTED_KILLS));
+        var runes = context.own(values.publish(RUNES_DROPPED));
+        Runnable refresh = () -> {
+            runic.set(Math.round(tracker.session("runic_kills")));
+            corrupted.set(Math.round(tracker.session("corrupted_kills")));
+            runes.set(Math.round(tracker.session("runes")));
+        };
+        refresh.run();
+        reset();
+        context.own((Subscription) this::release);
+        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND, SkyblockValues.PROFILE_ID)) {
+            context.own(values.observe(key, ignored -> {
+                reset();
+                refresh.run();
+            }));
+        }
+        context.on(MobsUpdated.class, event -> update(event.mobs()));
+        context.on(MobDied.class, death -> died(death, refresh));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), SpecialPatterns.RUNE_DROP, match -> {
+            if (need == null) {
+                return;
+            }
+            long count = match.group("count") == null ? 1 : Long.parseLong(match.group("count"));
+            tracker.add("runes", count);
+            refresh.run();
+            triggers.fire(Id.of("combat.rune_drop"), Map.of("rune", match.group("rune"), "tier", match.group("tier"),
+                    "count", count, "after_runic", clock.millis() - lastRunicKill <= 5000));
+        }));
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.special_mobs")
+                .name("hud.combat.special_mobs").hiddenByDefault()
+                .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
+                        Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, -8, -8, 1f))
+                .content(SpecialMobs::content).activity(RUNIC_KILLS, CORRUPTED_KILLS)
+                .preview(RUNIC_NEAR, 1L).preview(CORRUPTED_NEAR, 2L)
+                .preview(SPECIAL_NEAREST, "Runic Zombie").preview(SPECIAL_DISTANCE, 12L)
+                .preview(RUNIC_KILLS, 3L).preview(CORRUPTED_KILLS, 41L).preview(RUNES_DROPPED, 2L).build()));
+    }
+
+    private void release() {
+        if (need != null) {
+            var previous = need;
+            need = null;
+            previous.close();
+        }
+    }
+
+    private void reset() {
+        String island = values.get(SkyblockValues.ISLAND).orElse("");
+        // Tracking and the HUD values need reads even with all visual options off.
+        if (island.equals("rift") || island.equals("dungeon")) {
+            release();
+        } else if (need == null) {
+            need = mobs.need();
+        }
+        seen.clear();
+        normal.clear();
+        lastAlert = lastRunicKill = clock.millis() - WINDOW;
+        shapes.set(List.of());
+        runicNear.clear();
+        corruptedNear.clear();
+        nearest.clear();
+        distance.clear();
+    }
+
+    private void update(List<Mob> list) {
+        if (need == null) {
+            return;
+        }
+        long now = clock.millis();
+        seen.values().removeIf(s -> now - s.last() > WINDOW);
+        boolean colours = mobs.tagColorsAvailable();
+        // Learn first so a normal mob later in the same snapshot can confirm a special.
+        Map<String, Integer> attached = new HashMap<>();
+        for (Mob mob : list) {
+            for (String line : mob.lines()) {
+                if (line.contains("Corrupted")) {
+                    attached.merge(line.strip(), 1, Integer::sum);
+                }
+            }
+            if (mob.level().isPresent() && mob.maxHealth().isPresent() && !mob.boss() && mob.spawnedBy().isEmpty()
+                    && SpecialRead.read(mob, mobs.tagColor(mob.id()), colours, normal).isEmpty()) {
+                normal.observe(mob.name(), mob.level(), mob.maxHealth().getAsLong());
+            }
+        }
+        List<Nearby> near = new ArrayList<>();
+        var player = mobs.player();
+        long range = settings.get(RANGE);
+        if (player.isPresent()) {
+            for (Mob mob : list) {
+                double d = player.get().distanceTo(mob.position());
+                if (d <= range) {
+                    SpecialRead.read(mob, mobs.tagColor(mob.id()), colours, normal)
+                            .ifPresent(s -> near.add(new Nearby(s, d)));
+                }
+            }
+            for (NameTag tag : mobs.nameTags()) {
+                String line = tag.text().strip();
+                if (attached.getOrDefault(line, 0) > 0) {
+                    attached.merge(line, -1, Integer::sum);
+                    continue;
+                }
+                double d = player.get().distanceTo(tag.position());
+                if (d <= range && line.contains("Corrupted")) {
+                    SpecialRead.readTag(tag).ifPresent(s -> near.add(new Nearby(s, d)));
+                }
+            }
+        }
+        near.sort(Comparator.comparingDouble(Nearby::distance));
+        render(near, now);
+    }
+
+    private void render(List<Nearby> near, long now) {
+        List<Shape> draw = new ArrayList<>();
+        int bodies = 0;
+        long runic = 0;
+        long corrupted = 0;
+        for (Nearby entry : near) {
+            Special s = entry.special();
+            if (s.kind().runic()) {
+                runic++;
+            }
+            if (s.kind().corrupted()) {
+                corrupted++;
+            }
+            Sighting old = seen.get(s.id());
+            seen.put(s.id(), new Sighting(old == null ? now : old.first(), now, s.kind(), s.baseName(),
+                    old != null && old.killed()));
+            if (old == null) {
+                spotted(s, Math.round(entry.distance()), now);
+            }
+            if (s.box().isPresent() && bodies++ < MAX) {
+                draw(draw, s.box().get(), s.kind());
+            }
+        }
+        shapes.set(draw);
+        runicNear.set(runic);
+        corruptedNear.set(corrupted);
+        if (near.isEmpty()) {
+            nearest.clear();
+            distance.clear();
+        } else {
+            Special s = near.getFirst().special();
+            nearest.set(s.kind().label().replace(" · ", " ") + " " + s.baseName());
+            distance.set(Math.round(near.getFirst().distance()));
+        }
+    }
+
+    private void draw(List<Shape> draw, Box box, SpecialKind kind) {
+        Setting<String> setting = switch (kind) {
+            case RUNIC -> RUNIC_COLOR;
+            case CORRUPTED -> CORRUPTED_COLOR;
+            case BOTH -> BOTH_COLOR;
+        };
+        String hex = settings.get(setting).strip();
+        if (hex.startsWith("#")) {
+            hex = hex.substring(1);
+        }
+        int color = BossHighlight.color((hex.length() == 6 || hex.length() == 8)
+                && hex.chars().allMatch(c -> Character.digit(c, 16) >= 0) ? hex : setting.defaultValue());
+        if (settings.get(BOX)) {
+            draw.add(new Shape.Outline(box, color, false, false));
+        }
+        if (settings.get(LABEL)) {
+            Vec3 top = new Vec3(box.center().x(), box.max().y() + 0.5, box.center().z());
+            draw.add(new Shape.Label(top, kind.label(), color, false, false));
+        }
+    }
+
+    private void spotted(Special s, long blocks, long now) {
+        count(s.kind(), "_seen");
+        triggers.fire(Id.of("combat.special_spotted"), Map.of("kind", s.kind().id(), "name", s.baseName(),
+                "level", s.level().orElse(-1), "distance", blocks, "source", s.source(), "confirmed", s.confirmed()));
+        boolean runic = s.kind().runic() && settings.get(ALERT_RUNIC);
+        if (now - lastAlert >= WINDOW && (runic || s.kind().corrupted() && settings.get(ALERT_CORRUPTED))) {
+            lastAlert = now;
+            alerts.title((runic ? "Runic " : "Corrupted ") + s.baseName(), 2);
+            alerts.sound(runic ? Alerts.Sound.RARE : Alerts.Sound.PING);
+        }
+    }
+
+    private void count(SpecialKind kind, String suffix) {
+        if (kind.runic()) {
+            tracker.add("runic" + suffix, 1);
+        }
+        if (kind.corrupted()) {
+            tracker.add("corrupted" + suffix, 1);
+        }
+    }
+
+    private void died(MobDied death, Runnable refresh) {
+        if (need == null || !death.hitByPlayerRecently()) {
+            return;
+        }
+        long now = clock.millis();
+        Sighting sight = seen.get(death.id());
+        var mark = SpecialRead.corrupted(death.lines());
+        boolean recent = sight != null && now - sight.last() <= WINDOW;
+        if (recent ? sight.killed() : mark.isEmpty()) {
+            return;
+        }
+        SpecialKind kind = recent ? sight.kind() : SpecialKind.CORRUPTED;
+        if (mark.isPresent() && kind.runic()) {
+            kind = SpecialKind.BOTH;
+        }
+        String name = mark.isPresent() ? mark.get().group("name") : sight.name();
+        // A lingering corrupted line can also match the first-read fallback.
+        seen.put(death.id(), new Sighting(recent ? sight.first() : now, now, kind, name, true));
+        count(kind, "_kills");
+        if (kind.runic()) {
+            lastRunicKill = now;
+        }
+        refresh.run();
+        triggers.fire(Id.of("combat.special_killed"), Map.of("kind", kind.id(), "name", name));
+    }
+
+    static Element content(ValueReader values) {
+        long runic = values.get(RUNIC_NEAR).orElse(0L);
+        long corrupted = values.get(CORRUPTED_NEAR).orElse(0L);
+        String closest = values.get(SPECIAL_NEAREST)
+                .map(name -> name + " · " + values.get(SPECIAL_DISTANCE).orElse(0L) + "m").orElse("—");
+        return Ui.card(
+                Ui.row("Runic near", Long.toString(runic), runic > 0 ? Tone.ACCENT : Tone.NEUTRAL),
+                Ui.row("Corrupted near", Long.toString(corrupted), corrupted > 0 ? Tone.ACCENT : Tone.NEUTRAL),
+                Ui.row("Nearest", closest),
+                Ui.row("Kills", values.get(RUNIC_KILLS).orElse(0L) + " runic · "
+                        + values.get(CORRUPTED_KILLS).orElse(0L) + " corrupted"),
+                Ui.row("Runes", Long.toString(values.get(RUNES_DROPPED).orElse(0L))));
+    }
+}
