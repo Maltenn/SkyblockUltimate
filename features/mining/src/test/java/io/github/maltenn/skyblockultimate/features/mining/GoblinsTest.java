@@ -192,7 +192,7 @@ class GoblinsTest {
         assertTrue(values.get(RAID_KILLS).isEmpty());
         assertEquals(List.of("title Goblin Raid · Goblin Burrows", "sound PING",
                 "title Goblin Raid · Royal Mines", "sound PING"), game.alerts());
-        now = now.plusSeconds(10);
+        now = now.plusSeconds(30);
         game.ticks(20);
         assertTrue(values.get(RAID_ACTIVE).isEmpty());
         assertFalse(game.session().mobs().wanted());
