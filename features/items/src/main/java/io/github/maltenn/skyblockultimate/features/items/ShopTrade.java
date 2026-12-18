@@ -1,0 +1,73 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import java.util.*;
+import java.util.function.Function;
+import static io.github.maltenn.skyblockultimate.features.items.NpcShopPatterns.*;
+
+record ShopTrade(SkyblockItem item, List<Cost> costs, boolean readable) {
+    sealed interface Cost {}
+    record Coins(double coins) implements Cost {}
+    record Material(String name, Optional<String> key, long amount) implements Cost {}
+
+    ShopTrade {
+        costs = List.copyOf(costs);
+    }
+
+    static Optional<ShopTrade> read(SkyblockItem item, Function<String, Optional<String>> idForName) {
+        var lore = item.lore();
+        int start = -1;
+        boolean click = false;
+        for (int i = 0; i < lore.size(); i++) {
+            String line = lore.get(i).strip();
+            if (EssencePatterns.LABEL.compiled().matcher(line).matches()) start = i + 1;
+            if (CLICK.compiled().matcher(line).matches()) click = true;
+        }
+        if (!click || start < 0) return Optional.empty();
+
+        var costs = new ArrayList<Cost>();
+        boolean readable = true;
+        for (int i = start; i < lore.size(); i++) {
+            String line = lore.get(i).strip();
+            if (line.isEmpty() || CLICK.compiled().matcher(line).matches()) break;
+            if (ItemPatterns.BITS_COST.compiled().matcher(line).matches()) return Optional.empty();
+            try {
+                Cost cost = costLine(line, idForName);
+                if (cost == null || cost instanceof Material m && m.amount() <= 0) readable = false;
+                else costs.add(cost);
+            } catch (NumberFormatException overflow) {
+                readable = false;
+            }
+        }
+        return costs.isEmpty() && readable ? Optional.empty() : Optional.of(new ShopTrade(item, costs, readable));
+    }
+
+    private static Cost costLine(String line, Function<String, Optional<String>> idForName) {
+        var coins = COST_COINS.compiled().matcher(line);
+        if (coins.matches()) {
+            double amount = Double.parseDouble(coins.group("coins").replace(",", ""));
+            return Double.isFinite(amount) ? new Coins(amount) : null;
+        }
+        var essence = EssencePatterns.COST.compiled().matcher(line);
+        if (essence.matches()) {
+            String type = essence.group("type");
+            return new Material(type + " Essence", Optional.of("ESSENCE_" + type.toUpperCase(Locale.ROOT)),
+                    amount(essence.group("amount")));
+        }
+        var currency = COST_CURRENCY.compiled().matcher(line);
+        if (currency.matches()) {
+            String name = currency.group("name");
+            return new Material(name, idForName.apply(name), amount(currency.group("amount")));
+        }
+        var item = COST_ITEM.compiled().matcher(line);
+        if (!item.matches() || item.group("name").equals("???")) return null;
+        String name = item.group("name");
+        String count = item.group("after") != null ? item.group("after") : item.group("before");
+        return new Material(name, idForName.apply(name), count == null ? 1 : amount(count));
+    }
+
+    private static long amount(String number) {
+        return Long.parseLong(number.replace(",", ""));
+    }
+}

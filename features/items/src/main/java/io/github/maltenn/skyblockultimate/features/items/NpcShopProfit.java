@@ -1,0 +1,223 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.util.*;
+import static io.github.maltenn.skyblockultimate.features.items.ShopPricer.ShopQuote;
+
+/**
+ * Reads costs from lore so changing stock needs no update. Both sides use the same price
+ * mode net of Bazaar tax or auction fees. Profit requires every price. CookieAndBits owns Bits.
+ */
+@RegisterFeature(id = "items.npc_shop")
+public final class NpcShopProfit implements Feature {
+    private static final String PREFIX = "items.npc_shop.";
+    public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
+    public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 8, 1, 20);
+    public static final Setting<String> PRICE_MODE = Setting.choice(PREFIX + "price_mode", "instant", "instant", "offer");
+    public static final Setting<Long> MIN_PROFIT = Setting.wholeNumber(PREFIX + "min_profit", 10000, 0, 100000000);
+
+    public static final ValueKey<String> NAME = ValueKey.of("items.npc_shop_name", String.class);
+    public static final ValueKey<String> BEST = ValueKey.of("items.npc_shop_best", String.class);
+    public static final ValueKey<Long> BEST_PROFIT = ValueKey.of("items.npc_shop_best_profit", Long.class);
+    public static final ValueKey<Long> PROFITABLE = ValueKey.of("items.npc_shop_profitable", Long.class);
+    public static final ValueKey<Long> PRICED = ValueKey.of("items.npc_shop_priced", Long.class);
+    public static final ValueKey<Long> TRADES = ValueKey.of("items.npc_shop_trades", Long.class);
+
+    private Settings settings;
+    private Prices prices;
+    private Values values;
+    private Triggers triggers;
+    private SlotOverlays overlays;
+    private Id owner;
+    private ValuePublisher<String> name, best;
+    private ValuePublisher<Long> bestProfit, profitable, priced, trades;
+    private Subscription slots, panels;
+    private MenuContents last;
+    private Element card;
+    private Map<Integer, SlotDecoration> marks = Map.of();
+    private boolean fired;
+
+    @Override
+    public void activate(FeatureContext context) {
+        owner = context.featureId();
+        settings = context.service(Settings.class);
+        prices = context.service(Prices.class);
+        values = context.service(Values.class);
+        triggers = context.service(Triggers.class);
+        overlays = context.service(SlotOverlays.class);
+        name = context.own(values.publish(NAME));
+        best = context.own(values.publish(BEST));
+        bestProfit = context.own(values.publish(BEST_PROFIT));
+        profitable = context.own(values.publish(PROFITABLE));
+        priced = context.own(values.publish(PRICED));
+        trades = context.own(values.publish(TRADES));
+        context.own(context.service(Tooltips.class).addWithShift(owner, this::tooltip));
+        context.on(MenuChanged.class, event -> {
+            if (event.opened() || event.menu().isEmpty()) clear();
+        });
+        context.on(GameContextChanged.class, ignored -> clear());
+        context.on(PricesUpdated.class, ignored -> refresh(context));
+        for (var setting : List.of(TOOLTIP, SLOT_TEXT, PANEL, ROWS, PRICE_MODE, MIN_PROFIT, SellMethod.TAX_PERCENT)) {
+            context.own(settings.onChange(setting, ignored -> refresh(context)));
+        }
+        context.own(() -> {
+            clear();
+            panels.close();
+        });
+        refresh(context);
+    }
+
+    private void clearValues() {
+        name.clear();
+        best.clear();
+        bestProfit.clear();
+        profitable.clear();
+        priced.clear();
+        trades.clear();
+    }
+
+    private void clear() {
+        last = null;
+        card = null;
+        fired = false;
+        updateMarks(Map.of());
+        clearValues();
+    }
+
+    private void refresh(FeatureContext context) {
+        card = null;
+        if (last != null) panel(last);
+        if (panels != null) panels.close();
+        panels = context.service(MenuPanels.class).add(owner, this::panel);
+    }
+
+    private void updateMarks(Map<Integer, SlotDecoration> next) {
+        if (marks.equals(next)) return;
+        marks = next;
+        // Invalidate slot answers cached before the panel saw the new contents.
+        if (slots != null) slots.close();
+        slots = marks.isEmpty() ? null : overlays.addMenuSlots(owner, (item, menu) ->
+                last != null && menu.equals(last.menu().orElseThrow())
+                        ? Optional.ofNullable(marks.get(item.slot())) : Optional.empty());
+    }
+
+    private boolean rift() {
+        return switch (values.get(SkyblockValues.ISLAND).orElse("")) {
+            case "rift", "the_rift" -> true;
+            default -> false;
+        };
+    }
+
+    private ShopPricer pricer() {
+        return new ShopPricer(prices, settings.get(PRICE_MODE), settings.get(SellMethod.TAX_PERCENT));
+    }
+
+    private Element panel(MenuContents contents) {
+        var menu = contents.menu().orElse(null);
+        if (menu == null || rift() || menu.type().startsWith("bazaar") || menu.type().startsWith("auction")
+                || menu.type().equals("community_shop")) {
+            if (last != null) clear();
+            return Element.EMPTY;
+        }
+        if (card != null && contents.equals(last)) return card;
+        if (last != null && !last.menu().orElseThrow().title().equals(menu.title())) clear();
+        last = contents;
+        var pricer = pricer();
+        var ranked = new ArrayList<ShopQuote>();
+        var next = new HashMap<Integer, SlotDecoration>();
+        long minimum = settings.get(MIN_PROFIT);
+        boolean showSlots = settings.get(SLOT_TEXT);
+        TradeSlots.assign(menu, contents.items()).placed().forEach((slot, item) ->
+                ShopTrade.read(item, prices::idForName).map(pricer::quote).ifPresent(q -> {
+                    ranked.add(q);
+                    if (showSlots) q.profit().ifPresent(p -> next.put(slot, mark(p, minimum)));
+                }));
+        updateMarks(next);
+        ranked.sort(Comparator.comparingDouble((ShopQuote q) -> q.profit().orElse(Double.NEGATIVE_INFINITY)).reversed());
+        publish(menu.title(), ranked, minimum);
+        card = ranked.isEmpty() || !settings.get(PANEL) ? Element.EMPTY
+                : NpcShopCard.build(menu.title(), ranked, settings.get(ROWS), minimum, pricer.mode());
+        return card;
+    }
+
+    private static SlotDecoration mark(double profit, long minimum) {
+        String text = Format.shortNumber(profit);
+        if (text.length() > 5) {
+            double scale = Math.pow(1000, Math.floor(Math.log10(Math.abs(profit)) / 3));
+            text = Format.shortNumber(Math.rint(profit / scale) * scale);
+            if (text.length() > 5) text = profit < 0 ? "<-1T" : ">1T";
+        }
+        return SlotDecoration.text(text, profit >= minimum ? SlotText.GREEN
+                : profit <= -minimum ? SlotText.RED : SlotText.WHITE);
+    }
+
+    private void publish(String title, List<ShopQuote> ranked, long minimum) {
+        long known = ranked.stream().filter(q -> q.profit().isPresent()).count();
+        if (known == 0) {
+            clearValues();
+            return;
+        }
+        var first = ranked.getFirst();
+        String item = first.trade().item().name();
+        long profit = Math.round(first.profit().orElseThrow());
+        long count = ranked.stream().filter(q -> q.profit().orElse(Double.NEGATIVE_INFINITY) >= minimum).count();
+        name.set(title);
+        best.set(item);
+        bestProfit.set(profit);
+        profitable.set(count);
+        priced.set(known);
+        trades.set((long) ranked.size());
+        if (!fired && count > 0) {
+            fired = true;
+            triggers.fire(Id.of("items.npc_shop_profit"),
+                    Map.of("shop", title, "item", item, "profit", profit, "profitable", count));
+        }
+    }
+
+    private List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
+        if (!settings.get(TOOLTIP) || rift()) return List.of();
+        var trade = ShopTrade.read(item, prices::idForName);
+        if (trade.isEmpty()) return List.of();
+        var q = pricer().quote(trade.get());
+        var lines = new ArrayList<TooltipLine>();
+        String resale = q.value().isPresent() ? Format.coins(q.value().getAsDouble()) : "no price";
+        if (q.profit().isPresent()) {
+            double profit = q.profit().getAsDouble();
+            long minimum = settings.get(MIN_PROFIT);
+            lines.add(new TooltipLine("Resale " + resale + " · profit " + q.signed(),
+                    profit >= minimum ? TooltipLine.GREEN : profit <= -minimum ? TooltipLine.RED : TooltipLine.GRAY));
+        } else if (q.value().isEmpty()) {
+            lines.add(new TooltipLine("Resale: no price", TooltipLine.GRAY));
+        } else if (!q.missing().isEmpty() && (q.perUnit().isEmpty() || q.trade().costs().stream()
+                .anyMatch(c -> c instanceof ShopTrade.Material m && m.key().isPresent()))) {
+            lines.add(new TooltipLine("Resale " + resale + " · no price for " + String.join(", ", q.missing()),
+                    TooltipLine.GRAY));
+        }
+        q.perUnit().ifPresent(per -> lines.add(new TooltipLine("Per " + per.name() + ": " + Format.coins(per.coins())
+                + (per.sells().isPresent() ? " · sells " + Format.coins(per.sells().getAsDouble()) : ""), TooltipLine.AQUA)));
+        if (shift) {
+            if (!q.trade().readable()) lines.add(new TooltipLine("Cost not readable", TooltipLine.GRAY));
+            for (var cost : q.trade().costs()) {
+                String text = switch (cost) {
+                    case ShopTrade.Coins c -> "Coins: " + Format.coins(c.coins());
+                    case ShopTrade.Material m -> m.name() + (m.amount() == 1 ? "" : " x" + Format.shortNumber(m.amount()))
+                            + ": " + (q.totals().containsKey(m) ? Format.coins(q.totals().get(m)) : "no price");
+                };
+                lines.add(new TooltipLine(text, TooltipLine.GRAY));
+            }
+            if (q.value().isPresent()) lines.add(new TooltipLine("Sells for " + resale + " (" + q.source() + ")", TooltipLine.GRAY));
+        }
+        return lines;
+    }
+}

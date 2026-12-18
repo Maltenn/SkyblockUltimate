@@ -681,6 +681,16 @@
           "features": ["item-tuning"],
           "enable": ["items.tuning", "items.slot_text", "everyday.magical_power"],
           "optional": true
+        },
+        {
+          "id": "npc_shop",
+          "title": "NPC shop resale",
+          "where": "Any NPC shop, including Fear Mongerer, Junker Joel or Terry",
+          "todo": ["Open an NPC shop that trades for items, or any Hub shop", "Look at the Resale card and the numbers on the slots", "Hover a trade, then hold Shift", "Hover a stacked entry if the shop has one"],
+          "judge": ["Each trade shows a profit or a clear no price", "Costs in the Shift breakdown match the lore", "Stacked entries count the whole stack", "Slot numbers do not cover anything else"],
+          "features": ["price-npc-shops"],
+          "enable": ["items.npc_shop"],
+          "optional": true
         }
       ]
     },

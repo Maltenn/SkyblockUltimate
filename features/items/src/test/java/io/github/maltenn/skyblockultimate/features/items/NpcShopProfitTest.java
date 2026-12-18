@@ -1,0 +1,234 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.core.ui.*;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.*;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import static io.github.maltenn.skyblockultimate.features.items.NpcShopProfit.*;
+import static io.github.maltenn.skyblockultimate.features.items.ShopTradeTest.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class NpcShopProfitTest {
+    @TempDir Path folder;
+    private ReplayHarness game;
+    private Settings settings;
+    private final List<Map<String, Object>> events = new ArrayList<>();
+    private final SkyblockItem ring = trade("CANDY_RING", "Candy Ring", "Green Candy x80");
+
+    @BeforeEach
+    void setup() {
+        game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        settings = game.kernel().services().get(Settings.class);
+        game.prices().name("GREEN_CANDY", "Green Candy").npc("GREEN_CANDY", 1200).npc("CANDY_RING", 696000);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("hub");
+        game.services().triggers().listen(Id.of("items.npc_shop_profit"), events::add);
+    }
+
+    private void location(String island) {
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), () -> game.errors().toString());
+    }
+
+    private MenuContents menu(String type, String title, SkyblockItem... items) {
+        var slots = new ArrayList<MenuItem>();
+        for (var i : items) {
+            slots.add(new MenuItem(10 + slots.size(), "paper", Optional.of(i.id()), i.count(), i.name(), i.lore()));
+        }
+        var menu = new Menu(type, title, Optional.empty(), 54, slots);
+        return new MenuContents(Optional.of(menu), List.of(items));
+    }
+
+    private String panel(MenuContents contents) {
+        var panels = game.services().menuPanels();
+        for (int i = 0; i < 20; i++) panels.tick();
+        panels.update(contents, Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(200, 100);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    private Optional<SlotDecoration> mark(MenuContents contents) {
+        var menu = contents.menu().orElseThrow();
+        return game.services().slotOverlays().menuSlotDecoration(menu.items().getFirst(), menu);
+    }
+
+    private List<String> lines(SkyblockItem item, boolean shift) {
+        return game.services().tooltips().lines(item, shift).stream().map(TooltipLine::text).toList();
+    }
+
+    @Test
+    void fearMongerer() {
+        game.prices().name("PURPLE_CANDY", "Purple Candy").npc("PURPLE_CANDY", 200)
+                .npc("CANDY_TALISMAN", 20000).lowestBin("BLACK_CAT;4", 500000)
+                .bazaar("ENCHANTMENT_SUGAR_RUSH_1", 600000, 400000);
+        var book = item("{\"id\":\"ENCHANTED_BOOK\",\"enchantments\":{\"sugar_rush\":1}}",
+                "Sugar Rush I", 1, "Green Candy x64", "250,000 Coins");
+        var cat = item("{\"id\":\"PET\",\"petInfo\":{\"type\":\"BLACK_CAT\",\"tier\":\"LEGENDARY\",\"exp\":0}}",
+                "Black Cat", 1, "Purple Candy x2,000");
+        var shop = menu(Menu.UNKNOWN, "Fear Mongerer", ring,
+                trade("CANDY_TALISMAN", "Candy Talisman", "Green Candy x16"), book, cat);
+        String text = panel(shop);
+        assertTrue(text.contains("+600k") && text.contains("Candy Ring") && text.contains("Best per Green Candy"), text);
+        for (var other : List.of("Sugar Rush I", "Black Cat", "Candy Talisman")) {
+            assertTrue(text.indexOf("Candy Ring") < text.indexOf(other), text);
+        }
+        assertEquals(SlotDecoration.text("600k", SlotText.GREEN), mark(shop).orElseThrow());
+        var values = game.session().values();
+        assertEquals("Candy Ring", values.get(BEST).orElseThrow());
+        assertEquals(600000L, values.get(BEST_PROFIT).orElseThrow());
+        assertEquals(3L, values.get(PROFITABLE).orElseThrow());
+        assertEquals(4L, values.get(PRICED).orElseThrow());
+        assertEquals(4L, values.get(TRADES).orElseThrow());
+        game.kernel().events().post(new MenuChanged(shop.menu(), shop.menu()));
+        panel(shop);
+        assertEquals(List.of(Map.of("shop", "Fear Mongerer", "item", "Candy Ring", "profit", 600000L,
+                "profitable", 3L)), events);
+        game.kernel().events().post(new MenuChanged(shop.menu(), Optional.empty()));
+        panel(shop);
+        assertEquals(2, events.size());
+    }
+
+    @Test
+    void junkerJoel() {
+        game.prices().name("RUSTY_COIN", "Rusty Coin").npc("RUSTY_COIN", 10)
+                .name("BUCKLE", "Busted Belt Buckle").npc("BUCKLE", 50).name("BOOT", "Old Leather Boot")
+                .npc("ART", 2100000).npc("CAP", 3000000).npc("JUNK", 900);
+        var artifact = trade("ART", "Junk Artifact", "Old Leather Boot", "Busted Belt Buckle x4", "Rusty Coin x32");
+        var shop = menu(Menu.UNKNOWN, "Junker Joel", artifact,
+                trade("CAP", "Gold Bottle Cap", "Rusty Coin x512", "Busted Belt Buckle x64", "Old Leather Boot x8"),
+                trade("JUNK", "Junk Talisman", "Rusty Coin x32"));
+        String text = panel(shop);
+        assertEquals(2, text.split("no price", -1).length - 1, text);
+        assertTrue(text.indexOf("Junk Talisman") < text.indexOf("Junk Artifact"));
+        assertEquals(1L, game.session().values().get(PRICED).orElseThrow());
+        assertTrue(mark(shop).isEmpty());
+        assertTrue(lines(artifact, false).contains("Resale 2.1M · no price for Old Leather Boot"));
+        assertTrue(lines(artifact, true).contains("Old Leather Boot: no price"));
+    }
+
+    @Test
+    void terry() {
+        location("winter");
+        game.prices().name("ICE_HUNK", "Hunk of Ice").npc("ICE_HUNK", 100).npc("SALT_CUBE", 64000);
+        var salt = trade("SALT_CUBE", "Salt Cube", "Hunk of Ice x64");
+        assertTrue(panel(menu(Menu.UNKNOWN, "Terry", salt)).contains("+57.6k"));
+        assertTrue(lines(salt, false).contains("Per Hunk of Ice: 1k · sells 100"));
+    }
+
+    @Test
+    void stack() {
+        game.prices().npc("A", 5000);
+        var stack = item("{\"id\":\"A\"}", "Stack", 8, "1,000 Coins");
+        assertTrue(panel(menu(Menu.UNKNOWN, "Shop", stack)).contains("Stack x8"));
+        assertTrue(lines(stack, false).contains("Resale 40k · profit +39k"));
+    }
+
+    @Test
+    void priceModeThresholdAndRefresh() {
+        var shop = menu(Menu.UNKNOWN, "Shop", ring);
+        game.prices().bazaar("CANDY_RING", 200000, 160000);
+        panel(shop);
+        assertEquals(62000L, game.session().values().get(BEST_PROFIT).orElseThrow());
+        settings.set(PRICE_MODE, "offer");
+        assertEquals(101500L, game.session().values().get(BEST_PROFIT).orElseThrow());
+        assertEquals(SlotText.GREEN, mark(shop).orElseThrow().textRgb());
+        settings.set(MIN_PROFIT, 120000L);
+        assertEquals(SlotText.WHITE, mark(shop).orElseThrow().textRgb());
+        settings.set(SellMethod.TAX_PERCENT, 0L);
+        assertEquals(104000L, game.session().values().get(BEST_PROFIT).orElseThrow());
+        game.prices().bazaar("CANDY_RING", 300000, 160000);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(204000L, game.session().values().get(BEST_PROFIT).orElseThrow());
+        assertEquals(1, events.size());
+    }
+
+    @Test
+    void bitsAndGates() {
+        var god = trade("GOD_POTION_2", "God Potion", "1,500 Bits");
+        game.prices().bazaar("GOD_POTION_2", 3100000, 3000000);
+        assertFalse(panel(menu("community_shop", "Community Shop", god)).contains("Resale"));
+        assertTrue(lines(god, false).contains("Coins per Bit: 2k"));
+        assertFalse(lines(god, false).stream().anyMatch(s -> s.startsWith("Resale") || s.startsWith("Per Bits")));
+        for (String type : List.of("bazaar", "auction_view", "community_shop")) {
+            assertFalse(panel(menu(type, "Shop", ring)).contains("Resale"));
+        }
+        location("rift");
+        assertFalse(panel(menu(Menu.UNKNOWN, "Shop", ring)).contains("Resale"));
+        assertFalse(lines(ring, false).stream().anyMatch(s -> s.startsWith("Resale")));
+        assertTrue(events.isEmpty());
+    }
+
+    @Test
+    void closeClearsAll() {
+        var shop = menu(Menu.UNKNOWN, "Shop", ring);
+        panel(shop);
+        assertEquals("Shop", game.session().values().get(NAME).orElseThrow());
+        game.kernel().events().post(new MenuChanged(Optional.empty(), shop.menu()));
+        for (var key : List.of(NAME, BEST, BEST_PROFIT, PRICED, PROFITABLE, TRADES)) {
+            assertTrue(game.session().values().get(key).isEmpty());
+        }
+        assertTrue(mark(shop).isEmpty());
+    }
+
+    @Test
+    void togglesAreIndependent() {
+        var shop = menu(Menu.UNKNOWN, "Shop", ring);
+        settings.set(TOOLTIP, false);
+        assertTrue(panel(shop).contains("Resale"));
+        assertTrue(mark(shop).isPresent());
+        assertFalse(lines(ring, false).stream().anyMatch(s -> s.startsWith("Resale")));
+        settings.set(TOOLTIP, true);
+        settings.set(SLOT_TEXT, false);
+        assertTrue(panel(shop).contains("Resale"));
+        assertTrue(mark(shop).isEmpty());
+        settings.set(SLOT_TEXT, true);
+        settings.set(PANEL, false);
+        assertFalse(panel(shop).contains("Resale"));
+        assertTrue(mark(shop).isPresent());
+        assertTrue(lines(ring, false).contains("Resale 696k · profit +600k"));
+    }
+
+    @Test
+    void lossesAndMissingPrices() {
+        var loss = trade("CANDY_RING", "Ring", "819,456 Coins");
+        var shop = menu(Menu.UNKNOWN, "Shop", loss);
+        panel(shop);
+        assertEquals(SlotDecoration.text("-123k", SlotText.RED), mark(shop).orElseThrow());
+        assertEquals(-123456L, game.session().values().get(BEST_PROFIT).orElseThrow());
+        assertTrue(events.isEmpty());
+        game.prices().name("BOOT", "Old Leather Boot");
+        var boot = trade("CANDY_RING", "Ring", "Old Leather Boot");
+        assertTrue(lines(boot, false).contains("Resale 696k · no price for Old Leather Boot"));
+        panel(menu(Menu.UNKNOWN, "Shop", boot));
+        assertTrue(game.session().values().get(BEST_PROFIT).isEmpty());
+        assertTrue(mark(shop).isEmpty());
+    }
+
+    @Test
+    void tooltip() {
+        assertTrue(lines(ring, false).containsAll(List.of("Resale 696k · profit +600k",
+                "Per Green Candy: 8.7k · sells 1.2k")));
+        assertTrue(lines(ring, true).containsAll(List.of("Green Candy x80: 96k", "Sells for 696k (NPC)")));
+        var copper = trade("CANDY_RING", "Ring", "250 Copper");
+        assertTrue(lines(copper, false).contains("Per Copper: 2.8k"));
+        assertFalse(lines(copper, false).stream().anyMatch(s -> s.startsWith("Resale")));
+        assertTrue(lines(trade("A", "A", "1 Coin"), false).contains("Resale: no price"));
+        assertTrue(lines(trade("CANDY_RING", "Ring", "???"), true).contains("Cost not readable"));
+    }
+}
