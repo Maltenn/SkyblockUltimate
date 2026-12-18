@@ -25,19 +25,20 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | slayer-vampire | Riftstalker mania, stake and Twinclaws | #597 | 2026-12-17 21:56 (second pass 22:07) |
-| 2 | hunt-trap | Huntrap misclick protection | #598 | 2026-12-17 22:10 |
-| 3 | fish-thunder-bottle | Thunder/Storm/Hurricane Bottle charge | #600 | 2026-12-17 22:11 |
-| 4 | mine-scrap | Suspicious Scrap rate and time to scrap | #601 | 2026-12-17 22:13 |
-| 4b | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
-| 5 | price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) |  |  |
-| 6 | chat-history | Longer chat history kept across restarts |  |  |
-| 7 | item-anvil | Anvil combining assistant |  |  |
-| 8 | item-evolving | Evolving item and stacking enchant progress |  |  |
-| 9 | bz-limit | Daily Bazaar purchase limit tracker |  |  |
-| 12 | fish-junk-books | Highlight junk enchanted books from fishing |  |  |
-| 13 | item-modified-mark | Mark tooltip lines and items the mod changed |  |  |
-| 14 | forage-queen-ant | Queen Ant spawn title and direction |  |  |
+| 1 | chat-profile-icons | Ironman, Bingo and Stranded icons beside player names | #609 | 2026-12-17 22:51 |
+| 2 | item-anvil | Anvil combining assistant | #610 | 2026-12-17 22:52 |
+| 3 | forage-queen-ant | Queen Ant spawn title and direction | #611 | 2026-12-17 22:50 |
+| 4 | fish-rod-parts | Rod part labels and compact rod tooltip | #612 | 2026-12-17 22:54 |
+| 5 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
+| 6 | item-evolving | Evolving item and stacking enchant progress |  |  |
+| 7 | bz-limit | Daily Bazaar purchase limit tracker |  |  |
+| 8 | fish-junk-books | Highlight junk enchanted books from fishing |  |  |
+| 9 | item-modified-mark | Mark tooltip lines and items the mod changed |  |  |
+| 10 | price-ironman | NPC-only valuation mode |  |  |
+| 11 | chat-todos | Personal SkyBlock task list |  |  |
+| 12 | item-compactor | Compactor and deletor content previews |  |  |
+| 13 | item-experiment-chrono | Chronomatron sequence display |  |  |
+| 14 | ah-history-link | Open external auction history |  |  |
 
 ## Milestones
 
@@ -62,6 +63,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-17 22:55: landed chat-history #604, price-npc-shops #603, mine-puzzler #607 and farm-desk-pests #606 in batch PR #613 (local gate: whole build with platform 4613 JUnit tests, client game test 386/386, node 16/16, quest validation; GitHub CI green). Workers still cannot write the git index (manager committed). Manager isolated PlotCostsTest from the new default-on desk pest overlay (setting off in setup; the combined case is tested in DeskPestsTest). Started forage-queen-ant #611, chat-profile-icons #609 (experimental ChatFilter.Insert), item-anvil #610, fish-rod-parts #612 with briefs from four study agents; 4 of 6 running (other queued rows are in items). Promoted chat-todos, item-compactor, item-experiment-chrono, ah-history-link. No usage limits. 224 merged, next milestone 225.
 - 2026-12-17 22:45: landed slayer-vampire #597, hunt-trap #598, fish-thunder-bottle #600 and mine-scrap #601 in batch PR #605 (local gate: whole build with platform 4538 JUnit tests, client game test 334/334, node 16/16, quest validation; CI green; no merge conflicts). Manager fixed ItemsTest to exclude the new ItemGuard.Action.MENU from the item-lock loop (it belongs to the Huntrap guard). Spot-checked game text: Bloodfiend Steak/Twinclaws/Mania against SkyHanni VampireSlayerFeatures.kt and Skyblocker vampire indicators, Huntrap toolkit title and Status: EMPTY against SkyHanni HuntrapMisclickPrevention.kt; bottle charge lore UNVERIFIED with a playtest step. Started farm-pest-bait #602, price-npc-shops #603, chat-history #604 (6 of 6 running). Promoted price-ironman and fish-rod-parts to keep 10 queued. Then landed farm-pest-bait #602 in batch PR #608 (4551 JUnit tests, node 16/16, CI green) and started farm-desk-pests #606 and mine-puzzler #607 (4 of 6 running at the end: price-npc-shops, chat-history, farm-desk-pests, mine-puzzler); promoted chat-profile-icons. No usage limits. 220 merged, next milestone 225.
 - 2026-12-17 22:15: landed chat-compact #594, mine-scatha #593, item-tuning #587 and farm-greenhouse #596 in batch PR #599 (local gate: whole build with platform 4474 JUnit tests, node 16/16, quest validation; CI green; manager merged two playtest.json steps by hand). Spot-checked coin lines against SkyHanni ShortenCoins.kt, pet drop against RareDropMessages.kt, next stage against GrowthCycle.kt. Started farm-greenhouse #596 (landed same run), slayer-vampire #597 (first pass stopped on a wrong test expectation: HeadStand.texture() is the bare hash; manager fixed the test and relaunched for docs and full build), hunt-trap #598 (adds ItemGuard.Action.MENU plus platform hook and client game test: check :platform:build and runClientGameTest at harvest), fish-thunder-bottle #600, mine-scrap #601. Briefs from five study agents. Promoted farm-pest-bait, farm-desk-pests, mine-puzzler. Workers still cannot write the git index (manager committed). No usage limits. Milestone 215.
 - 2026-12-17 21:45: landed price-pet-leveling #580 and combat-special #583 in batch PR #590 (local gate: whole build with platform 4294 JUnit tests, node 16/16, quest validation; CI green; manager merged two playtest.json steps by hand and deleted a stray result.md.java the worker left in the items sources), fish-records #581 in PR #591 (4315 tests, CI green; also closes the fish-sharks row), mine-fetchur #582 and chat-drop-custom #576 in PR #592 (4345 tests, client game test 326/326 for the !drop chat draft, node 16/16, CI green). Spot-checked game text: pet level-up against SkyHanni PetXpEstimateApi.kt, rune drops against SkyHanni ChatFilter.kt, festival end against SkyHanni SharkFishCounter.kt, Fetchur riddles against Skyblocker Fetchur.java. Started item-tuning #587 (items; builds on everyday.magical_power values), forage-honey #589 (foraging; timer-based, no block-state read for full hives), combat-mob-icons #588 (combat; display rewrite through NameTagText, skips corrupted tags because spans have no obfuscated flag) with briefs from three study agents; Then mine-scatha #593 (mining) and chat-compact #594 (everyday) started from two more study agents, and combat-mob-icons #588 and forage-honey #589 finished and landed in batch PR #595 (4385 JUnit tests, node 16/16, CI green; honeyhive lines checked against SkyHanni HoneyhiveReminder.kt). 3 of 6 running at the end (item-tuning, mine-scatha, chat-compact). Promoted fish-thunder-bottle, fish-junk-books, item-modified-mark, forage-queen-ant (med, S). Workers still cannot write the git index (manager committed). No usage limits. 211 merged; milestone 205 passed (push not delivered, Remote Control inactive).
@@ -183,15 +185,15 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-translate | Translate incoming chat | SH | missing | low | M | todo | Requires optional external translation service and privacy controls. |
 | chat-autocomplete | SkyBlock command autocomplete | SB | missing | high | M | done | #325, PR #335 (batch, local gate). Needs recording. |
 | chat-confirm | Highlight confirmation prompts | SB | missing | med | S | done | PR #435 (#422). |
-| chat-todos | Personal SkyBlock task list | SH | missing | med | M | todo | Persistent checklists with reusable task templates. |
-| chat-profile-icons | Ironman, Bingo and Stranded icons beside player names | SO/SS | missing | med | S | next | Promoted 2026-12-17 22:35 to keep 10 queued. From tab or name data the client already has; local display only. |
+| chat-todos | Personal SkyBlock task list | SH | missing | med | M | next | Promoted 2026-12-17 22:55 to keep 10 queued. Persistent checklists with reusable task templates. |
+| chat-profile-icons | Ironman, Bingo and Stranded icons beside player names | SO/SS | missing | med | S | codex | #609, started 2026-12-17 22:51 (adds experimental ChatFilter.Insert; platform hook + client game test). Promoted 2026-12-17 22:35 to keep 10 queued. From tab or name data the client already has; local display only. |
 | chat-bridge | Guild Discord-bridge message formatting | SO | missing | med | S | done | #553, PR #555. Default style keeps the Guild > prefix so chat tabs still sort it. |
 | chat-sack-watch | Alert when chosen sack items are gained | SO | partial | med | S | done | PR #543 (#538). Chosen-item alerts, milestones, stored-total thresholds, stall warning. |
 | chat-prefix-icons | Compact icon prefixes for Party, Guild, Friend, Co-op and NPC | SO | missing | low | S | todo | Keep the original text for copying. |
 | chat-markdown | Markdown styling in chat | SO | missing | low | S | todo | Bold, italic, strike in displayed messages only. |
 | chat-timestamps | Timestamps beside chat messages | SS | missing | low | S | todo | Format choice; off by default. |
 | chat-peek | Expand chat while a key is held | SS | missing | low | S | todo | Full history height without opening chat. |
-| chat-history | Longer chat history kept across restarts | SS | missing | med | S | codex | #604, started 2026-12-17 22:21 (domain chat history store + optional platform mixin, client game test). Configurable limit; persisted locally. Promoted 2026-12-17 19:10 to keep 10 queued. |
+| chat-history | Longer chat history kept across restarts | SS | missing | med | S | done | #604, PR #613 (2026-12-17 22:55; needs recording). #604, started 2026-12-17 22:21 (domain chat history store + optional platform mixin, client game test). Configurable limit; persisted locally. Promoted 2026-12-17 19:10 to keep 10 queued. |
 | chat-repeat | Merge repeated messages into one line with a count | SS | missing | med | S | done | #547, PR #554 (2026-12-17). Non-adjacent repeats through the filter api; overhaul ChatStyle keeps the adjacent merge. |
 | chat-smooth | Animated new messages and chat opening | SS | missing | low | S | todo | Fits the UI rule "animate instead of jump"; check the overhaul chat first. |
 
@@ -208,7 +210,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-protect-use | Protect valuable consumables | SB | missing | high | M | done | #371, PR #387; needs recording. Separate safeguards for expensive single-use items. |
 | item-slot-lock | Lock inventory and hotbar slots | SB | missing | high | M | done | #436, PR #454. Needs recording. |
 | item-enchant | Colored and compact enchantment lore | SH/SB | missing | high | M | done | #345, PR #356; needs recording. Distinguish ultimate, maximum and underleveled enchants. |
-| item-anvil | Anvil combining assistant | SH/SB | missing | med | M | next | Promoted 2026-12-17 20:30 to keep 10 queued. Show compatible books and resulting enchantment levels. Beyond this: docs/mods/SkyOcean.md. |
+| item-anvil | Anvil combining assistant | SH/SB | missing | med | M | codex | #610, started 2026-12-17 22:52. Promoted 2026-12-17 20:30 to keep 10 queued. Show compatible books and resulting enchantment levels. Beyond this: docs/mods/SkyOcean.md. |
 | item-reforge | Reforge recommendations and requirements | SH | partial | med | M | todo | Upgrade audit detects missing reforges without comparing alternatives. |
 | item-power-stones | Power Stone guide and favorites | SH/SB | missing | med | M | todo | Compare unlocked powers and stat distributions. |
 | item-tuning | Accessory tuning point overview | SH/SB | missing | med | M | done | #587, merged in batch PR #599 (2026-12-17). Two Thaumaturgy lore lines UNVERIFIED, needs recording. Promoted 2026-12-17 20:30 to keep 10 queued. Show assigned and unspent tuning points. |
@@ -222,7 +224,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-fuel | Drill fuel and Pickonimbus durability | SB | missing | high | S | done | PR #224 (#215). Vanilla bars through an optional ItemStack hook, separate switches, warnings. Needs recording. |
 | item-storage | Unified storage browser | SB | missing | high | L | todo | Cached backpack and Ender Chest pages with cross-page search. Beyond this: docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
 | item-storage-preview | Backpack and Ender Chest hover previews | SB | missing | high | M | done | PR #396. Experimental MenuPanels.addHover; needs recording. |
-| item-compactor | Compactor and deletor content previews | SB | missing | med | M | todo | Inspect configured contents without opening each device. |
+| item-compactor | Compactor and deletor content previews | SB | missing | med | M | next | Promoted 2026-12-17 22:55 to keep 10 queued. Inspect configured contents without opening each device. |
 | item-equipment | Equipment slots alongside inventory | SB | missing | high | M | done | #445. Done 2026-12-17, PR #461. Needs recording. |
 | item-wardrobe | Improved wardrobe interface | SH/SB | missing | high | L | todo | Clear set previews, active state and page navigation. |
 | item-loadouts | Wardrobe and loadout shortcuts | SH/SB/SBO | missing | high | S | done | #337, PR #344. Needs recording. User-initiated shortcuts to relevant menus. |
@@ -236,7 +238,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-menu-focus | Dim irrelevant or unavailable menu items | SH | partial | med | M | todo | Search dims nonmatches. Missing context-aware menu rules. |
 | item-museum | Museum donation status and missing items | SH/SB | missing | high | L | todo | Cache donated items and identify eligible inventory contents. |
 | item-experiment-pairs | Superpairs memory display | SH/SB | missing | med | M | done | #559, PR #569; needs recording. Letters on hidden cards (no slot item-substitution api yet). |
-| item-experiment-chrono | Chronomatron sequence display | SH/SB | missing | med | M | todo | Display observed sequence without performing inputs. |
+| item-experiment-chrono | Chronomatron sequence display | SH/SB | missing | med | M | next | Promoted 2026-12-17 22:55 to keep 10 queued. Display observed sequence without performing inputs. |
 | item-experiment-ultra | Ultrasequencer number display | SH/SB | missing | med | M | todo | Preserve observed number positions for manual play. |
 | item-experiment-profit | Experiment profits and dry streaks | SH | missing | med | M | done | #566, PR #572 (batch). Needs recording. |
 | item-custom-look | Local item names, models and glint | SB | missing | low | L | todo | Per-item cosmetic overrides. |
@@ -284,10 +286,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | ah-compare | Highlight overpriced and underpriced listings | SH | partial | high | M | done | PR #426. #413. Worker started 2026-12-17 13:10. |
 | ah-outbid | Auction outbid notifications | SH | missing | high | S | done | PR #242. Item, bidder and increase, estimated top bid vs lowest BIN, dedupe, leading reminders, Bids card. Needs recording. |
 | ah-undercut | Suggested listing price and copy button | SH/SB | missing | high | S | done | #302, PR #335 (batch, local gate). Needs recording. |
-| ah-history-link | Open external auction history | SH | missing | med | S | todo | Direct Coflnet lookup for selected item. |
+| ah-history-link | Open external auction history | SH | missing | med | S | next | Promoted 2026-12-17 22:55 to keep 10 queued. Direct Coflnet lookup for selected item. |
 | ah-dark | Dark Auction results and winning bids | SH | missing | low | S | todo | Record winning items and prices. |
 | price-pet-leveling | Pet leveling profit (level 1 to 100) | Feesh | missing | med | S | done | PR #590 (#580). #580, started 2026-12-17 21:10; shows no profit until level-split pet prices land in the data repo (#585). Buy price of a level 1 pet, value at 100, difference per pet; reuse pet XP tables. Promoted 2026-12-17 18:30 to keep 10 queued. |
-| price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) | Feesh | missing | med | S | codex | #603, started 2026-12-17 22:24. Promoted 2026-12-17 18:55 to keep 10 queued. Shop price against Bazaar/BIN per item, in the shop menu. |
+| price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) | Feesh | missing | med | S | done | #603, PR #613 (2026-12-17 22:55; needs recording). #603, started 2026-12-17 22:24. Promoted 2026-12-17 18:55 to keep 10 queued. Shop price against Bazaar/BIN per item, in the shop menu. |
 | bz-fill-estimate | Estimate order fill without opening the Bazaar | SS | missing | high | M | done | #498, PR #518; needs recording. `items.bazaar_fill`; built on order watch data and top price (Prices has no order-book depth yet). Promoted 2026-12-17 15:55 to keep 10 queued. Keyless Bazaar summary depth, not a third-party server; show range and age; correct from the real order menu. |
 | bz-flip | Bazaar flipping invested coins and profit | SS | missing | med | M | todo | Session and total, built on bz-order-history, tax included. |
 | bz-graph | Bazaar price history and order depth charts | SS | missing | med | M | todo | Depth from the keyless summary; history from our own data repo sampling. |
@@ -387,7 +389,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-ready-check | "Ready to fish" check: bag, bait, armor and rod | Feesh | missing | med | S | done | #568, PR #572 (batch). Needs recording. |
 | fish-consumables | Moby-Duck and Salt timers and progress | Feesh | missing | med | S | done | PR #579 (2026-12-17). Expiry in the active-effects panel, Moby-Duck evolution % in the slot. |
 | fish-thunder-bottle | Thunder/Storm/Hurricane Bottle charge | Feesh | missing | med | S | done | #600, PR #605 (2026-12-17 22:45; needs recording). #600, started 2026-12-17 22:11; charge lore UNVERIFIED. Promoted 2026-12-17 21:40 to keep 10 queued. Charge % as slot text, alert when full. |
-| fish-rod-parts | Rod part labels and compact rod tooltip | Feesh | missing | med | S | next | Promoted 2026-12-17 22:25 to keep 10 queued. Hook/Line/Sinker abbreviations in the slot, compacted part lines, Expertise kills. |
+| fish-rod-parts | Rod part labels and compact rod tooltip | Feesh | missing | med | S | codex | #612, started 2026-12-17 22:54. Promoted 2026-12-17 22:25 to keep 10 queued. Hook/Line/Sinker abbreviations in the slot, compacted part lines, Expertise kills. |
 | fish-junk-books | Highlight junk enchanted books from fishing | Feesh | missing | med | S | next | Promoted 2026-12-17 21:40 to keep 10 queued. Slot background for cheap books to sell or drop; configurable list. |
 | fish-compact-catch | Compact sea creature and double hook messages | Feesh/SS | missing | med | S | done | PR #584 (2026-12-17). Styled one-line catches with originals on hover (experimental styled ChatFilter decision); needs recording. |
 | fish-creature-routes | Nessie destination and Puddle Jumper arrival alerts | Feesh | missing | low | M | todo | From name tags; needs a Moonglade/Lotus Atoll recording. |
@@ -435,7 +437,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-precision | Precision Mining target indicator | SH | missing | med | M | todo | Enhance visible server-provided target effects. |
 | mine-flowstate | Flowstate progress and personal best | SH | missing | med | M | todo | Track uninterrupted mining streaks. |
 | mine-fetchur | Fetchur daily requested item | SB | missing | med | S | done | PR #592 (#582). #582, started 2026-12-17 21:10; predicts the item from the date before talking to Fetchur. Match daily clues to known items. Beyond this: docs/mods/SkyOcean.md. |
-| mine-puzzler | Puzzler directional clue helper | SB | missing | med | S | codex | #607, started 2026-12-17 22:34. Promoted 2026-12-17 22:15 to keep 10 queued. Translate displayed directions into a destination. |
+| mine-puzzler | Puzzler directional clue helper | SB | missing | med | S | done | #607, PR #613 (2026-12-17 22:55; needs recording). #607, started 2026-12-17 22:34. Promoted 2026-12-17 22:15 to keep 10 queued. Translate displayed directions into a destination. |
 | mine-goblin | Golden Goblin and Goblin Raid information | SH | partial | med | M | todo | Generic highlighting exists. Missing raid-specific state and alerts. |
 | mine-monolith | Dark Monolith location checklist | SH | missing | low | M | todo | Track checked candidate locations. |
 | mine-dailies | King, Don Expresso and Fallen Star reminders | SH | missing | med | M | todo | Combine recurring mining tasks and timers. |
@@ -484,7 +486,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | forage-axe | Throwing Axe predicted and thrown log highlights | SS | missing | med | M | todo | Visible logs only; red for overlap with a recent throw. |
 | forage-axe-clean | Hide Throwing Axe particles and ghost log animations | SS | missing | low | S | todo | Render cleanup. |
 | forage-floor-drop | Floor Drop highlights | SS | missing | med | S | todo | Visible blocks only. |
-| forage-queen-ant | Queen Ant spawn title and direction | SS | missing | med | S | next | Promoted 2026-12-17 21:40 to keep 10 queued. On the anthill-destroyed message; visible target. |
+| forage-queen-ant | Queen Ant spawn title and direction | SS | missing | med | S | codex | #611, started 2026-12-17 22:50. Promoted 2026-12-17 21:40 to keep 10 queued. On the anthill-destroyed message; visible target. |
 | hunt-lotum | Lotum highlight and line on Lotus Atoll | SS | missing | low | S | todo | Visible only. |
 
 ### Garden & farming
@@ -532,7 +534,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-shops | Anita, SkyMart and Pesthunter reward values | SH | missing | med | M | todo | Compare medal, copper and pest reward efficiency. |
 | farm-weight | Farming weight and collection rankings | SH | missing | med | L | todo | Requires external ranking data and weight calculations. |
 | farm-pest-bait | Which bait attracts which pest in the Trap menu | SO | missing | med | S | done | #602, PR #608 (2026-12-17 22:33; needs recording). #602, started 2026-12-17 22:19. Promoted 2026-12-17 22:15 to keep 10 queued. Shown next to each bait. |
-| farm-desk-pests | Highlight infested plots in Configure Plots | SO | missing | med | S | codex | #606, started 2026-12-17 22:34. Promoted 2026-12-17 22:15 to keep 10 queued. Reuse the farm-pests plot data. |
+| farm-desk-pests | Highlight infested plots in Configure Plots | SO | missing | med | S | done | #606, PR #613 (2026-12-17 22:55; needs recording). #606, started 2026-12-17 22:34. Promoted 2026-12-17 22:15 to keep 10 queued. Reuse the farm-pests plot data. |
 | farm-fever-fx | Crop Fever visual and sound effects | SO | missing | low | M | todo | Cosmetic; tracking stays in farm-events. |
 | farm-pest-warp | Key to teleport to the latest pest plot | SS | missing | med | S | todo | Exactly one /tptoplot per key press; no /setspawn chain (Skysoft chains them). |
 | farm-mouse-lock | Lock mouse rotation while farming | SS | missing | med | S | todo | Input suppression only, no movement; off by default. |
