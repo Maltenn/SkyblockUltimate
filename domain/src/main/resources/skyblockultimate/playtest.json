@@ -2643,24 +2643,31 @@
             "Do a Starts With terminal and record decorated item names",
             "Capture Necron’s opening dialogue",
             "Do a Color or Same Color terminal",
-            "Look at Arrow Align and compare the click numbers"
+            "Look at Arrow Align and compare the click numbers",
+            "Finish each terminal kind once, one of them twice",
+            "Do a Melody terminal and note its menu title"
           ],
           "judge": [
             "The right items are marked",
             "The right items or click counts are marked",
-            "Arrow Align numbers reach zero when solved"
+            "Arrow Align numbers reach zero when solved",
+            "Terminal time matches the video, menu open to chat line",
+            "Melody title matches menu.dungeon.terminal_melody",
+            "Section time restarts when the counter is full"
           ],
           "features": [
             "dungeon-terminal-text",
             "dungeon-terminal-color",
-            "dungeon-arrow"
+            "dungeon-arrow",
+            "dungeon-term-times"
           ],
           "enable": [
             "dungeons.terminal_text",
             "dungeons.terminal_order",
             "dungeons.terminal_color",
             "dungeons.terminal_same_color",
-            "dungeons.arrow_align"
+            "dungeons.arrow_align",
+            "dungeons.term_times"
           ],
           "optional": true
         }

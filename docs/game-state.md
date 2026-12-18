@@ -2656,3 +2656,8 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 | --- | --- | --- |
 | `garden.vacuum_bag` | OBSERVED | SkyHanni ItemDisplayOverlayFeatures.kt (vacuum) and CurrencyApi.kt (pests.amount) · `Vacuum Bag: 1,652 Pests` |
 | `tab.garden.pest_bonus` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt (pestfortunebuff-no-color) · `+200 5m 2s`, Garden recording 2026-12-14 · `INACTIVE` |
+## Terminal times
+
+| Key | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `menu.dungeon.terminal_melody` | unverified | no reference | Click the button on time! |
