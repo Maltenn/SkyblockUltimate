@@ -3704,6 +3704,34 @@ Capture exact lore with and without a maximum, custom data before and after kill
 whether Storm and Hurricane share that key. Separately record a natural fill to confirm
 the `*_EMPTY` to full ID change, UUID continuity and a single alert.
 
+## Rod parts (#612, `fishing.rod_parts`)
+
+On by default everywhere in SkyBlock. Inventory, hotbar and menu slots show Hook,
+Line and Sinker in order. `TSJ` means Treasure Hook, Speedy Line and Junk Sinker
+on one example rod. A dash marks an empty slot. Three empty slots give no label.
+Labels are aqua, or gold when the hook ID is `TREASURE_HOOK` (no sea creatures).
+Item data wins per slot, with lore as fallback. The first slot provider wins, so
+`items.slot_text` can take the space on a starred lava rod.
+
+Under `fishing.rod_parts`, `enabled` controls the feature. Set `slot` to `all`
+(default), `hook`, `line`, `sinker` or `off`. A single part shows up to four
+letters of its first word, such as `Spee` or `Shre`. With `compact` on, hover
+keeps the server's styled part names and hides descriptions. Hold Shift for full
+lore. With `expertise` on, hover shows exact kills toward 15,000 and the next
+level before IX, then marks maxed rods in green. Both settings default on.
+`items.enchant_lore` also shows the next step inside the enchantment block.
+
+`fishing.rod_hook`, `fishing.rod_line` and `fishing.rod_sinker` give held part
+names or `none`. `fishing.rod_expertise_kills` requires Expertise. All clear
+without a supported held rod. `fishing.expertise_maxed` supplies `rod` (item ID)
+and `kills` when consecutive readings of the same UUID cross 15,000. Changing
+profiles resets the comparison.
+
+**Recording needed.** Use the optional Rod parts step to capture the three icons
+and their slot mapping, `Hook NONE`, description lengths and the trailing blank.
+Check `hook`, `line` and `sinker` compounds, the case of each `part` ID and whether
+`expertise_kills` updates on the held item. Repeat for lava rods and fishing weapons.
+
 ## Short catch lines (#578, `fishing.compact_catch`)
 
 On by default everywhere in SkyBlock. A catch reads `Caught Sea Leech` or `Caught 2× Water Hydra`.

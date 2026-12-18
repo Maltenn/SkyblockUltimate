@@ -11,6 +11,7 @@
 | [Shards](#shards-384) (`foraging.shards`) | All SkyBlock islands | Shards by source, rates, value and lifetime counts |
 | [Critters](#critters-395) (`foraging.critters`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Birries, Hideonleaf and Hideonsun marks, learned spots, catches |
 | [Honeyhives](#honeyhives-589) (`foraging.honeyhive`) | Torrhus Canyon (`foraging_3`) and optional reminders anywhere | Learned hives, per-hive refill timers, ready reminders, Queen Bee and Beekeeper |
+| [Queen Ant](#queen-ant-611-foragingqueen_ant) (`foraging.queen_ant`) | Torrhus Canyon | Spawn alert, direction and session counts |
 | [Huntrap guard](#huntrap-guard-598) (`foraging.huntrap_guard`) | All SkyBlock islands | Chat warning before clicking an empty trap |
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 | [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
@@ -644,6 +645,43 @@ astral as the tier. Unknown tiers are empty.
 
 Record the live toolkit title including page suffixes, the exact empty status line,
 other status words, whether slots carry `RETIA_*` IDs and what clicking an empty trap does.
+
+## Queen Ant (#611, `foraging.queen_ant`)
+
+SAFE and enabled by default in Torrhus Canyon (`foraging_3` or `torrhus_canyon`).
+The whole chat line `You destroyed an anthill, angering the ants inside!` starts
+a search centred on where you stood. The nearest new visible body tagged
+`Queen Ant` wins. Queens already present are excluded. Both strings come from
+Skysoft's QueenAntWarning.kt. Its 3 seconds and 10 blocks are estimates.
+
+Under `foraging.queen_ant.`, set `search_seconds` (1–10) and `range` (4–24 blocks).
+`title`, `sound` and `direction` default on. A find gives a title, one rare sound
+and a distance and arrow above the action bar. Turning off the title uses a line
+instead. Enable `missed_line` for “No Queen Ant” on timeout (off by default).
+`outline`, `label` (health when shown and distance) and `line` default on.
+All three respect depth. The line moves with each mob read.
+
+Tracking ends on death, two seconds without a sighting, or beyond three times
+the range. Leaving the canyon or switching servers clears marks and searches.
+Breaking another anthill while tracking only increments the anthill count and
+fires its trigger. A new break during a search restarts the window.
+
+Values under `foraging.` include `queen_ant_active` (false when idle),
+`queen_ant_distance` in metres, `queen_ant_direction` (for example `6m ↗`) and
+`queen_ant_health` when shown. Divide `queen_ants_session` by `anthills_session`
+after the first break for your observed rate. Missed sightings can lower it.
+Counts reset on feature activation and when a different known profile appears.
+
+Triggers under `foraging.` are `anthill_destroyed`, `queen_ant_found` with
+`distance`, `seconds_after` to tenths and optional `health`, `queen_ant_missed`,
+`queen_ant_killed` with whole `seconds` since detection and `queen_ant_lost`.
+
+### Not verified yet
+
+Record the exact 26.x line and whether it appears in chat or the action bar.
+Check the level, health format and parsed name. Measure spawn distance, delay
+and lifetime. Check whether kills or catches (lasso or trap, if possible) fire
+`MobDied` and capture any catch message. No reference reads a catch line yet.
 
 ## Not done yet
 

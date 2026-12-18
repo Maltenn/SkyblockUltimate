@@ -17,6 +17,7 @@ class ForagingPatternsTest {
     @TestFactory
     Stream<DynamicTest> plainServerExamples() {
         return Stream.of(
+                AntPatterns.ANTHILL, AntPatterns.QUEEN,
                 TreePatterns.PROGRESS, TreePatterns.CUTTERS,
                 TreeProgress.GIFT, TreeProgress.HELPED, TreeProgress.TIMBER,
                 SackPatterns.SUMMARY, SackPatterns.ROW,

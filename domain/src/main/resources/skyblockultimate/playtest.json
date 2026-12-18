@@ -691,6 +691,16 @@
           "features": ["price-npc-shops"],
           "enable": ["items.npc_shop"],
           "optional": true
+        },
+        {
+          "id": "anvil",
+          "title": "Anvil helper",
+          "where": "Your island or the Hub, an Anvil",
+          "todo": ["Open an Anvil and put one enchanted book in the left slot", "Hover a tinted book or piece of gear in your inventory", "Add a matching book on the right, then a lower-level book", "Put a sword on the left and a weaker matching book on right"],
+          "judge": ["Equal books are tinted and say the next level", "Card outcome matches the game's result item", "Lower or wasted books are warned about", "Cost matches the Combine button", "Card does not cover the tooltip"],
+          "features": ["item-anvil"],
+          "enable": ["items.anvil"],
+          "optional": true
         }
       ]
     },
@@ -1284,6 +1294,21 @@
           "features": ["fish-thunder-bottle"],
           "enable": ["fishing.charge_bottle", "fishing.tracker"],
           "optional": true
+        },
+        {
+          "id": "rod_parts",
+          "title": "Rod parts",
+          "where": "Anywhere, with a rod that has parts (and one with Expertise)",
+          "todo": ["Check rod slots in your inventory and hotbar",
+                   "Hover a rod, then hold Shift",
+                   "Hover a rod with Expertise"],
+          "judge": ["Slot letters match the rod's Hook, Line and Sinker",
+                    "Only the three part names show; Shift shows the full text",
+                    "ථ Treasure Hook / ꨃ Line NONE (lore.fishing.rod_part)",
+                    "Expertise kills match the game's count"],
+          "features": ["fish-rod-parts"],
+          "enable": ["fishing.rod_parts"],
+          "optional": true
         }
       ]
     },
@@ -1691,6 +1716,29 @@
           ],
           "enable": [
             "foraging.huntrap_guard"
+          ],
+          "optional": true
+        },
+        {
+          "id": "queen_ant",
+          "title": "Queen Ant",
+          "where": "Torrhus Canyon, anthills",
+          "todo": [
+            "Break anthills until a Queen Ant appears",
+            "Turn away from her before she spawns once"
+          ],
+          "judge": [
+            "Title and sound only when a queen appears",
+            "The arrow points to her; outline and label sit on her",
+            "Marks clear when she dies or you leave",
+            "Check the anthill line (chat.foraging.anthill_destroyed)",
+            "Check tag (foraging.queen_ant.name), health and level"
+          ],
+          "features": [
+            "forage-queen-ant"
+          ],
+          "enable": [
+            "foraging.queen_ant"
           ],
           "optional": true
         }

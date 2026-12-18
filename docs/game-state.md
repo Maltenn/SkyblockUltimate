@@ -1544,6 +1544,8 @@ These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns ca
 | `chat.foraging.beekeeper_buff` | observed | Skyblocker BeekeeperFilter.java, SkyHanni HotfApi.kt and HotxPatterns.kt. `New buff: Honeyhives refill 20% faster.` gives `perk`. |
 | `chat.foraging.beekeeper_refill` | observed | SkyHanni HotfApi.kt. `Honeyhives refill 20% faster` gives `percent`. |
 | `chat.foraging.beekeeper_new_day` | observed | Skyblocker BeekeeperFilter.java. `New day! Your Beekeeper buff changed!` |
+| `chat.foraging.anthill_destroyed` | observed | Skysoft QueenAntWarning.kt. `You destroyed an anthill, angering the ants inside!` |
+| `foraging.queen_ant.name` | observed | Skysoft QueenAntWarning.kt. `Queen Ant` |
 
 Hives are `minecraft:bee_nest` blocks without a `minecraft:birch_fence` above (Skyblocker HoneyhiveHighlighter.java). No reference gives the refill time, so a setting and learned intervals supply it.
 
@@ -2282,6 +2284,12 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `item.fishing.carnival_rod` | observed | Feesh ItemUtils.kt · `Carnival Rod` (optional Fishing is ours) |
 | `lore.fishing.broken_rod` | observed | Feesh ItemUtils.kt · `This rod is broken` |
 
+## Rod parts (#612)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `lore.fishing.rod_part` | observed | Feesh RodPartUtils.kt · `ථ Treasure Hook`, `ථ Hook NONE` (examples built from its regex) |
+
 ## Fishing records (#581)
 
 | Key | Confidence | Source · example |
@@ -2318,6 +2326,12 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | `lore.items.supercraft_amount` | observed | SkyHanni SuperCraftingInventory.kt (crafting.count) · `Crafting 1,111 items into your sacks!` |
 | `lore.items.recipe_locked` | observed | Skyblocker SupercraftReminder.java · `Recipe not unlocked!` |
 | `lore.items.supercraft_short` | unverified | no reference · `✖ 12/32 Enchanted Cocoa Beans` |
+
+## Anvil helper (#610)
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `lore.items.exp_levels` | observed | SkyHanni XPInInventories.kt (misc.xp-in-inventory.exp-levels.new), Skyblocker ItemUtilsTest.java · `10 XP Levels`, `Apply Cost: 140 Exp Levels` |
 
 ## Compact chat (#594)
 
