@@ -29,13 +29,34 @@ public interface ChatFilter {
         }
     }
 
-    /** What to do with a line: keep it, hide it, or show {@code text} instead. */
-    record Decision(boolean hide, Optional<String> replacement) {
+    /** A run of text with an RGB colour (0xRRGGBB, no alpha). */
+    record Span(String text, int rgb, boolean bold) {
+        public Span {
+            Objects.requireNonNull(text, "text");
+        }
+    }
+
+    /** What to do with a line: keep it, hide it, or show a replacement. */
+    record Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover) {
         public static final Decision KEEP = new Decision(false, Optional.empty());
         public static final Decision HIDE = new Decision(true, Optional.empty());
 
         public Decision {
             Objects.requireNonNull(replacement, "replacement");
+            spans = List.copyOf(spans);
+            Objects.requireNonNull(hover, "hover");
+        }
+
+        public Decision(boolean hide, Optional<String> replacement) {
+            this(hide, replacement, List.of(), Optional.empty());
+        }
+
+        /** Display only; a platform that cannot style falls back to the plain replacement. */
+        public static Decision styled(List<Span> spans, String hover) {
+            StringBuilder plain = new StringBuilder();
+            for (Span span : spans) plain.append(span.text());
+            return new Decision(false, Optional.of(plain.toString()), spans,
+                    hover.isBlank() ? Optional.empty() : Optional.of(hover));
         }
 
         public static Decision replace(String text) {

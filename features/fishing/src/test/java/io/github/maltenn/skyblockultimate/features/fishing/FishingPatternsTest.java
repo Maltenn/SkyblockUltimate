@@ -22,6 +22,7 @@ class FishingPatternsTest {
     @TestFactory
     List<DynamicTest> oneTestPerKey() {
         var patterns = new ArrayList<>(List.of(FishingPatterns.CATCH, FishingTracker.TROPHY,
+                SeaCreatureSpecies.DOUBLE_HOOK_ALT,
                 SeaCreatureSpecies.DOUBLE_HOOK, BarnPatterns.CAP, BaitReadings.SELECTED, BaitReadings.REMAINING,
                 BaitReadings.STORAGE, BaitReadings.STORED, BaitReadings.FESTIVAL, BaitReadings.ROD,
                 TrophyMenus.TITLE, TrophyMenus.TIER, TrophyMenus.RANK, TrophyMenus.CAUGHT, TrophyMenus.FILLET));

@@ -484,6 +484,7 @@ Rare alerts use the same messages under `chat.fishing.<species>` without the spe
 | Key | Confidence | Source | Example |
 | --- | --- | --- | --- |
 | `chat.fishing.double_hook` | observed | SkyHanni SeaCreatureManager.kt, Skyblocker SeaCreatureTracker.java | `It's a Double Hook! Woot woot!`, `Double Hook!` |
+| `chat.fishing.double_hook_alt` | unverified | no reference | `Woah! A Double Hook!` |
 | `chat.fishing.trophy_fish` | observed | SkyHanni TrophyFishMessages.kt | U+E02A then `TROPHY FISH! You caught Lavahorse SILVER!` |
 | `chat.fishing.common_catch_1` | observed | Skyblocker SeaCreature.java | `A Squid appeared.` |
 | `chat.fishing.common_catch_2` | observed | Skyblocker SeaCreature.java | `Gross! A Sea Leech!` |

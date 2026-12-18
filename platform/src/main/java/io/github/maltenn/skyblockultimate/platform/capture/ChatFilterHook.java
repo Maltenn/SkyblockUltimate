@@ -5,12 +5,13 @@ import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Applies the chat filter to game messages (not the action bar): a hidden line is not shown, a
- * replaced one is shown as plain text. Registered after {@link GameCapture}, which records every
+ * replacement falls back to plain text. Registered after {@link GameCapture}, which records every
  * line in its own allow listener first, so hidden lines still reach features and rules. Any error
  * shows the line unchanged.
  */
@@ -38,6 +39,23 @@ public final class ChatFilterHook {
                 return message;
             }
             ChatFilter.Decision decision = decide(message);
+            if (!decision.spans().isEmpty()) {
+                try {
+                    var line = Component.empty();
+                    for (var span : decision.spans()) {
+                        line.append(Component.literal(span.text()).withStyle(style ->
+                                style.withColor(span.rgb()).withBold(span.bold())));
+                    }
+                    decision.hover().ifPresent(text -> line.withStyle(style ->
+                            style.withHoverEvent(new HoverEvent.ShowText(Component.literal(text)))));
+                    return line;
+                } catch (RuntimeException | LinkageError e) {
+                    if (!failed) {
+                        failed = true;
+                        LOG.error("Chat styling failed, showing plain text", e);
+                    }
+                }
+            }
             return decision.replacement().<Component>map(Component::literal).orElse(message);
         });
     }
