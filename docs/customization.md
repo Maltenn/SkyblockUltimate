@@ -40,6 +40,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
 | [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) | Types of your target and the damage enchant for them | `combat.mob_types` (hidden by default) with `tags`, `names`, `keep_icon`, `colors`, `dungeons`, `values`, `range` |
 | [Ghosts](combat-fishing.md#ghosts-619-combatghosts) | Ghost kills, drops, coins, profit and XP per hour in The Mist | `combat.ghosts` with `kill_source`, `coins`, `coins_cap`, `sack_loot`, `alert_value`, `bag_alert` |
+| [Bestiary](combat-fishing.md#bestiary-654-combatbestiary) | Family tier, remaining kills, pace and ETA | `combat.bestiary` with `hud`, `panel`, `rows`, `sort`, `hide_locked`, `near`, `tier_line` |
 | [Summons](combat-fishing.md#summons-632-combatsummons) | Health, warnings, death notices and soul labels | `combat.summons` with `hud`, `outline`, `warn_percent`, `valuable_health`, `valuable_names`, `warn_title`, `warn_sound`, `death_alert`, `range`, `soul_labels`, `soul_textures`, `soul_guess`, `compact_chat`, `short_tags` |
 | [Cocoons](combat-fishing.md#cocoons-combatcocoon) | Local warnings, mob names and measured hatch timers | `combat.cocoon` with `hud`, `labels`, `own_title`, `own_sound`, `slayer_title`, `slayer_sound`, `warn_names`, `others`, `guess`, `cocoon_textures`, `default_hatch` |
 | [Fire Freeze](combat-fishing.md#fire-freeze-516-combatfire_freeze) | Circle count, impact, freeze and cooldown timers, miss feedback and Professor cue | `combat.fire_freeze` with `show`, `ring`, `labels`, `hub_labels`, `delay_seconds`, `freeze_seconds`, `radius`, `height`, `cooldown_seconds`, `confirm_ms`, `again_seconds`, `again_alert`, `immune`, `professor`, `professor_seconds`, `professor_alert`, `title`, `sound` |
@@ -417,6 +418,8 @@ even when local alerts are off.
 `ghosts.profit_per_hour` and `ghosts.combat_xp_per_hour`. Rules receive `ghosts.drop` (`item`,
 `kills_since_sorrow`, optional `value` and `mf`), `ghosts.sorrow` (`kills_since_previous`),
 `ghosts.bag_of_cash` (no fields) and `ghosts.kill_combo_ended` (`combo`, `best`).
+
+[Bestiary](combat-fishing.md#bestiary-654-combatbestiary) publishes focus, pace, closest tier, family totals and milestone under `bestiary.*` and fires `bestiary.tier_up` and `bestiary.near`.
 
 [Summons](combat-fishing.md#summons-632-combatsummons) publishes `summons.count`,
 `summons.lowest_percent`, `summons.lowest` (for example “Tank Zombie 18%”),

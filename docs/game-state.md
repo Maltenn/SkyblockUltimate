@@ -2618,3 +2618,25 @@ and our mapping of `mosquito` to Fly in vacuum data still need live verification
 
 The thousands example `1,204` is ours for both counters. Refusal chat, tab lag,
 partial request changes and never-met entries remain UNVERIFIED (no reference).
+## Bestiary (#654)
+
+Feature-local patterns use stripped text. Only Ghost has reference tab examples. Other tab
+families and tierless live readings are unverified (no reference recording).
+
+| Key | Confidence | Source | Meaning |
+| --- | --- | --- | --- |
+| `menu.combat.bestiary_title` | OBSERVED | SkyHanni BestiaryApi.kt | Root or paged parent and category |
+| `menu.combat.bestiary_search` | OBSERVED | SkyHanni BestiaryApi.kt | Search Results needs lore evidence |
+| `menu.combat.bestiary_family` | OBSERVED | SkyHanni BestiaryApi.kt | Name and optional tier |
+| `menu.combat.bestiary_variant` | OBSERVED | SkyHanni BestiaryApi.kt | Skip level-prefixed variants |
+| `menu.combat.bestiary_next` | OBSERVED | SkyHanni BestiaryApi.kt | Next tier and progress |
+| `menu.combat.bestiary_overall` | OBSERVED | SkyHanni BestiaryApi.kt | Overall progress and MAX marker |
+| `menu.combat.bestiary_fraction` | OBSERVED | SkyHanni BestiaryApi.kt | Current and required amounts after a heading |
+| `menu.combat.bestiary_kills` | OBSERVED | SkyHanni BestiaryApi.kt | Family kill count |
+| `menu.combat.bestiary_locked` | OBSERVED | SkyHanni BestiaryApi.kt | Locked family |
+| `menu.combat.bestiary_families` | OBSERVED | SkyHanni BestiaryApi.kt | Families found or completed |
+| `menu.combat.bestiary_hidden` | OBSERVED | SkyHanni BestiaryData.kt | Hidden overall progress |
+| `menu.combat.bestiary_milestone` | OBSERVED | SkyHanni BestiaryAchievement.kt | Milestone number |
+| `menu.combat.bestiary_cap` | OBSERVED | SBO BestiaryReader.kt | Tier cap |
+| `menu.combat.bestiary_magic_find` | OBSERVED | SBO BestiaryReader.kt | Current Magic Find |
+| `tab.combat.bestiary_family` | OBSERVED | SkyHanni GhostTracker.kt | Ghost tier and counts or MAX |

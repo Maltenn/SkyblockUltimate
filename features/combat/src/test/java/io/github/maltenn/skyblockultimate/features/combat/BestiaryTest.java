@@ -1,0 +1,190 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+import static io.github.maltenn.skyblockultimate.features.combat.Bestiary.*;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
+
+class BestiaryTest {
+    private ReplayHarness game;
+    private Instant now = Instant.EPOCH;
+    private Values values;
+    private Settings settings;
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().services().get(Settings.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "mining_3", null));
+        profile(1);
+    }
+
+    private void profile(int id) {
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b1" + id), false));
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void tab(String s) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                List.of(GameText.of("Info"), GameText.of("Bestiary:"), GameText.of(" " + s))));
+    }
+
+    private void menu(String name, String... lore) {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Bestiary ➜ Spider's Den"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(10, "minecraft:stone", null, 1,
+                GameText.of(name), java.util.Arrays.stream(lore).map(GameText::of).toList()))));
+    }
+
+    private String panel() {
+        var panels = game.services().menuPanels();
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        panels.update(new MenuContents(menu, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var text = new StringBuilder();
+        panels.drawList().replay(new Painter() {
+            public void text(String s, float x, float y, TextStyle style, int color, TextShadow shadow) { text.append(s); }
+            public void fillRect(float x, float y, float w, float h, float radius, int color) {}
+            public void strokeRect(float x, float y, float w, float h, float line, float radius, int color) {}
+            public void item(String id, float x, float y, float size) {}
+            public void pushClip(float x, float y, float w, float h) {}
+            public void popClip() {}
+            public void pushTransform(float x, float y, float scale) {}
+            public void popTransform() {}
+        });
+        return text.toString();
+    }
+
+    @Test
+    void liveAndProfile() {
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("bestiary.tier_up"), events::add);
+        menu("Cave Spider V", "Kills: 9", "Overall Progress: 9%", "9/100");
+        tab("Cave Spider 5: 10/20");
+        assertTrue(values.get(BestiaryCard.CARD).isEmpty());
+        now = now.plusSeconds(30);
+        tab("Cave Spider 5: 13/20");
+        assertEquals(87, values.get(TO_MAX).orElseThrow());
+        assertEquals(360d, values.get(PER_HOUR).orElseThrow());
+        assertTrue(values.get(BestiaryCard.CARD).isPresent());
+        settings.set(HUD, false);
+        assertTrue(values.get(BestiaryCard.CARD).isEmpty());
+        settings.set(HUD, true);
+        assertTrue(events.isEmpty());
+        tab("Cave Spider 6: 20/40");
+        tab("Cave Spider 6: 21/40");
+        assertEquals(1, events.size());
+        assertTrue(game.alerts().isEmpty());
+        now = now.plusSeconds(61);
+        game.ticks(21);
+        assertTrue(values.get(FAMILY).isEmpty());
+        assertTrue(values.get(BestiaryCard.CARD).isEmpty());
+        profile(2);
+        assertEquals(0L, values.get(KNOWN_FAMILIES).orElseThrow());
+        tab("Cave Spider 8: 100/200");
+        assertEquals(1, events.size());
+        profile(1);
+        assertEquals(19L, values.get(CLOSEST_LEFT).orElseThrow());
+    }
+
+    @Test
+    void mist() {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/14/26 m1A"), GameText.of("⏣ The Mist"))));
+        tab("Ghost 21: 29,614/40,000");
+        tab("Ghost 21: 29,615/40,000");
+        assertEquals("Ghost", values.get(FAMILY).orElseThrow());
+        assertTrue(values.get(BestiaryCard.CARD).isEmpty());
+        settings.set(Setting.toggle("combat.ghosts.enabled", true), false);
+        assertTrue(values.get(BestiaryCard.CARD).isPresent());
+    }
+
+    @Test
+    void nearOnceAndMax() {
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("bestiary.near"), events::add);
+        settings.set(NEAR, 5L);
+        tab("Bat 1: 10/20");
+        tab("Bat 1: 15/20");
+        tab("Bat 1: 16/20");
+        assertEquals(1, events.size());
+        assertEquals("Bat: 5 kills to tier 2", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        tab("Bat 2: MAX");
+        assertEquals(16, values.get(KILLS).orElseThrow());
+        assertTrue(values.get(BestiaryCard.CARD).orElseThrow().family().complete());
+        now = now.plusSeconds(11);
+        game.ticks(21);
+        assertTrue(values.get(BestiaryCard.CARD).isEmpty());
+    }
+
+    @Test
+    void ranksAcrossAreasAndKeepsCurrentBonus() {
+        menu("Bat III", "Kills: 15", "Progress to Tier IV: 75%", "15/20", "+54 ★ Magic Find");
+        game.accept(new Facts.MenuClosed(1));
+        game.accept(new Facts.MenuOpened(2, GameText.of("Fishing ➜ Spooky"), 54));
+        game.accept(new Facts.MenuContents(2, List.of(new SlotItem(10, "minecraft:stone", null, 1,
+                GameText.of("Squid II"), List.of(GameText.of("Kills: 10"),
+                GameText.of("Progress to Tier III: 50%"), GameText.of("10/20"))))));
+        settings.set(ROWS, 1L);
+        assertEquals("Bat", values.get(CLOSEST).orElseThrow());
+        String text = panel();
+        assertTrue(text.contains("Bat III") && text.contains("Magic Find +54"), text);
+        assertFalse(text.contains("Squid II"), text);
+        assertTrue(text.contains("10 left to the next tiers"), text);
+    }
+
+    @Test
+    void tierLineAndWidgetRemoval() {
+        settings.set(TIER_LINE, true);
+        tab("Bat 1: 9/10");
+        tab("Bat 2: 10/20");
+        assertEquals("Bat reached tier 2", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertTrue(game.alerts().isEmpty());
+        assertTrue(values.get(BestiaryCard.CARD).isPresent());
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"))));
+        assertTrue(values.get(BestiaryCard.CARD).isEmpty());
+    }
+
+    @Test
+    void hints() {
+        menu("Settings", "Overall Progress: HIDDEN");
+        assertTrue(panel().contains("Show Overall Progress"), panel());
+        menu("Bestiary Milestone CCCXX");
+        assertTrue(panel().contains("Open an area"), panel());
+        menu("Cave Spider V", "Kills: 10", "Progress to Tier VI: 50%", "10/20");
+        assertTrue(panel().contains("Add Bestiary"), panel());
+        assertTrue(panel().contains("Milestone 320"));
+        settings.set(PANEL, false);
+        game.ticks(21);
+        assertEquals("", panel());
+    }
+}

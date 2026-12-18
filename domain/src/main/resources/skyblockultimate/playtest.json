@@ -1225,6 +1225,31 @@
           "optional": true
         },
         {
+          "id": "bestiary",
+          "title": "Bestiary progress",
+          "where": "Any mob area, then the Bestiary menu",
+          "todo": [
+            "Add Bestiary in /widget and kill one mob type for 3 min",
+            "Open /bestiary, two areas, one mob and Fishing",
+            "Hide and show Overall Progress in the menu"
+          ],
+          "judge": [
+            "Card kills and tier match the tab line",
+            "Note every Bestiary tab line and which mobs it lists",
+            "Panel kills left match the menu",
+            "Milestone matches the menu item",
+            "Note reward lines and any claim text",
+            "Ghost shows one card in The Mist, not two"
+          ],
+          "features": [
+            "combat-bestiary"
+          ],
+          "enable": [
+            "combat.bestiary"
+          ],
+          "optional": true
+        },
+        {
           "id": "summons",
           "title": "Summons",
           "where": "Any combat area, Necromancer Sword",

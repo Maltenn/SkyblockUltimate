@@ -723,6 +723,45 @@ MAX and widget update frequency. Capture all four drops with and without Magic F
 gains with and without Scavenger against the cap, match the bag line to its purse jump, check
 single and rapid Combat XP gains, and record a comma-separated Kill Combo expiry.
 
+### Bestiary (#654, `combat.bestiary`)
+
+Add Bestiary in `/widget` for a card showing the latest family gaining kills, its tier,
+kills left to the next tier and max, pace and estimated time to tier. Only server counts
+give credit. Two tab readings at most 60 seconds apart establish a gain. Pace needs three
+kills and 30 seconds, uses up to five minutes per family and resets after a 90-second gap.
+Focus expires after a minute. Max shows for ten seconds. Ghosts takes precedence in The Mist.
+
+Open `/bestiary` and visit areas to compare them across the profile. The panel ranks known
+families, accents this page and totals its known progress. It shows the milestone, distance
+to the next ten-tier XP bonus and the first suggestion's current Magic Find when available.
+[Reward notes](game/skills-collections-progression.md#bestiary) cover XP and the disputed
+Health amount, which we omit.
+
+[Text sources](game-state.md#bestiary-654) cover SkyHanni's menus and Ghost widget plus SBO's
+cap and Magic Find. Search and other parent titles need supporting lore. Area counts and
+level variants stay separate. Subtract the fraction under next tier, using exact kills for
+a matching rounded count. Overall supplies the max threshold. Hidden progress leaves it
+unknown unless previously learned. Tab updates preserve higher readings and retain kills
+at MAX. Exact menu readings can correct them. A tilde marks estimates and readings over
+seven days old in the panel.
+
+Under `combat.bestiary.`, `hud`, `panel` and `hide_locked` default on. Choose `rows` (1–10,
+default 5) and `sort` (`next` by default, `max`, `share` or `time`). Optional local lines
+are `near` (0 off, up to 1,000 kills left) and `tier_line` (off). No chat reminders.
+
+Under `bestiary.`, focus publishes `family`, `tier`, `kills`, `to_next`, `to_max`, `percent`,
+`per_hour` and `minutes_to_next` when known. Profile values are `milestone`, `closest`,
+`closest_left`, `known_families` and `complete_families`. Rules receive `tier_up` (family,
+from, to, kills, complete) and `near` (family, left, target tier) once per tier after a baseline.
+
+**Not verified yet.** Use `/sbu record` across areas for tab order, multiword names, digits,
+apostrophes, cumulative counts, lag and jumps. Compare spelling with menus. Capture area,
+in-progress, complete, locked and tier-zero families with Overall Progress shown and hidden,
+variant slot 4, Fishing titles, Search Results, milestone claims, Magic Find and Strength.
+
+**Not in this run.** Picker clicks and highlights, variant mapping, estimates without the
+widget, area routes, future stat rewards and unclaimed milestone reminders.
+
 ### Summons (#632, `combat.summons`)
 
 The card appears while your summons are nearby. It sorts by remaining health percentage,
