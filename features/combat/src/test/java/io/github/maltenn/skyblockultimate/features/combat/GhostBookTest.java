@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import static io.github.maltenn.skyblockultimate.features.combat.GhostBook.*;
+import static io.github.maltenn.skyblockultimate.features.combat.GhostBook.Bestiary;
 import static io.github.maltenn.skyblockultimate.features.combat.GhostBook.Source.*;
 import static org.junit.jupiter.api.Assertions.*;
 
