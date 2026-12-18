@@ -239,6 +239,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.corpse_reward` | observed | SkyHanni CorpseLoot.kt · one reward line inside a corpse reward message |
 | `chat.mining.sky_mall_new_day` | observed | `New day! Your Sky Mall buff changed!` or `New day! Your Lottery buff changed!` gives `perk` · SkyHanni ChatFilter.kt |
 | `chat.mining.sky_mall_buff` | observed | `New buff: Gain +100 ⸕ Mining Speed.` gives `text` for the preceding perk · Skyblocker SkyMallFilter.java |
+| `chat.mining.fetchur_riddle` | observed | `[NPC] Fetchur: theyre yellow and see through` gives `riddle` · 13 riddles in data/mining/fetchur.csv · Skyblocker Fetchur.java, SkyOcean fetchur.json |
+| `chat.mining.fetchur_thanks` | observed | `[NPC] Fetchur: thanks thats probably what i needed` · SkyOcean FetchurHelper.kt |
+| `chat.mining.fetchur_tomorrow` | unverified | `[NPC] Fetchur: come back another time, maybe tmrw` (no reference) |
 | `menu.mining.sky_mall_current` | observed | `Current Effect:` introduces the active Sky Mall bullet in `/hotm` · SkyHanni HotxPatterns.kt |
 | `chat.mining.chest_found` | observed | `You uncovered a treasure chest!` starts one timer · SkyHanni PowderMiningChatFilter.kt |
 | `chat.mining.chest_opened` | observed | `TREASURE CHEST OPENED!` starts treasure rewards · `CHEST LOCKPICKED` starts treasure rewards · SkyHanni PowderMiningChatFilter.kt |

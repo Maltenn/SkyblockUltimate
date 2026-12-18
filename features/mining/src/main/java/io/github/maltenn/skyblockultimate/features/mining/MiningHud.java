@@ -43,7 +43,12 @@ public final class MiningHud implements Feature {
                 .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL,
                         Mineshafts.PITY, Mineshafts.PORTAL, Mineshafts.CAVE_IN,
                         WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET, CrystalNucleus.FOUND,
-                        TreasureChests.OPEN)
+                        TreasureChests.OPEN, Fetchur.SHOW, Fetchur.ITEM, Fetchur.HAVE)
+                .preview(Fetchur.SHOW, true)
+                .preview(Fetchur.ITEM, "Yellow Stained Glass")
+                .preview(Fetchur.AMOUNT, 20L)
+                .preview(Fetchur.HAVE, 3L)
+                .preview(Fetchur.SOURCE, "asked")
                 .preview(TreasureChests.OPEN, 2L)
                 .preview(TreasureChests.NEXT, 41L)
                 .preview(TreasureChests.SHOW, true)
@@ -216,6 +221,12 @@ public final class MiningHud implements Feature {
             rows.add(values.get(PickaxeAbility.LEFT).map(left -> left > 0
                     ? Ui.row(ability, left + "s") : Ui.row(ability, "Ready", Tone.SUCCESS))
                     .orElseGet(() -> Ui.row(ability, "Selected")));
+        });
+        if (values.get(Fetchur.SHOW).orElse(false)) values.get(Fetchur.HAVE).ifPresent(have -> {
+            long amount = values.get(Fetchur.AMOUNT).orElse(0L);
+            String suffix = values.get(Fetchur.SOURCE).filter("asked"::equals).isPresent() ? "" : "?";
+            String text = amount + "× " + values.get(Fetchur.ITEM).orElse("") + suffix + " · " + have + "/" + amount;
+            rows.add(Ui.row("Fetchur", text, have >= amount ? Tone.SUCCESS : Tone.INFO));
         });
         values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Commissions",
                 Span.of(Long.toString(n), ThemeTokens.TEXT), Span.of("  " + values.get(Commissions.PER_HOUR).orElse(0L)

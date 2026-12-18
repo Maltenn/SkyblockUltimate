@@ -1364,6 +1364,26 @@
             "mining.corpse_profit"
           ],
           "optional": true
+        },
+        {
+          "id": "fetchur",
+          "title": "Fetchur",
+          "where": "Dwarven Mines, at Fetchur",
+          "todo": [
+            "Enter the Dwarven Mines before talking to Fetchur",
+            "Talk to Fetchur",
+            "Hand in his item if you have it",
+            "Talk to him again"
+          ],
+          "judge": [
+            "Panel row named the right item before you talked",
+            "Our line after his riddle has item, amount and your count",
+            "Row goes away after the hand-in",
+            "His second answer is the come-back line"
+          ],
+          "features": ["mine-fetchur"],
+          "enable": ["mining.fetchur", "mining.hud"],
+          "optional": true
         }
       ]
     },
