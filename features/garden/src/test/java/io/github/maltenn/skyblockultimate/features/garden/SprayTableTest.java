@@ -9,6 +9,13 @@ import org.junit.jupiter.api.Test;
 
 class SprayTableTest {
     @Test
+    void baitIds() {
+        assertEquals("Tasty Cheese", SprayTable.materialForId("CHEESE_FUEL").orElseThrow());
+        assertEquals("Dung", SprayTable.materialForId("DUNG").orElseThrow());
+        assertTrue(SprayTable.materialForId("WHEAT").isEmpty());
+    }
+
+    @Test
     void materialsAndTools() {
         for (String pest : List.of("Fly", "Beetle", "Cricket", "Moth", "Locust", "Slug", "Rat", "Mite",
                 "Mosquito", "Earthworm", "Firefly", "Dragonfly", "Praying Mantis", "Lunar Moth")) {

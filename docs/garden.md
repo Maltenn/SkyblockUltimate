@@ -221,6 +221,32 @@ Field Mouse has no known material. Moondew for Lunar Moth is tentative and may b
 - Rules can listen for `garden.spray_applied` (plot, material, minutes), `garden.spray_ending`
   (plot, material, seconds), `garden.spray_ended` (plot, material) and `garden.repellent_ended` (tier).
 
+## Trap bait (#602, `garden.pest_bait`)
+
+Open a Pest, Mouse or Vermin Trap on your Garden to see each bait, the pests it attracts
+and its Bazaar buy price when known. **In trap** marks the loaded bait in green, or amber
+if it misses your target. The recommended row stands out, matching stacks glow green in
+the trap and your inventory, and each bait's tooltip lists its pests. Field Mouse can
+appear with any bait. Moondew for Lunar Moth is unconfirmed.
+
+The guide follows `garden.sprays.aim` even with Sprays off. Choose `farming` (current crop,
+then first contest crop), `contest`, or a pest name. Under `garden.pest_bait`, `enabled`,
+`panel`, `slot_tint`, `tooltip` and `prices` all default on. The guide sends no commands.
+
+While open, `garden.trap_menu` gives the title, `garden.trap_bait` and `garden.trap_bait_pests`
+list detected bait and pests, and `garden.trap_bait_advice` gives the recommended material
+when known. `garden.trap_bait_match` is `ok`, `wrong`, `none` (no bait detected) or `unknown`
+(bait present without a target). Only rules listening for `garden.trap_bait_wrong`
+(`bait`, `target_pest`, `advice`) get the mismatch event, once per open.
+
+**Not verified yet**
+
+- Record all three menu titles and sizes on 26.x.
+- The guide checks SkyBlock IDs in the trap's own slots. Record the bait slot, its empty
+  appearance and whether loaded items retain IDs such as `DUNG` and `CHEESE_FUEL`.
+- Check the provisional `SprayTable` pairs against actual trap bait, including whether
+  `MOONDEW` is the ID for Lunar Moth bait.
+
 ## Wrong tool (#273)
 
 Break melons with a Wheat hoe and the Garden card shows the melon icon and **Melon Dicer**.
