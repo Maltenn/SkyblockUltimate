@@ -2037,6 +2037,58 @@ The original tracker owns first-tier and Diamond titles.
   undiscovered slot marks. Check FishingProfit's trophy ID prefix and FishingTracker's
   first-catch titles against pre-mod history separately.
 
+### Trophy frogs (#640, `fishing.trophy_frogs`)
+
+The read-only collection tracks 12 frogs across Bronze, Silver, Gold and Diamond on each profile.
+The catalogue follows Skyblocker's `TrophySpecialEffects.java` order. The Hypixel pack's
+`fishing/trophy/frog/` model filenames supply the item bases and tier suffixes.
+
+A catch adds one. A discovery for the same frog and tier within three seconds counts only once,
+in either order. A second catch can still count. An inventory ID fills an empty tier with one
+regardless of stack size. If inventory arrives first, matching chat within three seconds shares
+that first count. Later snapshots leave it alone. Fish discoveries are ignored.
+
+While fishing is active, the Frogs card appears on Galatea or Torrhus Canyon, or anywhere for
+ten minutes after a frog chat catch or discovery. It shows species and tier totals, the last new
+tier and unseen frogs in catalogue order. Once all 12 are known, frogs with the most empty tiers
+come first. Highlighted B S G D letters mark collected tiers.
+
+The first frog of each kind and every Diamond get a title and rare sound. A new tier of a known
+frog gets a local chat notice. Completing 48/48 plays the level-up sound once per profile.
+Nothing is shared or sent to the server.
+
+Open the collection to sync. A matching title or three distinct frogs with complete tier lore
+identifies the menu. Each complete row replaces all four counts, including zeroes. Gray dye and
+partial rows are ignored. The side panel shows all 12 rows. The first complete read per opening
+records the sync time, and the first change fires a sync event.
+
+#### Settings
+
+Under `fishing.trophy_frogs.`, `hud`, `new_frog_alert`, `new_tier_alert`, `item_fallback` and
+`menu_panel` default on. `rows` defaults to 3 (1–6). `catch_line` defaults to `count`, which adds
+`(#1 · new)` or `(#3 · dup)`. `compact` also hides duplicate Bronze lines from display while
+readers still count them. `off` keeps the original line.
+
+#### Values and triggers
+
+The `trophy_frogs` tracker stores profile totals. Values under `trophy_frog.` include `cells`
+(out of 48), `found` (out of 12), `total`, `session_new`, `last_new`, `missing` (names joined by
+` · `), `tier_masks` (one hex digit per frog, Bronze in the low bit), `synced`, `synced_minutes`
+(absent until sync), `recent` and `hud_enabled`. Triggers share the prefix and include
+`new_tier` (frog, tier, cells, new_frog, source of chat/discovery/item), `duplicate` (frog, tier,
+count), `complete` and `synced` (changed row count).
+
+#### Not verified yet
+
+Record the catch icon, wording and punctuation, discovery tiers and order, menu title, item
+names, hidden rows and lore. Confirm live item IDs, inventory versus sack delivery and where
+each frog bites. The two island checks are provisional.
+
+#### Not done yet
+
+Rarities, odds, locations, pity, rewards and Trophy Frog King emblem requirements lack evidence.
+Fishing profit excludes frog items and catch streaks exclude frog lines.
+
 ### Command keys (platform, `/sbu key`)
 
 Ten keys, unbound at first, each sending one command per press.

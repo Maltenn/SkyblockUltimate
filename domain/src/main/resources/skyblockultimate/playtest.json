@@ -1411,6 +1411,31 @@
           "optional": true
         },
         {
+          "id": "trophy_frogs",
+          "title": "Trophy frogs",
+          "where": "Galatea, wherever trophy frogs bite",
+          "todo": [
+            "Start /sbu record, fish until a trophy frog",
+            "Open the game's trophy frog collection menu",
+            "Hover a few frogs, note their tier lines"
+          ],
+          "judge": [
+            "Frog catch line matches chat.fishing.trophy_frog",
+            "Note any NEW DISCOVERY line and its order",
+            "Menu title matches menu.fishing.trophy_frogs",
+            "Frog lore tiers read like Bronze ✔ (12)",
+            "Frog card and grid match the game's menu",
+            "New frog title once; dup line shows (#n · dup)"
+          ],
+          "features": [
+            "fish-trophy-frogs"
+          ],
+          "enable": [
+            "fishing.trophy_frogs"
+          ],
+          "optional": true
+        },
+        {
           "id": "consumables",
           "title": "Moby-Duck and Salts",
           "where": "Anywhere, with a Moby-Duck, a Collector's Edition or a Salt",

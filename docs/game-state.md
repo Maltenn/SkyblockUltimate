@@ -1166,6 +1166,17 @@ requires four distinct tiers. A cross clears that tier, while a partial row chan
 
 Check these against [an Odger recording](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection).
 Neither `Bronze Hunter Helmet` nor `Caught 3 / 18` is a tier line.
+## Trophy frogs (#640)
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `chat.fishing.trophy_frog` | UNVERIFIED | No reference. Synthetic shape follows `chat.fishing.trophy_fish` (SkyHanni TrophyFishMessages.kt). | `TROPHY FROG! You caught a Common Frog BRONZE.`, `\uE02A TROPHY FROG! You caught Puddle Jumper SILVER!`, `TROPHY FROG! You caught an Exploding Frog DIAMOND.` |
+| `chat.fishing.trophy_discovery` | UNVERIFIED | No reference example. Skyblocker special/TrophySpecialEffects.java DIAMOND_PATTERN supports Diamond only. Other tiers are guesses. | `NEW DISCOVERY: Cave Frog DIAMOND`, `NEW DISCOVERY: Bullfrog GOLD`, `NEW DISCOVERY: Blobfish DIAMOND` (ignored) |
+| `menu.fishing.trophy_frogs` | UNVERIFIED | No reference | `Trophy Frogs`, `Trophy Frog` |
+
+Reuses `menu.fishing.trophy_tier` (OBSERVED for Odger in SkyHanni TrophyFishManager.kt).
+Its application to frog lore such as `Bronze ✔ (12)` and `Diamond ✖` is unverified.
+
 ## Enchantment lore (#345)
 
 Synthetic examples matched against plain item lore and checked against custom data.
