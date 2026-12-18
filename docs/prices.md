@@ -2347,3 +2347,47 @@ We use the first set only as hints and never claim empty slot counts.
 
 An icon grid inside the tooltip needs an API for tooltip icons. The current
 provider adds text lines only.
+
+## Chronomatron (items.chronomatron)
+
+The side card shows the round and colours seen while watching. During repeat it names the
+next colour, counts consecutive copies (x2, x3), shows the current step and lists the remaining
+icons. Green marks cover every copy of that button. A lighter tint shows the next different
+colour. The goal is the last bonus chain on the played stake. Without matching lore the card
+estimates it from chains 5 and 9, plus 12 at Metaphysical, and prefixes the goal with ~.
+
+Each watch starts fresh. A complete replay can correct an earlier error. When ticks merge,
+the reader can restore a missing prefix from the last trusted round if the observed beats fit
+in order and the final beat was unambiguous. Otherwise it warns of a missed beat and hides
+guidance. The listener only observes local clicks on uniquely named colours. It never blocks,
+changes or sends clicks. Progress reflects those clicks, since the server verdict is unavailable.
+
+### Settings
+
+Under `items.chronomatron.`, enabled by default, `panel` shows the card, `mark_next` controls
+tints and `look_ahead` controls the lighter mark. Turn off `follow` for the whole list without
+a listener, step, next colour or marks. Optional `goal_line` posts one local line when the
+round first exceeds the goal. All switches apply immediately.
+
+### Values and triggers
+
+While open, `items.chrono_` values are `tier`, `phase` (watch or repeat), `round`, `length`,
+`step` (matched clicks), `next` (trusted repeat with follow), `goal` and `best` (finished
+rounds by profile and stake). The card numbers steps from one. A new round confirms the
+previous round, and matching the last step also counts as completion locally.
+
+With the same prefix, `round_started` and `goal_reached` carry tier and round. `repeat` also
+carries length and trusted. `finished` carries tier and rounds. Goal and finish fire once per game.
+
+### Not verified yet
+
+Use `/sbu record` from Stakes through the end screen at a small stake and at Metaphysical.
+Check button IDs, names and glint when lit and dark, beat duration in ticks and the dark gap
+between equal beats. Confirm full replay each round, whether `Round:` equals sequence length,
+the status item between phases, and whether a click lights the button. Capture the full Stakes
+title and chain lore with and without Metaphysical Serum.
+
+### Not done yet
+
+Ultrasequencer and note playback are outside this feature. Click blocking, click changes and
+slot replacements are deliberately excluded. Rewards stay in `items.experiment_profit`.

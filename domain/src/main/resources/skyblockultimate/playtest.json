@@ -625,6 +625,27 @@
           "optional": true
         },
         {
+          "id": "chronomatron",
+          "title": "Chronomatron",
+          "where": "Private Island, Experimentation Table",
+          "todo": [
+            "Open the Stakes menu, then start Chronomatron",
+            "Watch and repeat at least six rounds",
+            "Watch if a button lights up when you click it",
+            "Make one wrong click at the end"
+          ],
+          "judge": [
+            "The list matches the colours shown",
+            "The green tint is always the next colour",
+            "Twice the same colour shows x2",
+            "Every click goes through, also the wrong one",
+            "Round and goal match the menu"
+          ],
+          "features": ["item-experiment-chrono"],
+          "enable": ["items.chronomatron"],
+          "optional": true
+        },
+        {
           "id": "supercraft",
           "title": "Supercraft max",
           "where": "Anywhere, /viewrecipe",

@@ -2583,3 +2583,13 @@ The larva head texture is unverified. It is learned or configured outside the te
 
 Our singular forms `Vermin Bin: 1 Spider` and `You have 1 Grubber Stack`, the accepted 0–5 range
 and our mapping of `mosquito` to Fly in vacuum data still need live verification.
+
+## Chronomatron
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.experiment.chrono_watch` | OBSERVED | Skyblocker ChronomatronSolver.java and SkyHanni ExperimentsAddonsHelper.kt · `Remember the pattern!` |
+| `menu.experiment.chrono_timer` | OBSERVED | SkyHanni ExperimentsAddonsHelper.kt and Skyblocker ChronomatronSolver.java (prefix) · `Timer: 3s`, `Timer: 10s` |
+| `menu.experiment.chrono_round` | OBSERVED | SkyHanni ExperimentsAddonsHelper.kt · `Round: 1`, `Round: 2` |
+| `menu.experiment.stakes_menu` | OBSERVED | SkyHanni SuperpairsClicksAlert.kt (suffix only) · our example `Chronomatron ➜ Stakes` |
+| `menu.experiment.chain_goal` | OBSERVED | SkyHanni SuperpairsClicksAlert.kt (Chain form) · `Chain of 9:` with our example number |
