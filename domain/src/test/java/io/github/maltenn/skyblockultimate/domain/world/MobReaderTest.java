@@ -50,6 +50,22 @@ class MobReaderTest {
         need.close();
     }
 
+    @Test
+    void heldAndWornHeadsStaySeparate() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var state = new MobState(reader, new SimpleEventBus(thread, (a, b, e) -> { throw new AssertionError(e); }));
+        var need = state.need();
+        state.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(1, SeenEntity.HELD_HEAD, "texture:hand", 1, 64, 0, .5, 2, 4L),
+                new SeenEntity(2, SeenEntity.HEAD, "texture:worn", 2, 64, 0, .5, 2))));
+        assertEquals(List.of("hand"), state.heldHeads().stream().map(h -> h.texture()).toList());
+        assertEquals(OptionalLong.of(4), state.heldHeads().getFirst().ageTicks());
+        assertEquals(List.of("worn"), state.heads().stream().map(h -> h.texture()).toList());
+        need.close();
+        assertTrue(state.heldHeads().isEmpty());
+    }
+
     MobReaderTest() {
         PatternCatalog catalog = new PatternCatalog();
         MobReader.register(catalog);

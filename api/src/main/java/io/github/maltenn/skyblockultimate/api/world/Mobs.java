@@ -90,6 +90,12 @@ public interface Mobs {
         return List.of();
     }
 
+    /** Unnamed stands holding a player head in the main hand. Filled only while someone holds {@link #need()}. */
+    @Experimental
+    default List<HeadStand> heldHeads() {
+        return List.of();
+    }
+
     /** Read frames holding these vanilla item ids while holding {@link #need()}. Close to release. */
     @Experimental
     default Subscription watchFrames(Set<String> itemIds) {

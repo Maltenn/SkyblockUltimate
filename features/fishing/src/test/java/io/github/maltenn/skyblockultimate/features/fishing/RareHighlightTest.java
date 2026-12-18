@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
@@ -46,6 +47,9 @@ class RareHighlightTest {
         game.services().triggers().listen(Id.of("fishing.rare_gone"), gone::add);
         game.kernel().settings().set(SeaCreatureAlerts.TITLE, false);
         game.kernel().settings().set(SeaCreatureAlerts.SOUND, false);
+        // Thunder Sparks holds the mob reader on Crimson Isle by default; these tests check RareHighlight alone.
+        game.kernel().settings().set(Setting.toggle("fishing.thunder_sparks.enabled", true), false);
+        game.kernel().features().refresh();
     }
 
     private void island(String mode) {

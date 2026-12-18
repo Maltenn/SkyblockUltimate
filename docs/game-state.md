@@ -912,6 +912,7 @@ half a block horizontally and three vertically. Compare it with the read's playe
 The `entities` recording includes `head` for a stand with a player head and no visible name.
 Its name is the catalogue item ID or `texture:<hash>`. The optional texture field retains the
 hash for resolved heads. Both head and name-tag facts can include `age` in client ticks.
+The separate `held_head` kind records the same fields for an unnamed stand holding a player head in its main hand.
 Old lines have unknown age. A failed head hook disables that reader until restart.
 Visible timers continue working. The reverse lookup uses the last path segment of the
 base64 skin's `textures.SKIN.url`. For shared skins it prefers the DEPLOYABLE category

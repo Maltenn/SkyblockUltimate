@@ -221,6 +221,7 @@ public final class MobState implements Mobs {
 
     private List<NameTag> tags = List.of();
     private List<HeadStand> heads = List.of();
+    private List<HeadStand> heldHeads = List.of();
     private List<MapFrame> frames = List.of();
     private List<Vec3> buttons = List.of();
     private Optional<Vec3> player = Optional.empty();
@@ -233,6 +234,11 @@ public final class MobState implements Mobs {
     @Override
     public List<HeadStand> heads() {
         return heads;
+    }
+
+    @Override
+    public List<HeadStand> heldHeads() {
+        return heldHeads;
     }
 
     @Override
@@ -308,6 +314,7 @@ public final class MobState implements Mobs {
         nearby = List.of();
         tags = List.of();
         heads = List.of();
+        heldHeads = List.of();
         player = Optional.empty();
     }
 
@@ -350,6 +357,7 @@ public final class MobState implements Mobs {
         var visible = new ArrayList<BodySeen>();
         var names = new ArrayList<NameTag>();
         var skulls = new ArrayList<HeadStand>();
+        var held = new ArrayList<HeadStand>();
         var maps = new ArrayList<MapFrame>();
         var framed = new ArrayList<FramedItem>();
         var switches = new ArrayList<Vec3>();
@@ -385,10 +393,11 @@ public final class MobState implements Mobs {
                 names.add(new NameTag(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
             } else if (Facts.SeenEntity.RIDE.equals(e.kind())) {
                 readRide(e);
-            } else if (Facts.SeenEntity.HEAD.equals(e.kind())) {
+            } else if (Facts.SeenEntity.HEAD.equals(e.kind()) || Facts.SeenEntity.HELD_HEAD.equals(e.kind())) {
                 boolean unknown = e.name().startsWith("texture:");
                 String hash = unknown ? e.name().substring(8) : Objects.requireNonNullElse(e.texture(), "");
-                skulls.add(new HeadStand(e.id(), unknown ? Optional.empty() : Optional.of(e.name()), hash,
+                var slot = Facts.SeenEntity.HEAD.equals(e.kind()) ? skulls : held;
+                slot.add(new HeadStand(e.id(), unknown ? Optional.empty() : Optional.of(e.name()), hash,
                         new Vec3(e.x(), e.y(), e.z()), e.age() == null ? OptionalLong.empty() : OptionalLong.of(e.age())));
             }
         }
@@ -396,6 +405,7 @@ public final class MobState implements Mobs {
         buttons = List.copyOf(switches);
         tags = List.copyOf(names);
         heads = List.copyOf(skulls);
+        heldHeads = List.copyOf(held);
         player = Optional.of(new Vec3(seen.x(), seen.y(), seen.z()));
         framed.sort(Comparator.comparingDouble(item -> item.block().distanceTo(player.orElseThrow())));
         items = List.copyOf(framed);

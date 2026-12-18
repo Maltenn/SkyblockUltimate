@@ -3837,6 +3837,52 @@ the anvil line, application hint and rarity. Check dropped and combined enchant 
 especially ultimate IDs whose names differ. Compare common drops against Bazaar
 and BIN-only prices. Check tint and level over `items.rarity_background` beside locks.
 
+## Thunder Sparks (#633, `fishing.thunder_sparks`)
+
+On Crimson Isle, each visible spark gets a translucent box. Nearby labels show age in
+seconds and distance. Both use depth testing, even near lava. Age uses the stand's
+client ticks or, for recordings without age, time since first sighting.
+
+SkyHanni's ThunderSparksHighlight.kt checks the main-hand skull on an armour stand.
+Its Skulls.json key THUNDER_SPARK supplies the observed skin hash
+`7b3328d3e9d710420322555b17239307f12270adf81bf63afc50faa04b5c06e1`.
+We check both main hand and helmet on unnamed stands and count each entity ID once.
+
+A disappearance counts as collected if you were within pickup range on the previous
+read. Otherwise it counts as missed. A nearby despawn or another player's pickup
+can inflate the estimate. Server changes clear live markers without counting losses.
+Totals survive swaps within Crimson Isle and reset when you leave or disable the feature.
+
+### Settings
+
+Under `fishing.thunder_sparks`, `enabled`, `labels` and the two-second arrival line
+(`alert`) default on. The optional ping (`sound`) defaults off. Set `label_range`
+to 4–48 blocks (default 16) and `pickup_range` to 1–6 (default 3).
+`color` defaults to ARGB `FFFFE36E`. Boxes use alpha 55 hex and labels are opaque.
+`textures` accepts additional comma-separated skin hashes and starts empty.
+
+### Values and triggers
+
+- `fishing.thunder_sparks_nearby`, `fishing.thunder_spark_nearest` (blocks to one
+  decimal) and `fishing.thunder_spark_oldest` (seconds) clear with the last spark.
+- `fishing.thunder_sparks_collected` and `fishing.thunder_sparks_missed` are session totals.
+- For five seconds after Thunder dies, `fishing.thunder_spark_candidate` shows the latest
+  unfamiliar skull hash within six blocks of its last position. It remains available
+  until the next Thunder death or reset. No hash is automatically learned or saved.
+- `fishing.thunder_sparks_appeared` fires once when the count rises from zero with
+  `count` and the nearest spark's floored `x`, `y`, `z`. Each inferred pickup fires
+  `fishing.thunder_spark_collected` with the new `total`.
+
+### Not verified yet
+
+Record the live hash and slot, stand size and invisibility, box height, spark lifetime
+and visibility below lava. Check for a pickup chat line that could confirm collection.
+No reference mod reads one.
+
+### Not done yet
+
+Stranded profiles and excluding sparks from any future Fire Freeze circles.
+
 ## Short catch lines (#578, `fishing.compact_catch`)
 
 On by default everywhere in SkyBlock. A catch reads `Caught Sea Leech` or `Caught 2× Water Hydra`.

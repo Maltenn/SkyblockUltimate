@@ -1428,6 +1428,18 @@
           "features": ["fish-junk-books"],
           "enable": ["fishing.junk_books"],
           "optional": true
+        },
+        {
+          "id": "thunder_sparks",
+          "title": "Thunder Sparks",
+          "where": "Crimson Isle lava, a Thunder fight",
+          "todo": ["Kill a Thunder (yours or a party member's)", "Look at the sparks it leaves",
+                   "Walk into two sparks, leave one alone", "Note fishing.thunder_spark_candidate"],
+          "judge": ["Every spark has a box and a label", "No box shows through blocks or deep lava",
+                    "Collected goes up only for sparks you touched", "Box sits on the spark, not beside it"],
+          "features": ["fish-thunder"],
+          "enable": ["fishing.thunder_sparks"],
+          "optional": true
         }
       ]
     },

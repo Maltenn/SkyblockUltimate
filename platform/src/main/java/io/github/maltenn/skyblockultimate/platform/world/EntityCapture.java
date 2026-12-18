@@ -33,6 +33,7 @@ import net.minecraft.world.entity.monster.Giant;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
@@ -57,6 +58,7 @@ public final class EntityCapture {
     private final Function<String, Optional<String>> resolver;
     private record HeadTexture(String value, Optional<String> hash) {}
     private final Map<Integer, HeadTexture> hashes = new HashMap<>();
+    private final Map<Integer, HeadTexture> heldHashes = new HashMap<>();
     private ClientLevel world;
     private boolean readHeads = true;
     private boolean readMaps = true;
@@ -136,6 +138,7 @@ public final class EntityCapture {
         try {
             ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
                 hashes.remove(entity.getId());
+                heldHashes.remove(entity.getId());
                 if (mobs.wanted() && level == Minecraft.getInstance().level
                         && deadBody(entity)) {
                     unloaded.add(death(entity));
@@ -152,30 +155,36 @@ public final class EntityCapture {
 
     private void captureHead(ArmorStand stand, List<Facts.SeenEntity> seen) {
         try {
-            var stack = stand.getItemBySlot(EquipmentSlot.HEAD);
-            if (!stack.is(Items.PLAYER_HEAD)) {
-                return;
-            }
-            var profile = stack.get(DataComponents.PROFILE);
-            if (profile == null) {
-                return;
-            }
-            String value = profile.partialProfile().properties().get("textures").stream()
-                    .findFirst().map(property -> property.value()).orElse("");
-            HeadTexture cached = hashes.get(stand.getId());
-            if (cached == null || !cached.value().equals(value)) {
-                cached = new HeadTexture(value, ItemCatalog.textureHash(value));
-                hashes.put(stand.getId(), cached);
-            }
-            cached.hash().ifPresent(texture -> seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.HEAD,
-                    resolver.apply(texture).orElse("texture:" + texture), stand.getX(), stand.getY(), stand.getZ(),
-                    stand.getBbWidth(), stand.getBbHeight(), texture, (long) stand.tickCount)));
+            captureSkull(stand, stand.getItemBySlot(EquipmentSlot.HEAD), Facts.SeenEntity.HEAD, hashes, seen);
+            captureSkull(stand, stand.getItemBySlot(EquipmentSlot.MAINHAND), Facts.SeenEntity.HELD_HEAD, heldHashes, seen);
         } catch (LinkageError | RuntimeException unavailable) {
             readHeads = false;
             hashes.clear();
+            heldHashes.clear();
             System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
-                    "Flare detection unavailable this session. Deployable timers still use visible tags.", unavailable);
+                    "Worn and held skull detection unavailable this session.", unavailable);
         }
+    }
+
+    private void captureSkull(ArmorStand stand, ItemStack stack, String kind,
+            Map<Integer, HeadTexture> cache, List<Facts.SeenEntity> seen) {
+        if (!stack.is(Items.PLAYER_HEAD)) {
+            return;
+        }
+        var profile = stack.get(DataComponents.PROFILE);
+        if (profile == null) {
+            return;
+        }
+        String value = profile.partialProfile().properties().get("textures").stream()
+                .findFirst().map(property -> property.value()).orElse("");
+        HeadTexture cached = cache.get(stand.getId());
+        if (cached == null || !cached.value().equals(value)) {
+            cached = new HeadTexture(value, ItemCatalog.textureHash(value));
+            cache.put(stand.getId(), cached);
+        }
+        cached.hash().ifPresent(texture -> seen.add(new Facts.SeenEntity(stand.getId(), kind,
+                resolver.apply(texture).orElse("texture:" + texture), stand.getX(), stand.getY(), stand.getZ(),
+                stand.getBbWidth(), stand.getBbHeight(), texture, (long) stand.tickCount)));
     }
 
     private void captureFrame(Entity entity, Set<String> watched, List<Facts.SeenEntity> seen) {
@@ -255,6 +264,7 @@ public final class EntityCapture {
         if (world != client.level) {
             world = client.level;
             hashes.clear();
+            heldHashes.clear();
             unloaded.clear();
             mobs.clear();
         }
