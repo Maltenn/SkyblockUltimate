@@ -38,6 +38,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) | Types of your target and the damage enchant for them | `combat.mob_types` (hidden by default) with `tags`, `names`, `keep_icon`, `colors`, `dungeons`, `values`, `range` |
 | [Ghosts](combat-fishing.md#ghosts-619-combatghosts) | Ghost kills, drops, coins, profit and XP per hour in The Mist | `combat.ghosts` with `kill_source`, `coins`, `coins_cap`, `sack_loot`, `alert_value`, `bag_alert` |
 | [Summons](combat-fishing.md#summons-632-combatsummons) | Health, warnings, death notices and soul labels | `combat.summons` with `hud`, `outline`, `warn_percent`, `valuable_health`, `valuable_names`, `warn_title`, `warn_sound`, `death_alert`, `range`, `soul_labels`, `soul_textures`, `soul_guess`, `compact_chat`, `short_tags` |
+| [Cocoons](combat-fishing.md#cocoons-combatcocoon) | Local warnings, mob names and measured hatch timers | `combat.cocoon` with `hud`, `labels`, `own_title`, `own_sound`, `slayer_title`, `slayer_sound`, `warn_names`, `others`, `guess`, `cocoon_textures`, `default_hatch` |
 | [Fire Freeze](combat-fishing.md#fire-freeze-516-combatfire_freeze) | Circle count, impact, freeze and cooldown timers, miss feedback and Professor cue | `combat.fire_freeze` with `show`, `ring`, `labels`, `hub_labels`, `delay_seconds`, `freeze_seconds`, `radius`, `height`, `cooldown_seconds`, `confirm_ms`, `again_seconds`, `again_alert`, `immune`, `professor`, `professor_seconds`, `professor_alert`, `title`, `sound` |
 | [Armor stacks and Ferocity](combat-fishing.md#armor-stacks-and-ferocity-629-combatstacks) | Set meter, next loss, peak, time at max and temporary Ferocity | `combat.stacks` with `stacks`, `ferocity`, `full_alert`, `dropping_alert`, `lost_alert`, `sound`, `warn_seconds` and `baseline_seconds` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
@@ -412,6 +413,10 @@ even when local alerts are off.
 for the last spawn. Rules receive `summons.low` (`name`, `percent`, `max_health`),
 `summons.died` (`name`, `max_health`, `valuable`), `summons.spawned` (`name`, `mana`)
 and `summons.gone` (`name`, `reason` of `despawned`, `recalled` or `lost`).
+
+[Cocoons](combat-fishing.md#cocoons-combatcocoon) publishes `cocoon.count`, `cocoon.last_name`,
+`cocoon.session`, `cocoon.hatch_seconds`, `cocoon.texture` and the six-second `cocoon.slayer`
+flag. Rules receive `cocoon.caught` (`name`), `cocoon.slayer` and `cocoon.hatched` (`name`, `seconds`).
 
 [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) publishes
 `fishing.barn_own`, `fishing.barn_nearby`, `fishing.barn_cap`, `fishing.barn_at_cap`,

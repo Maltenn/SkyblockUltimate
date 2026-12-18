@@ -2528,6 +2528,15 @@ No reference reader checks these lines.
 The spawn reader also accepts comma-separated mana. Check that extension and the
 synthetic tag examples in the Summons playtest, including levels and heart glyphs.
 
+## Cocoons
+
+| Key | Confidence | Source | Plain examples |
+| --- | --- | --- | --- |
+| `chat.combat.cocoon_caught` | OBSERVED | SkyHanni CocoonAPI.kt combat.cocoon.spawn, SBO DianaMobDetect.kt cocoonedMobRegex | `CAUGHT! You cocooned a Crypt Ghoul!`, `CAUGHT! You cocooned a Enderman!`, `CAUGHT! You cocooned an Enderman!` |
+| `chat.combat.cocoon_slayer` | OBSERVED | SkyHanni SlayerApi.kt cocooned.colorless, Skyblocker SlayerManager.java | `  YOU COCOONED YOUR SLAYER BOSS`, `YOU COCOONED YOUR SLAYER BOSS` |
+
+The larva head texture is unverified. It is learned or configured outside the text catalogue.
+
 ## Extra stats (#637)
 
 | Key or read | Confidence | Source and check |

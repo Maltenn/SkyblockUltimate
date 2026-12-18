@@ -1568,6 +1568,45 @@ the 1,500 ms window, the names and tags reported by `MobDied`, and whether area 
 several kills into one sidebar step. A step is consumed as soon as both sides arrive, so additional
 deaths arriving after that match can skew a sample.
 
+### Cocoons (`combat.cocoon`)
+
+Your catches and cocooned slayer bosses get a local title and bell. Nothing goes to party chat.
+Outside the Rift, labels above nearby stands show the mob and remaining time, then **hatching**
+if the stand stays longer. Walls hide labels. The card counts up to eight within 32 blocks,
+shows the nearest four and keeps your last catch for 20 seconds even without a stand read.
+
+For four seconds after either alert line, one new unknown head aged at most 20 ticks within
+two blocks of a mob can identify a cocoon. Two separate matches confirm its texture for other
+players. Learning stays in memory and resets on context changes. Your chat name takes priority
+over the nearest named mob seen in the past two seconds. Unknown contents display as **Mob**.
+
+After three samples the timer uses the median of the last 20 stand lifetimes in this context,
+limited to 2–15 seconds. Lifetimes outside 1–30 seconds are discarded. A disappearance counts
+as a hatch only when a same-name mob appears within three blocks within one second.
+
+#### Settings
+
+`hud`, `labels`, `own_title`, `own_sound`, `slayer_title`, `slayer_sound`, `others` and `guess`
+default on. `warn_names` filters own warnings by comma-separated, case-insensitive parts of
+names. Empty allows all. Paste confirmed textures into `cocoon_textures` separated by commas.
+`default_hatch` sets the initial estimate in tenths of a second (64 by default, 20–150).
+
+#### Values and triggers
+
+Read `cocoon.count`, `cocoon.last_name`, `cocoon.session` (own catches), `cocoon.hatch_seconds`,
+`cocoon.texture` (first learned candidate) and `cocoon.slayer` (true for six seconds).
+Rules receive `cocoon.caught` (`name`), `cocoon.slayer` and `cocoon.hatched` (`name`, `seconds`).
+
+#### Not verified yet
+
+Record the texture, worn versus held skull, tag visibility, real burst timing, slayer chat
+order and other players' stand ages. A nearby unrelated skull or mob can mislead detection.
+
+#### Not done yet
+
+Belt and reforge checks and a per-species editor remain open. Diana hatch links belong to
+`diana-share`.
+
 ### Rare sea creatures (`features/fishing`, feature `fishing.sea_creatures`)
 
 - A title and a bell for each rare catch line, including Double Hook. The 23 rare rows in

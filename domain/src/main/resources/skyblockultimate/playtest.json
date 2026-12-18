@@ -1224,6 +1224,27 @@
           "features": ["combat-summons"],
           "enable": ["combat.summons"],
           "optional": true
+        },
+        {
+          "id": "cocoon",
+          "title": "Cocoons",
+          "where": "A mob that you can cocoon, or a slayer",
+          "todo": [
+            "Cocoon a mob, watch the title and label",
+            "Cocoon your slayer boss",
+            "Ask a friend to cocoon one near you"
+          ],
+          "judge": [
+            "Chat line matches chat.combat.cocoon_caught",
+            "Slayer line matches chat.combat.cocoon_slayer",
+            "Label shows the right mob and a sane timer",
+            "Hatch seconds near the measured value",
+            "Note cocoon.texture from /sbu status or the widget",
+            "Others' cocoons show after the texture is learned"
+          ],
+          "features": ["combat-cocoon"],
+          "enable": ["combat.cocoon"],
+          "optional": true
         }
       ]
     },
