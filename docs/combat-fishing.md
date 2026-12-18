@@ -2195,6 +2195,55 @@ Hiding vanilla titles or other players needs separate platform hooks. This featu
 not check the player's movement, sneaking, jumps or punches, draw a floor marker, ship
 a sequence in the data repository or solve other Mirrorverse rooms.
 
+## Mirrorverse parkour (#561)
+
+In the Rift's Mirrorverse, follow the blue target and its numbered label through the Lava Maze,
+Upside Down Parkour and Tubulator. Lighter markers and lines show the next few platforms.
+The card shows the room, stop, falls, elapsed time and room best. Joining partway picks up
+near the closest stop. The two lava messages reset the guide to stop 1, and a return to
+the Tubulator start is inferred from position. A finish stays visible for five seconds.
+All markers respect walls. There are no beams, block scans, shortcut guesses or automated inputs.
+
+### Getting a route
+
+The bundled `data/world/mirrorverse_routes.csv` has no points until the playtest. No download
+is required. Fall once in either lava room to identify it. After the teleport, land on at
+least six platforms and move more than eight blocks horizontally away from all of them
+after five seconds without a reset. A fall discards the failed path. Only a shorter clean
+route can replace an existing one automatically. Walking continuously can also add points,
+so use manual recording if the exit is hard to detect.
+
+For the Tubulator or to replace any route deliberately, set `record` at the start, finish the
+room and switch back to `off` to save at least two landings. The shared `learned` setting holds
+up to 200 blocks per room across profiles and takes priority over bundled points.
+
+### Settings and rules
+
+Under `world.mirror_routes.`, `enabled`, `hud`, `line`, `learn` and `bundled` default on.
+`ahead` defaults to 3 (0–10), `radius` to 2 blocks (1–4), `color_target` to `FF5B8CFF` and
+`color_ahead` to `FF9AB8FF`. Choose `off` (default), `lava_maze`, `upside_down` or `tubulator` for `record`.
+
+- Live values under `world.mirror_` are `room`, `stop`, `stops`, `falls`, `seconds` and `source`
+  (`learned`, `bundled`, `recording` or `none`). History supplies `best_seconds` for this room
+  and `done_total` across rooms.
+- Triggers are `world.mirror_start` (room, source), `world.mirror_fall` (room, stop, falls),
+  `world.mirror_done` (room, seconds, falls, best) and `world.mirror_learned`
+  (room, stops, how — `run` or `record`).
+
+### Not verified yet
+
+Use `/sbu record` through all three rooms with one fall each. Check both failure lines for
+exact wording, colour and whether either room uses the other's line. Measure the teleport
+distance, check stable feet height on invisible platforms, slabs and carpets, watch for
+Tubulator failure or finish text and confirm the sidebar area throughout. Replay each
+recorded route to check marker alignment and resets.
+
+### Not done yet
+
+The manager will fill the CSV after the playtest. Other work outside this run includes
+hiding players (a render hook with unclear rules), levers, crafting, the Big Brain mirror
+puzzle, the skip-button hint, Gunther's race, Wizardman trials and data-repository overrides.
+
 ## World text checks (2026-12-17)
 
 The [pattern tables](game-state.md) identify the reference for each plain-text match.

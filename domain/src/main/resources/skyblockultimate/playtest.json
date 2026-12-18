@@ -1579,6 +1579,26 @@
           ],
           "features": ["rift-dance"],
           "enable": ["world.rift_dance"]
+        },
+        {
+          "id": "mirror",
+          "title": "Mirrorverse parkour",
+          "where": "Mirrorverse, Rift",
+          "optional": true,
+          "todo": [
+            "Set Mirrorverse record to lava_maze, finish, then set off",
+            "Do the same for the Upside Down Parkour and the Tubulator",
+            "Fall into the lava once in each room",
+            "Run each room again with the markers"
+          ],
+          "judge": [
+            "Markers sit on the platforms you stood on",
+            "A fall restarts the markers at stop 1",
+            "Card counts falls and time",
+            "Nothing shows through walls"
+          ],
+          "features": ["rift-mirror"],
+          "enable": ["world.mirror_routes"]
         }
       ]
     },

@@ -14,6 +14,7 @@ class WorldPatternExamplesTest {
         return Stream.of(
                 CoordSharePatterns.ALL.stream(),
                 io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns.ALL.stream(),
+                MirrorPatterns.ALL.stream(),
                 BurrowPatterns.ALL.stream(), ChatCoordPatterns.ALL.stream(), CruxPatterns.ALL.stream(),
                 EnigmaPatterns.ALL.stream(), InfoPatterns.ALL.stream(), MotesPatterns.ALL.stream(),
                 RarePatterns.ALL.stream(), RiftGuidePatterns.ALL.stream(), WarpPatterns.ALL.stream(),

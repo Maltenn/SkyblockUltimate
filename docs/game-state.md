@@ -1434,6 +1434,13 @@ requires registration in the domain catalogue.
 | `title.rift.dance_start` | unverified | no reference · `It's happening!` |
 | `title.rift.dance_cheer` | unverified | no reference · `Keep it up!` |
 
+## Mirrorverse parkour (#561)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.rift.lava_maze_fail` | observed | SkyHanni RiftLavaMazeParkour.kt · `EEK! THE LAVA OOFED YOU!` |
+| `chat.rift.upside_down_fail` | observed | SkyHanni RiftUpsideDownParkour.kt, Fandom · `OH NO! THE LAVA OOFED YOU BACK TO THE START!` |
+
 ## Island Beacon (#408)
 
 The feature matches these keys locally. Live data overrides would require domain catalogue registration.
