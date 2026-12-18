@@ -804,6 +804,22 @@
           "optional": true
         },
         {
+          "id": "server_history",
+          "title": "Servers you were on before",
+          "where": "Hub, then any public island",
+          "todo": ["Note the server id in the sidebar",
+                   "Warp to another island, wait 20 s, then /hub",
+                   "Use the Hub Selector to switch hubs and come back",
+                   "Restart the game and join the same hub again"],
+          "judge": ["Back on the same id: one line with the right time",
+                    "A new id gives no line",
+                    "No line on Private Island or Garden",
+                    "Looks restarted shows only after a server restart"],
+          "features": ["qol-server-history"],
+          "enable": ["everyday.server_history"],
+          "optional": true
+        },
+        {
           "id": "evolving",
           "title": "Evolving and stacking",
           "where": "Anywhere with an evolving item and a stacking tool",

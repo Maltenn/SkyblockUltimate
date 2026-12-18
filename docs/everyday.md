@@ -1881,3 +1881,40 @@ with Respiration in Moonglade Marsh and Torrhus Canyon.
 ### Not in this run
 
 Vanilla row placement, Respiration-aware air timing and Rift-specific Speed caps.
+
+## Recent servers (`everyday.server_history`)
+
+When you return to a public SkyBlock server, a four-second line shows how long ago you left
+and which visit this is. If world ticks went backwards or jumped implausibly far ahead,
+the line says “looks restarted” instead. Missing readings never suppress a return.
+An island and a case-sensitive sidebar ID identify a slot. The world in that slot can change.
+
+The feature waits for a matching sidebar and two seconds without an island or ID change.
+It skips Private Island, Garden, dungeons, Kuudra and Glacite Mineshafts. It remembers up to
+200 servers for 24 hours in the profile’s local tracker file (`servers` label). Profiles share
+session history. Saving waits for a profile ID, then merges by latest departure and highest count.
+A profile arriving within 15 seconds of settling can still produce one return notice.
+
+Under `everyday.server_history`, choose `notice` (default `line`, also `chat` or `off`) and
+optional `sound` (off). Returns within `within_minutes` (120, range 1–1440) qualify.
+Gaps shorter than `min_away_seconds` (10, range 0–600) silently continue the visit.
+Add **Recent servers** in the HUD editor for time here and `card_rows` earlier servers
+(5, range 1–10). Expand for stay lengths. Turn off `show_id` to hide IDs on the card
+and in notices. The original sidebar remains visible.
+
+During a settled visit, rules can read `server.state` (`new`, `back` or `restarted` over the
+full 24 hours), `server.visits`, `server.here_minutes` and, when known, `server.away_seconds`
+and `server.last_stay_seconds`. `server.joined` carries island, state, visits and away_seconds
+(-1 if unknown). `server.returned` carries island, visits, away_seconds, last_stay_seconds
+and a restarted flag, even with notices off. Neither includes a server ID.
+
+### Not verified yet
+
+Record the order and delay of location and sidebar updates on warps, islands that hide the
+date line, ID reuse timing and profile arrival relative to the two-second wait. Check whether
+world ticks belong to one lobby, keep running while away and drop after a restart.
+
+### Not in this run
+
+No warps, hopping, fresh-lobby search, ID sharing, command or clear button, lobby age or day,
+stranger alerts, sidebar scrambling, per-server player lists or history on personal islands.
