@@ -2,6 +2,8 @@
 
 > Sources: community Fandom wiki (hypixel-skyblock.fandom.com), full-text snapshot 2026-12-14. Main pages: Damage Calculation, Defense, Effective Health, True Defense, Ability Damage, Ferocity, Crit Damage, Crit Chance, Health, Health Regen, Mana, Combat Mechanics, Combat, Slayer, Maddox the Slayer (+ /UI, Rift version, Batphone), RNG Meter (+ /UI/Slayer, /UI/Zombie Slayer), Revenant Horror, Tarantula Broodfather, Sven Packmaster, Voidgloom Seraph, Inferno Demonlord, Riftstalker Bloodfiend, Zombie/Spider/Wolf/Enderman/Blaze/Vampire Slayer, Minibosses, Bestiary (+ /UI), Mobs, Mob Modifiers, Spider's Den, Broodmother, Arachne, Ender Dragon, Dragon's Nest, Zealot, Zealot Bruiser, Summoning Eye, End Stone Protector.
 
+> **Out of date in places (organizer, 2026-12-18):** this file is a Fandom snapshot from before 0.27.2 and 0.28 for slayer numbers. Current spawn XP, boss HP, Sven's 0.28 rework and Tier V, and the change history are in [guides/slayers.md](guides/slayers.md); it wins where the two differ.
+
 ## Overview
 
 Combat is the "kill mobs for loot and Combat XP" half of SkyBlock. Around it sit four systems a mod can read:
@@ -11,7 +13,7 @@ Combat is the "kill mobs for loot and Combat XP" half of SkyBlock. Around it sit
 - **Slayers**: the main repeatable boss system. The player buys a quest from Maddox, kills a mob type until a Combat XP bar fills, a boss spawns where the last mob died, the player kills it before a timer runs out. Six lines: Zombie (Revenant Horror), Spider (Tarantula Broodfather), Wolf (Sven Packmaster), Enderman (Voidgloom Seraph), Blaze (Inferno Demonlord), Vampire (Riftstalker Bloodfiend, Rift only).
 - **The End and Spider's Den bosses** outside Slayer: Ender Dragons (summoned with Summoning Eyes), End Stone Protector, Zealots (Eye farming), Broodmother, Arachne.
 
-State after the 2025-2026 updates worth knowing: Maddox moved to a new spot under the redesigned Hub Tavern (2026-01-30); Slayer RNG meters use a per-drop Slayer XP target; Awakened/Ender Slayer 7 style items were pulled from some meters (2025-07-31 changelog: "Smite 7 and Ender Slayer 7 removed from the RNG Meter, replaced by their endcap items"); the max Bestiary tier is now 412.8 (Aug 2026); Tarantula and Revenant have Tier V, Voidgloom/Sven/Inferno still top out at Tier IV (the Slayer page says Tier V for Sven and Voidgloom is only "planned").
+State after the 2025-2026 updates worth knowing: Maddox moved to a new spot under the redesigned Hub Tavern (2026-01-30); Slayer RNG meters use a per-drop Slayer XP target; Awakened/Ender Slayer 7 style items were pulled from some meters (2025-07-31 changelog: "Smite 7 and Ender Slayer 7 removed from the RNG Meter, replaced by their endcap items"); the max Bestiary tier is now 412.8 (Aug 2026); Tarantula and Revenant have Tier V; Sven got Tier V (Packmaster Soul) in 0.28 (2026-12-08); Voidgloom and Inferno still top out at Tier IV.
 
 ## Mechanics
 
@@ -143,11 +145,13 @@ The Maddox menu tooltips: "Slay Revenant Horror II!", "Slay Tarantula Broodfathe
 
 | Boss | I | II | III | IV | V |
 | --- | --- | --- | --- | --- | --- |
-| Revenant | 150 | 1,440 | 2,400 | 4,800 | 6,000 |
-| Tarantula | 250 | 650 | 1,500 | 3,000 | 6,000 |
-| Sven | 250 | 650 | 1,500 | 3,000 | n/a |
+| Revenant | 100 | 1,000 | 2,500 | 5,000 | 10,000 |
+| Tarantula | 250 | 650 | 1,500 | 3,000 | 10,000 |
+| Sven | 750 | 2,000 | 5,000 | 10,000 | 20,000 |
 | Voidgloom | 2,750 | 6,600 | 11,000 | 22,000 | n/a |
-| Inferno | 6,000 | 14,400 | 18,000 | 36,000 | n/a |
+| Inferno | 6,000 | 10,000 | 14,000 | 28,000 | n/a |
+
+(Table updated 2026-12-18 to the values after 0.27.2 and 0.28, from guides/slayers.md. Before: Revenant 150 / 1,440 / 2,400 / 4,800 / 6,000, Tarantula V 6,000, Sven 250 / 650 / 1,500 / 3,000, Inferno II-IV 14,400 / 18,000 / 36,000.)
 
 A mob gives at most 75% of the Combat XP needed (anti slayer-trading patch). Miniboss share of bar (Minibosses page): Sycophant 12.5%, Champion 12.5%, Deformed 25%, Atoned Champion 15%, Atoned Revenant 26.7%; Vermin 30%, Beast 30%, Mutant 50%; Pack Enforcer 10%, Follower 8.3%, Alpha 16.7%; Devotee 7.3%, Radical 6.8%, Maniac 22.7%.
 
@@ -175,7 +179,7 @@ A mob gives at most 75% of the Combat XP needed (anti slayer-trading patch). Min
 | Blaze | +3 HP | +1 Str | +4 HP | +1 True Defense | +5 HP | +2 Str | +6 HP | +2 True Defense, +20% pet XP feeding Wisps Gabagool, Gabagoey mixin | +7 HP, Inferno Fuel Block 10 bits cheaper |
 | Vampire | +20 Rift Time | +30 | +45 | +60 | +80 | | | | |
 
-Every level also gives SkyBlock XP (15, 25, 35, 50, 75, 100, 125, 150, 150). Level 6 on Zombie/Spider/Wolf: Auto-Slayer plus +3 token on minibosses. Level 7: 4% cheaper quests. Level 8: a unique perk and a Bartender mixin (God Potion add-on; Vampire has no mixin). Enderman has a level 9 perk. Combat Wisdom: first kill of Tier I, II, III of any line +1 each, Tier IV and V +2 each; max +34 (after the 2026 additions; older sources said +30). Bits per boss kill by tier: 2 / 5 / 8 / 12 / 15.
+Every level also gives SkyBlock XP (15, 25, 35, 50, 75, 100, 125, 150, 150). Level 6 on Zombie/Spider/Wolf: Auto-Slayer plus +3 token on minibosses. Level 7: 4% cheaper quests. Level 8: a unique perk and a Bartender mixin (God Potion add-on; Vampire has no mixin). Enderman has a level 9 perk. Combat Wisdom: first kill of Tier I, II, III of any line +1 each, Tier IV and V +2 each; max +34 per this snapshot (older sources said +30; the Minecraft Wiki Slayer page says +38 after Sven Tier V, see guides/slayers.md). Bits per boss kill by tier: 2 / 5 / 8 / 12 / 15.
 
 **RNG Meter ("Slayer RNG Meters", Maddox menu item "RNG Meter").** Unlocked per line after a Tier III kill. Slayer XP from Tier III, IV, V kills fills the meter (Pity attribute gives up to 1.1x). Select one drop per line.
 
@@ -212,6 +216,8 @@ Immune to Aspect of the Dragons and Ice Spray abilities; Tier V is immune to abi
 | II | 100 | 40,000 | 80 | 10 | True Damage |
 | III | 430 | 750,000 | 180 | 50 | Call the pups |
 | IV | 700 | 2M | 440 | 200 | Call the pups |
+
+Pre-0.28 numbers. Since 0.28 (2026-12-08): HP 10k / 500k / 2.5M / 10M, damage 200 / 400 / 800 / 1,200 (patch notes), plus Tier V Packmaster Soul (60M HP); see guides/slayers.md.
 
 At 50% HP (Tier III/IV) the Packmaster slows, stops regenerating, is protected, shows "Calling the pups!" then "Protected" over its head, and spawns 1 pup per second for 5 seconds (each has 10% of the boss max HP). Killing all pups resumes normal behaviour. Pups drown in water (the pond by the Mountain near the Ruins is the standard farm spot; grind wolves in Howling Cave and bring one with a Lead). Immune to all ability damage and ranged damage. Timer 4 minutes (3 min before 2019-10-17). Letting it hit you every 15 seconds prevents regeneration. Minibosses: Pack Enforcer (T3, 45,000 HP, 100-150 XP), Sven Follower (T4, 120-125k, 250), Sven Alpha (T4, 480k, 500). Drops: Wolf Tooth guaranteed (1-3, 9-18, 30-50, 50-64); Hamster Wheel (about 16%, T2+); Spirit Rune I (L2, 0.7 / 2.7 / 6.4%); Critical VI book (L4, 0.4-0.8%); Furball (L4, 0.8-1.6%); Red Claw Egg (L5, 0.04-0.12%); Couture Rune I (L6, T4 0.24%); Grizzly Salmon and Overflux Capacitor (L7, T4 0.06% / 0.04%); Celeste Dye (0.0000067% to 0.0001%).
 
