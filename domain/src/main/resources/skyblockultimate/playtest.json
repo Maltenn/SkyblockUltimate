@@ -409,6 +409,22 @@
           ]
         },
         {
+          "id": "chat_history",
+          "title": "Chat kept across restarts",
+          "where": "Hub",
+          "todo": ["Check Chat history is on in /sbu settings",
+                   "Chat a little, get a /msg from a friend if you can",
+                   "Scroll up past 100 lines",
+                   "Quit the game, start it and join Hypixel again"],
+          "judge": ["Scrolling goes past 100 lines",
+                    "Earlier chat line, then old messages with colours and hovers",
+                    "Private messages were not restored",
+                    "No alert or rule fired twice on join"],
+          "features": ["chat-history"],
+          "enable": [],
+          "optional": true
+        },
+        {
           "id": "party",
           "title": "Party roster",
           "where": "Hub, with one or two friends",

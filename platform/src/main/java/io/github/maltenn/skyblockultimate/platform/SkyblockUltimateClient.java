@@ -67,6 +67,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.NetworkCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.NetworkHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
@@ -210,6 +211,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ChatStyle.setCatalog(session.patterns());
         ChatStyle.setContext(session::context);
         ChatCopy.watchHook();
+        ChatHistory.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io, session.patterns(), session.values());
         StatBars.setSource(session.patterns(), session::context);
         dialogue.setCatalog(session.patterns());
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
@@ -408,6 +410,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         // One call for chat and the game-state readers (sidebar, tab list, menus, profile).
         var rejected = session.setPatternOverrides(directives.patternOverrides(), directives::isPatternKilled);
         ChatStyle.patternsChanged();
+        ChatHistory.patternsChanged();
         rejected.forEach((key, reason) -> LOG.warn("Skyblock Ultimate: pattern override {} rejected: {}", key, reason));
         directives.notices().forEach(n -> LOG.info("Skyblock Ultimate notice ({}): {}: {}", n.severity(), n.title(), n.text()));
         notices.update(directives.notices());

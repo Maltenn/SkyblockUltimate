@@ -51,6 +51,12 @@ final class SbuCommands {
     static LiteralArgumentBuilder<FabricClientCommandSource> build(SkyblockUltimateClient mod) {
         return ClientCommands.literal("sbu")
                 .then(ClientCommands.literal("status").executes(ctx -> status(ctx, mod)))
+                .then(ClientCommands.literal("chat").then(ClientCommands.literal("history")
+                        .executes(ctx -> io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
+                                false, text -> reply(ctx, text)))
+                        .then(ClientCommands.literal("clear").executes(ctx ->
+                                io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
+                                        true, text -> reply(ctx, text))))))
                 .then(ClientCommands.literal("wiki").executes(ctx -> {
                     var held = mod.itemHooks().bridge().read(ctx.getSource().getPlayer().getMainHandItem());
                     if (held.isEmpty()) {

@@ -11,6 +11,7 @@ Verdicts: **ahead** (we already do something none of them do, or do it clearly b
 
 | Topic | Verdict | Why | To get ahead |
 | --- | --- | --- | --- |
+| Chat · Chat history (#604) | **ahead** (live check pending) | SkyHanni's 5,000 lines are a debug log. Neither it, Skyblocker nor SBO extends or saves player chat. Skysoft lists a limit and persistence. We preserve styled components, clicks and hovers per account and server, skip recognized DMs by default, cap size, age and file count, and apply tabs and folds without replaying alerts or restoring twice on transfers. Includes a clear command, values, a trigger and fallback to vanilla limits. | No search or per-line timestamps (separate `chat-timestamps` row). Skysoft's exact behavior is unchecked without local source. Full relayout on merged repeats limits us to 900 messages. |
 | Settings screen | level | `/sbu settings`: every switch and setting in one searchable list, changes apply at once, colour swatches (2026-12-14). Theirs have descriptions per option | Descriptions, a live preview of each widget beside its settings, per-island overrides |
 | Checked in the real game | **behind** | Theirs run on the live server daily; our milestones 2 to 6 are tested on replays and wiki text only | Recordings (#48, #60, #103, #113), then replay tests from them |
 | Customization | **ahead** | Any value can become a widget, rules turn any trigger into an alert, layouts per island with share strings; theirs are fixed widgets with options | Keep every new feature publishing values and triggers |

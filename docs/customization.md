@@ -46,6 +46,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | Alerts | Big text for alerts and rules | |
 | Alert line (`sbu.alert.line`) | Short message above the action bar with a repeat count | |
 | Toasts (`sbu.alert.toast`) | Up to three cards, newest first | |
+| [Chat history](everyday.md#chat-history-604-chathistory) | Scrollback and local restore | `chat.history.enabled`, `chat.history.limit`, `chat.history.save` |
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
@@ -223,6 +224,10 @@ publishes `items.equipment_necklace`, `items.equipment_cloak`, `items.equipment_
 `items.equipment_gloves` (name or `Empty`, absent while unknown) and `items.equipment_known`
 (0–4) for the current context. Rules receive `items.equipment_changed` with `slot`, `from`,
 `to`, `item_id`, `source` and `context` when a known slot changes.
+
+Use `chat.history_limit` for the effective message cap and `chat.history_restored` for the count
+at the last restore (absent until then). Both are whole numbers. The `chat.history_restored`
+trigger sends `count` and `age_minutes` for the newest message once per nonempty restore.
 
 Use `chat_channel.current` (`all`, `party`, `guild`, `officer`, `coop`, `private` or `unknown`),
 `chat_channel.label`, `chat_channel.confirmed` and `chat_channel.risky` in rules and widgets.

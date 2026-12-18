@@ -474,6 +474,36 @@ separator characters and Windows/macOS modifier delivery, especially layouts whe
 The optional hook logs once if the first chat screen closes without an observed right click.
 If hit testing fails, the client logs it once and leaves the click alone.
 
+## Chat history (#604, `chat.history`)
+
+Open chat and scroll past the **Earlier chat** divider to see the previous session. The client
+keeps colours, formatting, click actions and hovers. Tabs and folds still apply. Restoring lines
+doesn't replay chat alerts. This works on all servers and in singleplayer.
+
+Under `chat.history.`, `enabled`, `save` and `divider` default on. The live `limit` defaults to
+900 messages (100–900). The newest `saved` messages (300 by default, 0–5,000 up to the live
+limit) are saved on disconnect, shutdown and every 30 seconds when chat changes. Set `keep_days`
+to 0 for no expiry or 1–30 days (default 7). Leave `save_private` off to exclude recognized
+From and To messages. Minecraft already writes chat lines to `logs/latest.log`. This feature
+keeps a separate local copy with interactive formatting and sends nothing to the server.
+
+Files live in `config/skyblockultimate/chat-history/`, one per Minecraft account and server
+with a backup. Hypixel aliases share a file. Singleplayer worlds share one and Realms share
+another. Each file is capped at 2 MiB across at most 16 scopes. Components over 32 KiB or
+unreadable after an update display as plain text.
+
+`/sbu chat history` shows the limit, saved count, bytes and hook health. Add `clear` to erase
+the current file and backup without clearing live chat. A missing limit hook leaves vanilla's
+100 messages. If the chat view is unavailable, persistence stops. Check diagnostics for Chat history.
+Widgets can read `chat.history_limit` and `chat.history_restored`. The `chat.history_restored`
+trigger reports `count` and the newest line's `age_minutes` once per restored block.
+
+**Not verified yet**
+
+- Ranked Hypixel DMs including `[YOUTUBE]` in both directions on 26.x.
+- One restore across join, limbo, lobby switches, warps and configuration transfers.
+- Item hovers after a full restart and no flash on the unfocused HUD.
+
 ## Command autocomplete (#325)
 
 On SkyBlock, type a command and a space, then use vanilla chat suggestions and Tab to fill the
