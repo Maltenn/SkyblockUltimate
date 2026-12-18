@@ -62,7 +62,7 @@ class EverydayPatternsTest {
         for (var owner : List.of(
                 NavPatterns.class, AuctionPatterns.class, SackPatterns.class, AuctionBid.class, BeaconPatterns.class, BitsPatterns.class,
                 BridgePatterns.class, CalcSigns.class, ChatAlerts.class, ChatChannelPatterns.class, PartyPatterns.class,
-                CooldownPatterns.class, EffectPatterns.class, ElectionReadings.class,
+                CompactPatterns.class, CooldownPatterns.class, EffectPatterns.class, ElectionReadings.class,
                 FilterPatterns.class, GriffinPatterns.class, JerryPatterns.class,
                 LevelBarPatterns.class, MagicalPowerPatterns.class, PromptPatterns.class,
                 QuiverPatterns.class, TowerPatterns.class, WeatherPatterns.class,

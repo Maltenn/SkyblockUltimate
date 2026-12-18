@@ -1,0 +1,91 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
+import java.util.Map;
+
+/** Display only. Originals still reach features and rules. Hidden bestiary text is always given back. */
+@RegisterFeature(id = "everyday.chat_compact")
+public final class ChatCompact implements Feature {
+    private static final String PREFIX = "everyday.chat_compact.";
+    static final Setting<Boolean> ENABLED = Setting.toggle(PREFIX + "enabled", true);
+    static final Setting<Boolean> POTIONS = Setting.toggle(PREFIX + "potions", true);
+    static final Setting<Boolean> POTION_BY = Setting.toggle(PREFIX + "potion_by", true);
+    static final Setting<Boolean> BESTIARY = Setting.toggle(PREFIX + "bestiary", true);
+    static final Setting<Boolean> COINS = Setting.toggle(PREFIX + "coins", false);
+    static final Setting<Long> COINS_MIN = Setting.wholeNumber(PREFIX + "coins_min", 10000, 1000, 1000000000);
+    static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
+    static final ValueKey<Long> COMPACTED = ValueKey.of("chat_compact.compacted", Long.class);
+    static final ValueKey<String> LAST_KIND = ValueKey.of("chat_compact.last_kind", String.class);
+    static final Id TIER = Id.of("chat_compact.bestiary");
+
+    private long total;
+    private String last;
+    private boolean dirty;
+
+    private void count(String kind) {
+        total++;
+        last = kind;
+        dirty = true;
+    }
+
+    @Override
+    public void activate(FeatureContext context) {
+        var settings = context.service(Settings.class);
+        settings.get(POTIONS);
+        settings.get(POTION_BY);
+        settings.get(BESTIARY);
+        settings.get(COINS);
+        settings.get(COINS_MIN);
+        settings.get(HOVER);
+        var game = context.service(SkyblockState.class);
+        var lines = new CompactLines(pattern -> {
+            try {
+                return game.compiled(pattern);
+            } catch (IllegalArgumentException missing) {
+                return pattern.compiled();
+            }
+        });
+        var values = context.service(Values.class);
+        var compacted = context.own(values.publish(COMPACTED));
+        var kind = context.own(values.publish(LAST_KIND));
+        context.scheduler().every(20, () -> {
+            if (!dirty) return;
+            dirty = false;
+            compacted.set(total);
+            kind.set(last);
+        });
+        var triggers = context.service(Triggers.class);
+        var block = new BestiaryBlock(context.service(InstantSource.class), context.service(Alerts.class), lines, summary -> {
+            count("bestiary");
+            triggers.fire(TIER, Map.of("line", summary.line(), "from", summary.from(),
+                    "to", summary.to(), "closed_by", summary.closedBy()));
+        });
+        var filter = new ChatCompactFilter(lines, settings, block, this::count);
+        context.own(context.service(ChatFilter.class).add(context.featureId(), filter));
+        context.scheduler().every(2, filter::expire);
+        context.own(settings.onChange(ENABLED, ignored -> filter.clear()));
+        context.own(settings.onChange(BESTIARY, ignored -> filter.clear()));
+        context.own(settings.onChange(HOVER, ignored -> filter.clear()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> filter.clear()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> filter.clear()));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> filter.clear()));
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), CompactPatterns.BESTIARY_TITLE, m -> filter.recordedTitle()));
+        context.own(chat.on(context.featureId(), CompactPatterns.BESTIARY_BORDER, m -> filter.recordedBorder(m.text())));
+        context.own(filter::clear);
+    }
+}

@@ -201,6 +201,7 @@ At Maxwell in the Hub, Accessories Breakdown gives the total, the selected slot 
 and the Stats Tuning button gives the point counts. Open Stats Tuning for the split by stat.
 The card remembers each profile separately. It stays hidden until it knows MP. A missing line
 keeps the last reading. A Redstone lock means zero. Dungeon MP is ignored.
+The per-stat bonus and tuning templates are in [Tuning overview](prices.md#tuning-overview-587-itemstuning).
 
 The card shows the power's stat multiplier and the gap to the next point (one per 10 MP).
 A warning puts unused points first. A `~` on that count means an estimate from MP minus the
@@ -859,6 +860,68 @@ Showing ×N on an earlier, non-adjacent line or in vanilla chat needs a chat
 history API. The proposed follow-up is **Chat: counted merge for non-adjacent repeats**.
 [Skysoft](mods/Skysoft.md) documents counted repeats and blank removal. Its source
 was unavailable, so its timing and matching rules are unknown.
+
+## Compact chat (#594, `everyday.chat_compact`)
+
+On every SkyBlock island, Compact chat shortens three kinds of messages. Hover for
+the original text. Features and rules still receive the original lines in order.
+
+| Kind | Before | After |
+| --- | --- | --- |
+| Potion | BUFF! You were splashed by [MVP+] Alex with Agility IV! Press TAB or type /effects to view your active effects! | Potion Agility IV by Alex |
+| Bestiary | BESTIARY, Zombie, rewards, Milestone 13➡14, closing border | Bestiary Zombie · Milestone 13➡14 |
+| Coins | You sold Cicada Symphony Vinyl x1 for 650,000 Coins! | You sold Cicada Symphony Vinyl x1 for 650k Coins! |
+
+Drinks and self splashes work too. A duration in the message appears as `· 3m`.
+The potion hover points to `/effects` for exact times. Coins cover auction purchases,
+NPC sales, allowances, Bazaar Sell Offer setup and Sirius's winning bid announcement.
+
+The opening border stays because the display API cannot remove a line already shown.
+The closing border becomes the summary. Hover for the title and body, including
+blank lines and rewards after the milestone. After 15 body lines the next ordinary
+line passes through. The summary goes to local chat once if the block reaches that
+limit, a player message arrives or two seconds pass after the title. Changing
+island, profile or server or switching off also releases it. A title alone comes
+back as a title.
+
+The first filter to hide or replace a line wins. Normally Compact chat registers
+before Chat filter and Chat repeats. Unmatched lines continue down the chain.
+If Chat filter runs first and hides separators with `blank_lines`, the original
+closing border still releases the summary through raw chat dispatch.
+
+### Settings
+
+Search `/sbu settings chat` for `everyday.chat_compact`. The switches `enabled`,
+`potions`, `potion_by` (show the splasher), `bestiary` and `hover` start on.
+Turning off hover removes access to the original details on compact lines.
+`coins` starts off because replacing an amount restyles the whole line and loses
+the game's colours. `coins_min` defaults to 10,000 and accepts 1,000 to 1,000,000,000.
+
+### Values and triggers
+
+`chat_compact.compacted` counts replacements this session, once per block.
+`chat_compact.last_kind` holds `potion`, `bestiary` or `coins`. Changes publish every
+20 ticks. The `chat_compact.bestiary` trigger gives the first nonblank body `line`,
+`from` and `to` (both -1 without a milestone), and `closed_by` (`border`, `timeout`,
+`other_filter` or `limit`, including interruptions and context resets).
+
+### Not verified yet
+
+Use `/sbu record` during the Hub `chat_compact` step. Capture these cases.
+
+- A tier and a milestone with every line in order. Check the family, rewards,
+  blank lines including any before the opening border, ➡ versus ➜, and whether
+  the closing border has 64 ▬ characters. Check that player chat interrupts safely.
+- A skill level-up just before or after the block, since it shares the border.
+- A drink, self splash, splash from a ranked player and Poisoned Candy.
+- An NPC sale, allowance, both Bazaar setup kinds, auction sale and Dark Auction win.
+
+### Not done yet
+
+Removing the opening border, preserving original styling in place and clickable
+commands need platform support. This feature has no HUD card. Jacob claims,
+experiment rewards, stash messages, other coin lines and other currencies (bits,
+copper, motes and gems) are outside its scope. Bits gains belong to `everyday.bits`.
 
 ## Guild bridge (#553, `everyday.chat_bridge`)
 

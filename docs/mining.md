@@ -825,6 +825,34 @@ prices, chat hiding or rewriting, or waypoint. A craft link needs a craft
 helper first. The inventory snapshot has no per-item sack totals. Puzzler
 is separate. This feature is display only.
 
+## Worms and Scatha
+
+`mining.scatha` (#593, SAFE, on by default) runs only in the Crystal Hollows. The approaching
+sound message starts the countdown. For three seconds the nearest new visible Worm or Scatha
+can replace the generic mining title. Only Scatha adds a sound. The panel counts identified
+spawns in this session. Kills require a recent hit and are counted separately.
+
+Under `mining.scatha.`, `enabled`, `type_alert`, `count_kills` and `pet_title` default on.
+`ready_alert` defaults off. Set `range` to 4–32 blocks (default 12) and `cooldown_seconds`
+to 10–120 (default 30). With both type alerts and kill counting off, this feature releases
+its mob subscription. Changing server, island or profile clears pending alerts and last readings.
+Streaks and lifetime counts belong to the profile.
+
+All values and triggers below use the `mining.` prefix.
+
+- Values include `worm_cooldown` (seconds, absent until a spawn), `worm_last`, `worms_session`,
+  `scathas_session`, `scathas_total`, `worms_since_scatha`, `scathas_since_pet`,
+  `scatha_pets_total` and `scatha_last_pet` (lowercase rarity).
+- Triggers are `worm_spawned(kind)` (initially unknown), `worm_type(kind, streak)`,
+  `worm_killed(kind)`, `worm_ready()` and `scatha_pet(rarity, magic_find, scathas_before)`.
+  Missing Magic Find gives -1. An unresolved type or rarity gives `unknown`.
+
+The spawn message (`chat.mining.worm`, SBO PartyEventHints.kt) and pet message
+(`chat.mining.pet_drop`, SkyHanni RareDropMessages.kt) are OBSERVED. A Scatha drop resets
+the pet streak immediately. The next Scatha pet item within five seconds supplies the rarity
+word, otherwise the title reads “Scatha Pet!”. Record `mob.mining.worm` (UNVERIFIED, no
+reference), body association, cooldown timing and inventory keys including a full inventory.
+
 ## Against the other mods
 
 - Fetchur forecasts before the conversation, learns corrections and shows the

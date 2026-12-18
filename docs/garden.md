@@ -4,7 +4,7 @@ Built 2026-12-14 from the Garden's tab-list widgets. Their wording was checked a
 2026-12-14 (`testkit/src/test/resources/recordings/live/`), and `GardenTest` replays it. Display and
 alerts only, as Hypixel allows.
 
-## For players (`features/garden`, only in the Garden)
+## For players (`features/garden`, Garden HUD and SkyBlock alerts)
 
 One HUD card, **Garden** (`garden.hud`, move it with `/sbu hud`), with no title and a line per part. On the HUD it shows two
 lines by default, led by `Pests 4` (amber, only while any are alive), the crop rate (`Wheat 77k/h`),
@@ -22,6 +22,7 @@ default, Bazaar sell order, NPC; a crop not on the Bazaar falls back to NPC). Cl
 | --- | --- | --- |
 | `garden.farming` | `Wheat 77k/h  Profit/h 462k` while you farm (from the held tool's crop counter over the last 30 s; profit at the chosen price source; gone 20 s after you stop) | none |
 | `garden.tool` | Crop icon and suggested tool after pests, or `Tool  Wrong crop` for a stalled counter | Title and ping, optional chat and generic tool hints |
+| `garden.greenhouse` | `Greenhouse Ready` / `Greenhouse 1h 40m` | Title and ping when a stage is ready (`garden.greenhouse.ready_alert`) |
 | `garden.sprays` | Current plot, repellent, spray recommendation, active plots in expiry order | Lead warnings, expiry title and ping, one return summary |
 | `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
 | `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
@@ -495,6 +496,33 @@ Record ordinary and charmed offers with and without enough materials. Check the 
 head and title against the tab names, Accept label, section headings, quantities, bonus
 and rare reward lines, Brass suffix, missing markers and footer. Tests use synthetic lore.
 
+## Greenhouse (#596, `garden.greenhouse`)
+
+Use the Plant Diagnostics Tool on a crop. The Garden card shows the latest Next Stage
+countdown in details, then **Greenhouse Ready** near the top. This is a stage change.
+Check the Crop Diagnostics beacon for harvest readiness. Green means Harvestable,
+amber means drops or rewards only, and red means neither. The water bucket turns
+green for enough water or no water required. Amber means neither line was found,
+so low water is an unverified inference. Nothing is clicked or sent.
+
+The feature defaults on. Under `garden.greenhouse`, `highlight_harvest` and
+`highlight_water` control the marks. `ready_alert` gives a title and ping anywhere
+on SkyBlock, plus chat outside the Garden. All three default on. Each profile keeps
+one deadline from its latest reading, including across restarts. An offline stage
+alerts once after joining. Whether crops share a timer still needs a recording.
+`ready_hours` keeps Ready and the values for 4 hours by default (1 to 24).
+
+Rules and widgets can read `garden.greenhouse_next_stage` (seconds, zero when due),
+`garden.greenhouse_ready`, `garden.greenhouse_status` (lower snake case),
+`garden.greenhouse_harvestable` and `garden.greenhouse_water` (`ok` or `low`).
+Triggers are `garden.greenhouse_stage_read` (seconds, first reading or deadline shift
+over five seconds), `garden.greenhouse_stage_ready` (overdue_seconds, even if muted)
+and `garden.greenhouse_diagnosed` (status, harvestable, water, once per open).
+
+Still to come are paste previews (head display names on `HeadStand` and ghost models
+in `WorldShapes`), DNA Analyzer (name colour on `MenuItem`) and Phantomleaf
+(triangulation using the existing `Sounds` service).
+
 ## For developers
 
 - Tab-based features read a widget through `GardenTab.watch` (the widget now, then
@@ -535,7 +563,7 @@ and rare reward lines, Brass suffix, missing markers and footer. Tests use synth
   The December 14 menu already shows CLEARED in plot 5's slot. Check how custom names
   appear in the tab list and sidebar. Record Vacuum item IDs and tracker particle type
   (currently a guess of `minecraft:angry_villager`), length and endpoint relative to a pest.
-- The contest widget during a contest, the Greenhouse and the fortune calculator.
+- The contest widget during a contest, Greenhouse solvers and the fortune calculator.
 - Record the milestone tab, menu names and lore, tool IDs, counter units and the day/night
   flower switch on Hypixel. Milestone tests use synthetic inputs.
 

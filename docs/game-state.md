@@ -784,6 +784,13 @@ and Brass and the parenthesized charm suffix still need a recording.
 | `tab.garden.repellent` | observed | SkyHanni EffectApi.kt |
 | `tab.garden.spray` | observed | SkyHanni GardenPlotApi.kt |
 | `tab.garden.traps` | observed | SkyHanni TabWidget.kt |
+| `menu.garden.crop_diagnostics` | observed | SkyHanni GreenhouseUtils.kt |
+| `lore.garden.greenhouse_next_stage` | observed | SkyHanni GrowthCycle.kt |
+| `lore.garden.greenhouse_status` | observed | SkyHanni HarvestableHighlight.kt |
+| `lore.garden.greenhouse_drops` | observed | SkyHanni HarvestableHighlight.kt |
+| `lore.garden.greenhouse_water_ok` | observed | SkyHanni HarvestableHighlight.kt |
+
+The greenhouse playtest step checks `water low`, inferred from the absence of both water lines (UNVERIFIED, no reference).
 
 Shared verified entries are `tab.known_widget`, `sidebar.area_after_time`,
 `menu.composter` and `menu.composter_upgrades`. SkyHanni TabWidget.kt confirms the
@@ -1719,6 +1726,23 @@ domain catalogue and are not remotely correctable yet.
 | `chat.prompt.yes_no` | observed | Skyblocker ConfirmationPromptHelper.java · Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
 | `chat.prompt.call` | unverified | Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |
 | `chat.prompt.requeue` | unverified | After-run queue offer with optional `what`, e.g. `Requeue for The Catacombs? [Click here]`. |
+
+## Tuning (#587)
+
+Stat points and the unassigned count reuse `menu.slot_label.tuning_stat` and `menu.slot_label.tuning_unassigned`.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.tuning.stat_name` | observed | SkyHanni MaxwellApi.kt tuning.name: `❁ Strength` |
+| `menu.tuning.stat_bonus` | observed | SkyHanni MaxwellApi.kt thaumaturgy.statstuning: `You have: 1,347 + 6 ✎` |
+| `menu.tuning.your_tuning` | observed | SkyHanni LoadoutApi.kt: `Your tuning:` |
+| `menu.tuning.tuning_line` | unverified | SkyHanni MaxwellApi.kt reads the shape, no example: `+34❁ Strength`. Playtest `tuning`. |
+| `menu.tuning.template_loading` | observed | SkyHanni StatsTuning.kt: `You are loading:` |
+| `menu.tuning.template_line` | unverified | SkyHanni StatsTuning.kt reads the name only, no example: `Strength: 34`. Playtest `tuning`. |
+| `menu.tuning.template_selected` | observed | SkyHanni StatsTuning.kt: `Currently selected!` |
+| `menu.tuning.load_button` | observed | SkyHanni StatsTuning.kt: `Load` |
+| `menu.tuning.button` | observed | SkyHanni StatsTuning.kt, Skyblocker StatsTuningAdder.java: `Stats Tuning` |
+
 ## Ice Fill (#423)
 
 | Pattern | Confidence | Expected text or form |
@@ -2287,3 +2311,23 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | `lore.items.supercraft_amount` | observed | SkyHanni SuperCraftingInventory.kt (crafting.count) · `Crafting 1,111 items into your sacks!` |
 | `lore.items.recipe_locked` | observed | Skyblocker SupercraftReminder.java · `Recipe not unlocked!` |
 | `lore.items.supercraft_short` | unverified | no reference · `✖ 12/32 Enchanted Cocoa Beans` |
+
+## Compact chat (#594)
+
+Potions reuse `effects.gained` for drinks and BUFF lines. The separate splash key
+also captures the player. Direct matches request the session expression and fall
+back to bundled patterns for keys outside the session catalogue. The title and
+border also use raw chat dispatch. Check both unverified forms in `chat_compact`.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.everyday.potion_splashed_by` | observed | SkyHanni CompactSplashPotionMessage.kt · BUFF splash with an optional rank |
+| `chat.everyday.bestiary_title` | observed | SkyHanni CompactBestiaryChatMessage.kt · padded BESTIARY |
+| `chat.everyday.bestiary_border` | observed | SkyHanni CompactBestiaryChatMessage.kt · 64 ▬, shared with skill messages |
+| `chat.everyday.bestiary_milestone` | unverified | SkyHanni CompactBestiaryChatMessage.kt · shape only, no example. Check Milestone 13➡14 in the playtest |
+| `chat.everyday.player_line` | unverified | no reference · check ranked and plain player messages interrupting a block |
+| `chat.everyday.coins_auction_bought` | observed | SkyHanni ShortenCoins.kt · [Auction] purchase with optional CLICK |
+| `chat.everyday.coins_npc_sold` | observed | SkyHanni ShortenCoins.kt · You sold … x1 for 650,000 Coins! |
+| `chat.everyday.coins_allowance` | observed | SkyHanni ShortenCoins.kt · ALLOWANCE! You earned 50,000 coins! |
+| `chat.everyday.coins_bazaar_setup` | observed | SkyHanni ShortenCoins.kt · [Bazaar] Sell Offer Setup! |
+| `chat.everyday.coins_dark_auction_bid` | observed | SkyHanni ShortenCoins.kt · Sirius announces the winning bid |

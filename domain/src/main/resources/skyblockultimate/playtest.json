@@ -645,6 +645,26 @@
           "features": ["price-pet-leveling"],
           "enable": ["items.pet_leveling"],
           "optional": true
+        },
+        {
+          "id": "chat_compact",
+          "title": "Short potion, bestiary and coin lines",
+          "where": "Hub; any mob area for bestiary",
+          "todo": ["Drink or splash a potion", "Ask a friend to splash you if you can", "Kill mobs until a bestiary tier goes up", "Enable everyday.chat_compact.coins and sell to an NPC"],
+          "judge": ["One short Potion line with the original on hover", "One Bestiary line with milestone and full block on hover", "No stray lines lost; only the top border stays", "Coin amount shortened, rest of the line intact"],
+          "features": ["chat-compact"],
+          "enable": ["everyday.chat_compact"],
+          "optional": true
+        },
+        {
+          "id": "tuning",
+          "title": "Stats Tuning overview",
+          "where": "The Hub, Maxwell",
+          "todo": ["Talk to Maxwell and hover the Stats Tuning button", "Open Stats Tuning and look at the card beside it", "Hover each Load button", "Add one point to a stat, then reopen Stats Tuning"],
+          "judge": ["Card lists your stats with points and bonus", "Unspent count matches the menu", "Selected template is highlighted", "Load hover shows what would change", "The Stats Tuning button shows the unspent count"],
+          "features": ["item-tuning"],
+          "enable": ["items.tuning", "items.slot_text", "everyday.magical_power"],
+          "optional": true
         }
       ]
     },
@@ -1408,6 +1428,25 @@
           "features": ["mine-fetchur"],
           "enable": ["mining.fetchur", "mining.hud"],
           "optional": true
+        },
+        {
+          "id": "scatha",
+          "title": "Worms and Scatha",
+          "where": "Crystal Hollows, a 2-high tunnel in hard stone",
+          "todo": [
+            "Mine straight, 2 high, until you hear something approaching",
+            "Look at the worm that comes and kill it",
+            "Keep mining until the next one"
+          ],
+          "judge": [
+            "Worm or Scatha changes to Worm or Scatha! to match the mob",
+            "Panel Worm row counts 30s down to Ready",
+            "Scatha row counts the worm you killed",
+            "Check [Lv5] Worm or [Lv10] Scatha tag (mob.mining.worm)"
+          ],
+          "features": ["mine-scatha"],
+          "enable": ["mining.scatha", "mining.events", "mining.hud"],
+          "optional": true
         }
       ]
     },
@@ -1667,6 +1706,25 @@
             "garden.pest_finder",
             "garden.sprays"
           ],
+          "optional": true
+        },
+        {
+          "id": "greenhouse",
+          "title": "Greenhouse",
+          "where": "Your Greenhouse plot, with the Plant Diagnostics Tool",
+          "todo": [
+            "Use the Plant Diagnostics Tool on a growing crop",
+            "Check a harvestable crop and a dry one if available",
+            "Use it on a second crop and compare Next Stage"
+          ],
+          "judge": [
+            "Panel Greenhouse row = Next Stage in the menu",
+            "Beacon: green harvestable, amber drops only, red growing",
+            "Bucket green if watered or no water needed. Log dry lore",
+            "Same Next Stage on both crops, or a timer per crop?"
+          ],
+          "features": ["farm-greenhouse"],
+          "enable": ["garden.greenhouse", "garden.hud"],
           "optional": true
         }
       ]

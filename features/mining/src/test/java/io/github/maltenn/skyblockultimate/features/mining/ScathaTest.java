@@ -1,0 +1,221 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.OptionalLong;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ScathaTest {
+    private static final String FIRST = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16";
+    private static final String SECOND = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b17";
+    private static final String SPAWN = "You hear the sound of something approaching...";
+    @TempDir Path folder;
+    private Instant now = Instant.parse("2026-12-01T12:00:00Z");
+    private ReplayHarness game;
+    private Values values;
+
+    @BeforeEach
+    void start() {
+        game = ReplayHarness.withServices(folder, (InstantSource) () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        island(MiningTab.CRYSTAL_HOLLOWS);
+    }
+
+    @AfterEach
+    void check() {
+        assertEquals(List.of(), game.errors());
+    }
+
+    private void island(String island) {
+        game.accept(new Facts.Location("mini12B", "SKYBLOCK", null, island, null));
+    }
+
+    private void chat(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), false));
+    }
+
+    private List<Map<String, Object>> listen(String event) {
+        List<Map<String, Object>> seen = new ArrayList<>();
+        game.services().triggers().listen(Id.of("mining." + event), seen::add);
+        return seen;
+    }
+
+    private <T> T get(ValueKey<T> key) {
+        return values.get(key).orElseThrow();
+    }
+
+    private void mob(int id, String line) {
+        game.accept(new Facts.Entities("Me", 0, 0, 0, List.of(
+                new SeenEntity(id, SeenEntity.MOB, null, 3, 0, 0, .6, 1),
+                new SeenEntity(id + 100, SeenEntity.NAME_TAG, line, 3, 1, 0, 0, 0))));
+    }
+
+    private void advance(int seconds) {
+        now = now.plusSeconds(seconds);
+        game.ticks(20);
+    }
+
+    @Test
+    void scathaUpgrade() {
+        var spawned = listen("worm_spawned");
+        var types = listen("worm_type");
+        chat(SPAWN);
+        mob(1, "[Lv10] Scatha 10,000/10,000❤");
+        assertEquals(List.of("title Worm or Scatha", "sound WARNING", "title Scatha!", "sound RARE"), game.alerts());
+        assertEquals(List.of(Map.of("kind", "unknown")), spawned);
+        assertEquals(List.of(Map.of("kind", "scatha", "streak", 0L)), types);
+        assertEquals(1L, get(Scatha.SCATHAS_SESSION));
+        assertEquals(0L, get(Scatha.WORMS_SINCE_SCATHA));
+    }
+
+    @Test
+    void wormsAndRepeatedId() {
+        chat(SPAWN);
+        mob(1, "[Lv5] Worm 5,000/5,000❤");
+        assertEquals(List.of("title Worm or Scatha", "sound WARNING", "title Worm"), game.alerts());
+        assertEquals(1L, get(Scatha.WORMS_SINCE_SCATHA));
+        chat(SPAWN);
+        mob(1, "[Lv5] Worm 5,000/5,000❤");
+        assertEquals(1L, get(Scatha.WORMS_SESSION));
+        mob(2, "Worm");
+        assertEquals(2L, get(Scatha.WORMS_SINCE_SCATHA));
+    }
+
+    @Test
+    void unresolved() {
+        var types = listen("worm_type");
+        chat(SPAWN);
+        advance(3);
+        mob(2, "Scatha");
+        assertEquals(List.of(Map.of("kind", "unknown", "streak", 0L)), types);
+        assertEquals("unknown", get(Scatha.WORM_LAST));
+        assertEquals(List.of("title Worm or Scatha", "sound WARNING"), game.alerts());
+    }
+
+    @Test
+    void pet() {
+        var pets = listen("scatha_pet");
+        chat(SPAWN);
+        mob(1, "Scatha");
+        assertEquals(1L, get(Scatha.SCATHAS_SINCE_PET));
+        int start = game.alerts().size();
+        chat("PET DROP! Scatha (+124% ✯ Magic Find)");
+        game.kernel().events().post(new ItemGained("PET", "BAL;4", "Bal", 1));
+        advance(4);
+        game.kernel().events().post(new ItemGained("PET", "SCATHA;4", "[Lvl 1] Scatha", 1));
+        assertEquals(List.of("title LEGENDARY Scatha!"), game.alerts().subList(start, game.alerts().size()));
+        assertEquals(List.of(Map.of("rarity", "legendary", "magic_find", 124L, "scathas_before", 1L)), pets);
+        assertEquals(0L, get(Scatha.SCATHAS_SINCE_PET));
+        assertEquals("legendary", get(Scatha.SCATHA_LAST_PET));
+        assertEquals(1L, get(Scatha.SCATHA_PETS_TOTAL));
+    }
+
+    @Test
+    void petTimeout() {
+        var pets = listen("scatha_pet");
+        chat("PET DROP! Rat");
+        advance(5);
+        assertTrue(pets.isEmpty());
+        chat("PET DROP! Scatha");
+        advance(5);
+        game.kernel().events().post(new ItemGained("PET", "SCATHA;4", "[Lvl 1] Scatha", 1));
+        assertEquals(List.of("title Scatha Pet!"), game.alerts());
+        assertEquals("unknown", get(Scatha.SCATHA_LAST_PET));
+        assertEquals(List.of(Map.of("rarity", "unknown", "magic_find", -1L, "scathas_before", 0L)), pets);
+    }
+
+    @Test
+    void cooldown() {
+        var ready = listen("worm_ready");
+        game.kernel().settings().set(Scatha.READY_ALERT, true);
+        chat(SPAWN);
+        assertEquals(30L, get(Scatha.WORM_COOLDOWN));
+        advance(30);
+        advance(3);
+        assertEquals(0L, get(Scatha.WORM_COOLDOWN));
+        assertEquals(List.of(Map.of()), ready);
+        assertTrue(game.alerts().containsAll(List.of("title Worm ready", "sound PING")));
+    }
+
+    @Test
+    void kills() {
+        var kills = listen("worm_killed");
+        for (boolean hit : List.of(false, true)) {
+            game.kernel().events().post(new MobDied(7, "Scatha", OptionalLong.empty(), List.of(), hit));
+        }
+        game.kernel().events().post(new MobDied(8, "", OptionalLong.empty(), List.of("[Lv5] Worm"), true));
+        var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("mining.scatha"));
+        assertEquals(1, tracker.total("scatha_kills"));
+        assertEquals(1, tracker.session("worm_kills"));
+        assertEquals(List.of(Map.of("kind", "scatha"), Map.of("kind", "worm")), kills);
+    }
+
+    @Test
+    void gates() {
+        island(MiningTab.DWARVEN_MINES);
+        var spawned = listen("worm_spawned");
+        chat(SPAWN);
+        assertTrue(spawned.isEmpty());
+        assertTrue(values.get(Scatha.WORM_COOLDOWN).isEmpty());
+        island(MiningTab.CRYSTAL_HOLLOWS);
+        chat(SPAWN);
+        mob(1, "Flaming Worm");
+        mob(2, "[Lvl 100] Scatha");
+        advance(3);
+        assertEquals("unknown", get(Scatha.WORM_LAST));
+    }
+
+    @Test
+    void profile() {
+        chat(FIRST);
+        chat(SPAWN);
+        mob(1, "Scatha");
+        chat(SECOND);
+        assertTrue(values.get(Scatha.WORM_COOLDOWN).isEmpty());
+        assertTrue(values.get(Scatha.WORM_LAST).isEmpty());
+        assertEquals(0L, get(Scatha.SCATHAS_TOTAL));
+        chat(FIRST);
+        assertEquals(1L, get(Scatha.SCATHAS_TOTAL));
+        assertEquals(1L, get(Scatha.SCATHAS_SINCE_PET));
+    }
+
+    @Test
+    void panel() {
+        island("hub");
+        values.publish(Scatha.WORMS_SESSION).set(9L);
+        values.publish(Scatha.SCATHAS_SESSION).set(2L);
+        values.publish(Scatha.WORM_LAST).set("scatha");
+        values.publish(Scatha.WORMS_SINCE_SCATHA).set(3L);
+        values.publish(Scatha.SCATHAS_SINCE_PET).set(41L);
+        assertEquals(Element.EMPTY, MiningHud.content(values));
+        values.publish(Scatha.WORM_COOLDOWN).set(12L);
+        assertEquals(Ui.card(Element.EMPTY, List.of(Ui.row("Worm", "12s", Tone.WARNING),
+                Ui.row("Scatha", "2 · 9 worms", Tone.ACCENT), Ui.row("Since pet", "41 Scathas"))),
+                MiningHud.content(values));
+    }
+}
