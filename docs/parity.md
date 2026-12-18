@@ -25,21 +25,20 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | price-george | George pet sale price | #552 | relaunched 2026-12-17 19:03 (pets read via MenuContents) |
-| 2 | qol-sounds | Custom event sound library | #551 | 2026-12-17 19:03 |
-| 3 | nav-share | Share personal waypoints and coordinates | #556 | 2026-12-17 19:15 |
-| 4 | fish-treasure | Treasure fishing tracker | #557 | 2026-12-17 19:15 |
-| 5 | combat-superior | Superior Dragon notification | #558 | 2026-12-17 19:15 |
-| 6 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
-| 7 | item-supercraft-max | Maximum Supercraft amount in recipe menus |  |  |
-| 8 | rift-mirror | Mirrorverse and laser parkour routes |  |  |
-| 9 | qol-quicknav | Quick navigation buttons in inventories |  |  |
-| 10 | price-pet-leveling | Pet leveling profit (level 1 to 100) |  |  |
-| 11 | price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) |  |  |
-| 12 | item-experiment-pairs | Superpairs memory display |  |  |
-| 13 | chat-history | Longer chat history kept across restarts |  |  |
-| 14 | hud-legion | Nearby Legion and Bobbin' Time bonuses |  |  |
-| 15 | item-experiment-profit | Experiment profits and dry streaks |  |  |
+| 1 | rift-mirror | Mirrorverse and laser parkour routes | #561 | 2026-12-17 19:29 |
+| 2 | hud-legion | Nearby Legion and Bobbin' Time bonuses | #560 | 2026-12-17 19:29 |
+| 3 | combat-protector | Endstone Protector stage and location | #562 | 2026-12-17 19:30 |
+| 4 | item-experiment-pairs | Superpairs memory display | #559 | 2026-12-17 19:30 |
+| 5 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
+| 6 | item-supercraft-max | Maximum Supercraft amount in recipe menus |  |  |
+| 7 | qol-quicknav | Quick navigation buttons in inventories |  |  |
+| 8 | price-pet-leveling | Pet leveling profit (level 1 to 100) |  |  |
+| 9 | price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) |  |  |
+| 10 | chat-history | Longer chat history kept across restarts |  |  |
+| 11 | item-experiment-profit | Experiment profits and dry streaks |  |  |
+| 12 | slayer-wrong | Wrong quest and missing requirement warnings |  |  |
+| 13 | combat-broodmother | Broodmother stages and alerts |  |  |
+| 14 | hud-party | Party roster HUD with lootshare marks |  |  |
 
 ## Milestones
 
@@ -61,6 +60,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-17 19:35: landed price-george #552, qol-sounds #551, combat-superior #558, fish-treasure #557 and nav-share #556 in batch PR #564 (local gate: whole build with platform 3942 JUnit tests, client game test 317/317, node 16/16, quest validation; GitHub CI green). Started rift-mirror #561 (world), hud-legion #560 (everyday; small experimental api for armor, real players and bobbers), item-experiment-pairs #559 (items), combat-protector #562 (combat, after #564 merged) with briefs from four study agents; 4 of 6 running. Promoted slayer-wrong, combat-broodmother, hud-party (med, M). Workers still cannot write the git index (manager committed). No usage limits. 190 merged; next milestone 195.
 - 2026-12-17 19:12: landed rift-dance #548, chat-bridge #553 and dungeon-teleport #550 in batch PR #555 (local gate: whole build with platform 3870 JUnit tests, node 16/16, quest validation; GitHub CI green). price-george #552 stopped correctly (MenuItem has no pet data; Menu.slots() already excludes the player inventory); relaunched to read pets through the panel's MenuContents. Started qol-sounds #551 (everyday, brief from last run), nav-share #556 (world; fill-then-send in chat, never sends itself, game test required), fish-treasure #557 (fishing; grades and Treasure Dye, profit untouched), combat-superior #558 (combat; extends the area boss dragon reads) with briefs from three study agents; 5 of 6 running. Promoted item-experiment-pairs, chat-history, hud-legion, item-experiment-profit (med; the high todo rows need the overhaul). Workers still cannot write the git index (manager committed). No usage limits. Milestone 185 reached.
 - 2026-12-17 18:55: fix-gametest #544 made the client game test green (stale test inputs after #520 and #525; checks stricter, none skipped), which released qol-diagnostics #536 and nav-import #537. Landed those two plus dungeon-salvage #546, chat-repeat #547 and dungeon-arrow #545 in batch PR #554 (local gate: whole build with platform 3822 JUnit tests, client game test 312/312, node 16/16, quest validation; GitHub CI green). rift-dance #548 stopped correctly on its api stop condition; relaunched with the title fact sink and api pattern declarations (MetalPatterns precedent) approved. Started price-george #552 (items), chat-bridge #553 (everyday), dungeon-teleport #550 (dungeons) with briefs from two study agents; 4 of 6 running. qol-sounds #551 brief ready but held (it adds an everyday feature while chat-bridge runs). Promoted price-npc-shops, fish-treasure, combat-superior (med, S). Workers still cannot write the git index (manager committed). No usage limits. 182 merged; next milestone 185.
 - 2026-12-17 18:30: landed dungeon-silverfish #540, item-dungeon-quality #541, diana-share #542 in batch PR #549 (local gate: whole build with platform 3757 JUnit tests, node 16/16, quest validation; GitHub CI green); doc and playtest.json conflicts with #543 resolved by union. nav-import #537 finished (its own 6 game-test checks pass) but held with qol-diagnostics #536 until #544 is fixed; started fix-gametest (#544, Codex, platform game test only, no skipping checks). Started dungeon-salvage #546 (items), chat-repeat #547 (everyday; overhaul ChatStyle already merges adjacent repeats, so this covers non-adjacent ones through the filter api), dungeon-arrow #545 (dungeons), rift-dance #548 (world); arrow and dance add small experimental apis (item frames, titles) with platform capture, so they land behind the game-test fix; 5 of 6 running. Workers still cannot write the git index (manager committed). Promoted qol-sounds (high, M), chat-bridge, price-george and price-pet-leveling (med, S; the other high rows need the overhaul or arena coordinates). No usage limits. Milestone 175 passed (177 merged).
@@ -134,7 +134,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-cookie | Booster Cookie remaining time | SH/SB | done | high | S | done | Existing Cookie and Bits panel reads tab information. |
 | hud-bits | Available Bits and earning status | SH/SB | partial | high | S | done | PR #255 (#246). Labelled estimates, self-calibrating Bits per Cookie, play-hours left. Needs recording. |
 | hud-quiver | Arrow quantity and low-quiver warnings | SH/SB | missing | high | M | done | PR #238 (#226). Slot 9 lore as truth, rolling rate, minutes left, refill hysteresis, quiver.low trigger. Needs recording. |
-| hud-legion | Nearby Legion and Bobbin' Time bonuses | SH/SBO | missing | med | M | next | Show active nearby-player bonuses. Promoted 2026-12-17 19:10 to keep 10 queued. |
+| hud-legion | Nearby Legion and Bobbin' Time bonuses | SH/SBO | missing | med | M | codex | #560, started 2026-12-17 19:29. Adds experimental armor values, real/NPC body variant and bobber capture. |
 | hud-pickup-log | Recent item pickups and quantities | SB/SBO | missing | high | M | done | #358, PR #364; needs recording. Requires reliable inventory-difference tracking. |
 | hud-cooldowns | Item ability cooldown panel | SH/SB | partial | high | M | done | #308, PR #335 (batch, local gate). Needs recording. |
 | hud-mayor | Mayor perks and election progress | SH/SB | missing | high | M | done | PR #233 (#218). Needs a recording of the Election tab and the Jerry Calendar. |
@@ -148,7 +148,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-queue | Server queue position and wait estimate | SO | missing | low | S | todo | Estimate from the rate of position changes in the queue title. |
 | hud-timer | Manual stopwatch and countdown widgets | CW | missing | med | S | done | #497, PR #518; needs recording. `everyday.timers`; three slots, card click, settings and trigger control (features cannot register /sbu commands yet). Command-driven start, pause, reset; title at zero; optional personal best per named timer. Promoted 2026-12-17 15:40 to keep 10 queued. |
 | hud-sb-level | SkyBlock Level progress on the vanilla XP bar | SS | missing | med | S | done | #492, PR #495. Done 2026-12-17. Needs recording. `everyday.skyblock_level_bar`, widget docked by the XP bar (no vanilla-bar override api). Reuse the chat-xp reader; fall back to vanilla XP when unknown. Promoted 2026-12-17 15:40 to keep 10 queued. |
-| hud-party | Party roster HUD with lootshare marks | SS | missing | med | M | todo | Use the Mod API party packet; never send /party list on its own (Skysoft does). |
+| hud-party | Party roster HUD with lootshare marks | SS | missing | med | M | next | Use the Mod API party packet; never send /party list on its own (Skysoft does). Promoted 2026-12-17 19:35 to keep 10 queued. |
 | hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | done | PR #524 (#515), merged 2026-12-17. Title and sound with hysteresis; ignore sack-bound pickups. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-inventory | Inventory, armor and equipment as a HUD element | SS | missing | low | M | todo | Read-only display through the Hud service. |
 | hud-real-time | Local real-time clock | SS | missing | low | S | todo | Simple widget. |
@@ -226,7 +226,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-quick-craft | Quick Craft confirmation | SH | missing | high | S | done | #272, PR #278. Needs recording. Prevent expensive accidental crafting selections. |
 | item-menu-focus | Dim irrelevant or unavailable menu items | SH | partial | med | M | todo | Search dims nonmatches. Missing context-aware menu rules. |
 | item-museum | Museum donation status and missing items | SH/SB | missing | high | L | todo | Cache donated items and identify eligible inventory contents. |
-| item-experiment-pairs | Superpairs memory display | SH/SB | missing | med | M | next | Remember previously revealed cards. Promoted 2026-12-17 19:10 to keep 10 queued. |
+| item-experiment-pairs | Superpairs memory display | SH/SB | missing | med | M | codex | #559, started 2026-12-17 19:30. Letters on hidden cards (no slot item-substitution api yet). |
 | item-experiment-chrono | Chronomatron sequence display | SH/SB | missing | med | M | todo | Display observed sequence without performing inputs. |
 | item-experiment-ultra | Ultrasequencer number display | SH/SB | missing | med | M | todo | Preserve observed number positions for manual play. |
 | item-experiment-profit | Experiment profits and dry streaks | SH | missing | med | M | next | Track books, rare rewards and attempts between drops. Promoted 2026-12-17 19:10 to keep 10 queued. |
@@ -256,7 +256,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | price-estimate | Estimated upgraded item value | SH/SB | partial | high | M | done | #462. Done 2026-12-17, PR #471. Upgrades, enchant pricing and Shift breakdown (stars and essence were #257). Needs recording. |
 | price-craft | Recipe-based crafting cost | SH/SB | missing | high | L | todo | Requires complete recipe graph and reliable ingredient pricing. Beyond this: docs/mods/SkyOcean.md. |
 | price-essence | Essence costs and upgrade valuation | SH/SB | missing | high | M | done | PR #257 (#247). Official upgrade and prestige costs, next-star and shortage tooltips, essence shop panel. Needs recording. |
-| price-george | George pet sale price | SB | missing | med | S | codex | #552, relaunched 2026-12-17 19:10 (read pets via MenuContents). George price table ships empty (no allowed source); prices learned from seen offers. |
+| price-george | George pet sale price | SB | missing | med | S | done | PR #564 (#552), merged 2026-12-17. Needs a live recording for its unverified text. |
 | price-chest | Chest and storage value totals | SH/SB | done | high | S | done | Combines duplicate items and lists largest contributors. |
 | price-sack | Sack contents value | SH | done | high | S | done | Supported through menu valuation. |
 | price-trade | Compare both sides of a player trade | SH | missing | high | M | done | #351, PR #364; needs recording. Include unknown-price warnings and upgraded item valuation. |
@@ -303,7 +303,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-drop | Valuable drop notifications with price | SH | done | high | S | done | Existing Slayer profit feature prices detected drops. |
 | slayer-rng | RNG Meter progress and selected reward | SH | missing | high | M | done | PR #211 (#204). Menu and chat wording need a recording. |
 | slayer-rewards | Unclaimed rewards and Maddox reminders | SB | missing | med | S | done | PR #435 (#430). |
-| slayer-wrong | Wrong quest and missing requirement warnings | SH | missing | med | M | todo | Compare selected quest with location and nearby targets. |
+| slayer-wrong | Wrong quest and missing requirement warnings | SH | missing | med | M | next | Compare selected quest with location and nearby targets. Promoted 2026-12-17 19:35 to keep 10 queued. |
 | slayer-revenant | Revenant explosive attack countdown | SH | missing | med | M | todo | Requires reliable T5 attack timing. |
 | slayer-spider | Tarantula egg sacs and invulnerability | SH | missing | med | M | todo | Needs Spider Slayer encounter recordings. |
 | slayer-void-hits | Voidgloom hit shield counter | SH/SB | done | high | S | done | Current phase reader exposes remaining hits. |
@@ -330,13 +330,13 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-bestiary | Bestiary progress and milestones | SH/SB | missing | high | L | todo | Track family kills, remaining tiers and rewards. Beyond this: docs/mods/Skysoft.md. |
 | combat-summons | Summoned mob health and soul details | SH | missing | med | M | todo | Warn before valuable summons die. |
 | combat-zealots | Zealot kills and special Zealot counter | SH/SB | missing | high | M | done | PR #241 (#229). api.world.MobDied, eyes only on real drop, rates and odds, Bestiary separate. Needs recording. |
-| combat-protector | Endstone Protector stage and location | SH/SB | missing | med | M | todo | Show spawn progress and contribution information. |
+| combat-protector | Endstone Protector stage and location | SH/SB | missing | med | M | codex | #562, started 2026-12-17 19:30. Promoted this run; reuses AreaBosses Protector row. |
 | combat-nodes | Ender Node indicators | SB | missing | med | M | todo | Recognize visible node effects. |
 | combat-dragon | Dragon contribution and profit tracker | SH | missing | med | L | todo | Include eye costs, placement and priced rewards. |
-| combat-superior | Superior Dragon notification | SH | missing | med | S | codex | #558, started 2026-12-17 19:10. Promoted 2026-12-17 18:55 to keep 10 queued. Distinct title and sound. |
+| combat-superior | Superior Dragon notification | SH | missing | med | S | done | PR #564 (#558), merged 2026-12-17. Needs a live recording for its unverified text. |
 | combat-ghost | Ghost kills and loot tracker | SH | missing | med | M | todo | Track kills, drops and hourly returns. |
 | combat-arachne | Arachne and Keeper encounter helper | SH | missing | med | M | todo | Spawn countdown, visible targets and fight duration. |
-| combat-broodmother | Broodmother stages and alerts | SH | missing | med | M | todo | Notify when the spawn window approaches. |
+| combat-broodmother | Broodmother stages and alerts | SH | missing | med | M | next | Notify when the spawn window approaches. Promoted 2026-12-17 19:35 to keep 10 queued. |
 | combat-special | Runic and corrupted mob identification | SH | partial | med | S | todo | Generic name matching exists without dedicated classification. |
 | combat-cocoon | Cocoon warnings | SH/SBO | missing | med | M | todo | Detect encounter-specific cocoon signals. Beyond this: docs/mods/Skysoft.md. |
 | combat-carry | Carry completion tracker | SH | missing | low | M | todo | Track completed runs or bosses per participant. |
@@ -374,7 +374,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-thunder | Thunder Sparks identification | SH | missing | med | M | todo | Highlight visible collectible sparks. |
 | fish-clutter | Hide other rods and distracting fishing effects | SH/SB | missing | high | M | done | #312, PR #335 (batch, local gate). Needs recording. Beyond this: docs/mods/Feesh.md. |
 | fish-area-trackers | Per-area rare catch and drop tracker | Feesh | partial | high | M | done | PR #479 (#475). One card per fishing area; Torrhus and Lotus Atoll generic until recorded. Needs recording. |
-| fish-treasure | Treasure fishing tracker | Feesh | missing | med | S | codex | #557, started 2026-12-17 19:10. Promoted 2026-12-17 18:55 to keep 10 queued. Good/Great/Outstanding counts, Treasure Dye drops, streaks. |
+| fish-treasure | Treasure fishing tracker | Feesh | missing | med | S | done | PR #564 (#557), merged 2026-12-17. Needs a live recording for its unverified text. |
 | fish-ready-check | "Ready to fish" check: bag, bait, armor and rod | Feesh | missing | med | S | todo | One warning on the first cast: Fishing Bag or Bait Sack off, no fishing armor, casting a Grappling Hook or whip. |
 | fish-consumables | Moby-Duck and Salt timers and progress | Feesh | missing | med | S | todo | Expiry in the active-effects panel, Moby-Duck evolution % in the slot. |
 | fish-thunder-bottle | Thunder/Storm/Hurricane Bottle charge | Feesh | missing | med | S | todo | Charge % as slot text, alert when full. |
@@ -647,7 +647,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | rift-creatures | Larva, Odonata and Blobbercyst identification | SH | partial | med | M | todo | Generic mob selection lacks Rift-specific recognition. |
 | rift-crux | Crux Talisman progress and Volt warnings | SH | missing | high | M | done | #447. Done 2026-12-17, PR #461. Needs a Dreadfarm recording. Needs recording. |
 | rift-kloon | Kloon hacking puzzle guidance | SH | missing | med | M | todo | Interpret visible puzzle information. |
-| rift-mirror | Mirrorverse and laser parkour routes | SH/SB | missing | high | M | next | Promoted 2026-12-17 17:55 to keep 10 queued. Use known route markers and checkpoint guidance. |
+| rift-mirror | Mirrorverse and laser parkour routes | SH/SB | missing | high | M | codex | #561, started 2026-12-17 19:29. Routes learned from own runs; bundled route file empty until playtest. |
 | rift-dance | Dance Room timing and action prompts | SH | missing | high | M | done | #548, PR #555 (adds experimental TitleShown); titles need recording; title fact sink and api pattern declarations approved. |
 | rift-maze | Upside-down and lava maze routes | SH | missing | med | M | todo | Requires verified route coordinates. |
 | rift-metal | Living Metal and defense-block guidance | SH | missing | med | M | todo | Identify visible targets and relevant directions. |
@@ -721,7 +721,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-style | Advanced waypoint appearance controls | SH/SB/SBO | partial | med | M | todo | Missing several distance, opacity and category-specific controls. |
 | nav-ordered | Ordered route waypoints | SH/SB | partial | high | M | done | PR #524 (#513), merged 2026-12-17. Promoted 2026-12-17 16:20 to keep 10 queued. Existing guide infrastructure needs full ordered route management. Beyond this: docs/mods/CW.md, docs/mods/Skysoft.md. |
 | nav-import | Import and export waypoint formats | SH/SB | missing | high | M | done | #537, PR #554 (2026-12-17). |
-| nav-share | Share personal waypoints and coordinates | SH/SB/SBO | missing | high | M | codex | #556, started 2026-12-17 19:10. Promoted 2026-12-17 16:30 to keep 10 queued. Provide explicit share action and incoming marker preview. |
+| nav-share | Share personal waypoints and coordinates | SH/SB/SBO | missing | high | M | done | PR #564 (#556), merged 2026-12-17. Needs a live recording for its unverified text. |
 | nav-chat | Convert chat coordinates into temporary markers | SH/SB/SBO | missing | high | M | done | #375, PR #387; needs recording. Recognize common coordinate formats and expire old markers. |
 | nav-fairy | Fairy Soul locations and completion tracking | SH/SB | missing | high | L | todo | Needs location dataset and reliable collection-state detection. |
 | nav-relics | Spider's Den relic checklist | SB | missing | med | M | todo | Known locations plus collected-state tracking. |
@@ -744,7 +744,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-settings | Searchable feature configuration | SH/SB/SBO | done | high | S | done | Existing searchable settings apply changes immediately. |
 | qol-themes | Configurable visual themes | SH/SB/SBO | done | high | S | done | Shared styling across HUD and menus. |
 | qol-hud-editor | Drag-and-drop HUD positioning | SH/SB/SBO | done | high | S | done | Existing editor supports contextual actions and stacked widgets. |
-| qol-sounds | Custom event sound library | SH/SB/SBO | partial | high | M | codex | #551, started 2026-12-17 19:10. |
+| qol-sounds | Custom event sound library | SH/SB/SBO | partial | high | M | done | PR #564 (#551), merged 2026-12-17. Needs a live recording for its unverified text. |
 | qol-disable | Temporarily disable all features | SBO | partial | med | S | todo | Individual feature switches exist. Dedicated global control needs verification. |
 | qol-calculator | Chat and sign calculator | SH/SB | missing | high | M | done | PR #398. Experimental api.text.TextInputs; needs recording (sign prompts). |
 | qol-radial | Radial menu for common destinations | SB | missing | high | M | todo | User-selected menu and command shortcuts. |
