@@ -2640,3 +2640,10 @@ families and tierless live readings are unverified (no reference recording).
 | `menu.combat.bestiary_cap` | OBSERVED | SBO BestiaryReader.kt | Tier cap |
 | `menu.combat.bestiary_magic_find` | OBSERVED | SBO BestiaryReader.kt | Current Magic Find |
 | `tab.combat.bestiary_family` | OBSERVED | SkyHanni GhostTracker.kt | Ghost tier and counts or MAX |
+
+## Island names (#663)
+
+`SkyblockValues.ISLAND` holds Hypixel's live mode: `dynamic` on the private island, `combat_3` in The
+End, `kuudra`, `foraging_1` in The Park (the recordings confirm `dynamic` and `foraging_1`). Our data
+files use readable ids. Compare through `Islands.id(...)`, list both names in a feature's `islands`
+scope, and use the live mode in tests: tests that fed our ids hid this mistake in 21 classes.

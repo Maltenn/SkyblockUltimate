@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
@@ -286,7 +287,7 @@ public final class TrophyFrogs implements Feature {
     }
 
     private static boolean happening(ValueReader v) {
-        String island = v.get(SkyblockValues.ISLAND).orElse("");
+        String island = v.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
         return v.get(HUD_ENABLED).orElse(true) && v.get(FishingTracker.ACTIVE).orElse(false)
                 && (island.equals("galatea") || island.equals("torrhus_canyon") || v.get(RECENT).orElse(false));
     }

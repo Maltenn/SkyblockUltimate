@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.State;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +13,7 @@ record NavContext(boolean hideCurrentIsland, boolean markCurrent, boolean confir
         var result = new ArrayList<MenuButton>();
         for (var b : book) {
             boolean warp = !b.island().isEmpty();
-            if (warp && hideCurrentIsland && b.island().equals(island)) continue;
+            if (warp && hideCurrentIsland && Islands.id(b.island()).equals(Islands.id(island))) continue;
             if (!b.islands().isEmpty() && !b.islands().contains(island) || b.hideIslands().contains(island)) continue;
             boolean current = menu.filter(m -> b.currentTypes().contains(m.type())
                     || matcher.matches(b.currentKeys(), m.title())).isPresent();

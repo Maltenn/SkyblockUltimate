@@ -197,7 +197,7 @@ class SlayerWrongTest {
 
     @Test
     void ignored() {
-        for (String id : List.of("dungeon", "garden", "kuudras_hollow")) {
+        for (String id : List.of("dungeon", "garden", "kuudra", "kuudras_hollow")) {
             island(id);
             quest(100);
             kill(SPIDER, 3, true);

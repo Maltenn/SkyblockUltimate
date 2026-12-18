@@ -17,6 +17,12 @@ class NavContextTest {
                 .filter(b -> b.state() == State.CURRENT).map(b -> b.id()).findFirst().orElse("");
     }
 
+    @Test void hidesTheIslandYouAreOnByItsLiveMode() {
+        var home = List.of(new NavBook("").find("home"));
+        assertTrue(defaults.buttons(home, Optional.empty(), "dynamic", matcher).isEmpty());
+        assertEquals(1, defaults.buttons(home, Optional.empty(), "hub", matcher).size());
+    }
+
     @Test void wholeTitlesAndTypes() {
         assertEquals("pets", current("pets", "Pets (1/3)"));
         for (String title : List.of("Rift Storage (1/2)", "Ender Chest (2/9)", "Jumbo Backpack (Slot #2)"))

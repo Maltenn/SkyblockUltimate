@@ -23,6 +23,7 @@ class WarpListTest {
                 assertEquals(row, list.resolve(alias).orElseThrow());
             }
         }
+        assertEquals(list.on("dwarven_mines"), list.on("mining_3"));
         assertTrue(list.resolve("Castle").orElseThrow().epic());
         assertFalse(list.resolve("cn").orElseThrow().epic());
         Map.of("hub", "hub", "castle", "hub", "forge", "dwarven_mines", "nucleus", "crystal_hollows",

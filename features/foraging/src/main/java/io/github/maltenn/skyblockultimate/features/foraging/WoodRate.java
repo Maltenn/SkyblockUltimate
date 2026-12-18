@@ -29,8 +29,8 @@ import java.util.OptionalDouble;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-@RegisterFeature(id = "foraging.wood_rate", islands = {"hub", "the_park", "galatea", "torrhus_canyon",
-        "foraging_2", "foraging_3", "private_island"})
+@RegisterFeature(id = "foraging.wood_rate", islands = {"hub", "the_park", "foraging_1", "galatea", "torrhus_canyon",
+        "foraging_2", "foraging_3", "private_island", "dynamic"})
 public final class WoodRate implements Feature {
     private static final String PREFIX = "foraging.wood_rate.";
     public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source",

@@ -37,7 +37,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.WeakHashMap;
 
-@RegisterFeature(id = "combat.void_heads", islands = {"the_end"})
+@RegisterFeature(id = "combat.void_heads", islands = {"the_end", "combat_3"})
 public final class VoidHeads implements Feature {
     private static final double CENTER = 1.75; // unverified, middle of the box VoidGlyphs draws
     private static final String PREFIX = "combat.void_heads.";

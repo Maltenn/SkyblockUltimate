@@ -115,7 +115,7 @@ class WoodRateTest {
 
     @Test
     void axeGuardAndClassicWoodsInThePark() {
-        location("the_park");
+        location("foraging_1");
         var held = values.publish(SkyblockValues.HELD_ITEM);
         held.set(new SkyblockItem("TREECAPITATOR", Optional.empty(), "Treecapitator", List.of(), 1,
                 Optional.empty(), "AXE", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(),
@@ -219,7 +219,7 @@ class WoodRateTest {
         settings.set(WoodRate.GUARD_SECONDS, 0L);
         fig(0);
         fig(10);
-        location("the_park");
+        location("foraging_1");
         fig(30);
         assertEquals(10L, values.get(WoodRate.LOGS_SESSION).orElseThrow());
         assertTrue(values.get(WoodRate.LOGS_PER_HOUR_LIVE).isEmpty());

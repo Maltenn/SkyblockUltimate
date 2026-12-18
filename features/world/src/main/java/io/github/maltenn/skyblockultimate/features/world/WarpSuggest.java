@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -188,7 +189,7 @@ public final class WarpSuggest implements Feature {
         if (before.distanceTo(feet) >= .3) return;
         Warp warp = pending;
         stopLearning();
-        if (!island.equals(warp.island())) return;
+        if (!Islands.id(island).equals(warp.island())) return;
         int x = (int) Math.floor(before.x());
         int y = (int) Math.floor(before.y());
         int z = (int) Math.floor(before.z());
@@ -234,7 +235,7 @@ public final class WarpSuggest implements Feature {
         book.manual(settings.get(LANDINGS));
         skipped = island.isBlank();
         for (String name : settings.get(SKIP_ISLANDS).split(","))
-            if (name.strip().equalsIgnoreCase(island)) skipped = true;
+            if (Islands.id(name).equals(Islands.id(island))) skipped = true;
         Set<String> ignored = new HashSet<>();
         for (String name : settings.get(IGNORE).split(","))
             WarpList.BUNDLED.resolve(name).ifPresent(warp -> ignored.add(warp.id()));

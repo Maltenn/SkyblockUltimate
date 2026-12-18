@@ -214,7 +214,7 @@ class SlayerRewardsTest {
 
     @Test
     void blockedIslandsAndReasonSettings() {
-        for (String island : List.of("dungeon", "kuudras_hollow")) {
+        for (String island : List.of("dungeon", "kuudra", "kuudras_hollow")) {
             island(island);
             chat(SLAIN);
             advance(5);

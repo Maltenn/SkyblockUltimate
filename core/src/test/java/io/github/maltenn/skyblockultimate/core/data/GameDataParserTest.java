@@ -44,6 +44,11 @@ class GameDataParserTest {
         assertEquals("hub", data.islandByMode("hub").orElseThrow().id().value());
         assertEquals("garden", data.islandByMode("garden").orElseThrow().id().value());
         assertTrue(data.islands().size() > 20);
+        for (var island : data.islands()) {
+            for (String mode : island.modes()) {
+                assertEquals(island.id().value(), io.github.maltenn.skyblockultimate.api.skyblock.Islands.id(mode));
+            }
+        }
     }
 
     @Test

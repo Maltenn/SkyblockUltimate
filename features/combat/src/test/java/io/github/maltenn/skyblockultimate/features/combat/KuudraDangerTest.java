@@ -44,7 +44,7 @@ class KuudraDangerTest {
         settings = game.kernel().services().get(Settings.class);
         game.services().triggers().listen(Id.of("combat.kuudra_danger"), fired::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
-        location("kuudras_hollow");
+        location("kuudra");
     }
 
     @AfterEach
@@ -249,7 +249,7 @@ class KuudraDangerTest {
         location("hub");
         cleared();
         assertTrue(watched.isEmpty());
-        location("kuudras_hollow");
+        location("kuudra");
         scan();
         assertEquals(0L, values.get(LEVEL).orElseThrow());
         change("stone", RED);

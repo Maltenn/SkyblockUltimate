@@ -32,7 +32,7 @@ class IslandBeaconTest {
     void start() {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
-        island("private_island");
+        island("dynamic");
         game.services().triggers().listenAll((id, fields) -> {
             if (id.value().startsWith("everyday.beacon_")) {
                 events.add(id.value().substring("everyday.beacon_".length()) + " "
@@ -120,7 +120,7 @@ class IslandBeaconTest {
         island("hub");
         power("1s");
         assertFalse(values.get(IslandBeacon.KNOWN).orElseThrow());
-        island("private_island");
+        island("dynamic");
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Ⓑ Bingo"))));
         power("2s");
         advance(5);

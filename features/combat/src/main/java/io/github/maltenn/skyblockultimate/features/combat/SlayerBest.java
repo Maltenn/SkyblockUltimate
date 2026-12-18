@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -300,7 +301,7 @@ public final class SlayerBest implements Feature {
     private void widget() {
         if (card != null) card.close();
         // Siblings with the same anchor overlap. Heads only registers on The End.
-        boolean heads = values.get(SkyblockValues.ISLAND).orElse("").equals("the_end") && settings.get(HEADS);
+        boolean heads = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("the_end") && settings.get(HEADS);
         card = hud.add(HudWidget.builder("combat.slayer_best").name("Fight")
                 .placement(Placement.below(Id.of(heads ? "combat.void_heads" : "combat.slayer"), 4))
                 .show(Show.WHEN_ACTIVE)

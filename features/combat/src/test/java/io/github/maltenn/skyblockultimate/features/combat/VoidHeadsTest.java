@@ -61,7 +61,7 @@ class VoidHeadsTest {
         triggers.listen(Id.of("slayer.void_head_broken"), breaks::add);
         triggers.listen(Id.of("slayer.void_heads_cleared"), clears::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
-        visit("the_end");
+        visit("combat_3");
         game.kernel().settings().set(SlayerTracker.SPAWN_ALERT, false);
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slayer Quest"),
                 GameText.of("Voidgloom Seraph IV"), GameText.of("Slay the boss!"))));
@@ -163,7 +163,7 @@ class VoidHeadsTest {
         tick(4900);
         assertTrue(values.get(VISIBLE).isEmpty());
         visit("hub");
-        visit("the_end");
+        visit("combat_3");
         assertEquals(1L, values.get(VoidHeads.BROKEN).orElseThrow());
         assertEquals(.9, values.get(VoidHeads.BEST_CLEAR).orElseThrow());
         game.accept(new Facts.Chat(GameText.of("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16"), false));

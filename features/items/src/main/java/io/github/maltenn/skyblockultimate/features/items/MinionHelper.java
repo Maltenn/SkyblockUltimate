@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -277,7 +278,7 @@ public final class MinionHelper implements Feature {
     }
 
     private boolean home() {
-        return values.get(SkyblockValues.ISLAND).filter("private_island"::equals).isPresent();
+        return values.get(SkyblockValues.ISLAND).map(Islands::id).filter("private_island"::equals).isPresent();
     }
 
     private void visibility() {

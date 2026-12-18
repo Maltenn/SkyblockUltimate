@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
@@ -155,7 +156,7 @@ public final class IslandBeacon implements Feature {
     }
 
     private void menu(Menu menu) {
-        if (bingo() || !values.get(SkyblockValues.ISLAND).orElse("").equals("private_island")) return;
+        if (bingo() || !values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("private_island")) return;
         var reading = BeaconPatterns.read(menu);
         long now = clock.millis();
         if (reading == null) {

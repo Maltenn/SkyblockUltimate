@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -336,7 +337,7 @@ public final class SlayerRewards implements Feature {
     private void remind(QuestGap.End end) {
         String island = values.get(SkyblockValues.ISLAND).orElse("");
         if (!settings.get(QUEST_REMINDER) || !settings.get(end.reason().equals("slain") ? ON_KILL : ON_FAIL)
-                || island.equals("dungeon") || island.equals("kuudras_hollow")) return;
+                || island.equals("dungeon") || Islands.id(island).equals("kuudras_hollow")) return;
         var tier = SlayerLevels.Tier.parse(end.boss());
         var line = tier == null ? SlayerLevels.fromBoss(end.boss()) : tier.line();
         boolean rewards = line != null && book.get(line).count() > 0;

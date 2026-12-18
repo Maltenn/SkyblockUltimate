@@ -42,8 +42,8 @@ import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.StringJoiner;
 
-@RegisterFeature(id = "foraging.sweep", islands = {"hub", "the_park", "galatea", "torrhus_canyon",
-        "garden", "private_island", "foraging_2", "foraging_3"})
+@RegisterFeature(id = "foraging.sweep", islands = {"hub", "the_park", "foraging_1", "galatea", "torrhus_canyon",
+        "garden", "private_island", "dynamic", "foraging_2", "foraging_3"})
 public final class SweepStats implements Feature {
     private static final String ID = "foraging.sweep";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);

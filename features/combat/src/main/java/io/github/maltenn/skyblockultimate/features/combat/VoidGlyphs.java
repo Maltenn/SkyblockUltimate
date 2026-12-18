@@ -30,7 +30,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-@RegisterFeature(id = "combat.void_glyph", islands = {"the_end"})
+@RegisterFeature(id = "combat.void_glyph", islands = {"the_end", "combat_3"})
 public final class VoidGlyphs implements Feature {
     // Unverified. Await a recording of the skin hash and helmet height.
     static final Set<String> SKULL_TEXTURES = Set.of();

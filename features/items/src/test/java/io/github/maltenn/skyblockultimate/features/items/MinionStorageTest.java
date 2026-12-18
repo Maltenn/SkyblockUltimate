@@ -38,7 +38,7 @@ class MinionStorageTest {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
-        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "private_island", null));
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "dynamic", null));
         profile(1);
     }
 

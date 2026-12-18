@@ -42,7 +42,7 @@ class KuudraBuildTest {
         game.services().triggers().listen(Id.of("combat.kuudra_build"), events::add);
         values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         game.accept(new Facts.HypixelHello("PRODUCTION"));
-        location("kuudras_hollow");
+        location("kuudra");
     }
 
     @AfterEach

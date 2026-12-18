@@ -194,7 +194,7 @@ class MinionHelperTest {
 
     @Test
     void alertsRequireAQuietIntervalOnTheIsland() {
-        location("private_island");
+        location("dynamic");
         assertFalse(live());
         game.hud().setExpanded(true);
         assertTrue(live());
