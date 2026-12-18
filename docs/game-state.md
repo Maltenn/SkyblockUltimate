@@ -256,6 +256,16 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.don_full` | observed | `[NPC] Don Expresso: I DON'T FEEL SO GOOD...` · SkyHanni DonExpressoFeedingReminder.kt |
 | `sidebar.mining.gourmand_remaining` | observed | `Remaining: 80 Tasty Mithril` gives `left`, `Remaining: FULL` gives `full` · SkyHanni ScoreboardPattern.kt |
 | `sidebar.mining.gourmand_yours` | observed | `Your Tasty Mithril: 70 (+70)` gives `yours` · SkyHanni ScoreboardPattern.kt |
+| `sidebar.mining.event_name` | observed | `Event: RAFFLE` · SkyHanni ScoreboardPattern.kt |
+| `sidebar.mining.event_zone` | observed | `Zone: Goblin Burrows` · SkyHanni ScoreboardPattern.kt |
+| `sidebar.mining.raid_remaining` | observed | `Remaining: 1 goblin` · SkyHanni ScoreboardPattern.kt |
+| `sidebar.mining.raid_kills` | observed | `Your kills: 85 ☠` · SkyHanni ScoreboardPattern.kt |
+| `sidebar.mining.raid_hint` | observed | `Kill goblins!` · SkyHanni ScoreboardPattern.kt |
+| `tab.mining.event_widget` | observed | `Mining Event: Goblin Raid` · SkyHanni MiningEventsApi.kt |
+| `tab.mining.event_none` | observed | `Mining Event: Not announced` · SkyHanni MiningEventsApi.kt |
+| `tab.mining.event_ends` | observed | `Ends in: 5m 30s` · SkyHanni MiningEventsApi.kt |
+| `mob.mining.golden_goblin` | observed | `Golden Goblin` · SkyHanni GoldenGoblinHighlight.kt |
+| `mob.mining.superprotectron` | observed | `Superprotectron` · SkyHanni GoblinRaidFeatures.kt |
 | `menu.mining.sky_mall_current` | observed | `Current Effect:` introduces the active Sky Mall bullet in `/hotm` · SkyHanni HotxPatterns.kt |
 | `chat.mining.chest_found` | observed | `You uncovered a treasure chest!` starts one timer · SkyHanni PowderMiningChatFilter.kt |
 | `chat.mining.chest_opened` | observed | `TREASURE CHEST OPENED!` starts treasure rewards · `CHEST LOCKPICKED` starts treasure rewards · SkyHanni PowderMiningChatFilter.kt |

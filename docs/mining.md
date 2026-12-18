@@ -48,6 +48,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.gem_profit` | Crystal Hollows, Dwarven Mines and mineshafts | [Gemstone profit](#gemstone-profit-348), active and live rates, Pristine share and sell tiers |
 | `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (Sky Mall, fuel tanks and pets included); the `Pickaxe Ability` widget is read too. Short alert when ready |
 | `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert), `… STARTED!` / `… ENDED!`, elapsed time. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
+| `mining.goblins` | mining islands | Dwarven raid panel, alerts and Superprotectrons. Personal Golden and Diamond Goblin countdown and distance on all three islands. |
 
 Values (all in `/sbu values`, usable in rules and custom widgets): `mining.commissions`,
 `mining.commissions_done`, `mining.commissions_session`, `mining.commissions_per_hour`,
@@ -964,6 +965,73 @@ the bonus suffix, Don's full line, the `MITHRIL_GOURMAND` item ID and what happe
 
 No click-to-teleport, Cult start or end chat detection, or King name tag check.
 Puzzler and Fetchur are unchanged.
+
+## Goblin Raid and Golden Goblin (#634, `mining.goblins`)
+
+In the Dwarven Mines the start message, `mining.event`, the sidebar event or
+`Kill goblins!`, and the Mining Event tab widget can each identify a raid.
+Joining halfway works. The end message, another tab event, “Not announced”
+or ten seconds without a fresh raid signal ends it. Leaving is silent.
+
+- **Raid** shows the sidebar zone. “Go there” appears only when your known
+  area differs. Time left comes from the tab widget, including a separate
+  “Ends in” header immediately after it. Otherwise the card uses elapsed
+  minutes from `mining.event_elapsed` when available.
+- **Kills** shows your sidebar count, kills per minute since detection and
+  the shortfall or check mark. Joining late can inflate the initial rate.
+- **Left** shows the remaining goblins. The meter measures the fraction
+  cleared since the highest count seen during this raid.
+
+The start ping waits up to ten seconds for a zone and includes known time
+left on a late join. A bell marks the goal. A warning gives the missing
+kills near the end, only with tab time and a kill reading. Each fires once.
+The local end summary uses the last observed kill count and pace and is
+silent without a count. Superprotectrons get up to 20 outlines and the
+nearest five get “10 kills” labels.
+
+In the Mines, Crystal Hollows and Mineshafts, `mining.events` still owns
+the spawn notification. For ten seconds after your spawn message, the
+first scan with a new matching Golden or Diamond Goblin ID wins, nearest
+first. At timeout the nearest matching goblin within 12 blocks can qualify.
+This is an estimate, especially without a previous scan. The card shows
+distance and seconds left from chat. The label counts down too. Outlines,
+labels and the optional eye line all respect walls. Two missed scans mean
+`killed` within six blocks of the last position or `lost` farther away.
+Expiry means `despawned`. These outcomes are estimates.
+
+### Settings
+
+Under `mining.goblins.`, `enabled`, `hud`, `alerts` (titles and sounds),
+`summary` (local chat), `superprotectron` and `own_goblin` default on.
+`line` defaults off. `goal_kills` defaults to 25 (0–500), `ending_seconds`
+to 30 (0–120). Zero disables the corresponding goal or warning.
+`despawn_seconds` defaults to 30 (10–120). ARGB defaults are
+`superprotectron_color` FFFFD54F, `goblin_color` FF4CAF50 and
+`diamond_color` FF4DD0E1.
+
+### Values and triggers
+
+Raid readings use `mining.raid_active`, `mining.raid_show`, `mining.raid_zone`, `mining.raid_in_zone`, `mining.raid_left_seconds`, `mining.raid_remaining`, `mining.raid_progress`, `mining.raid_kills`, `mining.raid_kills_per_minute`, `mining.raid_goal_left`, `mining.raid_superprotectrons`.
+Session totals and last result use `mining.raids_session`, `mining.raid_last_kills`.
+Personal spawn use `mining.goblin_own`, `mining.goblin_own_seconds`, `mining.goblin_own_distance`, `mining.goblin_own_show`.
+Unknown area and missing tab time leave their values absent. Raid readings
+clear on end. Rules can listen for `mining.raid` (state started or ended,
+zone, kills), `mining.raid_goal` (kills), `mining.raid_ending` (seconds,
+kills), `mining.goblin_own` (kind, distance, −1 if unknown) and
+`mining.goblin_own_gone` (kind, reason).
+
+### Not verified yet
+
+Record the sidebar event, zone, remaining, kill hint and kill count with
+(+N) and commas past 999. Capture the tab timer indentation. Check raid
+length (SkyHanni uses five minutes, the wiki says ten), the 25-kill goal
+and ten kills per Superprotectron. Confirm all three mob names as parsed,
+delay after the spawn message and the assumed 30-second lifetime.
+
+### Not done yet
+
+Boss bar timing, server reward lines, per-profile raid history and
+tracking other players’ goblins remain outside this feature.
 
 ## Against the other mods
 

@@ -57,6 +57,10 @@ public final class MiningHud implements Feature {
                         MiningDailies.CULT_SECONDS, MiningDailies.CULT_SHOW,
                         MiningDailies.GOURMAND_LEFT, MiningDailies.GOURMAND_YOURS,
                         MiningDailies.GOURMAND_CARRIED, MiningDailies.GOURMAND_SHOW,
+                        Goblins.RAID_SHOW, Goblins.RAID_ZONE, Goblins.RAID_IN_ZONE, Goblins.RAID_LEFT_SECONDS,
+                        Goblins.RAID_KILLS, Goblins.RAID_KILLS_PER_MINUTE, Goblins.RAID_GOAL_LEFT,
+                        Goblins.RAID_REMAINING, Goblins.RAID_PROGRESS, Goblins.GOBLIN_OWN_SHOW,
+                        Goblins.GOBLIN_OWN, Goblins.GOBLIN_OWN_SECONDS, Goblins.GOBLIN_OWN_DISTANCE,
                         Scatha.WORM_COOLDOWN, Scatha.WORM_LAST, Scatha.WORMS_SINCE_SCATHA,
                         Scatha.SCATHAS_SINCE_PET, Scatha.SCATHAS_SESSION, Scatha.WORMS_SESSION)
                 .preview(ScrapTracker.SCRAP_SHOW, true)
@@ -87,6 +91,19 @@ public final class MiningHud implements Feature {
                 .preview(MiningDailies.CULT_ACTIVE, false)
                 .preview(MiningDailies.CULT_SECONDS, 500L)
                 .preview(MiningDailies.GOURMAND_SHOW, false)
+                .preview(Goblins.RAID_SHOW, false)
+                .preview(Goblins.RAID_ZONE, "Goblin Burrows")
+                .preview(Goblins.RAID_IN_ZONE, true)
+                .preview(Goblins.RAID_LEFT_SECONDS, 190L)
+                .preview(Goblins.RAID_KILLS, 85L)
+                .preview(Goblins.RAID_KILLS_PER_MINUTE, 12.0)
+                .preview(Goblins.RAID_GOAL_LEFT, 0L)
+                .preview(Goblins.RAID_REMAINING, 1240L)
+                .preview(Goblins.RAID_PROGRESS, 0.5)
+                .preview(Goblins.GOBLIN_OWN_SHOW, false)
+                .preview(Goblins.GOBLIN_OWN, "Golden Goblin")
+                .preview(Goblins.GOBLIN_OWN_SECONDS, 24L)
+                .preview(Goblins.GOBLIN_OWN_DISTANCE, 18L)
                 .preview(TreasureChests.OPEN, 2L)
                 .preview(TreasureChests.NEXT, 41L)
                 .preview(TreasureChests.SHOW, true)
@@ -148,6 +165,31 @@ public final class MiningHud implements Feature {
             values.get(ScrapTracker.BUFFED_AVG_FIRST).ifPresent(buffed -> rows.add(Ui.row("Mayhem avg",
                     buffed + "s" + values.get(ScrapTracker.PLAIN_AVG_FIRST)
                             .map(s -> " · " + s + "s plain").orElse(""))));
+        }
+    }
+
+    private static void goblinRows(ValueReader values, List<Element> rows) {
+        if (values.get(Goblins.RAID_SHOW).orElse(false)) {
+            String zone = values.get(Goblins.RAID_ZONE).orElse("Goblin Raid");
+            boolean away = !values.get(Goblins.RAID_IN_ZONE).orElse(true);
+            String time = values.get(Goblins.RAID_LEFT_SECONDS).map(s -> " · " + Goblins.duration(s) + " left")
+                    .orElseGet(() -> values.get(MiningEvents.ELAPSED).map(s -> " · " + s / 60 + "m in").orElse(""));
+            rows.add(Ui.row("Raid", zone + (away ? " · go there" : time), away ? Tone.WARNING : Tone.INFO));
+            values.get(Goblins.RAID_KILLS).ifPresent(kills -> {
+                long need = values.get(Goblins.RAID_GOAL_LEFT).orElse(-1L);
+                String rate = values.get(Goblins.RAID_KILLS_PER_MINUTE).map(n -> " · " + Math.round(n) + "/min").orElse("");
+                String bonus = need < 0 ? "" : need == 0 ? " · bonus ✓" : " · " + need + " to bonus";
+                rows.add(Ui.row("Kills", kills + rate + bonus,
+                        need < 0 ? Tone.INFO : need == 0 ? Tone.SUCCESS : Tone.WARNING));
+            });
+            values.get(Goblins.RAID_REMAINING).ifPresent(n -> rows.add(Ui.row("Left",
+                    String.format(java.util.Locale.US, "%,d goblin%s", n, n == 1 ? "" : "s"), Tone.INFO)));
+            values.get(Goblins.RAID_PROGRESS).ifPresent(p -> rows.add(Ui.meter(p.floatValue(), Tone.INFO)));
+        }
+        if (values.get(Goblins.GOBLIN_OWN_SHOW).orElse(false)) {
+            values.get(Goblins.GOBLIN_OWN).ifPresent(name -> rows.add(Ui.row(name,
+                    values.get(Goblins.GOBLIN_OWN_SECONDS).orElse(0L) + "s"
+                            + values.get(Goblins.GOBLIN_OWN_DISTANCE).map(d -> " · " + d + " m").orElse(""), Tone.ACCENT)));
         }
     }
 
@@ -332,6 +374,7 @@ public final class MiningHud implements Feature {
                     + (carried > 0 ? " · carrying " + carried : "");
             rows.add(Ui.row("Don", text, need > 0 ? Tone.WARNING : Tone.SUCCESS));
         }
+        goblinRows(values, rows);
         values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Commissions",
                 Span.of(Long.toString(n), ThemeTokens.TEXT), Span.of("  " + values.get(Commissions.PER_HOUR).orElse(0L)
                         + "/h", ThemeTokens.HUD_LABEL))));
@@ -344,7 +387,8 @@ public final class MiningHud implements Feature {
                         : Ui.row(type.label(), MiningTab.compact(amount)));
             });
         }
-        values.get(MiningEvents.EVENT).ifPresent(e -> rows.add(Ui.row(e,
+        values.get(MiningEvents.EVENT).filter(e -> !e.equals("Goblin Raid") || !values.get(Goblins.RAID_SHOW).orElse(false))
+                .ifPresent(e -> rows.add(Ui.row(e,
                 values.get(MiningEvents.ELAPSED).map(s -> s / 60 + "m").orElse("Now"))));
         if (rows.isEmpty()) {
             return Element.EMPTY;

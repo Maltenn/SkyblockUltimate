@@ -1,0 +1,156 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.OptionalLong;
+
+/** One raid. Retain the final readings until the next start for the summary. */
+final class RaidState {
+    enum Edge { STARTED, GOAL, ENDING, ENDED }
+
+    private static final long GRACE = 10_000;
+    private final EnumSet<Edge> sent = EnumSet.noneOf(Edge.class);
+    private boolean active;
+    private boolean fromChat;
+    private long start;
+    private long lastSignal;
+    private long now;
+    private long goal = 25;
+    private long warning = 30;
+    private String zone = "";
+    private long remaining = -1;
+    private long highest = -1;
+    private long kills = -1;
+    private OptionalLong deadline = OptionalLong.empty();
+
+    void configure(long goalKills, long endingSeconds) {
+        goal = goalKills;
+        warning = endingSeconds;
+    }
+
+    boolean active() { return active; }
+    boolean midRaid() { return !fromChat; }
+    String zone() { return zone; }
+    long remaining() { return remaining; }
+    long highestRemaining() { return highest; }
+    long kills() { return kills; }
+    double progress() { return highest > 0 ? 1.0 - (double) remaining / highest : 0; }
+    double perMinute() { return now > start && kills > 0 ? kills * 60_000.0 / (now - start) : 0; }
+
+    OptionalLong secondsLeft() {
+        return deadline.isEmpty() ? OptionalLong.empty()
+                : OptionalLong.of(Math.max(0, (deadline.getAsLong() - now + 999) / 1000));
+    }
+
+    private void signal(long time, boolean chat) {
+        if (!active) {
+            // A final scoreboard echo after ENDED must not open a second raid.
+            if (!chat && sent.contains(Edge.ENDED) && time - lastSignal < GRACE) return;
+            sent.clear();
+            active = true;
+            start = time;
+            fromChat = false;
+            remaining = highest = kills = -1;
+            zone = "";
+            deadline = OptionalLong.empty();
+        }
+        fromChat |= chat;
+        lastSignal = time;
+    }
+
+    EnumSet<Edge> event(String name, long time) {
+        if ("Goblin Raid".equals(name)) signal(time, false);
+        return edges(time);
+    }
+
+    EnumSet<Edge> chatStarted(long time) {
+        signal(time, true);
+        return edges(time);
+    }
+
+    EnumSet<Edge> chatEnded(long time) {
+        now = time;
+        if (!active) return EnumSet.noneOf(Edge.class);
+        active = false;
+        lastSignal = time;
+        sent.add(Edge.ENDED);
+        return EnumSet.of(Edge.ENDED);
+    }
+
+    EnumSet<Edge> sidebar(List<String> lines, long time) {
+        String location = "";
+        long left = -1;
+        long personal = -1;
+        boolean raid = false;
+        for (String raw : lines) {
+            String line = raw.strip();
+            var event = GoblinPatterns.EVENT_NAME.compiled().matcher(line);
+            if (event.matches() && "GOBLIN RAID".equals(event.group("event"))) raid = true;
+            if (GoblinPatterns.RAID_HINT.compiled().matcher(line).matches()) raid = true;
+            var area = GoblinPatterns.EVENT_ZONE.compiled().matcher(line);
+            if (area.matches()) location = area.group("zone");
+            var count = GoblinPatterns.RAID_REMAINING.compiled().matcher(line);
+            if (count.matches()) left = MiningTab.number(count.group("left")).orElse(-1);
+            var mine = GoblinPatterns.RAID_KILLS.compiled().matcher(line);
+            if (mine.matches()) personal = MiningTab.number(mine.group("kills")).orElse(-1);
+        }
+        if (raid || active && (personal >= 0 || left >= 0)) signal(time, false);
+        if (active) {
+            if (!location.isEmpty()) zone = location;
+            if (personal >= 0) kills = personal;
+            if (left >= 0) {
+                remaining = left;
+                highest = Math.max(highest, left);
+            }
+        }
+        return edges(time);
+    }
+
+    EnumSet<Edge> tab(TabList tab, long time) {
+        var widgets = tab.widgets();
+        deadline = OptionalLong.empty();
+        for (int i = 0; i < widgets.size(); i++) {
+            var widget = widgets.get(i);
+            String header = widget.header();
+            if (GoblinPatterns.EVENT_NONE.compiled().matcher(header).matches()) return chatEnded(time);
+            var event = GoblinPatterns.EVENT_WIDGET.compiled().matcher(header);
+            if (!event.matches()) continue;
+            if (!"Goblin Raid".equals(event.group("event"))) return chatEnded(time);
+            signal(time, false);
+            for (String line : widget.lines()) {
+                duration(line, time);
+                if (deadline.isPresent()) break;
+            }
+            // Skyblocker PlayerListManager: missing indentation makes this the next header.
+            if (deadline.isEmpty() && i + 1 < widgets.size()) duration(widgets.get(i + 1).header(), time);
+            break;
+        }
+        return edges(time);
+    }
+
+    private void duration(String line, long time) {
+        var end = GoblinPatterns.EVENT_ENDS.compiled().matcher(line.strip());
+        if (end.matches()) MiningTab.seconds(end.group("duration"))
+                .ifPresent(seconds -> deadline = OptionalLong.of(time + seconds * 1000));
+    }
+
+    EnumSet<Edge> tick(long time) {
+        if (active && time - lastSignal >= GRACE) return chatEnded(time);
+        return edges(time);
+    }
+
+    private EnumSet<Edge> edges(long time) {
+        now = time;
+        var result = EnumSet.noneOf(Edge.class);
+        if (!active) return result;
+        if (!zone.isEmpty() || time - start >= GRACE) result.add(Edge.STARTED);
+        if (goal > 0 && kills >= 0) {
+            if (kills >= goal) result.add(Edge.GOAL);
+            else if (warning > 0 && secondsLeft().orElse(Long.MAX_VALUE) <= warning) result.add(Edge.ENDING);
+        }
+        result.removeAll(sent);
+        sent.addAll(result);
+        return result;
+    }
+}

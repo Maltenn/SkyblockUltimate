@@ -1818,6 +1818,29 @@
           "features": ["mine-dailies"],
           "enable": ["mining.dailies", "mining.hud", "mining.events"],
           "optional": true
+        },
+        {
+          "id": "goblins",
+          "title": "Goblin Raid and your Golden Goblin",
+          "where": "Dwarven Mines during a Goblin Raid",
+          "todo": [
+            "Join a Goblin Raid, ideally after it started",
+            "Kill goblins in the zone past 25 kills",
+            "Stay until GOBLIN RAID ENDED!",
+            "Mine until a Golden Goblin spawns for you"
+          ],
+          "judge": [
+            "Raid, Kills, Left rows match the sidebar",
+            "Time left matches the Mining Event widget",
+            "Check sidebar.mining.raid_kills with (+N)",
+            "Check tab.mining.event_ends (space or not)",
+            "Superprotectrons outlined, not through walls",
+            "Your goblin outlined with a 30s countdown",
+            "Note real raid length and the bonus kill count"
+          ],
+          "features": ["mine-goblin"],
+          "enable": ["mining.goblins", "mining.events", "mining.hud"],
+          "optional": true
         }
       ]
     },
