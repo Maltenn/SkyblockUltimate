@@ -1,0 +1,237 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import java.time.InstantSource;
+import java.util.*;
+
+/** Your cocoons, what is inside and when they hatch. Read-only. */
+@RegisterFeature(id = "combat.cocoon")
+public final class Cocoons implements Feature {
+    private static final String PREFIX = "combat.cocoon.";
+    public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    public static final Setting<Boolean> OWN_TITLE = Setting.toggle(PREFIX + "own_title", true);
+    public static final Setting<Boolean> OWN_SOUND = Setting.toggle(PREFIX + "own_sound", true);
+    public static final Setting<Boolean> SLAYER_TITLE = Setting.toggle(PREFIX + "slayer_title", true);
+    public static final Setting<Boolean> SLAYER_SOUND = Setting.toggle(PREFIX + "slayer_sound", true);
+    public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", true);
+    public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
+    public static final Setting<String> WARN_NAMES = Setting.text(PREFIX + "warn_names", "");
+    public static final Setting<String> COCOON_TEXTURES = Setting.text(PREFIX + "cocoon_textures", "");
+    public static final Setting<Long> DEFAULT_HATCH = Setting.wholeNumber(PREFIX + "default_hatch", 64, 20, 150);
+
+    public static final ValueKey<Long> COUNT = ValueKey.of("cocoon.count", Long.class);
+    public static final ValueKey<String> LAST_NAME = ValueKey.of("cocoon.last_name", String.class);
+    public static final ValueKey<Boolean> SLAYER = ValueKey.of("cocoon.slayer", Boolean.class);
+    public static final ValueKey<Double> HATCH_SECONDS = ValueKey.of("cocoon.hatch_seconds", Double.class);
+    public static final ValueKey<String> TEXTURE = ValueKey.of("cocoon.texture", String.class);
+    public static final ValueKey<Long> SESSION = ValueKey.of("cocoon.session", Long.class);
+    private static final ValueKey<Element> CARD = ValueKey.of("cocoon.card", Element.class);
+    private static final int EARLY = 0xff55ff88;
+    private static final int SOON = 0xffffcc55;
+    private static final int BURST = 0xffff5555;
+
+    private final CocoonTimes times = new CocoonTimes();
+    private final CocoonWatch watch = new CocoonWatch();
+    private List<CocoonWatch.Cocoon> live = List.of();
+    private Set<String> textures;
+    private Settings settings;
+    private InstantSource clock;
+    private Mobs mobs;
+    private Alerts alerts;
+    private Triggers triggers;
+    private WorldShapes.Handle shapes;
+    private ValuePublisher<Element> card;
+    private ValuePublisher<Long> count;
+    private ValuePublisher<Double> hatch;
+    private ValuePublisher<String> texture;
+    private ValuePublisher<Boolean> slayer;
+    private boolean rift;
+    private long armedUntil;
+    private long slayerUntil;
+    private long lastUntil;
+    private long catches;
+    private String last = "";
+    private long painted = -1;
+    private double estimate;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        clock = context.service(InstantSource.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        mobs = context.service(Mobs.class);
+        context.own(mobs.need());
+        shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        Values values = context.service(Values.class);
+        count = context.own(values.publish(COUNT));
+        hatch = context.own(values.publish(HATCH_SECONDS));
+        texture = context.own(values.publish(TEXTURE));
+        slayer = context.own(values.publish(SLAYER));
+        card = context.own(values.publish(CARD));
+        var session = context.own(values.publish(SESSION));
+        var name = context.own(values.publish(LAST_NAME));
+        catches = 0;
+        session.set(0L);
+        reset(values.get(SkyblockValues.ISLAND).orElse(""));
+        textures = entries(settings.get(COCOON_TEXTURES));
+        context.own(settings.onChange(COCOON_TEXTURES, csv -> textures = entries(csv)));
+        context.own(settings.onChange(DEFAULT_HATCH, ignored -> estimate()));
+        context.own(settings.onChange(HUD, ignored -> redraw()));
+        context.own(settings.onChange(LABELS, ignored -> redraw()));
+        context.on(GameContextChanged.class, e -> reset(e.current().island().orElse("")));
+        context.on(MobsUpdated.class, this::read);
+        context.scheduler().every(20, this::refresh);
+
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), CocoonPatterns.CAUGHT, match -> {
+            if (rift) return;
+            last = match.group("name").strip();
+            lastUntil = clock.millis() + 20_000;
+            arm(last);
+            name.set(last);
+            session.set(++catches);
+            Set<String> targets = entries(settings.get(WARN_NAMES).toLowerCase(Locale.ROOT));
+            if (targets.isEmpty() || targets.stream().anyMatch(last.toLowerCase(Locale.ROOT)::contains)) {
+                if (settings.get(OWN_TITLE)) alerts.title("Cocooned " + last, 1.5);
+                if (settings.get(OWN_SOUND)) alerts.sound(Alerts.Sound.BELL);
+            }
+            triggers.fire(Id.of("cocoon.caught"), Map.of("name", last));
+            redraw();
+        }));
+        context.own(chat.on(context.featureId(), CocoonPatterns.SLAYER, ignored -> {
+            if (rift) return;
+            arm("");
+            slayerUntil = clock.millis() + 6000;
+            slayer.set(true);
+            context.scheduler().after(120, this::refresh);
+            if (settings.get(SLAYER_TITLE)) alerts.title("Slayer boss cocooned", 1.5);
+            if (settings.get(SLAYER_SOUND)) alerts.sound(Alerts.Sound.BELL);
+            triggers.fire(Id.of("cocoon.slayer"), Map.of());
+        }));
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.cocoon")
+                .name("hud.combat.cocoon").placement(Placement.screen(Anchor.TOP_LEFT, 8, 180))
+                .content(Cocoons::content).activity(CARD)
+                .preview(CARD, Ui.card(Ui.header("Cocoons", Ui.chip("1", Tone.ACCENT)),
+                        List.of(Ui.row("Crypt Ghoul", "3.4s", Tone.SUCCESS), Ui.meter(.53f, Tone.SUCCESS))))
+                .build()));
+    }
+
+    private static Set<String> entries(String csv) {
+        Set<String> result = new HashSet<>();
+        for (String part : csv.split(",")) if (!part.isBlank()) result.add(part.strip());
+        return result;
+    }
+
+    private void arm(String name) {
+        armedUntil = clock.millis() + 4000;
+        watch.arm(name);
+    }
+
+    private void reset(String island) {
+        rift = island.equals("rift");
+        watch.clear();
+        times.clear();
+        live = List.of();
+        slayerUntil = armedUntil = lastUntil = 0;
+        slayer.set(false);
+        count.set(0L);
+        texture.clear();
+        estimate();
+    }
+
+    private void estimate() {
+        estimate = times.estimate(settings.get(DEFAULT_HATCH) / 10.0);
+        hatch.set(estimate);
+        redraw();
+    }
+
+    private void read(MobsUpdated event) {
+        if (rift) return;
+        watch.others(settings.get(OTHERS));
+        String before = watch.texture();
+        var update = watch.update(mobs.heads(), event.mobs(), mobs.player(), textures,
+                settings.get(GUESS), armedUntil, clock.millis());
+        if (!before.equals(watch.texture())) {
+            if (watch.texture().isEmpty()) texture.clear();
+            else texture.set(watch.texture());
+        }
+        if (live != update.live()) {
+            live = update.live();
+            count.set((long) live.size());
+            painted = -1;
+        }
+        if (!update.ended().isEmpty()) {
+            for (var end : update.ended()) times.record(end.lifetimeMillis() / 1000.0);
+            estimate();
+            for (var end : update.ended()) {
+                if (end.hatched()) triggers.fire(Id.of("cocoon.hatched"),
+                        Map.of("name", end.cocoon().name(), "seconds", end.lifetimeMillis() / 1000.0));
+            }
+        }
+        refresh();
+    }
+
+    private void redraw() {
+        painted = -1;
+        refresh();
+    }
+
+    private void refresh() {
+        long now = clock.millis();
+        if (slayerUntil != 0 && now >= slayerUntil) {
+            slayerUntil = 0;
+            slayer.set(false);
+        }
+        boolean recent = now < lastUntil;
+        if (!recent && live.isEmpty()) {
+            if (painted != 0) {
+                card.clear();
+                shapes.set(List.of());
+                painted = 0;
+            }
+            return;
+        }
+        // A chat-only last catch stays unchanged until its expiry.
+        long stamp = live.isEmpty() ? -2 : now / 100 + 1;
+        if (painted == stamp) return;
+        painted = stamp;
+        List<Shape> labels = new ArrayList<>();
+        List<Element> rows = new ArrayList<>();
+        for (int i = 0; i < live.size(); i++) {
+            var c = live.get(i);
+            double left = estimate - (now - c.firstSeenMillis()) / 1000.0;
+            String time = left <= 0 ? "hatching" : String.format(Locale.ROOT, "%.1fs", Math.max(.1, left));
+            Tone tone = left < 1 ? Tone.DANGER : left <= estimate / 2 ? Tone.WARNING : Tone.SUCCESS;
+            if (settings.get(LABELS)) {
+                int color = tone == Tone.DANGER ? BURST : tone == Tone.WARNING ? SOON : EARLY;
+                labels.add(new Shape.Label(c.position().add(0, 1.5, 0), c.name() + " " + time, color, false, false));
+            }
+            if (i < 4 && settings.get(HUD)) {
+                rows.add(Ui.row(c.name(), time, tone));
+                rows.add(Ui.meter((float) Math.clamp(left / estimate, 0, 1), tone));
+            }
+        }
+        shapes.set(labels);
+        if (recent) rows.add(Ui.row("Last:", last));
+        if (settings.get(HUD) && !rows.isEmpty()) {
+            card.set(Ui.card(Ui.header("Cocoons", Ui.chip(Integer.toString(live.size()), Tone.ACCENT)), rows));
+        } else card.clear();
+    }
+
+    static Element content(ValueReader values) {
+        return values.get(CARD).orElse(Element.EMPTY);
+    }
+}

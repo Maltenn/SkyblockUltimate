@@ -254,6 +254,27 @@
           ]
         },
         {
+          "id": "compactor",
+          "title": "Compactor and deletor contents",
+          "where": "Anywhere, with a Personal Compactor or Deletor",
+          "todo": [
+            "Hover the compactor in the inventory, then hold Shift",
+            "Hover the deletor, then one item it lists",
+            "Toggle the device on and off in its menu",
+            "Open the HUD editor and show the Compactors card"
+          ],
+          "judge": [
+            "Listed items match what the device menu shows",
+            "On and off marks follow the toggle at once",
+            "Unknown status is shown as unknown, not off",
+            "Note the slot count of each tier you own",
+            "Note any extra lines in the item's own lore"
+          ],
+          "features": ["item-compactor"],
+          "enable": ["items.compactor"],
+          "optional": true
+        },
+        {
           "id": "menus",
           "title": "Wardrobe, pets, accessories",
           "where": "Anywhere",
@@ -1203,6 +1224,27 @@
           "features": ["combat-summons"],
           "enable": ["combat.summons"],
           "optional": true
+        },
+        {
+          "id": "cocoon",
+          "title": "Cocoons",
+          "where": "A mob that you can cocoon, or a slayer",
+          "todo": [
+            "Cocoon a mob, watch the title and label",
+            "Cocoon your slayer boss",
+            "Ask a friend to cocoon one near you"
+          ],
+          "judge": [
+            "Chat line matches chat.combat.cocoon_caught",
+            "Slayer line matches chat.combat.cocoon_slayer",
+            "Label shows the right mob and a sane timer",
+            "Hatch seconds near the measured value",
+            "Note cocoon.texture from /sbu status or the widget",
+            "Others' cocoons show after the texture is learned"
+          ],
+          "features": ["combat-cocoon"],
+          "enable": ["combat.cocoon"],
+          "optional": true
         }
       ]
     },
@@ -1668,6 +1710,28 @@
           ],
           "features": ["mine-nucleus-profit"],
           "enable": ["mining.nucleus_profit", "mining.nucleus"],
+          "optional": true
+        },
+        {
+          "id": "fossil-profit",
+          "title": "Fossil excavation profit",
+          "where": "Fossil Research Center, Dwarven Mines",
+          "todo": [
+            "Open the Fossil Excavator and look at charges",
+            "Dig one excavation with a scrap to the end",
+            "Dig a second one, leave a few charges unused",
+            "Hover the profit chat line"
+          ],
+          "judge": [
+            "Charges match the lore as you dig",
+            "Check chat.mining.fossil_done and the loot lines",
+            "Loot, scrap cost and net match the hover",
+            "Empty dig prints one chat line and counts",
+            "Note whether the scrap is spent on start",
+            "Note Fossil Dust and Powder line format"
+          ],
+          "features": ["mine-fossil-profit"],
+          "enable": ["mining.fossil_profit", "mining.scrap"],
           "optional": true
         },
         {
@@ -2343,6 +2407,25 @@
           "features": ["farm-direction"],
           "enable": ["garden.look"],
           "optional": true
+        },
+        {
+          "id": "farm_events",
+          "title": "Crop Fever and Feast",
+          "todo": [
+            "Farm with a Crop Fever tool until a fever starts",
+            "Watch the panel until the fever ends",
+            "Open Ted's Harvest Feast menu if the event runs",
+            "Open its All Crops menu"
+          ],
+          "judge": [
+            "Fever start and end lines are picked up",
+            "Countdown ends with the real fever",
+            "Drop lines are counted with their tier",
+            "In-season crops match the menu",
+            "Next-season times match the All Crops lore"
+          ],
+          "features": ["farm-events"],
+          "enable": ["garden.crop_fever", "garden.harvest_feast"]
         }
       ]
     },
@@ -2431,11 +2514,13 @@
             "Capture a Gold Mine question and options if offered",
             "Record truth, lie and Also clues and Blaze or Weirdos fails",
             "Record Three Weirdos clues and the result",
-            "Do any puzzle room you meet"
+            "Do any puzzle room you meet",
+            "Compare the puzzle panel with the tab list"
           ],
           "judge": [
             "The solver's answer was correct",
-            "The marked pad led to the end"
+            "The marked pad led to the end",
+            "Panel names, states and solvers match the tab"
           ],
           "features": [
             "dungeon-three-weirdos",
@@ -2444,7 +2529,8 @@
             "dungeon-creeper",
             "dungeon-silverfish",
             "dungeon-teleport",
-            "dungeon-tictactoe"
+            "dungeon-tictactoe",
+            "dungeon-puzzle-status"
           ],
           "enable": [
             "dungeons.weirdos",
@@ -2452,7 +2538,8 @@
             "dungeons.quiz",
             "dungeons.tictactoe",
             "dungeons.teleport_maze",
-            "dungeons.ice_fill"
+            "dungeons.ice_fill",
+            "dungeons.puzzle_status"
           ],
           "optional": true
         },
@@ -2631,6 +2718,26 @@
             "world.enigma_souls"
           ]
         },
+          {
+            "id": "vermin",
+            "title": "Vermin and burgers",
+            "where": "West Village then SkyBlock Menu",
+            "optional": true,
+            "todo": [
+              "Hold the Turbomax Vacuum",
+              "Vacuum one Silverfish, one Spider and one Fly",
+              "Open the Vermin Bin",
+              "Open /sblevels then Consumable Items and check the burger",
+              "Eat a burger if you have one and read the stacks line"
+            ],
+            "judge": [
+              "Counts per kind match the vacuum item",
+              "The Vermin card follows each vacuum chat line",
+              "Burger stacks match the Consumable Items percentage"
+            ],
+            "features": ["rift-vermin"],
+            "enable": ["world.rift_vermin", "world.mcgrubber"]
+          },
         {
           "id": "dance",
           "title": "Dance Room",

@@ -101,6 +101,8 @@ class CombatPatternsTest {
                 BloodfiendPatterns.TWINCLAWS,
                 BloodfiendPatterns.MANIA,
                 BloodfiendPatterns.STEAK,
+                CocoonPatterns.CAUGHT,
+                CocoonPatterns.SLAYER,
                 CrimsonPatterns.SPAWNING,
                 CrimsonPatterns.DOWN,
                 DaggerAdvice.ATTUNED,
@@ -209,6 +211,19 @@ class CombatPatternsTest {
         var match = pattern.compiled().matcher(example);
         assertTrue(match.matches(), example);
         return match.group(group);
+    }
+
+    @Test
+    void cocoonVariantsAndLookalikes() {
+        assertEquals("Zealot's Pet", capture(CocoonPatterns.CAUGHT, "CAUGHT! You cocooned a Zealot's Pet!", "name"));
+        assertEquals("Rare X-Y", capture(CocoonPatterns.CAUGHT, "CAUGHT! +1 You cocooned a Rare X-Y!", "name"));
+        assertTrue(CocoonPatterns.SLAYER.compiled().matcher("   YOU COCOONED YOUR SLAYER BOSS  ").matches());
+        for (var pattern : CocoonPatterns.ALL) {
+            for (String line : new String[] {"Cocooned a Minos Inquisitor!", "You cocooned a Zombie!",
+                    "YOU COCOONED A SLAYER BOSS", "NICE! SLAYER BOSS SLAIN!"}) {
+                assertFalse(pattern.compiled().matcher(line).matches(), line);
+            }
+        }
     }
 
     @Test

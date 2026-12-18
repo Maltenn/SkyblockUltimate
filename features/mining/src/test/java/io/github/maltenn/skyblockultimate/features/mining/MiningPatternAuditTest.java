@@ -41,6 +41,7 @@ class MiningPatternAuditTest {
         patterns.addAll(CorpsePatterns.ALL);
         patterns.addAll(NucleusPatterns.ALL);
         patterns.addAll(NucleusProfitPatterns.ALL);
+        patterns.addAll(FossilPatterns.ALL);
         patterns.addAll(FetchurPatterns.ALL);
         patterns.addAll(ScrapPatterns.ALL);
         patterns.addAll(ScathaPatterns.ALL);

@@ -779,6 +779,13 @@ The separate `CLICK` stand sits below the name (SkyHanni VisitorListener.kt).
 | Key | Confidence | Source |
 | --- | --- | --- |
 | `chat.garden.repellent` | observed | SkyHanni NonGodPotEffect.kt |
+| `chat.garden.fever_start` | OBSERVED | SkyHanni CropFeverTracker.kt (60 seconds, generalized here) |
+| `chat.garden.fever_end` | OBSERVED | SkyHanni CropFeverTracker.kt |
+| `chat.garden.fever_drop` | OBSERVED | SkyHanni CropFeverTracker.kt (Rare, Uncommon) and RngDropEnum.kt (Crazy Rare and Pray to RNGesus names only) |
+| `menu.garden.feast` | OBSERVED | SkyHanni HarvestFeastManager.kt (Harvest and Grand) |
+| `menu.garden.feast_all` | OBSERVED | SkyHanni HarvestFeastManager.kt |
+| `menu.garden.feast_out` | OBSERVED | SkyHanni HarvestFeastManager.kt |
+| `menu.garden.feast_in` | OBSERVED | SkyHanni HarvestFeastManager.kt (20h, 13m) |
 | `chat.garden.spray_washed` | observed | SkyHanni GardenPlotApi.kt |
 | `chat.garden.sprayed` | observed | SkyHanni GardenPlotApi.kt |
 | `garden.name` | observed | SkyHanni VisitorApi.kt |
@@ -2105,6 +2112,11 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `tab.dungeon.crypts` | observed | Skyblocker DungeonScore.java |
 | `tab.dungeon.deaths` | observed | Skyblocker DungeonDeathWidget.java |
 | `tab.dungeon.puzzle` | observed | Skyblocker DungeonScore.java |
+| `tab.dungeon.puzzle_status` | observed | Skyblocker DungeonPuzzleWidget.java and DungeonScore.java |
+| `tab.dungeon.puzzle_count` | observed | SkyHanni TabWidget.kt DUNGEON_PUZZLE and Skyblocker DungeonScore.java |
+| `chat.dungeon.puzzle_lost` | observed | SkyHanni CrashOnTttFail.kt and DungeonArchitectFeatures.kt |
+| `chat.dungeon.puzzle_quiz_lost` | observed | SkyHanni DungeonArchitectFeatures.kt |
+| `chat.dungeon.puzzle_solved_ttt` | observed | SkyHanni DungeonChatFilter.kt |
 | `tab.dungeon.quiz` | unverified | no reference |
 | `tab.dungeon.rooms` | observed | Skyblocker DungeonScore.java |
 | `tab.dungeon.secrets` | observed | Skyblocker DungeonsTabPlaceholder.java |
@@ -2424,6 +2436,12 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | --- | --- | --- |
 | `chat.mining.nucleus_loot` | observed | SkyHanni CrystalNucleusApi.kt (loot.start) · `  CRYSTAL NUCLEUS LOOT BUNDLE` |
 | `chat.mining.nucleus_reward` | observed | SkyHanni CrystalNucleusApi.kt with ItemUtils.kt readItemAmount · `    10x Glacite Jewel`, `    Enchanted Book (Lapidary I)` |
+| `chat.mining.fossil_done` | observed | `  EXCAVATION COMPLETE` · SkyHanni FossilExcavatorApi.kt, reuses `chat.mining.nucleus_reward` and `chat.mining.chest_end` |
+| `chat.mining.fossil_empty` | observed | `You didn't find anything. Maybe next time!` · SkyHanni FossilExcavatorApi.kt |
+| `menu.mining.fossil_excavator` | observed | `Fossil Excavator` · SkyHanni FossilExcavatorApi.kt |
+| `menu.mining.fossil_start` | observed | `Start Excavator` · SkyHanni FossilExcavatorApi.kt |
+| `menu.mining.fossil_charges` | observed | `Chisel Charges Remaining: 3` · SkyHanni FossilSolverDisplay.kt and Skyblocker FossilSolver.java |
+| `menu.mining.fossil_progress` | observed | `Fossil Excavation Progress: 8.3%` · SkyHanni FossilSolverDisplay.kt and Skyblocker FossilSolver.java |
 | `chat.mining.professor_part` | observed | SkyHanni CrystalNucleusChatFilter.kt (precursor.submitted) · `[NPC] Professor Robot: Thanks for bringing me the FTX 3070! Bring me 2 more components to fix the giant!` |
 
 ## Wrong slayer warnings (#570)
@@ -2528,6 +2546,15 @@ No reference reader checks these lines.
 The spawn reader also accepts comma-separated mana. Check that extension and the
 synthetic tag examples in the Summons playtest, including levels and heart glyphs.
 
+## Cocoons
+
+| Key | Confidence | Source | Plain examples |
+| --- | --- | --- | --- |
+| `chat.combat.cocoon_caught` | OBSERVED | SkyHanni CocoonAPI.kt combat.cocoon.spawn, SBO DianaMobDetect.kt cocoonedMobRegex | `CAUGHT! You cocooned a Crypt Ghoul!`, `CAUGHT! You cocooned a Enderman!`, `CAUGHT! You cocooned an Enderman!` |
+| `chat.combat.cocoon_slayer` | OBSERVED | SkyHanni SlayerApi.kt cocooned.colorless, Skyblocker SlayerManager.java | `  YOU COCOONED YOUR SLAYER BOSS`, `YOU COCOONED YOUR SLAYER BOSS` |
+
+The larva head texture is unverified. It is learned or configured outside the text catalogue.
+
 ## Extra stats (#637)
 
 | Key or read | Confidence | Source and check |
@@ -2535,3 +2562,24 @@ synthetic tag examples in the Summons playtest, including levels and heart glyph
 | `tab.everyday.speed` | observed | Skyblocker DungeonsTabPlaceholder.java shows ` Speed: ✦319`. SkyHanni SkyblockStat.kt supplies the U+E022 shape. Check the current Stats widget against the menu. |
 | `actionbar.vitality` | unverified | no reference example. Skyblocker StatusBarTracker.java VITALITY_STATUS suggests current/max followed by U+E028. Record a debuff. |
 | `PlayerPosition.vitals()` | unverified | Vanilla health, max health, absorption hearts, air supply, max air and eyes underwater. Compare with gold health and bubbles during a dive. |
+
+## Compactor and Deletor (#642)
+
+| Key or read | Confidence | Source and check |
+| --- | --- | --- |
+| `item.compactor.id` | observed | Skyblocker CompactorDeletorPreview.java and SkyHanni PersonalCompactorOverlay.kt read device type and numeric tier. |
+| `item.compactor.slot_field` | observed | Skyblocker CompactorDeletorPreview.java and SkyHanni PersonalCompactorOverlay.kt read numbered compact and deletor slots. |
+| `item.compactor.active_field` | unverified | Compactor has no reference. Deletor observed in SkyHanni SkyBlockItemModifierUtils.kt and Skyblocker CompactorDeletorPreview.java. Playtest `compactor`. |
+## Rift vermin and McGrubber
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.rift.vermin_vacuumed` | observed | SkyHanni VerminTracker.kt — `You vacuumed a Fly!` gives the kind, also Silverfish and Spider. |
+| `menu.rift.vermin_bin` | observed | SkyHanni VerminTracker.kt — `Vermin Bin`. |
+| `lore.rift.vermin_bin_line` | observed | SkyHanni VerminTracker.kt — `Vermin Bin: 27 Silverfishes` and `Vermin Bin: 19 Flies` give count and kind. |
+| `chat.rift.grubber_stacks` | observed | SkyHanni ShowMotesNpcSellPrice.kt — `You have 3 Grubber Stacks`. |
+| `menu.rift.consumable_items` | observed | Skyblocker McGrubberUpdater.java — `Miscellaneous ➜ Consumable Items`, allowing other arrows or `>`. |
+| `lore.rift.burger_progress` | observed | Skyblocker McGrubberUpdater.java — `Total Progress: 60%` on `MCGRUBBER_BURGER`. |
+
+Our singular forms `Vermin Bin: 1 Spider` and `You have 1 Grubber Stack`, the accepted 0–5 range
+and our mapping of `mosquito` to Fly in vacuum data still need live verification.
