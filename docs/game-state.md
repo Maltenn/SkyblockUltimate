@@ -2213,3 +2213,15 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `mob.combat.slayer_line_mob` | observed | SkyHanni HideMobNames.kt (slayer.hidemobname) · `Crypt Ghoul` |
 | `sidebar.combat.slayer_area` | observed | SkyHanni SlayerApi.kt (checkTypeForCurrentArea) · `Graveyard` (sidebar spellings on the `slayer_wrong` playtest step) |
 | `menu.combat.slayer_not_spawnable` | observed | SkyHanni BlockNotSpawnable.kt (slayer.notspawnable) · `Doesn't exist here!` |
+
+## Supercraft max (#574)
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `menu.items.recipe_title` | observed | SkyHanni SuperCraftingInventory.kt (inventory.name), Skyblocker SupercraftReminder.java · `Enchanted Redstone Recipe` |
+| `menu.items.supercraft_button` | observed | SkyHanni CraftMaterialCollector.kt · `Supercraft` |
+| `menu.items.crafting_table_button` | observed | SkyHanni CraftMaterialCollector.kt · `Crafting Table` |
+| `lore.items.supercraft_have` | observed | SkyHanni SuperCraftingInventory.kt (crafting.resource) · `✔ 177,889/32 (5,559x) Enchanted Glowstone Dust`, `✔ 2,067/320 Enchanted Cocoa Beans` |
+| `lore.items.supercraft_amount` | observed | SkyHanni SuperCraftingInventory.kt (crafting.count) · `Crafting 1,111 items into your sacks!` |
+| `lore.items.recipe_locked` | observed | Skyblocker SupercraftReminder.java · `Recipe not unlocked!` |
+| `lore.items.supercraft_short` | unverified | no reference · `✖ 12/32 Enchanted Cocoa Beans` |

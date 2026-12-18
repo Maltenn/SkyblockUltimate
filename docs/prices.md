@@ -1870,3 +1870,59 @@ and Colossal Experience Bottle Upgrade can actually drop from Superpairs.
 Time per experiment, compact or hidden reward chat (chat filter), daily charge timer,
 XP-level start costs, RNG Meter progress and add-on helpers (`item-experiment-chrono`,
 `item-experiment-ultra`) are outside this tracker. It never clicks, claims or buys.
+
+## Supercraft max (#574, `items.supercraft_max`)
+
+Open an item recipe from a collection, the recipe book or `/viewrecipe`. The Supercraft
+card shows the maximum crafts before you click. Hover the button for the same count.
+Hold Shift to see how many of each ingredient you have, how many one craft uses and
+how many crafts that allows. A ◀ marks the first ingredient that runs out.
+
+For example, 177,889 dust at 32 per craft makes 5,559 crafts with one dust left.
+**Next craft** shows the 31 more dust needed. If several ingredients run out together,
+the card totals their shortages. **Cost** adds the Bazaar buy prices for just those
+missing quantities and appears only when all are priced. A locked recipe keeps the
+materials calculation and shows **Locked** on the card and a warning in the tooltip.
+
+We add repeated stacks across the 3×3 recipe grid. Slot 25 gives the output per craft.
+If it gives more than one, both the card and tooltip show total items too. For a material
+listed only in the button lore, we divide its required amount by the selected number
+of crafts, rounding up. Without a selected amount we assume one craft.
+
+The button's owned counts take priority and appear to include sacks. When a line is
+missing, we use available inventory and saved sack counts for this profile. A tilde
+(`~`) marks estimates. The Sacks row gives the oldest contributing sack age when known.
+With no count for an ingredient, the tooltip names it and the card shows `Max ?`.
+
+### Settings
+
+All switches default on under `items.supercraft_max`. Use `.enabled` for the feature,
+`.panel` for the side card, `.tooltip` for the button line, `.shift_details` for the
+breakdown and `.cost` for Bazaar pricing. Turn off `.sacks` to leave missing lore counts
+unknown instead of estimating from inventory and sacks.
+
+### Values and triggers
+
+While the recipe is open, `items.supercraft_item`, `items.supercraft_locked` and
+`items.supercraft_estimate` describe the reading. Known counts publish
+`items.supercraft_max` (crafts), `items.supercraft_max_items` (output),
+`items.supercraft_limit` (ingredient) and `items.supercraft_short` (total missing units).
+`items.supercraft_next_cost` is absent without a complete quote. Closing clears the values.
+
+`items.supercraft_read` fires once per distinct maximum for the open recipe title.
+Fields are `item`, `max`, `max_items`, `limit`, `estimate` and `locked`. Unknown counts
+use −1 and an unknown limit uses an empty string.
+
+### Not verified yet
+
+Record plentiful sack-only materials, a shortage and a locked recipe with `/sbu record`.
+Compare owned counts with the sack menu. Check line order, wording, spacing, optional
+multiples, the default crafting amount and whether short ingredients appear with ✖,
+another mark or no line at all. Check grid IDs, multi-output stack sizes and the lock
+warning's location. Check tooltip clearance at 1920 × 1080 and GUI scale 3.
+
+### Not done yet
+
+This feature only displays information. Sign filling and presets belong to
+`item-supercraft`. A Craft Item list would need a recipe source. There are no buy
+or sack commands, click blocking or profit verdicts.
