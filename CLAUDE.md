@@ -1,4 +1,4 @@
-﻿# Skyblock Ultimate
+# Skyblock Ultimate
 
 One all-encompassing, cohesive and efficient client mod for Hypixel SkyBlock. Two people work on it
 (Marc, GitHub `Maltenn`, and a friend), each with their own AI assistant. This file is the shared
@@ -141,10 +141,10 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
 - **Two products (Marc, 2026-12-14): [docs/client.md](docs/client.md).** The free open-source mod
   for every launcher (all QoL features), and our own client (launcher plus closed add-on modules:
   full progression, ghost guide, shared cosmetics, leaderboards, party finder) built in parallel;
-  the client carries the monetization. Decisions from the Marc and Lucas call in its Â§11.
+  the client carries the monetization. Decisions from the Marc and Lucas call in its §11.
 - **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
-  platform rewards). Its open questions were answered on 2026-12-14 (Â§6): income from the start, large client features may be paid, the mod stays free.
+  platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.
 - **Website (#81, 2026-12-17):** `website/`, static, for Cloudflare Pages on skyblockultimate.com; not deployed yet (steps in its README, Marc's Cloudflare account). Claims stay honest: nothing live-verified is oversold.
 - **Launcher: [docs/launcher.md](docs/launcher.md)** (issue #89). Open-source Tauri 2 launcher in `launcher/`; profile mode now, own sign-in after #80.
 - **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
