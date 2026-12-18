@@ -65,7 +65,7 @@ quests need first.
 | Unlocking every island and Fast Travel scroll (0.28: Dwarven Mines open after Deep Caverns Chapter IV; new Park and Moonglade scrolls) | [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md) | high | draft (0.28 gates; Deep Caverns chapter tasks, Fandom and video still open) | 2026-12-17 |
 | Skills 0 to 50 the cheapest way, each skill | [skills.md](skills.md) | high | draft (0.28; caps above 50, XP per block, Superpairs table, Alchemy route; no Fandom or video) | 2026-12-17 |
 | Collections that unlock key recipes | | medium | todo | |
-| Slayers: first boss of each, gear and order (0.28: Wolf Slayer Tier V) | | high | todo | |
+| Slayers: first boss of each, gear and order (0.28: Wolf Slayer Tier V) | [slayers.md](slayers.md) | high | draft (0.28 Sven rework and Tier V; spawn XP after 0.27.2; Vampire unlock disputed; no Fandom or video) | 2026-12-18 |
 | Dungeons: entry to F7, class picks, gear by floor | | high | todo | |
 | Mining Remastered: Golemforge and Deep Caverns chapters (0.28; 2026-12-15 fixed a Golemforge Chapter I softlock, some chapter quests, Eleanor's Slippers obtainable again) | | high | todo | |
 | Heart of the Mountain and powder, best path | | medium | todo | |
