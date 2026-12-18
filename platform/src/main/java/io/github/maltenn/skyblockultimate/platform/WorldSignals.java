@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.world.SoundQuietRegistry;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
@@ -45,6 +46,8 @@ public final class WorldSignals implements Particles {
     private final BooleanSupplier active;
     private final Map<String, Integer> notes = new HashMap<>();
     private boolean soundFailed;
+    private final SoundQuietRegistry quietRules = new SoundQuietRegistry();
+    private volatile boolean quietFailed;
     private boolean changesFailed;
     private boolean clickFailed;
     private final Map<String, Integer> blocks = new HashMap<>();
@@ -203,6 +206,21 @@ public final class WorldSignals implements Particles {
     Sounds sounds() {
         return new Sounds() {
             @Override
+            public Subscription quiet(Map<String, Integer> rules) {
+                return quietRules.add(rules);
+            }
+
+            @Override
+            public long quieted(Set<String> ids) {
+                return quietRules.stopped(ids);
+            }
+
+            @Override
+            public boolean quietAvailable() {
+                return !quietFailed && RenderLimitHook.soundHookApplied();
+            }
+
+            @Override
             public boolean available() {
                 return !soundFailed && RenderLimitHook.soundHookApplied();
             }
@@ -212,6 +230,19 @@ public final class WorldSignals implements Particles {
                 return WorldSignals.watch(notes, ids);
             }
         };
+    }
+
+    public static boolean quietPlay(String id) {
+        WorldSignals hook = current;
+        return hook != null && !hook.quietFailed && Minecraft.getInstance().isSameThread()
+                && !hook.quietRules.allow(id, System.nanoTime() / 1_000_000L);
+    }
+
+    public static synchronized void disableQuiet(Throwable error) {
+        WorldSignals hook = current;
+        if (hook == null || hook.quietFailed) return;
+        hook.quietFailed = true;
+        LoggerFactory.getLogger("skyblockultimate").warn("Sound quieting disabled", error);
     }
 
     // At play HEAD the sound is unresolved. The getters would dereference it and sample its RNG.

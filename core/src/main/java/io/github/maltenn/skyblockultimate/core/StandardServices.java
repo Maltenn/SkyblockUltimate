@@ -45,6 +45,7 @@ import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import java.util.Map;
 import java.util.Set;
 import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import java.util.Optional;
@@ -170,6 +171,21 @@ public final class StandardServices {
             @Override
             public Subscription watch(Set<String> types) {
                 return sounds == null ? () -> {} : sounds.watch(types);
+            }
+
+            @Override
+            public Subscription quiet(Map<String, Integer> rules) {
+                return sounds == null ? () -> {} : sounds.quiet(rules);
+            }
+
+            @Override
+            public long quieted(Set<String> ids) {
+                return sounds == null ? 0 : sounds.quieted(ids);
+            }
+
+            @Override
+            public boolean quietAvailable() {
+                return sounds != null && sounds.quietAvailable();
             }
         });
         services.register(Party.class, new Party() {

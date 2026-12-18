@@ -1837,6 +1837,29 @@
             "foraging.queen_ant"
           ],
           "optional": true
+        },
+        {
+          "id": "phantoms",
+          "title": "Phantom sounds",
+          "where": "Galatea (Moonglade Marsh), then the Critter Safari",
+          "todo": [
+            "Stand by Phanpyres or Phanflares for 30 s on defaults",
+            "Hit and kill one",
+            "Set cries to mute, then turn the feature off for a moment"
+          ],
+          "judge": [
+            "No wing flaps; a cry now and then, not constantly",
+            "Hits and deaths still sound",
+            "phantoms.quieted rises; all sounds return when off",
+            "Note any frequent phantom sounds and any in Torrhus Canyon"
+          ],
+          "features": [
+            "hunt-phantom"
+          ],
+          "enable": [
+            "foraging.phantoms"
+          ],
+          "optional": true
         }
       ]
     },
