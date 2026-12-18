@@ -2085,3 +2085,53 @@ warning's location. Check tooltip clearance at 1920 × 1080 and GUI scale 3.
 This feature only displays information. Sign filling and presets belong to
 `item-supercraft`. A Craft Item list would need a recipe source. There are no buy
 or sack commands, click blocking or profit verdicts.
+
+## Anvil helper (#610, `items.anvil`)
+
+Open an Anvil anywhere. The helper pairs slots 29 (left), 33 (right) and 13 (preview)
+with live items by plain name and lore. It reads enchantments from custom data.
+Slots without a SkyBlock id or a matching stack stay empty until the next reading.
+
+With one side filled, green marks inventory items that add or raise an enchant on
+the other side. Equal books that gain a level show `+1`. Amber flags a useful
+combination with a catch or a replacement Ultimate. Hover for the reason.
+The helper compares enchantments only. Check that the game accepts the item.
+
+With both sides filled, **Preview** compares the game's enchanted result with
+the left item. Otherwise **Expected** uses `EnchantTable`. Equal normal enchants
+stop at the table level (at most V), Ultimates at their maximum. The card flags
+wasted levels, conflicts, Ultimate swaps and stacking enchants. It shows at most
+six rows and never clicks, moves items or blocks Combine.
+
+**Cost** uses the first XP line on slot 22. **Book cost** falls back to the right
+book's Apply Cost. For two books with the same single enchant, **Value** subtracts
+both input prices from the result's Bazaar price. Missing quotes hide the row.
+
+### Settings and rules
+
+All switches default on under `items.anvil`. Use `.enabled` for the feature,
+`.tint` for highlights and +1, `.tooltip` for hover text, `.panel` for the card
+and `.value` for the Bazaar row.
+
+`items.anvil_left` and `items.anvil_right` give the input names. A pair publishes
+`items.anvil_result` (first step), `items.anvil_useful`, `items.anvil_warning`,
+`items.anvil_preview` and, when known, `items.anvil_cost_levels` and
+`items.anvil_value_change` (coins). Closing clears them.
+
+`items.anvil_ready` fires once per distinct pair per opening with `result`,
+`useful`, `warning` and `cost_levels` (-1 if unknown). `items.anvil_wasted` fires
+once per affected pair with `enchant` and `kind` (`keep_wasted`, `replaces_ultimate`
+or `not_combinable`).
+
+### Not verified yet
+
+Record the 26.x slots and placeholders, preview custom data, Combine cost location
+and agreement with Apply Cost. Check timing after client-side moves, different
+enchants on books and the provisional caps with V + V, Ultimate IV + IV and
+Fire Aspect II + II. Check tooltip clearance in the optional Hub playtest.
+
+### Not done yet
+
+Checking affordability needs a published player XP level. An opt-in `ItemGuard`
+Combine guard for wasted books is pending. No reference reads `Applicable on:`
+for book-to-gear compatibility.

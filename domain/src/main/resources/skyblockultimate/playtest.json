@@ -691,6 +691,16 @@
           "features": ["price-npc-shops"],
           "enable": ["items.npc_shop"],
           "optional": true
+        },
+        {
+          "id": "anvil",
+          "title": "Anvil helper",
+          "where": "Your island or the Hub, an Anvil",
+          "todo": ["Open an Anvil and put one enchanted book in the left slot", "Hover a tinted book or piece of gear in your inventory", "Add a matching book on the right, then a lower-level book", "Put a sword on the left and a weaker matching book on right"],
+          "judge": ["Equal books are tinted and say the next level", "Card outcome matches the game's result item", "Lower or wasted books are warned about", "Cost matches the Combine button", "Card does not cover the tooltip"],
+          "features": ["item-anvil"],
+          "enable": ["items.anvil"],
+          "optional": true
         }
       ]
     },

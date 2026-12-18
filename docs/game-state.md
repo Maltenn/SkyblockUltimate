@@ -2321,6 +2321,12 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | `lore.items.recipe_locked` | observed | Skyblocker SupercraftReminder.java · `Recipe not unlocked!` |
 | `lore.items.supercraft_short` | unverified | no reference · `✖ 12/32 Enchanted Cocoa Beans` |
 
+## Anvil helper (#610)
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `lore.items.exp_levels` | observed | SkyHanni XPInInventories.kt (misc.xp-in-inventory.exp-levels.new), Skyblocker ItemUtilsTest.java · `10 XP Levels`, `Apply Cost: 140 Exp Levels` |
+
 ## Compact chat (#594)
 
 Potions reuse `effects.gained` for drinks and BUFF lines. The separate splash key
