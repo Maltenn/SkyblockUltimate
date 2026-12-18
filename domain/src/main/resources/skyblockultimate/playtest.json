@@ -951,6 +951,29 @@
             "combat.special_mobs"
           ],
           "optional": true
+        },
+        {
+          "id": "mob_types",
+          "title": "Mob type names",
+          "where": "Hub Graveyard, Spider's Den, The End, a fishing spot",
+          "todo": [
+            "Look at zombies, spiders, endermen and a sea creature",
+            "Turn the SkyBlock resource pack off and on once",
+            "Hit a mob and open the Types card"
+          ],
+          "judge": [
+            "Each icon reads as the right type in its colour",
+            "Health and name stay the same",
+            "Types card shows the right enchant",
+            "Unknown glyphs are listed"
+          ],
+          "features": [
+            "combat-mob-icons"
+          ],
+          "enable": [
+            "combat.mob_types"
+          ],
+          "optional": true
         }
       ]
     },
@@ -1482,6 +1505,31 @@
             "foraging.invisibug",
             "foraging.shards",
             "foraging.hunting_box"
+          ],
+          "optional": true
+        },
+        {
+          "id": "honeyhive",
+          "title": "Honeyhives",
+          "where": "Torrhus Canyon",
+          "todo": [
+            "Walk past 3 Honeyhives and one beehive under a birch fence",
+            "Loot one Honeyhive, then right-click it again",
+            "Note the refill time; wait for or check the ready reminder",
+            "Check the Beekeeper buff line in chat if it rotates"
+          ],
+          "judge": [
+            "Fenced beehive not marked",
+            "Looted hive shows a countdown",
+            "Second click on an empty hive gives no loot count",
+            "Ready reminder once",
+            "Queen Bee title if it procs"
+          ],
+          "features": [
+            "forage-honey"
+          ],
+          "enable": [
+            "foraging.honeyhive"
           ],
           "optional": true
         }

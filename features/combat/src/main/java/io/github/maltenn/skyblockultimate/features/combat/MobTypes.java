@@ -1,0 +1,258 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText.Edit;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText.Tag;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
+/**
+ * Display only. The entity and every reader keep the original text. The icon table is
+ * inferred from resource pack order with reference anchors (see {@link MobType}).
+ */
+@RegisterFeature(id = "combat.mob_types")
+public final class MobTypes implements Feature {
+    private static final String PREFIX = "combat.mob_types.";
+    public static final Setting<Boolean> TAGS = Setting.toggle(PREFIX + "tags", true);
+    public static final Setting<String> NAMES = Setting.choice(PREFIX + "names", "long", "long", "short");
+    public static final Setting<Boolean> KEEP_ICON = Setting.toggle(PREFIX + "keep_icon", false);
+    public static final Setting<String> COLORS = Setting.text(PREFIX + "colors", "");
+    public static final Setting<Boolean> DUNGEONS = Setting.toggle(PREFIX + "dungeons", false);
+    public static final Setting<Boolean> VALUES = Setting.toggle(PREFIX + "values", true);
+    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 8, 2, 32);
+
+    public static final ValueKey<String> TARGET_TYPES = ValueKey.of("combat.target_types", String.class);
+    public static final ValueKey<String> TARGET_TYPE_IDS = ValueKey.of("combat.target_type_ids", String.class);
+    public static final ValueKey<String> TARGET_ENCHANT = ValueKey.of("combat.target_enchant", String.class);
+    public static final ValueKey<String> UNKNOWN = ValueKey.of("combat.mob_types_unknown", String.class);
+    public static final ValueKey<Long> BAD_COLORS = ValueKey.of("combat.mob_types_bad_colors", Long.class);
+
+    private final LinkedHashMap<String, Optional<Edit>> cache = new LinkedHashMap<>();
+    private final TreeSet<Integer> unknown = new TreeSet<>();
+    private Settings settings;
+    private Values values;
+    private Mobs mobs;
+    private Subscription need;
+    private NameTagText.Handle handle;
+    private TypeTag.Options options;
+    private boolean quiet;
+    private ValuePublisher<String> types;
+    private ValuePublisher<String> ids;
+    private ValuePublisher<String> enchant;
+    private ValuePublisher<String> glyphs;
+    private ValuePublisher<Long> badColors;
+    private String target;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        mobs = context.service(Mobs.class);
+        types = context.own(values.publish(TARGET_TYPES));
+        ids = context.own(values.publish(TARGET_TYPE_IDS));
+        enchant = context.own(values.publish(TARGET_ENCHANT));
+        glyphs = context.own(values.publish(UNKNOWN));
+        badColors = context.own(values.publish(BAD_COLORS));
+        handle = context.own(context.service(NameTagText.class).add(context.featureId(), this::rewrite));
+        context.own((Subscription) this::release);
+        for (Setting<?> setting : List.of(TAGS, NAMES, KEEP_ICON, COLORS, DUNGEONS, VALUES, RANGE)) {
+            context.own(settings.onChange(setting, ignored -> configure()));
+        }
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            clear();
+            unknown.clear();
+            glyphs.clear();
+            refresh();
+        }));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
+            clear();
+            if (quiet != quietIsland()) refresh();
+        }));
+        context.on(MobsUpdated.class, event -> update(event.mobs()));
+        configure();
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.mob_types")
+                .name("hud.combat.mob_types").hiddenByDefault()
+                .placement(Placement.below(Id.of("combat.health"), 4))
+                .show(Show.WHEN_ACTIVE).happening(v -> v.get(TARGET_TYPES).isPresent())
+                .content(v -> content(v, target)).activity(TARGET_TYPES, TARGET_ENCHANT)
+                .preview(MobHealth.TARGET_NAME, "Graveyard Zombie")
+                .preview(TARGET_TYPES, "Undead, Skeletal").preview(TARGET_TYPE_IDS, "undead,skeletal")
+                .preview(TARGET_ENCHANT, "Smite").build()));
+    }
+
+    private void configure() {
+        var colours = new EnumMap<MobType, Integer>(MobType.class);
+        long bad = 0;
+        String input = settings.get(COLORS);
+        if (!input.isBlank()) {
+            for (String entry : input.split(",", -1)) {
+                int split = entry.indexOf('=');
+                String hex = entry.substring(split + 1).strip();
+                if (hex.startsWith("#")) hex = hex.substring(1);
+                if (split < 1 || (hex.length() != 6 && hex.length() != 8)
+                        || !hex.chars().allMatch(HexFormat::isHexDigit)) {
+                    bad++;
+                    continue;
+                }
+                try {
+                    var type = MobType.valueOf(entry.substring(0, split).strip().toUpperCase(Locale.ROOT));
+                    colours.put(type, BossHighlight.color(hex) & 0xFFFFFF);
+                } catch (IllegalArgumentException invalidId) {
+                    bad++;
+                }
+            }
+        }
+        badColors.set(bad);
+        options = new TypeTag.Options(settings.get(NAMES).equals("short"), settings.get(KEEP_ICON), colours);
+        refresh();
+        if (!settings.get(VALUES)) {
+            release();
+            clear();
+        } else if (need == null) {
+            need = mobs.need();
+        }
+    }
+
+    private void release() {
+        if (need != null) {
+            need.close();
+            need = null;
+        }
+    }
+
+    private boolean quietIsland() {
+        return !settings.get(DUNGEONS) && values.get(SkyblockValues.ISLAND).orElse("").equals("dungeon");
+    }
+
+    private void refresh() {
+        quiet = quietIsland();
+        if (quiet) clear();
+        cache.clear();
+        handle.refresh();
+    }
+
+    private Optional<Edit> rewrite(Tag tag) {
+        if (quiet || !settings.get(TAGS)) return Optional.empty();
+        try {
+            StringBuilder key = new StringBuilder(tag.plain()).append('\0');
+            for (var span : tag.spans()) {
+                key.append(span.text().length()).append(':').append(span.rgb()).append(span.bold() ? 'b' : 'n');
+            }
+            String signature = key.toString();
+            var cached = cache.get(signature);
+            if (cached != null) return cached;
+            int before = unknown.size();
+            var result = TypeTag.rewrite(tag, options, unknown);
+            reportUnknown(before);
+            if (cache.size() >= 256) cache.pollFirstEntry();
+            cache.put(signature, result);
+            return result;
+        } catch (RuntimeException malformedTag) {
+            return Optional.empty();
+        }
+    }
+
+    private void reportUnknown(int before) {
+        if (unknown.size() == before) return;
+        while (unknown.size() > 32) unknown.pollLast();
+        glyphs.set(unknown.stream().map(cp -> "U+%04X".formatted(cp)).collect(Collectors.joining(", ")));
+    }
+
+    private void update(List<Mob> nearby) {
+        if (quiet || need == null) return;
+        var name = values.get(MobHealth.TARGET_NAME);
+        var level = values.get(MobHealth.TARGET_LEVEL);
+        var player = mobs.player().orElse(null);
+        if (player == null) {
+            clear();
+            return;
+        }
+        int before = unknown.size();
+        Mob selected = null;
+        List<MobType> selectedTypes = List.of();
+        boolean matched = false;
+        long range = settings.get(RANGE);
+        // Mobs.nearby() is nearest first. Keep reading after a match for unknown glyphs.
+        for (Mob mob : nearby) {
+            String line = mob.lines().isEmpty() ? "" : mob.lines().getFirst();
+            var found = TypeTag.read(line, unknown);
+            if (matched) continue;
+            boolean exact = mob.name().equals(name.orElse(null))
+                    && (level.isEmpty() || mob.level().orElse(-1) == level.get());
+            if (!exact && (selected != null || found.isEmpty() || player.distanceTo(mob.position()) > range)) {
+                continue;
+            }
+            selected = mob;
+            selectedTypes = found.orElse(List.of());
+            matched = exact;
+        }
+        reportUnknown(before);
+        if (selected == null || selectedTypes.isEmpty()) {
+            clear();
+            return;
+        }
+        // Invalidate the card even when two consecutive fallback targets share all types.
+        if (target != null && !target.equals(selected.name())) types.clear();
+        target = selected.name();
+        types.set(selectedTypes.stream().map(MobType::longName).collect(Collectors.joining(", ")));
+        ids.set(selectedTypes.stream().map(MobType::id).collect(Collectors.joining(",")));
+        var advice = selectedTypes.stream().flatMap(type -> type.enchant().stream()).distinct().toList();
+        if (advice.isEmpty()) enchant.clear();
+        else enchant.set(advice.size() == 1 ? advice.getFirst() : "Mixed");
+    }
+
+    private void clear() {
+        target = null;
+        types.clear();
+        ids.clear();
+        enchant.clear();
+    }
+
+    static Element content(ValueReader values) {
+        return content(values, null);
+    }
+
+    private static Element content(ValueReader values, String target) {
+        var names = values.get(TARGET_TYPES);
+        if (names.isEmpty()) return Ui.hint("Look at a mob with type icons");
+        List<Element> rows = new ArrayList<>();
+        for (String name : names.get().split(", ")) {
+            var type = MobType.valueOf(name.toUpperCase(Locale.ROOT));
+            rows.add(Ui.row(name, type.enchant().orElse("—"),
+                    type.enchant().isPresent() ? Tone.ACCENT : Tone.NEUTRAL));
+        }
+        values.get(TARGET_ENCHANT).ifPresent(best -> rows.add(Ui.row("Best enchant", best)));
+        return Ui.card(Ui.row("Types", target == null ? values.get(MobHealth.TARGET_NAME).orElse("—") : target), rows);
+    }
+}

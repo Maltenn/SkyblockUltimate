@@ -25,6 +25,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
+| [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) | Types of your target and the damage enchant for them | `combat.mob_types` (hidden by default) with `tags`, `names`, `keep_icon`, `colors`, `dungeons`, `values`, `range` |
 | [Fire Freeze](combat-fishing.md#fire-freeze-516-combatfire_freeze) | Circle count, impact, freeze and cooldown timers, miss feedback and Professor cue | `combat.fire_freeze` with `show`, `ring`, `labels`, `hub_labels`, `delay_seconds`, `freeze_seconds`, `radius`, `height`, `cooldown_seconds`, `confirm_ms`, `again_seconds`, `again_alert`, `immune`, `professor`, `professor_seconds`, `professor_alert`, `title`, `sound` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
@@ -57,6 +58,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Lasso](foraging.md#lasso-374) | Target, progress to REEL, time left and catches | `foraging.lasso.enabled` |
 | [Shards](foraging.md#shards-384) | Shards by source, rates, value and lifetime counts | `foraging.shards.enabled` |
 | [Critters](foraging.md#critters-395) | Nearby critters, next learned spot and catches | `foraging.critters.enabled` |
+| [Honeyhives](foraging.md#honeyhives-589) | Ready hives, nearest, next and all-ready times | `foraging.honeyhive.enabled` with labels, beam, show_unknown, range, remind, remind_elsewhere, queen_alert, refill_minutes, ready_color, waiting_color |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
@@ -304,6 +306,10 @@ and `combat.fire_freeze_professor_now` even with alerts muted.
 `combat.runic_kills`, `combat.corrupted_kills` and `combat.runes_dropped`. Rules can use
 `combat.special_spotted`, `combat.special_killed` and `combat.rune_drop`.
 
+[Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) publishes `combat.target_types`,
+`combat.target_type_ids` and `combat.target_enchant` for the current target. Use
+`combat.mob_types_unknown` to check unmapped glyphs and `combat.mob_types_bad_colors` to count invalid overrides.
+
 [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) publishes
 `fishing.barn_own`, `fishing.barn_nearby`, `fishing.barn_cap`, `fishing.barn_at_cap`,
 `fishing.barn_seconds`, `fishing.barn_despawn_seconds`, `fishing.barn_last_cycle_seconds`,
@@ -359,6 +365,13 @@ for B and C. Rules can use `timers.started`, `timers.paused`, `timers.finished`,
 `dungeon.tick_next`, `dungeon.tick_count`, `dungeon.tick_cycles`, `dungeon.tick_lag`,
 `dungeon.tick_lag_run` and `dungeon.tick_source`. Rules can use `dungeon.tick_phase_start`,
 `dungeon.tick_countdown_done`, `dungeon.tick_cycle` and `dungeon.tick_phase_end`.
+
+[Honeyhives](foraging.md#honeyhives-589) publishes these values under `foraging.`
+for widgets and rules — `honeyhives_known`, `honeyhives_ready`, `honeyhives_unknown`,
+`honeyhive_next_ready`, `honeyhive_all_ready`, `honeyhive_nearest_ready`,
+`honeyhive_refill`, `beekeeper_refill_fast`, `honeyhives_looted`, `queen_bee_procs`
+and `honeyhive_scan`. Triggers use the same prefix with `honeyhive_looted`,
+`honeyhive_ready`, `queen_bee` and `beekeeper_buff`.
 
 ### Rules
 

@@ -10,6 +10,7 @@
 | [Lasso](#lasso-374) (`foraging.lasso`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Target, progress to REEL, time left and catches |
 | [Shards](#shards-384) (`foraging.shards`) | All SkyBlock islands | Shards by source, rates, value and lifetime counts |
 | [Critters](#critters-395) (`foraging.critters`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Birries, Hideonleaf and Hideonsun marks, learned spots, catches |
+| [Honeyhives](#honeyhives-589) (`foraging.honeyhive`) | Torrhus Canyon (`foraging_3`) and optional reminders anywhere | Learned hives, per-hive refill timers, ready reminders, Queen Bee and Beekeeper |
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 | [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
 
@@ -540,6 +541,82 @@ Both `Syphon 3 shards to level up!` and `Syphon 3 more to level up!` are support
 Record a filtered page, a locked shard and a maxed shard to check the icon name, rarity,
 shard code and maxed lore. The menu
 patterns are feature-local, so they are not yet correctable from the data repository.
+
+## Honeyhives (#589)
+
+Honeyhives is SAFE and on by default. In Torrhus Canyon (`foraging_3` or `torrhus_canyon`),
+the client watches for visible bee nests within 32 blocks horizontally and 12 vertically.
+A birch fence directly above marks a protected-tree nest. Missing overhead data limits
+discovery to loot confirmations. Each profile remembers up to 64 positions across servers,
+keeping confirmed hives ahead of older unconfirmed sightings.
+
+A loot line goes to the nest you right-clicked in the past three seconds. Otherwise the
+nearest known hive within six blocks wins, followed by a nearby nest from the latest scan.
+Unmatched loot still counts. The API reports block IDs and omits state-only changes, so
+**Ready is an estimate**. A newly sighted hive stays unknown until you loot it.
+
+The estimate starts at 60 minutes (unverified). An unanswered click on a previously looted
+hive raises the lower bound. A repeat loot at least a minute later lowers the upper bound.
+With consistent bounds the timer uses the upper one. A lone lower bound exceeding the setting
+adds a minute to that bound. Changing the setting resets both. A faster Beekeeper perk
+shortens timers started during the perk by its stated percentage, normally 20%. Learning
+converts those intervals back to ordinary time. Queen Bee immediately readies the most
+recent hive looted within five seconds and excludes its next loot interval from learning.
+
+Up to 24 nearby hives get depth-tested outlines and minute labels. Only Ready labels and
+one beam over the nearest ready hive can show through walls. The locations are fixed public
+places and the timer uses your own history. The card shows ready versus known, nearest
+direction, next and all-ready times, session counts and the current speed bonus.
+
+The first ready hive prompts a line and ping. When all looted hives are ready and at least
+two positions are known, a title appears. A shared five-minute throttle survives travel and
+restarts. Optional reminders elsewhere use only local all-ready chat with `/warp torrhus`
+as plain text. No reminders appear in dungeons, Kuudra, the Rift or outside SkyBlock.
+
+### Settings
+
+Under `foraging.honeyhive.`, `enabled`, `labels`, `beam`, `remind` and `queen_alert` default
+on. `show_unknown` and `remind_elsewhere` default off. `range` defaults to 64 (16–128) and
+`refill_minutes` to 60 (5–240). `ready_color` defaults to `FF55FF55` and `waiting_color` to
+`FFAAAAAA`. Use six RGB or eight ARGB hex digits. Invalid colours use the defaults.
+
+### Values and rules
+
+All names below use the `foraging.` prefix.
+
+| Values | Meaning |
+| --- | --- |
+| `honeyhives_known`, `honeyhives_ready`, `honeyhives_unknown` | Profile positions, ready confirmed hives and unlooted sightings |
+| `honeyhive_next_ready`, `honeyhive_all_ready` | Seconds remaining. Next disappears when any are ready or none have been looted. All reaches zero when none are waiting. |
+| `honeyhive_nearest_ready` | Distance in metres to one decimal place in the canyon |
+| `honeyhive_refill`, `beekeeper_refill_fast` | Current refill in seconds and whether the speed perk is active |
+| `honeyhives_looted`, `queen_bee_procs` | Session counts |
+| `honeyhive_scan` | `ok`, `scan_limited` or `off_island` |
+
+`honeyhive_looted` supplies `x`, `y`, `z`, `matched` (click, nearest, scan or none),
+`since_last` in seconds and `fast`. Unknown coordinates or intervals use -1.
+`queen_bee` supplies the same coordinate fields. `beekeeper_buff` supplies `perk` and
+`refill_fast`. `honeyhive_ready` supplies `ready`, `known`, `all` and `where` (island or
+elsewhere) on first and all-ready transitions even when the reminder is throttled.
+
+### Not verified yet
+
+Use `/sbu record` in Torrhus Canyon to check the following.
+
+- Capture the loot line on a full hive and any response or silence on an empty one.
+- Measure the refill time with and without the Beekeeper buff.
+- Count and map hives. Check protected trees and whether `blockAbove` reports their birch fences.
+- Capture the Queen Bee message and identify which hive it refills.
+- Capture `New buff: …`, including any icon before Critters, and the new-day message. Determine whether the rotation follows SkyBlock days or real days.
+- Check whether any Honeyhives exist outside Torrhus Canyon.
+
+### Not done yet
+
+Live fullness needs a platform API read of `bee_nest` `honey_level`. This feature has no shipped
+hive list, graph routing, click-to-warp or command execution. Honeycomb quantities, loot breakdowns
+and profit are outside this tracker. Other perk reminders belong to “Lottery and Beekeeper reminders”.
+Critter Safari Honeybug hives belong to `hunt-safari`.
+
 
 ## Not done yet
 

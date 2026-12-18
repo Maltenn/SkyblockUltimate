@@ -1,0 +1,108 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.*;
+
+final class HiveBook {
+    record Hive(int x, int y, int z, long lastLoot, boolean fastAtLoot, boolean confirmed,
+                boolean skipLearn, long lastSeen) {
+        Vec3 position() { return new Vec3(x, y, z); }
+        int flags() { return (fastAtLoot ? 1 : 0) | (confirmed ? 2 : 0) | (skipLearn ? 4 : 0); }
+    }
+
+    private final List<Hive> rows = new ArrayList<>();
+    // Keep the actual rate with each accelerated loot across buff rotations.
+    private final Map<Vec3, Integer> rates = new HashMap<>();
+
+    List<Hive> hives() { return Collections.unmodifiableList(rows); }
+    int percent(Hive hive) { return rates.getOrDefault(hive.position(), 20); }
+
+    void clear() {
+        rows.clear();
+        rates.clear();
+    }
+
+    Optional<Hive> nearest(Vec3 feet, double within) {
+        return rows.stream().filter(h -> h.position().distanceTo(feet) <= within)
+                .min(Comparator.comparingDouble(h -> h.position().distanceTo(feet)));
+    }
+
+    void learn(Vec3 corner, long now) {
+        Hive old = nearest(corner, 1).orElse(null);
+        if (old == null) {
+            insert(new Hive((int) Math.floor(corner.x()), (int) Math.floor(corner.y()),
+                    (int) Math.floor(corner.z()), -1, false, false, false, now), 20);
+        } else {
+            rows.set(rows.indexOf(old), new Hive(old.x, old.y, old.z, old.lastLoot, old.fastAtLoot,
+                    old.confirmed, old.skipLearn, now));
+        }
+    }
+
+    private void insert(Hive hive, int rate) {
+        rows.add(hive);
+        if (hive.fastAtLoot) rates.put(hive.position(), rate);
+        if (rows.size() > 64) {
+            Hive oldest = Collections.min(rows, Comparator.comparing(Hive::confirmed).thenComparingLong(Hive::lastSeen));
+            remove(oldest);
+        }
+    }
+
+    private void remove(Hive hive) {
+        rows.remove(hive);
+        rates.remove(hive.position());
+    }
+
+    long loot(Vec3 corner, boolean fast, long now) {
+        return loot(corner, fast ? 20 : 0, now);
+    }
+
+    long loot(Vec3 corner, int rate, long now) {
+        Hive old = nearest(corner, 1).orElse(null);
+        if (old != null) remove(old);
+        insert(new Hive((int) Math.floor(corner.x()), (int) Math.floor(corner.y()),
+                (int) Math.floor(corner.z()), now, rate > 0, true, false, now), rate);
+        return old == null ? -1 : old.lastLoot;
+    }
+
+    Optional<Hive> queenBee(long now) {
+        Hive latest = null;
+        for (Hive h : rows) {
+            if (h.lastLoot >= 0 && h.lastLoot <= now && now - h.lastLoot <= 5000
+                    && (latest == null || h.lastLoot >= latest.lastLoot)) latest = h;
+        }
+        if (latest == null) return Optional.empty();
+        remove(latest);
+        Hive ready = new Hive(latest.x, latest.y, latest.z, -1, false, true, true, now);
+        insert(ready, 20);
+        return Optional.of(ready);
+    }
+
+    String encode() {
+        var result = new StringJoiner(";");
+        for (Hive h : rows) {
+            result.add(h.x + "," + h.y + "," + h.z + "," + h.lastLoot + "," + h.flags()
+                    + "," + h.lastSeen + "," + percent(h));
+        }
+        return result.toString();
+    }
+
+    void decode(String data) {
+        clear();
+        for (String row : data.split(";")) {
+            String[] f = row.split(",");
+            if (f.length < 5 || f.length > 7) continue;
+            try {
+                long loot = Long.parseLong(f[3]);
+                int flags = Integer.parseInt(f[4]);
+                long seen = f.length > 5 ? Long.parseLong(f[5]) : Math.max(0, loot);
+                int rate = f.length > 6 ? Integer.parseInt(f[6]) : 20;
+                if (loot < -1 || flags < 0 || flags > 7 || seen < 0 || rate < 1 || rate > 99) continue;
+                Hive h = new Hive(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2]),
+                        loot, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0, seen);
+                if (nearest(h.position(), 1).isEmpty()) insert(h, rate);
+            } catch (NumberFormatException ignored) {
+                // Preserve other hives when a single entry is damaged.
+            }
+        }
+    }
+}

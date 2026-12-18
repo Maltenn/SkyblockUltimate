@@ -30,6 +30,7 @@ class ForagingPatternsTest {
                 BeaconBoard.TITLE, BeaconBoard.COLOR, BeaconBoard.SPEED, BeaconBoard.PITCH,
                 BeaconBoard.PAUSE,
                 BeaconCooldown.LINE,
+                HivePatterns.LOOT, HivePatterns.QUEEN, HivePatterns.BUFF, HivePatterns.REFILL, HivePatterns.DAY,
                 LassoHunt.REEL, LassoHunt.CAUGHT,
                 ShardLines.HUNT, ShardLines.FISHING, ShardLines.LOOT_SHARE, ShardLines.CHARM,
                 ShardLines.CAPTURE, ShardLines.FLOOR, ShardLines.BOSS, ShardLines.SENT, ShardLines.FUSION,

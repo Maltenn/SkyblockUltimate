@@ -1,0 +1,168 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText.Edit;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText.Span;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText.Tag;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class MobTypesTest {
+    private static final String ZOMBIE = "[Lv1] \uE084 Graveyard Zombie 100/100❤";
+    private static final String JERRY = "[Lv1] \uE080\uE088\uE07B Throwpo's Green Jerry 3 Hits";
+    @TempDir Path folder;
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+
+    private void start(boolean health) {
+        var combat = new GeneratedModule().modules().getFirst();
+        var features = combat.features().stream().filter(f -> f.id().equals(Id.of("combat.mob_types"))
+                || health && f.id().equals(Id.of("combat.health"))).toList();
+        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
+                new ModuleDescriptor(combat.id(), combat.dependsOn(), features));
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().services().get(Settings.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("hub");
+    }
+
+    @AfterEach
+    void noErrors() {
+        assertEquals(List.of(), game.errors());
+    }
+
+    private void location(String island) {
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
+    }
+
+    private Optional<Edit> edit(String text) {
+        return game.services().nameTagText().edit(new Tag(1, text, List.of(new Span(text, 1, false))));
+    }
+
+    private void read(String... lines) {
+        var entities = new ArrayList<SeenEntity>();
+        int x = 3;
+        for (String line : lines) {
+            entities.add(new SeenEntity(x, SeenEntity.MOB, null, x, 64, 0, 0.6, 2));
+            entities.add(new SeenEntity(x + 100, SeenEntity.NAME_TAG, line, x, 66, 0, 0, 0));
+            x += 6;
+        }
+        game.accept(new Facts.Entities("Me", 0, 64, 0, entities));
+    }
+
+    @Test
+    void settingsInvalidateEditsAndRespectDungeon() {
+        start(false);
+        assertEquals("[Lv1] Undead Graveyard Zombie 100/100❤", edit(ZOMBIE).orElseThrow().spans().getFirst().text());
+        var styled = new Tag(1, ZOMBIE, List.of(new Span(ZOMBIE, 2, true)));
+        assertEquals(new Span("[Lv1] Undead Graveyard Zombie 100/100❤", 2, true),
+                game.services().nameTagText().edit(styled).orElseThrow().spans().getFirst());
+        settings.set(MobTypes.TAGS, false);
+        assertTrue(edit(ZOMBIE).isEmpty());
+        settings.set(MobTypes.TAGS, true);
+        settings.set(MobTypes.NAMES, "short");
+        assertTrue(edit(ZOMBIE).orElseThrow().spans().getFirst().text().contains(" Und "));
+        location("dungeon");
+        assertTrue(edit(ZOMBIE).isEmpty());
+        read(ZOMBIE);
+        assertTrue(values.get(MobTypes.TARGET_TYPES).isEmpty());
+        settings.set(MobTypes.DUNGEONS, true);
+        assertTrue(edit(ZOMBIE).isPresent());
+    }
+
+    @Test
+    void firstEditWinsOnlyWhenOurTagIsEligible() {
+        start(false);
+        var registry = game.services().nameTagText();
+        try (var later = registry.add(Id.of("test.later"), tag -> Optional.of(Edit.hide()))) {
+            String livid = "﴾ \uE07B\uE073 Livid 7M❤ ﴿";
+            location("dungeon");
+            assertTrue(edit(livid).orElseThrow().hidden());
+            settings.set(MobTypes.DUNGEONS, true);
+            assertFalse(edit(livid).orElseThrow().hidden());
+            assertTrue(edit("1,234,567").orElseThrow().hidden());
+            later.refresh();
+        }
+    }
+
+    @Test
+    void nearestAndDemand() {
+        start(false);
+        assertTrue(game.session().mobs().wanted());
+        read(ZOMBIE);
+        assertEquals("Undead", values.get(MobTypes.TARGET_TYPES).orElseThrow());
+        assertEquals("undead", values.get(MobTypes.TARGET_TYPE_IDS).orElseThrow());
+        assertEquals("Smite", values.get(MobTypes.TARGET_ENCHANT).orElseThrow());
+        settings.set(MobTypes.RANGE, 2L);
+        read(ZOMBIE);
+        assertTrue(values.get(MobTypes.TARGET_TYPES).isEmpty());
+        settings.set(MobTypes.RANGE, 8L);
+        read(ZOMBIE);
+        settings.set(MobTypes.VALUES, false);
+        assertFalse(game.session().mobs().wanted());
+        assertTrue(values.get(MobTypes.TARGET_TYPES).isEmpty());
+        assertTrue(values.get(MobTypes.TARGET_TYPE_IDS).isEmpty());
+        assertTrue(values.get(MobTypes.TARGET_ENCHANT).isEmpty());
+    }
+
+    @Test
+    void damagedTargetWinsBeyondFallbackRange() {
+        start(true);
+        read(ZOMBIE, "[Lv30] \uE078 Enderman 2,000/2,000❤");
+        read(ZOMBIE, "[Lv30] \uE078 Enderman 1,000/2,000❤");
+        assertEquals("Enderman", values.get(MobHealth.TARGET_NAME).orElseThrow());
+        assertEquals("Ender", values.get(MobTypes.TARGET_TYPES).orElseThrow());
+    }
+
+    @Test
+    void diagnosticsAndResets() {
+        start(false);
+        assertEquals(0L, values.get(MobTypes.BAD_COLORS).orElseThrow());
+        settings.set(MobTypes.COLORS, "undead=00FF00, nope=12, ender=zz");
+        assertEquals(2L, values.get(MobTypes.BAD_COLORS).orElseThrow());
+        assertEquals(new Span("Undead", 0x00FF00, false), edit(ZOMBIE).orElseThrow().spans().get(1));
+        edit(JERRY);
+        assertEquals("U+E088", values.get(MobTypes.UNKNOWN).orElseThrow());
+        read(ZOMBIE.replace("\uE084", "\uE084\uE087"));
+        assertEquals("U+E087, U+E088", values.get(MobTypes.UNKNOWN).orElseThrow());
+        location("combat_1");
+        assertTrue(values.get(MobTypes.TARGET_TYPES).isEmpty());
+        assertTrue(values.get(MobTypes.UNKNOWN).isPresent());
+        read(ZOMBIE);
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16"), false));
+        assertTrue(values.get(MobTypes.TARGET_TYPES).isEmpty());
+        assertTrue(values.get(MobTypes.UNKNOWN).isEmpty());
+    }
+
+    @Test
+    void cardAdvice() {
+        start(false);
+        for (boolean mixed : List.of(false, true)) {
+            read(ZOMBIE.replace("\uE084", mixed ? "\uE084\uE078" : "\uE084\uE081"));
+            assertEquals(Ui.card(Ui.row("Types", "—"), List.of(
+                    Ui.row("Undead", "Smite", Tone.ACCENT),
+                    Ui.row(mixed ? "Ender" : "Skeletal", mixed ? "Ender Slayer" : "Smite", Tone.ACCENT),
+                    Ui.row("Best enchant", mixed ? "Mixed" : "Smite"))), MobTypes.content(values));
+        }
+    }
+}
