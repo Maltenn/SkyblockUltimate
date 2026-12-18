@@ -1,7 +1,7 @@
 # How to start every Slayer: first boss of each, gear and order
 
 > **Topic:** Slayers: first boss of each line, gear and order (0.28: Wolf Slayer rework and Tier V) · **Area file:** [combat-slayers.md](../combat-slayers.md) (Slayer system and one section per boss)
-> **Checked:** 2026-12-18 · **Current as of:** patch 0.28 (2026-12-08): Sven Packmaster reworked (Tier I to IV much stronger, Combat XP to spawn about tripled) and Tier V "Packmaster Soul" added; Wolf Slayer level rewards moved; Slayer Fragments added. Earlier 2026 changes: 0.27.2 (2026-09-30 RC, 2026-10-06 live) re-set Revenant and Tarantula spawn XP and Tarantula health, Inferno spawn XP lowered.
+> **Checked:** 2026-12-18, organizer pass 2026-12-18 · **Current as of:** patch 0.28 (2026-12-08): Sven Packmaster reworked (Tier I to IV much stronger, Combat XP to spawn about tripled) and Tier V "Packmaster Soul" added; Wolf Slayer level rewards moved; Slayer Fragments added. Earlier 2026 changes: 0.27.2 (2026-09-30 RC, 2026-10-06 live) re-set Revenant and Tarantula spawn XP and Tarantula health, Inferno spawn XP lowered.
 > **Sources:**
 > - Minecraft Wiki (read 2026-12-18 with WebFetch; each page is about 120k characters and only the first 100k were readable, so revision ids and the end of the History tables were not read):
 >   [Slayer](https://hypixelskyblock.minecraft.wiki/w/Slayer), [Revenant Horror](https://hypixelskyblock.minecraft.wiki/w/Revenant_Horror), [Tarantula Broodfather](https://hypixelskyblock.minecraft.wiki/w/Tarantula_Broodfather),
@@ -144,7 +144,8 @@ Inferno costs 10,000 / 25,000 / 60,000 / 150,000 coins. Vampire costs 2,000 / 4,
 
 | Date | Patch | Change |
 | --- | --- | --- |
-| 2026-12-08 | 0.28 | Sven reworked: HP 10k / 500k / 2.5M / 10M, Combat XP to spawn 250 / 650 / 1,500 / 3,000 to 750 / 2,000 / 5,000 / 10,000; minibosses buffed (Pack Enforcer 500k, Follower 1.25M, Alpha 2M HP); Tier V Packmaster Soul added; Wolf level rewards moved; Slayer Fragments (from the Packmaster Shard attribute, dropped by Tier IV and V minibosses, not boosted by Magic Find) upgrade slayer armour, weapons and some accessories; Auto-Slayer gets three modes (off, on success, on success and fail); Level 8 perk now raises miniboss chance; slayer quests take sidebar priority; RNG Meter off for a while after release. |
+| 2026-12-15 | patch | Maddox showed the wrong base drops for slayer bosses; fixed (display only). |
+| 2026-12-08 | 0.28 | Sven reworked: damage 200 / 400 / 800 / 1,200 (Tiers I to IV), Maul true damage +10 / +50 / +200 (II to IV); HP 10k / 500k / 2.5M / 10M, Combat XP to spawn 250 / 650 / 1,500 / 3,000 to 750 / 2,000 / 5,000 / 10,000; minibosses buffed (Pack Enforcer 500k, Follower 1.25M, Alpha 2M HP); Tier V Packmaster Soul added; Wolf level rewards moved; Slayer Fragments (from the Packmaster Shard attribute, dropped by Tier IV and V minibosses, not boosted by Magic Find) upgrade slayer armour, weapons and some accessories; Auto-Slayer gets three modes (off, on success, on success and fail); Level 8 perk now raises miniboss chance; slayer quests take sidebar priority; RNG Meter off for a while after release. |
 | 2026-11-18 / 11-25 | alpha | Sven Tier V first added, then stats adjusted (Sven page History). |
 | 2026-11-10 / 11-17 | 0.27.3 | Voidgloom loot moved to flat drop rates. |
 | 2026-10-22 | | Revenant loot: each drop rolls separately. Inferno: Fire Aspect III drop replaced by Smoldering VI. |
@@ -172,13 +173,13 @@ Inferno costs 10,000 / 25,000 / 60,000 / 150,000 coins. Vampire costs 2,000 / 4,
 
 1. **Vampire unlock:** MCW Slayer page says Sven II, MCW Riftstalker page says Sven III, area file
    (Fandom) says the Secured Globulate Timecharm. Check in Maddox's Rift menu.
-2. **Sven damage after 0.28:** patch notes give 200 / 400 / 800 / 1,200 for Tiers I to IV; the MCW
-   boss page lists 200 / 400 / 600 / 800 plus true damage 10 / 50 / 200. One of them is stale.
+2. **Sven damage after 0.28 (settled by the organizer, 2026-12-18):** the 0.28 patch notes give 200 / 400 /
+   800 / 1,200 for Tiers I to IV, with Maul adding 10 / 50 / 200 true damage on Tiers II to IV; the
+   MCW boss page's 200 / 400 / 600 / 800 is stale. The 2026-12-15 patch did not touch Sven.
 3. **Combat Wisdom total:** MCW Slayer page says +38, area file says +34 (older +30). 38 fits five
    new first-kill rewards if Sven V (+2) and some Tier V lines were added; count it in game.
-4. **Area file out of date:** combat-slayers.md still has pre-0.27.2 spawn XP (Revenant 150 /
-   1,440 / 2,400 / 4,800 / 6,000; Inferno 14,400 / 18,000 / 36,000), Tarantula I at 750 HP, the old
-   Sven table (2,000 HP Tier I) and "Sven tops out at Tier IV". Left for the organizer.
+4. **Area file out of date:** fixed by the organizer on 2026-12-18: combat-slayers.md now has the
+   current spawn XP table, a note on Sven's 0.28 stats and a pointer to this guide.
 5. **Grind spots:** no MCW page names Wolf, Enderman or Blaze grind spots after 0.28; the area file's
    Ruins and Howling Cave advice is pre-rework. Needs Fandom or a video.
 6. **Tier V cost for Spider:** MCW lists Tarantula V at 0 Slayer XP and the Conjoined Brood at 1,500;

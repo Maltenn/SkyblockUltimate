@@ -25,7 +25,7 @@ feature ideas for a mod, and open questions.
 | File | Covers | Notes |
 | --- | --- | --- |
 | [islands-events-mayors.md](islands-events-mayors.md) | Every island and unlock, Fast Travel warps, Abiphone, SkyBlock clock formulas, full event calendar, all mayors/ministers and perks, elections | Election history on the wiki stops around year 257: read the current mayor in game or from the API |
-| [skills-collections-progression.md](skills-collections-progression.md) | Skill XP tables (1-60, Catacombs, Runecrafting, Social), Hunting, collections, bestiary, museum, fairy souls (267), essence, harp, stats, SkyBlock Level, profile modes, Bingo | Skill level-up and collection chat lines not on the wiki |
+| [skills-collections-progression.md](skills-collections-progression.md) | Skill XP tables (1-60, Catacombs, Runecrafting, Social), Hunting, collections, bestiary, museum, fairy souls (267 in the snapshot; 295 after 0.28, see guides/fairy-souls.md), essence, harp, stats, SkyBlock Level, profile modes, Bingo | Skill level-up and collection chat lines not on the wiki |
 | [combat-slayers.md](combat-slayers.md) | Damage/EHP/ferocity/mana formulas, bestiary, every slayer boss and tier (incl. Tarantula V), slayer levels, RNG meter, Spider's Den, The End, dragon loot weight, Zealots | Slayer quest chat and "Spawned by" nametag unverified |
 | [dungeons.md](dungeons.md) | Catacombs XP, classes, floors, score formula, every puzzle with solutions, every boss F1-F7/M7 by phase, chests, Croesus, RNG meter, stars | Scoreboard/tab text and system chat for secrets/keys unverified |
 | [crimson-kuudra-rift.md](crimson-kuudra-rift.md) | Crimson Isle factions, reputation, quests, minibosses, Dojo, attributes (Hunting Box system), Kuudra tiers/phases/loot, the Rift zones, Rift Time, Enigma Souls, Timecharms, Vampire slayer | |
@@ -40,8 +40,8 @@ feature ideas for a mod, and open questions.
 Step-by-step guides (how to do things, in what order, and when each fact last changed) live in
 [guides/](guides/README.md), with a coverage list (topics, status, priority) and a research log.
 Written so far: [Abiphone contacts](guides/abiphone-contacts.md), [SkyBlock Level](guides/skyblock-level.md),
-[first day](guides/first-day.md), [fairy souls](guides/fairy-souls.md) and
-[islands and travel scrolls](guides/islands-and-travel-scrolls.md). Sources there include the second community wiki,
+[first day](guides/first-day.md), [fairy souls](guides/fairy-souls.md),
+[islands and travel scrolls](guides/islands-and-travel-scrolls.md), [skills](guides/skills.md) and [slayers](guides/slayers.md). Sources there include the second community wiki,
 <https://hypixelskyblock.minecraft.wiki/>.
 
 ## Cross-cutting findings for the mod
