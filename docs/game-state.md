@@ -2325,6 +2325,19 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | `sidebar.combat.slayer_area` | observed | SkyHanni SlayerApi.kt (checkTypeForCurrentArea) · `Graveyard` (sidebar spellings on the `slayer_wrong` playtest step) |
 | `menu.combat.slayer_not_spawnable` | observed | SkyHanni BlockNotSpawnable.kt (slayer.notspawnable) · `Doesn't exist here!` |
 
+## Ghosts (#619)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `chat.combat.ghost_drop` | observed | SkyHanni GhostTracker.kt (itemdrop) · `RARE DROP! Sorrow (+183 Magic Find)` (optional suffix needs recording) |
+| `chat.combat.kill_combo_end` | observed | SkyHanni GhostTracker.kt (killcombo.end) · `Your Kill Combo has expired! You reached a 1,187 Kill Combo!` |
+| `chat.combat.ghost_bag_of_cash` | observed | SkyHanni GhostTracker.kt (bagofcash) · `The ghost's death materialized 1,000,000 coins from the mists!` |
+| `tab.combat.ghost_bestiary` | observed | SkyHanni GhostTracker.kt (tablist.bestiary, tablist.bestiarymax) · ` Ghost 21: 29,614/40,000`, ` Ghost 25: MAX` |
+| `sidebar.combat.ghost_area` | observed | SkyHanni GhostTracker.kt and DiscordLocationKey.kt · `The Mist` |
+
+Also reuses `chat.sacks.summary`, `chat.sacks.hover_row`, the action-bar skill XP and the sidebar purse.
+The separate `chat.fold.ability` pattern misses comma combos like `1,187`.
+
 ## Supercraft max (#574)
 
 | Key | Confidence | Source and examples |

@@ -30,6 +30,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
 | [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) | Types of your target and the damage enchant for them | `combat.mob_types` (hidden by default) with `tags`, `names`, `keep_icon`, `colors`, `dungeons`, `values`, `range` |
+| [Ghosts](combat-fishing.md#ghosts-619-combatghosts) | Ghost kills, drops, coins, profit and XP per hour in The Mist | `combat.ghosts` with `kill_source`, `coins`, `coins_cap`, `sack_loot`, `alert_value`, `bag_alert` |
 | [Fire Freeze](combat-fishing.md#fire-freeze-516-combatfire_freeze) | Circle count, impact, freeze and cooldown timers, miss feedback and Professor cue | `combat.fire_freeze` with `show`, `ring`, `labels`, `hub_labels`, `delay_seconds`, `freeze_seconds`, `radius`, `height`, `cooldown_seconds`, `confirm_ms`, `again_seconds`, `again_alert`, `immune`, `professor`, `professor_seconds`, `professor_alert`, `title`, `sound` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
@@ -337,6 +338,14 @@ and `combat.fire_freeze_professor_now` even with alerts muted.
 [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) publishes `combat.target_types`,
 `combat.target_type_ids` and `combat.target_enchant` for the current target. Use
 `combat.mob_types_unknown` to check unmapped glyphs and `combat.mob_types_bad_colors` to count invalid overrides.
+
+[Ghosts](combat-fishing.md#ghosts-619-combatghosts) publishes `ghosts.in_mist`, `ghosts.kill_source`,
+`ghosts.bestiary_kills`, `ghosts.bestiary_level`, `ghosts.kills`, `ghosts.kills_total`, `ghosts.since_sorrow`,
+`ghosts.sorrows`, `ghosts.drops`, `ghosts.coins`, `ghosts.profit`, `ghosts.profit_unpriced`,
+`ghosts.average_magic_find`, `ghosts.best_kill_combo`, `ghosts.kills_per_hour`, `ghosts.coins_per_hour`,
+`ghosts.profit_per_hour` and `ghosts.combat_xp_per_hour`. Rules receive `ghosts.drop` (`item`,
+`kills_since_sorrow`, optional `value` and `mf`), `ghosts.sorrow` (`kills_since_previous`),
+`ghosts.bag_of_cash` (no fields) and `ghosts.kill_combo_ended` (`combo`, `best`).
 
 [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) publishes
 `fishing.barn_own`, `fishing.barn_nearby`, `fishing.barn_cap`, `fishing.barn_at_cap`,

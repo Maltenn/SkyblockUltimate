@@ -1060,6 +1060,37 @@
             "combat.mob_types"
           ],
           "optional": true
+        },
+        {
+          "id": "ghosts",
+          "title": "Ghosts",
+          "where": "Dwarven Mines, The Mist",
+          "todo": [
+            "Add Bestiary to /widget, then kill ghosts for a few minutes",
+            "Turn the Bestiary widget off and kill a few more",
+            "Let a Kill Combo run out"
+          ],
+          "judge": [
+            "Kills follow Bestiary, then about one per kill without it",
+            "Drops and coins match chat and the purse",
+            "Check chat.combat.ghost_drop with and without Magic Find",
+            "Look for RARE DROP! Volta and any leading icon",
+            "Check Sorrow (+183 Magic Find) and the Boots icon",
+            "Look for RARE DROP! Ghostly Boots (+208% ✯ Magic Find)",
+            "Check tab.combat.ghost_bestiary and indentation",
+            "Ghost 21: 29,614/40,000 or Ghost 15: 12,449/12,500",
+            "Check Ghost 25: MAX or Ghost XXV: MAX",
+            "Check The Mist boundaries (sidebar.combat.ghost_area)",
+            "Check comma counts (chat.combat.kill_combo_end)",
+            "Note the bag of cash line and purse jump if it shows"
+          ],
+          "features": [
+            "combat-ghost"
+          ],
+          "enable": [
+            "combat.ghosts"
+          ],
+          "optional": true
         }
       ]
     },

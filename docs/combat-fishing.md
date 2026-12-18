@@ -620,6 +620,38 @@ also count, and a mob that dies between reads can be missed. Record a crowded En
 normal and Bruiser tags, spawn and drop chat (including Magic Find), and the Bestiary summary
 to verify attribution limits, wording, slot 4 and whether chat precedes the death read.
 
+### Ghosts (#619, `combat.ghosts`)
+
+In The Mist in the Dwarven Mines, the Ghosts card shows session kills, drops, coins and
+profit, plus rates per active hour for kills, coins, profit and Combat XP. Enabled by default.
+
+- `kill_source` defaults to `auto`. The tracker compares the Ghost count in the Bestiary
+  tab widget with the previous profile reading. A first reading, decrease or jump over 50
+  sets the baseline. Readings elsewhere in the mines update only the baseline.
+- Missing, MAX or over 60 seconds old? Each positive Combat XP gain up to 10,000 estimates
+  one kill (`~`). Fast kills can share a gain. Choose `xp` to always estimate or `bestiary`
+  to count only numeric changes. Add Bestiary in `/widget` for exact counts.
+- Rare drop chat counts Sorrow, Plasma, Volta and Ghostly Boots. Only lines showing Magic
+  Find enter the average. `sack_loot` adds other positive sack rows. Prices use Bazaar instant
+  sell, then lowest BIN, then NPC. A `~` on profit means some loot had no price.
+- `coins` counts purse gains from 2 through `coins_cap` (default 15,000) with menus closed.
+  Other gains in that range can slip in. The million-coin bag counts separately from chat.
+  `bag_alert` rings a bell. `alert_value` sets the title and sound threshold for rare drops
+  (default 1,000,000, zero includes unpriced drops). Sorrow also shows the previous streak.
+- `/sbu tracker reset ghosts` clears session counts and rates. Profile totals, the streak
+  since Sorrow, the best expired Kill Combo and the Bestiary baseline survive.
+- Widgets read `ghosts.in_mist`, `kill_source`, `bestiary_level`, `bestiary_kills`, `kills`,
+  `kills_total`, `since_sorrow`, `sorrows`, `drops`, `average_magic_find`, `best_kill_combo`,
+  `coins`, `profit`, `profit_unpriced`, `kills_per_hour`, `coins_per_hour`, `profit_per_hour`
+  and `combat_xp_per_hour` (all under `ghosts.`). Rules can use `ghosts.drop`, `ghosts.sorrow`,
+  `ghosts.bag_of_cash` and `ghosts.kill_combo_ended`.
+
+**Recording needed.** On 26.x check The Mist boundaries, Ghost level digits or Roman numerals,
+MAX and widget update frequency. Capture all four drops with and without Magic Find, the icon
+(U+E01A or ✯), and whether sacked Sorrow, Plasma and Volta still print chat. Compare purse
+gains with and without Scavenger against the cap, match the bag line to its purse jump, check
+single and rapid Combat XP gains, and record a comma-separated Kill Combo expiry.
+
 <a id="deployables"></a>
 ### Runic and corrupted mobs (#583, `combat.special_mobs`)
 
