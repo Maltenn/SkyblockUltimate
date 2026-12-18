@@ -59,6 +59,20 @@ public interface Mobs {
         return false;
     }
 
+    /** Count held in a watched placed block's state at its integer corner, for blocks that stack
+     * in one space: {@code pickles} of {@code minecraft:sea_pickle} (1–4). Empty for other blocks,
+     * unreported positions or unavailable reads. */
+    @Experimental
+    default OptionalInt blockCount(Vec3 position) {
+        return OptionalInt.empty();
+    }
+
+    /** Whether the placed scan can read block counts this session. */
+    @Experimental
+    default boolean blockCountAvailable() {
+        return false;
+    }
+
     /** Watch vanilla types while holding {@link #need()}. Also accepts the non-living
      * minecraft:fishing_bobber within 48 blocks. Otherwise only visible living entities qualify,
      * never invisible entities or armour stands. Watched bodies at least 4 blocks wide are also

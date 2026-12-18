@@ -849,6 +849,17 @@ With a block watch, the same fact can include `block` (id 0, integer corner), `w
 (unnamed armor stand helmet) and `carried_block` (Enderman hand or the main or off hand of a Giant, up to 128 blocks away). The latter two use the holder's
 entity id and feet. All three store the vanilla block id in `name` and feed `Mobs.blocks()`,
 never mob matching. Older recordings simply lack these entries.
+`block` rows carry the block's count in `age` (sea pickles today). Older recordings leave it null.
+
+## Foraging plants (#638)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `minecraft:flowering_azalea` | observed | Skyblocker `skyblock/foraging/galatea/LushlilacHighlighter.java` treats every placed flowering azalea on Galatea as a Lushlilac. |
+| `minecraft:sea_pickle` | observed | Skyblocker `skyblock/foraging/galatea/SeaLumiesHighlighter.java` identifies Sea Lumies on Galatea by sea pickles. The `pickles` property (1–4) gives the count, default minimum 3 (`ForagingConfig.seaLumiesMinimumCount`). |
+| `minecraft:crimson_fungus` | observed | Skyblocker `skyblock/foraging/torrhus/RubyVeilshroomHighlighter.java` treats placed crimson fungus in Torrhus Canyon as Ruby Veilshroom. |
+| Veilshroom Bunch | unverified | No reference. The resource pack has `VEILSHROOM_BUNCH`. Record which block, if any, gives it. |
+| Picked block afterwards | unverified | No reference. Check for air, plain `minecraft:azalea` or fewer pickles, and time regrowth for all three plants. |
 
 ## Fishing marker (#262)
 

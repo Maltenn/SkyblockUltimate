@@ -42,6 +42,23 @@ public final class MobState implements Mobs {
     private boolean available = true;
     private final Map<Vec3, String> above = new HashMap<>();
     private boolean aboveAvailable = true;
+    private final Map<Vec3, Integer> counts = new HashMap<>();
+    private boolean countAvailable = true;
+
+    @Override
+    public OptionalInt blockCount(Vec3 position) {
+        Integer count = blockCountAvailable() ? counts.get(position) : null;
+        return count == null ? OptionalInt.empty() : OptionalInt.of(count);
+    }
+
+    @Override
+    public boolean blockCountAvailable() {
+        return countAvailable && available;
+    }
+
+    public void blockCountAvailable(boolean enabled) {
+        countAvailable = enabled;
+    }
 
     @Override
     public Optional<String> blockAbove(Vec3 position) {
@@ -72,6 +89,7 @@ public final class MobState implements Mobs {
                 for (var block : blocks) {
                     if (block.holder() == BlockSeen.Holder.PLACED && !watches.containsKey(block.block())) {
                         above.remove(block.position());
+                        counts.remove(block.position());
                     }
                 }
                 blocks = blocks.stream().filter(b -> watches.containsKey(b.block())).toList();
@@ -305,6 +323,7 @@ public final class MobState implements Mobs {
     private void reset() {
         colors.clear();
         above.clear();
+        counts.clear();
         bodies = List.of();
         rides.clear();
         blocks = List.of();
@@ -354,6 +373,7 @@ public final class MobState implements Mobs {
         }
         var found = new ArrayList<BlockSeen>();
         above.clear();
+        counts.clear();
         var visible = new ArrayList<BodySeen>();
         var names = new ArrayList<NameTag>();
         var skulls = new ArrayList<HeadStand>();
@@ -373,6 +393,10 @@ public final class MobState implements Mobs {
             var holder = holder(e.kind());
             if (holder != null) {
                 var position = new Vec3(e.x(), e.y(), e.z());
+                // BLOCK rows reuse age for the block count. Older recordings leave it null.
+                if (holder == BlockSeen.Holder.PLACED && e.age() != null) {
+                    counts.put(position, e.age().intValue());
+                }
                 // BLOCK rows reuse texture for the id above. Older recordings leave it null.
                 if (holder == BlockSeen.Holder.PLACED && e.texture() != null) {
                     above.put(position, e.texture());

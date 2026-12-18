@@ -76,6 +76,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
 | [Phantom sounds](foraging.md#phantom-sounds-621-foragingphantoms) | Mute or thin phantom flaps, cries and hits on Galatea and in the Critter Safari | `foraging.phantoms.enabled` with flaps, cries, hits, gap_seconds, galatea, safari |
 | [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) | Mark Floor Drops on Galatea, Torrhus Canyon and the Critter Safari, visible blocks only | `foraging.floor_drops.enabled` with range, linger_seconds, min_particles, label, color |
+| [Plants](foraging.md#plants-638-foragingplants) | Mark Lushlilac, Sea Lumies and Ruby Veilshroom | `foraging.plants.enabled` with lushlilac, sea_lumies, sea_lumies_min, veilshroom, range, memory_range, labels, beam, card, lushlilac_color, sea_lumies_color, veilshroom_color |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
@@ -489,6 +490,14 @@ and `queen_ants_session` under `foraging.`. Triggers use the same prefix with
 `floor_drop_distance` (nearest), `floor_drops_found_session` and `floor_drops_available`
 under `foraging.`. Triggers use the same prefix with `floor_drop_seen` (x, y, z and
 distance when known) and `floor_drop_found` (shard).
+
+[Plants](foraging.md#plants-638-foragingplants) publishes `plants_nearby`, `lushlilacs_nearby`,
+`sea_lumies_nearby` and `veilshrooms_nearby` under `foraging.` for the marks shown.
+`plant_distance` is the nearest distance to one decimal and absent with no marks.
+`plants_picked_session` counts confirmed picks since activation. `plants_available` reports
+placed scan support and `plant_counts_available` reports count support, false with unknown
+Sea Lumies counts. `plant_seen` fires once per position per island visit (kind, x, y, z,
+count when known). `plant_picked` carries kind and amount when the count drop is known.
 
 ### Rules
 

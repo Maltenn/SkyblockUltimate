@@ -1960,6 +1960,29 @@
           "features": ["forage-floor-drop"],
           "enable": ["foraging.floor_drops"],
           "optional": true
+        },
+        {
+          "id": "plants",
+          "title": "Lushlilac, Sea Lumies, Veilshroom",
+          "where": "Galatea (Moonglade Marsh), then Torrhus Canyon",
+          "todo": [
+            "Walk past Lushlilac bushes and Sea Lumies in water",
+            "Pick one Lushlilac and one Sea Lumies",
+            "In Torrhus Canyon, walk past a Ruby Veilshroom and pick it",
+            "Look at one mark from behind a wall"
+          ],
+          "judge": [
+            "Each kind boxed in its colour, labels on the nearest",
+            "Only Sea Lumies with 3 or more pickles boxed",
+            "No box shows through walls",
+            "Pick counted once; mark gone or back if refused",
+            "Note what a picked block turns into and regrow time",
+            "Note any decorative block wrongly boxed",
+            "Note where Veilshroom Bunch comes from"
+          ],
+          "features": ["forage-plants"],
+          "enable": ["foraging.plants"],
+          "optional": true
         }
       ]
     },

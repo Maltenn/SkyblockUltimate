@@ -748,6 +748,52 @@ visibility behind walls, drop lifetime and spawns in all three areas. Capture pi
 lines with counts, plurals or non-shard rewards if they exist. Only the single-shard
 form has a reference.
 
+## Plants (#638, `foraging.plants`)
+
+On Galatea, look for magenta Lushlilac bushes and cyan Sea Lumies in Moonglade Marsh.
+In Torrhus Canyon, purple marks show Ruby Veilshrooms. The [block IDs](game-state.md#foraging-plants-638)
+come from Skyblocker. This read-only feature is on by default. Boxes and distance labels
+respect walls. The nearest 48 spots can be marked at once.
+
+The scan reaches 32 blocks sideways and 12 up or down. Spots stay in memory beyond that
+scan until you move more than 64 blocks away, a scan covers the spot and finds it gone,
+a server update replaces it, or you leave the island. Server updates also add regrowth.
+A change in pickle count alone appears on the next scan. Experimental `Mobs.blockCount`
+reads the placed block's own pickle count. By default, only stacks of three or four
+qualify. Unknown counts still get a mark without the multiplier.
+
+Breaking or using a marked plant hides it immediately. A disappearance or lower count
+within two seconds confirms one pick. Otherwise the mark returns. The Plants card below
+Critters shows the total, each kind's count and nearest distance and direction, then
+confirmed picks if any. It disappears with the last mark.
+
+### Settings
+
+Under `foraging.plants.`, `lushlilac`, `sea_lumies`, `veilshroom` and `card` start on.
+Changing a kind or `sea_lumies_min` (3, range 1–4) updates marks immediately.
+`range` (32, 12–32) sets horizontal scan reach. `memory_range` (64, 16–128)
+limits retained spots. `labels` (3, 0–10) names the nearest marks. `beam` (off)
+adds one narrow depth-tested column at the nearest mark.
+`lushlilac_color`, `sea_lumies_color` and `veilshroom_color` accept RGB or ARGB hex.
+Blank or invalid input restores FF55FF, 55FFFF and AA00AA respectively.
+
+### Values and rules
+
+Plants publishes `plants_nearby`, `lushlilacs_nearby`,
+`sea_lumies_nearby` and `veilshrooms_nearby` under `foraging.` for the marks shown.
+`plant_distance` is the nearest distance to one decimal and absent with no marks.
+`plants_picked_session` counts confirmed picks since activation. `plants_available` reports
+placed scan support and `plant_counts_available` reports count support, false with unknown
+Sea Lumies counts. `plant_seen` fires once per position per island visit (kind, x, y, z,
+count when known). `plant_picked` carries kind and amount when the count drop is known.
+
+### Not verified yet
+
+Record all three block IDs live, decorative look-alikes, break versus use, replacement
+states and regrowth times. Check whether Sea Lumies yield one pickle or a whole stack,
+whether counts read 1–4 and how often they sit more than 12 blocks below the player.
+Identify the source of Veilshroom Bunch before adding a mark.
+
 ## Not done yet
 
 The [five tree patterns](game-state.md#foraging-trees-303) are observed in SkyHanni and Skyblocker. Record two Fig
