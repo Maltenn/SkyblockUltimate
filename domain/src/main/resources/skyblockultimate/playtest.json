@@ -1418,6 +1418,25 @@
           "features": ["mine-fetchur"],
           "enable": ["mining.fetchur", "mining.hud"],
           "optional": true
+        },
+        {
+          "id": "scatha",
+          "title": "Worms and Scatha",
+          "where": "Crystal Hollows, a 2-high tunnel in hard stone",
+          "todo": [
+            "Mine straight, 2 high, until you hear something approaching",
+            "Look at the worm that comes and kill it",
+            "Keep mining until the next one"
+          ],
+          "judge": [
+            "Worm or Scatha changes to Worm or Scatha! to match the mob",
+            "Panel Worm row counts 30s down to Ready",
+            "Scatha row counts the worm you killed",
+            "Check [Lv5] Worm or [Lv10] Scatha tag (mob.mining.worm)"
+          ],
+          "features": ["mine-scatha"],
+          "enable": ["mining.scatha", "mining.events", "mining.hud"],
+          "optional": true
         }
       ]
     },

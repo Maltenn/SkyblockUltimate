@@ -43,7 +43,15 @@ public final class MiningHud implements Feature {
                 .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL,
                         Mineshafts.PITY, Mineshafts.PORTAL, Mineshafts.CAVE_IN,
                         WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET, CrystalNucleus.FOUND,
-                        TreasureChests.OPEN, Fetchur.SHOW, Fetchur.ITEM, Fetchur.HAVE)
+                        TreasureChests.OPEN, Fetchur.SHOW, Fetchur.ITEM, Fetchur.HAVE,
+                        Scatha.WORM_COOLDOWN, Scatha.WORM_LAST, Scatha.WORMS_SINCE_SCATHA,
+                        Scatha.SCATHAS_SINCE_PET, Scatha.SCATHAS_SESSION, Scatha.WORMS_SESSION)
+                .preview(Scatha.WORM_COOLDOWN, 12L)
+                .preview(Scatha.WORM_LAST, "scatha")
+                .preview(Scatha.WORMS_SINCE_SCATHA, 3L)
+                .preview(Scatha.SCATHAS_SINCE_PET, 41L)
+                .preview(Scatha.SCATHAS_SESSION, 2L)
+                .preview(Scatha.WORMS_SESSION, 9L)
                 .preview(Fetchur.SHOW, true)
                 .preview(Fetchur.ITEM, "Yellow Stained Glass")
                 .preview(Fetchur.AMOUNT, 20L)
@@ -120,6 +128,16 @@ public final class MiningHud implements Feature {
             Tone tone = values.get(TreasureChests.ENDING).orElse(false) ? Tone.WARNING : Tone.INFO;
             rows.add(Ui.row("Chests", open + " · " + next + "s", tone));
         }
+        values.get(Scatha.WORM_COOLDOWN).ifPresent(seconds -> {
+            rows.add(seconds == 0 ? Ui.row("Worm", "Ready", Tone.SUCCESS)
+                    : Ui.row("Worm", MiningTab.duration(seconds), Tone.WARNING));
+            long worms = values.get(Scatha.WORMS_SESSION).orElse(0L);
+            rows.add(Ui.row("Scatha", values.get(Scatha.SCATHAS_SESSION).orElse(0L)
+                    + " · " + worms + (worms == 1 ? " worm" : " worms"),
+                    values.get(Scatha.WORM_LAST).filter("scatha"::equals).isPresent() ? Tone.ACCENT : Tone.INFO));
+            values.get(Scatha.SCATHAS_SINCE_PET).filter(n -> n > 0).ifPresent(n ->
+                    rows.add(Ui.row("Since pet", n + (n == 1 ? " Scatha" : " Scathas"))));
+        });
         if (values.get(CrystalNucleus.SHOW_HUD).orElse(true)) {
             values.get(CrystalNucleus.FOUND).ifPresent(found -> {
                 rows.add(Ui.row("Nucleus", found + "/5", found == 5 ? Tone.SUCCESS : Tone.INFO));
