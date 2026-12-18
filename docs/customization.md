@@ -74,6 +74,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) | Mark Floor Drops on Galatea, Torrhus Canyon and the Critter Safari, visible blocks only | `foraging.floor_drops.enabled` with range, linger_seconds, min_particles, label, color |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
+| To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
@@ -616,6 +617,16 @@ with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact J
 
 Rules can read `everyday.quicknav_current` (tab id, absent when none) and `everyday.quicknav_count`
 (number shown, zero when closed). `everyday.quicknav_used` carries `id` and `command` after a successful send.
+
+### To-do list
+
+Use `/sbu todo list`, then `add`, `label`, `move`, `remove` or `clear`. Set `reset` (once,
+daily or hours), `count` and `only` (islands). Tick with `done` or `undo`, automate with
+`on <id> <trigger> [field=value]` or `chat <id> <text>`, and clear matching with `off`.
+Use `template`, `share` and `import clipboard` to reuse lists. Values are `todos.open`,
+`todos.done`, `todos.total`, `todos.next` and `todos.next_reset_seconds`. Listen for
+`todos.done`, `todos.undone`, `todos.reopened` and `todos.all_done`. Manual marks use
+`everyday.todo_mark`. See [commands and fields](everyday.md#to-do-list-627-everydaytodos).
 
 ### Chat filter
 

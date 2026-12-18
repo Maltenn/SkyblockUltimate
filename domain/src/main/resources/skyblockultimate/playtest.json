@@ -727,6 +727,23 @@
           "features": ["item-evolving"],
           "enable": ["items.evolving"],
           "optional": true
+        },
+        {
+          "id": "todos",
+          "title": "To-do list",
+          "where": "Hub, then the Dwarven Mines",
+          "todo": ["Run /sbu todo template mining",
+                   "Add one: /sbu todo add test Test task",
+                   "Run /sbu todo done test, then undo test",
+                   "Give Fetchur his item",
+                   "Run /sbu todo share and import it again"],
+          "judge": ["Card shows 0/2, then counts the test task",
+                    "Fetchur ticks off by itself",
+                    "Reset time looks right for midnight ET",
+                    "Import adds nothing twice"],
+          "features": ["chat-todos"],
+          "enable": ["everyday.todos"],
+          "optional": true
         }
       ]
     },

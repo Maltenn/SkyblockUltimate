@@ -1,0 +1,89 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/** Validate edits locally. The platform handles settings, clipboard and manual marks. */
+public final class TodoCommand {
+    public record Result(String message, String saved, String share, String mark, boolean done) {}
+
+    private TodoCommand() {}
+
+    private static Result message(String text) { return new Result(text, null, null, null, false); }
+
+    public static Result run(String saved, String input) {
+        var book = new TodoBook(saved);
+        String[] args = input.strip().split("\\s+", 3);
+        String op = args[0];
+        String id = args.length > 1 ? args[1] : "";
+        String text = args.length > 2 ? args[2] : "";
+        if (!text.isEmpty() && List.of("clear", "done", "undo", "remove", "off", "template", "import").contains(op)
+                || op.equals("clear") && !id.isEmpty()) throw new IllegalArgumentException("Unexpected argument");
+        String reply = "To-do list updated";
+        switch (op) {
+            case "", "list" -> {
+                String lines = book.tasks().stream().map(TodoTask::description).collect(Collectors.joining("\n"));
+                return message(("To-do list\n" + lines + "\n" + String.join("\n", book.problems())).strip());
+            }
+            case "done", "undo" -> {
+                String mark = book.find(id).id();
+                boolean done = op.equals("done");
+                return new Result((done ? "Marked " : "Unmarked ") + mark, null, null, mark, done);
+            }
+            case "template", "import" -> {
+                if (op.equals("template") && id.isEmpty())
+                    return message(TodoTemplates.ALL.keySet().stream().sorted()
+                            .map(k -> k + " (" + TodoTemplates.ALL.get(k).size() + ")").collect(Collectors.joining(", ")));
+                var tasks = op.equals("template") ? TodoTemplates.ALL.get(id) : TodoBook.importShare(id).tasks();
+                if (tasks == null) throw new IllegalArgumentException("Unknown template");
+                var result = book.appendAll(tasks);
+                reply = "Added " + result.added() + ", skipped " + result.skipped();
+            }
+            case "share" -> { return new Result("Click to copy to-do list", null, book.share(), null, false); }
+            case "clear" -> book = new TodoBook("");
+            case "remove" -> book.remove(id);
+            case "move" -> book.move(id, number(text));
+            case "add" -> book.add(new TodoTask(id, text, "daily", 0, 0, 1, "", "", "", "", List.of()));
+            case "label", "reset", "count", "on", "chat", "off", "only" -> book.replace(edit(book.find(id), op, text));
+            default -> throw new IllegalArgumentException("Use /sbu todo list, add, label, reset, count, on, chat, off, "
+                    + "only, move, remove, clear, template, share, import, done or undo");
+        }
+        return new Result(reply, book.save(), null, null, false);
+    }
+
+    private static int number(String text) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Expected a whole number");
+        }
+    }
+
+    private static TodoTask edit(TodoTask task, String op, String text) {
+        String reset = task.reset(), trigger = task.trigger(), field = task.field(), value = task.value(), chat = task.chat();
+        int hour = task.hour(), hours = task.hours();
+        if (text.isEmpty() && !op.equals("only") && !op.equals("off"))
+            throw new IllegalArgumentException("Missing " + op + " argument");
+        String[] parts = text.split("\\s+", 2);
+        if (op.equals("reset")) {
+            reset = parts[0];
+            if (reset.equals("once") && parts.length > 1) throw new IllegalArgumentException("Use once");
+            hour = reset.equals("daily") && parts.length == 2 ? number(parts[1]) : 0;
+            hours = reset.equals("hours") && parts.length == 2 ? number(parts[1]) : 0;
+        }
+        if (op.equals("on") || op.equals("off") || op.equals("chat")) {
+            trigger = op.equals("on") ? parts[0] : "";
+            chat = op.equals("chat") ? text : "";
+            field = value = "";
+            if (!trigger.isEmpty() && parts.length == 2) {
+                int split = parts[1].indexOf('=');
+                if (split < 1) throw new IllegalArgumentException("Use field=value");
+                field = parts[1].substring(0, split);
+                value = parts[1].substring(split + 1);
+            }
+        }
+        var islands = op.equals("only") ? (text.isEmpty() ? List.<String>of() : List.of(text.split("\\s+"))) : task.islands();
+        return new TodoTask(task.id(), op.equals("label") ? text : task.label(), reset, hour, hours,
+                op.equals("count") ? number(text) : task.count(), trigger, field, value, chat, islands);
+    }
+}

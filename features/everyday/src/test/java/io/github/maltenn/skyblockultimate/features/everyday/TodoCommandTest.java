@@ -1,0 +1,70 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class TodoCommandTest {
+    private String saved = "";
+
+    private TodoBook edit(String input) {
+        var result = TodoCommand.run(saved, input);
+        assertFalse(result.message().isBlank());
+        assertNotNull(result.saved());
+        saved = result.saved();
+        var book = new TodoBook(saved);
+        assertEquals(List.of(), book.problems());
+        return book;
+    }
+
+    @Test void commands() {
+        assertEquals("daily", edit("add test My task").find("test").reset());
+        assertEquals("New label", edit("label test New label").find("test").label());
+        assertEquals(5, edit("reset test daily 5").find("test").hour());
+        assertEquals(0, edit("reset test daily").find("test").hour());
+        assertEquals(12, edit("reset test hours 12").find("test").hours());
+        assertEquals("once", edit("reset test once").find("test").reset());
+        assertEquals(4, edit("count test 4").find("test").count());
+        var task = edit("on test mining.fetchur_done item=Red Wool").find("test");
+        assertEquals("item", task.field());
+        assertEquals("Red Wool", task.value());
+        assertTrue(TodoCommand.run(saved, "").message().contains("test · New label · once · 4 · mining.fetchur_done"));
+        assertEquals(TodoCommand.run(saved, ""), TodoCommand.run(saved, "list"));
+        task = edit("chat test my line").find("test");
+        assertEquals("", task.trigger());
+        assertEquals("my line", task.chat());
+        assertEquals("", edit("off test").find("test").chat());
+        assertEquals(List.of("hub", "garden"), edit("only test HUB garden").find("test").islands());
+        assertTrue(edit("only test").find("test").islands().isEmpty());
+        edit("add b B");
+        assertEquals("b", edit("move b 1").tasks().getFirst().id());
+        assertEquals(1, edit("remove test").tasks().size());
+        assertTrue(edit("clear").tasks().isEmpty());
+    }
+
+    @Test void packs() {
+        assertTrue(TodoCommand.run("", "template").message().contains("routine (2)"));
+        assertEquals(1, edit("template mining").tasks().size());
+        assertEquals("Added 0, skipped 1", TodoCommand.run(saved, "template mining").message());
+        edit("template dungeons");
+        edit("template routine");
+        var share = TodoCommand.run(saved, "share");
+        assertTrue(share.message().contains("copy"));
+        saved = "";
+        assertEquals(4, edit("import " + share.share()).tasks().size());
+        assertEquals("Added 0, skipped 4", TodoCommand.run(saved, "import " + share.share()).message());
+    }
+
+    @Test void marksAndErrors() {
+        edit("add a A");
+        for (String op : List.of("done", "undo")) {
+            var result = TodoCommand.run(saved, op + " a");
+            assertEquals("a", result.mark());
+            assertEquals(op.equals("done"), result.done());
+            assertNull(result.saved());
+        }
+        for (String bad : List.of("done b", "undo b", "wat", "on a", "chat a", "template bad", "reset a hours"))
+            assertThrows(IllegalArgumentException.class, () -> TodoCommand.run(saved, bad));
+    }
+}
