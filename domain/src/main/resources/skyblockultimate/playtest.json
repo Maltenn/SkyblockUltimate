@@ -1171,6 +1171,16 @@
           "features": ["fish-compact-catch"],
           "enable": ["fishing.compact_catch", "fishing.species"],
           "optional": true
+        },
+        {
+          "id": "records",
+          "title": "Fishing records",
+          "where": "Any fishing spot; a Fishing Festival for the shark part",
+          "todo": ["Fish until a Double Hook and a treasure or junk catch", "Reel once without a bite", "At a Fishing Festival, catch sharks and stay until it ends"],
+          "judge": ["Records card counts the streaks", "An empty reel does not break the treasure streak", "Festival summary matches your shark catches"],
+          "features": ["fish-records"],
+          "enable": ["fishing.records", "fishing.treasure", "fishing.species"],
+          "optional": true
         }
       ]
     },
