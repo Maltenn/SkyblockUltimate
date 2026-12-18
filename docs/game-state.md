@@ -2105,6 +2105,11 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `tab.dungeon.crypts` | observed | Skyblocker DungeonScore.java |
 | `tab.dungeon.deaths` | observed | Skyblocker DungeonDeathWidget.java |
 | `tab.dungeon.puzzle` | observed | Skyblocker DungeonScore.java |
+| `tab.dungeon.puzzle_status` | observed | Skyblocker DungeonPuzzleWidget.java and DungeonScore.java |
+| `tab.dungeon.puzzle_count` | observed | SkyHanni TabWidget.kt DUNGEON_PUZZLE and Skyblocker DungeonScore.java |
+| `chat.dungeon.puzzle_lost` | observed | SkyHanni CrashOnTttFail.kt and DungeonArchitectFeatures.kt |
+| `chat.dungeon.puzzle_quiz_lost` | observed | SkyHanni DungeonArchitectFeatures.kt |
+| `chat.dungeon.puzzle_solved_ttt` | observed | SkyHanni DungeonChatFilter.kt |
 | `tab.dungeon.quiz` | unverified | no reference |
 | `tab.dungeon.rooms` | observed | Skyblocker DungeonScore.java |
 | `tab.dungeon.secrets` | observed | Skyblocker DungeonsTabPlaceholder.java |

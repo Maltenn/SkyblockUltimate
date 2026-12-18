@@ -2473,11 +2473,13 @@
             "Capture a Gold Mine question and options if offered",
             "Record truth, lie and Also clues and Blaze or Weirdos fails",
             "Record Three Weirdos clues and the result",
-            "Do any puzzle room you meet"
+            "Do any puzzle room you meet",
+            "Compare the puzzle panel with the tab list"
           ],
           "judge": [
             "The solver's answer was correct",
-            "The marked pad led to the end"
+            "The marked pad led to the end",
+            "Panel names, states and solvers match the tab"
           ],
           "features": [
             "dungeon-three-weirdos",
@@ -2486,7 +2488,8 @@
             "dungeon-creeper",
             "dungeon-silverfish",
             "dungeon-teleport",
-            "dungeon-tictactoe"
+            "dungeon-tictactoe",
+            "dungeon-puzzle-status"
           ],
           "enable": [
             "dungeons.weirdos",
@@ -2494,7 +2497,8 @@
             "dungeons.quiz",
             "dungeons.tictactoe",
             "dungeons.teleport_maze",
-            "dungeons.ice_fill"
+            "dungeons.ice_fill",
+            "dungeons.puzzle_status"
           ],
           "optional": true
         },

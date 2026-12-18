@@ -1594,3 +1594,50 @@ durations in a follow-up.
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.
+
+## Puzzle status (`dungeons.puzzle_status`)
+
+Puzzles shows how many rooms are open and who solved or failed each one. Open rooms come
+first, followed by failed, solved and unknown rows. Within each group the first tab order
+sticks. A long list ends with a count of extra rows, within eight rows in all.
+
+The panel scans the whole tab list. A sparkle means open, a check means solved and a cross
+means failed. Other symbols show as unknown. A result in chat appears immediately, even
+before the room appears in tab. A completed tab row can correct the result and supply a
+player in parentheses. Without a name the panel keeps the one from chat. A delayed open
+row cannot undo a result. Missing rows stay until reset, with a hint such as `2 of 3 read`.
+
+### Values and rules
+
+- `dungeon.puzzles_total` counts tracked rooms. `dungeon.puzzles_open`, `dungeon.puzzles_solved`
+  and `dungeon.puzzles_failed` count known states. `dungeon.puzzles_open_names` lists open rooms
+  in order, separated by commas.
+- `dungeon.puzzles_state` is `none`, `open`, `has_failed` or `all_done`. A failure takes priority.
+  Unknown states or missing rooms prevent an early all-clear.
+- `dungeon.puzzle_solved` and `dungeon.puzzle_lost` carry `puzzle`, `player` and run `seconds`.
+  Losses also carry `text` (empty for tab only). Unrecognized failures leave `puzzle` empty.
+  A confirming tab update does not repeat a chat result. `dungeon.puzzles_cleared` carries
+  `seconds` once per run when every puzzle is solved and at least one is known.
+
+### Settings
+
+Under `dungeons.puzzle_status`, `enabled`, `hud`, `who` and `before_run` default on.
+Turn off `who` to hide names or `before_run` to wait for Time Elapsed. Turn on `hide_done`
+to remove solved rows after 30 run seconds while keeping the headline. Hiding the HUD
+leaves the values available.
+
+### Not verified yet
+
+Use `/sbu record` through a full run with a solve and a failure. Check the Puzzles or
+Dungeon Puzzles header and count, all room names (Tic-Tac-Toe versus Tic Tac Toe,
+Higher Or Lower versus Blaze), Teleport Maze trailing space and `???` before reveal.
+Check which rooms list players, extra glyphs, failure timing between chat and tab,
+Oruo's wrong-answer line, Blaze wording and any other solved messages. Check the boss
+room and short floors too.
+
+### Not in this run
+
+The panel never sends party chat or other automatic messages. Per-room timers and room
+names need the map reader. Solver help, sounds and titles stay with their own features.
+There are no Architect's First Draft shortcuts, map changes, score changes or changes to
+the existing DungeonRun puzzle row.
