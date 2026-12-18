@@ -245,6 +245,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.fetchur_riddle` | observed | `[NPC] Fetchur: theyre yellow and see through` gives `riddle` · 13 riddles in data/mining/fetchur.csv · Skyblocker Fetchur.java, SkyOcean fetchur.json |
 | `chat.mining.fetchur_thanks` | observed | `[NPC] Fetchur: thanks thats probably what i needed` · SkyOcean FetchurHelper.kt |
 | `chat.mining.fetchur_tomorrow` | unverified | `[NPC] Fetchur: come back another time, maybe tmrw` (no reference) |
+| `chat.mining.puzzler_clue` | observed | `[NPC] Puzzler: ◀▲◀▲▲▶▶◀▲▼` gives `arrows` · Skyblocker Puzzler.java, PuzzlerTest.java |
 | `menu.mining.sky_mall_current` | observed | `Current Effect:` introduces the active Sky Mall bullet in `/hotm` · SkyHanni HotxPatterns.kt |
 | `chat.mining.chest_found` | observed | `You uncovered a treasure chest!` starts one timer · SkyHanni PowderMiningChatFilter.kt |
 | `chat.mining.chest_opened` | observed | `TREASURE CHEST OPENED!` starts treasure rewards · `CHEST LOCKPICKED` starts treasure rewards · SkyHanni PowderMiningChatFilter.kt |

@@ -1525,6 +1525,25 @@
           "features": ["mine-scrap"],
           "enable": ["mining.scrap", "mining.hud"],
           "optional": true
+        },
+        {
+          "id": "puzzler",
+          "title": "Puzzler",
+          "where": "Dwarven Mines, Puzzler",
+          "todo": [
+            "Talk to the Puzzler in the Dwarven Mines",
+            "Read the ten arrows in chat",
+            "Walk to the marked block and mine it"
+          ],
+          "judge": [
+            "Our chat line gives the block and its offset",
+            "The outlined block is the one that completes the puzzle",
+            "The marker disappears after you mine it",
+            "Note the reward line and what he says when done today"
+          ],
+          "features": ["mine-puzzler"],
+          "enable": ["mining.puzzler"],
+          "optional": true
         }
       ]
     },
