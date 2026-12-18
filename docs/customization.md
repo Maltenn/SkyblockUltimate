@@ -15,6 +15,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Tuning](prices.md#tuning-overview-587-itemstuning) | Stat bonus per tuned stat and unspent points | `items.tuning` (hidden by default) with `panel`, `hover`, `highlight_template`, `button_text` |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
+| [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check` |
 | [Farm guide](garden.md#farming-speed-and-angles-360-gardenfarm_guide) | Compare live speed and angles with lane targets and tune speed from measured breaks | `garden.farm_guide` with `enabled`, `layout_<crop>`, `speed_tolerance`, `yaw_tolerance`, `pitch_tolerance`, `speed_title`, `look_title`, `save_look`, `reset_look`, `sign_suggest` |
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
@@ -46,6 +47,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | Alerts | Big text for alerts and rules | |
 | Alert line (`sbu.alert.line`) | Short message above the action bar with a repeat count | |
 | Toasts (`sbu.alert.toast`) | Up to three cards, newest first | |
+| [Chat history](everyday.md#chat-history-604-chathistory) | Scrollback and local restore | `chat.history.enabled`, `chat.history.limit`, `chat.history.save` |
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
@@ -54,6 +56,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Gemstone profit](mining.md#gemstone-profit-348) | Gem income, live rates, Pristine share and sell advice | `mining.gem_profit.enabled` |
 | [Nucleus profit](mining.md#crystal-nucleus-profit-571) | Profit per Crystal Nucleus run with real costs, run time and history | `mining.nucleus_profit.enabled` with `.chat`, `.hover_min`, `.cost_price`, `.jungle_key`, `.goblin_egg`, `.sapphire`, `.powder_coins`, `.valuable`, `.valuable_alert`, `.only_nucleus` |
 | [Fetchur](mining.md#fetchur-582-miningfetchur) | Fetchur's item of the day, amount, carried count, cost and completion | `mining.fetchur.enabled` with `.hud`, `.chat`, `.remind`, `.predict` |
+| [Puzzler](mining.md#puzzler-607-miningpuzzler) | Dwarven Mines answer block, distance and floor path | `mining.puzzler.enabled` with `.chat`, `.waypoint`, `.beam`, `.path`, `.timeout_minutes` |
 | [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
@@ -96,6 +99,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Experiment profit and dry streaks](prices.md#experiment-profit-and-dry-streaks-566-itemsexperiment_profit) | Preview rewards, track claims, costs and rare wins | `items.experiment_profit.enabled`, `.panel`, `.hover`, `.claim_summary`, `.addon_summary`, `.rare_alert`, `.price`, `.count_bottles_bought`, `.count_bottles_used`, `.count_serum`, `.bits_as_coins`, `.alert_value` |
 | [Supercraft max](prices.md#supercraft-max-574-itemssupercraft_max) | Maximum crafts, limiting ingredient and cost of missing materials for one more craft | `items.supercraft_max.enabled`, `.tooltip`, `.panel`, `.shift_details`, `.sacks`, `.cost` |
 | [Pet leveling](prices.md#pet-leveling-profit-580-itemspet_leveling) | Leveling profit per pet, Pets menu ranking, maxed line | `items.pet_leveling.enabled`, `.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title` |
+| [NPC shop resale](prices.md#npc-shop-resale-603-itemsnpc_shop) | Net profit per trade and coins per material | `items.npc_shop.enabled`, `.tooltip`, `.slot_text`, `.panel`, `.rows`, `.price_mode`, `.min_profit` |
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance and counts by kind | `world.diana_burrows` with `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
 | [SkyBlock Level](everyday.md#skyblock-level-bar-492) | Level and progress beside vanilla XP, with XP remaining, next unlock and saved status in details | `everyday.skyblock_level_bar` with `.hud`, `.saved`, `.menu`, `.next_unlock` and `.hide_rift_dungeons` |
@@ -158,6 +162,9 @@ a break does not lower your rate.
 
 Open Garden traps expose `garden.trap_menu`, `garden.trap_bait`, `garden.trap_bait_pests`,
 `garden.trap_bait_match` (`ok`, `wrong`, `none`, `unknown`) and `garden.trap_bait_advice`.
+
+Configure Plots exposes `garden.desk_pest_total` (menu count), `garden.desk_infested` (plot count),
+`garden.desk_top_plot` (label, absent at zero) and `garden.desk_pest_mismatch` (false if tab data is unknown).
 
 ```
 /sbu widget add Purse: {skyblock.purse:short} | Bank: {skyblock.bank}
@@ -224,6 +231,10 @@ publishes `items.equipment_necklace`, `items.equipment_cloak`, `items.equipment_
 (0–4) for the current context. Rules receive `items.equipment_changed` with `slot`, `from`,
 `to`, `item_id`, `source` and `context` when a known slot changes.
 
+Use `chat.history_limit` for the effective message cap and `chat.history_restored` for the count
+at the last restore (absent until then). Both are whole numbers. The `chat.history_restored`
+trigger sends `count` and `age_minutes` for the newest message once per nonempty restore.
+
 Use `chat_channel.current` (`all`, `party`, `guild`, `officer`, `coop`, `private` or `unknown`),
 `chat_channel.label`, `chat_channel.confirmed` and `chat_channel.risky` in rules and widgets.
 `chat_channel.private_with` is empty outside DMs. `chat_channel.private_seconds_left` exists
@@ -253,6 +264,7 @@ Superpairs rules can use `items.superpairs_started`, `items.superpairs_match_rea
 Experiment rules can use `items.experiment_claimed`, `items.experiment_rare_seen`, `items.experiment_dry_ended`, `items.experiment_valuable` and `items.experiment_bonus_charge`.
 Supercraft rules can use `items.supercraft_read` and the values `items.supercraft_max`, `_max_items`, `_item`, `_limit`, `_short`, `_next_cost`, `_estimate` and `_locked`.
 Pet leveling rules can use `items.pet_maxed` and the values `items.pet_leveling_active_gain`, `_active_per_xp`, `_active_xp_left`, `_best` and `_best_per_xp`.
+NPC shop rules can use `items.npc_shop_profit` once per opening and the values `items.npc_shop_name`, `_best`, `_best_profit`, `_profitable`, `_priced` and `_trades`.
 
 [Auction search](prices.md#auction-search-472-itemsah_search) publishes
 `items.ah_search_last` (last remembered query) and `items.ah_search_count` (session total).
@@ -351,6 +363,8 @@ and `fishing.golden_average_wait`. Rules can use `fishing.golden_window`, `fishi
 
 [Fetchur](mining.md#fetchur-582-miningfetchur) publishes `mining.fetchur_item`, `mining.fetchur_key`, `mining.fetchur_amount`, `mining.fetchur_have`, `mining.fetchur_missing`, `mining.fetchur_cost`, `mining.fetchur_source`, `mining.fetchur_done`, `mining.fetchur_riddle`, `mining.fetchur_reset_seconds`, `mining.fetchur_reward` and `mining.fetchur_show`. Triggers are `mining.fetchur_request`, `mining.fetchur_ready`, `mining.fetchur_done`, `mining.fetchur_reset`, `mining.fetchur_unknown` and `mining.fetchur_mismatch`.
 
+[Puzzler](mining.md#puzzler-607-miningpuzzler) publishes `mining.puzzler_x`, `mining.puzzler_y`, `mining.puzzler_z`, `mining.puzzler_offset`, `mining.puzzler_arrows`, `mining.puzzler_distance` and `mining.puzzler_active`. Listen for `mining.puzzler_clue`, `mining.puzzler_mined` and `mining.puzzler_expired`. Fire `mining.puzzler_reset` to clear the marker.
+
 [Suspicious Scrap](mining.md#suspicious-scrap-601-miningscrap) publishes `mining.scrap_in_shaft`, `mining.scrap_this_shaft`, `mining.scrap_first_seconds`, `mining.scrap_mayhem`, `mining.scraps_session`, `mining.scraps_total`, `mining.scrap_per_hour`, `mining.scrap_per_hour_total`, `mining.scrap_best_first`, `mining.scrap_avg_first`, `mining.scrap_buffed_avg_first`, `mining.scrap_plain_avg_first`, `mining.scrap_shaft_share`, `mining.scrap_last_shaft`, `mining.scrap_show`, `mining.scrap_split_mayhem`. Listen for `mining.scrap_found`, `mining.scrap_mayhem` and `mining.scrap_shaft_left`. Fire `mining.scrap_reset` to clear session counters.
 
 [Timers](everyday.md#timers-497) publish `timers.a_state`, `timers.a_name`, `timers.a_seconds`,
@@ -403,6 +417,9 @@ and `honeyhive_scan`. Triggers use the same prefix with `honeyhive_looted`,
 ```
 
 The `garden.trap_bait_wrong` trigger supplies `bait`, `target_pest` and `advice` once per trap opening if the loaded bait misses your target.
+
+The `garden.desk_pests_seen` trigger supplies `pests`, `plots`, `top` (empty if none) and `mismatch`
+once per Configure Plots opening when pests appear or the tab and menu disagree.
 
 The `calculator.applied` trigger supplies `where` (`chat` or `sign`), `expression` without the prefix and numeric `result`.
 

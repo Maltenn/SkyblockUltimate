@@ -823,7 +823,7 @@ Record several dates to check the order and locate Ender Pearl.
 No craft-helper or Bazaar-buy link, sack or external storage count, NPC buy
 prices, chat hiding or rewriting, or waypoint. A craft link needs a craft
 helper first. The inventory snapshot has no per-item sack totals. Puzzler
-is separate. This feature is display only.
+is its own feature (`mining.puzzler`). This feature is display only.
 
 ## Worms and Scatha
 
@@ -886,7 +886,39 @@ find times use -1. Fire `mining.scrap_reset` to reset the session while retainin
 - Mayhem scrap wording and whether it follows the location signal.
 - Delay between warp and the Mod API location.
 
+## Puzzler (#607, `mining.puzzler`)
+
+In the Dwarven Mines, the helper reads exactly ten arrows after `[NPC] Puzzler: `.
+Skyblocker's Puzzler.java places the start at (181, 195, 135) facing south.
+Each ▲ moves south (+z), ▼ north (−z), ◀ east (+x) and ▶ west (−x).
+For `◀▲◀▲▲▶▶◀▲▼`, mine (182, 195, 138), one east and three south.
+The blue outline marks the real block. The helper never edits the world.
+
+The feature, `.chat` answer and `.waypoint` with distance label default on.
+Enable `.beam` or `.path` for a beacon or the ten floor steps. A return to
+the start shows only the outline. Set `.timeout_minutes` to 0–60 (default 10,
+0 disables expiry). A repeat refreshes the timer silently. A new clue replaces
+the marker. Mining the block, leaving, or switching server or profile clears it.
+
+Under `mining.puzzler_`, values are `x`, `y`, `z`, `offset`, `arrows`, `active`
+and `distance` (feet to block centre, rounded to the nearest block when available).
+The `clue` trigger carries arrows, coordinates and signed east and south offsets.
+`mined` carries coordinates, block ID and elapsed seconds. It reports a local
+break without confirming a reward. Listen for `expired` or fire `reset` to clear.
+
+**Not verified yet**
+
+- Record the exact 26.x prefix, glyphs, count and spacing after formatting is stripped.
+- Mine the marked block to check the start, floor height and direction map.
+- Capture the reward and already-done replies for future success and daily tracking.
+- Check that the predicted local break emits `BlockBroken` on this floor.
+
 ## Against the other mods
+
+- Puzzler keeps the real block visible and clears the marker after mining.
+  Skyblocker substitutes Crimson Planks locally. We add coordinates, an offset,
+  distance, optional beam and floor path, plus rule triggers. SkyHanni and SBO
+  have no equivalent helper.
 
 - Fetchur forecasts before the conversation, learns corrections and shows the
   shortfall and cost. Skyblocker replaces the clue with one of 12 answers.

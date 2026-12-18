@@ -14,6 +14,7 @@
     "ChatComponentMixin",
     "ChatCopyMixin",
     "ChatFocusedAccessMixin",
+    "ChatHistoryMixin",
     "ChatScreenMixin",
     "ClientCommonNetworkMixin",
     "ClientLevelMixin",

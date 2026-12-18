@@ -116,6 +116,7 @@ final class DiagnosticsGather {
         flag(result, "Item guard", () -> ItemGuardHook.applied());
         flag(result, "Use guard", () -> ItemGuardHook.useHookApplied());
         flag(result, "Slot key", mod::slotKeyAvailable);
+        flag(result, "Chat history", io.github.maltenn.skyblockultimate.platform.chat.ChatHistory::available);
         flag(result, "Block changes", () -> WorldSignals.blockHookApplied());
         flag(result, "Entity limit", () -> RenderLimitHook.entityHookApplied());
         flag(result, "Particle limit", () -> RenderLimitHook.particleHookApplied());

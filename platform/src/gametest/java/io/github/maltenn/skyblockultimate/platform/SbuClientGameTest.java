@@ -62,6 +62,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatFold;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
@@ -263,6 +264,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             gameUi(context, world);
             chat(context, world);
+            chatHistory(context, world);
             npcDialogue(context, world);
             looks(context, world, mod);
         }
@@ -1858,6 +1860,129 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                         tray("Lowest BIN: 1,249,000"), tray("NPC sell: 100,000"), tray("Sack: 12"),
                         tray("Craft cost: 1,180,000"))
                 + "]] 1";
+    }
+
+    private void chatHistory(ClientGameTestContext context, TestSingleplayerContext world) {
+        // Drain the preceding chat test's creative-mode acknowledgement before probing repeat state.
+        context.waitFor(client -> client.player != null && client.player.isCreative(), 100);
+        context.waitTicks(5);
+        var limit = Setting.wholeNumber("chat.history.limit", 900, 100, 900);
+        var enabled = Setting.toggle("chat.history.enabled", true);
+        var savePrivate = Setting.toggle("chat.history.save_private", false);
+        var save = Setting.toggle("chat.history.save", true);
+        var styled = Component.literal("History link").withStyle(style -> style
+                .withColor(net.minecraft.ChatFormatting.BLUE).withBold(true)
+                .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/sbu status"))
+                .withHoverEvent(new net.minecraft.network.chat.HoverEvent.ShowText(
+                        Component.literal("Details").withStyle(net.minecraft.ChatFormatting.GOLD))))
+                .append(Component.translatable("gui.done"));
+        var path = context.computeOnClient(client -> {
+            var settings = mod().kernel().settings();
+            var chat = client.gui.hud.getChat();
+            var view = (ChatStyle.View) chat;
+            for (var key : List.of(enabled, limit, savePrivate, save, Setting.toggle("chat.history.divider", true),
+                    Setting.wholeNumber("chat.history.saved", 300, 0, 5000),
+                    Setting.wholeNumber("chat.history.keep_days", 7, 0, 30))) settings.reset(key);
+            ChatStyle.reset();
+            chat.clearMessages(false);
+            settings.set(limit, 300L);
+            var id = Id.of("chat.history_limit");
+            for (int i = 0; i < 250; i++) chat.addClientSystemMessage(Component.literal("History " + i));
+            check("history retains 250 messages and scrolls past 100 lines",
+                    view.sbu$messages().size() == 250 && view.sbu$lines().size() > 100);
+            check("history reports limit 300", mod().session().values().get(id).orElseThrow().equals(300L));
+            settings.set(enabled, false);
+            mod().kernel().features().refresh();
+            for (int i = 0; i < 150; i++) chat.addClientSystemMessage(Component.literal("Vanilla " + i));
+            check("history off restores both vanilla caps and value", view.sbu$messages().size() == 100
+                    && view.sbu$lines().size() == 100 && mod().session().values().get(id).orElseThrow().equals(100L));
+            settings.reset(enabled);
+            mod().kernel().features().refresh();
+            chat.clearMessages(false);
+            chat.addClientSystemMessage(Component.literal("Lumen joined the lobby!"));
+            chat.addClientSystemMessage(Component.literal("[12] Name: hello"));
+            chat.addClientSystemMessage(styled);
+            chat.addClientSystemMessage(Component.literal("From [MVP+] Tester: secret"));
+            chat.clearMessages(false);
+            chat.addClientSystemMessage(Component.literal("Live chat"));
+            return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("skyblockultimate/chat-history")
+                    .resolve(io.github.maltenn.skyblockultimate.domain.chat.ChatHistoryScope.of(
+                            client.getUser().getProfileId(), "", true, false).fileName());
+        });
+        for (int join = 0; join < 2; join++) {
+            var pending = context.computeOnClient(client -> ChatHistory.restoreNowForTest());
+            context.waitFor(client -> pending.isDone(), 200);
+            pending.join();
+        }
+        check("history excludes private text on disk", !historyText(path).contains("secret"));
+        context.runOnClient(client -> {
+            var chat = client.gui.hud.getChat();
+            var view = (ChatStyle.View) chat;
+            var messages = view.sbu$messages();
+            check("history restores once below live chat with one divider", messages.size() == 5
+                    && messages.get(1).content().getString().startsWith("Earlier chat · "));
+            check("history preserves styles, click, hover and translation",
+                    messages.stream().anyMatch(m -> styled.equals(m.content())));
+            chat.addClientSystemMessage(Component.literal("Live chat"));
+            check("history bypasses arrival and preserves live merge state",
+                    messages.getFirst().content().getString().contains("×2"));
+            check("history folds lobby lines and shows public chat", view.sbu$lines().stream()
+                    .noneMatch(l -> ChatStyle.plain(l.content()).contains("joined the lobby"))
+                    && view.sbu$lines().stream().anyMatch(l -> ChatStyle.plain(l.content()).contains("hello")));
+            ChatStyle.select(ChatStyle.Tab.GUILD);
+            check("history respects Guild tab", view.sbu$lines().stream()
+                    .noneMatch(l -> ChatStyle.plain(l.content()).contains("hello")));
+            ChatStyle.select(ChatStyle.Tab.ALL);
+            for (int i = 0; i < 20; i++) chat.addClientSystemMessage(Component.literal("Current session " + i));
+        });
+        context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
+        context.runOnClient(client -> client.gui.hud.getChat().scrollChat(100));
+        context.waitTicks(5);
+        context.takeScreenshot("sbu-chat-history");
+        context.setScreen(() -> null);
+        var privateRestore = context.computeOnClient(client -> {
+            var chat = client.gui.hud.getChat();
+            mod().kernel().settings().set(savePrivate, true);
+            chat.addClientSystemMessage(Component.literal("From [MVP+] Tester: secret"));
+            chat.clearMessages(false);
+            return ChatHistory.restoreNowForTest();
+        });
+        context.waitFor(client -> privateRestore.isDone(), 200);
+        privateRestore.join();
+        check("history saves private text only with opt-in", historyText(path).contains("secret"));
+        context.runOnClient(client -> {
+            var settings = mod().kernel().settings();
+            settings.reset(savePrivate);
+            settings.set(save, false);
+            settings.reset(limit);
+            var chat = client.gui.hud.getChat();
+            chat.clearMessages(false);
+            var view = (ChatStyle.View) chat;
+            var messages = view.sbu$messages();
+            for (int i = 0; i < 5000; i++) {
+                messages.add(new net.minecraft.client.multiplayer.chat.GuiMessage(0,
+                        Component.literal("History " + i + " abcdefghijklmnop".repeat(4)), null,
+                        net.minecraft.client.multiplayer.chat.GuiMessageSource.SYSTEM_CLIENT, null));
+            }
+            for (int size = 5000; size >= 100; size -= 100) {
+                messages.subList(size, messages.size()).clear();
+                long start = System.nanoTime();
+                view.sbu$refresh();
+                double ms = (System.nanoTime() - start) / 1e6;
+                check("history refresh " + size + " messages in " + ms + " ms", !view.sbu$lines().isEmpty());
+                if (ms < 8) break;
+            }
+            chat.clearMessages(false);
+            settings.reset(save);
+        });
+    }
+
+    private static String historyText(java.nio.file.Path path) {
+        try {
+            return java.nio.file.Files.readString(path);
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
     }
 
     /**

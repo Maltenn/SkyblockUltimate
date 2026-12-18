@@ -872,6 +872,51 @@ Loadouts' `Your tuning:` block, an optimiser based on player goals and API profi
 tuning are outside this feature. It uses a HUD card in place of scoreboard lines. It is
 display only and will never click or spend points. Magical Power and Slot Text are unchanged.
 
+## NPC shop resale (#603, `items.npc_shop`)
+
+The Resale card ranks trades by profit for one click. The number on a priced slot takes
+precedence over SlotText enchantment and pet levels in these shops. Hover for profit and hold
+Shift for each cost and the sale source. The feature is SAFE, on by default and display only.
+It excludes the Rift, Bazaar, auctions and Community Shop from the ranking.
+
+The reader requires `menu.npc_trade.click` (trade or buy). It reads after the last
+`items.essence_cost_label` (Cost or Cost:) until a blank line or click prompt.
+`menu.npc_trade.cost_coins`, `.cost_currency` and `.cost_item` cover coins, named currencies
+and materials with quantities on either side. Names resolve through the item list.
+`items.essence_cost` maps to the corresponding Bazaar essence product.
+`items.cookie.bits_cost` leaves the entire trade to CookieAndBits for its coins-per-Bit line.
+
+Profit is the displayed stack’s net resale minus coins and what selling the materials would
+earn. Both sides use the same mode. Instant uses Bazaar instant sell, then for auction items
+the lower of lowest BIN and the one-day median. Offer uses the Bazaar sell offer or the
+one-day auction median. Either auction quote works alone. Bazaar tax comes from
+`items.sell_method.tax_percent` (125 basis points by default). Auction estimates deduct
+listing and claim fees. NPC sell is the final fallback without fees.
+
+Missing prices never count as 0. Only complete trades get profit. For a single material,
+divide net resale less coins by the quantity to see the return per unit, even for Copper
+or medals. The card highlights the best return when a majority of trades use that material.
+
+### Settings
+
+Under `items.npc_shop.`, `enabled`, `tooltip`, `slot_text` and `panel` default on.
+`rows` defaults to 8 (1–20), `price_mode` to `instant` (also `offer`) and `min_profit`
+to 10,000 (0–100,000,000). Smaller gains and losses use neutral colours.
+
+### Values and triggers
+
+While at least one trade has a profit figure, `items.npc_shop_name`, `items.npc_shop_best`,
+`items.npc_shop_best_profit` (possibly negative), `items.npc_shop_profitable` (at threshold
+or above), `items.npc_shop_priced` and `items.npc_shop_trades` describe the open shop.
+They clear on close. `items.npc_shop_profit` fires once per opening when the best reaches
+the threshold, with `shop`, `item`, `profit` and `profitable`.
+
+### Not verified yet
+
+Record Fear Mongerer, Junker Joel and Terry on 26.x. SkyHanni confirms the generic forms.
+Check each title (display only), Cost header, coloured Green Candy x80 suffix, 250,000 Coins,
+click prompt and whether Bat Talisman shows x1. Confirm the cost covers the whole displayed stack.
+
 ## Essence and stars
 
 The optional `ItemUpgrades` service reads `upgrade_costs` and `prestige` from the daily Hypixel

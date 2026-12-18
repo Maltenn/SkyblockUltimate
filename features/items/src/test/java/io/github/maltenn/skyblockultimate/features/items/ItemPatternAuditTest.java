@@ -27,7 +27,7 @@ class ItemPatternAuditTest {
                 AuctionComparePatterns.class, BazaarMenus.class, ConsumeHints.class,
                 EnchantBlock.class, EquipmentPatterns.class, FillPatterns.class, GeorgePatterns.class,
                 ItemPatterns.class, LoadoutPatterns.class, MinionPatterns.class,
-                MinionStorageReading.class, OrderPatterns.class, PetLevelingPatterns.class, SackContentPatterns.class,
+                MinionStorageReading.class, NpcShopPatterns.class, OrderPatterns.class, PetLevelingPatterns.class, SackContentPatterns.class,
                 SalvagePatterns.class, SearchPatterns.class, SlotLabelPatterns.class, StoragePatterns.class,
                 ExperimentPatterns.class, SupercraftPatterns.class, SuperpairsPatterns.class, TradePatterns.class, TuningPatterns.class, WikiTitles.class)) {
             for (var field : holder.getDeclaredFields()) {

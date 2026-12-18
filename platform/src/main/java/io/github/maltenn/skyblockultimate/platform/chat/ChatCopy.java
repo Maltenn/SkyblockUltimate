@@ -46,7 +46,7 @@ public final class ChatCopy {
     }
 
     public static ModuleDescriptor module() {
-        return new ModuleDescriptor(Id.of("chat"), Set.of(), List.of(feature(), CommandCompletion.feature()));
+        return new ModuleDescriptor(Id.of("chat"), Set.of(), List.of(feature(), CommandCompletion.feature(), ChatHistory.feature()));
     }
 
     public static void watchHook() {

@@ -409,6 +409,22 @@
           ]
         },
         {
+          "id": "chat_history",
+          "title": "Chat kept across restarts",
+          "where": "Hub",
+          "todo": ["Check Chat history is on in /sbu settings",
+                   "Chat a little, get a /msg from a friend if you can",
+                   "Scroll up past 100 lines",
+                   "Quit the game, start it and join Hypixel again"],
+          "judge": ["Scrolling goes past 100 lines",
+                    "Earlier chat line, then old messages with colours and hovers",
+                    "Private messages were not restored",
+                    "No alert or rule fired twice on join"],
+          "features": ["chat-history"],
+          "enable": [],
+          "optional": true
+        },
+        {
           "id": "party",
           "title": "Party roster",
           "where": "Hub, with one or two friends",
@@ -664,6 +680,16 @@
           "judge": ["Card lists your stats with points and bonus", "Unspent count matches the menu", "Selected template is highlighted", "Load hover shows what would change", "The Stats Tuning button shows the unspent count"],
           "features": ["item-tuning"],
           "enable": ["items.tuning", "items.slot_text", "everyday.magical_power"],
+          "optional": true
+        },
+        {
+          "id": "npc_shop",
+          "title": "NPC shop resale",
+          "where": "Any NPC shop, including Fear Mongerer, Junker Joel or Terry",
+          "todo": ["Open an NPC shop that trades for items, or any Hub shop", "Look at the Resale card and the numbers on the slots", "Hover a trade, then hold Shift", "Hover a stacked entry if the shop has one"],
+          "judge": ["Each trade shows a profit or a clear no price", "Costs in the Shift breakdown match the lore", "Stacked entries count the whole stack", "Slot numbers do not cover anything else"],
+          "features": ["price-npc-shops"],
+          "enable": ["items.npc_shop"],
           "optional": true
         }
       ]
@@ -1499,6 +1525,25 @@
           "features": ["mine-scrap"],
           "enable": ["mining.scrap", "mining.hud"],
           "optional": true
+        },
+        {
+          "id": "puzzler",
+          "title": "Puzzler",
+          "where": "Dwarven Mines, Puzzler",
+          "todo": [
+            "Talk to the Puzzler in the Dwarven Mines",
+            "Read the ten arrows in chat",
+            "Walk to the marked block and mine it"
+          ],
+          "judge": [
+            "Our chat line gives the block and its offset",
+            "The outlined block is the one that completes the puzzle",
+            "The marker disappears after you mine it",
+            "Note the reward line and what he says when done today"
+          ],
+          "features": ["mine-puzzler"],
+          "enable": ["mining.puzzler"],
+          "optional": true
         }
       ]
     },
@@ -1821,6 +1866,25 @@
           ],
           "features": ["farm-pest-bait"],
           "enable": ["garden.pest_bait"],
+          "optional": true
+        },
+        {
+          "id": "desk_pests",
+          "title": "Pests in Configure Plots",
+          "where": "Your Garden with pests alive",
+          "todo": [
+            "Let pests spawn on two or more plots",
+            "Open /desk, then Configure Plots",
+            "Kill one pest and reopen the menu"
+          ],
+          "judge": [
+            "Infested plots tinted, count in the corner",
+            "Two-pest plot redder than one-pest plots",
+            "Card total = tab Alive, plots = tab Plots",
+            "After the kill, count and card update"
+          ],
+          "features": ["farm-desk-pests"],
+          "enable": ["garden.desk_pests", "garden.pests", "garden.pest_finder"],
           "optional": true
         }
       ]
