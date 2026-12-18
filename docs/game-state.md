@@ -2225,6 +2225,16 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `lore.fishing.armor_stat` | observed | Feesh NonFishingArmorAlert.kt · `Sea Creature Chance: +4.5%`, `Fishing Speed: +30`, `Treasure Chance: +1%`, `Trophy Chance: +5%`. Trophy Fish Chance and Double Hook Chance come from docs/game. Numbers are ours. |
 | `item.fishing.carnival_rod` | observed | Feesh ItemUtils.kt · `Carnival Rod` (optional Fishing is ours) |
 | `lore.fishing.broken_rod` | observed | Feesh ItemUtils.kt · `This rod is broken` |
+
+## Fishing records (#581)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `chat.fishing.junk_catch` | observed | Feesh TreasureCatchPublisher.kt · `GOOD JUNK CATCH! You caught a Rusty Coin!` · grades GOOD/GREAT/OUTSTANDING JUNK and MUSICAL |
+| `chat.fishing.festival_ended` | observed | SkyHanni SharkFishCounter.kt, Feesh FishingFestivalTracker.kt · `FISHING FESTIVAL The festival has concluded! Time to dry off and repair your rods!` |
+
+Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fishing.species.*`, `chat.fishing.trophy_fish` and `chat.fishing.loot`.
+
 ## Crystal Nucleus profit (#571)
 
 | Key | Confidence | Source and examples |

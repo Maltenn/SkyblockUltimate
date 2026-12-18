@@ -3593,3 +3593,69 @@ game colours and whether a rare catch sends multiple lines. Unknown lines pass t
 Chat rules handle hiding and `fishing.trophy_collection.catch_line` handles trophy lines.
 Treasure and GOOD CATCH lines, other players’ catches, party messages and count positioning
 are outside this feature. Totals and time since a catch stay on the species card.
+
+## Fishing records (#581, `fishing.records`)
+
+While fishing, **Records** shows current · best under the Treasure card. A positive tie
+or new best lights up in green. The card appears once any run or best is positive.
+The six records, their dates and active runs are saved per profile. Changing islands,
+swapping lobbies or restarting does not end a run. All messages stay on your client.
+
+| Record | What counts | Current and best values |
+| --- | --- | --- |
+| Double Hook | Consecutive Double Hooks among your sea creature catches. A single ends it. Puddle Jumper is ignored because it cannot double. | `fishing.double_hook_streak`, `fishing.double_hook_best` |
+| Treasure | Consecutive treasure, junk or MUSICAL catches. Plain fish, sea creatures and trophy fish break the run. | `fishing.treasure_catch_streak`, `fishing.treasure_catch_best` |
+| Great+ | GREAT or OUTSTANDING, including junk. GOOD or MUSICAL ends it. | `fishing.great_streak`, `fishing.great_best` |
+| Outstanding | OUTSTANDING, including junk. GREAT, GOOD or MUSICAL ends it. | `fishing.outstanding_streak`, `fishing.outstanding_best` |
+| Sharks | All sharks in one festival. A Double Hook adds two regardless of the species card setting. | `fishing.festival_sharks`, `fishing.festival_sharks_best` |
+| Great White | Great White Sharks in one festival, also counting doubles as two. | `fishing.festival_great_whites`, `fishing.festival_great_whites_best` |
+
+Great+ and Outstanding compare only treasures, junk and MUSICAL catches. Other catches
+leave both alone. The Treasure card's `fishing.treasure_streak` and
+`fishing.treasure_best_streak` still count reels, so an empty reel breaks that streak.
+Records counts catches. It combines lines and reels within one second of the first signal,
+giving treasure priority if a creature appears too. With a countdown marker, a reel
+without a bite in the last second is ignored. Without a marker, a reel counts as a
+plain catch unless chat identifies it. This can end a run early when the marker is off.
+
+The first shark opens a festival. The card adds a Sharks row and a Nurse, Blue, Tiger
+and Great White breakdown. `fishing.festival_active` is a boolean. The two live shark
+counts and `fishing.festival_sharks_detail` (text) disappear when it closes. All other
+numbers are integers and unset bests read zero. The end line closes the run, with a
+65-minute fallback from the first shark (one hour plus a margin). No calendar is needed
+for Foxy or Perkpocalypse. A timeout shows only local chat during play and is silent
+when restored after a restart.
+
+Under `fishing.records.`, `enabled`, `hud`, `alert`, `sound`, `chat` (record streak
+endings) and `festival_summary` default on. The first improvement per run can show
+a title and sound if the previous best reaches `min_alert` (default 3, range 0–50).
+Every improvement saves its date immediately. Hover over the streak message for the
+previous best and date, or over the festival summary for both bests and dates.
+
+Rules fire independently of alert settings.
+
+- `fishing.record` fires once per improved run with `record`, `value`, `previous`.
+- `fishing.streak_ended` carries `record`, `length`, `best`, `new_best` for every nonempty streak.
+- `fishing.festival_ended` carries `sharks`, `nurse`, `blue`, `tiger`, `great_white`, `best`,
+  `great_white_best`, `new_best`, `great_white_new_best`, `source` (`chat` or `timeout`).
+
+### Not verified yet
+
+Use `/sbu record` for the Fishing records step.
+
+- Capture Backwater Bayou junk and MUSICAL lines with their leading glyphs.
+- Time the Precursor Drone treasure and creature lines from one catch.
+- Compare empty reels, bite markers, chat and hook despawn to check the one-second window.
+- Catch a plain fish with the game's bite marker disabled.
+- Record a full Fishing Festival from the first shark through Double Hooks and the end
+  line. Check its timing from festival start and delivery on another island or in a lobby.
+- Capture a Foxy or Perkpocalypse festival if available.
+
+### Not in this run
+
+Feesh's lifetime Moby-Duck consumption count needs a decision on exposing the
+package-private `effects.moby_duck_consumed` signal from everyday through the API.
+There is no feature command API for a records list. The card and values cover lookup.
+Other follow-ups include a list menu, festival start or countdown and calendar timing
+(`hud-event-timers`, no reference reads a start line), area bests (`fish-area-trackers`)
+and sharing a best only on a key press. TreasureTracker's reel streak stays unchanged.
