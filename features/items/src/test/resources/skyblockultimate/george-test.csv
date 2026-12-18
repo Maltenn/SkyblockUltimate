@@ -1,0 +1,11 @@
+pet_key,coins,source
+# synthetic
+
+broken
+BEE;0,2000,test
+BEE;0,oops,test
+BAT;2,-7,test
+BAT;2,120,
+BAT;2,10000000001,test
+BAT;8,300,test
+BLACK_CAT;4,500,test

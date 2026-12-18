@@ -92,6 +92,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
+| `items.george` | George's price against net auction proceeds for pets | `george.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | `items.bazaar_quantity` | Affordable instant buys and buy orders, with Tab presets | `bazaar_quantity.panel`, `.sign`, `.presets`, `.reserve_k`, `.budget_k`, `.margin_percent`, `.order_price` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
 | `items.dungeon_quality` | Drop quality out of 50 and floor tier on dungeon items, quality on slots (stars keep their slot). No values | `dungeon_quality.tooltip`, `.tier`, `.slot`, `.slot_min` |
@@ -700,6 +701,64 @@ Even with the panel hidden, rules can read `items.sell_method_best` (`insta_sell
 Live recordings still need to confirm the tax rate and how the Community Shop Bazaar Flipper
 upgrade appears, the `bazaar_item` title, the product slot and whether it has a SkyBlock ID.
 Check actual NPC payouts against the item list. The tax setting is manual for now.
+
+## George pet sale (#552, `items.george`)
+
+Hover a pet anywhere in SkyBlock to see George's price, estimated auction proceeds,
+the winner and the difference in coins. To teach the mod a price, place one pet in
+George's **Offer Pets** menu in the Hub and take it back. The reader requires one pet
+and one distinct amount on non-pet items. Repeated copies of that amount are fine.
+
+The last observed offer for this profile, pet type and rarity takes priority. Next comes
+`george-prices.csv`, which ships with just a header until prices can be verified. Otherwise
+the price is unknown. No George price server is contacted.
+
+The auction estimate uses the lower of the lowest BIN and one-day median, or the single
+available price. It deducts the BIN listing fee and claim tax using the auction listing
+calculator. Duration costs are excluded. The market key groups all levels, so a level 1
+pet with zero XP makes the fairest comparison. A trained pet may fetch more. Its tooltip
+explains the level mix and its panel marks the estimate as rough. Held items and skins
+get separate warnings with names and available values. We add neither to George's offer.
+
+The George panel shows the offered pet first, then carried pets ranked by George minus
+AH net, highest first. Unknown George prices come last. Inventory snapshots pause inside
+menus, so this list reflects the inventory at opening and may still include the offered pet.
+
+### Settings
+
+All keys start with `items.george.`. The feature, `tooltip`, `panel`, `extras` and
+`levelled` start on. Hiding the panel keeps learning active. Turn off `extras` to hide
+the warnings or `levelled` to show only George's price for trained pets. Turn on
+`show_unknown` (off by default) for a learning hint. `rows` limits carried pets to
+6 by default (1–12). `min_gain_percent` defaults to 5 (0–50). A tie or an advantage
+below that percentage of the smaller payout reads “About even”.
+
+### Values and triggers
+
+While the menu is open, `items.george_known` counts learned keys on this profile.
+An unambiguous offer sets `items.george_offer`, `items.george_ah_net` when available,
+`items.george_best` (`george`, `auction`, `close`, `unknown`) and `items.george_gain`
+(absolute difference in coins, zero without a comparison). Closing or disabling clears them.
+
+- `items.george_offer_seen` (`pet`, `coins`, `known_before`) fires on the first read per
+  opening and whenever the key or amount changes.
+- `items.george_price_changed` (`pet`, `old`, `new`) flags a difference from the prior
+  learned price or, on first learning, the bundled price.
+- `items.george_better` (`pet`, `gain`) fires once per opening when George wins by the threshold.
+
+### Not verified yet
+
+Use `/sbu record` at George with a level 1 pet and a levelled pet carrying an item.
+Offer each and take it back. **Never accept.** Check the title, page count, offer slot,
+exact wording and number format. Compare offers by level, held item, Tier Boost and skin.
+Whether George returns the item or skin on sale remains unknown. Taking the pet back
+cannot prove what happens on sale.
+
+### Not done yet
+
+The Taming 60 helper is separate work. Kat upgrade costs and a George data-repo dataset
+are outside this feature. A dataset needs a proven source. The feature never clicks,
+accepts, sends commands or sells anything.
 
 ## Essence and stars
 

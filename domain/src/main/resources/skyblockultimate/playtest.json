@@ -260,6 +260,7 @@
             "Check contacts and locked and unlocked warp lore",
             "Type /wardrobe and hover a set",
             "Type /pets and hover your pet",
+            "In the Hub, offer George a pet; do not accept",
             "Type /accessories",
             "Hover a loadout, its edit hint, helmet and pet",
             "Check worn equipment in /stats"
@@ -267,16 +268,19 @@
           "judge": [
             "Loadouts card lists your sets",
             "Pet XP and level match the menu",
+            "George offer matches the tooltip",
             "Magical Power matches the bag"
           ],
           "features": [
             "item-loadouts",
             "item-pet-xp",
+            "price-george",
             "hud-magical-power"
           ],
           "enable": [
             "items.loadouts",
             "items.pet_xp",
+            "items.george",
             "everyday.magical_power",
             "everyday.pet",
             "items.equipment"

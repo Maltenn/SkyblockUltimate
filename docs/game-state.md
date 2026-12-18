@@ -2094,3 +2094,9 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `chat.world.share_refused` | observed | SBO ChatMessageQueue.kt · `You cannot say the same message twice!` |
 
 The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
+## George (#552)
+
+| Key | Confidence | Source or purpose |
+| --- | --- | --- |
+| `menu.george.title` | observed | SkyHanni GeorgeHelper.kt · `Offer Pets` |
+| `menu.george.offer` | unverified (no reference) | The offer amount in George's menu |
