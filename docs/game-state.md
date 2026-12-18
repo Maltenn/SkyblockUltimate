@@ -2557,3 +2557,16 @@ The larva head texture is unverified. It is learned or configured outside the te
 | `item.compactor.id` | observed | Skyblocker CompactorDeletorPreview.java and SkyHanni PersonalCompactorOverlay.kt read device type and numeric tier. |
 | `item.compactor.slot_field` | observed | Skyblocker CompactorDeletorPreview.java and SkyHanni PersonalCompactorOverlay.kt read numbered compact and deletor slots. |
 | `item.compactor.active_field` | unverified | Compactor has no reference. Deletor observed in SkyHanni SkyBlockItemModifierUtils.kt and Skyblocker CompactorDeletorPreview.java. Playtest `compactor`. |
+## Rift vermin and McGrubber
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.rift.vermin_vacuumed` | observed | SkyHanni VerminTracker.kt — `You vacuumed a Fly!` gives the kind, also Silverfish and Spider. |
+| `menu.rift.vermin_bin` | observed | SkyHanni VerminTracker.kt — `Vermin Bin`. |
+| `lore.rift.vermin_bin_line` | observed | SkyHanni VerminTracker.kt — `Vermin Bin: 27 Silverfishes` and `Vermin Bin: 19 Flies` give count and kind. |
+| `chat.rift.grubber_stacks` | observed | SkyHanni ShowMotesNpcSellPrice.kt — `You have 3 Grubber Stacks`. |
+| `menu.rift.consumable_items` | observed | Skyblocker McGrubberUpdater.java — `Miscellaneous ➜ Consumable Items`, allowing other arrows or `>`. |
+| `lore.rift.burger_progress` | observed | Skyblocker McGrubberUpdater.java — `Total Progress: 60%` on `MCGRUBBER_BURGER`. |
+
+Our singular forms `Vermin Bin: 1 Spider` and `You have 1 Grubber Stack`, the accepted 0–5 range
+and our mapping of `mosquito` to Fly in vacuum data still need live verification.

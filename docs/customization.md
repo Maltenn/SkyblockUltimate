@@ -171,6 +171,8 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Inventory space](everyday.md#full-inventory-515) | Free storage slots while low, with a stronger warning at zero | `everyday.full_inventory` with `.threshold`, `.rearm`, `.settle_ticks`, `.cooldown`, `.full_alert`, `.title`, `.sound`, `.hud` and `.skip_islands` |
 | [Legion and Bobbin' Time](everyday.md#legion-and-bobbin-time-560-everydaydistance_enchants) | Nearby players and bobbers, worn bonuses and cap meters | `everyday.distance_enchants` with `.always`, `.legion`, `.bobbin`, `.own_bobber`, `.meter`, `.cap_alert` |
 | [Party roster](everyday.md#party-roster-565-everydayparty) | Party members, leader and lootshare range marks | `everyday.party` with `.lootshare`, `.radius`, `.show_self`, `.in_dungeons`, `.max_rows`, `.range_alert` |
+| [Vermin](combat-fishing.md#rift-vermin-and-mcgrubber) | Lifetime and session counts by kind, bin, goal remaining and recent rate | `world.rift_vermin` with `.hud`, `.show_everywhere`, `.goal`, `.recent_minutes`, `.alert`, `.sound` |
+| [McGrubber](combat-fishing.md#rift-vermin-and-mcgrubber) | Burgers eaten, remaining Rift Time and Motes bonuses, source | `world.mcgrubber` with `.hud`, `.override`, `.alert` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).

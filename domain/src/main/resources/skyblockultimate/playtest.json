@@ -2677,6 +2677,26 @@
             "world.enigma_souls"
           ]
         },
+          {
+            "id": "vermin",
+            "title": "Vermin and burgers",
+            "where": "West Village then SkyBlock Menu",
+            "optional": true,
+            "todo": [
+              "Hold the Turbomax Vacuum",
+              "Vacuum one Silverfish, one Spider and one Fly",
+              "Open the Vermin Bin",
+              "Open /sblevels then Consumable Items and check the burger",
+              "Eat a burger if you have one and read the stacks line"
+            ],
+            "judge": [
+              "Counts per kind match the vacuum item",
+              "The Vermin card follows each vacuum chat line",
+              "Burger stacks match the Consumable Items percentage"
+            ],
+            "features": ["rift-vermin"],
+            "enable": ["world.rift_vermin", "world.mcgrubber"]
+          },
         {
           "id": "dance",
           "title": "Dance Room",

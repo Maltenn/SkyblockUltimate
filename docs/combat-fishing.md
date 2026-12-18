@@ -2765,6 +2765,61 @@ balance pattern is verified, including fractions. The [Motes patterns](game-stat
 cover bare Grubber prices and orb pickups with or without time recovery. Only balance changes
 count toward earnings, so a pickup message alone cannot inflate the total.
 
+## Rift vermin and McGrubber
+
+Both features are on by default and read only. They store progress per profile. They never send
+commands, click slots, move items or sell anything.
+
+**Vermin** shows Silverfish, Spider and Fly lifetime totals with session gains. Each vacuum chat
+line adds one. Inventory updates from the Turbomax Vacuum reconcile each total without opening a
+menu. A reading below the last confirmed count must repeat before it replaces that count.
+The Vermin Bin row reports the contents seen this session across all slots. Empty openings wait
+for contents. Unknown kinds are counted for diagnostics and never added to a known kind.
+
+The card appears in West Village or Infested House, while carrying the vacuum, or after a catch
+within the recent window. The goal spans all three lifetime counts. After three catches the rate
+uses the intervals since the first catch in the window, including idle time.
+
+**McGrubber** shows burgers eaten out of five and what the remaining burgers add. Each gives
+12 seconds of Rift Time and 5% more Motes when selling. Open `/sblevels` then Consumable Items
+on any SkyBlock island to sync. Every full 20% counts as one burger. The hint keeps the exact
+percentage if it falls between steps. The card appears only in the Rift.
+
+The menu takes priority over the Grubber Stacks chat line. Both take priority over an estimate
+from [Rift Motes](#rift-motes-474) within 0.75 percentage points of a 5% step. A default zero
+bonus alone cannot confirm zero stacks. Orb amounts never set stacks. For menu or chat counts,
+`orb_seen` keeps the last eight distinct `amount@stacks` pairs, excluding 10-Mote orbs.
+
+### Settings
+
+* Under `world.rift_vermin`, `hud` and the local goal `alert` start on. `show_everywhere` (in the
+  Rift) and `sound` start off. `goal` ranges from 0 (off) to 100,000. `recent_minutes` defaults
+  to 10 and accepts 1–60.
+* Under `world.mcgrubber`, `hud` starts on and the local count-change `alert` starts off.
+  `override` defaults to -1 for automatic readings. A value from 0 to 5 pins the count.
+
+### Values and triggers
+
+* `world.vermin_silverfish`, `world.vermin_spider`, `world.vermin_fly`, `world.vermin_total`,
+  `world.vermin_session`, `world.vermin_bin` after opening the bin, `world.vermin_left` with a
+  goal and `world.vermin_per_hour` once measurable.
+* `world.vermin_vacuumed` supplies `kind`, `kind_total`, `total` and `session`.
+  `world.vermin_goal_reached` supplies `goal`.
+* `world.mcgrubber_stacks`, `world.mcgrubber_left`, `world.mcgrubber_rift_seconds` and
+  `world.mcgrubber_motes_percent` describe the known count and earned bonuses.
+  `world.mcgrubber_changed` supplies `stacks`, `previous` (-1 when unknown) and `source`.
+
+### Not verified yet
+
+Run `/sbu record` in West Village with the vacuum held. Capture each catch's wording and colours,
+the sidebar area names there and in Infested House, the Vermin Bin title, slots and lore for
+each kind (especially Spiders). Check custom data for `vacuumed_silverfish`, `vacuumed_spider`
+and `vacuumed_mosquito` (Fly). Empty the bin and compare both sets of counters for resets.
+
+Capture the Consumable Items title and arrow, burger lore and percentage via `/sblevels`.
+Record eating a burger and check whether `You have N Grubber Stacks` still appears.
+Collect several orbs each at 0, 3 and 5 stacks to check the proposed orb relationship.
+
 ## Blood Effigies (#483)
 
 `world.rift_effigies` is SAFE and on by default in the Rift. In Stillgore Château, the card
