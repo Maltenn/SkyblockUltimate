@@ -129,6 +129,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             cardsOnly(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.website")) {
+            websiteShots(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.tooltips")) {
             tooltipsOnly(context, mod);
             return;
@@ -459,6 +463,86 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
+    /**
+     * {@code -PsbuWebsite}: the website's comparison, one farm and one camera in four states: the mod's
+     * features, HUD and looks all off ("vanilla"), then Classic, Lite and Overhaul. No NPC portraits.
+     */
+    private void websiteShots(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        var hud = mod.hud().runtime();
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            var server = world.getServer();
+            context.waitTicks(60);
+            for (String command : List.of("time set 4000", "weather clear", "gamemode survival @a",
+                    "fill -30 -61 -40 30 -61 6 minecraft:grass_block", "fill -14 -61 -34 14 -61 -2 minecraft:farmland[moisture=7]",
+                    "fill -14 -60 -34 14 -60 -2 minecraft:wheat[age=7]", "fill -1 -61 -34 1 -61 -2 minecraft:dirt_path",
+                    "fill -1 -60 -34 1 -60 -2 minecraft:air", "fill -15 -60 -35 -15 -60 -2 minecraft:oak_fence",
+                    "fill 15 -60 -35 15 -60 -2 minecraft:oak_fence", "fill -15 -60 -35 15 -60 -35 minecraft:oak_fence",
+                    "fill 6 -60 -48 16 -55 -40 minecraft:spruce_planks", "fill 5 -54 -49 17 -54 -39 minecraft:dark_oak_planks",
+                    "fill 7 -53 -47 15 -53 -41 minecraft:dark_oak_planks", "fill 10 -60 -40 11 -58 -40 minecraft:air",
+                    "fill 8 -58 -40 8 -57 -40 minecraft:glass", "fill 14 -58 -40 14 -57 -40 minecraft:glass",
+                    "place feature minecraft:oak -10 -60 -42", "place feature minecraft:oak -20 -60 -30",
+                    "place feature minecraft:birch 22 -60 -32", "place feature minecraft:oak -4 -60 -50",
+                    "kill @e[type=item]", "clear @a", "tp @a 0.5 -60 1.5 180 8",
+                    "give @a minecraft:diamond_hoe[custom_name={text:\"Euclid's Wheat Hoe\",color:\"gold\",italic:false}] 1")) {
+                server.runCommand(command);
+            }
+            server.runCommand(swordCommand().replace("," + tray("Lowest BIN: 1,249,000"), "").replace(
+                    "," + tray("NPC sell: 100,000"), "").replace("," + tray("Sack: 12"), "").replace(
+                    "," + tray("Craft cost: 1,180,000"), ""));
+            sidebar(world, SIDEBAR_GARDEN);
+            island(context, "garden", "Garden");
+            context.runOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.LevelPlate.preview(new long[] {246, 64}));
+            context.waitTicks(40);
+            for (String look : List.of("vanilla", "classic", "lite", "overhaul")) {
+                boolean none = look.equals("vanilla");
+                context.runOnClient(client -> {
+                    Looks.choose(settings, none ? "classic" : look);
+                    settings.set(io.github.maltenn.skyblockultimate.features.everyday.EventTimers.SOON_MINUTES, 0L);
+                    settings.set(io.github.maltenn.skyblockultimate.features.everyday.ConnectionMonitor.HUD, false);
+                    for (var module : mod.kernel().modules()) {
+                        for (FeatureDescriptor feature : module.features()) {
+                            settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(feature.id().value() + ".enabled", feature.enabledByDefault()),
+                                    !none && feature.enabledByDefault() && !feature.id().value().contains("equipment"));
+                        }
+                    }
+                    mod.kernel().features().refresh();
+                    ChatStyle.reset();
+                    client.gui.hud.getChat().clearMessages(false);
+                    hud.preview(none ? java.util.Set.of() : java.util.Set.of(SKILL, GARDEN));
+                    hud.wake(none ? java.util.Set.of() : java.util.Set.of(SKILL));
+                });
+                for (String line : List.of("§9Party §8> §b[MVP§c+§b] BlueWisp§f: ready?",
+                        "§2Guild > §b[MVP§d+§b] Corvid §e[Em]§f: guild meeting at 8",
+                        "§6§lRARE DROP! §9Summoning Eye §b(+246% ✯ Magic Find)", "§aYou sold §fEnchanted Bread §afor §65 coins§a!")) {
+                    server.runCommand("tellraw @a \"" + line + "\"");
+                }
+                server.runCommand("title @a actionbar \"§c1450/1450❤     §a612❈ Defense     §b1290/1290✎ Mana\"");
+                context.waitTicks(15);
+                clearToasts(context);
+                context.takeScreenshot("sbu-website-" + look + "-hud");
+                context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+                context.getInput().setCursorPos(0, 0);
+                context.waitTicks(15);
+                context.takeScreenshot("sbu-website-" + look + "-pause");
+                context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
+                context.waitTicks(15);
+                context.takeScreenshot("sbu-website-" + look + "-chat");
+                context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+                context.waitTicks(8);
+                double[] sword = slotCentre(context, 1, true);
+                if (sword != null) {
+                    context.getInput().setCursorPos(sword[0], sword[1]);
+                }
+                context.waitTicks(15);
+                context.takeScreenshot("sbu-website-" + look + "-tooltip");
+                context.setScreen(() -> null);
+                context.waitTicks(5);
+            }
+        }
+        write();
+    }
+
     private static void island(ClientGameTestContext context, String mode, String map) {
         context.computeOnClient(client -> {
             mod().session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
@@ -483,6 +567,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         var server = world.getServer();
         server.runCommand("kill @e[type=item]"); // the leaves' drops
+        // Overhaul's own board is the frame since round 10; glass stays a choice.
+        context.runOnClient(client -> mod().kernel().settings().set(VanillaStyle.SCOREBOARD_STYLE, "glass"));
+        context.waitTicks(3);
         long blurred = context.computeOnClient(client -> FrostedGlass.frames());
         glassShots(context, "sky");
         check("the world is blurred behind the glass scoreboard",
@@ -514,6 +601,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the garden's lines keep their words", SidebarStyle.report().equals("The Garden | Plot - 14 | 1:20pm ☀ | Winter 18th"
                 + " | Purse: 23,056,953 | Copper: 4,432 | Sowdust: 287,461 | Objective: ⬈ | Claim the Stone Pickaxe"));
         glassShots(context, "garden");
+        context.runOnClient(client -> mod().kernel().settings().reset(VanillaStyle.SCOREBOARD_STYLE));
         sidebar(world, SIDEBAR);
         server.runCommand("execute at @p run fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass_block");
         server.runCommand("execute at @p run fill ~-17 ~ ~-17 ~17 ~6 ~17 minecraft:air");
@@ -841,13 +929,27 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         report.add("HUD panels on screen: " + panels);
         check("the pinned clock and the skill card draw as one stack (" + panels + " panels)", panels == 2);
         check("the clock shows one row by default (" + cards.get(CLOCK) + ")",
-                cards.get(CLOCK) != null && cards.get(CLOCK).height() <= 17.5f);
+                cards.get(CLOCK) != null && cards.get(CLOCK).height() <= 20.5f);
         // A card's height: 8 + 12 per row - 3, so two rows are 29 gp (design-language.md 9.11).
         check("every default card has 1 or 2 rows", cards.values().stream().allMatch(r -> r.height() <= 29.5f));
         check("the HUD covers under 8 % of the screen (" + coverage + ")", coverage > 0 && coverage < 0.08f);
         float area = cards.values().stream().map(r -> r.width() * r.height()).reduce(0f, Float::sum);
         report.add("coverage at the 480 x 270 design size: " + area / (480f * 270f));
         context.takeScreenshot("sbu-gametest-hud");
+        // The three card looks (round 10), and every icon is an item this Minecraft has.
+        var looks = mod().kernel().settings();
+        for (String look : List.of("plain", "number")) {
+            context.runOnClient(client -> looks.set(Appearance.CARD_LOOK, look));
+            context.waitTicks(4);
+            context.takeScreenshot("sbu-gametest-hud-cards-" + look);
+        }
+        context.runOnClient(client -> looks.reset(Appearance.CARD_LOOK));
+        context.waitTicks(4);
+        List<String> missing = io.github.maltenn.skyblockultimate.core.hud.CardIcons.all().values().stream()
+                .map(icon -> icon.item()).distinct()
+                .filter(item -> !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(
+                        net.minecraft.resources.Identifier.parse(item))).toList();
+        check("every card icon exists " + missing, missing.isEmpty());
 
         // Holding the details key shows every row (up to four per card).
         context.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_LALT);
@@ -1699,10 +1801,23 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("quick navigation drawn", present);
             if (!present) return;
             pointAtTab(context, mod, "pets");
-            context.takeScreenshot(small ? "sbu-quicknav-rail" : "sbu-quicknav-hover");
-            if (small) check("quick navigation uses a rail", context.computeOnClient(c ->
+            String size = small ? "sbu-quicknav-small-" : "sbu-quicknav-";
+            context.takeScreenshot(size + "top");
+            check("quick navigation tabs stay inside the menu's width", context.computeOnClient(c ->
                     Math.abs(mod.menuButtons.bounds("pets").orElseThrow().centerX()
-                            - c.getWindow().getGuiScaledWidth() / 2f) > 88));
+                            - c.getWindow().getGuiScaledWidth() / 2f) < 88));
+            // The other two layouts (round 10), then back to the default.
+            for (String layout : List.of("side", "named")) {
+                context.runOnClient(c -> mod.kernel().settings().set(
+                        io.github.maltenn.skyblockultimate.features.everyday.QuickNav.LAYOUT, layout));
+                context.waitTicks(4);
+                check("quick navigation draws as " + layout, context.computeOnClient(c ->
+                        mod.menuButtons.bounds("pets").isPresent()));
+                context.takeScreenshot(size + layout);
+            }
+            context.runOnClient(c -> mod.kernel().settings().reset(
+                    io.github.maltenn.skyblockultimate.features.everyday.QuickNav.LAYOUT));
+            context.waitTicks(4);
             double[] item = slotCentre(context, rows * 9 - 1, false);
             context.getInput().setCursorPos(item[0], item[1]);
             context.waitTicks(3);
@@ -2103,7 +2218,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             for (String command : List.of(
                     "bossbar add sbu:looks \"§c§lThe Watcher\"", "bossbar set sbu:looks color red",
                     "bossbar set sbu:looks value 60", "bossbar set sbu:looks players @a",
-                    "tellraw @a \"§8[§a264§8] §b[MVP§c+§b] Lumen§f: anyone up for dungeons?\"",
+                    "tellraw @a \"§8[§3264§8] §b[MVP§c+§b] Lumen§f: anyone up for dungeons?\"",
                     "tellraw @a \"§2Guild > §b[MVP§d+§b] Corvid §e[Em]§f: guild meeting at 8\"",
                     "tellraw @a \"§6§lRARE DROP! §9Summoning Eye §b(+246% ✯ Magic Find)\"",
                     "tellraw @a \"§aYou sold §fEnchanted Bread §afor §65 coins§a!\"")) {
@@ -2467,7 +2582,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         List<String> lines = List.of(
                 "§b[MVP§c+§b] Lumen§6 joined the lobby!",
                 "§aYou are playing on profile: §eApple",
-                "§8[§a264§8] §b[MVP§c+§b] Lumen§f: anyone up for dungeons?",
+                "§8[§3264§8] §b[MVP§c+§b] Lumen§f: anyone up for dungeons?",
                 "§8[§712§8] §7Peddler§7: SELLING cheap books, visit me /visit Peddler",
                 "§9Party §8> §b[MVP§c+§b] BlueWisp§f: ready?",
                 "§9Party §8> §a[VIP] Mallow§f: yep, warp us",
@@ -3434,7 +3549,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             world.getServer().runCommand(command);
         }
         context.waitTicks(10);
-        List<String> styles = List.of("card", "fade", "glass", "compact", "minimal", "strip", "pixel");
+        List<String> styles = List.of("card", "frame", "fade", "glass", "compact", "minimal", "strip", "pixel");
         for (String style : styles) {
             long before = context.computeOnClient(client -> {
                 settings.set(VanillaStyle.SCOREBOARD_STYLE, style);
@@ -3449,7 +3564,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(5);
-        // Round 7: Glass is Overhaul's own style.
+        // Round 10: Frame is Overhaul's own style.
         context.takeScreenshot("sbu-r6-scoreboard-overhaul-default");
         // The Lite look: the game's own scoreboard (round 7), then the flat card a player can still pick.
         context.computeOnClient(client -> {
@@ -3912,7 +4027,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             var w = widget(client.gui.screen(), "menu.returnToGame");
             return w == null ? null : new int[] {w.getX(), w.getWidth()};
         });
-        check("pause column at x = 24, 160 wide", back != null && back[0] == 24 && back[1] == 160);
+        int expected = context.computeOnClient(client -> (client.gui.screen().width - 160 - 14 - 184) / 2);
+        check("pause column and the player's card stand in the middle", back != null && back[0] == expected && back[1] == 160);
         check("pause menu shows four buttons and More", context.computeOnClient(client -> {
             var screen = client.gui.screen();
             return VanillaMenus.moreButton(screen) != null && VanillaMenus.settingsButton(screen) != null

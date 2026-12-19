@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
+import io.github.maltenn.skyblockultimate.core.ui.ContainerLook;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -50,8 +52,11 @@ import org.slf4j.LoggerFactory;
 public final class VanillaMenus {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
 
-    private static final int COLUMN_X = 24;
     private static final int PAUSE_WIDTH = 160;
+    /** The player's card beside the column (round 10): as tall as the three buttons it stands next to. */
+    private static final int CARD_WIDTH = 184;
+    private static final int CARD_GAP = 14;
+    private static final int HEAD = 32;
     private static final int TITLE_WIDTH = 200;
     private static final int ROW = 20;
     private static final int GAP = 4;
@@ -299,10 +304,6 @@ public final class VanillaMenus {
             case "menu.disconnect" -> VanillaSkin.setShortLabel(disconnect, "Disconnect");
             default -> { }
         }
-        plateHeight = LevelPlate.height(VanillaSkin.settings().get(LevelPlate.DISPLAY), context.get().onSkyblock());
-        if (plateHeight + 150 > height) {
-            plateHeight = 0;
-        }
         VanillaSkin.setRole(back, VanillaSkin.Role.PRIMARY);
         VanillaSkin.setRole(more, VanillaSkin.Role.QUIET);
         for (AbstractWidget w : List.of(back, options, settings, disconnect, more)) {
@@ -325,13 +326,22 @@ public final class VanillaMenus {
 
     private static final Map<Screen, PauseLayout> LAYOUTS = new WeakHashMap<>();
 
-    /** The name plate and level over the pause column, as high as this screen has room for (round 9). */
-    private static int plateHeight;
+    /** Whether the expanded More list took the card's place. */
+    private static boolean cardCovered;
 
-    /** Where the context line starts: plate and column centred on the screen height with More collapsed. */
+    /** Where the context line starts: the column centred on the screen height with More collapsed. */
     private static int pauseTop(int height) {
         int column = 9 + 8 + 3 * (ROW + GAP) + 12 + ROW + GAP + ROW;
-        return Math.max(8, (height - column - plateHeight) / 2) + plateHeight;
+        return Math.max(8, (height - column) / 2);
+    }
+
+    private static boolean cardFits(int width) {
+        return PAUSE_WIDTH + CARD_GAP + CARD_WIDTH + 16 <= width;
+    }
+
+    /** The column's left edge: column and card together stand in the middle of the screen. */
+    private static int columnX(int width) {
+        return (width - PAUSE_WIDTH - (cardFits(width) ? CARD_GAP + CARD_WIDTH : 0)) / 2;
     }
 
     private static void arrangePause(Screen screen, AbstractWidget moreButton) {
@@ -341,23 +351,26 @@ public final class VanillaMenus {
         }
         int y = pauseTop(screen.height) + 9 + 8;
         int buttonsTop = y;
+        int left = columnX(screen.width);
+        cardCovered = false;
         for (AbstractWidget w : List.of(l.back(), l.options(), l.settings())) {
-            place(w, COLUMN_X, y, PAUSE_WIDTH);
+            place(w, left, y, PAUSE_WIDTH);
             y += ROW + GAP;
         }
         y += 12 - GAP;
-        place(l.disconnect(), COLUMN_X, y, PAUSE_WIDTH);
+        place(l.disconnect(), left, y, PAUSE_WIDTH);
         y += ROW + GAP;
         float labelWidth = VanillaSkin.measurer().width(l.more().getMessage().getString(), TextStyle.BODY);
-        place(l.more(), COLUMN_X, y, (int) Math.ceil(labelWidth) + 6 + 6 + 9);
+        place(l.more(), left, y, (int) Math.ceil(labelWidth) + 6 + 6 + 9);
         y += ROW + GAP;
         // The expansion: in place under More; when it would not all fit there, as one second column
         // to the right, from the top of the buttons (never split with a lone row under More).
-        int x = COLUMN_X;
+        int x = left;
         int shown = expanded ? l.extra().size() : 0;
         if (shown > 0 && y + shown * (ROW + GAP) - GAP > screen.height - 8) {
             x += PAUSE_WIDTH + 8;
             y = buttonsTop;
+            cardCovered = true;
         }
         for (AbstractWidget w : l.extra()) {
             w.setVisible(expanded);
@@ -371,30 +384,6 @@ public final class VanillaMenus {
             place(w, x, y, PAUSE_WIDTH);
             w.setHeight(ROW);
             y += ROW + GAP;
-        }
-    }
-
-    /**
-     * The pause backdrop (section 8): {@code scrim_rail} from the left edge to 16 px past the
-     * column, easing to the open scrim across the rest of the world.
-     */
-    static void pauseRail(Painter out, Theme theme, Screen screen, int w, int h, int scrim) {
-        int rail = theme.color(ThemeTokens.SCRIM_RAIL);
-        PauseLayout l = LAYOUTS.get(screen);
-        int right = COLUMN_X + PAUSE_WIDTH + 16;
-        if (l != null && expanded) {
-            for (AbstractWidget e : l.extra()) {
-                right = Math.max(right, e.getX() + e.getWidth() + 16);
-            }
-        }
-        right = Math.min(right, w);
-        int ease = Math.min(120, w - right);
-        out.fillRect(0, 0, right, h, 0, rail);
-        if (ease > 0) {
-            out.fillHorizontalGradient(right, 0, ease, h, 0, rail, Colors.mix(rail, scrim, 0.6f), 0.4f, scrim);
-        }
-        if (right + ease < w) {
-            out.fillRect(right + ease, 0, w - right - ease, h, 0, scrim);
         }
     }
 
@@ -413,13 +402,31 @@ public final class VanillaMenus {
         } else if (screen instanceof PauseScreen) {
             VanillaSkin.run(VanillaSkin.Hook.PAUSE_SCREEN, graphics, (out, theme) -> {
                 contextLine(out, theme, screen);
-                if (plateHeight > 0) {
-                    LevelPlate.draw(out, theme, VanillaSkin.settings().get(LevelPlate.DISPLAY),
-                            Minecraft.getInstance().getUser().getName(), COLUMN_X, pauseTop(screen.height) - plateHeight,
-                            PAUSE_WIDTH);
+                if (cardFits(screen.width) && !cardCovered) {
+                    playerCard(graphics, out, theme, columnX(screen.width) + PAUSE_WIDTH + CARD_GAP,
+                            pauseTop(screen.height) + 9 + 8);
                 }
             });
         }
+    }
+
+    /** The player's head, and beside it their name plate and SkyBlock level (round 10, Marc and Lucas). */
+    private static void playerCard(GuiGraphicsExtractor graphics, Painter out, Theme theme, int x, int y) {
+        int h = 3 * (ROW + GAP) - GAP;
+        ContainerLook.panel(out, theme, x, y, CARD_WIDTH, h, true);
+        int pad = (h - HEAD) / 2;
+        int hx = x + 12;
+        out.fillRect(hx - 1, y + pad - 1, HEAD + 2, HEAD + 2, 0, 0xFF05061A);
+        Minecraft client = Minecraft.getInstance();
+        if (client.player != null) {
+            PlayerFaceExtractor.extractRenderState(graphics, client.player.getSkin(), hx, y + pad, HEAD);
+        }
+        String display = VanillaSkin.settings().get(LevelPlate.DISPLAY);
+        boolean skyblock = context.get().onSkyblock();
+        float plate = LevelPlate.height(display, skyblock);
+        int left = hx + HEAD + 8;
+        LevelPlate.draw(out, theme, display, client.getUser().getName(), skyblock, left, y + Math.round((h - plate) / 2),
+                x + CARD_WIDTH - 12 - left);
     }
 
     /**
@@ -443,7 +450,7 @@ public final class VanillaMenus {
             place = where.island().map(VanillaMenus::islandName).orElse(where.onSkyblock() ? "SkyBlock" : null);
         }
         float y = pauseTop(screen.height);
-        float x = COLUMN_X + 6; // on the labels' edge, like More (the mock's single left axis)
+        float x = columnX(screen.width) + 6; // on the labels' edge, like More
         if (server != null) {
             out.text(server, x, y, TextStyle.BODY, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
             x += VanillaSkin.measurer().width(server, TextStyle.BODY);

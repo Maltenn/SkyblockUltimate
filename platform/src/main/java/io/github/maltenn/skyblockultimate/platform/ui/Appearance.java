@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.hud.CardLook;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
@@ -46,6 +47,9 @@ public final class Appearance {
     public static final Setting<Long> CARD_OPACITY = Setting.wholeNumber("appearance.style.card_opacity", 92, 80, 100);
     /** HUD text straight over the world with the game's shadow and no card. Hard to read over snow. */
     public static final Setting<Boolean> TEXT_ONLY = Setting.toggle("appearance.style.text_only", false);
+    /** How a HUD card is arranged (round 10): its icon on a block, the rows alone, or the main number large. */
+    public static final Setting<String> CARD_LOOK = Setting.choice("appearance.style.card_look", "icon", "icon", "plain",
+            "number");
     /** {@code smooth}: Oxanium at the exact screen size (the default); {@code game}: the game's pixel font. */
     public static final Setting<String> FONT = Setting.choice("appearance.style.font", "smooth", "smooth", "game");
     /** The slow colour loops of section 7.1 (the drifting signature gradient). Reduce motion stops them too. */
@@ -85,7 +89,8 @@ public final class Appearance {
     public static final Setting<Boolean> SURFACE_NPC_DIALOGUE = Setting.toggle("appearance.surface.npc_dialogue", true);
 
     static final Id FEATURE = Id.of("appearance.style");
-    private static final List<Setting<?>> SETTINGS = List.of(LOOK, THEME, ACCENT, CARD_OPACITY, TEXT_ONLY, FONT,
+    private static final List<Setting<?>> SETTINGS = List.of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
+            TEXT_ONLY, FONT,
             AMBIENT_MOTION, REDUCE_MOTION, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
             TITLE_REALMS, LevelPlate.DISPLAY, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE);
 
@@ -111,6 +116,7 @@ public final class Appearance {
                 Theme chosen = theme(settings.get(THEME), settings.get(ACCENT), settings.get(CARD_OPACITY),
                         settings.get(TEXT_ONLY));
                 UiFonts.setPixelShadow(Surfaces.pixel(chosen));
+                hud.runtime().setCardLook(CardLook.of(settings.get(CARD_LOOK)));
                 hud.runtime().setTheme(chosen);
             };
             apply.run();
@@ -128,6 +134,7 @@ public final class Appearance {
                 UiFonts.setPixelShadow(false);
                 hud.clock().setReducedMotion(false);
                 hud.ambient().setEnabled(true);
+                hud.runtime().setCardLook(CardLook.PLAIN);
                 hud.runtime().setTheme(Themes.MODERN);
             });
         };

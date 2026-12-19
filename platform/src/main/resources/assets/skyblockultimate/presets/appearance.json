@@ -26,6 +26,7 @@
         "appearance.style.filler_panes": true,
         "appearance.surface.containers": false,
         "appearance.surface.pause": false,
+        "appearance.style.card_look": "plain",
         "appearance.surface.npc_dialogue": false,
         "appearance.game_ui.tooltips": false,
         "appearance.game_ui.chat": false,

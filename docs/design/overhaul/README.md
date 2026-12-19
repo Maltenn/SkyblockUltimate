@@ -130,6 +130,9 @@ Nothing here is built yet, and the language still needs Marc's approval.
 - **Round 9 mocks** (from [feedback-round9.md](feedback-round9.md)): `mocks/r9.html`, one page with six
   comparisons picked by the address (`#settings`, `#chest`, `#chat`, `#scoreboard`, `#cards`, `#tooltips`),
   in Oxanium, with our own drawings only.
+- **Round 10 mocks** (from [feedback-round10.md](feedback-round10.md)): `mocks/r10.html` (`#tooltips`,
+  `#scoreboard`, `#setup`, `#editor`): a tooltip designer, the stretching scoreboard, the first
+  launch setup and the HUD editor by activity.
 
 ## Mock conventions
 

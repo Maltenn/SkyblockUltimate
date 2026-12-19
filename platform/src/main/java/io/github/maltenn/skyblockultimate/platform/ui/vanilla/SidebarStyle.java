@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
 import io.github.maltenn.skyblockultimate.platform.ui.FrostedGlass;
@@ -249,7 +250,7 @@ public final class SidebarStyle {
     /** A line in its own colours; on glass the theme's bluish whites and greys turn neutral. */
     private static FormattedCharSequence line(FormattedCharSequence text, StyledText.Look look, Theme theme, Style style) {
         FormattedCharSequence line = StyledText.restyle(StyledText.stripLeading(text), look);
-        if (style != Style.GLASS) {
+        if (!style.lit()) {
             return line;
         }
         int bright = theme.color(ThemeTokens.TEXT) & 0xFFFFFF;
@@ -280,6 +281,11 @@ public final class SidebarStyle {
          * location, and outlined, top-lit text.
          */
         GLASS,
+        /**
+         * Overhaul's own since round 10 (Marc and Lucas's pick): only a thin double frame around the
+         * world, glass's outlined text, and the header stacked, so it is narrow and tall.
+         */
+        FRAME,
         /** Round 6's lighter glass card at four fifths of the size. */
         COMPACT,
         /** No surface at all: outlined text, small symbols, no header rule. */
@@ -294,11 +300,12 @@ public final class SidebarStyle {
                 case "card" -> CARD;
                 case "fade" -> FADE;
                 case "glass" -> GLASS;
+                case "frame" -> FRAME;
                 case "compact" -> COMPACT;
                 case "minimal" -> MINIMAL;
                 case "strip" -> STRIP;
                 case "pixel" -> PIXEL;
-                default -> lite ? PIXEL : GLASS;
+                default -> lite ? PIXEL : FRAME;
             };
         }
 
@@ -310,13 +317,18 @@ public final class SidebarStyle {
             return this == PIXEL;
         }
 
+        /** Straight over the world: outlined, top-lit, neutral text. */
+        boolean lit() {
+            return this == GLASS || this == FRAME;
+        }
+
         float scale() {
             return this == COMPACT ? 0.8f : 1f;
         }
 
         TextShadow shadow() {
             return switch (this) {
-                case CARD, GLASS, COMPACT, STRIP -> TextShadow.NONE;
+                case CARD, GLASS, FRAME, COMPACT, STRIP -> TextShadow.NONE;
                 case FADE -> TextShadow.SHADOW;
                 case MINIMAL -> TextShadow.OUTLINE;
                 case PIXEL -> TextShadow.SHADOW;
@@ -344,7 +356,7 @@ public final class SidebarStyle {
                 graphics.text(font, text, Math.round(x), Math.round(y), argb, true);
                 return;
             }
-            if (style == Style.GLASS && UiFonts.smooth()) {
+            if (style.lit() && UiFonts.smooth()) {
                 lively(text, x, y, textStyle, argb);
                 return;
             }
@@ -411,7 +423,7 @@ public final class SidebarStyle {
                 graphics.text(font, text, ix, iy, -1, true);
                 return;
             }
-            if (style == Style.GLASS && UiFonts.smooth()) {
+            if (style.lit() && UiFonts.smooth()) {
                 lively(text, ix, iy);
                 return;
             }
@@ -501,28 +513,31 @@ public final class SidebarStyle {
             default -> theme.number(ThemeTokens.HUD_ROW_GAP, 3);
         };
         float lineHeight = 9;
-        boolean rule = style == Style.CARD || style == Style.GLASS || style == Style.COMPACT || style == Style.PIXEL;
+        boolean rule = style == Style.CARD || style.lit() || style == Style.COMPACT || style == Style.PIXEL;
         float headerGap = rule ? 5 : 3; // above and below the hairline, or the space after the header
 
         // The header: one line (location and time) and the date under it; right-aligned styles put
         // the time and the date together on the second line. Glass (round 7, Marc: "stack the time
         // with the date to be compact") stacks the time over the date at the right of the location.
-        String sub = null;
+        List<String> subs = new ArrayList<>();
         String headTime = board.time();
         if (stacked) {
             headTime = null;
+        } else if (style == Style.FRAME) {
+            java.util.stream.Stream.of(board.time(), board.date()).filter(java.util.Objects::nonNull).forEach(subs::add);
+            headTime = null;
         } else if ((right || style == Style.GLASS) && board.time() != null) {
-            sub = board.date() == null ? board.time() : board.time() + "  ·  " + board.date();
+            subs.add(board.date() == null ? board.time() : board.time() + "  ·  " + board.date());
             headTime = null;
         } else if (board.date() != null) {
-            sub = board.date();
+            subs.add(board.date());
         }
         float stackWidth = stacked
                 ? Math.max(pen.width(board.time(), TextStyle.MEDIUM), pen.width(board.date(), TextStyle.CAPTION)) : 0;
         float headerWidth = 0;
         int headerLines = 0;
         if (heading != null) {
-            headerLines = sub == null && !stacked ? 1 : 2;
+            headerLines = stacked ? 2 : 1 + subs.size();
             float where = pen.width(heading, TextStyle.MEDIUM);
             if (stacked && board.under() != null) {
                 where = Math.max(where, pen.width(board.under()));
@@ -530,7 +545,7 @@ public final class SidebarStyle {
             headerWidth = where
                     + (headTime == null ? 0 : labelGap + pen.width(headTime, TextStyle.BODY))
                     + (stacked ? labelGap + 4 + stackWidth : 0);
-            if (sub != null) {
+            for (String sub : subs) {
                 headerWidth = Math.max(headerWidth, pen.width(sub, TextStyle.BODY));
             }
         }
@@ -545,7 +560,7 @@ public final class SidebarStyle {
                         + (rows.isEmpty() ? 0 : rule ? 2 * headerGap + 1 : headerGap + rowGap);
         float bodyHeight = rows.isEmpty() ? 0 : rows.size() * lineHeight + (rows.size() - 1) * rowGap
                 + SECTION_GAP * rows.stream().skip(1).filter(Row::gap).count();
-        float width = (float) Math.ceil(content + 2 * padX);
+        float width = settled((float) Math.ceil(content + 2 * padX), style);
         float height = (float) Math.ceil(2 * padY + headerHeight + bodyHeight);
         float scale = style.scale();
         float margin = switch (style) {
@@ -571,7 +586,7 @@ public final class SidebarStyle {
                 // With a second line of its own (the garden's plot) the two pair up line by line.
                 float hy = stacked && board.under() == null ? cy + (lineHeight + STACK_GAP + 8 - lineHeight) / 2f : cy;
                 hy = Math.round(hy);
-                int headColor = style == Style.PIXEL || style == Style.GLASS ? GLASS_TEXT
+                int headColor = style == Style.PIXEL || style.lit() ? GLASS_TEXT
                         : theme.color(ThemeTokens.ACCENT_TEXT);
                 pen.text(heading, hx, hy, TextStyle.MEDIUM, headColor);
                 int quiet = quiet(theme, style);
@@ -596,7 +611,7 @@ public final class SidebarStyle {
                     float tw = pen.width(headTime, TextStyle.BODY);
                     pen.text(headTime, rightEdge - tw, cy, TextStyle.BODY, quiet);
                 }
-                if (sub != null) {
+                for (String sub : subs) {
                     cy += lineHeight + rowGap;
                     float sw = pen.width(sub, TextStyle.BODY);
                     pen.text(sub, right ? rightEdge - sw : left, cy, TextStyle.BODY, quiet);
@@ -607,7 +622,7 @@ public final class SidebarStyle {
                         cy += headerGap;
                         if (style == Style.PIXEL) {
                             painter.fillRect(left, cy, width - 2 * padX, 1, 0, PIXEL_FRAME_BOTTOM);
-                        } else if (style == Style.GLASS) {
+                        } else if (style.lit()) {
                             // A dark line over a lit one: a groove cut into the glass.
                             float span = width - 2 * padX;
                             painter.fillRect(left, cy, span, 1, 0, 0x70000000 | GLASS_INK);
@@ -643,7 +658,7 @@ public final class SidebarStyle {
         return switch (style) {
             case CARD -> theme.color(ThemeTokens.HUD_LABEL);
             case PIXEL -> 0xFFA8A8C8;
-            case GLASS -> GLASS_QUIET;
+            case GLASS, FRAME -> GLASS_QUIET;
             default -> theme.color(ThemeTokens.TEXT_SECONDARY);
         };
     }
@@ -683,6 +698,12 @@ public final class SidebarStyle {
                 }
             }
             case GLASS -> glass(graphics, painter, width, height);
+            case FRAME -> {
+                painter.fillRect(0, 0, width, height, 0, 0x2C000000 | GLASS_INK);
+                painter.strokeRect(-1, -1, width + 2, height + 2, 1, 0, 0xA0000000 | GLASS_INK);
+                painter.strokeRect(0, 0, width, height, 1, 0, 0x80FFFFFF);
+                painter.strokeRect(1, 1, width - 2, height - 2, 1, 0, 0x50000000 | GLASS_INK);
+            }
             case COMPACT -> {
                 int base = theme.color(ThemeTokens.HUD_BACKGROUND) & 0x00FFFFFF;
                 int alpha = 0x90;
@@ -784,6 +805,45 @@ public final class SidebarStyle {
         painter.fillHorizontalGradient(-lead, y, width + lead, height, 0, rgb, mid, 0.5f, edge);
     }
 
+    /** Each word's value and when it last changed, so a new number can rise into place (round 10). */
+    private static final java.util.Map<String, Changed> CHANGED = new java.util.HashMap<>();
+    private static final double RISE_MS = 260;
+    private static Mover boardWidth;
+    private static Style boardStyle;
+
+    private record Changed(String value, double at) {
+    }
+
+    private static boolean still() {
+        return VanillaStyle.host() == null || VanillaStyle.host().clock().reducedMotion();
+    }
+
+    /** How far a value has risen into its place, 0 to 1; 1 for one that did not just change. */
+    private static float risen(String label, String value) {
+        if (still()) {
+            return 1;
+        }
+        double now = VanillaStyle.host().clock().now();
+        Changed before = CHANGED.get(label);
+        if (before == null || !before.value().equals(value)) {
+            before = new Changed(value, before == null ? now - RISE_MS : now);
+            CHANGED.put(label, before);
+        }
+        float t = Math.clamp((float) ((now - before.at()) / RISE_MS), 0f, 1f);
+        return 1 - (1 - t) * (1 - t) * (1 - t);
+    }
+
+    /** The board's width on its way to {@code want}: it stretches and shrinks with what it says. */
+    private static float settled(float want, Style style) {
+        if (still() || boardWidth == null || boardStyle != style) {
+            boardStyle = style;
+            boardWidth = still() ? null : new Mover(VanillaStyle.host().clock(), want);
+            return want;
+        }
+        boardWidth.to(want, 200, 0);
+        return Math.round(boardWidth.value());
+    }
+
     private static float rowWidth(Pen pen, Row row, float labelGap) {
         if (row.text() != null) {
             return pen.width(row.text()) + (row.score() == null ? 0 : labelGap + pen.width(row.score(), TextStyle.MEDIUM));
@@ -810,8 +870,10 @@ public final class SidebarStyle {
         pen.text(row.label(), lx, cy, TextStyle.BODY, quiet(theme, pen.style()));
         if (row.value() != null) {
             int color = row.valueRgb() >= 0 ? 0xFF000000 | row.valueRgb()
-                    : pen.style() == Style.PIXEL || pen.style() == Style.GLASS ? GLASS_TEXT : theme.color(ThemeTokens.TEXT);
-            pen.text(row.value(), right - vw, cy, TextStyle.MEDIUM, color);
+                    : pen.style() == Style.PIXEL || pen.style().lit() ? GLASS_TEXT : theme.color(ThemeTokens.TEXT);
+            float risen = risen(row.label(), row.value());
+            pen.text(row.value(), right - vw, cy + (1 - risen) * 7, TextStyle.MEDIUM,
+                    Colors.withAlpha(color, Math.round(255 * Math.max(0.1f, risen))));
         }
     }
 }

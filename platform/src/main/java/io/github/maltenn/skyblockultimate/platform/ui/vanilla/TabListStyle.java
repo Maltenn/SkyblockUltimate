@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
+import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
@@ -47,7 +48,7 @@ public final class TabListStyle {
     private static final int GAP = 4;
     private static final int HEAD = 8;
     /** {@code [214] Name}, with whatever Hypixel puts after it (rank, emblem) kept in the name. */
-    private static final Pattern PLAYER = Pattern.compile("^\\[(\\d+)\\]\\s+(\\S.*?)\\s*$");
+    private static final Pattern PLAYER = Pattern.compile("^\\[(\\d{1,9})\\]\\s+(\\S.*?)\\s*$");
     private static final Pattern LABELLED = Pattern.compile("^\\s*([^:]{1,30}):\\s*(.+?)\\s*$");
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
@@ -235,7 +236,7 @@ public final class TabListStyle {
                 face(graphics, row.head(), x, y + (line - HEAD) / 2f);
                 painter.text(row.left(), x + HEAD + 4, textY, TextStyle.BODY, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
                 painter.text(row.right(), right - MEASURE.width(row.right(), TextStyle.MEDIUM), textY, TextStyle.MEDIUM,
-                        theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+                        LevelPlate.color(Long.parseLong(row.right())), TextShadow.NONE);
             }
             case TEXT -> {
                 float tx = x;

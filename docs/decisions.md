@@ -292,6 +292,19 @@ Newest first. One entry per decision: date, what was decided, why.
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
 
+## 2026-12-19: round 10 of the visual overhaul (#160)
+
+Marc and Lucas's picks from round 9 ([feedback-round10.md](design/overhaul/feedback-round10.md)):
+
+- **Scoreboard:** Overhaul's own is **Frame**: a thin frame over the world, narrow and tall; new
+  numbers rise into place. Glass stays a choice.
+- **HUD cards:** an icon block by default, an icon chosen per card; plain and big number are choices.
+- **Chest buttons:** tabs on the menu by default; side list (as tall as the menu) and named row are choices.
+- **Settings:** raised rows with a two-part ON and OFF switch, purple and grey.
+- **Chat:** our panel stays behind the text while playing (replaces round 9's "clear").
+- **Pause menu:** the player's head with the name plate and level at the right of the buttons.
+- **Tooltips** are being redesigned from scratch, per look, from a new set of mock-ups.
+
 ## 2026-12-19: round 9 of the visual overhaul (#160)
 
 Marc's answers to walkthrough 8 ([feedback-round9.md](design/overhaul/feedback-round9.md)):

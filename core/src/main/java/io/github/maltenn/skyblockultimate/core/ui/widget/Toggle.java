@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
@@ -24,6 +25,9 @@ public final class Toggle extends Component {
     static final float TRACK_H = 10;
     static final float KNOB = 6;
     static final float KNOB_INSET = 2;
+    /** One half of a list row's switch, which spells out On and Off (round 10). */
+    static final float HALF_W = 22;
+    static final float HALF_H = 14;
 
     private final String text;
     private final Consumer<Boolean> onChange;
@@ -36,8 +40,8 @@ public final class Toggle extends Component {
     }
 
     /**
-     * {@code bare}: the track only, for a list row that draws the label itself; the knob then
-     * lights up while the pointer is anywhere on the row (6.2).
+     * {@code bare}: the switch only, for a list row that draws the label itself: two halves
+     * saying On and Off, the current one raised and lit (round 10, Marc and Lucas's pick).
      */
     public Toggle(String text, boolean initial, Consumer<Boolean> onChange, boolean bare) {
         this.text = text;
@@ -79,7 +83,7 @@ public final class Toggle extends Component {
     @Override
     public Size measure(UiContext ctx, Constraints c) {
         if (bare) {
-            return new Size(c.clampWidth(TRACK_W), c.clampHeight(16));
+            return new Size(c.clampWidth(2 * HALF_W + 2), c.clampHeight(16));
         }
         float w = TRACK_W + 4 + ctx.measurer().width(text, false);
         return new Size(c.clampWidth(w), c.clampHeight(Math.max(TRACK_H, ctx.measurer().lineHeight())));
@@ -117,7 +121,45 @@ public final class Toggle extends Component {
     }
 
     private boolean hot() {
-        return bare && parent() != null ? parent().hoverWithin() : isHovered();
+        return isHovered();
+    }
+
+    /**
+     * On and Off side by side in one well. The raised face slides from one to the other: accent
+     * while on, grey while off, so the state reads from the word, the side and the colour.
+     */
+    private void paintHalves(DrawList out, UiContext ctx, Theme theme, float x, float y) {
+        boolean pixel = Surfaces.pixel(theme);
+        float w = 2 * HALF_W + 2;
+        out.strokeRect(x - 1, y - 1, w + 2, HALF_H + 2, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+        out.fillRect(x, y, w, HALF_H, 0, theme.color(ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
+        float share = Math.clamp(knob.value(), 0f, 1f);
+        float fx = x + Motion.px((1 - share) * (HALF_W + 2), pixel);
+        int grey = theme.color(ThemeTokens.SURFACE_SELECTED) | 0xFF000000;
+        int face = Colors.mix(grey, theme.color(ThemeTokens.ACCENT), enabled() ? share : 0);
+        if (hot() && enabled()) {
+            face = Colors.mix(face, 0xFFFFFFFF, 0.08f);
+        }
+        if (pixel) {
+            out.fillRect(fx, y, HALF_W, HALF_H, 0, face);
+        } else {
+            out.fillGradient(fx, y, HALF_W, HALF_H, 0, Colors.mix(face, 0xFFFFFFFF, 0.14f), face, 0.5f,
+                    Colors.mix(face, 0xFF000000, 0.14f));
+        }
+        Surfaces.bevel(out, theme, fx, y, HALF_W, HALF_H, false);
+        word(out, ctx, theme, "ON", x, y, share > 0.5f);
+        word(out, ctx, theme, "OFF", x + HALF_W + 2, y, share <= 0.5f);
+        if (focusVisible()) {
+            Marks.focusRing(out, theme, x - 1, y - 1, w + 2, HALF_H + 2, 0);
+        }
+    }
+
+    private void word(DrawList out, UiContext ctx, Theme theme, String word, float x, float y, boolean lit) {
+        int color = theme.color(!enabled() ? ThemeTokens.TEXT_DISABLED
+                : !lit ? ThemeTokens.TEXT_MUTED : on ? ThemeTokens.TEXT_ON_ACCENT : ThemeTokens.TEXT);
+        float tw = ctx.measurer().width(word, TextStyle.CAPTION);
+        out.text(word, Math.round(x + (HALF_W - tw) / 2), Math.round(y + (HALF_H - 8) / 2), TextStyle.CAPTION, color,
+                TextShadow.NONE);
     }
 
     /** Whether the knob is still moving, so the screen keeps repainting until it stops. */
@@ -180,6 +222,13 @@ public final class Toggle extends Component {
                 : on ? ThemeTokens.KNOB_ON : hot() ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED;
         float radius = Math.min(TRACK_H / 2, theme.number(ThemeTokens.RADIUS_TOGGLE, TRACK_H / 2));
         boolean blocky = Surfaces.blocky(theme);
+        if (bare && blocky) {
+            paintHalves(out, ctx, theme, b.x(), Math.round(b.y() + (b.height() - HALF_H) / 2));
+            if (animating()) {
+                repaint();
+            }
+            return;
+        }
         if (blocky) {
             paintBlocky(out, theme, b.x(), Math.round(ty), track, knobColor);
         } else if (on && enabled()) {

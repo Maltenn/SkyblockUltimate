@@ -1,9 +1,12 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.ContainerLook;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.State;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
-import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -83,11 +86,11 @@ public final class MenuButtonsHost {
         return true;
     }
 
-    void draw(Screen target, Optional<Menu> current, Rect frame, List<Rect> blocked,
-              GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme) {
+    /** Reads the buttons and places them, before the search box and the panels take their places. */
+    MenuButtonsLayout arrange(Screen target, Optional<Menu> current, Rect frame, int width, int height) {
         if (!enabled()) {
             close();
-            return;
+            return layout;
         }
         long now = System.nanoTime();
         boolean changed = screen != target || !menu.equals(current) || revision != registry.revision();
@@ -101,8 +104,17 @@ public final class MenuButtonsHost {
             buttons = next;
         }
         if (now >= deadline) armed = null;
-        layout = MenuButtonsLayout.fit(frame, graphics.guiWidth(), graphics.guiHeight(), buttons.size(),
-                blocked, registry.layout());
+        layout = MenuButtonsLayout.fit(frame, width, height, buttons.size(), List.of(), registry.layout());
+        return layout;
+    }
+
+    void draw(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme) {
+        boolean list = layout.side().equals("left") || layout.side().equals("right");
+        if (list) {
+            Rect area = layout.occupied();
+            ContainerLook.panel(painter, theme, (int) area.x(), (int) area.y(), (int) area.width(), (int) area.height(),
+                    true);
+        }
         for (int i = 0; i < layout.tabs().size(); i++) {
             Rect r = layout.tabs().get(i);
             MenuButton button = buttons.get(i);
@@ -112,26 +124,54 @@ public final class MenuButtonsHost {
             boolean marked = tone != Tone.NEUTRAL;
             float top = r.y();
             if (Surfaces.blocky(theme)) {
-                // A blocky key: the open menu's own one is pressed in, the pointer lifts the others.
-                top = Surfaces.control(painter, theme, Surfaces.Kind.RAISED, r.x(), r.y(), 20, 20, 1,
-                        marked ? 1 : hover ? -1 : 0,
-                        theme.color(hover ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED)) - 0.5f;
+                // A blocky key: the open menu's own one is lit, the pointer lights the others.
+                int rest = theme.color(hover ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED);
+                Surfaces.control(painter, theme, Surfaces.Kind.RAISED, r.x(), r.y(), r.width(), r.height(), 1, 0, rest);
                 if (marked) {
-                    painter.fillRect(r.x(), top + 0.5f, 20, 19, 0, theme.color(tone.soft()));
+                    painter.fillRect(r.x(), r.y(), r.width(), r.height() - 1, 0, theme.color(tone.soft()));
                 }
             } else {
-                painter.fillRect(r.x(), r.y(), 20, 20, 4,
+                painter.fillRect(r.x(), r.y(), r.width(), r.height(), 4,
                         theme.color(hover ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE));
-                painter.fillRect(r.x(), r.y(), 20, 20, 4, theme.color(tone.soft()));
+                painter.fillRect(r.x(), r.y(), r.width(), r.height(), 4, theme.color(tone.soft()));
             }
             if (marked || !Surfaces.blocky(theme)) {
-                painter.strokeRect(r.x(), r.y(), 20, 20, 1, Surfaces.round(theme, 4),
+                painter.strokeRect(r.x(), r.y(), r.width(), r.height(), 1, Surfaces.round(theme, 4),
                         theme.color(marked ? tone.color() : ThemeTokens.BORDER));
             }
-            var icon = new Element.ItemIcon(button.icon(), 16);
-            painter.item(icon.itemId(), r.x() + 2, Math.round(top) + (Surfaces.blocky(theme) ? 1 : 2), icon.size());
-            if (hover) graphics.setTooltipForNextFrame(net.minecraft.network.chat.Component.literal(
-                    button.label() + (waiting ? " · Click again to warp" : "")), graphics.mouseX(), graphics.mouseY());
+            int color = theme.color(hover || marked ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
+            if (list) {
+                float icon = Math.min(16, r.height() - 2);
+                painter.item(button.icon(), r.x() + 3, r.y() + (r.height() - icon) / 2, icon);
+                painter.text(fit(button.label(), r.width() - 26, TextStyle.CAPTION), r.x() + 22,
+                        Math.round(r.y() + (r.height() - 8) / 2), TextStyle.CAPTION, color, TextShadow.NONE);
+            } else if (layout.side().equals("named")) {
+                painter.item(button.icon(), Math.round(r.centerX() - 6), top + 1, 12);
+                String name = fit(button.label(), r.width() - 2, SMALL);
+                painter.text(name, Math.round(r.centerX() - MEASURE.width(name, SMALL) / 2), top + 13, SMALL, color,
+                        TextShadow.NONE);
+            } else {
+                painter.item(button.icon(), r.x() + 2, r.y() + 2, 16);
+            }
+            if (hover && (waiting || !list)) {
+                graphics.setTooltipForNextFrame(net.minecraft.network.chat.Component.literal(
+                        button.label() + (waiting ? " · Click again to warp" : "")), graphics.mouseX(), graphics.mouseY());
+            }
         }
+    }
+
+    private static final TextStyle SMALL = new TextStyle(TextStyle.Weight.MEDIUM, 7);
+    private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
+
+    /** The whole name, else its first word, else as much as fits. */
+    private static String fit(String name, float width, TextStyle style) {
+        if (MEASURE.width(name, style) <= width) {
+            return name;
+        }
+        String text = name.split(" ")[0];
+        while (text.length() > 1 && MEASURE.width(text, style) > width) {
+            text = text.substring(0, text.length() - 1);
+        }
+        return text;
     }
 }

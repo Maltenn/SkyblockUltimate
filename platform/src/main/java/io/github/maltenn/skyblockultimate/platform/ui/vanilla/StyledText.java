@@ -56,8 +56,24 @@ public final class StyledText {
         if (!remap && look.inter() == null && look.defaultRgb() < 0 && !look.noShadow() && !tooltip) {
             return text;
         }
-        return sink -> text.accept((index, style, codepoint) ->
-                sink.accept(index, style(style, look, oversample, remap), codepoint));
+        return sink -> {
+            boolean[] level = {false};
+            return text.accept((index, style, codepoint) -> {
+                boolean digit = codepoint >= '0' && codepoint <= '9';
+                Style in = digit && level[0] ? exact(style) : style;
+                level[0] = codepoint == '[' || digit && level[0];
+                return sink.accept(index, style(in, look, oversample, remap), codepoint);
+            });
+        };
+    }
+
+    /**
+     * A SkyBlock level right after its bracket ({@code [264]}) keeps Hypixel's exact colour: the colour
+     * is the level's rank, so our softer table would show the wrong one (Marc, 2026-12-19).
+     */
+    private static Style exact(Style style) {
+        TextColor color = style.getColor();
+        return color == null ? style : style.withColor(color.getValue());
     }
 
     /** {@code component} with its colours through the table, in the game font (for the action bar). */
