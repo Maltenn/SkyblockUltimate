@@ -1,8 +1,8 @@
-# Builds the launcher's content manifest (docs/launcher.md §5): the mod jar plus the dependencies and
-# performance set resolved on Modrinth for the Minecraft version in launcher/content/<channel>.json.
-# Signs it when the SBU_CONTENT_SIGNING_KEY secret exists (base64 Ed25519 seed from
-# `manifest_tool keygen`). Uploads the manifest, its signature and the mod jar as a build artifact;
-# publishing them is a separate, deliberate step.
+# Publishes the launcher's content (docs/launcher.md §5): builds the mod jar, resolves Fabric API,
+# the Hypixel Mod API and the performance set on Modrinth for launcher/content/<channel>.json,
+# signs the manifest with the SBU_CONTENT_SIGNING_KEY secret (base64 Ed25519 seed from
+# tools/launcher/keygen.mjs) and puts the jar, the manifest and its signature on this repository's
+# release `content-<channel>`, where the launcher reads them. Refuses to publish unsigned.
 name: Launcher content
 
 on:
@@ -11,22 +11,38 @@ on:
       channel:
         description: Channel (stable or beta)
         default: stable
-      mod_url:
-        description: https URL the mod jar will be downloaded from (the release asset)
-        required: true
       mod_version:
-        description: Mod version (semver)
-        required: true
+        description: Mod version (semver). Empty = 0.1.0-alpha.<run number>
+        required: false
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: launcher-content-${{ inputs.channel }}
 
 jobs:
-  manifest:
+  publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    env:
+      CHANNEL: ${{ inputs.channel }}
+      TAG: content-${{ inputs.channel }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check inputs and key
+        env:
+          KEY: ${{ secrets.SBU_CONTENT_SIGNING_KEY }}
+          INPUT_VERSION: ${{ inputs.mod_version }}
+        run: |
+          case "$CHANNEL" in stable|beta) ;; *) echo "channel must be stable or beta"; exit 1 ;; esac
+          if [ -z "$KEY" ]; then
+            echo "No SBU_CONTENT_SIGNING_KEY secret: nothing is published (docs/guides/marc-steps.md §3)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          v="${INPUT_VERSION:-0.1.0-alpha.${GITHUB_RUN_NUMBER}}"
+          echo "MOD_VERSION=$v" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -37,31 +53,30 @@ jobs:
         with:
           node-version: 22
       - name: Build the manifest
-        env:
-          CHANNEL: ${{ inputs.channel }}
-          MOD_URL: ${{ inputs.mod_url }}
-          MOD_VERSION: ${{ inputs.mod_version }}
         run: |
           jar=$(ls platform/build/libs/*.jar | grep -v -E -- '-(sources|dev)\.jar$' | head -1)
           mkdir -p out
-          cp "$jar" "out/skyblockultimate-${MOD_VERSION}.jar"
-          node tools/launcher/manifest.mjs --channel "$CHANNEL" --mod-jar "$jar" \
-            --mod-url "$MOD_URL" --mod-version "$MOD_VERSION" --out "out/launcher-${CHANNEL}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          name="skyblockultimate-${MOD_VERSION}.jar"
+          cp "$jar" "out/$name"
+          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${name}"
+          node tools/launcher/manifest.mjs --channel "$CHANNEL" --mod-jar "out/$name" \
+            --mod-url "$url" --mod-version "$MOD_VERSION" --out "out/launcher-${CHANNEL}.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Sign
         env:
           KEY: ${{ secrets.SBU_CONTENT_SIGNING_KEY }}
-          CHANNEL: ${{ inputs.channel }}
         run: |
-          if [ -z "$KEY" ]; then
-            echo "No SBU_CONTENT_SIGNING_KEY secret: manifest left unsigned." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
           umask 077
           printf '%s' "$KEY" > "$RUNNER_TEMP/key"
-          cd launcher && cargo run -q -p sbu-launcher-core --example manifest_tool -- sign "../out/launcher-${CHANNEL}.json" "$RUNNER_TEMP/key"
+          (cd launcher && cargo run -q -p sbu-launcher-core --example manifest_tool -- sign "../out/launcher-${CHANNEL}.json" "$RUNNER_TEMP/key")
           rm -f "$RUNNER_TEMP/key"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: launcher-content-${{ inputs.channel }}
-          path: out/
-          retention-days: 30
+          test -s "out/launcher-${CHANNEL}.json.sig"
+      - name: Publish to the release
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "Launcher content (${CHANNEL})" --latest=false \
+              --notes "Signed mod list and files the Skyblock Ultimate launcher installs. Updated by the Launcher content workflow; not a mod release."
+          fi
+          # The jar first, the manifest after it, so a launcher never sees a manifest whose file is missing.
+          gh release upload "$TAG" "out/skyblockultimate-${MOD_VERSION}.jar" --clobber
+          gh release upload "$TAG" "out/launcher-${CHANNEL}.json.sig" "out/launcher-${CHANNEL}.json" --clobber
+          echo "Published ${MOD_VERSION} to ${TAG}." | tee -a "$GITHUB_STEP_SUMMARY"

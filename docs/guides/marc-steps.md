@@ -68,21 +68,22 @@ Two keys, each kept apart from every other key. For both: the private half goes 
 GitHub secret and onto a **written backup** (printed or handwritten) that you and Lucas each keep
 somewhere safe. Never commit it, paste it in chat or put it in a cloud note.
 
-**Content-signing key** (signs the launcher's mod manifests). On your PC, in `G:\SkyblockUltimate`
-on an up-to-date main:
+**Content-signing key** (signs the launcher's mod list; Install in the launcher needs it). On your
+PC, in `G:\SkyblockUltimate` after `git pull` (needs only Node):
 
 ```
-cd launcher
-cargo run -p sbu-launcher-core --example manifest_tool -- keygen %USERPROFILE%\sbu-content.key
+node tools/launcher/keygen.mjs
 ```
 
-1. It prints a public key line. Paste that line into a comment on #144 (public keys are safe to
-   share); an assistant adds it to `launcher/app/keys/content-keys.txt`.
+1. It prints `Public key (safe to share): ...`. Paste that line in the thread (or a comment on
+   #144); an assistant adds it to `launcher/app/keys/content-keys.txt`.
 2. GitHub → Maltenn/SkyblockUltimate → Settings → Secrets and variables → Actions → New repository
-   secret: name `SBU_CONTENT_SIGNING_KEY`, value = the one line inside `sbu-content.key`.
+   secret: name `SBU_CONTENT_SIGNING_KEY`, value = the one line inside
+   `%USERPROFILE%\sbu-content.key` (open it with Notepad).
 3. Write the line down twice (you and Lucas), then delete `sbu-content.key`.
 
-Signed manifests are published as release assets in SkyblockUltimate-Data (decision 4.2).
+Then an assistant runs the **Launcher content** workflow, which publishes the signed list on this
+repository's release `content-stable` (docs/launcher.md §5).
 
 **Launcher self-update key** (Tauri updater):
 

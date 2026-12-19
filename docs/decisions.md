@@ -312,7 +312,7 @@ detail). What needs his own accounts, money or keys is in [guides/marc-steps.md]
   (CLAUDE.md rule 9, AGENTS.md).
 - **Launcher content key (4.1):** its own Ed25519 key, separate from the data repo key; private half
   only as a CI secret plus a written backup that Marc and Lucas each keep.
-- **Signed manifests (4.2):** published as release assets in SkyblockUltimate-Data.
+- **Signed manifests (4.2):** published as release assets in SkyblockUltimate-Data. *Changed 2026-12-19 (launcher thread, so Marc can play from the launcher):* published on this public repository's release `content-<channel>` instead, next to the workflow and the key (docs/launcher.md §5).
 - **Launcher self-update key (4.3):** created now, same handling as 4.1.
 - **Module download tokens (4.4):** decided with the first closed module.
 - **Look and feel (5.1 to 5.3):** Marc chose "Other"; the three calls move to
