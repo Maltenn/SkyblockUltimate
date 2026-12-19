@@ -223,7 +223,7 @@ questions)*.
 3. **Which crop uses which milestone table:** the read tables had no crop names.
 4. **Garden V unlocks:** the Minecraft Wiki level table lists Lunar Moth at V; the area file
    lists Pesthunter Phillip and the Sprayonator there. Check both.
-5. **Area file differences** (for the organizer, not edited here): it says 46 visitors at level I
+5. **Area file differences** (organizer 2026-12-19 added an out-of-date banner and Brass and visitor-timer notes to farming-garden.md; the rest stays here): it says 46 visitors at level I
    (wiki: 47), Red Barn Skin at IX (wiki: VIII), +150% crop growth at XV (wiki: +140 from levels),
    the 15/12/9 minute unique-served timer (removed in October 2026), pest coin 1,000, pest
    cooldown floor 1 min 15 s (wiki: 1 min 10 s), and still calls the currency Copper.
