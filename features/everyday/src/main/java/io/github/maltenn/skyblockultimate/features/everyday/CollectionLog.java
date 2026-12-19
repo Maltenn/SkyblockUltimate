@@ -1,0 +1,399 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * The collection log (docs/collection-log.md): every rare drop on the profile, filed into the slot
+ * of the boss, floor or place it came from, with kill counts, how lucky it was and a banner for
+ * each new slot. Drops that fit no slot are kept under "Discovered".
+ *
+ * <p>It reads no chat itself: it listens to the drop triggers other features fire from their
+ * checked patterns ({@code drop.rare}, {@code slayer.drop}, fishing and Garden drops), counts kills
+ * from their kill triggers, and credits reward-chest loot when an item arrives right after a dungeon
+ * or Kuudra chest menu was open.
+ */
+@RegisterFeature(id = "everyday.collection_log")
+public final class CollectionLog implements Feature {
+    /** When the banner shows: a new slot only (default), every logged drop, or never. */
+    public static final Setting<String> BANNER = Setting.choice("everyday.collection_log.banner", "new", "new", "all", "off");
+    public static final Setting<Double> SECONDS = Setting.number("everyday.collection_log.seconds", 6, 2, 20);
+    /** The sound for a new slot (SoundChoice grammar), {@code none} for silence. */
+    public static final Setting<String> SOUND = Setting.text("everyday.collection_log.sound", "level_up");
+    /** A local chat line for each new slot, with the details on hover; off by default, the banner says it all. */
+    public static final Setting<Boolean> CHAT = Setting.toggle("everyday.collection_log.chat", false);
+
+    /** Fired for every logged drop; {@code first} marks a new slot. Rules, quests and achievements can listen. */
+    public static final Id LOGGED = Id.of("collection.logged");
+    public static final Id NEW_SLOT = Id.of("collection.new_slot");
+    /** Sent by {@code /sbu log}: fields {@code action} (kc, remove, reset_discovered) and its arguments. */
+    public static final Id EDIT = Id.of("collection.edit");
+    public static final ValueKey<Long> FILLED = ValueKey.of("collection.filled", Long.class);
+    public static final ValueKey<Long> SIZE = ValueKey.of("collection.size", Long.class);
+
+    static final ValueKey<String> SLAYER = ValueKey.of("slayer.boss", String.class);
+    static final ValueKey<String> FLOOR = ValueKey.of("dungeon.floor", String.class);
+    /** The same drop reported by two features (a chat line and a tracker) is logged once. */
+    static final long SAME_DROP_MS = 1500;
+    /** How long after a reward chest closes an arriving item still counts as its loot. */
+    static final long CHEST_MS = 4000;
+    /** How long a run's floor stays the context for its chests. */
+    static final long RUN_MS = 10 * 60_000;
+
+    private CollectionCatalog catalog;
+    private CollectionBook book;
+    private Tracker tracker;
+    private Values values;
+    private Settings settings;
+    private Alerts alerts;
+    private Triggers triggers;
+    private InstantSource clock;
+    private Prices prices;
+    private ValuePublisher<CollectionView> view;
+    private ValuePublisher<CollectionBanner> banner;
+    private ValuePublisher<Long> filled, size;
+    private boolean betweenProfiles;
+    private final ArrayDeque<CollectionBanner> queue = new ArrayDeque<>();
+    private CollectionBanner shown;
+    private long bannerUntil;
+    private final Map<String, Long> recent = new LinkedHashMap<>();
+    /** The run whose chests are open or were last finished: {@code F7}, {@code M3}, {@code K5}. */
+    private String run;
+    private long runAt;
+    private long chestOpenUntil;
+    private boolean chestOpen;
+    /** "RARE DROP! Enchanted Book" names no enchant: the book that arrives next says which. */
+    private long bookPendingUntil;
+    private long bookPendingCount;
+
+    @Override
+    public void activate(FeatureContext context) {
+        catalog = CollectionCatalog.bundled();
+        values = context.service(Values.class);
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        clock = context.service(InstantSource.class);
+        prices = context.service(Prices.class);
+        for (var setting : List.of(BANNER, SOUND)) settings.get(setting);
+        settings.get(SECONDS);
+        settings.get(CHAT);
+        tracker = context.service(Trackers.class).tracker(Id.of("collection_log"));
+        view = context.own(values.publish(CollectionView.VIEW));
+        banner = context.own(values.publish(CollectionBanner.VIEW));
+        filled = context.own(values.publish(FILLED));
+        size = context.own(values.publish(SIZE));
+        context.own(context.service(Hud.class).add(CollectionBanner.widget()));
+        reload();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            betweenProfiles = id.isEmpty();
+            reload();
+        }));
+
+        drops(context, "drop.rare", "item", "count");
+        drops(context, "slayer.drop", "item", "count");
+        drops(context, "fishing.treasure_catch", "item", "count");
+        drops(context, "fishing.area_drop", "item", "count");
+        drops(context, "garden.pest_drop", "item", "count");
+        drops(context, "garden.fever_drop", "item", "amount");
+        drops(context, "garden.visitor_rare_reward", "item", "");
+        drops(context, "mining.corpse_valuable", "item", "count");
+        context.own(triggers.listen(Id.of("zealots.eye_dropped"), f -> drop("Summoning Eye", "", 1, Optional.empty())));
+
+        var counted = new HashMap<String, List<CollectionCatalog.Source>>();
+        for (var tab : catalog.tabs()) {
+            for (var source : tab.sources()) {
+                source.count().ifPresent(c -> counted.computeIfAbsent(c.trigger(), k -> new ArrayList<>()).add(source));
+            }
+        }
+        counted.forEach((trigger, sources) -> context.own(triggers.listen(Id.of(trigger), f -> kill(sources, f))));
+        context.own(triggers.listen(Id.of("dungeon.run_finished"), f -> setRun(String.valueOf(f.getOrDefault("floor", "")))));
+        context.own(triggers.listen(Id.of("kuudra.run_done"), f -> setRun("K" + f.getOrDefault("tier", ""))));
+        context.own(triggers.listen(EDIT, this::edit));
+
+        context.on(MenuChanged.class, event -> {
+            boolean wasOpen = chestOpen;
+            chestOpen = event.menu().map(m -> CollectionPatterns.rewardChest(m.title())).orElse(false);
+            event.menu().flatMap(m -> CollectionPatterns.runPage(m.title())).ifPresent(this::setRun);
+            if (wasOpen && !chestOpen) chestOpenUntil = clock.millis() + CHEST_MS;
+        });
+        context.on(ItemGained.class, this::gained);
+        context.scheduler().every(10, this::tick);
+    }
+
+    private void drops(FeatureContext context, String trigger, String itemField, String countField) {
+        context.own(triggers.listen(Id.of(trigger), f -> {
+            Object item = f.get(itemField);
+            if (item == null) return;
+            long count = countField.isEmpty() || !(f.get(countField) instanceof Number n) ? 1 : Math.max(1, n.longValue());
+            Object id = f.get("item_id");
+            drop(String.valueOf(item), id == null ? "" : String.valueOf(id), count, Optional.empty());
+        }));
+    }
+
+    private void reload() {
+        queue.clear();
+        recent.clear();
+        shown = null;
+        bookPendingCount = 0;
+        banner.clear();
+        if (betweenProfiles) {
+            book = new CollectionBook();
+            view.clear();
+            filled.clear();
+            size.clear();
+            return;
+        }
+        String label = tracker.label("log").orElse("");
+        book = CollectionBook.load(label).orElseGet(() -> {
+            // Keep the damaged log so nothing is lost; the next save starts a fresh one.
+            tracker.setLabel("log.damaged", label);
+            return new CollectionBook();
+        });
+        publish();
+    }
+
+    private void publish() {
+        if (betweenProfiles) return;
+        var v = CollectionView.of(catalog, book, name -> prices.idForName(name).orElse(""));
+        view.set(v);
+        filled.set((long) v.filled());
+        size.set((long) v.size());
+    }
+
+    private void save() {
+        tracker.setLabel("log", book.save());
+        publish();
+    }
+
+    private void setRun(String value) {
+        if (value == null || value.isBlank() || value.equals("K")) return;
+        run = value.toUpperCase(Locale.ROOT);
+        runAt = clock.millis();
+    }
+
+    private void kill(List<CollectionCatalog.Source> sources, Map<String, Object> fields) {
+        if (betweenProfiles) return;
+        boolean changed = false;
+        for (var source : sources) {
+            if (source.count().orElseThrow().counts(fields)) {
+                book.addKill(source.id());
+                changed = true;
+            }
+        }
+        if (changed) save();
+    }
+
+    private void gained(ItemGained event) {
+        long now = clock.millis();
+        boolean chest = chestOpen || now <= chestOpenUntil;
+        boolean waitingBook = bookPendingCount > 0 && now <= bookPendingUntil;
+        if (!chest && !waitingBook) return;
+        String key = event.priceKey() == null || event.priceKey().isBlank() ? event.id() : event.priceKey();
+        var slots = catalog.find(event.name(), key);
+        if (slots.isEmpty()) return;
+        if (waitingBook && !chest) bookPendingCount = 0;
+        drop(event.name(), key, Math.max(1, event.count()), chest ? Optional.ofNullable(currentRun(now)) : Optional.empty());
+    }
+
+    private String currentRun(long now) {
+        return run != null && now - runAt <= RUN_MS ? run : null;
+    }
+
+    /** Logs one drop; {@code forcedRun} is the floor or tier of the reward chest it came from. */
+    void drop(String name, String id, long count, Optional<String> forcedRun) {
+        if (betweenProfiles || name.isBlank() || name.equalsIgnoreCase("coins")) return;
+        long now = clock.millis();
+        String dedupe = String.join(" ", CollectionCatalog.keys(name));
+        recent.values().removeIf(t -> now - t > SAME_DROP_MS);
+        if (recent.containsKey(dedupe)) return;
+        recent.put(dedupe, now);
+        var slots = catalog.find(name, id);
+        if (slots.isEmpty() && name.equalsIgnoreCase("Enchanted Book") && forcedRun.isEmpty()) {
+            bookPendingUntil = now + 3000;
+            bookPendingCount += count;
+            recent.remove(dedupe);
+            return;
+        }
+        if (slots.isEmpty()) {
+            discover(name, count, now);
+            return;
+        }
+        var slot = choose(slots, context(forcedRun, now), book);
+        var source = slot.source();
+        long kc = book.kills(source.id());
+        var result = book.record(slot.key(), count, now, kc);
+        save();
+        var tab = catalog.tabs().stream().filter(t -> t.name().equals(source.tab())).findFirst().orElseThrow();
+        int sourceFilled = (int) source.items().stream().filter(i -> book.slot(source.key(i)).isPresent()).count();
+        var fields = new HashMap<String, Object>();
+        fields.put("item", slot.item().name());
+        fields.put("item_id", slot.item().id());
+        fields.put("count", count);
+        fields.put("total", result.entry().count());
+        fields.put("source", source.name());
+        fields.put("tab", tab.name());
+        fields.put("filled", sourceFilled);
+        fields.put("size", source.items().size());
+        fields.put("log_filled", book.filled());
+        fields.put("log_size", catalog.size());
+        fields.put("kc", kc);
+        fields.put("first", result.first());
+        result.sinceLast().ifPresent(n -> fields.put("kills_since_last", n));
+        slot.item().oneIn().ifPresent(n -> fields.put("one_in", n));
+        triggers.fire(LOGGED, Map.copyOf(fields));
+        if (result.first()) triggers.fire(NEW_SLOT, Map.copyOf(fields));
+        var card = new CollectionBanner(slot.item().id(), slot.item().name(), source.name(), sourceFilled,
+                source.items().size(), source.count().map(CollectionCatalog.Count::label).orElse(""), kc,
+                slot.item().oneIn(), result.first(), result.entry().count(), book.filled(), catalog.size());
+        String mode = settings.get(BANNER);
+        if (mode.equals("all") || mode.equals("new") && result.first()) show(card);
+        if (result.first()) {
+            String spec = settings.get(SOUND);
+            SoundChoice.parse(spec.isBlank() ? SOUND.defaultValue() : spec).ifPresent(alerts::play);
+            if (settings.get(CHAT)) {
+                String luck = card.luck();
+                alerts.chat("Collection log · " + slot.item().name() + " · " + source.name() + " " + sourceFilled + "/"
+                        + source.items().size(), (luck.isEmpty() ? "" : luck + "\n") + "Log " + book.filled() + "/"
+                        + catalog.size() + "\nOpen it with /sbu log");
+            }
+        }
+    }
+
+    private void discover(String name, long count, long now) {
+        String where = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
+        book.discover(name, count, now, where);
+        save();
+        triggers.fire(LOGGED, Map.of("item", name, "count", count, "source", "", "first", false, "discovered", true));
+    }
+
+    /** What the player is doing now, for choosing between slots that share an item. */
+    record Context(String island, String slayer, String run) {}
+
+    private Context context(Optional<String> forcedRun, long now) {
+        String island = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
+        String floor = forcedRun.orElseGet(() -> values.get(FLOOR).filter(f -> !f.isBlank()).orElse(currentRun(now)));
+        if (floor != null && floor.startsWith("K")) island = "kuudras_hollow";
+        else if (floor != null && forcedRun.isPresent()) island = "dungeon";
+        return new Context(island, values.get(SLAYER).orElse(""), floor == null ? "" : floor);
+    }
+
+    /**
+     * The slot a drop fills when several sources share the item: one whose place matches what the
+     * player is doing (slayer, floor, island) wins; then an empty slot before a filled one; then
+     * the first in log order.
+     */
+    static CollectionCatalog.Slot choose(List<CollectionCatalog.Slot> slots, Context now, CollectionBook book) {
+        if (slots.size() == 1) return slots.getFirst();
+        CollectionCatalog.Slot best = slots.getFirst();
+        int bestScore = Integer.MIN_VALUE;
+        for (var slot : slots) {
+            int score = score(slot.source().where(), now);
+            if (book.slot(slot.key()).isEmpty()) score += 1;
+            if (score > bestScore) {
+                bestScore = score;
+                best = slot;
+            }
+        }
+        return best;
+    }
+
+    private static int score(CollectionCatalog.Where where, Context now) {
+        int score = 0;
+        if (where.slayer().isPresent()) {
+            score += !now.slayer().isEmpty() && where.slayer().get().matcher(now.slayer()).matches() ? 8 : -8;
+        }
+        if (where.floor().isPresent()) {
+            score += !now.run().isEmpty() && where.floor().get().matcher(now.run()).matches() ? 8 : -8;
+        }
+        if (!where.islands().isEmpty()) {
+            score += where.islands().contains(now.island()) ? 4 : -4;
+        }
+        return score;
+    }
+
+    private void show(CollectionBanner card) {
+        queue.addLast(card);
+        while (queue.size() > 5) queue.removeFirst();
+        if (shown == null) next();
+    }
+
+    private void next() {
+        shown = queue.pollFirst();
+        if (shown == null) {
+            banner.clear();
+            return;
+        }
+        banner.set(shown);
+        bannerUntil = clock.millis() + Math.round(settings.get(SECONDS) * 1000);
+    }
+
+    private void tick() {
+        long now = clock.millis();
+        if (shown != null && now >= bannerUntil) next();
+        if (bookPendingCount > 0 && now > bookPendingUntil) {
+            // No book arrived (a full inventory sends it to the stash): keep it as a plain discovery.
+            long count = bookPendingCount;
+            bookPendingCount = 0;
+            discover("Enchanted Book", count, now);
+        }
+    }
+
+    private void edit(Map<String, Object> fields) {
+        if (betweenProfiles) return;
+        String action = String.valueOf(fields.getOrDefault("action", ""));
+        switch (action) {
+            case "kc" -> {
+                String source = String.valueOf(fields.getOrDefault("source", ""));
+                if (catalog.source(source).isEmpty() || !(fields.get("value") instanceof Number n)) return;
+                book.setKills(source, n.longValue());
+            }
+            case "remove" -> {
+                String item = String.valueOf(fields.getOrDefault("item", ""));
+                for (var slot : catalog.find(item, "")) book.clear(slot.key());
+            }
+            case "add" -> {
+                String item = String.valueOf(fields.getOrDefault("item", ""));
+                var slots = catalog.find(item, "");
+                if (slots.isEmpty()) return;
+                var slot = choose(slots, context(Optional.empty(), clock.millis()), book);
+                book.record(slot.key(), 1, clock.millis(), book.kills(slot.source().id()));
+            }
+            default -> {
+                return;
+            }
+        }
+        save();
+    }
+
+    CollectionCatalog catalog() {
+        return catalog;
+    }
+}

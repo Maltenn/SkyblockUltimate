@@ -99,6 +99,9 @@ final class SbuCommands {
                     mod.requestSettings(StringArgumentType.getString(ctx, "search"));
                     return 1;
                 })))
+                .then(ClientCommands.literal("log").executes(ctx -> log(ctx, mod, ""))
+                        .then(ClientCommands.argument("search", StringArgumentType.greedyString())
+                                .executes(ctx -> log(ctx, mod, StringArgumentType.getString(ctx, "search")))))
                 .then(ClientCommands.literal("record")
                         .then(ClientCommands.literal("start").executes(ctx -> startRecording(ctx, mod)))
                         .then(ClientCommands.literal("stop").executes(ctx -> stopRecording(ctx, mod))))
@@ -290,6 +293,18 @@ final class SbuCommands {
     private static void warnKey(CommandContext<FabricClientCommandSource> ctx, String command) {
         KeyShare.risk(command).ifPresent(reason -> ctx.getSource().sendFeedback(
                 Component.literal("[SBU] Warning: " + reason + ". Skipped on import.").withStyle(ChatFormatting.GRAY)));
+    }
+
+    /** {@code /sbu log}: opens the collection log, or edits it (docs/collection-log.md). */
+    private static int log(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String input) {
+        var result = io.github.maltenn.skyblockultimate.features.everyday.CollectionCommand.run(input);
+        if (result.edit() != null) {
+            mod.services().triggers().fire(io.github.maltenn.skyblockultimate.features.everyday.CollectionLog.EDIT,
+                    result.edit());
+        }
+        if (result.message() != null) say(ctx, result.message());
+        if (result.search() != null) mod.requestCollection(result.search());
+        return 1;
     }
 
     private static int todo(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String edit) {

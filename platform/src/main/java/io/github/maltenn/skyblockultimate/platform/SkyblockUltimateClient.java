@@ -156,6 +156,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private boolean openTour;
     private int worldTicks;
     private String settingsQuery;
+    private String collectionQuery;
     private ChatDispatcher chat;
     private DataService data;
     private UpdateNotifier notifier;
@@ -564,6 +565,17 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             settingsQuery = null;
             client.gui.setScreen(new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(kernel, hud, query));
         }
+        if (collectionQuery != null && !(client.gui.screen() instanceof ChatScreen)) {
+            String query = collectionQuery;
+            collectionQuery = null;
+            client.gui.setScreen(new io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen(hud,
+                    session.values(), query));
+        }
+    }
+
+    /** Opens the collection log on the next tick, searching for {@code query} (may be empty). */
+    void requestCollection(String query) {
+        collectionQuery = query;
     }
 
     /** Opens the settings screen on the next tick, searching for {@code query} (may be empty). */
