@@ -22,13 +22,20 @@ class EnchantValueTest {
 
     @Test
     void exactStackingAndCombining() {
-        assertEquals(10, price("sharpness", 3).coins());
+        assertEquals(12, price("sharpness", 3).coins());
         assertEquals(80, price("champion", 10).coins());
-        assertEquals(20, price("sharpness", 4).coins());
-        assertEquals(40, price("sharpness", 5).coins());
+        assertEquals(24, price("sharpness", 4).coins());
+        assertEquals(48, price("sharpness", 5).coins());
         prices.lowestBin("ENCHANTMENT_SHARPNESS_5", 60);
         assertEquals(60, price("sharpness", 5).coins());
         assertTrue(price("efficiency", 8).parts().isEmpty());
+    }
+
+    @Test
+    void freeEnchantsCostNothing() {
+        prices.lowestBin("ENCHANTMENT_TELEKINESIS_1", 900);
+        assertEquals(0, price("telekinesis", 1).coins());
+        assertTrue(price("telekinesis", 1).parts().isEmpty());
     }
 
     @Test

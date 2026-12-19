@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Item tooltips are split at 170 gp of the game font before they are drawn; Space Grotesk is narrower, so
- * our tooltip asks for the width that comes to its 200 gp maximum (design-language.md 9.6).
+ * Item tooltips are split at 170 gp of the game font before they are drawn; our card wraps lore
+ * itself, in the font it is drawn in (design-language.md 9.6), so it asks for whole lines.
  * Optional: without it lines wrap a little early.
  */
 @Mixin(Tooltip.class)

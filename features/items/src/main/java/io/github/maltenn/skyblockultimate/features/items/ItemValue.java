@@ -11,20 +11,14 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.OptionalDouble;
 
 /**
- * Estimated value of an upgraded item (#117): its lowest BIN plus what was put into it, with the
- * parts on one line under the total, largest first: {@code Est. value: 1.21B} /
- * {@code base 900M · ench 210M · gems 80M · books 30M · recomb 7M}. Parts are enchantments (the
- * book of each, Bazaar sell), gemstones, Hot and Fuming Potato Books, the Art of War and the
- * Recombobulator. Shown only when the parts add something; pets and plain items keep just their
- * price lines. Stars include master stars and earlier prestige tiers.
+ * Estimated value of an upgraded item (#117, round 8): what a clean copy costs plus what was put
+ * into it, each upgrade at the share a buyer is likely to pay ({@link ItemEstimate}). Shown only when
+ * there is something to add; pets and plain items keep just their price.
  */
 @RegisterFeature(id = "items.value")
 public final class ItemValue implements Feature {
@@ -41,8 +35,6 @@ public final class ItemValue implements Feature {
         }
     }
 
-    static final String GEM_TYPES = "gem_types";
-
     @Override
     public void activate(FeatureContext context) {
         Prices prices = context.service(Prices.class);
@@ -50,80 +42,35 @@ public final class ItemValue implements Feature {
         ItemUpgrades upgrades = upgrades(context);
         var provider = new ValueBreakdown(prices, settings, upgrades);
         context.on(PricesUpdated.class, event -> provider.refresh());
-        context.own(context.service(Tooltips.class).addWithShift(context.featureId(), provider));
-    }
-
-    static List<TooltipLine> lines(SkyblockItem item, Prices prices, ItemUpgrades upgrades) {
-        if (item.pet().isPresent()) {
-            return List.of();
-        }
-        OptionalDouble base = prices.lowestBin(prices.priceKey(item));
-        if (base.isEmpty()) {
-            return List.of();
-        }
-        var stars = EssenceCosts.invested(item, upgrades, prices);
-        Map<String, Double> parts = parts(item, prices, stars);
-        double extra = parts.values().stream().mapToDouble(Double::doubleValue).sum();
-        if (extra <= 0 && !stars.unknown()) {
-            return List.of();
-        }
-        List<Map.Entry<String, Double>> sorted = new ArrayList<>(parts.entrySet());
-        sorted.removeIf(e -> e.getValue() <= 0 && !e.getKey().equals("stars"));
-        sorted.sort(Map.Entry.<String, Double>comparingByValue().reversed());
-        StringBuilder breakdown = new StringBuilder("base ").append(Format.coins(base.getAsDouble()));
-        for (Map.Entry<String, Double> part : sorted) {
-            breakdown.append(" · ").append(part.getKey()).append(' ').append(
-                    part.getKey().equals("stars") ? stars.display() : Format.coins(part.getValue()));
-        }
-        return List.of(new TooltipLine("Est. value: " + Format.coins(base.getAsDouble() + extra)
-                + (stars.unknown() ? "+" : ""), TooltipLine.GOLD),
-                new TooltipLine(breakdown.toString(), TooltipLine.GRAY));
+        Tooltips tooltips = context.service(Tooltips.class);
+        context.own(tooltips.addWithShift(context.featureId(), provider));
+        context.own(tooltips.addPrice(context.featureId(), provider));
     }
 
     /**
-     * One item's worth: lowest BIN plus its upgrades for upgradable items, otherwise the plain
-     * value ({@link Prices#value}). Used by the menu value panel too.
+     * The text version, for the game's own tooltip: {@code Est. value: 1.3B}, then the base and what
+     * each kind of upgrade adds, largest first.
      */
-    static OptionalDouble estimate(SkyblockItem item, Prices prices, EssenceCosts.Quote stars) {
-        OptionalDouble base = item.pet().isPresent() ? OptionalDouble.empty() : prices.lowestBin(prices.priceKey(item));
-        if (base.isEmpty()) {
-            OptionalDouble value = prices.value(item);
-            return value.isPresent() ? OptionalDouble.of(value.getAsDouble() + stars.coins()) : value;
+    static List<TooltipLine> lines(ItemEstimate estimate) {
+        if (!estimate.upgraded()) {
+            return List.of();
         }
-        double extra = parts(item, prices, stars).values().stream().mapToDouble(Double::doubleValue).sum();
-        return OptionalDouble.of(base.getAsDouble() + extra);
+        StringBuilder breakdown = new StringBuilder("base ").append(Format.coins(estimate.base().coins()));
+        estimate.lines().stream().sorted(Comparator.comparingDouble(ItemEstimate.Line::coins).reversed())
+                .forEach(line -> breakdown.append(" · ").append(line.key()).append(' ').append(Format.coins(line.coins())));
+        return List.of(new TooltipLine("Est. value: " + Format.coins(estimate.total()) + (estimate.partial() ? "+" : ""),
+                TooltipLine.GOLD), new TooltipLine(breakdown.toString(), TooltipLine.GRAY));
     }
 
-    /** What each kind of upgrade is worth, by short label. */
-    static Map<String, Double> parts(SkyblockItem item, Prices prices, EssenceCosts.Quote stars) {
-        Map<String, Double> parts = new LinkedHashMap<>();
-        if (stars.coins() > 0 || stars.unknown()) {
-            parts.put("stars", stars.coins());
-        }
-        parts.put("ench", EnchantValue.coins(item, prices).coins());
-        double gems = 0;
-        Map<?, ?> types = item.attribute(GEM_TYPES).filter(Map.class::isInstance).map(Map.class::cast).orElse(Map.of());
-        for (Map.Entry<String, String> gem : item.gems().entrySet()) {
-            String slot = gem.getKey();
-            int cut = slot.lastIndexOf('_');
-            String type = types.get(slot) instanceof String t ? t : cut > 0 ? slot.substring(0, cut) : slot;
-            gems += price(prices, gem.getValue().toUpperCase(Locale.ROOT) + "_" + type.toUpperCase(Locale.ROOT) + "_GEM");
-        }
-        parts.put("gems", gems);
-        int hot = Math.min(10, item.hotPotatoBooks());
-        int fuming = Math.max(0, item.hotPotatoBooks() - 10);
-        parts.put("books", hot * price(prices, "HOT_POTATO_BOOK") + fuming * price(prices, "FUMING_POTATO_BOOK"));
-        parts.put("aow", item.artOfWar() ? price(prices, "THE_ART_OF_WAR") : 0);
-        parts.put("recomb", item.recombobulated() ? price(prices, "RECOMBOBULATOR_3000") : 0);
-        var upgrades = UpgradeParts.of(item, prices);
-        for (String group : List.of("reforge", "scrolls", "mods", "parts", "accessory")) {
-            double coins = upgrades.coins(group);
-            if (coins > 0) parts.put(group.equals("accessory") ? "acc" : group, coins);
-        }
-        return parts;
-    }
-
-    private static double price(Prices prices, String key) {
-        return prices.valueOf(key).orElse(0);
+    /**
+     * One item's worth: the estimate for upgradable items, otherwise the plain value
+     * ({@link Prices#value}). Used by the menu value panel, trades and auctions too.
+     *
+     * @param upgrades star costs, or {@code null} to leave stars out
+     */
+    static OptionalDouble estimate(SkyblockItem item, Prices prices, ItemUpgrades upgrades) {
+        var estimate = ItemEstimate.of(item, prices, upgrades);
+        return estimate.isPresent() && (estimate.get().upgraded() || prices.lowestBin(prices.priceKey(item)).isPresent())
+                ? OptionalDouble.of(estimate.get().total()) : prices.value(item);
     }
 }

@@ -32,7 +32,7 @@ class DungeonSalvageTest {
     private static final Menu SALVAGE = menu("salvage", "Salvage Items");
     private static final Menu COOKIE = menu("booster_cookie", "Booster Cookie");
     private static final Menu OPHELIA = menu("unknown", "Ophelia");
-    private static final TooltipLine KEEP = new TooltipLine("Keep: quality 48/50", TooltipLine.GOLD);
+    private static final TooltipLine KEEP = new TooltipLine("Keep: quality 48/50", TooltipLine.GOLD).asDetail();
     private static final SlotDecoration GREEN = SlotDecoration.highlight(0x6055FF55);
     private static final SlotDecoration RED = SlotDecoration.highlight(0x60FF5555);
     private final SkyblockItem plain = gear("", 1);

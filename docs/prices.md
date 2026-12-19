@@ -75,6 +75,11 @@ The first registration wins overlaps. Invalid edits and edits over 80 lines are 
 The platform requires a consecutive plain-text match for the full lore after the title before
 applying edits in reverse order. Replacement lines stay in the body above the footer tray.
 
+`Tooltips.addPrice(owner, item -> Optional<PriceCard>)` supplies the one price in the card's foot and its
+Shift rows; a feature with a price of its own uses this, not a line. `TooltipLine.asDetail()` marks a
+line that the card shows only with Shift. The card's look is design-language.md 9.6; the lore roles come
+from `LoreLayout` and the `items.*` patterns in the catalogue.
+
 `Tooltips.add(owner, item -> lines)` appends lines under SkyBlock item tooltips.
 `SlotOverlays.add(owner, (item, menu) -> decoration)` (and `addIcons(owner, (name, lore, menu) -> ...)`
 for menu icons that are not SkyBlock items, such as skills and collections) puts a short text (bottom right, or top left
@@ -1063,8 +1068,11 @@ are covered, with `type`, `owned` and `needed`.
 
 The tooltip, storage, trade and auction estimates use the same upgrade prices. Start with the
 lowest BIN and add installed parts at Bazaar sell, lowest BIN or NPC value, in that order.
-This measures build cost. A listed base may already include upgrades, so the result can
-overstate resale value. No server action, extra library or community data service is involved.
+Each part counts at its resale weight (`data/items/value_weights.tsv`, reasons in
+[estimated-value.md](design/overhaul/estimated-value.md)); **Raw cost** on Shift is the unweighted sum.
+The base is the lowest BIN of a copy without upgrades when `clean_bin.json` has one (read beside
+`lowest_bin.json`; not published yet). Otherwise it is the lowest of any copy, named so, and the
+estimate is marked `rough` because that copy may already carry upgrades. No server action, extra library or community data service is involved.
 The two local tables under `data/items/` use Hypixel's item list for display-name lookups.
 
 Stacking enchants cost one level-I book. Other enchants use the exact book first. Through V,
@@ -1093,7 +1101,7 @@ scrolls. Check every field name and shape in `value_upgrades.tsv`, the modifier 
 `reforge_stones.tsv` and whether `enchantments` reports actual stacking levels.
 
 Outside #462 are gem slot unlocks (need slot costs in core and `ItemUpgrades`), reforge fees by
-rarity, clean bases, resale weights and rough confidence (need an auction job in the data repo),
+rarity, craft cost as a base and comparable copies (need an auction job in the data repo),
 free built-in enchant exceptions (need an item list), boosters, attribute shards, pets and their
 items or skins, wardrobe and equipment set totals, moving the tables to the data repo and
 tooltip styling.

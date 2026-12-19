@@ -73,8 +73,8 @@ class EnchantLayoutTest {
         var plain = new Options(false, true, "list", 3, "never", "a_z", false);
         assertEquals(List.of("Wise IV", "Growth II", "Luck V", "New I", "Sharpness VII", "Smite VI"), text(sword, plain));
         var lines = edit(sword, plain).orElseThrow().lines();
-        assertEquals(new LoreSpan("Wise IV", 0xFF55FF, true), lines.getFirst().spans().getFirst());
-        assertEquals(new LoreSpan("Sharpness VII", 0x5555FF, false), lines.get(4).spans().getFirst());
+        assertEquals(new LoreSpan("Wise IV", 0xFF55FF, true, LoreSpan.Role.ENCHANT_ULTIMATE), lines.getFirst().spans().getFirst());
+        assertEquals(new LoreSpan("Sharpness VII", 0x5555FF, false, LoreSpan.Role.ENCHANT), lines.get(4).spans().getFirst());
     }
 
     @Test

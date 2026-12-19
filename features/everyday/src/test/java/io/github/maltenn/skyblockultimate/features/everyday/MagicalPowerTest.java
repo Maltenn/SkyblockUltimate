@@ -225,11 +225,11 @@ class MagicalPowerTest {
 
     @Test
     void accessoriesOnly() {
-        assertEquals(List.of("+16 MP · recomb +6"), tooltip("A", "LEGENDARY ACCESSORY", 0));
-        assertEquals(List.of("+22 MP"), tooltip("A", "MYTHIC ACCESSORY", 1));
-        assertEquals(List.of("+32 MP · recomb +12"), tooltip("HEGEMONY_ARTIFACT", "LEGENDARY ACCESSORY", 0));
-        assertEquals(List.of("+11 MP"), tooltip("RIFT_PRISM", "RARE ACCESSORY", 0));
-        assertEquals(List.of("+8 MP · recomb +4"), tooltip("HAT", "RARE HATCESSORY", 0));
+        assertEquals(List.of("+16 Magical Power · recomb +6"), tooltip("A", "LEGENDARY ACCESSORY", 0));
+        assertEquals(List.of("+22 Magical Power"), tooltip("A", "MYTHIC ACCESSORY", 1));
+        assertEquals(List.of("+32 Magical Power · recomb +12"), tooltip("HEGEMONY_ARTIFACT", "LEGENDARY ACCESSORY", 0));
+        assertEquals(List.of("+11 Magical Power"), tooltip("RIFT_PRISM", "RARE ACCESSORY", 0));
+        assertEquals(List.of("+8 Magical Power · recomb +4"), tooltip("HAT", "RARE HATCESSORY", 0));
         assertTrue(tooltip("B", "LEGENDARY SWORD", 0).isEmpty());
         game.kernel().settings().set(TOOLTIP, false);
         assertTrue(tooltip("A", "LEGENDARY ACCESSORY", 0).isEmpty());

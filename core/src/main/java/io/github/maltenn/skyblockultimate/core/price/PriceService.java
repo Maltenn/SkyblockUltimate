@@ -38,12 +38,16 @@ public final class PriceService implements Prices {
     public static final Duration AVERAGES_INTERVAL = Duration.ofMinutes(30);
     /** Published next to the lowest BIN file by the data repository's price job. */
     public static final String AVERAGES_FILE = "averages.json";
+    /** Beside the lowest BIN file once the data repository publishes it; until then asked for rarely. */
+    public static final String CLEAN_BIN_FILE = "clean_bin.json";
+    private static final Duration CLEAN_BIN_RETRY = Duration.ofHours(6);
     public static final Duration RETRY_AFTER_FAILURE = Duration.ofMinutes(5);
     private static final int MAX_BYTES = 32 * 1024 * 1024;
 
     private final PriceFeed<Map<String, double[]>> bazaar;
     private final PriceFeed<Map<String, Double>> lowestBin;
     private final PriceFeed<Map<String, double[]>> averages;
+    private final PriceFeed<Map<String, CleanBin>> cleanBin;
     private final Supplier<ItemCatalog> catalog;
     private final Consumer<PricesUpdated> events;
 
@@ -68,6 +72,11 @@ public final class PriceService implements Prices {
                         PriceTables::averages, Map.<String, double[]>of(), cacheDir.resolve(AVERAGES_FILE), background,
                         clock, AVERAGES_INTERVAL, RETRY_AFTER_FAILURE, MAX_BYTES))
                 .orElse(null);
+        cleanBin = lowestBinSource
+                .map(source -> new PriceFeed<>("Clean BIN", source.uri().resolve(CLEAN_BIN_FILE), source.fetcher(),
+                        PriceTables::cleanBin, Map.<String, CleanBin>of(), cacheDir.resolve(CLEAN_BIN_FILE), background,
+                        clock, LOWEST_BIN_INTERVAL, CLEAN_BIN_RETRY, MAX_BYTES))
+                .orElse(null);
         this.catalog = Objects.requireNonNull(catalog);
         this.events = Objects.requireNonNull(events);
     }
@@ -88,6 +97,12 @@ public final class PriceService implements Prices {
                 events.accept(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
             }
         }
+        if (cleanBin != null) {
+            cleanBin.tick(onSkyblock);
+            if (cleanBin.takeChanged()) {
+                events.accept(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+            }
+        }
         if (averages != null) {
             averages.tick(onSkyblock);
             if (averages.takeChanged()) {
@@ -104,6 +119,9 @@ public final class PriceService implements Prices {
                 : lowestBin.status() + " (" + lowestBin.table().size() + " items)");
         if (averages != null) {
             lines.add(averages.status() + " (" + averages.table().size() + " items)");
+        }
+        if (cleanBin != null) {
+            lines.add(cleanBin.status() + " (" + cleanBin.table().size() + " items)");
         }
         return lines;
     }
@@ -131,6 +149,12 @@ public final class PriceService implements Prices {
         }
         Double price = lowestBin.table().get(priceKey.toUpperCase(Locale.ROOT));
         return price == null ? OptionalDouble.empty() : OptionalDouble.of(price);
+    }
+
+    @Override
+    public Optional<CleanBin> cleanBin(String priceKey) {
+        return cleanBin == null ? Optional.empty()
+                : Optional.ofNullable(cleanBin.table().get(priceKey.toUpperCase(Locale.ROOT)));
     }
 
     @Override

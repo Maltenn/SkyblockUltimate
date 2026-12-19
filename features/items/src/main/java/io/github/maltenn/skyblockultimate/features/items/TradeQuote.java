@@ -110,9 +110,9 @@ record TradeQuote(Side you, Side them, boolean partial) {
             var stars = EssenceCosts.invested(item, upgrades, prices);
             String key = prices.priceKey(item);
             long count = MenuValue.count(item);
-            double value = ItemValue.estimate(item, prices, stars).orElse(0) * count;
+            double value = ItemValue.estimate(item, prices, upgrades).orElse(0) * count;
             var entry = new Entry(slot, key, item.name(), count, value, stars.unknown(),
-                    ItemValue.parts(item, prices, stars).values().stream().anyMatch(cost -> cost > 0),
+                    ItemEstimate.of(item, prices, upgrades).filter(ItemEstimate::upgraded).isPresent(),
                     prices.averageBin(key, 3));
             entries.add(entry);
             if (entry.unpriced()) unknown.add(item.name());

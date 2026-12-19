@@ -95,7 +95,7 @@ public final class MenuValue implements Feature {
         Map<String, Line> merged = new LinkedHashMap<>();
         for (SkyblockItem item : items) {
             var stars = EssenceCosts.invested(item, upgrades, prices);
-            OptionalDouble each = ItemValue.estimate(item, prices, stars);
+            OptionalDouble each = ItemValue.estimate(item, prices, upgrades);
             if (each.isEmpty() || each.getAsDouble() <= 0) {
                 continue;
             }

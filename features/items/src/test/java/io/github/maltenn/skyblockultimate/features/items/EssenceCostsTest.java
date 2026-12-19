@@ -74,18 +74,18 @@ class EssenceCostsTest {
         var seven = item("HYPERION", 7, "LEGENDARY DUNGEON SWORD");
         assertTrue(lines(five).stream().anyMatch(s -> s.contains("Next \u2605: 1 First Master Star")));
         assertTrue(lines(seven).stream().anyMatch(s -> s.contains("Next \u2605: 1 Third Master Star")));
-        assertEquals(3_350_000, EssenceCosts.invested(five, upgrades, prices).coins());
+        assertEquals(6_700_000, EssenceCosts.invested(five, upgrades, prices).coins());
         prices.lowestBin("FIRST_MASTER_STAR", 4_050_000);
-        assertTrue(lines(seven).stream().anyMatch(s -> s.contains("stars 7.4M+")), lines(seven).toString());
+        assertTrue(lines(seven).stream().anyMatch(s -> s.startsWith("Est. value: ") && s.endsWith("+")), lines(seven).toString());
         assertTrue(lines(seven).stream().anyMatch(s -> s.startsWith("Stars ") && s.contains("?")));
         prices.lowestBin("SECOND_MASTER_STAR", 5_000_000);
         var stars = EssenceCosts.invested(seven, upgrades, prices);
         assertFalse(stars.unknown());
-        assertEquals(12_400_000, ItemValue.parts(seven, prices, stars).get("stars"));
-        assertEquals(112_400_000, ItemValue.estimate(seven, prices, stars).orElseThrow());
-        assertEquals(112_400_000, MenuValue.lines(List.of(seven), prices, upgrades).getFirst().value());
+        double worth = 100_000_000 + 6_700_000 * .7 + 9_050_000 * .9;
+        assertEquals(worth, ItemValue.estimate(seven, prices, upgrades).orElseThrow(), 1e-3);
+        assertEquals(worth, MenuValue.lines(List.of(seven), prices, upgrades).getFirst().value(), 1e-3);
         harness.kernel().services().get(Settings.class).set(ItemValue.STARS, false);
-        assertFalse(lines(seven).stream().anyMatch(s -> s.contains("stars 12")));
+        assertFalse(lines(seven).stream().anyMatch(s -> s.contains("stars 4.7M")));
     }
 
     @Test
@@ -93,13 +93,13 @@ class EssenceCostsTest {
         start(true);
         prices.lowestBin("HEAVY_PEARL", 10).lowestBin("KUUDRA_TEETH", 20);
         var hot = item("HOT_CRIMSON_CHESTPLATE", 3);
-        assertEquals((555 + 150 + 575) * 50 + 9 * 10 + 10 * 20, EssenceCosts.invested(hot, upgrades, prices).coins());
+        assertEquals((555 + 150 + 575) * 100 + 9 * 10 + 10 * 20, EssenceCosts.invested(hot, upgrades, prices).coins());
         assertTrue(lines(item("CRIMSON_CHESTPLATE", 10)).stream()
                 .anyMatch(s -> s.startsWith("Prestige: 150 Crimson + 10 Kuudra Teeth")));
         var wand = item("FIRE_VEIL_WAND", 1);
         assertTrue(EssenceCosts.invested(wand, upgrades, prices).unknown());
         prices.bazaar("LUMINO_FIBER", 40, 30).bazaar("SPELL_POWDER", 90, 80);
-        assertEquals(10140, EssenceCosts.invested(wand, upgrades, prices).coins());
+        assertEquals(20170, EssenceCosts.invested(wand, upgrades, prices).coins());
         assertTrue(lines(wand).stream().anyMatch(s -> s.contains("500 Crimson + 4 Lumino Fiber + 2 Spell Powder")));
     }
 
@@ -157,7 +157,7 @@ class EssenceCostsTest {
         assertEquals(1234L, values.get(Essence.BALANCES).orElseThrow().get("WITHER"));
         var sword = item("HYPERION", 3);
         assertTrue(harness.services().tooltips().lines(sword)
-                .contains(new TooltipLine("You have 1,234 Wither (need 1,166 more)", TooltipLine.RED)));
+                .contains(new TooltipLine("You have 1,234 Wither (need 1,166 more)", TooltipLine.RED).asDetail()));
         harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"))));
         shop("2,400");
         shop("2,500");
@@ -166,7 +166,7 @@ class EssenceCostsTest {
         harness.accept(new Facts.MenuClosed(1));
         assertTrue(values.get(Essence.COST).isEmpty());
         assertTrue(harness.services().tooltips().lines(sword)
-                .contains(new TooltipLine("You have 2,500 Wither (enough)", TooltipLine.GREEN)));
+                .contains(new TooltipLine("You have 2,500 Wither (enough)", TooltipLine.GREEN).asDetail()));
         harness.accept(open);
         shop("3,000");
         assertEquals(2, events.size());

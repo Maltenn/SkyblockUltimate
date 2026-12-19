@@ -31,6 +31,24 @@ public interface Prices {
         return OptionalDouble.empty();
     }
 
+    /**
+     * The lowest Buy It Now price among copies with no upgrades on them, with how many of those are
+     * listed. Empty while the price source does not publish it; {@link #lowestBin} is then the
+     * lowest of <em>any</em> copy and must be called that.
+     */
+    @Experimental
+    default Optional<CleanBin> cleanBin(String priceKey) {
+        return Optional.empty();
+    }
+
+    /**
+     * @param coins the lowest price
+     * @param listings how many clean copies are listed
+     */
+    @Experimental
+    record CleanBin(double coins, int listings) {
+    }
+
     /** What an NPC pays for one. */
     OptionalDouble npcSell(String skyblockId);
 

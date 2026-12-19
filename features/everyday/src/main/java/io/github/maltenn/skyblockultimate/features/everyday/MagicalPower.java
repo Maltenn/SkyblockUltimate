@@ -295,7 +295,7 @@ public final class MagicalPower implements Feature {
         boolean prism = item.id().equals("RIFT_PRISM");
         int mp = prism ? 11 : factor * PowerMath.mpFor(rarity, item.recombobulated());
         int gain = prism || item.recombobulated() ? 0 : factor * PowerMath.gain(rarity);
-        return List.of(new TooltipLine("+" + mp + " MP" + (gain > 0 ? " · recomb +" + gain : ""), TooltipLine.GRAY));
+        return List.of(new TooltipLine("+" + mp + " Magical Power" + (gain > 0 ? " · recomb +" + gain : ""), TooltipLine.GRAY));
     }
 
     private static final Map<String, String> SHORT = Map.of(

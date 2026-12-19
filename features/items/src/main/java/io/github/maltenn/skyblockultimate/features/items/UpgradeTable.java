@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Set;
 
 record UpgradeTable(List<Row> rows, int skipped) {
-    private static final Set<String> GROUPS = Set.of("mods", "scrolls", "parts", "cosmetic", "accessory");
+    private static final Set<String> GROUPS = Set.of("mods", "scrolls", "power", "parts", "cosmetic", "accessory");
     private static final Set<String> READS = Set.of("count", "flag", "item_id", "item_ids",
             "map_item_ids", "rune", "template");
 

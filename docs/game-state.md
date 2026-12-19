@@ -183,6 +183,19 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | --- | --- | --- |
 | `item.rarity_line` | observed | SkyHanni UtilsPatterns.kt · `a SHINY MYTHIC DUNGEON CHESTPLATE a`, `COMMON COMBAT SHARD (ID C9)` |
 | `item.pet_level` | observed | SkyHanni PetStoragePatterns.kt · `[Lvl 200] [122✦] Golden Dragon` |
+| `item.lore.stat` | observed | Skyblocker ItemUtilsTest.java · `Strength: +517 (+30) [+5] (+220) (+32) (+3,194.1)` |
+| `item.lore.gear_score` | observed | Skyblocker ItemUtilsTest.java · `Gear Score: 1561 (5000)` |
+| `item.lore.gem_slots` | observed | Skyblocker ItemUtilsTest.java · `[❁] [❁]` |
+| `item.lore.ability` | observed | Skyblocker ItemAbility.java · `Ability: Wither Impact  RIGHT CLICK` |
+| `item.lore.set_bonus` | observed | Skyblocker ItemUtilsTest.java · `Full Set Bonus: Witherborn (0/4)` |
+| `item.lore.mana_cost` | observed | Skyblocker ItemAbility.java · `Mana Cost: 150` |
+| `item.lore.cooldown` | observed | Skyblocker ItemAbility.java · `Cooldown: 120s` |
+| `item.lore.fuel` | observed | Skyblocker ItemUtils.java · `Fuel: 5,395/10k` |
+| `item.lore.pet_progress` | observed | SkyHanni PetStoragePatterns.kt · `Progress to Level 52: 29.7%` |
+| `item.lore.pet_max` | observed | SkyHanni PetStoragePatterns.kt · `MAX LEVEL` |
+| `item.lore.pet_xp` | observed | SkyHanni PetStoragePatterns.kt · `2,877.5/9.7k` |
+| `item.lore.separator` | observed | Skyblocker ItemUtilsTest.java · `-----------------` |
+| `item.name_stars` | observed | Skyblocker ItemUtilsTest.java · `Withered Dark Claymore ✪✪✪✪✪➎` |
 | `mob.keeper` | observed | Skyblocker MetalDetector.java · `Keeper of Lapis` |
 | `sidebar.plain_title` | observed | SBO World.kt · `SKYBLOCK` |
 | `tab.pet.header` | observed | SkyHanni TabWidget.kt · `Pet` |

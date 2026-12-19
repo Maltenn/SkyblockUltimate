@@ -166,8 +166,7 @@ public final class AuctionUndercut implements Feature {
         }
         if (item.stars() > 0 || item.hotPotatoBooks() > 0 || item.recombobulated() || item.artOfWar()
                 || !item.enchantments().isEmpty() || !item.gems().isEmpty()) {
-            var stars = EssenceCosts.invested(item, upgrades, prices);
-            var estimate = ItemValue.estimate(item, prices, stars);
+            var estimate = ItemValue.estimate(item, prices, upgrades);
             if (estimate.isPresent() && estimate.getAsDouble() * item.count() > q.lowest()) {
                 rows.add(Ui.row("Est. value", Format.coins(estimate.getAsDouble() * item.count())));
             }

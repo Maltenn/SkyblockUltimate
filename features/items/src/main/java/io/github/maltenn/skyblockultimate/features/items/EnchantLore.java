@@ -35,7 +35,7 @@ public final class EnchantLore implements Feature {
     private record Result(Optional<LoreEdit> edit, String ultimate, long max, long below, OptionalDouble cost) {
         List<TooltipLine> footer() {
             if (below == 0) return List.of();
-            String amount = cost.isPresent() ? Format.coins(cost.getAsDouble()) : "?";
+            String amount = cost.isPresent() ? Format.coins(cost.getAsDouble()) : "no price";
             return List.of(new TooltipLine("To max: " + below + (below == 1 ? " enchant" : " enchants")
                     + " · " + amount, TooltipLine.GRAY));
         }

@@ -33,7 +33,7 @@ public final class UpgradeAudit implements Feature {
         if (missing.isEmpty()) {
             return List.of();
         }
-        return List.of(new TooltipLine("Missing: " + String.join(", ", missing), TooltipLine.RED));
+        return List.of(new TooltipLine("Missing: " + String.join(", ", missing), TooltipLine.RED).asDetail());
     }
 
     static List<String> missing(SkyblockItem item) {

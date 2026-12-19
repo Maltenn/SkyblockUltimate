@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.TreeMap;
 
 final class EnchantValue {
     private static final Set<String> STACKING = Set.of("ABSORB", "CHAMPION", "COMPACT", "CULTIVATING",
@@ -16,26 +17,32 @@ final class EnchantValue {
     record Priced(double coins, List<Part> parts, int unpriced) {}
 
     static Priced coins(SkyblockItem item, Prices prices) {
+        var weights = ValueWeights.load();
         List<Part> books = new ArrayList<>();
         double total = 0;
         int missing = 0;
-        for (var entry : item.enchantments().entrySet()) {
+        for (var entry : new TreeMap<>(item.enchantments()).entrySet()) {
             String id = entry.getKey().strip().toUpperCase(Locale.ROOT);
             if (id.isEmpty() || id.equals("EFFICIENCY") || entry.getValue() <= 0) continue;
+            int free = weights.freeLevel(item.id(), id);
+            if (entry.getValue() <= free) continue;
             int level = STACKING.contains(id) ? 1 : entry.getValue();
             String prefix = "ENCHANTMENT_" + id + "_";
             int source = level;
-            var price = prices.valueOf(prefix + source);
-            while (price.isEmpty() && level <= 5 && source > 1) {
-                price = prices.valueOf(prefix + --source);
+            var price = PartPrice.of(prefix + source, prices);
+            while (price.coins().isEmpty() && level <= 5 && source > 1) {
+                price = PartPrice.of(prefix + --source, prices);
             }
-            if (price.isEmpty()) {
+            if (price.coins().isEmpty()) {
                 source = level;
                 missing++;
             }
+            int copies = 1 << (level - source);
+            // Combining starts from the level the item is made with, so those copies are not bought.
+            if (free >= source) copies -= 1 << (free - source);
             boolean ultimate = id.startsWith("ULTIMATE_");
             String label = Part.name(id) + " " + Format.roman(source);
-            Part book = new Part(ultimate ? "ultimate" : "ench", label, prefix + source, 1 << (level - source), price);
+            Part book = new Part(ultimate ? "ultimate" : "ench", label, prefix + source, copies, price);
             books.add(book);
             total += book.coins();
         }

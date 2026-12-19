@@ -7,7 +7,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.OptionalDouble;
 
 /** Reads only installed upgrades. A missing catalog name is still a part, with no quote. */
 final class UpgradeParts {
@@ -40,8 +39,9 @@ final class UpgradeParts {
                 parts.add(part("reforge", Part.name(mod) + " (" + stone + ")",
                         ReforgeStones.stoneId(mod, prices).orElse(""), 1, prices))));
         int level = item.enchantments().getOrDefault("efficiency", 0);
-        if (level > 5 && (item.type().endsWith("PICKAXE") || item.type().endsWith("DRILL"))) {
-            parts.add(part("mods", "Silex", prices.idForName("Silex").orElse(""), Math.min(5, level - 5), prices));
+        int built = Math.max(5, ValueWeights.load().freeLevel(item.id(), "efficiency"));
+        if (level > built && (item.type().endsWith("PICKAXE") || item.type().endsWith("DRILL"))) {
+            parts.add(part("mods", "Silex", prices.idForName("Silex").orElse(""), Math.min(5, level - built), prices));
         }
         if (!item.attributes().isEmpty()) {
             for (var row : UpgradeTable.load().rows()) {
@@ -53,7 +53,7 @@ final class UpgradeParts {
     }
 
     private static Part part(String group, String label, String id, int count, Prices prices) {
-        return new Part(group, label, id, count, id.isEmpty() ? OptionalDouble.empty() : prices.valueOf(id));
+        return new Part(group, label, id, count, PartPrice.of(id, prices));
     }
 
     private static void read(UpgradeTable.Row row, Object value, Prices prices, List<Part> parts) {

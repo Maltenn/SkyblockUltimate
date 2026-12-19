@@ -169,7 +169,7 @@ public final class AuctionCompare implements Feature {
             var stars = EssenceCosts.invested(item, costs, prices);
             unknown = stars.unknown() || item.stars() > 0
                     && (costs == null || EssenceCosts.levels(item, costs).size() < item.stars());
-            estimate = ItemValue.estimate(item, prices, stars);
+            estimate = ItemValue.estimate(item, prices, costs);
         }
         var options = new FairPrice.Options(settings.get(CHEAP_PERCENT), settings.get(OVER_PERCENT),
                 settings.get(UPGRADES), unknown, settings.get(MAX_AGE_HOURS), own);

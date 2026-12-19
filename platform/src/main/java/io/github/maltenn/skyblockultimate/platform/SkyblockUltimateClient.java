@@ -372,7 +372,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 io, Clock.systemUTC(), kernel.events()::post);
         kernel.services().register(Election.class, election);
         itemHooks = new ItemHooks(services.tooltips(), services.slotOverlays(), hud, kernel.settings(),
-                kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock());
+                kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock(),
+                session.patterns()::compiled);
         itemHooks.register();
         services.setInventory(match -> {
             var player = Minecraft.getInstance().player;

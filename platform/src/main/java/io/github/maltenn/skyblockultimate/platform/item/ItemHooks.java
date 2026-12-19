@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemBar;
+import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotBackground;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
@@ -10,17 +11,25 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TextEffects;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+import java.util.regex.Pattern;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -49,6 +58,7 @@ public final class ItemHooks {
     private final SlotOverlayRegistry overlays;
     private final SkyblockState state;
     private final BooleanSupplier onSkyblock;
+    private final Function<TextPattern, Pattern> patterns;
     private boolean tooltipFailed;
     private boolean loreMissing;
     private boolean overlayFailed;
@@ -92,7 +102,8 @@ public final class ItemHooks {
     }
 
     public ItemHooks(TooltipRegistry tooltips, SlotOverlayRegistry overlays, HudHost hud, Settings settings,
-                     SkyblockState state, BooleanSupplier onSkyblock) {
+                     SkyblockState state, BooleanSupplier onSkyblock, Function<TextPattern, Pattern> patterns) {
+        this.patterns = patterns;
         this.hud = hud;
         // Same lifetime as the Fabric callbacks. Avoid decoding settings per visible slot.
         rarityTint = settings.get(Appearance.RARITY_TINT);
@@ -109,6 +120,9 @@ public final class ItemHooks {
         installed = this;
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> addTooltip(stack, lines));
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            // A tooltip taller than the screen scrolls with the wheel; otherwise the screen gets it.
+            ScreenMouseEvents.allowMouseScroll(screen).register(
+                    (on, x, y, horizontal, vertical) -> !TooltipStyle.wheel(vertical));
             if (screen instanceof AbstractContainerScreen<?>) {
                 ScreenEvents.afterExtract(screen).register(this::drawSlots);
             }
@@ -218,8 +232,9 @@ public final class ItemHooks {
                         LoreSplice.apply(lines, start, edits, originals::get, line -> {
                             var result = Component.empty();
                             for (var span : line.spans()) {
-                                result.append(Component.literal(span.text()).withStyle(style ->
-                                        style.withColor(span.rgb()).withBold(span.bold()).withItalic(false)));
+                                result.append(Component.literal(span.text()).withStyle(style -> style
+                                        .withColor(span.rgb()).withBold(span.bold()).withItalic(false)
+                                        .withInsertion(TextEffects.mark(span.role()))));
                             }
                             return result;
                         });
@@ -229,12 +244,27 @@ public final class ItemHooks {
                     }
                 }
             }
-            List<TooltipLine> extra = item.isPresent() ? tooltips.lines(item.get(), shift)
-                    : tooltips.iconLines(ItemBridge.plain(stack).lore(), shift);
-            for (TooltipLine line : extra) {
-                // Marked, so our tooltip draws them in its footer tray (design-language.md 9.6).
-                lines.add(Component.literal(line.text()).withStyle(style -> style.withColor(line.rgb())
-                        .withInsertion(io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle.TRAY)));
+            if (!VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)) {
+                // The game's own tooltip (Classic): everything as plain lines.
+                for (TooltipLine line : item.isPresent() ? tooltips.lines(item.get(), shift)
+                        : tooltips.iconLines(ItemBridge.plain(stack).lore(), shift)) {
+                    lines.add(line(line, null));
+                }
+                return;
+            }
+            PriceCard price = item.flatMap(tooltips::priceCard).orElse(null);
+            TooltipStyle.describe(stack, item.orElse(null), price, shift, patterns);
+            for (TooltipLine line : item.isPresent() ? tooltips.linesBesideCard(item.get(), shift)
+                    : tooltips.iconLines(ItemBridge.plain(stack).lore(), shift)) {
+                if (shift || !line.detail()) {
+                    // Marked, so the card groups them above the price (design-language.md 9.6).
+                    lines.add(line(line, TooltipStyle.TRAY));
+                }
+            }
+            if (price != null) {
+                // Read only if something else draws this tooltip.
+                lines.add(line(new TooltipLine(price.label() + ": " + String.format(Locale.ROOT, "%,.0f", price.coins()),
+                        TooltipLine.GOLD), TooltipStyle.PRICE));
             }
         } catch (RuntimeException | LinkageError e) {
             if (!tooltipFailed) {
@@ -242,6 +272,10 @@ public final class ItemHooks {
                 LOG.error("Skyblock Ultimate could not add tooltip lines", e);
             }
         }
+    }
+
+    private static Component line(TooltipLine line, String mark) {
+        return Component.literal(line.text()).withStyle(style -> style.withColor(line.rgb()).withInsertion(mark));
     }
 
     private void drawSlots(Screen screen, GuiGraphicsExtractor graphics) {
@@ -253,6 +287,9 @@ public final class ItemHooks {
             Font font = Minecraft.getInstance().font;
             var player = Minecraft.getInstance().player;
             for (SlotWidget widget : SlotWidgets.of(screen)) {
+                if (TooltipStyle.covers(widget.getX(), widget.getY(), 18, 18)) {
+                    continue; // these are drawn after the tooltip and would show through it
+                }
                 ItemStack stack = widget.slot().getItem();
                 if (menu.isPresent() && overlays.hasMenuSlotProviders()
                         && !(widget.slot().container instanceof Inventory)) {

@@ -57,7 +57,7 @@ public final class PetXp implements Feature {
         List<TooltipLine> lines = new ArrayList<>();
         int percent = Math.min(99, (int) (100 * progress.xpInto() / progress.xpForNext()));
         lines.add(new TooltipLine("Level " + level + " → " + (level + 1) + "  " + percent + "%  "
-                + xp(progress.xpInto()) + "/" + xp(progress.xpForNext()) + " XP", TooltipLine.AQUA));
+                + xp(progress.xpInto()) + "/" + xp(progress.xpForNext()) + " XP", TooltipLine.AQUA).asDetail());
         double remaining = progress.xpForNext() - progress.xpInto();
         String next = "To next: " + xp(remaining) + " XP";
         long rate = values.get(RATE).orElse(0L);

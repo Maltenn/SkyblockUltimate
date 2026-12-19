@@ -169,4 +169,12 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuCards')) {
         vmArg '-Dsbu.gametest.cards=true'
     }
+    // `-PsbuTooltips`: only the item tooltips, in every look and at GUI scales 2, 3 and 4 (round 8).
+    // `-PsbuHeads=<file>`: head textures for their fixtures (Hypixel's skins are not in the repository).
+    if (project.hasProperty('sbuTooltips')) {
+        vmArg '-Dsbu.gametest.tooltips=true'
+    }
+    if (project.hasProperty('sbuHeads')) {
+        vmArg "-Dsbu.gametest.heads=${project.property('sbuHeads')}"
+    }
 }
