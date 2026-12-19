@@ -21,21 +21,27 @@ Each facet should share an edge with the next so the whole island reads as one s
 
 ## 3. Direction: A “Island Block” (chosen)
 
-Marc picked this direction on 2026-12-19. Draw an isometric block with a lit top face and a stepped
-stone underside: the moment a block becomes an island. The steps are what make it ours. A straight
-taper reads as a gem or a map pin.
+Marc picked this direction on 2026-12-19, and the same day sent back the first version, three stacked
+slabs: it looked like a hopper. **It has to read as a floating island at first glance.** What does that:
 
-Start from the refined placeholder, [r8-logo](mocks/r8-logo.html) ([mark.svg](logo/mark.svg),
-[mark-mono.svg](logo/mark-mono.svg)):
+- A wide, uneven patch of ground, much wider than the rock is deep.
+- A grass edge in its own colour, so ground and rock are clearly two things.
+- Rock that breaks into uneven steps and ends in a point. Even steps look like a machine part.
+- One sign of life on top. A single blocky tree does more than any other detail.
 
-- Three slabs on one 2:1 grid, 24, 16 and 8 units wide, around one centre line.
-- Three flat colours: top `#d6d2ff`, left `#7c74ff`, right `#3b3499`.
-- In one ink, a gap of one unit separates the three faces, so the cube still reads.
-- The 16 px version is placed by hand. Its steps survive in solid black.
+Start from the placeholder, [r9-logo](mocks/r9-logo.html) ([mark.svg](logo/mark.svg),
+[mark-mono.svg](logo/mark-mono.svg), [mark-16.svg](logo/mark-16.svg)), drawn by
+[build.mjs](logo/build.mjs). The sheet also shows it with a waterfall, with loose blocks, all in indigo
+and without the tree; Marc and Lucas have not picked between those yet.
 
-It is a placeholder, not the answer. Keep the idea, the steps and the 16 px test. The proportions,
-the number of steps, the tip and any small sign of life on top are yours to question. Bring
-variations of this one direction.
+- Built from blocks on one 2:1 grid, lit from the top left.
+- Two colour families, each in three flat steps: grass and leaves `#7ff0cf` `#3fc6a6` `#23907f`,
+  rock `#7c74ff` `#6a62ee` `#3b3499`. No texture: flat colour keeps it away from the grass block.
+- In one ink, an open grass edge lifts the ground off the rock and an open rim frees the tree.
+- The 16 px version is placed by hand and drops the small steps.
+
+It is a placeholder, not the answer. Keep the idea, the island read and the 16 px test. The
+proportions, the tree and the details are yours to question. Bring variations of this one direction.
 
 ### Considered
 
@@ -67,7 +73,7 @@ an upload button. Keep enough of the block around it to recognise the island.
 - Start in solid black at 16 px. Keep one connected silhouette. Leave essential cutouts open.
 - Use the 2:1 isometric grid Minecraft players recognise. Run two pixels across for every pixel
   up or down on receding edges. Keep uprights vertical.
-- Use at most three value steps. Light the top, give one side a middle value and put the other in shade.
+- Use at most three value steps per colour. Light the top, give one side a middle value and put the other in shade.
 - Find the optical centre by eye. A long tip puts most of the weight high. Lower the mark slightly
   if it looks top-heavy beside the type or inside a circle.
 - **Horizontal lockup** — Place the mark left of the two lines of type. Align its visual centre
@@ -80,7 +86,8 @@ an upload button. Keep enough of the block around it to recognise the island.
 
 Use the [indigo palette](design-language.md). The flat accent is `#7c74ff`. The ramp runs
 from blue `#5b8cff` to violet `#a66bff`. Use `#edeeff` for type on the `#0a0b1e` background.
-Treat these as a palette to choose from. Limit the logo itself to three colours.
+Treat these as a palette to choose from. Add one green-teal for the grass and leaves. Limit the logo itself to those two colour
+families plus white.
 
 Keep the small mark flat. At title size, reserve the ramp for a brief reflection across the top.
 Supply a one-colour mark that works in any ink. Show white on indigo and indigo on white.
@@ -137,7 +144,7 @@ Hold the finished mark. With reduced motion, show that still immediately.
 - Hypixel's name, logo or brand colours in the mark.
 - Mojang or Minecraft logos, the grass block texture or the Minecraft pixel font for the main wordmark.
 - Other mods' logos or close lookalikes, including SkyHanni, Skyblocker and SBO.
-- Mascots, swords, crowns, hairline strokes or more than three colours.
+- Mascots, swords, crowns, hairline strokes or more than two colour families.
 - Generic gradients and glow that give the work an AI-generated look.
 
 ## 11. Brand and rights
