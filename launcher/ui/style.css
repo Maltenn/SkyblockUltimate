@@ -42,7 +42,7 @@ b { font-weight: 600; color: var(--ink); }
 .well { --hi: #070818; --lo: #2b3060; background: #0b0c20; box-shadow: inset 1rem 1rem var(--hi), inset -1rem -1rem var(--lo); border: 0; }
 :focus-visible { outline: 1rem solid #def5ff; outline-offset: 2rem; }
 
-/* Header: the mark, the word mark and the account. */
+/* Header: the mark and the word mark. */
 header { display: flex; justify-content: space-between; align-items: center; padding: 10rem 16rem 4rem; }
 .brand { display: flex; align-items: center; gap: 7rem; }
 .mark { height: 24rem; image-rendering: auto; }
@@ -50,51 +50,67 @@ header { display: flex; justify-content: space-between; align-items: center; pad
 .w1 { font-size: 10rem; font-weight: 700; color: var(--ink); letter-spacing: .02em; }
 .w2 { font-size: 5rem; font-weight: 600; color: var(--accent-text); letter-spacing: .62em; margin-top: 2rem; }
 .tag { margin-left: 4rem; padding: 1rem 4rem; font-size: 5rem; color: var(--accent-text); background: #1c1f42; box-shadow: 0 0 0 1rem var(--key); }
-.account { min-height: 24rem; padding: 0 9rem 0 4rem; gap: 6rem; }
-.head { display: grid; width: 16rem; height: 16rem; background: #0b0c20; box-shadow: 0 0 0 1rem var(--key), inset 0 0 0 1rem #2b3060; }
-.head canvas { width: 100%; height: 100%; image-rendering: pixelated; }
-.who { display: flex; flex-direction: column; line-height: 1.15; }
-.who b { font-size: 7rem; }
-.sub { font-size: 5rem; color: var(--muted); }
-.account.on .sub { color: var(--teal); }
 
-/* Main: the play column and the mods panel. */
-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 196rem; gap: 14rem; padding: 6rem 16rem 6rem; }
-.hero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7rem; min-width: 0; }
-.island { height: 92rem; image-rendering: auto; filter: drop-shadow(0 10rem 12rem #05061a99); animation: float 5s ease-in-out infinite; }
-@keyframes float { 50% { translate: 0 -4rem; } }
-.game { color: var(--muted); font-size: 6rem; margin-bottom: 4rem; }
-.targets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6rem; width: 100%; max-width: 300rem; }
-.target { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-height: 27rem; padding: 0 8rem; overflow: hidden; }
-.target b { font-size: 6.5rem; }
-.target[aria-checked="true"] { --hi: #b5b0ff; --lo: #4138ad; --bg: linear-gradient(#3f3a9a, #36318a 45%, #2c2877); }
-.target[aria-checked="true"]::after { content: ""; position: absolute; right: 5rem; top: 5rem; width: 3rem; height: 3rem; background: var(--teal-hi); box-shadow: 0 0 0 1rem var(--key); }
-.path { font-size: 5rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.target[aria-checked="true"] .path { color: var(--accent-text); }
-.go { display: flex; gap: 6rem; width: 100%; max-width: 300rem; margin-top: 4rem; }
-.hero-bt { flex: 1; justify-content: center; min-height: 34rem; font-size: 11rem; font-weight: 700; letter-spacing: .08em; color: #fff;
-  --tex: var(--tex2); --hi: #b5b0ff; --lo: #4138ad; --bg: linear-gradient(#8f88ff, #7a72fb 45%, #675ee9); text-shadow: 0 .67rem 0 #2d2686; }
-.hero-bt:hover:not(:disabled) { --hi: #d6d3ff; --lo: #4138ad; --bg: linear-gradient(#a29cff, #8b84ff 45%, #766df6); }
-.hero-bt.stop { --hi: #ffb3c0; --lo: #8a2840; --bg: linear-gradient(#e0607a, #cf4d68 45%, #b83e58); text-shadow: 0 .67rem 0 #6e1d31; }
-.square { min-height: 34rem; width: 34rem; justify-content: center; padding: 0; }
-.ic { display: block; width: 10rem; height: 10rem; background: var(--ic) center / 100% 100% no-repeat; image-rendering: pixelated; }
+/* The centre, laid out like the mod's pause menu (layout D): buttons left, the player's card right. */
+main { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 16rem; overflow: auto; }
+.stage { display: grid; grid-template-columns: 192rem 168rem; gap: 18rem; align-items: start; margin-top: -8rem; }
+.menu { display: flex; flex-direction: column; gap: 6rem; }
+.crumb { display: flex; align-items: center; gap: 5rem; margin-bottom: 4rem; font-size: 7.5rem; white-space: nowrap; }
+.crumb .rule { flex: 1; height: 1rem; background: #ffffff1c; }
+.crumb .ic { width: 3rem; height: 5rem; }
+.ic { display: block; flex: none; width: var(--w, 9rem); height: var(--h, 9rem); background: var(--ic) center / 100% 100% no-repeat; image-rendering: pixelated; }
+.menu .bt { min-height: 25rem; font-size: 8.5rem; }
+.menu .bt.hero { min-height: 28rem; font-size: 9.5rem; font-weight: 600; }
+.bt.hero { --tex: var(--tex2); --hi: #b5b0ff; --lo: #4138ad; --bg: linear-gradient(#8f88ff, #7a72fb 45%, #675ee9); color: #fff; text-shadow: 0 .67rem 0 #2d2686; }
+.bt.hero:hover:not(:disabled) { --hi: #d6d3ff; --lo: #4138ad; --bg: linear-gradient(#a29cff, #8b84ff 45%, #766df6); }
+.bt.hero.stop { --hi: #ffb3c0; --lo: #8a2840; --bg: linear-gradient(#e0607a, #cf4d68 45%, #b83e58); text-shadow: 0 .67rem 0 #6e1d31; }
+.bt.hero > span:first-of-type { flex: 1; }
+.key { padding: 1rem 4rem; font-size: 5.5rem; font-weight: 600; color: #fff; background: #ffffff2a; }
+.grow { flex: 1; }
+.squares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6rem; margin-top: 1rem; }
+.square { justify-content: center; padding: 0; min-height: 25rem; }
+.square.small { min-height: 15rem; width: 15rem; }
 
 /* Progress: ten blocks, as the mod counts SkyBlock XP. */
-.blocks { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2rem; width: 100%; max-width: 300rem; height: 6rem; padding: 1rem; background: #0b0c20; box-shadow: 0 0 0 1rem var(--key); }
+.blocks { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2rem; height: 6rem; padding: 1rem; margin-top: 4rem; background: #0b0c20; box-shadow: 0 0 0 1rem var(--key); }
 .blocks i { background: #1c1f40; transition: background .2s var(--ease); }
 .blocks i.on { background: linear-gradient(var(--teal-hi), var(--teal) 50%, #23907f); }
 .blocks i.part { background: linear-gradient(#5d9e93, #2f7f72); animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
-#result { min-height: 10rem; max-width: 300rem; text-align: center; color: var(--muted); font-size: 6rem; line-height: 9rem; white-space: pre-line; }
+#result { min-height: 9rem; margin-top: 2rem; text-align: center; color: var(--muted); font-size: 6rem; line-height: 9rem; white-space: pre-line; }
 #result.good { color: var(--soft); }
 #result.bad { color: var(--danger); }
 
-/* Mods panel. */
-.panel { display: flex; flex-direction: column; gap: 6rem; padding: 10rem 10rem 8rem; min-height: 0; align-self: stretch; }
-.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6rem; }
+/* The player's card. */
+.card { padding: 12rem 12rem 10rem; display: flex; flex-direction: column; gap: 8rem; }
+.who { display: flex; align-items: center; gap: 8rem; }
+.head { flex: none; display: grid; width: 26rem; height: 26rem; padding: 1rem; background: #0b0c20; box-shadow: 0 0 0 1rem var(--key), inset 1rem 1rem #070818, inset -1rem -1rem #2b3060; }
+.head canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+.names { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.names b { font-size: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.names span { font-size: 6rem; color: var(--muted); }
+.card.on .names span { color: var(--teal); }
+#signed-in, #signed-out { display: flex; flex-direction: column; gap: 7rem; }
+.rule-h { height: 1rem; background: #ffffff14; margin: 1rem 0; }
+.row { display: flex; align-items: center; gap: 6rem; font-size: 7.5rem; }
+.row b { font-size: 8.5rem; }
+.row .ic { --ic-c: var(--muted); }
+.link { display: flex; align-items: center; gap: 5rem; align-self: flex-start; color: var(--soft); font-size: 7rem; padding: 1rem 0; }
+.link:hover { color: var(--ink); }
+.link .ic { width: 8rem; height: 7rem; }
+.hint { font-size: 6.5rem; line-height: 9rem; }
+.bt.wide { min-height: 22rem; font-size: 8rem; }
+
+/* The mods sheet. */
+.sheet { width: 230rem; max-height: 80vh; padding: 10rem 10rem 8rem; flex-direction: column; gap: 6rem; color: var(--soft); border: 0; }
+.sheet[open] { display: flex; animation: rise .22s var(--ease); }
+@keyframes rise { from { opacity: 0; translate: 0 6rem; } }
+.panel-head { display: flex; align-items: center; gap: 6rem; }
+.panel-head h2 { flex: 1; }
+.panel-head form { display: contents; }
 h2 { font-size: 8rem; font-weight: 600; color: var(--accent-text); }
 .panel-head .muted { font-size: 5rem; }
-.files { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 3rem; overflow: auto; min-height: 0; }
+.files { list-style: none; padding: 1rem 2rem 2rem 1rem; display: flex; flex-direction: column; gap: 3rem; overflow: auto; min-height: 0; }
 .files li { display: flex; justify-content: space-between; align-items: center; gap: 6rem; min-height: 17rem; padding: 0 5rem; transition: background .15s var(--ease); }
 .files li:hover { background: #ffffff0a; }
 .files .name { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
@@ -103,10 +119,8 @@ h2 { font-size: 8rem; font-weight: 600; color: var(--accent-text); }
 .files .kind { font-size: 4.5rem; color: var(--muted); padding: 1rem 3rem; background: #0b0c20; box-shadow: 0 0 0 1rem var(--key); }
 .files .group { padding: 4rem 5rem 0; min-height: 0; font-size: 4.5rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .files .group:hover { background: none; }
-.files:has(.empty) { flex: 1; }
-.files li.empty { flex: 1; flex-direction: column; justify-content: center; text-align: center; gap: 2rem; color: var(--muted); font-size: 6rem; padding: 10rem; }
+.files li.empty { flex-direction: column; justify-content: center; text-align: center; gap: 2rem; color: var(--muted); font-size: 6rem; padding: 24rem 10rem; }
 .files li.empty:hover { background: none; }
-.empty b { font-size: 7rem; }
 
 /* Blocky switch: a dark well with a lit block that slides. */
 .switch { appearance: none; flex: none; position: relative; width: 20rem; height: 10rem; cursor: pointer; background: #0b0c20; border: 0;
@@ -126,5 +140,5 @@ dialog input { width: 100%; margin-top: 8rem; padding: 6rem 7rem; color: var(--i
 menu { display: flex; justify-content: flex-end; gap: 6rem; padding: 0; margin-top: 10rem; }
 menu .bt { min-height: 18rem; }
 
-@media (max-width: 900px) { main { grid-template-columns: 1fr; overflow: auto; } .panel { min-height: 140rem; } }
+@media (max-width: 760px) { .stage { grid-template-columns: 192rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }

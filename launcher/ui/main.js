@@ -60,9 +60,28 @@ function world() {
     R(x + 6, y + 20, 4, 24, "#4a3424"); R(x - 4, y, 24, 24, "#2f6a32"); R(x, y - 6, 16, 8, "#3c8040");
   }
 }
+const ICONS = {
+  play: ["##.......", "####.....", "######...", "########.", "########+", "######++.", "####++...", "##++....."],
+  options: ["..##.....", "##++#####", "..##.....", ".........", ".....##..", "#####++##", ".....##.."],
+  right: ["#..", "##.", ".##", "##.", "#.."],
+  log: ["#########", "#.......#", "#.#####.#", "#.......#", "#.####..#", "#.......#", "#.###...#", "#.......#", "#########"],
+  folder: ["####.....", "#++######", "#+......#", "#+......#", "#+......#", "#+......#", "#########"],
+  code: ["..#...#..", ".#.....#.", "#...#...#", "#..#....#", ".#.#...#.", "..#...#.."],
+  clock: ["..#####..", ".#..#..#.", "#...#...#", "#...#...#", "#...###.#", "#.......#", "#.......#", ".#.....#.", "..#####.."],
+  cube: ["....##....", "..######..", "##########", "++######::", "++++##::::", "+++++:::::", "+++++:::::", "+++++:::::", "..+++:::..", "....+:...."],
+  exit: ["#####....", "#......#.", "#......##", "#..######", "#..######", "#......##", "#......#.", "#####...."],
+  close: ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#"],
+};
+const rgba = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, "0");
 function icons() {
-  const log = art(["#########", "#.......#", "#.#####.#", "#.......#", "#.####..#", "#.......#", "#.###...#", "#.......#", "#########"], { "#": "#c9ccf2" });
-  document.querySelector(".ic-log").style.setProperty("--ic", `url(${log.toDataURL()})`);
+  for (const el of document.querySelectorAll("[data-icon]")) {
+    const rows = ICONS[el.dataset.icon];
+    const colour = el.closest(".hero") ? "#ffffff" : el.closest(".row,.crumb") ? "#9196c8" : el.closest(".link") ? "#ff7a92" : "#c9ccf2";
+    const c = art(rows, { "#": colour, "+": rgba(colour, 0.55), ":": rgba(colour, 0.28) });
+    el.style.setProperty("--ic", `url(${c.toDataURL()})`);
+    el.style.setProperty("--w", `${c.width}rem`);
+    el.style.setProperty("--h", `${c.height}rem`);
+  }
 }
 
 /* ---- the player head: face plus hat layer from the skin, or our own face ---- */
@@ -92,6 +111,25 @@ async function updateHead() {
   img.src = url;
 }
 
+/* ---- play time, kept on this PC by local day ---- */
+const today = () => new Date().toLocaleDateString("en-CA");
+function playTime() {
+  try { return JSON.parse(localStorage.getItem("playTime")) || {}; } catch { return {}; }
+}
+function addPlayTime(ms) {
+  const t = playTime();
+  t.days = t.days || {};
+  t.days[today()] = (t.days[today()] || 0) + ms;
+  for (const d of Object.keys(t.days).sort().slice(0, -30)) delete t.days[d];
+  t.total = (t.total || 0) + ms;
+  localStorage.setItem("playTime", JSON.stringify(t));
+}
+const duration = (ms) => {
+  const m = Math.floor(ms / 60000);
+  return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`;
+};
+let startedAt = 0;
+
 /* ---- state ---- */
 function show(text, tone = "") {
   const el = $("result");
@@ -107,33 +145,32 @@ function progress(done, total) {
 
 async function refresh() {
   state = await invoke("overview");
+  // The client is the only way to play now that Microsoft sign-in is approved.
+  if (state.ownAvailable && state.settings.target !== "own") {
+    await invoke("set_target", { target: "own" });
+    state = await invoke("overview");
+  }
   $("version").textContent = `v${state.version}`;
   $("dev").hidden = !state.devBuild;
-  for (const el of document.querySelectorAll("[data-path]")) {
-    const found = state.detected[el.dataset.path];
-    el.textContent = found ? "Found" : "Not found";
-    el.title = found || "";
-    el.closest(".target").disabled = !found;
-  }
-  const own = document.querySelector('[data-target="own"]');
-  own.disabled = !state.ownAvailable;
-  $("own-path").textContent = state.ownAvailable ? "Built in" : "Soon";
-  for (const el of document.querySelectorAll(".target")) {
-    el.setAttribute("aria-checked", String(el.dataset.target === state.settings.target));
-  }
-  const playing = state.settings.target === "own";
-  $("install-label").textContent = running ? "STOP" : playing ? "PLAY" : "INSTALL";
-  $("install").classList.toggle("stop", running);
-  $("log").hidden = !playing;
+  const label = running ? "Stop" : !state.account ? "Sign in to play" : state.installed ? "Play" : "Install";
+  $("play-label").textContent = label;
+  $("play-key").hidden = !(state.account && !state.installed && !running);
+  $("play-key").textContent = "First run";
+  $("play").classList.toggle("stop", running);
+  $("play").disabled = !state.ownAvailable;
   const approved = state.microsoft.status === "ready";
-  const chip = $("account");
-  chip.classList.toggle("on", !!state.account);
-  $("account-name").textContent = state.account ? state.account.name : approved ? "Sign in" : state.devBuild ? "Offline account" : "Sign-in soon";
+  const card = document.querySelector(".card");
+  card.classList.toggle("on", !!state.account);
+  $("account-name").textContent = state.account ? state.account.name : "Not signed in";
   $("account-sub").textContent = state.account
-    ? state.account.kind === "offline" ? "Offline" : "Signed in"
-    : approved ? "Microsoft" : "";
-  chip.title = state.account ? "Sign out" : "";
-  chip.disabled = !state.account && !approved && !state.devBuild;
+    ? state.account.kind === "offline" ? "Offline account" : "Microsoft account"
+    : approved ? "Microsoft account" : "Sign-in soon";
+  $("signed-in").hidden = !state.account;
+  $("signed-out").hidden = !!state.account;
+  $("sign-in").disabled = !approved && !state.devBuild;
+  const t = playTime();
+  $("today").textContent = duration((t.days || {})[today()] || 0);
+  $("total").textContent = duration(t.total || 0);
   await updateHead();
 }
 
@@ -154,6 +191,7 @@ function fileRow(f) {
     right.className = "switch";
     right.checked = f.enabled;
     right.setAttribute("aria-label", prettyName(f.id));
+    right.dataset.id = f.id;
     right.addEventListener("change", () => invoke("set_choice", { id: f.id, enabled: right.checked }));
   } else {
     right = document.createElement("span");
@@ -169,7 +207,9 @@ async function loadContent() {
   try {
     const m = await invoke("load_manifest");
     $("content-hint").textContent = `Minecraft ${m.minecraft}`;
-    $("game").textContent = `Minecraft ${m.minecraft} · Fabric ${m.fabricLoader}`;
+    $("game-mc").textContent = `Minecraft ${m.minecraft}`;
+    $("game-loader").textContent = `Fabric ${m.fabricLoader}`;
+    $("mods-count").textContent = `${m.files.filter((f) => !f.optional || f.enabled).length} on`;
     list.replaceChildren();
     for (const kind of ["mod", "module", "dependency", "performance"]) {
       const files = m.files.filter((f) => f.kind === kind);
@@ -179,8 +219,12 @@ async function loadContent() {
       head.textContent = groupLabel[kind];
       list.append(head, ...files.map(fileRow));
     }
+    for (const sw of list.querySelectorAll(".switch")) {
+      sw.addEventListener("change", () => { $("mods-count").textContent = `${m.files.filter((f) => !f.optional || (f.id === sw.dataset.id ? sw.checked : f.enabled)).length} on`; m.files.find((f) => f.id === sw.dataset.id).enabled = sw.checked; });
+    }
   } catch (e) {
     $("content-hint").textContent = "";
+    $("mods-count").textContent = "";
     const empty = document.createElement("li");
     empty.className = "empty";
     const t = document.createElement("b");
@@ -194,55 +238,9 @@ async function loadContent() {
 }
 
 /* ---- actions ---- */
-for (const el of document.querySelectorAll(".target")) {
-  el.addEventListener("click", async () => {
-    await invoke("set_target", { target: el.dataset.target });
-    await refresh();
-  });
-}
-
-$("log").addEventListener("click", () => invoke("open_log").catch((e) => show(String(e), "bad")));
-
-$("install").addEventListener("click", async () => {
-  if (running) {
-    await invoke("stop_game").catch((e) => show(String(e), "bad"));
-    return;
-  }
-  const button = $("install");
-  button.disabled = true;
-  progress(0, 0);
-  $("progress").hidden = false;
-  show("Getting ready…");
+async function signIn() {
   try {
-    if (state.settings.target === "own") {
-      await invoke("play");
-      running = true;
-      show("Playing", "good");
-      await refresh();
-      return;
-    }
-    const r = await invoke("install");
-    const lines = [r.nextStep];
-    if (r.downloaded.length) lines.push(`Updated ${r.downloaded.length}`);
-    if (r.conflicts.length) lines.push(`Skipped (file in the way): ${r.conflicts.join(", ")}`);
-    const signIn = r.skipped.filter((s) => s.reason === "needs-sign-in").map((s) => prettyName(s.id));
-    if (signIn.length) lines.push(`Sign in for: ${signIn.join(", ")}`);
-    const plus = r.skipped.filter((s) => s.reason === "needs-supporter").map((s) => prettyName(s.id));
-    if (plus.length) lines.push(`Ultimate+: ${plus.join(", ")}`);
-    show(lines.join("\n"), "good");
-  } catch (e) {
-    show(String(e), "bad");
-  } finally {
-    button.disabled = false;
-    $("progress").hidden = true;
-  }
-});
-
-$("account").addEventListener("click", async () => {
-  try {
-    if (state.account) {
-      await invoke("sign_out");
-    } else if (state.microsoft.status === "ready") {
+    if (state.microsoft.status === "ready") {
       show("Continue in your browser…");
       await invoke("sign_in_microsoft");
       show("");
@@ -254,6 +252,49 @@ $("account").addEventListener("click", async () => {
     show(String(e), "bad");
   }
   await refresh();
+}
+
+$("log").addEventListener("click", () => invoke("open_log").catch((e) => show(String(e), "bad")));
+$("folder").addEventListener("click", () => invoke("open_folder").catch((e) => show(String(e), "bad")));
+$("source").addEventListener("click", () => invoke("open_link", { which: "source" }).catch((e) => show(String(e), "bad")));
+$("mods").addEventListener("click", () => $("mods-dialog").showModal());
+$("sign-in").addEventListener("click", signIn);
+$("sign-out").addEventListener("click", async () => {
+  await invoke("sign_out").catch((e) => show(String(e), "bad"));
+  await refresh();
+});
+
+$("play").addEventListener("click", async () => {
+  if (running) {
+    await invoke("stop_game").catch((e) => show(String(e), "bad"));
+    return;
+  }
+  if (!state.account) return signIn();
+  const button = $("play");
+  const first = !state.installed;
+  button.disabled = true;
+  progress(0, 0);
+  $("progress").hidden = false;
+  show(first ? "Installing…" : "Getting ready…");
+  try {
+    if (first) {
+      const r = await invoke("install");
+      const lines = ["Installed. Press Play."];
+      if (r.conflicts.length) lines.push(`Skipped (file in the way): ${r.conflicts.join(", ")}`);
+      show(lines.join("\n"), "good");
+    } else {
+      await invoke("play");
+      running = true;
+      startedAt = Date.now();
+      show("Playing", "good");
+    }
+  } catch (e) {
+    show(String(e), "bad");
+  } finally {
+    button.disabled = false;
+    $("progress").hidden = true;
+    await refresh();
+  }
 });
 
 $("offline-dialog").addEventListener("close", async () => {
@@ -273,6 +314,8 @@ listen("install-progress", ({ payload }) => {
 
 listen("game-exit", async ({ payload }) => {
   running = false;
+  if (startedAt) addPlayTime(Date.now() - startedAt);
+  startedAt = 0;
   const d = payload.diagnosis;
   if (d) {
     const more = d.suspects.length > 1 ? `\nAlso: ${d.suspects.slice(1, 4).join(", ")}` : "";
