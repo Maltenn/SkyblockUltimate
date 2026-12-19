@@ -123,6 +123,10 @@ public final class DialogueView {
         float pr = Math.min(theme.number(ThemeTokens.RADIUS, 4), 3);
         out.shadow(plateX, plateY, plateW, plateH, pr, 4, 1, Colors.withAlpha(theme.color(ThemeTokens.SHADOW), 0x60));
         Surfaces.signatureFill(out, theme, plateX, plateY, plateW, plateH, pr);
+        if (Surfaces.blocky(theme)) {
+            out.strokeRect(plateX - 1, plateY - 1, plateW + 2, plateH + 2, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+            Surfaces.bevel(out, theme, plateX, plateY, plateW, plateH, false);
+        }
         out.fillRect(plateX + pr, plateY, plateW - 2 * pr, 1, 0, 0x38FFFFFF); // lit top lip
         out.text(name, plateX + 8, plateY + Math.round((plateH - measure.lineHeight(TextStyle.CARD_TITLE)) / 2),
                 TextStyle.CARD_TITLE, theme.color(ThemeTokens.TEXT_ON_ACCENT), TextShadow.NONE);
@@ -180,11 +184,11 @@ public final class DialogueView {
         LIT, PIXEL, VANILLA;
 
         static PortraitStyle of(Theme theme) {
-            if ("lite".equals(theme.id().value())) {
-                // Round 6 squared Lite's corners like vanilla's; it keeps its own pixel portrait.
+            if (Surfaces.pixel(theme)) {
                 return PIXEL;
             }
-            if (theme.number(ThemeTokens.RADIUS, 4) <= 0) {
+            // Square corners say nothing since round 8: Overhaul is blocky and lit.
+            if (!Surfaces.blocky(theme) && theme.number(ThemeTokens.RADIUS, 4) <= 0) {
                 return VANILLA;
             }
             return (theme.color(ThemeTokens.KEY_LIGHT) >>> 24) != 0 ? LIT : PIXEL;
@@ -270,10 +274,10 @@ public final class DialogueView {
         int ahead = Colors.withAlpha(theme.color(ThemeTokens.TEXT_MUTED), 0x80);
         for (int i = 1; i <= count; i++) {
             if (i == current) {
-                Surfaces.signatureFill(out, theme, x, cy - 1.5f, 9, 3, 1.5f);
+                Surfaces.signatureFill(out, theme, x, Math.round(cy - 1.5f), 9, 3, Surfaces.round(theme, 1.5f));
                 x += 9 + 3;
             } else {
-                out.fillRect(x, cy - 1.5f, 3, 3, 1.5f, i < current ? done : ahead);
+                out.fillRect(x, Math.round(cy - 1.5f), 3, 3, Surfaces.round(theme, 1.5f), i < current ? done : ahead);
                 x += 3 + 3;
             }
         }
@@ -284,10 +288,14 @@ public final class DialogueView {
         float w = Math.max(14, measure.width(label, TextStyle.CHIP) + 10);
         float x = right - w;
         float r = Math.min(theme.number(ThemeTokens.RADIUS_SMALL, 3), 3);
-        out.fillRect(x, y + 1, w, 12, r, Colors.withAlpha(0x000000, 0x70)); // the key's depth
-        Surfaces.fill(out, theme, Surfaces.Kind.RAISED, x, y, w, 12, r, theme.color(ThemeTokens.SURFACE_RAISED));
-        out.strokeRect(x, y, w, 12, 1, r, Colors.withAlpha(theme.color(ThemeTokens.TEXT_MUTED), 0x90));
-        out.fillRect(x + r, y + 1, w - 2 * r, 1, 0, 0x22FFFFFF);
+        if (Surfaces.blocky(theme)) {
+            Surfaces.control(out, theme, Surfaces.Kind.RAISED, x, y, w, 14, 2, 0, theme.color(ThemeTokens.SURFACE_RAISED));
+        } else {
+            out.fillRect(x, y + 1, w, 12, r, Colors.withAlpha(0x000000, 0x70)); // the key's depth
+            Surfaces.fill(out, theme, Surfaces.Kind.RAISED, x, y, w, 12, r, theme.color(ThemeTokens.SURFACE_RAISED));
+            out.strokeRect(x, y, w, 12, 1, r, Colors.withAlpha(theme.color(ThemeTokens.TEXT_MUTED), 0x90));
+            out.fillRect(x + r, y + 1, w - 2 * r, 1, 0, 0x22FFFFFF);
+        }
         out.text(label, x + Math.round((w - measure.width(label, TextStyle.CHIP)) / 2),
                 y + Math.round((12 - measure.lineHeight(TextStyle.CHIP)) / 2), TextStyle.CHIP,
                 theme.color(ThemeTokens.TEXT), TextShadow.NONE);

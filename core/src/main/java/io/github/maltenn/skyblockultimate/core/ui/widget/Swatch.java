@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import java.util.Locale;
 import java.util.OptionalInt;
 
@@ -52,7 +53,7 @@ public final class Swatch extends Component {
     public void paint(DrawList out, UiContext ctx) {
         Rect b = bounds();
         float y = b.y() + (b.height() - SIZE) / 2;
-        float r = ctx.theme().number(ThemeTokens.RADIUS_SMALL, 0) + 1;
+        float r = Surfaces.round(ctx.theme(), ctx.theme().number(ThemeTokens.RADIUS_SMALL, 0) + 1);
         if (argb >>> 24 != 0xFF) {
             float h = SIZE / 2;
             out.fillRect(b.x(), y, SIZE, SIZE, r, 0xFFCCCCCC);

@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.core.item.MenuButtonRegistry;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.platform.CommandSend;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
@@ -108,13 +109,27 @@ public final class MenuButtonsHost {
             boolean waiting = button.equals(armed);
             Tone tone = waiting ? Tone.WARNING : button.state() == State.CURRENT ? Tone.ACCENT : Tone.NEUTRAL;
             boolean hover = r.contains(graphics.mouseX(), graphics.mouseY());
-            painter.fillRect(r.x(), r.y(), 20, 20, 4,
-                    theme.color(hover ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE));
-            painter.fillRect(r.x(), r.y(), 20, 20, 4, theme.color(tone.soft()));
-            painter.strokeRect(r.x(), r.y(), 20, 20, 1, 4,
-                    theme.color(tone == Tone.NEUTRAL ? ThemeTokens.BORDER : tone.color()));
+            boolean marked = tone != Tone.NEUTRAL;
+            float top = r.y();
+            if (Surfaces.blocky(theme)) {
+                // A blocky key: the open menu's own one is pressed in, the pointer lifts the others.
+                top = Surfaces.control(painter, theme, Surfaces.Kind.RAISED, r.x(), r.y(), 20, 20, 1,
+                        marked ? 1 : hover ? -1 : 0,
+                        theme.color(hover ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED)) - 0.5f;
+                if (marked) {
+                    painter.fillRect(r.x(), top + 0.5f, 20, 19, 0, theme.color(tone.soft()));
+                }
+            } else {
+                painter.fillRect(r.x(), r.y(), 20, 20, 4,
+                        theme.color(hover ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE));
+                painter.fillRect(r.x(), r.y(), 20, 20, 4, theme.color(tone.soft()));
+            }
+            if (marked || !Surfaces.blocky(theme)) {
+                painter.strokeRect(r.x(), r.y(), 20, 20, 1, Surfaces.round(theme, 4),
+                        theme.color(marked ? tone.color() : ThemeTokens.BORDER));
+            }
             var icon = new Element.ItemIcon(button.icon(), 16);
-            painter.item(icon.itemId(), r.x() + 2, r.y() + 2, icon.size());
+            painter.item(icon.itemId(), r.x() + 2, Math.round(top) + (Surfaces.blocky(theme) ? 1 : 2), icon.size());
             if (hover) graphics.setTooltipForNextFrame(net.minecraft.network.chat.Component.literal(
                     button.label() + (waiting ? " · Click again to warp" : "")), graphics.mouseX(), graphics.mouseY());
         }

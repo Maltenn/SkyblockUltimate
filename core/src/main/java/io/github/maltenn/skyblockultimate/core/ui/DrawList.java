@@ -39,8 +39,25 @@ public final class DrawList implements Painter {
     private int intCount;
     private Object[] objects = new Object[8];
     private int objectCount;
+    private float fade = 1;
+
+    /**
+     * Records everything that follows at {@code opacity} (0 to 1) of its own, until set back: for a
+     * row or panel that arrives or leaves. Returns the value before, to set back.
+     */
+    public float fade(float opacity) {
+        float before = fade;
+        fade = Math.max(0, Math.min(1, opacity));
+        return before;
+    }
+
+    /** A colour at the current {@link #fade}. */
+    private int c(int argb) {
+        return fade >= 1 ? argb : Colors.scaleAlpha(argb, fade);
+    }
 
     public void clear() {
+        fade = 1;
         opCount = 0;
         floatCount = 0;
         intCount = 0;
@@ -65,7 +82,7 @@ public final class DrawList implements Painter {
         op(FILL);
         f(x, y, w, h);
         f(radius);
-        i(argb);
+        i(c(argb));
     }
 
     @Override
@@ -77,17 +94,18 @@ public final class DrawList implements Painter {
         f(x, y, w, h);
         f(lineWidth);
         f(radius);
-        i(argb);
+        i(c(argb));
     }
 
     @Override
     public void text(String text, float x, float y, TextStyle style, int argb, TextShadow shadow) {
-        if (text.isEmpty() || (argb >>> 24) == 0) {
+        // A line too faint to read is left out: the game draws text of a very low alpha as opaque.
+        if (text.isEmpty() || (argb >>> 24) == 0 || fade < 1 && c(argb) >>> 24 < 8) {
             return;
         }
         op(TEXT);
         f(x, y);
-        i(argb);
+        i(c(argb));
         i(shadow.ordinal());
         o(text);
         o(style);
@@ -95,6 +113,9 @@ public final class DrawList implements Painter {
 
     @Override
     public void item(String itemId, float x, float y, float size) {
+        if (fade < 0.5f) {
+            return; // an icon cannot be drawn half there
+        }
         op(ITEM);
         f(x, y, size);
         o(itemId);
@@ -131,7 +152,7 @@ public final class DrawList implements Painter {
         op(GRADIENT);
         f(x, y, w, h);
         f(radius, midStop);
-        i(top, mid, bottom);
+        i(c(top), c(mid), c(bottom));
     }
 
     @Override
@@ -143,7 +164,7 @@ public final class DrawList implements Painter {
         op(HGRADIENT);
         f(x, y, w, h);
         f(radius, midStop);
-        i(left, mid, right);
+        i(c(left), c(mid), c(right));
     }
 
     @Override
@@ -155,8 +176,8 @@ public final class DrawList implements Painter {
         op(STROKE_GRADIENT);
         f(x, y, w, h);
         f(lineWidth, radius, stop);
-        i(top);
-        i(bottom);
+        i(c(top));
+        i(c(bottom));
     }
 
     @Override
@@ -166,7 +187,7 @@ public final class DrawList implements Painter {
         }
         op(GRAIN);
         f(x, y, w, h);
-        f(radius, peakAlpha);
+        f(radius, peakAlpha * fade);
     }
 
     @Override
@@ -177,7 +198,7 @@ public final class DrawList implements Painter {
         op(SHADOW);
         f(x, y, w, h);
         f(radius, spread, offsetY);
-        i(argb);
+        i(c(argb));
     }
 
     @Override
@@ -188,8 +209,8 @@ public final class DrawList implements Painter {
         op(DRIFT);
         f(x, y, w, h);
         f(radius, amplitude);
-        i(start);
-        i(end);
+        i(c(start));
+        i(c(end));
     }
 
     /** Appends every command of another list. */

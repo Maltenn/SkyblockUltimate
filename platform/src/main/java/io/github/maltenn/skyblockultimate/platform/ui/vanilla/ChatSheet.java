@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import net.minecraft.client.Minecraft;
@@ -38,7 +40,9 @@ public final class ChatSheet {
     private static float tabsLeft;
     private static float tabsTop;
     private static boolean tabsShown;
-    private static float pillX = Float.NaN;
+    private static Mover slideX;
+    private static Mover slideW;
+    private static float pillX;
     private static float pillW;
     private static long lastNanos;
     private static long sheets;
@@ -123,25 +127,29 @@ public final class ChatSheet {
         float dt = lastNanos == 0 ? 1 : Math.min(0.1f, (now - lastNanos) / 1e9f);
         lastNanos = now;
         boolean motion = VanillaStyle.host() != null && !VanillaStyle.host().clock().reducedMotion();
-        if (Float.isNaN(pillX) || !motion) {
+        if (VanillaStyle.host() != null && slideX == null) {
+            slideX = new Mover(VanillaStyle.host().clock(), targetX);
+            slideW = new Mover(VanillaStyle.host().clock(), targetW);
+        }
+        if (slideX == null) {
             pillX = targetX;
             pillW = targetW;
         } else {
-            // A critically damped slide: quick to leave, soft to land.
-            float k = 1 - (float) Math.exp(-dt * 16);
-            pillX += (targetX - pillX) * k;
-            pillW += (targetW - pillW) * k;
-            if (Math.abs(targetX - pillX) < 0.05f && Math.abs(targetW - pillW) < 0.05f) {
-                pillX = targetX;
-                pillW = targetW;
-            }
+            slideX.to(targetX, Motion.SWITCH_MS, Motion.SNAP / 2);
+            slideW.to(targetW, Motion.SWITCH_MS, 0);
+            boolean pixel = Surfaces.pixel(theme);
+            float end = tabsLeft + TAB_X[TAB_X.length - 1] + TAB_W[TAB_W.length - 1];
+            pillW = Motion.px(slideW.value(), pixel);
+            // It lands a little past its tab and comes back, but never past the strip's own ends.
+            pillX = Math.max(tabsLeft, Math.min(end - pillW, Motion.px(slideX.value(), pixel)));
         }
-        float pillRadius = TAB_HEIGHT / 2f;
-        // The track: one sunken capsule holding every tab, like a segmented control.
+        float pillRadius = Surfaces.round(theme, TAB_HEIGHT / 2f);
+        // The track: one sunken well holding every tab, like a segmented control.
         float trackW = TAB_X[TAB_X.length - 1] + TAB_W[TAB_W.length - 1] + 2;
         int well = Colors.withAlpha(theme.color(ThemeTokens.SURFACE_SUNKEN), Math.round(255 * 0.9f));
         Surfaces.fill(painter, theme, Surfaces.Kind.SUNKEN, tabsLeft - 1, tabsTop - 1, trackW, TAB_HEIGHT + 2,
-                pillRadius + 1, well);
+                pillRadius > 0 ? pillRadius + 1 : 0, well);
+        painter.strokeRect(tabsLeft - 2, tabsTop - 2, trackW + 2, TAB_HEIGHT + 4, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
         for (ChatStyle.Tab tab : ChatStyle.Tab.values()) {
             int i = tab.ordinal();
             float x = tabsLeft + TAB_X[i];
@@ -150,7 +158,7 @@ public final class ChatSheet {
                     : (hover ? 1 : 0);
             if (HOVER[i] > 0.02f) {
                 int fill = theme.color(ThemeTokens.SURFACE_HOVER);
-                Surfaces.fill(painter, theme, Surfaces.Kind.ROW_HOVER, x, tabsTop, TAB_W[i], TAB_HEIGHT, pillRadius,
+                painter.fillRect(x, tabsTop, TAB_W[i], TAB_HEIGHT, pillRadius,
                         Colors.withAlpha(fill, Math.round((fill >>> 24) * HOVER[i])));
             }
         }
@@ -174,7 +182,7 @@ public final class ChatSheet {
                 float dy = Math.round(tabsTop + (TAB_HEIGHT - 3) / 2f);
                 float breathe = motion ? 0.5f + 0.5f * (float) Math.sin(now / 1e9 * 2.4) : 0.5f;
                 painter.radialLight(dx + 1.5f, dy + 1.5f, 4, 4, Colors.withAlpha(dot, Math.round(70 * breathe)));
-                painter.fillRect(dx, dy, 3, 3, 1.5f, Colors.withAlpha(dot, 0xFF));
+                painter.fillRect(dx, dy, 3, 3, Surfaces.round(theme, 1.5f), Colors.withAlpha(dot, 0xFF));
             }
         }
     }

@@ -145,12 +145,12 @@ class ShadingTest {
     }
 
     @Test
-    void sheetsHaveTwoShadowLayersAndAGlassEdge() {
+    void sheetsHaveTwoShadowLayersAndADarkOutline() {
         Shading p = new Shading();
         Surfaces.sheet(p, Themes.MODERN, 0, 0, 200, 120, 5, Themes.MODERN.color(ThemeTokens.SURFACE), true);
         assertEquals("shadow 14.0 80030410", p.calls.get(0));
         assertEquals("shadow 2.0 4d000000", p.calls.get(1));
-        assertEquals("edge 1fffffff affffff", p.calls.getLast());
+        assertEquals("stroke e6060714", p.calls.getLast(), "the blocky outline (round 8)");
     }
 
     @Test

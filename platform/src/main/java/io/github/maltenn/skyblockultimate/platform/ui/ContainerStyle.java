@@ -14,7 +14,10 @@ import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
 import io.github.maltenn.skyblockultimate.core.item.MenuLook;
 import io.github.maltenn.skyblockultimate.core.ui.ContainerLook;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
 import java.util.ArrayList;
@@ -105,6 +108,10 @@ public final class ContainerStyle {
     private List<MenuLayout> layoutsSeen;
     private Map<String, MenuLayout> byType = Map.of();
     private long panels;
+    private java.lang.ref.WeakReference<Screen> risingScreen = new java.lang.ref.WeakReference<>(null);
+    private double risingSince;
+    /** Whether this frame's pose is pushed for the opening rise; popped when the screen is drawn. */
+    private boolean risen;
     private boolean failed;
 
     /** How one slot draws this frame. */
@@ -135,7 +142,7 @@ public final class ContainerStyle {
         ContainerStyle style = new ContainerStyle(hud, kernel, state, onSkyblock, layouts, bridge);
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof AbstractContainerScreen<?>) {
-                ScreenEvents.afterExtract(screen).register((s, graphics) -> style.endFrame());
+                ScreenEvents.afterExtract(screen).register((s, graphics) -> style.endFrame(graphics));
             }
         });
         instance = style;
@@ -268,8 +275,32 @@ public final class ContainerStyle {
                 && ("modern".equals(theme) || "lite".equals(theme));
     }
 
-    private void endFrame() {
+    private void endFrame(GuiGraphicsExtractor graphics) {
         drawn = null;
+        if (risen) {
+            risen = false;
+            graphics.pose().popMatrix();
+        }
+    }
+
+    /**
+     * The menu rises its last pixels into place as it opens (round 8): the panel and everything the
+     * game draws on it move together, the dimmed world stays. SkyBlock sends a new screen for every
+     * click in its menus, so the move is short, and the slots react where they will rest.
+     */
+    private void rise(Screen screen, GuiGraphicsExtractor graphics, Theme theme) {
+        double now = hud.clock().now();
+        if (risingScreen.get() != screen) {
+            risingScreen = new java.lang.ref.WeakReference<>(screen);
+            risingSince = now;
+        }
+        float t = (float) Math.min(1, (now - risingSince) / Motion.POP_MS);
+        if (t >= 1 || hud.clock().reducedMotion() || risen) {
+            return;
+        }
+        risen = true;
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(0, Motion.px((1 - Easing.EASE_OUT.apply(t)) * 7, Surfaces.pixel(theme)));
     }
 
     private void fail(Throwable e) {
@@ -298,7 +329,9 @@ public final class ContainerStyle {
         }
 
         Theme theme = hud.runtime().theme();
-        boolean pixel = io.github.maltenn.skyblockultimate.core.ui.Surfaces.pixel(theme);
+        boolean pixel = Surfaces.pixel(theme);
+        hud.advanceClocks();
+        rise(screen, graphics, theme);
         int containerBottom = Integer.MIN_VALUE;
         int inventoryTop = Integer.MAX_VALUE;
         int shownTop = Integer.MAX_VALUE;

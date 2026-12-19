@@ -8,6 +8,8 @@ import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
@@ -31,6 +33,7 @@ public final class Segmented extends Component {
     private final Consumer<String> onChange;
     private int index;
     private int hoverIndex = -1;
+    private Mover pill;
 
     /**
      * @param text the setting's name, for narration (the row draws it)
@@ -163,21 +166,35 @@ public final class Segmented extends Component {
         if (!isHovered()) {
             hoverIndex = -1;
         }
+        boolean blocky = Surfaces.blocky(theme);
+        boolean pixel = Surfaces.pixel(theme);
+        if (pill == null) {
+            pill = new Mover(ctx.clock(), index);
+        }
+        pill.to(index, Motion.SWITCH_MS, options.size() > 1 ? Motion.SNAP / 2 : 0);
+        float inset = blocky ? 1 : PILL_INSET;
+        float segment = b.width() / options.size();
+        // The chosen block slides to its place, and never past the strip's own ends.
+        float px = b.x() + inset + Motion.px(Math.max(0, Math.min(options.size() - 1, pill.value())) * segment, pixel);
+        float py = b.y() + inset;
+        float pw = segment - 2 * inset;
+        float ph = b.height() - 2 * inset;
+        float pr = Math.max(0, radius - 1);
+        if (blocky) {
+            out.strokeRect(px - 1, py - 1, pw + 2, ph + 2, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+        } else {
+            out.shadow(px, py, pw, ph, pr, 1, 1, theme.color(ThemeTokens.SHADOW) & 0x00FFFFFF | 0x40000000);
+        }
+        Surfaces.fill(out, theme, Surfaces.Kind.SELECTED, px, py, pw, ph, pr,
+                theme.color(enabled() ? ThemeTokens.SURFACE_SELECTED : ThemeTokens.SURFACE_RAISED));
+        if (pill.moving()) {
+            repaint();
+        }
         for (int i = 0; i < options.size(); i++) {
             Rect s = segment(i);
             boolean chosen = i == index;
             String name = names.apply(options.get(i));
             TextStyle style = chosen ? TextStyle.MEDIUM : TextStyle.BODY;
-            if (chosen) {
-                float px = s.x() + PILL_INSET;
-                float py = s.y() + PILL_INSET;
-                float pw = s.width() - 2 * PILL_INSET;
-                float ph = s.height() - 2 * PILL_INSET;
-                float pr = Math.max(0, radius - 1);
-                out.shadow(px, py, pw, ph, pr, 1, 1, theme.color(ThemeTokens.SHADOW) & 0x00FFFFFF | 0x40000000);
-                Surfaces.fill(out, theme, Surfaces.Kind.SELECTED, px, py, pw, ph, pr,
-                        theme.color(enabled() ? ThemeTokens.SURFACE_SELECTED : ThemeTokens.SURFACE_RAISED));
-            }
             var color = !enabled() ? ThemeTokens.TEXT_DISABLED
                     : chosen ? ThemeTokens.TEXT : i == hoverIndex ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED;
             float tw = m.width(name, style);

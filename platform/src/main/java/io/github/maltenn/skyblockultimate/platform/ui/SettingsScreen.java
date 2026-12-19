@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
@@ -78,8 +79,13 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
                 Minecraft.getInstance().keyboardHandler.setClipboard(text);
             }
         };
-        this.root = new UiRoot(page.root(), new UiContext(new MinecraftTextMeasurer(), host.runtime().theme(), clock,
+        this.root = new UiRoot(page.root(), new UiContext(new MinecraftTextMeasurer(), theme(), clock,
                 clipboard));
+    }
+
+    /** Our own screens are blocky in every look, Classic included (round 8). */
+    private Theme theme() {
+        return Themes.blocky(host.runtime().theme());
     }
 
     /** The component tree, for the game test. */
@@ -117,7 +123,7 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
      */
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
-        Theme theme = host.runtime().theme();
+        Theme theme = theme();
         boolean blurred = false;
         if (!blurBroken && minecraft != null && minecraft.level != null
                 && minecraft.options.menuBackgroundBlurriness().get() > 0) {
@@ -175,10 +181,10 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         // Follow the live theme and font, so an Appearance change shows here at once (the default
         // theme is one shared instance, so a font switch alone must also re-measure the page).
         boolean smooth = UiFonts.smooth();
-        if (root.context().theme() != host.runtime().theme() || smooth != measuredSmooth) {
+        if (root.context().theme() != theme() || smooth != measuredSmooth) {
             measuredSmooth = smooth;
             UiContext old = root.context();
-            root.setContext(new UiContext(old.measurer(), host.runtime().theme(), old.clock(), old.clipboard()));
+            root.setContext(new UiContext(old.measurer(), theme(), old.clock(), old.clipboard()));
         }
         try {
             root.render(host.painter().begin(graphics));

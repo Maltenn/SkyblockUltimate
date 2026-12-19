@@ -121,7 +121,10 @@ class ContainerLookTest {
 
         Calls empty = new Calls();
         ContainerLook.well(empty, theme, ContainerLook.Well.EMPTY, 7, 17);
-        assertEquals(1, empty.calls.size(), "an empty well is its gradient only: " + empty.calls);
+        // Round 8, blocky: the gradient, then the pressed-in bevel (dark top and left, light foot and right).
+        assertEquals(5, empty.calls.size(), empty.calls.toString());
+        assertEquals(2, empty.calls.stream().filter(("fill " + Integer.toHexString(theme.color(ThemeTokens.BEVEL_DARK)))::equals).count());
+        assertEquals(2, empty.calls.stream().filter(("fill " + Integer.toHexString(theme.color(ThemeTokens.BEVEL_LIGHT)))::equals).count());
         assertTrue(empty.calls.getFirst().startsWith("gradient 99"), "slot_empty keeps its 60 % alpha");
 
         Calls filled = new Calls();

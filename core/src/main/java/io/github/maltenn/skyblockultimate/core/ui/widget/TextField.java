@@ -159,9 +159,13 @@ public class TextField extends Component {
         // design-language.md 6.2: a sunken well with no border; focus is an accent line along the
         // bottom inside the box and an accent caret.
         // Round 2: a deep well (inverted lighting, inner shadow, bottom lip); raised under the pointer.
-        boolean raised = isHovered() && !isFocused();
-        Surfaces.fill(out, theme, raised ? Surfaces.Kind.RAISED : Surfaces.Kind.SUNKEN, b.x(), b.y(), b.width(),
-                b.height(), ctx.radius(), theme.color(raised ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE_SUNKEN));
+        // Round 8: it stays a pressed-in well under the pointer (a field is not a button) and brightens.
+        boolean hot = isHovered() && !isFocused();
+        Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, b.x(), b.y(), b.width(), b.height(), ctx.radius(),
+                theme.color(ThemeTokens.SURFACE_SUNKEN));
+        if (hot) {
+            out.fillRect(b.x() + 1, b.y() + 1, b.width() - 2, b.height() - 2, 0, 0x0CFFFFFF);
+        }
         if (isFocused()) {
             out.fillRect(b.x() + ctx.radius(), b.y() + b.height() - 1, Math.max(0, b.width() - 2 * ctx.radius()), 1, 0,
                     theme.color(ThemeTokens.ACCENT));

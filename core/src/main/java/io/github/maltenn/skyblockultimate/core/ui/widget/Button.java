@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
@@ -20,6 +21,7 @@ public final class Button extends Component {
     private final String text;
     private final Runnable action;
     private boolean pressed;
+    private Feel feel;
 
     public Button(String text, Runnable action) {
         this.text = text;
@@ -53,6 +55,9 @@ public final class Button extends Component {
             return false;
         }
         pressed = true;
+        if (feel != null) {
+            feel.press();
+        }
         repaint();
         return true;
     }
@@ -61,6 +66,9 @@ public final class Button extends Component {
     public void onPointerUp(PointerEvent event) {
         boolean fire = pressed && bounds().contains(event.x(), event.y());
         pressed = false;
+        if (feel != null) {
+            feel.release();
+        }
         repaint();
         if (fire) {
             action.run();
@@ -71,6 +79,10 @@ public final class Button extends Component {
     public boolean onKey(KeyEvent event) {
         if (enabled() && (event.key() == Key.ENTER
                 || event.key() == Key.SPACE)) {
+            if (feel != null) {
+                feel.tap();
+                repaint();
+            }
             action.run();
             return true;
         }
@@ -81,25 +93,36 @@ public final class Button extends Component {
     public void paint(DrawList out, UiContext ctx) {
         Rect b = bounds();
         var theme = ctx.theme();
-        // design-language.md 6.2, secondary button: raised at rest, lighter under the pointer,
-        // selected while pressed; no border inside a panel; a gap and ring when focused.
-        // Round 2 (section 4.5): each level is lit from above with its top highlight.
-        if (enabled()) {
-            Surfaces.Kind kind = pressed ? Surfaces.Kind.SELECTED : isHovered() ? Surfaces.Kind.HOVER : Surfaces.Kind.RAISED;
-            int fill = theme.color(pressed ? ThemeTokens.SURFACE_SELECTED
-                    : isHovered() ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED);
-            Surfaces.fill(out, theme, kind, b.x(), b.y(), b.width(), b.height(), ctx.radius(), fill);
+        // design-language.md 6.2, secondary button, blocky since round 8: a face on a dark base that
+        // rises under the pointer, sinks when pressed and springs back. A theme that is not blocky
+        // (Classic's own HUD) draws the flat fill.
+        if (feel == null) {
+            feel = new Feel(ctx.clock());
+        }
+        if (feel.update(enabled() && isHovered())) {
+            repaint();
+        }
+        float top = b.y();
+        float faceH = b.height();
+        boolean down = feel.pressed();
+        if (enabled() && Surfaces.blocky(theme)) {
+            Surfaces.Kind kind = down ? Surfaces.Kind.SELECTED : Surfaces.Kind.RAISED;
+            int fill = down ? theme.color(ThemeTokens.SURFACE_SELECTED) : Colors.mix(
+                    theme.color(ThemeTokens.SURFACE_RAISED), theme.color(ThemeTokens.SURFACE_HOVER), feel.light());
+            top = Surfaces.control(out, theme, kind, b.x(), b.y(), b.width(), b.height(), Surfaces.BUTTON_DEPTH,
+                    feel.offset(Surfaces.pixel(theme)), fill);
+            faceH -= Surfaces.BUTTON_DEPTH;
+        } else if (enabled()) {
+            out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(), theme.color(pressed
+                    ? ThemeTokens.SURFACE_SELECTED : isHovered() ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED));
         }
         if (focusVisible()) {
-            out.strokeRect(b.x() - 1, b.y() - 1, b.width() + 2, b.height() + 2, 1, ctx.radius() + 1,
-                    theme.color(ThemeTokens.FOCUS_GAP));
-            out.strokeRect(b.x() - 2, b.y() - 2, b.width() + 4, b.height() + 4, 1, ctx.radius() + 2,
-                    theme.color(ThemeTokens.FOCUS_RING));
+            Marks.focusRing(out, theme, b.x(), b.y(), b.width(), b.height(), ctx.radius());
         }
         float tw = ctx.measurer().width(text, false);
         ColorRef label = !enabled() ? ThemeTokens.TEXT_DISABLED
                 : pressed || isHovered() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY;
-        out.text(text, b.x() + (b.width() - tw) / 2, b.y() + (b.height() - ctx.measurer().lineHeight()) / 2, 1,
+        out.text(text, b.x() + (b.width() - tw) / 2, top + (faceH - ctx.measurer().lineHeight()) / 2, 1,
                 theme.color(label), false, TextShadow.NONE);
     }
 }

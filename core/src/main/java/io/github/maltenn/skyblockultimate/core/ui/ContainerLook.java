@@ -82,6 +82,8 @@ public final class ContainerLook {
         Surfaces.bottomShade(out, theme, x, y, w, h, radius);
         if (Surfaces.pixel(theme)) {
             pixelGrain(out, x, y, w, h);
+        }
+        if (Surfaces.blocky(theme)) {
             Surfaces.bevel(out, theme, x, y, w, h, false);
         }
         Surfaces.glassEdge(out, theme, x, y, w, h, radius);
@@ -179,7 +181,7 @@ public final class ContainerLook {
                 int bottom = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_SUNKEN_BOTTOM), flat);
                 out.fillGradient(wx, wy, WELL, WELL, radius, top, flat,
                         theme.number(ThemeTokens.LIGHT_MID_STOP, 45) / 100f, bottom);
-                if (Surfaces.pixel(theme)) {
+                if (Surfaces.blocky(theme)) {
                     Surfaces.bevel(out, theme, wx, wy, WELL, WELL, true);
                 }
             }

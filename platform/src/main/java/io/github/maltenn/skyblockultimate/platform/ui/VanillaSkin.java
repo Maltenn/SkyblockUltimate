@@ -1,5 +1,11 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import java.util.function.Consumer;
+import java.lang.ref.WeakReference;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -66,11 +72,22 @@ public final class VanillaSkin {
     private static final Map<AbstractWidget, Boolean> LEFT = new WeakHashMap<>();
     /** Shorter English labels on our title and pause layouts ("Options" for "Options..."), section 9.1 and 9.2. */
     private static final Map<AbstractWidget, String> SHORT = new WeakHashMap<>();
-    /** Hover progress per widget for the 120 ms in / 200 ms out glow: {amount, last nanos}. */
-    private static final Map<Object, double[]> HOVER = new WeakHashMap<>();
+    /** How each button answers the pointer: it rises under it, sinks when pressed, springs back. */
+    private static final Map<AbstractWidget, Press> FEEL = new WeakHashMap<>();
+    /** The screen last drawn on and when it opened (UI time), for its controls arriving in order. */
+    private static WeakReference<Screen> opened = new WeakReference<>(null);
+    private static double openedAt;
+    /** Whether the left button is held, followed through the screens' own mouse events. */
+    private static boolean mouseDown;
+
+    private static final class Press {
+        final Feel feel = new Feel(host.clock());
+        boolean mouse;
+    }
 
     private static final MinecraftPainter PAINTER = new MinecraftPainter();
     private static final AlphaPainter FADED = new AlphaPainter();
+    private static final AlphaPainter LIT = new AlphaPainter();
     private static final MinecraftTextMeasurer MEASURER = new MinecraftTextMeasurer();
 
     private static HudHost host;
@@ -89,6 +106,13 @@ public final class VanillaSkin {
         settings = values;
         switchedOn = () -> values.get(Appearance.VANILLA_MENUS);
         PAINTER.setAmbient(hud.ambient());
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            mouseDown = false;
+            if (knows(screen)) {
+                ScreenMouseEvents.beforeMouseClick(screen).register((s, event) -> mouseDown = true);
+                ScreenMouseEvents.beforeMouseRelease(screen).register((s, event) -> mouseDown = false);
+            }
+        });
     }
 
     static Settings settings() {
@@ -243,7 +267,8 @@ public final class VanillaSkin {
         if (!active(Hook.BUTTON)) {
             return false;
         }
-        boolean drawn = run(Hook.BUTTON, graphics, (out, theme) -> drawButton(button, alphaOf(button, out), theme));
+        boolean drawn = run(Hook.BUTTON, graphics, (out, theme) ->
+                arriving(button, out, theme, p -> drawButton(button, p, theme)));
         if (drawn) {
             labelOwner = button;
             labelGraphics = graphics;
@@ -256,6 +281,57 @@ public final class VanillaSkin {
         return alpha >= 1 ? out : FADED.wrap(out, alpha);
     }
 
+    /** How far a control has arrived after its screen opened, 0 to 1: from the top of the screen down. */
+    private static float arrived(AbstractWidget widget) {
+        Screen screen = currentScreen();
+        if (screen == null || reducedMotion()) {
+            return 1;
+        }
+        if (opened.get() != screen) {
+            opened = new WeakReference<>(screen);
+            openedAt = host.clock().now();
+        }
+        int place = Math.round(10f * widget.getY() / Math.max(1, screen.height));
+        return Motion.assemble(host.clock().now() - openedAt, place);
+    }
+
+    /**
+     * Draws a control where it is now: a few pixels under its place and faint while the screen
+     * opens, then at rest. Its click area is the game's and is in place from the first frame.
+     */
+    private static void arriving(AbstractWidget widget, Painter out, Theme theme, Consumer<Painter> drawing) {
+        float share = arrived(widget);
+        if (share >= 1) {
+            drawing.accept(alphaOf(widget, out));
+            return;
+        }
+        out.pushTransform(0, Motion.px((1 - share) * 8, Surfaces.pixel(theme)), 1);
+        try {
+            drawing.accept(FADED.wrap(out, widget.getAlpha() * share));
+        } finally {
+            out.popTransform();
+        }
+    }
+
+    private static Feel feel(AbstractWidget b) {
+        Press press = FEEL.computeIfAbsent(b, k -> new Press());
+        boolean mouse = mouseDown;
+        if (mouse && !press.mouse && b.active && b.isHovered()) {
+            press.feel.press();
+        } else if (!mouse) {
+            press.feel.release();
+        }
+        press.mouse = mouse;
+        press.feel.update(b.active && (b.isHovered() || keyboardFocus(b)));
+        return press.feel;
+    }
+
+    /** Where a button's face is now, for its label. */
+    private static float faceOffset(AbstractWidget b, Theme theme) {
+        Press press = FEEL.get(b);
+        return press == null || ROLES.get(b) == Role.QUIET ? 0 : press.feel.offset(Surfaces.pixel(theme));
+    }
+
     private static void drawButton(AbstractWidget b, Painter out, Theme theme) {
         float x = b.getX();
         float y = b.getY();
@@ -264,12 +340,13 @@ public final class VanillaSkin {
         float r = Math.min(theme.number(ThemeTokens.RADIUS, 3), h / 2);
         Role role = ROLES.get(b);
         boolean enabled = b.active;
-        float hover = enabled ? hover(b, b.isHovered() || keyboardFocus(b)) : 0;
+        Feel feel = feel(b);
+        float hover = enabled ? feel.light() : 0;
 
         if (role == Role.QUIET) {
-            if (hover > 0) {
-                Surfaces.fill(out, theme, Surfaces.Kind.HOVER, x, y, w, h, r,
-                        Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE_HOVER), hover));
+            if (hover > 0.02f) {
+                Surfaces.control(LIT.wrap(out, hover), theme, Surfaces.Kind.HOVER, x, y, w, h, 1, 0,
+                        theme.color(ThemeTokens.SURFACE_HOVER));
             }
             focusRing(b, out, theme, x, y, w, h, r);
             return;
@@ -286,34 +363,24 @@ public final class VanillaSkin {
             out.shadow(x, y, w, h, r, theme.number(ThemeTokens.GLOW_FALLOFF, 3), 0, Colors.scaleAlpha(glow, hover));
         }
         if (!enabled) {
-            Surfaces.fill(out, theme, Surfaces.Kind.RAISED, x, y, w, h, r,
-                    Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE_RAISED), 0.55f));
-        } else if (accent) {
-            int fill = theme.color(hover > 0.5f ? ThemeTokens.ACCENT_HOVER : ThemeTokens.ACCENT);
-            Surfaces.fill(out, theme, Surfaces.Kind.ACCENT, x, y, w, h, r, fill);
-        } else {
-            Surfaces.fill(out, theme, Surfaces.Kind.RAISED, x, y, w, h, r, theme.color(ThemeTokens.SURFACE_RAISED));
-            if (hover > 0) {
-                Surfaces.fill(out, theme, Surfaces.Kind.HOVER, x, y, w, h, r,
-                        Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE_HOVER), hover));
-            }
+            // Switched off: no face to press, only its flat place.
+            out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, r, Colors.scaleAlpha(theme.color(ThemeTokens.PIXEL_OUTLINE), 0.7f));
+            out.fillRect(x, y, w, h, r, Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE_SUNKEN), 0.7f));
+            return;
         }
-        // The edge: white 8 % to 2 % (18 % to 0 on the accent); turning accent, 45 % to 30 %, on hover.
-        int top;
-        int bottom;
-        if (accent && enabled) {
-            top = 0x2EFFFFFF;
-            bottom = 0x00FFFFFF;
-        } else {
-            top = theme.color(ThemeTokens.BUTTON_EDGE_TOP);
-            bottom = theme.color(ThemeTokens.BUTTON_EDGE_BOTTOM);
-        }
+        // Round 8: a blocky face on a dark base. It rises under the pointer, sinks when pressed and
+        // springs back; the colours cross over once instead of laying one lit fill over another.
+        int rest = theme.color(accent ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_RAISED);
+        int lit = theme.color(accent ? ThemeTokens.ACCENT_HOVER : ThemeTokens.SURFACE_HOVER);
+        float offset = feel.offset(Surfaces.pixel(theme));
+        float top = Surfaces.control(out, theme, accent ? Surfaces.Kind.ACCENT : Surfaces.Kind.RAISED, x, y, w, h,
+                Surfaces.BUTTON_DEPTH, offset, Colors.mix(rest, lit, hover));
         if (hover > 0 && !accent) {
+            // An accent line along the lit top edge.
             int a = theme.color(ThemeTokens.ACCENT);
-            top = Colors.mix(top, Colors.withAlpha(a, 115), hover);
-            bottom = Colors.mix(bottom, Colors.withAlpha(a, 77), hover);
+            out.fillHorizontalGradient(x + 1, top, w - 2, 1, 0, Colors.withAlpha(a, 0), Colors.withAlpha(a, Math.round(230 * hover)),
+                    0.5f, Colors.withAlpha(a, 0));
         }
-        out.strokeGradient(x, y, w, h, 1, r, top, bottom, 0.35f);
         focusRing(b, out, theme, x, y, w, h, r);
     }
 
@@ -323,7 +390,7 @@ public final class VanillaSkin {
         if (!keyboardFocus(b)) {
             return;
         }
-        out.strokeRect(x - 2, y - 2, w + 4, h + 4, 1, r + 2, theme.color(ThemeTokens.FOCUS_RING));
+        out.strokeRect(x - 2, y - 2, w + 4, h + 4, 1, r > 0 ? r + 2 : 0, theme.color(ThemeTokens.FOCUS_RING));
     }
 
     private static boolean keyboardFocus(AbstractWidget b) {
@@ -382,17 +449,18 @@ public final class VanillaSkin {
         if (text.isEmpty() || width > room) {
             return false;
         }
-        return run(Hook.LABEL, graphics, (out, theme) -> {
-            Painter p = alphaOf(button, out);
+        return run(Hook.LABEL, graphics, (out, theme) -> arriving(button, out, theme, p -> {
             int colour = labelColour(button, role, theme);
             float x = LEFT.containsKey(button) ? button.getX() + 6
                     : button.getX() + (button.getWidth() - width - (chevron ? 9 : 0)) / 2f;
+            // On the face: it ends above the button's base, and moves.
+            float face = button.active && role != Role.QUIET ? faceOffset(button, theme) - 1 : 0;
             float y = button.getY() + (button.getHeight() - 9) / 2f + 1;
-            p.text(text, Math.round(x), Math.round(y), style, colour, TextShadow.NONE);
+            p.text(text, Math.round(x), Math.round(y) + face, style, colour, TextShadow.NONE);
             if (chevron) {
                 chevron(p, x + width + 4, y + 3, VanillaMenus.moreExpanded(), colour);
             }
-        });
+        }));
     }
 
     /** A drawn 5 × 3 chevron (a V shape, not a glyph), pointing down, or up when {@code up}. */
@@ -431,22 +499,6 @@ public final class VanillaSkin {
             return Optional.empty();
         }, Style.EMPTY);
         return found[0];
-    }
-
-    /** Eases the hover amount toward 1 or 0: 120 ms in, 200 ms out; instant with reduce motion. */
-    private static float hover(Object key, boolean on) {
-        double[] state = HOVER.computeIfAbsent(key, k -> new double[] {0, System.nanoTime()});
-        long now = System.nanoTime();
-        double dt = (now - state[1]) / 1_000_000.0;
-        state[1] = now;
-        if (reducedMotion()) {
-            state[0] = on ? 1 : 0;
-        } else if (on) {
-            state[0] = Math.min(1, state[0] + dt / theme().number(ThemeTokens.GLOW_IN, 120));
-        } else {
-            state[0] = Math.max(0, state[0] - dt / theme().number(ThemeTokens.GLOW_OUT, 200));
-        }
-        return (float) state[0];
     }
 
     /**
@@ -511,7 +563,7 @@ public final class VanillaSkin {
             float y = Math.round(header.getY() + (header.getHeight() - 9) / 2f + 1);
             p.text(text, x, y, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
             if (keyboardFocus(header)) {
-                p.strokeRect(x - 4, y - 3, width + 8, 15, 1, 3, theme.color(ThemeTokens.FOCUS_RING));
+                p.strokeRect(x - 4, y - 3, width + 8, 15, 1, Surfaces.round(theme, 3), theme.color(ThemeTokens.FOCUS_RING));
             }
         });
     }
@@ -551,8 +603,7 @@ public final class VanillaSkin {
         if (!active(Hook.SLIDER)) {
             return false;
         }
-        return run(Hook.SLIDER, graphics, (base, theme) -> {
-            Painter out = alphaOf(slider, base);
+        return run(Hook.SLIDER, graphics, (base, theme) -> arriving(slider, base, theme, out -> {
             float x = slider.getX();
             float y = slider.getY();
             float w = slider.getWidth();
@@ -560,33 +611,34 @@ public final class VanillaSkin {
             float r = Math.min(theme.number(ThemeTokens.RADIUS, 3), h / 2);
             boolean hovered = slider.active && (slider.isHovered() || keyboardFocus(slider));
             Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, x, y, w, h, r, theme.color(ThemeTokens.SURFACE_SUNKEN));
-            // A 2 px track along the bottom (section 6.2: flat accent fill, never the gradient) and a
-            // 4 px lit thumb on it, both under the label, so the thumb never cuts through the text.
+            out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, r, theme.color(ThemeTokens.PIXEL_OUTLINE));
+            // A 3 px track along the bottom and a square bevelled handle on it (round 8), both under
+            // the label, so the handle never cuts through the text.
             float v = (float) Math.max(0, Math.min(1, value));
-            float thumbW = 4;
-            float trackX = x + 6;
-            float trackW = w - 12;
-            float trackY = y + h - 5;
-            float thumbX = trackX + v * (trackW - thumbW);
-            out.fillRect(trackX, trackY, trackW, 2, 1, theme.color(slider.active ? ThemeTokens.SURFACE_SELECTED
-                    : ThemeTokens.SURFACE_SUNKEN));
-            int fill = theme.color(slider.active ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SELECTED);
+            float thumbW = 6;
+            float trackX = x + 5;
+            float trackW = w - 10;
+            float trackY = y + h - 6;
+            float thumbX = trackX + Motion.px(v * (trackW - thumbW), Surfaces.pixel(theme));
+            out.fillRect(trackX, trackY, trackW, 3, 0, theme.color(ThemeTokens.SURFACE_SELECTED));
             if (thumbX > trackX) {
-                out.fillRect(trackX, trackY, thumbX - trackX + thumbW / 2, 2, 1, fill);
+                out.fillRect(trackX, trackY, thumbX - trackX, 3, 0,
+                        theme.color(slider.active ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SELECTED));
             }
+            Surfaces.bevel(out, theme, trackX, trackY, trackW, 3, true);
             int thumb = theme.color(!slider.active ? ThemeTokens.TEXT_DISABLED
                     : hovered ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
-            out.shadow(thumbX, trackY - 2, thumbW, 6, 2, 2, 1, 0x59000000);
-            out.fillRect(thumbX, trackY - 2, thumbW, 6, 2, thumb);
-            out.fillRect(thumbX + 1, trackY - 2, thumbW - 2, 1, 0, Colors.withAlpha(0xFFFFFF, 0x66));
+            out.strokeRect(thumbX - 1, trackY - 3, thumbW + 2, 9, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+            out.fillRect(thumbX, trackY - 2, thumbW, 7, 0, thumb);
+            Surfaces.bevel(out, theme, thumbX, trackY - 2, thumbW, 7, false);
             if (keyboardFocus(slider)) {
-                out.strokeRect(x - 2, y - 2, w + 4, h + 4, 1, r + 2, theme.color(ThemeTokens.FOCUS_RING));
+                out.strokeRect(x - 2, y - 2, w + 4, h + 4, 1, r > 0 ? r + 2 : 0, theme.color(ThemeTokens.FOCUS_RING));
             }
             Component message = slider.getMessage();
             String text = message.getString();
             float tw = MEASURER.width(text, TextStyle.BODY);
             int colour = theme.color(!slider.active ? ThemeTokens.TEXT_DISABLED : ThemeTokens.TEXT);
-            float ty = y + (h - 9) / 2f - 1;
+            float ty = y + (h - 9) / 2f - 2;
             if (tw <= w - 6) {
                 out.text(text, Math.round(x + (w - tw) / 2f), Math.round(ty), TextStyle.BODY, colour, TextShadow.NONE);
             } else {
@@ -595,7 +647,7 @@ public final class VanillaSkin {
                 out.text(text, x + 3, Math.round(ty), TextStyle.BODY, colour, TextShadow.NONE);
                 out.popClip();
             }
-        });
+        }));
     }
 
     /** A checkbox's box: a sunken well, or the accent fill with a check when selected. */
@@ -604,9 +656,9 @@ public final class VanillaSkin {
         if (!active(Hook.CHECKBOX)) {
             return false;
         }
-        return run(Hook.CHECKBOX, graphics, (base, theme) -> {
-            Painter out = alphaOf(box, base);
-            float r = theme.number(ThemeTokens.RADIUS_SMALL, 2) + 1;
+        return run(Hook.CHECKBOX, graphics, (base, theme) -> arriving(box, base, theme, out -> {
+            float r = Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_SMALL, 2) + 1);
+            out.strokeRect(x - 1, y - 1, size + 2, size + 2, 1, r, theme.color(ThemeTokens.PIXEL_OUTLINE));
             boolean hovered = box.active && (box.isHovered() || keyboardFocus(box));
             if (selected) {
                 Surfaces.fill(out, theme, Surfaces.Kind.ACCENT, x, y, size, size, r,
@@ -615,12 +667,11 @@ public final class VanillaSkin {
             } else {
                 Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, x, y, size, size, r,
                         theme.color(hovered ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_SUNKEN));
-                out.strokeRect(x, y, size, size, 1, r, Colors.withAlpha(0xFFFFFF, hovered ? 0x30 : 0x18));
             }
             if (keyboardFocus(box)) {
-                out.strokeRect(x - 2, y - 2, size + 4, size + 4, 1, r + 2, theme.color(ThemeTokens.FOCUS_RING));
+                out.strokeRect(x - 2, y - 2, size + 4, size + 4, 1, r > 0 ? r + 2 : 0, theme.color(ThemeTokens.FOCUS_RING));
             }
-        });
+        }));
     }
 
     /** A check mark drawn from short runs, so it needs no glyph. */
@@ -642,19 +693,23 @@ public final class VanillaSkin {
         if (!active(Hook.EDIT_BOX)) {
             return false;
         }
-        return run(Hook.EDIT_BOX, graphics, (out, theme) -> {
+        return run(Hook.EDIT_BOX, graphics, (base, theme) -> arriving(field, base, theme, out -> {
             float x = field.getX();
             float y = field.getY();
             float w = field.getWidth();
             float h = field.getHeight();
             float r = Math.min(theme.number(ThemeTokens.RADIUS, 3), h / 2);
             boolean hovered = field.active && field.isHovered() && !editing;
-            Surfaces.fill(out, theme, hovered ? Surfaces.Kind.RAISED : Surfaces.Kind.SUNKEN, x, y, w, h, r,
-                    theme.color(hovered ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE_SUNKEN));
+            // A field stays a pressed-in well under the pointer (it is not a button) and brightens.
+            Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, x, y, w, h, r, theme.color(ThemeTokens.SURFACE_SUNKEN));
+            out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, r, theme.color(ThemeTokens.PIXEL_OUTLINE));
+            if (hovered) {
+                out.fillRect(x + 1, y + 1, w - 2, h - 2, 0, 0x0CFFFFFF);
+            }
             if (editing) {
                 out.fillRect(x + r, y + h - 1, w - 2 * r, 1, 0, theme.color(ThemeTokens.ACCENT));
             }
-        });
+        }));
     }
 
     // ------------------------------------------------------------------ lists, scroll bars, tabs
@@ -679,7 +734,7 @@ public final class VanillaSkin {
         return run(Hook.SELECTION, graphics, (out, theme) -> {
             float r = theme.number(ThemeTokens.RADIUS, 3);
             Surfaces.fill(out, theme, Surfaces.Kind.SELECTED, x, y, w, h, r, theme.color(ThemeTokens.SURFACE_SELECTED));
-            out.fillGradient(x + 1, y + 2, 2, h - 4, 1, theme.color(ThemeTokens.ACCENT_START),
+            out.fillGradient(x + 1, y + 1, 2, h - 2, 0, theme.color(ThemeTokens.ACCENT_START),
                     Colors.mix(theme.color(ThemeTokens.ACCENT_START), theme.color(ThemeTokens.ACCENT_END), 0.5f),
                     0.5f + out.ambientDrift() * theme.number(ThemeTokens.DRIFT_AMPLITUDE, 10) / 100f,
                     theme.color(ThemeTokens.ACCENT_END));
@@ -712,7 +767,7 @@ public final class VanillaSkin {
             float x = barX + barW - width - 1;
             int colour = theme.color(dragging ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED);
             out.fillRect(x, thumbY + 1, width, Math.max(16, thumbH) - 2,
-                    theme.number(ThemeTokens.RADIUS_SMALL, 2), Colors.scaleAlpha(colour, alpha));
+                    Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_SMALL, 2)), Colors.scaleAlpha(colour, alpha));
         });
     }
 
@@ -737,8 +792,8 @@ public final class VanillaSkin {
     }
 
     /**
-     * A tab (section 6.2 tab bar): no box, the label in {@code text_muted}, {@code text_secondary}
-     * on hover, {@code text} when active with a 2 px drifting signature underline the label's width.
+     * A tab (section 6.2 tab bar, blocky since round 8): a raised block with its label, the chosen
+     * one taller and lit with a 2 px drifting signature line along its top.
      */
     public static boolean tab(AbstractWidget tab, boolean selected, GuiGraphicsExtractor graphics) {
         if (!active(Hook.TAB)) {
@@ -761,13 +816,21 @@ public final class VanillaSkin {
             // text over a bright panorama under the 55 % scrim fell to about 2 : 1.
             int colour = theme.color(!tab.active ? ThemeTokens.TEXT_DISABLED : selected || hovered ? ThemeTokens.TEXT
                     : ThemeTokens.TEXT_SECONDARY);
-            out.text(text, tx, ty, style, colour, TextShadow.NONE);
+            // Round 8: blocky tabs. The chosen one stands taller, joined to the page under it, with the
+            // signature line along its top; the others sit 2 px lower.
+            float lower = selected ? 0 : 2;
+            float boxY = tab.getY() + 1 + lower;
+            float boxH = h - 2 - lower;
+            Surfaces.control(out, theme, selected ? Surfaces.Kind.HOVER : Surfaces.Kind.RAISED, x + 1, boxY, w - 2, boxH, 0,
+                    0, theme.color(selected ? ThemeTokens.SURFACE_SELECTED : hovered ? ThemeTokens.SURFACE_HOVER
+                            : ThemeTokens.SURFACE_RAISED));
             if (selected) {
-                Surfaces.signatureFill(out, theme, tx, tab.getY() + h - 3, tw, 2, 1);
+                Surfaces.signatureFill(out, theme, x + 1, boxY, w - 2, 2, 0);
             }
+            out.text(text, tx, ty + (selected ? 0 : 1), style, colour, TextShadow.NONE);
             out.fillRect(x, tab.getY() + h - 1, w, 1, 0, theme.color(ThemeTokens.DIVIDER));
             if (keyboardFocus(tab)) {
-                out.strokeRect(tx - 4, ty - 3, tw + 8, 15, 1, 3, theme.color(ThemeTokens.FOCUS_RING));
+                out.strokeRect(tx - 4, ty - 3, tw + 8, 15, 1, Surfaces.round(theme, 3), theme.color(ThemeTokens.FOCUS_RING));
             }
         });
     }

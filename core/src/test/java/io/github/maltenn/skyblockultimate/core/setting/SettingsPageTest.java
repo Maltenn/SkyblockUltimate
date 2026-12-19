@@ -515,14 +515,59 @@ class SettingsPageTest {
         }
         assertFalse(page.animating());
         assertEquals(closedHeight, page.list().contentHeight(), 0.01f);
-        // The pixel look opens at once.
+        // The pixel look grows open too (round 8), in whole pixels.
         SettingsPage lite = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
         UiRoot liteRoot = new UiRoot(lite.root(), new UiContext(new FixedWidthMeasurer(5, 9), Themes.LITE, clock,
                 new Clipboard.Memory()));
         liteRoot.resize(new Rect(0, 0, 480, 270));
         liteRoot.render(new RecordingPainter());
         click(liteRoot, lite.areaRow("garden"));
+        assertTrue(lite.animating());
+        for (int i = 0; i < 20; i++) {
+            float h = lite.list().contentHeight();
+            assertEquals(Math.round(h), h, 0.001f, "whole pixels");
+            clock.advanceMillis(13);
+            liteRoot.render(new RecordingPainter());
+        }
         assertFalse(lite.animating());
+    }
+
+    @Test
+    void anotherAreaMidwayTurnsAroundWithoutAJump() {
+        clock.setReducedMotion(false);
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        UiRoot root = open(page, 480, 270);
+        clock.advanceMillis(400);
+        click(root, page.areaRow("garden"));
+        clock.advanceMillis(60);
+        root.render(new RecordingPainter());
+        float before = page.list().contentHeight();
+        page.toggleArea("garden"); // closed again while still opening
+        root.render(new RecordingPainter());
+        assertEquals(before, page.list().contentHeight(), 0.5f, "it goes on from where it was");
+        for (int i = 0; i < 6; i++) {
+            clock.advanceMillis(100);
+            root.render(new RecordingPainter());
+        }
+        assertFalse(page.animating());
+        assertNull(page.area());
+    }
+
+    @Test
+    void clicksLandWhileTheScreenIsStillArriving() {
+        clock.setReducedMotion(false);
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden");
+        UiRoot root = open(page, 480, 270); // the very first frame
+        Toggle pests = (Toggle) control(page, "Pests");
+        click(root, pests);
+        assertFalse(store.get(Setting.toggle("garden.pests.enabled", true)), "motion never holds input back");
+    }
+
+    @Test
+    void theListReachesTheSheetsFoot() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden");
+        open(page, 480, 270);
+        assertEquals(page.sheetBounds().bottom() - 2, page.list().bounds().bottom(), "no empty strip (round 8)");
     }
 
     /** One HUD card linked to the area's module, for the preview window. */
