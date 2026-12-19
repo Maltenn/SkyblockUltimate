@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "source": "Skin ids: NotEnoughUpdates-REPO (MIT, see npc-skins.LICENSE.txt). Names: Hypixel SkyBlock Wiki. Built by tools/npc-skins/build.py.",
   "npcs": {
     "\"Hunter\" Tobias": "584ee174ff2607e4620fbb2330bec18d1190aae4b0b4cd5aca0010dbc5a52f05:slim",
     "Aatrox": "c1bdf505bb8c0f1f3365a03032de1931663ff71c57e022558de312b8f1b5c445",
@@ -292,7 +293,6 @@
     "Huntress Melissa": "65b5f2590f10dc3363d2cd12ddba378526fa28e1bf8adcf3d340f08486f8fadf:slim",
     "Husbandry Merchant": "94dd708f3f6481ad522da18784323a6c5f40e295ff3cd898f6eee641af4f4f19",
     "Hypixel Discord": "7bad7b1b44bc4ddc69a2ef0d0eb4f7bbd46ea67952949f8d1bb20177c7cf0595:slim",
-    "HYPIXEL DISCORD": "7bad7b1b44bc4ddc69a2ef0d0eb4f7bbd46ea67952949f8d1bb20177c7cf0595:slim",
     "Ian": "4191b90cc98978f94d55f51df5ddd87dc55c38ca75454e8f5d46bb5224de1868",
     "Igor": "2ff966461b4bd68df3ff7c6adae0cda5f27ac853a16e2a2c7849b3c026101390",
     "Igrupan": "5d0c25fd9d32e1204a1d32e5d95a2f1cfa09525a8f98e1deef5b2a3c77f98a8c",

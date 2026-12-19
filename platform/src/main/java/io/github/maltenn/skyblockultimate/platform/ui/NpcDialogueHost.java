@@ -449,6 +449,7 @@ public final class NpcDialogueHost {
             // and the left forward, so a small signed speed is an arm sway; the legs are faded out.
             living.walkAnimationPos = 0;
             living.walkAnimationSpeed = pose.arm() * Mth.DEG_TO_RAD;
+            living.ageInTicks *= 0.5f; // the game's own idle arm sway, at half its pace
             living.hasRedOverlay = false;
             living.deathTime = 0;
             living.pose = Pose.STANDING;
@@ -542,7 +543,7 @@ public final class NpcDialogueHost {
             });
             knownSkin = null;
         }
-        fallback.ageInTicks = ticks + partial;
+        fallback.ageInTicks = ticks + partial; // set anew each frame, as the pose slows it down
         return fallback;
     }
 
@@ -565,6 +566,7 @@ public final class NpcDialogueHost {
         PlayerSkin skin = entity.getSkin();
         if (skin.body() instanceof ClientAsset.DownloadedTexture picture) {
             skinNoted = true;
+            fallback = null; // once they are out of sight, the stand-in wears this skin
             NpcSkins.Skin.ofUrl(picture.url(), skin.model() == PlayerModelType.SLIM)
                     .ifPresent(known -> seenSkins.remember(speaker, inRift(), known));
         }
@@ -687,7 +689,7 @@ public final class NpcDialogueHost {
 
     /** Whether the portrait shows the skin the NPC is known to wear, loaded from its id. */
     public boolean knownSkinShown() {
-        return !portraitFound && knownSkinShown;
+        return !portraitFound && knownSkinShown && fallback != null && model.speaker().equals(portraitFor);
     }
 
     public static boolean keyHookWorks() {

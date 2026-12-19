@@ -195,13 +195,15 @@ def main():
             missing[name] = None
     extra = 0
     for (name, rift), texture in neu.items():
-        if name not in table and name + "@rift" not in table:
+        if name.casefold() not in {key.removesuffix("@rift").casefold() for key in table}:
             extra += put(name, False, texture)
 
     lines = ",\n".join(f"    {json.dumps(k, ensure_ascii=False)}: {json.dumps(v)}"
                        for k, v in sorted(table.items(), key=lambda e: e[0].casefold()))
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text('{\n  "version": 1,\n  "npcs": {\n' + lines + "\n  }\n}\n", encoding="utf8", newline="\n")
+    OUT.write_text('{\n  "version": 1,\n  "source": "Skin ids: NotEnoughUpdates-REPO (MIT, see '
+                   'npc-skins.LICENSE.txt). Names: Hypixel SkyBlock Wiki. Built by tools/npc-skins/build.py.",\n'
+                   '  "npcs": {\n' + lines + "\n  }\n}\n", encoding="utf8", newline="\n")
     print(f"wiki names {len(wiki)}, covered {len(covered)} (of them {len(shared)} by a shared picture, "
           f"{len(mobs)} villagers and witches), "
           f"missing {len(missing)}; {extra} more from the data repository; {len(table)} rows, "

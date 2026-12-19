@@ -18,6 +18,45 @@ build. Researched 2026-12-14.
 A 40 to 64 character hex texture hash also works in the `skin` column, for when someone already
 knows it.
 
+## The NPC skin table (built 2026-12-19, issue #95)
+
+The mod knows which skin most NPCs wear, by name: `core/src/main/resources/skyblockultimate/npc-skins.json`,
+579 rows of NPC name to skin id, read through `core.dialogue.NpcSkins`. It is facts only: the id is the last
+part of a `https://textures.minecraft.net/texture/<id>` address (usually the SHA-256 of the picture: 420
+of the 426 checked), `:slim` marks slim arms, `@rift` the Rift's version of somebody who also lives
+elsewhere. The NPC dialogue portrait uses it; quest menus can too.
+
+**Which skin is shown, in order:** the NPC's own entity, with its armour and items, while it is loaded;
+the skin this player's game last saw that NPC wear; the table; a default skin chosen by the name.
+The picture is loaded by the game's own skin manager from Minecraft's skin host, off the render thread, into
+the game's own cache, as for any player or player head. The mod never asks the wiki for anything.
+
+**Sources and credit.**
+- The list of NPCs, where they live and which of them share a look: the
+  [Hypixel SkyBlock Wiki's list of NPCs](https://hypixelskyblock.minecraft.wiki/w/NPCs) (CC BY-NC-SA, link
+  from Marc). We take names only. The wiki shows 3D renders, not skin files. It does note skin ids on
+  its `File:` pages, but its robots.txt closes those pages and `api.php` to automated clients, so we do not
+  collect them. Its pictures were used to check the table by eye (every matched NPC, side by side).
+- The skin ids: the [NotEnoughUpdates item data repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO)
+  (MIT, notice in `npc-skins.LICENSE.txt` next to the table), commit `a8b83fa2`.
+- The skins are Hypixel's. No picture of any of these is in our repositories or our jar.
+
+**Coverage: 534 of the wiki's 665 names**, plus 45 the wiki's list does not have (Dante, Joyful Viking, ...).
+Of the 534, 471 are matched by name, 18 share the look of a matched NPC (the wiki draws them with the
+same picture), and 45 are vanilla villagers or witches, which wear no player skin: they get Hypixel's own
+villager and witch skins. **Not covered: 131.**
+- 16 have a new look since the data repository recorded theirs (Salesman, Karl, the four gem miners, Einary, ...;
+  `OUTDATED` in the script).
+- About 30 are animals, other mobs or objects (piglins, golems, cats, Shania, Button, Plate): no player skin.
+- The rest have no entry in the data repository (Auction Agent, Banker, Bazaar Agent, the Rabbit family,
+  the Keepers, King Yolkar, ...).
+
+**The gaps fill themselves.** When an NPC standing near the player talks, its entity's skin id is kept by
+name in `config/skyblockultimate/npc-skins.json` (`core.dialogue.NpcSkinMemory`; local only, ids only, never
+from a real player's model). It wins over the table, so a changed look is right after one visit.
+
+**Refreshing the table:** `python tools/npc-skins/build.py` (its header says what to put in `sources/`).
+
 ## Where the pictures come from
 
 **Items.** Hypixel's public, keyless item list (`/v2/resources/skyblock/items`) gives every item's
@@ -64,7 +103,8 @@ inventory screen draws the player). Only the entity id is stored.
 
 ## What is still to build (follow-up issues)
 
-1. **Capture NPC and boss looks** (platform, Marc's area): during `/sbu record`, and optionally in
+1. **Capture boss looks, and NPCs that do not talk** (platform, Marc's area; talking NPCs are done, see the
+   NPC skin table above): during `/sbu record`, and optionally in
    normal play, note each named NPC or boss entity seen: name tag, entity type, skin texture hash,
    equipment item ids. Output goes into a `skins` data set in SkyblockUltimate-Data, keyed by the
    same `ref` the quests use (`tia_the_fairy`). The converter could then warn when a quest names an

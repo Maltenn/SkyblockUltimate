@@ -2652,18 +2652,24 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     /**
      * The bust's idle life (round 7, Marc: "30-40 idle animations ... so it doesn't get
-     * repetitive"; round 8: very subtle): twenty-four frames over 24 seconds of two long lines, then Enter moves on and the
+     * repetitive"; round 8: very subtle): twenty-four frames over 24 seconds of four long lines, then Enter moves on and the
      * NPC reacts to its new line. The frames become a contact sheet for review.
      */
     private void npcPortraitIdle(ClientGameTestContext context, TestSingleplayerContext world,
             io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost host, String name) {
+        context.computeOnClient(client -> {
+            host.model().reset();
+            return null;
+        });
         context.waitTicks(3);
         for (String line : List.of(
                 "§e[NPC] §a" + name + "§f: Funny thing about the wheat out east. It grows back faster every year, and"
                         + " nobody in the village can tell me why. Some say it is the rain.",
                 "§e[NPC] §a" + name + "§f: Others say it is the old well. I think it is the pests, feeding the soil.",
                 "§e[NPC] §a" + name + "§f: My grandmother kept a garden here before the village had a wall. She said the"
-                        + " soil remembers everyone who works it.")) {
+                        + " soil remembers everyone who works it.",
+                "§e[NPC] §a" + name + "§f: So be kind to it. Plant in rows, keep the water close, and leave a little"
+                        + " for the birds. You will see.")) {
             world.getServer().runCommand("tellraw @a \"" + line + "\"");
         }
         context.waitTicks(10);
@@ -2780,7 +2786,6 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             host.model().reset();
             return null;
         });
-        npcPortraitIdle(context, world, host, name);
         context.computeOnClient(client -> {
             host.model().reset();
             client.level.removeEntity((int) at[3], net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
@@ -2803,8 +2808,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         boolean shown = false;
         for (int i = 0; i < 100 && !shown; i++) {
             context.waitTicks(2);
-            shown = context.computeOnClient(client -> host.knownSkinShown());
-            if (context.computeOnClient(client -> !host.model().open())) {
+            shown = context.computeOnClient(client -> host.model().open() && name.equals(host.model().speaker())
+                    && host.knownSkinShown());
+            if (i > 10 && context.computeOnClient(client -> !host.model().open())) {
                 break; // it closed itself: the skin never came
             }
         }
@@ -2902,6 +2908,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         check("the stranger is remembered after leaving", npcFromAfar(context, world, host, stranger, "I am far away now."));
+        npcPortraitIdle(context, world, host, "Jacob");
         report.add("npc skins: " + context.computeOnClient(client -> host.status()));
         context.computeOnClient(client -> {
             host.model().reset();
