@@ -2,7 +2,7 @@
 
 Everything waiting on Marc's review, decision or direction, as of 2026-12-17. Grouped by urgency; each item has its context, the recommended option and links. Interactive page: https://claude.ai/artifact/UFVYNNoKi9v54FN5FnEkM7 (tick items off there). Update this file when an item is answered.
 
-25 items.
+24 items. *2026-12-19: Meeting topics 2 answered and removed (decisions.md).*
 
 ## Answer now
 
@@ -17,16 +17,6 @@ The three looks (Overhaul, Lite, Classic) with the first-launch tour, animated h
 **Recommended:** Answer the looks first, then the mocks. Grid menu B is the design thread's pick. Paste the copied feedback into the overhaul thread.
 
 Links: [Walkthrough 4](https://claude.ai/artifact/Mvhi9Y9RXvT9MAVT5iwVqP), [#160](https://github.com/Maltenn/SkyblockUltimate/issues/160)
-
-### 2. Meeting topics 2 (18 questions)
-
-*Marc + Lucas · 20 min*
-
-Progression rules, what Ultimate+ costs and includes, ghost guide, closed beta, first cosmetics. None answered yet; work follows the recommended option meanwhile. Items 1.1 to 1.3 also settle #93 (progress made before install).
-
-**Recommended:** Press "Fill recommended" and change only the ones you disagree with. Progression items need Lucas.
-
-Links: [Meeting topics 2](https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1), [#130](https://github.com/Maltenn/SkyblockUltimate/issues/130), [#93](https://github.com/Maltenn/SkyblockUltimate/issues/93)
 
 ### 4. One live recording session
 
@@ -166,7 +156,7 @@ Links: [#69](https://github.com/Maltenn/SkyblockUltimate/issues/69), [#53](https
 
 Top priority and Lucas's area. The quest sheet, converter and proof list are ready; the first quest chains (#92) are not written yet.
 
-**Recommended:** Ask Lucas for a date for the first chain; answer Meeting topics 2 part 1 first so he has the rules.
+**Recommended:** Ask Lucas for a date for the first chain; the rules are set (Meeting topics 2, answered 2026-12-19).
 
 Links: [#92](https://github.com/Maltenn/SkyblockUltimate/issues/92), [#51](https://github.com/Maltenn/SkyblockUltimate/issues/51), [progression prep](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/progression/README.md)
 
@@ -174,7 +164,7 @@ Links: [#92](https://github.com/Maltenn/SkyblockUltimate/issues/92), [#51](https
 
 *Marc · 1 min*
 
-Decided yes on 2026-12-14 but the issue is still labelled idea.
+Decided yes on 2026-12-14; shown by default with a hide switch (2026-12-19). The issue is still labelled idea.
 
 **Recommended:** Turn it into a todo for after Ko-fi and Sponsors exist.
 

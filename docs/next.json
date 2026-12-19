@@ -9,7 +9,6 @@
     { "issue": 60, "step": "In game, check price tooltips, slot text, item protection and the Cookie/Bits HUD; record the Community Shop, Your Bazaar Orders and auction creation." },
     { "issue": 103, "step": "Record one slayer quest from start to boss kill with /sbu record." },
     { "issue": 113, "step": "Record one dungeon run (any floor, ideally with a failed puzzle and a death). The code part of the issue is for anyone." },
-    { "issue": 93, "step": "With Marc, answer Meeting topics 2 (https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1, docs/meeting-topics-2.md); items 1.1 to 1.3 settle this one. Copy the answers and paste them to an assistant." },
     { "issue": 79, "step": "When you want a creative break: write the mascot brief (personality, silhouette, colours) on the issue." }
   ],
   "marc": [
@@ -17,7 +16,6 @@
     { "issue": 688, "step": "Start the launcher (the launcher workflow's Windows artifact, or `cargo run -p skyblock-ultimate-launcher` in launcher/), click Sign in, then Play in Skyblock Ultimate mode and join Hypixel (docs/launcher.md §9)." },
     { "issue": 81, "step": "Buy skyblockultimate.com at Cloudflare Registrar (about $11 a year; docs/guides/marc-steps.md §4)." },
     { "issue": 123, "step": "On your PC, measure FPS with /sbu perf off, light and strong in the Hub, Dungeon Hub and Garden; light becomes the default if it gains 10 % and keeps name tags." },
-    { "issue": 93, "step": "With Lucas, answer Meeting topics 2 (https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1); items 1.1 to 1.3 settle this one." },
     { "issue": 116, "step": "In progress with Claude: review the settings screen PR when it lands." },
     { "issue": 94, "step": "After Lucas's first quest chain (#92) is done, add the quests data set to SkyblockUltimate-Data." },
     { "issue": 95, "step": "Wait for Lucas's answer on #155 (are the skins public?); then capture or source them (docs/progression/skins.md)." }

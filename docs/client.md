@@ -298,6 +298,14 @@ setup before the first sale.
 
 ## 11. Decided (Marc and Lucas, 2026-12-14)
 
+*Updated 2026-12-19 (Meeting topics 2, [decisions.md](decisions.md)): item 1 is now concrete. The
+client is a **one-time purchase of about $10** (client plus the full mod pack, baseline cosmetics
+included), **bound to one Minecraft account** (UUID, entered at checkout; transfers by support
+ticket from the website's help section). **Individual cosmetics** are sold on top, and
+**Ultimate+** (name kept, about $3 to $5 a month, set later) carries a battle pass and maybe extra
+QoL. Section 5 item 1 ("free to download") no longer holds for the client; the mod stays free.
+Selling the client itself is a bigger EULA risk than selling cosmetics; section 8 covers it.*
+
 Answered at the Marc and Lucas call; full entry in [decisions.md](decisions.md), items in
 [meeting-agenda.md](meeting-agenda.md).
 

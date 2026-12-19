@@ -21,6 +21,9 @@ everything per profile, cosmetics carry over (2.4); light checklist in the mod, 
 client (2.1); only confirmed progress counts for cosmetics (6.2); never our own Hypixel API key
 (6.3).
 
-Open for Marc and Lucas: how to treat progress made before install (2.3, options in
-provable-quests.md); whether achievements give XP like quests. Both are in
-[Meeting topics 2](../meeting-topics-2.md) with a recommendation (1.1 to 1.3).
+Decided 2026-12-19 ([Meeting topics 2](../meeting-topics-2.md) 1.1 to 1.6): veterans get credit by
+menu sync, credit by implication and redoing cheap quests (to be revisited before launch, so
+switchers do not feel behind but nothing is given away); achievements give no XP, only titles and
+badges; implied quests count toward cosmetics; quests on shared co-op stats complete from the co-op
+total and say so in their text; leaderboards rank each player's best profile; no reward-track
+seasons at launch.

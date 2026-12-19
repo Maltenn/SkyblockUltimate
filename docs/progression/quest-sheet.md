@@ -81,8 +81,8 @@ cosmetics.
 ## Achievements
 
 Set `kind` to `achievement`; `chain` and `step` may stay empty (they go into an "Achievements"
-group). Whether achievements give the same XP as quests is still open (meeting item 2.2 only set
-quest XP).
+group). Achievements give **no XP**, only titles and badges (Meeting topics 2, item 1.2,
+2026-12-19).
 
 ## From the sheet to the game
 
