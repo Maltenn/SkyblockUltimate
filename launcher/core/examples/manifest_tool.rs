@@ -76,7 +76,7 @@ fn dev(out: &str, jars: &[String]) -> Result<(), String> {
         } else {
             Kind::Performance
         };
-        let url = format!("file:///{}", path.to_string_lossy().replace('\\', "/").trim_start_matches('/'));
+        let url = dev_url(&path.to_string_lossy());
         files.push(ManifestFile {
             id,
             kind,
@@ -108,6 +108,13 @@ fn dev(out: &str, jars: &[String]) -> Result<(), String> {
 }
 
 /// `sodium-fabric-0.7.0+mc26.4.jar` → `sodium-fabric`.
+/// `file:///` URL for a canonical path. Windows canonical paths start with `\\?\`, which the
+/// launcher's dev reader cannot open, so that prefix is dropped.
+fn dev_url(path: &str) -> String {
+    let path = path.strip_prefix(r"\\?\").unwrap_or(path);
+    format!("file:///{}", path.replace('\\', "/").trim_start_matches('/'))
+}
+
 fn id_of(file: &str) -> String {
     let stem = file.trim_end_matches(".jar");
     let mut parts = Vec::new();
@@ -118,4 +125,15 @@ fn id_of(file: &str) -> String {
         parts.push(part);
     }
     if parts.is_empty() { stem.to_string() } else { parts.join("-") }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::dev_url;
+
+    #[test]
+    fn dev_urls_open_on_windows_and_unix() {
+        assert_eq!(dev_url(r"\\?\G:\Sbu\mods\a.jar"), "file:///G:/Sbu/mods/a.jar");
+        assert_eq!(dev_url("/home/me/a.jar"), "file:///home/me/a.jar");
+    }
 }
