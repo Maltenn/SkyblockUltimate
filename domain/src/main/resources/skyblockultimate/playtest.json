@@ -112,6 +112,7 @@
           ]
         },
         {"id": "drops", "title": "Rare drop history", "where": "Anywhere you get rare drops (slayer, Diana, fishing, pests)", "todo": ["Turn on the drop line and the Rare drops card", "Get two rare drops of any kind, one with Magic Find", "Type !drop in chat and look at the hint"], "judge": ["Item and count are clean", "Count, gap and value in the line match", "Hover shows the history", "Enter fills /pc text; nothing is sent by itself"], "features": ["chat-drop-custom"], "enable": ["everyday.chat_alerts"], "optional": true},
+        {"id": "collection-log", "title": "Collection log", "where": "A slayer boss, a dungeon run or a Kuudra run", "todo": ["Kill a slayer boss and get any rare drop", "Open a reward chest and claim it", "Type /sbu log and search for the item"], "judge": ["Banner names the item, source and kills", "Slot sits in the right source", "Kill count went up by one", "Chest loot sits under its floor"], "features": ["drops-collection-log"], "enable": ["everyday.collection_log", "everyday.chat_alerts", "combat.slayer", "dungeons.stats", "dungeons.kuudra_splits"], "optional": true},
         {
           "id": "auction",
           "title": "Auction House",

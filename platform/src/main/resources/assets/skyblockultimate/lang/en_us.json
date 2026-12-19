@@ -378,6 +378,8 @@
   "skyblockultimate.feature.everyday.mayor.desc": "Shows the mayor's perks and current election leaders.",
   "skyblockultimate.feature.everyday.pet": "Active pet",
   "skyblockultimate.feature.everyday.pet.desc": "Shows your pet's level, XP progress and held item.",
+  "skyblockultimate.feature.everyday.collection_log": "Collection log",
+  "skyblockultimate.feature.everyday.collection_log.desc": "Logs every rare drop by source, with kill counts and a banner for each new slot.",
   "skyblockultimate.feature.everyday.pickup_log": "Pickup log",
   "skyblockultimate.feature.everyday.pickup_log.desc": "Lists recent pickups and their estimated value.",
   "skyblockultimate.feature.everyday.quiver": "Quiver",

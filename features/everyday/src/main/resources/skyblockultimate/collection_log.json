@@ -1,0 +1,3183 @@
+{
+ "version": 1,
+ "notice": "Drop tables from NotEnoughUpdates-REPO (https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO), MIT License, Copyright (c) 2020 Moulberry. Grouping, kill counts and places by Skyblock Ultimate. Built by tools/collection/build_catalog.py.",
+ "tabs": [
+  {
+   "name": "Slayers",
+   "sources": [
+    {
+     "id": "revenant",
+     "name": "Revenant Horror",
+     "kc": {
+      "label": "Kills",
+      "trigger": "slayer.boss_slain",
+      "field": "boss",
+      "match": "Revenant Horror|Atoned Horror"
+     },
+     "where": {
+      "slayer": "Revenant Horror|Atoned Horror"
+     },
+     "items": [
+      {
+       "id": "UNDEAD_CATALYST",
+       "name": "Undead Catalyst",
+       "chance": 1.0
+      },
+      {
+       "id": "REVENANT_CATALYST",
+       "name": "Revenant Catalyst",
+       "chance": 0.5
+      },
+      {
+       "id": "ZOMBIE_SLAYER_RUNE;1",
+       "name": "◆ Pestilence Rune I",
+       "chance": 0.25
+      },
+      {
+       "id": "SMITE;6",
+       "name": "Smite VI",
+       "chance": 0.25
+      },
+      {
+       "id": "SCYTHE_BLADE",
+       "name": "Scythe Blade",
+       "chance": 0.2
+      },
+      {
+       "id": "SNAKE_RUNE;1",
+       "name": "◆ Snake Rune I",
+       "chance": 0.15
+      },
+      {
+       "id": "BEHEADED_HORROR",
+       "name": "Beheaded Horror",
+       "chance": 0.1
+      },
+      {
+       "id": "FESTERING_MAGGOT",
+       "name": "Festering Maggot",
+       "chance": 0.1
+      },
+      {
+       "id": "SHARD_OF_THE_SHREDDED",
+       "name": "Shredded Sinew",
+       "chance": 0.1
+      },
+      {
+       "id": "SEVERED_HAND",
+       "name": "Severed Hand",
+       "chance": 0.075
+      },
+      {
+       "id": "WARDEN_HEART",
+       "name": "Warden Heart",
+       "chance": 0.02
+      },
+      {
+       "id": "DYE_MATCHA",
+       "name": "Matcha Dye",
+       "chance": 0.001
+      }
+     ]
+    },
+    {
+     "id": "tarantula",
+     "name": "Tarantula Broodfather",
+     "kc": {
+      "label": "Kills",
+      "trigger": "slayer.boss_slain",
+      "field": "boss",
+      "match": "Tarantula Broodfather|Conjoined Brood"
+     },
+     "where": {
+      "slayer": "Tarantula Broodfather|Conjoined Brood"
+     },
+     "items": [
+      {
+       "id": "SPIDER_CATALYST",
+       "name": "Spider Catalyst",
+       "chance": 1.0
+      },
+      {
+       "id": "TARANTULA_CATALYST",
+       "name": "Tarantula Catalyst",
+       "chance": 0.5
+      },
+      {
+       "id": "BITE_RUNE;1",
+       "name": "◆ Bite Rune I",
+       "chance": 0.25
+      },
+      {
+       "id": "BANE_OF_ARTHROPODS;6",
+       "name": "Bane of Arthropods VI",
+       "chance": 0.25
+      },
+      {
+       "id": "FLY_SWATTER",
+       "name": "Fly Swatter",
+       "chance": 0.25
+      },
+      {
+       "id": "TARANTULA_TALISMAN",
+       "name": "Tarantula Talisman",
+       "chance": 0.25
+      },
+      {
+       "id": "DARKNESS_WITHIN_RUNE;1",
+       "name": "◆ Darkness Within Rune I",
+       "chance": 0.25
+      },
+      {
+       "id": "SHRIVELED_WASP",
+       "name": "Shriveled Wasp",
+       "chance": 0.2
+      },
+      {
+       "id": "VIAL_OF_VENOM",
+       "name": "Vial of Venom",
+       "chance": 0.1
+      },
+      {
+       "id": "DIGESTED_MOSQUITO",
+       "name": "Digested Mosquito",
+       "chance": 0.1
+      },
+      {
+       "id": "ENSNARED_SNAIL",
+       "name": "Ensnared Snail",
+       "chance": 0.075
+      },
+      {
+       "id": "PRIMORDIAL_EYE",
+       "name": "Primordial Eye",
+       "chance": 0.02
+      },
+      {
+       "id": "DYE_BRICK_RED",
+       "name": "Brick Red Dye",
+       "chance": 0.001
+      }
+     ]
+    },
+    {
+     "id": "sven",
+     "name": "Sven Packmaster",
+     "kc": {
+      "label": "Kills",
+      "trigger": "slayer.boss_slain",
+      "field": "boss",
+      "match": "Sven Packmaster"
+     },
+     "where": {
+      "slayer": "Sven Packmaster"
+     },
+     "items": [
+      {
+       "id": "FURBALL",
+       "name": "Furball",
+       "chance": 1.0
+      },
+      {
+       "id": "SPIRIT_RUNE;1",
+       "name": "◆ Spirit Rune I",
+       "chance": 0.25
+      },
+      {
+       "id": "CRITICAL;6",
+       "name": "Critical VI",
+       "chance": 0.25
+      },
+      {
+       "id": "BUTCHER;6",
+       "name": "Butcher VI",
+       "chance": 0.25
+      },
+      {
+       "id": "RED_CLAW_EGG",
+       "name": "Red Claw Egg",
+       "chance": 0.2
+      },
+      {
+       "id": "SLAYENT_RING",
+       "name": "Slayen't Ring",
+       "chance": 0.15
+      },
+      {
+       "id": "COUTURE_RUNE;1",
+       "name": "◆ Couture Rune I",
+       "chance": 0.15
+      },
+      {
+       "id": "EVER_REGENERATING_HEART",
+       "name": "Ever Regenerating Heart",
+       "chance": 0.15
+      },
+      {
+       "id": "GRIZZLY_BAIT",
+       "name": "Grizzly Salmon",
+       "chance": 0.1
+      },
+      {
+       "id": "OVERFLUX_CAPACITOR",
+       "name": "Overflux Capacitor",
+       "chance": 0.1
+      },
+      {
+       "id": "BOWL_OF_FRESH_AIR",
+       "name": "Bowl of Fresh Air",
+       "chance": 0.1
+      },
+      {
+       "id": "NATURE_SPIRIT",
+       "name": "Nature Spirit",
+       "chance": 0.075
+      },
+      {
+       "id": "POINTY_EYE",
+       "name": "Pointy Eye",
+       "chance": 0.075
+      },
+      {
+       "id": "SOUL_OF_THE_OMEGA",
+       "name": "Soul of the Omega",
+       "chance": 0.03
+      },
+      {
+       "id": "PLASMA_NUCLEUS",
+       "name": "Plasma Nucleus",
+       "chance": 0.02
+      },
+      {
+       "id": "DYE_CELESTE",
+       "name": "Celeste Dye",
+       "chance": 4e-05
+      }
+     ]
+    },
+    {
+     "id": "voidgloom",
+     "name": "Voidgloom Seraph",
+     "kc": {
+      "label": "Kills",
+      "trigger": "slayer.boss_slain",
+      "field": "boss",
+      "match": "Voidgloom Seraph"
+     },
+     "where": {
+      "slayer": "Voidgloom Seraph"
+     },
+     "items": [
+      {
+       "id": "MANA_STEAL;1",
+       "name": "Mana Steal I",
+       "chance": 2.5
+      },
+      {
+       "id": "TRANSMISSION_TUNER",
+       "name": "Transmission Tuner",
+       "chance": 2.5
+      },
+      {
+       "id": "SMARTY_PANTS;1",
+       "name": "Smarty Pants I",
+       "chance": 2.0
+      },
+      {
+       "id": "SUMMONING_EYE",
+       "name": "Summoning Eye",
+       "chance": 1.0
+      },
+      {
+       "id": "HAZMAT_ENDERMAN",
+       "name": "Hazmat Enderman",
+       "chance": 1.0
+      },
+      {
+       "id": "POCKET_ESPRESSO_MACHINE",
+       "name": "Pocket Espresso Machine",
+       "chance": 0.5
+      },
+      {
+       "id": "DRAGON_RUNE;1",
+       "name": "◆ End Rune I",
+       "chance": 0.5
+      },
+      {
+       "id": "ETHERWARP_MERGER",
+       "name": "Etherwarp Merger",
+       "chance": 0.5
+      },
+      {
+       "id": "ENDERSNAKE_RUNE;1",
+       "name": "◆ Endersnake Rune I",
+       "chance": 0.25
+      },
+      {
+       "id": "BIG_BRAIN;3",
+       "name": "Big Brain III",
+       "chance": 0.25
+      },
+      {
+       "id": "HANDY_BLOOD_CHALICE",
+       "name": "Handy Blood Chalice",
+       "chance": 0.25
+      },
+      {
+       "id": "SINFUL_DICE",
+       "name": "Sinful Dice",
+       "chance": 0.25
+      },
+      {
+       "id": "PET_SKIN_ENDERMAN_SLAYER",
+       "name": "Void Conqueror Enderman Skin",
+       "chance": 0.25
+      },
+      {
+       "id": "ENCHANT_RUNE;1",
+       "name": "◆ Enchant Rune I",
+       "chance": 0.075
+      },
+      {
+       "id": "ENDSTONE_IDOL",
+       "name": "End Stone Idol",
+       "chance": 0.075
+      },
+      {
+       "id": "JUDGEMENT_CORE",
+       "name": "Judgement Core",
+       "chance": 0.075
+      },
+      {
+       "id": "EXCEEDINGLY_RARE_ENDER_ARTIFACT_UPGRADER",
+       "name": "Exceedingly Rare Ender Artifact Upgrade",
+       "chance": 0.05
+      },
+      {
+       "id": "DYE_BYZANTIUM",
+       "name": "Byzantium Dye",
+       "chance": 0.0004
+      }
+     ]
+    },
+    {
+     "id": "inferno",
+     "name": "Inferno Demonlord",
+     "kc": {
+      "label": "Kills",
+      "trigger": "slayer.boss_slain",
+      "field": "boss",
+      "match": "Inferno Demonlord"
+     },
+     "where": {
+      "slayer": "Inferno Demonlord"
+     },
+     "items": [
+      {
+       "id": "POTION_WISP_ICE;1",
+       "name": "Wisp's Ice-Flavored Water I Splash Potion",
+       "chance": 2.5
+      },
+      {
+       "id": "LAVATEARS_RUNE;1",
+       "name": "◆ Lavatears Rune I",
+       "chance": 2.5
+      },
+      {
+       "id": "MANA_DISINTEGRATOR",
+       "name": "Mana Disintegrator",
+       "chance": 2.5
+      },
+      {
+       "id": "KELVIN_INVERTER",
+       "name": "Kelvin Inverter",
+       "chance": 2.5
+      },
+      {
+       "id": "SCORCHED_POWER_CRYSTAL",
+       "name": "Scorched Power Crystal",
+       "chance": 2.5
+      },
+      {
+       "id": "FINE_OPAL_GEM",
+       "name": "Fine Opal Gemstone",
+       "chance": 2.5
+      },
+      {
+       "id": "ULTIMATE_REITERATE;1",
+       "name": "Reiterate I",
+       "chance": 2.0
+      },
+      {
+       "id": "SCORCHED_BOOKS",
+       "name": "Scorched Books",
+       "chance": 1.0
+      },
+      {
+       "id": "ARCHFIEND_DICE",
+       "name": "Archfiend Dice",
+       "chance": 1.0
+      },
+      {
+       "id": "SMOLDERING;6",
+       "name": "Smoldering VI",
+       "chance": 0.25
+      },
+      {
+       "id": "FIERY_BURST_RUNE;1",
+       "name": "◆ Fiery Burst Rune I",
+       "chance": 0.25
+      },
+      {
+       "id": "HIGH_CLASS_ARCHFIEND_DICE",
+       "name": "High Class Archfiend Dice",
+       "chance": 0.25
+      },
+      {
+       "id": "WILSON_ENGINEERING_PLANS",
+       "name": "Wilson's Engineering Plans",
+       "chance": 0.1
+      },
+      {
+       "id": "SUBZERO_INVERTER",
+       "name": "Subzero Inverter",
+       "chance": 0.1
+      },
+      {
+       "id": "SHARPNESS;7",
+       "name": "Sharpness VII",
+       "chance": 0.05
+      },
+      {
+       "id": "DYE_FLAME",
+       "name": "Flame Dye",
+       "chance": 0.0004
+      }
+     ]
+    },
+    {
+     "id": "bloodfiend",
+     "name": "Riftstalker Bloodfiend",
+     "kc": {
+      "label": "Kills",
+      "trigger": "slayer.boss_slain",
+      "field": "boss",
+      "match": "Riftstalker Bloodfiend|Bloodfiend"
+     },
+     "where": {
+      "slayer": "Riftstalker Bloodfiend|Bloodfiend"
+     },
+     "items": [
+      {
+       "id": "MCGRUBBER_BURGER",
+       "name": "McGrubber's Burger",
+       "chance": 2.5
+      },
+      {
+       "id": "UNFANGED_VAMPIRE_PART",
+       "name": "Unfanged Vampire Part",
+       "chance": 1.0
+      },
+      {
+       "id": "DYE_SANGRIA",
+       "name": "Sangria Dye",
+       "chance": 0.02
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Dungeons",
+   "sources": [
+    {
+     "id": "f1",
+     "name": "Floor 1 · Bonzo",
+     "kc": {
+      "label": "Runs",
+      "trigger": "dungeon.run_finished",
+      "field": "floor",
+      "match": "F1|M1"
+     },
+     "where": {
+      "floor": "F1|M1"
+     },
+     "items": [
+      {
+       "id": "BALLOON_SNAKE",
+       "name": "Balloon Snake",
+       "chance": 3.488
+      },
+      {
+       "id": "MASTER_SKULL_TIER_1",
+       "name": "Master Skull - Tier 1",
+       "chance": 3.488
+      },
+      {
+       "id": "BONZO_MASK",
+       "name": "Bonzo's Mask",
+       "chance": 2.83
+      },
+      {
+       "id": "RED_NOSE",
+       "name": "Red Nose",
+       "chance": 2.83
+      },
+      {
+       "id": "BONZO_STAFF",
+       "name": "Bonzo's Staff",
+       "chance": 0.943
+      }
+     ]
+    },
+    {
+     "id": "f2",
+     "name": "Floor 2 · Scarf",
+     "kc": {
+      "label": "Runs",
+      "trigger": "dungeon.run_finished",
+      "field": "floor",
+      "match": "F2|M2"
+     },
+     "where": {
+      "floor": "F2|M2"
+     },
+     "items": [
+      {
+       "id": "MASTER_SKULL_TIER_2",
+       "name": "Master Skull - Tier 2",
+       "chance": 4.839
+      },
+      {
+       "id": "ADAPTIVE_BELT",
+       "name": "Adaptive Belt",
+       "chance": 4.762
+      },
+      {
+       "id": "STONE_BLADE",
+       "name": "Adaptive Blade",
+       "chance": 3.175
+      },
+      {
+       "id": "RED_SCARF",
+       "name": "Red Scarf",
+       "chance": 1.587
+      }
+     ]
+    },
+    {
+     "id": "f3",
+     "name": "Floor 3 · The Professor",
+     "kc": {
+      "label": "Runs",
+      "trigger": "dungeon.run_finished",
+      "field": "floor",
+      "match": "F3|M3"
+     },
+     "where": {
+      "floor": "F3|M3"
+     },
+     "items": [
+      {
+       "id": "SUSPICIOUS_VIAL",
+       "name": "Suspicious Vial",
+       "chance": 3.03
+      },
+      {
+       "id": "FIRST_MASTER_STAR",
+       "name": "First Master Star",
+       "chance": 2.6
+      },
+      {
+       "id": "ADAPTIVE_HELMET",
+       "name": "Adaptive Helmet",
+       "chance": 1.21
+      },
+      {
+       "id": "ADAPTIVE_BOOTS",
+       "name": "Adaptive Boots",
+       "chance": 1.21
+      },
+      {
+       "id": "ADAPTIVE_CHESTPLATE",
+       "name": "Adaptive Chestplate",
+       "chance": 0.69
+      },
+      {
+       "id": "ADAPTIVE_LEGGINGS",
+       "name": "Adaptive Leggings",
+       "chance": 0.69
+      }
+     ]
+    },
+    {
+     "id": "f4",
+     "name": "Floor 4 · Thorn",
+     "kc": {
+      "label": "Runs",
+      "trigger": "dungeon.run_finished",
+      "field": "floor",
+      "match": "F4|M4"
+     },
+     "where": {
+      "floor": "F4|M4"
+     },
+     "items": [
+      {
+       "id": "MASTER_SKULL_TIER_3",
+       "name": "Master Skull - Tier 3",
+       "chance": 4.0956
+      },
+      {
+       "id": "SECOND_MASTER_STAR",
+       "name": "Second Master Star",
+       "chance": 2.7304
+      },
+      {
+       "id": "SPIRIT_BONE",
+       "name": "Spirit Bone",
+       "chance": 2.41
+      },
+      {
+       "id": "SPIRIT_WING",
+       "name": "Spirit Wing",
+       "chance": 2.41
+      },
+      {
+       "id": "SPIRIT_DECOY",
+       "name": "Spirit Stone",
+       "chance": 2.41
+      },
+      {
+       "id": "THORNS_BOOTS",
+       "name": "Spirit Boots",
+       "chance": 1.205
+      },
+      {
+       "id": "SPIRIT_SWORD",
+       "name": "Spirit Sword",
+       "chance": 1.205
+      },
+      {
+       "id": "ITEM_SPIRIT_BOW",
+       "name": "Spirit Shortbow",
+       "chance": 1.205
+      },
+      {
+       "id": "SPIRIT;4",
+       "name": "Legendary Spirit Pet",
+       "chance": 1.205
+      },
+      {
+       "id": "SPIRIT;3",
+       "name": "Epic Spirit Pet",
+       "chance": 1.031
+      },
+      {
+       "id": "SPIRIT_MASK",
+       "name": "Spirit Mask",
+       "chance": 0.3413
+      }
+     ]
+    },
+    {
+     "id": "f5",
+     "name": "Floor 5 · Livid",
+     "kc": {
+      "label": "Runs",
+      "trigger": "dungeon.run_finished",
+      "field": "floor",
+      "match": "F5|M5"
+     },
+     "where": {
+      "floor": "F5|M5"
+     },
+     "items": [
+      {
+       "id": "SHADOW_ASSASSIN_BOOTS",
+       "name": "Shadow Assassin Boots",
+       "chance": 3.937
+      },
+      {
+       "id": "MASTER_SKULL_TIER_4",
+       "name": "Master Skull - Tier 4",
+       "chance": 2.93
+      },
+      {
+       "id": "SHADOW_ASSASSIN_HELMET",
+       "name": "Shadow Assassin Helmet",
+       "chance": 2.625
+      },
+      {
+       "id": "MASTER_SKULL_TIER_3",
+       "name": "Master Skull - Tier 3",
+       "chance": 1.96
+      },
+      {
+       "id": "SHADOW_ASSASSIN_LEGGINGS",
+       "name": "Shadow Assassin Leggings",
+       "chance": 1.312
+      },
+      {
+       "id": "SHADOW_ASSASSIN_CLOAK",
+       "name": "Shadow Assassin Cloak",
+       "chance": 1.312
+      },
+      {
+       "id": "LIVID_DAGGER",
+       "name": "Livid Dagger",
+       "chance": 1.05
+      },
+      {
+       "id": "THIRD_MASTER_STAR",
+       "name": "Third Master Star",
+       "chance": 0.615
+      },
+      {
+       "id": "AOTE_STONE",
+       "name": "Warped Stone",
+       "chance": 0.525
+      },
+      {
+       "id": "SHADOW_ASSASSIN_CHESTPLATE",
+       "name": "Shadow Assassin Chestplate",
+       "chance": 0.525
+      },
+      {
+       "id": "SHADOW_FURY",
+       "name": "Shadow Fury",
+       "chance": 0.262
+      },
+      {
+       "id": "LAST_BREATH",
+       "name": "Last Breath",
+       "chance": 0.262
+      }
+     ]
+    },
+    {
+     "id": "f6",
+     "name": "Floor 6 · Sadan",
+     "kc": {
+      "label": "Runs",
+      "trigger": "dungeon.run_finished",
+      "field": "floor",
+      "match": "F6|M6"
+     },
+     "where": {
+      "floor": "F6|M6"
+     },
+     "items": [
+      {
+       "id": "NECROMANCER_LORD_BOOTS",
+       "name": "Necromancer Lord Boots",
+       "chance": 2.216
+      },
+      {
+       "id": "GIANT_TOOTH",
+       "name": "Giant Tooth",
+       "chance": 1.846
+      },
+      {
+       "id": "NECROMANCER_LORD_HELMET",
+       "name": "Necromancer Lord Helmet",
+       "chance": 1.477
+      },
+      {
+       "id": "SADAN_BROOCH",
+       "name": "Sadan's Brooch",
+       "chance": 1.477
+      },
+      {
+       "id": "NECROMANCER_LORD_LEGGINGS",
+       "name": "Necromancer Lord Leggings",
+       "chance": 1.108
+      },
+      {
+       "id": "SOULWEAVER_GLOVES",
+       "name": "Soulweaver Gloves",
+       "chance": 1.108
+      },
+      {
+       "id": "NECROMANCER_SWORD",
+       "name": "Necromancer Sword",
+       "chance": 0.739
+      },
+      {
+       "id": "FEL_SKULL",
+       "name": "Fel Skull",
+       "chance": 0.554
+      },
+      {
+       "id": "SUMMONING_RING",
+       "name": "Summoning Ring",
+       "chance": 0.369
+      },
+      {
+       "id": "MASTER_SKULL_TIER_4",
+       "name": "Master Skull - Tier 4",
+       "chance": 0.369
+      },
+      {
+       "id": "FOURTH_MASTER_STAR",
+       "name": "Fourth Master Star",
+       "chance": 0.359
+      },
+      {
+       "id": "NECROMANCER_LORD_CHESTPLATE",
+       "name": "Necromancer Lord Chestplate",
+       "chance": 0.295
+      },
+      {
+       "id": "GIANTS_SWORD",
+       "name": "Giant's Sword",
+       "chance": 0.187
+      },
+      {
+       "id": "PRECURSOR_EYE",
+       "name": "Precursor Eye",
+       "chance": 0.111
+      }
+     ]
+    },
+    {
+     "id": "f7",
+     "name": "Floor 7 · Necron",
+     "kc": {
+      "label": "Runs",
+      "trigger": "dungeon.run_finished",
+      "field": "floor",
+      "match": "F7|M7"
+     },
+     "where": {
+      "floor": "F7|M7"
+     },
+     "items": [
+      {
+       "id": "WITHER_LEGGINGS",
+       "name": "Wither Leggings",
+       "chance": 3.43
+      },
+      {
+       "id": "ULTIMATE_ONE_FOR_ALL;1",
+       "name": "One For All I",
+       "chance": 0.59
+      },
+      {
+       "id": "AUTO_RECOMBOBULATOR",
+       "name": "Auto Recombobulator 3000",
+       "chance": 0.53
+      },
+      {
+       "id": "WITHER_CHESTPLATE",
+       "name": "Wither Chestplate",
+       "chance": 0.53
+      },
+      {
+       "id": "FIFTH_MASTER_STAR",
+       "name": "Fifth Master Star",
+       "chance": 0.33
+      },
+      {
+       "id": "MASTER_SKULL_TIER_5",
+       "name": "Master Skull - Tier 5",
+       "chance": 0.32
+      },
+      {
+       "id": "MAXOR_THE_FISH",
+       "name": "Maxor the Fish",
+       "chance": 0.3
+      },
+      {
+       "id": "STORM_THE_FISH",
+       "name": "Storm the Fish",
+       "chance": 0.3
+      },
+      {
+       "id": "GOLDOR_THE_FISH",
+       "name": "Goldor the Fish",
+       "chance": 0.3
+      },
+      {
+       "id": "THUNDERLORD;7",
+       "name": "Thunderlord VII",
+       "chance": 0.3
+      },
+      {
+       "id": "WITHER_SHIELD_SCROLL",
+       "name": "Wither Shield",
+       "chance": 0.13
+      },
+      {
+       "id": "IMPLOSION_SCROLL",
+       "name": "Implosion",
+       "chance": 0.13
+      },
+      {
+       "id": "SHADOW_WARP_SCROLL",
+       "name": "Shadow Warp",
+       "chance": 0.13
+      },
+      {
+       "id": "NECRON_HANDLE",
+       "name": "Necron's Handle",
+       "chance": 0.1
+      },
+      {
+       "id": "DARK_CLAYMORE",
+       "name": "Dark Claymore",
+       "chance": 0.08
+      },
+      {
+       "id": "DYE_NECRON",
+       "name": "Necron Dye",
+       "chance": 0.04
+      }
+     ]
+    },
+    {
+     "id": "dungeon_mobs",
+     "name": "Dungeon mobs",
+     "where": {
+      "island": "dungeon"
+     },
+     "items": [
+      {
+       "id": "CRYPT_DREADLORD_SWORD",
+       "name": "Dreadlord Sword",
+       "chance": 2.5
+      },
+      {
+       "id": "CRYPT_BOW",
+       "name": "Soulstealer Bow",
+       "chance": 2.5
+      },
+      {
+       "id": "MACHINE_GUN_BOW",
+       "name": "Machine Gun Shortbow",
+       "chance": 2.5
+      },
+      {
+       "id": "SILENT_DEATH",
+       "name": "Silent Death",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_LORD_HELMET",
+       "name": "Skeleton Lord Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_LORD_CHESTPLATE",
+       "name": "Skeleton Lord Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_LORD_LEGGINGS",
+       "name": "Skeleton Lord Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_LORD_BOOTS",
+       "name": "Skeleton Lord Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_MASTER_HELMET",
+       "name": "Skeleton Master Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_MASTER_CHESTPLATE",
+       "name": "Skeleton Master Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_MASTER_LEGGINGS",
+       "name": "Skeleton Master Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_MASTER_BOOTS",
+       "name": "Skeleton Master Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETOR_HELMET",
+       "name": "Skeletor Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETOR_CHESTPLATE",
+       "name": "Skeletor Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETOR_LEGGINGS",
+       "name": "Skeletor Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETOR_BOOTS",
+       "name": "Skeletor Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "SNIPER_HELMET",
+       "name": "Sniper Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "SNIPER_BOW",
+       "name": "Sniper Bow",
+       "chance": 2.5
+      },
+      {
+       "id": "BOUNCY_HELMET",
+       "name": "Bouncy Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "BOUNCY_CHESTPLATE",
+       "name": "Bouncy Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "BOUNCY_LEGGINGS",
+       "name": "Bouncy Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "BOUNCY_BOOTS",
+       "name": "Bouncy Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "SUPER_HEAVY_HELMET",
+       "name": "Super Heavy Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "SUPER_HEAVY_CHESTPLATE",
+       "name": "Super Heavy Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "SUPER_HEAVY_LEGGINGS",
+       "name": "Super Heavy Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "SUPER_HEAVY_BOOTS",
+       "name": "Super Heavy Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "EARTH_SHARD",
+       "name": "Earthen Blade",
+       "chance": 2.5
+      },
+      {
+       "id": "CONJURING_SWORD",
+       "name": "Conjuring",
+       "chance": 2.5
+      },
+      {
+       "id": "ESSENCE_WITHER",
+       "name": "Wither Essence",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_COMMANDER_HELMET",
+       "name": "Zombie Commander Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_COMMANDER_CHESTPLATE",
+       "name": "Zombie Commander Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_COMMANDER_LEGGINGS",
+       "name": "Zombie Commander Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_COMMANDER_BOOTS",
+       "name": "Zombie Commander Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_COMMANDER_WHIP",
+       "name": "Zombie Commander Whip",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_LORD_HELMET",
+       "name": "Zombie Lord Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_LORD_CHESTPLATE",
+       "name": "Zombie Lord Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_LORD_LEGGINGS",
+       "name": "Zombie Lord Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_LORD_BOOTS",
+       "name": "Zombie Lord Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "BEATING_HEART",
+       "name": "Beating Heart",
+       "chance": 1.0
+      },
+      {
+       "id": "MIDAS_JEWEL",
+       "name": "Midas Jewel",
+       "chance": 1.0
+      },
+      {
+       "id": "RAMPART_CHESTPLATE",
+       "name": "Rampart Chestplate",
+       "chance": 1.0
+      },
+      {
+       "id": "ICE_SPRAY_WAND",
+       "name": "Ice Spray Wand",
+       "chance": 0.5
+      },
+      {
+       "id": "DIAMOND_ATOM",
+       "name": "Diamond Atom",
+       "chance": 0.1
+      },
+      {
+       "id": "PREMIUM_FLESH",
+       "name": "Premium Flesh",
+       "chance": 0.1
+      },
+      {
+       "id": "GHOUL;0",
+       "name": "Common Ghoul Pet",
+       "chance": 0.025
+      },
+      {
+       "id": "DYE_BONE",
+       "name": "Bone Dye",
+       "chance": 3.3e-05
+      },
+      {
+       "id": "DYE_CYCLAMEN",
+       "name": "Cyclamen Dye",
+       "chance": 2e-05
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Kuudra",
+   "sources": [
+    {
+     "id": "kuudra",
+     "name": "Kuudra",
+     "kc": {
+      "label": "Runs",
+      "trigger": "kuudra.run_done"
+     },
+     "where": {
+      "island": "kuudras_hollow"
+     },
+     "items": [
+      {
+       "id": "BURNING_KUUDRA_CORE",
+       "name": "Burning Kuudra Core"
+      },
+      {
+       "id": "FIERY_KUUDRA_CORE",
+       "name": "Fiery Kuudra Core"
+      },
+      {
+       "id": "INFERNAL_KUUDRA_CORE",
+       "name": "Infernal Kuudra Core"
+      },
+      {
+       "id": "ENRAGER",
+       "name": "Enrager"
+      },
+      {
+       "id": "TENTACLE_DYE",
+       "name": "Tentacle Dye"
+      },
+      {
+       "id": "WHEEL_OF_FATE",
+       "name": "Wheel of Fate"
+      },
+      {
+       "id": "KUUDRA_MANDIBLE",
+       "name": "Kuudra Mandible"
+      },
+      {
+       "id": "HELLSTORM_STAFF",
+       "name": "Hellstorm Wand"
+      },
+      {
+       "id": "RUNIC_STAFF",
+       "name": "Aurora Staff"
+      },
+      {
+       "id": "HOLLOW_WAND",
+       "name": "Hollow Wand"
+      },
+      {
+       "id": "ULTIMATE_FATAL_TEMPO;1",
+       "name": "Fatal Tempo I"
+      },
+      {
+       "id": "ULTIMATE_INFERNO;1",
+       "name": "Inferno I"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Fishing",
+   "sources": [
+    {
+     "id": "water",
+     "name": "Water",
+     "kc": {
+      "label": "Catches",
+      "trigger": "fishing.species_caught"
+     },
+     "items": [
+      {
+       "id": "UNLUCKY_DOUBLOON",
+       "name": "Unlucky Doubloon",
+       "chance": 3.3
+      },
+      {
+       "id": "PLASMA",
+       "name": "Plasma",
+       "chance": 2.5
+      },
+      {
+       "id": "BROKEN_RADAR",
+       "name": "Broken Radar",
+       "chance": 2.5
+      },
+      {
+       "id": "BOBBIN_SCRIPTURES",
+       "name": "Bobbin' Scriptures",
+       "chance": 2.5
+      },
+      {
+       "id": "PISCARY;6",
+       "name": "Piscary VI",
+       "chance": 2.0
+      },
+      {
+       "id": "CASTER;6",
+       "name": "Caster VI",
+       "chance": 2.0
+      },
+      {
+       "id": "ISOPOD_HUSK",
+       "name": "Isopod Husk",
+       "chance": 2.0
+      },
+      {
+       "id": "TROUBLED_BUBBLE",
+       "name": "Troubled Bubble",
+       "chance": 2.0
+      },
+      {
+       "id": "OCTOPUS_TENDRIL",
+       "name": "Octopus Tendril",
+       "chance": 1.0
+      },
+      {
+       "id": "PET_ITEM_LUCKY_CLOVER_DROP",
+       "name": "Lucky Clover Core",
+       "chance": 1.0
+      },
+      {
+       "id": "REINFORCED_NETTING",
+       "name": "Reinforced Netting",
+       "chance": 1.0
+      },
+      {
+       "id": "LOTUS_GOLD",
+       "name": "Gold Lotus",
+       "chance": 1.0
+      },
+      {
+       "id": "FAIRY_HELMET",
+       "name": "Fairy's Fedora",
+       "chance": 1.0
+      },
+      {
+       "id": "FAIRY_CHESTPLATE",
+       "name": "Fairy's Polo",
+       "chance": 1.0
+      },
+      {
+       "id": "FAIRY_LEGGINGS",
+       "name": "Fairy's Trousers",
+       "chance": 1.0
+      },
+      {
+       "id": "FAIRY_BOOTS",
+       "name": "Fairy's Galoshes",
+       "chance": 1.0
+      },
+      {
+       "id": "EDIBLE_SEAWEED",
+       "name": "Edible Seaweed",
+       "chance": 1.0
+      },
+      {
+       "id": "TIKI_MASK",
+       "name": "Tiki Mask",
+       "chance": 0.66
+      },
+      {
+       "id": "FRAIL;6",
+       "name": "Frail VI",
+       "chance": 0.5
+      },
+      {
+       "id": "MAGNET;6",
+       "name": "Magnet VI",
+       "chance": 0.5
+      },
+      {
+       "id": "PET_ITEM_FISHING_SKILL_BOOST_EPIC",
+       "name": "Epic Fishing Growth Boost",
+       "chance": 0.1
+      },
+      {
+       "id": "PET_ITEM_FISHING_SKILL_BOOST_RARE",
+       "name": "Rare Fishing Growth Boost",
+       "chance": 0.1
+      },
+      {
+       "id": "DYE_BONE",
+       "name": "Bone Dye",
+       "chance": 3.3e-05
+      },
+      {
+       "id": "DYE_AQUAMARINE",
+       "name": "Aquamarine Dye",
+       "chance": 1e-05
+      }
+     ]
+    },
+    {
+     "id": "lava",
+     "name": "Lava",
+     "kc": {
+      "label": "Catches",
+      "trigger": "fishing.species_caught"
+     },
+     "items": [
+      {
+       "id": "ULTIMATE_FLASH;1",
+       "name": "Flash I",
+       "chance": 4.0
+      },
+      {
+       "id": "SINGED_POWDER",
+       "name": "Singed Powder",
+       "chance": 2.5
+      },
+      {
+       "id": "STAFF_OF_THE_VOLCANO",
+       "name": "Staff of the Volcano",
+       "chance": 2.5
+      },
+      {
+       "id": "FLAMING_CHESTPLATE",
+       "name": "Flaming Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "BLADE_OF_THE_VOLCANO",
+       "name": "Blade of the Volcano",
+       "chance": 2.5
+      },
+      {
+       "id": "BOBBIN_SCRIPTURES",
+       "name": "Bobbin' Scriptures",
+       "chance": 2.5
+      },
+      {
+       "id": "SLUG_BOOTS",
+       "name": "Slug Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "MOOGMA_LEGGINGS",
+       "name": "Moogma Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "CHARM;1",
+       "name": "Charm I",
+       "chance": 2.5
+      },
+      {
+       "id": "TAURUS_HELMET",
+       "name": "Taurus Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "CHAIN_END_TIMES",
+       "name": "Chain of the End Times",
+       "chance": 2.0
+      },
+      {
+       "id": "BRIMSTONE_HANDLE",
+       "name": "Brimstone Handle",
+       "chance": 1.5
+      },
+      {
+       "id": "RADIOACTIVE_VIAL",
+       "name": "Radioactive Vial",
+       "chance": 1.25
+      },
+      {
+       "id": "ETERNAL_FLAME_RING",
+       "name": "Eternal Flame Ring",
+       "chance": 1.0
+      },
+      {
+       "id": "BLAZEN_SPHERE",
+       "name": "Blazen Sphere",
+       "chance": 1.0
+      },
+      {
+       "id": "BURNT_TEXTS",
+       "name": "Burnt Texts",
+       "chance": 1.0
+      },
+      {
+       "id": "SEA_BRINE",
+       "name": "Sea Brine",
+       "chance": 0.5
+      },
+      {
+       "id": "SEVERED_PINCER",
+       "name": "Severed Pincer",
+       "chance": 0.5
+      },
+      {
+       "id": "MAGMA_CORE",
+       "name": "Magma Core",
+       "chance": 0.5
+      },
+      {
+       "id": "PITCHIN_KOI",
+       "name": "Pitchin' Koi",
+       "chance": 0.5
+      },
+      {
+       "id": "MAGMARIZER;6",
+       "name": "Magmarizer VI",
+       "chance": 0.5
+      },
+      {
+       "id": "SCUTTLER_SHELL",
+       "name": "Scuttler Shell",
+       "chance": 0.33
+      },
+      {
+       "id": "WHIPPED_MAGMA_CREAM",
+       "name": "Whipped Magma Cream",
+       "chance": 0.2
+      },
+      {
+       "id": "PET_ITEM_COMBAT_SKILL_BOOST_EPIC",
+       "name": "Epic Combat Growth Boost",
+       "chance": 0.1
+      },
+      {
+       "id": "FIRE_PROTECTION;6",
+       "name": "Fire Protection VI",
+       "chance": 0.05
+      },
+      {
+       "id": "DYE_CARMINE",
+       "name": "Carmine Dye",
+       "chance": 1e-05
+      },
+      {
+       "id": "DYE_AQUAMARINE",
+       "name": "Aquamarine Dye",
+       "chance": 2e-07
+      }
+     ]
+    },
+    {
+     "id": "spooky",
+     "name": "Spooky Festival",
+     "kc": {
+      "label": "Catches",
+      "trigger": "fishing.species_caught"
+     },
+     "items": [
+      {
+       "id": "SHREDDED_LINE",
+       "name": "Shredded Line",
+       "chance": 2.5
+      },
+      {
+       "id": "PHANTOM_HOOK",
+       "name": "Spooky Hook",
+       "chance": 2.0
+      },
+      {
+       "id": "POLISHED_PUMPKIN",
+       "name": "Polished Pumpkin",
+       "chance": 1.0
+      },
+      {
+       "id": "BOBBIN_SCRIPTURES",
+       "name": "Bobbin' Scriptures",
+       "chance": 1.0
+      },
+      {
+       "id": "LUCKY_HOOF",
+       "name": "Lucky Hoof",
+       "chance": 1.0
+      },
+      {
+       "id": "DEEP_SEA_ORB",
+       "name": "Deep Sea Orb",
+       "chance": 0.1
+      },
+      {
+       "id": "DYE_MIDNIGHT",
+       "name": "Midnight Dye",
+       "chance": 0.0001
+      },
+      {
+       "id": "DYE_AQUAMARINE",
+       "name": "Aquamarine Dye",
+       "chance": 2e-05
+      }
+     ]
+    },
+    {
+     "id": "winter",
+     "name": "Jerry's Workshop",
+     "kc": {
+      "label": "Catches",
+      "trigger": "fishing.species_caught"
+     },
+     "items": [
+      {
+       "id": "BABY_YETI;0",
+       "name": "Common Baby Yeti Pet",
+       "chance": 3.5
+      },
+      {
+       "id": "BOBBIN_SCRIPTURES",
+       "name": "Bobbin' Scriptures",
+       "chance": 1.0
+      },
+      {
+       "id": "ICY_SINKER",
+       "name": "Icy Sinker",
+       "chance": 0.5
+      },
+      {
+       "id": "DYE_ICEBERG",
+       "name": "Iceberg Dye",
+       "chance": 4e-05
+      },
+      {
+       "id": "DYE_AQUAMARINE",
+       "name": "Aquamarine Dye",
+       "chance": 1e-05
+      }
+     ]
+    },
+    {
+     "id": "sharks",
+     "name": "Fishing Festival",
+     "kc": {
+      "label": "Catches",
+      "trigger": "fishing.species_caught"
+     },
+     "items": [
+      {
+       "id": "MEGALODON;4",
+       "name": "Legendary Megalodon Pet",
+       "chance": 1.0
+      },
+      {
+       "id": "MEGALODON;3",
+       "name": "Epic Megalodon Pet",
+       "chance": 1.0
+      },
+      {
+       "id": "CARNIVAL_TICKET",
+       "name": "Carnival Ticket",
+       "chance": 0.1
+      },
+      {
+       "id": "DYE_AQUAMARINE",
+       "name": "Aquamarine Dye",
+       "chance": 2e-05
+      }
+     ]
+    },
+    {
+     "id": "bayou",
+     "name": "Backwater Bayou",
+     "kc": {
+      "label": "Catches",
+      "trigger": "fishing.species_caught"
+     },
+     "items": [
+      {
+       "id": "CALCIFIED_HEART",
+       "name": "Calcified Heart",
+       "chance": 2.5
+      },
+      {
+       "id": "POISON_SAMPLE",
+       "name": "Poison Sample",
+       "chance": 2.5
+      },
+      {
+       "id": "RESPITE;1",
+       "name": "Respite I",
+       "chance": 2.5
+      },
+      {
+       "id": "BOBBIN_SCRIPTURES",
+       "name": "Bobbin' Scriptures",
+       "chance": 2.5
+      },
+      {
+       "id": "WET_WATER",
+       "name": "Wet Water",
+       "chance": 2.5
+      },
+      {
+       "id": "SNAKE_EYES",
+       "name": "Snake Eyes",
+       "chance": 1.1
+      },
+      {
+       "id": "CONDENSED_WATER_LILY",
+       "name": "Condensed Lily Pad",
+       "chance": 1.0
+      },
+      {
+       "id": "BLESSING;6",
+       "name": "Blessing VI",
+       "chance": 1.0
+      },
+      {
+       "id": "OVERFLOWING_TRASH_CAN",
+       "name": "Overflowing Trash Can",
+       "chance": 1.0
+      },
+      {
+       "id": "TITANOBOA_SHED",
+       "name": "Titanoboa Shed",
+       "chance": 0.5
+      },
+      {
+       "id": "DYE_AQUAMARINE",
+       "name": "Aquamarine Dye",
+       "chance": 1e-05
+      }
+     ]
+    },
+    {
+     "id": "galatea",
+     "name": "Galatea waters",
+     "kc": {
+      "label": "Catches",
+      "trigger": "fishing.species_caught"
+     },
+     "items": [
+      {
+       "id": "MOUND_OF_SEAGRASS",
+       "name": "Mound of Seagrass",
+       "chance": 2.5
+      },
+      {
+       "id": "PRINCE_CROWN_JEWEL",
+       "name": "Prince's Crown Jewel",
+       "chance": 1.0
+      },
+      {
+       "id": "GENERATOR_UPGRADE_STONE_LILY_PAD_12",
+       "name": "Lily Pad Minion XII Upgrade Stone",
+       "chance": 1.0
+      },
+      {
+       "id": "REVERSE_REFORGE_STONE_CORE",
+       "name": "eroC enotS egrofeR",
+       "chance": 1.0
+      },
+      {
+       "id": "PUMPKIN_GUTS",
+       "name": "Pumpkin Guts",
+       "chance": 1.0
+      },
+      {
+       "id": "VIBRANT_CORAL",
+       "name": "Vibrant Coral",
+       "chance": 1.0
+      },
+      {
+       "id": "DISTANT_ECHO",
+       "name": "Distant Echo",
+       "chance": 1.0
+      },
+      {
+       "id": "WATER_HYACINTH",
+       "name": "Water Hyacinth",
+       "chance": 1.0
+      },
+      {
+       "id": "MANGCORE",
+       "name": "Mangcore",
+       "chance": 0.5
+      },
+      {
+       "id": "SQUID_BOOTS",
+       "name": "Squid Boots",
+       "chance": 0.5
+      },
+      {
+       "id": "SQUID;0",
+       "name": "Common Squid Pet",
+       "chance": 0.5
+      },
+      {
+       "id": "HELIXIS",
+       "name": "Helixis",
+       "chance": 0.2
+      },
+      {
+       "id": "VEILSHROOM_BUNCH",
+       "name": "Veilshroom Bunch",
+       "chance": 0.2
+      },
+      {
+       "id": "PET_ITEM_FORAGING_SKILL_BOOST_UNCOMMON",
+       "name": "Uncommon Foraging Growth Boost",
+       "chance": 0.1
+      },
+      {
+       "id": "PET_ITEM_FISHING_SKILL_BOOST_UNCOMMON",
+       "name": "Uncommon Fishing Growth Boost",
+       "chance": 0.1
+      },
+      {
+       "id": "DYE_MIDNIGHT",
+       "name": "Midnight Dye",
+       "chance": 0.001
+      },
+      {
+       "id": "DYE_CARMINE",
+       "name": "Carmine Dye",
+       "chance": 4e-05
+      },
+      {
+       "id": "DYE_AQUAMARINE",
+       "name": "Aquamarine Dye",
+       "chance": 2e-07
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Mining",
+   "sources": [
+    {
+     "id": "corpses",
+     "name": "Glacite corpses",
+     "kc": {
+      "label": "Looted",
+      "trigger": "mining.corpse_looted"
+     },
+     "where": {
+      "island": "glacite_mineshafts"
+     },
+     "items": [
+      {
+       "id": "FLAWLESS_ONYX_GEM",
+       "name": "Flawless Onyx Gemstone",
+       "chance": 4.88
+      },
+      {
+       "id": "SUSPICIOUS_SCRAP",
+       "name": "Suspicious Scrap",
+       "chance": 4.88
+      },
+      {
+       "id": "GLACITE_AMALGAMATION",
+       "name": "Glacite Amalgamation",
+       "chance": 4.88
+      },
+      {
+       "id": "TUNGSTEN_KEY",
+       "name": "Tungsten Key",
+       "chance": 4.88
+      },
+      {
+       "id": "GOBLIN_EGG",
+       "name": "Goblin Egg",
+       "chance": 4.77
+      },
+      {
+       "id": "GOBLIN_EGG_GREEN",
+       "name": "Green Goblin Egg",
+       "chance": 4.17
+      },
+      {
+       "id": "GOBLIN_EGG_YELLOW",
+       "name": "Yellow Goblin Egg",
+       "chance": 4.17
+      },
+      {
+       "id": "GOBLIN_EGG_RED",
+       "name": "Red Goblin Egg",
+       "chance": 4.17
+      },
+      {
+       "id": "GLACITE_JEWEL",
+       "name": "Glacite Jewel",
+       "chance": 2.98
+      },
+      {
+       "id": "GOBLIN_EGG_BLUE",
+       "name": "Blue Goblin Egg",
+       "chance": 1.22
+      },
+      {
+       "id": "ICE_COLD;1",
+       "name": "Ice Cold I",
+       "chance": 1.22
+      },
+      {
+       "id": "OPAL_CRYSTAL",
+       "name": "Opal Crystal",
+       "chance": 0.61
+      },
+      {
+       "id": "REFINED_UMBER",
+       "name": "Refined Umber",
+       "chance": 0.3
+      },
+      {
+       "id": "DWARVEN_OS_METALLIC_MINIS",
+       "name": "Dwarven O's Metallic Minis",
+       "chance": 0.3
+      },
+      {
+       "id": "SKELETON_KEY",
+       "name": "Skeleton Key",
+       "chance": 0.3
+      },
+      {
+       "id": "SHATTERED_PENDANT",
+       "name": "Shattered Locket",
+       "chance": 0.15
+      },
+      {
+       "id": "UMBER_KEY",
+       "name": "Umber Key",
+       "chance": 0.14
+      },
+      {
+       "id": "FROZEN_SCUTE",
+       "name": "Frozen Scute",
+       "chance": 0.06
+      },
+      {
+       "id": "CAGED_WISP",
+       "name": "Caged Wisp",
+       "chance": 0.03
+      }
+     ]
+    },
+    {
+     "id": "crystal_hollows",
+     "name": "Crystal Hollows",
+     "where": {
+      "island": "crystal_hollows"
+     },
+     "items": [
+      {
+       "id": "FLAWED_RUBY_GEM",
+       "name": "Flawed Ruby Gemstone"
+      },
+      {
+       "id": "FLAWED_TOPAZ_GEM",
+       "name": "Flawed Topaz Gemstone"
+      },
+      {
+       "id": "YOGGIE",
+       "name": "Yoggie"
+      },
+      {
+       "id": "BAL;0",
+       "name": "Common Bal Pet"
+      },
+      {
+       "id": "TREASURITE",
+       "name": "Treasurite",
+       "chance": 2.5
+      },
+      {
+       "id": "PET_ITEM_PURE_MITHRIL_GEM",
+       "name": "Pure Mithril Gem",
+       "chance": 1.5
+      },
+      {
+       "id": "SCATHA;0",
+       "name": "Common Scatha Pet",
+       "chance": 0.75
+      }
+     ]
+    },
+    {
+     "id": "dwarven",
+     "name": "Dwarven Mines",
+     "where": {
+      "island": "dwarven_mines"
+     },
+     "items": [
+      {
+       "id": "GOBLIN_EGG_GREEN",
+       "name": "Green Goblin Egg",
+       "chance": 2.5
+      },
+      {
+       "id": "GOBLIN_EGG_RED",
+       "name": "Red Goblin Egg",
+       "chance": 2.5
+      },
+      {
+       "id": "GOBLIN_EGG_YELLOW",
+       "name": "Yellow Goblin Egg",
+       "chance": 2.5
+      },
+      {
+       "id": "VOLTA",
+       "name": "Volta",
+       "chance": 1.0
+      },
+      {
+       "id": "GLACITE_HELMET",
+       "name": "Glacite Helmet",
+       "chance": 1.0
+      },
+      {
+       "id": "GLACITE_CHESTPLATE",
+       "name": "Glacite Chestplate",
+       "chance": 1.0
+      },
+      {
+       "id": "GLACITE_LEGGINGS",
+       "name": "Glacite Leggings",
+       "chance": 1.0
+      },
+      {
+       "id": "GLACITE_BOOTS",
+       "name": "Glacite Boots",
+       "chance": 1.0
+      },
+      {
+       "id": "GLACITE_JEWEL",
+       "name": "Glacite Jewel",
+       "chance": 1.0
+      },
+      {
+       "id": "GOBLIN_EGG",
+       "name": "Goblin Egg",
+       "chance": 1.0
+      },
+      {
+       "id": "GOBLIN_HELMET",
+       "name": "Goblin Helmet",
+       "chance": 1.0
+      },
+      {
+       "id": "GOBLIN_CHESTPLATE",
+       "name": "Goblin Chestplate",
+       "chance": 1.0
+      },
+      {
+       "id": "GOBLIN_LEGGINGS",
+       "name": "Goblin Leggings",
+       "chance": 1.0
+      },
+      {
+       "id": "GOBLIN_BOOTS",
+       "name": "Goblin Boots",
+       "chance": 1.0
+      },
+      {
+       "id": "TREASURITE",
+       "name": "Treasurite",
+       "chance": 1.0
+      },
+      {
+       "id": "SALMON_OPAL",
+       "name": "Kaleidoscopic Mineral",
+       "chance": 0.5
+      },
+      {
+       "id": "SORROW",
+       "name": "Sorrow",
+       "chance": 0.4
+      },
+      {
+       "id": "PLASMA",
+       "name": "Plasma",
+       "chance": 0.4
+      },
+      {
+       "id": "GOBLIN_EGG_BLUE",
+       "name": "Blue Goblin Egg",
+       "chance": 0.1
+      },
+      {
+       "id": "GHOST_BOOTS",
+       "name": "Ghostly Boots",
+       "chance": 0.02
+      }
+     ]
+    },
+    {
+     "id": "mineshafts",
+     "name": "Glacite Mineshafts",
+     "where": {
+      "island": "glacite_mineshafts"
+     },
+     "items": [
+      {
+       "id": "GLACITE_JEWEL",
+       "name": "Glacite Jewel",
+       "chance": 4.0
+      },
+      {
+       "id": "GLACITE_SHARD",
+       "name": "Glacite Chunk",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "deep_caverns",
+     "name": "Deep Caverns",
+     "where": {
+      "island": "deep_caverns"
+     },
+     "items": [
+      {
+       "id": "TANK_MINER_HELMET",
+       "name": "Miner Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "TANK_MINER_CHESTPLATE",
+       "name": "Miner Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "TANK_MINER_LEGGINGS",
+       "name": "Miner Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "TANK_MINER_BOOTS",
+       "name": "Miner Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "FLAMING_SWORD",
+       "name": "Flaming Sword",
+       "chance": 2.5
+      },
+      {
+       "id": "LAPIS_CRYSTAL",
+       "name": "Lapis Crystal",
+       "chance": 1.0
+      },
+      {
+       "id": "LAPIS_LEGACY_DISC",
+       "name": "Gunpowder Mines Legacy Disc",
+       "chance": 0.1
+      },
+      {
+       "id": "PET_ITEM_EXP_SHARE_DROP",
+       "name": "Exp Share Core",
+       "chance": 0.01
+      },
+      {
+       "id": "DYE_BONE",
+       "name": "Bone Dye",
+       "chance": 3.3e-05
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Farming",
+   "sources": [
+    {
+     "id": "pests",
+     "name": "Pests",
+     "kc": {
+      "label": "Kills",
+      "trigger": "garden.pest_kill"
+     },
+     "where": {
+      "island": "garden"
+     },
+     "items": [
+      {
+       "id": "BOOKWORM_BOOK",
+       "name": "Bookworm's Favorite Book",
+       "chance": 4.0
+      },
+      {
+       "id": "LOCUST_LARVA",
+       "name": "Locust Larva",
+       "chance": 4.0
+      },
+      {
+       "id": "BEADY_EYES",
+       "name": "Beady Eyes",
+       "chance": 3.0
+      },
+      {
+       "id": "VERMIN_VAPORIZER_GARDEN_CHIP",
+       "name": "Vermin Vaporizer Chip",
+       "chance": 2.0
+      },
+      {
+       "id": "FIRE_IN_A_BOTTLE",
+       "name": "Fire in a Bottle",
+       "chance": 2.0
+      },
+      {
+       "id": "CLIPPED_WINGS",
+       "name": "Clipped Wings",
+       "chance": 2.0
+      },
+      {
+       "id": "MANTID_CLAW",
+       "name": "Mantid Claw",
+       "chance": 2.0
+      },
+      {
+       "id": "SLUG;0",
+       "name": "Common Slug Pet",
+       "chance": 2.0
+      },
+      {
+       "id": "CHIRPING_STEREO",
+       "name": "Chirping Stereo",
+       "chance": 1.0
+      },
+      {
+       "id": "SQUEAKY_MOUSEMAT",
+       "name": "Squeaky Mousemat",
+       "chance": 1.0
+      },
+      {
+       "id": "WRIGGLING_LARVA",
+       "name": "Wriggling Larva",
+       "chance": 1.0
+      },
+      {
+       "id": "MUTANT_NETHER_STALK",
+       "name": "Mutant Nether Wart",
+       "chance": 0.75
+      },
+      {
+       "id": "POLISHED_PUMPKIN",
+       "name": "Polished Pumpkin",
+       "chance": 0.75
+      },
+      {
+       "id": "ATMOSPHERIC_FILTER",
+       "name": "Atmospheric Filter",
+       "chance": 0.5
+      },
+      {
+       "id": "RAT;4",
+       "name": "Legendary Rat Pet",
+       "chance": 0.4
+      },
+      {
+       "id": "DYE_DUNG",
+       "name": "Dung Dye",
+       "chance": 0.0004
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Combat",
+   "sources": [
+    {
+     "id": "dragons",
+     "name": "Ender Dragons",
+     "kc": {
+      "label": "Kills",
+      "trigger": "dragon.down"
+     },
+     "where": {
+      "island": "the_end"
+     },
+     "items": [
+      {
+       "id": "ENDER_DRAGON;3",
+       "name": "Epic Ender Dragon Pet"
+      },
+      {
+       "id": "ENDER_DRAGON;4",
+       "name": "Legendary Ender Dragon Pet"
+      },
+      {
+       "id": "DRAGON_CLAW",
+       "name": "Dragon Claw"
+      },
+      {
+       "id": "ASPECT_OF_THE_DRAGON",
+       "name": "Aspect of the Dragons"
+      },
+      {
+       "id": "POWER;7",
+       "name": "Power VII",
+       "chance": 1.0
+      },
+      {
+       "id": "DYE_PEARLESCENT",
+       "name": "Pearlescent Dye",
+       "chance": 4e-05
+      }
+     ]
+    },
+    {
+     "id": "the_end",
+     "name": "The End",
+     "where": {
+      "island": "the_end"
+     },
+     "items": [
+      {
+       "id": "END_CHESTPLATE",
+       "name": "Ender Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "END_HELMET",
+       "name": "Ender Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "END_LEGGINGS",
+       "name": "Ender Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "END_BOOTS",
+       "name": "Ender Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "ENDER_NECKLACE",
+       "name": "Ender Necklace",
+       "chance": 2.5
+      },
+      {
+       "id": "ENDER_BELT",
+       "name": "Ender Belt",
+       "chance": 2.5
+      },
+      {
+       "id": "ENDER_CLOAK",
+       "name": "Ender Cloak",
+       "chance": 2.5
+      },
+      {
+       "id": "ENDER_MONOCLE",
+       "name": "Ender Monocle",
+       "chance": 1.0
+      },
+      {
+       "id": "OBSIDIAN_CHESTPLATE",
+       "name": "Obsidian Chestplate",
+       "chance": 0.5
+      },
+      {
+       "id": "END_STONE_BOW",
+       "name": "End Stone Bow",
+       "chance": 0.5
+      },
+      {
+       "id": "PROTECTION;7",
+       "name": "Protection VII",
+       "chance": 0.2
+      },
+      {
+       "id": "PET_ITEM_TIER_BOOST_DROP",
+       "name": "Tier Boost Core",
+       "chance": 0.2
+      },
+      {
+       "id": "PET_ITEM_COMBAT_SKILL_BOOST_RARE",
+       "name": "Rare Combat Growth Boost",
+       "chance": 0.1
+      },
+      {
+       "id": "ENDERMAN_CORTEX_REWRITER",
+       "name": "Enderman Cortex Rewriter",
+       "chance": 0.1
+      },
+      {
+       "id": "ENDERMAN;0",
+       "name": "Common Enderman Pet",
+       "chance": 0.05
+      },
+      {
+       "id": "SUMMONING_EYE",
+       "name": "Summoning Eye",
+       "chance": 0.04
+      },
+      {
+       "id": "DYE_BONE",
+       "name": "Bone Dye",
+       "chance": 3.3e-05
+      },
+      {
+       "id": "DYE_PEARLESCENT",
+       "name": "Pearlescent Dye",
+       "chance": 2e-05
+      }
+     ]
+    },
+    {
+     "id": "spiders_den",
+     "name": "Spider's Den",
+     "kc": {
+      "label": "Kills",
+      "trigger": "area_boss.killed",
+      "field": "boss",
+      "match": "Arachne|Broodmother"
+     },
+     "where": {
+      "island": "spiders_den"
+     },
+     "items": [
+      {
+       "id": "TARANTULA;0",
+       "name": "Common Tarantula Pet",
+       "chance": 2.5
+      },
+      {
+       "id": "DYE_CYCLAMEN",
+       "name": "Cyclamen Dye",
+       "chance": 2e-05
+      }
+     ]
+    },
+    {
+     "id": "crimson",
+     "name": "Crimson Isle",
+     "where": {
+      "island": "crimson_isle"
+     },
+     "items": [
+      {
+       "id": "KUUDRA_HOT_TIER_KEY",
+       "name": "Hot Kuudra Key",
+       "chance": 4.0
+      },
+      {
+       "id": "RAMPART_BOOTS",
+       "name": "Rampart Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "MAGMA_CUBE;0",
+       "name": "Common Magma Cube Pet",
+       "chance": 2.5
+      },
+      {
+       "id": "RAMPART_LEGGINGS",
+       "name": "Rampart Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "SWORD_OF_BAD_HEALTH",
+       "name": "Sword of Bad Health",
+       "chance": 2.5
+      },
+      {
+       "id": "BLAZE_ASHES",
+       "name": "Blaze Ashes",
+       "chance": 2.5
+      },
+      {
+       "id": "RAMPART_HELMET",
+       "name": "Rampart Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "MAGMA_URCHIN",
+       "name": "Magma Urchin",
+       "chance": 2.0
+      },
+      {
+       "id": "FLAMES",
+       "name": "Flames",
+       "chance": 1.0
+      },
+      {
+       "id": "NETHERRACK_LOOKING_SUNSHADE",
+       "name": "Netherrack-Looking Sunshade",
+       "chance": 1.0
+      },
+      {
+       "id": "FIRE_VEIL_WAND",
+       "name": "Fire Veil Wand",
+       "chance": 0.5
+      },
+      {
+       "id": "FLAMING_FIST",
+       "name": "Flaming Fist",
+       "chance": 0.5
+      },
+      {
+       "id": "VICIOUS;3",
+       "name": "Vicious III",
+       "chance": 0.5
+      },
+      {
+       "id": "RAGNAROCK_AXE",
+       "name": "Ragnarock",
+       "chance": 0.5
+      },
+      {
+       "id": "FIRE_FREEZE_STAFF",
+       "name": "Fire Freeze Staff",
+       "chance": 0.5
+      },
+      {
+       "id": "WAND_OF_STRENGTH",
+       "name": "Wand of Strength",
+       "chance": 0.5
+      },
+      {
+       "id": "COUNTER_STRIKE;5",
+       "name": "Counter Strike V",
+       "chance": 0.5
+      },
+      {
+       "id": "MOLTEN_CUBE",
+       "name": "Molten Cube",
+       "chance": 0.5
+      },
+      {
+       "id": "FIRE_FURY_STAFF",
+       "name": "Fire Fury Staff",
+       "chance": 0.5
+      },
+      {
+       "id": "FIRE_ASPECT;3",
+       "name": "Fire Aspect III",
+       "chance": 0.1
+      },
+      {
+       "id": "DYE_MIDNIGHT",
+       "name": "Midnight Dye",
+       "chance": 0.001
+      },
+      {
+       "id": "DYE_BONE",
+       "name": "Bone Dye",
+       "chance": 3.3e-05
+      },
+      {
+       "id": "DYE_CYCLAMEN",
+       "name": "Cyclamen Dye",
+       "chance": 2e-05
+      }
+     ]
+    },
+    {
+     "id": "diana",
+     "name": "Mythological Ritual",
+     "kc": {
+      "label": "Dug",
+      "trigger": "diana.creature_dug"
+     },
+     "where": {
+      "island": "hub"
+     },
+     "items": [
+      {
+       "id": "CROWN_OF_GREED",
+       "name": "Crown of Greed",
+       "chance": 2.5
+      },
+      {
+       "id": "ULTIMATE_CHIMERA;1",
+       "name": "Chimera I",
+       "chance": 2.0
+      },
+      {
+       "id": "FATEFUL_STINGER",
+       "name": "Fateful Stinger",
+       "chance": 1.5
+      },
+      {
+       "id": "DWARF_TURTLE_SHELMET",
+       "name": "Dwarf Turtle Shelmet",
+       "chance": 0.75
+      },
+      {
+       "id": "ANTIQUE_REMEDIES",
+       "name": "Antique Remedies",
+       "chance": 0.75
+      },
+      {
+       "id": "SHIMMERING_WOOL",
+       "name": "Shimmering Wool",
+       "chance": 0.75
+      },
+      {
+       "id": "MANTI_CORE",
+       "name": "Manti-core",
+       "chance": 0.75
+      },
+      {
+       "id": "CRETAN_URN",
+       "name": "Cretan Urn",
+       "chance": 0.5
+      },
+      {
+       "id": "HILT_OF_REVELATIONS",
+       "name": "Hilt of Revelations",
+       "chance": 0.5
+      },
+      {
+       "id": "BRAIN_FOOD",
+       "name": "Brain Food",
+       "chance": 0.5
+      },
+      {
+       "id": "LOOTING_NEW;7",
+       "name": "Looting New VII",
+       "chance": 0.5
+      },
+      {
+       "id": "WASHED_UP_SOUVENIR",
+       "name": "Washed-up Souvenir",
+       "chance": 0.5
+      },
+      {
+       "id": "DAEDALUS_STICK",
+       "name": "Daedalus Stick",
+       "chance": 0.3
+      },
+      {
+       "id": "CROCHET_TIGER_PLUSHIE",
+       "name": "Crochet Tiger Plushie",
+       "chance": 0.25
+      },
+      {
+       "id": "MINOS_RELIC",
+       "name": "Minos Relic",
+       "chance": 0.05
+      },
+      {
+       "id": "DYE_MYTHOLOGICAL",
+       "name": "Mythological Dye",
+       "chance": 0.0001
+      }
+     ]
+    },
+    {
+     "id": "spooky_mobs",
+     "name": "Spooky Festival",
+     "items": [
+      {
+       "id": "DYE_MIDNIGHT",
+       "name": "Midnight Dye",
+       "chance": 0.001
+      }
+     ]
+    },
+    {
+     "id": "rift",
+     "name": "The Rift",
+     "where": {
+      "island": "the_rift"
+     },
+     "items": [
+      {
+       "id": "DYE_CELADON",
+       "name": "Celadon Dye",
+       "chance": 0.01
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Misc",
+   "sources": [
+    {
+     "id": "gifts",
+     "name": "Gifts",
+     "items": [
+      {
+       "id": "POTION_ALCHEMY_XP_BOOST;2",
+       "name": "Alchemy XP Boost II Potion",
+       "chance": 3.135
+      },
+      {
+       "id": "POTION_ALCHEMY_XP_BOOST;1",
+       "name": "Alchemy XP Boost I Potion",
+       "chance": 1.89
+      },
+      {
+       "id": "POTION_ALCHEMY_XP_BOOST;3",
+       "name": "Alchemy XP Boost III Potion",
+       "chance": 1.89
+      },
+      {
+       "id": "LARGE_WINTER_SACK",
+       "name": "Winter Sack",
+       "chance": 1.755
+      },
+      {
+       "id": "PARTY_GLOVES",
+       "name": "Party Gloves",
+       "chance": 0.896
+      },
+      {
+       "id": "PARTY_CLOAK",
+       "name": "Party Cloak",
+       "chance": 0.896
+      },
+      {
+       "id": "SNOWMAN_MASK",
+       "name": "Snowman Mask",
+       "chance": 0.896
+      },
+      {
+       "id": "BATTLE_DISC",
+       "name": "Battle Disc",
+       "chance": 0.892
+      },
+      {
+       "id": "WINTER_DISC",
+       "name": "Winter Disc",
+       "chance": 0.892
+      },
+      {
+       "id": "SNOW_GENERATOR_1",
+       "name": "Snow Minion I",
+       "chance": 0.446
+      },
+      {
+       "id": "SANTA_PERSONALITY",
+       "name": "Santa Minion Skin",
+       "chance": 0.371
+      },
+      {
+       "id": "GINGERBREAD_PERSONALITY",
+       "name": "Gingerbread Man Minion Skin",
+       "chance": 0.371
+      },
+      {
+       "id": "GRINCH_PERSONALITY",
+       "name": "Grinch Minion Skin",
+       "chance": 0.371
+      },
+      {
+       "id": "SCAVENGER;4",
+       "name": "Scavenger IV",
+       "chance": 0.371
+      },
+      {
+       "id": "BOTTLE_OF_JYRRE",
+       "name": "Lost Bottle of Jyrre",
+       "chance": 0.302
+      },
+      {
+       "id": "PARTY_HAT",
+       "name": "Party Top Hat",
+       "chance": 0.298
+      },
+      {
+       "id": "PRESENTS",
+       "name": "Present Stack",
+       "chance": 0.297
+      },
+      {
+       "id": "NUTCRACKER",
+       "name": "Nutcracker",
+       "chance": 0.297
+      },
+      {
+       "id": "BIG_XTREE",
+       "name": "Tall Holiday Tree",
+       "chance": 0.297
+      },
+      {
+       "id": "PARTY_THE_FISH",
+       "name": "Party the Fish",
+       "chance": 0.179
+      },
+      {
+       "id": "KRAMPUS_HELMET",
+       "name": "Krampus Helmet",
+       "chance": 0.1
+      },
+      {
+       "id": "GIFT_THE_FISH",
+       "name": "Gift the Fish",
+       "chance": 0.059
+      },
+      {
+       "id": "SNOW_SUIT_CHESTPLATE",
+       "name": "Snow Suit Chestplate",
+       "chance": 0.044
+      },
+      {
+       "id": "SNOW_SUIT_LEGGINGS",
+       "name": "Snow Suit Leggings",
+       "chance": 0.044
+      },
+      {
+       "id": "GOLD_GIFT",
+       "name": "Golden Gift",
+       "chance": 0.03
+      },
+      {
+       "id": "SNOW_SUIT_HELMET",
+       "name": "Snow Suit Helmet",
+       "chance": 0.029
+      },
+      {
+       "id": "SNOW_SUIT_BOOTS",
+       "name": "Snow Suit Boots",
+       "chance": 0.029
+      },
+      {
+       "id": "SNOWMAN;4",
+       "name": "Legendary Snowman Pet",
+       "chance": 0.025
+      },
+      {
+       "id": "CRYOPOWDER_SHARD",
+       "name": "Fragmented Cryopowder",
+       "chance": 0.025
+      },
+      {
+       "id": "WINTER_ISLAND",
+       "name": "Winter Island",
+       "chance": 0.025
+      },
+      {
+       "id": "DYE_HOLLY",
+       "name": "Holly Dye",
+       "chance": 0.0125
+      }
+     ]
+    },
+    {
+     "id": "tree_gifts",
+     "name": "Tree gifts",
+     "items": [
+      {
+       "id": "DEEP_ROOT",
+       "name": "Deep Root",
+       "chance": 4.0
+      },
+      {
+       "id": "DREADWING_CREATURE",
+       "name": "Dreadwing (Creature)",
+       "chance": 1.2
+      },
+      {
+       "id": "SIGNAL_ENHANCER",
+       "name": "Signal Enhancer",
+       "chance": 1.0
+      },
+      {
+       "id": "SWEEP_BOOSTER",
+       "name": "Common Sweep Booster",
+       "chance": 0.5
+      },
+      {
+       "id": "FORAGING_WISDOM_BOOSTER",
+       "name": "Common Foraging Wisdom Booster",
+       "chance": 0.3
+      },
+      {
+       "id": "ULTIMATE_FIRST_IMPRESSION;1",
+       "name": "First Impression I",
+       "chance": 0.25
+      },
+      {
+       "id": "KARMA;1",
+       "name": "Karma I",
+       "chance": 0.2
+      },
+      {
+       "id": "ULTIMATE_MISSILE;1",
+       "name": "Missile I",
+       "chance": 0.15
+      },
+      {
+       "id": "TREE_THE_FISH",
+       "name": "Tree the Fish",
+       "chance": 0.05
+      },
+      {
+       "id": "AXE_FADING_WHITE_RUNE;1",
+       "name": "◆ Fading White Rune I",
+       "chance": 0.05
+      },
+      {
+       "id": "PET_ITEM_FORAGING_SKILL_BOOST_EPIC",
+       "name": "Epic Foraging Growth Boost",
+       "chance": 0.025
+      },
+      {
+       "id": "FORESTS_FAVOR",
+       "name": "Forest's Favor",
+       "chance": 0.02
+      },
+      {
+       "id": "AXE_FADING_BLUE_RUNE;1",
+       "name": "◆ Fading Blue Rune I",
+       "chance": 0.02
+      },
+      {
+       "id": "AXE_FADING_GREEN_RUNE;1",
+       "name": "◆ Fading Green Rune I",
+       "chance": 0.02
+      },
+      {
+       "id": "DYE_MANGO",
+       "name": "Mango Dye",
+       "chance": 0.0001
+      }
+     ]
+    },
+    {
+     "id": "shiny_pigs",
+     "name": "Shiny pigs",
+     "items": [
+      {
+       "id": "FARMING_FOR_DUMMIES",
+       "name": "Farming for Dummies",
+       "chance": 4.8054
+      },
+      {
+       "id": "SKYBLOCK_RANDOM_SKILL_XP",
+       "name": "Random Skill XP",
+       "chance": 1.9222
+      },
+      {
+       "id": "POTATO_SPREADING",
+       "name": "Potato Spreading",
+       "chance": 1.4416
+      },
+      {
+       "id": "HARVESTING;6",
+       "name": "Harvesting VI",
+       "chance": 0.9611
+      },
+      {
+       "id": "PET_ITEM_FLYING_PIG",
+       "name": "Flying Pig",
+       "chance": 0.1442
+      },
+      {
+       "id": "BLOOD_GOD_CREST",
+       "name": "Blood God Crest",
+       "chance": 0.0961
+      },
+      {
+       "id": "POTATO_TALISMAN",
+       "name": "Potato Talisman",
+       "chance": 0.0481
+      }
+     ]
+    },
+    {
+     "id": "other_mobs",
+     "name": "Other mobs",
+     "items": [
+      {
+       "id": "SKELETON_GRUNT_HELMET",
+       "name": "Skeleton Grunt Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_GRUNT_CHESTPLATE",
+       "name": "Skeleton Grunt Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_GRUNT_LEGGINGS",
+       "name": "Skeleton Grunt Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_GRUNT_BOOTS",
+       "name": "Skeleton Grunt Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_SOLDIER_HELMET",
+       "name": "Skeleton Soldier Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_SOLDIER_CHESTPLATE",
+       "name": "Skeleton Soldier Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_SOLDIER_LEGGINGS",
+       "name": "Skeleton Soldier Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "SKELETON_SOLDIER_BOOTS",
+       "name": "Skeleton Soldier Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "HEAVY_HELMET",
+       "name": "Heavy Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "HEAVY_CHESTPLATE",
+       "name": "Heavy Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "HEAVY_LEGGINGS",
+       "name": "Heavy Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "HEAVY_BOOTS",
+       "name": "Heavy Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "ROTTEN_HELMET",
+       "name": "Rotten Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "ROTTEN_CHESTPLATE",
+       "name": "Rotten Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "ROTTEN_LEGGINGS",
+       "name": "Rotten Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "ROTTEN_BOOTS",
+       "name": "Rotten Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_KNIGHT_HELMET",
+       "name": "Zombie Knight Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_KNIGHT_CHESTPLATE",
+       "name": "Zombie Knight Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_KNIGHT_LEGGINGS",
+       "name": "Zombie Knight Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_KNIGHT_BOOTS",
+       "name": "Zombie Knight Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_KNIGHT_SWORD",
+       "name": "Zombie Knight Sword",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_SOLDIER_HELMET",
+       "name": "Zombie Soldier Helmet",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_SOLDIER_CHESTPLATE",
+       "name": "Zombie Soldier Chestplate",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_SOLDIER_LEGGINGS",
+       "name": "Zombie Soldier Leggings",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_SOLDIER_BOOTS",
+       "name": "Zombie Soldier Boots",
+       "chance": 2.5
+      },
+      {
+       "id": "ZOMBIE_SOLDIER_CUTLASS",
+       "name": "Zombie Soldier Cutlass",
+       "chance": 2.5
+      },
+      {
+       "id": "BAT_THE_FISH",
+       "name": "Bat the Fish",
+       "chance": 2.0
+      },
+      {
+       "id": "ARCANE;6",
+       "name": "Arcane VI",
+       "chance": 1.0
+      },
+      {
+       "id": "BEHEMOTH_POT_OF_HONEYCOMB",
+       "name": "Behemoth Pot of Honeycomb",
+       "chance": 1.0
+      },
+      {
+       "id": "LITTLEFOOT_FLUFF",
+       "name": "Littlefoot Fluff",
+       "chance": 0.75
+      },
+      {
+       "id": "GOLDEN_POWDER",
+       "name": "Golden Powder",
+       "chance": 0.5
+      },
+      {
+       "id": "WOLF_TALISMAN",
+       "name": "Wolf Talisman",
+       "chance": 0.5
+      },
+      {
+       "id": "STRONG_WOLF_CATALYST",
+       "name": "Strong Wolf Catalyst",
+       "chance": 0.5
+      },
+      {
+       "id": "LOTUS_GOLD",
+       "name": "Gold Lotus",
+       "chance": 0.5
+      },
+      {
+       "id": "WEAK_WOLF_CATALYST",
+       "name": "Weak Wolf Catalyst",
+       "chance": 0.5
+      },
+      {
+       "id": "STEALTH;1",
+       "name": "Stealth I",
+       "chance": 0.1
+      },
+      {
+       "id": "PET_ITEM_FORAGING_SKILL_BOOST_RARE",
+       "name": "Rare Foraging Growth Boost",
+       "chance": 0.1
+      },
+      {
+       "id": "GHOUL;0",
+       "name": "Common Ghoul Pet",
+       "chance": 0.1
+      },
+      {
+       "id": "LOTUS_SILVER",
+       "name": "Silver Lotus",
+       "chance": 0.1
+      },
+      {
+       "id": "HELIXIS",
+       "name": "Helixis",
+       "chance": 0.1
+      },
+      {
+       "id": "PARK_SOUL_CAVE_TRAVEL_SCROLL",
+       "name": "Travel Scroll to Soul Cave",
+       "chance": 0.025
+      },
+      {
+       "id": "PARK_CAVE_TRAVEL_SCROLL",
+       "name": "Travel Scroll to Howling Cave",
+       "chance": 0.025
+      },
+      {
+       "id": "RESTLESS_CAVE_TRAVEL_SCROLL",
+       "name": "Travel Scroll to Restless Cave",
+       "chance": 0.025
+      },
+      {
+       "id": "PARK_SPIRIT_CAVE_TRAVEL_SCROLL",
+       "name": "Travel Scroll to Spirit Cave",
+       "chance": 0.025
+      },
+      {
+       "id": "HOUND;0",
+       "name": "Common Hound Pet",
+       "chance": 0.01
+      },
+      {
+       "id": "DYE_DUNG",
+       "name": "Dung Dye",
+       "chance": 0.002
+      },
+      {
+       "id": "DYE_BONE",
+       "name": "Bone Dye",
+       "chance": 3.3e-05
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,266 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Event;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class CollectionLogTest {
+    @TempDir Path folder;
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness game;
+    private Settings settings;
+    private Values values;
+    private final List<Map<String, Object>> slots = new ArrayList<>();
+    private final List<Map<String, Object>> logged = new ArrayList<>();
+
+    @BeforeEach
+    void start() {
+        game = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        settings = game.kernel().settings();
+        values = game.session().values();
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        game.services().triggers().listen(CollectionLog.NEW_SLOT, slots::add);
+        game.services().triggers().listen(CollectionLog.LOGGED, logged::add);
+        profile("Apple", 1);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void chat(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), false));
+    }
+
+    private void profile(String name, int id) {
+        chat("You are playing on profile: " + name);
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private void fire(String trigger, Map<String, Object> fields) {
+        game.services().triggers().fire(Id.of(trigger), fields);
+    }
+
+    private void post(Event event) {
+        game.kernel().events().post(event);
+    }
+
+    private void later(long millis) {
+        now = now.plusMillis(millis);
+    }
+
+    private CollectionView.Item item(String source, String name) {
+        var view = values.get(CollectionView.VIEW).orElseThrow();
+        return view.tabs().stream().flatMap(t -> t.sources().stream()).filter(s -> s.id().equals(source))
+                .flatMap(s -> s.items().stream()).filter(i -> i.name().equals(name)).findFirst().orElseThrow();
+    }
+
+    @Test
+    void catalogueIsBuiltAndEverySourceIsNamedOnce() {
+        var catalog = CollectionCatalog.bundled();
+        assertTrue(catalog.size() > 400, "catalogue size " + catalog.size());
+        var ids = new java.util.HashSet<String>();
+        for (var tab : catalog.tabs()) {
+            for (var source : tab.sources()) {
+                assertTrue(ids.add(source.id()), source.id());
+                assertFalse(source.items().isEmpty(), source.id());
+                var names = new java.util.HashSet<String>();
+                for (var item : source.items()) assertTrue(names.add(item.id()), source.id() + " " + item.id());
+            }
+        }
+        assertTrue(ids.containsAll(Set.of("revenant", "f7", "kuudra", "dragons", "pests", "diana")));
+        assertEquals(542, catalog.size(), "the catalogue changed: update docs/collection-log.md");
+    }
+
+    @Test
+    void rareDropFillsItsSlotWithKillCountAndBanner() {
+        settings.set(CollectionLog.CHAT, true);
+        for (int i = 0; i < 3; i++) fire("slayer.boss_slain", Map.of("boss", "Revenant Horror", "seconds", 30));
+        fire("slayer.boss_slain", Map.of("boss", "Sven Packmaster", "seconds", 30));
+        chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)");
+        assertEquals(1, slots.size());
+        var slot = slots.getFirst();
+        assertEquals("Scythe Blade", slot.get("item"));
+        assertEquals("Revenant Horror", slot.get("source"));
+        assertEquals(3L, slot.get("kc"));
+        var banner = values.get(CollectionBanner.VIEW).orElseThrow();
+        assertEquals("Scythe Blade", banner.item());
+        assertTrue(banner.luck().startsWith("At 3 kills · 1 in "), banner.luck());
+        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Collection log · Scythe Blade")), game.alerts().toString());
+        assertTrue(game.alerts().contains("sound LEVEL_UP"), game.alerts().toString());
+        var viewed = item("revenant", "Scythe Blade");
+        assertEquals(1, viewed.count());
+        assertEquals(3, viewed.firstKc());
+
+        // A second one is logged, but is no new slot and shows no banner by default.
+        later(10_000);
+        chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)");
+        assertEquals(1, slots.size());
+        assertEquals(2, item("revenant", "Scythe Blade").count());
+    }
+
+    @Test
+    void theSameDropFromTwoFeaturesIsLoggedOnce() {
+        chat("VERY RARE DROP! Summoning Eye");
+        fire("zealots.eye_dropped", Map.of("kills_since_previous", 400));
+        assertEquals(1, item("the_end", "Summoning Eye").count() + item("voidgloom", "Summoning Eye").count());
+    }
+
+    @Test
+    void sharedItemsGoToTheSourceThePlayerIsFighting() {
+        // Summoning Eye drops from Zealots and from Voidgloom Seraph.
+        values.get(CollectionView.VIEW).orElseThrow();
+        var catalog = CollectionCatalog.bundled();
+        var eye = catalog.find("Summoning Eye", "");
+        assertTrue(eye.size() >= 2);
+        var fighting = new CollectionLog.Context("the_end", "Voidgloom Seraph", "");
+        assertEquals("voidgloom", CollectionLog.choose(eye, fighting, new CollectionBook()).source().id());
+        var zealots = new CollectionLog.Context("the_end", "", "");
+        assertEquals("the_end", CollectionLog.choose(eye, zealots, new CollectionBook()).source().id());
+    }
+
+    @Test
+    void rewardChestLootIsCreditedToTheFloorOnItsCroesusPage() {
+        game.accept(new Facts.MenuOpened(3, GameText.of("Master Catacombs - Floor VII"), 54));
+        game.accept(new Facts.MenuClosed(3));
+        game.accept(new Facts.MenuOpened(4, GameText.of("Bedrock Chest"), 54));
+        game.accept(new Facts.MenuClosed(4));
+        later(500);
+        post(new ItemGained("NECRON_HANDLE", "NECRON_HANDLE", "Necron's Handle", 1));
+        assertEquals("Floor 7 · Necron", slots.getLast().get("source"));
+        // Outside a chest window, an item in the inventory is not a drop.
+        later(10_000);
+        post(new ItemGained("WITHER_SHIELD_SCROLL", "WITHER_SHIELD_SCROLL", "Wither Shield", 1));
+        assertEquals(1, slots.size());
+    }
+
+    @Test
+    void anUnnamedBookIsResolvedByTheBookThatArrives() {
+        fire("slayer.boss_slain", Map.of("boss", "Revenant Horror", "seconds", 30));
+        chat("RARE DROP! Enchanted Book");
+        later(400);
+        post(new ItemGained("ENCHANTED_BOOK", "SMITE;6", "Enchanted Book", 1));
+        assertEquals("Smite VI", slots.getLast().get("item"));
+        assertFalse(values.get(CollectionView.VIEW).orElseThrow().tabs().stream().anyMatch(t -> t.name().equals("Discovered")));
+    }
+
+    @Test
+    void dropsOutsideTheCatalogueAreDiscoveredAndKeptPerProfile() {
+        chat("RARE DROP! Mutant Nether Wart x9 (+134)");
+        chat("RARE DROP! Totally New Thing");
+        var view = values.get(CollectionView.VIEW).orElseThrow();
+        var found = view.tabs().getLast();
+        assertEquals("Discovered", found.name());
+        assertEquals("Totally New Thing", found.sources().getFirst().items().getFirst().name());
+
+        profile("Banana", 2);
+        assertNotEquals("Discovered", values.get(CollectionView.VIEW).orElseThrow().tabs().getLast().name());
+        profile("Apple", 1);
+        assertEquals("Discovered", values.get(CollectionView.VIEW).orElseThrow().tabs().getLast().name());
+    }
+
+    @Test
+    void killCountsAndEditsSurviveAReload() {
+        fire("dungeon.run_finished", Map.of("floor", "M7", "score", 300, "rank", "S+", "seconds", 400, "best", false));
+        fire("dungeon.run_finished", Map.of("floor", "F6", "score", 300, "rank", "S+", "seconds", 400, "best", false));
+        fire(CollectionLog.EDIT.value(), Map.of("action", "kc", "source", "revenant", "value", 1500));
+        fire(CollectionLog.EDIT.value(), Map.of("action", "add", "item", "Warden Heart"));
+        var view = values.get(CollectionView.VIEW).orElseThrow();
+        var sources = view.tabs().stream().flatMap(t -> t.sources().stream()).toList();
+        assertEquals(1, sources.stream().filter(s -> s.id().equals("f7")).findFirst().orElseThrow().kc());
+        assertEquals(1500, sources.stream().filter(s -> s.id().equals("revenant")).findFirst().orElseThrow().kc());
+        assertEquals(1500, item("revenant", "Warden Heart").firstKc());
+        fire(CollectionLog.EDIT.value(), Map.of("action", "remove", "item", "Warden Heart"));
+        assertEquals(0, item("revenant", "Warden Heart").count());
+    }
+
+    @Test
+    void bannersQueueAndCanBeTurnedOff() {
+        chat("RARE DROP! Undead Catalyst");
+        later(2000);
+        chat("RARE DROP! Revenant Catalyst");
+        assertEquals(2, slots.size());
+        // The second banner waits for the first.
+        assertEquals("Undead Catalyst", values.get(CollectionBanner.VIEW).orElseThrow().item());
+        later(6500);
+        game.ticks(20);
+        assertEquals("Revenant Catalyst", values.get(CollectionBanner.VIEW).orElseThrow().item());
+        later(6500);
+        game.ticks(20);
+        assertTrue(values.get(CollectionBanner.VIEW).isEmpty());
+        settings.set(CollectionLog.BANNER, "off");
+        chat("RARE DROP! Beheaded Horror");
+        assertEquals(3, slots.size());
+        assertTrue(values.get(CollectionBanner.VIEW).isEmpty());
+    }
+
+    @Test
+    void savedBookRoundTrips() {
+        var book = new CollectionBook();
+        book.addKill("f7");
+        book.record("f7/NECRON_HANDLE", 1, 1000, 1);
+        book.discover("Odd Thing", 2, 2000, "hub");
+        var copy = CollectionBook.load(book.save()).orElseThrow();
+        assertEquals(1, copy.kills("f7"));
+        assertEquals(1, copy.slot("f7/NECRON_HANDLE").orElseThrow().count());
+        assertEquals(2, copy.discovered().values().iterator().next().count());
+        assertTrue(CollectionBook.load("{broken").isEmpty());
+        assertEquals(Optional.of(1000L), Optional.of(new CollectionCatalog.Item("X", "X", OptionalDouble.of(0.1)).oneIn().orElseThrow()));
+    }
+
+    @Test
+    void namesMatchAcrossTheirSpellings() {
+        var catalog = CollectionCatalog.bundled();
+        assertFalse(catalog.find("Enchanted Book (Smite VI)", "").isEmpty());
+        assertFalse(catalog.find("◆ Pestilence Rune I", "").isEmpty());
+        assertFalse(catalog.find("Pestilence Rune I", "").isEmpty());
+        assertFalse(catalog.find("[Lvl 1] Ender Dragon", "").isEmpty());
+        assertFalse(catalog.find("Rat", "").isEmpty());
+    }
+
+    @Test
+    void patternsMatchTheirExamples() {
+        for (var pattern : CollectionPatterns.ALL) {
+            for (String example : pattern.examples()) assertTrue(pattern.compiled().matcher(example).matches(), example);
+        }
+        assertEquals(Optional.of("M2"), CollectionPatterns.runPage("Master Catacombs - Floor II"));
+        assertEquals(Optional.of("F5"), CollectionPatterns.runPage("Catacombs - Floor V"));
+        assertEquals(Optional.of("K5"), CollectionPatterns.runPage("Kuudra - Infernal"));
+        assertTrue(CollectionPatterns.rewardChest("Bedrock Chest"));
+        assertFalse(CollectionPatterns.rewardChest("Ender Chest"));
+    }
+
+    @Test
+    void commandReadsSearchesAndEdits() {
+        assertEquals("necron", CollectionCommand.run("necron").search());
+        assertEquals("", CollectionCommand.run("").search());
+        var kc = CollectionCommand.run("kc revenant 1,532");
+        assertEquals(Map.of("action", "kc", "source", "revenant", "value", 1532L), kc.edit());
+        assertNull(kc.search());
+        assertNull(CollectionCommand.run("kc revenant lots").edit());
+        assertEquals(Map.of("action", "remove", "item", "Warden Heart"), CollectionCommand.run("remove Warden Heart").edit());
+        assertNull(CollectionCommand.run("add").edit());
+    }
+}

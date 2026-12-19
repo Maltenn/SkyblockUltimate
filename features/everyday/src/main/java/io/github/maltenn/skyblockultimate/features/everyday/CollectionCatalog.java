@@ -1,0 +1,208 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+/**
+ * The collection log's slots: tabs of sources (a boss, a floor, a fishing area), each with the rare
+ * items it can drop, its kill count and where it is fought (docs/collection-log.md). Built from
+ * {@code skyblockultimate/collection_log.json}, which tools/collection/build_catalog.py writes from
+ * the NotEnoughUpdates-REPO drop tables (MIT).
+ */
+final class CollectionCatalog {
+    static final String RESOURCE = "/skyblockultimate/collection_log.json";
+
+    /** How a source counts kills: a trigger, and optionally a field of it that must match. */
+    record Count(String label, String trigger, Optional<String> field, Optional<Pattern> match) {
+        boolean counts(Map<String, Object> fields) {
+            if (field.isEmpty() || match.isEmpty()) return true;
+            Object value = fields.get(field.get());
+            return value != null && match.get().matcher(String.valueOf(value).strip()).matches();
+        }
+    }
+
+    /** Where a source is fought; every part that is present must hold. */
+    record Where(Optional<Pattern> slayer, Optional<Pattern> floor, Set<String> islands) {
+        static final Where ANYWHERE = new Where(Optional.empty(), Optional.empty(), Set.of());
+
+        boolean any() {
+            return slayer.isPresent() || floor.isPresent() || !islands.isEmpty();
+        }
+    }
+
+    record Item(String id, String name, OptionalDouble chance) {
+        /** "1 in 1,000" for 0.1 %, or empty when the drop table gives no rate. */
+        Optional<Long> oneIn() {
+            if (chance.isEmpty() || chance.getAsDouble() <= 0) return Optional.empty();
+            return Optional.of(Math.round(100 / chance.getAsDouble()));
+        }
+    }
+
+    record Source(String id, String name, String tab, Optional<Count> count, Where where, List<Item> items) {
+        String key(Item item) {
+            return id + "/" + item.id();
+        }
+    }
+
+    record Tab(String name, List<Source> sources) {
+        int size() {
+            return sources.stream().mapToInt(s -> s.items().size()).sum();
+        }
+    }
+
+    /** One place an item can come from. */
+    record Slot(Source source, Item item) {
+        String key() {
+            return source.key(item);
+        }
+    }
+
+    private final List<Tab> tabs;
+    private final Map<String, List<Slot>> byName = new HashMap<>();
+    private final Map<String, List<Slot>> byId = new HashMap<>();
+    private final Map<String, Source> sources = new HashMap<>();
+    private final int size;
+
+    private CollectionCatalog(List<Tab> tabs) {
+        this.tabs = List.copyOf(tabs);
+        int n = 0;
+        for (Tab tab : tabs) {
+            for (Source source : tab.sources()) {
+                sources.put(source.id(), source);
+                for (Item item : source.items()) {
+                    n++;
+                    Slot slot = new Slot(source, item);
+                    byId.computeIfAbsent(item.id().toUpperCase(Locale.ROOT), k -> new ArrayList<>()).add(slot);
+                    for (String key : keys(item.name())) {
+                        byName.computeIfAbsent(key, k -> new ArrayList<>()).add(slot);
+                    }
+                }
+            }
+        }
+        size = n;
+    }
+
+    static CollectionCatalog bundled() {
+        try (InputStream in = CollectionCatalog.class.getResourceAsStream(RESOURCE)) {
+            if (in == null) return new CollectionCatalog(List.of());
+            return parse(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    static CollectionCatalog parse(JsonObject root) {
+        var tabs = new ArrayList<Tab>();
+        for (JsonElement t : root.getAsJsonArray("tabs")) {
+            JsonObject tab = t.getAsJsonObject();
+            String tabName = tab.get("name").getAsString();
+            var list = new ArrayList<Source>();
+            for (JsonElement s : tab.getAsJsonArray("sources")) {
+                JsonObject source = s.getAsJsonObject();
+                var items = new ArrayList<Item>();
+                for (JsonElement i : source.getAsJsonArray("items")) {
+                    JsonObject item = i.getAsJsonObject();
+                    items.add(new Item(item.get("id").getAsString(), item.get("name").getAsString(),
+                            item.has("chance") ? OptionalDouble.of(item.get("chance").getAsDouble()) : OptionalDouble.empty()));
+                }
+                list.add(new Source(source.get("id").getAsString(), source.get("name").getAsString(), tabName,
+                        count(source.getAsJsonObject("kc")), where(source.getAsJsonObject("where")), List.copyOf(items)));
+            }
+            tabs.add(new Tab(tabName, List.copyOf(list)));
+        }
+        return new CollectionCatalog(tabs);
+    }
+
+    private static Optional<Count> count(JsonObject kc) {
+        if (kc == null) return Optional.empty();
+        return Optional.of(new Count(kc.has("label") ? kc.get("label").getAsString() : "Kills",
+                kc.get("trigger").getAsString(),
+                kc.has("field") ? Optional.of(kc.get("field").getAsString()) : Optional.empty(),
+                kc.has("match") ? Optional.of(Pattern.compile(kc.get("match").getAsString(), Pattern.CASE_INSENSITIVE))
+                        : Optional.empty()));
+    }
+
+    private static Where where(JsonObject where) {
+        if (where == null) return Where.ANYWHERE;
+        var islands = new LinkedHashSet<String>();
+        if (where.has("island")) {
+            for (String island : where.get("island").getAsString().split("\\|")) islands.add(island.strip());
+        }
+        return new Where(
+                where.has("slayer") ? Optional.of(Pattern.compile(where.get("slayer").getAsString(), Pattern.CASE_INSENSITIVE))
+                        : Optional.empty(),
+                where.has("floor") ? Optional.of(Pattern.compile(where.get("floor").getAsString(), Pattern.CASE_INSENSITIVE))
+                        : Optional.empty(),
+                Set.copyOf(islands));
+    }
+
+    List<Tab> tabs() {
+        return tabs;
+    }
+
+    int size() {
+        return size;
+    }
+
+    Optional<Source> source(String id) {
+        return Optional.ofNullable(sources.get(id));
+    }
+
+    /** Every slot an item of this name or id can fill. */
+    List<Slot> find(String name, String id) {
+        if (id != null && !id.isBlank()) {
+            var slots = byId.get(id.toUpperCase(Locale.ROOT));
+            if (slots != null) return slots;
+        }
+        if (name == null) return List.of();
+        for (String key : keys(name)) {
+            var slots = byName.get(key);
+            if (slots != null) return slots;
+        }
+        return List.of();
+    }
+
+    private static final Set<String> RARITIES = Set.of("common", "uncommon", "rare", "epic", "legendary", "mythic");
+
+    /**
+     * The spellings one item goes by, most exact first: the plain name, without an "Enchanted Book
+     * (...)" wrapper, the {@code ◆} rune mark, a pet's level or rarity and the word "Pet".
+     */
+    static List<String> keys(String name) {
+        String plain = Normalizer.normalize(name, Normalizer.Form.NFKC).replaceAll("§.", "")
+                .replaceAll("[\\p{Co}◆✪✦]", "").toLowerCase(Locale.ROOT).replaceAll("\\s+", " ").strip();
+        if (plain.startsWith("enchanted book (") && plain.endsWith(")")) {
+            plain = plain.substring("enchanted book (".length(), plain.length() - 1).strip();
+        }
+        if (plain.startsWith("[lvl ") && plain.indexOf(']') > 0) plain = plain.substring(plain.indexOf(']') + 1).strip();
+        var keys = new LinkedHashSet<String>();
+        keys.add(squash(plain));
+        String pet = plain.endsWith(" pet") ? plain.substring(0, plain.length() - 4) : plain;
+        keys.add(squash(pet));
+        int space = pet.indexOf(' ');
+        if (space > 0 && RARITIES.contains(pet.substring(0, space))) keys.add(squash(pet.substring(space + 1)));
+        keys.remove("");
+        return List.copyOf(keys);
+    }
+
+    private static String squash(String text) {
+        return text.replaceAll("[^\\p{L}\\p{N} ]", "").replaceAll("\\s+", " ").strip();
+    }
+}

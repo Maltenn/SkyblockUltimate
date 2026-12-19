@@ -36,6 +36,8 @@ class RareDropsTest {
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
         game.services().triggers().listen(Id.of("drop.rare"), drops::add);
         profile("Apple", 1);
+        // The collection log's own new-slot cue is tested in CollectionLogTest.
+        settings.set(CollectionLog.SOUND, "none");
     }
 
     @AfterEach
