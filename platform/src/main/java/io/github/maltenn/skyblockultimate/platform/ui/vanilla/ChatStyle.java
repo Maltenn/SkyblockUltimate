@@ -83,8 +83,8 @@ public final class ChatStyle {
      * aren't focused", the blue one when it is open): {@code open} only behind the open chat,
      * {@code always} behind new lines too, {@code clear} barely there even then.
      */
-    public static final Setting<String> BACKGROUND = Setting.choice("appearance.chat.background", "open",
-            "open", "always", "clear");
+    public static final Setting<String> BACKGROUND = Setting.choice("appearance.chat.background", "always",
+            "always", "open", "clear");
 
     static final Id FEATURE = Id.of("appearance.chat");
     /** Line spacing when Roomy lines is on: 11 gp per line instead of 9, unless the player set more. */

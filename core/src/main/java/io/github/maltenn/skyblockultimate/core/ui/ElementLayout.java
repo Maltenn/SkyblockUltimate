@@ -95,6 +95,11 @@ public final class ElementLayout {
         return new Element.Box(new Element.Flow(false, out, flow.gap(), flow.cross()), box.style());
     }
 
+    /** {@code card} with only the lines this layout shows, for a caller that rearranges them. */
+    public Element.Box folded(Element.Box card) {
+        return fold(card, maxCardLines, foldHint);
+    }
+
     /** True when the element shows a {@code warning} value anywhere inside it. */
     public static boolean warns(Element e) {
         return switch (e) {
@@ -196,6 +201,10 @@ public final class ElementLayout {
                 }
                 used += h ? nodes[i].width() : nodes[i].height();
             }
+        }
+        if (h && weights > 0 && !Float.isFinite(maxMain) && used < c.minWidth()) {
+            // Asked to be at least this wide, with no limit: the flexible children take the rest.
+            return flow(flow, new Constraints(c.minWidth(), c.minWidth(), c.minHeight(), c.maxHeight()));
         }
         float cross = 0;
         for (LayoutNode node : nodes) {

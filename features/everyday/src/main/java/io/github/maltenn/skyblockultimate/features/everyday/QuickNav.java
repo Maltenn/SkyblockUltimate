@@ -36,7 +36,7 @@ public final class QuickNav implements Feature, MenuButtons.Provider {
     public static final Setting<Boolean> MARK = Setting.toggle(ROOT + "mark_current", true);
     public static final Setting<Boolean> INVENTORY = Setting.toggle(ROOT + "inventory", true);
     public static final Setting<Long> MAX = Setting.wholeNumber(ROOT + "max_buttons", 14, 4, 16);
-    public static final Setting<String> LAYOUT = Setting.choice(ROOT + "layout", "auto", "auto", "below", "right", "left");
+    public static final Setting<String> LAYOUT = Setting.choice(ROOT + "layout", "top", "top", "side", "named");
     private final NavPatterns patterns = new NavPatterns();
     private Settings settings;
     private Values values;

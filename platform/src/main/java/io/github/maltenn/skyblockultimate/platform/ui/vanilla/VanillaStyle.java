@@ -43,11 +43,11 @@ public final class VanillaStyle {
     /** The server's website line and the lobby id on the scoreboard: hidden by default. */
     public static final Setting<Boolean> SCOREBOARD_SERVER = Setting.toggle("appearance.game_ui.scoreboard_server", false);
     /**
-     * How the scoreboard looks (round 6): {@code auto} picks the look's own (round 7: Overhaul glass,
+     * How the scoreboard looks (round 6): {@code auto} picks the look's own (round 10: Overhaul frame,
      * Lite the game's own scoreboard); the others are the round 6 study's variants, kept as a choice.
      */
     public static final Setting<String> SCOREBOARD_STYLE = Setting.choice("appearance.game_ui.scoreboard_style", "auto",
-            "auto", "fade", "glass", "compact", "minimal", "strip", "pixel", "card");
+            "auto", "frame", "glass", "fade", "compact", "minimal", "strip", "pixel", "card");
     public static final Setting<Boolean> BOSS_BAR = Setting.toggle("appearance.game_ui.boss_bar", true);
     /**
      * The potion effect icons on the HUD and the effect boxes beside the inventory (round 5, Marc:

@@ -2115,9 +2115,15 @@ public final class SettingsPage {
                 Surfaces.fill(out, theme, Surfaces.Kind.SELECTED, fillX, top, b.right() - fillX, rowH, radius,
                         theme.color(ThemeTokens.SURFACE_SELECTED) & 0x00FFFFFF | 0x66000000);
             }
-            // A row is flat until the pointer is on it; then its face comes up, and a press pushes it in.
+            // A feature is a block that can be clicked (round 10); it lights up under the pointer and a
+            // press pushes it in. Its settings stay flat until the pointer is on them.
             float sink = Math.max(0, feel.offset(Surfaces.pixel(theme)));
-            if (feel.light() > 0.02f) {
+            if (featureRow && Surfaces.blocky(theme)) {
+                int rest = theme.color(ThemeTokens.SURFACE_RAISED);
+                int face = open ? theme.color(ThemeTokens.SURFACE_SELECTED) : rest;
+                Surfaces.control(out, theme, Surfaces.Kind.RAISED, fillX + 1, top + 1, b.right() - fillX - 2, rowH - 1, 1,
+                        sink, Colors.mix(face, theme.color(ThemeTokens.SURFACE_HOVER), feel.light()));
+            } else if (feel.light() > 0.02f) {
                 float before = out.fade(1);
                 out.fade(before * feel.light());
                 Surfaces.control(out, theme, Surfaces.Kind.ROW_HOVER, fillX, top + 1, b.right() - fillX, rowH - 1, 1,

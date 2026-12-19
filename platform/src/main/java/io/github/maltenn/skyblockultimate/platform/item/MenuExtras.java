@@ -210,14 +210,16 @@ public final class MenuExtras {
             Theme theme = hud.runtime().theme();
             MinecraftPainter painter = hud.painter().begin(graphics);
             try {
-                if (wantSearch) {
-                    drawSearch(graphics, painter, theme, slots, minX, minY, maxX);
+                Rect frame = io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.frame(screen);
+                if (frame == null) {
+                    frame = Rect.between(minX - 8, minY - 18, maxX + 8, maxY + 8);
                 }
-                buttons.draw(screen, screen instanceof InventoryScreen ? Optional.empty() : state.menu(),
-                        Rect.between(minX - 8, minY - 8, maxX + 8, maxY + 8),
-                        boxShown ? List.of(new Rect(boxX, boxY, boxWidth, BOX_HEIGHT)) : List.of(),
-                        graphics, painter, theme);
-                var rail = buttons.lastLayout();
+                var rail = buttons.arrange(screen, screen instanceof InventoryScreen ? Optional.empty() : state.menu(),
+                        frame, graphics.guiWidth(), graphics.guiHeight());
+                if (wantSearch) {
+                    drawSearch(graphics, painter, theme, slots, minX, (int) frame.y(), maxX, rail);
+                }
+                buttons.draw(graphics, painter, theme);
                 if (rail.side().equals("right")) maxX += (int) rail.occupied().width() + PANEL_GAP;
                 if (rail.side().equals("left")) minX -= (int) rail.occupied().width() + PANEL_GAP;
                 boolean usingRight = wantHover && drawHover(screen, graphics, painter, theme, minX, maxX);
@@ -285,7 +287,7 @@ public final class MenuExtras {
     }
 
     private void drawSearch(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
-                            List<SlotWidget> slots, int minX, int minY, int maxX) {
+                            List<SlotWidget> slots, int minX, int frameY, int maxX, MenuButtonsLayout rail) {
         ItemSearch query = search.search();
         int matches = 0;
         if (!query.isEmpty()) {
@@ -318,8 +320,10 @@ public final class MenuExtras {
         }
         // The box sits above the menu's frame, as wide as the slots. A tall menu (six rows) leaves no
         // room there, so the box moves beside the frame, level with the title, instead of covering it.
-        int above = minY - 18 - BOX_GAP - BOX_HEIGHT;
-        int besideWidth = Math.min(120, minX - 8 - BOX_GAP - 2);
+        // Tabs standing on the menu push the box up (round 10); a list on the left takes the place beside it.
+        int over = rail.tabs().stream().mapToInt(tab -> frameY - (int) tab.y()).max().orElse(0);
+        int above = frameY - Math.max(0, over) - BOX_GAP - BOX_HEIGHT;
+        int besideWidth = rail.side().equals("left") ? 0 : Math.min(120, minX - 8 - BOX_GAP - 2);
         if (above >= 2 || besideWidth < 80) {
             boxWidth = Math.max(80, maxX - minX);
             boxX = minX;
@@ -327,7 +331,7 @@ public final class MenuExtras {
         } else {
             boxWidth = besideWidth;
             boxX = minX - 8 - BOX_GAP - boxWidth;
-            boxY = Math.max(2, minY - 18);
+            boxY = Math.max(2, frameY);
         }
         boxShown = true;
         int surface = theme.color(ThemeTokens.SURFACE);

@@ -98,6 +98,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private final Map<Id, Slot> slots = new LinkedHashMap<>();
     private final List<Slot> order = new ArrayList<>();
     private Theme theme;
+    private CardLook cardLook = CardLook.PLAIN;
 
     private boolean placementsDirty = true;
     private int layoutRevision = -1;
@@ -180,6 +181,14 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     public Theme theme() {
         return theme;
+    }
+
+    /** Changes how plain cards are arranged (round 10); every widget records its draw list again. */
+    public void setCardLook(CardLook value) {
+        if (value != cardLook) {
+            cardLook = value;
+            setTheme(theme);
+        }
     }
 
     public HudLayout layout() {
@@ -880,7 +889,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             out.append(slot.previewList);
             return;
         }
-        LayoutNode wide = slot.previewCards().layout(slot.previewContent,
+        LayoutNode wide = slot.previewCards().layout(slot.dressed(slot.previewContent, slot.previewCards()),
                 new Constraints(width, Float.POSITIVE_INFINITY, 0, Float.POSITIVE_INFINITY));
         slot.previewCards().paint(wide, 0, 0, theme, out);
     }
@@ -1083,7 +1092,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             // The editor shows a card as the HUD does (round 3: an organised editor, not every row).
             ElementLayout cards = previewCards();
             previewContent = styled(element, style);
-            LayoutNode node = cards.layout(previewContent, Constraints.UNBOUNDED);
+            LayoutNode node = cards.layout(dressed(previewContent, cards), Constraints.UNBOUNDED);
             cards.paint(node, 0, 0, theme, previewList);
             previewSize = new Size(node.width(), node.height());
         }
@@ -1104,14 +1113,15 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             ElementLayout cards = widget.system() || focused(this) ? fullLayout
                     : expanded || widget.id().equals(hovered) ? detailLayout
                     : compactLayouts[widget.rows()];
-            LayoutNode node = cards.layout(content, Constraints.UNBOUNDED);
+            Element card = dressed(content, cards);
+            LayoutNode node = cards.layout(card, Constraints.UNBOUNDED);
             Size before = natural;
             natural = new Size(node.width(), node.height());
             if (!natural.equals(before)) {
                 placementsDirty = true;
             }
             if (stretch > node.width() && !(content instanceof Element.Empty)) {
-                node = cards.layout(content, new Constraints(stretch, Float.POSITIVE_INFINITY, 0,
+                node = cards.layout(card, new Constraints(stretch, Float.POSITIVE_INFINITY, 0,
                         Float.POSITIVE_INFINITY));
             }
             if (bare) {
@@ -1120,6 +1130,16 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 cards.paint(node, 0, 0, theme, out);
             }
             size = new Size(node.width(), node.height());
+        }
+
+        /** The card in the player's chosen look, folded to the lines {@code cards} shows. */
+        Element dressed(Element card, ElementLayout cards) {
+            if (!(card instanceof Element.Box box) || widget.system()) {
+                return card;
+            }
+            // The player's own colour or padding is a box around the card.
+            return box.child() instanceof Element.Box inner ? new Element.Box(dressed(inner, cards), box.style())
+                    : cardLook.apply(cards.folded(box), widget.id());
         }
 
         /** A plain HUD card (the theme's panel, no player style), which can share a joined stack's panel. */
