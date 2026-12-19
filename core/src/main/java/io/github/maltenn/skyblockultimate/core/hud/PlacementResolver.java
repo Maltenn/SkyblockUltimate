@@ -22,7 +22,7 @@ import java.util.function.Function;
  *   <li>A cycle (A against B against A) is broken by placing the widget that closes it against
  *       the screen. The editor refuses to create cycles; this only guards loaded files.</li>
  *   <li>A hidden widget takes no space (size zero at its anchor), so the widgets stacked under it
- *       close the gap.</li>
+ *       close up. A hidden card of a stack leaves its gap out too, so every gap in a stack stays even.</li>
  * </ul>
  */
 public final class PlacementResolver {
@@ -63,8 +63,11 @@ public final class PlacementResolver {
             target = vanilla.get(v.element());
         }
         visiting.remove(id);
-        Size size = hidden.contains(id) ? Size.ZERO : sizes.get(id);
-        Rect rect = place(p, size, target);
+        boolean off = hidden.contains(id);
+        Size size = off ? Size.ZERO : sizes.get(id);
+        Placement at = off && CardFlow.stacked(p) && p.target() instanceof Placement.Target.Widget
+                ? p.withOffset(p.offsetX(), 0) : p;
+        Rect rect = place(at, size, target);
         out.put(id, rect);
         return rect;
     }

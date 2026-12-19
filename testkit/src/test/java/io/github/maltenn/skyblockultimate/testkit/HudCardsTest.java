@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -53,6 +55,20 @@ class HudCardsTest {
     @Test
     void everyFeatureAreaIsCovered() {
         assertTrue(cards.size() > 100, cards.size() + " cards");
+    }
+
+    /** Text straight over the world is hard to read and looks like a bug next to the other cards. */
+    @Test
+    void everyCardHasItsPanel() {
+        List<String> bad = new ArrayList<>();
+        cards.forEach((id, widget) -> {
+            Element card = widget.content().apply(widget.previewReader());
+            if (!id.value().startsWith("sbu.") && !(card instanceof Element.Empty)
+                    && !(card instanceof Element.Box box && BoxStyle.HUD_PANEL.equals(box.style()))) {
+                bad.add(id.value());
+            }
+        });
+        assertEquals(List.of(), bad, "cards without Ui.card");
     }
 
     /** An icon alone never says what a number is (Marc, round 7). */

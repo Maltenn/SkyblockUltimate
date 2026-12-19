@@ -42,7 +42,7 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         body.add(Ui.row("Stored", card.stored));
         body.addAll(card.rows);
         body.add(Ui.hint(card.hint));
-        return Ui.card(Ui.header("Sack contents", Ui.value(card.coins, Tone.SUCCESS)), body);
+        return Ui.card(Ui.header("Sack contents", Ui.value(card.coins + " coins", Tone.SUCCESS)), body);
     }
 
     static String coins(SackBook.Totals totals) {

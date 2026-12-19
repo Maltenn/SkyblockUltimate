@@ -248,7 +248,7 @@ both failed before this table.
 .color("scrim",              0x8C0A0B1E)
 .color("scrim_opaque",       0xC70A0B1E)
 .color("scrim_rail",         0xD90A0B1E)
-.color("editor_scrim",       0x660A0B1E)
+.color("editor_scrim",       0x940A0B1E)   // 58 % (round 8)
 .color("shadow",             0xFF000000)
 .color("glow",               0x387C74FF)   // 22 %
 // lighting (section 4.5): each level's top and bottom stop, about 6 % lightness from the flat colour
@@ -1732,6 +1732,14 @@ rows), all of the chrome is these four elements:
 > `Themes.blocky(theme)`. Fewer layers on the selected card: no accent wash, no glow, one ring and
 > the corner marks. The drawer has its `Widgets` title and shown / total count back, and ends a
 > pad under its last whole row.
+>
+> **Round 8 (2026-12-19), calmer** (Marc: "Right" shape, "still ugly"). Wins over the list below where
+> they differ: the world is dimmed to 58 %; the strip is 20 tall with 16 gp controls and takes the spot
+> that covers no card, scoreboard or hotbar; one selection bar beside the card carries its name, so the
+> name tag and the Preview pill are gone; the selection is one `accent_text` outline with heavy square
+> corners; guides pass under the cards; controls fade back during a drag; other cards hold still until
+> the drop, then glide; default spots never overlap (`CardFlow`); every count says what it counts
+> (`3 of 31 on`).
 
 **Opening:**
 - The editor shows `editor_scrim` over the live world, with no blur.

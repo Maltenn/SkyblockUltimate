@@ -95,17 +95,17 @@ class IslandBeaconTest {
         assertTrue(values.get(IslandBeacon.KNOWN).orElseThrow());
         assertEquals(5L, values.get(IslandBeacon.TIER).orElseThrow());
         assertEquals(200800L, values.get(IslandBeacon.ENDS_AT).orElseThrow());
-        assertEquals(Ui.row("Beacon", "1d 4h left · +5 ✯ Magic Find", Tone.NEUTRAL), IslandBeacon.content(values));
+        assertEquals(Ui.card(Ui.row("Beacon", "1d 4h left · +5 ✯ Magic Find", Tone.NEUTRAL)), IslandBeacon.content(values));
         game.kernel().settings().set(IslandBeacon.SHOW_STAT, false);
-        assertEquals(Ui.row("Beacon", "1d 4h left", Tone.NEUTRAL), IslandBeacon.content(values));
+        assertEquals(Ui.card(Ui.row("Beacon", "1d 4h left", Tone.NEUTRAL)), IslandBeacon.content(values));
         island("hub");
         advance(79320);
-        assertEquals(Ui.row("Beacon", "5h 58m left", Tone.WARNING), IslandBeacon.content(values));
+        assertEquals(Ui.card(Ui.row("Beacon", "5h 58m left", Tone.WARNING)), IslandBeacon.content(values));
         assertEquals(79320L, values.get(IslandBeacon.READ_AGO).orElseThrow());
         advance(1);
         advance(21479);
         advance(5);
-        assertEquals(Ui.row("Beacon", "Empty", Tone.DANGER), IslandBeacon.content(values));
+        assertEquals(Ui.card(Ui.row("Beacon", "Empty", Tone.DANGER)), IslandBeacon.content(values));
         assertTrue(values.get(IslandBeacon.ENDS_AT).isEmpty());
         assertEquals(List.of("read 100800 +5 ✯ Magic Find", "low 21480 +5 ✯ Magic Find", "empty 0"), events);
         assertEquals(List.of("title Beacon low", "sound WARNING", "chat [SBU] Beacon power: 5h 58m left",

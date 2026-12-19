@@ -1,0 +1,115 @@
+package io.github.maltenn.skyblockultimate.core.hud;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Size;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+/** Cards nobody placed make room; cards the player placed never move (round 8). */
+class CardFlowTest {
+    private static final Rect SCREEN = new Rect(0, 0, 400, 100);
+    private static final Id A = Id.of("a");
+    private static final Id B = Id.of("b");
+    private static final Id C = Id.of("c");
+    private static final Id D = Id.of("d");
+
+    private final Map<Id, Placement> placements = new LinkedHashMap<>();
+    private final Map<Id, Size> sizes = new LinkedHashMap<>();
+
+    private void card(Id id, float width, float height, Placement placement) {
+        placements.put(id, placement);
+        sizes.put(id, new Size(width, height));
+    }
+
+    private Map<Id, Rect> settle(Set<Id> free, Set<Id> loose) {
+        Map<Id, Rect> rects = PlacementResolver.resolve(placements::get, sizes, Set.of(), SCREEN, Map.of());
+        CardFlow.settle(rects, List.copyOf(sizes.keySet()), placements::get, free, loose, SCREEN);
+        return rects;
+    }
+
+    @Test
+    void defaultsOnTheSameCornerStackAndLineUp() {
+        card(A, 60, 20, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        card(B, 50, 20, Placement.screen(Anchor.TOP_LEFT, 8, 8));
+        Map<Id, Rect> r = settle(Set.of(A, B), Set.of());
+        assertEquals(new Rect(4, 4, 60, 20), r.get(A));
+        assertEquals(new Rect(4, 28, 50, 20), r.get(B));
+    }
+
+    @Test
+    void rightHandCardsKeepTheirRightEdge() {
+        card(A, 60, 20, Placement.screen(Anchor.TOP_RIGHT, -4, 4));
+        card(B, 50, 20, Placement.screen(Anchor.TOP_RIGHT, -8, 8));
+        Map<Id, Rect> r = settle(Set.of(A, B), Set.of());
+        assertEquals(396, r.get(B).right());
+        assertEquals(28, r.get(B).y());
+    }
+
+    @Test
+    void aPlacedCardStaysAndTheDefaultOneMakesRoomWhateverTheOrder() {
+        card(A, 60, 20, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        card(B, 60, 20, Placement.screen(Anchor.TOP_LEFT, 4, 10));
+        Map<Id, Rect> r = settle(Set.of(A), Set.of());
+        assertEquals(new Rect(4, 10, 60, 20), r.get(B));
+        assertEquals(new Rect(4, 34, 60, 20), r.get(A));
+        // Two placed cards may overlap: that is the player's choice.
+        r = settle(Set.of(), Set.of());
+        assertEquals(new Rect(4, 4, 60, 20), r.get(A));
+    }
+
+    @Test
+    void twoCardsUnderTheSameOneTakeTurnsAndMoveWithIt() {
+        card(D, 60, 10, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        card(A, 60, 20, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        card(B, 60, 10, Placement.below(A, 4));
+        card(C, 60, 10, Placement.below(A, 4));
+        Map<Id, Rect> r = settle(Set.of(A, B, C, D), Set.of());
+        assertEquals(18, r.get(A).y());
+        assertEquals(42, r.get(B).y());
+        assertEquals(56, r.get(C).y());
+    }
+
+    @Test
+    void aFullColumnContinuesInTheNextOne() {
+        card(A, 60, 60, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        card(B, 50, 50, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        Map<Id, Rect> r = settle(Set.of(A, B), Set.of());
+        assertEquals(new Rect(68, 4, 50, 50), r.get(B));
+    }
+
+    @Test
+    void aCardUnderOneThatIsSwitchedOffStandsOnItsOwn() {
+        card(A, 60, 20, Placement.below(Id.of("off"), 4));
+        card(B, 60, 20, Placement.below(A, 4));
+        Map<Id, Rect> r = settle(Set.of(A, B), Set.of());
+        assertEquals(r.get(A).bottom() + 4, r.get(B).y());
+    }
+
+    @Test
+    void aHiddenCardLeavesNoTraceInItsStack() {
+        card(A, 60, 20, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        card(B, 60, 20, Placement.below(A, 4));
+        card(C, 80, 20, Placement.below(B, 4));
+        Map<Id, Rect> r = PlacementResolver.resolve(placements::get, sizes, Set.of(B), SCREEN, Map.of());
+        assertEquals(28, r.get(C).y(), "one gap, not two");
+        CardFlow.settle(r, List.of(A, B, C), placements::get, Set.of(A, B, C), Set.of(), SCREEN);
+        assertEquals(28, r.get(C).y());
+        assertEquals(Map.of(A, A, C, A), CardFlow.stackRoots(List.of(A, C), placements::get), "still one stack");
+    }
+
+    @Test
+    void draggedCardsAndAlertsPushNobody() {
+        card(A, 60, 20, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        card(B, 60, 20, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        Map<Id, Rect> r = settle(Set.of(B), Set.of(A));
+        assertEquals(new Rect(4, 4, 60, 20), r.get(B));
+    }
+}

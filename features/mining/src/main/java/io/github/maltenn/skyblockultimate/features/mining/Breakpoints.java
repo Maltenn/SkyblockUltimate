@@ -260,8 +260,8 @@ public final class Breakpoints implements Feature {
             }
             // The normal HUD keeps two lines. Put both the time and the next goal there.
             String title = "Breakpoints · " + name;
-            String status = unverified ? "~" : "";
-            if (missingPerk) status = (unverified ? "~ · " : "") + "Open /hotm once";
+            String status = unverified ? "Estimate" : "";
+            if (missingPerk) status = (unverified ? "Estimate · " : "") + "Open /hotm once";
             Element badge = status.isEmpty() ? Element.EMPTY : Ui.chip(status, Tone.WARNING);
             if (count == 0) {
                 Element warning = shortfall > 0 ? Ui.value("Needs BP " + required, Tone.WARNING) : Element.EMPTY;

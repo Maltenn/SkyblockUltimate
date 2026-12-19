@@ -87,7 +87,7 @@ class BitsStatusTest {
     }
 
     private void row(String text, Tone tone) {
-        assertEquals(Ui.itemRow("diamond", "Bits Available", text, tone), BitsStatus.content(values));
+        assertEquals(Ui.card(Ui.itemRow("diamond", "Bits Available", text, tone)), BitsStatus.content(values));
     }
 
     @Test

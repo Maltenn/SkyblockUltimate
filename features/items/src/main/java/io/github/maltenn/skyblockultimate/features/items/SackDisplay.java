@@ -23,7 +23,7 @@ final class SackDisplay {
         if (panel.isEmpty()) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         double net = values.get(SackChanges.WINDOW_NET).orElse(0.0);
-        rows.add(Ui.row("Value, last " + panel.get().minutes() + "m", signed(net),
+        rows.add(Ui.row("Value, last " + panel.get().minutes() + " min", signed(net),
                 net > 0 ? Tone.SUCCESS : net < 0 ? Tone.WARNING : Tone.NEUTRAL));
         rows.add(Ui.row("Value/h", signed(values.get(SackChanges.RATE).orElse(0.0))));
         for (var item : panel.get().items()) {

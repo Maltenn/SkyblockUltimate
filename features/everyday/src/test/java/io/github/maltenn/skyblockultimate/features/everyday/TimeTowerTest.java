@@ -67,7 +67,7 @@ class TimeTowerTest {
     }
 
     private void row(String text, Tone tone) {
-        assertEquals(Ui.row("Time Tower", text, tone), TimeTower.content(values));
+        assertEquals(Ui.card(Ui.row("Time Tower", text, tone)), TimeTower.content(values));
     }
 
     @Test
