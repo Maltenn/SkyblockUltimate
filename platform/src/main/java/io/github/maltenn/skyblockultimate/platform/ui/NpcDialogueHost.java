@@ -8,9 +8,12 @@ import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.dialogue.DialogueView;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcDialogue;
+import io.github.maltenn.skyblockultimate.core.dialogue.NpcSkinMemory;
+import io.github.maltenn.skyblockultimate.core.dialogue.NpcSkins;
 import io.github.maltenn.skyblockultimate.core.dialogue.PortraitIdle;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
@@ -21,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -39,10 +43,12 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -119,8 +125,18 @@ public final class NpcDialogueHost {
     private String portraitFor;
     /** The NPC's player entity in the world, while it is loaded; its own pose, armour and items show. */
     private WeakReference<AbstractClientPlayer> portraitEntity = new WeakReference<>(null);
-    /** The stand-in when no entity is found: a default skin chosen by the name. */
+    /**
+     * The stand-in when no entity is found: the skin this NPC is known to wear (seen before, or in
+     * the bundled table), and until that has loaded, or for somebody unknown, a default one.
+     */
     private AvatarRenderState fallback;
+    private CompletableFuture<Optional<PlayerSkin>> knownSkin;
+    private boolean knownSkinShown;
+    /** Whether the skin the entity wears has been noted for this speaker. */
+    private boolean skinNoted;
+    private final NpcSkins skins = NpcSkins.bundled();
+    private NpcSkinMemory seenSkins;
+    private String fallbackFor;
     private boolean portraitFound;
     private long portraitTick;
     private long frames;
@@ -146,6 +162,11 @@ public final class NpcDialogueHost {
     /** The patterns that recognise NPC lines (the session's catalogue, so data-repo overrides apply). */
     public void setCatalog(PatternCatalog catalog) {
         classifier = catalog == null ? null : new ChatClassifier(catalog);
+    }
+
+    /** Where the skins of NPCs met in the game are kept (ids only, a local file). */
+    public void setSkinMemory(NpcSkinMemory memory) {
+        seenSkins = memory;
     }
 
     /** The feature in the Appearance module: its switch turns the whole box off (plain chat). */
@@ -477,7 +498,8 @@ public final class NpcDialogueHost {
 
     /**
      * The render state of the speaking NPC: its player entity when loaded (re-read every frame, so
-     * its arms sway and it wears what it wears), else a default skin chosen by the name.
+     * its arms sway and it wears what it wears), else the skin it is known to wear, without armour
+     * or items, else a default skin chosen by the name.
      */
     private EntityRenderState portraitState(Minecraft client) {
         String speaker = model.speaker();
@@ -488,11 +510,17 @@ public final class NpcDialogueHost {
             Optional<AbstractClientPlayer> found = find(client, speaker);
             portraitFound = found.isPresent();
             portraitEntity = new WeakReference<>(found.orElse(null));
-            fallback = null;
+            String who = inRift() ? speaker + " in the Rift" : speaker; // the Rift may have its own version
+            if (!who.equals(fallbackFor)) {
+                fallbackFor = who;
+                fallback = null;
+                skinNoted = false;
+            }
         }
         float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         AbstractClientPlayer entity = portraitEntity.get();
         if (portraitFound && alive(entity, client)) {
+            note(speaker, entity);
             EntityRenderState state = client.getEntityRenderDispatcher().extractEntity(entity, partial);
             if (state instanceof LivingEntityRenderState living && living.scale > 0) {
                 living.boundingBoxWidth /= living.scale;
@@ -504,9 +532,47 @@ public final class NpcDialogueHost {
         }
         if (fallback == null) {
             fallback = standIn(speaker);
+            knownSkinShown = false;
+            knownSkin = known(speaker).map(skin -> NpcSkinLoader.load(client, skin)).orElse(null);
+        }
+        if (knownSkin != null && knownSkin.isDone()) {
+            knownSkin.getNow(Optional.empty()).ifPresent(skin -> {
+                fallback.skin = skin;
+                knownSkinShown = true;
+            });
+            knownSkin = null;
         }
         fallback.ageInTicks = ticks + partial;
         return fallback;
+    }
+
+    private boolean inRift() {
+        return "the_rift".equals(Islands.id(island.get().orElse("")));
+    }
+
+    /** The skin this NPC wore when last seen, else the one in the table. */
+    private Optional<NpcSkins.Skin> known(String speaker) {
+        boolean rift = inRift();
+        Optional<NpcSkins.Skin> seen = seenSkins == null ? Optional.empty() : seenSkins.find(speaker, rift);
+        return seen.isPresent() ? seen : skins.find(speaker, rift);
+    }
+
+    /** Remembers the skin the speaking NPC wears, once its picture's address is known. */
+    private void note(String speaker, AbstractClientPlayer entity) {
+        if (skinNoted || seenSkins == null || isRealPlayer(entity)) {
+            return;
+        }
+        PlayerSkin skin = entity.getSkin();
+        if (skin.body() instanceof ClientAsset.DownloadedTexture picture) {
+            skinNoted = true;
+            NpcSkins.Skin.ofUrl(picture.url(), skin.model() == PlayerModelType.SLIM)
+                    .ifPresent(known -> seenSkins.remember(speaker, inRift(), known));
+        }
+    }
+
+    /** Accounts have random (version 4) ids; the player models servers make for NPCs do not. */
+    private static boolean isRealPlayer(Entity entity) {
+        return entity.getUUID().version() == 4;
     }
 
     private static boolean alive(Entity entity, Minecraft client) {
@@ -538,6 +604,7 @@ public final class NpcDialogueHost {
     /**
      * The speaking NPC's player entity: a loaded player of that name, or the player entity standing
      * at a name tag (Hypixel NPCs carry their name on a hologram above a nameless player model).
+     * Never another player, whatever their name and however close to the NPC they stand.
      */
     static Optional<AbstractClientPlayer> find(Minecraft client, String speaker) {
         if (client.level == null || client.player == null || speaker.isEmpty()) {
@@ -550,7 +617,8 @@ public final class NpcDialogueHost {
             if (entity == me || entity.distanceToSqr(me) > 16 * 16) {
                 continue;
             }
-            if (entity instanceof AbstractClientPlayer player && speaker.equals(plain(player.getName().getString()))) {
+            if (entity instanceof AbstractClientPlayer player && !isRealPlayer(player)
+                    && speaker.equals(plain(player.getName().getString()))) {
                 return Optional.of(player);
             }
             if (entity.hasCustomName() && speaker.equals(plain(entity.getCustomName().getString()))) {
@@ -567,7 +635,7 @@ public final class NpcDialogueHost {
         AbstractClientPlayer nearest = null;
         double best = 3 * 3;
         for (Entity entity : client.level.entitiesForRendering()) {
-            if (entity instanceof AbstractClientPlayer player && entity != me) {
+            if (entity instanceof AbstractClientPlayer player && entity != me && !isRealPlayer(player)) {
                 double dx = entity.getX() - tag.getX();
                 double dz = entity.getZ() - tag.getZ();
                 double d = dx * dx + dz * dz;
@@ -617,6 +685,11 @@ public final class NpcDialogueHost {
         return portraitFound;
     }
 
+    /** Whether the portrait shows the skin the NPC is known to wear, loaded from its id. */
+    public boolean knownSkinShown() {
+        return !portraitFound && knownSkinShown;
+    }
+
     public static boolean keyHookWorks() {
         return keyHookApplied;
     }
@@ -624,6 +697,7 @@ public final class NpcDialogueHost {
     public String status() {
         return (active ? "on" : "off") + ", key hook " + (keyHookApplied ? "applied" : "missing") + ", "
                 + (model.open() ? model.speaker() + " " + model.number() + "/" + model.count() : "closed")
+                + ", skins " + skins.size() + " known, " + (seenSkins == null ? 0 : seenSkins.size()) + " seen"
                 + (idle == null ? "" : ", idle " + idle.played() + " motions, " + idle.distinct() + " distinct");
     }
 }
