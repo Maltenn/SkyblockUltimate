@@ -117,6 +117,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             barsOnly(context);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.npc")) {
+            npcOnly(context);
+            return;
+        }
         titleScreen(context, mod);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60); // let the world load and the HUD settle
@@ -380,6 +384,28 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty()) {
             throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
         }
+    }
+
+    /** {@code gradlew :platform:runClientGameTest -PsbuNpc}: the NPC dialogue box and its portraits alone. */
+    private void npcOnly(ClientGameTestContext context) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            island(context, "hub", "Hub");
+            npcDialogue(context, world);
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    private static void island(ClientGameTestContext context, String mode, String map) {
+        context.computeOnClient(client -> {
+            mod().session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "gametest", "SKYBLOCK", null, mode, map));
+            return null;
+        });
+        context.waitTicks(2);
     }
 
     /**
@@ -2626,29 +2652,37 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     /**
      * The bust's idle life (round 7, Marc: "30-40 idle animations ... so it doesn't get
-     * repetitive"): twelve frames over six seconds of one long line, then Enter moves on and the
+     * repetitive"; round 8: very subtle): twenty-four frames over 24 seconds of four long lines, then Enter moves on and the
      * NPC reacts to its new line. The frames become a contact sheet for review.
      */
     private void npcPortraitIdle(ClientGameTestContext context, TestSingleplayerContext world,
             io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost host, String name) {
+        context.computeOnClient(client -> {
+            host.model().reset();
+            return null;
+        });
         context.waitTicks(3);
         for (String line : List.of(
                 "§e[NPC] §a" + name + "§f: Funny thing about the wheat out east. It grows back faster every year, and"
                         + " nobody in the village can tell me why. Some say it is the rain.",
-                "§e[NPC] §a" + name + "§f: Others say it is the old well. I think it is the pests, feeding the soil.")) {
+                "§e[NPC] §a" + name + "§f: Others say it is the old well. I think it is the pests, feeding the soil.",
+                "§e[NPC] §a" + name + "§f: My grandmother kept a garden here before the village had a wall. She said the"
+                        + " soil remembers everyone who works it.",
+                "§e[NPC] §a" + name + "§f: So be kind to it. Plant in rows, keep the water close, and leave a little"
+                        + " for the birds. You will see.")) {
             world.getServer().runCommand("tellraw @a \"" + line + "\"");
         }
         context.waitTicks(10);
         check("the idle NPC's lines open the box", context.computeOnClient(client -> host.model().open()));
-        for (int frame = 1; frame <= 12; frame++) {
+        for (int frame = 1; frame <= 24; frame++) {
             context.takeScreenshot(String.format(java.util.Locale.ROOT, "sbu-dialogue-idle-%02d", frame));
-            if (frame == 7) { // finish line 1, then line 2: the NPC reacts to it
+            if (frame == 12) { // finish line 1, then line 2: the NPC reacts to it
                 context.getInput().pressKey(InputConstants.KEY_RETURN);
                 context.waitTicks(1);
                 context.getInput().pressKey(InputConstants.KEY_RETURN);
-                context.waitTicks(9);
+                context.waitTicks(19);
             } else {
-                context.waitTicks(10);
+                context.waitTicks(20);
             }
         }
         String status = context.computeOnClient(client -> host.status());
@@ -2752,15 +2786,134 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             host.model().reset();
             return null;
         });
-        npcPortraitIdle(context, world, host, name);
         context.computeOnClient(client -> {
             host.model().reset();
             client.level.removeEntity((int) at[3], net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
             return null;
         });
         world.getServer().runCommand("kill @e[tag=sbu_npc_tag]");
+        npcSkins(context, world, host);
         setGuiScale(context, before);
         context.waitTicks(5);
+    }
+
+    /** One NPC line with nobody standing there; waits until the skin the NPC is known to wear shows. */
+    private boolean npcFromAfar(ClientGameTestContext context, TestSingleplayerContext world,
+            io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost host, String name, String line) {
+        context.computeOnClient(client -> {
+            host.model().reset();
+            return null;
+        });
+        world.getServer().runCommand("tellraw @a \"§e[NPC] §a" + name + "§f: " + line + "\"");
+        boolean shown = false;
+        for (int i = 0; i < 100 && !shown; i++) {
+            context.waitTicks(2);
+            shown = context.computeOnClient(client -> host.model().open() && name.equals(host.model().speaker())
+                    && host.knownSkinShown());
+            if (i > 10 && context.computeOnClient(client -> !host.model().open())) {
+                break; // it closed itself: the skin never came
+            }
+        }
+        context.waitTicks(40); // the line typed out
+        context.computeOnClient(client -> {
+            client.gui.hud.getChat().clearMessages(false);
+            return null;
+        });
+        context.waitTicks(1);
+        return shown;
+    }
+
+    private static String slug(String name) {
+        return name.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z]+", "-");
+    }
+
+    /**
+     * The skins NPCs are known to wear (round 8): well-known NPCs with no entity near show their own
+     * skin, loaded by the game from Minecraft's skin host (so this part needs the internet), slim
+     * and wide; the Rift's version of somebody differs; an unknown name keeps the default skin; and
+     * an unknown NPC met once in the world is remembered after it has gone.
+     */
+    private void npcSkins(ClientGameTestContext context, TestSingleplayerContext world,
+            io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost host) {
+        var settings = mod().kernel().settings();
+        var npcs = new java.util.LinkedHashMap<String, String>();
+        npcs.put("Elizabeth", "Welcome to the Community Center! Every project here helps the whole island.");
+        npcs.put("Jacob", "My next farming contest starts soon. Bring your best hoe!");
+        npcs.put("Maddox the Slayer", "Ready for a tougher fight? Pick a boss and pay the fee.");
+        npcs.put("Tia the Fairy", "You have found new Fairy Souls! Trade them with me.");
+        npcs.put("Kat", "Leave your pet with me and I will take good care of it.");
+        npcs.put("Mort", "Your party is ready. Talk to me again to open the gate.");
+        npcs.put("Fetchur", "theyre yellow and see through. please bring some.");
+        npcs.put("Oringo", "The Traveling Zoo has a new pet for you today.");
+        npcs.put("Queen Mismyla", "The Mist has a price. Are you willing to pay it?");
+        npcs.put("Mayor Marina", "The fishing festival is open. Cast your rod!");
+        npcs.put("Aatrox", "Slay more. Pay less. That is my promise.");
+        npcs.put("Hoppity", "I have hidden eggs all over the island. Can you find them?");
+        npcs.put("Clerk Seraphine", "The election is close this year. Have you voted?");
+        npcs.put("Sirius", "The Dark Auction is about to begin. Bring your coins.");
+        npcs.put("Puzzler", "Follow the arrows and mine the block they lead to.");
+        npcs.put("Agatha", "The Foraging contest starts in a few minutes.");
+        for (var npc : npcs.entrySet()) {
+            check("the portrait shows " + npc.getKey() + "'s own skin",
+                    npcFromAfar(context, world, host, npc.getKey(), npc.getValue()));
+            context.takeScreenshot("sbu-npc-" + slug(npc.getKey()));
+        }
+        context.computeOnClient(client -> {
+            settings.set(Appearance.LOOK, "lite");
+            return null;
+        });
+        for (String name : List.of("Jacob", "Tia the Fairy", "Maddox the Slayer")) {
+            check("Lite shows " + name + "'s own skin", npcFromAfar(context, world, host, name, npcs.get(name)));
+            context.takeScreenshot("sbu-npc-lite-" + slug(name));
+        }
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.LOOK);
+            return null;
+        });
+        island(context, "rift", "The Rift");
+        check("the Rift's Maddox has his own skin", npcFromAfar(context, world, host, "Maddox the Slayer",
+                "Something is different here, and it is not me."));
+        context.takeScreenshot("sbu-npc-rift-maddox");
+        island(context, "hub", "Hub");
+        check("an unknown NPC keeps a default skin", !npcFromAfar(context, world, host, "Nobody Special", "Who, me?"));
+
+        // Somebody the table does not know stands there in a skin of their own; then they leave.
+        String stranger = "Wandering Stranger";
+        check("a stranger is not known at first", !npcFromAfar(context, world, host, stranger, "We have not met."));
+        int id = context.computeOnClient(client -> {
+            var me = client.player;
+            var skin = new net.minecraft.world.entity.player.PlayerSkin(
+                    new net.minecraft.core.ClientAsset.DownloadedTexture(
+                            net.minecraft.resources.Identifier.withDefaultNamespace("textures/entity/player/wide/kai.png"),
+                            io.github.maltenn.skyblockultimate.core.dialogue.NpcSkins.bundled().find("Wizard", false)
+                                    .orElseThrow().url()),
+                    null, null, net.minecraft.world.entity.player.PlayerModelType.WIDE, false);
+            var npc = new net.minecraft.client.player.RemotePlayer(client.level, new com.mojang.authlib.GameProfile(
+                    java.util.UUID.nameUUIDFromBytes(stranger.getBytes(java.nio.charset.StandardCharsets.UTF_8)), stranger)) {
+                @Override
+                public net.minecraft.world.entity.player.PlayerSkin getSkin() {
+                    return skin;
+                }
+            };
+            npc.snapTo(me.getX() + 2, me.getY(), me.getZ(), 0, 0);
+            npc.setId(-0x5B1);
+            client.level.addEntity(npc);
+            return npc.getId();
+        });
+        npcFromAfar(context, world, host, stranger, "Now we have.");
+        check("the stranger's own entity shows while they stand there",
+                context.computeOnClient(client -> host.portraitFound()));
+        context.computeOnClient(client -> {
+            client.level.removeEntity(id, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            return null;
+        });
+        check("the stranger is remembered after leaving", npcFromAfar(context, world, host, stranger, "I am far away now."));
+        npcPortraitIdle(context, world, host, "Jacob");
+        report.add("npc skins: " + context.computeOnClient(client -> host.status()));
+        context.computeOnClient(client -> {
+            host.model().reset();
+            return null;
+        });
     }
 
     /** The font of a laid-out line's first visible character, for the Space Grotesk check. */

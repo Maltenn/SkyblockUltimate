@@ -157,4 +157,8 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuScoreboard')) {
         vmArg '-Dsbu.gametest.scoreboard=true'
     }
+    // `-PsbuNpc`: only the NPC dialogue box and its portraits (round 8).
+    if (project.hasProperty('sbuNpc')) {
+        vmArg '-Dsbu.gametest.npc=true'
+    }
 }

@@ -17,6 +17,10 @@ import java.util.Arrays;
  * short rest. A new line gets a reaction (a glance at the text, a nod, a lean in), blended in
  * from wherever the pose was, so nothing jumps.
  *
+ * <p>Very subtle on purpose (round 8, Marc: "it should be very subtle"): every offset is half of
+ * round 7's, every motion takes half as long again, the rests between are three to four times
+ * longer, and the larger looks and turns ({@link #big}) come up a quarter as often as the rest.
+ *
  * <p>Cheap by design: one object per portrait, no allocation per frame, only a few sines and
  * smoothsteps. With reduced motion the resting pose holds still.
  */
@@ -34,10 +38,14 @@ public final class PortraitIdle {
     /** How many of the last motions are never picked again next. */
     public static final int NO_REPEAT = 8;
     /** Rest between motions, in milliseconds. */
-    static final double REST_MIN_MS = 500;
-    static final double REST_MAX_MS = 2200;
+    static final double REST_MIN_MS = 2000;
+    static final double REST_MAX_MS = 6500;
+    /** A motion whose largest turn or tilt of the head reaches this many degrees is a big one. */
+    static final float BIG_DEGREES = 5.5f;
+    /** How often a big motion that comes up is let through. */
+    static final float BIG_CHANCE = 0.25f;
     /** Blend into a reaction from wherever the pose was. */
-    static final double BLEND_MS = 280;
+    static final double BLEND_MS = 450;
 
     /**
      * One idle motion: its length, and keyed offsets from the resting pose at fractions of it.
@@ -63,53 +71,72 @@ public final class PortraitIdle {
     }
 
     static final Motion[] MOTIONS = {
-        m("glance at text", 2600, t(0.25f, 0.75f), p(0, 0, 9, 7, 0, 0), p(0, 0, 9, 8, 0, 0)),
-        m("look left", 3000, t(0.25f, 0.72f), p(0, -2, -15, 0, 0, 0), p(0, -2, -16, 1, 0, 0)),
-        m("look right", 2800, t(0.25f, 0.72f), p(0, 2, 12, -1, 0, 0), p(0, 2, 13, -2, 0, 0)),
-        m("look up, thinking", 3400, t(0.3f, 0.75f), p(0.004f, 0, -6, -11, 0.8f, 0), p(0.004f, 0, -8, -12, 0.8f, 0)),
-        m("slow nod", 2400, t(0.3f, 0.55f, 0.8f), p(0, 0, 0, 7, 0, 0), p(0, 0, 0, 1, 0, 0), p(0, 0, 0, 5, 0, 0)),
-        m("single nod", 1300, t(0.4f), p(-0.003f, 0, 0, 8, 0, 0)),
-        m("head tilt left", 2600, t(0.3f, 0.7f), p(0, 0, 3, 2, -2.4f, 0), p(0, 0, 3, 2, -2.6f, 0)),
-        m("head tilt right", 2600, t(0.3f, 0.7f), p(0, 0, 5, 1, 2.4f, 0), p(0, 0, 5, 1, 2.6f, 0)),
-        m("shrug", 1700, t(0.3f, 0.55f), p(0.03f, 0, 0, 3, 0, 5), p(0.028f, 0, 0, 4, 0, 4)),
-        m("deep breath", 3600, t(0.45f, 0.6f), p(0.022f, 0, 0, -3, 0, 1), p(0.022f, 0, 0, -3, 0, 1)),
-        m("sigh", 3000, t(0.3f, 0.65f), p(0.018f, 0, 0, -2, 0, 0), p(-0.012f, 0, 0, 7, 0, -2)),
-        m("weight shift left", 3800, t(0.3f, 0.75f), p(0, -4, -2, 0, -1.8f, -2), p(0, -4, -2, 0, -1.8f, -2)),
-        m("weight shift right", 3800, t(0.3f, 0.75f), p(0, 4, 2, 0, 1.8f, 2), p(0, 4, 2, 0, 1.8f, 2)),
-        m("arm sway", 2400, t(0.3f, 0.65f), p(0, 0, 0, 0, 0.4f, 8), p(0, 0, 0, 0, -0.3f, -6)),
-        m("gentle sway", 3200, t(0.25f, 0.5f, 0.75f), p(0, 1, 0, 0, 0.5f, 4), p(0, -1, 0, 0, -0.5f, -4),
-                p(0, 0.5f, 0, 0, 0.3f, 2)),
-        m("look around", 3800, t(0.25f, 0.4f, 0.65f, 0.8f), p(0, -2, -14, 0, 0, 0), p(0, -2, -14, -1, 0, 0),
-                p(0, 2, 15, -2, 0, 0), p(0, 2, 14, -1, 0, 0)),
-        m("dip", 800, t(0.35f), p(-0.004f, 0, 0, 4, 0, 0)),
-        m("turn to viewer", 3200, t(0.3f, 0.75f), p(0, -9, -8, -1, 0, 0), p(0, -9, -9, -1, 0, 0)),
-        m("lean in", 2600, t(0.3f, 0.7f), p(-0.01f, 5, 3, 5, 0.6f, 0), p(-0.01f, 5, 3, 5, 0.6f, 0)),
-        m("lean back", 2800, t(0.3f, 0.7f), p(0.01f, -2, 0, -5, -0.4f, 0), p(0.01f, -2, 0, -6, -0.4f, 0)),
-        m("glance down", 2400, t(0.3f, 0.7f), p(0, 0, 3, 14, 0, 0), p(0, 0, 4, 13, 0, 0)),
-        m("small head shake", 1600, t(0.2f, 0.42f, 0.62f, 0.8f), p(0, 0, 5, 2, 0, 0), p(0, 0, -5, 2, 0, 0),
-                p(0, 0, 4, 2, 0, 0), p(0, 0, -3, 1, 0, 0)),
-        m("ponder", 4200, t(0.25f, 0.8f), p(0, 0, -7, -7, -0.8f, 3), p(0, 0, -9, -8, -0.8f, 3)),
-        m("stretch neck", 2600, t(0.3f, 0.6f), p(0.012f, 0, 0, -10, 0, 0), p(0.01f, 0, 6, -4, 0.8f, 0)),
-        m("restless", 2400, t(0.3f, 0.65f), p(0, 3, 2, 0, 0.6f, 3), p(0, -3, -2, 0, -0.6f, -3)),
-        m("agreeing nods", 2200, t(0.18f, 0.36f, 0.54f, 0.72f), p(0, 0, 0, 5, 0, 0), p(0, 0, 0, 0, 0, 0),
-                p(0, 0, 0, 5, 0, 0), p(0, 0, 0, 0, 0, 0)),
-        m("side glance left", 1400, t(0.25f, 0.6f), p(0, 0, -20, 1, 0, 0), p(0, 0, -19, 1, 0, 0)),
-        m("side glance right", 1400, t(0.25f, 0.6f), p(0, 0, 18, 2, 0, 0), p(0, 0, 18, 2, 0, 0)),
-        m("settle", 3000, t(0.4f, 0.75f), p(-0.012f, -2, 0, 2, 0.8f, -2), p(-0.012f, -2, 0, 2, 0.8f, -2)),
-        m("proud chin", 3000, t(0.3f, 0.75f), p(0.01f, -3, -2, -7, 0, 0), p(0.01f, -3, -2, -7, 0, 0)),
-        m("listen", 3200, t(0.3f, 0.75f), p(0, 0, 6, 3, -1.6f, 0), p(0, 0, 6, 3, -1.6f, 0)),
-        m("curious", 2800, t(0.3f, 0.7f), p(0, 1, 10, -4, 2, 0), p(0, 1, 10, -4, 2, 0)),
-        m("shift feet", 3000, t(0.3f, 0.65f), p(0, 1, 0, 0, 1.2f, -3), p(0, -1, 0, 0, -1.2f, 3)),
-        m("loose arms", 2200, t(0.35f, 0.7f), p(0, 0, 0, 1, 0, -6), p(0, 0, 0, 1, 0, 3)),
-        m("look far away", 4400, t(0.25f, 0.8f), p(0, -1, -10, -4, 0, 0), p(0, -1, -11, -5, 0, 0)),
-        m("tired breath", 3800, t(0.45f, 0.7f), p(0.018f, 0, 0, 2, 0, 0), p(-0.008f, 0, 0, 6, 0, -1)),
-        m("small bow", 2000, t(0.35f, 0.6f), p(-0.01f, 3, 2, 12, 0, 0), p(-0.01f, 3, 2, 11, 0, 0)),
-        m("quick look back", 1800, t(0.25f, 0.6f), p(0, -6, -14, 0, -0.5f, 0), p(0, -6, -13, 0, -0.5f, 0)),
+        m("glance at text", 3900, t(0.25f, 0.75f), p(0, 0, 4.5f, 3.5f, 0, 0), p(0, 0, 4.5f, 4, 0, 0)),
+        m("look left", 4500, t(0.25f, 0.72f), p(0, -1, -7.5f, 0, 0, 0), p(0, -1, -8, 0.5f, 0, 0)),
+        m("look right", 4200, t(0.25f, 0.72f), p(0, 1, 6, -0.5f, 0, 0), p(0, 1, 6.5f, -1, 0, 0)),
+        m("look up, thinking", 5100, t(0.3f, 0.75f), p(0.002f, 0, -3, -5.5f, 0.4f, 0), p(0.002f, 0, -4, -6, 0.4f, 0)),
+        m("slow nod", 3600, t(0.3f, 0.55f, 0.8f), p(0, 0, 0, 3.5f, 0, 0), p(0, 0, 0, 0.5f, 0, 0), p(0, 0, 0, 2.5f, 0, 0)),
+        m("single nod", 2000, t(0.4f), p(-0.0015f, 0, 0, 4, 0, 0)),
+        m("head tilt left", 3900, t(0.3f, 0.7f), p(0, 0, 1.5f, 1, -1.2f, 0), p(0, 0, 1.5f, 1, -1.3f, 0)),
+        m("head tilt right", 3900, t(0.3f, 0.7f), p(0, 0, 2.5f, 0.5f, 1.2f, 0), p(0, 0, 2.5f, 0.5f, 1.3f, 0)),
+        m("shrug", 2600, t(0.3f, 0.55f), p(0.015f, 0, 0, 1.5f, 0, 2.5f), p(0.014f, 0, 0, 2, 0, 2)),
+        m("deep breath", 5400, t(0.45f, 0.6f), p(0.011f, 0, 0, -1.5f, 0, 0.5f), p(0.011f, 0, 0, -1.5f, 0, 0.5f)),
+        m("sigh", 4500, t(0.3f, 0.65f), p(0.009f, 0, 0, -1, 0, 0), p(-0.006f, 0, 0, 3.5f, 0, -1)),
+        m("weight shift left", 5700, t(0.3f, 0.75f), p(0, -2, -1, 0, -0.9f, -1), p(0, -2, -1, 0, -0.9f, -1)),
+        m("weight shift right", 5700, t(0.3f, 0.75f), p(0, 2, 1, 0, 0.9f, 1), p(0, 2, 1, 0, 0.9f, 1)),
+        m("arm sway", 3600, t(0.3f, 0.65f), p(0, 0, 0, 0, 0.2f, 4), p(0, 0, 0, 0, -0.15f, -3)),
+        m("gentle sway", 4800, t(0.25f, 0.5f, 0.75f), p(0, 0.5f, 0, 0, 0.25f, 2), p(0, -0.5f, 0, 0, -0.25f, -2),
+                p(0, 0.25f, 0, 0, 0.15f, 1)),
+        m("look around", 5700, t(0.25f, 0.4f, 0.65f, 0.8f), p(0, -1, -7, 0, 0, 0), p(0, -1, -7, -0.5f, 0, 0),
+                p(0, 1, 7.5f, -1, 0, 0), p(0, 1, 7, -0.5f, 0, 0)),
+        m("dip", 1200, t(0.35f), p(-0.002f, 0, 0, 2, 0, 0)),
+        m("turn to viewer", 4800, t(0.3f, 0.75f), p(0, -4.5f, -4, -0.5f, 0, 0), p(0, -4.5f, -4.5f, -0.5f, 0, 0)),
+        m("lean in", 3900, t(0.3f, 0.7f), p(-0.005f, 2.5f, 1.5f, 2.5f, 0.3f, 0), p(-0.005f, 2.5f, 1.5f, 2.5f, 0.3f, 0)),
+        m("lean back", 4200, t(0.3f, 0.7f), p(0.005f, -1, 0, -2.5f, -0.2f, 0), p(0.005f, -1, 0, -3, -0.2f, 0)),
+        m("glance down", 3600, t(0.3f, 0.7f), p(0, 0, 1.5f, 7, 0, 0), p(0, 0, 2, 6.5f, 0, 0)),
+        m("small head shake", 2400, t(0.2f, 0.42f, 0.62f, 0.8f), p(0, 0, 2.5f, 1, 0, 0), p(0, 0, -2.5f, 1, 0, 0),
+                p(0, 0, 2, 1, 0, 0), p(0, 0, -1.5f, 0.5f, 0, 0)),
+        m("ponder", 6300, t(0.25f, 0.8f), p(0, 0, -3.5f, -3.5f, -0.4f, 1.5f), p(0, 0, -4.5f, -4, -0.4f, 1.5f)),
+        m("stretch neck", 3900, t(0.3f, 0.6f), p(0.006f, 0, 0, -5, 0, 0), p(0.005f, 0, 3, -2, 0.4f, 0)),
+        m("restless", 3600, t(0.3f, 0.65f), p(0, 1.5f, 1, 0, 0.3f, 1.5f), p(0, -1.5f, -1, 0, -0.3f, -1.5f)),
+        m("agreeing nods", 3300, t(0.18f, 0.36f, 0.54f, 0.72f), p(0, 0, 0, 2.5f, 0, 0), p(0, 0, 0, 0, 0, 0),
+                p(0, 0, 0, 2.5f, 0, 0), p(0, 0, 0, 0, 0, 0)),
+        m("side glance left", 2100, t(0.25f, 0.6f), p(0, 0, -10, 0.5f, 0, 0), p(0, 0, -9.5f, 0.5f, 0, 0)),
+        m("side glance right", 2100, t(0.25f, 0.6f), p(0, 0, 9, 1, 0, 0), p(0, 0, 9, 1, 0, 0)),
+        m("settle", 4500, t(0.4f, 0.75f), p(-0.006f, -1, 0, 1, 0.4f, -1), p(-0.006f, -1, 0, 1, 0.4f, -1)),
+        m("proud chin", 4500, t(0.3f, 0.75f), p(0.005f, -1.5f, -1, -3.5f, 0, 0), p(0.005f, -1.5f, -1, -3.5f, 0, 0)),
+        m("listen", 4800, t(0.3f, 0.75f), p(0, 0, 3, 1.5f, -0.8f, 0), p(0, 0, 3, 1.5f, -0.8f, 0)),
+        m("curious", 4200, t(0.3f, 0.7f), p(0, 0.5f, 5, -2, 1, 0), p(0, 0.5f, 5, -2, 1, 0)),
+        m("shift feet", 4500, t(0.3f, 0.65f), p(0, 0.5f, 0, 0, 0.6f, -1.5f), p(0, -0.5f, 0, 0, -0.6f, 1.5f)),
+        m("loose arms", 3300, t(0.35f, 0.7f), p(0, 0, 0, 0.5f, 0, -3), p(0, 0, 0, 0.5f, 0, 1.5f)),
+        m("look far away", 6600, t(0.25f, 0.8f), p(0, -0.5f, -5, -2, 0, 0), p(0, -0.5f, -5.5f, -2.5f, 0, 0)),
+        m("tired breath", 5700, t(0.45f, 0.7f), p(0.009f, 0, 0, 1, 0, 0), p(-0.004f, 0, 0, 3, 0, -0.5f)),
+        m("small bow", 3000, t(0.35f, 0.6f), p(-0.005f, 1.5f, 1, 6, 0, 0), p(-0.005f, 1.5f, 1, 5.5f, 0, 0)),
+        m("quick look back", 2700, t(0.25f, 0.6f), p(0, -3, -7, 0, -0.25f, 0), p(0, -3, -6.5f, 0, -0.25f, 0)),
     };
     public static final int MOTION_COUNT = 38;
 
     /** Motions that greet a new line: toward the text, a nod, a lean in. */
     static final int[] REACTIONS = {0, 5, 18, 31, 36, 2, 25};
+
+    /** The motions that move the head the most, one bit each: the rare ones. */
+    private static final long BIG = bigOnes();
+
+    private static long bigOnes() {
+        long bits = 0;
+        for (int i = 0; i < MOTIONS.length; i++) {
+            for (float[] key : MOTIONS[i].keys()) {
+                if (Math.max(Math.abs(key[HEAD_YAW]), Math.abs(key[HEAD_PITCH])) >= BIG_DEGREES) {
+                    bits |= 1L << i;
+                }
+            }
+        }
+        return bits;
+    }
+
+    static boolean big(int index) {
+        return (BIG >> index & 1) != 0;
+    }
 
     private long random;
     private final float breathMs;
@@ -132,8 +159,8 @@ public final class PortraitIdle {
     /** An idle for one NPC: the same seed plays the same motions. */
     public PortraitIdle(long seed) {
         random = seed ^ 0x5DEECE66DL;
-        breathMs = 3700 + nextFloat() * 1100;
-        breathDepth = 0.010f + nextFloat() * 0.004f;
+        breathMs = 4800 + nextFloat() * 1400;
+        breathDepth = 0.005f + nextFloat() * 0.002f;
     }
 
     /** A seed from the NPC's name, so each NPC keeps its own rhythm. */
@@ -158,7 +185,7 @@ public final class PortraitIdle {
             started = true;
             current = -1;
             end = now;
-            nextAt = now + 400;
+            nextAt = now + 1200;
             blendStart = Double.NEGATIVE_INFINITY;
         }
         if (current >= 0 && now >= end) {
@@ -211,9 +238,16 @@ public final class PortraitIdle {
     private int pick(int[] among) {
         int size = among == null ? MOTIONS.length : among.length;
         int offset = (int) (nextFloat() * size);
+        if (among == null && big(offset) && nextFloat() >= BIG_CHANCE) {
+            // A big one, and not its turn: any other, so the usual motion is a small one.
+            do {
+                offset = (int) (nextFloat() * size);
+            } while (big(offset));
+        }
+        boolean smallOnly = among == null && !big(offset);
         for (int step = 0; step < size; step++) {
             int index = among == null ? (offset + step) % size : among[(offset + step) % size];
-            if (!isRecent(index)) {
+            if (!isRecent(index) && !(smallOnly && big(index))) {
                 return index;
             }
         }

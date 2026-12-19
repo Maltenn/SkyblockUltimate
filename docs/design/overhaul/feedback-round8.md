@@ -12,7 +12,7 @@ ways for the menus to move, so they feel juicy and smooth. Blocky is the shape; 
 | Lite | Still off | "Stop putting skyblock ultimate in things like the scoreboard." Cause: the mod never adds it; our game test's fake scoreboard was titled "SKYBLOCK ULTIMATE". Fixtures must use Hypixel's real titles ("SKYBLOCK"), so no screenshot shows our name. |
 | Settings | Tweak | Lite should look just like the last image (`settings-lite-2-features`: the pixel list with blocky switches). |
 | HUD editor | Blocky: right. Look: still ugly | Many totals on the counters are ambiguous: use words to say what each number is. |
-| NPC idle | Will judge in game | Must be very subtle. Start using the NPC skins from https://hypixelskyblock.minecraft.wiki/w/NPCs. |
+| NPC idle | Will judge in game | Must be very subtle. Start using the NPC skins from https://hypixelskyblock.minecraft.wiki/w/NPCs. *Done: half the motion (design-language.md 9.10a) and the skins of 534 of the 665 NPCs there ([skins.md](../../progression/skins.md)).* |
 | Pause | Tweak; coin: still off | Use the real coin asset from the last image (`mock-pause-lite`) everywhere. The second money row (bank) should use the little bank head from the SkyBlock menu. Keep reworking how the SkyBlock level is shown. |
 | Tooltips | **Build it**; estimated value: good | |
 | Logo | Direction 1 (A, Island Block) | |

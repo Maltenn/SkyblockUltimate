@@ -1452,20 +1452,36 @@ sidebar.
   body, drawn with the game's own entity-in-GUI rendering (as the inventory's player preview) and
   clipped to the well: 48 gp a block, the neck at the well's centre and the hair clear of its top. The model
   is the nearest loaded player of that name, or the nameless player standing at its name hologram
-  (Hypixel NPCs), re-read every frame so its armour, held item and idle arm sway show; a default
-  skin chosen by the name until it loads. **Life (round 7, Marc: "30-40 idle animations ... so it
+  (Hypixel NPCs), re-read every frame so its armour, held item and idle arm sway show. *Round 8, Marc: use the NPC
+  skins from the wiki's list.* With no entity near, the bust wears the skin that NPC is known to wear
+  (`core.dialogue.NpcSkins`, see [skins.md](../../progression/skins.md)), and only an unknown NPC, or
+  one whose skin is still loading, a default skin chosen by the name. **Life (round 7, Marc: "30-40 idle animations ... so it
   doesn't get repetitive, without causing lag"):** the body rests turned 18° toward the text, the
-  head a further 8°. On top, `core.dialogue.PortraitIdle`: a breath whose rate (3.7 to 4.8 s) and
+  head a further 8°. On top, `core.dialogue.PortraitIdle`: a breath whose rate (4.8 to 6.2 s) and
   depth are set per NPC and drift, and one small motion at a time from **38**: glances (at the
   text, left, right, down, far away, quick side glances, look back), nods (single, slow, agreeing,
   small bow), tilts, shrug, sigh, deep and tired breaths, weight shifts, lean in and back, arm
   sways, ponder, proud chin, curious, listen, settle and more. Each is a few keyed poses over six
   channels (head yaw, pitch, body yaw, a lean of the whole bust, the arms' swing, the lift), eased
-  with smoothstep, 0.8 to 4.4 s long, with 0.5 to 2.2 s of rest between. A random seeded by the
+  with smoothstep, 1.2 to 6.6 s long, with 2 to 6.5 s of rest between. A random seeded by the
   NPC's name picks the next, never one of the last 8; a new line starts a reaction (toward the
-  text, a nod, a lean in, a small bow), blended in over 280 ms from wherever the pose was. No
+  text, a nod, a lean in, a small bow), blended in over 450 ms from wherever the pose was. No
   allocation per frame, only a few sines; the time adds the time since the last tick, so it is
-  smooth at any frame rate. Reduced motion holds the resting pose. **Light, per look:** Overhaul
+  smooth at any frame rate. Reduced motion holds the resting pose. *Round 8, Marc: "it should be very
+  subtle."* Every offset is half of round 7's (table below), the bust is still about half the time,
+  and the 11 motions that move the head most come up a quarter as often (about one in 13).
+
+  | Largest offset | Round 7 | Round 8 |
+  | --- | --- | --- |
+  | Head turn | 20° | 10° |
+  | Head tilt up or down | 14° | 7° |
+  | Body turn | 9° | 4.5° |
+  | Lean | 2.6° | 1.3° |
+  | Arm swing | 8° | 4° |
+  | Lift (shrug) | 0.030 blocks | 0.015 |
+  | Breath | 0.010 to 0.014 blocks | 0.005 to 0.007 |
+
+   **Light, per look:** Overhaul
   puts an accent glow behind the head (round 7, Marc: too faint; now a wide accent bloom and a
   lighter core just larger than the head, clipped to the well, so it rims even a dark skin)
   and a top-lit wash in the well, then fades the body into the well over the bottom 16 gp and
