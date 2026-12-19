@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -180,7 +181,7 @@ public final class ChatBacking {
         int alpha = Math.round((fill >>> 24) * Math.clamp(opacity, 0f, 1f));
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
-            painter.fillRect(x0 - 3, textTop - 1, w + 6, 10, 3, Colors.withAlpha(fill, alpha));
+            painter.fillRect(x0 - 3, textTop - 1, w + 6, 10, Surfaces.round(theme, 3), Colors.withAlpha(fill, alpha));
             chips++;
         } finally {
             painter.end();

@@ -135,8 +135,8 @@ public final class Surfaces {
     }
 
     /**
-     * True when every surface is drawn blocky: the pixel look, or a smooth theme made blocky for
-     * the HUD editor ({@code Themes.blocky}, round 7): square, bevelled, outlined, smooth text.
+     * True when every surface is drawn blocky (round 8: Overhaul, Lite, and our own screens in
+     * Classic): square, bevelled, outlined. Overhaul keeps its light, grain and smooth text on it.
      */
     public static boolean blocky(Theme theme) {
         return pixel(theme) || theme.number(ThemeTokens.BLOCKY, 0) >= 1;
@@ -145,6 +145,11 @@ public final class Surfaces {
     /** True when HUD cards are drawn blocky (round 7: Overhaul and Lite; not Classic). */
     public static boolean hudBlocky(Theme theme) {
         return blocky(theme) || theme.number(ThemeTokens.HUD_BLOCKY, 0) >= 1;
+    }
+
+    /** A radius written in code as the theme draws it: none when the theme is blocky. */
+    public static float round(Theme theme, float radius) {
+        return blocky(theme) ? 0 : radius;
     }
 
     /** The corner radius of a HUD card: square when the HUD is blocky. */
@@ -188,6 +193,49 @@ public final class Surfaces {
         if (outline >>> 24 != 0) {
             out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, 0, outline);
         }
+    }
+
+    /** How thick a button's base shows under its face at rest, in GUI pixels. */
+    public static final float BUTTON_DEPTH = 2;
+
+    /**
+     * A blocky control (round 8): a lit, bevelled face standing on a dark base of {@code depth}
+     * pixels, outlined together. {@code offset} moves the face only: -1 raises it (the pointer is
+     * on it), 1 sinks it onto the base and turns the bevel over (pressed). The box it covers at
+     * rest is exactly {@code x, y, w, h}, so controls keep their place and their hit box.
+     *
+     * @return the top of the face, for the label on it ({@code h - depth} tall)
+     */
+    public static float control(Painter out, Theme theme, Kind kind, float x, float y, float w, float h, float depth,
+            float offset, int flat) {
+        float top = y + offset;
+        float face = h - depth;
+        if (w <= 2 || face <= 2 || flat >>> 24 == 0) {
+            return top;
+        }
+        int outline = Colors.scaleAlpha(theme.color(ThemeTokens.PIXEL_OUTLINE), (flat >>> 24) / 255f);
+        if (outline >>> 24 != 0) {
+            out.strokeRect(x - 1, top - 1, w + 2, y + h - top + 2, 1, 0, outline);
+        }
+        float foot = y + h - (top + face);
+        if (foot > 0) {
+            out.fillRect(x, top + face, w, foot, 0,
+                    Colors.rgbWithAlphaOf(Colors.mix(theme.color(kind.bottom) | 0xFF000000, 0xFF000000, 0.55f), flat));
+        }
+        boolean pressed = offset > 0.5f;
+        int first = Colors.rgbWithAlphaOf(theme.color(pressed ? kind.bottom : kind.top), flat);
+        int last = Colors.rgbWithAlphaOf(theme.color(pressed ? kind.top : kind.bottom), flat);
+        if (first == flat && last == flat) {
+            out.fillRect(x, top, w, face, 0, flat);
+        } else {
+            out.fillGradient(x, top, w, face, 0, first, flat, theme.number(ThemeTokens.LIGHT_MID_STOP, 45) / 100f, last);
+        }
+        out.grain(x, top, w, face, 0, theme.number(kind.grain, 0) / 1000f);
+        bevel(out, theme, x, top, w, face, pressed);
+        if (!pressed && !pixel(theme)) {
+            line(out, theme, x + 1, top + 1, w - 2, 0, theme.color(kind.light));
+        }
+        return top;
     }
 
     /** {@link #fill} with the kind's own flat colour from the theme. */

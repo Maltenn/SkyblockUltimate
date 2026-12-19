@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SlotBackground;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import java.util.HashMap;
 import java.util.Locale;
@@ -37,13 +38,13 @@ final class SlotBackgroundPainter {
         int rgb = rgb(theme, background.color());
         int tint = (background.alpha() << 24) | rgb;
         switch (background.shape()) {
-            case SQUARE -> painter.fillRect(x, y, 16, 16, 2, tint);
+            case SQUARE -> painter.fillRect(x, y, 16, 16, Surfaces.round(theme, 2), tint);
             case CIRCLE -> painter.fillRect(x, y, 16, 16, 8, tint);
-            case OUTLINE -> painter.strokeRect(x, y, 16, 16, 1, 2, tint);
+            case OUTLINE -> painter.strokeRect(x, y, 16, 16, 1, Surfaces.round(theme, 2), tint);
             case FLOOR -> painter.fillGradient(x, y, 16, 16, 0, rgb, rgb, 0.4f, tint);
         }
         if (background.mark()) {
-            painter.fillRect(x + 13, y, 3, 3, 1.5f, 0xFF000000 | rgb);
+            painter.fillRect(x + 13, y, 3, 3, Surfaces.round(theme, 1.5f), 0xFF000000 | rgb);
         }
     }
 }

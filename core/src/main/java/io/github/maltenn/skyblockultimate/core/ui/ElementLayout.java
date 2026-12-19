@@ -276,6 +276,10 @@ public final class ElementLayout {
 
     /** A box's corner radius in pixels: its own, or the theme's when it asks for a theme radius. */
     public static float radius(BoxStyle style, Theme theme) {
+        return Surfaces.round(theme, styledRadius(style, theme));
+    }
+
+    private static float styledRadius(BoxStyle style, Theme theme) {
         float r = style.radius();
         if (r >= 0) {
             return r;
@@ -342,7 +346,7 @@ public final class ElementLayout {
                 }
             }
             case Element.Bar b -> {
-                // Both ends fully rounded (section 9.11); the track is a small well, with a shade
+                // Square since round 8 (a theme that rounds gets round ends); the track is a small well, with a shade
                 // half a pixel deep along its top (one device pixel at GUI scale 2).
                 float r = theme.number(ThemeTokens.RADIUS_SMALL, 0) > 0 ? node.height() / 2 : 0;
                 out.fillRect(x, y, node.width(), node.height(), r, theme.color(b.track()));

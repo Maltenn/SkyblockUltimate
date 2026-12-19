@@ -43,6 +43,8 @@ stress-tested at **320 × 240**. They are also checked at 640 × 360 and 960 × 
 > - **HUD defaults:** at most **3 cards** on screen at once by default (more only if the player adds them); each card **1 or 2 rows** by default (the rest on the HUD hover key or in the editor); **no title row** by default; units and labels shortened (`Pests 2`, `412k/h`); **Show: When active** is the default for every card except the clock (cards fade out after 10 s without change, back in on change or alert). The default layout covers under **8 %** of the screen. An icon (item texture) may replace a label word.
 > - Nothing on the HUD that the vanilla HUD or the sidebar already shows.
 
+> **Blocky, and alive (Marc, 2026-12-19, round 8): "I like the blocky buttons more for everything than I do the smooth edges ones."** This wins over every radius, pill and "no spring" rule below. Every surface has square corners, a 1 gp bevel and a dark outline (4.3); smoothness comes from how things move (7). The built version is in design-system.md, "Blocky shapes" and "Menus move".
+
 ## 1. The idea in five lines
 
 1. **Quiet surfaces, one colour.** Deep indigo panels separate by lightness, not lines. One
@@ -535,6 +537,10 @@ gaps (`hud_row_gap`; 2 gp made three Inter rows read as one block).
 
 ### 4.3 Radius and edges
 
+**Round 8: every radius token is 0.** Surfaces are square with a 1 gp bevel inside a dark outline;
+pressable ones stand on a 2 gp base. The table and the paragraph under it are the round 1 to 7
+values, kept for the record.
+
 | Token | gp | Use |
 | --- | --- | --- |
 | `radius_small` | 2 | Chips, meters, slots, keycaps, scroll thumb, buttons inside a toolbar strip |
@@ -815,6 +821,12 @@ never clipped. A selected row keeps its selection bar while it is focused.
 ---
 
 ## 7. Motion
+
+**Round 8 replaces three rules here.** Controls press in and spring back, menus assemble with a
+short stagger, lists unroll with a spring and pages slide: 80 to 250 ms, interruptible, never
+holding up input, off with Reduce motion. SkyBlock chest menus rise 7 gp on the first open (pages of
+the same menu still swap at once). Still true: values never tween, nothing but colour moves while
+idle, HUD cards only fade.
 
 | Token | ms | Easing | Use |
 | --- | --- | --- | --- |
@@ -2114,6 +2126,16 @@ kerning or smooth text scaling turns out to matter.
 - **Money rows:** "Purse" with the coin, "Bank" with the bank head from the SkyBlock menu.
 - **Open for Marc:** level display (eight ideas), font (six), motion personality (six).
 - **Logo:** direction A, Island Block.
+
+**2026-12-19, round 8: blocky everywhere, menus that move.**
+
+- **Shape (4.3):** square, bevelled and outlined surfaces in Overhaul too: buttons, fields, switches,
+  sliders, tabs, chest menus, chat, boss bars, the NPC box, the tour and settings. Our own screens
+  are blocky in Classic as well.
+- **Settings (9.12):** one layout in all three looks, areas as raised bars, two-line rows on levels
+  2 and 3, no strip at the bottom.
+- **Motion (7):** a shared kit (`Motion`, `Mover`, `Feel`), filmed into contact sheets by the game test.
+- **The mod's name** is off the title screen and the tour.
 
 **2026-12-17, round 7: titles, settings levels, blocky editor** ([feedback-round7.md](feedback-round7.md)).
 

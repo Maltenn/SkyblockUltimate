@@ -15,8 +15,8 @@ public final class Marks {
 
     /** A 1 gp {@code focus_gap} then a 1 gp {@code focus_ring} outside the box (6.2). */
     public static void focusRing(Painter out, Theme theme, float x, float y, float w, float h, float radius) {
-        out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, radius + 1, theme.color(ThemeTokens.FOCUS_GAP));
-        out.strokeRect(x - 2, y - 2, w + 4, h + 4, 1, radius + 2, theme.color(ThemeTokens.FOCUS_RING));
+        out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, radius > 0 ? radius + 1 : 0, theme.color(ThemeTokens.FOCUS_GAP));
+        out.strokeRect(x - 2, y - 2, w + 4, h + 4, 1, radius > 0 ? radius + 2 : 0, theme.color(ThemeTokens.FOCUS_RING));
     }
 
     /** The ring drawn inside a box, for full-width rows whose outside is clipped. */

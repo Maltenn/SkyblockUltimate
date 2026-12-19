@@ -8,6 +8,8 @@ import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
@@ -108,6 +110,8 @@ public final class Dropdown extends Component {
         float y = down ? b.bottom() + 2 : b.y() - 2 - shown;
         menu.setBounds(new Rect(x, y, w, shown), ctx);
         menu.hover = index;
+        menu.up = !down;
+        menu.unroll = null;
         menu.reveal(index);
         root.openPopup(menu, this);
     }
@@ -208,6 +212,9 @@ public final class Dropdown extends Component {
     public final class Menu extends Component {
         private int hover;
         private float scroll;
+        /** True when the menu opened above its control. */
+        private boolean up;
+        private Mover unroll;
 
         public int count() {
             return options.size();
@@ -340,9 +347,19 @@ public final class Dropdown extends Component {
             var theme = ctx.theme();
             var m = ctx.measurer();
             float radius = theme.number(ThemeTokens.RADIUS_LARGE, 5);
+            if (unroll == null) {
+                unroll = new Mover(ctx.clock(), 0);
+                unroll.to(1, Motion.POP_MS, 0);
+            }
+            if (unroll.moving()) {
+                // The box grows out of its control; the options are in place at once.
+                float shown = Math.max(6, Motion.px(b.height() * unroll.value(), Surfaces.pixel(theme)));
+                b = new Rect(b.x(), up ? b.bottom() - shown : b.y(), b.width(), shown);
+                repaint();
+            }
             Surfaces.floating(out, theme, Surfaces.Kind.RAISED, b.x(), b.y(), b.width(), b.height(), radius,
                     theme.color(ThemeTokens.SURFACE_RAISED));
-            out.pushClip(b.x(), b.y() + MENU_PAD, b.width(), b.height() - 2 * MENU_PAD);
+            out.pushClip(b.x(), b.y() + MENU_PAD, b.width(), Math.max(0, b.height() - 2 * MENU_PAD));
             for (int i = 0; i < options.size(); i++) {
                 Rect r = option(i);
                 if (r.bottom() <= b.y() || r.y() >= b.bottom()) {

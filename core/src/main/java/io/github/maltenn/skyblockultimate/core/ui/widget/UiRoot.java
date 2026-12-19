@@ -35,6 +35,8 @@ public final class UiRoot {
     private Component captured;
     private Component popupOpener;
     private int paints;
+    private float pointerX = Float.NaN;
+    private float pointerY = Float.NaN;
 
     public UiRoot(Component content, UiContext context) {
         this.holder = new Component.RootHolder(this, content);
@@ -85,12 +87,33 @@ public final class UiRoot {
     public void render(Painter painter) {
         layout();
         if (needsPaint) {
+            refreshHover();
             needsPaint = false;
             drawList.clear();
             holder.paint(drawList, context);
             paints++;
         }
         drawList.replay(painter);
+    }
+
+    /** Rows move and are made again under a pointer that rests: what is under it now is hovered. */
+    private void refreshHover() {
+        if (captured == null && !Float.isNaN(pointerX)) {
+            hover(hit(pointerX, pointerY));
+        }
+    }
+
+    private void hover(Component now) {
+        if (now != hovered) {
+            if (hovered != null) {
+                hovered.hovered = false;
+            }
+            hovered = now;
+            if (now != null) {
+                now.hovered = true;
+            }
+            markPaint();
+        }
     }
 
     /** How often the draw list was recorded, for tests and the profiler. */
@@ -218,21 +241,14 @@ public final class UiRoot {
     }
 
     public void pointerMove(PointerEvent event) {
+        pointerX = event.x();
+        pointerY = event.y();
         if (captured != null) {
             captured.onPointerDrag(event);
             return;
         }
         Component now = hit(event.x(), event.y());
-        if (now != hovered) {
-            if (hovered != null) {
-                hovered.hovered = false;
-            }
-            hovered = now;
-            if (now != null) {
-                now.hovered = true;
-            }
-            markPaint();
-        }
+        hover(now);
         if (now != null) {
             now.onHover(event);
         }

@@ -36,7 +36,9 @@ public final class BossBarStyle {
         try {
             Theme theme = VanillaStyle.theme();
             float radius = theme.number(ThemeTokens.RADIUS_SMALL, 2);
+            painter.strokeRect(x - 1, y - 1, WIDTH + 2, HEIGHT + 2, 1, radius, theme.color(ThemeTokens.PIXEL_OUTLINE));
             painter.fillRect(x, y, WIDTH, HEIGHT, radius, theme.color(ThemeTokens.BAR_TRACK));
+            Surfaces.bevel(painter, theme, x, y, WIDTH, HEIGHT, true);
             int filled = Mth.lerpDiscrete(event.getProgress(), 0, WIDTH);
             if (filled > 0) {
                 switch (event.getColor()) {
@@ -46,6 +48,7 @@ public final class BossBarStyle {
                     case YELLOW -> painter.fillRect(x, y, filled, HEIGHT, radius, theme.color(ThemeTokens.WARNING));
                     case WHITE -> painter.fillRect(x, y, filled, HEIGHT, radius, theme.color(ThemeTokens.TEXT_SECONDARY));
                 }
+                Surfaces.bevel(painter, theme, x, y, filled, HEIGHT, false);
             }
             int segments = switch (event.getOverlay()) {
                 case NOTCHED_6 -> 6;

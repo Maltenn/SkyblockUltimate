@@ -117,16 +117,23 @@ class DesignSystemTest {
 
     @Test
     void themeRadiusSentinelsResolve() {
-        // Round 7: Overhaul's HUD cards are blocky (square) whatever radius_hud says.
+        // Round 8: everything in Overhaul is blocky (square), also a box that asks for its own radius.
         assertEquals(0, ElementLayout.radius(BoxStyle.HUD_PANEL, Themes.MODERN));
-        assertEquals(2, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_SMALL), Themes.MODERN));
-        assertEquals(5, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_LARGE), Themes.MODERN));
-        assertEquals(3, ElementLayout.radius(BoxStyle.NONE.withRadius(3), Themes.MODERN));
+        assertEquals(0, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_SMALL), Themes.MODERN));
+        assertEquals(0, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_LARGE), Themes.MODERN));
+        assertEquals(0, ElementLayout.radius(BoxStyle.NONE.withRadius(3), Themes.MODERN));
+        // A theme that rounds still gets what its tokens and boxes say.
+        Theme round = Themes.MODERN.derive(io.github.maltenn.skyblockultimate.api.Id.of("round"), java.util.Map.of(),
+                java.util.Map.of("blocky", 0f, "hud_blocky", 0f, "radius_small", 2f, "radius_hud", 4f, "radius_large", 5f));
+        assertEquals(4, ElementLayout.radius(BoxStyle.HUD_PANEL, round));
+        assertEquals(2, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_SMALL), round));
+        assertEquals(5, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_LARGE), round));
+        assertEquals(3, ElementLayout.radius(BoxStyle.NONE.withRadius(3), round));
         assertEquals(0, ElementLayout.radius(BoxStyle.HUD_PANEL, Themes.VANILLA));
     }
 
     @Test
-    void metersSpanTheCardAndRoundTheirEnds() {
+    void metersSpanTheCardWithSquareEnds() {
         Element card = Ui.card(Ui.row("Progress", "72%"), Ui.meter(0.5f));
         List<String> calls = paint(card, Themes.MODERN);
         // Track then fill, both 3 high; the fill is half the track.
@@ -140,13 +147,13 @@ class DesignSystemTest {
         // 4 between the last row and the meter.
         float meterY = Float.parseFloat(bars.get(0).split(" ")[1].split(",")[1]);
         assertEquals(yOf(calls, "Progress") + 9 + Ui.METER_GAP, meterY);
-        assertTrue(bars.get(0).contains(" r1.5 "), "radius capped at half the height");
+        assertTrue(bars.get(0).contains(" r0.0 "), "blocky: square ends (round 8)");
     }
 
     @Test
     void chipsAndEmptyCards() {
         List<String> chip = paint(Ui.chip("Live", Tone.SUCCESS), Themes.MODERN);
-        assertEquals("fill 0.0,0.0 30.0x11.0 r2.0 " + Integer.toHexString(Themes.MODERN.color(ThemeTokens.SUCCESS_SOFT)),
+        assertEquals("fill 0.0,0.0 30.0x11.0 r0.0 " + Integer.toHexString(Themes.MODERN.color(ThemeTokens.SUCCESS_SOFT)),
                 chip.get(0));
         assertEquals("text Live 3.0,1.0 NONE", chip.get(1));
         assertEquals(Element.EMPTY, Ui.card(Element.EMPTY, Element.EMPTY));

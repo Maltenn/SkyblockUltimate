@@ -13,14 +13,20 @@ public final class AnimationClock {
     private long lastNanos = Long.MIN_VALUE;
     private double lastStepMs;
     private boolean reducedMotion;
+    private boolean held;
 
     /** Advances to the given {@link System#nanoTime()} reading. */
     public void advanceTo(long nanos) {
-        if (lastNanos != Long.MIN_VALUE) {
+        if (lastNanos != Long.MIN_VALUE && !held) {
             lastStepMs = Math.max(0, Math.min(MAX_STEP_MS, (nanos - lastNanos) / 1e6));
             nowMs += lastStepMs;
         }
         lastNanos = nanos;
+    }
+
+    /** Stops following the real clock, so a test can step an animation frame by frame. */
+    public void hold(boolean value) {
+        held = value;
     }
 
     /** Advances by a fixed amount, for tests. */

@@ -12,11 +12,17 @@ import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -67,8 +73,12 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     private int step;
     private String look;
     private String previousLook;
-    private long stepAt = System.nanoTime();
-    private long lookAt;
+    private double stepAt = Double.NaN;
+    private double lookAt = Double.NEGATIVE_INFINITY;
+    private double openedAt = Double.NaN;
+    private final AlphaPainter sheetFade = new AlphaPainter();
+    private final Map<String, Feel> feels = new HashMap<>();
+    private Mover marker;
     private int direction = 1;
     private double mouseX = -1;
     private double mouseY = -1;
@@ -105,6 +115,11 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         return tab == null ? Rect.EMPTY : tab;
     }
 
+    /** Where a button was drawn last frame, by its label, for the game test; {@link Rect#EMPTY} without it. */
+    public Rect hitRect(String name) {
+        return hits.stream().filter(h -> h.name().equals(name)).map(Hit::rect).findFirst().orElse(Rect.EMPTY);
+    }
+
     /** Goes to a step (the game test, and the buttons). */
     public void go(int to) {
         int target = Math.clamp(to, 0, STEPS - 1);
@@ -113,7 +128,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         }
         direction = target > step ? 1 : -1;
         step = target;
-        stepAt = System.nanoTime();
+        stepAt = host.clock().now();
         click(1.0f);
     }
 
@@ -124,7 +139,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         }
         previousLook = look;
         look = value;
-        lookAt = System.nanoTime();
+        lookAt = host.clock().now();
         Looks.choose(settings, value);
         click(1.15f);
     }
@@ -169,10 +184,24 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         host.advanceClocks();
         hits.clear();
-        Theme theme = host.runtime().theme();
-        MinecraftPainter painter = host.painter().begin(graphics);
+        // Blocky in every look, Classic included (round 8).
+        Theme theme = Themes.blocky(host.runtime().theme());
+        MinecraftPainter base = host.painter().begin(graphics);
+        boolean moved = false;
         try {
             Rect sheet = sheetRect();
+            if (Double.isNaN(openedAt)) {
+                openedAt = host.clock().now();
+            }
+            // The sheet rises into place as it opens; everything on it can be clicked at once.
+            float there = EASE.apply(progress(openedAt, Motion.OPEN_MS));
+            boolean pixelMotion = Surfaces.pixel(theme);
+            moved = there < 1;
+            Painter painter = base;
+            if (moved) {
+                base.pushTransform(0, Motion.px((1 - there) * 14, pixelMotion), 1);
+                painter = sheetFade.wrap(base, there);
+            }
             float radius = theme.number(ThemeTokens.RADIUS_LARGE, 0);
             // Nearly opaque even in Classic, whose surfaces are see-through: chat behind must not
             // show through the text.
@@ -183,10 +212,10 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
             Surfaces.sheet(painter, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(), radius, flat, true);
             painter.grain(sheet.x(), sheet.y(), sheet.width(), sheet.height(), radius,
                     theme.number(ThemeTokens.GRAIN_SURFACE, 0) / 1000f);
-            float t = progress(stepAt, 220);
-            float eased = EASE.apply(t);
+            float eased = Double.isNaN(stepAt) ? 1 : EASE.apply(progress(stepAt, Motion.PAGE_MS));
             Painter content = fade.wrap(painter, eased);
-            float slide = (1 - eased) * 10 * direction;
+            float slide = Motion.px((1 - eased) * 18 * direction, pixelMotion);
+            content.pushClip(sheet.x(), sheet.y(), sheet.width(), sheet.height() - 30);
             content.pushTransform(slide, 0, 1);
             switch (step) {
                 case 0 -> welcome(content, theme, sheet);
@@ -195,13 +224,17 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
                 default -> done(content, theme, sheet);
             }
             content.popTransform();
+            content.popClip();
             footer(painter, theme, sheet);
         } catch (RuntimeException | LinkageError e) {
             if (drawFailures++ < 3) {
                 LOG.error("Skyblock Ultimate could not draw the tour", e);
             }
         } finally {
-            painter.end();
+            if (moved) {
+                base.popTransform();
+            }
+            base.end();
         }
     }
 
@@ -212,11 +245,11 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     }
 
     /** 0 to 1 over {@code ms} since {@code since}; 1 at once with reduced motion. */
-    private float progress(long since, double ms) {
+    private float progress(double since, double ms) {
         if (host.clock().reducedMotion()) {
             return 1;
         }
-        return (float) Math.clamp((System.nanoTime() - since) / 1e6 / ms, 0, 1);
+        return (float) Math.clamp((host.clock().now() - since) / ms, 0, 1);
     }
 
     private void welcome(Painter out, Theme theme, Rect s) {
@@ -232,7 +265,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     private static void mark(Painter out, Theme theme, float cx, float cy) {
         int glow = theme.color(ThemeTokens.GLOW);
         if (glow >>> 24 != 0) {
-            out.shadow(cx - 6, cy - 6, 12, 12, 6, 14, 0, glow);
+            out.shadow(cx - 6, cy - 6, 12, 12, Surfaces.round(theme, 6), 14, 0, glow);
         }
         for (int row = -10; row <= 10; row++) {
             float half = 10 - Math.abs(row);
@@ -399,7 +432,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
 
     /**
      * The hovered item's tooltip as the look draws it, its right edge at {@code right}: Overhaul's
-     * lit box with the rarity edge and price tray, Lite's pixel box with the same parts, or the
+     * lit box with the price tray, Lite's pixel box with the same parts, or the
      * game's own box with our price as a plain line (Classic).
      */
     private void miniTooltip(Painter out, Theme theme, boolean classic, float right, float y, boolean pixel) {
@@ -443,8 +476,6 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         float r = theme.number(ThemeTokens.RADIUS, 0);
         int background = theme.color(ThemeTokens.TOOLTIP_BACKGROUND) | 0xFF000000;
         Surfaces.floating(out, theme, Surfaces.Kind.TOOLTIP, x, y, w, h, r, background);
-        // The rarity edge along the top: 2 px, inset by the corner.
-        out.fillRect(x + (pixel ? 0 : r), y, w - (pixel ? 0 : 2 * r), pixel ? 1 : 2, 0, gold);
         float ty = y + pad + 1;
         out.text(name, x + pad, ty, TextStyle.MEDIUM, gold, shadow);
         ty += line + 2;
@@ -496,8 +527,8 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
                 int color = b <= i ? theme.color(chosen ? ThemeTokens.ACCENT : ThemeTokens.TEXT_MUTED)
                         : theme.color(ThemeTokens.BAR_TRACK);
                 float bh = 8 + b * 6;
-                out.fillRect(bx + b * 10, y + 34 - bh, 6, bh, theme.number(ThemeTokens.RADIUS_SMALL, 0) > 0 ? 1 : 0,
-                        color);
+                out.fillRect(bx + b * 10, y + 34 - bh, 6, bh, 0, color);
+                Surfaces.bevel(out, theme, bx + b * 10, y + 34 - bh, 6, bh, b > i);
             }
             y -= 4;
             centred(out, names[i], tx + w / 2, y + 46, TextStyle.MEDIUM,
@@ -520,70 +551,68 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         }
         for (String[] row : rows) {
             float kw = measure.width(row[0], TextStyle.CHIP) + 12;
-            Surfaces.fill(out, theme, Surfaces.Kind.RAISED, x, y, kw, 14, theme.number(ThemeTokens.RADIUS_SMALL, 0),
-                    theme.color(ThemeTokens.SURFACE_RAISED));
+            Surfaces.control(out, theme, Surfaces.Kind.RAISED, x, y - 1, kw, 16, 2, 0, theme.color(ThemeTokens.SURFACE_RAISED));
             out.text(row[0], x + 6, y + 3, TextStyle.CHIP, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
             out.text(row[1], x + keys + 10, y + 3, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
             y += 22;
         }
     }
 
-    /** Step dots in the middle, Back on the left, the primary button on the right. */
-    private void footer(MinecraftPainter out, Theme theme, Rect s) {
-        float y = s.bottom() - 26;
+    /** Step marks in the middle, Back (or Skip) on the left, the primary button on the right. */
+    private void footer(Painter out, Theme theme, Rect s) {
+        float y = s.bottom() - 28;
         float cx = s.x() + s.width() / 2;
-        for (int i = 0; i < STEPS; i++) {
-            boolean on = i == step;
-            float w = on ? 12 : 4;
-            float dx = cx - (3 * 8 + 12) / 2f + i * 8 + (i > step ? 8 : 0);
-            out.fillRect(dx, y + 8, w, 4, theme.number(ThemeTokens.RADIUS_SMALL, 0) > 0 ? 2 : 0,
-                    theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.BAR_TRACK));
+        // One square per step in a well; the lit one slides along to the step.
+        float stripW = STEPS * 10;
+        float sx = Math.round(cx - stripW / 2);
+        if (marker == null) {
+            marker = new Mover(host.clock(), step);
         }
+        marker.to(step, Motion.SWITCH_MS, Motion.SNAP);
+        for (int i = 0; i < STEPS; i++) {
+            out.fillRect(sx + i * 10 + 2, y + 8, 6, 4, 0, theme.color(ThemeTokens.BAR_TRACK));
+            Surfaces.bevel(out, theme, sx + i * 10 + 2, y + 8, 6, 4, true);
+        }
+        float mx = sx + Motion.px(marker.value() * 10, Surfaces.pixel(theme)) + 1;
+        out.strokeRect(mx - 1, y + 6, 10, 8, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+        out.fillRect(mx, y + 7, 8, 6, 0, theme.color(ThemeTokens.ACCENT));
+        Surfaces.bevel(out, theme, mx, y + 7, 8, 6, false);
+
         if (step > 0) {
-            Rect back = new Rect(s.x() + PAD - 4, y, 44, 20);
-            boolean hover = back.contains((float) mouseX, (float) mouseY);
-            out.text("Back", back.x() + 4, y + 6, TextStyle.MEDIUM,
-                    theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
-            hits.add(new Hit(back, () -> go(step - 1), "Back"));
+            footerButton(out, theme, "Back", s.x() + PAD, y, 48, false, () -> go(step - 1));
         } else {
-            Rect skip = new Rect(s.x() + PAD - 4, y, 44, 20);
-            boolean hover = skip.contains((float) mouseX, (float) mouseY);
-            out.text("Skip", skip.x() + 4, y + 6, TextStyle.MEDIUM,
-                    theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
-            hits.add(new Hit(skip, this::onClose, "Skip"));
+            footerButton(out, theme, "Skip", s.x() + PAD, y, 48, false, this::onClose);
         }
         String label = step == STEPS - 1 ? "Play" : step == 0 ? "Start" : "Next";
-        float w = Math.max(64, measure.width(label, TextStyle.MEDIUM) + 28);
-        Rect next = new Rect(s.right() - PAD - w, y, w, 20);
-        boolean hover = next.contains((float) mouseX, (float) mouseY);
-        float radius = theme.number(ThemeTokens.RADIUS, 0);
-        Surfaces.signatureFill(out, theme, next.x(), next.y(), next.width(), next.height(), radius);
-        if (hover) {
-            out.fillRect(next.x(), next.y(), next.width(), next.height(), radius, 0x1FFFFFFF);
-        }
-        float lw = measure.width(label, TextStyle.MEDIUM);
-        out.text(label, next.x() + (w - lw) / 2, y + 6, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_ON_ACCENT),
-                TextShadow.NONE);
-        hits.add(new Hit(next, step == STEPS - 1 ? this::onClose : () -> go(step + 1), label));
+        float w = Math.max(64, Math.round(measure.width(label, TextStyle.MEDIUM)) + 28);
+        footerButton(out, theme, label, s.right() - PAD - w, y, w, true,
+                step == STEPS - 1 ? this::onClose : () -> go(step + 1));
     }
 
-    private void arrow(Painter out, Theme theme, Rect r, boolean left) {
+    private void footerButton(Painter out, Theme theme, String label, float x, float y, float w, boolean primary,
+            Runnable action) {
+        Rect r = new Rect(Math.round(x), y, w, 20);
+        // One place, one feel: "Start" turning into "Next" goes on springing back.
+        String place = primary ? "next" : "back";
+        Feel feel = feels.computeIfAbsent(place, k -> new Feel(host.clock()));
         boolean hover = r.contains((float) mouseX, (float) mouseY);
-        int color = theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED);
-        float cx = r.x() + r.width() / 2;
-        float cy = r.y() + r.height() / 2;
-        for (int i = 0; i < 4; i++) {
-            float x = left ? cx + 1 - i : cx - 2 + i;
-            out.fillRect(x, cy - 3 + i, 1, 7 - 2 * i, 0, color);
+        feel.update(hover);
+        int rest = theme.color(primary ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_RAISED);
+        int lit = theme.color(primary ? ThemeTokens.ACCENT_HOVER : ThemeTokens.SURFACE_HOVER);
+        int glow = theme.color(ThemeTokens.GLOW);
+        if (primary && feel.light() > 0 && glow >>> 24 != 0) {
+            out.shadow(r.x(), r.y(), w, 20, 0, 4, 0, Colors.scaleAlpha(glow, feel.light()));
         }
-    }
-
-    private void dot(Painter out, Theme theme, float cx, float cy, String text, boolean on) {
-        out.fillRect(cx - 6, cy - 6, 12, 12, theme.number(ThemeTokens.RADIUS_SMALL, 0) > 0 ? 6 : 0,
-                theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_RAISED));
-        float w = measure.width(text, TextStyle.CHIP);
-        out.text(text, cx - w / 2, cy - 4, TextStyle.CHIP,
-                theme.color(on ? ThemeTokens.TEXT_ON_ACCENT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        float top = Surfaces.control(out, theme, primary ? Surfaces.Kind.ACCENT : Surfaces.Kind.RAISED, r.x(), y, w, 20,
+                Surfaces.BUTTON_DEPTH, feel.offset(Surfaces.pixel(theme)), Colors.mix(rest, lit, feel.light()));
+        float lw = measure.width(label, TextStyle.MEDIUM);
+        out.text(label, Math.round(r.x() + (w - lw) / 2), top + 5, TextStyle.MEDIUM,
+                theme.color(primary ? ThemeTokens.TEXT_ON_ACCENT : hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY),
+                TextShadow.NONE);
+        hits.add(new Hit(r, () -> {
+            feel.press();
+            action.run();
+        }, label));
     }
 
     private void caption(Painter out, Theme theme, String text, float x, float y) {
@@ -614,6 +643,12 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
             }
         }
         return false;
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        feels.values().forEach(Feel::release);
+        return super.mouseReleased(event);
     }
 
     @Override

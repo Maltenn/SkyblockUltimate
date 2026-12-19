@@ -121,6 +121,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             npcOnly(context);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.motion")) {
+            motionOnly(context, mod);
+            return;
+        }
         titleScreen(context, mod);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60); // let the world load and the HUD settle
@@ -302,6 +306,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             chatHistory(context, world);
             npcDialogue(context, world);
             looks(context, world, mod);
+            motion(context, world, mod);
         }
         write();
         if (!failures.isEmpty()) {
@@ -392,6 +397,40 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(60);
             island(context, "hub", "Hub");
             npcDialogue(context, world);
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** The contact sheets of how the menus move (round 8). */
+    private void motion(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        new MotionSheets(context, mod, this::check).run(() -> {
+            java.util.Set<Integer> filler = new java.util.HashSet<>();
+            for (int i = 0; i < 54; i++) {
+                if (!BUTTONS.containsKey(i)) {
+                    filler.add(i);
+                }
+            }
+            ContainerStyle.forceSkyblockMenu(Optional.of(new MenuLayout("skyblock_menu", MenuLayout.Kind.BUTTONS, filler)));
+            open(context, world, skyblockMenu(), 6, "SkyBlock Menu");
+        }, () -> {
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+            ContainerStyle.clearForcedMenu();
+        });
+    }
+
+    /**
+     * {@code gradlew :platform:runClientGameTest -PsbuMotion}: the title and pause menus and the
+     * motion contact sheets, without the rest.
+     */
+    private void motionOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        titleScreen(context, mod);
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            motion(context, world, mod);
+            pauseMenu(context, mod);
         }
         write();
         if (!failures.isEmpty()) {

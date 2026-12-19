@@ -125,6 +125,24 @@ pixel down-right (`UiFonts.edge`). The Inter notes below are history:
   metrics). The game font is also used automatically when the Inter definitions did not load
   (checked every 2 s); `/sbu status` shows "UI text: …".
 
+## Blocky shapes (round 8)
+
+Marc, round 7: "I like the blocky buttons more for everything than I do the smooth edges ones".
+Every surface we draw in Overhaul and Lite, and our own screens in Classic, has **square corners, a
+1 px bevel (light top and left, dark bottom and right) and a dark outline**. What separates the
+looks is the finish: Overhaul keeps Space Grotesk, lighting gradients and grain; Lite is flat with
+the game font.
+
+- `Surfaces.blocky(theme)` says whether a theme is blocky (token `blocky`); `Surfaces.pixel(theme)`
+  whether it is also flat (Lite, Classic). Use `blocky` for shape, `pixel` for finish.
+- `Surfaces.round(theme, r)` is 0 in a blocky theme: never pass a radius to a painter directly.
+- `Surfaces.control(...)` draws anything that can be pressed: outline, a 2 px dark base, the lit
+  face on it. Its `offset` moves the face (+1 sunk, -1 raised) and a sunk face flips its bevel. It
+  returns the face's top, so the label moves with it.
+- `Themes.blocky(theme)` gives the blocky version of a theme (Classic's for our own screens).
+- Chest menus, chat, boss bars, the NPC box, the tour and the game's own buttons, sliders, tabs and
+  fields read the same tokens (`bevel_light`, `bevel_dark`, `pixel_outline`).
+
 ## Surfaces (round 2)
 
 `core.ui.Surfaces` builds every surface from the `Painter` shading primitives (design-language.md
@@ -389,6 +407,27 @@ Time comes from `AnimationClock` (steps clamped to 100 ms). Reduced motion, or a
 durations of 0, makes everything instant. Item icons cannot be faded, so they appear once a fade
 passes 60 %. HUD cards only fade (no rise or sink), per design-language.md section 7.
 
+**Menus move (round 8).** Smoothness comes from movement now, not from shapes. The kit is
+`core.ui.anim.Motion` (durations and curves), `Mover` (a spring in closed form: it can be
+retargeted mid-way and keeps its speed) and `core.ui.widget.Feel` (press and hover of one control).
+
+| What | Constant | Movement |
+| --- | --- | --- |
+| Button, row, tab pressed | at once | The face sinks 1 px and its bevel flips in the same frame |
+| Button released | `RELEASE_MS` 180 | Springs back past rest and settles |
+| Hover | `HOVER_MS` 110 | The face rises 1 px and lights up |
+| Switch, sliding tab pill | `SWITCH_MS` 220 | Travels with a slight overshoot (`SNAP`), the knob stretched while fast |
+| Menu opens | `OPEN_MS` 240 in all | The sheet rises, rows and buttons follow in a short stagger (`Motion.assemble`) |
+| List opens or closes | `duration_expand` 220 (Lite 180) | Rows unroll with a spring, the name first; a second click turns them around where they are |
+| Page changes (tour) | `PAGE_MS` 200 | The new page slides in from the side it is on |
+| Chest menu, dropdown | `POP_MS` 140 | Rises 7 px; unrolls |
+
+Rules: input acts on the first frame, always, and hit boxes never move with the drawing; every
+movement can be interrupted; pass every offset through `Motion.px(value, pixel)`, which gives whole
+pixels in Lite and Classic and quarter pixels in Overhaul; reduced motion makes all of it instant;
+no allocation per frame. `gradlew :platform:runClientGameTest -PsbuMotion` films each of them on a
+held clock into contact sheets (`screenshots/sbu-r8-motion-*.png`): judge new motion from one.
+
 **Ambient colour (round 2, section 7.1).** One `AmbientClock` (owned by `HudHost`, on
 `AnimationClock` time, in 20 Hz steps) gives every loop the same phase; `MinecraftPainter`
 exposes it as `ambientDrift()`, a sine from -1 to 1. Built now: the signature gradient on HUD
@@ -453,22 +492,23 @@ built: [ui-toolkit.md](ui-toolkit.md#settings-screen)):
 - **Three levels in one list (round 7, Marc: "a list of all the titles of the things you can edit
   and then expands into what those things are and then those can expand into even more detail"):**
   no sidebar. The search field and the close cross sit in a raised bar along the top; under it the
-  list opens on the **areas** (level 1: name in `text` Medium, a drawn chevron, `n of m on` in
+  list opens on the **areas** (level 1: a raised bar each, name in `text` Medium, a drawn chevron, `n of m on` in
   `text_muted`). A click opens an area in place and closes the one before; its **features** follow
   (level 2: name, one-line description under it in `text_muted`, the switch on the right). A click
   on a feature row opens **its settings** under it (level 3), indented, with a 1 gp accent guide
   line down the left of each open level. An area of one feature opens it at once. Search lists the
   matches under a `Results` label, grouped by area name.
-- **Motion:** opening and closing grows and shrinks the rows (`duration_expand`, 200 ms, ease out),
-  the chevron turns, and the list scrolls the opened heading to the top when its block would not
-  fit. Lite (`duration_expand` 0) and reduced motion open at once, the chevron snaps.
+- **Same in every look (round 8):** Overhaul, Lite and Classic share one layout, blocky in all
+  three. Level 3 rows read like level 2 ones: name, one line under it, the control at the right.
+- **Motion:** rows unroll with the list spring (`duration_expand`), the chevron turns, and the list
+  scrolls the opened heading to the top when its block would not fit. Reduced motion opens at once.
 - **Keyboard:** Up and Down move through rows, Right or Enter opens, Left closes (from a setting,
   it goes back to its feature), Escape clears the search, then closes the open feature, then the
   screen. `/` and Ctrl+F focus the search; Down from the search goes into the open area.
 - **Rows:** every in-row control is row-tall (16 gp): switch, segmented choice (116 gp, one left
   edge), dropdown, slider with its value, text and colour fields. The whole row is a target.
-  Changed values show the drawn `↺` reset mark. The description line at the bottom shows the
-  hovered or focused setting's one line; the quiet `Undo` appears there after the first change.
+  Changed values show the drawn `↺` reset mark. There is no strip at the bottom (round 8): the list
+  runs to the sheet's foot, and the quiet `Undo` sits in the top bar after the first change.
 - **Preview:** from 640 gp wide, a 150 gp window through the sheet with the open feature's HUD card
   at its real size. No card, no window (the rows keep the width).
 

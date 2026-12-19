@@ -310,9 +310,13 @@ public final class Themes {
             .color("slot_hover_edge", 0xFF7F86CC)
             .color("slot_empty", 0x990B0C1D)
             .color("dim", 0xA60B0C1D)
-            // geometry (section 4)
-            .number("radius_small", 2).number("radius", 3).number("radius_hud", 4).number("radius_large", 5)
-            .number("radius_toggle", 5)
+            // geometry (section 4). Round 8 (Marc: "I like the blocky buttons more for everything than I do
+            // the smooth edges ones"): no rounding anywhere; every surface has a 1 px bevel inside and a
+            // dark outline. The light, grain, shadows and smooth text stay Overhaul's own.
+            .number("radius_small", 0).number("radius", 0).number("radius_hud", 0).number("radius_large", 0)
+            .number("radius_toggle", 0)
+            .number("blocky", 1)
+            .color("bevel_light", 0x2ECFCBFF).color("bevel_dark", 0x73000000).color("pixel_outline", 0xE6060714)
             .number("spacing", 4)
             .number("gap_xs", 2).number("gap_s", 4).number("gap_m", 8).number("gap_l", 12).number("gap_xl", 16)
             .number("pad_control", 6).number("pad_panel", 8).number("pad_sheet", 8)
@@ -346,7 +350,7 @@ public final class Themes {
             .number("tracking_baked", 16)
             .number("tracking_caps_extra", 60)
             // motion (section 7)
-            .number("duration_fast", 80).number("duration", 120).number("duration_slow", 160).number("duration_expand", 200)
+            .number("duration_fast", 80).number("duration", 120).number("duration_slow", 160).number("duration_expand", 220)
             // Round 7 (Marc: "I like how the blocky widgets look and want to use those instead in Lite and
             // Overhaul"): square HUD cards with a fine bevel and a dark outline, smooth text kept.
             .number("hud_blocky", 1)
@@ -392,8 +396,8 @@ public final class Themes {
             .color("bevel_dark", 0x8C000000)
             .color("pixel_outline", 0xF205060F)
             .number("pixel", 1)
-            // The game's menus open at once; so do Lite's settings groups (round 7).
-            .number("duration_expand", 0)
+            // Round 8: Lite moves too, in whole pixels, a little quicker than Overhaul.
+            .number("duration_expand", 180)
             .number("radius", 0).number("radius_small", 0).number("radius_hud", 0).number("radius_large", 0)
             .number("radius_toggle", 0)
             .number("surface_text_shadow", 1)
@@ -405,36 +409,30 @@ public final class Themes {
     /** Every built-in theme. */
     public static final List<Theme> ALL = List.of(VANILLA, MODERN, LITE);
 
-    private static Theme blockySource;
-    private static int blockyRevision = -1;
-    private static Theme blockyResult;
+    private static Theme ownSource;
+    private static int ownRevision = -1;
+    private static Theme ownResult;
 
     /**
-     * The HUD editor's theme (round 7): a smooth theme whose HUD is blocky ({@code hud_blocky},
-     * Overhaul) drawn blocky everywhere, so the editor's strip, selection bar, drawer and switches
-     * match its square cards: no corner radius, the HUD bevel inside raised surfaces and the HUD
-     * outline outside panels, the theme's own font, colours, light and grain kept. The pixel look
-     * is blocky already, and a theme without a blocky HUD (Classic) is returned as it is.
+     * The theme of our own screens (settings, HUD editor, tour). Overhaul and Lite are blocky
+     * already and come back as they are. Classic keeps the game's look on everything the game
+     * draws, but our own screens are blocky there too (round 8): its greys with the game's button
+     * bevel and outline, the pixel way.
      */
     public static synchronized Theme blocky(Theme theme) {
-        if (Surfaces.blocky(theme) || theme.number(io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.HUD_BLOCKY, 0) < 1) {
+        if (Surfaces.blocky(theme)) {
             return theme;
         }
-        if (theme == blockySource && theme.revision() == blockyRevision) {
-            return blockyResult;
+        if (theme == ownSource && theme.revision() == ownRevision) {
+            return ownResult;
         }
-        Map<Id, Integer> colors = new java.util.HashMap<>();
-        colors.put(Id.of("bevel_light"), theme.color(io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.HUD_BEVEL_LIGHT));
-        colors.put(Id.of("bevel_dark"), theme.color(io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.HUD_BEVEL_DARK));
-        colors.put(Id.of("pixel_outline"), theme.color(io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.HUD_OUTLINE));
-        Map<String, Float> numbers = new java.util.HashMap<>();
-        numbers.put("blocky", 1f);
-        for (String radius : List.of("radius", "radius_small", "radius_hud", "radius_large", "radius_toggle")) {
-            numbers.put(radius, 0f);
-        }
-        blockySource = theme;
-        blockyRevision = theme.revision();
-        blockyResult = theme.derive(Id.of(theme.id().value() + "_blocky"), colors, numbers);
-        return blockyResult;
+        ownSource = theme;
+        ownRevision = theme.revision();
+        ownResult = theme.derive(Id.of(theme.id().value() + "_blocky"),
+                Map.of(Id.of("bevel_light"), 0x40FFFFFF, Id.of("bevel_dark"), 0x80000000,
+                        Id.of("pixel_outline"), 0xFF000000),
+                Map.of("blocky", 1f, "pixel", 1f, "radius", 0f, "radius_small", 0f, "radius_hud", 0f,
+                        "radius_large", 0f, "radius_toggle", 0f, "duration_expand", 180f));
+        return ownResult;
     }
 }

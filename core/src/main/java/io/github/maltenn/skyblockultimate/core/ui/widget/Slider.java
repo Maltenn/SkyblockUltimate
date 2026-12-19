@@ -10,6 +10,8 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import java.util.Locale;
@@ -31,6 +33,11 @@ public final class Slider extends Component {
     private double value;
     private boolean showValue;
     private float valueWidth;
+    private boolean held;
+    private boolean dragged;
+    /** The handle's place along the track: it follows a drag at once and glides to a click or key. */
+    private Mover place;
+    private Mover grip;
 
     public Slider(String text, double min, double max, double step, double initial, DoubleConsumer onChange) {
         if (!(max > min) || !(step > 0)) {
@@ -118,13 +125,23 @@ public final class Slider extends Component {
         if (!enabled() || event.button() != PointerEvent.LEFT) {
             return false;
         }
+        held = true;
+        dragged = false;
         setFromX(event.x());
+        repaint();
         return true;
     }
 
     @Override
     public void onPointerDrag(PointerEvent event) {
+        dragged = true;
         setFromX(event.x());
+    }
+
+    @Override
+    public void onPointerUp(PointerEvent event) {
+        held = false;
+        repaint();
     }
 
     private void measureValue(UiContext ctx) {
@@ -162,69 +179,45 @@ public final class Slider extends Component {
     }
 
     /**
-     * The smooth slider (Overhaul, round 6: no pixel edges next to smooth text): a 4 px pill track,
-     * the flat accent fill and a round lit knob with a soft shadow, a little larger when hot.
+     * The blocky slider (Lite since round 6, every look since round 8): a pressed-in 4 px well with
+     * the accent in it and a square bevelled handle, like the game's own option sliders. The
+     * handle stands taller while it is held. Overhaul lights it from above and glows under the pointer.
      */
-    private void paintSmooth(DrawList out, Theme theme, Rect b, float t, boolean on, boolean hot) {
-        float knob = hot && on ? 11 : 10;
-        float trackH = 4;
-        float trackY = b.y() + (b.height() - trackH) / 2;
-        float inset = 4;
-        float left = b.x() + inset;
-        float width = Math.max(1, b.width() - 2 * inset);
-        float cx = left + t * width;
-        float cy = b.y() + b.height() / 2;
-        out.fillRect(left - 2, trackY, width + 4, trackH, trackH / 2,
-                theme.color(on ? ThemeTokens.SURFACE_SELECTED : ThemeTokens.SURFACE_SUNKEN));
-        if (cx - left + 2 > 0.5f) {
-            out.fillRect(left - 2, trackY, cx - left + 2, trackH, trackH / 2,
-                    theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SELECTED));
-        }
-        float kx = cx - knob / 2;
-        float ky = cy - knob / 2;
-        if (on) {
-            int glow = theme.color(ThemeTokens.GLOW);
-            if (hot && glow >>> 24 != 0) {
-                out.shadow(kx, ky, knob, knob, knob / 2, 4, 0, glow);
-            }
-            out.shadow(kx, ky, knob, knob, knob / 2, 2, 1, theme.color(ThemeTokens.SHADOW) & 0x00FFFFFF | 0x59000000);
-        }
-        int face = on ? 0xFFF4F4FF : theme.color(ThemeTokens.TEXT_DISABLED);
-        out.fillGradient(kx, ky, knob, knob, knob / 2, face, Colors.mix(face, 0xFF000000, 0.04f), 0.5f,
-                Colors.mix(face, 0xFF000000, 0.14f));
-        if (on) {
-            out.fillRect(cx - 1.5f, cy - 1.5f, 3, 3, 1.5f, theme.color(ThemeTokens.ACCENT));
-        }
-        if (focusVisible()) {
-            Marks.focusRing(out, theme, kx, ky, knob, knob, knob / 2);
-        }
-    }
-
-    /**
-     * The pixel slider (Lite, round 6): a pressed-in 4 px well with the accent in it and a square
-     * bevelled handle that moves a whole pixel at a time, like the game's own option sliders.
-     */
-    private void paintPixel(DrawList out, Theme theme, Rect b, float t, boolean on, boolean hot) {
+    private void paintBlocky(DrawList out, Theme theme, Rect b, float t, boolean on, boolean hot) {
+        boolean pixel = Surfaces.pixel(theme);
         float knobW = 6;
-        float knobH = Math.min(12, b.height());
+        float grow = Motion.px(grip.value(), pixel);
+        float knobH = Math.min(12, b.height()) + 2 * grow;
         float trackH = 4;
         float trackY = Math.round(b.y() + (b.height() - trackH) / 2);
         float x = Math.round(b.x());
         float w = Math.round(b.width());
         out.fillRect(x, trackY, w, trackH, 0, theme.color(ThemeTokens.SURFACE_SUNKEN));
-        float kx = Math.round(x + 1 + t * (w - knobW - 2));
+        float kx = x + 1 + Motion.px(t * (w - knobW - 2), pixel);
         if (on && kx > x) {
-            out.fillRect(x, trackY, kx - x + knobW / 2, trackH, 0, theme.color(ThemeTokens.ACCENT));
+            float filled = kx - x + knobW / 2;
+            if (pixel) {
+                out.fillRect(x, trackY, filled, trackH, 0, theme.color(ThemeTokens.ACCENT));
+            } else {
+                out.fillGradient(x, trackY, filled, trackH, 0, theme.color(ThemeTokens.ACCENT_TOP),
+                        theme.color(ThemeTokens.ACCENT), 0.5f, theme.color(ThemeTokens.ACCENT_BOTTOM));
+            }
         }
         Surfaces.bevel(out, theme, x, trackY, w, trackH, true);
-        float ky = Math.round(b.y() + (b.height() - knobH) / 2);
-        int face = theme.color(!on ? ThemeTokens.SURFACE_SELECTED : hot ? ThemeTokens.SURFACE_HOVER
-                : ThemeTokens.SURFACE_RAISED);
-        if (on && hot) {
-            face = Colors.mix(face, theme.color(ThemeTokens.ACCENT), 0.35f);
+        float ky = Math.round(b.y() + (b.height() - 12) / 2) - grow;
+        // The handle is light in every look, like the switches' knobs.
+        int face = !on ? theme.color(ThemeTokens.SURFACE_SELECTED) : hot ? 0xFFF4F4FF : 0xFFD9DAF5;
+        int glow = theme.color(ThemeTokens.GLOW);
+        if (!pixel && on && hot && glow >>> 24 != 0) {
+            out.shadow(kx, ky, knobW, knobH, 0, 4, 0, glow);
         }
         out.strokeRect(kx - 1, ky - 1, knobW + 2, knobH + 2, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
-        out.fillRect(kx, ky, knobW, knobH, 0, face);
+        if (pixel) {
+            out.fillRect(kx, ky, knobW, knobH, 0, face);
+        } else {
+            out.fillGradient(kx, ky, knobW, knobH, 0, face, Colors.mix(face, 0xFF000000, 0.06f), 0.5f,
+                    Colors.mix(face, 0xFF6A6FB0, 0.28f));
+        }
         Surfaces.bevel(out, theme, kx, ky, knobW, knobH, false);
         if (focusVisible()) {
             Marks.focusRing(out, theme, kx - 1, ky - 1, knobW + 2, knobH + 2, 0);
@@ -241,10 +234,19 @@ public final class Slider extends Component {
         float t = (float) ((value - min) / (max - min));
         boolean on = enabled();
         boolean hot = isHovered() || isFocused() || parent() != null && parent().hoverWithin();
-        if (Surfaces.pixel(theme)) {
-            paintPixel(out, theme, b, t, on, hot);
+        if (place == null) {
+            place = new Mover(ctx.clock(), t);
+            grip = new Mover(ctx.clock(), 0);
+        }
+        if (held && dragged) {
+            place.snap(t);
         } else {
-            paintSmooth(out, theme, b, t, on, hot);
+            place.to(t, Motion.HOVER_MS, 0);
+        }
+        grip.to(held ? 1 : 0, Motion.HOVER_MS, 0);
+        paintBlocky(out, theme, b, place.value(), on, hot || held);
+        if (place.moving() || grip.moving()) {
+            repaint();
         }
         if (showValue) {
             Rect all = bounds();

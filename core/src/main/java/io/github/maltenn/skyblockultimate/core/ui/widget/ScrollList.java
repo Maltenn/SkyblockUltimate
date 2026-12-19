@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import java.util.ArrayList;
@@ -364,16 +365,17 @@ public final class ScrollList extends Component {
     public void paint(DrawList out, UiContext ctx) {
         context = ctx;
         Rect b = bounds();
-        out.pushClip(b.x(), b.y(), b.width(), b.height());
+        // A pixel or two wider than the rows: a blocky row's outline lies just outside it.
+        out.pushClip(b.x() - 2, b.y(), b.width() + 2 + (gutter > 0 ? 0 : 2), b.height());
         for (Component row : visible) {
             row.paint(out, ctx);
         }
         out.popClip();
         if (fadeTo != null && overflows() && scroll < contentHeight() - b.height() - 0.5f) {
             int to = ctx.theme().color(fadeTo);
-            float rows = b.width() - gutter;
+            float rows = b.width() - gutter + 4;
             float h = Math.min(FADE_EDGE, b.height() / 3);
-            out.fillGradient(b.x(), b.bottom() - h, rows, h, 0, to & 0x00FFFFFF, Colors.withAlpha(to, 150), 0.6f, to);
+            out.fillGradient(b.x() - 2, b.bottom() - h, rows, h, 0, to & 0x00FFFFFF, Colors.withAlpha(to, 150), 0.6f, to);
         }
         if (!overflows()) {
             return;
@@ -399,6 +401,6 @@ public final class ScrollList extends Component {
         float base = dragging ? 1f : onThumb ? 0.7f : 0.4f;
         int color = Colors.withAlpha(muted, Math.round(255 * base * alpha));
         float x = gutter > 0 ? b.right() - gutter / 2 - w / 2 : b.right() - w - 1;
-        out.fillRect(x, thumbY(), w, thumbLength(), w / 2, color);
+        out.fillRect(x, thumbY(), w, thumbLength(), Surfaces.round(ctx.theme(), w / 2), color);
     }
 }

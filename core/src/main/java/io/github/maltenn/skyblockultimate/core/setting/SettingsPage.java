@@ -15,11 +15,13 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Dropdown;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
@@ -34,9 +36,11 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -52,9 +56,9 @@ import java.util.function.Consumer;
  *   <li>an open area shows its <b>features</b>: name, a one-line description and the switch;</li>
  *   <li>an open feature shows <b>all its settings</b> under it.</li>
  * </ol>
- * One area and one feature are open at a time. In a theme with an expand duration (Overhaul) the
- * rows grow open and the chevrons turn; the pixel look (Lite) and Classic open at once, like the
- * game's own menus. Search lists matches across areas under each area's name. At 640 gp wide or
+ * One area and one feature are open at a time. Rows grow open on a soft spring and the chevrons
+ * turn (round 8: in every look, in whole pixels in the pixel ones). All three levels share one
+ * shape: blocky heading bars, then rows of a name, its line and a control at the right. Search lists matches across areas under each area's name. At 640 gp wide or
  * more a preview window shows the open feature's HUD card at its real size.
  *
  * <p>Every row is clickable anywhere (6.1): a click on an option row outside its control does
@@ -85,7 +89,6 @@ public final class SettingsPage {
     static final float WIDE = 640;
     /** Room right of the rows for the list's scrollbar (inside the sheet's padding). */
     static final float GUTTER = 8;
-    static final float DESC_H = 12;
     /** Where a feature's name starts (under the area's name) and where a setting's starts. */
     static final float INDENT_FEATURE = 22;
     static final float INDENT_OPTION = 36;
@@ -124,6 +127,11 @@ public final class SettingsPage {
     private boolean focusSearchFirst;
     /** The running open or close animation, or null. */
     private Anim anim;
+    private final Map<String, Feel> feels = new HashMap<>();
+    /** When the screen first drew, for its parts arriving one after the other. */
+    private double openedAt = Double.NaN;
+    /** When the list last changed between the areas and search results: its rows arrive again. */
+    private double listAt = Double.NaN;
     /** An area or feature opened before the first layout, scrolled into view at the first layout. */
     private String pendingReveal;
 
@@ -223,7 +231,7 @@ public final class SettingsPage {
         return null;
     }
 
-    /** The quiet Undo button at the right of the description line (shown after the first change). */
+    /** The Undo button in the bar (shown after the first change). */
     public Component undoButton() {
         return undoButton;
     }
@@ -277,7 +285,7 @@ public final class SettingsPage {
         return query;
     }
 
-    /** The description line's text right now. */
+    /** The line under the hovered (or focused) setting's name, or nothing. */
     public String description() {
         return sheet.description();
     }
@@ -314,6 +322,9 @@ public final class SettingsPage {
         String q = text == null ? "" : text.strip();
         if (q.equals(query)) {
             return;
+        }
+        if (q.isEmpty() != query.isEmpty() && sheet.context != null) {
+            listAt = sheet.context.clock().now();
         }
         query = q;
         list.scrollTo(0);
@@ -489,7 +500,7 @@ public final class SettingsPage {
             case Section s -> SECTION_STEP;
             case Results r -> RESULTS_STEP;
             case FeatureItem f -> f.row().description().isEmpty() ? ROW_STEP + 2 : FEATURE_STEP;
-            case OptionItem o -> ROW_STEP;
+            case OptionItem o -> o.row().description().isEmpty() ? ROW_STEP + 2 : FEATURE_STEP;
             case Empty e -> 44;
         };
     }
@@ -497,7 +508,21 @@ public final class SettingsPage {
     private float shownHeight(int index) {
         Item item = items.get(index);
         float full = fullHeight(item);
-        return anim == null ? full : full * anim.factor(item.key());
+        if (anim == null) {
+            return full;
+        }
+        float shown = Math.max(0, full * anim.factor(item.key()));
+        return pixel() ? Math.round(shown) : shown;
+    }
+
+    /** Whether the look moves in whole pixels. */
+    private boolean pixel() {
+        return sheet.context != null && Surfaces.pixel(sheet.context.theme());
+    }
+
+    /** How a row answers the pointer, kept by its key: opening a row makes the row components again. */
+    private Feel feel(String key, UiContext ctx) {
+        return feels.computeIfAbsent(key, k -> new Feel(ctx.clock()));
     }
 
     private List<Item> build(List<SettingsCatalog.Row> shown) {
@@ -546,32 +571,41 @@ public final class SettingsPage {
 
     /**
      * Builds the list again. {@code animate}: rows that appear grow open and rows that go away
-     * shrink, over the theme's {@code duration_expand} (none in the pixel look and Classic).
+     * shrink on a soft spring, over the theme's {@code duration_expand}.
      */
     private void rebuild(boolean animate) {
         String focusKey = focusedKey();
         List<SettingsCatalog.Row> shown = new ArrayList<>();
         List<Item> next = build(shown);
-        List<Item> before = anim == null ? items : anim.settled(items);
+        // From where every row is now, so opening another area mid-way turns around without a jump.
+        List<Item> before = items;
+        Anim running = anim;
         anim = null;
         UiContext ctx = sheet.context;
         float duration = ctx == null ? 0 : ctx.theme().number(ThemeTokens.DURATION_EXPAND, 0);
         List<Item> merged = animate && duration > 0 && !ctx.clock().reducedMotion() ? merge(before, next) : null;
+        items = List.copyOf(next);
         if (merged != null) {
-            Set<String> nextKeys = keys(next);
             Set<String> beforeKeys = keys(before);
-            Set<String> entering = new HashSet<>(nextKeys);
-            entering.removeAll(beforeKeys);
-            Set<String> leaving = new HashSet<>(beforeKeys);
-            leaving.removeAll(nextKeys);
-            if (!entering.isEmpty() || !leaving.isEmpty()) {
-                anim = new Anim(ctx.clock().now(), duration, entering, leaving, openKeys(before), openKeys(next));
-                items = List.copyOf(merged);
-            } else {
-                items = List.copyOf(next);
+            Set<String> nextKeys = keys(next);
+            Set<String> openBefore = openKeys(before);
+            Set<String> openAfter = openKeys(next);
+            Map<String, float[]> sizes = new HashMap<>();
+            Map<String, float[]> turns = new HashMap<>();
+            for (Item item : merged) {
+                String key = item.key();
+                float from = !beforeKeys.contains(key) ? 0 : running == null ? 1 : running.factor(key);
+                float to = nextKeys.contains(key) ? 1 : 0;
+                if (from != to) {
+                    sizes.put(key, new float[] {from, to});
+                }
+                float turned = running != null ? running.openness(key) : openBefore.contains(key) ? 1 : 0;
+                turns.put(key, new float[] {turned, openAfter.contains(key) ? 1 : 0});
             }
-        } else {
-            items = List.copyOf(next);
+            if (!sizes.isEmpty()) {
+                anim = new Anim(ctx.clock().now(), duration, sizes, turns);
+                items = List.copyOf(merged);
+            }
         }
         rows = List.copyOf(shown);
         list.setCount(items.size());
@@ -635,47 +669,45 @@ public final class SettingsPage {
     private final class Anim {
         final double start;
         final float duration;
-        final Set<String> entering;
-        final Set<String> leaving;
-        final Set<String> openBefore;
-        final Set<String> openAfter;
-        /** Eased progress 0..1, updated once per frame. */
+        /** Rows that come or go, by key: the share of their height they had and will have. */
+        final Map<String, float[]> sizes;
+        /** How far each heading's chevron was turned and will be. */
+        final Map<String, float[]> turns;
+        /** Progress on a soft spring, a little past 1 on the way; updated once per frame. */
         float eased;
         float scrollFrom = Float.NaN;
         float scrollTo = Float.NaN;
 
-        Anim(double start, float duration, Set<String> entering, Set<String> leaving, Set<String> openBefore,
-                Set<String> openAfter) {
+        Anim(double start, float duration, Map<String, float[]> sizes, Map<String, float[]> turns) {
             this.start = start;
             this.duration = duration;
-            this.entering = entering;
-            this.leaving = leaving;
-            this.openBefore = openBefore;
-            this.openAfter = openAfter;
+            this.sizes = sizes;
+            this.turns = turns;
+        }
+
+        private float at(float[] way, float rest) {
+            return way == null ? rest : way[0] + (way[1] - way[0]) * eased;
         }
 
         float factor(String key) {
-            if (entering.contains(key)) {
-                return eased;
-            }
-            if (leaving.contains(key)) {
-                return 1 - eased;
-            }
-            return 1;
+            return at(sizes.get(key), 1);
+        }
+
+        boolean leaving(String key) {
+            float[] way = sizes.get(key);
+            return way != null && way[1] == 0;
         }
 
         /** 0 closed to 1 open, for a heading's chevron. */
         float openness(String key) {
-            boolean a = openBefore.contains(key);
-            boolean b = openAfter.contains(key);
-            return a == b ? (b ? 1 : 0) : b ? eased : 1 - eased;
+            return Math.max(0, Math.min(1, at(turns.get(key), 0)));
         }
 
         /** The list as it will be when this animation ends. */
         List<Item> settled(List<Item> current) {
             List<Item> out = new ArrayList<>();
             for (Item item : current) {
-                if (!leaving.contains(item.key())) {
+                if (!leaving(item.key())) {
                     out.add(item);
                 }
             }
@@ -693,7 +725,7 @@ public final class SettingsPage {
             Anim done = anim;
             String focusKey = focusedKey();
             anim = null;
-            if (!done.leaving.isEmpty()) {
+            if (items.stream().anyMatch(item -> done.leaving(item.key()))) {
                 items = List.copyOf(done.settled(items));
                 list.setCount(items.size());
                 if (focusKey != null) {
@@ -707,10 +739,11 @@ public final class SettingsPage {
             }
             return false;
         }
-        anim.eased = Easing.EASE_OUT.apply((float) t);
+        anim.eased = Motion.spring((float) t, Motion.SOFT);
         list.refreshHeights();
         if (!Float.isNaN(anim.scrollTo)) {
-            list.scrollTo(anim.scrollFrom + (anim.scrollTo - anim.scrollFrom) * anim.eased);
+            float at = anim.scrollFrom + (anim.scrollTo - anim.scrollFrom) * Easing.EASE_OUT.apply((float) t);
+            list.scrollTo(pixel() ? Math.round(at) : at);
         }
         return true;
     }
@@ -852,6 +885,7 @@ public final class SettingsPage {
         }
         settings.set(setting, value);
         afterValueChange(setting);
+        sheet.relayout(); // Undo appears with the first change
         sheet.repaint();
     }
 
@@ -965,6 +999,15 @@ public final class SettingsPage {
         }
     }
 
+    /** How far part {@code index} of the opening screen has arrived, 0 to 1. */
+    private float arrived(UiContext ctx, int index) {
+        double now = ctx.clock().now();
+        if (Double.isNaN(openedAt)) {
+            openedAt = now;
+        }
+        return ctx.clock().reducedMotion() ? 1 : Motion.assemble(now - openedAt, index);
+    }
+
     // ---- painting helpers -----------------------------------------------------------------------
 
     /** Text cut with an ellipsis to fit {@code width}. */
@@ -1056,10 +1099,9 @@ public final class SettingsPage {
 
     // ---- the sheet ------------------------------------------------------------------------------
 
-    /** The whole screen: the sheet with the search bar, the list, the description line and preview. */
+    /** The whole screen: the sheet with the search bar, the list and the preview. */
     private final class Sheet extends Component {
         Rect sheetRect = Rect.EMPTY;
-        Rect descRect = Rect.EMPTY;
         Rect barRect = Rect.EMPTY;
         Rect previewRect;
         boolean narrow;
@@ -1120,8 +1162,13 @@ public final class SettingsPage {
             float tourW = 0;
             if (showsTour()) {
                 tourW = tourButton.measure(ctx, Constraints.UNBOUNDED).width();
-                tourButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW, top + 2, tourW, 16), ctx);
+                tourButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW, top + 1, tourW, 18), ctx);
                 tourW += 4;
+            }
+            float undoW = undoButton.measure(ctx, Constraints.UNBOUNDED).width();
+            undoButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - undoW, top + 1, undoW, 18), ctx);
+            if (canUndo()) {
+                tourW += undoW + 4;
             }
             float searchW = narrow ? w - 2 * PAD - 24 - tourW : Math.min(200, Math.round((w - 2 * PAD) * 0.45f));
             search.setBounds(new Rect(contentX, top, searchW, BAR_H), ctx);
@@ -1136,17 +1183,16 @@ public final class SettingsPage {
                 previewRect = new Rect(px, listTop + 2, PREVIEW_W, 0); // height below
             }
             float contentW = Math.max(0, contentRight - contentX);
-            descRect = new Rect(contentX, y + h - PAD - DESC_H, contentW, DESC_H);
-            float listBottom = descRect.y() - 4;
+            // Round 8: the list reaches the sheet's foot. What a strip under it used to say is on the
+            // rows themselves, and Undo sits in the bar.
+            float listBottom = y + h - 2;
             // The list reaches GUTTER past the content edge; the scrollbar lives there, clear of the
             // controls at the rows' right edge.
             list.setBounds(new Rect(contentX, listTop, contentW + GUTTER, Math.max(0, listBottom - listTop)), ctx);
             if (previewRect != null) {
                 previewRect = new Rect(previewRect.x(), previewRect.y(), PREVIEW_W,
-                        Math.max(0, listBottom - previewRect.y()));
+                        Math.max(0, y + h - PAD - previewRect.y()));
             }
-            Size u = undoButton.measure(ctx, Constraints.UNBOUNDED);
-            undoButton.setBounds(new Rect(descRect.right() - u.width(), descRect.y() - 2, u.width(), 16), ctx);
             if (pendingReveal != null && list.bounds().height() > 0) {
                 String id = pendingReveal;
                 pendingReveal = null;
@@ -1158,7 +1204,7 @@ public final class SettingsPage {
             return tour != null && "appearance".equals(area) && query.isEmpty();
         }
 
-        /** The hovered row's description, else the focused one's, else nothing. */
+        /** What the hovered setting (else the focused one) says about itself; nothing for a feature. */
         String description() {
             UiRoot root = uiRoot();
             if (root == null) {
@@ -1287,6 +1333,17 @@ public final class SettingsPage {
             if (s.width() <= 0 || s.height() <= 0) {
                 return;
             }
+            // The sheet rises into place as it opens; its rows follow one after the other.
+            float arrived = arrived(ctx, 0);
+            boolean moved = arrived < 1;
+            if (moved) {
+                out.fade(arrived);
+                out.pushTransform(0, Motion.px((1 - arrived) * 10, Surfaces.pixel(theme)), 1);
+            }
+            double now = ctx.clock().now();
+            if (now - openedAt < Motion.OPEN_MS || now - listAt < Motion.OPEN_MS) {
+                repaint();
+            }
             Rect v = bounds();
             if (previewRect == null) {
                 surface(out, theme, s);
@@ -1311,12 +1368,9 @@ public final class SettingsPage {
             for (Component c : children()) {
                 c.paint(out, ctx);
             }
-            String text = description();
-            if (!text.isEmpty()) {
-                float room = descRect.width() - (canUndo() ? undoButton.bounds().width() + 8 : 0) - 6;
-                out.text(fit(ctx, text, TextStyle.BODY, room), descRect.x() + 6,
-                        textY(ctx, descRect.y(), descRect.height(), TextStyle.BODY), TextStyle.BODY,
-                        theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+            if (moved) {
+                out.popTransform();
+                out.fade(1);
             }
         }
 
@@ -1508,10 +1562,11 @@ public final class SettingsPage {
         }
     }
 
-    /** A text-only button (Undo, Clear, Tour): {@code text_muted}, {@code text} under the pointer. */
+    /** A small blocky button (Undo, Clear, Tour). */
     private static final class QuietButton extends Component {
         private final String text;
         private final Runnable action;
+        private Feel feel;
 
         QuietButton(String text, Runnable action) {
             this.text = text;
@@ -1535,7 +1590,8 @@ public final class SettingsPage {
 
         @Override
         public Size measure(UiContext ctx, Constraints c) {
-            return new Size(c.clampWidth(ctx.measurer().width(text, TextStyle.BODY) + 12), c.clampHeight(16));
+            return new Size(c.clampWidth((float) Math.ceil(ctx.measurer().width(text, TextStyle.BODY)) + 14),
+                    c.clampHeight(18));
         }
 
         @Override
@@ -1543,13 +1599,27 @@ public final class SettingsPage {
             if (event.button() != PointerEvent.LEFT) {
                 return false;
             }
+            if (feel != null) {
+                feel.press();
+            }
             action.run();
             return true;
         }
 
         @Override
+        public void onPointerUp(PointerEvent event) {
+            if (feel != null) {
+                feel.release();
+            }
+            repaint();
+        }
+
+        @Override
         public boolean onKey(KeyEvent event) {
             if (event.key() == Key.ENTER || event.key() == Key.SPACE) {
+                if (feel != null) {
+                    feel.tap();
+                }
                 action.run();
                 return true;
             }
@@ -1560,36 +1630,56 @@ public final class SettingsPage {
         public void paint(DrawList out, UiContext ctx) {
             Rect b = bounds();
             Theme theme = ctx.theme();
-            float radius = theme.number(ThemeTokens.RADIUS, 3);
-            if (isHovered()) {
-                Surfaces.fill(out, theme, Surfaces.Kind.HOVER, b.x(), b.y(), b.width(), b.height(), radius,
-                        theme.color(ThemeTokens.SURFACE_HOVER));
+            if (feel == null) {
+                feel = new Feel(ctx.clock());
             }
+            if (feel.update(isHovered())) {
+                repaint();
+            }
+            int flat = Colors.mix(theme.color(ThemeTokens.SURFACE_SELECTED), theme.color(ThemeTokens.SURFACE_HOVER),
+                    feel.light());
+            float top = Surfaces.control(out, theme, Surfaces.Kind.HOVER, b.x(), b.y(), b.width(), b.height(),
+                    Surfaces.BUTTON_DEPTH, feel.offset(Surfaces.pixel(theme)), flat);
             float tw = ctx.measurer().width(text, TextStyle.BODY);
-            out.text(text, Math.round(b.right() - 6 - tw), textY(ctx, b.y(), b.height(), TextStyle.BODY), TextStyle.BODY,
-                    theme.color(isHovered() || isFocused() ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+            out.text(text, Math.round(b.x() + (b.width() - tw) / 2),
+                    textY(ctx, top, b.height() - Surfaces.BUTTON_DEPTH, TextStyle.BODY), TextStyle.BODY,
+                    theme.color(isHovered() || isFocused() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY),
+                    TextShadow.NONE);
             if (focusVisible()) {
-                Marks.focusRing(out, theme, b.x(), b.y(), b.width(), b.height(), radius);
+                Marks.focusRing(out, theme, b.x(), b.y(), b.width(), b.height(), 0);
             }
         }
     }
 
     // ---- rows -----------------------------------------------------------------------------------
 
-    /** Paints a row's content clipped to the row, so a growing row unrolls from under the one above. */
-    private abstract static class ClippedRow extends Component {
+    /**
+     * Paints a row's content clipped to the row, so a growing row unrolls from under the one above,
+     * and lets the rows arrive one after the other when the list is new.
+     */
+    private abstract class ClippedRow extends Component {
         /** The row's full height; while it grows, its bounds are shorter. */
         abstract float full();
 
-        /** The top the row's content is laid out from: content slides down as the row grows. */
+        /** The top the row's content is laid out from: a growing row shows its name first. */
         float top() {
-            Rect b = bounds();
-            return b.bottom() - full();
+            return bounds().y();
         }
 
         @Override
         public Size measure(UiContext ctx, Constraints c) {
             return new Size(c.clampWidth(Float.MAX_VALUE), c.clampHeight(full()));
+        }
+
+        /** How far this row has arrived after the screen opened or the list changed, 0 to 1. */
+        private float arrivedRow(UiContext ctx) {
+            if (ctx.clock().reducedMotion()) {
+                return 1;
+            }
+            // Its place on the sheet, whatever the list's scroll.
+            int place = Math.max(0, (int) ((bounds().y() - list.bounds().y()) / AREA_STEP));
+            float share = arrived(ctx, 1 + place);
+            return Double.isNaN(listAt) ? share : Math.min(share, Motion.assemble(ctx.clock().now() - listAt, place));
         }
 
         @Override
@@ -1598,21 +1688,32 @@ public final class SettingsPage {
             if (b.height() <= 0) {
                 return;
             }
-            boolean clip = b.height() < full() - 0.01f;
+            float shown = Math.min(1, b.height() / full());
+            boolean clip = shown < 0.999f;
+            float share = arrivedRow(ctx);
+            float before = out.fade(1);
+            out.fade(before * share * shown);
             if (clip) {
-                out.pushClip(b.x(), b.y(), b.width(), b.height());
+                out.pushClip(b.x() - 2, b.y(), b.width() + 4, b.height());
+            }
+            if (share < 1) {
+                out.pushTransform(0, Motion.px((1 - share) * 8, Surfaces.pixel(ctx.theme())), 1);
             }
             paintRow(out, ctx);
+            if (share < 1) {
+                out.popTransform();
+            }
             if (clip) {
                 out.popClip();
             }
+            out.fade(before);
         }
 
         abstract void paintRow(DrawList out, UiContext ctx);
     }
 
     /** Air between groups; inside an open area the area's guide line runs through it. */
-    private static final class Blank extends ClippedRow {
+    private final class Blank extends ClippedRow {
         private final Spacer model;
 
         Blank(Spacer model) {
@@ -1635,27 +1736,14 @@ public final class SettingsPage {
 
     /**
      * Level 1: an area's heading (round 7). The chevron, the area's name in Medium and how many of
-     * its features are on; the open area's name in {@code text} with the turned chevron in the
-     * accent. Closed headings are split by a hairline.
+     * its features are on, on a blocky bar (round 8); the open area's name in {@code text} with
+     * the turned chevron in the accent.
      */
     private final class AreaRow extends ClippedRow {
         private final SettingsCatalog.Area model;
 
         AreaRow(SettingsCatalog.Area model) {
             this.model = model;
-        }
-
-        /** True when the area right under this one in the list is the open one. */
-        private boolean nextOpen() {
-            if (area == null || !query.isEmpty()) {
-                return false;
-            }
-            for (int i = 0; i + 1 < areas.size(); i++) {
-                if (areas.get(i).module().equals(model.module())) {
-                    return areas.get(i + 1).module().equals(area);
-                }
-            }
-            return false;
         }
 
         private boolean open() {
@@ -1692,8 +1780,15 @@ public final class SettingsPage {
             if (event.button() != PointerEvent.LEFT) {
                 return false;
             }
+            feel("a:" + model.module(), sheet.context).press();
             toggleArea(model.module());
             return true;
+        }
+
+        @Override
+        public void onPointerUp(PointerEvent event) {
+            feel("a:" + model.module(), sheet.context).release();
+            sheet.repaint();
         }
 
         @Override
@@ -1709,19 +1804,23 @@ public final class SettingsPage {
         void paintRow(DrawList out, UiContext ctx) {
             Rect b = bounds();
             Theme theme = ctx.theme();
-            float top = top();
-            float h = AREA_STEP - 2;
-            float radius = theme.number(ThemeTokens.RADIUS, 3);
+            // 1 px clear of the rows around it, so its outline and its rise have their room.
+            float barTop = top() + 1;
+            float h = AREA_STEP - 4;
             boolean open = open();
             boolean hot = isHovered();
             float openness = anim == null ? (open ? 1 : 0) : anim.openness("a:" + model.module());
-            if (hot) {
-                Surfaces.fill(out, theme, Surfaces.Kind.ROW_HOVER, b.x(), top, b.width(), h, radius,
-                        theme.color(ThemeTokens.SURFACE_HOVER));
-            } else if (open) {
-                Surfaces.fill(out, theme, Surfaces.Kind.SELECTED, b.x(), top, b.width(), h, radius,
-                        theme.color(ThemeTokens.SURFACE_SELECTED) & 0x00FFFFFF | 0x8C000000);
+            Feel feel = feel("a:" + model.module(), ctx);
+            if (feel.update(hot)) {
+                repaint();
             }
+            // Round 8: every area is a blocky bar, like the open one Marc picked; closed ones are a
+            // step quieter. It rises under the pointer and sinks when pressed.
+            int rest = Colors.mix(theme.color(ThemeTokens.SURFACE_RAISED), theme.color(ThemeTokens.SURFACE_SELECTED),
+                    openness * 0.6f);
+            int flat = Colors.mix(rest, theme.color(ThemeTokens.SURFACE_HOVER), feel.light());
+            float top = Surfaces.control(out, theme, Surfaces.Kind.RAISED, b.x(), barTop, b.width(), h + 1, 1,
+                    feel.offset(Surfaces.pixel(theme)), flat);
             int chevronColor = theme.color(open ? ThemeTokens.ACCENT_TEXT
                     : hot ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED);
             chevron(out, theme, b.x() + GUIDE_AREA + 0.5f, top + h / 2, openness, chevronColor);
@@ -1733,13 +1832,8 @@ public final class SettingsPage {
                     theme.color(open || hot ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
             out.text(count, Math.round(b.right() - 6 - countW), textY(ctx, top, h, TextStyle.CAPTION), TextStyle.CAPTION,
                     theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
-            if (!open && !hot && !nextOpen()) {
-                // The open area's own fill marks the edge under the row above it; a hairline there
-                // too would peek over the list's top when the open area is revealed.
-                out.fillRect(b.x() + 6, top + AREA_STEP - 1, b.width() - 12, 1, 0, theme.color(ThemeTokens.STRIP_DIVIDER));
-            }
             if (focusVisible()) {
-                Marks.focusRingInside(out, theme, b.x(), top, b.width(), h, radius);
+                Marks.focusRingInside(out, theme, b.x(), top, b.width(), h, theme.number(ThemeTokens.RADIUS, 3));
             }
         }
     }
@@ -1801,7 +1895,7 @@ public final class SettingsPage {
         protected void arrange(UiContext ctx) {
             Rect b = bounds();
             Size s = clear.measure(ctx, Constraints.UNBOUNDED);
-            clear.setBounds(new Rect(b.x(), b.y() + 24, s.width(), 16), ctx);
+            clear.setBounds(new Rect(b.x() + 6, b.y() + 24, s.width(), 18), ctx);
         }
 
         @Override
@@ -1876,17 +1970,17 @@ public final class SettingsPage {
         }
 
         private boolean twoLine() {
-            return featureRow && !model.description().isEmpty();
+            return !model.description().isEmpty();
         }
 
         @Override
         float full() {
-            return featureRow ? (twoLine() ? FEATURE_STEP : ROW_STEP + 2) : ROW_STEP;
+            return twoLine() ? FEATURE_STEP : ROW_STEP + 2;
         }
 
-        /** The control row's top: a feature's switch sits on its name line's middle. */
+        /** The name line's top: the name and the line under it stand together in the middle of the row. */
         private float lineTop() {
-            return twoLine() ? top() + 7 : top() + (featureRow ? 2 : 0);
+            return top() + 2;
         }
 
         String description() {
@@ -1898,8 +1992,19 @@ public final class SettingsPage {
             return featureRow && nested ? "" : model.description();
         }
 
-        Component control() {
-            return control;
+        /** The line under the name: what it does, or why it cannot be changed now. */
+        private String line() {
+            return featureRow ? model.description() : description();
+        }
+
+        private String key() {
+            return (featureRow ? "f:" : "o:") + model.setting().id().value();
+        }
+
+        @Override
+        public void onPointerUp(PointerEvent event) {
+            feel(key(), sheet.context).release();
+            sheet.repaint();
         }
 
         @Override
@@ -1964,10 +2069,11 @@ public final class SettingsPage {
             if (event.button() != PointerEvent.LEFT) {
                 return false;
             }
-            float bottom = top() + full() - (featureRow ? 2 : ROW_STEP - ROW_HEIGHT);
+            float bottom = top() + full() - 2;
             if (event.y() >= bottom) {
                 return false; // the gap under the row is nobody's
             }
+            feel(key(), sheet.context).press();
             if (changed() && enabled() && resetRect.contains(event.x(), event.y())) {
                 reset(model.setting());
                 return true;
@@ -2004,7 +2110,11 @@ public final class SettingsPage {
             boolean open = featureRow && isOpen(model);
             float radius = theme.number(ThemeTokens.RADIUS, 3);
             float top = top();
-            float rowH = featureRow ? full() - 2 : ROW_HEIGHT;
+            float rowH = full() - 2;
+            Feel feel = feel(key(), ctx);
+            if (feel.update(hot)) {
+                repaint();
+            }
             float fillX = nested ? b.x() + INDENT_FEATURE - 6 : b.x();
             if (nested) {
                 guide(out, theme, b.x() + GUIDE_AREA, b.y(), b.height());
@@ -2012,12 +2122,18 @@ public final class SettingsPage {
                     guide(out, theme, b.x() + GUIDE_FEATURE, b.y(), b.height());
                 }
             }
-            if (hot) {
-                Surfaces.fill(out, theme, Surfaces.Kind.ROW_HOVER, fillX, top, b.right() - fillX, rowH, radius,
-                        theme.color(ThemeTokens.SURFACE_HOVER));
-            } else if (open) {
+            if (open) {
                 Surfaces.fill(out, theme, Surfaces.Kind.SELECTED, fillX, top, b.right() - fillX, rowH, radius,
                         theme.color(ThemeTokens.SURFACE_SELECTED) & 0x00FFFFFF | 0x66000000);
+            }
+            // A row is flat until the pointer is on it; then its face comes up, and a press pushes it in.
+            float sink = Math.max(0, feel.offset(Surfaces.pixel(theme)));
+            if (feel.light() > 0.02f) {
+                float before = out.fade(1);
+                out.fade(before * feel.light());
+                Surfaces.control(out, theme, Surfaces.Kind.ROW_HOVER, fillX, top + 1, b.right() - fillX, rowH - 1, 1,
+                        sink, theme.color(ThemeTokens.SURFACE_HOVER));
+                out.fade(before);
             }
             float labelX = labelX();
             float room = control.bounds().x() - 8 - (changed() ? 16 : 0) - labelX;
@@ -2029,8 +2145,7 @@ public final class SettingsPage {
             drawLabel(out, ctx, fit(ctx, model.label(), style, room), labelX, textY(ctx, lineY, ROW_HEIGHT, style), style,
                     color);
             if (twoLine()) {
-                String desc = fit(ctx, model.description(), TextStyle.CAPTION, b.right() - rightInset() - labelX);
-                // The description runs under the name and the switch (it may be wider than the name).
+                String desc = fit(ctx, line(), TextStyle.CAPTION, control.bounds().x() - 20 - labelX);
                 out.text(desc, labelX, Math.round(lineY + ROW_HEIGHT - 3), TextStyle.CAPTION,
                         theme.color(on ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT_DISABLED), TextShadow.NONE);
             }
@@ -2044,8 +2159,9 @@ public final class SettingsPage {
             if (!featureRow && control instanceof TextField field && Swatch.parse(field.state().text()).isPresent()) {
                 int argb = Swatch.parse(field.state().text()).getAsInt();
                 Rect f = field.bounds();
-                out.fillRect(f.x() - 14, f.y() + 3, 10, 10, 2, argb | 0xFF000000);
-                out.strokeRect(f.x() - 14, f.y() + 3, 10, 10, 1, 2, theme.color(ThemeTokens.EDGE_TOP));
+                out.strokeRect(f.x() - 15, f.y() + 2, 12, 12, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+                out.fillRect(f.x() - 14, f.y() + 3, 10, 10, 0, argb | 0xFF000000);
+                Surfaces.bevel(out, theme, f.x() - 14, f.y() + 3, 10, 10, false);
             }
             control.paint(out, ctx);
             if (chevron && openable) {

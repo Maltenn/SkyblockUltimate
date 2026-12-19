@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.core.item.ItemSearch;
 import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
 import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
@@ -308,7 +309,7 @@ public final class MenuExtras {
                 }
                 if (match) {
                     matches++;
-                    painter.strokeRect(x - 1, y - 1, SLOT + 2, SLOT + 2, 1, 2,
+                    painter.strokeRect(x - 1, y - 1, SLOT + 2, SLOT + 2, 1, Surfaces.round(theme, 2),
                             theme.color(ThemeTokens.ACCENT));
                 } else {
                     graphics.fill(x, y, x + SLOT, y + SLOT, theme.color(ThemeTokens.DIM));
@@ -331,8 +332,15 @@ public final class MenuExtras {
         boxShown = true;
         int surface = theme.color(ThemeTokens.SURFACE);
         int border = search.focused() ? theme.color(ThemeTokens.ACCENT) : theme.color(ThemeTokens.BORDER);
-        painter.fillRect(boxX, boxY, boxWidth, BOX_HEIGHT, 4, surface);
-        painter.strokeRect(boxX, boxY, boxWidth, BOX_HEIGHT, 1, 4, border);
+        if (Surfaces.blocky(theme)) {
+            Surfaces.fill(painter, theme, Surfaces.Kind.SUNKEN, boxX, boxY, boxWidth, BOX_HEIGHT, 0,
+                    theme.color(ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
+            painter.strokeRect(boxX - 1, boxY - 1, boxWidth + 2, BOX_HEIGHT + 2, 1, 0,
+                    search.focused() ? border : theme.color(ThemeTokens.PIXEL_OUTLINE));
+        } else {
+            painter.fillRect(boxX, boxY, boxWidth, BOX_HEIGHT, 4, surface);
+            painter.strokeRect(boxX, boxY, boxWidth, BOX_HEIGHT, 1, 4, border);
+        }
         String text = search.text();
         float textY = boxY + 3;
         if (text.isEmpty()) {
