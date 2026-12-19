@@ -18,47 +18,51 @@
       <div class="word"><span class="w1">SKYBLOCK</span><span class="w2">ULTIMATE</span></div>
       <span class="tag" id="dev" hidden>Dev</span>
     </div>
-    <button id="account" class="bt account" type="button">
-      <span class="head" aria-hidden="true"><canvas id="face" width="8" height="8"></canvas></span>
-      <span class="who"><b id="account-name">Sign in</b><span class="sub" id="account-sub">Microsoft</span></span>
-    </button>
   </header>
 
   <main>
-    <section class="hero" aria-label="Play">
-      <img class="island" src="img/logo.svg" alt="">
-      <p class="game" id="game">Minecraft 26.4 · Fabric</p>
+    <div class="stage">
+      <section class="menu" aria-label="Play">
+        <p class="crumb"><span class="rule"></span><span class="muted" id="game-mc">Minecraft 26.4</span><i class="ic" data-icon="right"></i><b id="game-loader">Fabric</b><span class="rule"></span></p>
+        <button id="play" class="bt hero" type="button"><i class="ic" data-icon="play"></i><span id="play-label">Play</span><span class="key" id="play-key" hidden></span></button>
+        <button id="mods" class="bt" type="button"><i class="ic" data-icon="options"></i><span class="grow">Mods</span><span class="muted" id="mods-count"></span></button>
+        <div class="squares">
+          <button id="log" class="bt square" type="button" title="Game log" aria-label="Game log"><i class="ic" data-icon="log"></i></button>
+          <button id="folder" class="bt square" type="button" title="Game folder" aria-label="Game folder"><i class="ic" data-icon="folder"></i></button>
+          <button id="source" class="bt square" type="button" title="Source code" aria-label="Source code"><i class="ic" data-icon="code"></i></button>
+        </div>
+        <div class="blocks" id="progress" aria-hidden="true" hidden></div>
+        <p id="result" role="status" aria-live="polite"></p>
+      </section>
 
-      <div class="targets" role="radiogroup" aria-label="Play in">
-        <button class="bt target" role="radio" data-target="own" aria-checked="false" disabled>
-          <b>Skyblock Ultimate</b><span class="path" id="own-path">Soon</span>
-        </button>
-        <button class="bt target" role="radio" data-target="official" aria-checked="false">
-          <b>Minecraft Launcher</b><span class="path" data-path="official"></span>
-        </button>
-        <button class="bt target" role="radio" data-target="prism" aria-checked="false">
-          <b>Prism</b><span class="path" data-path="prism"></span>
-        </button>
-      </div>
-
-      <div class="go">
-        <button id="install" class="bt hero-bt" type="button"><span id="install-label">Install</span></button>
-        <button id="log" class="bt square" type="button" title="Game log" aria-label="Game log" hidden>
-          <i class="ic ic-log" aria-hidden="true"></i>
-        </button>
-      </div>
-      <div class="blocks" id="progress" aria-hidden="true" hidden></div>
-      <p id="result" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="sf panel" aria-labelledby="content-h">
-      <div class="panel-head">
-        <h2 id="content-h">Mods</h2>
-        <span class="muted" id="content-hint"></span>
-      </div>
-      <ul class="files" id="files"></ul>
-    </section>
+      <section class="sf card" aria-label="Account">
+        <div class="who">
+          <span class="head" aria-hidden="true"><canvas id="face" width="8" height="8"></canvas></span>
+          <div class="names"><b id="account-name">Not signed in</b><span id="account-sub">Microsoft account</span></div>
+        </div>
+        <div id="signed-in" hidden>
+          <div class="rule-h"></div>
+          <div class="row"><i class="ic" data-icon="clock"></i><span class="grow muted">Played today</span><b id="today">0m</b></div>
+          <div class="row"><i class="ic" data-icon="cube"></i><span class="grow muted">Played in all</span><b id="total">0m</b></div>
+          <div class="rule-h"></div>
+          <button id="sign-out" class="link" type="button"><i class="ic" data-icon="exit"></i>Sign out</button>
+        </div>
+        <div id="signed-out" hidden>
+          <p class="muted hint">Sign in with the Microsoft account that owns Minecraft.</p>
+          <button id="sign-in" class="bt on wide" type="button"><span class="grow">Sign in</span><i class="ic" data-icon="right"></i></button>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <dialog id="mods-dialog" class="sf sheet" aria-labelledby="mods-h">
+    <div class="panel-head">
+      <h2 id="mods-h">Mods</h2>
+      <span class="muted" id="content-hint"></span>
+      <form method="dialog"><button class="bt square small" aria-label="Close" title="Close"><i class="ic" data-icon="close"></i></button></form>
+    </div>
+    <ul class="files" id="files"></ul>
+  </dialog>
 
   <dialog id="offline-dialog" class="sf">
     <form method="dialog">

@@ -223,12 +223,20 @@ Marc asked for the launcher to take the mod's blocky Overhaul look, his chosen i
 "Tree"), the player's head next to their name, a real installer with shortcuts, and a better page
 after sign-in.
 
-- **Screens:** [launcher.png](design/launcher/launcher.png), [sign-in-page.png](design/launcher/sign-in-page.png) (mock data).
+- **Screens:** [launcher.png](design/launcher/launcher.png), [signed out](design/launcher/launcher-signed-out.png), [mods](design/launcher/mods.png), [sign-in-page.png](design/launcher/sign-in-page.png) (mock data).
 - **Look:** the round 8 kit (`docs/design/overhaul/mocks/r8-kit.css`): 1 rem is one game pixel and
   the page picks a whole-pixel GUI scale for the window; square corners, 1 gp outline and bevel,
-  seeded pixel-stone texture, a blurred pixel island behind everything. One play column (the
-  floating island, where to play, one big button, a ten-block progress bar as the mod counts XP) and
-  one Mods panel grouped by kind with blocky switches. An empty manifest says "Nothing published yet".
+  seeded pixel-stone texture, a blurred pixel island behind everything. The centre copies the mod's
+  pause menu (layout D, Marc 2026-12-19): buttons on the left (Play, Mods with how many are on, and
+  squares for the game log, the game folder and the source code), the player's card on the right
+  (head, name, play time today and in all, sign out). Mods open in a sheet, grouped by kind, with
+  blocky switches; an empty manifest says "Nothing published yet".
+- **Client only (Marc, 2026-12-19):** with Microsoft sign-in approved, the page offers only our own
+  client: no choice of launcher. The big button reads "Sign in to play", then "Install" (with a
+  "First run" tag) until the instance is installed once, then "Play". Profile mode stays in the core
+  crate (`targets.rs`) but has no button.
+- **Play time:** counted by the page from Play to the game's exit, kept in the webview's local
+  storage by local day (30 days) plus a total; it never leaves the PC.
 - **Player head:** sign-in keeps the profile's active skin URL (`Account.skin_url`, only
   `textures.minecraft.net`, upgraded to https). `player_skin` fetches it once and caches it by
   texture id in `<app data>/skins/`; the page draws the 8 x 8 face plus the hat layer. Offline

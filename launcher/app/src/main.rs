@@ -121,6 +121,8 @@ struct Overview {
     microsoft: ProviderStatus,
     /// Own mode can be used: approved sign-in, or a development build (offline account).
     own_available: bool,
+    /// Own mode has been installed once (the play button says Play, not Install).
+    installed: bool,
     account: Option<AccountView>,
 }
 
@@ -140,6 +142,7 @@ fn overview(state: State<AppState>) -> Overview {
         detected: state.detected(&settings),
         microsoft: state.microsoft.status(),
         own_available: state.microsoft.status() == ProviderStatus::Ready || cfg!(debug_assertions),
+        installed: own::Paths::new(&state.data_dir).game_dir.join(".sbu-launcher").join("managed.json").is_file(),
         account: state.account.lock().unwrap().as_ref().map(|a| AccountView { name: a.name.clone(), kind: a.kind }),
         settings,
     }
@@ -204,7 +207,11 @@ fn fetch_manifest(state: &AppState) -> Result<ContentManifest, String> {
     }
     let keys = TrustedKeys::parse(CONTENT_KEYS).map_err(|e| e.to_string())?;
     if keys.is_empty() {
-        return Err("No content has been published yet. Developers: set SBU_DEV_MANIFEST in a debug build.".into());
+        return Err(if cfg!(debug_assertions) {
+            "Nothing published yet. Developers: set SBU_DEV_MANIFEST (launcher\\dev-run.ps1).".into()
+        } else {
+            "Nothing to install yet: the first release isn't out.".into()
+        });
     }
     let (channel, last_serial) = {
         let s = state.settings.lock().unwrap();
@@ -454,6 +461,24 @@ fn open_log(state: State<AppState>) -> Result<(), String> {
     tauri_plugin_opener::open_path(path, None::<&str>).map_err(|e| e.to_string())
 }
 
+/// Opens the game folder of own mode (mods, screenshots, config) in the file manager.
+#[tauri::command]
+fn open_folder(state: State<AppState>) -> Result<(), String> {
+    let dir = own::Paths::new(&state.data_dir).game_dir;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    tauri_plugin_opener::open_path(dir, None::<&str>).map_err(|e| e.to_string())
+}
+
+/// Opens one of our fixed pages in the browser; the page can name only these.
+#[tauri::command]
+fn open_link(which: String) -> Result<(), String> {
+    let url = match which.as_str() {
+        "source" => "https://github.com/Maltenn/SkyblockUltimate",
+        _ => return Err("Unknown link.".into()),
+    };
+    tauri_plugin_opener::open_url(url, None::<&str>).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 async fn sign_in_microsoft(app: tauri::AppHandle) -> Result<AccountView, String> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -590,6 +615,8 @@ fn main() {
             play,
             stop_game,
             open_log,
+            open_folder,
+            open_link,
             sign_in_microsoft,
             sign_in_offline,
             sign_out
