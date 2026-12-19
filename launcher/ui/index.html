@@ -12,25 +12,17 @@
   <div class="dim" aria-hidden="true"></div>
   <div class="lit" aria-hidden="true"></div>
 
-  <header>
-    <div class="brand">
-      <img class="mark" src="img/logo.svg" alt="">
-      <div class="word"><span class="w1">SKYBLOCK</span><span class="w2">ULTIMATE</span></div>
-      <span class="tag" id="dev" hidden>Dev</span>
-    </div>
-  </header>
-
   <main>
+    <h1 class="title">
+      <img class="island" src="img/logo.svg" alt="">
+      <span class="word"><span class="w1">SKYBLOCK</span><span class="w2">ULTIMATE</span></span>
+      <span class="tag" id="dev" hidden>Dev</span>
+    </h1>
     <div class="stage">
       <section class="menu" aria-label="Play">
-        <p class="crumb"><span class="rule"></span><span class="muted" id="game-mc">Minecraft 26.4</span><i class="ic" data-icon="right"></i><b id="game-loader">Fabric</b><span class="rule"></span></p>
         <button id="play" class="bt hero" type="button"><i class="ic" data-icon="play"></i><span id="play-label">Play</span><span class="key" id="play-key" hidden></span></button>
-        <button id="mods" class="bt" type="button"><i class="ic" data-icon="options"></i><span class="grow">Mods</span><span class="muted" id="mods-count"></span></button>
-        <div class="squares">
-          <button id="log" class="bt square" type="button" title="Game log" aria-label="Game log"><i class="ic" data-icon="log"></i></button>
-          <button id="folder" class="bt square" type="button" title="Game folder" aria-label="Game folder"><i class="ic" data-icon="folder"></i></button>
-          <button id="source" class="bt square" type="button" title="Source code" aria-label="Source code"><i class="ic" data-icon="code"></i></button>
-        </div>
+        <button id="mods" class="bt" type="button"><i class="ic" data-icon="cube"></i><span class="grow">Mods</span><span class="muted" id="mods-count"></span></button>
+        <button id="settings" class="bt" type="button"><i class="ic" data-icon="options"></i><span class="grow">Settings</span><span class="muted" id="memory-hint"></span></button>
         <div class="blocks" id="progress" aria-hidden="true" hidden></div>
         <p id="result" role="status" aria-live="polite"></p>
       </section>
@@ -43,7 +35,7 @@
         <div id="signed-in" hidden>
           <div class="rule-h"></div>
           <div class="row"><i class="ic" data-icon="clock"></i><span class="grow muted">Played today</span><b id="today">0m</b></div>
-          <div class="row"><i class="ic" data-icon="cube"></i><span class="grow muted">Played in all</span><b id="total">0m</b></div>
+          <div class="row"><i class="ic" data-icon="clock"></i><span class="grow muted">Played in all</span><b id="total">0m</b></div>
           <div class="rule-h"></div>
           <button id="sign-out" class="link" type="button"><i class="ic" data-icon="exit"></i>Sign out</button>
         </div>
@@ -54,6 +46,20 @@
       </section>
     </div>
   </main>
+
+  <dialog id="settings-dialog" class="sf sheet" aria-labelledby="settings-h">
+    <div class="panel-head">
+      <h2 id="settings-h">Settings</h2>
+      <form method="dialog"><button class="bt square small" aria-label="Close" title="Close"><i class="ic" data-icon="close"></i></button></form>
+    </div>
+    <div class="setting">
+      <div class="setting-head"><b>Memory</b><b class="value" id="memory-value">4 GB</b></div>
+      <input id="memory" class="slider" type="range" min="2" max="16" step="1" value="4" aria-label="Memory in GB">
+      <p class="muted small-text">How much memory Minecraft may use. 4 GB suits most PCs; more helps with shaders.</p>
+    </div>
+    <div class="rule-h"></div>
+    <button id="folder" class="bt" type="button"><i class="ic" data-icon="folder"></i><span class="grow">Open game folder</span></button>
+  </dialog>
 
   <dialog id="mods-dialog" class="sf sheet" aria-labelledby="mods-h">
     <div class="panel-head">
@@ -73,7 +79,7 @@
     </form>
   </dialog>
 
-  <footer><span id="version"></span> · Not affiliated with Mojang, Microsoft or Hypixel</footer>
+  <footer><span id="version"></span><span>Not affiliated with Mojang, Microsoft or Hypixel</span></footer>
   <script src="main.js"></script>
 </body>
 </html>

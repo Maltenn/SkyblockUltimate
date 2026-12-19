@@ -151,6 +151,7 @@ async function refresh() {
     state = await invoke("overview");
   }
   $("version").textContent = `v${state.version}`;
+  showMemory(state.settings.memoryMb || 4096);
   $("dev").hidden = !state.devBuild;
   const label = running ? "Stop" : !state.account ? "Sign in to play" : state.installed ? "Play" : "Install";
   $("play-label").textContent = label;
@@ -207,8 +208,6 @@ async function loadContent() {
   try {
     const m = await invoke("load_manifest");
     $("content-hint").textContent = `Minecraft ${m.minecraft}`;
-    $("game-mc").textContent = `Minecraft ${m.minecraft}`;
-    $("game-loader").textContent = `Fabric ${m.fabricLoader}`;
     $("mods-count").textContent = `${m.files.filter((f) => !f.optional || f.enabled).length} on`;
     list.replaceChildren();
     for (const kind of ["mod", "module", "dependency", "performance"]) {
@@ -254,9 +253,20 @@ async function signIn() {
   await refresh();
 }
 
-$("log").addEventListener("click", () => invoke("open_log").catch((e) => show(String(e), "bad")));
+function showMemory(mb) {
+  const gb = Math.round(mb / 1024);
+  $("memory").value = gb;
+  $("memory-value").textContent = `${gb} GB`;
+  $("memory-hint").textContent = `${gb} GB`;
+  $("memory").style.setProperty("--fill", `${((gb - 2) / 14) * 100}%`);
+}
+$("memory").addEventListener("input", () => showMemory($("memory").value * 1024));
+$("memory").addEventListener("change", async () => {
+  const mb = await invoke("set_memory", { mb: $("memory").value * 1024 }).catch((e) => { show(String(e), "bad"); return null; });
+  if (mb) showMemory(mb);
+});
+$("settings").addEventListener("click", () => $("settings-dialog").showModal());
 $("folder").addEventListener("click", () => invoke("open_folder").catch((e) => show(String(e), "bad")));
-$("source").addEventListener("click", () => invoke("open_link", { which: "source" }).catch((e) => show(String(e), "bad")));
 $("mods").addEventListener("click", () => $("mods-dialog").showModal());
 $("sign-in").addEventListener("click", signIn);
 $("sign-out").addEventListener("click", async () => {
