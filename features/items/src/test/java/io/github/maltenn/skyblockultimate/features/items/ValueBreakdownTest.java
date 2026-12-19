@@ -62,7 +62,8 @@ class ValueBreakdownTest {
                 "rarity_upgrades":1,"hot_potato_count":12,"enchantments":{"ultimate_wise":5},
                 "gems":{"COMBAT_0":"PERFECT","COMBAT_0_gem":"JASPER","SAPPHIRE_0":"FINE"}
                 """);
-        assertEquals(List.of("Est. value: 979.7M", "base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M"),
+        // Each part at its resale share: gems 90 and 50 %, recombobulator 80 %, books 60 %, ultimate 85 %.
+        assertEquals(List.of("Est. value: 975.1M", "base 950M · gems 16.2M · recomb 5.6M · books 1.7M · ult 1.6M"),
                 lines(item, false).subList(0, 2));
     }
 
@@ -74,19 +75,22 @@ class ValueBreakdownTest {
                 "enchantments":{"champion":10,"ultimate_wise":5},"gems":{"JASPER_0":"PERFECT"}
                 """);
         var rows = lines(item, true);
-        assertEquals(1_201_550_000, MenuValue.lines(List.of(item), prices, catalog()).getFirst().value());
+        double total = 950_000_000 + 3_350_000 * .7 + 160_000_000 * .9 + 100_000 * .8 + 1_900_000 * .85
+                + 5_800_000 * .6 + 18_000_000 * .9 + 2_400_000 * .6 + 60_000_000;
+        assertEquals(total, MenuValue.lines(List.of(item), prices, catalog()).getFirst().value(), 1e-3);
         assertEquals("Est. value: 1.2B", rows.getFirst());
-        assertEquals(List.of("Stars: 5 normal 3.4M · 5 master 160M", "3.4k Wither Essence 3.4M",
-                "Enchants: 1 · 100k (Champion I)", "Ultimate: Ultimate Wise V 1.9M",
-                "Books: 10 Hot, 5 Fuming 5.8M", "Gems: Perfect Jasper 18M",
-                "Reforge: Withered (Wither Blood) 2.4M",
-                "Scrolls: Implosion Scroll, Wither Shield Scroll, Shadow Warp Scroll 60M"), rows.subList(2, 10));
+        assertEquals(List.of("Stars (5 stars, Wither Essence): +2.3M", "Master stars (5 of 5): +144M",
+                "Enchants (1, Champion I): +80k", "Ultimate Wise V (Ultimate enchant): +1.6M",
+                "Potato books (10 hot, 5 fuming): +3.5M", "Gemstones (Perfect Jasper): +16.2M",
+                "Reforge (Withered (Wither Blood)): +1.4M",
+                "Scrolls (Implosion Scroll, Wither Shield Scroll, Shadow Warp Scroll): +60M"), rows.subList(2, 10));
+        assertEquals("Raw cost: 1.2B", rows.get(10));
         settings.set(ItemValue.ROWS, 2L);
         assertEquals("+6 more", lines(item, true).get(4));
         settings.set(ItemValue.BREAKDOWN, false);
         assertEquals(lines(item, false), lines(item, true));
         settings.set(ItemValue.STARS, false);
-        assertEquals("Est. value: 1B", lines(item, false).getFirst());
+        assertTrue(lines(item, true).stream().noneMatch(row -> row.startsWith("Stars") || row.startsWith("Master")));
     }
 
     private ItemUpgrades catalog() {
@@ -99,11 +103,11 @@ class ValueBreakdownTest {
         var helm = ItemReader.read(ItemReader.parseJson("""
                 {"id":"HELM","skin":"SKIN","dye_item":"DYE","rarity_upgrades":1}
                 """), "Helmet", List.of("MYTHIC HELMET"), 1).orElseThrow();
-        assertEquals(7_000_100, MenuValue.lines(List.of(helm), prices).getFirst().value());
+        assertEquals(5_600_100, MenuValue.lines(List.of(helm), prices).getFirst().value());
         assertTrue(lines(helm, true).contains("Cosmetic: Dye, Skin 30 (not counted)"));
         settings.set(ItemValue.COSMETICS, false);
         assertTrue(lines(helm, true).stream().noneMatch(s -> s.startsWith("Cosmetic:")));
-        assertTrue(lines(helm, true).contains("Mods: Recombobulator 7M"));
+        assertTrue(lines(helm, true).contains("Recombobulator: +5.6M"));
     }
 
     @Test
@@ -115,6 +119,7 @@ class ValueBreakdownTest {
         assertTrue(lines(helm, false).isEmpty());
         assertTrue(game.services().tooltips().lines(helm, true).stream()
                 .anyMatch(line -> line.text().startsWith("Cosmetic:") && line.text().endsWith("(not counted)")));
+        assertEquals("Lowest BIN", game.services().tooltips().priceCard(helm).orElseThrow().label());
     }
 
     @Test
@@ -124,11 +129,13 @@ class ValueBreakdownTest {
         assertTrue(game.services().tooltips().lines(item, true).contains(
                 new TooltipLine("No price: 2 parts (Critical VI, Absent)", TooltipLine.RED)));
         settings.set(ItemValue.ROWS, 1L);
-        assertEquals("No price: 2 parts (Critical VI, Absent)", lines(item, true).get(2));
-        assertEquals("+2 more", lines(item, true).get(3));
+        assertTrue(lines(item, true).contains("No price: 2 parts (Critical VI, Absent)"));
+        var card = game.services().tooltips().priceCard(item).orElseThrow();
+        assertEquals("partial", card.tag());
+        assertTrue(card.notes().contains("No price for 2 parts: Critical VI, Absent"), card.notes().toString());
         prices.lowestBin("ABSENT", 1_000_000).lowestBin("ENCHANTMENT_CRITICAL_6", 2_000_000);
         assertEquals("Est. value: 950M+", lines(item, true).getFirst());
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
-        assertEquals("Est. value: 953M", lines(item, true).getFirst());
+        assertEquals("Est. value: 952.6M", lines(item, true).getFirst());
     }
 }

@@ -40,7 +40,7 @@ final class ReforgeCard {
     }
 
     private static String coins(OptionalDouble price) {
-        return price.isPresent() ? Format.shortNumber(price.getAsDouble()) : "?";
+        return price.isPresent() ? Format.shortNumber(price.getAsDouble()) : "no price";
     }
 
     private static String details(Option option) {

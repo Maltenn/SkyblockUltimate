@@ -106,7 +106,7 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
         }
         return verdict(item, settings, prices).map(v -> {
             if (v.kind() == Kind.KEEP) {
-                return List.of(new TooltipLine("Keep: " + v.reason(), TooltipLine.GOLD));
+                return List.of(new TooltipLine("Keep: " + v.reason(), TooltipLine.GOLD).asDetail());
             }
             String text = SalvageVerdict.junk(item) ? "Sell: safe" : "Salvage: safe (" + v.reason() + ")";
             return List.of(new TooltipLine(text, TooltipLine.GREEN));

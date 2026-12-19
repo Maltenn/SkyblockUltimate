@@ -70,7 +70,7 @@ class ItemsTest {
     void petProgressUsesStoredDataAndRespondsToShift() {
         SkyblockItem pet = pet("RABBIT", "COMMON", 62);
         var registry = harness.services().tooltips();
-        var expected = List.of(new TooltipLine("Level 1 → 2  62%  62/100 XP", TooltipLine.AQUA),
+        var expected = List.of(new TooltipLine("Level 1 → 2  62%  62/100 XP", TooltipLine.AQUA).asDetail(),
                 new TooltipLine("To next: 38 XP", TooltipLine.GRAY),
                 new TooltipLine("To max: 5.6M XP", TooltipLine.GRAY));
         assertEquals(expected, registry.lines(pet));
@@ -355,9 +355,9 @@ class ItemsTest {
                 + "\"gems\":{\"COMBAT_0\":\"PERFECT\",\"COMBAT_0_gem\":\"JASPER\",\"SAPPHIRE_0\":\"FINE\"}}",
                 "Hyperion", 1, "MYTHIC DUNGEON SWORD");
         List<String> lines = tooltip(hyperion);
-        // 950M + 1.9M (book) + 18M + 25k (gems) + 10 × 80k + 2 × 1M (books) + 7M (recomb)
-        assertTrue(lines.contains("Est. value: 979.7M"), lines.toString());
-        assertTrue(lines.contains("base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M"), lines.toString());
+        // Instant-buy prices at their resale shares: books 60 % of (10 × 90k + 2 × 1.1M), recombobulator 80 % of 7.5M.
+        assertTrue(lines.contains("Est. value: 977.7M"), lines.toString());
+        assertTrue(lines.contains("base 950M · gems 18M · recomb 6M · books 1.9M · ult 1.8M"), lines.toString());
         assertTrue(tooltip(item("{\"id\":\"HYPERION\"}", "Hyperion", 1)).stream().noneMatch(l -> l.startsWith("Est.")));
     }
 

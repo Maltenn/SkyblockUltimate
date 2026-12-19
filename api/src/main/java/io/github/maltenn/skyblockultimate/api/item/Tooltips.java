@@ -23,6 +23,23 @@ public interface Tooltips {
         return () -> { };
     }
 
+    /**
+     * Adds the price at the foot of the tooltip card. While a card is shown, the plain lines of the
+     * same owner are left out, so a price never appears twice; where the game draws the tooltip
+     * itself (Classic), the plain lines are shown and the card is not.
+     */
+    @Experimental
+    default Subscription addPrice(Id owner, PriceProvider provider) {
+        return () -> { };
+    }
+
+    @Experimental
+    @FunctionalInterface
+    interface PriceProvider {
+        /** The price of this item, or empty. Called every frame: return a cached card. */
+        Optional<PriceCard> card(SkyblockItem item);
+    }
+
     @Experimental
     @FunctionalInterface
     interface LoreRewriter {

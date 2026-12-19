@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.menu;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.domain.item.LorePatterns;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.LiveEvidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
@@ -113,6 +114,7 @@ public final class MenuTypes {
 
     public static void register(PatternCatalog catalog) {
         GuardMenus.registerButtons(catalog);
+        LorePatterns.register(catalog);
         for (Type type : ALL) {
             catalog.add(type.pattern(), type.confidence(), type.source());
         }

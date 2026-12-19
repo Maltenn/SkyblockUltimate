@@ -129,6 +129,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             cardsOnly(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.tooltips")) {
+            tooltipsOnly(context, mod);
+            return;
+        }
         titleScreen(context, mod);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60); // let the world load and the HUD settle
@@ -311,6 +315,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             npcDialogue(context, world);
             looks(context, world, mod);
             motion(context, world, mod);
+            new TooltipGameTest(context, world, mod, this::check).run(false);
         }
         write();
         if (!failures.isEmpty()) {
@@ -435,6 +440,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(60);
             motion(context, world, mod);
             pauseMenu(context, mod);
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuTooltips}: every item card, look and GUI scale, without the whole run. */
+    private void tooltipsOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            new TooltipGameTest(context, world, mod, this::check).run(true);
         }
         write();
         if (!failures.isEmpty()) {

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.price;
 
+import io.github.maltenn.skyblockultimate.api.price.Prices.CleanBin;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -74,6 +75,26 @@ public final class PriceTables {
             }
         }
         return Map.copyOf(prices);
+    }
+
+    /**
+     * The data repository's {@code clean_bin.json}: per id the lowest BIN of a copy without upgrades
+     * ({@code prices}) and how many of those are listed ({@code listings}).
+     */
+    public static Map<String, CleanBin> cleanBin(byte[] json) throws DataFormatException {
+        JsonObject root = object(json, "clean BIN");
+        JsonElement listings = root.get("listings");
+        if (!root.has("prices") || listings == null || !listings.isJsonObject()) {
+            throw new DataFormatException("clean BIN: prices or listings missing");
+        }
+        Map<String, CleanBin> out = new HashMap<>();
+        lowestBin(json).forEach((key, coins) -> {
+            JsonElement count = listings.getAsJsonObject().get(key);
+            if (count != null && count.isJsonPrimitive() && count.getAsJsonPrimitive().isNumber() && count.getAsInt() > 0) {
+                out.put(key, new CleanBin(coins, count.getAsInt()));
+            }
+        });
+        return Map.copyOf(out);
     }
 
     /**

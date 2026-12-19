@@ -39,7 +39,7 @@ record StarParts(int normals, EssenceCosts.Quote normal, int masters, EssenceCos
     private static void materials(List<List<UpgradeCost>> costs, String group, Prices prices, List<Part> parts) {
         EssenceCosts.totals(costs).forEach((id, amount) -> {
             String name = id.startsWith("ESSENCE_") ? Part.name(id.substring(8)) + " Essence" : Part.name(id);
-            parts.add(new Part(group, name, id, Math.toIntExact(amount), prices.valueOf(id)));
+            parts.add(new Part(group, name, id, Math.toIntExact(amount), PartPrice.of(id, prices)));
         });
     }
 }

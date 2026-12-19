@@ -180,8 +180,8 @@ public final class GeorgeSale implements Feature {
 
     private TooltipLine warning(String kind, String id, OptionalDouble value) {
         String amount = value.isPresent() ? " (" + Format.coins(value.getAsDouble()) + ")" : "";
-        return new TooltipLine(kind + ": " + prices.nameForId(id).orElse(id) + amount
-                + " not in George's price", TooltipLine.YELLOW);
+        return new TooltipLine(kind + ": " + prices.nameForId(id).orElseGet(() -> Part.name(id.replaceFirst("^PET_(ITEM|SKIN)_", ""))) + amount
+                + " not in George's price", TooltipLine.YELLOW).asDetail();
     }
 
     private static String amounts(GeorgeQuote q) {

@@ -75,7 +75,7 @@ final class EssenceCosts {
         boolean unknown = rows.stream().anyMatch(List::isEmpty);
         for (var entry : totals(rows).entrySet()) {
             String key = entry.getKey();
-            OptionalDouble price = buying ? prices.bazaarBuy(key) : prices.valueOf(key);
+            OptionalDouble price = buying ? prices.bazaarBuy(key) : PartPrice.of(key, prices).coins();
             if (buying && price.isEmpty() && !key.startsWith("ESSENCE_")) {
                 price = prices.lowestBin(key);
             }

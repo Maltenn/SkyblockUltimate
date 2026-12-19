@@ -104,14 +104,14 @@ class EvolvingProgressTest {
         var tips = game.services().tooltips();
         held.set(drill(152004));
         assertTrue(game.services().slotOverlays().bar(drill(152004)).isEmpty());
-        assertEquals(List.of(new TooltipLine("VIII: 347,996 blocks left", TooltipLine.GRAY)), tips.lines(drill(152004)));
+        assertEquals(List.of(new TooltipLine("Compact VIII: 347,996 blocks left", TooltipLine.GRAY).asDetail()), tips.lines(drill(152004)));
         assertTrue(values.get(HELD_STACKING_PER_HOUR).isEmpty());
         now = now.plusSeconds(240);
         held.set(drill(156004));
         now = now.plusSeconds(240);
         held.set(drill(160004));
-        assertEquals(List.of(new TooltipLine("VIII: 339,996 blocks left · ~5h 40m at 60k/h · X in ~14h",
-                TooltipLine.GRAY)), tips.lines(drill(160004)));
+        assertEquals(List.of(new TooltipLine("Compact VIII: 339,996 blocks left · ~5h 40m at 60k/h · X in ~14h",
+                TooltipLine.GRAY).asDetail()), tips.lines(drill(160004)));
         assertEquals("compact", values.get(HELD_STACKING_ENCHANT).orElseThrow());
         assertEquals(160004L, values.get(HELD_STACKING_COUNT).orElseThrow());
         assertEquals(339996L, values.get(HELD_STACKING_LEFT).orElseThrow());
@@ -159,8 +159,8 @@ class EvolvingProgressTest {
         assertEquals(1, levels.size());
         var next = tool("r", "expertise", 1, "expertise_kills", 2);
         values.publish(HELD_ITEM).set(next);
-        assertEquals(List.of(new TooltipLine("II in ~48m at 60/h", TooltipLine.GRAY)), tips.lines(next));
-        assertEquals(List.of(new TooltipLine("IX: ~400,000 Combat XP left", TooltipLine.GRAY)), tips.lines(item("""
+        assertEquals(List.of(new TooltipLine("Expertise II in ~48m at 60/h", TooltipLine.GRAY).asDetail()), tips.lines(next));
+        assertEquals(List.of(new TooltipLine("Toxophilite IX: ~400,000 Combat XP left", TooltipLine.GRAY).asDetail()), tips.lines(item("""
                 {"id":"BOW","enchantments":{"toxophilite":8}}
                 """, "Toxophilite VIII 2.1M")));
     }

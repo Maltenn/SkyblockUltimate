@@ -1,0 +1,21 @@
+# Share of an upgrade's price a buyer is likely to pay for it (docs/design/overhaul/estimated-value.md).
+# Starting values: tune against comparable listings.
+# weight	category	share
+weight	recomb	0.80
+weight	enchants	0.80
+weight	ultimate	0.85
+weight	books	0.60
+weight	stars	0.70
+weight	master	0.90
+weight	gems_high	0.90
+weight	gems_low	0.50
+weight	reforge	0.60
+weight	scrolls	1.00
+weight	power	0.60
+weight	art	0.60
+weight	parts	0.90
+weight	other	0.60
+# Enchantments an item has when it is made, up to this level: already in the clean price.
+# free	item id, or * for all	enchantment	level
+free	*	telekinesis	1
+free	STONK_PICKAXE	efficiency	6

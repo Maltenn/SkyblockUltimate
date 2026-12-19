@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.util.List;
@@ -42,8 +43,9 @@ class TradeQuoteTest {
                 {"id":"SWORD","rarity_upgrades":1,"hot_potato_count":2,"enchantments":{"sharpness":5}}
                 """), "Sword", List.of(), 1).orElseThrow();
         var side = TradeQuote.of(menu(slot(0, "SWORD", "Sword")), List.of(sword), prices, null).you();
-        assertEquals(110, side.total());
-        assertEquals(ItemValue.estimate(sword, prices, EssenceCosts.invested(sword, null, prices)).orElseThrow(), side.total());
+        // Bazaar instant buy at the resale shares: 21 * 80 % + 2 * 6 * 60 % + 11 * 80 %.
+        assertEquals(70 + 16.8 + 7.2 + 8.8, side.total(), 1e-9);
+        assertEquals(ItemValue.estimate(sword, prices, (ItemUpgrades) null).orElseThrow(), side.total());
         assertTrue(side.entries().getFirst().upgraded());
         assertEquals(1, side.suspicious().size());
         prices.lowestBin("SWORD", 129);

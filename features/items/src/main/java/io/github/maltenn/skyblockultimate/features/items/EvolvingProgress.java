@@ -171,7 +171,7 @@ public final class EvolvingProgress implements Feature {
         if (expertise && rate.isEmpty()) return List.of();
         int next = reading.nextLevel().orElseThrow();
         long remaining = reading.left().orElseThrow();
-        String line = Format.roman(next);
+        String line = Part.name(reading.enchant()) + " " + Format.roman(next);
         if (!expertise) line += ": " + (reading.approximate() ? "~" : "")
                 + String.format(Locale.US, "%,d", remaining) + " " + reading.unit() + " left";
         if (rate.isPresent()) {
@@ -181,7 +181,8 @@ public final class EvolvingProgress implements Feature {
             if (!expertise && next < 10) line += " · X in ~"
                     + StackingProgress.duration(estimate(reading.maxTarget() - reading.count(), speed));
         }
-        return List.of(new TooltipLine(line, TooltipLine.GRAY));
+        // The enchantment section of the card shows the count already.
+        return List.of(new TooltipLine(line, TooltipLine.GRAY).asDetail());
     }
 
     private static long estimate(long remaining, double speed) {

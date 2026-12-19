@@ -1,5 +1,10 @@
 # Estimated value in item tooltips
 
+**Status: built in round 8 (#160)**, `features/items` `ItemEstimate`, with the weights in
+`data/items/value_weights.tsv`. Still open: the craft fallback, comparable copies, and the clean BIN
+file, which waits in [SkyblockUltimate-Data PR 3](https://github.com/Maltenn/SkyblockUltimate-Data/pull/3).
+Until it is merged the base reads "Lowest BIN of any copy" and the estimate is marked `rough`.
+
 [Round 7](feedback-round7.md) asks what a buyer would likely pay for this particular item.
 Show **Est. value** before auction fees. Two Hyperions can share an item id and differ by
 hundreds of millions because of the upgrades on one of them.

@@ -5,6 +5,10 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 final class ItemPatterns {
     private ItemPatterns() {}
 
+    /** Source: SkyHanni ItemUtils.kt (isSoulbound, isCoopSoulbound); OBSERVED */
+    static final TextPattern SOULBOUND = TextPattern.of("items.soulbound",
+            "\\* (?:Co-op )?Soulbound \\*", "* Soulbound *", "* Co-op Soulbound *");
+
     /** Source: SkyHanni MinionCraftHelper.kt; OBSERVED */
     static final TextPattern MINION_ID = TextPattern.of("items.minion_id",
             ".+_GENERATOR_([0-9]{1,3})", "COBBLESTONE_GENERATOR_1", "WHEAT_GENERATOR_12");

@@ -184,6 +184,8 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
                 }
             }
         }
+        // How the stars were paid for and what the next one costs: upgrade detail, behind Shift in our card.
+        lines.replaceAll(TooltipLine::asDetail);
         lines.addAll(iconLines(item.lore(), shift));
         return lines;
     }

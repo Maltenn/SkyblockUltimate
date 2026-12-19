@@ -49,8 +49,13 @@ final class EnchantLayout {
                 case LOW -> GRAY;
                 case TABLE, UNKNOWN -> BLUE;
             };
-            layout.append(entry.label(), color, grade == Grade.ULTIMATE || grade == Grade.MAX && options.boldMax);
-            if (!count.isEmpty()) layout.append(" " + count, DARK, false);
+            // Hypixel's own layout stays as the game draws it, so our tooltip gets no roles to rearrange.
+            layout.append(entry.label(), color, grade == Grade.ULTIMATE || grade == Grade.MAX && options.boldMax,
+                    game ? LoreSpan.Role.TEXT : grade == Grade.ULTIMATE ? LoreSpan.Role.ENCHANT_ULTIMATE
+                            : grade == Grade.MAX ? LoreSpan.Role.ENCHANT_MAX : LoreSpan.Role.ENCHANT);
+            if (!count.isEmpty()) {
+                layout.append(" " + count, DARK, false, game ? LoreSpan.Role.TEXT : LoreSpan.Role.ENCHANT_COUNT);
+            }
             layout.size++;
             if (game && (i + 1 == ordered.size() || ordered.get(i + 1).line() != entry.line())) {
                 if (item.lore().get(entry.line()).endsWith(",")) layout.append(",", DARK, false);
@@ -70,7 +75,11 @@ final class EnchantLayout {
     }
 
     private void append(String text, int rgb, boolean bold) {
-        row.add(new LoreSpan(text, rgb, bold));
+        append(text, rgb, bold, LoreSpan.Role.TEXT);
+    }
+
+    private void append(String text, int rgb, boolean bold, LoreSpan.Role role) {
+        row.add(new LoreSpan(text, rgb, bold, role));
         length += text.length();
     }
 
@@ -86,7 +95,7 @@ final class EnchantLayout {
                 .flatMap(key -> item.number(key).stream()).limit(2).toList();
         if (numbers.size() != 1) return "";
         double value = numbers.getFirst().doubleValue();
-        return Double.isFinite(value) && value >= 0 ? Long.toString((long) value) : "";
+        return Double.isFinite(value) && value >= 0 ? String.format(Locale.ROOT, "%,d", (long) value) : "";
     }
 
     private void progress(String id, int level, String count) {
@@ -103,8 +112,9 @@ final class EnchantLayout {
         var targets = EnchantTable.MILESTONES.get(id);
         for (int i = level - 1; i < targets.size(); i++) {
             if (value >= targets.get(i)) continue;
-            lines.add(LoreLine.of(new LoreSpan("  " + Format.shortNumber(value) + " / ", DARK, false),
-                    new LoreSpan(Format.shortNumber(targets.get(i)) + " to " + Format.roman(level + 1), GRAY, false)));
+            lines.add(LoreLine.of(new LoreSpan("  " + Format.shortNumber(value) + " / ", DARK, false, LoreSpan.Role.ENCHANT_COUNT),
+                    new LoreSpan(Format.shortNumber(targets.get(i)) + " to " + Format.roman(level + 1), GRAY, false,
+                            LoreSpan.Role.ENCHANT_COUNT)));
             break;
         }
     }

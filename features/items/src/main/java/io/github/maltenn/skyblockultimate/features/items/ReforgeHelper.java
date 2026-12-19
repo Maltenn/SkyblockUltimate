@@ -87,7 +87,8 @@ public final class ReforgeHelper implements Feature {
         });
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), (item, shift) ->
                 settings.get(TOOLTIP) ? ReforgeCard.tooltip(item, settings.get(FOCUS), prices,
-                        shift ? settings.get(ROWS).intValue() : 0, mining) : List.of()));
+                        shift ? settings.get(ROWS).intValue() : 0, mining).stream()
+                        .map(TooltipLine::asDetail).toList() : List.of()));
         context.own(context.service(SlotOverlays.class).addMenuSlots(context.featureId(), (slot, menu) ->
                 settings.get(HIGHLIGHT) ? Optional.ofNullable(marks.get(slot.slot())) : Optional.empty()));
         var chat = context.service(ChatPatterns.class);

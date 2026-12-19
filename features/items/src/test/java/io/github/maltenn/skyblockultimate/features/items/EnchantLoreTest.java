@@ -40,7 +40,7 @@ class EnchantLoreTest {
         var first = edits.getFirst();
         assertSame(first, registry.loreEdits(sword, false).getFirst());
         assertTrue(first.lines().stream().flatMap(line -> line.spans().stream())
-                .anyMatch(span -> span.equals(new LoreSpan("Sharpness IV", 0xFFAA00, true))));
+                .anyMatch(span -> span.equals(new LoreSpan("Sharpness IV", 0xFFAA00, true, LoreSpan.Role.ENCHANT_MAX))));
         harness.kernel().settings().set(EnchantLore.BOLD_MAX, false);
         assertNotSame(first, registry.loreEdits(sword, false).getFirst());
         harness.kernel().settings().set(Setting.toggle("items.enchant_lore.enabled", true), false);
@@ -90,7 +90,7 @@ class EnchantLoreTest {
     @Test
     void unknownPriceDoesNotBecomeZero() {
         assertTrue(harness.services().tooltips().lines(sword, true)
-                .contains(new TooltipLine("To max: 2 enchants · ?", TooltipLine.GRAY)));
+                .contains(new TooltipLine("To max: 2 enchants · no price", TooltipLine.GRAY)));
         var values = harness.session().values();
         values.publish(SkyblockValues.HELD_ITEM).set(sword);
         assertTrue(values.get(EnchantLore.COST).isEmpty());

@@ -3,7 +3,12 @@ package io.github.maltenn.skyblockultimate.features.items;
 import java.util.Locale;
 import java.util.OptionalDouble;
 
-record Part(String group, String label, String id, int count, OptionalDouble unitPrice) {
+/** @param substitute which stand-in price was used ({@link PartPrice}), or empty */
+record Part(String group, String label, String id, int count, OptionalDouble unitPrice, String substitute) {
+    Part(String group, String label, String id, int count, PartPrice price) {
+        this(group, label, id, count, price.coins(), price.substitute());
+    }
+
     double coins() {
         return unitPrice.orElse(0) * count;
     }

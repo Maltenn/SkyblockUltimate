@@ -1,0 +1,271 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.PriceCard;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * What a buyer would likely pay for this copy of an item
+ * (docs/design/overhaul/estimated-value.md): the price of a clean copy plus each upgrade at a share
+ * of its price ({@link ValueWeights}). The one calculator behind the tooltip, the menu value panel,
+ * trades and the auction comparison.
+ *
+ * @param raw the base plus the upgrades at their full price: about what building it costs today
+ * @param rough why the number should be read loosely; empty for a firm one
+ * @param missing upgrades nobody has a price for; they count in neither sum
+ * @param cosmetics applied skins, dyes and runes, never part of the value
+ */
+record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<String> rough, List<String> missing,
+                    List<String> substitutes, List<Part> cosmetics) {
+    static final String GEM_TYPES = "gem_types";
+    private static final Set<String> HIGH_GEMS = Set.of("PERFECT", "FLAWLESS");
+    /** Items that are what their data says: a book's enchantment is the book, not an upgrade on it. */
+    private static final Set<String> CARRIERS = Set.of("ENCHANTED_BOOK", "RUNE", "UNIQUE_RUNE", "POTION", "ATTRIBUTE_SHARD");
+    private static final int ENOUGH_LISTINGS = 3;
+
+    /**
+     * The price the upgrades are added to.
+     *
+     * @param clean whether it is known to be the price of a copy without upgrades
+     */
+    record Base(String name, double coins, String source, boolean clean) {
+    }
+
+    /**
+     * One row of the breakdown.
+     *
+     * @param key short name for the one-line summary
+     * @param coins what it adds, at its resale share
+     * @param raw what it costs today
+     */
+    record Line(String key, String label, String detail, double coins, double raw) {
+    }
+
+    boolean upgraded() {
+        return !lines.isEmpty() || !missing.isEmpty();
+    }
+
+    boolean partial() {
+        return !missing.isEmpty();
+    }
+
+    /** Empty for pets, for items that cannot be traded and when no price is known for the item itself. */
+    static Optional<ItemEstimate> of(SkyblockItem item, Prices prices, ItemUpgrades upgrades) {
+        if (item.pet().isPresent() || CARRIERS.contains(item.id())
+                || item.lore().stream().anyMatch(ItemPatterns.SOULBOUND.compiled().asMatchPredicate())) {
+            return Optional.empty();
+        }
+        return base(item, prices).map(base -> new Builder(item, prices, base, ValueWeights.load()).build(upgrades));
+    }
+
+    private static Optional<Base> base(SkyblockItem item, Prices prices) {
+        String key = prices.priceKey(item);
+        String name = prices.nameForId(item.id()).orElseGet(() -> Part.name(item.id()));
+        var clean = prices.cleanBin(key).filter(bin -> bin.coins() > 0);
+        if (clean.isPresent()) {
+            int listed = clean.get().listings();
+            return Optional.of(new Base("Clean " + name, clean.get().coins(), "Lowest BIN, " + listed + " listed",
+                    listed >= ENOUGH_LISTINGS));
+        }
+        // Until the price source tells clean copies apart, any copy's lowest BIN stands in, and says so.
+        var bin = prices.lowestBin(key);
+        if (bin.isPresent() && bin.getAsDouble() > 0) {
+            return Optional.of(new Base(name, bin.getAsDouble(), "Lowest BIN of any copy", false));
+        }
+        for (int days : new int[] {1, 3}) {
+            var average = prices.averageBin(key, days);
+            if (average.isPresent() && average.getAsDouble() > 0) {
+                return Optional.of(new Base(name, average.getAsDouble(), days + " day average BIN", false));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The footer card of the tooltip; only for items with something to add up. */
+    Optional<PriceCard> card(boolean showCosmetics) {
+        if (!upgraded()) return Optional.empty();
+        List<PriceCard.Row> rows = new ArrayList<>();
+        rows.add(new PriceCard.Row(base.name(), base.source(), base.coins(), false));
+        for (Line line : lines) rows.add(new PriceCard.Row(line.label(), line.detail(), line.coins(), true));
+        List<PriceCard.Row> quiet = new ArrayList<>();
+        quiet.add(new PriceCard.Row("Raw cost", "", raw, false));
+        if (showCosmetics) {
+            for (Part part : cosmetics) {
+                if (part.priced()) quiet.add(new PriceCard.Row(part.label(), "not counted", part.coins(), false));
+            }
+        }
+        return Optional.of(new PriceCard("Est. value", Math.rint(total), partial() ? "partial" : rough.isEmpty() ? "" : "rough",
+                true, rows, quiet, notes()));
+    }
+
+    List<String> notes() {
+        List<String> notes = new ArrayList<>();
+        if (!missing.isEmpty()) {
+            notes.add("No price for " + missing.size() + (missing.size() == 1 ? " part: " : " parts: ")
+                    + String.join(", ", missing));
+        }
+        if (!rough.isEmpty()) notes.add("Rough: " + String.join(", ", rough));
+        notes.addAll(substitutes);
+        if (!cosmetics.isEmpty()) notes.add("Excludes " + cosmetics.stream().map(ItemEstimate::cosmeticKind).distinct()
+                .collect(Collectors.joining(", ")));
+        return notes;
+    }
+
+    private static String cosmeticKind(Part part) {
+        String id = part.id();
+        return id.contains("_RUNE") ? "rune" : id.contains("DYE") ? "dye" : "skin";
+    }
+
+    private static final class Builder {
+        final SkyblockItem item;
+        final Prices prices;
+        final Base base;
+        final ValueWeights weights;
+        final List<Line> lines = new ArrayList<>();
+        final Set<String> missing = new LinkedHashSet<>();
+        final Set<String> substitutes = new LinkedHashSet<>();
+        double upgrades;
+        double raw;
+
+        Builder(SkyblockItem item, Prices prices, Base base, ValueWeights weights) {
+            this.item = item;
+            this.prices = prices;
+            this.base = base;
+            this.weights = weights;
+            raw = base.coins();
+        }
+
+        ItemEstimate build(ItemUpgrades costs) {
+            var extra = UpgradeParts.of(item, prices);
+            if (item.recombobulated()) {
+                add("recomb", "recomb", "Recombobulator", "", List.of(part("Recombobulator", "RECOMBOBULATOR_3000", 1)));
+            }
+            stars(costs);
+            enchants();
+            potatoBooks();
+            gems();
+            group(extra, "reforge", "reforge", "Reforge", "reforge");
+            group(extra, "scrolls", "scrolls", "Scrolls", "scrolls");
+            if (item.artOfWar()) {
+                add("art", "aow", "Art of War", "", List.of(part("Art of War", "THE_ART_OF_WAR", 1)));
+            }
+            group(extra, "parts", "parts", "Installed parts", "parts");
+            group(extra, "power", "power", "Power scroll", "power");
+            group(extra, "accessory", "acc", "Enrichment", "other");
+            group(extra, "mods", "mods", "Other upgrades", "other");
+
+            List<String> rough = new ArrayList<>();
+            if (!base.clean()) rough.add(base.source().startsWith("Lowest BIN,") ? "few clean copies listed"
+                    : "the base price can include upgrades");
+            double total = base.coins() + upgrades;
+            if (upgrades > total / 2) rough.add("most of the value is upgrades");
+            if (!substitutes.isEmpty()) rough.add("stand-in prices used");
+            var cosmetics = extra.parts().stream().filter(p -> p.group().equals("cosmetic")).toList();
+            return new ItemEstimate(base, List.copyOf(lines), total, raw, List.copyOf(rough), List.copyOf(missing),
+                    List.copyOf(substitutes), cosmetics);
+        }
+
+        private void stars(ItemUpgrades costs) {
+            if (costs == null || item.stars() <= 0) return;
+            // Earlier prestige tiers are not added: the base is the price of this tier already.
+            var split = StarParts.of(item, costs, prices);
+            var normal = split.materials().stream().filter(p -> p.group().equals("normal")).toList();
+            String stars = split.normals() + (split.normals() == 1 ? " star" : " stars");
+            add("stars", "stars", "Stars", stars + normal.stream().map(p -> ", " + p.label()).limit(2)
+                    .collect(Collectors.joining()), normal);
+            if (split.normals() > 0 && split.normal().unknown() && normal.isEmpty()) missing.add(stars);
+            var master = split.materials().stream().filter(p -> p.group().equals("master")).toList();
+            add("master", "master stars", "Master stars", split.masters() + " of 5", master);
+        }
+
+        private void enchants() {
+            var books = EnchantValue.coins(item, prices).parts();
+            var normal = books.stream().filter(p -> p.group().equals("ench")).toList();
+            var best = normal.stream().filter(Part::priced).max(java.util.Comparator.comparingDouble(Part::coins));
+            long priced = normal.stream().filter(Part::priced).count();
+            add("enchants", "ench", "Enchants", priced + (best.isPresent() && priced > 1
+                    ? ", most for " + best.get().label() : best.map(p -> ", " + p.label()).orElse("")), normal);
+            for (Part ultimate : books) {
+                if (ultimate.group().equals("ultimate")) {
+                    add("ultimate", "ult", ultimate.label().replaceFirst("^Ultimate (?!Wise|Jerry)", ""), "Ultimate enchant",
+                            List.of(ultimate));
+                }
+            }
+        }
+
+        private void potatoBooks() {
+            int count = item.hotPotatoBooks();
+            if (count <= 0) return;
+            int hot = Math.min(count, 10);
+            int fuming = count - hot;
+            List<Part> books = new ArrayList<>();
+            books.add(part("Hot Potato Book", "HOT_POTATO_BOOK", hot));
+            if (fuming > 0) books.add(part("Fuming Potato Book", "FUMING_POTATO_BOOK", fuming));
+            add("books", "books", "Potato books", hot + " hot" + (fuming > 0 ? ", " + fuming + " fuming" : ""), books);
+        }
+
+        private void gems() {
+            Map<?, ?> types = item.attribute(GEM_TYPES).filter(Map.class::isInstance).map(Map.class::cast).orElse(Map.of());
+            Map<String, Integer> counted = new LinkedHashMap<>();
+            item.gems().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(gem -> {
+                String slot = gem.getKey();
+                int cut = slot.lastIndexOf('_');
+                String type = types.get(slot) instanceof String t ? t : cut > 0 ? slot.substring(0, cut) : slot;
+                counted.merge((gem.getValue() + "_" + type).toUpperCase(Locale.ROOT), 1, Integer::sum);
+            });
+            double coins = 0;
+            double full = 0;
+            List<String> names = new ArrayList<>();
+            for (var gem : counted.entrySet()) {
+                Part part = part(Part.name(gem.getKey()), gem.getKey() + "_GEM", gem.getValue());
+                names.add((part.count() > 1 ? part.count() + " " : "") + part.label());
+                note(part);
+                String quality = gem.getKey().substring(0, gem.getKey().indexOf('_'));
+                coins += part.coins() * weights.share(HIGH_GEMS.contains(quality) ? "gems_high" : "gems_low");
+                full += part.coins();
+            }
+            line("gems", "Gemstones", String.join(", ", names), coins, full);
+        }
+
+        private void group(UpgradeParts.Result extra, String group, String key, String label, String weight) {
+            var parts = extra.parts().stream().filter(p -> p.group().equals(group)).toList();
+            add(weight, key, label, parts.stream().filter(Part::priced)
+                    .map(p -> (p.count() > 1 ? p.count() + " " : "") + p.label()).collect(Collectors.joining(", ")), parts);
+        }
+
+        private void add(String weight, String key, String label, String detail, List<Part> parts) {
+            parts.forEach(this::note);
+            double full = parts.stream().mapToDouble(Part::coins).sum();
+            line(key, label, detail, full * weights.share(weight), full);
+        }
+
+        private void line(String key, String label, String detail, double coins, double full) {
+            if (full <= 0) return;
+            upgrades += coins;
+            raw += full;
+            lines.add(new Line(key, label, detail, coins, full));
+        }
+
+        private void note(Part part) {
+            if (!part.priced()) missing.add(part.label());
+            else if (!part.substitute().isEmpty()) {
+                substitutes.add(part.label() + ": " + part.substitute() + " price");
+            }
+        }
+
+        private Part part(String label, String id, int count) {
+            return new Part("", label, id, count, PartPrice.of(id, prices));
+        }
+    }
+}

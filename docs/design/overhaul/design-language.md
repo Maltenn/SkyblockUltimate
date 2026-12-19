@@ -1080,6 +1080,28 @@ menu" switch, and none of them automates clicks or paging.
 
 ### 9.6 Tooltips
 
+**Built in round 8 (#160), and it wins over the older notes below.** SkyBlock items get a card
+(`platform/ui/vanilla/TooltipStyle` draws, `ItemCard` lays out, `domain.item.LoreLayout` reads the lore):
+
+- **Frame:** blocky, square corners, dark outline and a 1 px bevel. No line across the top. The
+  header band carries the rarity: item in a well, name, rarity and type, stars drawn as pixels.
+- **Stats:** value then name, close in size (value a step brighter), the sources muted at the right.
+- **Enchantments:** the ultimate alone as a foil heading, maxed ones first in a slow rainbow scroll
+  (equal lightness, one loop in 4 s), then the rest. Counters sit at the right.
+- **Gems** are sockets with words beside them, **abilities** and set bonuses their own panel with the
+  button and cost, **fuel and pet XP** a bar.
+- **Foot:** one price and a SHIFT key. Shift shows the other prices, or the value breakdown for
+  upgraded gear (docs/prices.md), plus the feature lines marked `asDetail()`.
+- **Nothing is lost:** a line no pattern knows is drawn where Hypixel put it, in its own colours.
+- **Tall items:** the header and foot stay, the wheel scrolls the middle. At GUI scale 2 to 4.
+- **Lite:** the same content in the game's font on whole pixels, Hypixel's `Name: +value` stat lines
+  and enchantment lists. **Classic:** the game's own tooltip, with our lines added as before.
+- Slot numbers are not drawn over the card. Motion is one 190 ms settle when the item changes.
+- **Test:** `gradlew :platform:runClientGameTest -PsbuTooltips` runs only these, every item, look and
+  scale; `-PsbuHeads=<file>` supplies head textures, which are Hypixel's and stay out of the repo.
+
+**Before round 8:**
+
 **Box:**
 - `tooltip_background`, `radius` 3, with the raised lighting, the 9 % highlight directly under
   the rarity edge, glass edge, 32 % shadow and 2.5 % grain (4.5). It never animates (no fade-in

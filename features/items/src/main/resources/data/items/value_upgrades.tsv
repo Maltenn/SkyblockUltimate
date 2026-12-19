@@ -13,7 +13,7 @@ mods	Etherwarp Merger	ethermerge|etherwarp	flag	Etherwarp Merger	1
 mods	Book of Stats	stats_book|book_of_stats|stats_book_count	flag	Book of Stats	1
 mods	Divan coating	divan_powder_coating|powder_coating|divan_powder_coating_count	flag	Divan Powder Coating	1
 scrolls	Necron	ability_scroll|ability_scrolls	item_ids	id:{value}	3
-scrolls	Power	power_ability_scroll|power_scroll	item_id	id:{value}	1
+power	Power	power_ability_scroll|power_scroll	item_id	id:{value}	1
 parts	Engine	drill_part_engine|drill_engine	item_id	id:{value}	1	DRILL
 parts	Tank	drill_part_fuel_tank|drill_part_tank|drill_fuel_tank	item_id	id:{value}	1	DRILL
 parts	Module	drill_part_upgrade_module|drill_part_module|drill_module	item_id	id:{value}	1	DRILL

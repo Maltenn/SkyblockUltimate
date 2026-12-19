@@ -112,8 +112,8 @@ class GeorgeSaleTest {
         game.prices().lowestBin("PET_SKIN_SUN", 500);
         var text = lines(levelled);
         assertTrue(text.getFirst().contains("any level"));
-        assertTrue(text.contains("Held item: BOOST not in George's price"));
-        assertTrue(text.contains("Skin: PET_SKIN_SUN (500) not in George's price"));
+        assertTrue(text.contains("Held item: Boost not in George's price"));
+        assertTrue(text.contains("Skin: Sun (500) not in George's price"));
         settings.set(GeorgeSale.LEVELLED, false);
         settings.set(GeorgeSale.EXTRAS, false);
         assertEquals(List.of("George 2k"), lines(levelled));

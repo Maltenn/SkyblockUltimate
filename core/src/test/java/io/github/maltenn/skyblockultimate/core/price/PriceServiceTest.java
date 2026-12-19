@@ -50,6 +50,15 @@ class PriceServiceTest {
     }
 
     @Test
+    void cleanBinNeedsPriceAndListings() throws DataFormatException {
+        var table = PriceTables.cleanBin(("{\"updated\":1,\"prices\":{\"hyperion\":5.1E8,\"LONELY\":3},"
+                + "\"listings\":{\"HYPERION\":14}}").getBytes(StandardCharsets.UTF_8));
+        assertEquals(Map.of("HYPERION", new io.github.maltenn.skyblockultimate.api.price.Prices.CleanBin(5.1e8, 14)), table);
+        org.junit.jupiter.api.Assertions.assertThrows(DataFormatException.class,
+                () -> PriceTables.cleanBin(LOWEST_BIN.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
     void tablesParse() throws DataFormatException {
         Map<String, double[]> bazaar = PriceTables.bazaar(BAZAAR.getBytes(StandardCharsets.UTF_8));
         assertEquals(2, bazaar.size());
@@ -92,7 +101,9 @@ class PriceServiceTest {
         DataFetcher github = (uri, etag, max) -> {
             asked.add(uri);
             String body = uri.getPath().endsWith("/averages.json")
-                    ? "{\"day\":{\"HYPERION\":9.4E8},\"three_days\":{\"HYPERION\":9.3E8}}" : LOWEST_BIN;
+                    ? "{\"day\":{\"HYPERION\":9.4E8},\"three_days\":{\"HYPERION\":9.3E8}}"
+                    : uri.getPath().endsWith("/clean_bin.json")
+                    ? "{\"prices\":{\"HYPERION\":9.6E8},\"listings\":{\"HYPERION\":4}}" : LOWEST_BIN;
             return new DataFetcher.Response(200, body.getBytes(StandardCharsets.UTF_8), Optional.empty());
         };
         ItemCatalog catalog = ItemCatalog.parse(ITEMS.getBytes(StandardCharsets.UTF_8));
@@ -106,9 +117,10 @@ class PriceServiceTest {
         prices.tick(false); // not on SkyBlock: nothing is downloaded
         assertTrue(asked.isEmpty());
         prices.tick(true);
-        assertEquals(3, asked.size());
+        assertEquals(4, asked.size());
+        assertEquals(4, prices.cleanBin("hyperion").orElseThrow().listings());
         assertTrue(asked.contains(URI.create("https://github.com/x/averages.json")), "next to the lowest BIN file");
-        assertEquals(3, events.size());
+        assertEquals(4, events.size());
         assertEquals(9.4e8, prices.averageBin("hyperion", 1).getAsDouble());
         assertEquals(9.3e8, prices.averageBin("HYPERION", 3).getAsDouble());
         assertTrue(prices.averageBin("HYPERION", 7).isEmpty());
@@ -124,7 +136,7 @@ class PriceServiceTest {
         assertTrue(prices.value(item("NOTHING", Map.of(), Optional.empty(), Map.of(), 1)).isEmpty());
 
         prices.tick(true); // not due again for five minutes
-        assertEquals(3, asked.size());
+        assertEquals(4, asked.size());
         assertTrue(folder.resolve("bazaar.json").toFile().exists());
     }
 }
