@@ -21,9 +21,10 @@ button { border: 0; background: none; padding: 0; cursor: pointer; text-align: l
 b { font-weight: 600; color: var(--ink); }
 .muted { color: var(--muted); }
 
-/* Backdrop: a blurred pixel island at dusk, dimmed, with two soft lights. */
-.world { position: fixed; inset: -12rem; width: calc(100% + 24rem); height: calc(100% + 24rem); z-index: -3; image-rendering: pixelated; filter: blur(4rem) saturate(.85); }
-.dim { position: fixed; inset: 0; z-index: -2; background: radial-gradient(ellipse at 40% 46%, #0a0b1eb0, #0a0b1e98 55%, #05061ad0); }
+/* Backdrop: the pixel-art hub from the title-screen mocks, panning slowly, softly blurred and dimmed. */
+.world { position: fixed; inset: -8rem; width: calc(100% + 16rem); height: calc(100% + 16rem); z-index: -3; image-rendering: pixelated; filter: blur(2.2rem) saturate(.9); }
+.dim { position: fixed; inset: 0; z-index: -2;
+  background: linear-gradient(#05061a66, transparent 22%, transparent 48%, #05061ab8 78%, #05061ae0), radial-gradient(ellipse 60% 55% at 50% 38%, #0a0b1e40, #0a0b1e8c); }
 .lit { position: fixed; inset: 0; z-index: -1; mix-blend-mode: screen; pointer-events: none;
   background: radial-gradient(ellipse 34% 42% at 30% 30%, #5b8cff2e, transparent), radial-gradient(ellipse 30% 40% at 78% 80%, #a66bff1c, transparent); }
 
@@ -42,25 +43,51 @@ b { font-weight: 600; color: var(--ink); }
 .well { --hi: #070818; --lo: #2b3060; background: #0b0c20; box-shadow: inset 1rem 1rem var(--hi), inset -1rem -1rem var(--lo); border: 0; }
 :focus-visible { outline: 1rem solid #def5ff; outline-offset: 2rem; }
 
-/* The title: the island and the word mark, big and centred. */
-.title { display: flex; align-items: center; justify-content: center; gap: 12rem; margin: 0 0 18rem; font-weight: inherit; }
-.island { height: 64rem; image-rendering: auto; filter: drop-shadow(0 8rem 10rem #05061a99); animation: float 5s ease-in-out infinite; }
-@keyframes float { 50% { translate: 0 -3rem; } }
-.word { display: flex; flex-direction: column; line-height: 1; }
-.w1 { font-size: 30rem; font-weight: 700; color: var(--ink); letter-spacing: .02em; text-shadow: 0 1.5rem 0 rgb(4 5 22 / 62%); }
-.w2 { font-size: 11rem; font-weight: 600; color: var(--accent-text); letter-spacing: .66em; margin-top: 5rem; padding-left: .1em; }
-.tag { align-self: flex-start; padding: 1rem 4rem; font-size: 5rem; color: var(--accent-text); background: #1c1f42; box-shadow: 0 0 0 1rem var(--key); }
+/* Our own title bar: one window, no Windows strip. Drag anywhere on it; buttons on the right. */
+.bar { position: relative; z-index: 2; flex: none; display: flex; align-items: center; height: 16rem; padding-left: 8rem; }
+.bar .tag { pointer-events: none; }
+.win { display: flex; margin-left: auto; height: 100%; }
+.win button { display: grid; place-items: center; width: 22rem; height: 100%; color: var(--soft); transition: background .12s var(--ease); }
+.win button:hover { background: #ffffff14; }
+.win button.x:hover { background: #d8435f; }
+.win .ic { width: 7rem; height: 7rem; opacity: .8; }
+.win button:hover .ic { opacity: 1; }
+
+/* The title: the island and a blocky, extruded word mark that catches a slow light. */
+.title { position: relative; display: flex; align-items: center; justify-content: center; gap: 14rem; font-weight: inherit; }
+.mark { position: relative; display: grid; place-items: center; }
+.island { position: relative; height: 84rem; image-rendering: auto; filter: drop-shadow(0 6rem 0 #05061a66) drop-shadow(0 10rem 14rem #05061aaa); }
+.halo { position: absolute; width: 150rem; height: 150rem; background: radial-gradient(closest-side, #7c74ff55, #5b8cff22 55%, transparent); animation: breathe 6s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .55; scale: .92; } }
+.spark { position: absolute; width: 3rem; height: 3rem; background: #e6e4ff; box-shadow: 3rem 0 #b7b4ff80, -3rem 0 #b7b4ff80, 0 3rem #b7b4ff80, 0 -3rem #b7b4ff80; opacity: 0; animation: twinkle 4.8s ease-in-out infinite; }
+.s1 { left: -6rem; top: 8rem; } .s2 { right: -4rem; top: 2rem; animation-delay: 1.2s; } .s3 { right: -10rem; bottom: 22rem; animation-delay: 2.6s; } .s4 { left: 4rem; bottom: 4rem; animation-delay: 3.7s; }
+@keyframes twinkle { 0%, 100% { opacity: 0; scale: .4; } 12% { opacity: 1; scale: 1; } 30% { opacity: 0; scale: .5; } }
+.word { display: flex; flex-direction: column; align-items: stretch; line-height: 1; }
+.w1 { position: relative; font-size: 40rem; font-weight: 700; color: #f4f2ff; letter-spacing: .03em;
+  text-shadow: 0 1rem 0 #9b94ff, 0 2rem 0 #5a51d6, 0 3rem 0 #3d35a8, 0 4rem 0 #282276, 0 5rem 0 var(--key), 0 10rem 16rem #05061acc; }
+.w1::after { content: attr(data-text); position: absolute; inset: 0; color: transparent; text-shadow: none; pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, #ffffffd0 50%, transparent 60%) -100% 0 / 250% 100% no-repeat; -webkit-background-clip: text; background-clip: text; animation: sweep 7s ease-in-out infinite 1.5s; }
+@keyframes sweep { 0% { background-position: 160% 0; } 40%, 100% { background-position: -60% 0; } }
+.w2 { display: flex; align-items: center; gap: 6rem; margin-top: 9rem; font-size: 12rem; font-weight: 600; letter-spacing: .62em; color: var(--accent-text); text-shadow: 0 1rem 0 #2a2470; }
+.w2 .rule { flex: 1; height: 2rem; background: linear-gradient(90deg, transparent, #7c74ff); box-shadow: 0 1rem 0 #2a2470; }
+.w2 .rule:last-child { margin-left: -.62em; background: linear-gradient(90deg, #7c74ff, transparent); }
+.tag { padding: 1rem 4rem; font-size: 5rem; color: var(--accent-text); background: #1c1f42; box-shadow: 0 0 0 1rem var(--key); }
 
 /* The centre, laid out like the mod's pause menu (layout D): buttons left, the player's card right. */
-main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14rem 16rem 0; overflow: auto; }
-.stage { display: grid; grid-template-columns: 192rem 168rem; gap: 18rem; align-items: start; }
-.menu { display: flex; flex-direction: column; gap: 6rem; }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 12rem; overflow: auto; }
+/* The word mark sits on the window's centre line, over the menu; the island hangs to its left. */
+main > .title { flex: 1; min-height: 110rem; padding-top: 16rem; translate: -49rem 0; }
+/* The menu sits in the middle of the window; the player's card hangs to its right. */
+.stage { display: grid; grid-template-columns: 1fr 172rem 1fr; column-gap: 16rem; align-items: center; padding-bottom: 14rem; }
+.menu { grid-column: 2; display: flex; flex-direction: column; gap: 6rem; }
+.card { grid-column: 3; justify-self: start; width: 136rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; }
 .crumb { display: flex; align-items: center; gap: 5rem; margin-bottom: 4rem; font-size: 7.5rem; white-space: nowrap; }
 .crumb .rule { flex: 1; height: 1rem; background: #ffffff1c; }
 .crumb .ic { width: 3rem; height: 5rem; }
 .ic { display: block; flex: none; width: var(--w, 9rem); height: var(--h, 9rem); background: var(--ic) center / 100% 100% no-repeat; image-rendering: pixelated; }
-.menu .bt { min-height: 25rem; font-size: 8.5rem; }
-.menu .bt.hero { min-height: 28rem; font-size: 9.5rem; font-weight: 600; }
+.menu .bt { min-height: 28rem; font-size: 8.5rem; }
+.menu .bt.hero { min-height: 36rem; font-size: 11rem; font-weight: 600; }
 .bt.hero { --tex: var(--tex2); --hi: #b5b0ff; --lo: #4138ad; --bg: linear-gradient(#8f88ff, #7a72fb 45%, #675ee9); color: #fff; text-shadow: 0 .67rem 0 #2d2686; }
 .bt.hero:hover:not(:disabled) { --hi: #d6d3ff; --lo: #4138ad; --bg: linear-gradient(#a29cff, #8b84ff 45%, #766df6); }
 .bt.hero.stop { --hi: #ffb3c0; --lo: #8a2840; --bg: linear-gradient(#e0607a, #cf4d68 45%, #b83e58); text-shadow: 0 .67rem 0 #6e1d31; }
@@ -97,7 +124,6 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-item
 .row .ic { --ic-c: var(--muted); }
 .link { display: flex; align-items: center; gap: 5rem; align-self: flex-start; color: var(--soft); font-size: 7rem; padding: 1rem 0; }
 .link:hover { color: var(--ink); }
-.link .ic { width: 8rem; height: 7rem; }
 .hint { font-size: 6.5rem; line-height: 9rem; }
 .bt.wide { min-height: 22rem; font-size: 8rem; }
 
@@ -110,7 +136,20 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-item
   box-shadow: 0 0 0 1rem var(--key), inset 1rem 1rem #070818aa, inset -1rem -1rem #2b306088; cursor: pointer; }
 .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 8rem; height: 14rem; background: linear-gradient(#a29cff, #7a72fb);
   box-shadow: 0 0 0 1rem var(--key), inset 1rem 1rem #d6d3ff, inset -1rem -1rem #4138ad; }
-#settings-dialog { width: 190rem; gap: 8rem; }
+#settings-dialog { width: 270rem; gap: 7rem; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14rem; }
+.col { display: flex; flex-direction: column; gap: 8rem; min-width: 0; }
+.group { font-size: 4.5rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: -2rem; }
+.setting > b { font-size: 7rem; }
+.setting.line { flex-direction: row; align-items: center; gap: 6rem; cursor: pointer; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4rem; margin: 1rem 1rem 0; }
+.seg .bt { justify-content: center; min-height: 15rem; padding: 0 3rem; font-size: 6rem; }
+.seg .bt[aria-pressed="true"] { --hi: #b5b0ff; --lo: #4138ad; --bg: linear-gradient(#8f88ff, #7a72fb 45%, #675ee9); color: #fff; text-shadow: 0 .67rem 0 #2d2686; }
+.field { width: auto; margin: 1rem; padding: 5rem 6rem; color: var(--ink); font: 500 6rem/8rem ui-monospace, "Cascadia Mono", Consolas, monospace; outline: none; user-select: text; -webkit-user-select: text; }
+.field.bad { box-shadow: inset 1rem 1rem #070818, inset -1rem -1rem #2b3060, 0 0 0 1rem var(--danger); }
+#jvm-state.bad { color: var(--danger); }
+#settings-dialog .pair .bt { min-height: 20rem; font-size: 7rem; }
+.center { text-align: center; min-height: 8rem; }
 
 /* The mods sheet. */
 .sheet { width: 230rem; max-height: 80vh; padding: 10rem 10rem 8rem; flex-direction: column; gap: 6rem; color: var(--soft); border: 0; }
@@ -141,7 +180,7 @@ h2 { font-size: 8rem; font-weight: 600; color: var(--accent-text); }
 .switch:checked { background: #2b2877; }
 .switch:checked::after { translate: 10rem 0; background: linear-gradient(#a29cff, #7a72fb); box-shadow: inset 1rem 1rem #d6d3ff, inset -1rem -1rem #4138ad; }
 
-footer { display: flex; justify-content: space-between; padding: 3rem 10rem 6rem; color: #5d6294; font-size: 4.5rem; text-shadow: none; }
+footer { flex: none; display: flex; justify-content: space-between; padding: 0 10rem 6rem; color: #5d6294; font-size: 4.5rem; text-shadow: none; }
 
 dialog { color: var(--soft); border: 0; padding: 12rem; width: 170rem; margin: auto; }
 dialog::backdrop { background: #05061ab0; }
@@ -151,5 +190,5 @@ dialog input { width: 100%; margin-top: 8rem; padding: 6rem 7rem; color: var(--i
 menu { display: flex; justify-content: flex-end; gap: 6rem; padding: 0; margin-top: 10rem; }
 menu .bt { min-height: 18rem; }
 
-@media (max-width: 760px) { .stage { grid-template-columns: 192rem; } }
+@media (max-aspect-ratio: 4/3) { .stage { grid-template-columns: 1fr 172rem 136rem 1fr; } .menu { grid-column: 2; } .card { grid-column: 3; } }
 @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }

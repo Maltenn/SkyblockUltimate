@@ -1,7 +1,18 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The launcher window: our own commands, events, and opening links in the system browser.",
-  "windows": ["main"],
-  "permissions": ["core:default", "opener:default"]
+  "description": "The launcher window: our own commands, events, opening links in the system browser, and our own title bar (drag, minimize, maximize, close).",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "opener:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-is-maximized",
+    "core:window:allow-close"
+  ]
 }

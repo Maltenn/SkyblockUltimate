@@ -15,7 +15,10 @@
         "width": 1040,
         "height": 660,
         "minWidth": 820,
-        "minHeight": 540
+        "minHeight": 540,
+        "decorations": false,
+        "shadow": true,
+        "center": true
       }
     ],
     "security": {

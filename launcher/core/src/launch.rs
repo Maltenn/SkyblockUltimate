@@ -212,6 +212,38 @@ pub struct LaunchInput<'a> {
     pub java: &'a Path,
     pub max_memory_mb: u32,
     pub launcher_version: &'a str,
+    /// The player's own JVM arguments (from [`parse_jvm_args`]), placed after `-Xmx` so they win.
+    pub extra_jvm: &'a [String],
+    /// Game window size in pixels; `None` leaves it to Minecraft.
+    pub resolution: Option<(u32, u32)>,
+    /// Start in fullscreen.
+    pub fullscreen: bool,
+}
+
+/// JVM options a player may add. Each must start with `-`; options that would replace the class
+/// path, the main class or the launcher's own memory limit are refused. At most 40, 4 KB in all.
+pub fn parse_jvm_args(text: &str) -> Result<Vec<String>, String> {
+    if text.len() > 4096 {
+        return Err("Too long (4 KB at most).".into());
+    }
+    let args: Vec<String> = text.split_whitespace().map(str::to_string).collect();
+    if args.len() > 40 {
+        return Err("Too many arguments (40 at most).".into());
+    }
+    for a in &args {
+        if !a.starts_with('-') {
+            return Err(format!("\"{a}\" is not a JVM option (they start with -)."));
+        }
+        let lower = a.to_ascii_lowercase();
+        let blocked = ["-cp", "-classpath", "--class-path", "-jar", "--module-path", "-p", "-m", "--module"];
+        if blocked.contains(&lower.as_str()) || lower.starts_with("-djava.class.path") {
+            return Err(format!("{a} can't be changed here."));
+        }
+        if lower.starts_with("-xmx") {
+            return Err("Set memory with the Memory slider.".into());
+        }
+    }
+    Ok(args)
 }
 
 #[derive(Debug, thiserror::Error, PartialEq)]
@@ -289,8 +321,15 @@ pub fn command(input: &LaunchInput) -> Result<Vec<String>, LaunchError> {
 
     let mut cmd = vec![input.java.to_string_lossy().into_owned(), format!("-Xmx{}M", input.max_memory_mb)];
     expand(&v.arguments.jvm, &mut cmd)?;
+    cmd.extend(input.extra_jvm.iter().cloned());
     cmd.push(v.main_class.clone().ok_or_else(|| LaunchError::NoMainClass(v.id.clone()))?);
     expand(&v.arguments.game, &mut cmd)?;
+    if let Some((w, h)) = input.resolution {
+        cmd.extend(["--width".into(), w.to_string(), "--height".into(), h.to_string()]);
+    }
+    if input.fullscreen {
+        cmd.push("--fullscreen".into());
+    }
     Ok(cmd)
 }
 
@@ -402,9 +441,13 @@ mod tests {
             java: Path::new("G:/sbu/java/bin/javaw.exe"),
             max_memory_mb: 4096,
             launcher_version: "0.1.0",
+            extra_jvm: &[],
+            resolution: None,
+            fullscreen: false,
         };
         let cmd = command(&input).unwrap();
         assert_eq!(cmd[1], "-Xmx4096M");
+        assert!(!cmd.iter().any(|a| a == "--width" || a == "--fullscreen"));
         assert!(cmd.iter().any(|a| a == "-Dos.name=Windows 10"), "windows-only JVM argument kept");
         assert!(!cmd.iter().any(|a| a == "-XstartOnFirstThread"), "mac-only JVM argument dropped");
         let cp = &cmd[cmd.iter().position(|a| a == "-cp").unwrap() + 1];
@@ -414,6 +457,44 @@ mod tests {
         assert_eq!(cmd[main + 1..main + 3], ["--username".to_string(), "Player".to_string()]);
         assert!(!cmd.iter().any(|a| a == "--demo"));
         assert!(redact(&cmd, &acc).iter().all(|a| !a.contains("SECRET-TOKEN")));
+    }
+
+    #[test]
+    fn player_options_and_window() {
+        let merged = merge(&child(), &parent());
+        let layout = Layout { game_dir: "/g".into(), shared_dir: "/s".into(), natives_dir: "/n".into() };
+        let c = ctx(Os::Linux);
+        let acc = account();
+        let extra = parse_jvm_args("  -XX:+UseZGC\n -Dfoo=bar ").unwrap();
+        let input = LaunchInput {
+            version: &merged,
+            account: &acc,
+            layout: &layout,
+            ctx: &c,
+            java: Path::new("/j/java"),
+            max_memory_mb: 6144,
+            launcher_version: "0.1.0",
+            extra_jvm: &extra,
+            resolution: Some((1920, 1080)),
+            fullscreen: true,
+        };
+        let cmd = command(&input).unwrap();
+        let main = cmd.iter().position(|a| a == "net.fabricmc.loader.impl.launch.knot.KnotClient").unwrap();
+        let zgc = cmd.iter().position(|a| a == "-XX:+UseZGC").unwrap();
+        assert!(zgc > 1 && zgc < main, "player JVM options go before the main class");
+        assert_eq!(cmd[cmd.len() - 5..], ["--width", "1920", "--height", "1080", "--fullscreen"].map(String::from));
+    }
+
+    #[test]
+    fn jvm_args_are_checked() {
+        assert_eq!(parse_jvm_args("").unwrap(), Vec::<String>::new());
+        assert_eq!(parse_jvm_args("-XX:+UseG1GC -Dx=1").unwrap(), ["-XX:+UseG1GC", "-Dx=1"]);
+        assert!(parse_jvm_args("UseG1GC").is_err());
+        assert!(parse_jvm_args("-cp evil.jar").is_err());
+        assert!(parse_jvm_args("-jar x").is_err());
+        assert!(parse_jvm_args("-Xmx8G").is_err());
+        assert!(parse_jvm_args("-Djava.class.path=x").is_err());
+        assert!(parse_jvm_args(&"-a ".repeat(41)).is_err());
     }
 
     #[test]
