@@ -2,10 +2,8 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
-import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
-import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
@@ -29,48 +27,76 @@ import net.minecraft.util.FormattedCharSequence;
  * anywhere outside SkyBlock, with the setting off (the Lite and Classic looks) or after an error,
  * leaves the game's own row.
  *
- * <p>Round 7 (Marc: "still ugly and flow out of their borders or something is going on above mana,
- * and the text also looks weirdly placed"): a thin MMO gauge, {@link #BAR_H} gp high, with the
- * numbers above it, health from the bar's left edge and mana to its right edge. Everything sits
- * inside the hotbar's column and clears the XP bar by {@link #BAR_LIFT} gp; every edge is on the
- * device pixel grid. The frame is a one-device-pixel near-black outline with its corner pixels left
- * out, around a recessed indigo well; the fill is a deep, slightly desaturated crimson or blue lit
- * from above, with fine grain, a glassy top half and crisp light and dark edge lines (no pattern).
- * A hit flashes the fill a little and leaves a pale ghost trail that holds {@link #HOLD_NANOS}
- * (restarting on every new hit) and then drains; a rise sends a soft shimmer across the fill; under
- * 30 % health the well breathes a muted red on a 1.2 s cycle and the number turns pale red. Health
- * over its maximum (absorption) is a gold band at the end of the same bar; overflow mana is
- * {@code +N} in the accent text colour before the mana numbers. Reduce motion freezes every effect.
- * The numbers are Semibold 8 with a crisp one-device-pixel dark outline. Client thread only.
+ * <p>2026-12-19 (Marc: "here is an example of health and mana bars to use in the mod"): pixel bars
+ * after that screenshot, in our own art. A heart or a mana crystal, then a {@link #BAR_H} gp pill with
+ * a black outline and a fill banded from light to dark, all on whole GUI pixels like the hotbar
+ * under it; the current value sits across the bar's top edge, in the bar's colour with a thick black
+ * outline. Both stay inside the hotbar's column. Health over the maximum (absorption) is a gold part
+ * at the start of the bar, overflow mana a violet one, with {@code +N} after the number.
+ * A hit flashes the fill and leaves a pale trail that holds {@link #HOLD_NANOS} (restarting on every
+ * new hit) and then drains; a rise sends a band of light across the fill; under 30 % health the empty
+ * part and the heart breathe on a 1.2 s cycle. Reduce motion freezes every effect. Client thread only.
  */
 public final class StatBars {
     /** A stat older than this is not drawn, and the vanilla row comes back. */
     static final long FRESH_MS = 3000;
-    /** The bars: as wide as the vanilla rows (ten 8 px icons plus one), so both together span the hotbar. */
+    /** Icon, gap and bar together: as wide as the vanilla rows, so both halves span the hotbar. */
     static final int ROW_W = 81;
-    /** The bar's height in gp: a thin gauge, the numbers ride above it. */
-    static final int BAR_H = 4;
-    /** The bar's bottom above the vanilla rows' bottom, so two gp of air stay above the XP bar. */
+    /** The heart and the crystal, in gp. */
+    static final int ICON = 9;
+    /** The bar starts here, one gp after its icon. */
+    static final int BAR_X = ICON + 1;
+    static final int BAR_W = ROW_W - BAR_X;
+    /** The bar with its outline: five rows of fill between two of outline. */
+    static final int BAR_H = 7;
+    /** The bar's bottom above the vanilla rows' bottom; the icon, one gp taller each way, ends on it. */
     static final int BAR_LIFT = 1;
-    /** Air between the digits' bottom and the bar's top, in gp. */
-    static final float NUMBER_GAP = 1.5f;
+    /** How far the digits reach down into the bar, in gp: they straddle its top edge. */
+    static final float NUMBER_DIP = 2.5f;
     /** Distance from the screen's bottom to the vanilla rows' bottom; the XP bar starts one below. */
     static final int ROWS_BOTTOM = 30;
     /** A hit's trail holds this long before it drains; every new hit restarts the hold. */
     static final long HOLD_NANOS = 400_000_000L;
     private static final long FLASH_NANOS = 110_000_000L;
     private static final long SHIMMER_NANOS = 700_000_000L;
-    /** The numbers: Semibold 8 (round 6, Marc: smaller, but outlined so they read on anything). */
-    private static final TextStyle VALUE = new TextStyle(TextStyle.Weight.SEMIBOLD, 8);
-    /** The outline's eight one-device-pixel steps. */
+    private static final TextStyle VALUE = new TextStyle(TextStyle.Weight.SEMIBOLD, 10);
+    /** The outline's eight directions. */
     private static final float[][] RING = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
-    /**
-     * The fills, top, middle and bottom stops (round 6, Marc: "too bright and cartoony"): deep,
-     * a little desaturated, lit from above; their own colours, not the theme's pastel status tones.
-     */
-    private static final int[] HEALTH_TONE = {0xFFAE3A47, 0xFF86222F, 0xFF551420};
-    private static final int[] MANA_TONE = {0xFF4C78C8, 0xFF2E539E, 0xFF1B3166};
-    private static final int[] GOLD_TONE = {0xFFC9A04E, 0xFFA27A2E, 0xFF6B4C18};
+    private static final int LINE = 0xFF08070C;
+    /** The fills, one colour per pixel row from the top. */
+    private static final int[] HEALTH_ROWS = {0xFFB81424, 0xFFFF4A50, 0xFFE8222F, 0xFFD01A28, 0xFF8A0D1B};
+    private static final int[] MANA_ROWS = {0xFF1594B8, 0xFF5CEBFA, 0xFF22C9E4, 0xFF1AB2D0, 0xFF0E7390};
+    private static final int[] GOLD_ROWS = {0xFFC08A12, 0xFFFFE066, 0xFFF5BE2C, 0xFFDDA21E, 0xFF96690E};
+    private static final int[] OVERFLOW_ROWS = {0xFF6A22C4, 0xFFB873FF, 0xFF9340F0, 0xFF7F30DA, 0xFF521A99};
+    private static final int[] EMPTY_ROWS = {0xFF15141C, 0xFF1E1D28, 0xFF24232F, 0xFF282734, 0xFF2E2D3B};
+    private static final int HEALTH_TEXT = 0xFFFF7D7D;
+    private static final int LOW_TEXT = 0xFFFFD6DC;
+    private static final int MANA_TEXT = 0xFF74EAF8;
+    private static final int GOLD_TEXT = 0xFFFFDC6B;
+    private static final int OVERFLOW_TEXT = 0xFFC99BFF;
+    /** Our own pixel art: K outline, W glint, L light, M middle, D dark. */
+    private static final String[] HEART = {
+        ".KK...KK.",
+        "KLLK.KLMK",
+        "KLWLKLMMK",
+        "KLLLMMMMK",
+        "KLMMMMMDK",
+        ".KMMMMDK.",
+        "..KMMDK..",
+        "...KDK...",
+        "....K....",
+    };
+    private static final String[] CRYSTAL = {
+        "...KKK...",
+        "..KWLMK..",
+        ".KWLLMMK.",
+        "KLLLLMMMK",
+        "KLLLMMMDK",
+        ".KLLMMDK.",
+        "..KLMDK..",
+        "...KDK...",
+        "....K....",
+    };
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
     private static PatternCatalog patterns;
@@ -241,7 +267,7 @@ public final class StatBars {
         }
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
-            draw(painter, VanillaStyle.theme(), HEALTH, health, maxHealth, 0,
+            draw(painter, HEALTH, health, maxHealth, 0,
                     graphics.guiWidth() / 2f - 91, graphics.guiHeight() - ROWS_BOTTOM, motion());
             healthFrames++;
             return true;
@@ -260,7 +286,7 @@ public final class StatBars {
         }
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
-            draw(painter, VanillaStyle.theme(), MANA, mana, maxMana, overflow,
+            draw(painter, MANA, mana, maxMana, overflow,
                     graphics.guiWidth() / 2f + 10, graphics.guiHeight() - ROWS_BOTTOM, motion());
             manaFrames++;
             return true;
@@ -285,7 +311,7 @@ public final class StatBars {
     }
 
     /** One bar from its left edge {@code x}, above the vanilla rows' bottom {@code bottom}: state, frame, fills, effects, numbers. */
-    static void draw(MinecraftPainter painter, Theme theme, Bar bar, long rawValue, long rawMax, long extra,
+    static void draw(MinecraftPainter painter, Bar bar, long rawValue, long rawMax, long extra,
             float x, float bottom, boolean motion) {
         long now = System.nanoTime();
         float dt = bar.lastNanos == 0 ? 1 : Math.min(0.1f, (now - bar.lastNanos) / 1e9f);
@@ -294,10 +320,11 @@ public final class StatBars {
 
         long max = Math.max(1, rawMax);
         long value = Math.max(0, rawValue);
-        long capacity = bar.health ? Math.max(value, max) : max;
-        float level = Math.min(1f, value / (float) capacity);
+        // What is over the maximum: absorption is part of the health read, overflow mana comes apart.
+        long bonus = bar.health ? Math.max(0, value - max) : Math.max(0, extra);
+        long capacity = max + bonus;
+        float level = Math.min(1f, (bar.health ? value : value + bonus) / (float) capacity);
         float ratio = value / (float) max;
-        boolean over = bar.health && value > max;
 
         // A change: a drop holds a trail (health always, mana only for a real spend) and every new
         // hit restarts the hold; a rise shimmers (health always, mana only for a real refill).
@@ -328,62 +355,29 @@ public final class StatBars {
         boolean low = bar.health && ratio < 0.3f;
         float pulse = !low ? 0 : motion ? 0.5f + 0.5f * (float) Math.sin(time * 2 * Math.PI / 1.2) : 0.6f;
 
-        int[] tone = bar.health ? HEALTH_TONE : MANA_TONE;
-        float px = 1f / UiFonts.guiScale();
-        float h = BAR_H;
-        float top = snap(bottom - BAR_LIFT - h);
-        float bx = snap(x);
+        float bx = snap(x + BAR_X);
+        float top = snap(bottom - BAR_LIFT - BAR_H);
+        int[] tone = bar.health ? HEALTH_ROWS : MANA_ROWS;
+        icon(painter, bar.health ? HEART : CRYSTAL, tone, snap(x), top - 1, 0.35f * flash + 0.35f * pulse);
+        outline(painter, bx, top);
 
-        // The frame sits entirely inside the bar's own box: nothing spills past the hotbar's column.
-        painter.shadow(bx, top + px, ROW_W, h, 0, 1.5f, 0, 0x38000000);
-        frame(painter, bx, top, ROW_W, h, px, low, pulse, over);
-
-        float ix = bx + px;
-        float iy = top + px;
-        float iw = ROW_W - 2 * px;
-        float ih = h - 2 * px;
-        painter.pushClip(ix, iy, iw, ih);
+        float inner = BAR_W - 2;
+        rows(painter, bx, top, 0, inner, EMPTY_ROWS, 0xFF8A0D1B, low ? 0.25f + 0.4f * pulse : 0);
+        float shown = snap(inner * bar.shown);
+        float light = 0.45f * flash;
         if (bar.trail > bar.shown + 0.002f) {
-            float tw = snap(iw * bar.trail);
-            int trail = bar.health ? 0xFFC99A93 : 0xFF97AEDB;
-            painter.fillGradient(ix, iy, tw, ih, 0, Colors.withAlpha(trail, 0xC0), Colors.withAlpha(trail, 0xA8), 0.5f,
-                    Colors.withAlpha(Colors.mix(trail, 0xFF000000, 0.35f), 0xA8));
+            rows(painter, bx, top, shown, snap(inner * bar.trail), tone, 0xFFFFF1EC, 0.65f);
         }
-        if (bar.shown > 0.001f) {
-            float fw = Math.max(px * 2, snap(iw * bar.shown));
-            float brighten = 0.28f * flash + 0.10f * pulse;
-            if (over) {
-                float maxLine = snap(iw * (max / (float) capacity));
-                fill(painter, ix, iy, fw, ih, GOLD_TONE, brighten, px);
-                painter.pushClip(ix, iy, maxLine, ih);
-                fill(painter, ix, iy, fw, ih, tone, brighten, px);
-                painter.popClip();
-                painter.fillRect(ix + maxLine - px, iy, px, ih, 0, 0xC0FFE7B0);
-            } else {
-                fill(painter, ix, iy, fw, ih, tone, brighten, px);
-            }
-            // The leading edge: one device pixel of light where the fill ends.
-            if (fw < iw - px) {
-                painter.fillRect(ix + fw - px, iy, px, ih, 0, 0x66FFFFFF);
-            }
-            if (motion) {
-                painter.pushClip(ix, iy, fw, ih);
-                double t = time % 8.0;
-                if (t < 1.4) {
-                    float sx = (float) (t / 1.4) * (fw + 20) - 10;
-                    painter.fillHorizontalGradient(ix + sx - 8, iy, 16, ih, 0, 0x00FFFFFF, 0x18FFFFFF, 0.5f,
-                            0x00FFFFFF);
-                }
-                if (shimmer >= 0) {
-                    float sx = shimmer * (fw + 24) - 12;
-                    int peak = Colors.withAlpha(0xFFFFFF, Math.round(0x50 * bar.shimmerStrength * (1 - shimmer * 0.5f)));
-                    painter.fillHorizontalGradient(ix + sx - 12, iy, 24, ih, 0, 0x00FFFFFF, peak, 0.5f, 0x00FFFFFF);
-                }
-                painter.popClip();
-            }
+        float bonusEnd = Math.min(shown, snap(inner * (bonus / (float) capacity)));
+        rows(painter, bx, top, 0, bonusEnd, bar.health ? GOLD_ROWS : OVERFLOW_ROWS, 0xFFFFFFFF, light);
+        rows(painter, bx, top, bonusEnd, shown, tone, 0xFFFFFFFF, light);
+        if (shimmer >= 0) {
+            float at = snap(shimmer * (shown + 8) - 8);
+            int[] glint = new int[EMPTY_ROWS.length];
+            java.util.Arrays.fill(glint, Colors.withAlpha(0xFFFFFF, Math.round(0x80 * bar.shimmerStrength)));
+            rows(painter, bx, top, Math.max(0, at), Math.min(shown, at + 8), glint, 0, 0);
         }
-        painter.popClip();
-        numbers(painter, theme, bar, value, max, extra, bx, top, low, over);
+        number(painter, bar, value, bonus, bx, top, low);
     }
 
     /** {@code v} on the device pixel grid. */
@@ -392,88 +386,86 @@ public final class StatBars {
         return Math.round(v * scale) / (float) scale;
     }
 
-    /**
-     * The frame inside the box: a one-device-pixel near-black outline with its corner pixels left
-     * out (a crisp chamfer instead of an anti-aliased radius), a recessed indigo well darkest at the
-     * top, and a faint indigo light along the outline's bottom edge.
-     */
-    private static void frame(MinecraftPainter painter, float x, float y, float w, float h, float px, boolean low,
-            float pulse, boolean over) {
-        int line = over ? 0xF03A2A10 : 0xF205060D;
-        painter.fillRect(x + px, y, w - 2 * px, px, 0, line);
-        painter.fillRect(x + px, y + h - px, w - 2 * px, px, 0, line);
-        painter.fillRect(x, y + px, px, h - 2 * px, 0, line);
-        painter.fillRect(x + w - px, y + px, px, h - 2 * px, 0, line);
-        float ix = x + px;
-        float iy = y + px;
-        float iw = w - 2 * px;
-        float ih = h - 2 * px;
-        painter.fillGradient(ix, iy, iw, ih, 0, 0xF0080914, 0xF00D0F20, 0.5f, 0xF0161A33);
-        if (low) {
-            painter.fillRect(ix, iy, iw, ih, 0, Colors.withAlpha(0xFF6A1622, Math.round(0x30 + 0x50 * pulse)));
-        }
-        painter.grain(ix, iy, iw, ih, 0, 0.04f);
-        // The well's lower lip catches a little light.
-        painter.fillRect(ix, iy + ih - px, iw, px, 0, over ? 0x60E2B864 : 0x40525A9C);
-    }
-
-    /**
-     * One fill: the tone's three stops top to bottom (brightened a little for a hit or a pulse),
-     * fine grain, a soft glassy top half, a crisp light line along the top and a dark one along the
-     * bottom. No pattern: the texture is in the grain and the light, not in stripes.
-     */
-    private static void fill(MinecraftPainter painter, float x, float y, float w, float h, int[] tone, float brighten,
-            float px) {
-        int top = tone[0];
-        int mid = tone[1];
-        int bottom = tone[2];
-        if (brighten > 0) {
-            float k = Math.min(0.5f, brighten);
-            top = Colors.mix(top, 0xFFFFFFFF, k);
-            mid = Colors.mix(mid, 0xFFFFFFFF, k);
-            bottom = Colors.mix(bottom, 0xFFFFFFFF, k * 0.6f);
-        }
-        painter.fillGradient(x, y, w, h, 0, top, mid, 0.45f, bottom);
-        painter.grain(x, y, w, h, 0, 0.08f);
-        painter.fillGradient(x, y, w, h * 0.5f, 0, 0x22FFFFFF, 0x0CFFFFFF, 0.6f, 0x00FFFFFF);
-        painter.fillRect(x, y, w, px, 0, 0x55FFFFFF);
-        if (h > 4 * px) {
-            painter.fillRect(x, y + h - px, w, px, 0, 0x55000000);
+    /** The pill's outline: one gp of near-black, stepped at the four corners. */
+    private static void outline(MinecraftPainter painter, float x, float y) {
+        painter.fillRect(x + 2, y, BAR_W - 4, 1, 0, LINE);
+        painter.fillRect(x + 2, y + BAR_H - 1, BAR_W - 4, 1, 0, LINE);
+        for (int side = 0; side < 2; side++) {
+            painter.fillRect(side == 0 ? x : x + BAR_W - 1, y + 2, 1, BAR_H - 4, 0, LINE);
+            float step = side == 0 ? x + 1 : x + BAR_W - 2;
+            painter.fillRect(step, y + 1, 1, 1, 0, LINE);
+            painter.fillRect(step, y + BAR_H - 2, 1, 1, 0, LINE);
         }
     }
 
     /**
-     * The numbers above the bar, MMO style: health from the bar's left edge, mana to its right edge,
-     * so they never run outside the hotbar's column. The value in white, {@code /max} dimmer; overflow
-     * mana is {@code +N} in the accent text colour before the mana numbers. The digits' bottom sits
-     * {@link #NUMBER_GAP} above the bar, placed from the font's measured digit box, not its line box.
-     * Full numbers when they fit, else {@code 12.4k}.
+     * Part of the bar's inside, {@code from} to {@code to} gp from its left end, one colour per
+     * pixel row; the first and last rows stop one gp short so the fill follows the stepped corners.
      */
-    private static void numbers(MinecraftPainter painter, Theme theme, Bar bar, long value, long max, long extra,
-            float x, float top, boolean low, boolean over) {
-        TextStyle style = VALUE;
+    private static void rows(MinecraftPainter painter, float x, float y, float from, float to, int[] colors,
+            int tint, float amount) {
+        for (int row = 0; row < colors.length; row++) {
+            int inset = row == 0 || row == colors.length - 1 ? 1 : 0;
+            float start = Math.max(from, inset);
+            float end = Math.min(to, BAR_W - 2 - inset);
+            if (end > start) {
+                int color = amount > 0 ? Colors.mix(colors[row], tint, Math.min(1, amount)) : colors[row];
+                painter.fillRect(x + 1 + start, y + 1 + row, end - start, 1, 0, color);
+            }
+        }
+    }
+
+    /** One pixel icon in the bar's own colours, equal neighbours drawn as one run. */
+    private static void icon(MinecraftPainter painter, String[] art, int[] tone, float x, float y, float brighten) {
+        for (int row = 0; row < art.length; row++) {
+            String line = art[row];
+            for (int from = 0; from < line.length();) {
+                char c = line.charAt(from);
+                int to = from + 1;
+                while (to < line.length() && line.charAt(to) == c) {
+                    to++;
+                }
+                if (c != '.') {
+                    int color = switch (c) {
+                        case 'K' -> LINE;
+                        case 'W' -> 0xFFFFFFFF;
+                        case 'L' -> tone[1];
+                        case 'M' -> tone[2];
+                        default -> tone[4];
+                    };
+                    if (c != 'K' && brighten > 0) {
+                        color = Colors.mix(color, 0xFFFFFFFF, Math.min(0.6f, brighten));
+                    }
+                    painter.fillRect(x + from, y + row, to - from, 1, 0, color);
+                }
+                from = to;
+            }
+        }
+    }
+
+    /**
+     * The current value centred across the bar's top edge, in the bar's colour; overflow mana as
+     * {@code +N} in violet after it. The bar itself shows how much of the maximum is left. Placed
+     * from the font's measured digit box, not its line box. Full numbers when they fit, else {@code 12.4k}.
+     */
+    private static void number(MinecraftPainter painter, Bar bar, long value, long bonus, float x, float top,
+            boolean low) {
         String v = String.format(Locale.ROOT, "%,d", value);
-        String m = "/" + String.format(Locale.ROOT, "%,d", max);
-        String plus = !bar.health && extra > 0 ? "+" + compact(extra) : "";
-        float gapPlus = plus.isEmpty() ? 0 : 3;
-        float plusWidth = plus.isEmpty() ? 0 : MEASURE.width(plus, style) + gapPlus;
-        if (MEASURE.width(v + m, style) + plusWidth > ROW_W - 2) {
+        String plus = !bar.health && bonus > 0 ? "+" + compact(bonus) : "";
+        float gap = plus.isEmpty() ? 0 : 4;
+        float plusWidth = plus.isEmpty() ? 0 : MEASURE.width(plus, VALUE);
+        if (MEASURE.width(v, VALUE) + gap + plusWidth > BAR_W - 4) {
             v = compact(value);
-            m = "/" + compact(max);
         }
-        // Measured together, so "/max" sits right after the value with no rounding gap.
-        float total = MEASURE.width(v + m, style);
-        float mw = MEASURE.width(m, style);
-        boolean smooth = UiFonts.smooth();
-        float digitBottom = top - NUMBER_GAP;
-        float ty = snap(digitBottom - (smooth ? DIGIT_TOP + DIGIT_H : GAME_DIGIT_H) * style.size());
-        float tx = bar.health ? snap(x + 1) : snap(x + ROW_W - 1 - total);
-        int color = over ? 0xFFFFE9BF : low ? 0xFFFFD6DC : 0xFFF6F7FC;
-        strong(painter, v, tx, ty, style, color);
-        strong(painter, m, tx + total - mw, ty, style, Colors.mix(color, 0xFF8E93B8, 0.45f));
+        float width = MEASURE.width(v, VALUE);
+        float ty = snap(top + NUMBER_DIP
+                - (UiFonts.smooth() ? DIGIT_TOP + DIGIT_H : GAME_DIGIT_H) * VALUE.size());
+        float tx = snap(x + (BAR_W - width - gap - plusWidth) / 2);
+        int color = !bar.health ? MANA_TEXT : bonus > 0 ? GOLD_TEXT : low ? LOW_TEXT : HEALTH_TEXT;
         if (!plus.isEmpty()) {
-            strong(painter, plus, snap(tx - plusWidth), ty, style, theme.color(ThemeTokens.ACCENT_TEXT));
+            strong(painter, plus, snap(tx + width + gap), ty, VALUE, OVERFLOW_TEXT);
         }
+        strong(painter, v, tx, ty, VALUE, color);
     }
 
     /**
@@ -485,21 +477,21 @@ public final class StatBars {
     /** The game font's digits: 7 of its 9 pixels, from the line's top. */
     private static final float GAME_DIGIT_H = 7f / 9f;
     /**
-     * Text with a crisp one-device-pixel dark outline and a soft drop shadow under it: readable
-     * over the fill, the trail, the empty track and whatever the world shows behind the bar.
+     * Text with a solid black outline about one gp thick, built from rings one device pixel apart,
+     * so it reads over the fill, the empty part and whatever the world shows behind it.
      */
     private static void strong(MinecraftPainter painter, String text, float x, float y, TextStyle style, int color) {
         if (!UiFonts.smooth()) {
             painter.text(text, x, y, style, color, TextShadow.OUTLINE);
             return;
         }
-        float px = 1f / UiFonts.guiScale();
-        int alpha = color >>> 24;
-        painter.text(text, x, y + 2 * px, style, Colors.withAlpha(0xFF000000, Math.round(alpha * 0.45f)),
-                TextShadow.NONE);
-        int dark = Colors.withAlpha(0xFF04050B, Math.round(alpha * 0.9f));
-        for (float[] step : RING) {
-            painter.text(text, x + step[0] * px, y + step[1] * px, style, dark, TextShadow.NONE);
+        int scale = UiFonts.guiScale();
+        int thick = Math.max(1, Math.round(scale * 0.75f));
+        for (int ring = 1; ring <= thick; ring++) {
+            for (float[] step : RING) {
+                painter.text(text, x + step[0] * ring / scale, y + step[1] * ring / scale, style, LINE,
+                        TextShadow.NONE);
+            }
         }
         painter.text(text, x, y, style, color, TextShadow.NONE);
     }
