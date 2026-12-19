@@ -173,7 +173,8 @@ Cloud sessions cannot reach Mojang's, Fabric's or Modrinth's servers.
       workflow, or `cargo run -p skyblock-ultimate-launcher` in `launcher/`); it should find
       `%APPDATA%\.minecraft` and `%APPDATA%\PrismLauncher`.
 - [ ] Make a dev manifest from the built mod jar, Fabric API and the Hypixel Mod API jar
-      (`manifest_tool dev`), start a debug build with `SBU_DEV_MANIFEST`, install into Prism, and
+      and start a debug build with it: `powershell -ExecutionPolicy Bypass -File launcher\dev-run.ps1`
+      (does `manifest_tool dev` and `SBU_DEV_MANIFEST` for you). Install into Prism, and
       start the instance there: the mod should load (`/sbu status`).
 - [ ] Same into the official launcher: the "Skyblock Ultimate" profile appears and starts with
       Fabric (this fetches the Fabric profile from `meta.fabricmc.net`).
