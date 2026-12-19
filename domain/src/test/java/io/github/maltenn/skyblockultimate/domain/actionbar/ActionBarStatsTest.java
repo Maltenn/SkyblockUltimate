@@ -46,7 +46,7 @@ class ActionBarStatsTest {
 
     @Test
     void nothingToReadIsNone() {
-        assertSame(ActionBarState.Stats.NONE, ActionBarState.stats(catalog, "Skyblock Ultimate game test"));
+        assertSame(ActionBarState.Stats.NONE, ActionBarState.stats(catalog, "§aKeep it up!"));
         assertSame(ActionBarState.Stats.NONE, ActionBarState.stats(catalog, "   "));
         assertSame(ActionBarState.Stats.NONE, ActionBarState.stats(catalog, "1450/1450     612 Defense"));
     }

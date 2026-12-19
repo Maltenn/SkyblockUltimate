@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
+import io.github.maltenn.skyblockultimate.platform.ui.FrostedGlass;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
@@ -32,8 +34,8 @@ import net.minecraft.world.scores.Scoreboard;
  * is on the HUD.
  *
  * <p>Round 6 (Marc: "looks really ugly; try a bunch of different styles; maybe more transparent or
- * smaller"): one reading of the lines (location, time and date for the header; purse, Bits and the
- * objective as symbol rows; other {@code Label: value} rows; the rest as restyled text), drawn in
+ * smaller"): one reading of the lines (location, time and date for the header; {@code Label: value}
+ * rows, purse and Bits first; the objective under its word; the rest as restyled text), drawn in
  * one of the {@link Style}s, chosen by {@code appearance.game_ui.scoreboard_style}. Its default
  * follows the look: <b>Overhaul</b> draws {@link Style#GLASS} (round 7, Marc's pick), while
  * <b>Lite</b> and <b>Classic</b> leave the game's own scoreboard alone (round 7, Marc: "the right
@@ -48,46 +50,58 @@ public final class SidebarStyle {
     private static final Pattern DATE_LINE = Pattern.compile("^\\s*(\\d{1,2}/\\d{1,2}/\\d{2,4})\\s+\\S+\\s*$");
     private static final Pattern SKYBLOCK_DATE = Pattern.compile(
             "^(?:Early |Late )?(?:Spring|Summer|Autumn|Winter) \\d{1,2}(?:st|nd|rd|th)$");
-    private static final Pattern SKYBLOCK_TIME = Pattern.compile("^\\d{1,2}:\\d{2} ?(?:am|pm)(?: \\S)?$");
+    private static final Pattern SKYBLOCK_TIME = Pattern.compile("^(\\d{1,2}:\\d{2} ?(?:am|pm))(?: ?(\\S))?$");
+    /**
+     * The location line: Hypixel's location icon, then the place. The icon has been a private-use
+     * glyph of its resource pack since late 2026 (docs/game-state.md), before that a text symbol.
+     */
+    private static final Pattern LOCATION = Pattern.compile("^[⏣ф\\uE000-\\uF8FF] *(\\S.*)$");
     private static final io.github.maltenn.skyblockultimate.api.Id CLOCK =
             io.github.maltenn.skyblockultimate.api.Id.of("everyday.event_timers");
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
-    /** Symbols (round 5): the coin, Bits' diamond (the Booster Cookie menu's), the objective, the location. */
-    static final String PURSE_ICON = "gold_ingot";
-    static final String BITS_ICON = "diamond";
-    static final String OBJECTIVE_ICON = "target";
-    static final String LOCATION_ICON = "filled_map";
-    private static final float ICON = 9;
-    private static final float ICON_GAP = 4;
-    /** The game's gold and aqua, through the server colour table. */
-    private static final int GOLD = 0xFFAA00;
-    private static final int AQUA = 0x55FFFF;
+    private static Board last;
 
     private SidebarStyle() {
     }
 
+    /** What the card last said, for the game test: the header's parts, then each row. */
+    public static String report() {
+        if (last == null) {
+            return "";
+        }
+        List<String> parts = new ArrayList<>();
+        java.util.stream.Stream.of(last.location(), last.time(), last.date()).filter(java.util.Objects::nonNull)
+                .forEach(parts::add);
+        if (last.under() != null) {
+            parts.add(1, StyledText.plain(last.under()));
+        }
+        for (Row row : last.rows()) {
+            parts.add(row.text() != null ? StyledText.plain(row.text())
+                    : row.value() == null ? row.label() : row.label() + ": " + row.value());
+        }
+        return String.join(" | ", parts);
+    }
+
     /**
-     * One line of the card: a symbol and a value ({@code icon} set), a label and a value
-     * ({@code label} set), or the line's own text ({@code text} set, with a score for a scoreboard
-     * that is not Hypixel's).
+     * One line of the card: a word and its value ({@code label} set; without a value it heads the
+     * lines under it, as {@code Objective} does), or the line's own text ({@code text} set, with a
+     * score for a scoreboard that is not Hypixel's). {@code gap}: the server left a blank line
+     * before it, so a little air goes there.
      */
-    private record Row(String icon, String label, String value, int valueRgb, FormattedCharSequence text, String score) {
-        static Row symbol(String icon, String value, int rgb) {
-            return new Row(icon, null, value, rgb, null, null);
+    private record Row(String label, String value, int valueRgb, FormattedCharSequence text, String score, boolean gap) {
+        static Row labelled(String label, String value, int rgb, boolean gap) {
+            return new Row(label, value, rgb, null, null, gap);
         }
 
-        static Row labelled(String label, String value) {
-            return new Row(null, label, value, -1, null, null);
-        }
-
-        static Row text(FormattedCharSequence text, String score) {
-            return new Row(null, null, null, -1, text, score);
+        static Row text(FormattedCharSequence text, String score, boolean gap) {
+            return new Row(null, null, -1, text, score, gap);
         }
     }
 
     /** What the scoreboard says, read once per frame. */
-    private record Board(String location, String date, String time, List<Row> rows, String title) {
+    private record Board(String location, FormattedCharSequence under, String date, String time, int timeRgb,
+            List<Row> rows, String title) {
     }
 
     /** Whether our SkyBlock clock card is on the HUD now (then the sidebar's date and time lines are left out). */
@@ -109,7 +123,8 @@ public final class SidebarStyle {
             Theme theme = VanillaStyle.theme();
             boolean lite = VanillaStyle.lite();
             Style style = style(lite);
-            draw(graphics, read(objective, theme, style), theme, lite, style);
+            last = read(objective, theme, style);
+            draw(graphics, last, theme, lite, style);
             VanillaStyle.drawn(VanillaStyle.Area.SCOREBOARD);
             return true;
         } catch (RuntimeException | LinkageError e) {
@@ -119,8 +134,8 @@ public final class SidebarStyle {
     }
 
     /**
-     * Reads the lines. Purse, Bits and the objective become symbol rows; the flat Lite card draws
-     * them as words. The Pixel style keeps the lines in the game font.
+     * Reads the lines. Every number keeps the server's word for it (round 8, Marc: "it should say
+     * Bits and Purse instead of Gold and Diamond then Objective for your goal").
      */
     private static Board read(Objective objective, Theme theme, Style style) {
         Scoreboard scoreboard = objective.getScoreboard();
@@ -144,14 +159,20 @@ public final class SidebarStyle {
                 objective.numberFormatOrDefault(net.minecraft.network.chat.numbers.StyledFormat.SIDEBAR_DEFAULT);
         boolean lineNumbers = entries.stream().allMatch(entry -> entry.value() >= 0 && entry.value() <= 15)
                 && entries.stream().map(PlayerScoreEntry::value).distinct().count() == entries.size();
-        boolean objectiveNext = false;
+        FormattedCharSequence under = null;
+        int timeRgb = -1;
+        boolean afterLocation = false;
+        boolean gap = false;
+        int money = 0;
         for (PlayerScoreEntry entry : entries) {
             PlayerTeam team = scoreboard.getPlayersTeam(entry.owner());
             FormattedCharSequence text = PlayerTeam.formatNameForTeam(team, entry.ownerName()).getVisualOrderText();
             String plain = StyledText.plain(text);
             String stripped = plain.strip();
             if (stripped.isEmpty()) {
-                continue; // blank spacer lines
+                gap = !rows.isEmpty(); // blank spacer lines: a little air, not a whole line
+                afterLocation = false;
+                continue;
             }
             if (!server && stripped.toLowerCase(Locale.ROOT).contains("hypixel.net")) {
                 continue;
@@ -170,48 +191,50 @@ public final class SidebarStyle {
             }
             if (isTime) {
                 time = stripped;
+                timeRgb = color(text, plain.stripTrailing().length() - 1); // the sun's or the moon's
                 continue;
             }
-            if (stripped.startsWith("⏣") || stripped.startsWith("ф")) {
-                String place = stripped.substring(1).strip();
-                if (location == null) {
-                    location = place;
-                } else {
-                    rows.add(Row.labelled("Location", place));
-                }
+            Matcher place = LOCATION.matcher(stripped);
+            if (location == null && place.matches()) {
+                location = place.group(1).strip();
+                afterLocation = true;
                 continue;
             }
-            if (stripped.equalsIgnoreCase("Objective")) {
-                objectiveNext = true; // the next line says what it is
-                continue;
-            }
-            if (objectiveNext) {
-                objectiveNext = false;
-                // The objective keeps the server's colours, after its symbol in Overhaul.
-                rows.add(new Row(OBJECTIVE_ICON, null, null, -1,
-                        StyledText.restyle(StyledText.stripLeading(text), look), null));
+            if (SidebarPatterns.OBJECTIVE.compiled().matcher(stripped).matches() || stripped.equals("Slayer Quest")) {
+                // A heading: the word (and Hypixel's direction arrow at its right), the goal under it.
+                int arrow = stripped.startsWith("Slayer") ? -1 : stripped.indexOf(' ');
+                rows.add(Row.labelled(arrow < 0 ? stripped : stripped.substring(0, arrow),
+                        arrow < 0 ? null : stripped.substring(arrow + 1), color(text, plain.indexOf(stripped) + arrow + 1),
+                        gap));
+                gap = false;
                 continue;
             }
             Matcher labelled = LABELLED.matcher(plain);
             if (labelled.matches()) {
                 String label = labelled.group(1).strip();
-                String value = labelled.group(2).strip();
-                if (label.equals("Purse") || label.equals("Piggy")) {
-                    int gold = VanillaStyle.color(GOLD, ServerColors.Where.HUD);
-                    rows.addFirst(Row.symbol(PURSE_ICON, value, gold));
-                } else if (label.equals("Bits")) {
-                    int aqua = VanillaStyle.color(AQUA, ServerColors.Where.HUD);
-                    boolean afterPurse = !rows.isEmpty() && PURSE_ICON.equals(rows.getFirst().icon());
-                    rows.add(afterPurse ? 1 : 0, Row.symbol(BITS_ICON, value, aqua));
+                int rgb = color(text, labelled.start(2));
+                // Purse, then Bits, lead the rows wherever the server puts them.
+                boolean purse = label.equals("Purse") || label.equals("Piggy");
+                if (purse || label.equals("Bits")) {
+                    rows.add(purse ? 0 : money, Row.labelled(label, labelled.group(2).strip(), rgb, false));
+                    money++;
                 } else {
-                    rows.add(Row.labelled(label, value));
+                    rows.add(Row.labelled(label, labelled.group(2).strip(), rgb, gap));
+                    gap = false;
                 }
+                continue;
+            }
+            if (afterLocation) {
+                // The garden's plot, straight under the location: part of where you are.
+                under = line(text, look, theme, style);
+                afterLocation = false;
                 continue;
             }
             String score = lineNumbers ? null : entry.formatValue(entry.numberFormatOverride() == null ? format
                     : entry.numberFormatOverride()).getString().strip();
-            rows.add(Row.text(StyledText.restyle(StyledText.stripLeading(text), look),
-                    score == null || score.isEmpty() ? null : score));
+            rows.add(Row.text(line(text, look, theme, style),
+                    score == null || score.isEmpty() ? null : score, gap));
+            gap = false;
         }
         String title = null;
         if (VanillaStyle.setting(VanillaStyle.SCOREBOARD_TITLE)) {
@@ -220,7 +243,26 @@ public final class SidebarStyle {
                 title = raw.substring(0, 1).toUpperCase(Locale.ROOT) + raw.substring(1).toLowerCase(Locale.ROOT);
             }
         }
-        return new Board(location, date, time, rows, title);
+        return new Board(location, under, date, time, timeRgb, rows, title);
+    }
+
+    /** A line in its own colours; on glass the theme's bluish whites and greys turn neutral. */
+    private static FormattedCharSequence line(FormattedCharSequence text, StyledText.Look look, Theme theme, Style style) {
+        FormattedCharSequence line = StyledText.restyle(StyledText.stripLeading(text), look);
+        if (style != Style.GLASS) {
+            return line;
+        }
+        int bright = theme.color(ThemeTokens.TEXT) & 0xFFFFFF;
+        int quiet = theme.color(ThemeTokens.TEXT_SECONDARY) & 0xFFFFFF;
+        int muted = theme.color(ThemeTokens.TEXT_MUTED) & 0xFFFFFF;
+        return recolored(line, c -> c == bright ? GLASS_TEXT : c == quiet || c == muted ? GLASS_QUIET : c);
+    }
+
+    /** The server's colour of the character at {@code index}, or -1 where it is white or has none. */
+    private static int color(FormattedCharSequence text, int index) {
+        net.minecraft.network.chat.TextColor color =
+                StyledText.firstStyle(StyledText.slice(text, Math.max(0, index), Integer.MAX_VALUE)).getColor();
+        return color == null || color.getValue() == 0xFFFFFF ? -1 : VanillaStyle.color(color.getValue(), ServerColors.Where.HUD);
     }
 
     /**
@@ -233,8 +275,9 @@ public final class SidebarStyle {
         /** No card: the text with a soft shadow on a faint gradient that fades in from the screen edge. */
         FADE,
         /**
-         * Overhaul's own (round 7): tinted glass with a lit rim and a faint accent glow, the time
-         * stacked over the date beside the location, and outlined, top-lit text.
+         * Overhaul's own (round 8): neutral frosted glass over the blurred world, square, with a
+         * bright rim and a stepped diagonal reflection; the time stacked over the date beside the
+         * location, and outlined, top-lit text.
          */
         GLASS,
         /** Round 6's lighter glass card at four fifths of the size. */
@@ -269,14 +312,6 @@ public final class SidebarStyle {
 
         float scale() {
             return this == COMPACT ? 0.8f : 1f;
-        }
-
-        float icon() {
-            return switch (this) {
-                case MINIMAL -> 7;
-                case PIXEL -> 8;
-                default -> ICON;
-            };
         }
 
         TextShadow shadow() {
@@ -328,7 +363,7 @@ public final class SidebarStyle {
                     TextShadow.NONE);
             painter.text(text, x + px, y + 3 * px, textStyle, Colors.withAlpha(0xFF000000, Math.round(alpha * 0.28f)),
                     TextShadow.NONE);
-            int dark = Colors.withAlpha(0xFF000000 | OUTLINE_RGB, Math.round(alpha * 0.9f));
+            int dark = Colors.withAlpha(0xFF000000 | GLASS_INK, Math.round(alpha * 0.75f));
             for (float[] step : RING) {
                 painter.text(text, x + step[0] * px, y + step[1] * px, textStyle, dark, TextShadow.NONE);
             }
@@ -347,9 +382,9 @@ public final class SidebarStyle {
             float px = 1f / UiFonts.guiScale();
             shifted(recolored(text, c -> 0x000000), x, y + 2 * px, 0x80000000);
             shifted(recolored(text, c -> 0x000000), x + px, y + 3 * px, 0x48000000);
-            FormattedCharSequence dark = recolored(text, c -> OUTLINE_RGB);
+            FormattedCharSequence dark = recolored(text, c -> GLASS_INK);
             for (float[] step : RING) {
-                shifted(dark, x + step[0] * px, y + step[1] * px, 0xE6000000 | OUTLINE_RGB);
+                shifted(dark, x + step[0] * px, y + step[1] * px, 0xBF000000 | GLASS_INK);
             }
             graphics.text(font, text, x, y, -1, false);
             float w = font.width(text);
@@ -404,6 +439,11 @@ public final class SidebarStyle {
         }
     }
 
+    /** Glass's own colours: no hue, so the world behind gives it its colour (round 8). */
+    private static final int GLASS_TEXT = 0xFFFFFFFF;
+    private static final int GLASS_QUIET = 0xFFD2D6DA;
+    private static final int GLASS_INK = 0x0C0E10;
+
     /** The outline under MINIMAL's text: the modern theme's darkest indigo, not black. */
     private static final int OUTLINE_RGB = 0x07061A;
     /** Glass's outline: eight one-device-pixel steps around the glyphs. */
@@ -422,11 +462,16 @@ public final class SidebarStyle {
     }
 
     /**
-     * Lays out the header (the location after a map symbol, the time, the SkyBlock date) and the
+     * Lays out the header (the location, the time, the SkyBlock date) and the
      * rows, then draws them in the chosen style.
      */
     private static void draw(GuiGraphicsExtractor graphics, Board board, Theme theme, boolean lite, Style style) {
+        boolean stacked = style == Style.GLASS && board.time() != null && board.date() != null;
         List<Row> rows = board.rows();
+        if (board.under() != null && !stacked) {
+            rows = new ArrayList<>(rows);
+            rows.addFirst(Row.text(board.under(), null, false));
+        }
         String heading = board.location() != null ? board.location() : board.title();
         if (rows.isEmpty() && heading == null) {
             return;
@@ -435,9 +480,6 @@ public final class SidebarStyle {
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         Pen pen = new Pen(graphics, painter, font, style);
         boolean right = style.rightAligned();
-        boolean symbols = style != Style.CARD || !lite;
-        float icon = style.icon();
-        float iconGap = style == Style.MINIMAL ? 3 : ICON_GAP;
         float padX = switch (style) {
             case MINIMAL -> 0;
             case STRIP -> 6;
@@ -461,12 +503,10 @@ public final class SidebarStyle {
         float lineHeight = 9;
         boolean rule = style == Style.CARD || style == Style.GLASS || style == Style.COMPACT || style == Style.PIXEL;
         float headerGap = rule ? 5 : 3; // above and below the hairline, or the space after the header
-        boolean headerIcon = board.location() != null && symbols;
 
         // The header: one line (location and time) and the date under it; right-aligned styles put
         // the time and the date together on the second line. Glass (round 7, Marc: "stack the time
         // with the date to be compact") stacks the time over the date at the right of the location.
-        boolean stacked = style == Style.GLASS && board.time() != null && board.date() != null;
         String sub = null;
         String headTime = board.time();
         if (stacked) {
@@ -483,7 +523,11 @@ public final class SidebarStyle {
         int headerLines = 0;
         if (heading != null) {
             headerLines = sub == null && !stacked ? 1 : 2;
-            headerWidth = (headerIcon ? icon + iconGap : 0) + pen.width(heading, TextStyle.MEDIUM)
+            float where = pen.width(heading, TextStyle.MEDIUM);
+            if (stacked && board.under() != null) {
+                where = Math.max(where, pen.width(board.under()));
+            }
+            headerWidth = where
                     + (headTime == null ? 0 : labelGap + pen.width(headTime, TextStyle.BODY))
                     + (stacked ? labelGap + 4 + stackWidth : 0);
             if (sub != null) {
@@ -492,14 +536,15 @@ public final class SidebarStyle {
         }
         float content = headerWidth;
         for (Row row : rows) {
-            content = Math.max(content, rowWidth(pen, row, symbols, icon, iconGap, labelGap));
+            content = Math.max(content, rowWidth(pen, row, labelGap));
         }
         content = Math.max(content, style == Style.CARD ? 84 : 0);
         float headerHeight = headerLines == 0 ? 0
                 : stacked ? lineHeight + STACK_GAP + 8 + (rows.isEmpty() ? 0 : 2 * headerGap + 1)
                 : headerLines * lineHeight + (headerLines - 1) * rowGap
                         + (rows.isEmpty() ? 0 : rule ? 2 * headerGap + 1 : headerGap + rowGap);
-        float bodyHeight = rows.isEmpty() ? 0 : rows.size() * lineHeight + (rows.size() - 1) * rowGap;
+        float bodyHeight = rows.isEmpty() ? 0 : rows.size() * lineHeight + (rows.size() - 1) * rowGap
+                + SECTION_GAP * rows.stream().skip(1).filter(Row::gap).count();
         float width = (float) Math.ceil(content + 2 * padX);
         float height = (float) Math.ceil(2 * padY + headerHeight + bodyHeight);
         float scale = style.scale();
@@ -514,27 +559,35 @@ public final class SidebarStyle {
 
         try {
             painter.pushTransform(x, y, scale);
-            surface(painter, theme, lite, style, width, height, heading != null && !rows.isEmpty(),
+            surface(graphics, painter, theme, lite, style, width, height, heading != null && !rows.isEmpty(),
                     padY + headerHeight - headerGap - 1);
             float cy = padY;
             float left = padX;
             float rightEdge = width - padX;
             if (heading != null) {
-                float hw = (headerIcon ? icon + iconGap : 0) + pen.width(heading, TextStyle.MEDIUM);
+                float hw = pen.width(heading, TextStyle.MEDIUM);
                 float hx = right ? rightEdge - hw : left;
                 // Stacked, the location sits centred on the two lines of time and date.
-                float hy = stacked ? cy + (lineHeight + STACK_GAP + 8 - lineHeight) / 2f : cy;
+                // With a second line of its own (the garden's plot) the two pair up line by line.
+                float hy = stacked && board.under() == null ? cy + (lineHeight + STACK_GAP + 8 - lineHeight) / 2f : cy;
                 hy = Math.round(hy);
-                if (headerIcon) {
-                    painter.item(LOCATION_ICON, hx, hy + (9 - icon) / 2, icon);
-                    hx += icon + iconGap;
-                }
-                int headColor = style == Style.PIXEL ? 0xFFFFFFFF : theme.color(ThemeTokens.ACCENT_TEXT);
+                int headColor = style == Style.PIXEL || style == Style.GLASS ? GLASS_TEXT
+                        : theme.color(ThemeTokens.ACCENT_TEXT);
                 pen.text(heading, hx, hy, TextStyle.MEDIUM, headColor);
                 int quiet = quiet(theme, style);
                 if (stacked) {
+                    if (board.under() != null) {
+                        pen.text(board.under(), left, cy + lineHeight + STACK_GAP);
+                    }
                     float tw = pen.width(board.time(), TextStyle.MEDIUM);
-                    pen.text(board.time(), rightEdge - tw, cy, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT));
+                    Matcher clock = SKYBLOCK_TIME.matcher(board.time());
+                    String symbol = clock.matches() ? clock.group(2) : null;
+                    pen.text(symbol == null ? board.time() : clock.group(1), rightEdge - tw, cy, TextStyle.MEDIUM,
+                            GLASS_TEXT);
+                    if (symbol != null) {
+                        pen.text(symbol, rightEdge - pen.width(symbol, TextStyle.MEDIUM), cy, TextStyle.MEDIUM,
+                                board.timeRgb() < 0 ? GLASS_TEXT : 0xFF000000 | board.timeRgb());
+                    }
                     float dw = pen.width(board.date(), TextStyle.CAPTION);
                     pen.text(board.date(), rightEdge - dw, cy + lineHeight + STACK_GAP, TextStyle.CAPTION, quiet);
                     cy += STACK_GAP + 8; // the date line under the time: 8 high, after a 1 px gap
@@ -555,13 +608,10 @@ public final class SidebarStyle {
                         if (style == Style.PIXEL) {
                             painter.fillRect(left, cy, width - 2 * padX, 1, 0, PIXEL_FRAME_BOTTOM);
                         } else if (style == Style.GLASS) {
-                            // A lit hairline that fades out at both ends, over a dark one: an etched line.
+                            // A dark line over a lit one: a groove cut into the glass.
                             float span = width - 2 * padX;
-                            painter.fillHorizontalGradient(left, cy, span, 1, 0, 0x60000000 | OUTLINE_RGB,
-                                    0xA0000000 | OUTLINE_RGB, 0.5f, 0x00000000 | OUTLINE_RGB);
-                            int lit = theme.color(ThemeTokens.ACCENT_TEXT) & 0x00FFFFFF;
-                            painter.fillHorizontalGradient(left, cy + 1, span, 1, 0, 0x60000000 | lit, 0x38000000 | lit,
-                                    0.45f, 0x00000000 | lit);
+                            painter.fillRect(left, cy, span, 1, 0, 0x70000000 | GLASS_INK);
+                            painter.fillRect(left, cy + 1, span, 1, 0, 0x30FFFFFF);
                         } else {
                             Surfaces.line(painter, theme, style == Style.CARD ? 0 : left, cy,
                                     style == Style.CARD ? width : width - 2 * padX, 0, hairline(theme, style));
@@ -572,8 +622,11 @@ public final class SidebarStyle {
                     }
                 }
             }
+            boolean first = true;
             for (Row row : rows) {
-                drawRow(pen, theme, row, symbols, icon, iconGap, left, rightEdge, cy, right);
+                cy += row.gap() && !first ? SECTION_GAP : 0;
+                first = false;
+                drawRow(pen, theme, row, left, rightEdge, cy, right);
                 cy += lineHeight + rowGap;
             }
         } finally {
@@ -590,6 +643,7 @@ public final class SidebarStyle {
         return switch (style) {
             case CARD -> theme.color(ThemeTokens.HUD_LABEL);
             case PIXEL -> 0xFFA8A8C8;
+            case GLASS -> GLASS_QUIET;
             default -> theme.color(ThemeTokens.TEXT_SECONDARY);
         };
     }
@@ -606,8 +660,8 @@ public final class SidebarStyle {
     private static final int PIXEL_FILL = 0xB0100A24;
 
     /** Draws the surface behind the scoreboard in the style's recipe, at the local origin. */
-    private static void surface(MinecraftPainter painter, Theme theme, boolean lite, Style style, float width,
-            float height, boolean header, float headerBand) {
+    private static void surface(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme, boolean lite,
+            Style style, float width, float height, boolean header, float headerBand) {
         float radius = theme.number(ThemeTokens.RADIUS_HUD, 4);
         switch (style) {
             case CARD -> {
@@ -628,7 +682,7 @@ public final class SidebarStyle {
                     }
                 }
             }
-            case GLASS -> glass(painter, theme, width, height, radius);
+            case GLASS -> glass(graphics, painter, width, height);
             case COMPACT -> {
                 int base = theme.color(ThemeTokens.HUD_BACKGROUND) & 0x00FFFFFF;
                 int alpha = 0x90;
@@ -674,6 +728,9 @@ public final class SidebarStyle {
         }
     }
 
+    /** The air before a row the server set apart with a blank line. */
+    private static final float SECTION_GAP = 3;
+
     /** The gap between the stacked time and date. */
     private static final float STACK_GAP = 1;
 
@@ -681,25 +738,39 @@ public final class SidebarStyle {
     private static final int FADE_ALPHA = 0xA8;
 
     /**
-     * Glass (round 7, Marc's pick, pushed further): a soft ground shadow and a dark hairline outside
-     * so it holds over bright sky; tinted glass darkest at the foot; a faint accent glow pooled in
-     * the top left inside the glass; a lit rim (brighter along the top, fading down the sides).
+     * Glass (round 8, Marc: "a little too blue and purple, want it to look more like glass"): the
+     * blurred world behind a neutral smoke tint, square corners, a dark outline, a one-pixel rim
+     * that catches the light at the top left, and two diagonal reflections stepped pixel by pixel
+     * like the game's own glass. Where the blur is unavailable the tint is denser instead.
      */
-    private static void glass(MinecraftPainter painter, Theme theme, float width, float height, float radius) {
-        int base = theme.color(ThemeTokens.HUD_BACKGROUND) & 0x00FFFFFF;
-        painter.shadow(0, 0, width, height, radius, 8, 2, 0x38000000);
-        painter.strokeRect(-1, -1, width + 2, height + 2, 1, radius + 1, 0x40000000 | OUTLINE_RGB);
-        painter.fillGradient(0, 0, width, height, radius, 0xA8000000 | base, 0xB4000000 | base, 0.55f, 0xC6000000 | base);
-        int accent = theme.color(ThemeTokens.ACCENT) & 0x00FFFFFF;
+    private static void glass(GuiGraphicsExtractor graphics, MinecraftPainter painter, float width, float height) {
+        painter.shadow(0, 0, width, height, 0, 6, 2, 0x50000000);
+        painter.strokeRect(-1, -1, width + 2, height + 2, 1, 0, 0xB0000000 | GLASS_INK);
+        if (FrostedGlass.draw(graphics, 0, 0, Math.round(width), Math.round(height))) {
+            painter.fillGradient(0, 0, width, height, 0, 0x6C000000 | GLASS_INK, 0x80000000 | GLASS_INK, 0.5f,
+                    0x90000000 | GLASS_INK);
+            // A breath of white, so the pane still shows in a dark cave.
+            painter.fillGradient(0, 0, width, height, 0, 0x1EFFFFFF, 0x12FFFFFF, 0.5f, 0x0CFFFFFF);
+        } else {
+            painter.fillGradient(0, 0, width, height, 0, 0xA0202326, 0xB0181A1D, 0.5f, 0xC0121416);
+        }
         painter.pushClip(0, 0, width, height);
-        painter.radialLight(width * 0.22f, 0, width * 0.85f, height * 0.7f, 0x48000000 | accent);
+        reflection(painter, height, width * 0.30f, 22, 0x1E);
+        reflection(painter, height, width * 0.30f + 27, 5, 0x18);
         painter.popClip();
-        // The rim: a light top edge, sides fading from it, a darker foot.
-        painter.strokeRect(0, 0, width, height, 1, radius, 0x14FFFFFF);
-        painter.fillHorizontalGradient(radius, 0, width - 2 * radius, 1, 0, 0x30FFFFFF, 0x4CFFFFFF, 0.5f, 0x30FFFFFF);
-        painter.fillGradient(0, radius, 1, height * 0.6f, 0, 0x26FFFFFF, 0x0EFFFFFF, 0.5f, 0x00FFFFFF);
-        painter.fillGradient(width - 1, radius, 1, height * 0.6f, 0, 0x26FFFFFF, 0x0EFFFFFF, 0.5f, 0x00FFFFFF);
-        painter.fillRect(radius, height - 1, width - 2 * radius, 1, 0, 0x30000000);
+        // The rim: light from the top left, so the top and left catch it and the others barely do.
+        painter.fillRect(0, 0, width, 1, 0, 0x8CFFFFFF);
+        painter.fillGradient(0, 1, 1, height - 2, 0, 0x70FFFFFF, 0x48FFFFFF, 0.5f, 0x28FFFFFF);
+        painter.fillRect(width - 1, 1, 1, height - 2, 0, 0x24FFFFFF);
+        painter.fillRect(0, height - 1, width, 1, 0, 0x30FFFFFF);
+    }
+
+    /** A diagonal band of light, one GUI pixel further left on each row and fading toward the foot. */
+    private static void reflection(MinecraftPainter painter, float height, float left, float band, int alpha) {
+        for (int row = 1; row < height - 1; row++) {
+            int a = Math.round(alpha * (1 - 0.75f * row / height));
+            painter.fillRect(left + height * 0.5f - row, row, band, 1, 0, a << 24 | 0xFFFFFF);
+        }
     }
 
     /** One band of the Fade style: clear on the left, {@code alpha} at the screen edge. */
@@ -713,50 +784,16 @@ public final class SidebarStyle {
         painter.fillHorizontalGradient(-lead, y, width + lead, height, 0, rgb, mid, 0.5f, edge);
     }
 
-    private static float rowWidth(Pen pen, Row row, boolean symbols, float icon, float iconGap, float labelGap) {
-        if (row.icon() != null && symbols && row.text() != null) {
-            return icon + iconGap + pen.width(row.text());
-        }
+    private static float rowWidth(Pen pen, Row row, float labelGap) {
         if (row.text() != null) {
             return pen.width(row.text()) + (row.score() == null ? 0 : labelGap + pen.width(row.score(), TextStyle.MEDIUM));
         }
-        if (row.icon() != null && symbols) {
-            return icon + iconGap + pen.width(row.value(), TextStyle.MEDIUM);
-        }
-        String label = row.label() != null ? row.label() : wordFor(row.icon());
-        return pen.width(label, TextStyle.BODY) + labelGap + pen.width(row.value(), TextStyle.MEDIUM);
+        return pen.width(row.label(), TextStyle.BODY)
+                + (row.value() == null ? 0 : labelGap + pen.width(row.value(), TextStyle.MEDIUM));
     }
 
-    /** Lite's card keeps words: the symbol's word. */
-    private static String wordFor(String icon) {
-        if (PURSE_ICON.equals(icon)) {
-            return "Purse";
-        }
-        if (BITS_ICON.equals(icon)) {
-            return "Bits";
-        }
-        return "";
-    }
-
-    /** One row: a symbol and its value or text, a label and a value, or the line's own text. */
-    private static void drawRow(Pen pen, Theme theme, Row row, boolean symbols, float icon, float iconGap, float left,
-            float right, float cy, boolean alignRight) {
-        MinecraftPainter painter = pen.painter();
-        float iconY = cy + (9 - icon) / 2;
-        if (row.icon() != null && symbols && row.text() != null) {
-            float w = icon + iconGap + pen.width(row.text());
-            float x = alignRight ? right - w : left;
-            painter.item(row.icon(), x, iconY, icon);
-            pen.text(row.text(), x + icon + iconGap, cy);
-            return;
-        }
-        if (row.icon() != null && symbols && row.value() != null) {
-            float w = icon + iconGap + pen.width(row.value(), TextStyle.MEDIUM);
-            float x = alignRight ? right - w : left;
-            painter.item(row.icon(), x, iconY, icon);
-            pen.text(row.value(), x + icon + iconGap, cy, TextStyle.MEDIUM, 0xFF000000 | row.valueRgb());
-            return;
-        }
+    /** One row: a word and its value, a heading word, or the line's own text. */
+    private static void drawRow(Pen pen, Theme theme, Row row, float left, float right, float cy, boolean alignRight) {
         if (row.text() != null) {
             float tw = pen.width(row.text());
             float sw = row.score() == null ? 0 : pen.width(row.score(), TextStyle.MEDIUM);
@@ -767,14 +804,14 @@ public final class SidebarStyle {
             }
             return;
         }
-        String label = row.label() != null ? row.label() : wordFor(row.icon());
-        float vw = pen.width(row.value(), TextStyle.MEDIUM);
-        float lw = pen.width(label, TextStyle.BODY);
-        float lx = alignRight ? right - vw - 8 - lw : left;
-        int quiet = quiet(theme, pen.style());
-        pen.text(label, lx, cy, TextStyle.BODY, quiet);
-        int color = row.valueRgb() >= 0 ? 0xFF000000 | row.valueRgb()
-                : pen.style() == Style.PIXEL ? 0xFFFFFFFF : theme.color(ThemeTokens.TEXT);
-        pen.text(row.value(), right - vw, cy, TextStyle.MEDIUM, color);
+        float vw = row.value() == null ? 0 : pen.width(row.value(), TextStyle.MEDIUM);
+        float lw = pen.width(row.label(), TextStyle.BODY);
+        float lx = alignRight ? right - vw - (row.value() == null ? 0 : 8) - lw : left;
+        pen.text(row.label(), lx, cy, TextStyle.BODY, quiet(theme, pen.style()));
+        if (row.value() != null) {
+            int color = row.valueRgb() >= 0 ? 0xFF000000 | row.valueRgb()
+                    : pen.style() == Style.PIXEL || pen.style() == Style.GLASS ? GLASS_TEXT : theme.color(ThemeTokens.TEXT);
+            pen.text(row.value(), right - vw, cy, TextStyle.MEDIUM, color);
+        }
     }
 }

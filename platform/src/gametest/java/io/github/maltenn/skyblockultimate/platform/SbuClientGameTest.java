@@ -67,11 +67,13 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
+import io.github.maltenn.skyblockultimate.platform.ui.FrostedGlass;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatFold;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatSheet;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
@@ -105,6 +107,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.runOnClient(client -> mod.kernel().settings().set(Looks.WELCOME_SEEN, true));
         if (Boolean.getBoolean("sbu.gametest.small")) {
             smallWindow(context, mod);
+            return;
+        }
+        if (Boolean.getBoolean("sbu.gametest.scoreboard")) {
+            scoreboardOnly(context);
             return;
         }
         if (Boolean.getBoolean("sbu.gametest.bars")) {
@@ -159,27 +165,25 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 check("diagnostics hid account name", !reportText.contains(client.getUser().getName()));
             });
             for (String command : List.of(
-                    "bossbar add sbu:test \"SBU test boss\"",
+                    "bossbar add sbu:test \"" + BOSS_EVENT + "\"",
                     "bossbar set sbu:test players @a",
-                    "scoreboard objectives add sbu dummy \"SKYBLOCK ULTIMATE\"",
-                    "scoreboard objectives setdisplay sidebar sbu",
-                    "scoreboard players set Purse_1,234 sbu 3",
-                    "scoreboard players set Bits_567 sbu 2",
-                    "scoreboard players set www.example.test sbu 1",
                     "effect give @a minecraft:speed 300 0",
                     "effect give @a minecraft:slowness 300 0")) {
                 world.getServer().runCommand(command);
             }
+            sidebar(world, SIDEBAR);
             context.waitTicks(10);
-            world.getServer().runCommand("title @a actionbar \"Skyblock Ultimate game test\"");
-            world.getServer().runCommand("title @a subtitle \"rounded corners\"");
-            world.getServer().runCommand("title @a title \"SBU\"");
+            world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     "
+                    + "§b-150 Mana (§6Wither Impact§b)     §b1290/1290✎ Mana\"");
+            // The Rift's dance room (SkyHanni DanceRoomHelper.kt).
+            world.getServer().runCommand("title @a subtitle \"§aKeep it up!\"");
+            world.getServer().runCommand("title @a title \"§aMove!\"");
             context.waitTicks(10);
 
             VanillaLayout.State state = context.computeOnClient(client -> mod.hud().vanilla().state());
             report.add("measured: " + state);
             check("boss bar counted", state.bossBars() == 1);
-            check("sidebar lines counted", state.sidebarLines() == 3);
+            check("sidebar lines counted", state.sidebarLines() == SIDEBAR.size());
             check("sidebar width measured", state.sidebarWidth() > 0);
             // Round 5: potion effects are never displayed by default, so they take no room either.
             check("hidden effects take no room", state.beneficialEffects() == 0 && state.harmfulEffects() == 0);
@@ -331,6 +335,114 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
+    /** A mining event's boss bar as the server names it (SkyHanni MiningEventTracker.kt). */
+    private static final String BOSS_EVENT = "§e§lPASSIVE EVENT §b§l2X POWDER §e§lRUNNING FOR §a§l06:34";
+
+    /**
+     * Hypixel's scoreboard as our live recordings show it (testkit recordings/live, 2026-12-14):
+     * the title, the order, the blank lines and the colours. The location icon is the text symbol
+     * from before Hypixel's resource pack drew it, because the test has no such pack;
+     * {@link #glassScoreboard} also feeds the glyph the server sends now.
+     */
+    private static final List<String> SIDEBAR = List.of("§712/15/26 §8m22DG", "  ", " Late Winter 14th",
+            " §710:40pm §e☀", " §7⏣ §bVillage", "   ", "§fPurse: §68,412,906", "§fBits: §b14,250", "    ",
+            "§fObjective", "§eTalk to the Elder", "     ", "§ewww.hypixel.net");
+    private static final List<String> SIDEBAR_SLAYER = List.of("§712/14/26 §8m13DV", "  ", " Winter 18th",
+            " §74:30am §b☽", " §7\ue067 §cGraveyard", "   ", "§fPurse: §623,056,953 §e(+5)", "§fBits: §b16,278", "    ",
+            "§fSlayer Quest", "§5Revenant Horror V", " §7(§e1,777§7/§c10k§7) Combat XP", "     ", "§ewww.hypixel.net");
+    private static final List<String> SIDEBAR_GARDEN = List.of("§712/14/26 §8m74K", "  ", " Winter 18th",
+            " §71:20pm §e☀", " §7\ue067 §aThe Garden", "   §aPlot §7- §b14", "   ", "§fPurse: §623,056,953",
+            "§fCopper: §c4,432", "§fSowdust: §2287,461", "    ", "§fObjective §e§l⬈", "§eClaim the Stone Pickaxe",
+            "     ", "§ewww.hypixel.net");
+
+    /** Shows {@code lines} on the sidebar, top to bottom, under the server's title. */
+    private static void sidebar(TestSingleplayerContext world, List<String> lines) {
+        var server = world.getServer();
+        server.runCommand("scoreboard objectives remove sbu");
+        server.runCommand("scoreboard objectives add sbu dummy \"§e§lSKYBLOCK\"");
+        server.runCommand("scoreboard objectives setdisplay sidebar sbu");
+        for (int i = 0; i < lines.size(); i++) {
+            server.runCommand("scoreboard players set line" + i + " sbu " + (lines.size() - i));
+            server.runCommand("scoreboard players display name line" + i + " sbu \"" + lines.get(i) + "\"");
+        }
+    }
+
+    /** {@code gradlew :platform:runClientGameTest -PsbuScoreboard}: the scoreboard alone (round 8). */
+    private void scoreboardOnly(ClientGameTestContext context) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            sidebar(world, SIDEBAR);
+            context.waitTicks(5);
+            scoreboardStyles(context, world);
+            glassScoreboard(context, world);
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /**
+     * Round 8: the glass scoreboard over open sky, in a dark cave and before snow (Marc: "want it to
+     * look more like glass"), then the server's other lines on it: each number keeps its word.
+     */
+    private void glassScoreboard(ClientGameTestContext context, TestSingleplayerContext world) {
+        context.computeOnClient(client -> {
+            var hud = mod().hud();
+            if (hud.runtime().widgets().contains(CLOCK)) {
+                hud.layout().put(null, CLOCK, hud.runtime().defaultLayout(CLOCK).withHidden(true));
+            }
+            client.gui.hud.getChat().clearMessages(false);
+            return null;
+        });
+        var server = world.getServer();
+        server.runCommand("kill @e[type=item]"); // the leaves' drops
+        long blurred = context.computeOnClient(client -> FrostedGlass.frames());
+        glassShots(context, "sky");
+        check("the world is blurred behind the glass scoreboard",
+                context.computeOnClient(client -> FrostedGlass.frames()) > blurred && !FrostedGlass.broken());
+        check("the scoreboard names every number", SidebarStyle.report().equals("Village | 10:40pm ☀ | "
+                + "Late Winter 14th | Purse: 8,412,906 | Bits: 14,250 | Objective | Talk to the Elder"));
+        // A cave around the player: deepslate, ores and one light.
+        server.runCommand("execute at @p run fill ~-9 ~-1 ~-9 ~9 ~6 ~9 minecraft:deepslate");
+        server.runCommand("execute at @p run fill ~-8 ~ ~-8 ~8 ~5 ~8 minecraft:air");
+        server.runCommand("execute at @p run fill ^-6 ^1 ^9 ^-7 ^2 ^9 minecraft:deepslate_diamond_ore");
+        server.runCommand("execute at @p run setblock ^-2 ^ ^7 minecraft:lantern");
+        server.runCommand("execute at @p run setblock ^-8 ^ ^8 minecraft:lantern");
+        glassShots(context, "cave");
+        sidebar(world, SIDEBAR_SLAYER);
+        context.waitTicks(5);
+        check("the server's own location glyph is read, and the slayer quest keeps its words",
+                SidebarStyle.report().equals("Graveyard | 4:30am ☽ | Winter 18th | Purse: 23,056,953 (+5) | Bits: 16,278"
+                        + " | Slayer Quest | Revenant Horror V | (1,777/10k) Combat XP"));
+        glassShots(context, "slayer");
+        server.runCommand("execute at @p run fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air");
+        server.runCommand("execute at @p run fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:snow_block");
+        server.runCommand("execute at @p run fill ^-2 ^ ^8 ^-16 ^4 ^10 minecraft:snow_block");
+        server.runCommand("execute at @p run fill ^-5 ^1 ^7 ^-7 ^2 ^7 minecraft:quartz_bricks");
+        server.runCommand("execute at @p run fill ^-9 ^4 ^7 ^-11 ^5 ^7 minecraft:sea_lantern");
+        sidebar(world, SIDEBAR);
+        glassShots(context, "snow");
+        sidebar(world, SIDEBAR_GARDEN);
+        context.waitTicks(5);
+        check("the garden's lines keep their words", SidebarStyle.report().equals("The Garden | Plot - 14 | 1:20pm ☀ | Winter 18th"
+                + " | Purse: 23,056,953 | Copper: 4,432 | Sowdust: 287,461 | Objective: ⬈ | Claim the Stone Pickaxe"));
+        glassShots(context, "garden");
+        sidebar(world, SIDEBAR);
+        server.runCommand("execute at @p run fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass_block");
+        server.runCommand("execute at @p run fill ~-17 ~ ~-17 ~17 ~6 ~17 minecraft:air");
+        context.computeOnClient(client -> {
+            mod().hud().layout().put(null, CLOCK, null);
+            return null;
+        });
+        context.waitTicks(10);
+    }
+
+    private static void glassShots(ClientGameTestContext context, String scene) {
+        context.waitTicks(20);
+        context.takeScreenshot("sbu-r8-scoreboard-glass-" + scene);
+    }
+
     private static void guiScale(ClientGameTestContext context, int scale) {
         context.runOnClient(client -> {
             client.options.guiScale().set(scale);
@@ -350,13 +462,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private void smallWindow(ClientGameTestContext context, SkyblockUltimateClient mod) {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
-            for (String command : List.of(
-                    "scoreboard objectives add sbu dummy \"SKYBLOCK ULTIMATE\"",
-                    "scoreboard objectives setdisplay sidebar sbu",
-                    "scoreboard players set Purse_1,234 sbu 3",
-                    "scoreboard players set Bits_567 sbu 2")) {
-                world.getServer().runCommand(command);
-            }
+            sidebar(world, SIDEBAR);
             context.computeOnClient(client -> {
                 mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
                         "gametest", "SKYBLOCK", null, "garden", "Garden"));
@@ -1570,30 +1676,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         for (String command : List.of(
                 "clear @a",
                 item,
-                "scoreboard players display name Purse_1,234 sbu \"§fPurse: §61,234\"",
-                "scoreboard players display name Bits_567 sbu \"§fBits: §b567\"",
-                "scoreboard players display name www.example.test sbu \"§ewww.hypixel.net\"",
-                "scoreboard players set date sbu 9",
-                "scoreboard players display name date sbu \"§712/15/26 §8m22DG\"",
-                "scoreboard players set blank1 sbu 8",
-                "scoreboard players display name blank1 sbu \" \"",
-                "scoreboard players set season sbu 7",
-                "scoreboard players display name season sbu \" Late Winter 14th\"",
-                "scoreboard players set place sbu 6",
-                "scoreboard players display name place sbu \" §7⏣ §bVillage\"",
-                "scoreboard players set blank2 sbu 5",
-                "scoreboard players display name blank2 sbu \"  \"",
-                "scoreboard players set time sbu 10",
-                "scoreboard players display name time sbu \" §710:40pm §e☀\"",
-                "scoreboard players set www.example.test sbu 11",
-                "scoreboard players set objective sbu 1",
-                "scoreboard players display name objective sbu \"Objective\"",
-                "scoreboard players set objective_text sbu 0",
-                "scoreboard players display name objective_text sbu \"§eTalk to the Elder\"",
                 "bossbar set sbu:test color purple",
                 "bossbar set sbu:test style notched_10",
                 "bossbar set sbu:test value 70",
-                "bossbar add sbu:test2 \"Voidgloom Seraph IV\"",
+                "bossbar add sbu:test2 \"§c§lThe Watcher\"",
                 "bossbar set sbu:test2 color red",
                 "bossbar set sbu:test2 value 40",
                 "bossbar set sbu:test2 players @a",
@@ -1617,6 +1703,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         world.getServer().runCommand("effect clear @a"); // the effects' swirl particles off the scoreboard shots
         sidebarLooks(context);
         scoreboardStyles(context, world);
+        glassScoreboard(context, world);
 
         // The tooltip: open the inventory and put the real pointer on the sword's slot.
         context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(
@@ -1768,7 +1855,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
             // The HUD: chat lines, the action bar, scoreboard and boss bar, in this look.
             for (String command : List.of(
-                    "bossbar add sbu:looks \"Voidgloom Seraph IV\"", "bossbar set sbu:looks color purple",
+                    "bossbar add sbu:looks \"§c§lThe Watcher\"", "bossbar set sbu:looks color red",
                     "bossbar set sbu:looks value 60", "bossbar set sbu:looks players @a",
                     "tellraw @a \"§8[§a264§8] §b[MVP§c+§b] Lumen§f: anyone up for dungeons?\"",
                     "tellraw @a \"§2Guild > §b[MVP§d+§b] Corvid §e[Em]§f: guild meeting at 8\"",

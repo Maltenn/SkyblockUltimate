@@ -28,6 +28,7 @@
     "EntityRendererNameMixin",
     "GuiGraphicsExtractorMixin",
     "GuiMessageMixin",
+    "GuiRendererMixin",
     "HudMixin",
     "InventoryScreenMixin",
     "ItemStackMixin",

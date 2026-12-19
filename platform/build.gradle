@@ -153,4 +153,8 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuBars')) {
         vmArg '-Dsbu.gametest.bars=true'
     }
+    // `-PsbuScoreboard`: only the scoreboard, over several backgrounds (round 8).
+    if (project.hasProperty('sbuScoreboard')) {
+        vmArg '-Dsbu.gametest.scoreboard=true'
+    }
 }
