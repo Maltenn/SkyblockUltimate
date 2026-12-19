@@ -80,7 +80,7 @@ quests need first.
 | The Rift: every Enigma Soul and Timecharm | | medium | todo | |
 | Museum: donations and milestones | | medium | todo | |
 | Pets: leveling, Kat upgrades, best pets per area | | medium | todo | |
-| Accessories and Magical Power, cheapest path (0.27.3 bag revamp) | | high | todo | |
+| Accessories and Magical Power, cheapest path (0.27.3 bag revamp; Magical Power renamed Accessory Power in 0.26.1) | [accessories.md](accessories.md) | high | draft (0.27.3 revamp from alpha notes and item pages, 0.28 accessory moves, slot table to 290, multiplier table, free-accessory list; enrichment value and Rift Prism disputed; no Fandom or video) | 2026-12-19 |
 | Magic Find and Pet Growth after the 0.27.3 and 0.28 reworks | | low | todo | |
 | Minions: best setups and upgrades | | medium | todo | |
 | Bestiary milestones | | low | todo | |
