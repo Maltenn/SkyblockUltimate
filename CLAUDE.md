@@ -111,6 +111,9 @@ Read the last one before picking up anything the other side started.
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
 
+- **Make it yours (plan, 2026-12-19):** three presets, then a guided Customize menu in the mod and the
+  launcher: [docs/style-builder.md](docs/style-builder.md), prototype in `docs/design/overhaul/mocks/style-builder.html`.
+
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area>|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
   `domain/src/main/resources/skyblockultimate/playtest.json`, 54 steps in 10 areas, about 2.25 h

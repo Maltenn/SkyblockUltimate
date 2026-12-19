@@ -194,6 +194,15 @@
       "watch": [
         "docs/design/overhaul/estimated-value.md"
       ]
+    },
+    {
+      "id": "style-builder",
+      "title": "Make it yours: build your own style",
+      "file": "docs/style-builder.md",
+      "summary": "A guided menu in the mod and the launcher: pick Overhaul, Lite or Classic, then Customize walks through 13 parts of the screen (font, menus, tooltips, scoreboard, tab list and more) with every option shown as a picture. Styles can be named, saved and shared as a code. Flow, what exists today, what has to be built, the launcher's side and the build order.",
+      "watch": [
+        "docs/style-builder.md"
+      ]
     }
   ]
 }

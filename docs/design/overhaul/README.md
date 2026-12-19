@@ -119,6 +119,8 @@ Nothing here is built yet, and the language still needs Marc's approval.
   the SkyBlock menu. The committed PNGs show our own stand-ins for both.
 - Logo, second placeholder (`mocks/r9-logo`, `logo/build.mjs`): a floating island with grass, uneven rock
   and a tree, after Marc said the stacked slabs looked like a hopper. Five variations to pick from.
+- Make it yours (`mocks/style-builder`): three presets, then Customize through 13 parts of the screen.
+  Plan: [style-builder.md](../../style-builder.md).
 - **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
   (branch `claude/font-prototype`): candidate fonts side by side, and Inter in the game at GUI
   scale 2 and 3, rasterised at the exact size (`oversample`) against a scaled pose. They are why
