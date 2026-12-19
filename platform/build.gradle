@@ -64,8 +64,8 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xlint:-classfile']
 }
 
-// UI font definitions (docs/design/overhaul/design-language.md section 3.2): Space Grotesk, the
-// round 5 pick (feedback-round5.md, "option A" of docs/design/overhaul/font-candidates.md). One per
+// UI font definitions (docs/design/overhaul/design-language.md section 3.2): Oxanium, Marc
+// and Lucas's pick (feedback-round9.md; Space Grotesk before that). One per
 // weight, size and oversample (= device pixels per GUI pixel), each a `ttf` provider at that exact
 // size followed by a reference to the game font for characters the font lacks. Option A draws the
 // body one step heavier than its name: Regular text uses the Medium cut, Medium and SemiBold text
@@ -73,7 +73,7 @@ tasks.withType(JavaCompile).configureEach {
 // written by hand; the sizes and oversample range must match platform/ui/UiFonts.java.
 def fontDefinitionsDir = layout.buildDirectory.dir('generated/fontDefinitions')
 def generateFontDefinitions = tasks.register('generateFontDefinitions') {
-    def family = 'spacegrotesk'
+    def family = 'oxanium'
     def weights = [r: 'medium', m: 'semibold', sb: 'semibold']
     def sizes = [8, 9, 10, 12, 14, 18, 20]
     def oversamples = 1..8

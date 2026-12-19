@@ -469,7 +469,7 @@ for a ping and a local label with the first 200 copied characters on hover, or `
 
 **Live check pending.** The mapped 26.4 jar exposes `ChatComponent.captureClickableText` and
 `GuiMessage.Line.parent()`. Verify that the captured line resolves to the right parent while
-scrolling, with roomy spacing, Space Grotesk, chat scaling and merged repeats. Check Hypixel's
+scrolling, with roomy spacing, Oxanium, chat scaling and merged repeats. Check Hypixel's
 separator characters and Windows/macOS modifier delivery, especially layouts where the OS takes Alt.
 The optional hook logs once if the first chat screen closes without an observed right click.
 If hit testing fails, the client logs it once and leaves the click alone.

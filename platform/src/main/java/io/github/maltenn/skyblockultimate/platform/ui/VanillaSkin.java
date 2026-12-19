@@ -92,7 +92,6 @@ public final class VanillaSkin {
 
     private static HudHost host;
     private static Settings settings;
-    private static Supplier<Boolean> switchedOn = () -> false;
     /** The button whose background was just drawn, so its label hook (called next) knows the graphics. */
     private static AbstractWidget labelOwner;
     private static GuiGraphicsExtractor labelGraphics;
@@ -104,7 +103,6 @@ public final class VanillaSkin {
     public static void install(HudHost hud, Settings values) {
         host = hud;
         settings = values;
-        switchedOn = () -> values.get(Appearance.VANILLA_MENUS);
         PAINTER.setAmbient(hud.ambient());
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             mouseDown = false;
@@ -123,13 +121,22 @@ public final class VanillaSkin {
         return host;
     }
 
-    /** Whether the restyle is on at all: the setting, and the modern look (the vanilla theme keeps the game's). */
+    /** Whether the restyle is on for the screen that is open. */
     public static boolean enabled() {
-        if (host == null) {
+        return enabled(currentScreen());
+    }
+
+    /**
+     * Whether the restyle is on for this screen: its setting (the pause menu has its own, so Lite
+     * gets it), and not the vanilla theme, which keeps the game's screens.
+     */
+    static boolean enabled(Screen screen) {
+        if (host == null || settings == null) {
             return false;
         }
         try {
-            return switchedOn.get() && !host.runtime().theme().id().value().contains("vanilla");
+            return settings.get(VanillaMenus.isPause(screen) ? Appearance.SURFACE_PAUSE : Appearance.VANILLA_MENUS)
+                    && !host.runtime().theme().id().value().contains("vanilla");
         } catch (RuntimeException e) {
             return false;
         }
@@ -153,7 +160,7 @@ public final class VanillaSkin {
     }
 
     static boolean activeOn(Hook hook, Screen screen) {
-        return !FAILED.containsKey(hook) && enabled() && knows(screen);
+        return !FAILED.containsKey(hook) && enabled(screen) && knows(screen);
     }
 
     static Screen currentScreen() {
@@ -296,7 +303,7 @@ public final class VanillaSkin {
     }
 
     /**
-     * Draws a control where it is now: a few pixels under its place and faint while the screen
+     * Draws a control where it is now: a little left of its place and faint while the screen
      * opens, then at rest. Its click area is the game's and is in place from the first frame.
      */
     private static void arriving(AbstractWidget widget, Painter out, Theme theme, Consumer<Painter> drawing) {
@@ -305,7 +312,7 @@ public final class VanillaSkin {
             drawing.accept(alphaOf(widget, out));
             return;
         }
-        out.pushTransform(0, Motion.px((1 - share) * 8, Surfaces.pixel(theme)), 1);
+        out.pushTransform(Motion.slide(share, Motion.SLIDE_PART, Surfaces.pixel(theme)), 0, 1);
         try {
             drawing.accept(FADED.wrap(out, widget.getAlpha() * share));
         } finally {
@@ -422,7 +429,7 @@ public final class VanillaSkin {
     }
 
     /**
-     * A button's label in Space Grotesk, centred (left-aligned 6 px in on the pause column), in the state's
+     * A button's label in Oxanium, centred (left-aligned 6 px in on the pause column), in the state's
      * colour. Returns {@code false} (the game draws its own, scrolling label) when the label does not
      * fit, carries its own colours, or the background was not ours.
      */
@@ -457,6 +464,10 @@ public final class VanillaSkin {
             float face = button.active && role != Role.QUIET ? faceOffset(button, theme) - 1 : 0;
             float y = button.getY() + (button.getHeight() - 9) / 2f + 1;
             p.text(text, Math.round(x), Math.round(y) + face, style, colour, TextShadow.NONE);
+            if (!UiFonts.smooth() && !UiFonts.gameBold(style)) {
+                // Round 9 (Marc: Lite's font "should be a little thicker"): half a pixel more stem.
+                p.text(text, Math.round(x) + 0.5f, Math.round(y) + face, style, colour, TextShadow.NONE);
+            }
             if (chevron) {
                 chevron(p, x + width + 4, y + 3, VanillaMenus.moreExpanded(), colour);
             }
@@ -502,7 +513,7 @@ public final class VanillaSkin {
     }
 
     /**
-     * A plain text label ({@code StringWidget}) in Space Grotesk: the screen's title in Title style and
+     * A plain text label ({@code StringWidget}) in Oxanium: the screen's title in Title style and
      * {@code accent_text}, left-aligned to the list's rows when the screen has a list (section
      * 9.3); any other label in Body, centred where the game font put it. Labels with their own
      * colours or links, and any that would not fit, stay the game's.
@@ -540,7 +551,7 @@ public final class VanillaSkin {
     }
 
     /**
-     * A group header inside an option list ("Display", "Movement"): Space Grotesk Medium in
+     * A group header inside an option list ("Display", "Movement"): Oxanium Medium in
      * {@code text_secondary}, centred where the game put it, without the game's bold underline.
      * Headers with their own colours, links or more than one line stay the game's.
      */
@@ -568,7 +579,7 @@ public final class VanillaSkin {
         });
     }
 
-    /** A list row's own label (a key bind's action name) in Space Grotesk Body, {@code text}. */
+    /** A list row's own label (a key bind's action name) in Oxanium Body, {@code text}. */
     public static boolean listLabel(Component message, int x, int y, GuiGraphicsExtractor graphics) {
         if (!active(Hook.LIST_TEXT) || hasOwnColour(message) || hasLink(message)) {
             return false;
@@ -597,7 +608,7 @@ public final class VanillaSkin {
 
     /**
      * A slider (section 6.2): a sunken well, the flat accent filling it to the value, a lit 4 px
-     * thumb, and the label in Space Grotesk over it.
+     * thumb, and the label in Oxanium over it.
      */
     public static boolean slider(AbstractWidget slider, double value, GuiGraphicsExtractor graphics) {
         if (!active(Hook.SLIDER)) {

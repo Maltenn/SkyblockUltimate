@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /**
  * The HUD editor's controls, drawn over the canvas (design-language.md section 9.13, the
@@ -31,11 +32,13 @@ import java.util.function.Function;
  *       only", only while editing one island) | Keys, Done. It sits where it covers the fewest cards
  *       and vanilla elements (round 8), the top centre when that is free;</li>
  *   <li>a <b>selection bar</b> beside the selected card after a drop (never while dragging): the
- *       card's name, scale {@code - 100% +}, when shown, lock and hide. It takes the side (below,
+ *       card's name, scale {@code - 100% +} (the percent can be typed), the lock (round 9: closed, the
+ *       card shows only while its task is going on) and the eye (hides it, the feature stays on). It takes the side (below,
  *       above, right, left) that covers the least;</li>
  *   <li>the <b>widget drawer</b>: a panel that slides in from the left edge, a switch per card. Its
  *       tab stays on its right edge, so when the drawer is away the tab waits at the screen's left
- *       edge, at a height where it covers no card; a click on it (or Tab) slides the drawer;</li>
+ *       edge, at a height where it covers no card; a click on it (or Tab) slides the drawer. A double
+ *       click on a card turns it to that card's page ({@link #openCard});</li>
  *   <li>the shortcut sheet on demand ({@code ?} or F1) and a one-line notice.</li>
  * </ul>
  * No permanent legend and no hint line. While a card is dragged the controls step back
@@ -45,8 +48,14 @@ import java.util.function.Function;
 public final class EditorChrome {
     /** What a click on the chrome asks for. The screen carries it out. */
     public enum Action {
-        WIDGETS, UNDO, REDO, SCOPE, SHORTCUTS, DONE, SCALE_DOWN, SCALE_UP, SHOW, LOCK, HIDE,
-        GROUP, SELECT_WIDGET, WIDGET
+        WIDGETS, UNDO, REDO, SCOPE, SHORTCUTS, DONE, SCALE_DOWN, SCALE_UP,
+        /** The percent itself: a click makes it a text field. */
+        SCALE,
+        /** The lock: closed, the card shows only while its task is going on; open, always (round 9). */
+        LOCK,
+        HIDE, GROUP, SELECT_WIDGET, WIDGET,
+        /** The card page of the drawer: back to the list, the feature's switch, its place, all its settings. */
+        BACK, FEATURE, POSITION, MORE
     }
 
     /**
@@ -101,7 +110,15 @@ public final class EditorChrome {
             Map.entry("area.items", "Items"),
             Map.entry("area.sbu", "Alerts"),
             Map.entry("cards_selected", "%s cards"),
-            Map.entry("count_on", "%1$s of %2$s on"),
+            Map.entry("back", "Widgets"),
+            Map.entry("card.feature", "Feature"),
+            Map.entry("card.feature_off", "Off. Turn it on to see the card."),
+            Map.entry("card.visible", "On screen"),
+            Map.entry("card.active", "Only while active"),
+            Map.entry("card.size", "Size"),
+            Map.entry("card.position", "Locked in place"),
+            Map.entry("card.more", "All settings"),
+            Map.entry("scale", "Type a size"),
             Map.entry("undo", "Undo"),
             Map.entry("redo", "Redo"),
             Map.entry("shortcuts", "Shortcuts"),
@@ -113,10 +130,8 @@ public final class EditorChrome {
             Map.entry("scale_up", "Larger"),
             Map.entry("hide", "Hide"),
             Map.entry("show", "Show"),
-            Map.entry("lock", "Lock"),
             Map.entry("show_always", "Always shown"),
-            Map.entry("show_active", "Shown when active"),
-            Map.entry("unlock", "Unlock"),
+            Map.entry("show_active", "Only while active"),
             Map.entry("everywhere", "Edit everywhere"),
             Map.entry("shortcuts.title", "Shortcuts"),
             Map.entry("shortcuts.list", String.join("\n",
@@ -126,7 +141,8 @@ public final class EditorChrome {
                     "Arrows|Nudge (Shift: 4)",
                     "+ / -|Scale",
                     "H|Hide or show",
-                    "L|Lock",
+                    "Double-click|Edit the card",
+                    "L|Lock in place",
                     "R|Reset (Shift: all)",
                     "E|This island only",
                     "P|Preview other screens",
@@ -159,6 +175,14 @@ public final class EditorChrome {
     private int listRows;
     /** How far the drawer is in, 0 (away) to 1 (in), eased by the screen. */
     private float slide;
+    /** The card whose page the drawer shows, or {@code null} for the list. */
+    private Id card;
+    private String cardName = "";
+    private Predicate<Id> featureOn = id -> true;
+    /** The percent being typed, or {@code null}; {@link #scaleFresh}: the next digit replaces it. */
+    private String scaleText;
+    private boolean scaleFresh;
+    private boolean scaleInDrawer;
     /** 0..1: the tab's breathing glow while the first-open hint shows. */
     private float pulse;
 
@@ -172,6 +196,78 @@ public final class EditorChrome {
             String t = value.apply(key);
             return t != null ? t : ENGLISH.get(key);
         };
+    }
+
+    /** Sets how to tell whether a card's feature is switched on (the platform reads the setting). */
+    public void setFeatureOn(Predicate<Id> value) {
+        featureOn = Objects.requireNonNull(value);
+    }
+
+    /** Turns the drawer to one card's page (a double click on the card or its row). */
+    public void openCard(Id id, String name) {
+        card = Objects.requireNonNull(id);
+        cardName = name;
+        stopScale();
+    }
+
+    /** Back to the list of widgets. */
+    public void closeCard() {
+        card = null;
+        if (scaleInDrawer) {
+            stopScale();
+        }
+    }
+
+    /** The card whose page shows, or {@code null}. */
+    public Id card() {
+        return card;
+    }
+
+    // ---- The typed percent ----------------------------------------------------------------------
+
+    /** Makes the percent a text field; {@code button} is the one clicked. */
+    public void editScale(Button button) {
+        scaleText = button.label();
+        scaleFresh = true;
+        scaleInDrawer = list.contains(button.rect().centerX(), button.rect().centerY());
+    }
+
+    public boolean editingScale() {
+        return scaleText != null;
+    }
+
+    /** A typed character: digits only, three at most. */
+    public void typeScale(int codepoint) {
+        if (scaleText == null || codepoint < '0' || codepoint > '9') {
+            return;
+        }
+        String before = scaleFresh ? "" : scaleText;
+        scaleFresh = false;
+        if (before.length() < 3) {
+            scaleText = before + (char) codepoint;
+        }
+    }
+
+    public void eraseScale() {
+        if (scaleText != null) {
+            scaleText = scaleFresh || scaleText.isEmpty() ? "" : scaleText.substring(0, scaleText.length() - 1);
+            scaleFresh = false;
+        }
+    }
+
+    /** Leaves the field without applying it. */
+    public void stopScale() {
+        scaleText = null;
+    }
+
+    /** Leaves the field and sets the selection to the typed percent; the model keeps it in its range. */
+    public void applyScale(HudEditor editor) {
+        String typed = scaleText;
+        boolean changed = !scaleFresh;
+        scaleText = null;
+        if (typed != null && changed && !typed.isEmpty() && Integer.parseInt(typed) > 0) {
+            editor.setScale(Integer.parseInt(typed) / 100f);
+        }
     }
 
     public List<Button> buttons() {
@@ -459,7 +555,7 @@ public final class EditorChrome {
 
     /** Controls drawn as an icon alone, which get a {@link #hoverLabel}. */
     private static final java.util.Set<Action> ICON_ONLY = java.util.EnumSet.of(Action.SCALE_DOWN, Action.SCALE_UP,
-            Action.SHOW, Action.LOCK, Action.HIDE, Action.WIDGETS);
+            Action.LOCK, Action.HIDE, Action.WIDGETS);
 
     private void selectionBar(HudEditor editor, Theme theme, DrawList out, Rect work, float width, float height,
                               float px, float py) {
@@ -471,11 +567,10 @@ public final class EditorChrome {
         String name = fit(one ? editor.catalog().name(first)
                 : t("cards_selected").replace("%s", Integer.toString(selected.size())), NAME_WIDTH, TextStyle.MEDIUM);
         float nameW = Math.round(measurer.width(name, TextStyle.MEDIUM)) + 2 * PAD;
-        String pct = one ? Math.round(editor.entry(first).placement().scale() * 100) + "%" : "";
-        float pctW = Math.round(Math.max(measurer.width("100%", TextStyle.BODY), measurer.width(pct, TextStyle.BODY))) + 2;
+        float pctW = scaleWidth();
         float divider = 2 * DIVIDER_AIR + 1;
         boolean allAlways = selected.stream().allMatch(id -> editor.show(id) == Show.ALWAYS);
-        float w = nameW + divider + CONTROL + pctW + CONTROL + divider + 3 * CONTROL + 2 * INSET;
+        float w = nameW + divider + CONTROL + pctW + CONTROL + divider + 2 * CONTROL + 2 * INSET;
         float h = STRIP_HEIGHT;
         Rect bar = barPlace(editor, work, w, h, width, height);
         if (bar == null) {
@@ -492,21 +587,53 @@ public final class EditorChrome {
         float cy = bar.y() + INSET;
         x = control(out, theme, new Button(Action.SCALE_DOWN, new Rect(x, cy, CONTROL, CONTROL),
                 t("scale_down"), false, !allLocked, false, null), px, py, Icon.MINUS);
-        if (!pct.isEmpty()) {
-            float tw = measurer.width(pct, TextStyle.BODY);
-            out.text(pct, x + (pctW - tw) / 2, textY(bar.y(), h, TextStyle.BODY), TextStyle.BODY,
-                    theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-        }
+        scaleField(out, theme, new Rect(x, cy, pctW, CONTROL), editor, !allLocked, false, px, py);
         x += pctW;
         x = control(out, theme, new Button(Action.SCALE_UP, new Rect(x, cy, CONTROL, CONTROL),
                 t("scale_up"), false, !allLocked, false, null), px, py, Icon.PLUS);
         x = divider(out, theme, x, bar.y());
-        x = control(out, theme, new Button(Action.SHOW, new Rect(x, cy, CONTROL, CONTROL),
-                t(allAlways ? "show_always" : "show_active"), false, true, allAlways, null), px, py, Icon.SHOW);
         x = control(out, theme, new Button(Action.LOCK, new Rect(x, cy, CONTROL, CONTROL),
-                t(allLocked ? "unlock" : "lock"), false, true, allLocked, null), px, py, Icon.LOCK);
+                t(allAlways ? "show_always" : "show_active"), false, true, !allAlways, null), px, py, Icon.LOCK);
         control(out, theme, new Button(Action.HIDE, new Rect(x, cy, CONTROL, CONTROL),
                 t(allHidden ? "show" : "hide"), false, true, allHidden, null), px, py, Icon.EYE);
+    }
+
+    private float scaleWidth() {
+        return Math.round(measurer.width("100%", TextStyle.BODY)) + 8;
+    }
+
+    /**
+     * The percent of the selection as a small field: click, type, Enter. While typing it is lit, with
+     * the whole value marked until the first digit replaces it.
+     */
+    private void scaleField(DrawList out, Theme theme, Rect r, HudEditor editor, boolean enabled, boolean drawer,
+                            float px, float py) {
+        List<Id> selected = List.copyOf(editor.selection());
+        int value = Math.round(editor.entry(selected.getFirst()).placement().scale() * 100);
+        boolean same = selected.stream().allMatch(id -> Math.round(editor.entry(id).placement().scale() * 100) == value);
+        boolean typing = scaleText != null && scaleInDrawer == drawer;
+        float y = r.y() + 1;
+        float h = r.height() - 2;
+        Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, r.x(), y, r.width(), h, theme.number(ThemeTokens.RADIUS_SMALL, 0),
+                opaque(theme.color(ThemeTokens.SURFACE_SUNKEN)));
+        if (typing || enabled && r.contains(px, py)) {
+            out.strokeRect(r.x(), y, r.width(), h, 1, 0, theme.color(typing ? ThemeTokens.ACCENT : ThemeTokens.STRIP_DIVIDER));
+        }
+        String shown = (typing ? scaleText : same ? Integer.toString(value) : "-") + "%";
+        float tw = measurer.width(shown, TextStyle.BODY);
+        float tx = Math.round(r.x() + (r.width() - tw) / 2);
+        if (typing) {
+            float digits = measurer.width(scaleText, TextStyle.BODY);
+            if (scaleFresh) {
+                out.fillRect(tx - 1, y + 2, digits + 2, h - 4, 0, withAlpha(theme.color(ThemeTokens.ACCENT), 0.6f));
+            } else {
+                out.fillRect(tx + digits, y + 3, 1, h - 6, 0, theme.color(ThemeTokens.TEXT));
+            }
+        }
+        out.text(shown, tx, textY(r.y(), r.height(), TextStyle.BODY), TextStyle.BODY,
+                theme.color(!enabled ? ThemeTokens.TEXT_DISABLED : typing ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY),
+                TextShadow.NONE);
+        add(new Button(Action.SCALE, r, Integer.toString(value), false, enabled, typing, null));
     }
 
     /** Below, above, right or left of the card: the first that covers the least, or null without room. */
@@ -542,7 +669,7 @@ public final class EditorChrome {
         return collapsed.getOrDefault(area, true);
     }
 
-    private record Group(String area, List<Id> ids, boolean live, boolean folded, int shown) {
+    private record Group(String area, List<Id> ids, boolean live, boolean folded) {
         int rows() {
             return folded ? 1 : 1 + ids.size();
         }
@@ -566,8 +693,7 @@ public final class EditorChrome {
                     collapsed.put(area, folded);
                 }
             }
-            int shown = (int) ids.stream().filter(id -> !editor.entry(id).hidden()).count();
-            groups.add(new Group(area, ids, live, folded, shown));
+            groups.add(new Group(area, ids, live, folded));
         });
         // Stable sort preserves the first catalog occurrence even if a later card is the live one.
         groups.sort(Comparator.comparing(Group::live).reversed());
@@ -598,8 +724,12 @@ public final class EditorChrome {
         float x = Math.round(EDGE - (w + EDGE) * (1 - eased));
         // Round 7: the drawer ends a pad under its last whole row, no strip of empty panel below.
         float head = 4 + TITLE_HEIGHT + 4;
+        if (card != null) {
+            bottom = Math.min(bottom, top + head + CARD_ROWS * CARD_ROW + 6);
+        }
         int fit = Math.max(1, (int) Math.floor((bottom - top - head - 4) / ROW));
-        list = new Rect(x, top, w, Math.max(40, Math.min(bottom - top, head + fit * ROW + 4)));
+        list = new Rect(x, top, w, Math.max(40, card != null ? bottom - top
+                : Math.min(bottom - top, head + fit * ROW + 4)));
 
         // The tab first: the drawer's own shadow falls over its root.
         float tabX = eased <= 0 ? 0 : list.right();
@@ -612,11 +742,10 @@ public final class EditorChrome {
             return;
         }
         float pad = 4;
-        // Round 7: the "Widgets" title and the shown / total count are back (round 6 went too far:
-        // the drawer needs to say what it lists).
+        // Round 7: the "Widgets" title is back (round 6 went too far: the drawer needs to say what it
+        // lists). Round 9: no "5 of 97 on" counts.
         float start = top + pad + TITLE_HEIGHT + 4;
         int total = groups.stream().mapToInt(Group::rows).sum();
-        int shown = groups.stream().mapToInt(Group::shown).sum();
         listRows = Math.min(total, Math.max(1, (int) Math.floor((list.bottom() - start - pad) / ROW)));
         listFirst = Math.max(0, Math.min(total - listRows, listFirst));
         surfaces.add(list);
@@ -625,8 +754,11 @@ public final class EditorChrome {
                 radius, opaque(theme.color(ThemeTokens.SURFACE)));
         Surfaces.signatureHighlight(out, theme, list.x(), top, list.width(), radius);
         Rect title = new Rect(list.x(), top + pad, list.width(), TITLE_HEIGHT);
-        float right = count(out, theme, title, shown, ids.size());
-        out.text(fit(t("widgets"), right - title.x() - 2 * PAD, TextStyle.MEDIUM), title.x() + PAD,
+        if (card != null) {
+            cardPage(editor, theme, out, title, start, widgetList && eased >= 1, px, py);
+            return;
+        }
+        out.text(fit(t("widgets"), list.width() - 2 * PAD, TextStyle.MEDIUM), title.x() + PAD,
                 textY(title.y(), TITLE_HEIGHT, TextStyle.MEDIUM), TextStyle.MEDIUM,
                 theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
         // A hairline under the title, so the list reads as the drawer's body.
@@ -720,16 +852,85 @@ public final class EditorChrome {
         add(new Button(Action.WIDGETS, hit, t("widgets"), false, true, widgetList, null));
     }
 
-    /** "5 of 97 on": a count says what it counts, here as on the cards. */
-    private float count(DrawList out, Theme theme, Rect row, int shown, int total) {
-        String value = t("count_on").replace("%1$s", Integer.toString(shown)).replace("%2$s", Integer.toString(total));
-        float x = row.right() - PAD - measurer.width(value, TextStyle.BODY);
-        out.text(value, x, textY(row.y(), row.height(), TextStyle.BODY), TextStyle.BODY,
-                theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-        return x;
+    private static final int CARD_ROWS = 6;
+    private static final float CARD_ROW = 20;
+
+    /**
+     * One card's page (round 9, Marc: a double click "should pull it up on that sidebar so they can
+     * easily turn it on or off as well as customize it"): the feature's switch, whether it shows on
+     * screen, only while active, its size, its place, and all its settings.
+     */
+    private void cardPage(HudEditor editor, Theme theme, DrawList out, Rect title, float start, boolean clickable,
+                          float px, float py) {
+        Rect back = new Rect(title.x(), title.y() - 2, title.width(), title.height() + 4);
+        boolean hot = clickable && back.contains(px, py);
+        int color = theme.color(hot ? ThemeTokens.TEXT : ThemeTokens.ACCENT_TEXT);
+        for (int i = 0; i < 5; i++) {
+            out.fillRect(back.x() + PAD + Math.abs(i - 2), back.y() + 6 + i, 2, 1, 0, color);
+        }
+        out.text(fit(cardName, back.width() - 2 * PAD - INDENT, TextStyle.MEDIUM), back.x() + PAD + INDENT,
+                textY(title.y(), TITLE_HEIGHT, TextStyle.MEDIUM), TextStyle.MEDIUM, color, TextShadow.NONE);
+        out.fillRect(list.x() + PAD, title.bottom() + 1, list.width() - 2 * PAD, 1, 0,
+                theme.color(ThemeTokens.STRIP_DIVIDER));
+        if (clickable) {
+            add(new Button(Action.BACK, back, t("back"), false, true, false, null));
+        }
+        boolean on = featureOn.test(card);
+        boolean there = editor.widgets().contains(card);
+        float y = start;
+        y = cardSwitch(out, theme, y, "card.feature", Action.FEATURE, on, true, clickable, px, py);
+        if (!there) {
+            out.text(fit(t("card.feature_off"), list.width() - 2 * PAD, TextStyle.CAPTION), list.x() + PAD,
+                    textY(y, CARD_ROW, TextStyle.CAPTION), TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED),
+                    TextShadow.NONE);
+            return;
+        }
+        boolean locked = editor.entry(card).locked();
+        y = cardSwitch(out, theme, y, "card.visible", Action.HIDE, !editor.entry(card).hidden(), on, clickable, px, py);
+        y = cardSwitch(out, theme, y, "card.active", Action.LOCK, editor.show(card) != Show.ALWAYS, on, clickable, px, py);
+        out.text(t("card.size"), list.x() + PAD, textY(y, CARD_ROW, TextStyle.BODY), TextStyle.BODY,
+                theme.color(locked ? ThemeTokens.TEXT_DISABLED : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        if (clickable && editor.selection().equals(Set.of(card))) {
+            float cy = y + (CARD_ROW - CONTROL) / 2;
+            float x = list.right() - PAD - 2 * CONTROL - scaleWidth();
+            x = control(out, theme, new Button(Action.SCALE_DOWN, new Rect(x, cy, CONTROL, CONTROL), t("scale_down"),
+                    false, !locked, false, null), px, py, Icon.MINUS);
+            scaleField(out, theme, new Rect(x, cy, scaleWidth(), CONTROL), editor, !locked, true, px, py);
+            control(out, theme, new Button(Action.SCALE_UP, new Rect(x + scaleWidth(), cy, CONTROL, CONTROL),
+                    t("scale_up"), false, !locked, false, null), px, py, Icon.PLUS);
+        }
+        y += CARD_ROW;
+        y = cardSwitch(out, theme, y, "card.position", Action.POSITION, locked, true, clickable, px, py);
+        float w = list.width() - 2 * PAD;
+        Rect more = new Rect(list.x() + PAD, y + 1, w, CARD_ROW - 2);
+        Surfaces.fill(out, theme, Surfaces.Kind.RAISED, more.x(), more.y(), more.width(), more.height(),
+                theme.number(ThemeTokens.RADIUS_SMALL, 0), opaque(theme.color(ThemeTokens.SURFACE_RAISED)));
+        Button button = new Button(Action.MORE, more, t("card.more"), false, true, false, card);
+        if (clickable) {
+            control(out, theme, button, px, py, Icon.NONE);
+        }
     }
 
-    /** An area: a raised band with a chevron, its name and how many of its cards are switched on. */
+    private float cardSwitch(DrawList out, Theme theme, float y, String key, Action action, boolean on, boolean enabled,
+                             boolean clickable, float px, float py) {
+        Rect row = new Rect(list.x(), y, list.width(), CARD_ROW);
+        boolean hover = clickable && enabled && row.contains(px, py);
+        if (hover) {
+            Surfaces.fill(out, theme, Surfaces.Kind.ROW_HOVER, row.x(), row.y(), row.width(), CARD_ROW,
+                    theme.number(ThemeTokens.RADIUS, 0), theme.color(ThemeTokens.SURFACE_HOVER));
+        }
+        String label = t(key);
+        out.text(fit(label, row.width() - 2 * PAD - TOGGLE_ZONE, TextStyle.BODY), row.x() + PAD,
+                textY(y, CARD_ROW, TextStyle.BODY), TextStyle.BODY, theme.color(!enabled ? ThemeTokens.TEXT_DISABLED
+                        : on || hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        toggle(out, theme, row.right() - PAD - 18, row.centerY() - 5, on);
+        if (clickable) {
+            add(new Button(action, row, label, false, enabled, on, card));
+        }
+        return y + CARD_ROW;
+    }
+
+    /** An area: a raised band with a chevron and its name. */
     private void groupHeader(DrawList out, Theme theme, Rect row, Group group, boolean hover, boolean clickable) {
         int band = theme.color(hover ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED);
         out.fillRect(row.x() + 1, row.y(), row.width() - 1, ROW - 1, 0, band);
@@ -745,7 +946,7 @@ public final class EditorChrome {
                 out.fillRect(cx + i, cy + 1, 1, d + 1, 0, color);
             }
         }
-        float right = count(out, theme, new Rect(row.x(), row.y(), row.width(), ROW - 1), group.shown(), group.ids().size());
+        float right = row.right() - PAD;
         String key = "area." + group.area();
         String label = t(key);
         if (label.equals(key)) {
@@ -849,7 +1050,7 @@ public final class EditorChrome {
         }
     }
 
-    private enum Icon { NONE, UNDO, REDO, HELP, MINUS, PLUS, SHOW, LOCK, EYE }
+    private enum Icon { NONE, UNDO, REDO, HELP, MINUS, PLUS, LOCK, EYE }
 
     /** Draws one control (section 6.2 and the 7.1 hover) and returns the x after it. */
     private float control(DrawList out, Theme theme, Button b, float px, float py, Icon icon) {
@@ -886,7 +1087,6 @@ public final class EditorChrome {
             case HELP -> Glyphs.help(out, gx, gy, fg, measurer);
             case MINUS -> Glyphs.minus(out, gx, gy, fg);
             case PLUS -> Glyphs.plus(out, gx, gy, fg);
-            case SHOW -> Glyphs.show(out, gx, gy, fg, b.active());
             case LOCK -> Glyphs.lock(out, gx, gy, fg, b.active());
             case EYE -> Glyphs.eye(out, gx, gy, fg, b.active());
             case NONE -> {

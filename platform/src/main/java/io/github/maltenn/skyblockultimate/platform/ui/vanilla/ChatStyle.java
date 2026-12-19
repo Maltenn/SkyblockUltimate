@@ -28,7 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The calm chat (issue #174, design-language.md 9.7): lines in Space Grotesk with roomier spacing, noise
+ * The calm chat (issue #174, design-language.md 9.7): lines in Oxanium with roomier spacing, noise
  * folded away (each kind reversible in settings, and always visible in the System tab), repeated
  * lines merged into one with a {@code ×N} chip, and channel tabs that filter what is shown.
  *
@@ -77,6 +77,14 @@ public final class ChatStyle {
             FOLDS.put(fold, Setting.toggle("appearance.chat.fold_" + fold.key(), true));
         }
     }
+
+    /**
+     * The panel behind the chat (round 9, Marc: transparent "when text pops up in chat while you
+     * aren't focused", the blue one when it is open): {@code open} only behind the open chat,
+     * {@code always} behind new lines too, {@code clear} barely there even then.
+     */
+    public static final Setting<String> BACKGROUND = Setting.choice("appearance.chat.background", "open",
+            "open", "always", "clear");
 
     static final Id FEATURE = Id.of("appearance.chat");
     /** Line spacing when Roomy lines is on: 11 gp per line instead of 9, unless the player set more. */
@@ -168,7 +176,7 @@ public final class ChatStyle {
 
     /** The feature that carries the chat settings. */
     public static FeatureDescriptor feature() {
-        List<Setting<?>> list = new ArrayList<>(List.of(SMOOTH, ROOMY, TABS, TAB_SENDS, MERGE, ACTION_BAR,
+        List<Setting<?>> list = new ArrayList<>(List.of(BACKGROUND, SMOOTH, ROOMY, TABS, TAB_SENDS, MERGE, ACTION_BAR,
                 STAT_BARS));
         list.addAll(FOLDS.values());
         List<Setting<?>> all = List.copyOf(list);
@@ -182,7 +190,7 @@ public final class ChatStyle {
             }
             context.own(settings.onChange(VanillaStyle.CHAT, value -> relayout()));
             applyDefaultWidth(settings);
-            // The theme and font decide whether the calm chat and Space Grotesk apply at all.
+            // The theme and font decide whether the calm chat and Oxanium apply at all.
             context.own(settings.onChange(io.github.maltenn.skyblockultimate.platform.ui.Appearance.THEME,
                     value -> relayout()));
             context.own(settings.onChange(io.github.maltenn.skyblockultimate.platform.ui.Appearance.FONT,
@@ -244,17 +252,43 @@ public final class ChatStyle {
         return settings != null && settings.get(setting);
     }
 
+    /** Whether new lines get our panel while the chat is closed. */
+    static boolean backed() {
+        return settings == null || "always".equals(settings.get(BACKGROUND));
+    }
+
+    /** How solid the open chat's panel is, 0 to 1. */
+    static float sheetOpacity() {
+        return settings != null && "clear".equals(settings.get(BACKGROUND)) ? 0.4f : 0.84f;
+    }
+
+    /**
+     * The open chat's height: while the game's slider is at its full default, its top stops at about
+     * the crosshair (round 9, Marc) instead of 180 GUI pixels up; a height the player set is kept.
+     */
+    public static int openHeight(int height) {
+        if (!on()) {
+            return height;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.options.chatHeightFocused().get() < 0.999) {
+            return height;
+        }
+        float room = minecraft.getWindow().getGuiScaledHeight() / 2f - 40;
+        return Math.min(height, Math.max(36, Math.round(room / minecraft.options.chatScale().get().floatValue())));
+    }
+
     /** Whether the open chat shows the tab row. */
     public static boolean tabsOn() {
         return on() && setting(TABS);
     }
 
-    /** Whether chat lines are laid out in Space Grotesk now. */
+    /** Whether chat lines are laid out in Oxanium now. */
     public static boolean smooth() {
         return on() && setting(SMOOTH) && UiFonts.smooth();
     }
 
-    /** Whether the action bar gets its backing and Space Grotesk. */
+    /** Whether the action bar gets its backing and Oxanium. */
     public static boolean actionBarOn() {
         return active && settings != null && setting(ACTION_BAR) && VanillaStyle.on(VanillaStyle.Area.ACTION_BAR)
                 && !"vanilla".equals(settings.get(io.github.maltenn.skyblockultimate.platform.ui.Appearance.THEME));
@@ -444,13 +478,13 @@ public final class ChatStyle {
         }
     }
 
-    /** A message's text as it is laid out: in Space Grotesk without the game's shadow when smooth. */
+    /** A message's text as it is laid out: in Oxanium without the game's shadow when smooth. */
     public static Component lineText(Component content) {
         if (!smooth()) {
             return content;
         }
         try {
-            boolean backed = Minecraft.getInstance().options.textBackgroundOpacity().get() >= 0.05;
+            boolean backed = Minecraft.getInstance().options.textBackgroundOpacity().get() >= 0.05 && backed();
             // Medium weight: Regular read too thin on the backing (Marc, round 4).
             StyledText.Look look = new StyledText.Look(ServerColors.Where.CHAT, TextStyle.MEDIUM, -1, backed);
             return StyledText.component(StyledText.restyle(content.getVisualOrderText(), look));

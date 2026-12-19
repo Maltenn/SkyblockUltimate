@@ -43,7 +43,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Title: Singleplayer, Multiplayer (the primary button with the hero halo), Options and Quit
  * side by side with language and accessibility beside them; splash text and Realms hidden unless
- * switched on; a footer with the version and the mod name. Pause: a context line, then Back to
+ * switched on; a footer with the version and the mod name. Pause: the name plate with the SkyBlock level (round 9), a context line, then Back to
  * game (primary), Options, Mod settings, a gap and Disconnect, left-aligned at x = 24 over a darker
  * rail, and a quiet More that expands in place to every other action.
  */
@@ -74,7 +74,7 @@ public final class VanillaMenus {
         context = where;
         openSettings = settings;
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (!VanillaSkin.enabled()) {
+            if (!VanillaSkin.enabled(screen)) {
                 return;
             }
             try {
@@ -299,6 +299,10 @@ public final class VanillaMenus {
             case "menu.disconnect" -> VanillaSkin.setShortLabel(disconnect, "Disconnect");
             default -> { }
         }
+        plateHeight = LevelPlate.height(VanillaSkin.settings().get(LevelPlate.DISPLAY), context.get().onSkyblock());
+        if (plateHeight + 150 > height) {
+            plateHeight = 0;
+        }
         VanillaSkin.setRole(back, VanillaSkin.Role.PRIMARY);
         VanillaSkin.setRole(more, VanillaSkin.Role.QUIET);
         for (AbstractWidget w : List.of(back, options, settings, disconnect, more)) {
@@ -321,10 +325,13 @@ public final class VanillaMenus {
 
     private static final Map<Screen, PauseLayout> LAYOUTS = new WeakHashMap<>();
 
-    /** Where the pause column starts: centred on the screen height with More collapsed. */
+    /** The name plate and level over the pause column, as high as this screen has room for (round 9). */
+    private static int plateHeight;
+
+    /** Where the context line starts: plate and column centred on the screen height with More collapsed. */
     private static int pauseTop(int height) {
         int column = 9 + 8 + 3 * (ROW + GAP) + 12 + ROW + GAP + ROW;
-        return Math.max(8, (height - column) / 2);
+        return Math.max(8, (height - column - plateHeight) / 2) + plateHeight;
     }
 
     private static void arrangePause(Screen screen, AbstractWidget moreButton) {
@@ -394,7 +401,7 @@ public final class VanillaMenus {
     // ------------------------------------------------------------------ text over the backdrop
 
     private static void afterExtract(Screen screen, GuiGraphicsExtractor graphics) {
-        if (!restyledLayout(screen) || !VanillaSkin.enabled()) {
+        if (!restyledLayout(screen) || !VanillaSkin.enabled(screen)) {
             return;
         }
         if (screen instanceof TitleScreen) {
@@ -404,7 +411,14 @@ public final class VanillaMenus {
                         TextShadow.NONE);
             });
         } else if (screen instanceof PauseScreen) {
-            VanillaSkin.run(VanillaSkin.Hook.PAUSE_SCREEN, graphics, (out, theme) -> contextLine(out, theme, screen));
+            VanillaSkin.run(VanillaSkin.Hook.PAUSE_SCREEN, graphics, (out, theme) -> {
+                contextLine(out, theme, screen);
+                if (plateHeight > 0) {
+                    LevelPlate.draw(out, theme, VanillaSkin.settings().get(LevelPlate.DISPLAY),
+                            Minecraft.getInstance().getUser().getName(), COLUMN_X, pauseTop(screen.height) - plateHeight,
+                            PAUSE_WIDTH);
+                }
+            });
         }
     }
 
@@ -460,7 +474,7 @@ public final class VanillaMenus {
     }
 
     /**
-     * The title screen's copyright link in Space Grotesk Caption, {@code text_muted}, {@code text} with an
+     * The title screen's copyright link in Oxanium Caption, {@code text_muted}, {@code text} with an
      * underline on hover. Returns {@code false} to let the game draw it.
      */
     public static boolean copyright(AbstractWidget link, GuiGraphicsExtractor graphics) {

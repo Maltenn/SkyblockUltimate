@@ -77,7 +77,7 @@ public final class Looks {
     public static Map<String, Setting<?>> known() {
         Map<String, Setting<?>> known = new LinkedHashMap<>();
         for (Setting<?> setting : List.of(Appearance.THEME, Appearance.FONT, Appearance.AMBIENT_MOTION,
-                Appearance.VANILLA_MENUS, Appearance.MENU_LOOK, Appearance.FILLER_PANES, Appearance.RARITY_TINT,
+                Appearance.VANILLA_MENUS, Appearance.SURFACE_PAUSE, Appearance.MENU_LOOK, Appearance.FILLER_PANES, Appearance.RARITY_TINT,
                 Appearance.CARD_OPACITY, Appearance.TEXT_ONLY, Appearance.SURFACE_CONTAINERS,
                 Appearance.SURFACE_NPC_DIALOGUE, VanillaStyle.TOOLTIPS, VanillaStyle.CHAT, VanillaStyle.TAB_LIST,
                 VanillaStyle.SCOREBOARD, VanillaStyle.BOSS_BAR, VanillaStyle.ORIGINAL_COLORS, ChatStyle.SMOOTH,

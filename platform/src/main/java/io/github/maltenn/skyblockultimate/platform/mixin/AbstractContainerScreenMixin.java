@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Container labels and frame for {@link ContainerStyle}: the title in Space Grotesk and no "Inventory"
+ * Container labels and frame for {@link ContainerStyle}: the title in Oxanium and no "Inventory"
  * label, only in a frame whose panel we drew; and the vanilla frame (position and size) our panels
  * take, read, never changed. Optional: without it containers stay vanilla.
  */

@@ -51,6 +51,9 @@ abstract class ChatComponentMixin implements ChatStyle.View {
     public abstract int getLinesPerPage();
 
     @Shadow
+    public abstract boolean isChatFocused();
+
+    @Shadow
     private void refreshTrimmedMessages() {
         throw new AssertionError("shadowed");
     }
@@ -104,6 +107,14 @@ abstract class ChatComponentMixin implements ChatStyle.View {
     @ModifyVariable(method = DRAW, at = @At("STORE"), ordinal = 0, require = 0)
     private double sbu$spacing(double spacing) {
         return ChatStyle.spacing(spacing);
+    }
+
+    /** The open chat ends at about the crosshair by default (round 9). */
+    @Inject(method = "getHeight()I", at = @At("RETURN"), cancellable = true, require = 0)
+    private void sbu$height(CallbackInfoReturnable<Integer> cir) {
+        if (isChatFocused()) {
+            cir.setReturnValue(ChatStyle.openHeight(cir.getReturnValue()));
+        }
     }
 
     /** Page size and scrolling use the same spacing as the draw. */

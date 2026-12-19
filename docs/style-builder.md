@@ -31,7 +31,7 @@ part opens on what the preset already has, so pressing Next never changes anythi
 
 | Part | Options | Today |
 | --- | --- | --- |
-| Font | Space Grotesk, Chakra Petch, Oxanium, Tektur, Barlow, Zilla Slab, Minecraft | Built: Space Grotesk and Minecraft (`appearance.style.font`). The other five are round 8 candidates (all SIL OFL) |
+| Font | Space Grotesk, Chakra Petch, Oxanium, Tektur, Barlow, Zilla Slab, Minecraft | Built: Oxanium and Minecraft (`appearance.style.font`). The other five are round 8 candidates (all SIL OFL) |
 | Colour | Indigo, Blue, Violet | Built (`appearance.style.accent`) |
 | Menus and inventory | Textured, Pixel, Minecraft | Built, but tied to the theme (`menu_look`, `surface.containers`); needs its own choice |
 | Item tooltips | Textured, Pixel, Minecraft | Built, tied to the theme (`game_ui.tooltips`); needs its own choice |

@@ -26,7 +26,7 @@ import net.minecraft.util.Mth;
 public final class ChatSheet {
     /** Tab pills: height, inner padding and gap, in GUI pixels. */
     static final int TAB_HEIGHT = 11;
-    static final int TAB_PAD = 6;
+    static final int TAB_PAD_LEAST = 5;
     static final int TAB_GAP = 2;
     /** From the screen's bottom: the tab row's top, the sheet's bottom and the input well. */
     static final int TABS_FROM_BOTTOM = 34;
@@ -73,8 +73,9 @@ public final class ChatSheet {
             int maxWidth = Mth.ceil(ChatComponent.getWidth(minecraft.options.chatWidth().get()) / scale);
 
             boolean tabs = ChatStyle.tabsOn();
-            float tabsWidth = tabs ? layoutTabs() : 0;
             float sheetX = 2;
+            // Round 9: the tabs share the chat's own width, so the row grows and shrinks with it.
+            float tabsWidth = tabs ? layoutTabs((maxWidth + 8) * scale - sheetX - 8) : 0;
             float sheetRight = Math.max((maxWidth + 8) * scale, sheetX + tabsWidth + 8);
             float bottom = tabs ? screenHeight - SHEET_BOTTOM_FROM_BOTTOM : chatBottom * scale + 3;
             float top = lines > 0 ? (chatBottom - lines * entry) * scale - 3
@@ -82,7 +83,7 @@ public final class ChatSheet {
             float radius = theme.number(ThemeTokens.RADIUS, 3);
             if (bottom - top > 2) {
                 int flat = theme.color(ThemeTokens.SURFACE);
-                flat = Colors.withAlpha(flat, Math.round(255 * 0.92f));
+                flat = Colors.withAlpha(flat, Math.round(255 * ChatStyle.sheetOpacity()));
                 Surfaces.floating(painter, theme, Surfaces.Kind.SURFACE, sheetX, top, sheetRight - sheetX, bottom - top,
                         radius, flat);
                 painter.grain(sheetX, top, sheetRight - sheetX, bottom - top, radius, 0.03f);
@@ -108,13 +109,23 @@ public final class ChatSheet {
         }
     }
 
-    private static float layoutTabs() {
+    /** Places the tabs across {@code width}, whole pixels each; narrower chats take the padding away first. */
+    private static float layoutTabs(float width) {
+        ChatStyle.Tab[] tabs = ChatStyle.Tab.values();
+        float words = 0;
+        for (ChatStyle.Tab tab : tabs) {
+            words += Math.round(MEASURE.width(tab.label(), TextStyle.CHIP));
+        }
+        float spare = Math.max(tabs.length * 2 * TAB_PAD_LEAST, width - words - (tabs.length - 1) * TAB_GAP);
         float x = 0;
-        for (ChatStyle.Tab tab : ChatStyle.Tab.values()) {
-            float w = Math.round(MEASURE.width(tab.label(), TextStyle.CHIP)) + 2 * TAB_PAD;
-            TAB_X[tab.ordinal()] = x;
-            TAB_W[tab.ordinal()] = w;
-            x += w + TAB_GAP;
+        float given = 0;
+        for (ChatStyle.Tab tab : tabs) {
+            int i = tab.ordinal();
+            float share = (float) Math.floor(spare * (i + 1) / tabs.length) - given;
+            given += share;
+            TAB_X[i] = x;
+            TAB_W[i] = Math.round(MEASURE.width(tab.label(), TextStyle.CHIP)) + share;
+            x += TAB_W[i] + TAB_GAP;
         }
         return x - TAB_GAP;
     }
@@ -174,11 +185,12 @@ public final class ChatSheet {
             float cover = Math.max(0, Math.min(pillX + pillW, x + w) - Math.max(pillX, x)) / w;
             int rest = Colors.mix(theme.color(ThemeTokens.TEXT_SECONDARY), theme.color(ThemeTokens.TEXT), HOVER[i]);
             int color = Colors.mix(rest, theme.color(ThemeTokens.TEXT_ON_ACCENT), cover);
-            painter.text(tab.label(), x + TAB_PAD, tabsTop + 2, TextStyle.CHIP, color, TextShadow.NONE);
+            painter.text(tab.label(), Math.round(x + (w - MEASURE.width(tab.label(), TextStyle.CHIP)) / 2), tabsTop + 2,
+                    TextStyle.CHIP, color, TextShadow.NONE);
             if (tab != selected && ChatStyle.unread(tab)) {
                 // A crisp dot on whole pixels with a faint halo that breathes; the dot itself stays solid.
                 int dot = theme.color(ThemeTokens.ACCENT_TEXT);
-                float dx = Math.round(x + w - TAB_PAD + 1);
+                float dx = Math.round(x + (w + MEASURE.width(tab.label(), TextStyle.CHIP)) / 2 + 2);
                 float dy = Math.round(tabsTop + (TAB_HEIGHT - 3) / 2f);
                 float breathe = motion ? 0.5f + 0.5f * (float) Math.sin(now / 1e9 * 2.4) : 0.5f;
                 painter.radialLight(dx + 1.5f, dy + 1.5f, 4, 4, Colors.withAlpha(dot, Math.round(70 * breathe)));

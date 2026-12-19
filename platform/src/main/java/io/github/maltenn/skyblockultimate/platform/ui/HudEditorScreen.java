@@ -81,6 +81,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     private Tween drawer;
     private double statusMs = TOAST_MS;
     private boolean hinting;
+    private final java.util.Map<Id, Id> features = new java.util.HashMap<>();
     private float recordedSlide = -1;
     private boolean showShortcuts;
     private Set<Id> recordedSelection = Set.of();
@@ -93,6 +94,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         this.host = host;
         this.motion = new CanvasMotion(host.clock());
         this.editor = new HudEditor(host.layout(), new TranslatingCatalog(host.runtime()), this::openSettings);
+        chrome.setFeatureOn(this::featureOn);
         chrome.setText(key -> {
             String full = "skyblockultimate.hud_editor.chrome." + key;
             String value = I18n.get(full);
@@ -234,8 +236,14 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         float y = (float) event.y();
         if (chrome.covers(x, y)) {
             EditorChrome.Button button = MouseButtons.toolkit(event) == PointerEvent.LEFT ? chrome.buttonAt(x, y) : null;
+            if (button == null || button.action() != EditorChrome.Action.SCALE) {
+                chrome.applyScale(editor); // a click elsewhere keeps what was typed
+            }
             if (button != null) {
                 perform(button);
+                if (doubleClick && button.action() == EditorChrome.Action.SELECT_WIDGET) {
+                    openCard(button.target());
+                }
             }
             changed();
             return true;
@@ -246,6 +254,16 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             showShortcuts = false;
             changed();
             return true;
+        }
+        chrome.applyScale(editor);
+        if (doubleClick && MouseButtons.toolkit(event) == PointerEvent.LEFT) {
+            Id card = editor.widgetAt(editor.toLayoutX(x), editor.toLayoutY(y));
+            if (card != null) {
+                editor.select(card);
+                openCard(card);
+                changed();
+                return true;
+            }
         }
         editor.pointerDown(pointer(event, MouseButtons.toolkit(event)));
         changed();
@@ -279,14 +297,52 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             case SCALE_DOWN -> editor.scaleSelected(1 / (1 + HudEditor.SCALE_STEP));
             case SCALE_UP -> editor.scaleSelected(1 + HudEditor.SCALE_STEP);
             case HIDE -> editor.toggleHidden();
-            case SHOW -> editor.toggleShow();
-            case LOCK -> editor.toggleLocked();
+            case SCALE -> chrome.editScale(button);
+            case LOCK -> editor.toggleShow();
+            case POSITION -> editor.toggleLocked();
+            case BACK -> chrome.closeCard();
+            case FEATURE -> toggleFeature(button.target());
+            case MORE -> openSettings(featureOf(button.target()));
             case GROUP -> chrome.toggleGroup(button.label());
             case SELECT_WIDGET -> editor.select(button.target());
             case WIDGET -> {
                 editor.select(button.target());
                 editor.toggleHidden();
             }
+        }
+    }
+
+    /** Slides the drawer in on one card's page (round 9: a double click on the card or its row). */
+    private void openCard(Id card) {
+        featureOf(card);
+        chrome.openCard(card, editor.catalog().name(card));
+        if (!chrome.widgetListOpen()) {
+            setDrawer(true);
+        }
+    }
+
+    /** The feature behind a card; remembered, as a switched-off feature takes its card with it. */
+    private Id featureOf(Id card) {
+        return features.computeIfAbsent(card, id -> editor.catalog().settingsLink(id));
+    }
+
+    private java.util.Optional<Setting<Boolean>> featureSwitch(Id card) {
+        Id feature = featureOf(card);
+        return host.kernel().modules().stream().flatMap(m -> m.features().stream()).filter(f -> f.id().equals(feature))
+                .findFirst().map(f -> Setting.toggle(f.id().value() + ".enabled", f.enabledByDefault()));
+    }
+
+    private boolean featureOn(Id card) {
+        return featureSwitch(card).map(host.kernel().settings()::get).orElse(true);
+    }
+
+    private void toggleFeature(Id card) {
+        var settings = host.kernel().settings();
+        featureSwitch(card).ifPresent(s -> settings.set(s, !settings.get(s)));
+        if (editor.catalog().widgets().contains(card)) {
+            editor.select(card);
+        } else {
+            editor.select();
         }
     }
 
@@ -348,6 +404,17 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         int mods = modifiers(event);
         Key key = key(event);
+        if (chrome.editingScale()) {
+            // The percent field has the keyboard: nothing typed there moves or scales a card.
+            switch (key) {
+                case ENTER, TAB -> chrome.applyScale(editor);
+                case ESCAPE -> chrome.stopScale();
+                case BACKSPACE, DELETE -> chrome.eraseScale();
+                default -> { }
+            }
+            changed();
+            return true;
+        }
         if (event.key() == InputConstants.KEY_F1 || key == Key.ESCAPE && showShortcuts) {
             showShortcuts = key != Key.ESCAPE && !showShortcuts;
             changed();
@@ -355,6 +422,11 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         }
         if (key == Key.TAB) {
             setDrawer(!chrome.widgetListOpen());
+            changed();
+            return true;
+        }
+        if (key == Key.ESCAPE && chrome.widgetListOpen() && chrome.card() != null) {
+            chrome.closeCard();
             changed();
             return true;
         }
@@ -377,6 +449,10 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
     @Override
     public boolean charTyped(CharacterEvent event) {
+        if (chrome.editingScale()) {
+            chrome.typeScale(event.codepoint());
+            changed();
+        }
         return true; // swallow typing so it never reaches the chat or a key binding
     }
 

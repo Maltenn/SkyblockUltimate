@@ -127,6 +127,10 @@ Nothing here is built yet, and the language still needs Marc's approval.
   the language uses Inter at oversample = GUI scale (section 3.2). The research behind round 2 is
   in [docs/research/ui-overhaul/](../../research/ui-overhaul/) (`round2-*.md`).
 
+- **Round 9 mocks** (from [feedback-round9.md](feedback-round9.md)): `mocks/r9.html`, one page with six
+  comparisons picked by the address (`#settings`, `#chest`, `#chat`, `#scoreboard`, `#cards`, `#tooltips`),
+  in Oxanium, with our own drawings only.
+
 ## Mock conventions
 
 - **Our text is Space Grotesk from round 5** (Marc's pick: Medium with a soft shadow;

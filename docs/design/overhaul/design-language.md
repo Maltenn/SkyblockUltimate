@@ -401,6 +401,9 @@ font. I want something looking very clean and professional." Research:
 
 ### 3.1 The font
 
+> **Round 9 (Marc, 2026-12-19): the UI font is Oxanium**, with the same weights and soft shadow. What
+> follows about Space Grotesk is history; its measurements do not apply.
+>
 > **Round 5 (Marc, 2026-12-16): the UI font is Space Grotesk, option A** (Medium body plus a soft
 > edge; [font-candidates.md](font-candidates.md), "Round 5"). Inter is gone. Read "Inter" below
 > as "the UI font": the rules (exact-size raster, no scaling, per-character fallback, escape

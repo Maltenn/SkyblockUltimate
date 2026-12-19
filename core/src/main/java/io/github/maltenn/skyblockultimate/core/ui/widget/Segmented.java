@@ -104,7 +104,7 @@ public final class Segmented extends Component {
     @Override
     public Size measure(UiContext ctx, Constraints c) {
         // The token width, or wider only when a label would not fit its segment (the game font's bold
-        // labels are wider than Space Grotesk's), so the strips in a column keep one edge in the usual case.
+        // labels are wider tha Oxanium's), so the strips in a column keep one edge in the usual case.
         float widest = 0;
         for (String option : options) {
             widest = Math.max(widest, ctx.measurer().width(names.apply(option), TextStyle.MEDIUM));

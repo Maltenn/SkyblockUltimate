@@ -77,7 +77,8 @@ applying edits in reverse order. Replacement lines stay in the body above the fo
 
 `Tooltips.addPrice(owner, item -> Optional<PriceCard>)` supplies the one price in the card's foot and its
 Shift rows; a feature with a price of its own uses this, not a line. `TooltipLine.asDetail()` marks a
-line that the card shows only with Shift. The card's look is design-language.md 9.6; the lore roles come
+line that the card shows only with Shift. On an item with an estimated value Shift lists names and
+amounts only, and Ctrl with it adds the other lines. The card's look is design-language.md 9.6; the lore roles come
 from `LoreLayout` and the `items.*` patterns in the catalogue.
 
 `Tooltips.add(owner, item -> lines)` appends lines under SkyBlock item tooltips.

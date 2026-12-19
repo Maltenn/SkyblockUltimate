@@ -1007,9 +1007,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /**
-     * The round 2 foundation (design-language.md 3.2, 4.5 and 7.1): Space Grotesk loads and is the text
+     * The round 2 foundation (design-language.md 3.2, 4.5 and 7.1): Oxanium loads and is the text
      * path; the ambient clock moves and stops with Ambient motion off and with Reduce motion; the
-     * HUD and the settings sheet at GUI scale 2 and 3 (lit surfaces, grain, shadows, Space Grotesk); the
+     * HUD and the settings sheet at GUI scale 2 and 3 (lit surfaces, grain, shadows, Oxanium); the
      * Game font fallback; and a real click on the Font choice switching the text path live.
      */
     private void roundTwo(ClientGameTestContext context, SkyblockUltimateClient mod) {
@@ -1021,7 +1021,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(3);
-        check("Space Grotesk is the UI text path", context.computeOnClient(client -> UiFonts.smooth()));
+        check("Oxanium is the UI text path", context.computeOnClient(client -> UiFonts.smooth()));
         report.add("text path: " + context.computeOnClient(client -> UiFonts.status()));
         report.add("font probe: " + context.computeOnClient(client -> UiFonts.probe()));
         float first = context.computeOnClient(client -> mod.hud().ambient().drift());
@@ -1160,24 +1160,59 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("sbu-gametest-editor-scaled");
         }
 
-        // The selection bar's Show button pins the card (Always) and back (When active).
+        // The selection bar's lock: open shows the card always, closed only while active (round 9).
         context.waitTicks(10); // let the selection bar settle after the scale step
-        double[] show = chromeButton(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SHOW);
-        check("the selection bar has Show", show != null);
+        double[] show = chromeButton(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.LOCK);
+        check("the selection bar has the lock", show != null);
         if (show != null) {
             context.getInput().setCursorPos(show[0], show[1]);
             context.waitTicks(5);
             report.add("Show button at " + show[0] + "," + show[1] + " (window px)");
             context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(5);
-            check("clicking Show makes the card always shown", context.computeOnClient(client -> editorScreen(client) != null
+            check("clicking the lock makes the card always shown", context.computeOnClient(client -> editorScreen(client) != null
                     && editorScreen(client).editor().show(skill) == io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS));
             context.takeScreenshot("sbu-gametest-editor-show");
             context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(5);
-            check("clicking Show again returns to When active", context.computeOnClient(client -> editorScreen(client) != null
+            check("clicking the lock again returns to When active", context.computeOnClient(client -> editorScreen(client) != null
                     && editorScreen(client).editor().show(skill) == io.github.maltenn.skyblockultimate.api.hud.Show.WHEN_ACTIVE));
         }
+
+        // The percent is a field: click, type, Enter (round 9).
+        var actions = io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.class;
+        double[] percent = chromeButton(context, Enum.valueOf(actions, "SCALE"));
+        check("the selection bar has the percent field", percent != null);
+        if (percent != null) {
+            context.getInput().setCursorPos(percent[0], percent[1]);
+            context.waitTicks(2);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(2);
+            context.getInput().typeChars("130");
+            context.waitTicks(2);
+            context.takeScreenshot("sbu-gametest-editor-percent");
+            context.getInput().pressKey(InputConstants.KEY_RETURN);
+            context.waitTicks(2);
+            float typed = context.computeOnClient(client -> mod.hud().layout().effective(skill, null)
+                    .map(e -> e.placement().scale()).orElse(1f));
+            check("typing 130 sets the card to 130 % (" + typed + ")", Math.abs(typed - 1.3f) < 0.005f);
+        }
+        // A double click on the card opens its page in the drawer (round 9).
+        double[] twice = editorPoint(context, skill, 0.5f, 0.5f);
+        context.getInput().setCursorPos(twice[0], twice[1]);
+        context.waitTicks(2);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(15);
+        check("a double click opens the card's page", context.computeOnClient(client -> editorScreen(client) != null
+                && skill.equals(editorScreen(client).chrome().card()) && editorScreen(client).chrome().widgetListOpen()));
+        context.takeScreenshot("sbu-gametest-editor-card-page");
+        for (int escape = 0; escape < 2; escape++) {
+            context.getInput().pressKey(InputConstants.KEY_ESCAPE); // back to the list, then the drawer away
+            context.waitTicks(8);
+        }
+        check("Escape leaves the page, then the drawer", context.computeOnClient(client -> editorScreen(client) != null
+                && editorScreen(client).chrome().card() == null && !editorScreen(client).chrome().widgetListOpen()));
 
         // The drawer's tab at the left edge slides the widget drawer in; Escape slides it out.
         double[] widgets = chromeButton(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGETS);
@@ -2139,6 +2174,17 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.setScreen(() -> null);
             context.waitTicks(3);
 
+            // The pause menu: ours in Overhaul and Lite, the game's in Classic (round 9).
+            context.runOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.LevelPlate.preview(new long[] {246, 64}));
+            context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+            context.waitTicks(10);
+            check(look + ": the pause menu is " + ("classic".equals(look) ? "the game's" : "ours"), context.computeOnClient(client ->
+                    VanillaMenus.restyledLayout(client.gui.screen())) != "classic".equals(look));
+            context.takeScreenshot("sbu-looks-" + look + "-pause");
+            context.setScreen(() -> null);
+            context.runOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.LevelPlate.preview(null));
+            context.waitTicks(3);
+
             // Round 6: the settings sheet (a slider and switches) and the HUD editor, a card
             // hovered and then selected with a selection-bar icon hovered, in this look.
             context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
@@ -2376,7 +2422,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     /**
      * The calm chat (issue #174): Hypixel-shaped lines of each kind arrive through the real chat
-     * path; folds, the merge chip, Space Grotesk lines and separators are checked on the laid-out lines;
+     * path; folds, the merge chip, Oxanium lines and separators are checked on the laid-out lines;
      * the open chat's tabs are clicked with the real mouse; the action bar draws on its backing.
      */
     private void chat(ClientGameTestContext context, TestSingleplayerContext world) {
@@ -2484,7 +2530,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("three repeats merge into one line with a ×3 chip",
                 laid.stream().filter(t -> t.contains("Enchanted Bread")).count() == 1
                         && laid.stream().anyMatch(t -> t.contains("Enchanted Bread") && t.endsWith("×3")));
-        check("chat lines are laid out in Space Grotesk", context.computeOnClient(client ->
+        check("chat lines are laid out in Oxanium", context.computeOnClient(client ->
                 client.gui.hud.getChat() instanceof ChatStyle.View view && !view.sbu$lines().isEmpty()
                         && firstFont(view.sbu$lines().getFirst().content()).contains("ui_")));
         long chipsBefore = ChatBacking.chips();
@@ -2571,7 +2617,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
 
-        // The action bar on its backing, in Space Grotesk (chat cleared so the shot shows the bar alone).
+        // The action bar on its backing, in Oxanium (chat cleared so the shot shows the bar alone).
         context.computeOnClient(client -> {
             client.gui.hud.getChat().clearMessages(false);
             return null;
@@ -3101,7 +3147,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
     }
 
-    /** The font of a laid-out line's first visible character, for the Space Grotesk check. */
+    /** The font of a laid-out line's first visible character, for the Oxanium check. */
     private static String firstFont(net.minecraft.util.FormattedCharSequence line) {
         String[] found = {""};
         line.accept((index, style, codepoint) -> {
@@ -3843,6 +3889,23 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private void pauseMenu(ClientGameTestContext context, SkyblockUltimateClient mod) {
         var settings = mod.kernel().settings();
         VanillaMenus.collapse();
+        // The name plate with each level display (round 9), as on SkyBlock.
+        var display = io.github.maltenn.skyblockultimate.platform.ui.LevelPlate.DISPLAY;
+        for (String way : List.of("blocks", "bar", "banner", "number")) {
+            context.runOnClient(client -> {
+                io.github.maltenn.skyblockultimate.platform.ui.LevelPlate.preview(new long[] {246, 64});
+                settings.set(display, way);
+            });
+            context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-menus-pause-level-" + way);
+            context.setScreen(() -> null);
+            context.waitTicks(2);
+        }
+        context.runOnClient(client -> {
+            io.github.maltenn.skyblockultimate.platform.ui.LevelPlate.preview(null);
+            settings.reset(display);
+        });
         context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
         context.waitTicks(10);
         int[] back = context.computeOnClient(client -> {
@@ -3888,7 +3951,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 net.minecraft.client.Minecraft.getInstance().options));
         context.waitTicks(5);
         context.takeScreenshot("sbu-menus-keybinds");
-        check("list headers and key names drew in Space Grotesk", VanillaSkin.fired(VanillaSkin.Hook.LIST_TEXT));
+        check("list headers and key names drew in Oxanium", VanillaSkin.fired(VanillaSkin.Hook.LIST_TEXT));
 
         context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
         context.waitTicks(5);
@@ -3924,17 +3987,17 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(3);
 
         context.computeOnClient(client -> {
-            settings.set(Appearance.VANILLA_MENUS, false);
+            settings.set(Appearance.SURFACE_PAUSE, false);
             return null;
         });
         context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
         context.waitTicks(5);
-        check("Game menus off keeps the game's pause menu", context.computeOnClient(client ->
+        check("Pause menu off keeps the game's pause menu", context.computeOnClient(client ->
                 !VanillaMenus.restyledLayout(client.gui.screen()) && VanillaMenus.moreButton(client.gui.screen()) == null));
         context.takeScreenshot("sbu-menus-pause-off");
         context.setScreen(() -> null);
         context.computeOnClient(client -> {
-            settings.reset(Appearance.VANILLA_MENUS);
+            settings.reset(Appearance.SURFACE_PAUSE);
             return null;
         });
         context.waitTicks(3);
