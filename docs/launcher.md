@@ -226,14 +226,16 @@ Marc asked for the launcher to take the mod's blocky Overhaul look, his chosen i
 "Tree"), the player's head next to their name, a real installer with shortcuts, and a better page
 after sign-in.
 
-- **Screens:** [launcher.png](design/launcher/launcher.png), [signed out](design/launcher/launcher-signed-out.png), [mods](design/launcher/mods.png), [sign-in-page.png](design/launcher/sign-in-page.png) (mock data).
+- **Screens:** [launcher.png](design/launcher/launcher.png), [signed out](design/launcher/launcher-signed-out.png), [mods](design/launcher/mods.png), [settings](design/launcher/settings.png), [sign-in-page.png](design/launcher/sign-in-page.png) (mock data).
 - **Look:** the round 8 kit (`docs/design/overhaul/mocks/r8-kit.css`): 1 rem is one game pixel and
   the page picks a whole-pixel GUI scale for the window; square corners, 1 gp outline and bevel,
-  seeded pixel-stone texture, a blurred pixel island behind everything. The centre copies the mod's
-  pause menu (layout D, Marc 2026-12-19): buttons on the left (Play, Mods with how many are on, and
-  squares for the game log, the game folder and the source code), the player's card on the right
-  (head, name, play time today and in all, sign out). Mods open in a sheet, grouped by kind, with
-  blocky switches; an empty manifest says "Nothing published yet".
+  seeded pixel-stone texture, a blurred pixel island behind everything. A big centred title (the
+  floating island and the word mark), then, lowered below it, the mod's pause menu (layout D, Marc
+  2026-12-19): Play, Mods (how many are on) and Settings on the left, the player's card on the right
+  (head, name, play time today and in all, sign out). Mods and Settings open in sheets. Settings
+  holds the memory slider (2 to 16 GB, default 4, `set_memory`, used as `-Xmx`) and "Open game
+  folder". No Fabric version, game log or source link on the page (Marc: players need none of
+  them); the "not affiliated" line is small, bottom right.
 - **Client only (Marc, 2026-12-19):** with Microsoft sign-in approved, the page offers only our own
   client: no choice of launcher. The big button reads "Sign in to play", then "Install" (with a
   "First run" tag) until the instance is installed once, then "Play". Profile mode stays in the core

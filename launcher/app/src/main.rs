@@ -48,6 +48,8 @@ struct Settings {
     official_dir: Option<PathBuf>,
     prism_dir: Option<PathBuf>,
     last_serial: u64,
+    /// How much memory the game may use (-Xmx), in MiB.
+    memory_mb: u32,
 }
 
 impl Default for Settings {
@@ -59,6 +61,7 @@ impl Default for Settings {
             official_dir: None,
             prism_dir: None,
             last_serial: 0,
+            memory_mb: targets::DEFAULT_MAX_MEMORY_MB,
         }
     }
 }
@@ -263,6 +266,16 @@ fn set_target(state: State<AppState>, target: TargetKind) -> Result<(), String> 
     state.save(&s)
 }
 
+/// Memory for the game in MiB, 2 to 16 GiB in whole GiB (Settings sheet).
+#[tauri::command]
+fn set_memory(state: State<AppState>, mb: u32) -> Result<u32, String> {
+    let mb = (mb.clamp(2048, 16384) / 1024) * 1024;
+    let mut s = state.settings.lock().unwrap();
+    s.memory_mb = mb;
+    state.save(&s)?;
+    Ok(mb)
+}
+
 #[tauri::command]
 fn set_choice(state: State<AppState>, id: String, enabled: bool) -> Result<(), String> {
     let mut s = state.settings.lock().unwrap();
@@ -406,7 +419,7 @@ async fn play(app: tauri::AppHandle) -> Result<u32, String> {
         let child = {
             let prepared = state.prepared.lock().unwrap();
             let prepared = prepared.as_ref().ok_or("The game is not prepared.")?;
-            own::start(&paths, prepared, &account, VERSION)?
+            own::start(&paths, prepared, &account, state.settings.lock().unwrap().memory_mb, VERSION)?
         };
         let pid = child.id();
         *state.game.lock().unwrap() = Some(child);
@@ -468,16 +481,6 @@ fn open_folder(state: State<AppState>) -> Result<(), String> {
     let dir = own::Paths::new(&state.data_dir).game_dir;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     tauri_plugin_opener::open_path(dir, None::<&str>).map_err(|e| e.to_string())
-}
-
-/// Opens one of our fixed pages in the browser; the page can name only these.
-#[tauri::command]
-fn open_link(which: String) -> Result<(), String> {
-    let url = match which.as_str() {
-        "source" => "https://github.com/Maltenn/SkyblockUltimate",
-        _ => return Err("Unknown link.".into()),
-    };
-    tauri_plugin_opener::open_url(url, None::<&str>).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -617,7 +620,7 @@ fn main() {
             stop_game,
             open_log,
             open_folder,
-            open_link,
+            set_memory,
             sign_in_microsoft,
             sign_in_offline,
             sign_out

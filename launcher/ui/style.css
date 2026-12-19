@@ -42,18 +42,18 @@ b { font-weight: 600; color: var(--ink); }
 .well { --hi: #070818; --lo: #2b3060; background: #0b0c20; box-shadow: inset 1rem 1rem var(--hi), inset -1rem -1rem var(--lo); border: 0; }
 :focus-visible { outline: 1rem solid #def5ff; outline-offset: 2rem; }
 
-/* Header: the mark and the word mark. */
-header { display: flex; justify-content: space-between; align-items: center; padding: 10rem 16rem 4rem; }
-.brand { display: flex; align-items: center; gap: 7rem; }
-.mark { height: 24rem; image-rendering: auto; }
+/* The title: the island and the word mark, big and centred. */
+.title { display: flex; align-items: center; justify-content: center; gap: 12rem; margin: 0 0 18rem; font-weight: inherit; }
+.island { height: 64rem; image-rendering: auto; filter: drop-shadow(0 8rem 10rem #05061a99); animation: float 5s ease-in-out infinite; }
+@keyframes float { 50% { translate: 0 -3rem; } }
 .word { display: flex; flex-direction: column; line-height: 1; }
-.w1 { font-size: 10rem; font-weight: 700; color: var(--ink); letter-spacing: .02em; }
-.w2 { font-size: 5rem; font-weight: 600; color: var(--accent-text); letter-spacing: .62em; margin-top: 2rem; }
-.tag { margin-left: 4rem; padding: 1rem 4rem; font-size: 5rem; color: var(--accent-text); background: #1c1f42; box-shadow: 0 0 0 1rem var(--key); }
+.w1 { font-size: 30rem; font-weight: 700; color: var(--ink); letter-spacing: .02em; text-shadow: 0 1.5rem 0 rgb(4 5 22 / 62%); }
+.w2 { font-size: 11rem; font-weight: 600; color: var(--accent-text); letter-spacing: .66em; margin-top: 5rem; padding-left: .1em; }
+.tag { align-self: flex-start; padding: 1rem 4rem; font-size: 5rem; color: var(--accent-text); background: #1c1f42; box-shadow: 0 0 0 1rem var(--key); }
 
 /* The centre, laid out like the mod's pause menu (layout D): buttons left, the player's card right. */
-main { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 16rem; overflow: auto; }
-.stage { display: grid; grid-template-columns: 192rem 168rem; gap: 18rem; align-items: start; margin-top: -8rem; }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14rem 16rem 0; overflow: auto; }
+.stage { display: grid; grid-template-columns: 192rem 168rem; gap: 18rem; align-items: start; }
 .menu { display: flex; flex-direction: column; gap: 6rem; }
 .crumb { display: flex; align-items: center; gap: 5rem; margin-bottom: 4rem; font-size: 7.5rem; white-space: nowrap; }
 .crumb .rule { flex: 1; height: 1rem; background: #ffffff1c; }
@@ -101,6 +101,17 @@ main { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 16
 .hint { font-size: 6.5rem; line-height: 9rem; }
 .bt.wide { min-height: 22rem; font-size: 8rem; }
 
+/* Settings sheet. */
+.setting { display: flex; flex-direction: column; gap: 5rem; }
+.setting-head { display: flex; justify-content: space-between; font-size: 7.5rem; }
+.setting-head .value { color: var(--accent-text); }
+.small-text { font-size: 5.5rem; line-height: 8rem; }
+.slider { appearance: none; -webkit-appearance: none; width: 100%; height: 8rem; margin: 2rem 0; background: linear-gradient(90deg, #6a62ee var(--fill, 14%), #0b0c20 var(--fill, 14%));
+  box-shadow: 0 0 0 1rem var(--key), inset 1rem 1rem #070818aa, inset -1rem -1rem #2b306088; cursor: pointer; }
+.slider::-webkit-slider-thumb { -webkit-appearance: none; width: 8rem; height: 14rem; background: linear-gradient(#a29cff, #7a72fb);
+  box-shadow: 0 0 0 1rem var(--key), inset 1rem 1rem #d6d3ff, inset -1rem -1rem #4138ad; }
+#settings-dialog { width: 190rem; gap: 8rem; }
+
 /* The mods sheet. */
 .sheet { width: 230rem; max-height: 80vh; padding: 10rem 10rem 8rem; flex-direction: column; gap: 6rem; color: var(--soft); border: 0; }
 .sheet[open] { display: flex; animation: rise .22s var(--ease); }
@@ -130,7 +141,7 @@ h2 { font-size: 8rem; font-weight: 600; color: var(--accent-text); }
 .switch:checked { background: #2b2877; }
 .switch:checked::after { translate: 10rem 0; background: linear-gradient(#a29cff, #7a72fb); box-shadow: inset 1rem 1rem #d6d3ff, inset -1rem -1rem #4138ad; }
 
-footer { padding: 3rem 16rem 7rem; color: #6f74a6; font-size: 5rem; text-shadow: none; }
+footer { display: flex; justify-content: space-between; padding: 3rem 10rem 6rem; color: #5d6294; font-size: 4.5rem; text-shadow: none; }
 
 dialog { color: var(--soft); border: 0; padding: 12rem; width: 170rem; margin: auto; }
 dialog::backdrop { background: #05061ab0; }

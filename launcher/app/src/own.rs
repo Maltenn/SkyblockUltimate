@@ -101,6 +101,7 @@ pub fn start(
     paths: &Paths,
     prepared: &Prepared,
     account: &Account,
+    max_memory_mb: u32,
     launcher_version: &str,
 ) -> Result<std::process::Child, String> {
     let ctx = RuleContext::current();
@@ -117,7 +118,7 @@ pub fn start(
         layout: &layout,
         ctx: &ctx,
         java: &prepared.java,
-        max_memory_mb: targets::DEFAULT_MAX_MEMORY_MB,
+        max_memory_mb,
         launcher_version,
     };
     let cmd = launch::command(&input).map_err(|e| e.to_string())?;
