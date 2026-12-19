@@ -220,7 +220,7 @@ public final class DistanceEnchants implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("everyday.distance_enchants").name("Nearby").rows(2)
+        return HudWidget.builder("everyday.distance_enchants").hiddenByDefault().name("Nearby").rows(2)
                 .show(Show.WHEN_ACTIVE).activity(PLAYERS.count, HOOKS.count)
                 .happening(v -> v.get(PLAYERS.count).isPresent() || v.get(HOOKS.count).isPresent()
                         || v.get(UNAVAILABLE).isPresent())

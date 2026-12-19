@@ -21,7 +21,7 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
     static final ValueKey<BoxCard> KEY = ValueKey.of("foraging.box_card", BoxCard.class);
 
     static HudWidget widget() {
-        return HudWidget.builder("foraging.hunting_box").name("Hunting Box").show(Show.WHEN_ACTIVE)
+        return HudWidget.builder("foraging.hunting_box").hiddenByDefault().name("Hunting Box").show(Show.WHEN_ACTIVE)
                 .activity(VALUE, SENT_PENDING).happening(r -> r.get(KEY).isPresent())
                 .placement(Placement.below(Id.of("foraging.shards"), 4)).content(BoxCard::render)
                 .preview(KEY, new BoxCard("1.2M coins", "210k coins", 24, false))

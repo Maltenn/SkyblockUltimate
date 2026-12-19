@@ -115,7 +115,7 @@ public final class DamageNumbers implements Feature {
         });
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> resetWindow()));
         context.on(MobsUpdated.class, ignored -> read());
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.damage")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.damage").hiddenByDefault()
                 .name("Damage").placement(Placement.below(Id.of("combat.health"), 4))
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(DPS).isPresent())
                 .activity(DPS, HITS).content(DamageNumbers::content)

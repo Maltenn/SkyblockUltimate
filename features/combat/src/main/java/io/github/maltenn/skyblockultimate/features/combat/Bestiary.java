@@ -93,7 +93,7 @@ public final class Bestiary implements Feature {
         for (var setting : List.of(HUD, PANEL, ROWS, SORT, HIDE_LOCKED, NEAR, TIER_LINE, GHOSTS)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.bestiary").name("Bestiary")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.bestiary").hiddenByDefault().name("Bestiary")
                 .placement(Placement.below(Id.of("combat.stacks"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(BestiaryCard.CARD).happening(v -> v.get(BestiaryCard.CARD).isPresent())
                 .content(v -> v.get(BestiaryCard.CARD).map(BestiaryCard::render).orElse(Element.EMPTY))

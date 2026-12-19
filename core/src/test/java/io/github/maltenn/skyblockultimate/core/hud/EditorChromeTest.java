@@ -84,13 +84,13 @@ class EditorChromeTest {
     void liveGroupsFirstInOrderOfFirstCardAndSelectedGroupOpen() {
         editor.select(ITEMS);
         paint();
-        assertEquals(List.of("everyday", "mining", "garden", "items"),
+        assertEquals(List.of("always", "mining", "farming"),
                 buttons(Action.GROUP).stream().map(Button::label).toList());
-        assertEquals(List.of(COINS, CLOCK, MINING, ITEMS),
+        assertEquals(List.of(COINS, CLOCK, ITEMS, MINING),
                 buttons(Action.WIDGET).stream().map(Button::target).toList());
-        assertTrue(chrome.groupCollapsed("garden"));
-        assertFalse(chrome.groupCollapsed("items"));
-        assertEquals(8, chrome.listRowCount(editor));
+        assertTrue(chrome.groupCollapsed("farming"));
+        assertFalse(chrome.groupCollapsed("always"));
+        assertEquals(7, chrome.listRowCount(editor));
     }
 
     @Test
@@ -100,17 +100,35 @@ class EditorChromeTest {
         Rect header = buttons(Action.GROUP).getFirst().rect();
         Button hit = chrome.buttonAt(header.centerX(), header.centerY());
         assertEquals(Action.GROUP, hit.action());
-        assertEquals("everyday", hit.label());
+        assertEquals("always", hit.label());
         assertNull(hit.target());
         chrome.toggleGroup(hit.label());
         chrome.setWidgetListOpen(false);
         chrome.setWidgetListOpen(true);
         paint();
-        assertTrue(chrome.groupCollapsed("everyday"));
-        assertEquals(5, chrome.listRowCount(editor));
+        assertTrue(chrome.groupCollapsed("always"));
+        assertEquals(4, chrome.listRowCount(editor));
         assertEquals(List.of(MINING), buttons(Action.WIDGET).stream().map(Button::target).toList());
-        chrome.toggleGroup("everyday");
+        chrome.toggleGroup("always");
         assertEquals(7, chrome.listRowCount(editor));
+    }
+
+    @Test
+    void openingAnActivityShowsItsCardsOnTheCanvasAndTabsFollow() {
+        chrome.openGroup("farming");
+        editor.setActivity("farming");
+        chrome.setTabs(true);
+        paint();
+        assertEquals(List.of("now", "always", "farming", "mining"),
+                buttons(Action.TAB).stream().map(Button::label).toList());
+        assertEquals(List.of("farming"), buttons(Action.TAB).stream().filter(Button::active).map(Button::label).toList());
+        assertTrue(editor.widgets().stream().filter(id -> id.value().startsWith("garden."))
+                .allMatch(editor::onCanvas), "wherever the player is");
+        assertFalse(editor.onCanvas(MINING));
+        assertTrue(editor.onCanvas(CLOCK) && editor.background(CLOCK), "always-on cards stay, quieter");
+        editor.setActivity(null);
+        assertTrue(editor.onCanvas(MINING));
+        assertFalse(editor.background(CLOCK));
     }
 
     @Test

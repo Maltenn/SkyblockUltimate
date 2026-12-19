@@ -46,6 +46,7 @@ class DianaCreaturesTest {
         game.services().triggers().listen(STREAK, streaks::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        game.showEveryCard();
     }
 
     private void dig(String name) {

@@ -195,7 +195,7 @@ public final class FossilProfit implements Feature {
             if (reader.open()) reader.expire(clock.instant()).ifPresent(this::recordDig);
         });
         refresh();
-        context.own(context.service(Hud.class).add(HudWidget.builder("mining.fossil_profit")
+        context.own(context.service(Hud.class).add(HudWidget.builder("mining.fossil_profit").hiddenByDefault()
                 .name("Excavator").show(Show.WHEN_ACTIVE).placement(Placement.below(Id.of("mining.nucleus_profit"), 4))
                 .content(FossilProfit::content).activity(PROFIT, DIGS)
                 .preview(PROFIT, 1_200_000L).preview(PROFIT_PER_HOUR, 3_100_000L).preview(DIGS, 12L)

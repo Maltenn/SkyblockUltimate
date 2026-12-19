@@ -26,13 +26,13 @@ public record BoxStyle(ColorRef background, ColorRef border, float borderWidth, 
     /** The theme's {@code radius_hud} token: HUD cards and the editor strip. */
     public static final float RADIUS_THEME_HUD = -4;
     /** The narrowest HUD card ({@code hud_min_width}, design-language.md section 9.11). */
-    public static final float HUD_MIN_WIDTH = 96;
+    public static final float HUD_MIN_WIDTH = 40;
 
     public static final BoxStyle NONE = new BoxStyle(null, null, 0, 0, Insets.NONE, 0, 0, 0);
     /**
      * The theme's standard HUD card (design-language.md section 9.11): HUD background, the 1 px
      * {@code hud_border} edge with its glass tint, the theme's HUD radius, padding 6 x 4 including
-     * the edge, at least 96 wide, and no shadow (a shadow over the moving world reads as dirt).
+     * the edge, at least 40 wide, and no shadow (a shadow over the moving world reads as dirt).
      * Every widget built with {@link Element#panel} or {@link Ui#card} uses it, so a theme restyles
      * the whole HUD at once.
      */

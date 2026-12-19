@@ -89,7 +89,7 @@ public final class ExtraStats implements Feature {
         vitalityPercent = context.own(values.publish(VITALITY_PERCENT));
         absorption = context.own(values.publish(ABSORPTION));
         card = context.own(values.publish(ExtraStatsCard.CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.extra_stats").name("Extra stats")
+        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.extra_stats").hiddenByDefault().name("Extra stats")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.HOTBAR),
                         Anchor.TOP_RIGHT, Anchor.BOTTOM_LEFT, 4, -4, 1f))
                 .show(Show.WHEN_ACTIVE).activity(ExtraStatsCard.CARD).rows(2)

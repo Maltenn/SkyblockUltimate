@@ -275,7 +275,7 @@ public final class FishingRecords implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("fishing.records").name("hud.fishing.records")
+        return HudWidget.builder("fishing.records").hiddenByDefault().name("hud.fishing.records")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("fishing.treasure")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .activity(FishingTracker.ACTIVE, CARD)

@@ -242,7 +242,7 @@ public final class Breakpoints implements Feature {
     private static HudWidget widget() {
         var preview = new Card("Jade", true, 7, 0, false, new SpeedReading(14450, 450, 100, 0),
                 6, TickMath.next(3000, 15000, 60), 0);
-        return HudWidget.builder(ID).name("Breakpoints").show(Show.ALWAYS)
+        return HudWidget.builder(ID).hiddenByDefault().name("Breakpoints").show(Show.ALWAYS)
                 .placement(Placement.below(Id.of("mining.gem_profit"), 4))
                 .content(reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, preview).build();

@@ -100,7 +100,7 @@ public final class ConnectionMonitor implements Feature {
         alerted = null;
         state.set("unknown");
         context.on(ConnectionSample.class, this::accept);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Connection")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Connection")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.BOSS_BAR),
                         Anchor.BOTTOM_CENTER, Anchor.TOP_CENTER, 0, 4, 1f))
                 .rows(2).show(Show.WHEN_ACTIVE).activity(STATE, STALL_MS)

@@ -92,7 +92,8 @@ public final class VanillaStyle {
         if (!active || host == null || settings == null || BROKEN[area.ordinal()]) {
             return false;
         }
-        if ("vanilla".equals(settings.get(Appearance.THEME))) {
+        // Round 11 (Marc): item tooltips are cards in all three looks; the rest of Classic is the game's.
+        if (classic() && area != Area.TOOLTIPS) {
             return false;
         }
         return switch (area) {
@@ -129,6 +130,11 @@ public final class VanillaStyle {
      */
     static boolean lite() {
         return settings != null && "lite".equals(settings.get(Appearance.THEME));
+    }
+
+    /** Whether the Classic look is on (the theme {@code vanilla}): the game's UI, with our item cards. */
+    static boolean classic() {
+        return settings != null && "vanilla".equals(settings.get(Appearance.THEME));
     }
 
     /** The scoreboard style the player chose ({@code auto} before the settings load). */

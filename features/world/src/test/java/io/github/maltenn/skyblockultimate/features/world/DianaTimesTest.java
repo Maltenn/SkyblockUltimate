@@ -40,6 +40,7 @@ class DianaTimesTest {
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("world.diana_times"))).toList());
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), all ? module : only);
+        game.showEveryCard();
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().settings();
         game.services().setPlayerPosition(new PlayerPosition() {

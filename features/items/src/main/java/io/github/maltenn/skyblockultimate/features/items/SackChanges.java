@@ -105,7 +105,7 @@ public final class SackChanges implements Feature {
             }
         }));
         context.scheduler().every(20, this::refresh);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID)
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault()
                 .name("Sacks").placement(Placement.below(Id.of("everyday.bits"), 4))
                 .content(SackDisplay::content)
                 .preview(WINDOW_NET, 2310000.0).preview(RATE, 13860000.0)

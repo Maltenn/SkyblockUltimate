@@ -501,7 +501,7 @@ public final class SweepStats implements Feature {
     private static HudWidget widget() {
         var sample = new SweepSwing(142.5, "fig", 7.0, 12.8, 6.4,
                 List.of(new SweepSwing.Penalty("style", -50, 6.4)), "Cut the trunk first", 0);
-        return HudWidget.builder(ID).name("Sweep").placement(Placement.below(Id.of("foraging.hotf"), 4))
+        return HudWidget.builder(ID).hiddenByDefault().name("Sweep").placement(Placement.below(Id.of("foraging.hotf"), 4))
                 .show(Show.WHEN_ACTIVE).activity(SWEEP, LOGS, SWINGS)
                 .happening(r -> r.get(VIEW).filter(v -> v.enabled() && (v.recent() != null
                         || (axe(r) && r.get(SWEEP).isPresent()))).isPresent())

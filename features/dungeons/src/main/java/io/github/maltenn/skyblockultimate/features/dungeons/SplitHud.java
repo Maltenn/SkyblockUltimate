@@ -70,7 +70,7 @@ final class SplitHud {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("dungeons.splits")
+        return HudWidget.builder("dungeons.splits").hiddenByDefault()
                 .name("hud.dungeons.splits")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("dungeons.score")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 6, 1f))

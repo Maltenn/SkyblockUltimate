@@ -116,7 +116,7 @@ public final class Quiver implements Feature {
             if (settings.get(SHOW).equals("bow_in_inventory")) refresh.run();
         });
         refresh.run();
-        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.quiver")
+        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.quiver").hiddenByDefault()
                 .name("Quiver").placement(Placement.below(Id.of("everyday.pet"), 4)).show(Show.ALWAYS).rows(1)
                 .content(Quiver::content).preview(VISIBLE, true).preview(TYPE, "Flint Arrow")
                 .preview(ARROWS, 1234L).preview(PERCENT, 42.85).preview(ETA, 6.0).build()));

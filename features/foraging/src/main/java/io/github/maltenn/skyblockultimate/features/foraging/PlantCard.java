@@ -15,7 +15,7 @@ record PlantCard(int total, List<Row> rows, long picked) {
     record Row(String name, String text) {}
 
     static HudWidget widget() {
-        return HudWidget.builder("foraging.plants").name("Plants").show(Show.WHEN_ACTIVE)
+        return HudWidget.builder("foraging.plants").hiddenByDefault().name("Plants").show(Show.WHEN_ACTIVE)
                 .activity(KEY).happening(r -> r.get(KEY).isPresent())
                 .placement(Placement.below(Id.of("foraging.critters"), 4)).content(PlantCard::render)
                 .preview(KEY, new PlantCard(4, List.of(new Row("Lushlilac", "3 plants · 12 m ↗"),

@@ -293,7 +293,7 @@ public final class TrophyFrogs implements Feature {
     }
 
     private static HudWidget widget() {
-        return HudWidget.builder("fishing.trophy_frogs").name("hud.fishing.trophy_frogs")
+        return HudWidget.builder("fishing.trophy_frogs").hiddenByDefault().name("hud.fishing.trophy_frogs")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("fishing.species")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .show(Show.WHEN_ACTIVE).happening(TrophyFrogs::happening)

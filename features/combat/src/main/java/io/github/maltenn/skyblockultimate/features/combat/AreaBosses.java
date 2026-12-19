@@ -274,7 +274,7 @@ public final class AreaBosses implements Feature {
             context.own(settings.onChange(toggle, ignored -> options.set(display())));
         }
         context.own(settings.onChange(REMIND, ignored -> options.set(display())));
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.area_bosses")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.area_bosses").hiddenByDefault()
                 .name("hud.combat.area_bosses")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, -8, -8, 1f))

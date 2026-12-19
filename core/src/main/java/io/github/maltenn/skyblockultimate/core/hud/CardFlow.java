@@ -27,7 +27,19 @@ public final class CardFlow {
     private static final float SAME_COLUMN = 8;
     private static final int MAX_STEPS = 200;
 
+    /** A card this much narrower than its stack's widest still lines up with it. */
+    private static final float SNUG = 14;
+
     private CardFlow() {
+    }
+
+    /**
+     * The width a card in a stack is drawn at (round 11, Marc: cards "should be scaled to what they
+     * are"): the widest card's when it is nearly as wide, so the edge is straight; else its own, with
+     * no blank space in it.
+     */
+    public static float width(float own, float widest) {
+        return widest - own <= SNUG ? widest : own;
     }
 
     /**
@@ -40,7 +52,7 @@ public final class CardFlow {
 
     /**
      * Placed straight above or below its target, sharing the horizontal anchor with no sideways offset:
-     * such cards form a stack and take its widest card's width (design-language.md 9.11).
+     * such cards form a stack (design-language.md 9.11); {@link #width} says how wide each is.
      */
     static boolean stacked(Placement p) {
         boolean vertical = p.at().fy() == 1 && p.self().fy() == 0 || p.at().fy() == 0 && p.self().fy() == 1;
@@ -133,6 +145,39 @@ public final class CardFlow {
             }
             own.forEach(r -> taken.add(r.translate(dx, dy)));
         }
+    }
+
+    /**
+     * The place nearest to {@code want} where a dropped card covers none of {@code taken}: beside,
+     * above or below what is in the way. {@code want} itself when that is free, or nothing is.
+     */
+    public static Rect nearestFree(Rect want, List<Rect> taken, Rect screen) {
+        Rect start = PlacementResolver.clamp(want, screen);
+        if (firstHit(start, taken) == null) {
+            return want;
+        }
+        List<Float> xs = new ArrayList<>(List.of(start.x()));
+        List<Float> ys = new ArrayList<>(List.of(start.y()));
+        for (Rect r : taken) {
+            xs.add(r.x() - GAP - start.width());
+            xs.add(r.right() + GAP);
+            ys.add(r.y() - GAP - start.height());
+            ys.add(r.bottom() + GAP);
+        }
+        Rect best = want;
+        double least = Double.MAX_VALUE;
+        for (float x : xs) {
+            for (float y : ys) {
+                Rect at = start.withPosition(x, y);
+                double away = Math.hypot(x - start.x(), y - start.y());
+                if (away < least && x >= screen.x() && y >= screen.y() && at.right() <= screen.right()
+                        && at.bottom() <= screen.bottom() && firstHit(at, taken) == null) {
+                    best = at;
+                    least = away;
+                }
+            }
+        }
+        return best;
     }
 
     /** Puts one card of a stack under its parent's new place and under the stack's earlier cards. */

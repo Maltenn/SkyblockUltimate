@@ -111,7 +111,7 @@ public final class IslandBeacon implements Feature {
         context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
         sky.menu().ifPresent(this::menu);
         context.scheduler().every(20, this::update);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Beacon")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Beacon")
                 .placement(Placement.below(Id.of("everyday.time_tower"), 4)).rows(1).content(IslandBeacon::content)
                 .preview(KNOWN, true).preview(STATE, "active").preview(SECONDS_LEFT, 100800L)
                 .preview(STAT, "+5 ✯ Magic Find").build()));

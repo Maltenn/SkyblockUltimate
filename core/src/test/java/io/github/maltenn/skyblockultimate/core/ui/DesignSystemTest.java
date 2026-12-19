@@ -142,8 +142,9 @@ class DesignSystemTest {
         float track = Float.parseFloat(bars.get(0).split(" ")[2].split("x")[0]);
         float fill = Float.parseFloat(bars.get(1).split(" ")[2].split("x")[0]);
         assertEquals(track / 2, fill);
-        // The card is at its 96 minimum, so the meter spans 96 less the padding.
-        assertEquals(BoxStyle.HUD_MIN_WIDTH - 12, track, calls.toString());
+        // The card is as wide as its row (round 11), and the meter spans it less the padding.
+        float cardWidth = Float.parseFloat(calls.getFirst().split(" ")[2].split("x")[0]);
+        assertEquals(cardWidth - 12, track, calls.toString());
         // 4 between the last row and the meter.
         float meterY = Float.parseFloat(bars.get(0).split(" ")[1].split(",")[1]);
         assertEquals(yOf(calls, "Progress") + 9 + Ui.METER_GAP, meterY);

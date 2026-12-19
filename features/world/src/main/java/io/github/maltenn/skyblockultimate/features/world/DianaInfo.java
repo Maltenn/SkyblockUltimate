@@ -344,7 +344,7 @@ public final class DianaInfo implements Feature {
         if (Objects.equals(subject, next)) return;
         if (widget != null) widget.close();
         subject = next;
-        widget = next == null ? null : context.service(Hud.class).add(HudWidget.builder("world.diana_info")
+        widget = next == null ? null : context.service(Hud.class).add(HudWidget.builder("world.diana_info").hiddenByDefault()
                 .name("Diana mob info").happening(reader -> true).content(this::card)
                 .preview(PREVIEW, true).preview(NAME, RareKind.KING.word).preview(PHASE, "hits")
                 .preview(HITS, 75L).preview(HEALTH, 42_000_000L).preview(MAX_HEALTH, 100_000_000L)

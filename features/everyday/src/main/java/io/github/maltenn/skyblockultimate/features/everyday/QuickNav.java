@@ -36,7 +36,7 @@ public final class QuickNav implements Feature, MenuButtons.Provider {
     public static final Setting<Boolean> MARK = Setting.toggle(ROOT + "mark_current", true);
     public static final Setting<Boolean> INVENTORY = Setting.toggle(ROOT + "inventory", true);
     public static final Setting<Long> MAX = Setting.wholeNumber(ROOT + "max_buttons", 14, 4, 16);
-    public static final Setting<String> LAYOUT = Setting.choice(ROOT + "layout", "top", "top", "side", "named");
+    public static final Setting<String> LAYOUT = Setting.choice(ROOT + "layout", "top", "top", "side");
     private final NavPatterns patterns = new NavPatterns();
     private Settings settings;
     private Values values;
@@ -80,6 +80,11 @@ public final class QuickNav implements Feature, MenuButtons.Provider {
         else closed();
     }
 
+    private List<NavButton> shown() {
+        return settings.get(LAYOUT).equals("side") && settings.get(BUTTONS).isBlank()
+                ? book.buttons().stream().filter(b -> NavDefaults.SIDE.contains(b.id())).toList() : book.buttons();
+    }
+
     @Override public String layout() { return settings.get(LAYOUT); }
 
     @Override public void closed() {
@@ -90,7 +95,7 @@ public final class QuickNav implements Feature, MenuButtons.Provider {
     @Override public List<MenuButton> buttons(Optional<Menu> menu) {
         var context = new NavContext(settings.get(HIDE), settings.get(MARK), settings.get(CONFIRM), settings.get(MAX));
         List<MenuButton> result = menu.isEmpty() && !settings.get(INVENTORY) ? List.of()
-                : context.buttons(book.buttons(), menu, values.get(SkyblockValues.ISLAND).orElse(""), patterns);
+                : context.buttons(shown(), menu, values.get(SkyblockValues.ISLAND).orElse(""), patterns);
         count.set((long) result.size());
         result.stream().filter(b -> b.state() != State.NORMAL).findFirst()
                 .ifPresentOrElse(b -> current.set(b.id()), current::clear);

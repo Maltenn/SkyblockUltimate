@@ -44,19 +44,4 @@ class MenuButtonsLayoutTest {
         assertEquals("left", left.side());
         assertFalse(left.occupied().intersects(CHEST));
     }
-
-    @Test void namedRowsKeepTheMenusWidthAndFallBackWithoutRoom() {
-        var layout = MenuButtonsLayout.fit(CHEST, 960, 540, 14, List.of(), "named");
-        assertEquals("named", layout.side());
-        assertEquals(CHEST.x(), layout.tabs().getFirst().x());
-        assertEquals(CHEST.right(), layout.tabs().get(3).right());
-        // A tall menu: one row over it and one under it, all on the screen.
-        Rect tall = new Rect(152, 25, 176, 220);
-        var split = MenuButtonsLayout.fit(tall, 480, 270, 14, List.of(), "named");
-        assertEquals("named", split.side());
-        for (var tab : split.tabs()) {
-            assertFalse(tab.intersects(tall));
-            assertTrue(tab.x() >= 0 && tab.y() >= 0 && tab.right() <= 480 && tab.bottom() <= 270);
-        }
-    }
 }

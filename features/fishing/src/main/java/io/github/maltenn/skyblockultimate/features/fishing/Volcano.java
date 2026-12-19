@@ -85,7 +85,7 @@ public final class Volcano implements Feature {
         context.own(settings.onChange(HUD, ignored -> refresh()));
         context.own(settings.onChange(SHOW, ignored -> refresh()));
         context.own(settings.onChange(GUSHER, ignored -> refresh()));
-        context.own(context.service(Hud.class).add(HudWidget.builder("fishing.volcano")
+        context.own(context.service(Hud.class).add(HudWidget.builder("fishing.volcano").hiddenByDefault()
                 .name("Volcano").placement(Placement.below(Id.of("fishing.golden_fish"), 4))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(c -> c.render(v.get(HudWidget.EXPANDED).orElse(false)))

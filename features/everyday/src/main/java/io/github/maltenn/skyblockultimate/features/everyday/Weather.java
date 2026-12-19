@@ -135,7 +135,7 @@ public final class Weather implements Feature {
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar().lines()));
         initial();
         context.scheduler().every(20, this::tick);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Weather")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Weather")
                 .placement(Placement.below(Id.of("everyday.event_timers"), 4)).rows(2).show(Show.WHEN_ACTIVE)
                 .happening(reader -> reader.get(CARD).map(Card::happening).orElse(false))
                 .content(Weather::content).onClick(this::cycle)

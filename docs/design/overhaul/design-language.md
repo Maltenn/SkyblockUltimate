@@ -153,7 +153,7 @@ number (`+1.2k`, `−3`).
 
 | Token | ARGB | Use |
 | --- | --- | --- |
-| `hud_background` | `0xEB111328` (92 %, the default) | HUD cards and closed-chat backing. The opacity slider runs 80–100 % |
+| `hud_background` | `0xEB111328` (92 %, the default) | HUD cards and closed-chat backing. The opacity slider runs 30–100 % (round 11) and fades the border with it |
 | `hud_border` | `0xFF2C3260` | Base of the 1 gp edge on HUD cards and the hotbar, so cards stay apart over dark caves. The glass tint (white 12 % → 2 %, 4.5.3) lies over it: 2.3 : 1 against a cave at the top, 1.7 at the bottom, where the card alone is 1.04 : 1. *Round 2 art pass: was `#343A68`, which made the frame the loudest part of the card* |
 | `hud_label` *(new)* | `0xFFB8BDE6` | HUD labels, units and card titles. Quieter than `text_secondary`, so values lead without a second weight |
 | `bar_track` | `0xFF22264A` | Empty part of a meter |
@@ -329,7 +329,7 @@ both failed before this table.
 .number("segmented_width", 116)   // settings content column; equal segments
 .number("hud_margin", 8).number("hud_stack_gap", 4)
 .number("border_width", 1)
-.number("hud_padding", 6).number("hud_padding_v", 4).number("hud_label_gap", 8).number("hud_min_width", 96)
+.number("hud_padding", 6).number("hud_padding_v", 4).number("hud_label_gap", 8).number("hud_min_width", 40)
 .number("hud_meter", 3).number("hud_meter_gap", 4).number("xp_bar", 2)
 .number("hud_opacity_min", 80)
 .number("surface_text_shadow", 0)
@@ -1574,16 +1574,16 @@ Session             1h 12m
 ```
 
 **Box:**
-- `hud_background` (92 % by default, slider 80–100), `hud_border` 1 gp edge, `radius_hud` 4.
+- `hud_background` (92 % by default, slider 30–100), `hud_border` 1 gp edge, `radius_hud` 4.
 - Padding 6 × 4 (`hud_padding`, `hud_padding_v`). Lines are 9 tall with 3 gp gaps
   (`hud_row_gap`), and at least 8 gp (`hud_label_gap`) between a label and its value. At 4 × 3 and
   2 gp gaps, Inter (wider and taller-looking than the pixel font) sat on the frame and the rows ran
   together.
 - Height = 8 + 9 × lines + 3 × (lines − 1), plus 4 + 3 for a meter. A one-line card is **17 gp**
   tall, a three-row card **41**, and this example (three rows and a meter) **48**.
-- **Width:** a card sizes to its widest row, at least 96 gp (`hud_min_width`); there is no fixed
+- **Width:** a card sizes to its widest row, at least 40 gp (`hud_min_width`); there is no fixed
   target width (Inter 9 needs about 104 gp of text for "Jacob's contest  38m 05s", so the old 112
-  did not fit). Cards in one stack take the widest card's width, so stacks have one straight edge.
+  did not fit). *Round 11:* only cards within 14 gp of the stack's widest take its width; the rest stay as wide as their text, in their own panel.
 - There is no header bar, no rail, no shadow and no icon unless an icon replaces a word.
 - *Round 3, joined stacks ("merge related cards"):* plain cards stacked straight on each other
   (one placed below another, same horizontal anchor, no sideways offset, same scale, no player
@@ -1643,7 +1643,7 @@ Session             1h 12m
 - General cards stack at the top left. Context cards go below the sidebar, in a second stack on the
   right edge, vertically centred.
 - Cards sit 8 gp (`hud_margin`) from the screen edge, with 4 gp (`hud_stack_gap`) between
-  stacked cards. Each stack is as wide as its widest card.
+  stacked cards. Cards are as wide as their content (round 11).
 - The roomier padding makes cards taller; the default layout must still pass the 15 % budget,
   checked by the step 3 screenshots (section 13).
 
@@ -1672,6 +1672,7 @@ Session             1h 12m
   Forge are off until added. A Garden visit covers 6.1 % at 480 × 270.
 - A **hide-HUD key** hides all our cards at once. The vanilla F1 hides them too.
 
+*Round 11 (Marc) replaces this: the slider runs 30–100 again, and the border fades with the panel.*
 **Opacity below 80 % is not offered.** The old slider went 30–100. A saved value under 80 is
 clamped to 80 on load, and a one-time notice says so.
 

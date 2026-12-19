@@ -67,7 +67,7 @@ public final class MayorPanel implements Feature {
         context.on(MenuChanged.class, event ->
                 event.menu().flatMap(ElectionReadings::borrowed).ifPresent(session::learn));
         context.scheduler().every(20, session::update);
-        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.mayor")
+        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.mayor").hiddenByDefault()
                 .name("Mayor and election")
                 .placement(Placement.below(Id.of("everyday.pet"), 4))
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))

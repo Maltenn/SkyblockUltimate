@@ -106,6 +106,11 @@ final class TooltipGameTest {
         }
         hover(HYPERION);
         shift(() -> shot("hyperion-maxed-shift"));
+        context.getInput().holdControl();
+        context.waitTicks(10);
+        shot("hyperion-maxed-ctrl");
+        context.getInput().releaseControl();
+        context.waitTicks(5);
         if (every) {
             hover(MATERIAL);
             shift(() -> shot("material-shift"));
@@ -153,11 +158,15 @@ final class TooltipGameTest {
             shift(() -> shot("lite-hyperion-maxed-shift"));
         }
         look("classic");
-        hover(CLEAN);
-        long before = VanillaStyle.frames(VanillaStyle.Area.TOOLTIPS);
-        context.waitTicks(3);
-        check.accept("Classic keeps the game's tooltip", VanillaStyle.frames(VanillaStyle.Area.TOOLTIPS) == before);
-        shot("classic-hyperion-clean");
+        for (int item : every ? new int[] {HYPERION, CHESTPLATE, DRILL, PET, MATERIAL, MENU} : new int[] {HYPERION}) {
+            hover(item);
+            long before = VanillaStyle.frames(VanillaStyle.Area.TOOLTIPS);
+            context.waitTicks(3);
+            // Round 11 (Marc): the item card is in all three looks; a menu icon keeps the game's tooltip.
+            check.accept("Classic draws the " + NAMES[item] + (item == MENU ? " itself" : " as a card"),
+                    VanillaStyle.frames(VanillaStyle.Area.TOOLTIPS) > before == (item != MENU));
+            shot("classic-" + NAMES[item]);
+        }
         check.accept("item tooltips never failed", !VanillaStyle.broken(VanillaStyle.Area.TOOLTIPS));
         context.computeOnClient(client -> {
             mod.kernel().settings().set(Appearance.LOOK, "overhaul");

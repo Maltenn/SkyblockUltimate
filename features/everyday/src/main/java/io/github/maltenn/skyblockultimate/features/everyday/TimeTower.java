@@ -105,7 +105,7 @@ public final class TimeTower implements Feature {
         context.own(chat.on(context.featureId(), TowerPatterns.ACTIVATED, m -> activated(Integer.parseInt(m.group("hours")))));
         context.own(chat.on(context.featureId(), TowerPatterns.EXPIRED, m -> update(true)));
         context.scheduler().every(20, () -> update(false));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Time Tower")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Time Tower")
                 .placement(Placement.below(Id.of("everyday.bits"), 4)).rows(1).content(TimeTower::content)
                 .preview(STATE, "ready").preview(CHARGES, 2L).preview(MAX, 3L)
                 .preview(NEXT_CHARGE, 18720L).preview(KNOWN, true).build()));

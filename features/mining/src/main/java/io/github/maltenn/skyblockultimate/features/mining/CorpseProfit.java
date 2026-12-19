@@ -124,7 +124,7 @@ public final class CorpseProfit implements Feature {
         }
         context.scheduler().every(5, () -> reader.expire(clock.instant()).ifPresent(this::looted));
         refreshSession();
-        context.own(context.service(Hud.class).add(HudWidget.builder("mining.corpse_profit")
+        context.own(context.service(Hud.class).add(HudWidget.builder("mining.corpse_profit").hiddenByDefault()
                 .name("hud.mining.corpse_profit")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 72, 1f))

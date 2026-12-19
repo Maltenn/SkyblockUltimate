@@ -133,6 +133,9 @@ public final class TooltipStyle {
             boolean item = slot != null || Minecraft.getInstance().gui.screen() instanceof ItemPreview;
             Theme theme = Themes.blocky(VanillaStyle.theme());
             ItemCard found = item && !texts.contains(null) ? card(theme, font, texts, slot, graphics.guiHeight()) : null;
+            if (found == null && VanillaStyle.classic()) {
+                return false;
+            }
             if (found != null) {
                 drawCard(graphics, font, theme, found, StyledText.plain(texts.getFirst()), slot, mouseX, mouseY);
             } else {
@@ -351,13 +354,41 @@ public final class TooltipStyle {
 
     /** The blocky box: shadow, dark outline, lit fill with its bevel; Lite keeps its own pixel frame. */
     private static void frame(MinecraftPainter painter, Theme theme, int x, int y, int width, int height, int rarity) {
+        if (VanillaStyle.classic()) {
+            gameFrame(painter, x, y, width, height);
+            return;
+        }
         if (Surfaces.pixel(theme)) {
             pixelFrame(painter, theme, x, y, width, height, rarity);
             return;
         }
         Surfaces.floatShadow(painter, theme, x, y, width, height, 0);
         Surfaces.pixelOutline(painter, theme, x, y, width, height);
-        Surfaces.fill(painter, theme, Surfaces.Kind.TOOLTIP, x, y, width, height, 0, Colors.withAlpha(theme.color(ThemeTokens.TOOLTIP_BACKGROUND), 0xFC));
+        Surfaces.fill(painter, theme, Surfaces.Kind.TOOLTIP, x, y, width, height, 0, Colors.withAlpha(theme.color(ThemeTokens.TOOLTIP_BACKGROUND), 0xFF));
+        if (rarity != 0) {
+            // Round 11 (Marc): the frame is in the rarity's colour, brightest beside the item.
+            int edge = Colors.mix(0xFF0C0D20, 0xFF000000 | rarity, 0.75f);
+            int far = Colors.mix(0xFF0C0D20, 0xFF000000 | rarity, 0.35f);
+            int mid = Colors.mix(edge, far, 0.5f);
+            painter.fillHorizontalGradient(x, y, width, 1, 0, edge, mid, 0.5f, far);
+            painter.fillHorizontalGradient(x, y + height - 1, width, 1, 0, far, far, 0.5f, far);
+            painter.fillGradient(x, y + 1, 1, height - 2, 0, edge, mid, 0.5f, far);
+            painter.fillGradient(x + width - 1, y + 1, 1, height - 2, 0, far, far, 0.5f, far);
+        }
+    }
+
+    /** Classic: the game's own tooltip box, cut corners and the purple line inside the edge. */
+    private static void gameFrame(MinecraftPainter painter, int x, int y, int w, int h) {
+        int fill = 0xF0100010;
+        painter.fillRect(x + 1, y, w - 2, h, 0, fill);
+        painter.fillRect(x, y + 1, 1, h - 2, 0, fill);
+        painter.fillRect(x + w - 1, y + 1, 1, h - 2, 0, fill);
+        int top = 0x505000FF;
+        int foot = 0x5028007F;
+        painter.fillRect(x + 1, y + 1, w - 2, 1, 0, top);
+        painter.fillRect(x + 1, y + h - 2, w - 2, 1, 0, foot);
+        painter.fillGradient(x + 1, y + 2, 1, h - 4, 0, top, Colors.mix(top, foot, 0.5f), 0.5f, foot);
+        painter.fillGradient(x + w - 2, y + 2, 1, h - 4, 0, top, Colors.mix(top, foot, 0.5f), 0.5f, foot);
     }
 
     /**
@@ -368,7 +399,7 @@ public final class TooltipStyle {
      * bar or band.
      */
     private static void pixelFrame(MinecraftPainter painter, Theme theme, int x, int y, int w, int h, int rarityColor) {
-        int fill = Colors.withAlpha(theme.color(ThemeTokens.TOOLTIP_BACKGROUND), 0xFF);
+        int fill = Colors.withAlpha(theme.color(ThemeTokens.TOOLTIP_BACKGROUND), 0xEB);
         painter.fillRect(x + 1, y, w - 2, h, 0, fill);
         painter.fillRect(x, y + 1, 1, h - 2, 0, fill);
         painter.fillRect(x + w - 1, y + 1, 1, h - 2, 0, fill);
@@ -404,7 +435,8 @@ public final class TooltipStyle {
      * wrapped here, in the font they are drawn in, so a line of lore must arrive whole.
      */
     public static int splitWidth() {
-        return VanillaStyle.on(VanillaStyle.Area.TOOLTIPS) ? 2000 : 0;
+        return VanillaStyle.on(VanillaStyle.Area.TOOLTIPS) && (!VanillaStyle.classic() || hoveredItemSlot() != null)
+                ? 2000 : 0;
     }
 
     /**

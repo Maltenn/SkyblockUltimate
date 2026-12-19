@@ -91,7 +91,7 @@ public final class SkyblockLevelBar implements Feature {
         sky.menu().ifPresent(this::menu);
         publish(true);
 
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("SkyBlock Level")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("SkyBlock Level")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.EXPERIENCE_BAR),
                         Anchor.CENTER_RIGHT, Anchor.CENTER_LEFT, 6, 0, 1f))
                 .show(Show.WHEN_ACTIVE).activity(LEVEL, PROGRESS).rows(1).content(SkyblockLevelBar::content)

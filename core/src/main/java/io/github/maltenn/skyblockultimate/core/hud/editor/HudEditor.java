@@ -62,6 +62,8 @@ public final class HudEditor {
     private final LinkedHashSet<Id> selection = new LinkedHashSet<>();
 
     private Id scope;
+    /** The activity whose cards are on the canvas, or null for the cards on the HUD now. */
+    private String activity;
     private Id currentContext;
     private float guiWidth = 1;
     private float guiHeight = 1;
@@ -268,13 +270,14 @@ public final class HudEditor {
         return rects;
     }
 
-    /** Cards in one stack take its widest card's width, as on the HUD. */
+    /** Cards in one stack that are nearly as wide as its widest take that width, as on the HUD. */
     private void stretchStacks(List<Id> ids, Set<Id> off, Map<Id, Size> sizes) {
         List<Id> shown = ids.stream().filter(id -> !off.contains(id)).toList();
         Map<Id, Id> roots = CardFlow.stackRoots(shown, id -> ids.contains(id) ? entry(id).placement() : null);
         Map<Id, Float> widest = new HashMap<>();
         roots.forEach((id, root) -> widest.merge(root, sizes.get(id).width(), Math::max));
-        roots.forEach((id, root) -> sizes.put(id, new Size(widest.get(root), sizes.get(id).height())));
+        roots.forEach((id, root) -> sizes.computeIfPresent(id,
+                (i, size) -> new Size(CardFlow.width(size.width(), widest.get(root)), size.height())));
     }
 
     /** Cards at their default spot make room, as on the HUD (round 8). */
@@ -323,11 +326,39 @@ public final class HudEditor {
     /**
      * Whether a widget is drawn on the canvas (round 5: the canvas shows only real cards). A card
      * is when it is on the HUD now (shown and with something to show here), and any card while it
-     * is selected (picked in the widget list), so it can be placed. The rest live in the widget
-     * list only: no name stubs, no cards of other islands.
+     * is selected (picked in the widget list), so it can be placed. With an activity open (round 11)
+     * its switched-on cards are there too, wherever the player is, beside the always-on ones; cards of
+     * other activities are not.
      */
     public boolean onCanvas(Id widget) {
-        return selection.contains(widget) || !entry(widget).hidden() && catalog.live(widget);
+        if (selection.contains(widget)) {
+            return true;
+        }
+        if (entry(widget).hidden()) {
+            return false;
+        }
+        String of = Activities.of(widget);
+        return activity == null ? catalog.live(widget)
+                : of.equals(activity) || of.equals(Activities.ALWAYS) && catalog.live(widget);
+    }
+
+    /** Shows one activity's cards on the canvas ({@link Activities#ALL}), or the cards on the HUD now for null. */
+    public void setActivity(String value) {
+        if (!java.util.Objects.equals(value, activity)) {
+            cancelDrag();
+            selection.clear();
+            activity = value;
+            resolvedRevision = -1;
+        }
+    }
+
+    public String activity() {
+        return activity;
+    }
+
+    /** An always-on card while another activity is open: there to keep clear of, drawn quieter. */
+    public boolean background(Id widget) {
+        return activity != null && !selection.contains(widget) && !Activities.of(widget).equals(activity);
     }
 
     /** Vanilla HUD elements in edited layout space. Not available during resolution preview. */
@@ -579,11 +610,25 @@ public final class HudEditor {
                 next = startPlacements.get(id);
             } else {
                 // Dropped freely: anchor to the screen, which also detaches it from a parent.
-                next = AutoAnchor.placementFor(at, screen(), p.scale());
+                // Never on top of a card the player placed (round 11); default cards make room by themselves.
+                next = AutoAnchor.placementFor(CardFlow.nearestFree(at, placed(now), screen()), screen(), p.scale());
             }
             layout.put(scope, id, entry(id).withPlacement(next));
         }
         commit(attach != null ? "Attach" : "Move");
+    }
+
+    /** The other cards on the canvas that hold their place: not dragged along, and not at their default spot. */
+    private List<Rect> placed(Map<Id, Rect> now) {
+        List<Rect> out = new ArrayList<>();
+        for (Id id : widgets()) {
+            if (onCanvas(id) && !roots.contains(id) && !dependsOnAny(id, Set.copyOf(roots))
+                    && !id.value().startsWith("sbu.alert")
+                    && !CardFlow.untouched(entry(id).placement(), catalog.defaultPlacement(id))) {
+                out.add(PlacementResolver.clamp(now.get(id), screen()));
+            }
+        }
+        return out;
     }
 
     private static boolean samePlace(Placement a, Placement b) {

@@ -199,4 +199,9 @@ public final class ReplayHarness {
     public List<String> errors() {
         return List.copyOf(errors);
     }
+
+    /** Shows the cards that are off until the player adds them in the HUD editor too. */
+    public void showEveryCard() {
+        hud().setEveryCard(true);
+    }
 }

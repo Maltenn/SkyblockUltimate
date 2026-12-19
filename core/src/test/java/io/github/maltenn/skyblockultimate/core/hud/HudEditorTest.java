@@ -80,6 +80,18 @@ class HudEditorTest {
     }
 
     @Test
+    void aDropOnAPlacedCardMovesBesideIt() {
+        Rect wall = new Rect(50, 50, 40, 20);
+        Rect screen = new Rect(0, 0, 400, 300);
+        assertEquals(new Rect(94, 55, 30, 10), io.github.maltenn.skyblockultimate.core.hud.CardFlow.nearestFree(
+                new Rect(80, 55, 30, 10), List.of(wall), screen));
+        assertEquals(new Rect(55, 36, 30, 10), io.github.maltenn.skyblockultimate.core.hud.CardFlow.nearestFree(
+                new Rect(55, 45, 30, 10), List.of(wall), screen));
+        Rect free = new Rect(200, 200, 30, 10);
+        assertEquals(free, io.github.maltenn.skyblockultimate.core.hud.CardFlow.nearestFree(free, List.of(wall), screen));
+    }
+
+    @Test
     void dropSnappedUnderAnotherWidgetAttachesToIt() {
         // Drag bits from (10,100) so it lands just below purse (purse bottom = 20), 1 px off on each axis.
         drag(15, 105, 16, 26, Modifiers.NONE);
@@ -87,12 +99,12 @@ class HudEditorTest {
         assertEquals(new Placement.Target.Widget(purse), p.target());
         assertEquals(Anchor.BOTTOM_LEFT, p.at());
         assertEquals(Anchor.TOP_LEFT, p.self());
-        // In a stack it takes the widest card's width, as on the HUD (round 8).
-        assertEquals(new Rect(10, 20, 60, 10), editor.rects().get(bits));
+        // Clearly narrower than its stack's widest card: it keeps its own width, as on the HUD (round 11).
+        assertEquals(new Rect(10, 20, 40, 10), editor.rects().get(bits));
 
         // Moving the parent moves the stack.
         drag(15, 12, 115, 62, Modifiers.ALT);
-        assertEquals(new Rect(110, 70, 60, 10), editor.rects().get(bits));
+        assertEquals(new Rect(110, 70, 40, 10), editor.rects().get(bits));
 
         // Dragging the child away on its own detaches it.
         drag(115, 75, 215, 175, Modifiers.ALT);

@@ -438,7 +438,7 @@ public final class FarmGuide implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("garden.farm_guide").name("Farm guide").settings("garden.farm_guide")
+        return HudWidget.builder("garden.farm_guide").hiddenByDefault().name("Farm guide").settings("garden.farm_guide")
                 .placement(Placement.below(Id.of("garden.bps"), 4)).show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(GUIDE_CROP).isPresent()).activity(SPEED, YAW, PITCH, GUIDE_CROP)
                 .content(FarmGuide::content).preview(GUIDE_CROP, "Melon").preview(GUIDE_CROP_ICON, "melon")

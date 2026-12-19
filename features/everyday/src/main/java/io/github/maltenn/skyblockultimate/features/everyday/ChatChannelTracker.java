@@ -190,7 +190,7 @@ public final class ChatChannelTracker implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("everyday.chat_channel").name("Chat channel")
+        return HudWidget.builder("everyday.chat_channel").hiddenByDefault().name("Chat channel")
                 .placement(Placement.screen(Anchor.BOTTOM_LEFT, 4, -40)).rows(1).show(Show.WHEN_ACTIVE)
                 .activity(CURRENT, LABEL, RISKY).content(ChatChannelTracker::content)
                 .happening(v -> switch (v.get(MODE).orElse("typing")) {

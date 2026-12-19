@@ -277,7 +277,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             WorldShapeRenderer.drawAnywhere = false;
 
             context.computeOnClient(client -> {
-                // As a new player: the first open shows the hint, the drawer starts away.
+                // As a new player: the first open shows the hint and the list at the side (round 11).
                 mod.kernel().settings().reset(HudEditorScreen.HINT_SEEN);
                 mod.kernel().settings().reset(HudEditorScreen.DRAWER_OPEN);
                 return null;
@@ -286,18 +286,20 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             boolean editorOpen = context.computeOnClient(client -> client.gui.screen() instanceof HudEditorScreen);
             check("HUD editor opens in a world", editorOpen);
-            check("the first open leaves the drawer away, so no card is covered", context.computeOnClient(client ->
-                    editorScreen(client) != null && !editorScreen(client).chrome().widgetListOpen()));
+            check("the first open shows the list at the side", context.computeOnClient(client ->
+                    editorScreen(client) != null && editorScreen(client).chrome().widgetListOpen()));
             check("the first open marks the hint as seen", context.computeOnClient(client ->
                     mod.kernel().settings().get(HudEditorScreen.HINT_SEEN)));
             check("the editor never lists the mod's own panels", context.computeOnClient(client -> {
                 var e = editorScreen(client).editor();
                 return !e.widgets().contains(Id.of("sbu.data_notices")) && !e.widgets().contains(Id.of("sbu.recording_guide"))
                         && editorScreen(client).chrome().buttons().stream()
-                                .noneMatch(b -> b.target() != null && b.target().value().startsWith("sbu."));
+                                .noneMatch(b -> b.target() != null && b.target().value().startsWith("sbu.")
+                                        && !b.target().value().startsWith("sbu.alert"));
             }));
             context.getInput().setCursorPos(0, 0);
             context.takeScreenshot("sbu-gametest-editor-first-open");
+            activities(context, mod);
             hudEditor(context, mod);
             context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
                     mod.hud().kernel(), mod.hud(), ""));
@@ -912,7 +914,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("sbu-gametest-hud-farming");
         hoverGardenCard(context, mod);
 
-        // The clock pinned (Always) joins the skill card's stack: 3 cards, 2 panels.
+        // The clock pinned (Always) joins the skill card's stack, each as wide as its own text (round 11): 3 panels.
         context.computeOnClient(client -> {
             mod.hud().layout().put(null, CLOCK, hud.defaultLayout(CLOCK).withShow(
                     io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS));
@@ -927,7 +929,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 cards.keySet().equals(java.util.Set.of(CLOCK, SKILL, GARDEN)));
         int panels = context.computeOnClient(client -> hud.panels());
         report.add("HUD panels on screen: " + panels);
-        check("the pinned clock and the skill card draw as one stack (" + panels + " panels)", panels == 2);
+        check("cards of different widths keep their own panel (" + panels + " panels)", panels == 3);
         check("the clock shows one row by default (" + cards.get(CLOCK) + ")",
                 cards.get(CLOCK) != null && cards.get(CLOCK).height() <= 20.5f);
         // A card's height: 8 + 12 per row - 3, so two rows are 29 gp (design-language.md 9.11).
@@ -1434,6 +1436,60 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
+    /** Round 11: the list at the side is by activity; opening one shows its cards, and tabs do the same. */
+    private void activities(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var group = io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.GROUP;
+        var tab = io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.TAB;
+        for (String activity : new String[] {"farming", "mining", "combat"}) {
+            clickEditor(context, group, activity);
+            check("opening " + activity + " in the list shows its cards", context.computeOnClient(client -> {
+                var e = editorScreen(client).editor();
+                return activity.equals(e.activity()) && e.widgets().stream().anyMatch(id -> e.onCanvas(id)
+                        && io.github.maltenn.skyblockultimate.core.hud.editor.Activities.of(id).equals(activity));
+            }));
+            context.getInput().setCursorPos(0, 0);
+            context.waitTicks(8);
+            context.takeScreenshot("sbu-gametest-editor-activity-" + activity);
+        }
+        context.setScreen(() -> null);
+        context.computeOnClient(client -> {
+            mod.kernel().settings().set(HudEditorScreen.ACTIVITIES, "tabs");
+            mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false);
+            return null;
+        });
+        context.setScreen(() -> new HudEditorScreen(mod.hud()));
+        context.waitTicks(10);
+        clickEditor(context, tab, "dungeons");
+        check("a tab opens its activity", context.computeOnClient(client ->
+                "dungeons".equals(editorScreen(client).editor().activity())));
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(8);
+        context.takeScreenshot("sbu-gametest-editor-activity-tabs");
+        context.setScreen(() -> null);
+        context.computeOnClient(client -> {
+            mod.kernel().settings().reset(HudEditorScreen.ACTIVITIES);
+            return null;
+        });
+        context.setScreen(() -> new HudEditorScreen(mod.hud()));
+        context.waitTicks(10);
+    }
+
+    private void clickEditor(ClientGameTestContext context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action action, String label) {
+        double[] at = context.computeOnClient(client -> {
+            double sc = client.getWindow().getGuiScale();
+            return editorScreen(client).chrome().buttons().stream()
+                    .filter(b -> b.action() == action && label.equals(b.label())).findFirst()
+                    .map(b -> new double[] {b.rect().centerX() * sc, b.rect().centerY() * sc}).orElse(null);
+        });
+        check("the editor has " + label + " to click", at != null);
+        if (at != null) {
+            context.getInput().setCursorPos(at[0], at[1]);
+            context.waitTicks(2);
+            context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+        }
+    }
+
     private static HudEditorScreen editorScreen(net.minecraft.client.Minecraft client) {
         return client.gui.screen() instanceof HudEditorScreen s ? s : null;
     }
@@ -1806,8 +1862,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("quick navigation tabs stay inside the menu's width", context.computeOnClient(c ->
                     Math.abs(mod.menuButtons.bounds("pets").orElseThrow().centerX()
                             - c.getWindow().getGuiScaledWidth() / 2f) < 88));
-            // The other two layouts (round 10), then back to the default.
-            for (String layout : List.of("side", "named")) {
+            // The side list (round 10; eight buttons since round 11), then back to the default.
+            for (String layout : List.of("side")) {
                 context.runOnClient(c -> mod.kernel().settings().set(
                         io.github.maltenn.skyblockultimate.features.everyday.QuickNav.LAYOUT, layout));
                 context.waitTicks(4);

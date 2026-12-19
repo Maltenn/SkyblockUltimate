@@ -298,7 +298,7 @@ public final class NucleusProfit implements Feature {
     }
 
     private static HudWidget widget() {
-        return HudWidget.builder(ID).name("hud.mining.nucleus_profit").show(Show.WHEN_ACTIVE)
+        return HudWidget.builder(ID).hiddenByDefault().name("hud.mining.nucleus_profit").show(Show.WHEN_ACTIVE)
                 .placement(Placement.below(Id.of("mining.gem_profit"), 4)).activity(PROFIT, RUNS, WAITING)
                 .content(NucleusProfit::content).preview(PROFIT, 3_300_000L).preview(RATE, 1_900_000L)
                 .preview(RUNS, 3L).preview(PER_RUN, 1_100_000L).preview(COST, 950_000L)

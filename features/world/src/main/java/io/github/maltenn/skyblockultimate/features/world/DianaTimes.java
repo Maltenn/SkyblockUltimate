@@ -95,7 +95,7 @@ public final class DianaTimes implements Feature {
         last = output(LAST);
         lastTime = output(LAST_TIME);
         card = output(CARD);
-        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_times")
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_times").hiddenByDefault()
                 .name("Rare mob timer").placement(Placement.below(Id.of("world.diana_rare"), 4))
                 .rows(2).happening(r -> r.get(CARD).isPresent())
                 .content(r -> r.get(CARD).map(Card::render).orElse(Element.EMPTY))

@@ -131,7 +131,7 @@ public final class HiddenJerry implements Feature {
         context.own(context.service(ChatPatterns.class).on(context.featureId(), JerryPatterns.FOUND,
                 match -> JerryPatterns.colour(match).ifPresent(this::found)));
         context.scheduler().every(20, this::publish);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Hidden Jerry")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Hidden Jerry")
                 .placement(Placement.below(Id.of("everyday.mayor"), 4)).rows(2).show(Show.WHEN_ACTIVE)
                 .activity(STATE, LAST_COLOUR).happening(HiddenJerry::happening).content(HiddenJerry::content)
                 .preview(STATE, "cooldown").preview(COOLDOWN_LEFT, 192L).preview(COOLDOWN, 360L)

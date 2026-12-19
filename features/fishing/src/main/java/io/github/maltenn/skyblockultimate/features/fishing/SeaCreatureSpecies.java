@@ -283,7 +283,7 @@ public final class SeaCreatureSpecies implements Feature {
     }
 
     private static HudWidget widget() {
-        return HudWidget.builder("fishing.species").name("hud.fishing.species")
+        return HudWidget.builder("fishing.species").hiddenByDefault().name("hud.fishing.species")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("fishing.tracker")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(SeaCreatureSpecies::content)

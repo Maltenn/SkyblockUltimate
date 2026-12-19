@@ -59,7 +59,7 @@ public final class Blessings implements Feature {
         summary = context.own(values.publish(SUMMARY));
         estimate = context.own(values.publish(ESTIMATE));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Blessings")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Blessings")
                 .placement(Placement.screen(Anchor.TOP_RIGHT, -8, 270)).show(Show.ALWAYS).rows(2)
                 .content(v -> v.get(CARD).map(BlessingCard::render).orElse(Element.EMPTY))
                 .preview(CARD, BlessingCard.PREVIEW).build()));

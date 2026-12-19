@@ -125,7 +125,7 @@ public final class Ghosts implements Feature {
         context.own(chat.on(context.featureId(), GhostPatterns.DROP, this::drop));
         context.own(chat.on(context.featureId(), GhostPatterns.BAG, ignored -> bag()));
         context.own(chat.on(context.featureId(), GhostPatterns.COMBO, match -> combo(match.number("combo"))));
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.ghosts")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.ghosts").hiddenByDefault()
                 .name("hud.combat.ghosts")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, -8, -8, 1f))

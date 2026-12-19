@@ -106,7 +106,7 @@ public final class BazaarFill implements Feature {
         eta = context.own(values.publish(NEXT_ETA_MINUTES));
         text = context.own(values.publish(TEXT));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Fill")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Fill")
                 .placement(Placement.below(WATCH, 4)).show(Show.WHEN_ACTIVE)
                 .happening(r -> r.get(CARD).map(FillCard::active).orElse(false))
                 .content(BazaarFill::content).preview(CARD, FillCard.preview()).build()));

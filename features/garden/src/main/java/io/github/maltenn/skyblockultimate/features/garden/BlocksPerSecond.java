@@ -311,7 +311,7 @@ public final class BlocksPerSecond implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("garden.bps").name("Blocks/s").settings("garden.bps")
+        return HudWidget.builder("garden.bps").hiddenByDefault().name("Blocks/s").settings("garden.bps")
                 .placement(Placement.below(Id.of("garden.hud"), 4)).show(Show.WHEN_ACTIVE)
                 .happening(v -> v.get(BPS).isPresent() || "no_signal".equals(v.get(STATE).orElse("")))
                 .activity(BPS, BLOCKS_RUN, STATE).content(BlocksPerSecond::content)

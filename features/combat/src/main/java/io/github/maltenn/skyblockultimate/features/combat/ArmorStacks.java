@@ -92,7 +92,7 @@ public final class ArmorStacks implements Feature {
         bonus = context.own(values.publish(FEROCITY_BONUS));
         card = context.own(values.publish(StackCard.CARD));
         baseline = new FerocityBaseline(settings.get(BASELINE_SECONDS));
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.stacks").name("hud.combat.stacks")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.stacks").hiddenByDefault().name("hud.combat.stacks")
                 .placement(Placement.below(Id.of("combat.fire_freeze"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(StackCard.CARD).happening(v -> v.get(StackCard.CARD).isPresent())
                 .content(StackCard::content).preview(StackCard.CARD, StackCard.PREVIEW).build()));

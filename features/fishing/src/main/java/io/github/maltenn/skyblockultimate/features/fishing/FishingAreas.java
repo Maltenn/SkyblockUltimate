@@ -276,7 +276,7 @@ public final class FishingAreas implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("fishing.areas").name("hud.fishing.areas")
+        return HudWidget.builder("fishing.areas").hiddenByDefault().name("hud.fishing.areas")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("fishing.lootshare")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .activity(FishingTracker.ACTIVE, CATCHES, EARNED)

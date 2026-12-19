@@ -106,9 +106,11 @@ public final class Surfaces {
         }
         boolean hudOnly = kind == Kind.HUD && !blocky(theme) && hudBlocky(theme);
         boolean bevelled = blocky(theme) || hudOnly;
-        if (hudOnly) {
-            bevel(out, x, y, w, h, false, theme.color(ThemeTokens.HUD_BEVEL_LIGHT),
-                    theme.color(ThemeTokens.HUD_BEVEL_DARK));
+        float edge = kind == Kind.HUD ? edgeFade(flat) : 1;
+        if (kind == Kind.HUD && bevelled) {
+            bevel(out, x, y, w, h, false,
+                    Colors.scaleAlpha(theme.color(hudOnly ? ThemeTokens.HUD_BEVEL_LIGHT : ThemeTokens.BEVEL_LIGHT), edge),
+                    Colors.scaleAlpha(theme.color(hudOnly ? ThemeTokens.HUD_BEVEL_DARK : ThemeTokens.BEVEL_DARK), edge));
         } else if (bevelled) {
             bevel(out, theme, x, y, w, h, kind == Kind.SUNKEN);
         }
@@ -121,7 +123,7 @@ public final class Surfaces {
             // A blocky HUD card's bevel is its highlight and shade; other blocky surfaces of a
             // smooth theme keep the fading top highlight over the bevel.
             line(out, theme, x + (bevelled ? 1 : 0), y + (bevelled ? 1 : 0), w - (bevelled ? 2 : 0), radius,
-                    theme.color(kind.light));
+                    Colors.scaleAlpha(theme.color(kind.light), edge));
             if (kind == Kind.HUD && !bevelled) {
                 // Round 3, more shading: HUD cards get the sheet's bottom shade too, so they read as lit objects.
                 bottomShade(out, theme, x, y, w, h, radius);
@@ -303,24 +305,38 @@ public final class Surfaces {
         out.strokeGradient(x, y, w, h, 1, radius, top, bottom, 0.35f);
     }
 
-    /** The edge of a HUD card: {@code hud_border} with the glass tint (12 % to 2 %) over it. */
-    public static void hudEdge(Painter out, Theme theme, float x, float y, float w, float h, float radius, int base) {
+    /** A card see-through below this fades its edge with it; above it the edge is whole. */
+    private static final float FULL_EDGE = 0.85f;
+
+    /** How strong the edge of a HUD card with this background is (round 11: opacity fades the border too). */
+    private static float edgeFade(int background) {
+        return Math.min(1, (background >>> 24) / 255f / FULL_EDGE);
+    }
+
+    /**
+     * The edge of a HUD card: {@code hud_border} with the glass tint (12 % to 2 %) over it, as
+     * see-through as the card itself.
+     */
+    public static void hudEdge(Painter out, Theme theme, float x, float y, float w, float h, float radius, int border) {
+        float fade = edgeFade(theme.color(ThemeTokens.HUD_BACKGROUND));
+        int base = Colors.scaleAlpha(border, fade);
         if (blocky(theme)) {
-            if (base >>> 24 != 0) {
-                pixelOutline(out, theme, x, y, w, h);
+            int outline = Colors.scaleAlpha(theme.color(ThemeTokens.PIXEL_OUTLINE), fade);
+            if (base >>> 24 != 0 && outline >>> 24 != 0) {
+                out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, 0, outline);
             }
             return;
         }
         if (hudBlocky(theme)) {
-            int outline = theme.color(ThemeTokens.HUD_OUTLINE);
+            int outline = Colors.scaleAlpha(theme.color(ThemeTokens.HUD_OUTLINE), fade);
             if (base >>> 24 != 0 && outline >>> 24 != 0) {
                 out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, 0, outline);
             }
             return;
         }
         out.strokeRect(x, y, w, h, 1, radius, base);
-        int top = theme.color(ThemeTokens.HUD_EDGE_TOP);
-        int bottom = theme.color(ThemeTokens.HUD_EDGE_BOTTOM);
+        int top = Colors.scaleAlpha(theme.color(ThemeTokens.HUD_EDGE_TOP), fade);
+        int bottom = Colors.scaleAlpha(theme.color(ThemeTokens.HUD_EDGE_BOTTOM), fade);
         if ((top | bottom) >>> 24 != 0 && base >>> 24 != 0) {
             out.strokeGradient(x, y, w, h, 1, radius, top, bottom, 0.35f);
         }

@@ -323,7 +323,7 @@ public final class Flowstate implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder(ID).name("Flowstate").settings(ID).show(Show.WHEN_ACTIVE)
+        return HudWidget.builder(ID).hiddenByDefault().name("Flowstate").settings(ID).show(Show.WHEN_ACTIVE)
                 .placement(Placement.below(Id.of("mining.breakpoints"), 4))
                 .happening(v -> v.get(CARD).isPresent()).activity(CARD)
                 .content(v -> v.get(CARD).map(c -> c.render(v.get(HudWidget.EXPANDED).orElse(false)))

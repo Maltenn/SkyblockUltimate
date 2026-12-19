@@ -320,7 +320,7 @@ public final class RiftMotes implements Feature {
 
     private void hud() {
         if (widget != null) widget.close();
-        widget = settings.get(HUD) ? context.service(Hud.class).add(HudWidget.builder("world.rift_motes")
+        widget = settings.get(HUD) ? context.service(Hud.class).add(HudWidget.builder("world.rift_motes").hiddenByDefault()
                 .name("Motes").show(Show.WHEN_ACTIVE).activity(EARNED).content(this::card)
                 .preview(SkyblockValues.MOTES_EXACT, 58200.5).preview(EARNED, 12400L).preview(SPENT, 2000L)
                 .preview(RATE, 31000L).preview(INVENTORY, 15408L).preview(ORBS, 2400L)

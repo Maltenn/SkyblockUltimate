@@ -130,7 +130,7 @@ public final class ExperimentProfit implements Feature {
         bind(context, LAST_RARE, () -> dry.last());
         bind(context, LAST_RARE_DAYS, () -> days());
         bind(context, STAKE, () -> stake());
-        context.own(context.service(Hud.class).add(HudWidget.builder("items.experiment_profit")
+        context.own(context.service(Hud.class).add(HudWidget.builder("items.experiment_profit").hiddenByDefault()
                 .name("hud.items.experiment_profit").placement(Placement.screen(Anchor.TOP_RIGHT, -8, 80))
                 .activity(VISIBLE).content(v -> ExperimentCard.panel(v, null))
                 .preview(VISIBLE, true).preview(PROFIT_SESSION, 3200000L).preview(PROFIT_TOTAL, 8000000L)

@@ -121,7 +121,7 @@ public final class Cocoons implements Feature {
             if (settings.get(SLAYER_SOUND)) alerts.sound(Alerts.Sound.BELL);
             triggers.fire(Id.of("cocoon.slayer"), Map.of());
         }));
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.cocoon")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.cocoon").hiddenByDefault()
                 .name("hud.combat.cocoon").placement(Placement.screen(Anchor.TOP_LEFT, 8, 180))
                 .content(Cocoons::content).activity(CARD)
                 .preview(CARD, Ui.card(Ui.header("Cocoons", Ui.chip("1 near", Tone.ACCENT)),

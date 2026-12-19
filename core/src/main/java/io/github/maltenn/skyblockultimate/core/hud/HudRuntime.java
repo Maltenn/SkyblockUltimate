@@ -82,6 +82,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
      * one column at the top left; {@code null} when off.
      */
     private List<Id> focus;
+    private boolean everyCard;
     private static final float COLUMN_MARGIN = 4;
     private static final float COLUMN_GAP = 4;
     /** Focused and system cards: every line, never folded. */
@@ -189,6 +190,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             cardLook = value;
             setTheme(theme);
         }
+    }
+
+    /** Whether cards that are off until the player adds them start on too (the replay tests). */
+    public void setEveryCard(boolean value) {
+        everyCard = value;
+        placementsDirty = true;
     }
 
     public HudLayout layout() {
@@ -649,7 +656,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 slot.rebuild(context);
             }
             sizes.put(slot.widget.id(), slot.size);
-            if (entry.hidden() || slot.size.width() == 0 || slot.size.height() == 0) {
+            if (entry.hidden() && !focused(slot) || slot.size.width() == 0 || slot.size.height() == 0) {
                 hidden.add(slot.widget.id());
             }
             slot.show = entry.show() != null ? entry.show() : slot.widget.show();
@@ -738,9 +745,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     /**
      * Cards stacked on each other (one placed straight above or below another at the same
-     * horizontal anchor and scale) take the widest card's width, so a stack has one straight edge
-     * (design-language.md 9.11). Narrower cards are recorded again at that width; their content is
-     * not rebuilt.
+     * horizontal anchor and scale) that are nearly as wide as the widest take its width, so they have one
+     * straight edge and share a panel; a clearly narrower card keeps its own width and panel (round
+     * 11). A stretched card is recorded again; its content is not rebuilt.
      */
     private void stretchStacks(Map<Id, WidgetLayout> entries, Set<Id> hidden, Map<Id, Size> sizes) {
         List<Id> shown = new ArrayList<>();
@@ -767,7 +774,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         for (Slot slot : order) {
             Id id = slot.widget.id();
             Id root = roots.get(id);
-            float want = root != null && members.get(root) > 1 ? widest.get(root) : 0;
+            float want = root != null && members.get(root) > 1
+                    ? CardFlow.width(slot.natural.width(), widest.get(root)) : 0;
             if (want != slot.stretch) {
                 slot.stretch = want;
                 slot.restretch();
@@ -778,7 +786,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         Map<Id, List<Slot>> groups = new LinkedHashMap<>();
         for (Slot slot : order) {
             Id root = roots.get(slot.widget.id());
-            if (root != null && members.get(root) > 1 && slot.joinable()) {
+            if (root != null && members.get(root) > 1 && slot.joinable() && slot.stretch == widest.get(root)) {
                 groups.computeIfAbsent(root, r -> new ArrayList<>()).add(slot);
             }
         }
@@ -852,8 +860,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return defaultLayout(slot(widget).widget);
     }
 
-    private static WidgetLayout defaultLayout(HudWidget widget) {
-        return WidgetLayout.of(widget.defaultPlacement()).withHidden(!widget.shownByDefault());
+    private WidgetLayout defaultLayout(HudWidget widget) {
+        return WidgetLayout.of(widget.defaultPlacement()).withHidden(!widget.shownByDefault() && !everyCard);
     }
 
     @Override

@@ -112,7 +112,7 @@ public final class Summons implements Feature {
         context.own(settings.onChange(SHORT_TAGS, ignored -> display(context)));
         context.own((Subscription) this::closeDisplay);
 
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.summons")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.summons").hiddenByDefault()
                 .name("hud.combat.summons").placement(Placement.screen(Anchor.TOP_LEFT, 8, 130))
                 .content(Summons::content).activity(CARD)
                 .preview(CARD, new Card(List.of(new Row("Tank Zombie", "1.2M/2.1M HP", .57f, Tone.SUCCESS)), 2))

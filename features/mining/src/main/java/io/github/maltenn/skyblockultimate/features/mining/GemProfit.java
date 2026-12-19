@@ -390,7 +390,7 @@ public final class GemProfit implements Feature {
     }
 
     private static HudWidget widget() {
-        return HudWidget.builder("mining.gem_profit").name("Gemstones").show(Show.WHEN_ACTIVE)
+        return HudWidget.builder("mining.gem_profit").hiddenByDefault().name("Gemstones").show(Show.WHEN_ACTIVE)
                 .placement(Placement.below(Id.of("mining.hud"), 4)).activity(PROFIT, ROUGH)
                 .happening(reader -> reader.get(PROFIT).orElse(0L) > 0 && !reader.get(PAUSED).orElse(false))
                 .content(GemProfit::content)

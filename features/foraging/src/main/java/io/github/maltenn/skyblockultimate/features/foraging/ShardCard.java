@@ -23,7 +23,7 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
     record Row(String name, long count, long coins, Double hourly) {}
 
     static HudWidget widget() {
-        return HudWidget.builder("foraging.shards").name("Shards").show(Show.WHEN_ACTIVE)
+        return HudWidget.builder("foraging.shards").hiddenByDefault().name("Shards").show(Show.WHEN_ACTIVE)
                 .activity(SESSION).happening(r -> r.get(SESSION).orElse(0L) > 0)
                 .placement(Placement.below(Id.of("foraging.lasso"), 4)).content(ShardCard::render)
                 .preview(KEY, new ShardCard(List.of(new Row("Cinderbat", 12, 640000, 6.4),

@@ -35,5 +35,7 @@ final class NavDefaults {
                     Set.of(), Set.of(), "garden", Set.of(), Set.of()),
             new NavButton("dhub", "Dungeon Hub", "minecraft:wither_skeleton_skull", "warp dungeon_hub", true,
                     Set.of(), Set.of(), "dungeon_hub", Set.of(), Set.of()));
+    /** What the side list shows until the player picks their own buttons (round 11: "doesn't need that many"). */
+    static final Set<String> SIDE = Set.of("storage", "pets", "wardrobe", "sacks", "ah", "bz", "home", "hub");
     static final List<NavButton> DEFAULTS = ALL.stream().filter(b -> !b.id().equals("equipment")).toList();
 }

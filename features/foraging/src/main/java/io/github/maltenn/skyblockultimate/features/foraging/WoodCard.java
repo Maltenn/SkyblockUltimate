@@ -20,7 +20,7 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean xp, String ta
     static HudWidget widget() {
         var fig = WoodRate.KEYS.get("fig");
         var mangrove = WoodRate.KEYS.get("mangrove");
-        return HudWidget.builder("foraging.wood_rate").name("Wood").show(Show.WHEN_ACTIVE)
+        return HudWidget.builder("foraging.wood_rate").hiddenByDefault().name("Wood").show(Show.WHEN_ACTIVE)
                 .activity(WoodRate.LOGS_SESSION).placement(Placement.below(Id.of("foraging.tree_progress"), 4))
                 .happening(reader -> reader.get(WoodRate.LOGS_PER_HOUR_LIVE).isPresent()
                         || reader.get(SkyblockValues.HELD_ITEM).filter(item -> "AXE".equals(item.type())).isPresent())

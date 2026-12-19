@@ -32,6 +32,8 @@ import java.util.Set;
  * between the edges that line up, with a small square at each end.
  */
 public final class HudEditorView {
+    /** How present the always-on cards are while another activity is open. */
+    private static final float BACKGROUND = 0.4f;
     static final float HANDLE = 4;
     /** Corner mark length on a hovered card and on the selection, in GUI pixels. */
     static final float CORNER_HOVER = 4;
@@ -112,7 +114,8 @@ public final class HudEditorView {
             preview.clear();
             editor.catalog().paintPreview(id, placed.width() / entry.placement().scale(), preview);
             out.pushTransform(drawn.x(), drawn.y(), entry.placement().scale());
-            preview.replay(out);
+            preview.replay(editor.background(id) ? new io.github.maltenn.skyblockultimate.core.ui.AlphaPainter()
+                    .wrap(out, BACKGROUND) : out);
             out.popTransform();
             if (entry.hidden()) {
                 dashed(drawn, px, theme.color(ThemeTokens.TEXT_SECONDARY), out);
