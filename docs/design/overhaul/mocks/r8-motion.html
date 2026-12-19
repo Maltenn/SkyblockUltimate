@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Round 8 · six ways for the same blocky menu to move. Everything is live: open, close, hover,
+     press, switch, expand, tabs and a number counting up. Keys: 1 to 6 personality, space open/close.
+     ?p=0..5, ?speed=.2. The springs are real (stiffness, damping), baked into CSS linear() curves,
+     so the same numbers go into the game. Spec table: r8-notes.md. -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Six menu motions</title>
+<link rel="stylesheet" href="r8-kit.css">
+<style>
+  .wrap { display:grid; grid-template-columns:126rem 244rem 126rem; gap:34rem; align-items:center; width:590rem; height:340rem; justify-content:center }
+  .side { display:grid; gap:5rem; z-index:5 }
+  .side .bt { height:33rem; display:grid; align-content:center; gap:0; padding:0 9rem }
+  .side .bt b { font-size:10rem; line-height:13rem } .side .bt span { font-size:8rem; line-height:10rem; color:var(--muted) } .side .bt.on span { color:#d5d7f7 }
+  .side.r { gap:6rem } .side.r .bt { height:25rem; display:flex; align-items:center; gap:7rem; align-content:unset } .side.r .bt span { font-size:9rem; color:var(--ink) }
+  .side.r p { font-size:8rem; line-height:11.5rem; color:var(--muted); margin-top:5rem }
+  .spd { display:grid; grid-template-columns:repeat(3,1fr); gap:5rem } .side .spd .bt { justify-content:center; padding:0 }
+  .hold { height:270rem; position:relative; perspective:700rem }
+  .mn { position:absolute; inset:0; padding:9rem; display:flex; flex-direction:column; gap:6rem }
+  .mn > .sf { position:absolute; inset:0 } .mn > *:not(.sf) { position:relative; z-index:1 }
+  .mn.off { visibility:hidden; pointer-events:none }
+  .head { display:flex; align-items:center; gap:7rem; height:20rem; padding:0 3rem } .head b { font-size:12rem }
+  .purse { display:flex; align-items:center; gap:5rem } .purse .w { font-size:8.5rem; color:var(--muted) }
+  .num2 { transform-origin:100% 50%; font-size:11rem; font-weight:600; color:var(--gold); display:inline-flex; height:14rem; line-height:14rem }
+  .num2 span { display:inline-block; text-align:center } .num2 .d { width:7.1rem } .num2.clip .d { overflow:hidden } .num2 .c { width:3rem }
+  .tabs { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:4rem }
+  .tabs button { height:20rem; display:flex; align-items:center; justify-content:center; gap:5rem; color:var(--muted); background:#0b0c2099; box-shadow:0 0 0 1rem var(--key),inset 1rem 1rem #20244a,inset -1rem -1rem #090a1a; position:relative }
+  .tabs button > * { z-index:2; position:relative } .tabs button.on { color:#fff } .tabs button:hover { color:var(--ink) }
+  .ind { position:absolute; left:0; top:0; height:20rem; width:calc((100% - 8rem)/3); background:var(--tex2),linear-gradient(#4a4fae,#383c86); box-shadow:inset 1rem 1rem #8b85ff,inset -1rem -1rem #262668; pointer-events:none; z-index:1 }
+  .body { flex:1 } .list { position:absolute; inset:0; display:grid; gap:5rem; align-content:start; transform-origin:0 50% }
+  .rw { position:relative; background:#0d0f25; box-shadow:0 0 0 1rem var(--key),inset 1rem 1rem #23274d,inset -1rem -1rem #080917 }
+  .rw .top { width:100%; height:28rem; display:flex; align-items:center; gap:8rem; padding:0 9rem; font-size:9rem; color:var(--ink) }
+  .rw.hot { background:#1b1e44; box-shadow:0 0 0 1rem var(--key),inset 1rem 1rem #5c5fb4,inset -1rem -1rem #15173a }
+  .sub { overflow:hidden; height:0 } .sub > div { padding:2rem 9rem 8rem 24rem; display:grid; gap:4rem; transform-origin:50% 0 }
+  .sub .o { display:flex; justify-content:space-between; font-size:8.5rem; line-height:11rem }
+  .sw { width:24rem; height:13rem; position:relative; background:#080918; box-shadow:0 0 0 1rem var(--key),inset 1rem 1rem #04050f,inset -1rem -1rem #2b3060; flex:none }
+  .sw .fill { position:absolute; inset:1rem; background:linear-gradient(#6f66f2,#5249c9); transform-origin:0 50%; transform:scaleX(0) }
+  .sw .kn { position:absolute; left:1rem; top:1rem; width:11rem; height:11rem; background:#787eb4; box-shadow:inset 1rem 1rem #a6acdc,inset -1rem -1rem #474c78 }
+  .sw.on .kn { background:#f2f3ff; box-shadow:inset 1rem 1rem #fff,inset -1rem -1rem #a7a3e8 }
+  .foot { display:grid; grid-template-columns:1.5fr 1fr; gap:6rem } .foot .bt { height:26rem; justify-content:center }
+  .tile { position:absolute !important; background:#191c3c; box-shadow:inset 1rem 1rem #3d4480,inset -1rem -1rem #0a0b1e; will-change:transform }
+  .dust { position:absolute !important; width:2rem; height:2rem; background:#aeb2f2; z-index:9 !important; pointer-events:none }
+  .shade { position:absolute !important; inset:0; background:#03040f; pointer-events:none; opacity:0; z-index:6 !important }
+  .flash { position:absolute; inset:0; background:#8b85ff; opacity:0; pointer-events:none }
+  .bt { transition:none } .bt:active { padding-top:0 }
+  body.tall .wrap { grid-template-columns:1fr; width:224rem; height:auto; gap:14rem; padding:10rem 0 }
+  body.tall .side:not(.r) { grid-template-columns:1fr 1fr } body.tall .hold { width:224rem }
+</style>
+<body><main class="stage"><div class="wrap"><nav class="side"></nav><div class="hold"></div><div class="side r"></div></div></main>
+<script src="r8-kit.js"></script><script src="r8-motion.js"></script></body></html>

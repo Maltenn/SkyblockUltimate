@@ -1,0 +1,27 @@
+/* The eight level ideas (r8-level.js). Sizes in gp. */
+.hd { position:relative; width:129rem } .hd .row1 { display:flex; align-items:center; gap:7rem }
+.face { box-shadow:0 0 0 1rem var(--key) }
+.nm { display:grid; gap:1rem } .nm b { font-size:11.5rem; line-height:13rem } .nm span { color:var(--muted); font-size:8rem; line-height:10rem }
+body.lite .nm { gap:3rem; justify-items:start }
+.cap { font-size:8rem; line-height:10rem; display:flex; align-items:baseline; gap:3rem; white-space:nowrap } .cap .grow { flex:1 }
+.cap b { font-size:9rem } .tc, .cap b.tc { color:var(--tc) } .over { position:absolute; display:grid; place-items:center; inset:0 }
+.num { font-weight:700; color:#fff } .on { position:relative }
+/* 1 plate bar */
+.plate { margin-top:8rem; display:flex; height:13rem; box-shadow:0 0 0 1rem var(--key) }
+.plate .lv { flex:none; padding:0 5rem; display:grid; place-items:center; background:var(--tex),linear-gradient(var(--t1),var(--t2)); box-shadow:inset 1rem 1rem var(--t0),inset -1rem -1rem var(--t3); color:#fff; font-weight:700; font-size:9.5rem; text-shadow:0 .67rem 0 var(--t4) }
+.plate .tr { position:relative; flex:1; background:#090a1b; box-shadow:inset 1rem 1rem #04040f,inset 0 -1rem #23274c; margin-left:1rem }
+.plate .fl { position:absolute; left:0; top:2rem; bottom:2rem; width:calc(var(--xp)*1%); background:linear-gradient(var(--t1),var(--t2)); box-shadow:inset 0 1rem var(--t0),inset 0 -1rem var(--t3) }
+.plate .tx { position:absolute; inset:0; display:flex; align-items:center; justify-content:flex-end; padding-right:4rem; font-size:7.5rem; color:#fff; text-shadow:0 .67rem 0 #02030c,0 0 2rem #02030c }
+/* 2 ten cells */
+.cells { display:flex; gap:1rem; padding:1rem; background:var(--key) } .cells i { flex:1; height:6rem; background:linear-gradient(90deg,var(--t1) calc(var(--f)*1%),#191c3a 0); box-shadow:inset 0 1rem #ffffff30,inset 0 -1rem #00000059 }
+.cells i.full { box-shadow:inset 1rem 1rem var(--t0),inset -1rem -1rem var(--t3) } .cells i.none { box-shadow:inset 1rem 1rem #10122a,inset -1rem -1rem #262b54 }
+/* 4 name plate */
+.npl { position:relative; display:flex; align-items:center; gap:5rem; height:21rem; padding:0 6rem; background:var(--tex),linear-gradient(90deg,color-mix(in srgb,var(--t2) 46%,#0c0d20),#0c0d20 88%); box-shadow:0 0 0 1rem var(--key),inset 1rem 1rem var(--t2),inset -1rem -1rem var(--t4); white-space:nowrap }
+.npl b { font-size:11rem } .npl .br { color:#8b90b8; font-weight:600; font-size:11rem } .npl .br em { font-style:normal; color:var(--tc) }
+body.lite .npl .br { color:#555 } .npl .br { display:flex }
+.npl::after { content:""; position:absolute; left:1rem; bottom:1rem; height:1rem; width:calc((100% - 2rem)*var(--xp)/100); background:var(--t0) }
+/* 7 filled digits */
+.big { font:700 30rem/30rem var(--ui); letter-spacing:-.02em; text-shadow:none; filter:drop-shadow(0 1rem 0 var(--key)) drop-shadow(0 0 1rem #05061a) }
+.big span { background:linear-gradient(0deg,var(--t2) 14%,var(--t1) calc(14% + var(--xp)*.72% - 2%),var(--t0) calc(14% + var(--xp)*.72% - 2%) calc(14% + var(--xp)*.72%),#4c5289 0); -webkit-background-clip:text; background-clip:text; color:transparent }
+.hud { display:inline-flex; align-items:center; gap:5rem; position:relative; white-space:nowrap }
+.rtx { position:absolute; left:17rem; right:17rem; top:0; height:15rem; display:flex; justify-content:space-between; align-items:center; text-shadow:0 1rem 0 var(--t4) } .rtx b { font-size:10rem; color:#fff } .rtx span { font-size:8rem; color:#fff }

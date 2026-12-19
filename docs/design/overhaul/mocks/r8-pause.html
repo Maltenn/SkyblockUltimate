@@ -1,0 +1,52 @@
+<!doctype html>
+<!-- Round 8 · the pause screen, blocky in both looks. Base: Marc's favourite, r7-pause-lite.
+     Overhaul: Space Grotesk, textured blocks, light from the top left. Lite: the game's own font, flat.
+     ?look=lite, ?level=1..8 (r8-level.html), ?clean hides the review controls. -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Pause, blocky</title>
+<link rel="stylesheet" href="r8-kit.css"><link rel="stylesheet" href="r8-level.css">
+<style>
+  .menu { display:flex; gap:18rem; align-items:center; margin-top:-8rem }
+  body.tall .menu { flex-direction:column; margin:16rem 0 64rem }
+  .place { display:flex; justify-content:center; align-items:center; gap:6rem; margin-bottom:9rem; font-size:8.5rem; color:var(--muted) } .place b { font-size:10rem }
+  .place::before,.place::after { content:""; flex:1; height:1rem; background:#bbc1ff26 }
+  .acts { width:170rem; display:grid; gap:5rem } .acts .hero { height:28rem; margin-bottom:1rem } .bt .ic { filter:drop-shadow(0 1rem 0 #04051680) }
+  .bt > .ic:first-child { margin:0 2rem 0 1rem }
+  kbd { margin-left:auto; font:600 7rem/9rem var(--ui),sans-serif; letter-spacing:.06em; padding:1rem 4rem; background:#00000038; text-shadow:none }
+  .more { display:flex; justify-content:space-between; margin-top:1rem } .more .bt { width:28rem; height:24rem; justify-content:center; padding:0 } .more .bt > .ic:first-child { margin:0 }
+  .leave { margin:20rem auto 0; display:flex; align-items:center; gap:6rem; height:18rem; padding:0 8rem } .leave:hover { color:#fff; background:#ff7a9224; box-shadow:inset 0 -1rem var(--danger) }
+  .card { width:153rem; padding:13rem 12rem 11rem }
+  .cash { display:grid; gap:4rem; margin-top:13rem; padding-top:11rem; border-top:1rem solid #ffffff12 }
+  .cash div { display:grid; grid-template-columns:22rem 1fr auto; align-items:center; height:17rem } .cash div > .px:first-child { justify-self:center }
+  .cash b { font-size:11.5rem } .cash .coinrow b { color:var(--gold) }
+  .time { display:grid; grid-template-columns:22rem 1fr auto; align-items:center; margin-top:8rem; padding-top:9rem; border-top:1rem solid #ffffff12; font-size:8.5rem } .time > .px:first-child { justify-self:center }
+  .glint { position:absolute; inset:1rem; overflow:hidden; pointer-events:none } .glint::after { content:""; position:absolute; top:0; bottom:0; width:22rem; left:-40rem; transform:skewX(-24deg); background:linear-gradient(90deg,#fff0,#ffffff3d 40% 60%,#fff0); animation:gl 7s 1.4s infinite cubic-bezier(.5,0,.3,1) }
+  @keyframes gl { 0% { left:-40rem } 14%,100% { left:190rem } }
+  @keyframes rise { from { opacity:0; transform:translateY(7rem) } } .in { animation:rise 260ms cubic-bezier(.2,1.35,.4,1) calc(var(--i)*26ms) backwards }
+  body.lite .glint { display:none } .tip { position:absolute; left:50%; translate:-50%; bottom:calc(100% + 5rem); padding:3rem 6rem; font-size:8rem; line-height:10rem; background:#0b0c20; box-shadow:0 0 0 1rem var(--key),inset 0 0 0 1rem #3a3f72; opacity:0; pointer-events:none; z-index:5 } .bt:hover .tip,.bt:focus-visible .tip { opacity:1 }
+  @media (prefers-reduced-motion:reduce) { .in,.glint::after { animation:none } }
+</style>
+<body><main class="stage"><section class="menu"></section></main><nav class="bar"></nav>
+<script src="r8-kit.js"></script><script src="r8-level.js"></script>
+<script>
+(async () => {
+  await R8.ready; const { el, q, button, icon } = R8, menu = document.querySelector('.menu'), bar = document.querySelector('.bar');
+  let lite = q.get('look') === 'lite', idea = (+q.get('level') || 2) - 1;
+  const row = (cls, sym, word, value) => el('div', cls, sym, el('span', 'muted', word), el('b', 'k', value));
+  function render(play) {
+    document.body.classList.toggle('lite', lite); menu.textContent = '';
+    const small = [['trophy', 'Advancements'], ['bars', 'Statistics'], ['chat', 'Feedback'], ['shield', 'Report a player'], ['link', 'Server links']].map(([i, t]) => { const b = button('', '', null, icon(i), el('span', 'tip', t)); b.setAttribute('aria-label', t); return b; });
+    const hero = button('hero', 'Back to game', () => render(true), icon('play', '#ffffff')); hero.append(el('kbd', '', 'ESC'), el('i', 'glint'));
+    const leave = el('button', 'leave', icon('exit', '#ff7a92'), el('span', '', 'Disconnect'));
+    const left = el('div', '', el('div', 'place', el('span', '', 'Hypixel'), icon('right', '#7a80b8'), el('b', '', 'Garden')), el('div', 'acts', hero, button('', 'Options', null, icon('options')), button('', 'Mod settings', null, icon('cube')), el('div', 'more', ...small)), leave);
+    const time = el('div', 'time', icon('clock', '#8d93c9'), el('span', 'muted', 'Played today'), el('b', '', '1h 42m'));
+    const card = el('aside', 'sf card', Level.build('head', idea, Level.state(246, 64, lite)), el('div', 'cash', row('coinrow', R8.coin(), 'Purse', '2,481,630'), row('', R8.bankHead(17), 'Bank', '32,000,000')), time);
+    menu.append(left, card); if (lite) R8.pixelate(menu);
+    if (play) [left.children[0], ...left.children[1].children, left.children[2], card].forEach((n, i) => { n.classList.add('in'); n.style.setProperty('--i', i); });
+    ctl.forEach((b, i) => b.classList.toggle('on', i < 2 ? lite === !!i : idea === i - 2));
+  }
+  const ctl = [button('', 'Overhaul', () => { lite = false; render(true); }), button('', 'Lite', () => { lite = true; render(true); }), ...Level.IDEAS.map((d, i) => { const b = button('lv', String(i + 1), () => { idea = i; render(); }); b.title = d.name; b.setAttribute('aria-label', 'Level: ' + d.name); return b; })];
+  bar.append(ctl[0], ctl[1], el('span', 'lab', 'Level idea'), ...ctl.slice(2));
+  render(true); R8.onScale(() => render()); document.body.dataset.ready = 1;
+})();
+</script></body></html>
