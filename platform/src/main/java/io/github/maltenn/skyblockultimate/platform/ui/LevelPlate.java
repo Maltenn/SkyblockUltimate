@@ -17,14 +17,14 @@ import java.util.function.Supplier;
  * idea 4 carries the name in every display, and one of four displays shows the way to the next level:
  * ten blocks (Marc and Lucas's default), a level bar, a banner, or the number filling up.
  *
- * <p>Drawn over the pause menu's column while in SkyBlock and the level is known. The colours are the
- * game's own chat colours per 40 levels, until Marc and Lucas send Hypixel's exact codes.
+ * <p>Drawn beside the player's head on the pause menu's card (round 10); the level only in SkyBlock. The colours are
+ * Hypixel's own codes (Marc's table, 2026-12-19), one per 40 levels.
  */
 public final class LevelPlate {
     public static final Setting<String> DISPLAY = Setting.choice("appearance.style.level_display", "blocks",
             "blocks", "bar", "banner", "number");
 
-    /** One per 40 levels, from level 0. Placeholder: {@code §7 §f §e §a §2 §b §3 §9 §d §5 §6 §c §4}. */
+    /** One per 40 levels, from level 0. {@code §7 §f §e §a §2 §b §3 §9 §d §5 §6 §c §4}. */
     private static final int[] TIERS = {0xFFAAAAAA, 0xFFFFFFFF, 0xFFFFFF55, 0xFF55FF55, 0xFF00AA00, 0xFF55FFFF,
         0xFF00AAAA, 0xFF5555FF, 0xFFFF55FF, 0xFFAA00AA, 0xFFFFAA00, 0xFFFF5555, 0xFFAA0000};
     private static final ValueKey<Long> LEVEL = ValueKey.of("skyblock_level_bar.level", Long.class);
@@ -40,6 +40,11 @@ public final class LevelPlate {
     private static long[] shownInstead;
 
     private LevelPlate() {
+    }
+
+    /** Hypixel's colour for a SkyBlock level. */
+    public static int color(long level) {
+        return TIERS[(int) Math.min(TIERS.length - 1, Math.max(0, level) / 40)];
     }
 
     public static void setValues(Supplier<Values> source) {
@@ -64,16 +69,13 @@ public final class LevelPlate {
         return level == null ? null : new long[] {level, v.get(PROGRESS).map(p -> Math.clamp(p, 0L, 100L)).orElse(-1L)};
     }
 
-    /** The height it needs over a column, gap included; 0 when there is nothing to show. */
+    /** Its height; without a level (not in SkyBlock, or not read yet) only the plate with the name. */
     static int height(String display, boolean skyblock) {
         long[] now = skyblock || shownInstead != null ? read() : null;
-        if (now == null) {
-            return 0;
+        if (now == null || now[1] < 0) {
+            return PLATE_H;
         }
-        if (now[1] < 0) {
-            return PLATE_H + 8;
-        }
-        return 8 + switch (display) {
+        return switch (display) {
             case "banner" -> BANNER_H;
             case "number" -> PLATE_H + 4;
             case "bar" -> PLATE_H + 4 + 14;
@@ -82,14 +84,16 @@ public final class LevelPlate {
     }
 
     /** Draws the plate and the display with its top left at {@code x, y}, {@code w} wide. */
-    static void draw(Painter out, Theme theme, String display, String name, float x, float y, float w) {
-        long[] now = read();
+    static void draw(Painter out, Theme theme, String display, String name, boolean skyblock, float x, float y,
+            float w) {
+        long[] now = skyblock || shownInstead != null ? read() : null;
         if (now == null) {
+            plate(out, theme, x, y, w, theme.color(ThemeTokens.ACCENT), -1, name);
             return;
         }
         long level = now[0];
         long xp = now[1];
-        int color = TIERS[(int) Math.min(TIERS.length - 1, Math.max(0, level) / 40)];
+        int color = color(level);
         switch (xp < 0 ? "plate" : display) {
             case "plate" -> plate(out, theme, x, y, w, color, level, name);
             case "banner" -> {

@@ -71,6 +71,15 @@ class HudCardsTest {
         assertEquals(List.of(), bad, "cards without Ui.card");
     }
 
+    /** Every card has its own icon (round 10): a new card needs an entry in CardIcons, not the fallback. */
+    @Test
+    void everyCardHasItsIcon() {
+        var icons = io.github.maltenn.skyblockultimate.core.hud.CardIcons.all().keySet();
+        List<String> bad = cards.keySet().stream().map(Id::value)
+                .filter(id -> !id.startsWith("sbu.") && !icons.contains(id)).toList();
+        assertEquals(List.of(), bad, "cards without an icon in CardIcons");
+    }
+
     /** An icon alone never says what a number is (Marc, round 7). */
     @Test
     void aRowWithANumberHasAWord() {

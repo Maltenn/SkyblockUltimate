@@ -20,7 +20,7 @@ public final class MenuButtonRegistry implements MenuButtons {
     private final List<Entry> providers = new ArrayList<>();
     private final List<Listener> listeners = new ArrayList<>();
     private long revision;
-    private String layout = "auto";
+    private String layout = "top";
 
     public MenuButtonRegistry(ClientThread thread, ErrorSink errors) {
         this.thread = thread;
@@ -68,7 +68,7 @@ public final class MenuButtonRegistry implements MenuButtons {
 
     public List<MenuButton> buttons(Optional<Menu> menu) {
         var result = new LinkedHashMap<String, MenuButton>();
-        layout = "auto";
+        layout = "top";
         visit(provider -> {
             var buttons = List.copyOf(provider.buttons(menu));
             if (result.isEmpty()) layout = provider.layout();

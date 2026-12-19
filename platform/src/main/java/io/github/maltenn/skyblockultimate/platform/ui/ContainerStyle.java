@@ -81,6 +81,16 @@ public final class ContainerStyle {
         int sbuHeight();
     }
 
+    /** Where the open menu's panel is on the screen, or {@code null} when that is not known. */
+    public static io.github.maltenn.skyblockultimate.api.ui.Rect frame(Screen screen) {
+        if (!(screen instanceof Frame f)) {
+            return null;
+        }
+        int cut = instance != null && instance.drawn == screen ? instance.titleShift : 0;
+        return new io.github.maltenn.skyblockultimate.api.ui.Rect(f.sbuLeft(), f.sbuTop() + cut, f.sbuWidth(),
+                f.sbuHeight() - cut);
+    }
+
     /** The space between the chest panel and the inventory panel under it, in GUI pixels. */
     private static final int PANEL_GAP = 4;
     /** Panel edge to the slot cells next to the gap; vanilla leaves 13 px there in all. */

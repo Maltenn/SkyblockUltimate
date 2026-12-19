@@ -860,11 +860,7 @@ public final class VanillaSkin {
         return run(Hook.BACKDROP, graphics, (out, theme) -> {
             boolean blur = Minecraft.getInstance().options.getMenuBackgroundBlurriness() >= 1;
             int scrim = theme.color(blur ? ThemeTokens.SCRIM : ThemeTokens.SCRIM_OPAQUE);
-            if (VanillaMenus.isPause(screen) && VanillaMenus.restyledLayout(screen)) {
-                VanillaMenus.pauseRail(out, theme, screen, w, h, scrim);
-            } else {
-                out.fillRect(x, y, w, h, 0, scrim);
-            }
+            out.fillRect(x, y, w, h, 0, scrim);
             out.grain(x, y, w, h, 0, theme.number(ThemeTokens.GRAIN_BACKDROP, 0) / 1000f);
         });
     }
