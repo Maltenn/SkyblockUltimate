@@ -30,16 +30,16 @@ record BestiaryCard(Family family, OptionalDouble rate) {
         int tier = family.tier().orElse(0);
         String mark = family.exact() ? "" : "~";
         if (family.complete()) {
-            if (family.kills() >= 0) rows.add(Ui.row("Kills", mark + number(family.kills()) + " · Max"));
+            if (family.kills() >= 0) rows.add(Ui.row("Kills", mark + number(family.kills())));
             return Ui.card(Ui.header(family.name(), Ui.chip("Max", Tone.SUCCESS)), rows);
         }
         var left = family.leftToNext();
-        left.ifPresent(n -> rows.add(Ui.row("To tier " + (tier + 1), mark + number(n) + " left")));
+        left.ifPresent(n -> rows.add(Ui.row("To tier " + (tier + 1), mark + number(n) + " kills")));
         family.nextShare().ifPresent(v -> rows.add(Ui.meter((float) v)));
-        rate.ifPresent(r -> rows.add(Ui.row("Pace", mark + number(Math.round(r)) + "/h"
-                + (left.isPresent() ? " · " + mark + eta(left.getAsLong(), r) : ""))));
+        rate.ifPresent(r -> rows.add(Ui.row("Kills/h", mark + number(Math.round(r))
+                + (left.isPresent() ? " · tier in " + mark + eta(left.getAsLong(), r) : ""))));
         var max = family.leftToMax();
-        rows.add(Ui.row("To max", max.isPresent() ? mark + number(max.getAsLong()) + " left" : "open /bestiary once"));
-        return Ui.card(Ui.header(family.name(), Ui.chip(tier + " → " + (tier + 1), Tone.ACCENT)), rows);
+        rows.add(Ui.row("To max", max.isPresent() ? mark + number(max.getAsLong()) + " kills" : "open /bestiary once"));
+        return Ui.card(Ui.header(family.name(), Ui.chip("Tier " + tier + " → " + (tier + 1), Tone.ACCENT)), rows);
     }
 }

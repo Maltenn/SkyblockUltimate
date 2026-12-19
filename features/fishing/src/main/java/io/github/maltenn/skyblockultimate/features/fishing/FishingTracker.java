@@ -269,29 +269,29 @@ public final class FishingTracker implements Feature {
         List<Element> rows = new ArrayList<>();
         values.get(FishingBait.LEFT).ifPresent(count -> {
             String label = count == 0 ? "No Bait" : values.get(FishingBait.TYPE).orElse("") + " " + count
-                    + values.get(FishingBait.MINUTES).map(m -> " · " + (long) Math.ceil(m) + "m").orElse("");
+                    + values.get(FishingBait.MINUTES).map(m -> " · " + (long) Math.ceil(m) + "m left").orElse("");
             rows.add(Ui.row("Bait", label, values.get(FishingBait.LOW).orElse(false) ? Tone.WARNING : Tone.NEUTRAL));
         });
         values.get(TOP).ifPresent(t -> {
             rows.add(Ui.row("Profit", FishingProfit.compact(values.get(PROFIT).orElse(0L))
-                    + "  " + FishingProfit.compact(values.get(PROFIT_PER_HOUR).orElse(0L)) + "/h"));
-            rows.add(Ui.row("Top", t));
+                    + " · " + FishingProfit.compact(values.get(PROFIT_PER_HOUR).orElse(0L)) + "/h"));
+            rows.add(Ui.row("Top earners", t));
         });
-        rows.add(Ui.row("Caught", Span.of(Long.toString(values.get(CAUGHT_SESSION).orElse(0L)), ThemeTokens.TEXT),
-                Span.of("  " + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h", ThemeTokens.HUD_LABEL),
+        rows.add(Ui.row("Catches", Span.of(Long.toString(values.get(CAUGHT_SESSION).orElse(0L)), ThemeTokens.TEXT),
+                Span.of(" · " + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h", ThemeTokens.HUD_LABEL),
                 Span.of(values.get(SkyblockValues.BITE).orElse(false) ? "  !!!" : "", ThemeTokens.TEXT)));
         if (values.get(BiteAlert.SHOW_STATS).orElse(true)) {
             values.get(BiteAlert.REACTION).ifPresent(ms -> {
                 long missed = values.get(BiteAlert.MISSED).orElse(0L);
-                String average = values.get(BiteAlert.REACTION_AVG).map(avg -> "  avg " + avg).orElse("");
-                rows.add(Ui.row("Reaction", ms + "ms" + average + (missed > 0 ? "  · " + missed + " missed" : ""),
+                String average = values.get(BiteAlert.REACTION_AVG).map(avg -> " · avg " + avg + "ms").orElse("");
+                rows.add(Ui.row("Reaction", ms + "ms" + average + (missed > 0 ? " · " + missed + " missed" : ""),
                         missed > 0 ? Tone.WARNING : Tone.NEUTRAL));
             });
         }
-        rows.add(Ui.row("Since rare", Long.toString(values.get(SINCE_RARE).orElse(0L))));
+        rows.add(Ui.row("Since last rare", values.get(SINCE_RARE).orElse(0L) + " catches"));
         values.get(LAST_RARE).ifPresent(r -> rows.add(Ui.row("Last rare", r)));
-        values.get(TROPHY_LAST).ifPresent(t -> rows.add(Ui.row("Trophy", values.get(TROPHY_TOTAL).orElse(0L)
-                + "  \u00B7  " + t)));
+        values.get(TROPHY_LAST).ifPresent(t -> rows.add(Ui.row("Trophy Fish", values.get(TROPHY_TOTAL).orElse(0L)
+                + " \u00B7 last " + t)));
         return Ui.card(Element.EMPTY, rows);
     }
 }

@@ -125,11 +125,11 @@ class AreaWallsTest {
         assertEquals("", settings.get(LEARNED));
         assertEquals("Mithril Deposits", values.get(ZONE).orElseThrow());
         assertEquals(Tone.WARNING, card().rows().getFirst().tone());
-        assertEquals("4m ↓", card().rows().getFirst().detail());
+        assertEquals("4 m ↓", card().rows().getFirst().detail());
         walk(600, 63, 400, 1);
         assertEquals("Magma Fields", values.get(ZONE).orElseThrow());
         assertEquals("Mithril Deposits", next());
-        assertEquals("1m ↑", card().rows().getFirst().detail());
+        assertEquals("1 m ↑", card().rows().getFirst().detail());
         settings.set(FLOOR, false);
         assertTrue(shapes().isEmpty());
         assertTrue(values.get(NEXT).isEmpty());

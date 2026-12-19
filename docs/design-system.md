@@ -26,6 +26,7 @@ the editor you see what you control, and nothing else.
    three greys of text. Features pick a `Tone`, never a colour.
 3. **Words are labels, not sentences.** "Pests", not "Pests alive:". No colons. Units after the
    number, in the muted tone ("38/h"). Commands and help live in the shortcuts card, not on screen.
+   Every number has a word that says what it is ("Words on cards", below).
 4. **Readable over anything.** Cards are 92 % opaque deep indigo with a lit glass edge and no
    shadow, so they read the same against a bright sky and a dark cave (a test proves it at the
    80 % floor, at the card's lightest point). Text on cards is flat (no shadow); text straight over
@@ -345,13 +346,52 @@ the keycap letter spacing. HUD widgets anchored to the sidebar still measure the
 | `row(label, value[, tone])` | `text_secondary` label left, Medium value right-aligned, at least 8 px apart | `Copper    12,480` |
 | `value(text[, tone])` | A Medium value, for a header's right side | `61%` |
 | `row(label, Span…)` | Value made of spans, for muted units | `38` + `/h` |
-| `itemRow(itemId, label, value)` | 9 px icon, label, right-aligned value | menu value lines |
+| `itemRow(itemId, label, value[, tone])` | 9 px icon, label, right-aligned value. The icon never stands alone (round 8; it replaced round 5's icon-only `symbolRow`) | `Pests  4`, `Wheat/h  77k` |
 | `itemRow(itemId, label, Span…)` | The same with a value of spans | coin + `Profit/h` + `462k` |
-| `symbolRow(itemId, Span…)` / `symbolRow(itemId, value, tone)` | Round 5, symbols over words: a 9 px item icon where the label would be, the value right-aligned. Use it where the icon alone says what the number is | pests `4`, wheat `77k/h`, coin `1.2M/h`, cookie, Bits |
 | `choices(options, chosen)` | Round 5: a strip of short options, the chosen one on `accent_soft` in `accent_text` Medium, the rest quiet labels | `Insta · Order · NPC` |
 | `meter(progress[, tone])` | 3 px pill across the card, 4 px under the last row, the signature gradient (drifting) for the accent, a 0.5 px top shade | skill, RNG, contest |
 | `chip(text, tone)` | Soft tone fill, tone text (Tone.text(): `accent_text` for the accent), radius 2, 3 × 1 padding | `Boss`, `+412k/h` |
 | `line(text)` / `hint(text)` | A sentence in text / muted colour | notices, "+3 more" |
+
+### Words on cards (round 8, Marc: "use words to help label what things are")
+
+A player who has never opened the settings must know what every number is from the card alone.
+`HudCardsTest` (project `testkit`) builds every card with its preview values and fails on the first
+four rules; `testkit/build/hud-cards.txt` lists every row of every card as text. Read it when you add
+or change a card.
+
+1. **Every number has a word on its row.** Either its label ("Profit/h  1.2M") or a unit word next to
+   it ("3 spots", "42 HP"). An item icon is decoration beside the word, never instead of it.
+2. **A row is one label and one number.** A second number after ` · ` is fine only when it carries its
+   own word or unit ("148 · 412/h", "12 of 20 · 8 to cap"). Otherwise it gets its own row.
+3. **Money, XP, health and damage are named.** A large number (`k`, `M`) next to a thing's name says
+   what it is: `Hyperion  18.2M coins`, `Thunder  8M HP`, `Session XP  +2.1M`. Names of things
+   (an item, a mob, a player) never count as a label for a number.
+4. **Times say which way they run.** Countdown: `in 4m 10s` (something will happen) or `42s left`
+   (something will end). Past: `3m ago`. Duration: a label with "time", "avg" or "best" in it. Never
+   a bare `4m 10s`.
+5. **One word per idea,** the same on every card:
+
+| Idea | Words | Not |
+| --- | --- | --- |
+| Earned minus spent | `Profit`, `Profit/h`, `Profit/run` | Coins, Total, Money, /h |
+| What items would sell for | `Value` (`Value/h`) or a `coins` unit | Worth, a bare 251.4k |
+| Spent | `Cost` | Costs, Spent |
+| Since the counter was reset | `This session` as label, or `Session` before the noun (`Session XP`, `Session profit`) | Total, Run |
+| All time | `All time`, or `Best …` for a record (`Best hit`, `Best time`) | Best alone, PB, Max, Record |
+| Mean | `Avg …` with the noun (`Avg kill time`) | avg alone |
+| Per hour | the noun with `/h` as label (`Kills/h`), or the unit on a second number (`148 · 412/h`) | Pace, Rate, Speed, a row called "/h" |
+| Until the next one | `To level 43`, `To tier 10` + what is missing (`3,250 crops`) | Next, Left alone |
+| Time until something | `Next … in`, `Ready in`, `Full in`, or the thing's name + `in 4m` | a bare time |
+| Time until something ends | `Time left`, or `42s left` | Remaining, Left |
+| Since the last rare one | `Since last <drop>` + `312 kills` | Dry, Drought, Since |
+| Distance | `12 m` with a space (`12m` is twelve minutes), `away` or an arrow when the row does not say it is a distance | 12m, blocks |
+| Share of a whole | `62% of reels`, `To level 43  62%` | a bare second % |
+
+6. **Short.** Labels one to three words, no colon, sentence case, the number as short as it stays
+   true (`1.2M`). A row stays under about 34 characters. A longer row becomes two. The two most useful
+   rows come first (the HUD shows two), and both must make sense without the rows under them.
+7. Labels are quiet (`hud_label`), values bright; a unit word after the number is quiet too.
 
 A card whose rows are all empty and that has no header is `Element.EMPTY`, so the widget hides
 and the stack under it closes the gap (with a glide). **Density first (spec, 9.11):** the live HUD

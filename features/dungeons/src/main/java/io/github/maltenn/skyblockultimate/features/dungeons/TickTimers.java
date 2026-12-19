@@ -261,13 +261,13 @@ public final class TickTimers implements Feature {
 
     private static Element render(Card card) {
         String label = switch (card.kind) {
-            case STORM -> "Storm pads";
+            case STORM -> "Storm pads in";
             case GOLDOR_START -> "Goldor in";
-            case GOLDOR -> "Goldor tick";
+            case GOLDOR -> "Goldor tick in";
             case NECRON_START -> "Necron in";
             default -> "";
         };
-        String ticks = card.next + "t";
+        String ticks = card.next + (card.next == 1 ? " tick" : " ticks");
         String seconds = String.format(Locale.ROOT, "%.2fs", card.next / 20.0);
         String text = switch (card.unit) {
             case "ticks" -> ticks;
@@ -278,7 +278,7 @@ public final class TickTimers implements Feature {
         Tone tone = card.next <= card.warn ? Tone.WARNING : Tone.ACCENT;
         var body = new ArrayList<Element>();
         body.add(Ui.meter(card.progress, tone));
-        body.add(lagRow("Lag", card.lag));
+        body.add(lagRow("Server lag", card.lag));
         if (card.summarized) body.add(lagRow("Run lag", card.run));
         body.add(Ui.hint(key(card.source) + " time"));
         return Ui.card(Ui.header(label, Ui.value(text, tone)), body);

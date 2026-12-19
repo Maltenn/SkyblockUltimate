@@ -205,9 +205,9 @@ public final class SkyblockLevelBar implements Feature {
         Element fraction = Element.EMPTY;
         if (p.progress().isPresent()) {
             long xp = p.progress().getAsLong();
-            fraction = Ui.value(xp + "/100", tone);
+            fraction = Ui.value(xp + "/100 XP", tone);
             rows.add(Ui.meter(xp / 100f, tone));
-            rows.add(Ui.row("Next", (100 - xp) + " XP"));
+            rows.add(Ui.row(p.level().isPresent() ? "To level " + (p.level().getAsLong() + 1) : "To next level", (100 - xp) + " XP"));
         }
         if (!p.unlock().isEmpty()) rows.add(Ui.line(p.unlock()));
         if (!p.fresh()) rows.add(Ui.hint("saved, not confirmed yet"));

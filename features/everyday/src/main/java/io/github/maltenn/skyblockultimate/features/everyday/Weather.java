@@ -139,8 +139,8 @@ public final class Weather implements Feature {
                 .placement(Placement.below(Id.of("everyday.event_timers"), 4)).rows(2).show(Show.WHEN_ACTIVE)
                 .happening(reader -> reader.get(CARD).map(Card::happening).orElse(false))
                 .content(Weather::content).onClick(this::cycle)
-                .preview(CARD, new Card("Spider's Den", "Thunderstorm II · 4m 12s", true,
-                        List.of("Rain · 44m · rule"), "", false, true)).build()));
+                .preview(CARD, new Card("Spider's Den", "Thunderstorm II · 4m 12s left", true,
+                        List.of("Rain in 44m"), "", false, true)).build()));
     }
 
     private <T> ValuePublisher<T> publish(String key, Class<T> kind) {
@@ -358,8 +358,8 @@ public final class Weather implements Feature {
     }
 
     private static String describe(Forecast f, long now) {
-        return describe(f.name(), f.intensity()) + " · " + countdown(f.seconds(now))
-                + " · " + (f.source().equals("learned") ? "~" : f.source());
+        return describe(f.name(), f.intensity()) + (f.source().equals("learned") ? " in ~" : " in ")
+                + countdown(f.seconds(now));
     }
 
     private void render(long now, Optional<Reading> local) {
@@ -379,7 +379,7 @@ public final class Weather implements Feature {
         }
         var current = book.current(shown, now);
         String summary = current.map(o -> describe(o.reading().name(), o.reading().intensity())
-                + o.left(now).map(left -> " · " + countdown(left)).orElse("")).orElse("—");
+                + o.left(now).map(left -> " · " + countdown(left) + " left").orElse("")).orElse("—");
         boolean accent = current.filter(o -> wanted.contains(o.reading().type())).isPresent();
         List<String> upcoming = new ArrayList<>();
         // Reserve a detail row for another island within Ui.MAX_ROWS.

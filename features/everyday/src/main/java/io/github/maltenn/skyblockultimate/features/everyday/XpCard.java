@@ -27,16 +27,16 @@ final class XpCard {
         var rows = new ArrayList<Element>();
         if (p.progress().isPresent()) {
             long xp = p.progress().getAsLong();
-            level += " " + xp + "/100";
+            level += " · " + xp + "/100 XP";
             rows.add(Ui.meter(xp / 100f, Tone.SUCCESS));
         }
-        rows.add(Ui.row("Session", "+" + p.session(), Tone.SUCCESS));
+        rows.add(Ui.row("Session XP", "+" + p.session(), Tone.SUCCESS));
         if (!p.sources().isEmpty()) rows.add(Ui.line(p.sources()));
         if (p.rate() > 0) {
             String eta = "";
             if (p.progress().isPresent()) {
                 long seconds = Math.round((100 - p.progress().getAsLong()) * 3600.0 / p.rate());
-                eta = "Next in " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
+                eta = "next level in " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
             }
             rows.add(Ui.row(p.rate() + " XP/h", eta));
         }

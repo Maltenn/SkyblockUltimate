@@ -19,7 +19,7 @@ class ServerCardTest {
         String compact = card.content(false).toString();
         assertTrue(compact.contains("Back") && compact.contains("Hub") && compact.contains("12m"));
         assertFalse(compact.contains("6m"));
-        assertTrue(card.content(true).toString().contains("14m ago · 6m"));
+        assertTrue(card.content(true).toString().contains("14m ago · stayed 6m"));
         assertTrue(new ServerCard("", "restarted", 0, 0, List.of()).content(false).toString().contains("Restarted"));
     }
 }

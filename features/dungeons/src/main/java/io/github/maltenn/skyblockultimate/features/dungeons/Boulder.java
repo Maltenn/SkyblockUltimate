@@ -34,7 +34,7 @@ public final class Boulder implements Feature {
 
     private record Card(int done, int total, String hint, String chip, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Boulder", Ui.value(done + "/" + total, Tone.NEUTRAL)),
+            return Ui.card(Ui.header("Boulder", Ui.value(done + "/" + total + " presses", Tone.NEUTRAL)),
                     List.of(Ui.hint(hint), Ui.chip(chip, tone)));
         }
     }

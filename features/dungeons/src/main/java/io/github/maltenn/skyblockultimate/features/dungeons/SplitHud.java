@@ -25,7 +25,7 @@ final class SplitHud {
             }
             long difference = time - best;
             return Ui.row(live ? name + "  " + (time == 0 ? "0.00s" : format(time)) : name,
-                    String.format(Locale.ROOT, "%+.2f", difference / 1000.0),
+                    String.format(Locale.ROOT, "%+.2fs vs best", difference / 1000.0),
                     difference < 0 ? Tone.SUCCESS : difference > 0 ? Tone.DANGER : Tone.NEUTRAL);
         }
     }
@@ -39,10 +39,10 @@ final class SplitHud {
             }
             if (current + 1 < rows.size()) {
                 Row next = rows.get(current + 1);
-                summary.add(Ui.row("Next · " + next.name(), format(next.best())));
+                summary.add(Ui.row("Next · " + next.name(), "best " + format(next.best())));
             }
             List<Element> details = new ArrayList<>();
-            details.add(Ui.row("Split / PB", "Total / PB"));
+            details.add(Ui.row("Split / best", "Total / best"));
             for (Row row : rows) {
                 details.add(Ui.row(row.name() + "  " + format(row.time()) + " / " + format(row.best()),
                         format(row.cumulative()) + " / " + format(row.bestTotal())));

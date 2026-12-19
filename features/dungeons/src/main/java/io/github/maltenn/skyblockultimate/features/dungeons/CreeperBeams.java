@@ -33,7 +33,7 @@ public final class CreeperBeams implements Feature {
 
     private record Card(int done, int total, String hint, String chip, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Creeper", Ui.value(done + "/" + total, Tone.NEUTRAL)),
+            return Ui.card(Ui.header("Creeper", Ui.value(done + "/" + total + " beams", Tone.NEUTRAL)),
                     List.of(Ui.hint(hint), Ui.chip(chip, tone)));
         }
     }

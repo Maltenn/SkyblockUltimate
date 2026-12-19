@@ -18,7 +18,7 @@ record HiveCard(long ready, long known, String nearest, long next, long all, Str
         return HudWidget.builder("foraging.honeyhive").name("Honeyhives").show(Show.WHEN_ACTIVE)
                 .activity(KEY).happening(r -> r.get(KEY).isPresent())
                 .placement(Placement.below(Id.of("foraging.critters"), 4)).content(HiveCard::render)
-                .preview(KEY, new HiveCard(3, 5, "18m ↗", 0, 2460, "Looted 5 · Queen Bee 1 · Beekeeper +20%"))
+                .preview(KEY, new HiveCard(3, 5, "18 m ↗", 0, 2460, "Looted 5 · Queen Bee 1 · Beekeeper +20%"))
                 .build();
     }
 
@@ -28,11 +28,11 @@ record HiveCard(long ready, long known, String nearest, long next, long all, Str
         var card = values.get(KEY).orElse(null);
         if (card == null) return Element.EMPTY;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Ready", Long.toString(card.ready), card.ready > 0 ? Tone.ACCENT : Tone.NEUTRAL));
+        rows.add(Ui.row("Ready to loot", Long.toString(card.ready), card.ready > 0 ? Tone.ACCENT : Tone.NEUTRAL));
         if (!card.nearest.isEmpty()) rows.add(Ui.row("Nearest", card.nearest));
-        if (card.next > 0) rows.add(Ui.row("Next", minutes(card.next)));
-        if (card.all >= 0) rows.add(Ui.row("All ready", minutes(card.all)));
+        if (card.next > 0) rows.add(Ui.row("Next in", minutes(card.next)));
+        if (card.all >= 0) rows.add(Ui.row("All ready in", minutes(card.all)));
         if (!card.hint.isEmpty()) rows.add(Ui.hint(card.hint));
-        return Ui.card(Ui.header("Honeyhives", Ui.value(card.ready + "/" + card.known)), rows);
+        return Ui.card(Ui.header("Honeyhives", Ui.value(card.ready + "/" + card.known + " ready")), rows);
     }
 }

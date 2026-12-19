@@ -478,13 +478,13 @@ public final class PestProfit implements Feature {
         if (buckets.isEmpty() && spray == 0 && mark.isEmpty()) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         for (Bucket bucket : buckets) {
-            rows.add(Ui.row(bucket.name, mark + signed(bucket.value) + " · " + bucket.kills, Tone.SUCCESS));
+            rows.add(Ui.row(bucket.name, mark + signed(bucket.value) + " · " + bucket.kills + " kills", Tone.SUCCESS));
             if (rows.size() == (spray > 0 ? 2 : 3)) break;
         }
-        if (spray > 0) rows.add(amount("Sprays", mark, -spray));
-        rows.add(amount("Total", mark, values.get(PROFIT_SESSION).orElse(0L)));
-        rows.add(amount("/h", mark, values.get(PROFIT_PER_HOUR).orElse(0L)));
-        values.get(PROFIT_PER_KILL).ifPresent(value -> rows.add(amount("Kill", mark, value)));
+        if (spray > 0) rows.add(amount("Spray cost", mark, -spray));
+        rows.add(amount("Session profit", mark, values.get(PROFIT_SESSION).orElse(0L)));
+        rows.add(amount("Profit/h", mark, values.get(PROFIT_PER_HOUR).orElse(0L)));
+        values.get(PROFIT_PER_KILL).ifPresent(value -> rows.add(amount("Profit per kill", mark, value)));
         return Ui.card("Pest profit", rows.toArray(Element[]::new));
     }
 

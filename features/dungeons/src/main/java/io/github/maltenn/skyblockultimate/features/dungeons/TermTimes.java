@@ -80,8 +80,8 @@ public final class TermTimes implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Terminal times")
                 .placement(Placement.below(Id.of("dungeons.tick_timers"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(TermTimes::content)
-                .preview(CARD, new Card(new Terminal("Order 4.21s · best −0.32", true, 83.0, 4500),
-                        "2/4 12.30s −4.50", 3, "1 18.20s", true)).build()));
+                .preview(CARD, new Card(new Terminal("Order 4.21s · −0.32s, new best", true, 83.0, 4500),
+                        "2/4 · 12.30s · −4.50s vs best", 3, "1 18.20s", true)).build()));
         for (var setting : List.of(HUD, LINE, SECTIONS, TICKS, BEST_SOUND)) {
             context.own(settings.onChange(setting, ignored -> show()));
         }
@@ -212,7 +212,7 @@ public final class TermTimes implements Feature {
         var result = book.terminal(finish.kind(), ms, measured);
         long difference = result.previous() == 0 ? 0 : ms - result.previous();
         String comparison = result.best() == 0 ? "" : result.previous() == 0 ? " · first"
-                : " · " + (result.improved() ? "best " : "") + signed(difference);
+                : " · " + signed(difference) + (result.improved() ? "s, new best" : "s vs best");
         String text = finish.kind().label() + " " + duration(ms) + comparison;
         terminal = new Terminal(text, result.improved(), measured, result.median());
         last.set(finish.kind().id());
@@ -244,8 +244,8 @@ public final class TermTimes implements Feature {
         if (ms < 0) sectionSeconds.clear();
         else sectionSeconds.set(ms / 1000.0);
         long pb = n == 0 ? 0 : book.best(floor(), n);
-        current = (n == 0 ? "?" : n) + "/4 " + (ms < 0 ? "—" : duration(ms))
-                + (pb > 0 && ms >= 0 ? " " + signed(ms - pb) : "");
+        current = (n == 0 ? "?" : n) + "/4 · " + (ms < 0 ? "—" : duration(ms))
+                + (pb > 0 && ms >= 0 ? " · " + signed(ms - pb) + "s vs best" : "");
         show();
     }
 
@@ -276,13 +276,13 @@ public final class TermTimes implements Feature {
             if (t != null) {
                 String stats = t.median > 0 ? "Median " + duration(t.median) : "";
                 if (c.ticks && t.ticks != null) {
-                    stats = String.format(Locale.ROOT, "%.1ft  ", t.ticks) + stats;
+                    stats = String.format(Locale.ROOT, "%.1f ticks · ", t.ticks) + stats;
                 }
-                rows.add(Ui.row("You " + c.mine, stats, Tone.NEUTRAL));
+                rows.add(Ui.row("You did " + c.mine, stats, Tone.NEUTRAL));
             }
             if (!c.finished.isEmpty()) rows.add(Ui.hint(c.finished));
         }
-        return Ui.card(t == null ? Ui.header("Terminals", Ui.value("You " + c.mine))
+        return Ui.card(t == null ? Ui.header("Terminals", Ui.value("You did " + c.mine))
                 : Ui.value(t.text, t.improved ? Tone.SUCCESS : Tone.ACCENT), rows);
     }
 }

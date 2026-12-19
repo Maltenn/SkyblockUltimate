@@ -80,13 +80,13 @@ record AreaBook(Tracker tracker) {
         String chance = drop.chance() < 0 ? "" : " (" + BigDecimal.valueOf(drop.chance()).stripTrailingZeros() + "%)";
         OptionalDouble rate = rate(drop);
         long dry = dropSince(drop);
-        String observed = dry + " dry";
+        String observed = dry + " since";
         if (count > 0 && rate.isPresent()) {
             double ratio = rate.getAsDouble();
             observed = ratio > 1 ? Math.round(100 * ratio) + "%" : "1/" + Math.round(1 / ratio);
-            if (dry > 0) observed += " · " + dry + " dry";
+            if (dry > 0) observed += " · " + dry + " since";
         }
-        return item + " " + count + " · " + observed + chance;
+        return item + " ×" + count + " · " + observed + chance;
     }
 
     Rows rows(Area area, long factor) {
@@ -100,8 +100,8 @@ record AreaBook(Tracker tracker) {
         }
         String drops = area.drops().stream().max(Comparator.comparingDouble(this::sources))
                 .map(this::summary).orElse("");
-        String hint = last().map(s -> "Last " + s.name() + " · #" + Math.round(tracker.total(s.counter()))
-                + " · avg " + Math.round(average(s.key()).orElse(0))).orElse("");
+        String hint = last().map(s -> "Last " + s.name() + " · " + Math.round(tracker.total(s.counter())) + " caught"
+                + " · avg every " + Math.round(average(s.key()).orElse(0))).orElse("");
         return new Rows(text.toString(), warning, drops, text.length() == 0 ? "No creature data yet" : hint);
     }
 }

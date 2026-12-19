@@ -155,9 +155,9 @@ class MobHealthTest {
         read("1.2k/2k");
         assertEquals(120L, values.get(MobHealth.TARGET_DPS).orElseThrow());
         assertEquals(10L, values.get(MobHealth.TARGET_TIME_TO_KILL).orElseThrow());
-        assertEquals(Ui.card(Ui.header("Lv90 Zombie", Ui.value("60%", Tone.SUCCESS)),
+        assertEquals(Ui.card(Ui.header("Lv90 Zombie", Ui.value("60% HP", Tone.SUCCESS)),
                 List.of(Ui.meter(0.6f, Tone.SUCCESS), Ui.row("Health", "1.2k / 2k", Tone.SUCCESS),
-                        Ui.row("DPS", "120 · ~10s"))), MobHealth.content(values));
+                        Ui.row("Damage/s", "120 · dies in ~10s"))), MobHealth.content(values));
         assertTrue(labels().isEmpty());
         read("1k/2k");
         assertTrue(low.isEmpty());
@@ -181,7 +181,7 @@ class MobHealthTest {
         now = now.plusSeconds(2);
         entities(body(3), tag(3, "900"), body(6), tag(6, "400"));
         assertEquals(6L, values.get(MobHealth.TARGET_DISTANCE).orElseThrow());
-        assertEquals(Ui.card(Ui.header("Lv90 Zombie", Ui.value("40%", Tone.WARNING)),
+        assertEquals(Ui.card(Ui.header("Lv90 Zombie", Ui.value("40% HP", Tone.WARNING)),
                 List.of(Ui.meter(0.4f, Tone.WARNING), Ui.row("Health", "400 / ~1k", Tone.WARNING))),
                 MobHealth.content(values));
         now = now.plusSeconds(1);

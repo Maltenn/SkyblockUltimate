@@ -38,12 +38,12 @@ final class StackCard {
             rows.add(Ui.meter(Math.min(1f, (float) v.count() / set.max()), tone));
         }
         if (v.ferocity() != null) {
-            String extra = v.bonus() > 0 ? " (+" + number(v.bonus()) + ")" : "";
+            String extra = v.bonus() > 0 ? " · +" + number(v.bonus()) + " from stacks" : "";
             rows.add(Ui.row("Ferocity", number(v.ferocity()) + extra, v.bonus() > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
         }
         if (v.hint()) rows.add(Ui.hint("Add Ferocity to the Stats widget in /widget"));
         // The normal HUD keeps two lines. Leave fight history for details when Ferocity is shown.
-        if (set != null) rows.add(Ui.hint("Peak " + v.peak() + " · At max " + v.held() + "s"));
+        if (set != null) rows.add(Ui.hint("Peak " + v.peak() + " stacks · " + v.held() + "s at max"));
         return Ui.card(header, rows);
     }
 }

@@ -206,8 +206,8 @@ public final class RiftVermin implements Feature {
         if (visible) {
             List<Count> counts = new ArrayList<>();
             for (Kind kind : Kind.values()) counts.add(new Count(book.lifetime(kind), book.session(kind)));
-            String progress = recent.kills() + " in " + minutes + " min · "
-                    + (recent.perHour() == 0 ? "—" : recent.perHour()) + "/h";
+            String progress = recent.kills() + " kills in " + minutes + " min · "
+                    + (recent.perHour() == 0 ? "—" : recent.perHour()) + " kills/h";
             view.set(new View(List.copyOf(counts), book.binRead() ? book.binTotal() : -1, book.goal(),
                     book.leftTotal(), progress, !seen && tracker.label("bin_seen").isEmpty()));
         } else view.clear();
@@ -241,11 +241,11 @@ public final class RiftVermin implements Feature {
         for (Kind kind : Kind.values()) {
             Count count = view.counts.get(kind.ordinal());
             rows.add(Ui.row(kind.display, Span.of(Long.toString(count.lifetime), tone.text()),
-                    Span.of("  +" + count.session, Tone.INFO.text())));
+                    Span.of(" · +" + count.session + " now", Tone.INFO.text())));
         }
-        if (view.bin >= 0) rows.add(Ui.row("Bin", Long.toString(view.bin), tone));
+        if (view.bin >= 0) rows.add(Ui.row("In the bin", Long.toString(view.bin), tone));
         if (view.goal > 0) {
-            rows.add(Ui.row("Left", Long.toString(view.left), tone));
+            rows.add(Ui.row("Left to goal", Long.toString(view.left), tone));
             rows.add(Ui.meter(1 - (float) view.left / view.goal, tone));
         }
         rows.add(Ui.hint("Recent · " + view.recent));

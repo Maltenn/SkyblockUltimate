@@ -193,7 +193,7 @@ public final class Plants implements Feature {
             var look = player.look();
             var rows = new ArrayList<PlantCard.Row>();
             nearest.forEach((kind, pos) -> rows.add(new PlantCard.Row(kind.display(),
-                    totals.get(kind) + " · " + CritterCard.direction(here, pos, look))));
+                    totals.get(kind) + (totals.get(kind) == 1 ? " plant · " : " plants · ") + CritterCard.direction(here, pos, look))));
             card.set(new PlantCard(marks.size(), List.copyOf(rows), pickups));
         } else card.clear();
         for (var spot : marks) {

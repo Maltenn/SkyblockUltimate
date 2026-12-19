@@ -517,7 +517,7 @@ public final class Hotf implements Feature {
         long cost = reader.get(CHEAPEST_COST).orElse(-1L);
         rows.add(Ui.row("Whispers", have < 0 ? "?" : compact(have), Tone.NEUTRAL));
         if (cost > 0) {
-            rows.add(Ui.row("Next", reader.get(CHEAPEST).orElse("?") + " · " + compact(cost),
+            rows.add(Ui.row("Next level", reader.get(CHEAPEST).orElse("?") + " for " + compact(cost),
                     have >= cost ? Tone.SUCCESS : Tone.NEUTRAL));
             if (have >= 0 && have < cost) rows.add(Ui.meter((float) have / cost, Tone.INFO));
         } else if (reader.get(PERKS).isEmpty()) {

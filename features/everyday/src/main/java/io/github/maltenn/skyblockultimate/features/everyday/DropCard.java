@@ -11,12 +11,12 @@ record DropCard(List<DropBook.Recent> rows, long seconds, long count, double val
     Element content() {
         var lines = new ArrayList<Element>();
         for (var r : rows) {
-            String coins = r.value().isPresent() ? Format.shortNumber(r.value().getAsDouble()) + " · " : "";
+            String coins = r.value().isPresent() ? Format.shortNumber(r.value().getAsDouble()) + " coins · " : "";
             String age = DropTemplate.time(seconds - r.time() / 1000);
-            var row = Ui.row(r.item() + " ×" + r.count(), coins + age, Tone.NEUTRAL);
+            var row = Ui.row(r.item() + " ×" + r.count(), coins + age + " ago", Tone.NEUTRAL);
             lines.add(r.lootshare() ? Element.row(4, Ui.chip("LS", Tone.SUCCESS), Element.flex(row)) : row);
         }
-        lines.add(Ui.row("Session · " + count, Format.shortNumber(value) + " coins", Tone.SUCCESS));
+        lines.add(Ui.row("Session · " + count + (count == 1 ? " drop" : " drops"), Format.shortNumber(value) + " coins", Tone.SUCCESS));
         return Ui.card(Ui.header("Rare drops"), lines);
     }
 

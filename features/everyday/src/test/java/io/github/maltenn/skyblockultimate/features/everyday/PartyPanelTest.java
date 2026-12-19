@@ -85,8 +85,8 @@ class PartyPanelTest {
         assertEquals(4L, value("size"));
         assertEquals(true, value("you_lead"));
         assertEquals("mod_api", value("source"));
-        assertEquals(Ui.card(Ui.header("Party · 4"), List.of(Ui.row("Sam", "✔ 12", Tone.SUCCESS),
-                Ui.row("Bob · mod", "✔ 28", Tone.WARNING), Ui.row("Kim", "here", Tone.NEUTRAL))), card());
+        assertEquals(Ui.card(Ui.header("Party · 4 players"), List.of(Ui.row("Sam", "✔ 12 m", Tone.SUCCESS),
+                Ui.row("Bob · mod", "✔ 28 m", Tone.WARNING), Ui.row("Kim", "here", Tone.NEUTRAL))), card());
         events.clear();
         move(32);
         move(34);

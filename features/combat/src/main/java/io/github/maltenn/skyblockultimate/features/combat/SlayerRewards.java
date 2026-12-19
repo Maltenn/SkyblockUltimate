@@ -118,7 +118,7 @@ public final class SlayerRewards implements Feature {
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 96, 1f))
                 .content(SlayerRewards::content).activity(LINES, GAP, PHONE)
-                .preview(ROWS, new Rows(List.of(Ui.row("Wolf", "2 LVL", Tone.SUCCESS))))
+                .preview(ROWS, new Rows(List.of(Ui.row("Wolf", "2 levels to claim", Tone.SUCCESS))))
                 .preview(GAP, 6L).preview(PHONE, 12L).build()));
 
         context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> reset()));
@@ -360,7 +360,8 @@ public final class SlayerRewards implements Feature {
         }
         rows.set(new Rows(book.lines().stream().map(line -> {
             var entry = book.get(line);
-            String label = entry.known() ? entry.count() + " LVL" : "claim";
+            String label = !entry.known() ? "Claim levels"
+                    : entry.count() + (entry.count() == 1 ? " level to claim" : " levels to claim");
             return Ui.row(line.word, label, Tone.SUCCESS);
         }).toList()));
     }
@@ -369,11 +370,11 @@ public final class SlayerRewards implements Feature {
         var rewards = reader.get(ROWS);
         if (rewards.isEmpty()) return Element.EMPTY;
         var items = new ArrayList<>(rewards.get().items());
-        reader.get(GAP).ifPresent(n -> items.add(Ui.row("No quest", n + "s", Tone.WARNING)));
+        reader.get(GAP).ifPresent(n -> items.add(Ui.row("No quest for", n + "s", Tone.WARNING)));
         long left = reader.get(PHONE).orElse(-1L);
         if (items.isEmpty() && left <= 0) return Element.EMPTY;
         if (left >= 0) items.add(left == 0 ? Ui.chip("Phone ready", Tone.SUCCESS)
-                : Ui.chip("Phone " + left + "s", Tone.WARNING));
+                : Ui.chip("Phone in " + left + "s", Tone.WARNING));
         return Ui.card(Ui.header("Maddox"), items);
     }
 }

@@ -521,13 +521,13 @@ public final class SweepStats implements Feature {
         var rows = new ArrayList<Element>();
         double amount = r.get(SWEEP).orElseThrow();
         rows.add(Ui.row("Sweep", fmt(amount), Tone.NEUTRAL));
-        r.get(HOTF).ifPresent(level -> rows.add(Ui.hint("HotF +" + level + r.get(HOTF_NEXT_COST)
-                .map(cost -> " · next ~" + (cost >= 1000 ? fmt(cost / 1000.0) + "k" : cost) + " (+1 Sweep)")
+        r.get(HOTF).ifPresent(level -> rows.add(Ui.hint("Heart of the Forest +" + level + r.get(HOTF_NEXT_COST)
+                .map(cost -> " · +1 for ~" + (cost >= 1000 ? fmt(cost / 1000.0) + "k" : cost) + " Whispers")
                 .orElse(""))));
         var last = card.recent();
         if (last != null && last.logs() != null) {
             String base = last.baseLogs() == null ? "?" : fmt(last.baseLogs());
-            rows.add(Ui.row(name(last.tree()), fmt(last.logs()) + " / " + base + " logs",
+            rows.add(Ui.row(name(last.tree()), fmt(last.logs()) + " of " + base + " logs",
                     last.wrongStyle() ? Tone.DANGER : last.clean() ? Tone.SUCCESS : Tone.WARNING));
             Double before = last.baseLogs();
             for (var p : last.penalties()) {
@@ -543,7 +543,7 @@ public final class SweepStats implements Feature {
         r.get(EXPECTED_FIG).ifPresent(n -> expected.add("Fig " + mark(confidence, "fig") + fmt(n)));
         r.get(EXPECTED_MANGROVE).ifPresent(n -> expected.add("Mangrove " + mark(confidence, "mangrove") + fmt(n)));
         r.get(EXPECTED_HELIX).ifPresent(n -> expected.add("Helix " + fmt(n)));
-        rows.add(Ui.row("Expect", expected.toString(), confidence.contains("mismatch") ? Tone.WARNING : Tone.INFO));
+        rows.add(Ui.row("Logs per swing", expected.toString(), confidence.contains("mismatch") ? Tone.WARNING : Tone.INFO));
         if (!card.classic().isEmpty()) rows.add(Ui.hint(card.classic()));
         String type = r.get(TreeProgress.TYPE).or(() -> r.get(TREE)).orElse("fig");
         boolean mangrove = type.equals("mangrove");
@@ -551,13 +551,13 @@ public final class SweepStats implements Feature {
             r.get(mangrove ? NEXT_MANGROVE : NEXT_FIG).ifPresent(next -> {
                 double whole = Math.floor(SweepCurve.expected(type, amount).orElseThrow());
                 double previous = SweepCurve.threshold(type, whole).orElseThrow();
-                rows.add(Ui.row("Next log", mark(confidence, type) + fmt(next), Tone.NEUTRAL));
+                rows.add(Ui.row("Next log at", mark(confidence, type) + fmt(next) + " Sweep", Tone.NEUTRAL));
                 rows.add(Ui.meter((float) ((amount - previous) / (next - previous)), Tone.INFO));
             });
         }
         rows.add(Ui.row("Swings", r.get(SWINGS).orElse(0L) + r.get(CLEAN_PERCENT)
                 .map(n -> " · " + n + "% clean").orElse(""), Tone.NEUTRAL));
-        r.get(LOGS_LOST).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Lost", fmt(n) + " logs", Tone.WARNING)));
+        r.get(LOGS_LOST).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Lost this session", fmt(n) + " logs", Tone.WARNING)));
         return Ui.card(rows.toArray(Element[]::new));
     }
 

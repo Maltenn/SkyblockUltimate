@@ -198,15 +198,15 @@ public final class RiftCrux implements Feature {
         Tone tone = count == finished ? Tone.SUCCESS : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
         here().filter(k -> !k.maxed()).ifPresent(k ->
-                rows.add(Ui.row("Here: " + k.name(), CruxBook.left(k) + " left", tone)));
+                rows.add(Ui.row("Here: " + k.name(), CruxBook.left(k) + " kills left", tone)));
         if (book.synced() >= 0 && clock.millis() - book.synced() >= 86_400_000)
             rows.add(Ui.hint("Synced " + (clock.millis() - book.synced()) / 3_600_000 + "h ago"));
-        if (book.size() == 0) rows.add(Ui.row("Volt 2", "42/50", tone));
+        if (book.size() == 0) rows.add(Ui.row("Volt 2", "42/50 kills", tone));
         book.sorted().stream().limit(settings.get(HUD_ROWS)).forEach(k -> rows.add(Ui.row(
                 k.name() + " " + k.tier(), k.maxed() ? "maxed" :
-                        (k.estimated() > 0 ? "~" : "") + (k.current() + k.estimated()) + "/" + k.needed(),
+                        (k.estimated() > 0 ? "~" : "") + (k.current() + k.estimated()) + "/" + k.needed() + " kills",
                 k.maxed() ? Tone.SUCCESS : tone)));
         rows.add(Ui.meter(reader.get(OVERALL).orElse(0.0).floatValue() / 100, tone));
-        return Ui.card(Ui.header("Crux", Ui.value(finished + "/" + count, tone)), rows);
+        return Ui.card(Ui.header("Crux", Ui.value(finished + "/" + count + " maxed", tone)), rows);
     }
 }

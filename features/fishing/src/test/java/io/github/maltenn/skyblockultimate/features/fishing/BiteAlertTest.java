@@ -153,7 +153,7 @@ class BiteAlertTest {
         cast("water", 15);
         bite.set(true);
         remove(368);
-        assertTrue(FishingTracker.content(values::get).toString().contains("368ms  avg 340"));
+        assertTrue(FishingTracker.content(values::get).toString().contains("368ms · avg 340ms"));
         settings.set(BiteAlert.STATS, false);
         assertFalse(FishingTracker.content(values::get).toString().contains("Reaction"));
         cast("water", 20);
@@ -219,7 +219,7 @@ class BiteAlertTest {
         bite.set(true);
         remove(312);
         assertEquals(1, missed.size());
-        assertTrue(FishingTracker.content(values::get).toString().contains("312ms  avg 312  · 1 missed"));
+        assertTrue(FishingTracker.content(values::get).toString().contains("312ms · avg 312ms · 1 missed"));
     }
 
     @Test

@@ -275,12 +275,12 @@ public final class Invincibility implements Feature {
     }
 
     private static Element render(Card card) {
-        var header = card.tenths > 0 ? Ui.header("Invincible", Ui.value(duration(card.tenths), Tone.SUCCESS))
-                : Ui.header("Savers");
+        var header = card.tenths > 0 ? Ui.header("Invincible", Ui.value(duration(card.tenths) + " left", Tone.SUCCESS))
+                : Ui.header("Death savers");
         var body = new ArrayList<Element>();
         for (var row : card.rows) {
             Tone tone = row.left == 0 ? Tone.SUCCESS : row.left < 10 ? Tone.WARNING : Tone.NEUTRAL;
-            body.add(Ui.row(row.saver.label, row.left == 0 ? "ready" : minutes(row.left), tone));
+            body.add(Ui.row(row.saver.label, row.left == 0 ? "Ready" : "in " + minutes(row.left), tone));
             if (row.worn) body.add(Ui.chip("worn", Tone.ACCENT));
             body.add(Ui.meter(row.fill, tone));
         }

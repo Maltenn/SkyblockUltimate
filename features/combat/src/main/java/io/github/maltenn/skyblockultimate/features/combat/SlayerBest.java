@@ -325,21 +325,21 @@ public final class SlayerBest implements Feature {
                     ? Tone.WARNING : Tone.NEUTRAL;
             long whole = (long) elapsed;
             String text = String.format(Locale.ROOT, "%d:%02d", whole / 60, whole % 60);
-            rows.add(Ui.row("Fight", text + target.map(b -> " · best " + time(Math.round(b * 1000))).orElse(""), tone));
+            rows.add(Ui.row("Fight time", text + target.map(b -> " · best " + time(Math.round(b * 1000))).orElse(""), tone));
             target.ifPresent(b -> rows.add(Ui.meter(b == 0 ? 1 : (float) Math.min(1, elapsed / b), tone)));
             if (!reader.get(FIGHT_CLEAN).orElse(false)) rows.add(Ui.hint("not from spawn"));
         } else {
             if (result.isEmpty()) return Element.EMPTY;
             String text = time(Math.round(result.get() * 1000));
             if (reader.get(PARTIAL).orElse(false)) {
-                rows.add(Ui.row("Fight", "~" + text));
+                rows.add(Ui.row("Fight time", "~" + text));
                 rows.add(Ui.hint("not from spawn"));
             } else if (improved) {
-                rows.add(Ui.row("Fight", text));
+                rows.add(Ui.row("Fight time", text));
                 rows.add(Ui.chip("New best", Tone.SUCCESS));
             } else {
-                rows.add(Ui.row("Fight", text + reader.get(FIGHT_DELTA)
-                        .map(g -> " (+" + time(Math.round(g * 1000)) + ")").orElse("")));
+                rows.add(Ui.row("Fight time", text + reader.get(FIGHT_DELTA)
+                        .map(g -> " · +" + time(Math.round(g * 1000)) + " vs best").orElse("")));
             }
         }
         if (reader.get(HudWidget.EXPANDED).orElse(false)) {

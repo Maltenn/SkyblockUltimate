@@ -432,7 +432,7 @@ public final class TrophyCollectionFeature implements Feature {
             if (mismatch && v.get(ODGER_RANK).orElse("").equals(next)) {
                 progress = v.get(ODGER_PROGRESS).orElse(progress);
             }
-            rows.add(Ui.row(TrophyMenus.title(next), progress + "/" + goal));
+            rows.add(Ui.row(TrophyMenus.title(next) + " rank", progress + "/" + goal + " fish"));
             rows.add(Ui.meter((float) progress / goal, Tone.INFO));
             String masks = v.get(TIER_MASKS).orElse("");
             Rank target = Rank.valueOf(next.toUpperCase(Locale.ROOT));
@@ -443,7 +443,7 @@ public final class TrophyCollectionFeature implements Feature {
                 });
             }
         }
-        v.get(PITY).ifPresent(text -> rows.add(Ui.row("Pity", text)));
+        v.get(PITY).ifPresent(text -> rows.add(Ui.row("Next pity", text)));
         long duplicates = v.get(DUPLICATES_HELD).orElse(0L);
         long keep = v.get(KEEP_HELD).orElse(0L);
         if (duplicates > 0 || keep > 0) {
@@ -458,6 +458,6 @@ public final class TrophyCollectionFeature implements Feature {
                             + (key.equals("novice") ? "/15" : "/18"), Tone.WARNING)));
             rows.add(Ui.chip("Check Odger", Tone.WARNING));
         }
-        return Ui.card(Ui.header("Trophy", Ui.value(v.get(CELLS).orElse(0L) + "/72")), rows);
+        return Ui.card(Ui.header("Trophy Fish", Ui.value(v.get(CELLS).orElse(0L) + "/72 tiers")), rows);
     }
 }

@@ -256,7 +256,7 @@ public final class Revenant implements Feature {
     }
 
     private static String display(double left, boolean known) {
-        return left == 0 ? "now" : (known ? "" : "~") + left + "s";
+        return left == 0 ? "now" : "in " + (known ? "" : "~") + left + "s";
     }
 
     static void rows(List<Element> rows, ValueReader values) {
@@ -265,8 +265,8 @@ public final class Revenant implements Feature {
         boolean danger = values.get(INSIDE).orElse(false);
         Tone tone = danger ? Tone.DANGER : Tone.WARNING;
         String text = display(left, values.get(LEARNED).orElse(false))
-                + " · " + round(values.get(DISTANCE).orElse(0.0)) + " m · " + (danger ? "back" : "outside");
-        rows.add(Ui.row("Boom", text, tone));
+                + " · " + round(values.get(DISTANCE).orElse(0.0)) + " m · " + (danger ? "step back" : "safe");
+        rows.add(Ui.row("Explosion", text, tone));
         rows.add(Ui.meter((float) (left / values.get(LENGTH).orElse(5.0)), tone));
     }
 }

@@ -53,7 +53,7 @@ public final class Quiz implements Feature {
 
     record Card(int number, String slug, String label, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Quiz", Ui.value(number + "/3", Tone.NEUTRAL)),
+            return Ui.card(Ui.header("Quiz", Ui.value("Question " + number + "/3", Tone.NEUTRAL)),
                     List.of(Ui.hint(slug.replace('_', ' ')), Ui.chip(label, tone)));
         }
     }

@@ -428,10 +428,10 @@ public final class Vanquisher implements Feature {
             }
             if (settings.get(KILLS_SINCE)) {
                 boolean boosted = pity.multiplier() > 1;
-                rows.add(new Row("Kills since", "~" + pity.kills() + (boosted ? " · x" + pity.multiplier() : ""),
+                rows.add(new Row("Since last one", "~" + pity.kills() + " kills" + (boosted ? " · " + pity.multiplier() + "x chance" : ""),
                         boosted ? Tone.SUCCESS : Tone.NEUTRAL));
             }
-            if (count > 0) rows.add(new Row("Spawned", Long.toString(count), Tone.NEUTRAL));
+            if (count > 0) rows.add(new Row("Spawned this session", Long.toString(count), Tone.NEUTRAL));
         }
         var next = new Display(List.copyOf(rows));
         if (!next.equals(last)) {
@@ -441,8 +441,8 @@ public final class Vanquisher implements Feature {
     }
 
     private void hud(FeatureContext context) {
-        var preview = new Display(List.of(new Row("Yours", "3.2M · 14 m", Tone.DANGER),
-                new Row("Kills since", "~412", Tone.NEUTRAL)));
+        var preview = new Display(List.of(new Row("Yours", "3.2M HP · 14 m", Tone.DANGER),
+                new Row("Since last one", "~412 kills", Tone.NEUTRAL)));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud." + ID)
                 .placement(new Placement(new Placement.Target.Widget(Id.of("combat.crimson_minibosses")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))

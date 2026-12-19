@@ -31,7 +31,7 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
                 .preview(FULL, 1L).preview(NEAR_FULL, 2L).preview(KNOWN, 5L).preview(OLDEST, 3.0)
                 .preview(UNACCOUNTED, 0L).preview(TOP, "Coal").preview(FILTERED, 1200000.0)
                 .preview(KEY, new SackCard("1.2M+", "48.2k items · 61 kinds",
-                        List.of(Ui.itemRow("COAL", "Coal ×20,160", "100% · 121k")), "1 full · oldest 3h"))
+                        List.of(Ui.itemRow("COAL", "Coal ×20,160", "100% full · 121k coins")), "1 sack item full · read 3h ago"))
                 .build();
     }
 

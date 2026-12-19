@@ -110,7 +110,7 @@ class QueenAntTest {
         now = 356;
         scan(body(1, 1), tag(1, 1), body(2, 4), tag(2, 4));
         assertEquals(List.of("title Queen Ant!", "sound RARE"), game.alerts());
-        assertEquals("Queen Ant · 4m ←", values.get(MESSAGE).orElseThrow());
+        assertEquals("Queen Ant · 4 m ←", values.get(MESSAGE).orElseThrow());
         assertEquals(List.of(Map.of("distance", 4L, "seconds_after", .4, "health", 1000L)), events.get(FOUND));
         assertTrue(values.get(ACTIVE).orElseThrow());
         assertEquals(1L, values.get(QUEENS).orElseThrow());
@@ -126,7 +126,7 @@ class QueenAntTest {
                 shapes().getLast());
         x = 10;
         scan(body(2, 3), tag(2, 3));
-        assertEquals("7m →", values.get(BEARING).orElseThrow());
+        assertEquals("7 m →", values.get(BEARING).orElseThrow());
         assertEquals(7L, values.get(DISTANCE).orElseThrow());
         assertEquals(10, assertInstanceOf(Shape.Line.class, shapes().getLast()).from().x());
     }

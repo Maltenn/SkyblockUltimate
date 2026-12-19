@@ -201,16 +201,16 @@ public final class CropFever implements Feature {
     private static Element card(Panel p) {
         List<Element> rows = new ArrayList<>();
         if (p.left >= 0) {
-            rows.add(Ui.row("Remaining", p.left + "s", Tone.ACCENT));
+            rows.add(Ui.row("Time left", p.left + "s", Tone.ACCENT));
             rows.add(Ui.meter((float) p.left / Math.max(1, p.duration)));
         }
-        rows.add(Ui.row("Fevers", Long.toString(p.count)));
+        rows.add(Ui.row("Fevers this session", Long.toString(p.count)));
         rows.add(Ui.row("Breaks per fever", p.count == 0 ? "-" : Long.toString(p.outside / p.count)));
-        rows.add(Ui.row("During / outside", p.during + " / " + p.outside));
+        rows.add(Ui.row("Breaks", p.during + " in fever · " + p.outside + " outside"));
         rows.add(Ui.row("Fever time", p.seconds + "s"));
         rows.add(Ui.hint("Drops"));
         p.tiers.forEach((tier, total) -> rows.add(Ui.row(tier, total + (p.count == 0 ? "" :
-                String.format(Locale.ROOT, " (%.2f/fever)", (double) total / p.count)))));
+                String.format(Locale.ROOT, " · %.2f per fever", (double) total / p.count)))));
         if (p.unknown > 0) rows.add(Ui.hint("Unknown fever x" + p.unknown));
         p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " x" + amount, "Unpriced", Tone.WARNING)));
         rows.add(Ui.row("Profit", GardenHud.compact(p.profit), Tone.SUCCESS));

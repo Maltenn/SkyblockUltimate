@@ -67,12 +67,12 @@ public final class MirrorRoutes implements Feature {
         Element render() {
             var rows = new ArrayList<Element>();
             rows.add(Ui.row("Falls", Long.toString(falls)));
-            rows.add(Ui.row("Time", seconds + " s"));
-            rows.add(Ui.row("Best", best == 0 ? "-" : best + " s"));
+            rows.add(Ui.row("Run time", seconds + "s"));
+            rows.add(Ui.row("Best time", best == 0 ? "-" : best + "s"));
             rows.add(Ui.meter(total == 0 ? 0 : (float) stop / total));
             if (!status.isEmpty()) rows.add(Ui.chip(status, Tone.ACCENT));
             if (stop == 0 && status.equals("Recording")) rows.add(Ui.hint("Fall once or record to learn"));
-            return Ui.card(Ui.header(room, Ui.value(stop + "/" + (total == 0 ? "?" : total), Tone.NEUTRAL)), rows);
+            return Ui.card(Ui.header(room, Ui.value("Stop " + stop + "/" + (total == 0 ? "?" : total), Tone.NEUTRAL)), rows);
         }
     }
 

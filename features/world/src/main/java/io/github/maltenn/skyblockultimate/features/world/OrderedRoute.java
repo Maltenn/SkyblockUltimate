@@ -78,14 +78,14 @@ public final class OrderedRoute implements Feature {
             Tone tone = done ? Tone.SUCCESS : Tone.ACCENT;
             List<Element> rows = new ArrayList<>();
             rows.add(Ui.meter(progress, tone));
-            if (!done && distance >= 0) rows.add(Ui.row("Next", distance + " m"));
+            if (!done && distance >= 0) rows.add(Ui.row("Next stop", distance + " m"));
             if (lap > 0) {
-                rows.add(Ui.row("Lap", lap + " · " + seconds + " s"));
-                rows.add(Ui.row("Best lap", best + " s"));
+                rows.add(Ui.row("Lap " + lap, seconds + "s"));
+                rows.add(Ui.row("Best lap", best + "s"));
             }
             String speed = pace > 0 ? String.format(Locale.ROOT, "%.1f stops/min · ", pace) : "";
             rows.add(Ui.row("Pace", speed + skipped + " skipped"));
-            return Ui.card(Ui.header(name, Ui.value(done ? "Done" : number + "/" + count, tone)), rows);
+            return Ui.card(Ui.header(name, Ui.value(done ? "Done" : "Stop " + number + "/" + count, tone)), rows);
         }
     }
 

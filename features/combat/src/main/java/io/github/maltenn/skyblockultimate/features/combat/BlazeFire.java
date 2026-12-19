@@ -321,7 +321,7 @@ public final class BlazeFire implements Feature {
 
     static Element content(ValueReader v, long warnAt) {
         if (v.get(PILLAR_SECONDS).isEmpty() && v.get(PITS).orElse(false)) {
-            return Ui.card(Ui.header("Fire pits", Ui.value(v.get(PITS_SECONDS).orElse(0.0) + "s", Tone.DANGER)),
+            return Ui.card(Ui.header("Fire pits", Ui.value(v.get(PITS_SECONDS).orElse(0.0) + "s left", Tone.DANGER)),
                     List.of(Ui.hint(v.get(IN_PIT).orElse(false) ? "You are in the fire" : "Move")));
         }
         double left = v.get(PILLAR_SECONDS).orElse(4.2);
@@ -329,9 +329,9 @@ public final class BlazeFire implements Feature {
         Tone tone = behind || left <= 2 ? Tone.DANGER : left <= warnAt ? Tone.WARNING : Tone.SUCCESS;
         var rows = new ArrayList<Element>();
         rows.add(Ui.meter((float) (left / 7), tone));
-        rows.add(Ui.row("Hits", v.get(PILLAR_HITS).orElse(5L) + " left", tone));
+        rows.add(Ui.row("Hits to break", Long.toString(v.get(PILLAR_HITS).orElse(5L)), tone));
         if (behind) rows.add(Ui.hint("Hit faster"));
         if (!v.get(PILLAR_OWN).orElse(true)) rows.add(Ui.hint("Other player's"));
-        return Ui.card(Ui.header("Fire pillar", Ui.value(left + "s", tone)), rows);
+        return Ui.card(Ui.header("Fire pillar", Ui.value(left + "s left", tone)), rows);
     }
 }

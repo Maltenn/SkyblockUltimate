@@ -372,21 +372,21 @@ public final class Bloodfiend implements Feature {
             var seconds = values.get(MANIA_SECONDS);
             var safe = values.get(MANIA_SAFE);
             Tone tone = safe.map(on -> on ? Tone.SUCCESS : Tone.DANGER).orElse(Tone.WARNING);
-            String time = seconds.map(s -> s + "s").orElse("");
+            String time = seconds.map(s -> s + "s left").orElse("");
             String ring = safe.map(on -> on ? "on ring" : "off ring").orElse("");
             String text = time + (seconds.isPresent() && safe.isPresent() ? " · " : "") + ring;
             rows.add(Ui.row("Mania", text.isEmpty() ? "Active" : text, tone));
             seconds.ifPresent(left -> rows.add(Ui.meter((float) (left / values.get(MANIA_LENGTH).orElse(24.0)), tone)));
         }
         if (current.get().equals("twinclaws")) {
-            rows.add(Ui.row("Twinclaws", values.get(TWINCLAWS_SECONDS).map(n -> n + "s").orElse("Now"), Tone.DANGER));
+            rows.add(Ui.row("Twinclaws", values.get(TWINCLAWS_SECONDS).map(n -> "in " + n + "s").orElse("Now"), Tone.DANGER));
         }
         if (values.get(STEAK).orElse(false)) rows.add(Ui.row("Steak", "Ready", Tone.SUCCESS));
-        else values.get(STEAK_HP).ifPresent(hp -> rows.add(Ui.row("Steak", "in " + hp + " HP", Tone.WARNING)));
+        else values.get(STEAK_HP).ifPresent(hp -> rows.add(Ui.row("Steak", "Ready in " + hp + " HP", Tone.WARNING)));
         String distance = values.get(EFFECT_DISTANCE).map(d -> " · " + d + " m").orElse("");
         long water = values.get(SPRINGS).orElse(0L) + values.get(EFFECTS_GUESSED).orElse(0L);
         long blood = values.get(ICHORS).orElse(0L);
-        if (water > 0) rows.add(Ui.row(values.get(SPRING_GUESSED).orElse(false) ? "Spring?" : "Spring",
+        if (water > 0) rows.add(Ui.row(values.get(SPRING_GUESSED).orElse(false) ? "Healing Spring?" : "Healing Spring",
                 "×" + water + distance, Tone.WARNING));
         if (blood > 0) rows.add(Ui.row("Ichor", "×" + blood + distance, Tone.WARNING));
         if (values.get(BossHighlight.HEALTH).isEmpty()) {

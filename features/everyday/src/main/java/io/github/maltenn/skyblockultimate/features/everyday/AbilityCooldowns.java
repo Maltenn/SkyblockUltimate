@@ -235,7 +235,7 @@ public final class AbilityCooldowns implements Feature {
     private record Row(String name, long left, long total) {
         void append(List<Element> body) {
             Tone tone = left <= 0 ? Tone.SUCCESS : left <= 3000 ? Tone.WARNING : Tone.NEUTRAL;
-            String time = left <= 0 ? "Ready" : ActiveEffects.shortTime((left + 999) / 1000);
+            String time = left <= 0 ? "Ready" : "in " + ActiveEffects.shortTime((left + 999) / 1000);
             body.add(Ui.row(name, time, tone));
             body.add(Ui.meter(left <= 0 ? 1f : 1f - (float) left / total, tone));
         }

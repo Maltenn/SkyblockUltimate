@@ -205,7 +205,7 @@ public final class BestCrop implements Feature {
             rows.add(Ui.hint("All crops maxed"));
         }
         if (panel) {
-            return Ui.card(Ui.header(data.xp() ? "Garden XP/h" : "Time to tier"), rows);
+            return Ui.card(Ui.header(data.xp() ? "Garden XP/h" : "Time to next tier"), rows);
         }
         // Keep the configured picks together under the HUD's two-line folding limit.
         return Ui.card(Ui.header("Best crop"), List.of(Element.column(Ui.ROW_GAP, rows)));
@@ -214,7 +214,7 @@ public final class BestCrop implements Feature {
     private static Element row(CropRanking.Pick pick, boolean xp, boolean first, boolean farming, boolean contest) {
         String icon = FarmingRate.TOOLS.values().stream().filter(c -> c.name().equals(pick.crop()))
                 .map(FarmingRate.Crop::icon).findFirst().orElse("");
-        String text = "T" + pick.tier() + "→" + pick.target() + " · "
+        String text = "tier " + pick.target() + " in "
                 + SkyblockCalendar.countdown(Duration.ofSeconds(pick.seconds()));
         if (xp) {
             text += " · " + GardenHud.compact(pick.xpPerHour()) + " XP/h";
@@ -223,7 +223,7 @@ public final class BestCrop implements Feature {
         Span detail = Span.of(text, tone.text());
         Span estimate = Span.of(pick.estimated() ? " est." : "", Tone.INFO.text());
         Element line = icon.isEmpty() ? Ui.row(pick.crop(), detail, estimate)
-                : Ui.symbolRow(icon, Span.of(pick.crop() + " ", (farming ? Tone.ACCENT : tone).text()), detail, estimate);
+                : Ui.itemRow(icon, pick.crop(), detail, estimate);
         return contest ? Element.row(Ui.LABEL_GAP, line, Ui.chip("Contest", Tone.WARNING)) : line;
     }
 }

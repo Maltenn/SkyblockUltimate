@@ -51,8 +51,8 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
                 worst = row;
             }
         }
-        if (worst != null) return Ui.row(worst.name(), difference(worst.time(), worst.best(), true), Tone.DANGER);
-        return Ui.row("Phase bests", Integer.toString(phaseBests()));
+        if (worst != null) return Ui.row(worst.name(), difference(worst.time(), worst.best(), true) + "s vs best", Tone.DANGER);
+        return Ui.row("New phase bests", Integer.toString(phaseBests()));
     }
 
     private Element phase(int i, boolean live) {
@@ -63,7 +63,7 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
             time += String.format(Locale.ROOT, " · %.2fs ticks", ticks.get(i));
         }
         if (row.best() == 0) return Ui.row(row.name(), time);
-        return Ui.row(row.name() + " " + time, difference(row.time(), row.best(), true),
+        return Ui.row(row.name() + " " + time, difference(row.time(), row.best(), true) + "s vs best",
                 row.time() == row.best() ? Tone.NEUTRAL : row.time() < row.best() ? Tone.SUCCESS : Tone.DANGER);
     }
 
@@ -76,10 +76,10 @@ record KuudraSplitCard(int tier, SplitHud.Table table, long total, long pace, Li
         rows.add(done ? result() : phase(table.current(), true));
         if (expanded) {
             for (int i = 0; i < table.current(); i++) rows.add(phase(i, false));
-            if (!done) rows.add(Ui.row("Pace", shortTime(pace) + " / " + shortTime(best())));
+            if (!done) rows.add(Ui.row("Pace", shortTime(pace) + " · best " + shortTime(best())));
             rows.add(Ui.row("Sum of best", shortTime(table.sum())));
-            lag.ifPresent(s -> rows.add(Ui.row("Lag", String.format(Locale.ROOT, "%.1fs", s))));
-            if (sidebar >= 0) rows.add(Ui.row("Hypixel", sidebar / 60 + "m " + sidebar % 60 + "s"));
+            lag.ifPresent(s -> rows.add(Ui.row("Lost to lag", String.format(Locale.ROOT, "%.1fs", s))));
+            if (sidebar >= 0) rows.add(Ui.row("Hypixel time", sidebar / 60 + "m " + sidebar % 60 + "s"));
         }
         return Ui.card(Ui.header(done ? "T" + tier + " done" : "Kuudra T" + tier, trailing), rows);
     }

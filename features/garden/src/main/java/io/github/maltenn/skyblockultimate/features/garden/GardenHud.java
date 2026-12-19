@@ -110,9 +110,10 @@ public final class GardenHud implements Feature {
         // key (density first).
         List<Element> lines = new ArrayList<>();
         Optional<Long> pests = values.get(Pests.ALIVE);
-        // "Pests 0" is not news (round 4): the row shows only while pests are alive. Round 5:
-        // symbols instead of words where the icon says it (pests, the crop, coins).
-        pests.filter(n -> n > 0).ifPresent(n -> lines.add(Ui.symbolRow(PEST_ICON, Long.toString(n), Tone.WARNING)));
+        // "Pests 0" is not news (round 4): the row shows only while pests are alive. Round 8: an icon
+        // never stands alone for a number, the row says what it counts.
+        pests.filter(n -> n > 0).ifPresent(n ->
+                lines.add(Ui.itemRow(PEST_ICON, "Pests", Long.toString(n), Tone.WARNING)));
         values.get(Sprays.ENDED).ifPresent(p -> lines.add(Ui.row("Spray ended", p, Tone.WARNING)));
         if (values.get(Greenhouse.READY).orElse(false)) {
             lines.add(Ui.row("Greenhouse", "Ready", Tone.SUCCESS));
@@ -122,7 +123,7 @@ public final class GardenHud implements Feature {
         if (expanded) sprayDetails(values, lines, hovered);
         if (toolWarning(values)) {
             lines.add(values.get(FarmingTool.CROP_ICON)
-                    .map(icon -> Ui.symbolRow(icon, values.get(FarmingTool.NEEDED).orElse("Wrong crop"), Tone.WARNING))
+                    .map(icon -> Ui.itemRow(icon, "Tool", values.get(FarmingTool.NEEDED).orElse("Wrong crop"), Tone.WARNING))
                     .orElseGet(() -> Ui.row("Tool", "Wrong crop", Tone.WARNING)));
         } else if (values.get(FarmingTool.STATE).orElse("").equals("generic")
                 && values.get(FarmingTool.GENERIC_HINT).orElse(false)) {
@@ -131,9 +132,8 @@ public final class GardenHud implements Feature {
         Optional<String> crop = values.get(FarmingRate.CROP);
         crop.ifPresent(name -> {
             Span rate = new Span(compact(values.get(FarmingRate.PER_HOUR).orElse(0L)), ThemeTokens.TEXT, true);
-            Span unit = Span.of("/h", ThemeTokens.HUD_LABEL);
-            lines.add(values.get(FarmingRate.CROP_ICON).map(icon -> Ui.symbolRow(icon, rate, unit))
-                    .orElseGet(() -> Ui.row(name, rate, unit)));
+            lines.add(values.get(FarmingRate.CROP_ICON).map(icon -> Ui.itemRow(icon, name + "/h", rate))
+                    .orElseGet(() -> Ui.row(name + "/h", rate)));
         });
         // The profit says what it is per hour (round 5); hovered in the open chat it shows which
         // price it counts at, and a click switches it.
@@ -154,46 +154,47 @@ public final class GardenHud implements Feature {
         values.get(FarmingRate.TIER).ifPresent(tier -> {
             long left = values.get(FarmingRate.LEFT).orElse(0L);
             String eta = values.get(FarmingRate.ETA)
-                    .map(s -> "  " + SkyblockCalendar.countdown(Duration.ofSeconds(s))).orElse("");
-            lines.add(Ui.row("Tier " + tier, left == 0 ? "MAX" : String.format(Locale.ROOT, "%,d left", left) + eta));
+                    .map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s)) + " left").orElse("");
+            lines.add(left == 0 ? Ui.row("Crop tier", tier + " · max")
+                    : Ui.row("To tier " + tier, String.format(Locale.ROOT, "%,d crops", left) + eta));
             values.get(FarmingRate.PERCENT).ifPresent(p -> lines.add(Ui.meter(p.floatValue() / 100)));
         });
         values.get(FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Fastest", hint)));
         values.get(Visitors.COUNT).ifPresent(n -> {
             lines.add(Ui.row("Visitors", n + "/" + Visitors.MAX, n >= Visitors.MAX ? Tone.WARNING : Tone.NEUTRAL));
-            values.get(Visitors.NEXT).filter(t -> n < Visitors.MAX).ifPresent(t -> lines.add(Ui.row("Next visitor", t)));
+            values.get(Visitors.NEXT).filter(t -> n < Visitors.MAX).ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
         });
         values.get(PestFinder.NEXT_PLOT).ifPresentOrElse(name -> {
             long distance = values.get(PestFinder.NEXT_DISTANCE).orElse(0L);
             String count = values.get(PestFinder.NEXT_COUNT).orElse(1L)
                     + (values.get(PestFinder.NEXT_EXACT).orElse(false) ? "" : "+");
-            lines.add(Ui.row("Next", "Plot " + name + " · " + count + " · "
+            lines.add(Ui.row("Next pests", count + " in plot " + name + " · "
                     + (distance == 0 ? "here" : distance + " m"), Tone.WARNING));
         }, () -> pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
-                .ifPresentOrElse(p -> lines.add(Ui.row("Plots", p)),
-                        () -> values.get(Pests.COOLDOWN).ifPresent(t -> lines.add(Ui.row("Next pest", t))))));
-        values.get(PestFinder.GUESS_PLOT).ifPresent(name -> lines.add(Ui.row("Pest",
+                .ifPresentOrElse(p -> lines.add(Ui.row("Pests in plots", p)),
+                        () -> values.get(Pests.COOLDOWN).ifPresent(t -> lines.add(Ui.row("Next pest in", t))))));
+        values.get(PestFinder.GUESS_PLOT).ifPresent(name -> lines.add(Ui.row("Pest trail",
                 "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " m", Tone.INFO)));
         // A standalone content reader has no HUD key state and shows the whole card.
         if (!expanded && values.get(HudWidget.EXPANDED).isEmpty()) sprayDetails(values, lines, true);
         values.get(Composter.TIME_LEFT).ifPresent(t -> {
-            lines.add(Ui.row("Composter", t, Composter.inactive(t) ? Tone.WARNING : Tone.NEUTRAL));
-            values.get(Composter.ORGANIC_MATTER).ifPresent(m -> lines.add(Ui.row("Matter", compact(m))));
-            values.get(Composter.FUEL).ifPresent(f -> lines.add(Ui.row("Fuel", compact(f))));
+            lines.add(Ui.row("Composter", Composter.inactive(t) ? t : t + " left", Composter.inactive(t) ? Tone.WARNING : Tone.NEUTRAL));
+            values.get(Composter.ORGANIC_MATTER).ifPresent(m -> lines.add(Ui.row("Organic matter", compact(m))));
+            values.get(Composter.FUEL).ifPresent(f -> lines.add(Ui.row("Compost fuel", compact(f))));
         });
         String base = values.get(ComposterCost.LEVELS_KNOWN).orElse(true) ? "" : " base";
-        values.get(ComposterCost.PROFIT_PER_HOUR).ifPresent(p -> lines.add(Ui.itemRow(COIN_ICON, "Compost/h",
+        values.get(ComposterCost.PROFIT_PER_HOUR).ifPresent(p -> lines.add(Ui.itemRow(COIN_ICON, "Compost profit/h",
                 Span.of(ComposterQuote.signed(p) + base, (p < 0 ? Tone.DANGER : Tone.SUCCESS).text()))));
-        values.get(ComposterCost.EMPTY_IN).ifPresent(s -> lines.add(Ui.row("Empty in",
+        values.get(ComposterCost.EMPTY_IN).ifPresent(s -> lines.add(Ui.row("Composter empty in",
                 SkyblockCalendar.countdown(Duration.ofSeconds(s)) + base,
                 values.get(ComposterCost.LOW).orElse(false) ? Tone.WARNING : Tone.NEUTRAL)));
         if (values.get(Greenhouse.READY).filter(r -> !r).isPresent()) {
-            values.get(Greenhouse.NEXT_STAGE).ifPresent(s -> lines.add(Ui.row("Greenhouse",
+            values.get(Greenhouse.NEXT_STAGE).ifPresent(s -> lines.add(Ui.row("Greenhouse growth in",
                     SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
         }
         values.get(ContestWatch.CROPS).filter(c -> !c.isBlank()).ifPresent(c -> {
-            lines.add(Ui.row("Contest", c));
-            values.get(ContestWatch.STARTS_IN).ifPresent(s -> lines.add(Ui.row("Starts in",
+            lines.add(Ui.row("Next contest", c));
+            values.get(ContestWatch.STARTS_IN).ifPresent(s -> lines.add(Ui.row("Contest in",
                     Span.of(Long.toString(s / 60), ThemeTokens.TEXT), Span.of("m", ThemeTokens.HUD_LABEL))));
         });
         if (lines.isEmpty()) {
@@ -207,7 +208,7 @@ public final class GardenHud implements Feature {
             List<Element> rows = new ArrayList<>();
             values.get(Sprays.SPRAY_MATERIAL).ifPresentOrElse(material -> {
                 long left = values.get(Sprays.SPRAY_LEFT).orElse(0L);
-                rows.add(Ui.row("Spray", material + " " + Sprays.time(left),
+                rows.add(Ui.row("Spray", material + " · " + Sprays.time(left) + " left",
                         left <= d.lead() ? Tone.WARNING : Tone.NEUTRAL));
                 if (!values.get(Sprays.SPRAY_ADVICE_STATE).orElse("").equals("ok")) {
                     values.get(Sprays.SPRAY_PESTS).ifPresent(p -> rows.add(Ui.row("Draws", p)));
@@ -217,7 +218,7 @@ public final class GardenHud implements Feature {
             });
             values.get(Sprays.REPELLENT_LEFT).ifPresent(left -> {
                 String tier = values.get(Sprays.REPELLENT_TIER).orElse("").equals("max") ? "MAX" : "Regular";
-                rows.add(Ui.row("Repellent", tier + " " + Sprays.time(left),
+                rows.add(Ui.row("Repellent", tier + " · " + Sprays.time(left) + " left",
                         left <= d.lead() ? Tone.WARNING : Tone.NEUTRAL));
             });
             d.advice().ifPresent(a -> {
@@ -226,12 +227,12 @@ public final class GardenHud implements Feature {
                     case "wrong" -> Tone.WARNING;
                     default -> Tone.INFO;
                 };
-                String cost = a.price().isPresent() ? "  " + compact(Math.round(a.price().getAsDouble())) + " coins" : "";
+                String cost = a.price().isPresent() ? " · " + compact(Math.round(a.price().getAsDouble())) + " coins" : "";
                 rows.add(Ui.row("Spray for " + a.goal(), a.material() + cost, tone));
                 rows.add(Ui.row(a.material(), a.pests()));
             });
             if (!d.plots().isEmpty()) {
-                rows.add(Ui.row("Next of " + d.plots().size(), d.plots().getFirst()));
+                rows.add(Ui.row(d.plots().size() == 1 ? "Sprayed plot" : "First of " + d.plots().size() + " sprayed plots", d.plots().getFirst()));
             }
             if (allPlots) {
                 for (int i = 1; i < d.plots().size(); i++) rows.add(Ui.row("Sprayed", d.plots().get(i)));

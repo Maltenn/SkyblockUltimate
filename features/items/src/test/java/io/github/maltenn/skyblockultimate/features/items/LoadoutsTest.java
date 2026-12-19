@@ -113,7 +113,7 @@ class LoadoutsTest {
         open(menu("wardrobe", 2, item(0, "Necron"), item(36, "Slot 13: Equipped"), item(37, "Slot 14: Locked")));
         assertEquals(2L, values.get(Loadouts.WARDROBE_PAGE).orElseThrow());
         assertEquals(1L, values.get(Loadouts.WARDROBE_KNOWN).orElseThrow());
-        assertEquals(Ui.card(Ui.row("Armor", "13 · Necron", Tone.NEUTRAL),
+        assertEquals(Ui.card(Ui.row("Armor set", "13 · Necron", Tone.NEUTRAL),
                 Ui.row("Loadout", "3 · Golden Dragon", Tone.NEUTRAL)), Loadouts.content(values));
         game.kernel().settings().set(Loadouts.HUD, false);
         assertEquals(Element.EMPTY, Loadouts.content(values));

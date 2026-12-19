@@ -110,7 +110,7 @@ class VacuumTrackerTest {
         assertEquals(302L, values.get(VacuumTracker.SECONDS).orElseThrow());
         assertEquals(200L, values.get(VacuumTracker.BONUS).orElseThrow());
         assertFalse(values.get(VacuumTracker.READY).orElseThrow());
-        assertTrue(card().toString().contains("+200 · 5m 2s"));
+        assertTrue(card().toString().contains("+200 Fortune · 5m 2s left"));
         tab(4, "+200 8s");
         assertEquals(List.of(Map.of("fortune", 200L, "seconds", 302L)), started);
         tab(4, "INACTIVE");

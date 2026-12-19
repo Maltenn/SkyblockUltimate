@@ -105,13 +105,13 @@ class PowerStonesTest {
         open(guide("", entry(10, "Strong", "Rock", false)));
         game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000002"), false));
         assertEquals(1L, values.get(MISSING).orElseThrow());
-        assertTrue(PowerStoneCard.content(values).toString().contains("Missing"));
+        assertTrue(PowerStoneCard.content(values).toString().contains("Not learned"));
         game.kernel().settings().set(GUIDE_PRICES, false);
         assertFalse(draw(10, false).contains("no price"));
         game.kernel().settings().set(HOVER, false);
         assertFalse(draw(10, false).contains("Rock"));
         game.kernel().settings().set(PANEL, false);
-        assertFalse(draw(-1, false).contains("Missing"));
+        assertFalse(draw(-1, false).contains("Not learned"));
         profile("Apple", 1);
         assertTrue(values.get(MISSING).isEmpty());
         profile("Pear", 2);

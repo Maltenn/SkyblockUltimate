@@ -370,7 +370,7 @@ public final class SlayerLevel implements Feature {
         if (values.get(SlayerTracker.BOSS).isEmpty() || !values.get(VISIBLE).orElse(true)) return;
         long level = values.get(CURRENT).orElse(-1L);
         if (level < 0) return;
-        String label = "LVL " + level;
+        String label = "Slayer level " + level;
         if (values.get(MAXED).orElse(false)) {
             rows.add(Ui.row(label, "Max", Tone.SUCCESS));
             return;
@@ -378,10 +378,10 @@ public final class SlayerLevel implements Feature {
         values.get(LEFT).ifPresent(remaining -> {
             long count = values.get(BOSSES).orElse(-1L);
             boolean near = count > 0 && count <= values.get(WARNING).orElse(1L);
-            rows.add(Ui.row(label, SlayerTracker.shortNumber(remaining) + " to " + (level + 1)
+            rows.add(Ui.row("To slayer level " + (level + 1), SlayerTracker.shortNumber(remaining) + " XP"
                     + (count < 0 ? "" : " · ~" + bossLabel(count)), near ? Tone.WARNING : Tone.NEUTRAL));
             values.get(PERCENT).ifPresent(p -> rows.add(Ui.meter(p.floatValue() / 100f, Tone.ACCENT)));
-            values.get(ETA).ifPresent(time -> rows.add(Ui.hint(duration(time))));
+            values.get(ETA).ifPresent(time -> rows.add(Ui.row("Level " + (level + 1) + " in", duration(time))));
         });
     }
 }

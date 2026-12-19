@@ -322,14 +322,14 @@ public final class RiftEffigies implements Feature {
                 String name = "#" + ++index;
                 rows.add(switch (row.state()) {
                     case STANDING -> Ui.row(name, "Break", Tone.DANGER);
-                    case BROKEN -> Ui.row(name, time(row.seconds()), Tone.ACCENT);
+                    case BROKEN -> Ui.row(name, "back in " + time(row.seconds()), Tone.ACCENT);
                     case DUE -> Ui.row(name, "Back?", Tone.WARNING);
-                    case UNKNOWN -> Ui.row(name, "-", Tone.NEUTRAL);
+                    case UNKNOWN -> Ui.row(name, "Not seen", Tone.NEUTRAL);
                 });
             }
             if (reader.get(KNOWN).orElse(0L) < 6) rows.add(Ui.hint("Walk near the effigies to learn them"));
             if (snapshot.reset()) rows.add(Ui.hint("States reset on a new server"));
         });
-        return Ui.card(Ui.header("Effigies", Ui.value(count + " / 6", count > 0 ? Tone.DANGER : Tone.SUCCESS)), rows);
+        return Ui.card(Ui.header("Effigies", Ui.value(count + " / 6 standing", count > 0 ? Tone.DANGER : Tone.SUCCESS)), rows);
     }
 }

@@ -94,12 +94,12 @@ class RevenantTest {
         now += 800;
         game.ticks(2);
         assertEquals(4.2, values.get(Revenant.SECONDS).orElseThrow());
-        assertEquals("Boom ~4.2s", labels().getFirst().text());
-        assertTrue(SlayerTracker.content(values).toString().contains("~4.2s · 5.1 m · back"));
+        assertEquals("Boom in ~4.2s", labels().getFirst().text());
+        assertTrue(SlayerTracker.content(values).toString().contains("in ~4.2s · 5.1 m · step back"));
         x = 8;
         read(true);
         assertFalse(values.get(Revenant.INSIDE).orElseThrow());
-        assertTrue(SlayerTracker.content(values).toString().contains("8.0 m · outside"));
+        assertTrue(SlayerTracker.content(values).toString().contains("8.0 m · safe"));
         assertEquals(0xFF7DCFFF, ring().getFirst().argb());
         game.kernel().settings().set(Revenant.RADIUS, 8L);
         assertTrue(values.get(Revenant.INSIDE).orElseThrow());
@@ -200,9 +200,9 @@ class RevenantTest {
         profile("Apple", "1");
         assertEquals(false, ends.getLast().get("measured"));
         read(true);
-        assertEquals("Boom 4.0s", labels().getFirst().text());
+        assertEquals("Boom in 4.0s", labels().getFirst().text());
         game.kernel().settings().set(Revenant.LEARN, false);
-        assertEquals("Boom ~5.0s", labels().getFirst().text());
+        assertEquals("Boom in ~5.0s", labels().getFirst().text());
     }
 
     @Test
@@ -232,7 +232,7 @@ class RevenantTest {
         now += 1000;
         read(false);
         settings.set(Revenant.BOOM_TENTHS, 25L);
-        assertEquals("Boom ~1.5s", labels().getFirst().text());
+        assertEquals("Boom in ~1.5s", labels().getFirst().text());
         settings.set(Revenant.COLOR_DANGER, "FF112233");
         assertEquals(0xFF112233, ring().getFirst().argb());
         settings.set(Revenant.RING, false);

@@ -88,7 +88,7 @@ class StarredMobsTest {
         assertFalse(outline.filled());
         assertEquals(0xffe0af68, outline.argb());
         var label = assertInstanceOf(Shape.Label.class, shapes().getLast());
-        assertEquals("✯ 450k", label.text());
+        assertEquals("✯ · 450k HP", label.text());
         assertFalse(label.throughWalls());
         assertFalse(label.showDistance());
         assertEquals(66.6, label.position().y());
@@ -137,7 +137,7 @@ class StarredMobsTest {
         scan(0, boss);
         assertTrue(shapes().isEmpty());
         assertEquals("Shadow Assassin", values.get(MINIBOSS_NEAR).orElseThrow());
-        assertEquals("Shadow Assassin 1.2M", values.get(CARD).orElseThrow().nearest());
+        assertEquals("Shadow Assassin · 1.2M HP", values.get(CARD).orElseThrow().nearest());
         assertEquals("Shadow Assassin nearby", values.get(Id.of("sbu.alert.line")).orElseThrow());
         scan(50, boss);
         assertTrue(values.get(MINIBOSS_NEAR).isEmpty());

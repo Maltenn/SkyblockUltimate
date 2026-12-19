@@ -101,7 +101,7 @@ class MineshaftsTest {
         var closing = listen("mineshaft_portal_closing");
         tab(640);
         assertEquals(640, values.get(Mineshafts.PITY).orElseThrow());
-        assertTrue(hud().contains("Pity 640/2,000"), hud());
+        assertTrue(hud().contains("Shaft pity 640/2,000"), hud());
         assertTrue(has(MiningHud.content(values), e -> e instanceof Element.Bar));
         later(60);
         tab(1800);
@@ -113,7 +113,7 @@ class MineshaftsTest {
         assertEquals(List.of(Map.of("known", true, "progress", 1801L, "session", 1L, "total", 1L)), spawns);
         assertEquals(1801, values.get(Mineshafts.AVERAGE).orElseThrow());
         assertEquals(0, values.get(Mineshafts.PITY).orElseThrow());
-        assertTrue(hud().contains("Portal 30s"), hud());
+        assertTrue(hud().contains("Portal closes in 30s"), hud());
         later(20);
         later(1);
         assertEquals(List.of(Map.of("seconds", 10L)), closing);
@@ -205,7 +205,7 @@ class MineshaftsTest {
         location("mineshaft");
         later(45);
         location("mineshaft");
-        assertTrue(hud().contains("Entrance 15s"), hud());
+        assertTrue(hud().contains("Entrance closes in 15s"), hud());
         later(1);
         assertTrue(has(MiningHud.content(values), e -> e instanceof Element.Text t
                 && t.spans().stream().anyMatch(s -> Tone.DANGER.text().equals(s.color()))));

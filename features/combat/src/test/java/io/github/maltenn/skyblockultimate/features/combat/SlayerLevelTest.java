@@ -97,7 +97,7 @@ class SlayerLevelTest {
         now = now.plusSeconds(60);
         chat("NICE! SLAYER BOSS SLAIN!");
         assertEquals(14820L, values.get(SlayerLevel.ETA).orElseThrow());
-        assertEquals(Ui.hint("~4h 7m"), rows().getLast());
+        assertEquals(Ui.row("Level 8 in", "~4h 7m"), rows().getLast());
         assertTrue(SlayerTracker.content(values).toString().contains("247 bosses"));
     }
 
@@ -165,7 +165,7 @@ class SlayerLevelTest {
         assertTrue(values.get(SlayerLevel.MAXED).orElseThrow());
         assertTrue(values.get(SlayerLevel.LEFT).isEmpty());
         assertTrue(values.get(SlayerLevel.BOSSES).isEmpty());
-        assertEquals(List.of(Ui.row("LVL 9", "Max", Tone.SUCCESS)), rows());
+        assertEquals(List.of(Ui.row("Slayer level 9", "Max", Tone.SUCCESS)), rows());
     }
 
     @Test
@@ -178,7 +178,7 @@ class SlayerLevelTest {
         zombie("1,000");
         assertEquals(List.of(Map.of("type", "zombie", "level", 7L, "bosses", 3L, "tier", 4L)), near);
         assertEquals(List.of("title 3 bosses to Zombie LVL 8", "sound WARNING"), harness.alerts());
-        assertEquals(Ui.row("LVL 7", "1,000 to 8 · ~2 bosses", Tone.WARNING), rows().getFirst());
+        assertEquals(Ui.row("To slayer level 8", "1,000 XP · ~2 bosses", Tone.WARNING), rows().getFirst());
         settings.set(SlayerLevel.HUD, false);
         assertTrue(rows().isEmpty());
         assertEquals(1000L, values.get(SlayerLevel.LEFT).orElseThrow());

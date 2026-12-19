@@ -66,8 +66,8 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
         String count = WoodCard.number(reader.get(SESSION).orElse(0L));
         var coins = reader.get(COINS);
         String partial = reader.get(UNPRICED).orElse(0L) > 0 ? "+" : "";
-        Element trailing = coins.isPresent() ? Ui.value(compact(coins.get()) + partial, Tone.SUCCESS) : Ui.value(count);
-        lines.add(Ui.row("Session", count + reader.get(RATE).map(r -> " · " + rate(r)).orElse("")));
+        Element trailing = coins.isPresent() ? Ui.value(compact(coins.get()) + partial + " coins", Tone.SUCCESS) : Ui.value(count + " shards");
+        lines.add(Ui.row("This session", count + " shards" + reader.get(RATE).map(r -> " · " + rate(r)).orElse("")));
         String newest = reader.get(LAST).orElse("");
         boolean fresh = card.clock.millis() < card.highlightUntil;
         // The HUD retains its draw list. While accented, also rebuild on the next sidebar time change.
@@ -75,14 +75,14 @@ record ShardCard(List<Row> rows, Long lifetime, long highlightUntil, InstantSour
         boolean details = reader.get(HudWidget.EXPANDED).orElse(false);
         for (Row row : card.rows) {
             String text = "×" + WoodCard.number(row.count);
-            if (coins.isPresent()) text += " · " + compact(row.coins);
+            if (coins.isPresent()) text += " · " + compact(row.coins) + " coins";
             if (details && row.hourly != null) text += " · " + rate(row.hourly);
             lines.add(Ui.row(row.name, text, fresh && newest.equals(row.name) ? Tone.ACCENT : Tone.NEUTRAL));
         }
         if (!newest.isEmpty()) {
             String hint = "+" + reader.get(LAST_COUNT).orElse(1L) + " " + newest + " · "
                     + reader.get(LAST_SOURCE).orElse("").replace('_', ' ');
-            if (card.lifetime != null) hint += String.format(Locale.US, " · %,d total", card.lifetime);
+            if (card.lifetime != null) hint += String.format(Locale.US, " · %,d all time", card.lifetime);
             lines.add(Ui.hint(hint));
         }
         return Ui.card(Ui.header("Shards", trailing), lines);

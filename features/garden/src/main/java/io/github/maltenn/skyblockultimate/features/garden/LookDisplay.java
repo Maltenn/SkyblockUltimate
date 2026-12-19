@@ -177,6 +177,6 @@ public final class LookDisplay implements Feature {
         if (Math.abs(axisDegrees) < 0.5 / Math.pow(10, decimals)) axisDegrees = 0;
         String axis = String.format(Locale.ROOT, "%+." + decimals + "f", axisDegrees);
         return Ui.card(Ui.header("compass", "Look", Ui.chip(direction, Tone.INFO)), List.of(
-                Ui.row("Yaw", heading), Ui.row("Pitch", v.get(PITCH_TEXT).orElse("")), Ui.row("Axis", axis)));
+                Ui.row("Yaw", heading + "°"), Ui.row("Pitch", v.get(PITCH_TEXT).map(p -> p + "°").orElse("")), Ui.row("Off axis", axis + "°")));
     }
 }

@@ -280,7 +280,7 @@ class MiningTest {
         sidebar("Cold: -80❄");
         assertEquals(Optional.of(105L), values.get(Cold.LEFT));
         later(5);
-        assertEquals("Cold 80/100  ~1m 40s to freeze", plain(MiningHud.content(values)));
+        assertEquals("Cold 80/100 · freeze in ~1m 40s", plain(MiningHud.content(values)));
         sidebar("Cold: -60❄");
         assertTrue(values.get(Cold.LEFT).isEmpty());
         later(4);
@@ -295,8 +295,8 @@ class MiningTest {
         harness.accept(new Facts.Location("mini21A", "SKYBLOCK", null, MiningTab.CRYSTAL_HOLLOWS, null));
         tab("Crystals:\n Jade: ✔ Placed\n Amethyst: ✔ Found");
         String card = plain(MiningHud.content(values));
-        assertTrue(card.contains("Nucleus 2/5"), card);
-        assertTrue(card.contains("Missing Amber · Sapphire · Topaz"), card);
+        assertTrue(card.contains("Nucleus crystals 2/5"), card);
+        assertTrue(card.contains("Missing crystals Amber · Sapphire · Topaz"), card);
     }
 
     private void tab(String... widgets) {
@@ -422,8 +422,8 @@ class MiningTest {
         chat("You used your Mining Speed Boost Pickaxe Ability!");
         chat("2X POWDER STARTED!");
         String text = plain(MiningHud.content(values));
-        assertEquals("Goblin Slayer 40%\nMithril Miner Done\nTarget Goblin\nMining Speed Boost 120s\nMithril 1.2M\nGemstone 3.4M"
-                + "\n2x Powder 0m", text);
+        assertEquals("Goblin Slayer 40%\nMithril Miner Done\nTarget Goblin\nMining Speed Boost in 120s\nMithril Powder 1.2M\nGemstone Powder 3.4M"
+                + "\n2x Powder for 0m", text);
         ValueReader none = new ValueReader() {
             @Override
             public <T> Optional<T> get(io.github.maltenn.skyblockultimate.api.value.ValueKey<T> key) {

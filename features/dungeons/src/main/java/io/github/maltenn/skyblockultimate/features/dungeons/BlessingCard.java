@@ -8,7 +8,10 @@ record BlessingCard(List<Span> first, List<Span> second, String finder) {
             List.of(Span.of("Life 10 · Stone 5 · Wisdom 5")), "Last: Player1, Power 5");
 
     Element render() {
-        return Ui.card(line(first), line(second), finder.isEmpty() ? Element.EMPTY : Ui.hint(finder));
+        // The first shown line carries the word, so the card needs no header of its own.
+        boolean lead = !first.isEmpty();
+        return Ui.card(Ui.row("Blessings", (lead ? first : second).toArray(Span[]::new)),
+                lead ? line(second) : Element.EMPTY, finder.isEmpty() ? Element.EMPTY : Ui.hint(finder));
     }
 
     private static Element line(List<Span> spans) {

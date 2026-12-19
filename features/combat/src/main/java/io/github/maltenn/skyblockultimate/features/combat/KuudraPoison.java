@@ -166,9 +166,9 @@ public final class KuudraPoison implements Feature {
             case "low" -> Tone.WARNING;
             default -> Tone.SUCCESS;
         };
-        return Ui.card(Ui.header("Poison", Ui.value(reader.get(TOTAL).orElseThrow().toString(), tone)), List.of(
-                Ui.row("Arrows", reader.get(ARROWS).map(Object::toString).orElse("?")),
-                Ui.row("Toxic", reader.get(TOXIC).orElseThrow().toString()),
-                Ui.row("Twilight", reader.get(TWILIGHT).orElseThrow().toString())));
+        return Ui.card(Ui.header("Poison arrows", Ui.value(reader.get(TOTAL).orElseThrow().toString(), tone)), List.of(
+                Ui.row("Arrows left", reader.get(ARROWS).map(Object::toString).orElse("?")),
+                Ui.row("Toxic Poison", reader.get(TOXIC).orElseThrow().toString()),
+                Ui.row("Twilight Poison", reader.get(TWILIGHT).orElseThrow().toString())));
     }
 }

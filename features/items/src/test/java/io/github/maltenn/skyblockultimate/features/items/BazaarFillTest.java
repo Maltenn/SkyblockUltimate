@@ -92,24 +92,24 @@ class BazaarFillTest {
     @Test void readingToRangeThenGoneAndCorrected() {
         read(0);
         assertEquals(1L, values.get(ESTIMATED).orElseThrow());
-        assertTrue(row().contains("0/64 · Read"));
+        assertTrue(row().contains("0/64 filled · Read"));
         assertTrue(values.get(PRICE_AGE_MINUTES).isEmpty());
         now += 61000;
         game.ticks(1200);
         assertTrue(row().contains("Unknown"));
         refresh(5);
         assertEquals(1L, values.get(FILLING).orElseThrow());
-        assertTrue(row().contains("~0–64/64 · Filling"));
+        assertTrue(row().contains("~0–64/64 filled · Filling"));
         assertEquals(List.of(Map.of("from", "UNKNOWN", "to", "FILLING", "side", "buy",
                 "item", "Wheat", "low", 0L, "high", 64L)), edges);
         now += HOUR - 61000;
         read(32);
-        assertTrue(row().contains("32/64 · Read"));
+        assertTrue(row().contains("32/64 filled · Read"));
         assertEquals(1, edges.size());
         now += HOUR / 2;
         product("5 coins each | 32x in 1 order");
         refresh(5);
-        assertTrue(row().contains("~40–56/64 · Filling · ~10m–1h"), row());
+        assertTrue(row().contains("~40–56/64 filled · ~10m–1h left"), row());
         assertEquals(10L, values.get(NEXT_ETA_MINUTES).orElseThrow());
         now += 300000;
         refresh(4.9);
@@ -118,7 +118,7 @@ class BazaarFillTest {
         assertEquals(List.of(Map.of("side", "buy", "item", "Wheat", "amount", 64L, "price", 5.0)), gone);
         assertTrue(lines.isEmpty());
         read(38);
-        assertTrue(row().contains("38/64 · Read"));
+        assertTrue(row().contains("38/64 filled · Read"));
         assertTrue(values.get(NEXT_ETA_MINUTES).isEmpty());
         refresh(4.9);
         assertTrue(row().contains("Read"));

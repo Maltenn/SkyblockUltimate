@@ -119,7 +119,7 @@ class BroodmotherTest {
         advance(10);
         tab("Imminent");
         advance(11);
-        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "0:02", Tone.WARNING)), AreaBosses.content(values));
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "in 0:02", Tone.WARNING)), AreaBosses.content(values));
         assertEquals(1, old.size());
         assertEquals(1, soon.size());
         assertEquals(titles + 1, alerts("title Broodmother soon"));

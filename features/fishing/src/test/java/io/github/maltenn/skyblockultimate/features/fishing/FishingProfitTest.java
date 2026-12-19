@@ -144,7 +144,7 @@ class FishingProfitTest {
         assertEquals("Coins 1.0k \u00B7 Sponge 60 \u00B7 Raw Fish 40", values.get(FishingTracker.TOP).orElseThrow());
         String panel = FishingTracker.content(values::get).toString();
         assertTrue(panel.contains("Profit") && panel.contains("1.1k"));
-        assertTrue(panel.indexOf("Top") < panel.indexOf("Caught"));
+        assertTrue(panel.indexOf("Top earners") < panel.indexOf("Catches"));
     }
 
     @Test

@@ -95,7 +95,7 @@ class FishingCrowdTest {
         for (long change : new long[]{-4, 0, 9}) {
             on.set(100 + change);
             gain.set(change);
-            String comparison = (100 + change) + " vs 100 · " + (change < 0 ? "" : "+") + change + "%";
+            String comparison = (100 + change) + " now · 100 before · " + (change < 0 ? "" : "+") + change + "%";
             assertEquals(Ui.card(Ui.header("Fishing focus", Ui.chip("off", Tone.INFO)), List.of(
                     Ui.row("Hooks", "0 hidden · 0 near"), Ui.row("Particles", "0/s dropped"),
                     Ui.row("FPS", comparison, change < 0 ? Tone.WARNING : Tone.NEUTRAL))), FishingCrowd.content(values));
@@ -126,7 +126,7 @@ class FishingCrowdTest {
         assertEquals(30L, values.get(FishingCrowd.FPS_GAIN).orElseThrow());
         var card = Ui.card(Ui.header("Fishing focus", Ui.chip("crowded", Tone.INFO)), List.of(
                 Ui.row("Hooks", "12 hidden · 14 near"), Ui.row("Particles", "380/s dropped"),
-                Ui.row("Sounds", "41 thinned"), Ui.row("FPS", "92 vs 71 · +30%", Tone.SUCCESS)));
+                Ui.row("Sounds", "41 thinned"), Ui.row("FPS", "92 now · 71 before · +30%", Tone.SUCCESS)));
         assertEquals(card, FishingCrowd.content(values));
         assertEquals(card, FishingCrowd.content(FishingCrowd.widget().previewReader()));
         step(new Stats(0, 0, 0, 65000, 41, 60, true));

@@ -23,11 +23,12 @@ final class SackDisplay {
         if (panel.isEmpty()) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         double net = values.get(SackChanges.WINDOW_NET).orElse(0.0);
-        rows.add(Ui.row("Last " + panel.get().minutes() + "m", signed(net),
+        rows.add(Ui.row("Value, last " + panel.get().minutes() + "m", signed(net),
                 net > 0 ? Tone.SUCCESS : net < 0 ? Tone.WARNING : Tone.NEUTRAL));
-        rows.add(Ui.row("/h", signed(values.get(SackChanges.RATE).orElse(0.0))));
+        rows.add(Ui.row("Value/h", signed(values.get(SackChanges.RATE).orElse(0.0))));
         for (var item : panel.get().items()) {
-            rows.add(Ui.row(item.name() + " " + count(item.delta()), value(item)));
+            rows.add(Ui.row(item.name() + " " + count(item.delta()),
+                    item.priced() ? value(item) + " coins" : "No price"));
         }
         if (panel.get().incomplete()) rows.add(Ui.hint("~ some items unpriced"));
         return Ui.card(Ui.header("Sacks"), rows);

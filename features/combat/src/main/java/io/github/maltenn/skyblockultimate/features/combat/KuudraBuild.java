@@ -331,23 +331,23 @@ public final class KuudraBuild implements Feature {
         if (n >= 0) {
             Tone tone = n == 100 ? Tone.SUCCESS : n >= 50 ? Tone.ACCENT : Tone.WARNING;
             String prefix = reader.get(ESTIMATE).orElse(false) ? "~" : "";
-            header = Ui.header("Ballista", Ui.value(prefix + n + "%", tone));
+            header = Ui.header("Ballista", Ui.value(prefix + n + "% built", tone));
             rows.add(Ui.meter(n / 100f, tone));
         } else {
             rows.add(Ui.hint("Build reading needs the ballista in range"));
         }
-        rows.add(Ui.row("Piles", reader.get(PILES_TOTAL)
+        rows.add(Ui.row("Piles left", reader.get(PILES_TOTAL)
                 .map(total -> reader.get(PILES_LEFT).orElse(0L) + "/" + total).orElse("-")));
-        rows.add(Ui.row("Helpers", reader.get(HELPERS).map(Object::toString).orElse("-")));
+        rows.add(Ui.row("Players building", reader.get(HELPERS).map(Object::toString).orElse("-")));
         var speed = reader.get(RATE);
-        rows.add(Ui.row("Rate", speed.map(v -> "+" + v + " %/s").orElse("-")));
-        rows.add(Ui.row("Done in", reader.get(ETA).map(v -> v + " s").orElse("-")));
-        rows.add(Ui.row("Nearest", reader.get(PILE_DISTANCE).map(v -> v + " m").orElse("-")));
+        rows.add(Ui.row("Build speed", speed.map(v -> "+" + v + "%/s").orElse("-")));
+        rows.add(Ui.row("Done in", reader.get(ETA).map(v -> v + "s").orElse("-")));
+        rows.add(Ui.row("Nearest pile", reader.get(PILE_DISTANCE).map(v -> v + " m").orElse("-")));
         long target = reader.get(STUN_TARGET).orElse(0L);
         if (target > 0) {
             String wait = speed.filter(v -> v > 0.05 && n < target)
-                    .map(v -> " · " + (long) Math.ceil((target - n) / v) + " s").orElse("");
-            rows.add(Ui.row("Stun", "at " + target + "%" + wait));
+                    .map(v -> " · in " + (long) Math.ceil((target - n) / v) + "s").orElse("");
+            rows.add(Ui.row("Go stun", "at " + target + "%" + wait));
         }
         return Ui.card(header, rows);
     }

@@ -61,8 +61,8 @@ public final class Auctions implements Feature {
                 case OUTBID -> Tone.DANGER;
                 default -> Tone.NEUTRAL;
             };
-            String left = seconds > 0 ? SkyblockCalendar.countdown(Duration.ofSeconds(seconds)) : "—";
-            return Ui.row(item, (top > 0 ? Format.shortNumber(top) : "—") + " · " + left, tone);
+            String left = seconds > 0 ? " · " + SkyblockCalendar.countdown(Duration.ofSeconds(seconds)) + " left" : "";
+            return Ui.row(item, (top > 0 ? Format.shortNumber(top) + " coins" : "No bid") + left, tone);
         }
     }
 

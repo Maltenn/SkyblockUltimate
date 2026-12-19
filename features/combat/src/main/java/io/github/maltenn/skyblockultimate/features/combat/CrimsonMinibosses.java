@@ -386,7 +386,7 @@ public final class CrimsonMinibosses implements Feature {
                 case WAITING -> {
                     String window = (row.learned ? "" : "~") + duration(row.earliest);
                     if (row.latest != row.earliest) window += "–" + duration(row.latest);
-                    yield Ui.row(row.name, window, row.earliest <= display.remind ? Tone.WARNING : Tone.NEUTRAL);
+                    yield Ui.row(row.name, "in " + window, row.earliest <= display.remind ? Tone.WARNING : Tone.NEUTRAL);
                 }
                 case DUE -> Ui.row(row.name, "Up?", Tone.INFO);
                 case UNKNOWN -> Ui.row(row.name, "–", Tone.NEUTRAL);

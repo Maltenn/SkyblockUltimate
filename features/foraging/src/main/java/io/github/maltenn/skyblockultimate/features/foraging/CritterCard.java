@@ -24,13 +24,13 @@ record CritterCard(long count, List<Row> rows, String hint) {
         return HudWidget.builder("foraging.critters").name("Critters").show(Show.WHEN_ACTIVE)
                 .activity(KEY).happening(r -> r.get(KEY).isPresent())
                 .placement(Placement.below(Id.of("foraging.shards"), 4)).content(CritterCard::render)
-                .preview(KEY, new CritterCard(3, List.of(new Row("Hideonleaf", "14m ↗"),
-                        new Row("Birries", "18m ←")), "Caught 3 · 2 Hideonleaf"))
+                .preview(KEY, new CritterCard(3, List.of(new Row("Hideonleaf", "14 m ↗"),
+                        new Row("Birries", "18 m ←")), "Caught 3 · 2 Hideonleaf"))
                 .preview(Invisibugs.DISTANCE, 9.0).build();
     }
 
     static String direction(Vec3 feet, Vec3 target, Optional<Look> look) {
-        String distance = Math.round(feet.distanceTo(target)) + "m";
+        String distance = Math.round(feet.distanceTo(target)) + " m";
         if (look.isEmpty()) return distance;
         double yaw = Math.toDegrees(Math.atan2(feet.x() - target.x(), target.z() - feet.z()));
         int index = Math.floorMod(Math.round((yaw - look.get().yaw()) / 45), 8);
@@ -44,8 +44,8 @@ record CritterCard(long count, List<Row> rows, String hint) {
         for (var row : card.rows) {
             lines.add(Ui.row(row.name, row.text, lines.isEmpty() ? Tone.ACCENT : Tone.NEUTRAL));
         }
-        reader.get(Invisibugs.DISTANCE).ifPresent(d -> lines.add(Ui.row("Invisibug", Math.round(d) + "m")));
+        reader.get(Invisibugs.DISTANCE).ifPresent(d -> lines.add(Ui.row("Invisibug", Math.round(d) + " m")));
         if (!card.hint.isEmpty()) lines.add(Ui.hint(card.hint));
-        return Ui.card(Ui.header("Critters", Ui.value(Long.toString(card.count))), lines);
+        return Ui.card(Ui.header("Critters", Ui.value(card.count + " near")), lines);
     }
 }

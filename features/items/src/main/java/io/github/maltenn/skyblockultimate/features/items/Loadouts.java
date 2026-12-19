@@ -294,7 +294,7 @@ public final class Loadouts implements Feature, CompletionSource {
         var loadout = values.get(LOADOUT_SLOT);
         if (armor.isEmpty() && loadout.isEmpty()) return Element.EMPTY;
         return Ui.card(
-                armor.map(n -> Ui.row("Armor", n + values.get(WARDROBE_LABEL).map(s -> " · " + s).orElse(""),
+                armor.map(n -> Ui.row("Armor set", n + values.get(WARDROBE_LABEL).map(s -> " · " + s).orElse(""),
                         Tone.NEUTRAL)).orElse(Element.EMPTY),
                 loadout.map(n -> Ui.row("Loadout", n + values.get(LOADOUT_PET).or(() -> values.get(LOADOUT_LABEL))
                         .map(s -> " · " + s).orElse(""), Tone.NEUTRAL)).orElse(Element.EMPTY));

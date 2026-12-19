@@ -95,8 +95,8 @@ class GardenTest {
         assertEquals(Optional.of("Mushroom, Carrot, Pumpkin"), values.get(ContestWatch.CROPS));
         assertEquals(Optional.of(540L), values.get(ContestWatch.STARTS_IN));
         String panel = plain(GardenHud.content(values));
-        assertTrue(panel.startsWith("[" + GardenHud.PEST_ICON + "] 8\nVisitors 5/5\nPlots 3, 5, 6, 7, 13, 15, 16"), panel);
-        assertTrue(panel.contains("Composter INACTIVE\nMatter 2k\nFuel 220k"), panel);
+        assertTrue(panel.startsWith("[" + GardenHud.PEST_ICON + "] Pests 8\nVisitors 5/5\nPests in plots 3, 5, 6, 7, 13, 15, 16"), panel);
+        assertTrue(panel.contains("Composter INACTIVE\nOrganic matter 2k\nCompost fuel 220k"), panel);
         assertTrue(GardenHud.happening(values), "pests alive: the card is happening");
     }
 
@@ -122,13 +122,13 @@ class GardenTest {
         map.put(FarmingRate.PER_HOUR, 77_000L);
         assertTrue(GardenHud.happening(reader), "breaking crops");
         map.put(ContestWatch.RUNNING, true);
-        assertTrue(plain(GardenHud.content(reader)).startsWith("Wheat 77k/h\nContest Now"),
+        assertTrue(plain(GardenHud.content(reader)).startsWith("Wheat/h 77k\nContest Now"),
                 plain(GardenHud.content(reader)));
         // Round 5: the crop as its symbol, the profit named per hour, its price source on hover.
         map.put(FarmingRate.CROP_ICON, "wheat");
         map.put(FarmingRate.COINS_PER_HOUR, 462_000L);
         map.put(FarmingRate.SOURCE, "sell_order");
-        assertTrue(plain(GardenHud.content(reader)).startsWith("[wheat] 77k/h\n[gold_ingot] Profit/h 462k\nContest Now"),
+        assertTrue(plain(GardenHud.content(reader)).startsWith("[wheat] Wheat/h 77k\n[gold_ingot] Profit/h 462k\nContest Now"),
                 plain(GardenHud.content(reader)));
         map.put(io.github.maltenn.skyblockultimate.api.hud.HudWidget.HOVERED, true);
         assertTrue(plain(GardenHud.content(reader)).contains("Profit/h 462k\nInsta Order NPC\n"),

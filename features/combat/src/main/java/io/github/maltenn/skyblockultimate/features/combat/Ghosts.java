@@ -339,19 +339,19 @@ public final class Ghosts implements Feature {
         boolean xp = values.get(SOURCE).orElse("").equals("xp");
         rows.add(Ui.row("Kills", (xp ? "~" : "") + number(values.get(KILLS).orElse(0L))
                 + " · " + number(Math.round(values.get(KPH).orElse(0.0))) + "/h"));
-        rows.add(Ui.row("Since Sorrow", number(values.get(SINCE).orElse(0L)), Tone.ACCENT));
+        rows.add(Ui.row("Since last Sorrow", number(values.get(SINCE).orElse(0L)) + " kills", Tone.ACCENT));
         values.get(DROPS).ifPresent(d -> rows.add(Ui.row("Drops", d)));
-        rows.add(Ui.row("Coins", SlayerProfit.compact(values.get(COINS).orElse(0L)) + " · "
+        rows.add(Ui.row("Kill coins", SlayerProfit.compact(values.get(COINS).orElse(0L)) + " · "
                 + SlayerProfit.compact(values.get(CPH).orElse(0L)) + "/h"));
         String prefix = values.get(UNPRICED).orElse(false) ? "~" : "";
         rows.add(Ui.row("Profit", prefix + SlayerProfit.signed(values.get(PROFIT_SESSION).orElse(0L))
                 + " · " + SlayerProfit.compact(values.get(PPH).orElse(0L)) + "/h", Tone.SUCCESS));
         rows.add(Ui.row("Combat XP/h", SlayerProfit.compact(Math.round(values.get(XPH).orElse(0.0)))));
-        values.get(MF).ifPresent(mf -> rows.add(Ui.row("Avg MF", String.format(Locale.ROOT, "%.1f", mf))));
+        values.get(MF).ifPresent(mf -> rows.add(Ui.row("Avg Magic Find", String.format(Locale.ROOT, "%.1f", mf))));
         values.get(BEST).ifPresent(best -> rows.add(Ui.row("Best combo", number(best))));
         var level = values.get(LEVEL);
         if (level.isPresent()) {
-            rows.add(Ui.row("Bestiary", level.get() + values.get(COUNT).map(n -> " · " + number(n)).orElse("")));
+            rows.add(Ui.row("Bestiary tier", level.get() + values.get(COUNT).map(n -> " · " + number(n) + " kills").orElse("")));
         } else if (xp) {
             rows.add(Ui.value("Kills are estimated · add Bestiary to /widget", Tone.INFO));
         }

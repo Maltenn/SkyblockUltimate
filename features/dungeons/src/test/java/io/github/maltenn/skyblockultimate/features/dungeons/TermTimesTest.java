@@ -95,8 +95,8 @@ class TermTimesTest {
         now += 500;
         game.ticks(2);
         assertEquals(0.5, values.get(SECTION_SECONDS).orElseThrow());
-        assertTrue(content(values).toString().contains("2/4 0.50s"));
-        assertTrue(content(values).toString().contains("Order 4.21s · best −0.32"));
+        assertTrue(content(values).toString().contains("2/4 · 0.50s"));
+        assertTrue(content(values).toString().contains("Order 4.21s · −0.32s, new best"));
         settings.set(HUD, false);
         assertSame(Element.EMPTY, content(values));
         settings.set(HUD, true);
@@ -149,11 +149,11 @@ class TermTimesTest {
         assertEquals(20.0, values.get(TICKS_VALUE).orElseThrow(), 0.01);
         values.publish(HudWidget.EXPANDED).set(true);
         String expanded = content(values).toString();
-        assertTrue(expanded.contains("20.0t"));
+        assertTrue(expanded.contains("20.0 ticks"));
         assertTrue(expanded.contains("Median 1.00s"));
-        assertTrue(expanded.contains("You 1"));
+        assertTrue(expanded.contains("You did 1"));
         settings.set(TICKS, false);
-        assertFalse(content(values).toString().contains("20.0t"));
+        assertFalse(content(values).toString().contains("20.0 ticks"));
         assertTrue(splits.isEmpty());
     }
 }

@@ -334,14 +334,14 @@ public final class SlayerTracker implements Feature {
             String eta = values.get(SPAWN_ETA_SECONDS).map(s -> " · ~" + s + "s").orElse("");
             Optional<String> target = values.get(KILL_TARGET);
             String label = target.map(name -> "~" + k + " " + name).orElseGet(() -> SlayerSpawn.killsLabel(k));
-            rows.add(Ui.row("Spawn in", label + eta, k <= warning ? Tone.WARNING : Tone.NEUTRAL));
+            rows.add(Ui.row("Boss in", label + eta, k <= warning ? Tone.WARNING : Tone.NEUTRAL));
             if (others > 0) {
                 values.get(KILLS_LEFT_BY_MOB).ifPresent(list -> {
                     String hint = java.util.Arrays.stream(list.split(" · "))
                             .filter(entry -> !entry.equals(target.orElse("") + " " + k))
                             .limit(others).collect(java.util.stream.Collectors.joining(" · "));
                     if (!hint.isEmpty()) {
-                        rows.add(Ui.hint(hint));
+                        rows.add(Ui.row("Or kill", hint));
                     }
                 });
             }
@@ -354,9 +354,9 @@ public final class SlayerTracker implements Feature {
                 double left = values.get(VoidGlyphs.SECONDS).orElse(0.0);
                 long glyphs = values.get(VoidGlyphs.COUNT).orElse(1L);
                 Tone tone = left < 2 ? Tone.DANGER : Tone.WARNING;
-                String text = (glyphs > 1 ? glyphs + "× " : "") + left + "s"
+                String text = (glyphs > 1 ? glyphs + "× " : "") + left + "s left"
                         + values.get(VoidGlyphs.DISTANCE).map(d -> " · " + d + " m").orElse("")
-                        + (values.get(VoidGlyphs.IN_REACH).orElse(false) ? " · reach" : "");
+                        + (values.get(VoidGlyphs.IN_REACH).orElse(false) ? " · in reach" : "");
                 rows.add(Ui.row("Glyph", text, tone));
                 rows.add(Ui.meter((float) (left / values.get(VoidGlyphs.LIFETIME).orElse(5.0)), tone));
             }
@@ -369,7 +369,7 @@ public final class SlayerTracker implements Feature {
                 double left = values.get(VoidLaser.SECONDS).orElse(0.0);
                 String text = VoidLaser.display(left, values.get(VoidLaser.SOURCE).orElse("").equals("health"),
                         values.get(VoidLaser.INDEX).orElse(0L), values.get(VoidLaser.TOTAL).orElse(0L));
-                rows.add(Ui.row("Laser", text, left < 2 ? Tone.SUCCESS : Tone.DANGER));
+                rows.add(Ui.row("Laser ends in", text, left < 2 ? Tone.SUCCESS : Tone.DANGER));
                 rows.add(Ui.meter((float) (left / values.get(VoidLaser.LENGTH).orElse(8.0)), Tone.DANGER));
             }
             case "soon" -> values.get(VoidLaser.NEXT_HEALTH).ifPresent(n ->
@@ -383,7 +383,7 @@ public final class SlayerTracker implements Feature {
         Bloodfiend.rows(rows, values);
         Revenant.rows(rows, values);
         if (shield.isPresent()) {
-            String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n).orElse("");
+            String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n + (n == 1 ? " hit" : " hits")).orElse("");
             rows.add(Ui.row("Shield", shield.get().toUpperCase(Locale.ROOT) + count,
                     shield.get().equals("immune") ? Tone.DANGER : Tone.INFO));
             values.get(BlazeDaggers.ADVICE).ifPresent(text -> rows.add(Ui.row("Dagger", text,
@@ -392,37 +392,37 @@ public final class SlayerTracker implements Feature {
             values.get(BossHighlight.PHASE).ifPresent(p -> rows.add(Ui.row("Phase", p, Tone.WARNING)));
         }
         if (health.isPresent()) {
-            rows.add(Ui.row("Health", shortNumber(health.get()), Tone.DANGER));
+            rows.add(Ui.row("Boss health", shortNumber(health.get()), Tone.DANGER));
             values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", t)));
             values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Kill in", "~" + t + "s")));
         }
-        rows.add(Ui.row("Bosses", Span.of(Long.toString(session), ThemeTokens.TEXT),
-                Span.of("  " + rate + "/h", ThemeTokens.HUD_LABEL)));
+        rows.add(Ui.row("Bosses killed", Span.of(Long.toString(session), ThemeTokens.TEXT),
+                Span.of(" · " + rate + "/h", ThemeTokens.HUD_LABEL)));
         boolean details = values.get(HudWidget.EXPANDED).orElse(false);
         String prefix = values.get(SlayerProfit.PROFIT_UNPRICED).orElse(false) ? "~" : "";
         String unit = details ? values.get(SlayerProfit.PROFIT_PER_BOSS)
                 .map(n -> " · " + SlayerProfit.compact(n) + "/boss").orElse("") : "";
         profit.ifPresent(p -> {
             Tone tone = p >= 0 ? Tone.SUCCESS : Tone.DANGER;
-            rows.add(Ui.itemRow(COIN_ICON, "Profit", new Span(prefix + SlayerProfit.signed(p) + unit,
+            rows.add(Ui.itemRow(COIN_ICON, "Session profit", new Span(prefix + SlayerProfit.signed(p) + unit,
                     tone.text(), true)));
         });
-        average.ifPresent(a -> rows.add(Ui.row("Average", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
+        average.ifPresent(a -> rows.add(Ui.row("Avg per boss", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
                 Span.of("m ", ThemeTokens.HUD_LABEL), Span.of(String.format(Locale.ROOT, "%02d", a % 60), ThemeTokens.TEXT),
                 Span.of("s", ThemeTokens.HUD_LABEL))));
         profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).ifPresent(h -> rows.add(Ui.itemRow(COIN_ICON,
                 "Profit/h", new Span(prefix + SlayerProfit.signed(h),
                         h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER, true))));
         if (details && values.get(SlayerProfit.PROFIT_BREAKDOWN).orElse(true)) {
-            values.get(SlayerProfit.PROFIT_DROPS).ifPresent(n -> rows.add(Ui.row("Drops", SlayerProfit.compact(n))));
-            values.get(SlayerProfit.PROFIT_SACKS).ifPresent(n -> rows.add(Ui.row("Sacks", SlayerProfit.compact(n))));
+            values.get(SlayerProfit.PROFIT_DROPS).ifPresent(n -> rows.add(Ui.row("Drop value", SlayerProfit.compact(n))));
+            values.get(SlayerProfit.PROFIT_SACKS).ifPresent(n -> rows.add(Ui.row("Sack value", SlayerProfit.compact(n))));
             values.get(SlayerProfit.PROFIT_MOB_COINS).filter(n -> n != 0)
                     .ifPresent(n -> rows.add(Ui.row("Mob coins", SlayerProfit.compact(n))));
             values.get(SlayerProfit.PROFIT_FEES).ifPresent(n ->
-                    rows.add(Ui.row("Fees", SlayerProfit.compact(n), Tone.DANGER)));
+                    rows.add(Ui.row("Quest cost", SlayerProfit.compact(n), Tone.DANGER)));
             values.get(SlayerProfit.PROFIT_BEST_TIER).ifPresent(label -> rows.add(Ui.hint(label)));
         }
-        values.get(SlayerProfit.LAST_DROP).ifPresent(d -> rows.add(Ui.hint(d)));
+        values.get(SlayerProfit.LAST_DROP).ifPresent(d -> rows.add(Ui.row("Last drop", d)));
         SlayerWrong.rows(rows, values);
         SlayerRng.rows(rows, values, rate);
         SlayerLevel.rows(rows, values);

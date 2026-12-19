@@ -85,10 +85,10 @@ public final class CookieAndBits implements Feature {
         }
         // One row; Bits are on the sidebar already, so they wait for the details key (density first).
         // Round 5: symbols instead of words, the cookie and the diamond the Booster Cookie menu shows Bits with.
-        Element buff = cookie.map(s -> s <= 0 ? Ui.symbolRow(COOKIE_ICON, "Off", Tone.WARNING)
-                : Ui.symbolRow(COOKIE_ICON, duration(s), Tone.NEUTRAL)).orElse(Element.EMPTY);
+        Element buff = cookie.map(s -> s <= 0 ? Ui.itemRow(COOKIE_ICON, "Booster Cookie", "Off", Tone.WARNING)
+                : Ui.itemRow(COOKIE_ICON, "Booster Cookie", duration(s) + " left", Tone.NEUTRAL)).orElse(Element.EMPTY);
         return Ui.card(Element.EMPTY, List.of(buff,
-                Ui.symbolRow(BITS_ICON, bits.map(Format::shortNumber).orElse("-"), Tone.NEUTRAL)));
+                Ui.itemRow(BITS_ICON, "Bits", bits.map(Format::shortNumber).orElse("-"), Tone.NEUTRAL)));
     }
 
     /**

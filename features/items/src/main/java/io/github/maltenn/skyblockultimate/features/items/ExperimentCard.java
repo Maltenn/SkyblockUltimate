@@ -34,7 +34,7 @@ final class ExperimentCard {
         for (var xp : quote.experience()) {
             rows.add(Ui.row((xp.source().isEmpty() ? "Enchanting" : xp.source()) + " XP", number(xp.amount())));
         }
-        rows.add(Ui.row("Total", number(quote.loot()), Tone.ACCENT));
+        rows.add(Ui.row("Total value", number(quote.loot()), Tone.ACCENT));
     }
 
     static Element hover(RewardPricer.Quote quote, DryStreak dry, SuperpairsTier tier, long unclaimed, Optional<String> pet) {
@@ -59,14 +59,14 @@ final class ExperimentCard {
             rewards(rows, quote);
         }
         long profit = v.get(PROFIT_SESSION).orElse(0L);
-        rows.add(Ui.row("Profit", number(profit), profit >= 0 ? Tone.SUCCESS : Tone.DANGER));
-        rows.add(Ui.row("total", number(v.get(PROFIT_TOTAL).orElse(0L)), Tone.NEUTRAL));
-        rows.add(Ui.row("Per attempt", number(v.get(PER_ATTEMPT).orElse(0L))));
-        rows.add(Ui.row("Loot", number(v.get(LOOT_TOTAL).orElse(0L))));
-        rows.add(Ui.row("Costs", number(v.get(COSTS_TOTAL).orElse(0L)) + " · " + v.get(BITS_TOTAL).orElse(0L) + " Bits"));
-        rows.add(Ui.row("XP", number(v.get(XP_TOTAL).orElse(0L))));
+        rows.add(Ui.row("Session profit", number(profit), profit >= 0 ? Tone.SUCCESS : Tone.DANGER));
+        rows.add(Ui.row("All time profit", number(v.get(PROFIT_TOTAL).orElse(0L)), Tone.NEUTRAL));
+        rows.add(Ui.row("Profit per attempt", number(v.get(PER_ATTEMPT).orElse(0L))));
+        rows.add(Ui.row("Loot value", number(v.get(LOOT_TOTAL).orElse(0L))));
+        rows.add(Ui.row("Cost", number(v.get(COSTS_TOTAL).orElse(0L)) + " coins · " + v.get(BITS_TOTAL).orElse(0L) + " Bits"));
+        rows.add(Ui.row("Enchanting XP", number(v.get(XP_TOTAL).orElse(0L))));
         rows.add(Ui.row("Attempts", v.get(ATTEMPTS_TOTAL).orElse(0L) + v.get(STAKE).orElse("")));
-        rows.add(Ui.row("Dry", v.get(DRY_ATTEMPTS).orElse(0L) + " · " + number(v.get(DRY_XP).orElse(0L)) + " XP"));
+        rows.add(Ui.row("Since rare drop", v.get(DRY_ATTEMPTS).orElse(0L) + " attempts · " + number(v.get(DRY_XP).orElse(0L)) + " XP"));
         return Ui.card("Experiments", rows.toArray(Element[]::new));
     }
 }

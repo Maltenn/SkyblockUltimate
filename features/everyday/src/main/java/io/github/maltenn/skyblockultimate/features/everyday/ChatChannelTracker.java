@@ -226,7 +226,7 @@ public final class ChatChannelTracker implements Feature {
             if (channel.equals("party") && danger) text += " · no party";
             if (channel.equals("private")) {
                 long left = v.get(SECONDS).orElse(0L);
-                text += left == 0 ? " · expired" : String.format(Locale.ROOT, " · %d:%02d", left / 60, left % 60);
+                text += left == 0 ? " · expired" : String.format(Locale.ROOT, " · %d:%02d left", left / 60, left % 60);
             }
         }
         Element row = Ui.row("Chat", text, tone);

@@ -40,7 +40,7 @@ public final class SimonSays implements Feature {
     record Card(String stage, String hint, String label, Tone tone) {
         Element render() {
             return Ui.card(Ui.header("Simon Says", Ui.value(stage, Tone.NEUTRAL)),
-                    List.of(Ui.hint(hint), Ui.chip(label, tone)));
+                    List.of(Ui.hint(hint.matches("[A-D]\\d.*") ? "Order " + hint : hint), Ui.chip(label, tone)));
         }
     }
 

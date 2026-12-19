@@ -120,7 +120,7 @@ class VoidGlyphsTest {
         assertEquals(1.6, values.get(VoidGlyphs.SECONDS).orElseThrow());
         assertEquals(1, alerts("sound PING"));
         String card = SlayerTracker.content(values).toString();
-        assertTrue(card.contains("Glyph") && card.contains("1.6s · 2.6 m · reach"));
+        assertTrue(card.contains("Glyph") && card.contains("1.6s left · 2.6 m · in reach"));
         assertTrue(card.contains(Tone.DANGER.color().toString()));
         game.kernel().events().post(new BlockBroken(GlyphTracker.BEACON, new Vec3(2, 64, 0), now));
         read("Me");

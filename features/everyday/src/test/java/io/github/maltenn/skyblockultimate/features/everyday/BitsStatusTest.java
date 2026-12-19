@@ -87,7 +87,7 @@ class BitsStatusTest {
     }
 
     private void row(String text, Tone tone) {
-        assertEquals(Ui.symbolRow("diamond", text, tone), BitsStatus.content(values));
+        assertEquals(Ui.itemRow("diamond", "Bits Available", text, tone), BitsStatus.content(values));
     }
 
     @Test
@@ -128,9 +128,9 @@ class BitsStatusTest {
         sidebar(5601);
         assertEquals(5000, count());
         sidebar(5801);
-        row("~4.8k left", Tone.NEUTRAL);
+        row("~4.8k", Tone.NEUTRAL);
         pool(4800);
-        row("4.8k left", Tone.NEUTRAL);
+        row("4.8k", Tone.NEUTRAL);
         assertEquals(200, game.services().trackers().tracker(Id.of("everyday.bits")).total("earned"));
     }
 
@@ -167,7 +167,7 @@ class BitsStatusTest {
         sidebar(200);
         assertEquals(200.0, values.get(BitsStatus.RATE).orElseThrow());
         assertEquals(12.0, values.get(BitsStatus.HOURS).orElseThrow());
-        row("~2.4k left · 12h", Tone.NEUTRAL);
+        row("~2.4k · 12h to claim", Tone.NEUTRAL);
         now = now.plusSeconds(3600);
         sidebar(700);
         now = now.plusSeconds(1800);
@@ -182,7 +182,7 @@ class BitsStatusTest {
     @Test
     void lowAndEmptyRearmSeparately() {
         pool(500);
-        row("500 left", Tone.WARNING);
+        row("500", Tone.WARNING);
         pool(750);
         pool(300);
         assertEquals(1, fired("low"));
@@ -191,7 +191,7 @@ class BitsStatusTest {
         assertEquals(2, fired("low"));
         sidebar(300);
         sidebar(501);
-        row("No Bits left", Tone.DANGER);
+        row("None left", Tone.DANGER);
         assertEquals(1, fired("empty"));
         pool(0);
         game.ticks(60);
@@ -205,7 +205,7 @@ class BitsStatusTest {
     @Test
     void waitingOncePerProfileAndExpiry() {
         menu("SkyBlock Menu", button(1, "Booster Cookie", "Bits Available: 12,000", "Status: Not active!"));
-        row("12k waiting", Tone.WARNING);
+        row("12k · cookie off", Tone.WARNING);
         pool(12000);
         now = now.plusSeconds(4 * 86400);
         game.ticks(20);
@@ -213,7 +213,7 @@ class BitsStatusTest {
         menu("SkyBlock Menu", button(1, "Booster Cookie", "Bits Available: 2,000", "Status: Not active!"));
         profile("Apple", 1);
         assertEquals(2, fired("waiting_no_cookie"));
-        row("~12k waiting", Tone.WARNING);
+        row("~12k · cookie off", Tone.WARNING);
     }
 
     @Test

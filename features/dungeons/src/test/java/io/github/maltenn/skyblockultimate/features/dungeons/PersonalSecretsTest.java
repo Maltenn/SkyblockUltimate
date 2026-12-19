@@ -77,7 +77,7 @@ class PersonalSecretsTest {
     }
 
     private void row(String text, Tone tone) {
-        assertTrue(DungeonRun.content(values).toString().contains(Ui.row("Mine", text, tone).toString()));
+        assertTrue(DungeonRun.content(values).toString().contains(Ui.row("Your secrets", text, tone).toString()));
     }
 
     @Test
@@ -88,12 +88,12 @@ class PersonalSecretsTest {
         assertTrue(values.get(MY_SHARE).isEmpty());
         click("chest");
         team(2);
-        row("~1 · 50%", Tone.SUCCESS);
+        row("~1 · 50% of team", Tone.SUCCESS);
         click("trapped_chest");
         game.accept(chat("This chest has already been searched!"));
         team(3);
         team(4);
-        row("~1 · 25%", Tone.NEUTRAL);
+        row("~1 · 25% of team", Tone.NEUTRAL);
         assertEquals(1L, values.get(MY_SECRETS).orElseThrow());
         assertEquals(3L, values.get(OTHERS).orElseThrow());
         assertEquals(2.0, values.get(FAIR).orElseThrow());
@@ -112,9 +112,9 @@ class PersonalSecretsTest {
         assertEquals(2L, values.get(ERROR).orElseThrow());
         assertEquals(1L, values.get(OTHERS).orElseThrow());
         assertEquals(List.of("chat [SBU] Secrets: you 3 of 4 (75%) · F7 avg 3.0"), game.alerts());
-        row("3 · 75%", Tone.SUCCESS);
+        row("3 · 75% of team", Tone.SUCCESS);
         settings.set(HUD, false);
-        assertFalse(DungeonRun.content(values).toString().contains("Mine"));
+        assertFalse(DungeonRun.content(values).toString().contains("Your secrets"));
         leave();
         assertTrue(values.get(MY_SECRETS).isEmpty());
         assertTrue(values.get(TEAM).isEmpty());

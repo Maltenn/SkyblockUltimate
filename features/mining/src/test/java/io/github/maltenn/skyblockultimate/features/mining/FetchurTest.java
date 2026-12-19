@@ -270,10 +270,10 @@ class FetchurTest {
     void panelRowMarksForecastAndReadyTone() {
         island(MINES);
         inventory(Map.of(0, stack("STAINED_GLASS:4", "", 3)));
-        assertRow("20× Yellow Stained Glass? · 3/20", Tone.INFO);
+        assertRow("Yellow Stained Glass? · have 3/20", Tone.INFO);
         chat(NPC + "theyre yellow and see through");
         inventory(Map.of(0, stack("STAINED_GLASS:4", "", 20)));
-        assertRow("20× Yellow Stained Glass · 20/20", Tone.SUCCESS);
+        assertRow("Yellow Stained Glass · have 20/20", Tone.SUCCESS);
         chat(THANKS);
         assertEquals(Element.EMPTY, MiningHud.content(values));
     }

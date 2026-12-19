@@ -110,7 +110,7 @@ class CropMilestonesTest {
         assertEquals(8L, values.get(FarmingRate.ETA).orElseThrow());
         String panel = GardenHud.content(values).toString();
         assertTrue(panel.contains("Profit/h") && panel.contains("Fastest"), panel);
-        assertTrue(panel.contains("Tier 1") && panel.contains("15 left") && panel.contains("8s"), panel);
+        assertTrue(panel.contains("To tier 1") && panel.contains("15 crops") && panel.contains("8s"), panel);
         harness.accept(new Facts.MenuOpened(1, GameText.of("Crop Milestones"), 54));
         harness.accept(new Facts.MenuContents(1, List.of(new SlotItem(11, "minecraft:wheat", null, 1,
                 GameText.of("Wheat 1"), List.of(GameText.of("Total: 60"))))));

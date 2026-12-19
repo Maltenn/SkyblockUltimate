@@ -58,7 +58,7 @@ public final class Todos implements Feature {
     private static final Card PREVIEW = new Card(1, 3, List.of(
             new Row("runs", "Dungeon runs", "2/5", Tone.ACCENT),
             new Row("minions", "Collect minions", "Open", Tone.NEUTRAL),
-            new Row("fetchur", "Fetchur", "✓ 4h 12m", Tone.SUCCESS)), 0, false);
+            new Row("fetchur", "Fetchur", "✓ resets in 4h 12m", Tone.SUCCESS)), 0, false);
 
     private FeatureContext context;
     private Settings settings;
@@ -244,7 +244,7 @@ public final class Todos implements Feature {
                 if (reset.isPresent()) {
                     long left = Duration.between(now, reset.get()).toSeconds();
                     soonest = Math.min(soonest, left);
-                    status += " " + (left < 3600 ? TimerFormat.compact(left) : left / 3600 + "h " + left / 60 % 60 + "m");
+                    status += " resets in " + (left < 3600 ? TimerFormat.compact(left) : left / 3600 + "h " + left / 60 % 60 + "m");
                 }
                 completed.add(new Row(task.id(), task.label(), status, Tone.SUCCESS));
             }

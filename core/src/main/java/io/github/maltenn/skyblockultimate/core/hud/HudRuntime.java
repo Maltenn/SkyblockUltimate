@@ -879,6 +879,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return !slot(widget).widget.system();
     }
 
+    /** The widget as its feature registered it, for the card wording check and the card sheet. */
+    public HudWidget widget(Id id) {
+        return slot(id).widget;
+    }
+
     private Slot slot(Id widget) {
         Slot slot = slots.get(widget);
         if (slot == null) {

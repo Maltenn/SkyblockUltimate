@@ -268,13 +268,13 @@ public final class Breakpoints implements Feature {
                 return Ui.card(Ui.header(title, warning),
                         Ui.header(speed.base() == 0 ? "Add Mining Speed to /tab Stats" : "", badge));
             }
-            var time = Ui.value(tickLabel(count) + String.format(Locale.ROOT, " · %.2fs", count * 0.05),
+            var time = Ui.value(tickLabel(count) + String.format(Locale.ROOT, " · %.2fs per block", count * 0.05),
                     count <= 4 ? Tone.SUCCESS : Tone.ACCENT);
             var rows = new ArrayList<Element>();
             if (goal.isPresent()) {
                 var g = goal.get();
-                rows.add(Ui.header(String.format(Locale.US, "+%,d ⸕ for %s",
-                        g.missing(), g.ticks() == 1 ? "instant" : g.ticks()), badge));
+                rows.add(Ui.header(String.format(Locale.US, "+%,d Mining Speed for %s",
+                        g.missing(), g.ticks() == 1 ? "instant" : g.ticks() + " ticks"), badge));
             } else {
                 rows.add(Ui.header(status, Ui.chip("Instant", Tone.SUCCESS)));
             }

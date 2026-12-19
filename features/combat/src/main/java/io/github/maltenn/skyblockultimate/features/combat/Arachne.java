@@ -460,7 +460,7 @@ public final class Arachne implements Feature {
         var header = v.get(KIND).map(kind -> Ui.header("Arachne",
                 Ui.chip(title(kind, v.get(RUNIC).orElse(false)), Tone.ACCENT))).orElseGet(() -> Ui.header("Arachne"));
         switch (v.get(STATE).orElse("")) {
-            case "summoning" -> rows.add(Ui.row("Arrives", countdown(v.get(COUNTDOWN_MIN_SECONDS).orElse(0L),
+            case "summoning" -> rows.add(Ui.row("Arrives in", countdown(v.get(COUNTDOWN_MIN_SECONDS).orElse(0L),
                     v.get(COUNTDOWN_SECONDS).orElse(0L), show.exact), Tone.WARNING));
             case "brood", "alive" -> {
                 if (v.get(STATE).orElseThrow().equals("brood")) {
@@ -472,17 +472,17 @@ public final class Arachne implements Feature {
                     Tone tone = ratio > .5f ? Tone.SUCCESS : ratio < .2f ? Tone.DANGER : Tone.WARNING;
                     rows.add(Ui.row("Health", CompactNumber.format(hp, 3) + "/" + CompactNumber.format(max, 3), tone));
                     rows.add(Ui.meter(Math.min(1, ratio), tone));
-                    rows.add(Ui.row("Next", ratio > .5f ? "Brood at 50%" : ratio > .2f ? "Brood at 20%" : "Last phase"));
+                    rows.add(Ui.row("Next", ratio > .5f ? "Brood at 50% HP" : ratio > .2f ? "Brood at 20% HP" : "Last phase"));
                 }
-                rows.add(Ui.row("Fight", duration(v.get(FIGHT_SECONDS).orElse(0L), show.known)));
+                rows.add(Ui.row("Fight time", duration(v.get(FIGHT_SECONDS).orElse(0L), show.known)));
                 long left = v.get(DESPAWN_SECONDS).orElse(600L);
-                rows.add(Ui.row("Despawn", clock(left), left < 60 ? Tone.WARNING : Tone.NEUTRAL));
+                rows.add(Ui.row("Despawns in", clock(left), left < 60 ? Tone.WARNING : Tone.NEUTRAL));
                 v.get(VENOM).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Venom", n + (n == 1 ? " hit" : " hits"))));
             }
             case "down" -> {
-                rows.add(Ui.row("Time", duration(v.get(LAST_SECONDS).orElse(0L), show.known), Tone.SUCCESS));
+                rows.add(Ui.row("Killed in", duration(v.get(LAST_SECONDS).orElse(0L), show.known), Tone.SUCCESS));
                 if (show.record) rows.add(Ui.chip("best", Tone.SUCCESS));
-                v.get(BEST_SECONDS).ifPresent(n -> rows.add(Ui.row("Best", clock(n))));
+                v.get(BEST_SECONDS).ifPresent(n -> rows.add(Ui.row("Best time", clock(n))));
                 v.get(DAMAGE).ifPresent(n -> rows.add(Ui.row("Damage", grouped(n) + " · #" + v.get(POSITION).orElse(0L))));
             }
             case "bored" -> rows.add(Ui.row("Despawned", "", Tone.NEUTRAL));

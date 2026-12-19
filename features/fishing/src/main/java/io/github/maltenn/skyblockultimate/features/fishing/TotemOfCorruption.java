@@ -355,7 +355,7 @@ public final class TotemOfCorruption implements Feature {
             rows.add(Ui.itemRow("TOTEM_OF_CORRUPTION", "Time left", Span.of(time, tone.text())));
             if (fraction >= 0) rows.add(Ui.meter(fraction, tone));
             if (!owner.isEmpty()) rows.add(Ui.row("Owner", owner, Tone.NEUTRAL));
-            rows.add(Ui.row(inside ? "in range" : "outside", distance + "m", tone));
+            rows.add(Ui.row(inside ? "In range" : "Out of range", distance + " m away", tone));
             if (caught != null) rows.add(Ui.hint("Caught here: " + caught));
             if (others > 0) rows.add(Ui.hint(others + " more nearby"));
             return Ui.card("Totem", rows.toArray(Element[]::new));

@@ -95,7 +95,7 @@ class LootshareRangeTest {
         assertFalse(label.showDistance());
         assertTrue(values.get(LootshareRange.IN).orElseThrow());
         assertEquals(20., values.get(LootshareRange.DISTANCE).orElseThrow());
-        assertEquals(Ui.card("Lootshare", Ui.row("Thunder 20.0", "in · 10 to spare · 40%", Tone.SUCCESS),
+        assertEquals(Ui.card("Lootshare", Ui.row("Thunder 20.0 m", "In range · 10 m to spare · 40% of damage", Tone.SUCCESS),
                 Ui.meter(20f / 30, Tone.SUCCESS)), LootshareRange.content(values));
         read(33, Facts.SeenEntity.MOB);
         read(33, Facts.SeenEntity.MOB);

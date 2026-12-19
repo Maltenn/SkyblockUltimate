@@ -288,7 +288,7 @@ public final class SackPins implements Feature {
                 }))
                 .preview(CARD, new Card("124k", List.of(
                         Ui.itemRow("COAL", "Coal ↻8,400", Span.of("+120 ", Tone.SUCCESS.text()),
-                                Span.of("+8k/h", Tone.NEUTRAL.text())),
+                                Span.of("+8k per hour", Tone.NEUTRAL.text())),
                         Ui.meter(0.84f), Ui.hint("goal in 12m"),
                         Ui.itemRow("ENCHANTED_DIAMOND", "Enchanted Diamond 90", "-"),
                         Ui.itemRow("REDSTONE", "Redstone 300", "-")), true)).build();
@@ -339,10 +339,10 @@ public final class SackPins implements Feature {
 
     private String detail(PinBoard.Row row, SackBook.Entry e) {
         return switch (settings.get(DETAIL)) {
-            case "value" -> Double.isFinite(row.value()) ? Format.coins(row.value()) : "?";
-            case "fill" -> e.fill() < 0 ? "?" : (e.approx() ? "≈" : "") + Math.round(e.fill() * 100) + "%";
+            case "value" -> Double.isFinite(row.value()) ? Format.coins(row.value()) + " coins" : "?";
+            case "fill" -> e.fill() < 0 ? "?" : (e.approx() ? "≈" : "") + Math.round(e.fill() * 100) + "% full";
             default -> row.perHour().isEmpty() ? "-" : (row.perHour().getAsDouble() > 0 ? "+" : "")
-                    + Format.shortNumber(row.perHour().getAsDouble()) + "/h";
+                    + Format.shortNumber(row.perHour().getAsDouble()) + " per hour";
         };
     }
 }

@@ -338,13 +338,13 @@ public final class BlocksPerSecond implements Feature {
         String name = v.get(CROP).orElse("Blocks/s");
         if (winner.equals(name)) rows.add(Ui.chip("New best", Tone.SUCCESS));
         if (v.get(CAP_PERCENT).isPresent()) rows.add(Ui.meter(percent / 100f, tone));
-        v.get(RUN).ifPresent(rate -> rows.add(Ui.row("Run", rate + v.get(PEAK)
-                .map(p -> " · peak " + p).orElse(""))));
+        v.get(RUN).ifPresent(rate -> rows.add(Ui.row("This run", rate + "/s" + v.get(PEAK)
+                .map(p -> " · peak " + p + "/s").orElse(""))));
         v.get(MISSED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Missed",
-                n + " in " + v.get(RUN_SECONDS).orElse(0L) + "s", Tone.WARNING)));
+                n + " blocks in " + v.get(RUN_SECONDS).orElse(0L) + "s", Tone.WARNING)));
         v.get(DROPS).ifPresent(d -> rows.add(Ui.row("Drops/block", String.format(Locale.ROOT, "%.2f", d))));
-        v.get(BEST).ifPresent(b -> rows.add(Ui.row("Best", b.toString())));
+        v.get(BEST).ifPresent(b -> rows.add(Ui.row("Best run", b + "/s")));
         return Ui.card(Ui.header(v.get(CROP_ICON).orElse("wheat"), name,
-                Ui.value(v.get(BPS).map(b -> b + "/s").orElse("—"), tone)), rows);
+                Ui.value(v.get(BPS).map(b -> b + " blocks/s").orElse("—"), tone)), rows);
     }
 }

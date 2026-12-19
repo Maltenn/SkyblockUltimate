@@ -71,7 +71,7 @@ class CrittersTest {
         assertEquals(2L, values.get(Critters.NEARBY).orElseThrow());
         assertEquals("Birries", values.get(Critters.NEAREST).orElseThrow());
         assertEquals(10.0, values.get(Critters.DISTANCE).orElseThrow());
-        assertTrue(CritterCard.render(values).toString().contains("10m ←"));
+        assertTrue(CritterCard.render(values).toString().contains("10 m ←"));
         read(FISH, LEAF);
         assertEquals(2, events.size());
         assertEquals(List.of("Birries · 10m", "Hideonleaf · 14m"), alerts);

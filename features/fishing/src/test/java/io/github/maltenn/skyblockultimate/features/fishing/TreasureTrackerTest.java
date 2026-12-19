@@ -162,7 +162,7 @@ class TreasureTrackerTest {
         assertEquals(1, values.get(TOTAL).orElseThrow());
         assertEquals(1, values.get(BEST_STREAK).orElseThrow());
         replay.kernel().settings().set(SHOW, "profile");
-        assertTrue(content(values).toString().contains("1 · 0 · 0"));
+        assertTrue(content(values).toString().contains("1 good · 0 great · 0 outstanding"));
         replay.kernel().settings().set(HUD, false);
         assertEquals(Element.EMPTY, content(values));
         reel();

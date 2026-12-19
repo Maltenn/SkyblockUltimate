@@ -256,12 +256,12 @@ public final class CoordShare implements Feature {
         Element render(boolean hovered) {
             List<Element> body = new ArrayList<>();
             for (Row row : rows) {
-                String detail = row.note() + row.bearing() + " · " + row.seconds() + "s" + (row.kept() ? " · kept" : "");
+                String detail = row.note() + row.bearing() + " · " + row.seconds() + "s left" + (row.kept() ? " · kept" : "");
                 body.add(Ui.row(row.sender(), detail.startsWith(" · ") ? detail.substring(3) : detail,
                         row.kept() ? Tone.SUCCESS : row.seconds() <= 10 ? Tone.WARNING : Tone.ACCENT));
             }
             if (hovered && keep) body.add(Ui.hint("Click: keep newest as a waypoint"));
-            return Ui.card(Ui.header("Shared", Ui.chip(Integer.toString(count), Tone.ACCENT)), body);
+            return Ui.card(Ui.header("Shared spots", Ui.chip(Integer.toString(count), Tone.ACCENT)), body);
         }
     }
 }

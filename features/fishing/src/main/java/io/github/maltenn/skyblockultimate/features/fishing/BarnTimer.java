@@ -305,15 +305,15 @@ public final class BarnTimer implements Feature {
         Tone age = c.age >= c.alert ? Tone.DANGER : c.age * 5 >= c.alert * 4 ? Tone.WARNING : Tone.NEUTRAL;
         Tone count = c.own >= c.cap ? Tone.DANGER : c.own == c.cap - 1 ? Tone.WARNING : Tone.SUCCESS;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Yours", c.own + "/" + c.cap, count));
+        rows.add(Ui.row("Your creatures", c.own + "/" + c.cap, count));
         rows.add(Ui.meter(Math.min(1f, (float) c.own / c.cap), count));
-        if (c.lobby > 0) rows.add(Ui.row("Nearby", c.total + "/" + c.lobby, Tone.NEUTRAL));
-        rows.add(Ui.row("Despawn", time(c.remaining),
+        if (c.lobby > 0) rows.add(Ui.row("All nearby", c.total + "/" + c.lobby, Tone.NEUTRAL));
+        rows.add(Ui.row("Despawn in", time(c.remaining),
                 c.remaining >= 0 && c.remaining <= c.warn ? Tone.DANGER : Tone.NEUTRAL));
-        if (c.last >= 0) rows.add(Ui.row("Last clear", time(c.last) + " · " + c.kills + " killed", Tone.NEUTRAL));
-        if (c.average >= 0) rows.add(Ui.row("Avg cycle", time(c.average), Tone.NEUTRAL));
+        if (c.last >= 0) rows.add(Ui.row("Last cleared at", time(c.last) + " · " + c.kills + " killed", Tone.NEUTRAL));
+        if (c.average >= 0) rows.add(Ui.row("Avg time to clear", time(c.average), Tone.NEUTRAL));
         if (c.lowerBound) rows.add(Ui.hint("≥ age: creatures were already alive"));
         if (c.learned) rows.add(Ui.hint("cap learned from chat"));
-        return Ui.card(Ui.header("Barn", Ui.value(time(c.age), age)), rows);
+        return Ui.card(Ui.header("Barn timer", Ui.value(time(c.age), age)), rows);
     }
 }

@@ -227,7 +227,7 @@ class GreenhouseTest {
     void panelCountdownAndReady() {
         assertFalse(plain(GardenHud.content(values)).contains("Greenhouse"));
         open();
-        assertTrue(plain(GardenHud.content(values)).contains("Greenhouse 1h 40m"));
+        assertTrue(plain(GardenHud.content(values)).contains("Greenhouse growth in 1h 40m"));
         advance(6020 + 7200);
         assertTrue(plain(GardenHud.content(values)).contains("Greenhouse Ready"));
     }

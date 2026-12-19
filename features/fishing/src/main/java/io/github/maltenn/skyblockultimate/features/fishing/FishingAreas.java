@@ -284,8 +284,8 @@ public final class FishingAreas implements Feature {
                 .content(FishingAreas::content)
                 .preview(FishingTracker.ACTIVE, true)
                 .preview(CARD, new Card("Crimson Isle", 412, 860, 412000L, 1200000,
-                        new AreaBook.Rows("Thunder 120 · Jawbus 870", false, "Vial 1 · 1/860 (0.5%)",
-                                "Last Thunder · #14 · avg 310")))
+                        new AreaBook.Rows("Thunder 120 · Jawbus 870", false, "Vial ×1 · 1/860 (0.5%)",
+                                "Last Thunder · 14 caught · avg every 310")))
                 .build();
     }
 
@@ -295,11 +295,11 @@ public final class FishingAreas implements Feature {
         var rows = view.rows();
         List<Element> lines = new ArrayList<>();
         if (rows.since().isEmpty()) lines.add(Ui.row("Catches", Long.toString(view.catches())));
-        else lines.add(Ui.row("Since", rows.since(), rows.warning() ? Tone.WARNING : Tone.NEUTRAL));
-        if (view.coins() != null) lines.add(Ui.row("Coins", FishingProfit.compact(view.coins())
+        else lines.add(Ui.row("Catches since", rows.since(), rows.warning() ? Tone.WARNING : Tone.NEUTRAL));
+        if (view.coins() != null) lines.add(Ui.row("Profit", FishingProfit.compact(view.coins())
                 + " · " + FishingProfit.compact(view.coinRate()) + "/h"));
         if (!rows.drops().isEmpty()) lines.add(Ui.row("Drops", rows.drops()));
         if (!rows.hint().isEmpty()) lines.add(Ui.hint(rows.hint()));
-        return Ui.card(Ui.header(view.name(), Ui.value(view.rate() + "/h")), lines);
+        return Ui.card(Ui.header(view.name(), Ui.value(view.rate() + " catches/h")), lines);
     }
 }

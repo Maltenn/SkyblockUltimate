@@ -33,16 +33,16 @@ final class PickupDisplay {
         for (var row : panel.rows()) {
             String name = row.name() + (row.sack() ? " (sack)" : "");
             String text = String.format(Locale.US, "%+,d", row.amount());
-            if (row.value() != 0) text += " · " + Format.shortNumber(row.value());
+            if (row.value() != 0) text += " · " + Format.shortNumber(row.value()) + " coins";
             if (row.perMinute() > 0) text += " · " + Format.shortNumber(row.perMinute()) + "/min";
             Tone tone = row.amount() > 0 ? Tone.SUCCESS : Tone.DANGER;
             rows.add(row.id().isEmpty() ? Ui.row(name, text, tone)
                     : Ui.itemRow(row.id(), name, Span.of(text, tone.text())));
         }
-        if (panel.session()) rows.add(Ui.row("Session", Format.shortNumber(panel.total())
+        if (panel.session()) rows.add(Ui.row("Session value", Format.shortNumber(panel.total())
                 + " · " + Format.shortNumber(panel.hourly()) + "/h"));
         String value = panel.rows().stream().anyMatch(row -> row.value() != 0)
-                ? Format.shortNumber(panel.window()) : "";
+                ? Format.shortNumber(panel.window()) + " coins" : "";
         return Ui.card(Ui.header("Pickups", Ui.value(value, Tone.SUCCESS)), rows);
     }
 }

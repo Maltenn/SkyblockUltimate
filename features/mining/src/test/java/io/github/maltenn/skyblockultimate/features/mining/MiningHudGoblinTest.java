@@ -37,11 +37,11 @@ class MiningHudGoblinTest {
         data.put(GOBLIN_OWN_SECONDS, 24L);
         data.put(GOBLIN_OWN_DISTANCE, 18L);
         assertEquals(Ui.card(Element.EMPTY, List.of(
-                Ui.row("Raid", "Goblin Burrows · go there", Tone.WARNING),
-                Ui.row("Kills", "85 · 12/min · bonus ✓", Tone.SUCCESS),
-                Ui.row("Left", "1,240 goblins", Tone.INFO), Ui.meter(0.5f, Tone.INFO),
-                Ui.row("Golden Goblin", "24s · 18 m", Tone.ACCENT))), MiningHud.content(reader));
+                Ui.row("Goblin Raid", "Goblin Burrows · go there", Tone.WARNING),
+                Ui.row("Raid kills", "85 · 12/min · bonus ✓", Tone.SUCCESS),
+                Ui.row("Goblins left", "1,240", Tone.INFO), Ui.meter(0.5f, Tone.INFO),
+                Ui.row("Golden Goblin", "24s left · 18 m", Tone.ACCENT))), MiningHud.content(reader));
         data.put(RAID_IN_ZONE, true);
-        assertEquals("Raid Goblin Burrows · 3m 10s left", MiningTest.plain(MiningHud.content(reader)).lines().findFirst().orElseThrow());
+        assertEquals("Goblin Raid Goblin Burrows · 3m 10s left", MiningTest.plain(MiningHud.content(reader)).lines().findFirst().orElseThrow());
     }
 }

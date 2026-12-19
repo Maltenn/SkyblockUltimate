@@ -308,7 +308,7 @@ public final class TrophyFrogs implements Feature {
         if (!happening(v)) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         long count = v.get(CELLS).orElse(0L);
-        rows.add(Ui.row("Tiers", count + "/48"));
+        rows.add(Ui.row("Tiers found", count + "/48"));
         rows.add(Ui.meter(count / 48f, Tone.INFO));
         String masks = v.get(TIER_MASKS).orElse("");
         String names = v.get(MISSING).orElse("");
@@ -321,6 +321,6 @@ public final class TrophyFrogs implements Feature {
         }
         v.get(LAST_NEW).ifPresent(text -> rows.add(Ui.row("Last new · " + text, "")));
         if (!v.get(SYNCED).orElse(false)) rows.add(Ui.hint("Open the frog collection to sync"));
-        return Ui.card(Ui.header("Frogs", Ui.value(v.get(FOUND).orElse(0L) + "/12")), rows);
+        return Ui.card(Ui.header("Frogs", Ui.value(v.get(FOUND).orElse(0L) + "/12 found")), rows);
     }
 }

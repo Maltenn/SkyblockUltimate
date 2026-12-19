@@ -24,15 +24,15 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         return HudWidget.builder("foraging.hunting_box").name("Hunting Box").show(Show.WHEN_ACTIVE)
                 .activity(VALUE, SENT_PENDING).happening(r -> r.get(KEY).isPresent())
                 .placement(Placement.below(Id.of("foraging.shards"), 4)).content(BoxCard::render)
-                .preview(KEY, new BoxCard("1.2M", "210k", 24, false))
+                .preview(KEY, new BoxCard("1.2M coins", "210k coins", 24, false))
                 .preview(VALUE, 1200000L).preview(SENT_PENDING, 2L).preview(READY, 3L)
                 .preview(READ_AGE_MINUTES, 14L).preview(PAGES_UNREAD, 1L).build();
     }
 
     static BoxCard summary(BoxBook.Totals t, BoxBook.Coverage coverage, long stale, boolean pricing) {
         boolean missing = t.rows().stream().anyMatch(r -> r.surplus() > 0 && r.price().isEmpty());
-        return new BoxCard(pricing ? number(t.value()) + (t.unpriced() > 0 ? "+" : "") : number(t.shards()) + " shards",
-                pricing ? number(t.surplusValue()) + (missing ? "+" : "") : number(t.surplus()) + " shards",
+        return new BoxCard(pricing ? number(t.value()) + (t.unpriced() > 0 ? "+ coins" : " coins") : number(t.shards()) + " shards",
+                pricing ? number(t.surplusValue()) + (missing ? "+ coins" : " coins") : number(t.surplus()) + " shards",
                 stale, !coverage.complete());
     }
 
@@ -47,7 +47,7 @@ record BoxCard(String value, String surplus, long staleHours, boolean partial) {
         long unread = reader.get(PAGES_UNREAD).orElse(0L);
         var lines = new ArrayList<Element>();
         lines.add(Ui.row("Surplus", card.surplus));
-        lines.add(Ui.row("Ready to level", number(reader.get(READY).orElse(0L))));
+        lines.add(Ui.row("Ready to level", number(reader.get(READY).orElse(0L)) + " shards"));
         lines.add(Ui.row("Oldest read", (minutes < 60 ? minutes + "m" : minutes / 60 + "h") + " ago"));
         if (card.partial) lines.add(Ui.hint(unread > 0 ? unread + " pages unread" : "Partial box"));
         if (minutes >= card.staleHours * 60) lines.add(Ui.chip("Stale · reopen box", Tone.WARNING));
