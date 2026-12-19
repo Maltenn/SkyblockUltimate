@@ -452,6 +452,17 @@ The questions this section asked were answered at the Marc and Lucas call
 8. **Contributor agreement**: none; repos go public at the first beta.
 9. **Business and taxes**: later, close to launch.
 
+## 7. Answers (Meeting topics 2, 2026-12-19)
+
+The client is a **one-time purchase, about $10**, for the client and the full mod pack, with
+baseline cosmetics included and bound to one Minecraft account. Individual cosmetics are sold on
+top. **Ultimate+** stays the name: a subscription of about $3 to $5 a month with a battle-pass
+style track and maybe more QoL, priced once its contents are set. The supporter badge is shown by
+default and can be hidden. No reward-track seasons at launch. The mod stays free (section 5 still
+holds for it). Selling the client itself is option C7-like and red under the EULA (section 1.1);
+Marc accepts that risk for the client track ([client.md](client.md) section 8). Details:
+[decisions.md](decisions.md).
+
 ## Sources
 
 Checked 2026-12-14.

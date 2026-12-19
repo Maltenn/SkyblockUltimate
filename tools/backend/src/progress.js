@@ -2,9 +2,10 @@
 //   2.2  flat XP: every quest gives the same XP; a level is about 10 quests (QUEST_XP, QUESTS_PER_LEVEL)
 //   2.4  everything per profile
 //   6.2  only confirmed progress counts: quests the mod cannot prove (proof "self") are never stored
-// Still open in #93, so deliberately not decided here: how progress made before install counts
-// (the server records how each completion was seen, "live" or "sync", so any option can be applied
-// later), and whether achievements give XP (they are recorded with 0 XP until then).
+//   Meeting topics 2, 1.2 (2026-12-19): achievements give no XP, only titles and badges.
+// Progress made before install (1.1, 2026-12-19): menu sync plus credit by implication, to be
+// revisited before launch, so the server still records how each completion was seen ("live" or
+// "sync") and the balance can change later.
 //
 // The server cannot see the game. It checks that the quest exists in the signed catalogue, can be
 // proven, fits how it was seen, that its prerequisites are done, and rate-caps live completions.
@@ -63,7 +64,7 @@ function summary(env, catalogue, rows) {
     level: Math.floor(xp / xpPerLevel),
     xpIntoLevel: xp % xpPerLevel,
     xpPerLevel,
-    achievementXp: 'undecided (#93)',
+    achievementXp: 0,
   };
 }
 

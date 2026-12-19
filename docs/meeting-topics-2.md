@@ -1,10 +1,8 @@
 # Meeting topics 2
 
-For Marc and Lucas together. New since the first call; nothing already decided. Written 2026-12-14 while Marc was away; every item has a recommended option so work can go ahead on it until you answer. Page with tick boxes and Copy answers: https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1
+**Answered 2026-12-19** (Marc, for Marc and Lucas); recorded in [decisions.md](decisions.md). Written 2026-12-14 while Marc was away, with a recommended option per item. Page with tick boxes and Copy answers: https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1
 
 Answers go into [decisions.md](decisions.md). Urgency: **Blocks work now**, **Before beta**, **Can wait**.
-
-**Lucas, start here:** answer this list with Marc, then run `node tools/todo.mjs` for your items (first #92, the quest chains, then #48, the guided recording). Setup: [guides/lucas-setup.md](guides/lucas-setup.md).
 
 ## Progression
 
@@ -14,14 +12,14 @@ Answers go into [decisions.md](decisions.md). Urgency: **Blocks work now**, **Be
 
 **How do veterans get credit for what they did before installing?** The proof list sorts every quest into provable now, provable from install on, or not provable.
 
-- [ ] **Sync menus + credit by implication + redo cheap ones** (recommended): Veterans land near their real level after one menu sync. Self-report only for manual quests, never for cosmetics.
+- [x] **Sync menus + credit by implication + redo cheap ones** (recommended): Veterans land near their real level after one menu sync. Self-report only for manual quests, never for cosmetics.
 - [ ] **Count only from install**: Simple and strict; veterans start at level 1.
 - [ ] **Self-report anything**: Fast for players; nothing self-reported can earn cosmetics (6.2).
 - [ ] Other: ______
 
 Why: Honest, cheap, and it keeps cosmetics proof-only.
 
-**Decision:** ______
+**Decision (2026-12-19):** **Sync menus + credit by implication + redo cheap ones**. Recommended option. Revisit closer to launch: switchers should not feel discouraged because they are behind long-time users, but nothing is given away for free.
 
 ### 1.2 Achievement XP
 
@@ -31,12 +29,12 @@ Why: Honest, cheap, and it keeps cosmetics proof-only.
 
 - [ ] **Same XP as a quest** (recommended): One rule to explain; fits flat XP.
 - [ ] **Half a quest**: Quests stay the main path.
-- [ ] **No XP, titles and badges only**: Achievements become pure bragging rights.
+- [x] **No XP, titles and badges only**: Achievements become pure bragging rights.
 - [ ] Other: ______
 
 Why: Flat and simple, like the quest rule.
 
-**Decision:** ______
+**Decision (2026-12-19):** **No XP, titles and badges only**. Achievements are bragging rights; quests are the only XP source.
 
 ### 1.3 Implied quests and cosmetics
 
@@ -44,13 +42,13 @@ Why: Flat and simple, like the quest rule.
 
 **Does a quest credited by implication count toward cosmetics?** Clearing Floor 1 proves you talked to Mort. It is confirmed by later progress, not reported.
 
-- [ ] **Yes, it is proven** (recommended): Consistent with 6.2; veterans unlock fairly.
+- [x] **Yes, it is proven** (recommended): Consistent with 6.2; veterans unlock fairly.
 - [ ] **XP only, no cosmetic credit**: Stricter; veterans grind cosmetics again.
 - [ ] Other: ______
 
 Why: Later progress is real proof.
 
-**Decision:** ______
+**Decision (2026-12-19):** **Yes, it is proven**.
 
 ### 1.4 Co-op progress
 
@@ -58,13 +56,13 @@ Why: Later progress is real proof.
 
 **Do quests on shared co-op stats (collections) complete from the co-op total?** The game shows the co-op total; per-member shares are not reliably visible.
 
-- [ ] **Yes, say so in the quest text** (recommended): Works with what the game shows.
+- [x] **Yes, say so in the quest text** (recommended): Works with what the game shows.
 - [ ] **Skip shared stats for quests**: Cleaner, but loses many early quests.
 - [ ] Other: ______
 
 Why: Only option the game data supports well.
 
-**Decision:** ______
+**Decision (2026-12-19):** **Yes, say so in the quest text**.
 
 ### 1.5 Leaderboard metric
 
@@ -72,14 +70,14 @@ Why: Only option the game data supports well.
 
 **Progress is per profile. What does a leaderboard rank?** Leaderboards count only confirmable progress.
 
-- [ ] **Each player's best profile** (recommended): One entry per player; fair across game modes.
+- [x] **Each player's best profile** (recommended): One entry per player; fair across game modes.
 - [ ] **Every profile separately**: Ironman and stranded can compete on their own boards.
 - [ ] **Sum of all profiles**: Rewards alts; easy to inflate.
 - [ ] Other: ______
 
 Why: Simple; add per-mode boards later.
 
-**Decision:** ______
+**Decision (2026-12-19):** **Each player's best profile**.
 
 ### 1.6 Reward-track seasons
 
@@ -87,13 +85,13 @@ Why: Simple; add per-mode boards later.
 
 **Do reward tracks reset in seasons from launch?** Seasons bring players back but need new items each time.
 
-- [ ] **No seasons at launch** (recommended): Build the content library first.
+- [x] **No seasons at launch** (recommended): Build the content library first.
 - [ ] **First season at launch**: Return reason from day one; art pressure.
 - [ ] Other: ______
 
 Why: Art source is still open.
 
-**Decision:** ______
+**Decision (2026-12-19):** **No seasons at launch**.
 
 ## Paid client and Ultimate+
 
@@ -106,11 +104,11 @@ Why: Art source is still open.
 - [ ] **Ultimate+: full ghost-guide library, cloud sync, premium track, extra cosmetic slots** (recommended): Progression, party finder and leaderboards stay free, so the community and Lucas's audience can all join.
 - [ ] **Full progression system paid**: Strongest pull, but it is our identity; fewer players means emptier boards.
 - [ ] **Party finder paid**: Kills the network effect it needs.
-- [ ] Other: ______
+- [x] Other (see decision)
 
 Why: Free features that need crowds stay free; paid ones are extras, not advantages.
 
-**Decision:** ______
+**Decision (2026-12-19):** Other: a **one-time purchase** gives access to the client and the full mod pack, with a baseline set of cosmetics included. On top of that, **individual cosmetics are sold separately**, and an **Ultimate+ subscription** carries our version of a battle pass, maybe with more QoL features decided later. The free mod stays free.
 
 ### 2.2 Ultimate+ price
 
@@ -121,11 +119,11 @@ Why: Free features that need crowds stay free; paid ones are extras, not advanta
 - [ ] **Around $3 a month**: Easy yes for younger players.
 - [ ] **Around $5 a month, cheaper yearly** (recommended): More income per supporter; yearly locks in fans.
 - [ ] **Decide at beta with real numbers**: No guess now.
-- [ ] Other: ______
+- [x] Other (see decision)
 
 Why: Income from the start (5.1); yearly plan rewards loyal players.
 
-**Decision:** ______
+**Decision (2026-12-19):** Other: about **$10 once** for client access. The purchase is **bound to one Minecraft account**, entered at checkout; the launcher only works with that account. Typos and transfers go through a support ticket, linked only from the website's help section. Ultimate+ around **$3 to $5 a month**, set once its contents are decided.
 
 ### 2.3 Subscription name
 
@@ -133,13 +131,13 @@ Why: Income from the start (5.1); yearly plan rewards loyal players.
 
 **Keep Ultimate+ or rename?** It is a placeholder (3.4).
 
-- [ ] **Keep Ultimate+** (recommended): Short and clear.
+- [x] **Keep Ultimate+** (recommended): Short and clear.
 - [ ] **Pick a new name at beta**: Room for a better brand.
 - [ ] Other: ______
 
 Why: Short, clear, matches the client name.
 
-**Decision:** ______
+**Decision (2026-12-19):** **Keep Ultimate+**.
 
 ### 2.4 Supporter badge default
 
@@ -147,13 +145,13 @@ Why: Short, clear, matches the client name.
 
 **Is the badge shown by default?** The badge is visible in the mod (5.6). Has its own off switch.
 
-- [ ] **Shown, supporters can hide theirs** (recommended): Visible by default is what supporters pay for.
+- [x] **Shown, supporters can hide theirs** (recommended): Visible by default is what supporters pay for.
 - [ ] **Hidden until the supporter turns it on**: Quieter; fewer people see it.
 - [ ] Other: ______
 
 Why: Visibility is the point.
 
-**Decision:** ______
+**Decision (2026-12-19):** **Shown, supporters can hide theirs**.
 
 ## Ghost guide and guides
 
@@ -163,14 +161,14 @@ Why: Visibility is the point.
 
 **What is the guide mascot?** Slightly translucent, our own character (2.7).
 
-- [ ] **Small floating spirit** (recommended): Reads well translucent, easy to animate, no skin issues.
+- [x] **Small floating spirit** (recommended): Reads well translucent, easy to animate, no skin issues.
 - [ ] **Humanoid guide**: Most like a person showing the way.
 - [ ] **SkyBlock-flavoured animal**: Cute and brandable; harder to show exact paths.
 - [ ] Other: ______
 
 Why: Clear silhouette, cheap to make, works in every light.
 
-**Decision:** ______
+**Decision (2026-12-19):** **Small floating spirit**.
 
 ### 3.2 First ghost routes
 
@@ -178,14 +176,14 @@ Why: Clear silhouette, cheap to make, works in every light.
 
 **Which routes ship first?** Routes are recorded with the mod and shipped as data.
 
-- [ ] **Hub fairy souls** (recommended): Everyone needs them; great demo.
+- [x] **Hub fairy souls** (recommended): Everyone needs them; great demo.
 - [ ] **Parkours**: Flashy; fewer players care.
 - [ ] **Hard-to-find NPCs**: Useful but small.
 - [ ] Other: ______
 
 Why: Biggest audience, best first impression.
 
-**Decision:** ______
+**Decision (2026-12-19):** **Hub fairy souls**.
 
 ### 3.3 First five guides
 
@@ -193,13 +191,13 @@ Why: Biggest audience, best first impression.
 
 **Which guides first?** Lucas and the assistants write them (2.8).
 
-- [ ] **Fairy souls, first days, skills and collections, Garden unlock, first Dungeon** (recommended): Covers the new-player path.
+- [x] **Fairy souls, first days, skills and collections, Garden unlock, first Dungeon** (recommended): Covers the new-player path.
 - [ ] **Money making first**: Most searched, but changes with every update.
 - [ ] Other: ______
 
 Why: Matches the quest chain Lucas writes first.
 
-**Decision:** ______
+**Decision (2026-12-19):** **Fairy souls, first days, skills and collections, Garden unlock, first Dungeon**.
 
 ## Beta and community
 
@@ -211,11 +209,11 @@ Why: Matches the quest chain Lucas writes first.
 
 - [ ] **In-game checks, settings screen, backend sign-in** (recommended): #60, #103, #116, #99. First impression is polished.
 - [ ] **Ship now, fix with testers**: Faster feedback, rougher start.
-- [ ] Other: ______
+- [x] Other (see decision)
 
 Why: Testers judge the settings screen first.
 
-**Decision:** ______
+**Decision (2026-12-19):** Other: Marc and Lucas will say when it is ready for a closed beta.
 
 ### 4.2 Player Discord
 
@@ -223,14 +221,14 @@ Why: Testers judge the settings screen first.
 
 **Where do players and testers gather?** Our dev server is private and full of tooling channels.
 
-- [ ] **New public server at beta** (recommended): Clean, ours, separate from dev.
+- [x] **New public server at beta** (recommended): Clean, ours, separate from dev.
 - [ ] **Lucas's existing server**: Audience already there; mixed with his channel.
 - [ ] **Our dev server**: No setup; messy.
 - [ ] Other: ______
 
 Why: Keeps the dev server private.
 
-**Decision:** ______
+**Decision (2026-12-19):** **New public server at beta**.
 
 ### 4.3 Who handles reports
 
@@ -240,11 +238,11 @@ Why: Keeps the dev server private.
 
 - [ ] **Lucas community, Marc privacy and legal** (recommended): Plays to each owner's area.
 - [ ] **Marc everything**: One inbox, more load.
-- [ ] Other: ______
+- [x] Other (see decision)
 
 Why: Matches one owner per area.
 
-**Decision:** ______
+**Decision (2026-12-19):** Other: no general reports or moderation. Only what players do inside our client (party finder notes, names, voice) needs a report path. Abuse in Hypixel party chat, Discord or voice is handled with those platforms' own block tools.
 
 ### 4.4 Crash reports
 
@@ -252,14 +250,14 @@ Why: Matches one owner per area.
 
 **Do we collect crash or usage data?** Nothing is collected now.
 
-- [ ] **Opt-in crash reports only** (recommended): Fix real crashes; no tracking.
+- [x] **Opt-in crash reports only** (recommended): Fix real crashes; no tracking.
 - [ ] **Nothing**: Purest; blind to crashes.
 - [ ] **Anonymous usage stats, opt-out**: Most insight; looks like tracking.
 - [ ] Other: ______
 
 Why: Trust first.
 
-**Decision:** ______
+**Decision (2026-12-19):** **Opt-in crash reports only**.
 
 ## Cosmetics
 
@@ -269,11 +267,11 @@ Why: Trust first.
 
 **Where does the first small set come from?** Deferred at the first call (2.6). Cosmetic art is all rights reserved.
 
-- [ ] **Make a starter set ourselves, commission later** (recommended): No cost now; grow with income.
+- [x] **Make a starter set ourselves, commission later** (recommended): No cost now; grow with income.
 - [ ] **Commission now**: Polished from day one.
 - [ ] **Community creators**: Grows the scene; needs review.
 - [ ] Other: ______
 
 Why: Income first, then art budget.
 
-**Decision:** ______
+**Decision (2026-12-19):** **Make a starter set ourselves, commission later**.

@@ -107,7 +107,9 @@ never goes down** (no rollback), schema version check, safe file names only.
   still never downloads or runs code (architecture §9).
 - A module is `access: signed-in` (free client modules: progression, party finder, leaderboards)
   or `access: supporter` (Ultimate+: ghost-guide route library, cloud sync, premium track, extra
-  cosmetic slots; working default from decisions.md until Marc and Lucas decide, meeting-topics-2).
+  cosmetic slots; working default from 2026-12-14). *Meeting topics 2 (2026-12-19) changed this: the
+  client itself is a one-time purchase bound to one Minecraft account, Ultimate+ carries a battle
+  pass; the access levels need a third, "owner" tier (see decisions.md, issue #700).*
   The backend checks the entitlement again on every download. Each module is installed **only as a matching set**: each
   `requires` range (usually on `skyblockultimate`) must hold against the versions in the same
   manifest, or the module is left out with a reason. In game, the kernel refuses an add-on with a

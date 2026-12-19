@@ -2,6 +2,40 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-19**: **Meeting topics 2 answered** (Marc, for Marc and Lucas; all 18 items in
+  [meeting-topics-2.md](meeting-topics-2.md), issue #130). They replace the working defaults of
+  2026-12-14 below.
+  - **Progression.** Veterans get credit by menu sync, credit by implication and redoing cheap
+    quests (#93); revisit before launch so switchers do not feel behind long-time users, without
+    giving progress away. **Achievements give no XP**, only titles and badges. Quests credited by
+    implication count toward cosmetics. Quests on shared co-op stats complete from the co-op total
+    and say so in their text. Leaderboards rank each player's best profile (#52). No reward-track
+    seasons at launch (#53).
+  - **Paying for the client** (replaces the module split of 2026-12-14). A **one-time purchase,
+    about $10**, gives access to the client and the full mod pack, with a baseline set of cosmetics
+    included. **Individual cosmetics are sold separately** on top. **Ultimate+** (name kept) is a
+    subscription of about $3 to $5 a month with our version of a battle pass and maybe more QoL
+    features; its price is set once its contents are. The free mod stays free and complete, and
+    nothing paid gives a SkyBlock advantage or sells a cape (unchanged).
+  - **Purchase bound to one Minecraft account.** The buyer enters their Minecraft account at
+    checkout; the launcher works only when signed in with it (checked by account UUID, since names
+    change). Typos and transfers go through a support ticket linked from the website's help
+    section, not advertised elsewhere.
+  - **Supporter badge** shown by default; supporters can hide theirs (#83).
+  - **Ghost guide and guides.** Mascot: a small floating spirit (#79). First route: Hub fairy souls
+    (#69). First five guides: fairy souls, first days, skills and collections, Garden unlock, first
+    Dungeon (#54).
+  - **Beta and community.** Marc and Lucas say when the closed beta is ready (no fixed checklist).
+    A new public Discord server opens at beta. No general moderation: only what players do inside
+    our client (party finder notes, names, voice) needs a report path; abuse in Hypixel chat,
+    Discord or voice is handled with those platforms' block tools. Crash reports are opt-in only;
+    no usage stats.
+  - **Cosmetics.** We make a starter set ourselves and commission art later, once there is income.
+  - **Risk noted.** Selling access to the client is the clearest case of the EULA's "don't make
+    money from mods" ([monetization.md](monetization.md) 1.1), stronger than selling cosmetics.
+    It falls under Marc's accepted takedown risk ([client.md](client.md) section 8); the free mod
+    is not exposed to it.
+
 - **2026-12-19**: **Health and mana are pixel bars with icons.** Marc sent a screenshot as the
   example to use; it replaces the thin gauge of round 7. Our own art, same place and data
   (design-language.md 9.10).
@@ -27,7 +61,7 @@ Newest first. One entry per decision: date, what was decided, why.
   `Part of #n` or `No issue: why`, and assigns the linked issue to the PR's author with `doing` if
   nobody holds it. PR template and an AGENTS.md pre-flight list carry the same steps.
 
-- **2026-12-14**: **Working defaults while Marc is away** (provisional; Marc asked the assistants to
+- **2026-12-14**: **Working defaults while Marc is away** (*Meeting topics 2 part replaced by the 2026-12-19 entry above*; provisional; Marc asked the assistants to
   use their best judgment). Until Marc and Lucas answer [meeting-topics-2.md](meeting-topics-2.md)
   and Marc answers [decisions-for-marc.md](decisions-for-marc.md), work follows the recommended
   option of each item. The ones that unblock work now: veterans get credit by menu sync, credit by

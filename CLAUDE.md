@@ -159,8 +159,9 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   Schema for the data repo), and which milestones the mod can prove (for decision 2.3). The quest line is Lucas's.
 - **Marc and Lucas decisions (2026-12-14): [docs/meeting-agenda.md](docs/meeting-agenda.md)**, 32 items with their answers,
   summarised in decisions.md. Progression is per profile with flat XP; follow-ups are issues #77 to #83.
-  **Still open:** [docs/meeting-topics-2.md](docs/meeting-topics-2.md) (Marc and Lucas; each item has a
-  recommended option, so work may proceed on it until they answer). [Decisions for Marc](docs/decisions-for-marc.md)
+  [Meeting topics 2](docs/meeting-topics-2.md) was answered on 2026-12-19 (decisions.md): the client is
+  a one-time purchase (about $10) bound to one Minecraft account, cosmetics sold on top, Ultimate+ a
+  battle-pass subscription; achievements give no XP. [Decisions for Marc](docs/decisions-for-marc.md)
   was answered on 2026-12-15 (decisions.md); its three look-and-feel calls moved to
   [docs/decisions-for-marc-2.md](docs/decisions-for-marc-2.md), current defaults meanwhile. Steps that
   need Marc's own accounts, money or keys: [docs/guides/marc-steps.md](docs/guides/marc-steps.md).
