@@ -17,11 +17,10 @@
   // y = yes, p = partly, n = no
   const rows = [
     ['Free, open-source mod', ['y', 'Yes'], ['y', 'Yes'], ['n', 'No']],
-    ['Any value as your own widget or alert', ['y', 'Yes'], ['p', 'Fixed widgets'], ['n', 'Not for SkyBlock']],
-    ['Text fixes without an update', ['y', 'Signed live data'], ['p', 'Some'], ['n', 'No']],
-    ['One look across every screen', ['y', 'Three looks'], ['p', 'Per feature'], ['p', 'Client menus only']],
+    ['Restyle every screen', ['y', 'Font, colours, panels, layout'], ['p', 'Per feature'], ['p', 'Client menus only']],
+    ['Your own widgets and alerts', ['y', 'From any value'], ['p', 'Fixed widgets'], ['n', 'Not for SkyBlock']],
+    ['Fixes without an update', ['y', 'Signed live data'], ['p', 'Some'], ['n', 'No']],
     ['Launcher ads', ['y', 'None'], ['n', 'No launcher'], ['n', 'Yes']],
-    ['Years on the live server', ['n', 'Not yet, beta soon'], ['y', 'Yes'], ['y', 'Yes']],
   ];
   document.getElementById('rows').innerHTML = rows.map(([q, ...c]) =>
     `<tr><td>${q}</td>${c.map(([k, t], i) => `<td${i ? '' : ' class="us"'}><span class="${k}">${t}</span></td>`).join('')}</tr>`).join('');
@@ -31,8 +30,9 @@
     ['Do I need the client?', 'No. The mod is free and works in any Fabric launcher. The client adds our launcher, progression and social features.'],
     ['What do I get for $10?', 'The client on one Minecraft account, the full mod pack and starter cosmetics. Prices are set at launch.'],
     ['Does it work with my other mods?', 'Yes, including Sodium. Running another SkyBlock mod too? Turn off what overlaps.'],
+    ['How much can I change?', 'Nearly everything: font, colours, menus, scoreboard, chat, bars and where every widget sits. Start from a preset and change what you like.'],
     ['Is it open source?', 'The mod and the launcher are, under LGPL-3.0-or-later.'],
-    ['When is the beta?', 'Soon. Watch the repository on GitHub.'],
+    ['When is the beta?', 'Soon. Downloads open here when it starts.'],
   ];
   document.getElementById('faqs').innerHTML = faqs.map(([q, a]) => `<details class="sf"><summary>${q}</summary><p>${a}</p></details>`).join('');
 
@@ -62,6 +62,58 @@
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
+
+  // Make it yours: the sketch screen follows the chosen options; a cursor tours them until someone clicks.
+  const screen = document.getElementById('screen');
+  const box = document.getElementById('controls');
+  const parts = [
+    ['font', 'Font', [['oxanium', 'Oxanium'], ['grotesk', 'Grotesk'], ['chakra', 'Chakra'], ['tektur', 'Tektur'], ['zilla', 'Slab']]],
+    ['accent', 'Colour', [['indigo', 'Indigo'], ['blue', 'Blue'], ['violet', 'Violet'], ['teal', 'Teal']]],
+    ['panel', 'Panels', [['blocky', 'Blocky'], ['glass', 'Glass'], ['flat', 'Flat']]],
+    ['board', 'Scoreboard', [['full', 'Full'], ['compact', 'Compact'], ['minimal', 'Minimal']]],
+    ['bars', 'Health and mana', [['bold', 'Bold'], ['slim', 'Slim'], ['numbers', 'Numbers']]],
+    ['layout', 'Layout', [['classic', 'Classic'], ['centred', 'Centred'], ['corner', 'Corners']]],
+  ];
+  box.innerHTML = parts.map(([k, h, os]) => `<div class="row" data-part="${k}"><h4>${h}</h4><div class="opts">${
+    os.map(([v, l]) => `<button class="bt${screen.dataset[k] === v ? ' on' : ''}" data-v="${v}" aria-pressed="${screen.dataset[k] === v}">${l}</button>`).join('')}</div></div>`).join('');
+  const pick = (k, v) => {
+    screen.dataset[k] = v;
+    box.querySelectorAll(`[data-part="${k}"] .bt`).forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  };
+  const cursor = document.getElementById('cursor');
+  const builder = document.getElementById('builder');
+  let touring = !still, step = 0, timer = 0, visible = false;
+  const stopTour = () => { touring = false; clearTimeout(timer); cursor.classList.remove('show'); box.classList.remove('touring'); };
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.bt'); if (!b) return;
+    stopTour(); pick(b.closest('.row').dataset.part, b.dataset.v);
+  });
+  const tour = [
+    ['font', 'chakra'], ['accent', 'blue'], ['panel', 'glass'], ['layout', 'centred'], ['board', 'compact'], ['bars', 'slim'],
+    ['font', 'zilla'], ['accent', 'violet'], ['panel', 'flat'], ['layout', 'corner'], ['board', 'minimal'], ['bars', 'numbers'],
+    ['font', 'tektur'], ['accent', 'teal'], ['panel', 'blocky'], ['layout', 'classic'], ['board', 'full'], ['bars', 'bold'],
+    ['font', 'oxanium'], ['accent', 'indigo'],
+  ];
+  const go = () => {
+    if (!touring || !visible) return;
+    const [k, v] = tour[step++ % tour.length];
+    const row = box.querySelector(`[data-part="${k}"]`), b = row.querySelector(`[data-v="${v}"]`);
+    box.classList.add('touring'); box.querySelectorAll('.row').forEach(r => r.classList.toggle('now', r === row));
+    const r = b.getBoundingClientRect(), o = builder.getBoundingClientRect();
+    cursor.style.transform = `translate(${r.left - o.left + r.width * .62}px,${r.top - o.top + r.height * .55}px)`;
+    cursor.classList.add('show');
+    timer = setTimeout(() => {
+      if (!touring) return;
+      cursor.classList.add('click'); b.classList.add('press');
+      setTimeout(() => { cursor.classList.remove('click'); b.classList.remove('press'); }, 140);
+      pick(k, v);
+      timer = setTimeout(go, 1150);
+    }, 750);
+  };
+  new IntersectionObserver(([e]) => {
+    const was = visible; visible = e.isIntersecting;
+    if (visible && !was && touring) { clearTimeout(timer); timer = setTimeout(go, 500); }
+  }, { threshold: .35 }).observe(builder);
 
   const seen = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }

@@ -1,25 +1,45 @@
 # Website
 
-The public site for skyblockultimate.com: one landing page (`index.html`) plus `privacy.html`
-and `terms.html`. Plain HTML, CSS and a small script; no build step and nothing loaded from
-other hosts (Space Grotesk is self-hosted under the OFL, `fonts/OFL.txt`).
+The public site for skyblockultimate.com: the landing page (`index.html`), the Downloads page
+(`download.html`), `privacy.html` and `terms.html`. Plain HTML, CSS and a small script; no build
+step and nothing loaded from other hosts.
 
 - Look (redesign, 2026-12-19): the mod's blocky Overhaul from round 8 and 9 (square, outlined,
   bevelled surfaces, purple and grey, `docs/design/overhaul/mocks/r8-kit.css`), the Oxanium font
-  (self-hosted, OFL, `fonts/OFL.txt`), and the island logo (`img/mark.svg`, copied from
+  (self-hosted, OFL, `fonts/OFL-oxanium.txt`), and the island logo (`img/mark.svg`, copied from
   `docs/design/overhaul/logo/`). Rule 12 in CLAUDE.md: few words.
+- Theme (Marc, 2026-12-19): how customizable everything is, not presets. "Make it yours" is a
+  live sketch of the style builder (docs/style-builder.md): a mock game screen in HTML whose font,
+  colour, panels, scoreboard, bars and layout follow the chosen options; a cursor tours the options
+  until someone clicks (`main.js`, stops for reduced motion). Its extra fonts (Space Grotesk, Chakra
+  Petch, Tektur, Zilla Slab) are Latin subsets under the OFL (`fonts/OFL-*.txt`). A recording of the
+  tour (mp4 and GIF, for socials) can be re-made with Playwright `recordVideo` on the section.
+  Presets follow it as "Start from a preset" (the real pause menu wipe). Never write "three looks".
 - Pictures are real screens from our client game test (offline test world, no Hypixel server
   pack): `img/*.webp`. The Vanilla, Lite and Overhaul pause menus wipe into each other in the
-  Looks section. Never commit Hypixel pack art, Hypixel NPC skins (keep the dialogue portrait out)
+  preset section. Never commit Hypixel pack art, Hypixel NPC skins (keep the dialogue portrait out)
   or Minecraft and Hypixel logos. The Vanilla pause shot is from 2026-12-18 and its background
   does not match the other two; swap in a matched set (same scene, Vanilla, Lite, Overhaul) when
   the overhaul game test produces one.
 - Claims: only what is built or decided. Pricing follows decisions.md 2026-12-19 (client about $10
   once for one Minecraft account, Ultimate+ about $3 to $5 a month, cosmetics sold on their own);
-  it says "set at launch". The compare table keeps "years on the live server: not yet".
+  it says "set at launch". The compare table has only rows a player cares about (Marc dropped
+  "years on the live server" and "three looks").
 - Required notices (footer and terms): Mojang's "not an official Minecraft product" line and
   "not affiliated with Hypixel".
+- Downloads (`download.html`, in the top nav): launcher for Windows and the mod (Modrinth,
+  GitHub). Buttons are disabled with "At beta" until there is a public file.
 - Placeholders until the beta: downloads and checkout. `privacy.html` and `terms.html` are drafts.
+
+## Before going live (check every item)
+
+1. **Remind Marc to replace the screenshots** (his ask, 2026-12-19: the current ones are messy,
+   "Put anything anywhere" has too much going on). Swap `img/*.webp` for clean, matched shots.
+2. Downloads: give `#get-launcher`, `#get-modrinth` and `#get-github` in `download.html` real
+   `href`s, drop `aria-disabled`, `role` and the "At beta" tags, and the chip.
+3. The style builder sketch matches the options the mod really ships (fonts, colours, parts).
+4. Prices and the pricing note match what is decided; privacy and terms are no longer drafts.
+5. Marc says go (he chose "Wait until I review").
 
 ## Preview
 
@@ -41,5 +61,5 @@ security headers and long caching for the font.
 
 First version 2026-12-17 (drawn pictures, Space Grotesk). Marc: too wordy; show real in-game
 examples and how a screen moves from vanilla to Lite to Overhaul. Redesigned 2026-12-19 once the
-look was settled. Still to do: a matched Vanilla, Lite and Overhaul set for more screens (chat,
-tooltip, HUD) and short motion clips, then deploy on Marc's go.
+look was settled. Second round the same day: themed around customization, Downloads page,
+leaner comparison. Still to do: the checklist above, then deploy on Marc's go.
