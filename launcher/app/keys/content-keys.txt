@@ -2,5 +2,5 @@
 # One per line; several may be listed so a key can be rotated. Generate with
 #   node tools/launcher/keygen.mjs   (or: cargo run -p sbu-launcher-core --example manifest_tool -- keygen <out>)
 # and keep the private half out of every repository (docs/launcher.md §5).
-# Empty until the first content release: the launcher then only installs from a local
-# development manifest (SBU_DEV_MANIFEST, debug builds).
+# Key 1, made by Marc on 2026-12-19 (private half: secret SBU_CONTENT_SIGNING_KEY + written backups).
+iq6/CkkaV/4UE9/w5ZstnXWaRqOMMkscqdciPniDBWU=
