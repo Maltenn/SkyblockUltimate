@@ -125,6 +125,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             motionOnly(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.cards")) {
+            cardsOnly(context, mod);
+            return;
+        }
         titleScreen(context, mod);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60); // let the world load and the HUD settle
@@ -506,6 +510,131 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private static void glassShots(ClientGameTestContext context, String scene) {
         context.waitTicks(20);
         context.takeScreenshot("sbu-r8-scoreboard-glass-" + scene);
+    }
+
+    /** {@code -PsbuCards}: the sheets of every card, then the HUD editor in Overhaul, Lite and Classic. */
+    private void cardsOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            var cards = CardSheet.collect(context, mod);
+            report.add("cards: " + cards.size());
+            check("the sheet shows every area's cards", cards.size() > 100);
+            guiScale(context, 2);
+            clearToasts(context);
+            CardSheet.shoot(context, mod, cards, 2, "sbu-cards-hud");
+            CardSheet.shoot(context, mod, cards, 0, "sbu-cards-all-rows");
+            guiScale(context, 3);
+            for (String look : Looks.LEVELS) {
+                context.computeOnClient(client -> {
+                    Looks.choose(mod.kernel().settings(), look);
+                    return null;
+                });
+                editorScene(context, world, mod, look);
+            }
+            context.computeOnClient(client -> {
+                Looks.choose(mod.kernel().settings(), "overhaul");
+                return null;
+            });
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** The cards a Garden player keeps on: a HUD someone could really have, not every card at once. */
+    private static final List<Id> SCENE = List.of(Id.of("everyday.event_timers"),
+            Id.of("everyday.coin_tracker"), Id.of("everyday.skill_tracker"), Id.of("garden.hud"),
+            Id.of("everyday.pet"), Id.of("garden.vacuum"), Id.of("items.cookie_bits"));
+
+    private static void garden(TestSingleplayerContext world) {
+        sidebar(world, SIDEBAR_GARDEN);
+        world.getServer().runCommand("time set noon");
+        world.getServer().runCommand("weather clear");
+    }
+
+    /** The editor as a player meets it: idle, hover, selected, dragging, dropped, drawer. */
+    private void editorScene(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
+                             String look) {
+        garden(world);
+        context.runOnClient(client -> {
+            mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "gametest", "SKYBLOCK", null, "garden", "Garden"));
+            mod.kernel().settings().set(HudEditorScreen.HINT_SEEN, true);
+            mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false);
+            client.gui.hud.getChat().clearMessages(false);
+        });
+        context.waitTicks(5);
+        context.runOnClient(client -> {
+            resetLayout(mod);
+            var hud = mod.hud().runtime();
+            for (Id id : hud.widgets()) {
+                if (!SCENE.contains(id)) {
+                    mod.hud().layout().put(null, id, hud.defaultLayout(id).withHidden(true));
+                }
+            }
+            hud.preview(java.util.Set.copyOf(SCENE));
+            hud.wake();
+        });
+        context.waitTicks(5);
+        context.setScreen(() -> new HudEditorScreen(mod.hud()));
+        context.getInput().setCursorPos(960, 620);
+        context.waitTicks(15);
+        clearToasts(context);
+        String name = "sbu-cards-editor-" + look;
+        report.add(look + " editor cards: " + context.computeOnClient(client -> {
+            var e = editorScreen(client).editor();
+            StringBuilder sb = new StringBuilder();
+            e.rects().forEach((id, r) -> sb.append(e.onCanvas(id) ? id + "=" + r + " " : ""));
+            return sb.toString();
+        }));
+        check(look + ": no two cards of the default layout overlap", context.computeOnClient(client ->
+                editorScreen(client).editor().overlaps().isEmpty()));
+        check(look + ": the strip covers no card", context.computeOnClient(client -> {
+            var e = editorScreen(client).editor();
+            float k = e.space().factor();
+            Rect bar = editorScreen(client).chrome().bar();
+            return e.rects().entrySet().stream().filter(en -> e.onCanvas(en.getKey())).noneMatch(en -> bar.intersects(
+                    new Rect(en.getValue().x() * k, en.getValue().y() * k, en.getValue().width() * k,
+                            en.getValue().height() * k)));
+        }));
+        context.takeScreenshot(name + "-1-idle");
+        double[] card = editorPoint(context, SKILL, 0.6f, 0.5f);
+        context.getInput().setCursorPos(card[0] - 4, card[1]);
+        context.waitTicks(2);
+        context.getInput().setCursorPos(card[0], card[1]);
+        context.waitTicks(5);
+        context.takeScreenshot(name + "-2-hover");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(8);
+        context.takeScreenshot(name + "-3-selected");
+        double[] lock = chromeButton(context,
+                io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.LOCK);
+        if (lock != null) {
+            context.getInput().setCursorPos(lock[0], lock[1]);
+            context.waitTicks(4);
+            context.takeScreenshot(name + "-4-selected-lock");
+        }
+        // Dragged to where its left edge lines up with another card, held there.
+        context.getInput().setCursorPos(card[0], card[1]);
+        context.waitTicks(1);
+        context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        for (int step = 1; step <= 8; step++) {
+            context.getInput().setCursorPos(card[0] + 620.0 * step / 8, card[1] + 250.0 * step / 8);
+            context.waitTicks(1);
+        }
+        double[] centre = editorPoint(context, SKILL, 0.5f, 0.5f);
+        context.getInput().setCursorPos(card[0] + 620 + 960 - centre[0] + 4, card[1] + 250);
+        context.waitTicks(8);
+        context.takeScreenshot(name + "-5-drag");
+        context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(12);
+        context.takeScreenshot(name + "-6-dropped");
+        context.getInput().pressKey(InputConstants.KEY_TAB);
+        context.waitTicks(12);
+        context.takeScreenshot(name + "-7-drawer");
+        context.setScreen(() -> null);
+        context.waitTicks(3);
     }
 
     private static void guiScale(ClientGameTestContext context, int scale) {

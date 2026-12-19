@@ -97,7 +97,7 @@ class AreaBossesTest {
         assertEquals(120L, values.get(AreaBosses.LATEST).orElseThrow());
         assertEquals(90L, values.get(AreaBosses.EARLIEST).orElseThrow());
         tab("Broodmother: Awakening");
-        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "0:30–1:00", Tone.NEUTRAL)),
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "in 0:30–1:00", Tone.NEUTRAL)),
                 AreaBosses.content(values));
         tab("Broodmother: Imminent");
         assertEquals(List.of(Map.of("boss", "Broodmother", "seconds", 30L)), soon);
@@ -134,7 +134,7 @@ class AreaBossesTest {
         settings.set(AreaBosses.SOUND, false);
         tab("Broodmother: Awakening");
         advance(15);
-        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "0:15–0:45", Tone.WARNING)), AreaBosses.content(values));
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "in 0:15–0:45", Tone.WARNING)), AreaBosses.content(values));
         tab("Broodmother: Imminent");
         assertEquals(List.of("chat [SBU] Broodmother spawns within 0:45"), game.alerts());
         assertEquals(1, soon.size());
@@ -211,7 +211,7 @@ class AreaBossesTest {
         chat("Alex placed an Arachne's Calling! (4/4) Something is awakening!");
         assertEquals(20, values.get(AreaBosses.ARACHNE_SECONDS).orElseThrow());
         advance(8);
-        assertEquals(Ui.card("Bosses", Ui.row("Arachne", "~0:12", Tone.WARNING)), AreaBosses.content(values));
+        assertEquals(Ui.card("Bosses", Ui.row("Arachne", "in ~0:12", Tone.WARNING)), AreaBosses.content(values));
         assertEquals("Arachne", values.get(AreaBosses.NEXT).orElseThrow());
         chat("[BOSS] Arachne: Welcome!");
         chat("[BOSS] Arachne: Another line");
@@ -260,7 +260,7 @@ class AreaBossesTest {
         settings.set(Setting.toggle("combat.broodmother.enabled", true), false);
         game.kernel().features().refresh();
         tab("Broodmother: Soon");
-        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "1:00–1:30", Tone.NEUTRAL)), AreaBosses.content(values));
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "in 1:00–1:30", Tone.NEUTRAL)), AreaBosses.content(values));
         try (var latest = values.publish(Broodmother.LATEST);
                 var earliest = values.publish(Broodmother.EARLIEST);
                 var precise = values.publish(Broodmother.PRECISE);
@@ -268,10 +268,10 @@ class AreaBossesTest {
                 var max = values.publish(Broodmother.MAX_HP)) {
             latest.set(42L);
             earliest.set(32L);
-            assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "0:32–0:42", Tone.NEUTRAL)), AreaBosses.content(values));
+            assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "in 0:32–0:42", Tone.NEUTRAL)), AreaBosses.content(values));
             precise.set(true);
             earliest.set(40L);
-            assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "0:42", Tone.NEUTRAL)), AreaBosses.content(values));
+            assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "in 0:42", Tone.NEUTRAL)), AreaBosses.content(values));
             tab("Broodmother: Imminent");
             assertEquals(1, soon.size());
             assertTrue(game.alerts().isEmpty());

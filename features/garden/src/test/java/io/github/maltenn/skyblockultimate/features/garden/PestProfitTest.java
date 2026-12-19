@@ -250,11 +250,11 @@ class PestProfitTest {
         assertEquals(Element.EMPTY, content(values));
         for (String pest : List.of("Locust", "Slug", "Mite", "Fly")) chat(LOOT.replace("Locust", pest));
         String card = content(values).toString();
-        for (String text : List.of("Fly", "Locust", "Mite", "Total", "/h", "Kill")) assertTrue(card.contains(text));
+        for (String text : List.of("Fly", "Locust", "Mite", "Session profit", "Profit/h", "Profit per kill")) assertTrue(card.contains(text));
         assertFalse(card.contains("Slug"));
-        assertFalse(card.contains("Sprays"));
+        assertFalse(card.contains("Spray cost"));
         chat(SPRAY);
-        assertTrue(content(values).toString().contains("Sprays"));
+        assertTrue(content(values).toString().contains("Spray cost"));
         assertFalse(content(values).toString().contains("Mite"));
     }
 }

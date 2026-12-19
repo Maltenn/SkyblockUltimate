@@ -145,10 +145,10 @@ public final class MiningHud implements Feature {
             long seconds = elapsed.get();
             var avg = values.get(ScrapTracker.AVG_FIRST);
             Tone tone = count > 0 ? Tone.SUCCESS : seconds > avg.orElse(Long.MAX_VALUE) ? Tone.WARNING : Tone.NEUTRAL;
-            String text = (count > 0 ? count : "none") + " · "
+            String text = (count > 0 ? count + " found · first after " : "None yet · ")
                     + MiningTab.duration(values.get(ScrapTracker.FIRST_SECONDS).orElse(seconds));
             rows.add(Ui.row("Scrap", text + (values.get(ScrapTracker.MAYHEM).orElse(false) ? " · Mayhem" : ""), tone));
-            values.get(ScrapTracker.BEST_FIRST).ifPresent(best -> rows.add(Ui.row("Best",
+            values.get(ScrapTracker.BEST_FIRST).ifPresent(best -> rows.add(Ui.row("Best first scrap",
                     MiningTab.duration(best) + avg.map(s -> " · avg " + MiningTab.duration(s)).orElse(""))));
         } else {
             values.get(ScrapTracker.LAST_SHAFT).ifPresent(last -> rows.add(Ui.row("Last shaft", last)));
@@ -158,12 +158,12 @@ public final class MiningHud implements Feature {
         var total = values.get(ScrapTracker.PER_HOUR_TOTAL);
         if (rate.isPresent() || total.isPresent()) {
             rows.add(Ui.row("Scrap/h", rate.map(r -> String.format(java.util.Locale.US, "%.1f", r)).orElse("—")
-                    + total.map(r -> String.format(java.util.Locale.US, " · %.1f total", r)).orElse("")));
+                    + total.map(r -> String.format(java.util.Locale.US, " · %.1f all time", r)).orElse("")));
         }
         values.get(ScrapTracker.SHAFT_SHARE).ifPresent(p -> rows.add(Ui.row("Shafts with scrap", Math.round(p) + "%")));
         if (values.get(ScrapTracker.SPLIT_MAYHEM).orElse(true)) {
-            values.get(ScrapTracker.BUFFED_AVG_FIRST).ifPresent(buffed -> rows.add(Ui.row("Mayhem avg",
-                    buffed + "s" + values.get(ScrapTracker.PLAIN_AVG_FIRST)
+            values.get(ScrapTracker.BUFFED_AVG_FIRST).ifPresent(buffed -> rows.add(Ui.row("First scrap, Mayhem",
+                    "avg " + buffed + "s" + values.get(ScrapTracker.PLAIN_AVG_FIRST)
                             .map(s -> " · " + s + "s plain").orElse(""))));
         }
     }
@@ -174,21 +174,21 @@ public final class MiningHud implements Feature {
             boolean away = !values.get(Goblins.RAID_IN_ZONE).orElse(true);
             String time = values.get(Goblins.RAID_LEFT_SECONDS).map(s -> " · " + Goblins.duration(s) + " left")
                     .orElseGet(() -> values.get(MiningEvents.ELAPSED).map(s -> " · " + s / 60 + "m in").orElse(""));
-            rows.add(Ui.row("Raid", zone + (away ? " · go there" : time), away ? Tone.WARNING : Tone.INFO));
+            rows.add(Ui.row("Goblin Raid", zone + (away ? " · go there" : time), away ? Tone.WARNING : Tone.INFO));
             values.get(Goblins.RAID_KILLS).ifPresent(kills -> {
                 long need = values.get(Goblins.RAID_GOAL_LEFT).orElse(-1L);
                 String rate = values.get(Goblins.RAID_KILLS_PER_MINUTE).map(n -> " · " + Math.round(n) + "/min").orElse("");
                 String bonus = need < 0 ? "" : need == 0 ? " · bonus ✓" : " · " + need + " to bonus";
-                rows.add(Ui.row("Kills", kills + rate + bonus,
+                rows.add(Ui.row("Raid kills", kills + rate + bonus,
                         need < 0 ? Tone.INFO : need == 0 ? Tone.SUCCESS : Tone.WARNING));
             });
-            values.get(Goblins.RAID_REMAINING).ifPresent(n -> rows.add(Ui.row("Left",
-                    String.format(java.util.Locale.US, "%,d goblin%s", n, n == 1 ? "" : "s"), Tone.INFO)));
+            values.get(Goblins.RAID_REMAINING).ifPresent(n -> rows.add(Ui.row("Goblins left",
+                    String.format(java.util.Locale.US, "%,d", n), Tone.INFO)));
             values.get(Goblins.RAID_PROGRESS).ifPresent(p -> rows.add(Ui.meter(p.floatValue(), Tone.INFO)));
         }
         if (values.get(Goblins.GOBLIN_OWN_SHOW).orElse(false)) {
             values.get(Goblins.GOBLIN_OWN).ifPresent(name -> rows.add(Ui.row(name,
-                    values.get(Goblins.GOBLIN_OWN_SECONDS).orElse(0L) + "s"
+                    values.get(Goblins.GOBLIN_OWN_SECONDS).orElse(0L) + "s left"
                             + values.get(Goblins.GOBLIN_OWN_DISTANCE).map(d -> " · " + d + " m").orElse(""), Tone.ACCENT)));
         }
     }
@@ -203,11 +203,11 @@ public final class MiningHud implements Feature {
             if ("solved".equals(state)) {
                 double radius = values.get(MetalDetector.ERROR).orElse(0.0);
                 rows.add(Ui.row("Treasure", Math.round(values.get(MetalDetector.DISTANCE).orElse(0.0))
-                        + " m" + (radius > 0 ? "  ±" + Math.round(radius) : ""), Tone.SUCCESS));
+                        + " m" + (radius > 0 ? " · ±" + Math.round(radius) + " m" : ""), Tone.SUCCESS));
             } else if ("narrowing".equals(state)) {
                 long reads = values.get(MetalDetector.READINGS).orElse(0L);
-                rows.add(Ui.row("Treasure", values.get(MetalDetector.SPOTS).orElse(0L) + " spots · "
-                        + reads + (reads == 1 ? " read" : " reads")));
+                rows.add(Ui.row("Treasure", values.get(MetalDetector.SPOTS).orElse(0L) + " possible spots · "
+                        + reads + (reads == 1 ? " reading" : " readings")));
             } else {
                 rows.add(Ui.row("Treasure", hint.orElse("Stand still"),
                         "unavailable".equals(state) ? Tone.WARNING : Tone.INFO));
@@ -217,8 +217,8 @@ public final class MiningHud implements Feature {
         });
         values.get(WishingCompass.STATE).filter(s -> !"idle".equals(s)).ifPresent(state -> {
             if ("solved".equals(state)) {
-                rows.add(Ui.row("Compass", values.get(WishingCompass.TARGET).orElse("") + "  "
-                        + values.get(WishingCompass.DISTANCE).orElse(0L) + "m ±"
+                rows.add(Ui.row("Compass", values.get(WishingCompass.TARGET).orElse("") + " · "
+                        + values.get(WishingCompass.DISTANCE).orElse(0L) + " m ±"
                         + Math.round(values.get(WishingCompass.ERROR).orElse(0.0)), Tone.SUCCESS));
             } else {
                 rows.add(Ui.row("Compass", values.get(WishingCompass.HINT).orElse("Tracing…"), Tone.WARNING));
@@ -228,26 +228,26 @@ public final class MiningHud implements Feature {
         if (values.get(TreasureChests.SHOW).orElse(false) && open > 0) {
             long next = values.get(TreasureChests.NEXT).orElse(0L);
             Tone tone = values.get(TreasureChests.ENDING).orElse(false) ? Tone.WARNING : Tone.INFO;
-            rows.add(Ui.row("Chests", open + " · " + next + "s", tone));
+            rows.add(Ui.row("Treasure chests", open + " open · next ends in " + next + "s", tone));
         }
         values.get(Scatha.WORM_COOLDOWN).ifPresent(seconds -> {
-            rows.add(seconds == 0 ? Ui.row("Worm", "Ready", Tone.SUCCESS)
-                    : Ui.row("Worm", MiningTab.duration(seconds), Tone.WARNING));
+            rows.add(seconds == 0 ? Ui.row("Next worm", "Ready", Tone.SUCCESS)
+                    : Ui.row("Next worm in", MiningTab.duration(seconds), Tone.WARNING));
             long worms = values.get(Scatha.WORMS_SESSION).orElse(0L);
-            rows.add(Ui.row("Scatha", values.get(Scatha.SCATHAS_SESSION).orElse(0L)
-                    + " · " + worms + (worms == 1 ? " worm" : " worms"),
+            rows.add(Ui.row("This session", values.get(Scatha.SCATHAS_SESSION).orElse(0L)
+                    + " Scatha · " + worms + (worms == 1 ? " worm" : " worms"),
                     values.get(Scatha.WORM_LAST).filter("scatha"::equals).isPresent() ? Tone.ACCENT : Tone.INFO));
             values.get(Scatha.SCATHAS_SINCE_PET).filter(n -> n > 0).ifPresent(n ->
-                    rows.add(Ui.row("Since pet", n + (n == 1 ? " Scatha" : " Scathas"))));
+                    rows.add(Ui.row("Since last pet", n + (n == 1 ? " Scatha" : " Scathas"))));
         });
         if (values.get(CrystalNucleus.SHOW_HUD).orElse(true)) {
             values.get(CrystalNucleus.FOUND).ifPresent(found -> {
-                rows.add(Ui.row("Nucleus", found + "/5", found == 5 ? Tone.SUCCESS : Tone.INFO));
+                rows.add(Ui.row("Nucleus crystals", found + "/5", found == 5 ? Tone.SUCCESS : Tone.INFO));
                 rows.add(Ui.meter(found / 5f, Tone.INFO));
                 values.get(CrystalNucleus.MISSING).filter(s -> !s.isBlank()).ifPresent(names ->
-                        rows.add(Ui.row("Missing", names.replaceAll(", *", " · "), Tone.WARNING)));
+                        rows.add(Ui.row("Missing crystals", names.replaceAll(", *", " · "), Tone.WARNING)));
                 values.get(CrystalNucleus.NEXT).filter(s -> !s.isBlank()).ifPresent(target ->
-                        rows.add(Ui.row("Next", target + values.get(CrystalNucleus.NEXT_DISTANCE)
+                        rows.add(Ui.row("Next stop", target + values.get(CrystalNucleus.NEXT_DISTANCE)
                                 .map(m -> " · " + m + " m").orElse(""),
                                 target.equals("Nucleus") ? Tone.SUCCESS : Tone.INFO)));
                 if (values.get(HudWidget.EXPANDED).orElse(false)) {
@@ -265,16 +265,16 @@ public final class MiningHud implements Feature {
             });
         }
         values.get(Cold.LEVEL).filter(level -> level > 0).ifPresent(level -> {
-            String eta = values.get(Cold.LEFT).map(s -> "  ~" + MiningTab.duration(s) + " to freeze").orElse("");
+            String eta = values.get(Cold.LEFT).map(s -> " · freeze in ~" + MiningTab.duration(s)).orElse("");
             rows.add(Ui.row("Cold", level + "/100" + eta, Tone.WARNING));
             rows.add(Ui.meter(level / 100f, Tone.WARNING));
         });
-        values.get(Mineshafts.PORTAL).ifPresent(s -> rows.add(Ui.row("Portal", s + "s", Tone.WARNING)));
+        values.get(Mineshafts.PORTAL).ifPresent(s -> rows.add(Ui.row("Portal closes in", s + "s", Tone.WARNING)));
         values.get(Mineshafts.CAVE_IN).ifPresent(seconds -> {
             Tone tone = seconds == 0 ? Tone.NEUTRAL
                     : seconds <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.DANGER : Tone.WARNING;
-            rows.add(Ui.row("Entrance", seconds == 0 ? "Closed" : seconds + "s", tone));
-            values.get(Mineshafts.ELAPSED).ifPresent(s -> rows.add(Ui.row("In shaft", MiningTab.duration(s))));
+            rows.add(Ui.row("Entrance", seconds == 0 ? "Closed" : "closes in " + seconds + "s", tone));
+            values.get(Mineshafts.ELAPSED).ifPresent(s -> rows.add(Ui.row("Time in shaft", MiningTab.duration(s))));
         });
         if (values.get(ScrapTracker.SCRAP_SHOW).orElse(false)) scrapRows(values, rows);
         if (values.get(Mineshafts.SHOW).orElse(true)) {
@@ -284,7 +284,7 @@ public final class MiningHud implements Feature {
             } else values.get(Mineshafts.PITY).ifPresent(progress -> {
                 double percent = values.get(Mineshafts.PITY_PERCENT).orElse(0.0);
                 Tone tone = percent >= 90 ? Tone.SUCCESS : Tone.NEUTRAL;
-                rows.add(Ui.row("Pity", String.format(java.util.Locale.US, "%,d/%,d · %.0f%%",
+                rows.add(Ui.row("Shaft pity", String.format(java.util.Locale.US, "%,d/%,d · %.0f%%",
                         progress, values.get(Mineshafts.PITY_MAX).orElse(0L), percent), tone));
                 rows.add(Ui.meter((float) percent / 100, tone));
                 if (state.equals("stale")) {
@@ -296,15 +296,15 @@ public final class MiningHud implements Feature {
                             + (values.get(Mineshafts.PARTIAL).orElse(false) ? "?" : "");
                     String eta = values.get(Mineshafts.ETA).map(s -> " · ~"
                             + MiningTab.duration(s).replaceFirst(" 0s$", "")).orElse("");
-                    rows.add(Ui.row("Shaft", odds + eta
+                    rows.add(Ui.row("Shaft chance", odds + eta
                             + (values.get(Mineshafts.VISION).orElse(false) ? " · Tunnel Vision" : "")));
                 });
             });
             if (!state.equals("no_widget") && values.get(HudWidget.EXPANDED).orElse(false)) {
                 values.get(Mineshafts.BLOCKS).ifPresent(lines -> lines.lines().forEach(line -> rows.add(Ui.hint(line))));
-                values.get(Mineshafts.TOTAL).ifPresent(total -> rows.add(Ui.row("Shafts",
+                values.get(Mineshafts.TOTAL).ifPresent(total -> rows.add(Ui.row("Shafts found",
                         values.get(Mineshafts.SESSION).orElse(0L) + " today · " + total + " total")));
-                values.get(Mineshafts.AVERAGE).ifPresent(avg -> rows.add(Ui.row("Avg at spawn",
+                values.get(Mineshafts.AVERAGE).ifPresent(avg -> rows.add(Ui.row("Avg pity at spawn",
                         String.format(java.util.Locale.US, "%,d", avg))));
             }
         }
@@ -334,19 +334,19 @@ public final class MiningHud implements Feature {
                 rows.add(Ui.row("Sky Mall", "New day · /hotm", Tone.WARNING));
             } else if (state.equals("active")) {
                 values.get(SkyMall.LABEL).ifPresent(label -> rows.add(Ui.row("Sky Mall",
-                        label + " · " + SkyblockCalendar.countdown(Duration.ofSeconds(values.get(SkyMall.LEFT).orElse(0L))),
+                        label + " · " + SkyblockCalendar.countdown(Duration.ofSeconds(values.get(SkyMall.LEFT).orElse(0L))) + " left",
                         values.get(SkyMall.WANTED).orElse(false) ? Tone.SUCCESS : Tone.NEUTRAL)));
             }
         }
         values.get(PickaxeAbility.ABILITY).ifPresent(ability -> {
             rows.add(values.get(PickaxeAbility.LEFT).map(left -> left > 0
-                    ? Ui.row(ability, left + "s") : Ui.row(ability, "Ready", Tone.SUCCESS))
+                    ? Ui.row(ability, "in " + left + "s") : Ui.row(ability, "Ready", Tone.SUCCESS))
                     .orElseGet(() -> Ui.row(ability, "Selected")));
         });
         if (values.get(Fetchur.SHOW).orElse(false)) values.get(Fetchur.HAVE).ifPresent(have -> {
             long amount = values.get(Fetchur.AMOUNT).orElse(0L);
             String suffix = values.get(Fetchur.SOURCE).filter("asked"::equals).isPresent() ? "" : "?";
-            String text = amount + "× " + values.get(Fetchur.ITEM).orElse("") + suffix + " · " + have + "/" + amount;
+            String text = values.get(Fetchur.ITEM).orElse("") + suffix + " · have " + have + "/" + amount;
             rows.add(Ui.row("Fetchur", text, have >= amount ? Tone.SUCCESS : Tone.INFO));
         });
         if (values.get(MiningDailies.KING_SHOW).orElse(false)) {
@@ -356,7 +356,7 @@ public final class MiningHud implements Feature {
                             values.get(MiningDailies.KING_NEXT_MISSING_SECONDS).orElse(0L))).orElse("All met")
                     : values.get(MiningDailies.KING_TODAY).orElse("") + " · "
                             + MiningDailies.countdown(values.get(MiningDailies.KING_LEFT).orElse(0L)) + " left";
-            rows.add(Ui.row("King", text + " · " + values.get(MiningDailies.KINGS_MET).orElse(0L) + "/7",
+            rows.add(Ui.row("King", text + " · " + values.get(MiningDailies.KINGS_MET).orElse(0L) + "/7 met",
                     met ? Tone.INFO : Tone.WARNING));
         }
         if (values.get(MiningDailies.CULT_SHOW).orElse(false)) {
@@ -372,24 +372,24 @@ public final class MiningHud implements Feature {
             long carried = values.get(MiningDailies.GOURMAND_CARRIED).orElse(0L);
             String text = pool + " · you " + yours + (need > 0 ? " · " + need + " more" : "")
                     + (carried > 0 ? " · carrying " + carried : "");
-            rows.add(Ui.row("Don", text, need > 0 ? Tone.WARNING : Tone.SUCCESS));
+            rows.add(Ui.row("Don Expresso", text, need > 0 ? Tone.WARNING : Tone.SUCCESS));
         }
         goblinRows(values, rows);
-        values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Commissions",
-                Span.of(Long.toString(n), ThemeTokens.TEXT), Span.of("  " + values.get(Commissions.PER_HOUR).orElse(0L)
+        values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Commissions done",
+                Span.of(Long.toString(n), ThemeTokens.TEXT), Span.of(" · " + values.get(Commissions.PER_HOUR).orElse(0L)
                         + "/h", ThemeTokens.HUD_LABEL))));
         for (Powder.Type type : Powder.Type.values()) {
             values.get(type.amount()).ifPresent(amount -> {
                 long rate = values.get(type.perHour()).orElse(0L);
                 rows.add(rate > 0
-                        ? Ui.row(type.label(), Span.of(MiningTab.compact(amount), ThemeTokens.TEXT),
-                                Span.of("  +" + MiningTab.compact(rate) + "/h", ThemeTokens.HUD_LABEL))
-                        : Ui.row(type.label(), MiningTab.compact(amount)));
+                        ? Ui.row(type.label() + " Powder", Span.of(MiningTab.compact(amount), ThemeTokens.TEXT),
+                                Span.of(" · +" + MiningTab.compact(rate) + "/h", ThemeTokens.HUD_LABEL))
+                        : Ui.row(type.label() + " Powder", MiningTab.compact(amount)));
             });
         }
         values.get(MiningEvents.EVENT).filter(e -> !e.equals("Goblin Raid") || !values.get(Goblins.RAID_SHOW).orElse(false))
                 .ifPresent(e -> rows.add(Ui.row(e,
-                values.get(MiningEvents.ELAPSED).map(s -> s / 60 + "m").orElse("Now"))));
+                values.get(MiningEvents.ELAPSED).map(s -> "for " + s / 60 + "m").orElse("Now"))));
         if (rows.isEmpty()) {
             return Element.EMPTY;
         }

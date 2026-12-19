@@ -44,10 +44,10 @@ record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power 
     Element panel(boolean guide) {
         List<Element> rows = new ArrayList<>();
         if (guide) {
-            rows.add(Ui.row("Learned", learned + " / " + total));
-            rows.add(Ui.row("Missing", Long.toString(total - learned)));
+            rows.add(Ui.row("Learned powers", learned + " / " + total));
+            rows.add(Ui.row("Missing powers", Long.toString(total - learned)));
             if (prices && total > learned) {
-                rows.add(Ui.row("All missing", coins(sum)));
+                rows.add(Ui.row("Cost of all missing", coins(sum)));
                 if (cheapest != null) {
                     rows.add(Ui.hint(sum == null ? "Cheapest priced" : "Cheapest"));
                     rows.add(Ui.row(cheapest, coins(costs.get(cheapest)), Tone.SUCCESS));
@@ -121,7 +121,7 @@ record PowerStoneCard(Map<String, Power> powers, Set<String> approximate, Power 
         var rows = new ArrayList<Element>();
         values.get(SELECTED).ifPresent(name -> rows.add(Ui.row("Selected", name)));
         values.get(BEST).ifPresent(name -> rows.add(Ui.row("Best " + label(values.get(FOCUS_VALUE).orElse("")), name)));
-        values.get(MISSING).ifPresent(n -> rows.add(Ui.row("Missing", n.toString())));
+        values.get(MISSING).ifPresent(n -> rows.add(Ui.row("Not learned", n + (n == 1 ? " power" : " powers"))));
         return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Powers"), rows);
     }
 }

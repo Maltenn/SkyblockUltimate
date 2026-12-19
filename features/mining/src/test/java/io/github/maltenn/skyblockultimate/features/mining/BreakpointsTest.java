@@ -96,7 +96,7 @@ class BreakpointsTest {
         assertTrue(get(Breakpoints.PARTIAL));
         assertTrue(card().contains("Open /hotm once"));
         assertTrue(card().contains("6 ticks · 0.30s"));
-        assertTrue(card().contains("+364 ⸕ for 5"));
+        assertTrue(card().contains("+364 Mining Speed for 5 ticks"));
         values.publish(Hotm.TREE).set(SpeedReadingTest.tree(HotmPerk.State.ENABLED));
         assertEquals(16750L, get(Breakpoints.SPEED));
         assertEquals(5L, get(Breakpoints.TICKS));

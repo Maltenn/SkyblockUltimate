@@ -132,7 +132,7 @@ class TeammatesTest {
         assertEquals("healer", values.get(MY_CLASS).orElseThrow());
         assertEquals(4L, values.get(ALIVE).orElseThrow());
         game.accept(new Facts.Chat(GameText.of("500/1000\uE010"), true));
-        assertTrue(card().contains("500 · 50%"), card());
+        assertTrue(card().contains("500 HP · 50%"), card());
         hp("2200");
         assertEquals(1L, values.get(LOW).orElseThrow());
         assertEquals("Ash", values.get(LOWEST).orElseThrow());
@@ -189,13 +189,13 @@ class TeammatesTest {
         assertEquals(3L, values.get(ALIVE).orElseThrow());
         now = now.plusSeconds(14);
         game.ticks(20);
-        assertTrue(card().contains("Dead 14s · ☠1"), card());
+        assertTrue(card().contains("Dead 14s · 1 death"), card());
         chat("❣ Ash was revived by Sun!");
         hp("5000");
         assertEquals(List.of(Map.of("player", "Ash", "class", "mage", "self", false,
                 "dead_seconds", 14L, "by", "Sun")), revives);
         assertEquals(1L, values.get(TEAM_DEATHS).orElseThrow());
-        assertTrue(card().contains("↺1"));
+        assertTrue(card().contains("1 revive"));
         score("The Catacombs (F4)", "Time Elapsed: 4s", "[T] Bay 1234");
         assertEquals(0L, values.get(TEAM_DEATHS).orElseThrow());
         assertTrue(values.get(MY_CLASS).isEmpty());

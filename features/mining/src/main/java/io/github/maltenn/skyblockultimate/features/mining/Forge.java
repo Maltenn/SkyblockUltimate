@@ -184,7 +184,7 @@ public final class Forge implements Feature {
             if (time.equals("Ready")) {
                 ready.add(Ui.row(item, "Ready", Tone.SUCCESS));
             } else {
-                waiting.add(Ui.row(item, time));
+                waiting.add(Ui.row(item, time + " left"));
             }
         }
         ready.addAll(waiting);

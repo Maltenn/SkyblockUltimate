@@ -115,7 +115,7 @@ public final class Summons implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.summons")
                 .name("hud.combat.summons").placement(Placement.screen(Anchor.TOP_LEFT, 8, 130))
                 .content(Summons::content).activity(CARD)
-                .preview(CARD, new Card(List.of(new Row("Tank Zombie", "1.2M/2.1M", .57f, Tone.SUCCESS)), 2))
+                .preview(CARD, new Card(List.of(new Row("Tank Zombie", "1.2M/2.1M HP", .57f, Tone.SUCCESS)), 2))
                 .build()));
     }
 
@@ -273,7 +273,7 @@ public final class Summons implements Feature {
             }
             if (live.isEmpty() || !settings.get(HUD)) card.clear();
             else card.set(new Card(live.stream().map(s -> new Row(s.name(),
-                    SlayerTracker.shortNumber(s.health()) + "/" + SlayerTracker.shortNumber(s.max()),
+                    SlayerTracker.shortNumber(s.health()) + "/" + SlayerTracker.shortNumber(s.max()) + " HP",
                     (float) s.fraction(), s.tone())).toList(), labels.size()));
         };
     }
@@ -286,8 +286,8 @@ public final class Summons implements Feature {
             rows.add(Ui.row(row.name, row.health, row.tone));
             rows.add(Ui.meter(row.fraction, row.tone));
         }
-        if (card.souls > 0) rows.add(Ui.row("Souls", card.souls + " near"));
-        return Ui.card(Ui.header("Summons", Ui.chip(Integer.toString(card.rows.size()), Tone.ACCENT)), rows);
+        if (card.souls > 0) rows.add(Ui.row("Souls to take", card.souls + " near"));
+        return Ui.card(Ui.header("Summons", Ui.chip(card.rows.size() + " alive", Tone.ACCENT)), rows);
     }
 
     private void closeDisplay() {

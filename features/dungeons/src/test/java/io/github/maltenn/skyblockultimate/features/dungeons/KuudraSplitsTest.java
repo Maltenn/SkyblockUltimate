@@ -128,7 +128,7 @@ class KuudraSplitsTest {
         assertTrue(card().contains("T5 done"));
         assertTrue(details().contains("ticks"));
         assertTrue(details().contains("2m 51s"));
-        assertTrue(details().contains("Lag"));
+        assertTrue(details().contains("Lost to lag"));
         assertTrue((double) phases.getLast().get("ticks") > 0);
         settings.set(TICKS, false);
         assertFalse(details().contains("ticks"));

@@ -429,7 +429,7 @@ public final class VoidHeads implements Feature {
         var rows = new ArrayList<Element>();
         long count = reader.get(VoidGlyphs.SKULLS).orElse((long) live.size());
         if (reader.get(AIM).isEmpty()) {
-            rows.add(Ui.row("Cleared", round(reader.get(LAST_CLEAR).orElseThrow()) + "s · best "
+            rows.add(Ui.row("Cleared in", round(reader.get(LAST_CLEAR).orElseThrow()) + "s · best "
                     + round(reader.get(BEST_CLEAR).orElseThrow()) + "s"));
             return Ui.card(Ui.header("Heads", Ui.value("0", Tone.ACCENT)), rows);
         }
@@ -438,8 +438,8 @@ public final class VoidHeads implements Feature {
         Tone tone = limit > 0 && percent.orElse(0.0) >= limit ? Tone.DANGER
                 : count >= settings.get(WARN_COUNT) ? Tone.WARNING : Tone.ACCENT;
         if (percent.isPresent() && reader.get(DPS).isPresent()) {
-            rows.add(Ui.row("Damage", damage(reader.get(DPS).orElseThrow()) + " · "
-                    + Math.round(percent.get()) + "%", tone));
+            rows.add(Ui.row("Damage taken", damage(reader.get(DPS).orElseThrow()) + " · "
+                    + Math.round(percent.get()) + "% of HP", tone));
         }
         String direction = reader.get(AIM).orElseThrow();
         String cue = switch (direction) {
@@ -457,7 +457,7 @@ public final class VoidHeads implements Feature {
         if (compact) summary += cue.isEmpty() ? " · Aim unavailable" : " · " + action + " " + cue;
         else if (cue.isEmpty()) rows.add(Ui.hint("Aim unavailable"));
         else rows.add(Ui.row(action, cue, tone));
-        if (!compact || rows.isEmpty()) rows.add(Ui.row("Oldest", reader.get(OLDEST).orElse(0.0) + "s"));
+        if (!compact || rows.isEmpty()) rows.add(Ui.row("Oldest", reader.get(OLDEST).orElse(0.0) + "s old"));
         if (!cue.isEmpty()) {
             rows.add(Ui.meter(reader.get(GAZE).orElse(0.0).floatValue(), tone));
         }

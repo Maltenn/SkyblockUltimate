@@ -128,7 +128,7 @@ class SlayerRewardsTest {
         assertEquals(Optional.of(SlotDecoration.highlight(0x6060D394)), decoration(levels, 10));
         assertTrue(decoration(levels, 11).isEmpty());
         assertTrue(decoration(levels, 12).isPresent());
-        assertTrue(SlayerRewards.content(values).toString().contains("2 LVL"));
+        assertTrue(SlayerRewards.content(values).toString().contains("2 levels to claim"));
         Menu boss = open("Sven Packmaster", item(10, "Boss Leveling Rewards", "Click to view!"));
         assertEquals(Optional.of(SlotDecoration.highlight(0x6060D394)), decoration(boss, 10));
         Menu main = open("Slayer", item(10, "Sven Packmaster", ""), item(11, "Revenant Horror", ""));
@@ -144,7 +144,7 @@ class SlayerRewardsTest {
         settings.set(SlayerRewards.COLOR, "zzzzzz");
         assertEquals(0x6060D394, decoration(main, 10).orElseThrow().highlight().orElseThrow());
         chat(UP);
-        assertTrue(SlayerRewards.content(values).toString().contains("1 LVL"));
+        assertTrue(SlayerRewards.content(values).toString().contains("1 level to claim"));
         chat(UP);
         assertTrue(decoration(main, 10).isEmpty());
         chat(HINT);

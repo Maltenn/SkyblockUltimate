@@ -14,7 +14,7 @@ import java.util.Set;
 record ZoneCard(HollowsZone here, List<Row> rows, int sides, boolean near) {
     record Row(String name, String detail, Tone tone) {}
     static final ZoneCard PREVIEW = new ZoneCard(HollowsZone.JUNGLE,
-            List.of(new Row(HollowsZone.GOBLIN.label, "9m ↗", Tone.ACCENT)), 4, true);
+            List.of(new Row(HollowsZone.GOBLIN.label, "9 m ↗", Tone.ACCENT)), 4, true);
 
     static ZoneCard make(HollowsZone here, List<Border> borders, Vec3 feet, Optional<Look> look,
                          Set<String> wanted, int sides, boolean near) {
@@ -24,7 +24,7 @@ record ZoneCard(HollowsZone here, List<Row> rows, int sides, boolean near) {
             Tone tone = wanted.contains(name) ? Tone.ACCENT
                     : b.zone() == HollowsZone.MAGMA ? Tone.WARNING : Tone.NEUTRAL;
             String arrow = look.map(l -> " " + arrow(b, feet, l)).orElse("");
-            rows.add(new Row(name, (long) b.distance() + "m" + arrow, tone));
+            rows.add(new Row(name, (long) b.distance() + " m" + arrow, tone));
         }
         return new ZoneCard(here, List.copyOf(rows), sides, near);
     }

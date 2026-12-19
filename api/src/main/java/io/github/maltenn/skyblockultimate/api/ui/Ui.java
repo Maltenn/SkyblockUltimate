@@ -18,7 +18,8 @@ import java.util.List;
  * }</pre>
  *
  * Writing rule: labels are one or two words ("Pests", not "Pests alive:"), no colons, units after
- * the number ("1.2k/h"). Density first (design-language.md): on the HUD a card shows its first
+ * the number ("1.2k/h"), and every number has a word that says what it is (docs/design-system.md,
+ * "Words on cards"; HudCardsTest checks every card). Density first (design-language.md): on the HUD a card shows its first
  * {@link #DEFAULT_ROWS} lines (meters do not count; a {@code warning} line is kept ahead of a
  * quiet one); while the HUD details key is held it shows up to {@link #MAX_ROWS} and folds the
  * rest into one "+2 more" line; the HUD editor shows every line. So put the one or two rows that
@@ -161,7 +162,8 @@ public final class Ui {
 
     /**
      * A row led by an item icon and a label, with a value of several spans ("Profit/h" with a coin
-     * before it and "462k" on the right).
+     * before it and "462k" on the right). The icon never replaces the word (round 8): every number on
+     * a card says what it is.
      */
     public static Element itemRow(String itemId, String label, Span... value) {
         return new Element.Flow(true, List.of(
@@ -172,21 +174,9 @@ public final class Ui {
                 flat(value)), 0, Align.CENTER);
     }
 
-    /**
-     * A symbol instead of a word (round 5, Marc: "pests, wheat etc. as symbols, not words"): the
-     * item's icon where the label would be, the value on the right. Use it where the icon alone
-     * says what the number is (a crop, coins, bits, pests); keep a word where it would not.
-     */
-    public static Element symbolRow(String itemId, Span... value) {
-        return new Element.Flow(true, List.of(
-                new Element.ItemIcon(itemId, SYMBOL_SIZE),
-                new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
-                flat(value)), 0, Align.CENTER);
-    }
-
-    /** {@link #symbolRow(String, Span...)} with one value in a tone's colour. */
-    public static Element symbolRow(String itemId, String value, Tone tone) {
-        return symbolRow(itemId, valueSpan(value, tone.text()));
+    /** {@link #itemRow(String, String, Span...)} with one value in a tone's colour. */
+    public static Element itemRow(String itemId, String label, String value, Tone tone) {
+        return itemRow(itemId, label, valueSpan(value, tone.text()));
     }
 
     /**

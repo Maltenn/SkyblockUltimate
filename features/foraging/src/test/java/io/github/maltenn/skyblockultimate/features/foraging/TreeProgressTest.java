@@ -185,7 +185,7 @@ class TreeProgressTest {
         assertTrue(game.alerts().contains("title Fig Tree felled · 2s"));
         chat("You helped cut 100% of the Fig Tree.");
         assertEquals(2, fells.size());
-        assertTrue(TreeProgress.render(values).toString().contains("PB 2s"));
+        assertTrue(TreeProgress.render(values).toString().contains("Best time 2s"));
         location("hub");
         location("foraging_3");
         assertEquals(2L, values.get(TreeProgress.SESSION).orElseThrow());

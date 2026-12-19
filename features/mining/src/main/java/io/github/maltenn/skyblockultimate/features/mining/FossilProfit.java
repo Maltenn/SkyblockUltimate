@@ -321,7 +321,7 @@ public final class FossilProfit implements Feature {
         String missing = values.get(UNPRICED).orElse("");
         rows.add(Ui.row("Profit", Span.of(signed(net) + (missing.isBlank() ? "" : " +?"), tone.text()),
                 Span.of("  " + compact(values.get(PROFIT_PER_HOUR).orElse(0L)) + "/h", ThemeTokens.HUD_LABEL)));
-        rows.add(Ui.row("Digs", "×" + count + " · " + values.get(EMPTY_DIGS).orElse(0L)
+        rows.add(Ui.row("Digs", count + " · " + values.get(EMPTY_DIGS).orElse(0L)
                 + " empty · avg " + signed(values.get(PROFIT_PER_DIG).orElse(0L))));
         rows.add(Ui.row("Charges", values.get(CHARGES_LEFT)
                 .map(n -> "left " + n + values.get(PROGRESS).map(p -> " · " + Math.round(p) + "%").orElse(""))
@@ -333,11 +333,11 @@ public final class FossilProfit implements Feature {
                 + (missing.contains("Suspicious Scrap") ? " +?" : ""), Tone.WARNING));
         rows.add(Ui.row("Fossils", values.get(FINDS).orElse(0L)
                 + values.get(NAMES).filter(s -> !s.isBlank()).map(s -> " · " + s).orElse("")));
-        rows.add(Ui.row("Dust", compact(values.get(DUST).orElse(0L))
-                + values.get(DUST_COINS).filter(n -> n > 0).map(n -> " · " + compact(n)).orElse("")));
+        rows.add(Ui.row("Fossil Dust", compact(values.get(DUST).orElse(0L))
+                + values.get(DUST_COINS).filter(n -> n > 0).map(n -> " · " + compact(n) + " coins").orElse("")));
         values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
-        values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last", s)));
-        values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best", signed(n))));
+        values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last dig", s)));
+        values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best dig", signed(n))));
         return Ui.card(Ui.header("Excavator"), rows);
     }
 }

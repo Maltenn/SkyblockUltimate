@@ -414,12 +414,12 @@ public final class GemProfit implements Feature {
         }
         gems.stream().sorted(Comparator.comparingLong(Row::coins).reversed()).limit(config.rows())
                 .forEach(row -> rows.add(Ui.row(row.type().label(), compact(row.coins()))));
-        rows.add(Ui.row("Pristine", compact(values.get(PRISTINE).orElse(0L))
-                + values.get(PRISTINE_SHARE).map(n -> " · " + Math.round(n) + "%").orElse("")));
+        rows.add(Ui.row("Pristine procs", compact(values.get(PRISTINE).orElse(0L))
+                + values.get(PRISTINE_SHARE).map(n -> " · " + Math.round(n) + "% of gems").orElse("")));
         if (values.get(PARTIAL).orElse(false)) rows.add(Ui.chip("Partial", Tone.WARNING));
         if (values.get(HudWidget.EXPANDED).orElse(false)) {
-            values.get(PROFIT_LIVE).ifPresent(rate -> rows.add(Ui.row("Live", compact(rate) + "/h")));
-            rows.add(Ui.row("Rough", compact(values.get(ROUGH).orElse(0L))));
+            values.get(PROFIT_LIVE).ifPresent(rate -> rows.add(Ui.row("Live profit/h", compact(rate))));
+            rows.add(Ui.row("Rough gems", compact(values.get(ROUGH).orElse(0L))));
             if (config.showPowder()) rows.add(Ui.row("Powder", compact(config.powder())));
             values.get(SELL_ADVICE).ifPresent(text -> text.lines().forEach(line -> rows.add(Ui.hint(line))));
         }

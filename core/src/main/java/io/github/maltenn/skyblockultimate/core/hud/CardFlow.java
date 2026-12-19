@@ -1,0 +1,254 @@
+package io.github.maltenn.skyblockultimate.core.hud;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+
+/**
+ * Keeps cards nobody has placed out of each other's way (round 8). Every feature picks a default
+ * spot on its own, so several defaults land on the same corner. A card the player placed stays
+ * exactly where it is; a card still at its default spot moves down (up at the bottom edge) past the
+ * cards before it, and into the next column when the screen ends.
+ *
+ * <p>A card and the default cards under it move as one, so a joined stack stays one panel. Nothing
+ * is stored: the layout keeps the default placement, and the cards move back when there is room.
+ */
+public final class CardFlow {
+    /** Space between two cards the flow puts next to each other. */
+    static final float GAP = 4;
+    /** Default spots this close to the same edge count as one column, and line up. */
+    private static final float SAME_COLUMN = 8;
+    private static final int MAX_STEPS = 200;
+
+    private CardFlow() {
+    }
+
+    /**
+     * Whether a card is still where its feature put it. Its size and switches do not count: a card
+     * scaled in place may still make room.
+     */
+    public static boolean untouched(Placement placement, Placement byDefault) {
+        return placement.withScale(1).equals(byDefault.withScale(1));
+    }
+
+    /**
+     * Placed straight above or below its target, sharing the horizontal anchor with no sideways offset:
+     * such cards form a stack and take its widest card's width (design-language.md 9.11).
+     */
+    static boolean stacked(Placement p) {
+        boolean vertical = p.at().fy() == 1 && p.self().fy() == 0 || p.at().fy() == 0 && p.self().fy() == 1;
+        return vertical && p.at().fx() == p.self().fx() && p.offsetX() == 0;
+    }
+
+    /**
+     * For every shown card the top card of the stack it belongs to; itself when it stands alone. A
+     * hidden card in between does not break the stack.
+     *
+     * @param placements each card's placement, or null for a card that is not there at all
+     */
+    public static Map<Id, Id> stackRoots(List<Id> shown, Function<Id, Placement> placements) {
+        Map<Id, Id> parent = new HashMap<>();
+        for (Id id : shown) {
+            Placement p = placements.apply(id);
+            Placement at = p;
+            for (int guard = 0; at != null && stacked(at) && guard < MAX_STEPS; guard++) {
+                if (!(at.target() instanceof Placement.Target.Widget(Id above)) || above.equals(id)) {
+                    break;
+                }
+                at = placements.apply(above);
+                if (at != null && shown.contains(above)) {
+                    if (p.scale() == at.scale()) {
+                        parent.put(id, above);
+                    }
+                    break;
+                }
+            }
+        }
+        Map<Id, Id> roots = new LinkedHashMap<>();
+        for (Id id : shown) {
+            Id root = id;
+            for (int guard = 0; parent.containsKey(root) && guard < shown.size(); guard++) {
+                root = parent.get(root);
+            }
+            roots.put(id, root);
+        }
+        return roots;
+    }
+
+    /**
+     * Moves the free cards in {@code rects} clear of everything else.
+     *
+     * @param rects resolved rectangles, changed in place
+     * @param order the cards in drawing order; earlier ones keep their spot
+     * @param free cards still at their default spot
+     * @param loose cards that neither move nor push (being dragged, alerts)
+     */
+    public static void settle(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
+                              Set<Id> loose, Rect screen) {
+        Map<Id, List<Id>> under = new LinkedHashMap<>();
+        List<Id> roots = new ArrayList<>();
+        List<Rect> taken = new ArrayList<>();
+        for (Id id : order) {
+            Rect r = rects.get(id);
+            if (r == null || loose.contains(id)) {
+                continue;
+            }
+            if (!free.contains(id)) {
+                if (solid(r)) {
+                    taken.add(PlacementResolver.clamp(r, screen));
+                }
+                continue;
+            }
+            if (placements.apply(id).target() instanceof Placement.Target.Widget(Id above) && free.contains(above)
+                    && !loose.contains(above) && rects.containsKey(above) && !loops(id, rects, placements, order.size())) {
+                under.computeIfAbsent(above, a -> new ArrayList<>()).add(id);
+            } else {
+                roots.add(id);
+            }
+        }
+        for (Id root : roots) {
+            List<Id> stack = new ArrayList<>();
+            collect(root, under, stack);
+            // Two cards that both sit "under the Garden card" take turns first.
+            List<Rect> own = new ArrayList<>();
+            for (Id id : stack) {
+                own(id, rects, placements, own, stack);
+            }
+            if (own.isEmpty()) {
+                continue;
+            }
+            Rect box = own.stream().reduce(Rect::union).orElseThrow();
+            Rect at = place(box, own, taken, upward(placements.apply(root)), rightSide(box, screen), screen);
+            float dx = at.x() - box.x();
+            float dy = at.y() - box.y();
+            for (Id id : stack) {
+                rects.computeIfPresent(id, (i, r) -> r.translate(dx, dy));
+            }
+            own.forEach(r -> taken.add(r.translate(dx, dy)));
+        }
+    }
+
+    /** Puts one card of a stack under its parent's new place and under the stack's earlier cards. */
+    private static void own(Id id, Map<Id, Rect> rects, Function<Id, Placement> placements, List<Rect> own,
+                            List<Id> stack) {
+        Rect r = rects.get(id);
+        Placement p = placements.apply(id);
+        if (!id.equals(stack.getFirst()) && p.target() instanceof Placement.Target.Widget(Id above)) {
+            Rect parent = rects.get(above);
+            // A hidden card leaves its gap out, as in the resolver.
+            float gap = !solid(r) && stacked(p) ? 0 : p.offsetY();
+            r = r.withPosition(p.at().xIn(parent) + p.offsetX() - p.self().fx() * r.width(),
+                    p.at().yIn(parent) + gap - p.self().fy() * r.height());
+        }
+        if (solid(r)) {
+            boolean up = upward(p);
+            for (int i = 0; i < MAX_STEPS; i++) {
+                Rect hit = firstHit(r, own);
+                if (hit == null) {
+                    break;
+                }
+                r = r.withPosition(r.x(), up ? hit.y() - GAP - r.height() : hit.bottom() + GAP);
+            }
+            own.add(r);
+        }
+        rects.put(id, r);
+    }
+
+    /** Where a stack goes: down its column past what is taken, then one column further in. */
+    private static Rect place(Rect box, List<Rect> own, List<Rect> taken, boolean up, boolean fromRight, Rect screen) {
+        Rect start = PlacementResolver.clamp(box, screen);
+        Rect at = start;
+        float column = fromRight ? -Float.MAX_VALUE : Float.MAX_VALUE;
+        boolean moved = false;
+        for (int i = 0; i < MAX_STEPS; i++) {
+            Rect hit = hit(at, box, own, taken);
+            if (hit == null) {
+                return moved || !start.equals(box) ? at : box;
+            }
+            moved = true;
+            // The nearest inner edge of what is in the way is where the next column can start.
+            column = fromRight ? Math.max(column, hit.x()) : Math.min(column, hit.right());
+            float x = at.x();
+            if (fromRight && Math.abs(hit.right() - at.right()) <= SAME_COLUMN) {
+                x = hit.right() - at.width();
+            } else if (!fromRight && Math.abs(hit.x() - at.x()) <= SAME_COLUMN) {
+                x = hit.x();
+            }
+            float y = up ? hit.y() - GAP - at.height() : hit.bottom() + GAP;
+            if (y >= screen.y() && y + at.height() <= screen.bottom()) {
+                at = at.withPosition(x, y);
+                continue;
+            }
+            float nextX = fromRight ? column - GAP - at.width() : column + GAP;
+            if (nextX < screen.x() || nextX + at.width() > screen.right()) {
+                return box; // the screen is full: overlapping at home beats hiding at an edge
+            }
+            at = at.withPosition(nextX, up ? screen.bottom() - GAP - at.height() : screen.y() + GAP);
+            column = fromRight ? -Float.MAX_VALUE : Float.MAX_VALUE;
+        }
+        return box;
+    }
+
+    /** The first taken rectangle any card of the stack meets when its box sits at {@code at}. */
+    private static Rect hit(Rect at, Rect box, List<Rect> own, List<Rect> taken) {
+        for (Rect r : own) {
+            Rect h = firstHit(r.translate(at.x() - box.x(), at.y() - box.y()), taken);
+            if (h != null) {
+                return h;
+            }
+        }
+        return null;
+    }
+
+    private static Rect firstHit(Rect r, List<Rect> others) {
+        for (Rect o : others) {
+            if (r.intersects(o)) {
+                return o;
+            }
+        }
+        return null;
+    }
+
+    private static void collect(Id id, Map<Id, List<Id>> under, List<Id> out) {
+        out.add(id);
+        for (Id child : under.getOrDefault(id, List.of())) {
+            collect(child, under, out);
+        }
+    }
+
+    private static boolean loops(Id id, Map<Id, Rect> rects, Function<Id, Placement> placements, int limit) {
+        Id at = id;
+        for (int i = 0; i <= limit; i++) {
+            if (!(placements.apply(at).target() instanceof Placement.Target.Widget(Id next))) {
+                return false;
+            }
+            if (next.equals(id)) {
+                return true;
+            }
+            if (!rects.containsKey(next)) {
+                return false; // under a card whose feature is off: it stands on its own
+            }
+            at = next;
+        }
+        return true;
+    }
+
+    private static boolean upward(Placement p) {
+        return p.self().fy() == 1 && (p.at().fy() == 1 || p.target() instanceof Placement.Target.Widget);
+    }
+
+    private static boolean rightSide(Rect box, Rect screen) {
+        return box.centerX() > screen.centerX() + screen.width() / 8;
+    }
+
+    private static boolean solid(Rect r) {
+        return r.width() > 0 && r.height() > 0;
+    }
+}

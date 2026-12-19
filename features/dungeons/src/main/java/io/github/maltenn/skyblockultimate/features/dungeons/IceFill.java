@@ -40,7 +40,7 @@ public final class IceFill implements Feature {
 
     record Card(int number, String hint, String label, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Ice Fill", Ui.value(number + "/3", Tone.NEUTRAL)),
+            return Ui.card(Ui.header("Ice Fill", Ui.value("Floor " + number + "/3", Tone.NEUTRAL)),
                     List.of(Ui.hint(hint), Ui.chip(label, tone)));
         }
     }

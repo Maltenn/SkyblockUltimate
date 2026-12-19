@@ -34,6 +34,6 @@ class FeastBookTest {
         assertTrue(book.outdated(end));
         book.readAll(Map.of("Melon", OptionalLong.of(3600)), end + 1);
         assertTrue(book.current().isEmpty());
-        assertEquals(List.of("Melon 59m 59s"), book.upcoming(end + 1, 4));
+        assertEquals(List.of("Melon in 59m 59s"), book.upcoming(end + 1, 4));
     }
 }

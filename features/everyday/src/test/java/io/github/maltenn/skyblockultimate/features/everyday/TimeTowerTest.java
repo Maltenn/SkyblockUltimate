@@ -67,7 +67,7 @@ class TimeTowerTest {
     }
 
     private void row(String text, Tone tone) {
-        assertEquals(Ui.row("Time Tower", text, tone), TimeTower.content(values));
+        assertEquals(Ui.card(Ui.row("Time Tower", text, tone)), TimeTower.content(values));
     }
 
     @Test
@@ -77,7 +77,7 @@ class TimeTowerTest {
         assertTrue(values.get(TimeTower.KNOWN).orElseThrow());
         assertEquals(85200L, values.get(TimeTower.FULL_IN).orElseThrow());
         assertEquals(0L, values.get(TimeTower.ACTIVE).orElseThrow());
-        row("0/3 · 7h 40m", Tone.NEUTRAL);
+        row("0/3 charges · next in 7h 40m", Tone.NEUTRAL);
         advance(27600);
         assertEquals(List.of("everyday.time_tower_charge1"), events);
         assertTrue(game.alerts().isEmpty());
@@ -85,9 +85,9 @@ class TimeTowerTest {
         advance(28800);
         assertEquals(List.of("chat [SBU] Time Tower charge ready (2/3)"), game.alerts());
         advance(10080);
-        row("2/3 · next 5h 12m", Tone.INFO);
+        row("2/3 charges · next in 5h 12m", Tone.INFO);
         advance(18720);
-        row("3/3 · full", Tone.WARNING);
+        row("3/3 charges · full", Tone.WARNING);
         assertEquals(0L, values.get(TimeTower.FULL_IN).orElseThrow());
         assertTrue(values.get(TimeTower.NEXT_CHARGE).isEmpty());
         assertEquals("everyday.time_tower_full3", events.getLast());
@@ -115,7 +115,7 @@ class TimeTowerTest {
         assertEquals("everyday.time_tower_activated2", events.getLast());
         assertEquals(28800L, values.get(TimeTower.NEXT_CHARGE).orElseThrow());
         advance(1080);
-        row("Active 42m", Tone.SUCCESS);
+        row("42m left", Tone.SUCCESS);
         assertTrue(game.alerts().isEmpty());
         advance(2520);
         assertEquals("everyday.time_tower_expired2", events.getLast());
@@ -177,8 +177,8 @@ class TimeTowerTest {
         now = now.plusSeconds(72000);
         start();
         assertEquals(1L, values.get(TimeTower.WASTED).orElseThrow());
-        row("3/3 · full", Tone.WARNING);
+        row("3/3 charges · full", Tone.WARNING);
         profile("Banana", 2);
-        row("4/4 · full", Tone.WARNING);
+        row("4/4 charges · full", Tone.WARNING);
     }
 }

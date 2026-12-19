@@ -324,7 +324,7 @@ public final class MagicalPower implements Feature {
             rows.add(Ui.row("Unassigned", prefix + remaining + (remaining == 1 ? " point" : " points"), Tone.WARNING));
         }
         rows.add(Ui.row(values.get(POWER).orElse("No power"),
-                String.format(Locale.US, "×%.1f", values.get(MULTIPLIER).orElseGet(() -> PowerMath.multiplier(mp)))));
+                String.format(Locale.US, "×%.1f stats", values.get(MULTIPLIER).orElseGet(() -> PowerMath.multiplier(mp)))));
         if (values.get(STALE).orElse(false)) rows.add(Ui.hint("Open Stats Tuning to refresh"));
         else values.get(TUNING).filter(s -> !s.isEmpty()).ifPresent(s -> rows.add(Ui.row("Tuning", compact(s))));
         rows.add(Ui.hint(old ? "Open Your Bags to refresh"

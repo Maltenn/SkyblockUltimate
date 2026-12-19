@@ -226,6 +226,6 @@ public final class EventTimers implements Feature {
         boolean running = reader.get(ACTIVE.get(event)).orElse(false);
         long left = reader.get(SECONDS.get(event)).orElse(0L);
         return running ? Ui.row(event.displayName(), "Now", Tone.SUCCESS)
-                : Ui.row(event.displayName(), SkyblockCalendar.countdown(Duration.ofSeconds(left)));
+                : Ui.row(event.displayName(), "in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)));
     }
 }

@@ -302,14 +302,14 @@ public final class Ragnarock implements Feature {
                 case ACTIVE -> {
                     rows.add(Ui.row("Strength", gain, Tone.SUCCESS));
                     rows.add(Ui.meter(1 - progress, Tone.SUCCESS));
-                    rows.add(Ui.row("Buff", seconds + "s", Tone.SUCCESS));
+                    rows.add(Ui.row("Buff left", seconds + "s", Tone.SUCCESS));
                     yield Ui.value("Active", Tone.SUCCESS);
                 }
                 case CANCELLED -> Ui.value("Cancelled", Tone.DANGER);
                 case IDLE -> Ui.value(cooldown.isEmpty() ? "Ready" : "Cooldown", Tone.NEUTRAL);
             };
             if (!cooldown.isEmpty()) rows.add(Ui.row("Ready in", cooldown, Tone.NEUTRAL));
-            if (casts > 0) rows.add(Ui.row("Session", casts + " casts · " + cancels + " cancels", Tone.NEUTRAL));
+            if (casts > 0) rows.add(Ui.row("This session", casts + (casts == 1 ? " cast · " : " casts · ") + cancels + " cancelled", Tone.NEUTRAL));
             return Ui.card(Ui.header("Ragnarok", status), rows);
         }
     }

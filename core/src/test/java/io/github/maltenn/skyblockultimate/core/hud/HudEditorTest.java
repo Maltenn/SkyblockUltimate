@@ -87,15 +87,17 @@ class HudEditorTest {
         assertEquals(new Placement.Target.Widget(purse), p.target());
         assertEquals(Anchor.BOTTOM_LEFT, p.at());
         assertEquals(Anchor.TOP_LEFT, p.self());
-        assertEquals(new Rect(10, 20, 40, 10), editor.rects().get(bits));
+        // In a stack it takes the widest card's width, as on the HUD (round 8).
+        assertEquals(new Rect(10, 20, 60, 10), editor.rects().get(bits));
 
         // Moving the parent moves the stack.
         drag(15, 12, 115, 62, Modifiers.ALT);
-        assertEquals(new Rect(110, 70, 40, 10), editor.rects().get(bits));
+        assertEquals(new Rect(110, 70, 60, 10), editor.rects().get(bits));
 
         // Dragging the child away on its own detaches it.
         drag(115, 75, 215, 175, Modifiers.ALT);
         assertInstanceOf(Placement.Target.Screen.class, layout.at(null, bits).orElseThrow().placement().target());
+        assertEquals(40, editor.rects().get(bits).width(), "alone it has its own width again");
     }
 
     @Test
@@ -253,7 +255,26 @@ class HudEditorTest {
         assertTrue(editor.overlaps().isEmpty());
         editor.select(bits);
         editor.nudge(0, -88);
+        // The purse is still at its default spot, so it makes room (round 8).
+        assertTrue(editor.overlaps().isEmpty());
+        assertEquals(new Rect(10, 26, 60, 10), editor.rects().get(purse));
+        // Placed by the player it stays, also on top of another card; it starts from where it was drawn.
+        editor.select(purse);
+        editor.nudge(0, -10);
+        assertEquals(new Rect(10, 16, 60, 10), editor.rects().get(purse));
         assertEquals(1, editor.overlaps().size());
+    }
+
+    @Test
+    void otherCardsHoldStillDuringADragAndMakeRoomOnTheDrop() {
+        editor.pointerDown(at(20, 105, Modifiers.ALT));
+        editor.pointerMove(at(20, 20, Modifiers.ALT));
+        assertEquals(new Rect(10, 10, 60, 10), editor.rects().get(purse));
+        editor.pointerUp(at(20, 20, Modifiers.ALT));
+        assertEquals(new Rect(10, 15, 40, 10), editor.rects().get(bits));
+        assertEquals(new Rect(10, 29, 60, 10), editor.rects().get(purse));
+        assertTrue(editor.undo());
+        assertEquals(new Rect(10, 10, 60, 10), editor.rects().get(purse));
     }
 
     @Test
@@ -302,11 +323,11 @@ class HudEditorTest {
         EditorChrome.Button done = chrome.buttons().get(3);
         assertEquals(EditorChrome.Action.DONE, chrome.hit(done.rect().centerX(), done.rect().centerY()));
         assertTrue(chrome.covers(done.rect().centerX(), done.rect().centerY()));
-        assertEquals(24, chrome.bar().height());
+        assertEquals(20, chrome.bar().height());
         assertEquals(chrome.bar().right() - 2, done.rect().right(), "Done sits flush at the strip's right end");
         for (EditorChrome.Button b : chrome.buttons()) {
             if (b.action() != EditorChrome.Action.WIDGETS) {
-                assertTrue(b.rect().height() >= 20 && b.rect().width() >= 20, b + " keeps a 20 x 20 target");
+                assertTrue(b.rect().height() >= 16 && b.rect().width() >= 16, b + " keeps a 16 x 16 target");
             }
         }
         // The drawer's tab waits at the left edge while the drawer is away, clear of the top-left cards.
@@ -334,15 +355,23 @@ class HudEditorTest {
         assertEquals(0, chrome.buttons().stream().filter(b -> b.action() == EditorChrome.Action.WIDGET).count());
         assertTrue(chrome.covers(20, 150));
         chrome.setWidgetListOpen(false);
-        // A widget under the bar sends the bar to the bottom.
+        // A card at the top centre: the strip goes beside it, selected or not (round 8).
         Id top = catalog.add("top", 120, 20, Placement.screen(Anchor.TOP_CENTER, 0, 4));
         editor = new HudEditor(layout, catalog, opened::add);
         editor.setScreen(400, 300, 2, java.util.Map.of());
         editor.select(top);
         chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 300, 0, 0, false, "", 0);
-        assertTrue(chrome.atBottom());
-        // Unselected, the card under the strip still sends it down, where nothing is covered.
+        Rect topCard = editor.rects().get(top);
+        assertFalse(chrome.bar().intersects(topCard));
+        assertFalse(chrome.selectionBar().intersects(chrome.bar()));
         editor.select();
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 300, 0, 0, false, "", 0);
+        assertFalse(chrome.bar().intersects(topCard), "the strip covers no card while there is room");
+        // The whole top taken: the strip goes above the hotbar.
+        catalog.add("wide", 400, 110, Placement.screen(Anchor.TOP_LEFT, 0, 0));
+        editor = new HudEditor(layout, catalog, opened::add);
+        editor.setScreen(400, 300, 2, java.util.Map.of());
+        editor.select(Id.of("wide"));
         chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 300, 0, 0, false, "", 0);
         assertTrue(chrome.atBottom(), "the strip goes where it covers fewer cards");
         // The widget list scrolls with the wheel only while the pointer is over it.

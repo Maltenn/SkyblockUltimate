@@ -73,7 +73,7 @@ public final class MayorPanel implements Feature {
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
                 .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))
                 .preview(CARD, new Card("Cole", "Mining Fiesta, Molten Forge", "Aatrox", "Pathfinder",
-                        "Marina 52.3%   Paul 31.0%", "Closes 4m 10s", "", "Derpy Y536"))
+                        "Marina 52.3% · Paul 31.0%", "Closes 4m 10s", "", "Derpy Y536"))
                 .build()));
     }
 
@@ -92,7 +92,7 @@ public final class MayorPanel implements Feature {
             String office = minister.isEmpty() ? "" : "Minister " + minister + " · " + perk;
             return Ui.card(Ui.row("Mayor " + name, booth, Tone.ACCENT),
                     rotation.isEmpty() ? Element.EMPTY : Ui.row(rotation, prediction),
-                    leaders.isEmpty() ? Element.EMPTY : Ui.line(leaders),
+                    leaders.isEmpty() ? Element.EMPTY : Ui.row("Votes", leaders),
                     perks.isEmpty() ? Element.EMPTY : Ui.line(perks),
                     rotation.isEmpty() ? Ui.row(office.isEmpty() ? "Special" : office, prediction) : Element.EMPTY);
         }

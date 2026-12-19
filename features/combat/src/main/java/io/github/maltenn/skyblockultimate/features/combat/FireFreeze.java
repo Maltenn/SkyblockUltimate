@@ -398,11 +398,11 @@ public final class FireFreeze implements Feature {
             if (impact > 0) {
                 rows.add(Ui.meter(meter, Tone.WARNING));
                 rows.add(Ui.row("Lands in", time(impact), Tone.WARNING));
-                rows.add(Ui.row("In circle", Integer.toString(inside), Tone.NEUTRAL));
+                rows.add(Ui.row("In circle", inside + (inside == 1 ? " mob" : " mobs"), Tone.NEUTRAL));
             }
             if (count > 0) {
                 if (impact == 0) rows.add(Ui.meter(meter, tone));
-                rows.add(Ui.row("Frozen", count + " · " + time(left), tone));
+                rows.add(Ui.row("Frozen", count + (count == 1 ? " mob · " : " mobs · ") + time(left) + " left", tone));
             }
             if (!cooldown.isEmpty()) rows.add(Ui.row("Ready in", cooldown, Tone.NEUTRAL));
             if (cue >= 0) rows.add(Ui.row("Professor", cue == 0 ? "Cast now" : "Cast in " + time(cue),

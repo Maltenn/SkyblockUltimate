@@ -30,9 +30,9 @@ record VolcanoCard(String status, boolean erupting, String age, VolcanoBook.Phas
     Element render(boolean expanded) {
         List<Element> rows = new ArrayList<>();
         rows.add(switch (phase) {
-            case NONE -> Ui.row("For", age, Tone.NEUTRAL);
+            case NONE -> Ui.row("Like this for", age, Tone.NEUTRAL);
             case WAITING -> Ui.row("Gusher", "in " + estimate, Tone.INFO);
-            case OPEN -> Ui.row("Gusher", "open " + estimate, Tone.SUCCESS);
+            case OPEN -> Ui.row("Gusher", "Open · " + estimate + " left", Tone.SUCCESS);
         });
         if (expanded) {
             if (!before.isEmpty()) rows.add(Ui.row("Before", before, Tone.NEUTRAL));

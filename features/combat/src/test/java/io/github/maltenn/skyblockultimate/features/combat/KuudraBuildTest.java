@@ -127,7 +127,7 @@ class KuudraBuildTest {
         progress(50);
         assertEquals(2.0, values.get(RATE).orElseThrow());
         assertEquals(25L, values.get(ETA).orElseThrow());
-        assertTrue(content(values).toString().contains("at 60% · 5 s"));
+        assertTrue(content(values).toString().contains("at 60% · in 5s"));
         seconds = 10;
         progress(60);
         progress(62);

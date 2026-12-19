@@ -218,7 +218,7 @@ class BlocksPerSecondTest {
     @Test
     void previewRows() {
         String preview = content(widget().previewReader()).toString();
-        for (String label : List.of("Wheat", "19.4/s", "19.1 · peak 19.8", "38 in 40s", "3.12", "Best", "19.6")) {
+        for (String label : List.of("Wheat", "19.4 blocks/s", "19.1/s · peak 19.8/s", "38 blocks in 40s", "3.12", "Best run", "19.6/s")) {
             assertTrue(preview.contains(label), label);
         }
     }

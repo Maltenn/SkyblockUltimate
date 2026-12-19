@@ -33,7 +33,7 @@ public final class SilverfishPath implements Feature {
 
     private record Card(int left, String hint, String chip, Tone tone) {
         Element render() {
-            return Ui.card(Ui.header("Ice Path", Ui.value(left + " left", Tone.NEUTRAL)),
+            return Ui.card(Ui.header("Ice Path", Ui.value(left + (left == 1 ? " hit left" : " hits left"), Tone.NEUTRAL)),
                     List.of(Ui.hint(hint), Ui.chip(chip, tone)));
         }
     }

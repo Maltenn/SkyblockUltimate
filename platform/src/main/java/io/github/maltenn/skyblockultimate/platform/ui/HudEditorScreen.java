@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.core.hud.EditHistory;
@@ -12,6 +13,7 @@ import io.github.maltenn.skyblockultimate.core.hud.ScreenProfile;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetCatalog;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.hud.editor.CanvasMotion;
 import io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome;
 import io.github.maltenn.skyblockultimate.core.hud.editor.HudEditor;
 import io.github.maltenn.skyblockultimate.core.hud.editor.HudEditorView;
@@ -64,6 +66,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     private final HudEditor editor;
     private final DrawList view = new DrawList();
     private boolean dirty = true;
+    private boolean settling;
     private int recordedRevision = -1;
     private int previewIndex = -1;
     private Set<Id> narratedSelection = Set.of();
@@ -73,6 +76,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     private final EditorChrome chrome = new EditorChrome(new MinecraftTextMeasurer());
     private final MinecraftTextMeasurer measurer = new MinecraftTextMeasurer();
     private final AlphaPainter fader = new AlphaPainter();
+    private final CanvasMotion motion;
     private Tween opening;
     private Tween drawer;
     private double statusMs = TOAST_MS;
@@ -87,6 +91,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     public HudEditorScreen(HudHost host) {
         super(Component.translatable("skyblockultimate.hud_editor.title"));
         this.host = host;
+        this.motion = new CanvasMotion(host.clock());
         this.editor = new HudEditor(host.layout(), new TranslatingCatalog(host.runtime()), this::openSettings);
         chrome.setText(key -> {
             String full = "skyblockultimate.hud_editor.chrome." + key;
@@ -113,6 +118,9 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     protected void init() {
         editor.setScreen(width, height, minecraft.getWindow().getGuiScale(), host.vanilla().at(width, height));
         editor.setCurrentContext(host.contextId());
+        chrome.setKeepClear(host.vanilla().state().bossBars() > 0
+                ? Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR, VanillaElement.BOSS_BAR)
+                : Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR));
         dirty = true;
         if (opening == null) {
             opening = new Tween(host.clock(), 0);
@@ -171,13 +179,18 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         }
         chrome.setTabPulse(hinting && !chrome.widgetListOpen() && !host.clock().reducedMotion()
                 ? (float) (0.5 - 0.5 * Math.cos(host.clock().now() / 1400.0 * 2 * Math.PI)) * toast : 0);
-        if (dirty || sliding || recordedRevision != host.layout().revision() || toast > 0
+        motion.update(editor, host.runtime().theme());
+        chrome.setPresence(motion.controls());
+        // Recorded once more after the motion ends, so everything rests exactly in place.
+        boolean moving = motion.moving();
+        if (dirty || sliding || moving || settling || recordedRevision != host.layout().revision() || toast > 0
                 || !editor.selection().equals(recordedSelection)) {
             recordedSelection = Set.copyOf(editor.selection());
             // Round 7: the editor's own controls are blocky like the cards (Marc liked Lite's blocky widgets).
             Theme theme = io.github.maltenn.skyblockultimate.core.ui.Themes.blocky(host.runtime().theme());
             view.clear();
-            HudEditorView.paint(editor, theme, view, measurer);
+            HudEditorView.paint(editor, theme, view, measurer, motion);
+            settling = moving;
             chrome.paint(editor, theme, view, width, height, mouseX, mouseY, showShortcuts, status, toast);
             recordedRevision = host.layout().revision();
             recordedSlide = chrome.slide();
@@ -561,6 +574,11 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         @Override
         public void paintPreview(Id widget, DrawList out) {
             delegate.paintPreview(widget, out);
+        }
+
+        @Override
+        public void paintPreview(Id widget, float width, DrawList out) {
+            delegate.paintPreview(widget, width, out);
         }
 
         @Override

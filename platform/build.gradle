@@ -165,4 +165,8 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuMotion')) {
         vmArg '-Dsbu.gametest.motion=true'
     }
+    // `-PsbuCards`: every HUD card on sheets, and the HUD editor with a realistic layout (round 8).
+    if (project.hasProperty('sbuCards')) {
+        vmArg '-Dsbu.gametest.cards=true'
+    }
 }

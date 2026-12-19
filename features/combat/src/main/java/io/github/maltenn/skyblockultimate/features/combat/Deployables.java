@@ -431,7 +431,7 @@ public final class Deployables implements Feature {
         Element render() {
             List<Element> elements = new ArrayList<>();
             for (var row : rows) {
-                elements.add(Ui.itemRow(row.kind.item, row.kind.label, Span.of(row.time, row.tone.text())));
+                elements.add(Ui.itemRow(row.kind.item, row.kind.label, Span.of(row.time.endsWith("s") ? row.time + " left" : row.time, row.tone.text())));
                 if (row.fraction >= 0) {
                     elements.add(Ui.meter(row.fraction, row.tone));
                 }

@@ -14,8 +14,8 @@ import java.util.Set;
 record VeinCard(List<Row> rows, int known) {
     record Row(String name, String detail, Tone tone) {}
     private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
-    static final VeinCard PREVIEW = new VeinCard(List.of(new Row("Onyx", "34m ↗", Tone.ACCENT),
-            new Row("Peridot", "58m ←", Tone.NEUTRAL)), 12);
+    static final VeinCard PREVIEW = new VeinCard(List.of(new Row("Onyx", "34 m ↗", Tone.ACCENT),
+            new Row("Peridot", "58 m ←", Tone.NEUTRAL)), 12);
 
     static VeinCard make(List<GemVein> ranked, Set<Gem.Type> wanted, List<Gem.Type> missing,
                          Map<Vec3, Long> ages, Vec3 feet, Optional<Look> look) {
@@ -33,7 +33,7 @@ record VeinCard(List<Row> rows, int known) {
     }
 
     private static Row row(GemVein v, Tone tone, Map<Vec3, Long> ages, Vec3 feet, Optional<Look> look) {
-        String detail = Math.round(v.distance(feet)) + "m" + look.map(l -> arrow(feet, v.anchor(), l)).orElse("");
+        String detail = Math.round(v.distance(feet)) + " m" + look.map(l -> arrow(feet, v.anchor(), l)).orElse("");
         Long age = ages.get(v.anchor());
         if (age != null) detail += " · mined " + (age < 60 ? age + "s" : age / 60 + "m") + " ago";
         return new Row(v.gem().label(), detail, tone);

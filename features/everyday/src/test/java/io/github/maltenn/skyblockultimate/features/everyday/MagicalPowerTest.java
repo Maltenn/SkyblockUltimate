@@ -111,7 +111,7 @@ class MagicalPowerTest {
         assertEquals(3L, values.get(UNASSIGNED).orElseThrow());
         assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("1,263", Tone.ACCENT)), List.of(
                 Ui.row("Unassigned", "3 points", Tone.WARNING),
-                Ui.row("Strange New Power", String.format(java.util.Locale.US, "×%.1f", PowerMath.multiplier(1263))),
+                Ui.row("Strange New Power", String.format(java.util.Locale.US, "×%.1f stats", PowerMath.multiplier(1263))),
                 Ui.hint("7 MP to next point"))), content(values));
         chat("You selected the Bloody power for your Accessory Bag!");
         assertEquals("Bloody", values.get(POWER).orElseThrow());
@@ -157,10 +157,10 @@ class MagicalPowerTest {
         game.ticks(20);
         assertEquals(192.0, values.get(AGE).orElseThrow());
         assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("~0", Tone.ACCENT)), List.of(
-                Ui.row("No power", "×0.0"), Ui.hint("Open Your Bags to refresh"))), content(values));
+                Ui.row("No power", "×0.0 stats"), Ui.hint("Open Your Bags to refresh"))), content(values));
         game.kernel().settings().set(STALE_DAYS, 0L);
         assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("0", Tone.ACCENT)), List.of(
-                Ui.row("No power", "×0.0"), Ui.hint("10 MP to next point"))), content(values));
+                Ui.row("No power", "×0.0 stats"), Ui.hint("10 MP to next point"))), content(values));
     }
 
     @Test
@@ -213,7 +213,7 @@ class MagicalPowerTest {
         assertTrue(game.alerts().isEmpty());
         assertEquals(Ui.card(Ui.header("Magical Power", Ui.value("630", Tone.ACCENT)), List.of(
                 Ui.row("Unassigned", "1 point", Tone.WARNING),
-                Ui.row("Bloody", String.format(java.util.Locale.US, "×%.1f", PowerMath.multiplier(630))),
+                Ui.row("Bloody", String.format(java.util.Locale.US, "×%.1f stats", PowerMath.multiplier(630))),
                 Ui.row("Tuning", "34 Str · 20 CD · 7 CC"), Ui.hint("10 MP to next point"))), content(values));
     }
 

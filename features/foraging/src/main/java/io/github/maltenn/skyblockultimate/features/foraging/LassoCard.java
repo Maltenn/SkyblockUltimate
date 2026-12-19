@@ -65,7 +65,7 @@ record LassoCard(LassoRun.Outcome result, Long reaction, long elapsed, boolean s
         long attempts = reader.get(LassoHunt.ATTEMPTS_SESSION).orElse(0L);
         if (card.sessionRow && attempts > 0) {
             long caught = reader.get(LassoHunt.CAUGHT_SESSION).orElse(0L);
-            rows.add(Ui.row("Session", WoodCard.number(caught) + " / " + WoodCard.number(attempts)
+            rows.add(Ui.row("This session", WoodCard.number(caught) + " of " + WoodCard.number(attempts) + " caught"
                     + " · " + Math.round(reader.get(LassoHunt.CATCH_RATE).orElse(0.0)) + "%"));
         }
         return Ui.card(Ui.header("Lasso", trailing), rows);

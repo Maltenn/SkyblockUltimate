@@ -170,7 +170,7 @@ class CrimsonMinibossesTest {
         assertEquals(126L, value("bladesoul_seconds"));
         assertEquals(true, killed.getLast().get("learned"));
         settings.set(SHOW_UNKNOWN, false);
-        assertEquals(Ui.card("Minibosses", Ui.row("Bladesoul", "1:53–2:06", Tone.NEUTRAL)), content(values));
+        assertEquals(Ui.card("Minibosses", Ui.row("Bladesoul", "in 1:53–2:06", Tone.NEUTRAL)), content(values));
         game.accept(new Facts.Location("mini3C", "SKYBLOCK", null, "hub", null));
         visit("mini1A", "Stronghold");
         assertEquals(1L, value("learned"));
@@ -196,7 +196,7 @@ class CrimsonMinibossesTest {
         read("Magma Boss", 5);
         assertEquals(List.of("chat [SBU] Bladesoul down, back in 2:00–2:00"), game.alerts());
         assertEquals(Ui.card("Minibosses", Ui.row("Magma Boss", "Up", Tone.DANGER),
-                Ui.row("Ashfang", "~1:55", Tone.NEUTRAL), Ui.row("Bladesoul", "~2:00", Tone.NEUTRAL),
+                Ui.row("Ashfang", "in ~1:55", Tone.NEUTRAL), Ui.row("Bladesoul", "in ~2:00", Tone.NEUTRAL),
                 Ui.row("Mage Outlaw", "–", Tone.NEUTRAL), Ui.row("Barbarian Duke X", "–", Tone.NEUTRAL)),
                 content(values));
         advance(105);

@@ -23,20 +23,21 @@ import java.util.Set;
  * resolution-preview frame. Output is in real GUI pixels. The editor screen records it again after
  * each input event, not every frame; the controls on top are {@link EditorChrome}.
  *
- * <p>States (docs/design-system.md, "Editor"): an idle widget has only a faint edge, the one under
- * the pointer small corner marks, the selection a faint ring two pixels outside with stronger accent
- * corner marks (round 6: they say "move and resize" without the old square handles), a name tag
- * (the position while dragging), no wash or glow (round 7); only cards on the HUD now are drawn (round 5), hidden
- * and idle ones are only in the widget list (a selected one shows, a hidden one with a dashed edge); overlaps get a
- * warning tint where they meet, never a red frame; snap guides are thin accent lines.
+ * <p>States (docs/design-system.md, "Editor", round 8): an idle card is only the card, the one under
+ * the pointer gets four thin corner marks, a selected one a single accent outline with heavier
+ * corners that snaps shut around it; its name and switches are in the selection bar
+ * ({@link EditorChrome}). Only cards on the HUD now are drawn, hidden and idle ones are only in the
+ * widget list (a selected one shows, a hidden one with a dashed edge). Overlaps get a warning tint
+ * where they meet, never a red frame. While dragging, a tag shows the position and snap guides run
+ * between the edges that line up, with a small square at each end.
  */
 public final class HudEditorView {
-    /** Distance of the selection ring outside the widget. */
-    static final float RING_GAP = 2;
     static final float HANDLE = 4;
-    /** Corner mark length on a hovered card and on the selection, in GUI pixels (round 6). */
-    static final float CORNER_HOVER = 5;
-    static final float CORNER_SELECTED = 7;
+    /** Corner mark length on a hovered card and on the selection, in GUI pixels. */
+    static final float CORNER_HOVER = 4;
+    static final float CORNER_SELECTED = 6;
+    /** How far outside the card the corner marks start when it is picked. */
+    private static final float GRIP_FROM = 5;
 
     private HudEditorView() {
     }
@@ -45,8 +46,13 @@ public final class HudEditorView {
         paint(editor, theme, out, null);
     }
 
-    /** @param measurer the game font, so the name tag fits its text; null to estimate */
+    /** @param measurer the game font, so the position tag fits its text; null to estimate */
     public static void paint(HudEditor editor, Theme theme, DrawList out, TextMeasurer measurer) {
+        paint(editor, theme, out, measurer, null);
+    }
+
+    /** @param motion the canvas motion, updated by the caller; null to draw everything in place */
+    public static void paint(HudEditor editor, Theme theme, DrawList out, TextMeasurer measurer, CanvasMotion motion) {
         HudSpace space = editor.space();
         Rect screen = editor.screen();
         float view = editor.viewScale() * space.factor();
@@ -62,6 +68,26 @@ public final class HudEditorView {
         Id hovered = editor.hovered();
         float radius = Surfaces.hudRadius(theme);
         int accent = theme.color(ThemeTokens.ACCENT);
+        // Snap guides: 1 px lines with a small square at each end (round 8), over a dark underlay so
+        // they show over the sky (section 9.13), and under the cards, so they never cross a value.
+        int guide = theme.color(ThemeTokens.GUIDE);
+        int under = theme.color(ThemeTokens.FOCUS_GAP) & 0x00FFFFFF | 0x66000000;
+        for (Snapper.Guide g : editor.guides()) {
+            float a = g.from();
+            float b = g.to();
+            float at = g.position() - px / 2;
+            if (g.vertical()) {
+                out.fillRect(at - px, a, 3 * px, b - a, 0, under);
+                out.fillRect(at, a, px, b - a, 0, guide);
+                cap(out, at, a, px, guide, under);
+                cap(out, at, b - px, px, guide, under);
+            } else {
+                out.fillRect(a, at - px, b - a, 3 * px, 0, under);
+                out.fillRect(a, at, b - a, px, 0, guide);
+                cap(out, a, at, px, guide, under);
+                cap(out, b - px, at, px, guide, under);
+            }
+        }
         DrawList preview = new DrawList();
         // The selected cards are drawn last, so the card being worked on is never under another
         // (the same order widgetAt picks in).
@@ -70,32 +96,30 @@ public final class HudEditorView {
         for (Id id : order) {
             Rect placed = rects.get(id);
             if (placed == null || !editor.onCanvas(id)) {
+                if (motion != null) {
+                    motion.forget(id);
+                }
                 continue; // hidden and idle cards live in the widget list (round 5)
             }
             WidgetLayout entry = editor.entry(id);
-            Rect drawn = PlacementResolver.clamp(placed, screen);
             boolean selected = selection.contains(id);
+            Rect drawn = shown(motion, id, PlacementResolver.clamp(placed, screen), selected && editor.dragging(), theme);
             float r = radius * entry.placement().scale();
             if (selected && editor.dragging()) {
                 // The dragged card lifts: the only shadow a HUD card ever shows (section 4.5.5).
                 Surfaces.dragShadow(out, theme, drawn.x(), drawn.y(), drawn.width(), drawn.height(), r);
             }
             preview.clear();
-            editor.catalog().paintPreview(id, preview);
+            editor.catalog().paintPreview(id, placed.width() / entry.placement().scale(), preview);
             out.pushTransform(drawn.x(), drawn.y(), entry.placement().scale());
             preview.replay(out);
             out.popTransform();
-            // Round 7 (Marc: "a little ugly"): no accent wash and no glow on the selected card any
-            // more; its ring and corner marks say it is selected, and the card keeps its own look.
             if (entry.hidden()) {
                 dashed(drawn, px, theme.color(ThemeTokens.TEXT_SECONDARY), out);
             } else if (!selected && id.equals(hovered)) {
-                // Hover (round 6): four small corner marks, quiet, saying "this moves and resizes".
-                corners(drawn, px, CORNER_HOVER, 1, theme.color(ThemeTokens.TEXT_SECONDARY) & 0x00FFFFFF | 0xA6000000,
-                        theme.color(ThemeTokens.FOCUS_GAP) & 0x00FFFFFF | 0x59000000, out);
-            }
-            if (selected && !editor.catalog().live(id) && !editor.dragging()) {
-                pill(measurer, drawn, px, screen, theme, out);
+                // Hover: four thin corner marks saying "this moves and resizes".
+                corners(drawn, px, CORNER_HOVER, 1, theme.color(ThemeTokens.TEXT) & 0x00FFFFFF | 0xD9000000,
+                        theme.color(ThemeTokens.FOCUS_GAP) & 0x00FFFFFF | 0x73000000, out);
             }
         }
         // Overlaps: a quiet warning tint where the widget you are working on meets another. Only
@@ -117,109 +141,69 @@ public final class HudEditorView {
                 out.fillRect(meet.x(), meet.y(), meet.width(), meet.height(), 0, tint);
             }
         }
-        // Selection (round 6, Marc: small corner markers, not the big squares): a faint ring and
-        // stronger accent corner marks; a locked card keeps only the ring, since it cannot move.
-        int gap = theme.color(ThemeTokens.FOCUS_GAP);
+        // Selection (round 8): one accent outline on the card's edge whose corners are heavier, over a
+        // dark hairline so it reads on any card and any world. A locked card has no corners: it cannot move.
+        int gap = theme.color(ThemeTokens.FOCUS_GAP) & 0x00FFFFFF;
         int ring = theme.color(ThemeTokens.ACCENT_TEXT);
-        int faint = ring & 0x00FFFFFF | 0x73000000;
+        float grip = motion == null ? 1 : motion.grip();
         for (Id id : selection) {
             Rect r = rects.get(id);
             if (r == null) {
                 continue;
             }
-            Rect drawn = PlacementResolver.clamp(r, screen);
-            float g = RING_GAP * px;
-            Rect around = new Rect(drawn.x() - g, drawn.y() - g, drawn.width() + 2 * g, drawn.height() + 2 * g);
-            out.strokeRect(around.x(), around.y(), around.width(), around.height(), px, radius + g, faint);
+            Rect drawn = shown(motion, id, PlacementResolver.clamp(r, screen), editor.dragging(), theme);
+            out.strokeRect(drawn.x() - 2 * px, drawn.y() - 2 * px, drawn.width() + 4 * px, drawn.height() + 4 * px,
+                    px, 0, gap | 0x80000000);
+            out.strokeRect(drawn.x() - px, drawn.y() - px, drawn.width() + 2 * px, drawn.height() + 2 * px,
+                    px, 0, ring & 0x00FFFFFF | Math.round(0xC0 * grip) << 24);
             if (!editor.entry(id).locked()) {
-                corners(around, px, CORNER_SELECTED, 2, ring, gap & 0x00FFFFFF | 0x8C000000, out);
+                float g = (1 - grip) * GRIP_FROM * px;
+                Rect around = new Rect(drawn.x() - g, drawn.y() - g, drawn.width() + 2 * g, drawn.height() + 2 * g);
+                corners(around, px, CORNER_SELECTED, 2, ring, gap | 0x80000000, out);
             }
         }
-        if (selection.size() == 1) {
+        if (selection.size() == 1 && editor.dragging()) {
             Id only = selection.iterator().next();
             Rect r = rects.get(only);
             if (r != null) {
-                tag(editor, only, measurer, PlacementResolver.clamp(r, screen), px, screen, theme, out);
-            }
-        }
-        // Snap guides: 1 px guide segments over a dark underlay one device pixel wider each side,
-        // so they show over the sky (section 9.13).
-        int guide = theme.color(ThemeTokens.GUIDE);
-        int under = theme.color(ThemeTokens.FOCUS_GAP) & 0x00FFFFFF | 0x40000000;
-        float device = px / Math.max(1, space.guiScale());
-        for (Snapper.Guide g : editor.guides()) {
-            if (g.vertical()) {
-                out.fillRect(g.position() - px / 2 - device, g.from(), px + 2 * device, g.to() - g.from(), 0, under);
-                out.fillRect(g.position() - px / 2, g.from(), px, g.to() - g.from(), 0, guide);
-            } else {
-                out.fillRect(g.from(), g.position() - px / 2 - device, g.to() - g.from(), px + 2 * device, 0, under);
-                out.fillRect(g.from(), g.position() - px / 2, g.to() - g.from(), px, 0, guide);
+                position(measurer, PlacementResolver.clamp(r, screen), px, screen, theme, out);
             }
         }
         Rect marquee = editor.marquee();
         if (marquee != null) {
-            out.fillRect(marquee.x(), marquee.y(), marquee.width(), marquee.height(), radius * px,
+            out.fillRect(marquee.x(), marquee.y(), marquee.width(), marquee.height(), 0,
                     accent & 0x00FFFFFF | 0x26000000);
-            out.strokeRect(marquee.x(), marquee.y(), marquee.width(), marquee.height(), px, radius * px,
+            out.strokeRect(marquee.x(), marquee.y(), marquee.width(), marquee.height(), px, 0,
                     accent & 0x00FFFFFF | 0xB0000000);
         }
         out.popTransform();
     }
 
-    /**
-     * The selected card's name in a small tag above it (below it at the top of the screen): Body
-     * text in {@code text} on {@code surface_raised}, so an untitled card (the default) still says
-     * what it is.
-     */
-    private static void tag(HudEditor editor, Id only, TextMeasurer measurer, Rect drawn, float px, Rect screen, Theme theme,
-                            DrawList out) {
-        // While dragging, the tag shows where the card is (round 6: the strip no longer does).
-        String name = editor.dragging()
-                ? Math.round(drawn.x()) + ", " + Math.round(drawn.y())
-                : editor.catalog().name(only);
-        float pad = 4 * px;
-        float h = 13 * px;
-        float w = width(measurer, name, TextStyle.BODY) * px + 2 * pad;
-        float y = drawn.y() - RING_GAP * px - h - 3 * px;
-        if (y < 0) {
-            return; // at the top edge the selection bar sits below; no room for a tag above
-        }
-        float x = Math.max(0, Math.min(drawn.x() - RING_GAP * px, screen.width() - w));
-        // Never over another card (round 3: the tag hid the clock above the skill card).
-        Rect at = new Rect(x, y, w, h);
-        for (Map.Entry<Id, Rect> e : editor.rects().entrySet()) {
-            if (!e.getKey().equals(only) && editor.onCanvas(e.getKey())
-                    && PlacementResolver.clamp(e.getValue(), screen).intersects(at)) {
-                return;
-            }
-        }
-        Surfaces.fill(out, theme, Surfaces.Kind.RAISED, x, y, w, h, theme.number(ThemeTokens.RADIUS_SMALL, 0) * px,
-                theme.color(ThemeTokens.SURFACE_RAISED) | 0xFF000000);
-        out.text(name, x + pad, y + 2 * px, TextStyle.BODY.withSize(TextStyle.BODY.size() * px),
-                theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+    private static Rect shown(CanvasMotion motion, Id id, Rect place, boolean held, Theme theme) {
+        return motion == null ? place : motion.card(id, place, held, theme);
     }
 
-    /**
-     * The "Preview" pill 3 px under a card that shows preview values (section 9.13): 10 tall,
-     * padding 4, surface at 88 %, a 1 px white 4 % edge, Caption text in text_secondary (round 3: never muted). Never shadowed
-     * text over the world.
-     */
-    private static void pill(TextMeasurer measurer, Rect drawn, float px, Rect screen, Theme theme, DrawList out) {
-        String label = "Preview";
-        TextStyle caption = TextStyle.CAPTION;
-        float h = 10 * px;
-        float w = width(measurer, label, caption) * px + 8 * px;
-        float y = drawn.bottom() + 3 * px;
-        if (y + h > screen.height()) {
-            return;
+    /** The 3 x 3 square that ends a snap guide, around its last pixel. */
+    private static void cap(DrawList out, float x, float y, float px, int guide, int under) {
+        out.fillRect(x - 2 * px, y - 2 * px, 5 * px, 5 * px, 0, under);
+        out.fillRect(x - px, y - px, 3 * px, 3 * px, 0, guide);
+    }
+
+    /** Where the dragged card is, in a small tag above it (below it at the top of the screen). */
+    private static void position(TextMeasurer measurer, Rect drawn, float px, Rect screen, Theme theme, DrawList out) {
+        String at = Math.round(drawn.x()) + ", " + Math.round(drawn.y());
+        float pad = 4 * px;
+        float h = 13 * px;
+        float w = width(measurer, at, TextStyle.BODY) * px + 2 * pad;
+        float y = drawn.y() - h - 4 * px;
+        if (y < 0) {
+            y = drawn.bottom() + 4 * px;
         }
-        float x = drawn.x();
-        float r = theme.number(ThemeTokens.RADIUS_SMALL, 0) * px;
-        int surface = theme.color(ThemeTokens.SURFACE) & 0x00FFFFFF | 0xE0000000;
-        out.fillRect(x, y, w, h, r, surface);
-        out.strokeRect(x, y, w, h, px, r, 0x0AFFFFFF);
-        out.text(label, x + 4 * px, y + 1 * px, caption.withSize(caption.size() * px),
-                theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        float x = Math.max(0, Math.min(drawn.x() - px, screen.width() - w));
+        Surfaces.fill(out, theme, Surfaces.Kind.RAISED, x, y, w, h, theme.number(ThemeTokens.RADIUS_SMALL, 0) * px,
+                theme.color(ThemeTokens.SURFACE_RAISED) | 0xFF000000);
+        out.text(at, x + pad, y + 2 * px, TextStyle.BODY.withSize(TextStyle.BODY.size() * px),
+                theme.color(ThemeTokens.TEXT), TextShadow.NONE);
     }
 
     private static float width(TextMeasurer measurer, String text, TextStyle style) {

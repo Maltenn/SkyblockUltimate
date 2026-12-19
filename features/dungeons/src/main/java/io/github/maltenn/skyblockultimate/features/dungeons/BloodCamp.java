@@ -424,11 +424,11 @@ public final class BloodCamp implements Feature {
 
         Element render() {
             var rows = new ArrayList<Element>();
-            rows.add(Ui.row("Summons", summons + (usual > 0 ? " / ~" + usual : ""), Tone.NEUTRAL));
+            rows.add(Ui.row("Mobs summoned", summons + (usual > 0 ? " / ~" + usual : ""), Tone.NEUTRAL));
             if (delay >= 0) {
                 String move = (server ? "" : "~") + shortTime(delay);
                 if (lag > .2) move += " · lag " + shortTime(lag);
-                rows.add(Ui.row("Move", move, Tone.NEUTRAL));
+                rows.add(Ui.row("Watcher moves in", move, Tone.NEUTRAL));
             }
             if (!status.equals("done")) {
                 Tone tone = remaining < 0 ? Tone.NEUTRAL : remaining == 0 ? Tone.SUCCESS
@@ -436,8 +436,8 @@ public final class BloodCamp implements Feature {
                 rows.add(Ui.chip(chip(), tone));
             }
             if (status.equals("spawned")) {
-                rows.add(Ui.row("Left", Long.toString(left), Tone.NEUTRAL));
-                if (typical >= 0) rows.add(Ui.row("Done", "~" + duration(Math.round(typical)), Tone.NEUTRAL));
+                rows.add(Ui.row("Mobs left", Long.toString(left), Tone.NEUTRAL));
+                if (typical >= 0) rows.add(Ui.row("Usually done at", "~" + duration(Math.round(typical)), Tone.NEUTRAL));
             }
             String title = Character.toUpperCase(status.charAt(0)) + status.substring(1);
             return Ui.card(Ui.header("Blood", Ui.value(title + " " + duration(elapsed), Tone.ACCENT)), rows);

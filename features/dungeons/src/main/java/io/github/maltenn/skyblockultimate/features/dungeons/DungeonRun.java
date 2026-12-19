@@ -227,9 +227,9 @@ public final class DungeonRun implements Feature {
                 String order = values.get(BlazeOrder.DIRECTION).orElse("unknown");
                 if (order.equals("unknown")) yield Ui.row("Blaze", "Order ?", Tone.WARNING);
                 boolean guess = state.equals("tie") || values.get(BlazeOrder.SOURCE).orElse("").startsWith("height");
-                String arrow = order.equals("lowest_first") ? "↑" : "↓";
-                yield Ui.row("Blaze", arrow + (guess ? "? " : " ") + values.get(BlazeOrder.LEFT).orElse(0L)
-                        + "/" + values.get(BlazeOrder.TOTAL).orElse(0L), guess ? Tone.WARNING : Tone.SUCCESS);
+                String first = order.equals("lowest_first") ? "Lowest first" : "Highest first";
+                yield Ui.row("Blaze", first + (guess ? "? · " : " · ") + values.get(BlazeOrder.LEFT).orElse(0L)
+                        + "/" + values.get(BlazeOrder.TOTAL).orElse(0L) + " left", guess ? Tone.WARNING : Tone.SUCCESS);
             }
         };
     }
@@ -242,14 +242,14 @@ public final class DungeonRun implements Feature {
         values.get(SCORE).ifPresent(n -> rows.add(Ui.row("Score", n + values.get(RANK).map(r -> " " + r).orElse(""),
                 n >= 300 ? Tone.SUCCESS : Tone.NEUTRAL)));
         values.get(SECRETS_NEEDED).ifPresent(n -> rows.add(n == 0 ? Ui.row("Secrets", "Done", Tone.SUCCESS)
-                : Ui.row("Secrets", "+" + n, Tone.WARNING)));
+                : Ui.row("Secrets needed", n + " more", Tone.WARNING)));
         values.get(PersonalSecrets.MY_SECRETS).filter(n -> values.get(PersonalSecrets.SHOW).orElse(true)).ifPresent(n -> {
             String prefix = values.get(PersonalSecrets.MY_SOURCE).orElse("").equals("hypixel") ? "" : "~";
-            String share = values.get(PersonalSecrets.MY_SHARE).map(p -> " · " + p + "%").orElse("");
+            String share = values.get(PersonalSecrets.MY_SHARE).map(p -> " · " + p + "% of team").orElse("");
             long party = values.get(PersonalSecrets.PARTY_SIZE).orElse(1L);
             boolean fair = party > 1 && values.get(PersonalSecrets.TEAM).map(total -> n * party >= total)
                     .orElseGet(() -> values.get(PersonalSecrets.MY_SHARE).orElse(0L) * party >= 100);
-            rows.add(Ui.row("Mine", prefix + n + share, fair ? Tone.SUCCESS : Tone.NEUTRAL));
+            rows.add(Ui.row("Your secrets", prefix + n + share, fair ? Tone.SUCCESS : Tone.NEUTRAL));
         });
         values.get(CRYPTS).ifPresent(n -> rows.add(Ui.row("Crypts", Math.min(n, 5) + "/5",
                 n >= 5 ? Tone.SUCCESS : Tone.NEUTRAL)));
@@ -257,7 +257,7 @@ public final class DungeonRun implements Feature {
             rows.add(bonusRow(values));
         }
         values.get(DEATHS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Deaths", n.toString(), Tone.DANGER)));
-        values.get(PUZZLES).ifPresent(p -> rows.add(Ui.row("Puzzles", p)));
+        values.get(PUZZLES).ifPresent(p -> rows.add(Ui.row("Puzzles done", p)));
         values.get(TicTacToe.MOVE).ifPresent(move -> rows.add(Ui.row("Tic Tac Toe", move.replace('_', ' '))));
         values.get(BlazeOrder.STATE).filter(s -> values.get(BlazeOrder.SHOW).orElse(true))
                 .ifPresent(s -> rows.add(blazeRow(values, s)));
@@ -271,14 +271,14 @@ public final class DungeonRun implements Feature {
                 default -> Ui.row("Weirdos", "Talk to them", Tone.NEUTRAL);
             }));
         }
-        values.get(Croesus.UNCLAIMED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Unclaimed", n.toString())));
-        values.get(FULL_SPEED_LEFT).filter(s -> s > 0).ifPresent(s -> rows.add(Ui.row("Full speed", clock(s))));
-        values.get(DungeonStats.BEST).filter(b -> b > 0).ifPresent(b -> rows.add(Ui.row("PB", clock(b))));
+        values.get(Croesus.UNCLAIMED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Unclaimed chests", n.toString())));
+        values.get(FULL_SPEED_LEFT).filter(s -> s > 0).ifPresent(s -> rows.add(Ui.row("Full speed bonus", clock(s) + " left")));
+        values.get(DungeonStats.BEST).filter(b -> b > 0).ifPresent(b -> rows.add(Ui.row("Best time", clock(b))));
         if (rows.isEmpty()) {
             return floor.isEmpty() && values.get(SECONDS).isEmpty() ? Element.EMPTY
                     : Ui.card(Ui.row(floor.orElse("Dungeon"), values.get(SECONDS).map(DungeonRun::clock).orElse("–")));
         }
-        values.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Time", clock(s))));
+        values.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Run time", clock(s))));
         return Ui.card(Element.EMPTY, rows);
     }
 }

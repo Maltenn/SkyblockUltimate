@@ -25,9 +25,9 @@ record ServerCard(String id, String state, long here, long settled, List<Row> ro
             default -> id.isEmpty() ? Element.EMPTY : Ui.value(id, Tone.ACCENT);
         };
         var lines = new ArrayList<Element>();
-        lines.add(Ui.row("Here", here + "m"));
+        lines.add(Ui.row("Time here", here + "m"));
         for (Row row : rows) {
-            lines.add(Ui.row(row.name, row.ago + " ago" + (expanded ? " · " + row.stay : "")));
+            lines.add(Ui.row(row.name, row.ago + " ago" + (expanded ? " · stayed " + row.stay : "")));
         }
         return Ui.card(Ui.header("Servers", badge), lines);
     }

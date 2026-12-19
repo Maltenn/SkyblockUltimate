@@ -196,19 +196,19 @@ class SlayerProfitTest {
         assertEquals("Revenant IV · 25k/boss", values.get(SlayerProfit.PROFIT_BEST_TIER).orElseThrow());
         assertTrue(values.get(SlayerProfit.PROFIT_BY_TIER).orElseThrow().startsWith("Revenant IV +75k (3)"));
         String widget = SlayerProfit.content(values).toString();
-        for (String part : List.of("Slayer profit", "Sven III", "Total", "Fight/h",
+        for (String part : List.of("Slayer profit", "Sven III", "Session profit", "Profit/h in fights", "Revenant IV ×3",
                 Tone.SUCCESS.text().toString(), Tone.DANGER.text().toString())) {
             assertTrue(widget.contains(part), part);
         }
-        assertFalse(SlayerTracker.content(values).toString().contains("Fees"));
+        assertFalse(SlayerTracker.content(values).toString().contains("Quest cost"));
         values.publish(HudWidget.EXPANDED).set(true);
         String card = SlayerTracker.content(values).toString();
-        for (String part : List.of("Drops", "Sacks", "Fees", "/boss", Tone.DANGER.text().toString())) {
+        for (String part : List.of("Drop value", "Sack value", "Quest cost", "/boss", Tone.DANGER.text().toString())) {
             assertTrue(card.contains(part), part);
         }
         assertFalse(card.contains("Mob coins"));
         settings.set(SlayerProfit.BREAKDOWN, false);
         harness.ticks(21);
-        assertFalse(SlayerTracker.content(values).toString().contains("Fees"));
+        assertFalse(SlayerTracker.content(values).toString().contains("Quest cost"));
     }
 }

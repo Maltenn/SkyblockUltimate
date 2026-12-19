@@ -252,10 +252,10 @@ final class SlayerRng {
 
     static void rows(List<Element> rows, ValueReader values, long rate) {
         values.get(PERCENT).ifPresent(p -> {
-            rows.add(Ui.row("RNG", values.get(DROP).orElse("")));
-            rows.add(Ui.row(values.get(XP).orElse(""), String.format(Locale.ROOT, "%.1f%%", Math.floor(p * 10) / 10)));
+            rows.add(Ui.row("RNG meter", values.get(DROP).orElse("")));
+            rows.add(Ui.row("Meter " + values.get(XP).orElse("XP"), String.format(Locale.ROOT, "%.1f%%", Math.floor(p * 10) / 10)));
             rows.add(Ui.meter((float) (p / 100)));
-            values.get(LEFT).ifPresent(n -> rows.add(Ui.hint(estimate(n, rate))));
+            values.get(LEFT).ifPresent(n -> rows.add(Ui.row("Full in", estimate(n, rate))));
         });
     }
 }

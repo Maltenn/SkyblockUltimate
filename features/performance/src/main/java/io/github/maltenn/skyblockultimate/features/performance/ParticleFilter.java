@@ -209,9 +209,9 @@ public final class ParticleFilter implements Feature {
 
     static Element content(ValueReader v) {
         List<Element> rows = new ArrayList<>();
-        String share = v.get(SHARE_DROPPED).map(n -> " · " + n + "%").orElse("");
+        String share = v.get(SHARE_DROPPED).map(n -> " · " + n + "% of all").orElse("");
         rows.add(Ui.row("Dropped", v.get(DROPPED_PER_SECOND).orElse(0L) + "/s" + share));
-        v.get(BLOCK_EFFECTS_PER_SECOND).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Blocks", n + "/s")));
+        v.get(BLOCK_EFFECTS_PER_SECOND).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Block effects", n + "/s")));
         v.get(PROTECTED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Kept", n + " watched types")));
         if (!v.get(AVAILABLE).orElse(false)) rows.add(Ui.row("Hook off", "/sbu status", Tone.WARNING));
         if (!v.get(BLOCK_HOOK).orElse(false) && v.get(NEEDS_BLOCK).orElse(false)) {

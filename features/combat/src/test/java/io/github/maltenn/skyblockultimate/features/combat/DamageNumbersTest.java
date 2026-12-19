@@ -108,9 +108,9 @@ class DamageNumbersTest {
         assertEquals(Ui.hint("Hit something"), content(values));
         profile(6);
         read(1, "✧1000✧", "✧1000✧", "✧1000✧", "1000", "2000");
-        assertEquals(Ui.card(Ui.header("Damage", Ui.value("1.2k/s", Tone.INFO)), List.of(
-                Ui.row("Crit", "60%", Tone.WARNING), Ui.row("Biggest", "2k", Tone.NEUTRAL),
-                Ui.row("Best", "2k", Tone.SUCCESS))), content(values));
+        assertEquals(Ui.card(Ui.header("Damage/s", Ui.value("1.2k", Tone.INFO)), List.of(
+                Ui.row("Crit hits", "60%", Tone.WARNING), Ui.row("Biggest hit", "2k", Tone.NEUTRAL),
+                Ui.row("Best hit ever", "2k", Tone.SUCCESS))), content(values));
         now = now.plusSeconds(5);
         read(1);
         assertTrue(values.get(DPS).isEmpty());

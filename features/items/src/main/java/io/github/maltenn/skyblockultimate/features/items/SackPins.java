@@ -298,7 +298,7 @@ public final class SackPins implements Feature {
         var data = values.get(CARD).orElse(null);
         if (data == null) return Element.EMPTY;
         return Ui.card(Ui.header("Pinned", data.coins.isEmpty() ? Element.EMPTY :
-                Ui.value(data.coins, Tone.SUCCESS)), data.body);
+                Ui.value(data.coins + " coins", Tone.SUCCESS)), data.body);
     }
 
     private void render(List<PinBoard.Row> rows, String coins) {
@@ -339,8 +339,8 @@ public final class SackPins implements Feature {
 
     private String detail(PinBoard.Row row, SackBook.Entry e) {
         return switch (settings.get(DETAIL)) {
-            case "value" -> Double.isFinite(row.value()) ? Format.coins(row.value()) : "?";
-            case "fill" -> e.fill() < 0 ? "?" : (e.approx() ? "≈" : "") + Math.round(e.fill() * 100) + "%";
+            case "value" -> Double.isFinite(row.value()) ? Format.coins(row.value()) + " coins" : "?";
+            case "fill" -> e.fill() < 0 ? "?" : (e.approx() ? "≈" : "") + Math.round(e.fill() * 100) + "% full";
             default -> row.perHour().isEmpty() ? "-" : (row.perHour().getAsDouble() > 0 ? "+" : "")
                     + Format.shortNumber(row.perHour().getAsDouble()) + "/h";
         };

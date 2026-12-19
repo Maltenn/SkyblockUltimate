@@ -430,15 +430,15 @@ public final class LootshareRange implements Feature {
             double remaining = c.radius() - s.distance();
             boolean edge = Math.abs(remaining) < 3;
             Tone tone = s.own() ? Tone.INFO : edge ? Tone.WARNING : s.inside() ? Tone.SUCCESS : Tone.DANGER;
-            String state = s.own() ? "yours" : (edge ? "edge" : s.inside() ? "in" : "out")
-                    + " · " + blocks(remaining) + (remaining >= 0 ? " to spare" : " over");
-            if (s.percent() >= 0) state += " · " + Math.round(s.percent()) + "%";
-            rows.add(Ui.row(s.species().name() + " " + tenth(s.distance()), state, tone));
+            String state = s.own() ? "yours" : (edge ? "At the edge" : s.inside() ? "In range" : "Too far")
+                    + " · " + blocks(remaining) + (remaining >= 0 ? " m to spare" : " m over");
+            if (s.percent() >= 0) state += " · " + Math.round(s.percent()) + "% of damage";
+            rows.add(Ui.row(s.species().name() + " " + tenth(s.distance()) + " m", state, tone));
             rows.add(Ui.meter((float) Math.min(1, s.distance() / c.radius()), tone));
         } else if (c.shared() + c.missed() == 0) rows.add(Ui.hint("Checking share"));
-        if (c.visible() > 1) rows.add(Ui.hint(c.inside() + " of " + c.visible() + " in range"));
+        if (c.visible() > 1) rows.add(Ui.hint(c.inside() + " of " + c.visible() + " players in range"));
         if (c.shared() + c.missed() > 0) rows.add(Ui.hint(c.shared() + " shared · " + c.missed() + " missed"));
-        if (c.best() > c.radius()) rows.add(Ui.hint("Farthest share " + tenth(c.best())));
+        if (c.best() > c.radius()) rows.add(Ui.hint("Farthest share " + tenth(c.best()) + " m"));
         return Ui.card(Ui.header("Lootshare"), rows);
     }
 }

@@ -334,10 +334,10 @@ public final class DianaShare implements Feature {
                     approximate ? Tone.WARNING : Tone.SUCCESS));
             for (var row : received) {
                 String range = row.distance < 0 ? "" : row.distance + " m · ";
-                rows.add(Ui.row(row.sender, row.mob + " · " + range + row.seconds + "s",
+                rows.add(Ui.row(row.sender, row.mob + " · " + range + row.seconds + "s left",
                         row.seconds <= 10 ? Tone.WARNING : Tone.ACCENT));
             }
-            return Ui.card(Ui.header("Shares", Ui.chip(Integer.toString(count), Tone.ACCENT)), rows);
+            return Ui.card(Ui.header("Shared rare mobs", Ui.chip(Integer.toString(count), Tone.ACCENT)), rows);
         }
     }
 }

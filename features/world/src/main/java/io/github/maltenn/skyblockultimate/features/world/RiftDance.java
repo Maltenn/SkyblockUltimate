@@ -69,7 +69,7 @@ public final class RiftDance implements Feature {
             if (remaining >= 0) rows.add(Ui.meter(remaining));
             for (String label : ahead) rows.add(Ui.hint(label));
             rows.add(Ui.chip(status, tone));
-            return Ui.card(Ui.header("Dance", Ui.value(count, Tone.NEUTRAL)), rows);
+            return Ui.card(Ui.header("Dance", Ui.value("Move " + count, Tone.NEUTRAL)), rows);
         }
     }
     static final ValueKey<Card> CARD = ValueKey.of("world.dance_card", Card.class);

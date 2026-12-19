@@ -337,8 +337,8 @@ public final class MobHealth implements Feature {
         rows.add(Ui.meter((float) (pct / 100), tone));
         rows.add(Ui.row("Health", values.get(TARGET_HEALTH).map(HealthLabel::number).orElse("?")
                 + " / " + HealthLabel.maximum(max), tone));
-        values.get(TARGET_DPS).ifPresent(speed -> rows.add(Ui.row("DPS", HealthLabel.number(speed)
-                + values.get(TARGET_TIME_TO_KILL).map(s -> " · ~" + s + "s").orElse(""))));
-        return Ui.card(Ui.header(title, Ui.value(Math.round(pct) + "%", tone)), rows);
+        values.get(TARGET_DPS).ifPresent(speed -> rows.add(Ui.row("Damage/s", HealthLabel.number(speed)
+                + values.get(TARGET_TIME_TO_KILL).map(s -> " · dies in ~" + s + "s").orElse(""))));
+        return Ui.card(Ui.header(title, Ui.value(Math.round(pct) + "% HP", tone)), rows);
     }
 }

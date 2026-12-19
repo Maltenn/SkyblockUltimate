@@ -33,6 +33,14 @@ public interface WidgetCatalog {
     /** Records the editor preview with its top-left corner at 0, 0, before scaling. */
     void paintPreview(Id widget, DrawList out);
 
+    /**
+     * The preview at least {@code width} wide, for a card that takes its stack's width (round 8: the
+     * editor shows a stack as the HUD does).
+     */
+    default void paintPreview(Id widget, float width, DrawList out) {
+        paintPreview(widget, out);
+    }
+
     /** Translation key of the widget's name. */
     String name(Id widget);
 

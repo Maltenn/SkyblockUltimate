@@ -433,16 +433,19 @@ public final class SlayerProfit implements Feature {
             int split = row.indexOf(' ', row.indexOf(' ') + 1);
             if (split > 0) {
                 String amounts = row.substring(split + 1);
-                rows.add(Ui.row(row.substring(0, split), prefix + amounts,
+                // "+4.1M (10) 410k/boss": the count goes to the boss it belongs to, "Revenant V ×10".
+                String count = amounts.replaceFirst("^[^(]*\\((\\d+)\\).*$", " ×$1");
+                String worth = amounts.replaceFirst(" \\(\\d+\\) ?", " · ").replaceFirst(" · $", "");
+                rows.add(Ui.row(row.substring(0, split) + (count.equals(amounts) ? "" : count), prefix + worth,
                         amounts.startsWith("-") ? Tone.DANGER : Tone.SUCCESS));
             }
             if (rows.size() == 5) {
                 break;
             }
         }
-        values.get(PROFIT_SESSION).ifPresent(n -> rows.add(Ui.row("Total", prefix + signed(n),
+        values.get(PROFIT_SESSION).ifPresent(n -> rows.add(Ui.row("Session profit", prefix + signed(n),
                 n < 0 ? Tone.DANGER : Tone.SUCCESS)));
-        values.get(PROFIT_PER_HOUR_FIGHT).ifPresent(n -> rows.add(Ui.row("Fight/h", prefix + signed(n),
+        values.get(PROFIT_PER_HOUR_FIGHT).ifPresent(n -> rows.add(Ui.row("Profit/h in fights", prefix + signed(n),
                 n < 0 ? Tone.DANGER : Tone.SUCCESS)));
         return Ui.card("Slayer profit", rows.toArray(Element[]::new));
     }

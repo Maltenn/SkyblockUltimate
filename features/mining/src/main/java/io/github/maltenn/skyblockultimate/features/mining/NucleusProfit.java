@@ -228,7 +228,7 @@ public final class NucleusProfit implements Feature {
         if (pending == null) return;
         var entry = pending;
         pending = null;
-        String summary = entry.net() + (seconds > 0 ? " · " + NucleusLedger.time(seconds) : "");
+        String summary = entry.net() + (seconds > 0 ? " in " + NucleusLedger.time(seconds) : "");
         if (sameProfile) {
             last.set(summary);
             lastCoins.set(entry.profit());
@@ -316,14 +316,14 @@ public final class NucleusProfit implements Feature {
             Tone tone = net > 0 ? Tone.SUCCESS : net < 0 ? Tone.DANGER : Tone.NEUTRAL;
             rows.add(Ui.row("Profit", Span.of(signed(net), tone.text()),
                     Span.of("  " + compact(values.get(RATE).orElse(0L)) + "/h", ThemeTokens.HUD_LABEL)));
-            rows.add(Ui.row("Runs", "×" + count + " · avg " + signed(values.get(PER_RUN).orElse(0L))));
-            rows.add(Ui.row("Costs", signed(-values.get(COST).orElse(0L))));
-            values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last", s)));
+            rows.add(Ui.row("Runs", count + " · avg " + signed(values.get(PER_RUN).orElse(0L))));
+            rows.add(Ui.row("Cost", signed(-values.get(COST).orElse(0L))));
+            values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last run", s.replace(" · ", " in "))));
         }
         if (waiting) rows.add(Ui.row("", "Bundle waiting", Tone.WARNING));
         values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
-        values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best", signed(n))));
-        values.get(AVERAGE).ifPresent(n -> rows.add(Ui.row("Profile avg", signed(n))));
+        values.get(BEST).ifPresent(n -> rows.add(Ui.row("Best run", signed(n))));
+        values.get(AVERAGE).ifPresent(n -> rows.add(Ui.row("Avg all time", signed(n))));
         return Ui.card(Ui.header("Nucleus"), rows);
     }
 }

@@ -99,7 +99,7 @@ final class MinionCards {
     }
 
     static Element island(MinionStatus status, List<MinionStatus.Entry> problems) {
-        var header = Ui.header("Minions", Ui.value(status.placed() + "/" + status.slots(),
+        var header = Ui.header("Minions", Ui.value(status.placed() + "/" + status.slots() + " placed",
                 status.placed() >= status.slots() ? Tone.SUCCESS : Tone.WARNING));
         List<Element> rows = new ArrayList<>();
         for (var e : problems.stream().limit(4).toList()) rows.add(Ui.row(e.label(), e.status(), Tone.DANGER));

@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.core.hud.AutoAnchor;
 import io.github.maltenn.skyblockultimate.core.hud.EditHistory;
 import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.hud.CardFlow;
 import io.github.maltenn.skyblockultimate.core.hud.PlacementResolver;
 import io.github.maltenn.skyblockultimate.core.hud.ScreenProfile;
 import io.github.maltenn.skyblockultimate.core.hud.Snapper;
@@ -71,6 +72,11 @@ public final class HudEditor {
     private float grid;
 
     private Map<Id, Rect> rects = Map.of();
+    /** Where the placements alone put the cards, before {@link CardFlow} made room. */
+    private Map<Id, Rect> raw = Map.of();
+    /** {@link #rects} and {@link #raw} when the drag began: the other cards hold still until the drop. */
+    private Map<Id, Rect> heldRects = Map.of();
+    private Map<Id, Rect> heldRaw = Map.of();
     private Set<Id> offCanvas = Set.of();
     private int resolvedRevision = -1;
     private boolean screenChanged = true;
@@ -247,12 +253,71 @@ public final class HudEditor {
             for (Id id : ids) {
                 sizes.put(id, catalog.previewSize(id));
             }
-            rects = PlacementResolver.resolve(id -> entry(id).placement(), sizes, off, screen(), vanillaLayout());
+            stretchStacks(ids, off, sizes);
+            raw = PlacementResolver.resolve(id -> entry(id).placement(), sizes, off, screen(), vanillaLayout());
+            rects = new HashMap<>(raw);
+            if (mode == Mode.MOVE || mode == Mode.RESIZE) {
+                hold();
+            } else {
+                flow(ids);
+            }
             resolvedRevision = layout.revision();
             screenChanged = false;
             offCanvas = off;
         }
         return rects;
+    }
+
+    /** Cards in one stack take its widest card's width, as on the HUD. */
+    private void stretchStacks(List<Id> ids, Set<Id> off, Map<Id, Size> sizes) {
+        List<Id> shown = ids.stream().filter(id -> !off.contains(id)).toList();
+        Map<Id, Id> roots = CardFlow.stackRoots(shown, id -> ids.contains(id) ? entry(id).placement() : null);
+        Map<Id, Float> widest = new HashMap<>();
+        roots.forEach((id, root) -> widest.merge(root, sizes.get(id).width(), Math::max));
+        roots.forEach((id, root) -> sizes.put(id, new Size(widest.get(root), sizes.get(id).height())));
+    }
+
+    /** Cards at their default spot make room, as on the HUD (round 8). */
+    private void flow(List<Id> ids) {
+        Set<Id> free = new HashSet<>();
+        Set<Id> loose = new HashSet<>();
+        for (Id id : ids) {
+            if (id.value().startsWith("sbu.alert")) {
+                loose.add(id);
+            } else if (CardFlow.untouched(entry(id).placement(), catalog.defaultPlacement(id))) {
+                free.add(id);
+            }
+        }
+        CardFlow.settle(rects, ids, id -> entry(id).placement(), free, loose, screen());
+    }
+
+    /**
+     * During a drag the other cards keep the place they had, so nothing moves under the pointer;
+     * a card attached to the dragged one follows it. They make room when it is dropped.
+     */
+    private void hold() {
+        for (Map.Entry<Id, Rect> e : rects.entrySet()) {
+            Id id = e.getKey();
+            Rect was = heldRects.get(id);
+            Rect from = heldRaw.get(id);
+            if (startRects.containsKey(id) || was == null || from == null) {
+                continue;
+            }
+            Rect now = e.getValue();
+            e.setValue(now.withPosition(was.x() + now.x() - from.x(), was.y() + now.y() - from.y()));
+        }
+    }
+
+    private void startHolding() {
+        heldRects = rects();
+        heldRaw = raw;
+    }
+
+    /** Lets the cards settle again after a drag. */
+    private void release() {
+        heldRects = Map.of();
+        heldRaw = Map.of();
+        resolvedRevision = -1;
     }
 
     /**
@@ -362,6 +427,7 @@ public final class HudEditor {
             Anchor corner = cornerAt(only, x, y);
             if (corner != null && !entry(only).locked()) {
                 remember(List.of(only));
+                startHolding();
                 mode = Mode.RESIZE;
                 resizing = only;
                 resizeCorner = corner;
@@ -395,12 +461,20 @@ public final class HudEditor {
             return;
         }
         remember(movingRoots);
+        startHolding();
         Map<Id, Rect> r = rects();
         for (Id id : moving) {
-            startRects.put(id, r.get(id));
+            startRects.put(id, alone(id, r.get(id)));
         }
         roots = movingRoots;
         mode = Mode.MOVE;
+    }
+
+    /** The rectangle of a card that leaves its stack: its own width again, so it snaps as it is drawn. */
+    private Rect alone(Id id, Rect inStack) {
+        Placement p = entry(id).placement();
+        float width = catalog.previewSize(id).width() * p.scale();
+        return new Rect(inStack.x() + p.self().fx() * (inStack.width() - width), inStack.y(), width, inStack.height());
     }
 
     /** A move with the button held, in real GUI pixels. */
@@ -448,6 +522,7 @@ public final class HudEditor {
         guides = List.of();
         lastSnap = null;
         roots = List.of();
+        release();
     }
 
     private Id hovered;
@@ -500,7 +575,7 @@ public final class HudEditor {
             Placement next;
             if (attach != null) {
                 next = PlacementResolver.offsetFor(attach, at, targetRect(attach));
-            } else if (at.equals(startRects.get(id))) {
+            } else if (samePlace(p, startPlacements.get(id))) {
                 next = startPlacements.get(id);
             } else {
                 // Dropped freely: anchor to the screen, which also detaches it from a parent.
@@ -509,6 +584,11 @@ public final class HudEditor {
             layout.put(scope, id, entry(id).withPlacement(next));
         }
         commit(attach != null ? "Attach" : "Move");
+    }
+
+    private static boolean samePlace(Placement a, Placement b) {
+        return a.withOffset(0, 0).equals(b.withOffset(0, 0)) && Math.abs(a.offsetX() - b.offsetX()) < 0.01f
+                && Math.abs(a.offsetY() - b.offsetY()) < 0.01f;
     }
 
     private void resize(float x, float y) {
@@ -638,6 +718,7 @@ public final class HudEditor {
         lastSnap = null;
         roots = List.of();
         clearDragState();
+        release();
     }
 
     // ---- Commands (each one undoable) ----------------------------------------------------------
@@ -666,7 +747,17 @@ public final class HudEditor {
         remember(movable);
         for (Id id : movable) {
             Placement p = entry(id).placement();
-            layout.put(scope, id, entry(id).withPlacement(p.withOffset(p.offsetX() + dx, p.offsetY() + dy)));
+            float dx0 = 0;
+            float dy0 = 0;
+            Rect shown = startRects.get(id);
+            Rect placed = raw.get(id);
+            if (shown != null && placed != null) {
+                // A card that had made room moves from where it is drawn, not from its default spot.
+                dx0 = shown.x() - placed.x();
+                dy0 = shown.y() - placed.y();
+            }
+            layout.put(scope, id, entry(id).withPlacement(
+                    p.withOffset(p.offsetX() + dx + dx0, p.offsetY() + dy + dy0)));
         }
         commit("Nudge");
     }

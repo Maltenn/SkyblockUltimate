@@ -65,7 +65,7 @@ class HarvestFeastTest {
                 crop(5, "Mushroom", "Will be in-season in 20h!"));
         assertEquals(2, reads.size());
         assertEquals("Carrot, Potato, Melon, Cactus", reads.getLast().get("crops"));
-        assertEquals("Wheat 3h 20m", values.get(NEXT).orElseThrow());
+        assertEquals("Wheat in 3h 20m", values.get(NEXT).orElseThrow());
         game.kernel().settings().set(ENABLED, false);
         game.kernel().features().refresh();
         assertTrue(values.get(CROPS).isEmpty());
@@ -74,7 +74,7 @@ class HarvestFeastTest {
         game.kernel().settings().set(ENABLED, true);
         game.kernel().features().refresh();
         assertEquals(reads.getLast().get("crops"), values.get(CROPS).orElseThrow());
-        assertEquals("Wheat 3h 20m", values.get(NEXT).orElseThrow());
+        assertEquals("Wheat in 3h 20m", values.get(NEXT).orElseThrow());
         now = now.plusSeconds(12000);
         game.ticks(20);
         assertTrue(values.get(OUTDATED).orElseThrow());
@@ -92,7 +92,7 @@ class HarvestFeastTest {
         now = now.plusSeconds(1200);
         start();
         assertEquals("Carrot, Potato, Melon, Cactus", values.get(CROPS).orElseThrow());
-        assertEquals("Wheat 3h 00m", values.get(NEXT).orElseThrow());
+        assertEquals("Wheat in 3h 00m", values.get(NEXT).orElseThrow());
     }
 
     @Test void offIslandAndAnywhere() {

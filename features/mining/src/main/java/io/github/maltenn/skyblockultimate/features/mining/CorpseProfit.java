@@ -212,11 +212,11 @@ public final class CorpseProfit implements Feature {
             if (count > 0) rows.add(Ui.row(type.label() + " ×" + count,
                     signed(values.get(key(type, "profit")).orElse(0L))));
         }
-        rows.add(Ui.row("Keys", values.get(KEY_ROW).orElse("")));
-        rows.add(Ui.row("Powder", signed(values.get(POWDER).orElse(0L))));
+        rows.add(Ui.row("Key cost", values.get(KEY_ROW).orElse("")));
+        rows.add(Ui.row("Powder value", signed(values.get(POWDER).orElse(0L))));
         values.get(TOP).filter(s -> !s.isBlank()).ifPresent(s -> rows.add(Ui.hint(s)));
         for (CorpseType type : CorpseType.values()) {
-            values.get(key(type, "average")).ifPresent(avg -> rows.add(Ui.row(type.label() + " avg", signed(avg))));
+            values.get(key(type, "average")).ifPresent(avg -> rows.add(Ui.row("Avg " + type.label(), signed(avg))));
         }
         return Ui.card(Ui.header("Corpses"), rows);
     }

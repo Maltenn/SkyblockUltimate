@@ -159,7 +159,7 @@ public final class Themes {
             .color("scrim", 0x60000000)
             .color("scrim_opaque", 0xC0000000)
             .color("scrim_rail", 0xD0000000)
-            .color("editor_scrim", 0x40000000)
+            .color("editor_scrim", 0x80000000)
             .color("shadow", 0x00000000)
             .color("glow", 0x00000000)
             .color("guide", 0xFF55FFFF)
@@ -242,7 +242,7 @@ public final class Themes {
             .color("scrim", 0x8C0A0B1E)
             .color("scrim_opaque", 0xC70A0B1E)
             .color("scrim_rail", 0xD90A0B1E)
-            .color("editor_scrim", 0x660A0B1E)
+            .color("editor_scrim", 0x940A0B1E)
             .color("shadow", 0xFF000000)
             .color("glow", 0x387C74FF)
             // lighting (section 4.5): each level's top and bottom stop, about 6 % lightness from the flat colour

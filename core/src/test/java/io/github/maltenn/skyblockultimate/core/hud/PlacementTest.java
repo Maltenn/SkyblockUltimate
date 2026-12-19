@@ -58,8 +58,8 @@ class PlacementTest {
         assertEquals(new Rect(5, 29, 20, 10), r.get(C));
 
         Map<Id, Rect> hidden = resolve(p, sizes, Set.of(B));
-        assertEquals(new Rect(5, 17, 0, 0), hidden.get(B));
-        assertEquals(new Rect(5, 19, 20, 10), hidden.get(C));
+        assertEquals(new Rect(5, 15, 0, 0), hidden.get(B));
+        assertEquals(new Rect(5, 17, 20, 10), hidden.get(C), "one even gap, as between shown cards");
     }
 
     @Test

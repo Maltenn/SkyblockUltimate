@@ -224,20 +224,20 @@ public final class RiftTime implements Feature {
         Tone tone = left <= thresholds[Math.min(1, thresholds.length - 1)] ? Tone.DANGER
                 : left <= thresholds[thresholds.length - 1] ? Tone.WARNING : Tone.ACCENT;
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Time", RiftClock.format(left) + " / " + RiftClock.format(max), tone));
+        rows.add(Ui.row("Rift Time left", RiftClock.format(left) + " / " + RiftClock.format(max), tone));
         rows.add(Ui.meter(reader.get(PERCENT).orElse(0.0).floatValue() / 100f, tone));
         switch (reader.get(STATE).orElse("")) {
             case "paused" -> rows.add(Ui.hint("Paused"));
             case "stale" -> rows.add(Ui.hint("No reading"));
             case "slow" -> {
                 if (settings.get(REAL_TIME)) reader.get(REAL_SECONDS).filter(real -> real - left >= 10)
-                        .ifPresent(real -> rows.add(Ui.row("Real", RiftClock.format(real), Tone.INFO)));
+                        .ifPresent(real -> rows.add(Ui.row("Lasts in real time", RiftClock.format(real), Tone.INFO)));
             }
             default -> { }
         }
         if (settings.get(CHANGES)) reader.get(LAST_CHANGE).ifPresent(delta -> {
             long amount = Math.abs(delta);
-            rows.add(Ui.hint((delta > 0 ? "+" : "-") + (amount < 60 ? amount + "s" : RiftClock.format(amount))));
+            rows.add(Ui.hint((delta > 0 ? "+" : "-") + (amount < 60 ? amount + "s" : RiftClock.format(amount)) + " Rift Time"));
         });
         return Ui.card("Rift", rows.toArray(Element[]::new));
     }

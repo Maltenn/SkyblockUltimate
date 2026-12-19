@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -87,7 +88,7 @@ class BlazeFireTest {
         assertEquals(8L, values.get(BlazeFire.PILLAR_HITS).orElseThrow());
         assertEquals(1, alerts("title Fire pillar · 8 hits"));
         assertEquals(1, alerts("sound WARNING"));
-        card(Tone.SUCCESS, "Fire pillar", "8 left");
+        card(Tone.SUCCESS, "Fire pillar", Ui.row("Hits to break", "8", Tone.SUCCESS).toString());
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s ->
                 s instanceof Shape.Outline o && !o.throughWalls() && o.box().min().x() == 14.5));
         tick(300);
@@ -119,7 +120,7 @@ class BlazeFireTest {
 
     @Test
     void gatesAndCleanup() {
-        card(Tone.WARNING, "4.2s", "5 left");
+        card(Tone.WARNING, "4.2s left", Ui.row("Hits to break", "5", Tone.WARNING).toString());
         read(45, 10, "7s 8 hits");
         quest(true);
         read(45, 35, "7s 8 hits");

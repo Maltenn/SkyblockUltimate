@@ -301,14 +301,14 @@ public final class SeaCreatureSpecies implements Feature {
             return Element.EMPTY;
         }
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Top", values.get(TOP).orElse("")));
-        rows.add(Ui.row("Areas", values.get(CATEGORIES).orElse("")));
+        rows.add(Ui.row("Most caught", values.get(TOP).orElse("")));
+        rows.add(Ui.row("Caught by area", values.get(CATEGORIES).orElse("")));
         values.get(DROUGHT).ifPresent(text -> {
             long gap = Long.parseLong(text.substring(text.lastIndexOf(' ') + 1));
-            rows.add(Ui.row("Drought", text, gap > 500 ? Tone.WARNING : Tone.NEUTRAL));
+            rows.add(Ui.row("Longest without", text + " catches", gap > 500 ? Tone.WARNING : Tone.NEUTRAL));
         });
-        values.get(DOUBLE_HOOKS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Double", n.toString())));
-        values.get(LAST).ifPresent(name -> rows.add(Ui.hint("Last  " + name + " (#" + values.get(LAST_TOTAL).orElse(0L) + ")")));
-        return Ui.card(Ui.header("Species", Ui.value(values.get(SEEN).orElse(0L) + "/" + values.get(KNOWN).orElse(0L))), rows);
+        values.get(DOUBLE_HOOKS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Double Hooks", n.toString())));
+        values.get(LAST).ifPresent(name -> rows.add(Ui.hint("Last  " + name + " · " + values.get(LAST_TOTAL).orElse(0L) + " caught")));
+        return Ui.card(Ui.header("Species", Ui.value(values.get(SEEN).orElse(0L) + "/" + values.get(KNOWN).orElse(0L) + " found")), rows);
     }
 }

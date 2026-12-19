@@ -233,7 +233,7 @@ public final class RareHighlight implements Feature {
     }
 
     private static String health(OptionalLong hp) {
-        return hp.isPresent() ? FishingProfit.compact(hp.getAsLong()) + "❤" : "?❤";
+        return hp.isPresent() ? FishingProfit.compact(hp.getAsLong()) + " HP" : "? HP";
     }
 
     // Only display fields participate in HUD invalidation, never movement or entity ids.
@@ -245,10 +245,10 @@ public final class RareHighlight implements Feature {
                 case "legendary" -> Tone.WARNING;
                 default -> Tone.NEUTRAL;
             };
-            String prefix = mine ? health(hp) : "other";
-            if (left >= 60) return Ui.row(species.name(), prefix + " " + time(left), tone);
-            return Ui.row(species.name(), new Span(prefix + " ", tone.text(), true),
-                    new Span(time(left), Tone.WARNING.text(), true));
+            String prefix = mine ? health(hp) : "Other player";
+            if (left >= 60) return Ui.row(species.name(), prefix + " · " + time(left) + " left", tone);
+            return Ui.row(species.name(), new Span(prefix + " · ", tone.text(), true),
+                    new Span(time(left) + " left", Tone.WARNING.text(), true));
         }
     }
 
@@ -264,7 +264,7 @@ public final class RareHighlight implements Feature {
     }
 
     static Element content(ValueReader values) {
-        return values.get(ROWS).map(rows -> Ui.card("Rare", rows.entries().stream()
+        return values.get(ROWS).map(rows -> Ui.card("Rare creatures", rows.entries().stream()
                 .map(Row::element).toArray(Element[]::new))).orElse(Element.EMPTY);
     }
 }

@@ -389,14 +389,14 @@ public final class TreeProgress implements Feature {
             rows.add(Ui.row("Progress", progress + "%", tone));
             rows.add(Ui.meter(progress / 100f, tone));
             if (!view.compact()) {
-                reader.get(LEFT).ifPresent(s -> rows.add(Ui.row("Left", "~" + s + "s", Tone.INFO)));
-                reader.get(SPEED).ifPresent(v -> rows.add(Ui.row("Speed", String.format(Locale.ROOT, "%.1f%%/s", v))));
+                reader.get(LEFT).ifPresent(s -> rows.add(Ui.row("Falls in", "~" + s + "s", Tone.INFO)));
+                reader.get(SPEED).ifPresent(v -> rows.add(Ui.row("Cut speed", String.format(Locale.ROOT, "%.1f%%/s", v))));
             }
         }
         if (!view.compact()) {
-            rows.add(Ui.row("Trees", reader.get(SESSION).orElse(0L) + " · "
+            rows.add(Ui.row("Trees cut", reader.get(SESSION).orElse(0L) + " · "
                     + Math.round(reader.get(RATE).orElse(0.0)) + "/h"));
-            if (view.best() != null) rows.add(Ui.hint("PB " + view.best() + "s"));
+            if (view.best() != null) rows.add(Ui.hint("Best time " + view.best() + "s"));
             reader.get(CUTTERS).filter(n -> n > 1).ifPresent(n -> rows.add(Ui.chip(n + " players", Tone.NEUTRAL)));
         }
         return Ui.card(display(view.type()), rows.toArray(Element[]::new));

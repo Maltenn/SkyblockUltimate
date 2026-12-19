@@ -358,7 +358,7 @@ public final class GoldenFish implements Feature {
             rows.add(Ui.row("Leaves in", format(c.leaves), c.leaves <= c.danger ? Tone.DANGER : Tone.NEUTRAL));
         } else {
             boolean window = c.phase == State.WINDOW || c.phase == State.OVERDUE;
-            value = Ui.value(format(c.elapsed), window ? Tone.ACCENT : Tone.NEUTRAL);
+            value = Ui.value("waited " + format(c.elapsed), window ? Tone.ACCENT : Tone.NEUTRAL);
             Tone urgency = c.left < 0 ? Tone.NEUTRAL : c.left < 5 ? Tone.DANGER
                     : c.left <= c.warn ? Tone.WARNING : Tone.NEUTRAL;
             rows.add(Ui.row("Cast within", format(c.left), urgency));
@@ -368,7 +368,7 @@ public final class GoldenFish implements Feature {
                 rows.add(Ui.row("Latest", "in " + format(c.last)));
                 rows.add(Ui.meter((float) c.elapsed / (c.elapsed + c.last), Tone.NEUTRAL));
             } else if (window) {
-                rows.add(Ui.row("Window", c.share + "%"));
+                rows.add(Ui.row("Spawn window", c.share + "% passed"));
                 boolean late = c.phase == State.OVERDUE;
                 rows.add(Ui.meter(c.share / 100f, late ? Tone.WARNING : Tone.ACCENT));
                 if (late) rows.add(Ui.hint("past the usual window"));
@@ -379,7 +379,7 @@ public final class GoldenFish implements Feature {
             rows.add(Ui.row("Avg wait (" + c.samples + ")", format(c.average)));
         }
         rows.add(Ui.row("Caught", Long.toString(c.caught)));
-        if (c.saving > 0) rows.add(Ui.row("Gold Bait", "-" + format(c.saving)));
+        if (c.saving > 0) rows.add(Ui.row("Gold Bait saves", format(c.saving)));
         return Ui.card(Ui.header("Golden Fish", value), rows);
     }
 }

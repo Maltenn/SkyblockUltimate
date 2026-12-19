@@ -322,12 +322,13 @@ public final class DianaTimes implements Feature {
             Tone tone = record ? Tone.SUCCESS : best >= 0 && ms > best ? Tone.WARNING : Tone.ACCENT;
             String chip = ms < 0 ? "Ready" : TimeText.time(ms, full, oneHit);
             var rows = new ArrayList<Element>();
+            if (ms >= 0) rows.add(Ui.row("Fight time", chip, tone));
             if (best >= 0) rows.add(Ui.meter(Math.clamp((float) ms / Math.max(1, best), 0f, 1f), tone));
-            rows.add(Ui.row("Best", best < 0 ? "none yet" : TimeText.duration(best), tone));
+            rows.add(Ui.row("Best time", best < 0 ? "none yet" : TimeText.duration(best), tone));
             String avg = average < 0 ? "none yet" : TimeText.duration(average);
             rows.add(more > 0 ? Ui.hint("+" + more + " more")
-                    : Ui.row("Average", avg + " · " + kills + (kills == 1 ? " kill" : " kills"), Tone.ACCENT));
-            return Ui.card(Ui.header(TimeText.name(kind), Ui.chip(chip, tone)), rows);
+                    : Ui.row("Avg time", avg + " · " + kills + (kills == 1 ? " kill" : " kills"), Tone.ACCENT));
+            return Ui.card(ms < 0 ? Ui.header(TimeText.name(kind), Ui.chip(chip, tone)) : Ui.header(TimeText.name(kind)), rows);
         }
     }
 }

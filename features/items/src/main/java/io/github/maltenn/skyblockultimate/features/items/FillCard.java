@@ -17,16 +17,16 @@ record FillCard(List<Row> rows, String chip, Tone tone, String hint, boolean act
     FillCard { rows = List.copyOf(rows); }
 
     static FillCard preview() {
-        return new FillCard(List.of(new Row("Wheat", "~64–64/64 · Likely filled", Tone.SUCCESS),
-                new Row("Clay", "~40–65% · Filling · ~2h–5h", Tone.SUCCESS),
-                new Row("Coal", "~10–35% · Queued", Tone.WARNING)),
-                "prices 3m", Tone.NEUTRAL, "read 2h ago · open Manage Orders", true);
+        return new FillCard(List.of(new Row("Wheat", "~64/64 filled · Likely done", Tone.SUCCESS),
+                new Row("Clay", "~40–65% filled · ~2h–5h left", Tone.SUCCESS),
+                new Row("Coal", "~10–35% filled · Queued", Tone.WARNING)),
+                "Prices 3m old", Tone.NEUTRAL, "read 2h ago · open Manage Orders", true);
     }
 
     static String range(Estimate e, long amount, boolean percent) {
         if (e.status() == Status.UNKNOWN) return "?";
         if (e.status() == Status.READ) return e.low() + "/" + amount;
-        if (!percent) return "~" + e.low() + "–" + e.high() + "/" + amount;
+        if (!percent) return "~" + e.low() + (e.low() == e.high() ? "" : "–" + e.high()) + "/" + amount;
         return "~" + (long) (100.0 * e.low() / amount) + "–" + (long) Math.ceil(100.0 * e.high() / amount) + "%";
     }
 
@@ -34,8 +34,8 @@ record FillCard(List<Row> rows, String chip, Tone tone, String hint, boolean act
         String value = range(e, order.amount, order.amount >= 100);
         String label = switch (e.status()) {
             case READ -> "Read";
-            case LIKELY_FILLED -> "Likely filled";
-            case FILLING -> "Filling";
+            case LIKELY_FILLED -> "Likely done";
+            case FILLING -> "";
             case QUEUED -> "Queued";
             case UNKNOWN -> "Unknown";
         };
@@ -45,14 +45,16 @@ record FillCard(List<Row> rows, String chip, Tone tone, String hint, boolean act
             default -> Tone.NEUTRAL;
         };
         String eta = e.etaLowMillis() < 0 ? "" : " · ~" + OrderCard.age(e.etaLowMillis())
-                + (e.etaHighMillis() < 0 ? "+" : "–" + OrderCard.age(e.etaHighMillis()));
-        return new Row(order.product, value + " · " + label + eta, color);
+                + (e.etaHighMillis() < 0 ? "+" : "–" + OrderCard.age(e.etaHighMillis())) + " left";
+        String filled = e.status() == Status.UNKNOWN ? "" : value + " filled";
+        String state = label.isEmpty() && eta.isEmpty() ? " · Filling" : label.isEmpty() ? "" : filled.isEmpty() ? label : " · " + label;
+        return new Row(order.product, filled + state + eta, color);
     }
 
     Element draw() {
         var body = new ArrayList<Element>();
         for (Row row : rows) body.add(Ui.row(row.name, row.detail, row.tone));
         if (!hint.isEmpty()) body.add(Ui.hint(hint));
-        return Ui.card(Ui.header("Fill", Ui.chip(chip, tone)), body);
+        return Ui.card(Ui.header("Order fill", Ui.chip(chip, tone)), body);
     }
 }

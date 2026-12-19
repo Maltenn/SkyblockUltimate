@@ -84,8 +84,8 @@ class LookDisplayTest {
         assertEquals((double) (rotation.yaw() - 90), values.get(AXIS_OFFSET).orElseThrow());
         assertTrue(values.get(SHOWN).orElseThrow());
         String card = content(values).toString();
-        for (String row : List.of(Ui.row("Yaw", "88.12").toString(), Ui.row("Pitch", "-58.50").toString(),
-                Ui.chip("W", Tone.INFO).toString(), Ui.row("Axis", "-1.88").toString())) {
+        for (String row : List.of(Ui.row("Yaw", "88.12°").toString(), Ui.row("Pitch", "-58.50°").toString(),
+                Ui.chip("W", Tone.INFO).toString(), Ui.row("Off axis", "-1.88°").toString())) {
             assertTrue(card.contains(row), row);
         }
     }
@@ -99,7 +99,7 @@ class LookDisplayTest {
         settings.set(DECIMALS, 0L);
         assertEquals("88", values.get(YAW_TEXT).orElseThrow());
         assertEquals("-59", values.get(PITCH_TEXT).orElseThrow());
-        assertTrue(content(values).toString().contains(Ui.row("Axis", "-2").toString()));
+        assertTrue(content(values).toString().contains(Ui.row("Off axis", "-2°").toString()));
     }
 
     @Test
@@ -164,7 +164,7 @@ class LookDisplayTest {
         equip();
         rotation = new Look(-.004f, 0);
         advance(1);
-        assertTrue(content(values).toString().contains(Ui.row("Axis", "+0.00").toString()));
+        assertTrue(content(values).toString().contains(Ui.row("Off axis", "+0.00°").toString()));
     }
 
     @Test
@@ -181,7 +181,7 @@ class LookDisplayTest {
     @Test
     void preview() {
         String card = content(widget().previewReader()).toString();
-        assertTrue(card.contains(Ui.row("Yaw", "90.00").toString()));
-        assertTrue(card.contains(Ui.row("Pitch", "-58.50").toString()));
+        assertTrue(card.contains(Ui.row("Yaw", "90.00°").toString()));
+        assertTrue(card.contains(Ui.row("Pitch", "-58.50°").toString()));
     }
 }

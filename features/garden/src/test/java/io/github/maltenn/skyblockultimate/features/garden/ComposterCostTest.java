@@ -122,7 +122,7 @@ class ComposterCostTest {
         prices(5900);
         assertEquals(2, losses.size());
         String hud = GardenHud.content(values).toString();
-        assertTrue(hud.contains("Compost/h") && hud.contains("-600 base") && hud.contains(Tone.DANGER.text().toString()));
+        assertTrue(hud.contains("Compost profit/h") && hud.contains("-600 base") && hud.contains(Tone.DANGER.text().toString()));
     }
 
     @Test
@@ -132,7 +132,7 @@ class ComposterCostTest {
         assertEquals(1440, values.get(ComposterCost.EMPTY_IN).orElseThrow());
         assertEquals(List.of(Map.of("minutes", 24L, "limit", "matter")), warnings);
         String hud = GardenHud.content(values).toString();
-        assertTrue(hud.contains("Empty in") && hud.contains(Tone.WARNING.text().toString()));
+        assertTrue(hud.contains("Composter empty in") && hud.contains(Tone.WARNING.text().toString()));
         tab(16000, 20000, "10m");
         tab(16000, 4000, "2m");
         assertEquals("fuel", values.get(ComposterCost.LIMIT).orElseThrow());

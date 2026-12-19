@@ -145,7 +145,7 @@ class ParticleFilterTest {
     @Test
     void preview() {
         assertEquals(Ui.card(Ui.header("Particles", Ui.chip("busy", Tone.INFO)), List.of(
-                Ui.row("Dropped", "820/s · 64%"), Ui.row("Blocks", "40/s"), Ui.row("Kept", "6 watched types"))),
+                Ui.row("Dropped", "820/s · 64% of all"), Ui.row("Block effects", "40/s"), Ui.row("Kept", "6 watched types"))),
                 ParticleFilter.content(ParticleFilter.widget().previewReader()));
     }
 }

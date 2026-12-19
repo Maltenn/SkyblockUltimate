@@ -83,7 +83,7 @@ class SpraysTest {
         assertEquals(300L, values.get(Sprays.SPRAY_LEFT).orElseThrow());
         assertEquals("ok", values.get(Sprays.SPRAY_ADVICE_STATE).orElseThrow());
         String panel = plain(GardenHud.content(values));
-        assertTrue(panel.contains("Spray Compost 5m"), panel);
+        assertTrue(panel.contains("Spray Compost · 5m left"), panel);
         assertTrue(panel.contains("Spray for Earthworm Compost"), panel);
         advance(180);
         advance(1);

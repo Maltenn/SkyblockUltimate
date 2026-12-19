@@ -95,7 +95,7 @@ class WoodRateTest {
         assertEquals("fig", values.get(WoodRate.WOOD_TYPE).orElseThrow());
         assertEquals(15.0 / 64, values.get(WoodRate.XP_PER_LOG).orElseThrow());
         assertEquals(3840L, values.get(WoodRate.LOGS_PER_HOUR_LIVE).orElseThrow());
-        header("3.8k/h", Tone.ACCENT);
+        header("3.8k logs/h", Tone.ACCENT);
         advance(1);
         assertEquals(List.of(Map.of("type", "fig", "source", "inventory", "session", 64L, "count", 64L)), gains);
         game.accept(new Facts.Chat(GameText.of("TIMBER! You felled the entire Fig Tree!"), false));
@@ -129,7 +129,7 @@ class WoodRateTest {
         fig(10);
         assertEquals(8L, values.get(WoodRate.LOGS_SESSION).orElseThrow());
         advance(21);
-        header("1.4k/h", Tone.NEUTRAL);
+        header("1.4k logs/h", Tone.NEUTRAL);
         held.clear();
         assertEquals(Element.EMPTY, WoodCard.render(values));
     }
@@ -169,7 +169,7 @@ class WoodRateTest {
         assertTrue(values.get(WoodRate.WOOD_PAUSED).orElseThrow());
         String card = WoodCard.render(values).toString();
         assertTrue(card.contains("Paused"), card);
-        header("878/h", Tone.NEUTRAL);
+        header("878 logs/h", Tone.NEUTRAL);
         settings.set(WoodRate.AXE_ONLY, true);
         assertEquals(Element.EMPTY, WoodCard.render(values));
     }
@@ -198,7 +198,7 @@ class WoodRateTest {
         fig(201);
         assertEquals(List.of(Map.of("type", "fig", "session", 200L, "seconds", 60L)), goals);
         assertTrue(values.get(WoodRate.WOOD_GOAL_SECONDS).isEmpty());
-        header("6.1k/h", Tone.SUCCESS);
+        header("6.1k logs/h", Tone.SUCCESS);
     }
 
     @Test

@@ -35,12 +35,12 @@ final class ExtraStatsCard {
         if (v.air.isPresent() && (v.underwater || v.air.getAsInt() < v.maxAir)) {
             int air = v.air.getAsInt();
             Tone tone = air * 2L > v.maxAir ? Tone.SUCCESS : air * 5L < v.maxAir ? Tone.DANGER : Tone.WARNING;
-            row(rows, "Air", seconds(StatMath.airTenths(air)), air, v.maxAir, tone);
+            row(rows, "Air", seconds(StatMath.airTenths(air)) + " left", air, v.maxAir, tone);
         }
         v.vitality.ifPresent(value -> row(rows, "Vitality", value + " / " + v.maxVitality, value, v.maxVitality,
                 value < v.maxVitality * .5 ? Tone.DANGER : value < v.maxVitality ? Tone.WARNING : Tone.NEUTRAL));
         if (v.absorption > 0) {
-            row(rows, "Absorption", "+" + v.absorption, v.absorption, v.maxHealth, Tone.WARNING);
+            row(rows, "Absorption", "+" + v.absorption + " HP", v.absorption, v.maxHealth, Tone.WARNING);
         }
         return Ui.card(Ui.header("Stats"), rows);
     }

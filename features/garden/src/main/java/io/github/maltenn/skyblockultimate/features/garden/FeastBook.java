@@ -86,7 +86,7 @@ final class FeastBook {
                 .filter(e -> e.getValue().orElse(0) > now)
                 .sorted(java.util.Comparator.<Map.Entry<String, OptionalLong>>comparingLong(e -> e.getValue().orElseThrow())
                         .thenComparing(Map.Entry::getKey))
-                .limit(limit).map(e -> e.getKey() + " " + countdown(e.getValue().orElseThrow() - now)).toList();
+                .limit(limit).map(e -> e.getKey() + " in " + countdown(e.getValue().orElseThrow() - now)).toList();
     }
 
     static String countdown(long seconds) {

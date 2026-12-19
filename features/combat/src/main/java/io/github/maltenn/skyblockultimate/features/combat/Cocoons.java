@@ -124,8 +124,8 @@ public final class Cocoons implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.cocoon")
                 .name("hud.combat.cocoon").placement(Placement.screen(Anchor.TOP_LEFT, 8, 180))
                 .content(Cocoons::content).activity(CARD)
-                .preview(CARD, Ui.card(Ui.header("Cocoons", Ui.chip("1", Tone.ACCENT)),
-                        List.of(Ui.row("Crypt Ghoul", "3.4s", Tone.SUCCESS), Ui.meter(.53f, Tone.SUCCESS))))
+                .preview(CARD, Ui.card(Ui.header("Cocoons", Ui.chip("1 near", Tone.ACCENT)),
+                        List.of(Ui.row("Crypt Ghoul", "3.4s left", Tone.SUCCESS), Ui.meter(.53f, Tone.SUCCESS))))
                 .build()));
     }
 
@@ -220,14 +220,14 @@ public final class Cocoons implements Feature {
                 labels.add(new Shape.Label(c.position().add(0, 1.5, 0), c.name() + " " + time, color, false, false));
             }
             if (i < 4 && settings.get(HUD)) {
-                rows.add(Ui.row(c.name(), time, tone));
+                rows.add(Ui.row(c.name(), left <= 0 ? time : time + " left", tone));
                 rows.add(Ui.meter((float) Math.clamp(left / estimate, 0, 1), tone));
             }
         }
         shapes.set(labels);
-        if (recent) rows.add(Ui.row("Last:", last));
+        if (recent) rows.add(Ui.row("Last", last));
         if (settings.get(HUD) && !rows.isEmpty()) {
-            card.set(Ui.card(Ui.header("Cocoons", Ui.chip(Integer.toString(live.size()), Tone.ACCENT)), rows));
+            card.set(Ui.card(Ui.header("Cocoons", Ui.chip(live.size() + " near", Tone.ACCENT)), rows));
         } else card.clear();
     }
 

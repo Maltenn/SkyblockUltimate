@@ -4,3 +4,10 @@ dependencies {
     api project(':domain')
     api project(':core')
 }
+// HudCardsTest reads every feature's HUD cards (docs/design-system.md, "Words on cards").
+dependencies {
+    for (area in ['everyday', 'items', 'combat', 'fishing', 'world', 'garden', 'dungeons', 'performance',
+                  'mining', 'foraging']) {
+        testImplementation project(":features:${area}")
+    }
+}

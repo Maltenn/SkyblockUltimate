@@ -206,12 +206,14 @@ public final class PetPanel implements Feature {
         boolean capped = reader.get(MAX).orElse(false);
         double fraction = reader.get(PERCENT).orElse(-1.0);
         long speed = reader.get(RATE).orElse(0L);
-        String status = capped ? "Max level" : fraction < 0 ? "XP" : Format.shortNumber(fraction) + "%";
-        String estimate = reader.get(ETA).map(s -> " · " + SkyblockCalendar.countdown(Duration.ofSeconds(s)))
-                .orElse("");
+        String next = reader.get(LEVEL).map(n -> "level " + (n + 1)).orElse("next level");
         return Ui.card(Ui.header(title, Ui.value(reader.get(RARITY).orElse(""), Tone.ACCENT)), List.of(
-                Ui.row(status, capped ? "" : speed > 0 ? Format.shortNumber(speed) + " XP/h" + estimate : "Measuring"),
+                capped ? Ui.row("Max level", "") : fraction < 0 ? Element.EMPTY
+                        : Ui.row("To " + next, Format.shortNumber(fraction) + "%"),
                 fraction < 0 ? Element.EMPTY : Ui.meter((float) (fraction / 100), capped ? Tone.SUCCESS : Tone.ACCENT),
+                capped ? Element.EMPTY : Ui.row("Pet XP/h", speed > 0 ? Format.shortNumber(speed) : "Measuring"),
+                capped ? Element.EMPTY : reader.get(ETA).map(s -> Ui.row("Next level in",
+                        SkyblockCalendar.countdown(Duration.ofSeconds(s)))).orElse(Element.EMPTY),
                 reader.get(ITEM).filter(s -> !s.isEmpty()).map(s -> Ui.row("Item", s)).orElse(Element.EMPTY)));
     }
 }

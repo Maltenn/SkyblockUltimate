@@ -322,10 +322,10 @@ public final class ActiveEffects implements Feature {
     private record Card(long god, boolean off, boolean incomplete, long threshold, List<EffectBook.Effect> rows) {
         Element draw() {
             List<Element> elements = new ArrayList<>();
-            if (off) elements.add(Ui.symbolRow("potion", "God off", Tone.DANGER));
-            else if (god > 0) elements.add(Ui.symbolRow("potion", shortTime(god),
+            if (off) elements.add(Ui.itemRow("potion", "God Potion", "Off", Tone.DANGER));
+            else if (god > 0) elements.add(Ui.itemRow("potion", "God Potion", shortTime(god) + " left",
                     god < 86400 ? Tone.WARNING : Tone.NEUTRAL));
-            for (var row : rows) elements.add(Ui.row(row.name(), row.seconds() == 0 ? "soon" : shortTime(row.seconds()),
+            for (var row : rows) elements.add(Ui.row(row.name(), row.seconds() == 0 ? "Ends soon" : shortTime(row.seconds()) + " left",
                     row.seconds() <= threshold ? Tone.WARNING : Tone.NEUTRAL));
             if (incomplete) elements.add(Ui.hint("Open /effects"));
             return elements.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, elements);

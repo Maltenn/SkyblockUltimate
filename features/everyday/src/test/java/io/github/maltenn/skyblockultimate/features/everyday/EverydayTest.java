@@ -128,7 +128,7 @@ class EverydayTest {
         harness.accept(sidebar(1_200_000));
         assertEquals(Optional.of(200_000L), values.get(CoinTracker.SESSION));
         assertTrue(values.get(CoinTracker.PER_HOUR).orElseThrow() > 7_000_000, "200k in 90 s is about 8M/h");
-        assertEquals("[gold_ingot] 8M/h\nSession +200k", plain(CoinTracker.content(values)));
+        assertEquals("[gold_ingot] Coins/h 8M\nSession coins +200k", plain(CoinTracker.content(values)));
     }
 
     @Test
@@ -150,8 +150,8 @@ class EverydayTest {
         assertTrue(values.get(SkillTracker.NEXT_LEVEL).isPresent(), "remaining XP is known from the fraction");
         String card = plain(SkillTracker.content(values));
         assertTrue(card.startsWith("Farming "), card);
-        assertTrue(card.contains("/h\nNext level "), card);
-        assertTrue(card.endsWith("\nSession +25"), card);
+        assertTrue(card.contains("XP/h 1.5k\nNext level in "), card);
+        assertTrue(card.endsWith("\nSession XP +25"), card);
     }
 
     @Test

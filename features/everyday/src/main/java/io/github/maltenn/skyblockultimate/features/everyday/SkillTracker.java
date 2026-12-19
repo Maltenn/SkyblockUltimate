@@ -98,12 +98,11 @@ public final class SkillTracker implements Feature {
         long rate = reader.get(PER_HOUR).orElse(0L);
         // No title: the skill names the rate row (density first). The session gain waits for the details key.
         Element next = reader.get(NEXT_LEVEL)
-                .map(s -> Ui.row("Next level", SkyblockCalendar.countdown(Duration.ofSeconds(s))))
+                .map(s -> Ui.row("Next level in", SkyblockCalendar.countdown(Duration.ofSeconds(s))))
                 .orElse(Element.EMPTY);
         return Ui.card(Element.EMPTY, List.of(
-                Ui.row(reader.get(LAST).get(), Span.of(Format.shortNumber(rate), ThemeTokens.TEXT),
-                        Span.of("/h", ThemeTokens.HUD_LABEL)),
+                Ui.row(reader.get(LAST).get() + " XP/h", new Span(Format.shortNumber(rate), ThemeTokens.TEXT, true)),
                 next,
-                Ui.row("Session", "+" + Format.shortNumber(reader.get(SESSION).orElse(0L)), Tone.SUCCESS)));
+                Ui.row("Session XP", "+" + Format.shortNumber(reader.get(SESSION).orElse(0L)), Tone.SUCCESS)));
     }
 }

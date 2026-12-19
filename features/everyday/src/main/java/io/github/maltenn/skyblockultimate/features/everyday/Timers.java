@@ -513,8 +513,8 @@ public final class Timers implements Feature {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.value(c.time, Tone.ACCENT));
         if (c.meter >= 0) rows.add(Ui.meter(c.meter, c.warn ? Tone.WARNING : Tone.ACCENT));
-        if (!c.best.isEmpty()) rows.add(Ui.row("Best", c.best, Tone.ACCENT));
-        if (!c.last.isEmpty()) rows.add(Ui.row("Last", c.last, c.improved ? Tone.SUCCESS : Tone.NEUTRAL));
+        if (!c.best.isEmpty()) rows.add(Ui.row("Best time", c.best, Tone.ACCENT));
+        if (!c.last.isEmpty()) rows.add(Ui.row("Last time", c.last, c.improved ? Tone.SUCCESS : Tone.NEUTRAL));
         if (!c.invalid.isEmpty()) rows.add(Ui.hint(c.invalid));
         if (reader.get(HudWidget.HOVERED).orElse(false)) rows.add(Ui.hint("Click start · pause, double-click reset"));
         return Ui.card(Ui.header(c.name, status), rows);

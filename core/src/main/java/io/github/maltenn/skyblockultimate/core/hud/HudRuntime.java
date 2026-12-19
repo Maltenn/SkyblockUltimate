@@ -113,6 +113,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
      * Each group is in top-to-bottom order.
      */
     private final List<List<Slot>> joined = new ArrayList<>();
+    /** The widest gap between two cards of one joined panel; further apart they are separate cards. */
+    private static final float JOIN_REACH = 40;
 
     /** Enter: ease-out (CSS cubic-bezier(.2, .8, .2, 1)). */
     public static final Easing ENTER = Easing.cubicBezier(.2f, .8f, .2f, 1);
@@ -627,7 +629,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         lastContext = context;
         lastVanilla = vanillaGui.isEmpty() ? Map.of() : Map.copyOf(vanillaGui);
         placementsDirty = false;
-        Map<Id, Size> sizes = new HashMap<>();
+        Map<Id, Size> sizes = new LinkedHashMap<>();
         Set<Id> hidden = new HashSet<>();
         Map<Id, WidgetLayout> entries = new HashMap<>();
         for (Slot slot : order) {
@@ -656,6 +658,20 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         vanillaGui.forEach((k, v) -> vanilla.put(k, space.toLayout(v)));
         Rect screen = space.screen();
         Map<Id, Rect> rects = PlacementResolver.resolve(id -> entries.get(id).placement(), sizes, asleep, screen, vanilla);
+        if (focus == null) {
+            // Cards still at their default spot make room for each other and for placed ones (round 8).
+            Set<Id> free = new HashSet<>();
+            Set<Id> loose = new HashSet<>();
+            for (Slot slot : order) {
+                Id id = slot.widget.id();
+                if (alert(slot)) {
+                    loose.add(id);
+                } else if (CardFlow.untouched(entries.get(id).placement(), slot.widget.defaultPlacement())) {
+                    free.add(id);
+                }
+            }
+            CardFlow.settle(rects, List.copyOf(sizes.keySet()), id -> entries.get(id).placement(), free, loose, screen);
+        }
         if (focus != null) {
             // Columns from the top left, in focus order: a card that would run off the bottom starts
             // the next column, so nothing overlaps whatever the saved layout.
@@ -689,6 +705,26 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         for (List<Slot> group : joined) {
             group.sort(java.util.Comparator.comparingDouble(s -> s.drawY));
         }
+        // A stack that had to split around a placed card is not one panel any more.
+        joined.removeIf(group -> {
+            boolean split = false;
+            Slot above = null;
+            for (Slot slot : group) {
+                if (asleep.contains(slot.widget.id())) {
+                    continue;
+                }
+                split |= above != null && (slot.drawX != above.drawX
+                        || slot.drawY - (above.drawY + above.size.height() * above.scale) > JOIN_REACH * above.scale);
+                above = slot;
+            }
+            if (split) {
+                for (Slot slot : group) {
+                    slot.bare = false;
+                    slot.restretch();
+                }
+            }
+            return split;
+        });
     }
 
     /**
@@ -698,16 +734,14 @@ public final class HudRuntime implements Hud, WidgetCatalog {
      * not rebuilt.
      */
     private void stretchStacks(Map<Id, WidgetLayout> entries, Set<Id> hidden, Map<Id, Size> sizes) {
-        Map<Id, Id> parent = new HashMap<>();
+        List<Id> shown = new ArrayList<>();
         for (Slot slot : order) {
-            Id id = slot.widget.id();
-            Placement p = entries.get(id).placement();
-            if (focus == null && !hidden.contains(id) && p.target() instanceof Placement.Target.Widget(Id above)
-                    && slots.containsKey(above) && !hidden.contains(above) && stacked(p)
-                    && p.scale() == entries.get(above).placement().scale()) {
-                parent.put(id, above);
+            if (!hidden.contains(slot.widget.id())) {
+                shown.add(slot.widget.id());
             }
         }
+        Map<Id, Id> tops = CardFlow.stackRoots(shown,
+                id -> entries.containsKey(id) ? entries.get(id).placement() : null);
         Map<Id, Float> widest = new HashMap<>();
         Map<Id, Integer> members = new HashMap<>();
         Map<Id, Id> roots = new HashMap<>();
@@ -716,10 +750,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             if (hidden.contains(id)) {
                 continue;
             }
-            Id root = id;
-            for (int guard = 0; parent.containsKey(root) && guard < order.size(); guard++) {
-                root = parent.get(root);
-            }
+            Id root = focus == null ? tops.get(id) : id;
             roots.put(id, root);
             widest.merge(root, slot.natural.width(), Math::max);
             members.merge(root, 1, Integer::sum);
@@ -757,12 +788,6 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 slot.restretch();
             }
         }
-    }
-
-    /** Placed straight above or below its target, sharing the horizontal anchor with no sideways offset. */
-    private static boolean stacked(Placement p) {
-        boolean vertical = p.at().fy() == 1 && p.self().fy() == 0 || p.at().fy() == 0 && p.self().fy() == 1;
-        return vertical && p.at().fx() == p.self().fx() && p.offsetX() == 0;
     }
 
     private WidgetLayout entryFor(HudWidget widget, Id context) {
@@ -846,6 +871,21 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     @Override
+    public void paintPreview(Id widget, float width, DrawList out) {
+        Slot slot = slot(widget);
+        if (slot.previewDirty) {
+            slot.rebuildPreview();
+        }
+        if (width <= slot.previewSize.width()) {
+            out.append(slot.previewList);
+            return;
+        }
+        LayoutNode wide = slot.previewCards().layout(slot.previewContent,
+                new Constraints(width, Float.POSITIVE_INFINITY, 0, Float.POSITIVE_INFINITY));
+        slot.previewCards().paint(wide, 0, 0, theme, out);
+    }
+
+    @Override
     public String name(Id widget) {
         return slot(widget).widget.name();
     }
@@ -879,6 +919,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return !slot(widget).widget.system();
     }
 
+    /** The widget as its feature registered it, for the card wording check and the card sheet. */
+    public HudWidget widget(Id id) {
+        return slot(id).widget;
+    }
+
     private Slot slot(Id widget) {
         Slot slot = slots.get(widget);
         if (slot == null) {
@@ -903,6 +948,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         WidgetStyle style = WidgetStyle.NONE;
         Size size = Size.ZERO;
         Size previewSize = Size.ZERO;
+        Element previewContent = Element.EMPTY;
         /** The size the content wants on its own, before a stack stretches it. */
         Size natural = Size.ZERO;
         /** The width its stack gives it (the stack's widest card), or 0 alone. */
@@ -1035,10 +1081,15 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             }
             previewList.clear();
             // The editor shows a card as the HUD does (round 3: an organised editor, not every row).
-            ElementLayout cards = compactLayouts[Math.clamp(widget.rows(), 1, Ui.DEFAULT_ROWS)];
-            LayoutNode node = cards.layout(styled(element, style), Constraints.UNBOUNDED);
+            ElementLayout cards = previewCards();
+            previewContent = styled(element, style);
+            LayoutNode node = cards.layout(previewContent, Constraints.UNBOUNDED);
             cards.paint(node, 0, 0, theme, previewList);
             previewSize = new Size(node.width(), node.height());
+        }
+
+        ElementLayout previewCards() {
+            return compactLayouts[Math.clamp(widget.rows(), 1, Ui.DEFAULT_ROWS)];
         }
 
         /** Records the content again at the stack's width, without rebuilding it. */

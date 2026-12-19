@@ -461,7 +461,7 @@ public final class FarmGuide implements Feature {
         rows.add(Ui.row("Speed", v.get(SPEED).map(Object::toString).orElse("—") + " → "
                 + v.get(SPEED_TARGET).map(Object::toString).orElse("—"),
                 speedStatus.equals("ok") ? Tone.SUCCESS : Tone.WARNING));
-        v.get(SPEED_TUNED).ifPresent(n -> rows.add(Ui.row("Tuned", n.toString())));
+        v.get(SPEED_TUNED).ifPresent(n -> rows.add(Ui.row("Tuned speed", n.toString())));
         v.get(YAW).ifPresent(n -> rows.add(Ui.row("Yaw", angle(n, v.get(YAW_ERROR).orElse(0.0)))));
         v.get(PITCH).ifPresent(n -> rows.add(Ui.row("Pitch", angle(n, v.get(PITCH_ERROR).orElse(0.0)))));
         if (v.get(LOOK_SOURCE).orElse("").equals("saved")) rows.add(Ui.hint("Saved look"));
@@ -471,6 +471,6 @@ public final class FarmGuide implements Feature {
 
     // The card shows displacement from target. Rules receive the correction to apply.
     private static String angle(double value, double correction) {
-        return value + " · " + (correction == 0 ? "ok" : String.format(Locale.ROOT, "%+.1f", -correction));
+        return value + "° · " + (correction == 0 ? "ok" : String.format(Locale.ROOT, "off by %+.1f°", -correction));
     }
 }

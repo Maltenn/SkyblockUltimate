@@ -236,31 +236,22 @@ Every registered widget appears in the editor, drawn from its preview values, so
 be "on screen recently" to be movable (SkyHanni's limitation). A widget with no preview still gets
 a labelled box to grab.
 
-**Overhaul look (design-language.md 9.13, #160).** `EditorChrome` draws one floating strip, top
-centre (never over the selection, otherwise top or bottom, whichever covers fewer cards; decided
-before a drag and kept for it): undo, redo | scope chip (only when scoped) and the selection's X, Y (only with a
-selection; `text_muted` while dragging, quieter at rest, in a slot of fixed width so the strip never
-changes size) | `?`, `Done`. There is no inspector panel: after a drop a small **selection bar**
-sits 4 px under the selected card (above it near the bottom, or when below would cover another
-card), with − scale % +, lock and show/hide. The widgets are in a **drawer** that slides in from the left edge (its tab,
-or Tab; round 5) with a switch per widget, never listing the mod's own `system()` panels; the wheel scrolls it when it is taller than the screen, and never rescales the
-selected card while the pointer is on a control. Icons are drawn
-by `core.hud.editor.Glyphs` (10 × 10, 1 px stroke: undo/redo, lock, eye, minus, plus, help), so
-they need no texture. The canvas: hover is a 50 % `text_secondary` hairline; the selection is a
-`focus_gap` ring then an accent ring 2 px out with four white handles (hidden while dragging or
-locked) and a name tag above; a dragged card lifts with `Surfaces.dragShadow`; snap guides are the
-`guide` colour over a `focus_gap` underlay; a widget that is not showing in the game right now
-(`WidgetCatalog.live`) gets a small `Preview` pill under it. Preview and Reset stay on the P and R
-keys and in the shortcuts sheet. The client game test drives all of it with the real mouse:
-click to select, drag across the screen, + on the selection bar, Widgets (screenshots
-`sbu-gametest-editor*.png`).
+**The look** is in [design-system.md](design-system.md#hud-editor) ("HUD editor", round 8).
+`EditorChrome` draws and places the strip, the selection bar and the widget drawer, `HudEditorView` the
+canvas, `CanvasMotion` holds what moves (cards gliding, the selection marks, the controls fading during a
+drag). Icons come from `core.hud.editor.Glyphs` (10 × 10, 1 px stroke), so they need no texture.
+**Default spots never overlap:** `CardFlow` runs after `PlacementResolver` in the HUD and in the editor;
+it moves only cards nobody placed, and nothing is stored. The client game test drives the editor with
+the real mouse (`sbu-gametest-editor*.png`); `./gradlew :platform:runClientGameTest -PsbuCards` runs only
+the card sheets and the editor in all three looks (`sbu-cards-*.png`) and checks that no two cards
+overlap and the strip covers none.
 
 **Live HUD versus editor.** Density first: the live HUD lays a card out with `new
 ElementLayout(measurer, widget.rows(), false)`, so it shows its first one or two lines and drops the
 rest without a hint (a `warning` line is kept ahead of a quiet one; a meter stays with its line).
 While the HUD details key is held (`HudRuntime.setExpanded`), it uses `new ElementLayout(measurer,
-Ui.MAX_ROWS)`: more than four lines show three and a `+N more` hint. The editor uses a layout
-without a limit, so it shows every line. **Show:** `HudWidget.show()` (`Show.ALWAYS` or
+Ui.MAX_ROWS)`: more than four lines show three and a `+N more` hint. The editor draws a card
+as the HUD does, with its one or two lines. **Show:** `HudWidget.show()` (`Show.ALWAYS` or
 `Show.WHEN_ACTIVE`, the default) and the player's pick in `WidgetLayout.show()`; a When-active card
 fades out 10 s after the last change of its `activity()` values (any value it reads when empty) and
 back in on the next; a card with a `warning` value always shows. `hiddenByDefault()` cards start

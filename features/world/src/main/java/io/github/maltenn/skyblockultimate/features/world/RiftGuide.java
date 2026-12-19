@@ -275,7 +275,7 @@ public final class RiftGuide implements Feature {
         List<Element> rows = new ArrayList<>();
         reader.get(NEXT).ifPresent(name -> rows.add(Ui.row("Next",
                 name.length() > 30 ? name.substring(0, 29) + "…" : name, tone)));
-        reader.get(LEFT_HERE).ifPresent(n -> rows.add(Ui.row("Here", n + " left", tone)));
+        reader.get(LEFT_HERE).ifPresent(n -> rows.add(Ui.row("In this area", n + " left", tone)));
         long age = clock.millis() - book.lastSync();
         if (book.lastSync() >= 0 && age > 86_400_000) rows.add(Ui.hint("Synced " + age / 3_600_000 + "h ago"));
         book.categoriesByLeft().stream().limit(settings.get(HUD_ROWS))
@@ -290,6 +290,6 @@ public final class RiftGuide implements Feature {
         var visible = new ArrayList<>(rows.subList(start, Math.min(start + capacity, rows.size())));
         if (max > 0) visible.add(Ui.meter((float) count / max, tone));
         String title = details && pages > 1 ? "Rift Guide " + (page + 1) + "/" + pages : "Rift Guide";
-        return Ui.card(Ui.header(title, Ui.value(max > 0 ? count + " / " + max : "", tone)), visible);
+        return Ui.card(Ui.header(title, Ui.value(max > 0 ? count + " / " + max + " done" : "", tone)), visible);
     }
 }

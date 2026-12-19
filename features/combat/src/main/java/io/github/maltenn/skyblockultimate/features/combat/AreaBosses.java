@@ -299,12 +299,12 @@ public final class AreaBosses implements Feature {
                 long earliest = values.get(measured.isPresent() ? Broodmother.EARLIEST : EARLIEST).orElse(0L);
                 String window = Broodmother.range(new BroodCycle.Window(earliest, latest,
                         values.get(Broodmother.PRECISE).orElse(false)));
-                rows.add(Ui.row("Broodmother", window,
+                rows.add(Ui.row("Broodmother", "in " + window,
                         stage.equals("imminent") || latest <= show.remind ? Tone.WARNING : Tone.NEUTRAL));
             }
         });
         if (show.arachne) values.get(ARACHNE_STATE).ifPresent(state -> rows.add(switch (state) {
-            case "summoning" -> Ui.row("Arachne", "~" + duration(values.get(ARACHNE_SECONDS).orElse(0L)), Tone.WARNING);
+            case "summoning" -> Ui.row("Arachne", "in ~" + duration(values.get(ARACHNE_SECONDS).orElse(0L)), Tone.WARNING);
             case "alive" -> Ui.row("Arachne", "Alive", Tone.DANGER);
             default -> Ui.row("Arachne", "Down", Tone.NEUTRAL);
         }));

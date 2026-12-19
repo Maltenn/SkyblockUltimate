@@ -82,7 +82,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
                 rows.add(Ui.meter(m.percent().getAsInt() / 100f, m.state() == State.LOW ? Tone.WARNING : Tone.ACCENT));
             }
         }
-        return Ui.card(Ui.header("Team", Ui.value(alive + "/" + mates.size(), tone)), rows);
+        return Ui.card(Ui.header("Team", Ui.value(alive + "/" + mates.size() + " alive", tone)), rows);
     }
 
     private Element row(Mate m, long age) {
@@ -98,11 +98,12 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
             long hp = m.health().getAsLong();
             String amount = hp >= 1_000_000 ? String.format(Locale.ROOT, "%.1fM", hp / 1e6)
                     : hp >= 1000 ? String.format(Locale.ROOT, "%.1fk", hp / 1000.0) : Long.toString(hp);
+            amount += " HP";
             if (m.percent().isPresent()) amount += " · " + m.percent().getAsInt() + "%";
             spans.add(Span.of(" · " + amount, (m.state() == State.LOW ? Tone.WARNING : Tone.NEUTRAL).text()));
         }
-        if (deaths && m.deaths() > 0) spans.add(Span.of(" · ☠" + m.deaths(), Tone.NEUTRAL.text()));
-        if (m.revives() > 0) spans.add(Span.of(" · ↺" + m.revives(), Tone.NEUTRAL.text()));
+        if (deaths && m.deaths() > 0) spans.add(Span.of(" · " + m.deaths() + (m.deaths() == 1 ? " death" : " deaths"), Tone.NEUTRAL.text()));
+        if (m.revives() > 0) spans.add(Span.of(" · " + m.revives() + (m.revives() == 1 ? " revive" : " revives"), Tone.NEUTRAL.text()));
         if (m.ult().filter("ready"::equalsIgnoreCase).isPresent()) spans.add(Span.of(" · Ult ready", Tone.SUCCESS.text()));
         if (m.self()) spans.add(Span.of(" · you", Tone.INFO.text()));
         Element row = Ui.row(m.name(), spans.toArray(Span[]::new));

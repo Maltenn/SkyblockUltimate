@@ -62,17 +62,17 @@ record WoodCard(long rows, boolean axeOnly, boolean coins, boolean xp, String ta
                 .limit(view.rows).forEach(row -> {
                     var keys = WoodRate.KEYS.get(row.wood.type());
                     long hourly = reader.get(keys.live()).orElseGet(() -> reader.get(keys.rate()).orElse(0L));
-                    lines.add(Ui.itemRow(row.wood.icon(), row.wood.name(), number(row.count) + " · " + number(hourly) + "/h"));
+                    lines.add(Ui.itemRow(row.wood.icon(), row.wood.name(), number(row.count) + " logs · " + number(hourly) + "/h"));
                 });
         if (view.coins) reader.get(WoodRate.WOOD_COINS_PER_HOUR)
-                .ifPresent(n -> lines.add(Ui.row("Coins", number(n) + "/h", Tone.SUCCESS)));
-        if (view.xp) reader.get(WoodRate.XP_PER_HOUR).ifPresent(n -> lines.add(Ui.row("Foraging XP", number(n) + "/h")));
+                .ifPresent(n -> lines.add(Ui.row("Profit/h", number(n), Tone.SUCCESS)));
+        if (view.xp) reader.get(WoodRate.XP_PER_HOUR).ifPresent(n -> lines.add(Ui.row("Foraging XP/h", number(n))));
         if (view.goal > 0) {
             lines.add(Ui.meter(Math.min(1f, (float) view.current / view.goal), tone));
             String eta = reader.get(WoodRate.WOOD_GOAL_SECONDS)
                     .map(s -> "~" + (s < 60 ? s + "s" : (s + 59) / 60 + "m") + " to ").orElse("");
             lines.add(Ui.hint((reached ? "Reached " : eta) + number(view.goal) + " " + name(view.target)));
         }
-        return Ui.card(Ui.header("Wood", Ui.value(number(rate) + "/h", tone)), lines);
+        return Ui.card(Ui.header("Wood", Ui.value(number(rate) + " logs/h", tone)), lines);
     }
 }

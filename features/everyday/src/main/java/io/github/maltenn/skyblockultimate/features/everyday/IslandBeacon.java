@@ -242,10 +242,10 @@ public final class IslandBeacon implements Feature {
         if (!values.get(KNOWN).orElse(false) || !values.get(SHOW).orElse(true)) return Element.EMPTY;
         String time = duration(values.get(SECONDS_LEFT).orElse(0L));
         return switch (values.get(STATE).orElse("")) {
-            case "empty" -> Ui.row("Beacon", "Empty", Tone.DANGER);
-            case "low" -> Ui.row("Beacon", time, Tone.WARNING);
-            case "active" -> Ui.row("Beacon", time + (values.get(INCLUDE_STAT).orElse(true)
-                    ? values.get(STAT).map(text -> " · " + text).orElse("") : ""), Tone.NEUTRAL);
+            case "empty" -> Ui.card(Ui.row("Beacon", "Empty", Tone.DANGER));
+            case "low" -> Ui.card(Ui.row("Beacon", time + " left", Tone.WARNING));
+            case "active" -> Ui.card(Ui.row("Beacon", time + " left" + (values.get(INCLUDE_STAT).orElse(true)
+                    ? values.get(STAT).map(text -> " · " + text).orElse("") : ""), Tone.NEUTRAL));
             default -> Element.EMPTY;
         };
     }

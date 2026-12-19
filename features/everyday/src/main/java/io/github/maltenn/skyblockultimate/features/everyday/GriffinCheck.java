@@ -307,7 +307,7 @@ public final class GriffinCheck implements Feature {
         Tone tone = view.verdict().bad() ? Tone.WARNING : view.verdict() == Verdict.OK ? Tone.SUCCESS : Tone.INFO;
         String label = view.pet().isEmpty() ? view.verdict() == Verdict.NO_PET ? "No pet" : "Unknown" : view.pet();
         return Ui.card(Ui.header("Griffin", Ui.value(label, tone)), List.of(
-                Ui.row(view.rarity(), "Min " + view.minimum()),
+                Ui.row(view.rarity(), "Needs " + view.minimum()),
                 view.verdict() == Verdict.UNKNOWN_PET ? Ui.hint("Open your pets menu to read the rarity") : Element.EMPTY));
     }
 }

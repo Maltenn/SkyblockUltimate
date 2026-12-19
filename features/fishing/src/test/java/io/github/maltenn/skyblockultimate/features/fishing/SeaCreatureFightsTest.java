@@ -96,7 +96,7 @@ class SeaCreatureFightsTest {
         game.ticks(20);
         assertEquals(600L, values.get(SeaCreatureFights.HEALTH).orElseThrow());
         assertEquals(2L, values.get(SeaCreatureFights.SECONDS).orElseThrow());
-        assertEquals(Ui.card("Fights", Ui.row("Sea Walker", "600/1.5k❤ 40% 2s", Tone.WARNING),
+        assertEquals(Ui.card("Fights", Ui.row("Sea Walker", "600/1.5k❤ · 2s in", Tone.WARNING),
                 Ui.meter(.4f, Tone.WARNING)), SeaCreatureFights.content(values));
         now = now.plusMillis(900);
         read(-1);
@@ -170,7 +170,7 @@ class SeaCreatureFightsTest {
         assertEquals(1L, values.get(SeaCreatureFights.NEARBY).orElseThrow());
         assertEquals(Element.EMPTY, SeaCreatureFights.content(values));
         game.kernel().settings().set(SeaCreatureFights.OTHERS, true);
-        assertEquals(Ui.card("Fights", Ui.row("Sea Walker", "other 1.5k/1.5k❤ 100%", Tone.INFO)),
+        assertEquals(Ui.card("Fights", Ui.row("Sea Walker", "other 1.5k/1.5k❤", Tone.INFO)),
                 SeaCreatureFights.content(values));
         read(0);
         assertEquals(false, kills.getFirst().get("own"));

@@ -258,7 +258,7 @@ class SkyMallTest {
         map.put(SkyMall.LABEL, "+100 ⸕ Mining Speed");
         map.put(SkyMall.LEFT, 742L);
         map.put(SkyMall.WANTED, true);
-        assertEquals("Sky Mall +100 ⸕ Mining Speed · 12m 22s", MiningTest.plain(MiningHud.content(reader)));
+        assertEquals("Sky Mall +100 ⸕ Mining Speed · 12m 22s left", MiningTest.plain(MiningHud.content(reader)));
         map.put(SkyMall.STATE, "stale");
         assertEquals("Sky Mall New day · /hotm", MiningTest.plain(MiningHud.content(reader)));
         map.put(SkyMall.SHOW, false);

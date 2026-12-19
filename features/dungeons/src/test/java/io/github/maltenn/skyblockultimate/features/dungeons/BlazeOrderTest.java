@@ -106,7 +106,7 @@ class BlazeOrderTest {
         assertTrue(shapes().isEmpty());
         assertEquals(0L, values.get(KILLED).orElseThrow());
         scan(64, 0, 1, 2, 3);
-        row("↓ 3/3", Tone.SUCCESS);
+        row("Highest first · 3/3 left", Tone.SUCCESS);
     }
 
     @Test
@@ -130,9 +130,9 @@ class BlazeOrderTest {
                 default -> true;
             });
         }
-        row("↑? 3/3", Tone.WARNING);
+        row("Lowest first? · 3/3 left", Tone.WARNING);
         settings.set(ORDER, "highest_first");
-        row("↓ 3/3", Tone.SUCCESS);
+        row("Highest first · 3/3 left", Tone.SUCCESS);
         assertEquals(1300L, values.get(NEXT_HEALTH).orElseThrow());
         settings.set(NUMBERS, true);
         assertEquals(7, shapes().size());
