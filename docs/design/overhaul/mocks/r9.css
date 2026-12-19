@@ -20,7 +20,7 @@ s { text-decoration:none }
 /* settings */
 .set { width:min(100%,430rem); display:flex; flex-direction:column; max-height:100%; padding:9rem; gap:8rem }
 .set h3 { font:600 12rem/14rem var(--ui); color:var(--ink) }
-.list { overflow:auto; display:grid; gap:5rem; padding:2rem 3rem 4rem 2rem; scrollbar-width:thin; scrollbar-color:#484f8c #0b0c20 }
+.list { overflow:auto; display:grid; grid-auto-rows:max-content; gap:5rem; padding:2rem 3rem 4rem 2rem; scrollbar-width:thin; scrollbar-color:#484f8c #0b0c20 }
 .set { --on:#8b83ff; --onl:#b9b5ff; --ond:#453cb8; --off:#3a3e63; --offl:#5b608c; --offd:#22253f; --offt:#a9aed6; --ont:#2b2a66 }
 .set.gr { --on:#2f9d5a; --onl:#86efac; --ond:#1b6b3b; --off:#b8434f; --offl:#f08a90; --offd:#5d1d26; --offt:#ffc1c5; --ont:#173f35 }
 .set.gg { --on:#2f9d5a; --onl:#86efac; --ond:#1b6b3b; --ont:#173f35 }
