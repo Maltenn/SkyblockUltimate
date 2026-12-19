@@ -42,6 +42,9 @@ pub struct Account {
     pub expires_at: u64,
     /// Microsoft refresh token. Secret.
     pub refresh_token: Option<String>,
+    /// The active skin's texture URL (https), for the player head; none for offline accounts.
+    #[serde(default)]
+    pub skin_url: Option<String>,
 }
 
 impl std::fmt::Debug for Account {
@@ -259,8 +262,18 @@ impl MicrosoftAuth {
             access_token: mc_token,
             expires_at: now() + expires_in,
             refresh_token: refresh,
+            skin_url: active_skin(&profile),
         })
     }
+}
+
+/// The URL of the profile's active skin, upgraded to https (the profile API answers with http).
+pub fn active_skin(profile: &Value) -> Option<String> {
+    let skins = profile["skins"].as_array()?;
+    let skin = skins.iter().find(|s| s["state"].as_str() == Some("ACTIVE")).or(skins.first())?;
+    let url = skin["url"].as_str()?;
+    let url = url.strip_prefix("http://").map_or_else(|| url.to_string(), |rest| format!("https://{rest}"));
+    url.starts_with("https://textures.minecraft.net/").then_some(url)
 }
 
 fn xsts_error(body: &str) -> AuthError {
@@ -369,6 +382,7 @@ impl AccountProvider for OfflineAuth {
             access_token: "0".into(),
             expires_at: u64::MAX,
             refresh_token: None,
+            skin_url: None,
         })
     }
     fn refresh(&self, account: &Account) -> Result<Account, AuthError> {
@@ -462,5 +476,19 @@ mod tests {
             pkce_challenge("dBjftJeZ4CVP-mJ92K1jYUDJ_sDy0qdM2UXDpgAQtFk"),
             "2rVXEYzJTwOx4ZxCXXeD5c_pMm1SL12X1KXrZzLIiMg"
         );
+    }
+
+    #[test]
+    fn active_skin_is_https_and_from_mojang() {
+        let p: Value = serde_json::from_str(
+            r#"{"skins":[{"state":"INACTIVE","url":"http://textures.minecraft.net/texture/old"},
+                {"state":"ACTIVE","url":"http://textures.minecraft.net/texture/abc"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(active_skin(&p).as_deref(), Some("https://textures.minecraft.net/texture/abc"));
+        let elsewhere: Value =
+            serde_json::from_str(r#"{"skins":[{"state":"ACTIVE","url":"https://evil.example/x"}]}"#).unwrap();
+        assert_eq!(active_skin(&elsewhere), None);
+        assert_eq!(active_skin(&serde_json::json!({})), None);
     }
 }

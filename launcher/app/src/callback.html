@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}} · Skyblock Ultimate</title>
+<link rel="icon" href="data:image/svg+xml;base64,{{LOGO64}}">
+<style>
+  :root { color-scheme: dark; --key: #05061a; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { display: grid; place-items: center; padding: 24px; color: #c3c7ee; text-align: center;
+    font: 500 16px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse 50% 45% at 50% 38%, #2a2f6e66, transparent), radial-gradient(ellipse 40% 40% at 70% 90%, #a66bff1f, transparent), #0b0c1d; }
+  .card { position: relative; width: min(440px, 100%); padding: 44px 40px 36px; image-rendering: pixelated;
+    background: linear-gradient(#1c1f40, #13152d 40%, #0f1126);
+    box-shadow: 0 0 0 2px var(--key), inset 2px 2px #343a6c, inset -2px -2px #0b0c20, 0 6px 0 2px #03041066, 0 18px 60px 4px #03041099;
+    animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes rise { from { opacity: 0; translate: 0 12px; } }
+  .logo { height: 112px; filter: drop-shadow(0 14px 18px #05061aaa); animation: float 5s ease-in-out infinite; }
+  @keyframes float { 50% { translate: 0 -6px; } }
+  .word { margin-top: 14px; line-height: 1; }
+  .w1 { display: block; font-size: 22px; font-weight: 700; letter-spacing: .03em; color: #edeeff; }
+  .w2 { display: block; margin-top: 4px; font-size: 11px; font-weight: 600; letter-spacing: .6em; padding-left: .6em; color: #b7b4ff; }
+  .state { display: inline-flex; align-items: center; gap: 10px; margin-top: 28px; padding: 10px 16px; font-size: 18px; font-weight: 600; color: #edeeff;
+    background: #0b0c20; box-shadow: 0 0 0 2px var(--key), inset 2px 2px #070818, inset -2px -2px #2b3060; }
+  .dot { width: 10px; height: 10px; background: var(--c); box-shadow: 0 0 0 2px var(--key); }
+  .ok { --c: #3fc6a6; } .bad { --c: #ff7a92; }
+  p { margin-top: 16px; color: #9196c8; }
+  small { display: block; margin-top: 28px; font-size: 12px; color: #6f74a6; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" alt="" src="data:image/svg+xml;base64,{{LOGO64}}">
+    <div class="word"><span class="w1">SKYBLOCK</span><span class="w2">ULTIMATE</span></div>
+    <div class="state {{TONE}}"><span class="dot"></span>{{TITLE}}</div>
+    <p>{{TEXT}}</p>
+    <small>Not affiliated with Mojang, Microsoft or Hypixel</small>
+  </main>
+</body>
+</html>

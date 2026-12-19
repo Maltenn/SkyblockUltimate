@@ -32,13 +32,14 @@ impl Listener {
                     let mut line = String::new();
                     BufReader::new(&stream).read_line(&mut line).map_err(|e| e.to_string())?;
                     let parsed = parse_request_line(&line);
-                    let body = match &parsed {
-                        Some(Ok(_)) => "Signed in. You can close this tab and go back to Skyblock Ultimate.",
-                        _ => "Sign-in did not finish. Go back to Skyblock Ultimate and try again.",
+                    let (status, body) = match &parsed {
+                        Some(Ok(_)) => ("200 OK", page(true)),
+                        Some(Err(_)) => ("200 OK", page(false)),
+                        None => ("404 Not Found", String::new()),
                     };
                     let _ = write!(
                         stream,
-                        "HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                        "HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{body}",
                         body.len()
                     );
                     match parsed {
@@ -56,6 +57,23 @@ impl Listener {
             }
         }
     }
+}
+
+/// The page the browser shows after the redirect: our mark, the result, and where to go next. It
+/// says nothing from the request itself, so nothing a URL carries ends up in the page.
+fn page(ok: bool) -> String {
+    use base64::Engine;
+    let logo = base64::engine::general_purpose::STANDARD.encode(include_str!("../../ui/img/logo.svg"));
+    let (tone, title, text) = if ok {
+        ("ok", "Signed in", "You can close this tab and go back to Skyblock Ultimate.")
+    } else {
+        ("bad", "Sign-in didn't finish", "Go back to Skyblock Ultimate and try again.")
+    };
+    include_str!("callback.html")
+        .replace("{{LOGO64}}", &logo)
+        .replace("{{TONE}}", tone)
+        .replace("{{TITLE}}", title)
+        .replace("{{TEXT}}", text)
 }
 
 /// `GET /callback?code=..&state=.. HTTP/1.1` to the answer; `None` for other paths.
@@ -119,5 +137,7 @@ mod tests {
                 .is_err()
         );
         assert_eq!(percent_decode("100%"), "100%");
+        assert!(page(true).contains("Signed in") && !page(true).contains("{{"));
+        assert!(page(false).contains("didn't finish"));
     }
 }
