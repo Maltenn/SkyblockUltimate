@@ -1455,6 +1455,20 @@ FFXIV and Guild Wars 2, an original take:
 - **Test:** `gradlew :platform:runClientGameTest -PsbuBars` runs only the bars, every state at GUI
   scales 2, 3 and 4 (`sbu-bars-<state>-scale<n>.png`).
 
+*2026-12-19 (Marc, with a screenshot: "here is an example of health and mana bars to use in the
+mod"; built the same day).* **This replaces the round 7 look above** (place and data rules stay). Pixel bars
+after his example, in our own pixel art:
+- **Layout, in whole gp:** a 9 gp icon (heart, mana crystal), 1 gp of air, then a 71 x 7 gp pill; each
+  half is still 81 gp, inside the hotbar's column. Near-black 1 gp outline with stepped corners.
+- **Fill:** five flat rows from light to dark, no gradient or grain. Health red, mana cyan. Absorption
+  is a gold part and overflow mana a violet part, both at the start of the bar, sized by their share.
+- **Number:** only the current value (the bar shows the rest), Semibold 10, centred, its digits
+  straddling the bar's top edge, in the bar's light colour with a solid black outline about 1 gp
+  thick; gold with absorption, pale under 30 % health; overflow as `+N` in violet.
+- **Motion:** the same rules, drawn in pixels: pale trail, flash, one band of light on a rise, and
+  under 30 % the empty part turns dark red and breathes with the heart. Reduce motion freezes it.
+- Defence stays gone and the XP bar is the game's own; the example restyles both.
+
 **Vanilla status bars on SkyBlock** (each with a setting):
 - The hunger row becomes the mana bar (above); without mana it stays vanilla.
 - The XP bar becomes a 2 gp meter on `bar_track` with the accent gradient across its fill and the

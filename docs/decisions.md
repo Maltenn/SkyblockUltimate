@@ -2,6 +2,10 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-19**: **Health and mana are pixel bars with icons.** Marc sent a screenshot as the
+  example to use; it replaces the thin gauge of round 7. Our own art, same place and data
+  (design-language.md 9.10).
+
 - **2026-12-19**: **Microsoft sign-in is on by default in the launcher.** Mojang approved our
   Entra app "Skyblock Ultimate" (`ede2a781-4681-4647-a818-7da3eba148eb`) for the Minecraft services
   allow list (#80). The client id is public, so it is built into every launcher build
