@@ -4,20 +4,22 @@ The public site for skyblockultimate.com: one landing page (`index.html`) plus `
 and `terms.html`. Plain HTML, CSS and a small script; no build step and nothing loaded from
 other hosts (Space Grotesk is self-hosted under the OFL, `fonts/OFL.txt`).
 
-- Look: the `modern` overhaul theme from `docs/design/overhaul/design-language.md` (indigo
-  accent, signature gradient only on meters and the headline, grain, slow motion that stops under
-  reduced motion). Rule 12 in CLAUDE.md: short labels, minimal wording.
-- Pictures are drawn in HTML and SVG (the floating island, HUD cards and the launcher window are
-  original art with sample values). Never commit Hypixel resource-pack art, Minecraft or Hypixel
-  logos, or game screenshots that show them.
-- Claims: only what is built. The compare table and the "Not proven live yet" note follow
-  `docs/better-than.md` and `docs/launcher.md` §11; update them when an area is verified live.
-  The "135 features" and "484 tracked" numbers come from `@RegisterFeature` classes and
-  `docs/parity.md`.
+- Look (redesign, 2026-12-19): the mod's blocky Overhaul from round 8 and 9 (square, outlined,
+  bevelled surfaces, purple and grey, `docs/design/overhaul/mocks/r8-kit.css`), the Oxanium font
+  (self-hosted, OFL, `fonts/OFL.txt`), and the island logo (`img/mark.svg`, copied from
+  `docs/design/overhaul/logo/`). Rule 12 in CLAUDE.md: few words.
+- Pictures are real screens from our client game test (offline test world, no Hypixel server
+  pack): `img/*.webp`. The Vanilla, Lite and Overhaul pause menus wipe into each other in the
+  Looks section. Never commit Hypixel pack art, Hypixel NPC skins (keep the dialogue portrait out)
+  or Minecraft and Hypixel logos. The Vanilla pause shot is from 2026-12-18 and its background
+  does not match the other two; swap in a matched set (same scene, Vanilla, Lite, Overhaul) when
+  the overhaul game test produces one.
+- Claims: only what is built or decided. Pricing follows decisions.md 2026-12-19 (client about $10
+  once for one Minecraft account, Ultimate+ about $3 to $5 a month, cosmetics sold on their own);
+  it says "set at launch". The compare table keeps "years on the live server: not yet".
 - Required notices (footer and terms): Mojang's "not an official Minecraft product" line and
   "not affiliated with Hypixel".
-- Placeholders until the beta: download (Modrinth, CurseForge, launcher installer), Ko-fi and
-  GitHub Sponsors. `privacy.html` and `terms.html` are drafts.
+- Placeholders until the beta: downloads and checkout. `privacy.html` and `terms.html` are drafts.
 
 ## Preview
 
@@ -37,6 +39,7 @@ security headers and long caching for the font.
 
 ## Next (Marc, 2026-12-17)
 
-Wording trimmed after Marc's first look. Once the UI polish rounds settle, replace the drawn
-pictures with real in-game examples, and add short clips (GIF or video) that move one screen from
-vanilla to Lite to Overhaul. Only our own UI and vanilla visuals; no Hypixel pack art.
+First version 2026-12-17 (drawn pictures, Space Grotesk). Marc: too wordy; show real in-game
+examples and how a screen moves from vanilla to Lite to Overhaul. Redesigned 2026-12-19 once the
+look was settled. Still to do: a matched Vanilla, Lite and Overhaul set for more screens (chat,
+tooltip, HUD) and short motion clips, then deploy on Marc's go.

@@ -1,45 +1,26 @@
 {
   document.documentElement.classList.remove('no-js');
 
-  const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const I = {
-    hud: icon('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h6M7 13h10"/>'),
-    coin: icon('<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>'),
-    sword: icon('<path d="M14 4h6v6L9 21l-6-6z"/><path d="M5 13l6 6"/>'),
-    gate: icon('<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/>'),
-    hook: icon('<path d="M12 3v10a4 4 0 1 1-4-4"/>'),
-    leaf: icon('<path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19l7-7"/>'),
-    pick: icon('<path d="M4 8c5-4 11-4 16 0"/><path d="M12 6v15"/>'),
-    bolt: icon('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'),
-  };
-
   const areas = [
-    ['hud', 'Everyday HUD', 'Event timers, coin and skill rates, a calculator, smart commands.'],
-    ['coin', 'Items and prices', 'Prices on every item, sale protection, outbid alerts, storage previews.'],
-    ['sword', 'Combat and slayer', 'Kills left, spawn warnings, RNG meter, profit per boss.'],
-    ['gate', 'Dungeons', 'Live score, splits, Spirit Leap, callouts, puzzle helpers.'],
-    ['hook', 'Fishing', 'Bite alerts, rare sea creatures, trophy fish, profit per hour.'],
-    ['leaf', 'Garden and farming', 'Visitor value, pest markers, milestones, speed and angles.'],
-    ['pick', 'Mining', 'HotM perks, commission routes, Glacite cold, corpse profit.'],
-    ['bolt', 'Performance', 'Busy hubs, fishing crowds and damage numbers render lighter.'],
+    ['Everyday', 'Event timers, profit per hour, calm chat with tabs.'],
+    ['Items', 'Prices, sale protection, storage previews.'],
+    ['Combat', 'Slayer kills left, RNG meter, boss timers.'],
+    ['Dungeons', 'Score, splits, puzzle and terminal helpers.'],
+    ['Fishing', 'Bite alerts, rare sea creatures, trophy fish.'],
+    ['Garden', 'Visitors, pests, milestones, speed and angles.'],
+    ['Mining', 'HotM, commissions, Glacite, corpse profit.'],
+    ['And more', 'Rift, Kuudra, Diana, foraging, Crimson Isle.'],
   ];
-  document.getElementById('areas').innerHTML = areas.map(([k, h, p]) =>
-    `<article class="area reveal"><div class="ic">${I[k]}</div><h3>${h}</h3><p>${p}</p></article>`).join('')
-    + `<article class="area reveal"><div class="ic">${icon('<path d="M12 5v14M5 12h14"/>')}</div><h3>And the rest</h3><p>Rift, Kuudra, Diana, foraging, Crimson Isle, and more weekly.</p></article>`;
-
-  const mods = [['Skyblock Ultimate', 'Mod', 1], ['Fabric API', 'Required', 1], ['Sodium', 'Performance', 1], ['Lithium', 'Performance', 1], ['Iris', 'Shaders', 0]];
-  document.getElementById('mods').innerHTML = mods.map(([n, t, on]) =>
-    `<div><span>${n} <small>${t}</small></span><span class="switch${on ? '' : ' off'}"></span></div>`).join('');
+  document.getElementById('areas').innerHTML = areas.map(([h, p]) =>
+    `<div class="area sf"><h3>${h}</h3><p>${p}</p></div>`).join('');
 
   // y = yes, p = partly, n = no
   const rows = [
-    ['Free and open source', ['y', 'Yes'], ['y', 'Yes'], ['n', 'No']],
-    ['Turn any value into your own widget or alert', ['y', 'Yes'], ['p', 'Fixed widgets with options'], ['n', 'Not for SkyBlock']],
-    ['Text fixes without waiting for an update', ['y', 'Signed live data'], ['p', 'Some'], ['n', 'No']],
-    ['One look across HUD, chat, menus and tooltips', ['y', 'Three looks to pick from'], ['p', 'Per feature'], ['p', 'Client menus only']],
-    ['Performance that knows SkyBlock', ['y', 'Yes'], ['p', 'A few options'], ['p', 'General FPS only']],
-    ['Ads or a store in the launcher', ['y', 'None'], ['n', 'No launcher'], ['n', 'Yes']],
-    ['Performance mods unmodified', ['y', 'From their authors'], ['n', 'No launcher'], ['p', 'Not always']],
+    ['Free, open-source mod', ['y', 'Yes'], ['y', 'Yes'], ['n', 'No']],
+    ['Any value as your own widget or alert', ['y', 'Yes'], ['p', 'Fixed widgets'], ['n', 'Not for SkyBlock']],
+    ['Text fixes without an update', ['y', 'Signed live data'], ['p', 'Some'], ['n', 'No']],
+    ['One look across every screen', ['y', 'Three looks'], ['p', 'Per feature'], ['p', 'Client menus only']],
+    ['Launcher ads', ['y', 'None'], ['n', 'No launcher'], ['n', 'Yes']],
     ['Years on the live server', ['n', 'Not yet, beta soon'], ['y', 'Yes'], ['y', 'Yes']],
   ];
   document.getElementById('rows').innerHTML = rows.map(([q, ...c]) =>
@@ -47,13 +28,40 @@
 
   const faqs = [
     ['Is it allowed on Hypixel?', 'It\'s built to Hypixel\'s rules: no automation, nothing done for you. Any third-party mod is still at your own risk.'],
-    ['Does it cost anything?', 'The mod is free, for good. The launcher may later add optional extras, like shared cosmetics.'],
-    ['Do I need your launcher?', 'No. It\'s a normal Fabric mod for 26.4. Use any launcher.'],
+    ['Do I need the client?', 'No. The mod is free and works in any Fabric launcher. The client adds our launcher, progression and social features.'],
+    ['What do I get for $10?', 'The client on one Minecraft account, the full mod pack and starter cosmetics. Prices are set at launch.'],
     ['Does it work with my other mods?', 'Yes, including Sodium. Running another SkyBlock mod too? Turn off what overlaps.'],
-    ['Is it open source?', 'Yes. Mod and launcher, LGPL-3.0-or-later.'],
+    ['Is it open source?', 'The mod and the launcher are, under LGPL-3.0-or-later.'],
     ['When is the beta?', 'Soon. Watch the repository on GitHub.'],
   ];
-  document.getElementById('faqs').innerHTML = faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+  document.getElementById('faqs').innerHTML = faqs.map(([q, a]) => `<details class="sf"><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+  // Looks: wipe from one look to the next, on a timer until someone picks one.
+  const imgs = [...document.querySelectorAll('#stage img')];
+  const tabs = [...document.querySelectorAll('.tabs [data-look]')];
+  const meter = document.getElementById('meter');
+  const order = tabs.map(t => t.dataset.look);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let now = 'vanilla', auto = !still, t0 = performance.now();
+  const show = look => {
+    if (look === now) return;
+    imgs.forEach(i => i.classList.toggle('was', i.dataset.look === now));
+    imgs.forEach(i => i.classList.remove('on'));
+    void imgs[0].offsetWidth;
+    imgs.find(i => i.dataset.look === look).classList.add('on');
+    tabs.forEach(t => { const on = t.dataset.look === look; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+    now = look; t0 = performance.now();
+  };
+  tabs.forEach(t => t.addEventListener('click', () => { auto = false; meter.style.width = '0'; show(t.dataset.look); }));
+  const tick = ts => {
+    if (auto) {
+      const f = Math.min(1, (ts - t0) / 3200);
+      meter.style.width = (f * 100) + '%';
+      if (f >= 1) show(order[(order.indexOf(now) + 1) % order.length]);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 
   const seen = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); }
