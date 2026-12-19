@@ -176,7 +176,8 @@ class PortraitIdleTest {
         sample(idle, b);
         assertEquals(java.util.Arrays.toString(PortraitIdle.REST), java.util.Arrays.toString(a));
         assertEquals(java.util.Arrays.toString(a), java.util.Arrays.toString(b));
-        assertTrue(a[PortraitIdle.BODY_YAW] > 0 && a[PortraitIdle.HEAD_YAW] > 0, "turned toward the text");
+        assertTrue(a[PortraitIdle.BODY_YAW] > 0, "the body turned toward the text");
+        assertTrue(Math.abs(a[PortraitIdle.BODY_YAW] + a[PortraitIdle.HEAD_YAW]) <= 8, "the face toward the player");
     }
 
     @Test

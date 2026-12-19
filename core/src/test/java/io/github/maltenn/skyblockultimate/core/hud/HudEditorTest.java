@@ -311,14 +311,14 @@ class HudEditorTest {
             assertTrue(out.size() > 10);
         }
         // The strip: Undo, Redo | (scope, coordinates) | ?, Done; then the selection bar under the
-        // selected card: scale, lock, hide (design-language.md 9.13); then the drawer's tab.
+        // selected card: scale (typed or stepped), only while active, hide (design-language.md 9.13); then the drawer's tab.
         editor.select(purse);
         DrawList out = new DrawList();
         chrome.paint(editor, Themes.MODERN, out, 800, 300, 0, 0, false, "", 0);
         List<EditorChrome.Action> actions = chrome.buttons().stream().map(EditorChrome.Button::action).toList();
         assertEquals(List.of(EditorChrome.Action.UNDO, EditorChrome.Action.REDO,
                 EditorChrome.Action.SHORTCUTS, EditorChrome.Action.DONE, EditorChrome.Action.SCALE_DOWN,
-                EditorChrome.Action.SCALE_UP, EditorChrome.Action.SHOW, EditorChrome.Action.LOCK, EditorChrome.Action.HIDE,
+                EditorChrome.Action.SCALE, EditorChrome.Action.SCALE_UP, EditorChrome.Action.LOCK, EditorChrome.Action.HIDE,
                 EditorChrome.Action.WIDGETS), actions);
         EditorChrome.Button done = chrome.buttons().get(3);
         assertEquals(EditorChrome.Action.DONE, chrome.hit(done.rect().centerX(), done.rect().centerY()));
@@ -334,9 +334,9 @@ class HudEditorTest {
         EditorChrome.Button tab = chrome.buttons().getLast();
         assertEquals(0, tab.rect().x());
         assertTrue(tab.rect().y() > 100, "the tab sits mid-height, under the top-left cards");
-        // Purse is locked: it cannot be scaled, and the lock shows as on.
+        // Purse is locked: it cannot be scaled.
         assertFalse(chrome.buttons().get(4).enabled());
-        assertTrue(chrome.buttons().get(6).active());
+        assertFalse(chrome.buttons().get(5).enabled(), "nor typed");
         Rect purseRect = editor.rects().get(purse);
         assertTrue(chrome.selectionBar().y() >= purseRect.bottom() + 4, "the selection bar sits under the card");
         assertEquals(null, chrome.hit(200, 200));

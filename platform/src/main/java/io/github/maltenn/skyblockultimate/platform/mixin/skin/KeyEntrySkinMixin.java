@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** A key bind row's action name ("Jump") in Space Grotesk; the buttons and the conflict marker stay as they are. */
+/** A key bind row's action name ("Jump") in Oxanium; the buttons and the conflict marker stay as they are. */
 @Mixin(targets = "net.minecraft.client.gui.screens.options.controls.KeyBindsList$KeyEntry")
 abstract class KeyEntrySkinMixin {
     @WrapWithCondition(method = "extractContent", at = @At(value = "INVOKE",

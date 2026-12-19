@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
- * The action bar on a small indigo backing in Space Grotesk (issue #174, design-language.md 9.10 as
+ * The action bar on a small indigo backing in Oxanium (issue #174, design-language.md 9.10 as
  * changed by Marc's round 3 notes): the message keeps its server colours through the colour table,
  * Hypixel's wide five-space gaps between segments shrink to a calmer gap, and the backing fades
  * with the message. Drawn at the game's own position (centred, 68 above the bottom). Any error

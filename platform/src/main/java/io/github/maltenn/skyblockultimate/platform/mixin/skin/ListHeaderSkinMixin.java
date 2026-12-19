@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * Group headers inside option lists ("Display" in Video Settings, "Movement" in Key Binds): Space Grotesk
+ * Group headers inside option lists ("Display" in Video Settings, "Movement" in Key Binds): Oxanium
  * Medium instead of the bold, underlined game font. Only the drawing changes; focus and narration
  * stay the widget's.
  */

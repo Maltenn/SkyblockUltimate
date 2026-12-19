@@ -47,7 +47,7 @@ abstract class HudMixin implements ItemHooks.HotbarApplied {
     }
 
     /**
-     * The action bar: on our backing in Space Grotesk (issue #174), else the game's drawing with its
+     * The action bar: on our backing in Oxanium (issue #174), else the game's drawing with its
      * colours through the server colour table.
      */
     @WrapOperation(method = "extractOverlayMessage", at = @At(value = "INVOKE",

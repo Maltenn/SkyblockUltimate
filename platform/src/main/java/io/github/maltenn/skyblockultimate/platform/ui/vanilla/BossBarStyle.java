@@ -17,7 +17,7 @@ import net.minecraft.world.BossEvent;
  * height, a {@code bar_track} track with {@code radius_small}, the fill in the bar's own colour
  * mapped onto our palette (pink, purple and blue in the signature gradient with the ambient drift;
  * red, green, yellow and white in the status colours, which never drift), segment notches as 1 gp
- * {@code surface_sunken} gaps, and the name in Space Grotesk Medium 9 with a 1 device-pixel shadow.
+ * {@code surface_sunken} gaps, and the name in Oxanium Medium 9 with a 1 device-pixel shadow.
  */
 public final class BossBarStyle {
     private static final int WIDTH = 182;

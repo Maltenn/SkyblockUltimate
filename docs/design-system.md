@@ -94,10 +94,10 @@ bottom stops for the ink and the white knob, per accent choice), and HUD text al
 
 ## Type (round 2; font since round 5)
 
-Our UI text is **Space Grotesk** (OFL; Marc's round 5 pick, option A of
+Our UI text is **Oxanium** (OFL; Marc's round 8 pick; before it Space Grotesk, his round 5 pick, option A of
 [font-candidates.md](design/overhaul/font-candidates.md)), drawn through the game's own TrueType
 font loader at the exact screen size (design-language.md section 3). *Round 5:* the files are
-`font/spacegrotesk/` Medium and SemiBold (`tools/fonts/bake.py spacegrotesk`: tabular figures,
+`font/oxanium/` Medium and SemiBold (`tools/fonts/bake.py oxanium`: tabular figures,
 subset); the font ids are `skyblockultimate:ui_<r|m|sb><size>_x<oversample>` and each weight draws
 one cut heavier (Regular text in Medium); text on our surfaces gets a soft indigo edge one device
 pixel down-right (`UiFonts.edge`). The Inter notes below are history:
@@ -131,7 +131,7 @@ pixel down-right (`UiFonts.edge`). The Inter notes below are history:
 Marc, round 7: "I like the blocky buttons more for everything than I do the smooth edges ones".
 Every surface we draw in Overhaul and Lite, and our own screens in Classic, has **square corners, a
 1 px bevel (light top and left, dark bottom and right) and a dark outline**. What separates the
-looks is the finish: Overhaul keeps Space Grotesk, lighting gradients and grain; Lite is flat with
+looks is the finish: Overhaul keeps Oxanium, lighting gradients and grain; Lite is flat with
 the game font.
 
 - `Surfaces.blocky(theme)` says whether a theme is blocky (token `blocky`); `Surfaces.pixel(theme)`

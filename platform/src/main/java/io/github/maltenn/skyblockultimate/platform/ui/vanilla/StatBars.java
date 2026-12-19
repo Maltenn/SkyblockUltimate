@@ -469,11 +469,11 @@ public final class StatBars {
     }
 
     /**
-     * Where Space Grotesk's digits sit in a line, as parts of the size: they start 0.19 below the
+     * Where Oxanium's digits sit in a line, as parts of the size: they start 0.19 below the
      * line's top and are 0.66 tall (measured in the game test at GUI scales 2, 3 and 4).
      */
-    private static final float DIGIT_TOP = 0.19f;
-    private static final float DIGIT_H = 0.66f;
+    private static final float DIGIT_TOP = 0.215f;
+    private static final float DIGIT_H = 0.63f;
     /** The game font's digits: 7 of its 9 pixels, from the line's top. */
     private static final float GAME_DIGIT_H = 7f / 9f;
     /**

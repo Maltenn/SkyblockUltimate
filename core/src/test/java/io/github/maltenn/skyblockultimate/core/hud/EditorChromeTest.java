@@ -129,4 +129,52 @@ class EditorChromeTest {
         assertEquals(toggle, chrome.buttonAt(zone.centerX(), zone.centerY()));
         assertEquals(COINS, toggle.target());
     }
+
+    @Test
+    void theTypedPercentSetsTheScaleAndOnlyDigitsCount() {
+        editor.select(COINS);
+        paint();
+        chrome.editScale(buttons(Action.SCALE).getFirst());
+        "1x35".codePoints().forEach(chrome::typeScale);
+        paint();
+        chrome.applyScale(editor);
+        assertFalse(chrome.editingScale());
+        assertEquals(1.35f, editor.entry(COINS).placement().scale(), 0.001f);
+        chrome.editScale(buttons(Action.SCALE).getFirst());
+        chrome.applyScale(editor); // clicked and left: nothing changes
+        chrome.editScale(buttons(Action.SCALE).getFirst());
+        chrome.eraseScale();
+        chrome.applyScale(editor); // emptied: nothing changes
+        assertEquals(1.35f, editor.entry(COINS).placement().scale(), 0.001f);
+        editor.undo();
+        assertEquals(1f, editor.entry(COINS).placement().scale(), 0.001f);
+    }
+
+    @Test
+    void aCardsPageHasItsSwitchesAndGoesBackToTheList() {
+        editor.select(COINS);
+        chrome.openCard(COINS, "Coins");
+        paint();
+        assertEquals(COINS, buttons(Action.FEATURE).getFirst().target());
+        assertTrue(buttons(Action.WIDGET).isEmpty(), "the list is away");
+        assertFalse(buttons(Action.POSITION).getFirst().active());
+        editor.toggleLocked();
+        paint();
+        assertTrue(buttons(Action.POSITION).getFirst().active());
+        assertEquals(1, buttons(Action.MORE).size());
+        Button back = buttons(Action.BACK).getFirst();
+        assertEquals(Action.BACK, chrome.hit(back.rect().centerX(), back.rect().centerY()));
+        chrome.closeCard();
+        paint();
+        assertFalse(buttons(Action.WIDGET).isEmpty());
+    }
+
+    @Test
+    void aSwitchedOffFeatureKeepsItsPageWithoutItsCard() {
+        chrome.setFeatureOn(id -> false);
+        chrome.openCard(Id.of("gone.card"), "Gone");
+        paint();
+        assertFalse(buttons(Action.FEATURE).getFirst().active());
+        assertTrue(buttons(Action.HIDE).isEmpty() && buttons(Action.MORE).isEmpty());
+    }
 }

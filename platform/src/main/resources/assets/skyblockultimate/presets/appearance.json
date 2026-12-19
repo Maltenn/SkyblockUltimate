@@ -25,6 +25,7 @@
         "appearance.style.menu_look": false,
         "appearance.style.filler_panes": true,
         "appearance.surface.containers": false,
+        "appearance.surface.pause": false,
         "appearance.surface.npc_dialogue": false,
         "appearance.game_ui.tooltips": false,
         "appearance.game_ui.chat": false,

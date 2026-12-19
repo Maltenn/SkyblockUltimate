@@ -113,7 +113,7 @@ final class TooltipGameTest {
             shift(() -> shot("drill-shift"));
             hover(PET);
             shift(() -> shot("pet-shift"));
-            // The rainbow and the ultimate's glint: one loop in eight frames.
+            // The gold glint and the ultimate's glint: one loop in eight frames.
             hover(HYPERION);
             for (int i = 0; i < 8; i++) {
                 shot("rainbow-" + i);

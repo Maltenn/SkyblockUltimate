@@ -26,6 +26,17 @@ public final class Motion {
     /** The quieter overshoot of large things: lists and panels. */
     public static final float SOFT = 0.03f;
 
+    /**
+     * How far a panel glides in from the left as it opens, in GUI pixels (round 9, Marc: "slide but
+     * slightly less aggressive"): between Snap's 9 and Slide's 150 of the round 8 motion lab, with
+     * no skew and no overshoot.
+     */
+    public static final float SLIDE_PANEL = 28;
+    /** The same for the parts on a panel, which arrive one after the other. */
+    public static final float SLIDE_PART = 20;
+    /** The same for menus the server reopens on every click: barely a nudge. */
+    public static final float SLIDE_MENU = 12;
+
     /** How much of {@link #OPEN_MS} one part takes; the rest is spread over the parts as delays. */
     private static final double PART = 0.6;
     /** Parts after this one arrive together with it, so a long menu takes no longer than a short one. */
@@ -65,6 +76,11 @@ public final class Motion {
         double delay = OPEN_MS * (1 - PART) * Math.min(Math.max(0, index), LAST_DELAYED) / LAST_DELAYED;
         double t = (elapsedMs - delay) / (OPEN_MS * PART);
         return Easing.EASE_OUT.apply((float) Math.max(0, Math.min(1, t)));
+    }
+
+    /** Where something is that slides in from the left: {@code distance} short of its place, then at rest. */
+    public static float slide(float arrived, float distance, boolean pixel) {
+        return px((arrived - 1) * distance, pixel);
     }
 
     /**

@@ -11,7 +11,10 @@ the default glyphs. For each input TTF this script:
 
 Families:
 
-- `spacegrotesk` (the UI font since round 5, feedback-round5.md): Medium and SemiBold, cut at
+- `oxanium` (the UI font since round 9, feedback-round9.md): wght 500 and 650 cut from the variable
+  font of the Google Fonts repository (`ofl/oxanium`; a copy is in docs/design/overhaul/mocks/fonts/r8)
+  with fontTools' instancer; its figures are already equally wide.
+- `spacegrotesk` (rounds 5 to 8, feedback-round5.md): Medium and SemiBold, cut at
   wght 500 and 600 from the variable font of the Google Fonts repository (`ofl/spacegrotesk`,
   `tools/fonts` on branch claude/font-variants has the instancer); `tnum` frozen, no tracking
   (option A of font-candidates.md).
@@ -33,6 +36,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 FAMILIES = {
+    "oxanium": {"weights": ("medium", "semibold"), "features": (), "tracking": 0.0},
     "spacegrotesk": {"weights": ("medium", "semibold"), "features": ("tnum",), "tracking": 0.0},
     "inter": {"weights": ("regular", "medium", "semibold"), "features": ("tnum", "cv05", "cv08"), "tracking": 0.016},
 }

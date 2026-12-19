@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Plain text labels (screen titles and one-line labels) in Space Grotesk. Multi-line text stays the game's. */
+/** Plain text labels (screen titles and one-line labels) in Oxanium. Multi-line text stays the game's. */
 @Mixin(AbstractStringWidget.class)
 abstract class AbstractStringWidgetSkinMixin {
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"), cancellable = true)

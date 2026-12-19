@@ -776,6 +776,19 @@ public final class HudEditor {
         commit("Scale");
     }
 
+    /** Sets each selected widget's scale (1 is 100 %), keeping its anchor point fixed; the typed percent. */
+    public void setScale(float scale) {
+        List<Id> ids = unlockedSelection();
+        if (ids.isEmpty()) {
+            return;
+        }
+        remember(ids);
+        for (Id id : ids) {
+            layout.put(scope, id, entry(id).withPlacement(entry(id).placement().withScale(scale)));
+        }
+        commit("Scale");
+    }
+
     /**
      * Lines up the selected widgets on one edge or centre of the selection's bounds, or of the
      * screen when only one widget is selected.

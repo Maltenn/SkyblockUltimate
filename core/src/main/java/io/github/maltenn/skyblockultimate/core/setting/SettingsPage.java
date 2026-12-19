@@ -918,13 +918,6 @@ public final class SettingsPage {
         return settings.get(Setting.toggle(row.feature().id().value() + ".enabled", row.feature().enabledByDefault()));
     }
 
-    /** "4 of 6 on" for an area's heading. */
-    private String areaCount(String module) {
-        List<List<SettingsCatalog.Row>> features = catalog.features(module);
-        long on = features.stream().filter(f -> featureOn(f.get(0))).count();
-        return on + " of " + features.size() + " on";
-    }
-
     /** The control for one setting, sized for a row (design-language.md 4.2: row-tall). */
     @SuppressWarnings("unchecked")
     private Component makeControl(Setting<?> setting, String label) {
@@ -1333,12 +1326,12 @@ public final class SettingsPage {
             if (s.width() <= 0 || s.height() <= 0) {
                 return;
             }
-            // The sheet rises into place as it opens; its rows follow one after the other.
+            // The sheet slides into place as it opens; its rows follow one after the other.
             float arrived = arrived(ctx, 0);
             boolean moved = arrived < 1;
             if (moved) {
                 out.fade(arrived);
-                out.pushTransform(0, Motion.px((1 - arrived) * 10, Surfaces.pixel(theme)), 1);
+                out.pushTransform(Motion.slide(arrived, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 0, 1);
             }
             double now = ctx.clock().now();
             if (now - openedAt < Motion.OPEN_MS || now - listAt < Motion.OPEN_MS) {
@@ -1697,7 +1690,7 @@ public final class SettingsPage {
                 out.pushClip(b.x() - 2, b.y(), b.width() + 4, b.height());
             }
             if (share < 1) {
-                out.pushTransform(0, Motion.px((1 - share) * 8, Surfaces.pixel(ctx.theme())), 1);
+                out.pushTransform(Motion.slide(share, Motion.SLIDE_PART, Surfaces.pixel(ctx.theme())), 0, 1);
             }
             paintRow(out, ctx);
             if (share < 1) {
@@ -1824,14 +1817,10 @@ public final class SettingsPage {
             int chevronColor = theme.color(open ? ThemeTokens.ACCENT_TEXT
                     : hot ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED);
             chevron(out, theme, b.x() + GUIDE_AREA + 0.5f, top + h / 2, openness, chevronColor);
-            String count = areaCount(model.module());
-            float countW = ctx.measurer().width(count, TextStyle.CAPTION);
             float nameX = b.x() + INDENT_FEATURE;
-            out.text(fit(ctx, model.label(), TextStyle.MEDIUM, b.right() - 12 - countW - nameX), nameX,
+            out.text(fit(ctx, model.label(), TextStyle.MEDIUM, b.right() - 6 - nameX), nameX,
                     textY(ctx, top, h, TextStyle.MEDIUM), TextStyle.MEDIUM,
                     theme.color(open || hot ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-            out.text(count, Math.round(b.right() - 6 - countW), textY(ctx, top, h, TextStyle.CAPTION), TextStyle.CAPTION,
-                    theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
             if (focusVisible()) {
                 Marks.focusRingInside(out, theme, b.x(), top, b.width(), h, theme.number(ThemeTokens.RADIUS, 3));
             }

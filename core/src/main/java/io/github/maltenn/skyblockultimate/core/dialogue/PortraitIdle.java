@@ -33,8 +33,12 @@ public final class PortraitIdle {
     public static final int ARM = 5;
     public static final int CHANNELS = 6;
 
-    /** The resting pose: turned toward the text on the right, the head a little further. */
-    static final float[] REST = {0, 18, 8, 4, 0, 0};
+    /**
+     * The resting pose: the body a quarter turned toward the text on the right, the head turned back
+     * so the face looks at the player (round 9, Marc: "them all looking away feels weird"). Before,
+     * the head went 8 degrees further than the body and 4 down.
+     */
+    static final float[] REST = {0, 12, -6, 1, 0, 0};
     /** How many of the last motions are never picked again next. */
     public static final int NO_REPEAT = 8;
     /** Rest between motions, in milliseconds. */

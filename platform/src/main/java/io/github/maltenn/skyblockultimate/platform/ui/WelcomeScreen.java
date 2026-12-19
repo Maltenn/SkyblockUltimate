@@ -193,13 +193,13 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
             if (Double.isNaN(openedAt)) {
                 openedAt = host.clock().now();
             }
-            // The sheet rises into place as it opens; everything on it can be clicked at once.
+            // The sheet slides into place as it opens; everything on it can be clicked at once.
             float there = EASE.apply(progress(openedAt, Motion.OPEN_MS));
             boolean pixelMotion = Surfaces.pixel(theme);
             moved = there < 1;
             Painter painter = base;
             if (moved) {
-                base.pushTransform(0, Motion.px((1 - there) * 14, pixelMotion), 1);
+                base.pushTransform(Motion.slide(there, Motion.SLIDE_PANEL, pixelMotion), 0, 1);
                 painter = sheetFade.wrap(base, there);
             }
             float radius = theme.number(ThemeTokens.RADIUS_LARGE, 0);

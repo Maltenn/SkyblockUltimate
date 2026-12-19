@@ -8,7 +8,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 
 /**
- * Measures text the way {@link MinecraftPainter} draws it: in Space Grotesk at the style's size,
+ * Measures text the way {@link MinecraftPainter} draws it: in Oxanium at the style's size,
  * rasterised for the current GUI scale, or in the game font at the style's scale when
  * {@link UiFonts} says so (design-language.md section 3.2). The font is looked up on each call
  * because it does not exist yet when the mod starts and changes on resource reload. Only layout

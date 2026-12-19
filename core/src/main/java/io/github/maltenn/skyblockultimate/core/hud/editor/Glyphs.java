@@ -7,7 +7,7 @@ import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 
 /**
  * The HUD editor's icon glyphs (design-language.md 9.13): drawn shapes in a 10 x 10 box with a
- * 1 px stroke, so they need no font glyph the bundled Space Grotesk subset may lack and stay sharp at every
+ * 1 px stroke, so they need no font glyph the bundled Oxanium subset may lack and stay sharp at every
  * GUI scale. Curves are plotted as small overlapping squares half a pixel apart, which the painter
  * rasterises at the screen's own pixel size.
  */
@@ -59,22 +59,6 @@ public final class Glyphs {
         out.fillRect(x + 3.5f, y + 3.5f, 3, 3, 1.5f, argb);
         if (hidden) {
             p.line(1.2f, 1.2f, 8.8f, 8.8f);
-        }
-    }
-
-    /**
-     * Show: a ring, filled at its centre when the card always shows; a dashed ring when it shows
-     * only while active (it fades out when idle).
-     */
-    public static void show(DrawList out, float x, float y, int argb, boolean always) {
-        Pen p = new Pen(out, x, y, argb, false);
-        if (always) {
-            p.arc(5, 5, 3.6f, 0, 360);
-            out.fillRect(x + 3.5f, y + 3.5f, 3, 3, 1.5f, argb);
-        } else {
-            for (int a = 0; a < 360; a += 60) {
-                p.arc(5, 5, 3.6f, a, a + 35);
-            }
         }
     }
 

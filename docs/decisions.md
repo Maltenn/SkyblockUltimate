@@ -258,6 +258,19 @@ Newest first. One entry per decision: date, what was decided, why.
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
 
+## 2026-12-19: round 9 of the visual overhaul (#160)
+
+Marc's answers to walkthrough 8 ([feedback-round9.md](design/overhaul/feedback-round9.md)):
+
+- **Font:** Oxanium replaces Space Grotesk in the mod (OFL, baked by `tools/fonts/bake.py oxanium`).
+- **Menu motion:** a short sideways slide, between the round 8 Snap and Slide demos.
+- **SkyBlock level:** ten blocks by default; level bar, banner and filling number are options; the
+  name plate backs the name in all four. Official colours follow from Marc and Lucas.
+- **HUD editor:** the eye hides a widget but keeps its feature on; a closed lock shows it only
+  while doing its task; double click opens its page; the percent can be typed.
+- **Chat:** clear while playing, our panel when open (default), or always, or never; the open chat
+  starts at the crosshair's height.
+
 ## 2026-12-14: lowest BIN prices come from our data repository
 
 Marc chose this over each client scanning the auction list itself (about 60 pages every few

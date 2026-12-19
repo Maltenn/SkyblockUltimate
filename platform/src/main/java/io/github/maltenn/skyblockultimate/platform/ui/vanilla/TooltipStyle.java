@@ -153,10 +153,11 @@ public final class TooltipStyle {
         String name = StyledText.plain(texts.getFirst());
         Details known = details != null && details.name().equals(name) ? details : null;
         boolean shift = known == null ? Minecraft.getInstance().hasShiftDown() : known.shift();
+        boolean ctrl = Minecraft.getInstance().hasControlDown();
         PriceCard price = known == null ? null : known.price();
         ItemStack stack = slot != null ? slot.slot().getItem() : known != null ? known.stack() : ItemStack.EMPTY;
         int room = screenH - 2 * SCREEN_MARGIN;
-        Key key = new Key(fingerprint(texts, stack), shift, price, theme.revision(), UiFonts.guiScale(), room, UiFonts.smooth());
+        Key key = new Key(fingerprint(texts, stack) * 2 + (ctrl ? 1 : 0), shift, price, theme.revision(), UiFonts.guiScale(), room, UiFonts.smooth());
         if (key.equals(cardKey)) {
             return card;
         }
@@ -170,7 +171,7 @@ public final class TooltipStyle {
             }
         }
         card = ItemCard.of(theme, font, new ItemCard.Input(stack, known == null ? null : known.item(), price, texts.getFirst(),
-                lore, context, shift), known == null ? TextPattern::compiled : known.patterns(), room);
+                lore, context, shift, ctrl), known == null ? TextPattern::compiled : known.patterns(), room);
         cardKey = key;
         return card;
     }

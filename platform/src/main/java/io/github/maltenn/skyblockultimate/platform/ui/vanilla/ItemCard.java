@@ -54,7 +54,7 @@ final class ItemCard {
 
     /** What the card is made from. */
     record Input(ItemStack stack, SkyblockItem item, PriceCard price, FormattedCharSequence name,
-                 List<FormattedCharSequence> lore, List<FormattedCharSequence> context, boolean shift) {
+                 List<FormattedCharSequence> lore, List<FormattedCharSequence> context, boolean shift, boolean ctrl) {
     }
 
     /** What every draw needs. */
@@ -157,7 +157,11 @@ final class ItemCard {
                 blocks.removeLast();
             }
         }
-        List<Block> context = context();
+        // Round 9 (Marc): the value list is names and amounts; the other features' lines wait for Ctrl.
+        List<Block> context = breakdown && !input.ctrl() && !input.context().isEmpty()
+                ? List.of(new Text(List.of(text(input.context().size() + " more with Ctrl", TextStyle.CAPTION,
+                        theme.color(ThemeTokens.TEXT_MUTED))), false))
+                : context();
         if (!context.isEmpty()) {
             if (!blocks.isEmpty()) {
                 blocks.add(new Gap(compact ? 2 : 3));
@@ -269,11 +273,6 @@ final class ItemCard {
             }
             blocks.add(new Amount(price.rows().get(i), true));
         }
-        if (!price.quiet().isEmpty()) {
-            blocks.add(new Gap(compact ? 3 : 5));
-            price.quiet().forEach(row -> blocks.add(new Amount(row, false)));
-        }
-        notes(blocks, price);
     }
 
     private void notes(List<Block> blocks, PriceCard price) {
@@ -791,47 +790,31 @@ final class ItemCard {
         }
     }
 
-    /** One amount of the value breakdown. */
+    /** One amount of the value breakdown: what it is and what it adds, nothing else (round 9, Marc). */
     private final class Amount implements Block {
         private final FormattedCharSequence label;
-        private final FormattedCharSequence detail;
         private final FormattedCharSequence amount;
 
         Amount(PriceCard.Row row, boolean strong) {
             label = text(row.label(), strong ? TextStyle.BODY : TextStyle.CAPTION,
                     theme.color(strong ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED));
-            detail = row.detail().isEmpty() ? null
-                    : text(row.detail(), TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED));
             amount = text((row.added() ? "+" : "") + coins(row.coins()), strong ? TextStyle.MEDIUM : TextStyle.CAPTION,
                     theme.color(strong ? row.added() ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED));
         }
 
         @Override
         public int natural() {
-            return Math.min(smooth ? 214 : MAX_DENSE, font.width(label) + 10 + font.width(amount)
-                    + (detail == null ? 0 : 5 + font.width(detail)));
+            return Math.min(smooth ? 214 : MAX_DENSE, font.width(label) + 10 + font.width(amount));
         }
 
         @Override
         public int place(int y, int width, List<Placed> out) {
             int amountWidth = font.width(amount);
-            int after = font.width(label) + 5;
-            boolean beside = detail != null && after + font.width(detail) + 6 + amountWidth <= width;
             out.add(new Placed(y, line, (brush, x, top) -> {
                 print(brush, label, x, top, 0);
-                if (beside) {
-                    print(brush, detail, x + after, top, 0);
-                }
                 print(brush, amount, x + width - amountWidth, top, 0);
             }));
-            int used = line;
-            if (detail != null && !beside) {
-                for (FormattedCharSequence row : wrapped(List.of(detail), width)) {
-                    out.add(new Placed(y + used, 9, (brush, x, top) -> print(brush, row, x, top - 1, 0)));
-                    used += 9;
-                }
-            }
-            return used;
+            return line;
         }
     }
 
