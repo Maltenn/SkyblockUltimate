@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-19**: **Microsoft sign-in is on by default in the launcher.** Mojang approved our
+  Entra app "Skyblock Ultimate" (`ede2a781-4681-4647-a818-7da3eba148eb`) for the Minecraft services
+  allow list (#80). The client id is public, so it is built into every launcher build
+  (`SBU_MSA_CLIENT_ID` can override it). Profile mode stays as the fallback.
+
 - **2026-12-15**: **Proposal, awaiting Marc's OK: three looks, Overhaul, Lite and Classic.**
   Marc (round 4) wants the MMO look optional: "a toned down version of the full out UI redesign.
   So people don't feel forced into the visual overhaul". A Look is an Appearance preset over the

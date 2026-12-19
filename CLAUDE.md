@@ -146,7 +146,7 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
   platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.
 - **Website (#81, 2026-12-17):** `website/`, static, for Cloudflare Pages on skyblockultimate.com; not deployed yet (steps in its README, Marc's Cloudflare account). Claims stay honest: nothing live-verified is oversold.
-- **Launcher: [docs/launcher.md](docs/launcher.md)** (issue #89). Open-source Tauri 2 launcher in `launcher/`; profile mode now, own sign-in after #80.
+- **Launcher: [docs/launcher.md](docs/launcher.md)** (issue #89). Open-source Tauri 2 launcher in `launcher/`; profile mode or own mode with Microsoft sign-in (approved 2026-12-19, #80).
 - **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
   [docs/backend.md](docs/backend.md), decided. **Phase 1 is built in `tools/backend`** (Cloudflare
   Worker: Mojang sign-in, accounts and profiles, cosmetics sync, party finder with voice pool,
