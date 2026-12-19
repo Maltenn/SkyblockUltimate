@@ -75,7 +75,7 @@ NPC dialogue, title screen, rarity tint and filler panes stay in the settings un
 ## 4. The launcher
 
 The launcher shows the same flow before the game has ever started, so a player's first launch is
-already theirs. Proposal, to be agreed with the launcher work:
+already theirs. Proposal, agreed with the launcher work:
 
 - The launcher's window is a web page, so the prototype's drawing code can be its start. It reads the
   same `style-builder.json`, shipped in the launcher build from the same commit. Pictures rendered by
@@ -83,10 +83,18 @@ already theirs. Proposal, to be agreed with the launcher work:
 - **The launcher never edits the mod's `settings.json`.** It writes one small file,
   `config/skyblockultimate/style-request.json` (format version, an id, the style), into the chosen
   instance. The mod checks it with the same rules as a code, applies it once at startup, remembers the
-  id and removes the file. A broken file is logged and ignored.
+  id and removes the file. A broken file is logged and deleted.
 - The mod writes the style in use to `config/skyblockultimate/style.json`, so the launcher can show
   it. If the game is running, the launcher says the style applies next time.
 - A finished builder in the launcher counts as the first-launch step, so the mod does not ask again.
+
+Checked with the launcher work (2026-12-19): the handoff works for the official launcher, Prism and own mode.
+
+- The mod finds the folder with `FabricLoader.getConfigDir()` and reads the request at startup only.
+- Both sides write a `.part` file and rename it, so a reader ignores `.part` files.
+- A refused request is logged and then deleted too.
+- `style.json` is display-only for the launcher.
+- The launcher can only style our own profile or instance. Its page starts once `presets/style-builder.json` is on main.
 
 ## 5. Order
 
