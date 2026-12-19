@@ -1508,6 +1508,8 @@ Use `/sbu record` or the guided playtest to check the following.
 
 ## Rare drops (#576, `everyday.chat_alerts`)
 
+Every drop also fills the collection log: [collection-log.md](collection-log.md).
+
 A drop on any island updates your profile history, including drops below your alert level.
 The observed `chat.everyday.rare_drop` key reads RARE, VERY RARE, CRAZY RARE, INSANE,
 PRAY TO RNGESUS and PET DROP! lines. It separates counts such as `(2x Foul Flesh)`,

@@ -1,0 +1,552 @@
+package io.github.maltenn.skyblockultimate.core.collection;
+
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Size;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.Constraints;
+import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
+import io.github.maltenn.skyblockultimate.core.ui.input.Key;
+import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
+import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
+import java.text.NumberFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Supplier;
+
+/**
+ * The collection log screen ({@code /sbu log}, docs/collection-log.md): a blocky sheet with the
+ * log's tabs along the top, the tab's sources down the left with how full each is, and the chosen
+ * source's slots as a grid of item icons (empty slots dimmed). Hovering a slot shows when it came,
+ * at which kill count, and its drop rate. Typing searches every slot. Lives in core so it is tested
+ * without the game; the platform screen only bridges input and painting.
+ */
+public final class CollectionLogPage extends Component {
+    public record Slot(String itemId, String name, long count, long firstMs, long firstKc, long lastKc, long oneIn) {
+        public boolean obtained() {
+            return count > 0;
+        }
+    }
+
+    public record Source(String name, String kcLabel, long kc, List<Slot> slots) {
+        public int filled() {
+            return (int) slots.stream().filter(Slot::obtained).count();
+        }
+    }
+
+    public record Tab(String name, List<Source> sources) {
+        public int filled() {
+            return sources.stream().mapToInt(Source::filled).sum();
+        }
+
+        public int size() {
+            return sources.stream().mapToInt(s -> s.slots().size()).sum();
+        }
+    }
+
+    public record Model(List<Tab> tabs, int filled, int size) {
+        public static final Model EMPTY = new Model(List.of(), 0, 0);
+    }
+
+    /** Where the player was when the screen last closed. */
+    public record Memory(int tab, int source) {}
+
+    static final float MAX_W = 560;
+    static final float MAX_H = 320;
+    static final float PAD = 8;
+    static final float BAR_H = 24;
+    static final float TABS_H = 18;
+    static final float LIST_W = 150;
+    static final float ROW_H = 20;
+    static final float CELL = 22;
+    static final float GAP = 3;
+    static final float HEADER_H = 30;
+
+    private final Supplier<Model> model;
+    private Model shown = Model.EMPTY;
+    private int tab;
+    private int source;
+    private String query = "";
+    private float listScroll;
+    private float gridScroll;
+    private float mouseX = -1;
+    private float mouseY = -1;
+    private Rect sheet = Rect.EMPTY;
+    private double openedAt = Double.NaN;
+    private double switchedAt = Double.NaN;
+    private UiContext context;
+    private float sheetFade = 1;
+
+    public CollectionLogPage(Supplier<Model> model, Memory memory) {
+        this.model = model;
+        if (memory != null) {
+            tab = memory.tab();
+            source = memory.source();
+        }
+        refresh();
+    }
+
+    public Memory memory() {
+        return new Memory(tab, source);
+    }
+
+    /** Takes the latest log, keeping the place in it. */
+    public void refresh() {
+        Model next = model.get();
+        shown = next == null ? Model.EMPTY : next;
+        tab = Math.clamp(tab, 0, Math.max(0, shown.tabs().size() - 1));
+        source = Math.clamp(source, 0, Math.max(0, sources().size() - 1));
+        repaint();
+    }
+
+    public Model model() {
+        return shown;
+    }
+
+    public int tab() {
+        return tab;
+    }
+
+    public int source() {
+        return source;
+    }
+
+    public String query() {
+        return query;
+    }
+
+    private List<Source> sources() {
+        return shown.tabs().isEmpty() ? List.of() : shown.tabs().get(tab).sources();
+    }
+
+    /** The slots on the right: the chosen source's, or every match of the search. */
+    public List<Slot> slots() {
+        if (!query.isBlank()) {
+            String q = query.strip().toLowerCase(Locale.ROOT);
+            var found = new ArrayList<Slot>();
+            for (Tab t : shown.tabs()) {
+                for (Source s : t.sources()) {
+                    for (Slot slot : s.slots()) {
+                        if (slot.name().toLowerCase(Locale.ROOT).contains(q) || s.name().toLowerCase(Locale.ROOT).contains(q)) {
+                            found.add(slot);
+                        }
+                    }
+                }
+            }
+            return found;
+        }
+        var list = sources();
+        return list.isEmpty() ? List.of() : list.get(source).slots();
+    }
+
+    /** The source a search result belongs to, for its tooltip. */
+    private String sourceOf(Slot slot) {
+        for (Tab t : shown.tabs()) {
+            for (Source s : t.sources()) {
+                if (s.slots().contains(slot)) return s.name();
+            }
+        }
+        return "";
+    }
+
+    public void selectTab(int index) {
+        if (index < 0 || index >= shown.tabs().size() || index == tab) return;
+        tab = index;
+        source = 0;
+        listScroll = 0;
+        switched();
+    }
+
+    public void selectSource(int index) {
+        if (index < 0 || index >= sources().size() || index == source) return;
+        source = index;
+        switched();
+    }
+
+    public void setQuery(String value) {
+        query = value == null ? "" : value;
+        switched();
+    }
+
+    private void switched() {
+        gridScroll = 0;
+        switchedAt = context == null ? Double.NaN : context.clock().now();
+        repaint();
+    }
+
+    @Override
+    public Role role() {
+        return Role.GROUP;
+    }
+
+    @Override
+    public String label() {
+        return "Collection log " + shown.filled() + " of " + shown.size();
+    }
+
+    @Override
+    public boolean focusable() {
+        return true;
+    }
+
+    @Override
+    public Size measure(UiContext ctx, Constraints c) {
+        return new Size(c.clampWidth(Float.MAX_VALUE), c.clampHeight(Float.MAX_VALUE));
+    }
+
+    @Override
+    protected void arrange(UiContext ctx) {
+        context = ctx;
+        Rect b = bounds();
+        float w = Math.min(MAX_W, b.width() - 24);
+        float h = Math.min(MAX_H, b.height() - 24);
+        sheet = new Rect(Math.round(b.x() + (b.width() - w) / 2), Math.round(b.y() + (b.height() - h) / 2),
+                Math.round(w), Math.round(h));
+    }
+
+    // Areas of the sheet.
+
+    private Rect tabsRect() {
+        return new Rect(sheet.x() + PAD, sheet.y() + BAR_H, sheet.width() - 2 * PAD, TABS_H);
+    }
+
+    private Rect listRect() {
+        float top = sheet.y() + BAR_H + TABS_H + 4;
+        return new Rect(sheet.x() + PAD, top, LIST_W, sheet.bottom() - PAD - top);
+    }
+
+    private Rect gridRect() {
+        Rect list = listRect();
+        float x = query.isBlank() ? list.right() + PAD : sheet.x() + PAD;
+        return new Rect(x, list.y() + HEADER_H, sheet.right() - PAD - x, list.height() - HEADER_H);
+    }
+
+    private int columns() {
+        return Math.max(1, (int) ((gridRect().width() + GAP) / (CELL + GAP)));
+    }
+
+    private List<Rect> tabRects() {
+        var rects = new ArrayList<Rect>();
+        Rect r = tabsRect();
+        float x = r.x();
+        for (Tab t : shown.tabs()) {
+            float w = textWidth(t.name(), TextStyle.MEDIUM) + 14;
+            rects.add(new Rect(x, r.y(), w, r.height()));
+            x += w + 2;
+        }
+        return rects;
+    }
+
+    private Rect cellRect(int index) {
+        Rect g = gridRect();
+        int cols = columns();
+        return new Rect(g.x() + (index % cols) * (CELL + GAP), g.y() + (index / cols) * (CELL + GAP) - gridScroll, CELL, CELL);
+    }
+
+    private float textWidth(String text, TextStyle style) {
+        return context == null ? text.length() * 5 : context.measurer().width(text, style);
+    }
+
+    /** The slot under the pointer, or -1. */
+    public int hoveredSlot() {
+        Rect g = gridRect();
+        if (!g.contains(mouseX, mouseY)) return -1;
+        var list = slots();
+        for (int i = 0; i < list.size(); i++) {
+            if (cellRect(i).contains(mouseX, mouseY)) return i;
+        }
+        return -1;
+    }
+
+    // Input.
+
+    @Override
+    public void onHover(PointerEvent event) {
+        mouseX = event.x();
+        mouseY = event.y();
+        repaint();
+    }
+
+    @Override
+    public boolean onPointerDown(PointerEvent event) {
+        mouseX = event.x();
+        mouseY = event.y();
+        requestFocus();
+        var tabs = tabRects();
+        for (int i = 0; i < tabs.size(); i++) {
+            if (tabs.get(i).contains(event.x(), event.y())) {
+                query = "";
+                selectTab(i);
+                return true;
+            }
+        }
+        Rect list = listRect();
+        if (query.isBlank() && list.contains(event.x(), event.y())) {
+            selectSource((int) ((event.y() - list.y() + listScroll) / ROW_H));
+            return true;
+        }
+        return sheet.contains(event.x(), event.y());
+    }
+
+    @Override
+    public boolean onScroll(float x, float y, float amount) {
+        if (query.isBlank() && listRect().contains(x, y)) {
+            float max = Math.max(0, sources().size() * ROW_H - listRect().height());
+            listScroll = Math.clamp(listScroll - amount * ROW_H, 0, max);
+            repaint();
+            return true;
+        }
+        if (gridRect().contains(x, y)) {
+            int rows = (slots().size() + columns() - 1) / columns();
+            float max = Math.max(0, rows * (CELL + GAP) - gridRect().height());
+            gridScroll = Math.clamp(gridScroll - amount * (CELL + GAP), 0, max);
+            repaint();
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean onKey(KeyEvent event) {
+        switch (event.key()) {
+            case BACKSPACE -> {
+                if (query.isEmpty()) return false;
+                setQuery(query.substring(0, query.length() - 1));
+            }
+            case ESCAPE -> {
+                if (query.isEmpty()) return false;
+                setQuery("");
+            }
+            case UP -> selectSource(source - 1);
+            case DOWN -> selectSource(source + 1);
+            case LEFT -> selectTab(tab - 1);
+            case RIGHT -> selectTab(tab + 1);
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public boolean onChar(int codePoint) {
+        if (Character.isISOControl(codePoint) || query.length() >= 32) return false;
+        setQuery(query + Character.toString(codePoint));
+        return true;
+    }
+
+    // Painting.
+
+    @Override
+    public void paint(DrawList out, UiContext ctx) {
+        context = ctx;
+        Theme theme = ctx.theme();
+        if (sheet.width() <= 0 || sheet.height() <= 0) return;
+        double now = ctx.clock().now();
+        if (Double.isNaN(openedAt)) openedAt = now;
+        float arrived = ctx.clock().reducedMotion() ? 1 : (float) Math.min(1, (now - openedAt) / Motion.OPEN_MS);
+        if (arrived < 1) repaint();
+        sheetFade = arrived;
+        out.fade(arrived);
+        out.pushTransform(0, Motion.slide(arrived, Motion.SLIDE_PANEL, Surfaces.pixel(theme)), 1);
+        float radius = Surfaces.round(theme, theme.number(ThemeTokens.RADIUS_LARGE, 5));
+        Surfaces.sheet(out, theme, sheet.x(), sheet.y(), sheet.width(), sheet.height(), radius,
+                theme.color(ThemeTokens.SURFACE), true);
+        bar(out, ctx, theme);
+        tabs(out, theme);
+        if (query.isBlank()) list(out, theme);
+        grid(out, ctx, theme, now);
+        out.popTransform();
+        out.fade(1);
+        tooltip(out, ctx, theme);
+    }
+
+    private void bar(DrawList out, UiContext ctx, Theme theme) {
+        float y = sheet.y() + 8;
+        out.text("Collection log", sheet.x() + PAD, y, TextStyle.TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        float x = sheet.x() + PAD + textWidth("Collection log", TextStyle.TITLE) + 8;
+        int pct = shown.size() == 0 ? 0 : Math.round(100f * shown.filled() / shown.size());
+        out.text(shown.filled() + "/" + shown.size() + " · " + pct + "%", x, y + 3, TextStyle.CAPTION,
+                theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+        float fw = 120;
+        float fx = sheet.right() - PAD - fw;
+        Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, fx, y - 2, fw, 14, Surfaces.round(theme, 2),
+                theme.color(ThemeTokens.SURFACE_SUNKEN));
+        boolean empty = query.isEmpty();
+        out.text(empty ? "Type to search" : query + (isFocused() ? "_" : ""), fx + 4, y + 1, TextStyle.CAPTION,
+                theme.color(empty ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT), TextShadow.NONE);
+    }
+
+    private void tabs(DrawList out, Theme theme) {
+        var rects = tabRects();
+        for (int i = 0; i < rects.size(); i++) {
+            Rect r = rects.get(i);
+            boolean selected = i == tab && query.isBlank();
+            boolean hover = r.contains(mouseX, mouseY);
+            if (selected || hover) {
+                Surfaces.fill(out, theme, selected ? Surfaces.Kind.SELECTED : Surfaces.Kind.ROW_HOVER, r.x(), r.y(), r.width(),
+                        r.height(), Surfaces.round(theme, 2), theme.color(selected ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE_HOVER));
+            }
+            if (selected) out.fillRect(r.x(), r.bottom() - 2, r.width(), 2, 0, theme.color(ThemeTokens.ACCENT));
+            Tab t = shown.tabs().get(i);
+            boolean full = t.size() > 0 && t.filled() == t.size();
+            out.text(t.name(), r.x() + 7, r.y() + 5, TextStyle.MEDIUM,
+                    theme.color(full ? ThemeTokens.SUCCESS : selected ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        }
+    }
+
+    private void list(DrawList out, Theme theme) {
+        Rect l = listRect();
+        Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, l.x(), l.y(), l.width(), l.height(), Surfaces.round(theme, 2),
+                theme.color(ThemeTokens.SURFACE_SUNKEN));
+        out.pushClip(l.x(), l.y(), l.width(), l.height());
+        var list = sources();
+        for (int i = 0; i < list.size(); i++) {
+            float y = l.y() + i * ROW_H - listScroll;
+            if (y + ROW_H < l.y() || y > l.bottom()) continue;
+            Source s = list.get(i);
+            boolean selected = i == source;
+            boolean hover = new Rect(l.x(), y, l.width(), ROW_H).contains(mouseX, mouseY);
+            if (selected || hover) {
+                Surfaces.fill(out, theme, selected ? Surfaces.Kind.SELECTED : Surfaces.Kind.ROW_HOVER, l.x() + 1, y + 1,
+                        l.width() - 2, ROW_H - 2, 0, theme.color(selected ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE_HOVER));
+            }
+            if (selected) out.fillRect(l.x() + 1, y + 1, 2, ROW_H - 2, 0, theme.color(ThemeTokens.ACCENT));
+            int filled = s.filled();
+            int size = s.slots().size();
+            boolean full = size > 0 && filled == size;
+            String count = filled + "/" + size;
+            float cw = textWidth(count, TextStyle.CAPTION);
+            out.text(fit(s.name(), l.width() - cw - 16, TextStyle.BODY), l.x() + 6, y + 4, TextStyle.BODY,
+                    theme.color(full ? ThemeTokens.SUCCESS : ThemeTokens.TEXT), TextShadow.NONE);
+            out.text(count, l.right() - 5 - cw, y + 5, TextStyle.CAPTION,
+                    theme.color(full ? ThemeTokens.SUCCESS : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+            float track = l.width() - 12;
+            out.fillRect(l.x() + 6, y + ROW_H - 4, track, 1, 0, theme.color(ThemeTokens.DIVIDER));
+            if (size > 0) {
+                out.fillRect(l.x() + 6, y + ROW_H - 4, track * filled / size, 1, 0,
+                        theme.color(full ? ThemeTokens.SUCCESS : ThemeTokens.ACCENT));
+            }
+        }
+        out.popClip();
+    }
+
+    private void grid(DrawList out, UiContext ctx, Theme theme, double now) {
+        Rect g = gridRect();
+        float hy = g.y() - HEADER_H + 2;
+        var slots = slots();
+        if (query.isBlank() && !sources().isEmpty()) {
+            Source s = sources().get(source);
+            out.text(s.name(), g.x(), hy, TextStyle.CARD_TITLE, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+            String right = s.kcLabel().isEmpty() ? "" : s.kcLabel() + " " + number(s.kc());
+            if (!right.isEmpty()) {
+                out.text(right, g.right() - textWidth(right, TextStyle.CAPTION), hy + 2, TextStyle.CAPTION,
+                        theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+            }
+            int filled = s.filled();
+            boolean full = filled == s.slots().size() && filled > 0;
+            out.fillRect(g.x(), hy + 15, g.width(), 2, 0, theme.color(ThemeTokens.SURFACE_SUNKEN));
+            if (!s.slots().isEmpty()) {
+                out.fillRect(g.x(), hy + 15, g.width() * filled / s.slots().size(), 2, 0,
+                        theme.color(full ? ThemeTokens.SUCCESS : ThemeTokens.ACCENT));
+            }
+        } else if (!query.isBlank()) {
+            out.text(slots.size() + (slots.size() == 1 ? " match" : " matches"), g.x(), hy, TextStyle.CARD_TITLE,
+                    theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+        }
+        if (shown.tabs().isEmpty()) {
+            out.text("No log on this profile yet", g.x(), g.y() + 4, TextStyle.BODY, theme.color(ThemeTokens.TEXT_MUTED),
+                    TextShadow.NONE);
+            return;
+        }
+        out.pushClip(g.x() - 1, g.y() - 1, g.width() + 2, g.height() + 2);
+        double since = Double.isNaN(switchedAt) ? Double.POSITIVE_INFINITY : now - switchedAt;
+        int hovered = hoveredSlot();
+        for (int i = 0; i < slots.size(); i++) {
+            Rect c = cellRect(i);
+            if (c.bottom() < g.y() || c.y() > g.bottom()) continue;
+            Slot slot = slots.get(i);
+            // Cells assemble one after another after a switch, as the settings rows do.
+            float in = ctx.clock().reducedMotion() ? 1 : Motion.assemble(since, Math.min(i, 9));
+            if (in < 1) repaint();
+            float base = out.fade(sheetFade * in);
+            int well = theme.color(ThemeTokens.SURFACE_SUNKEN);
+            Surfaces.fill(out, theme, i == hovered ? Surfaces.Kind.SLOT_HOVER : Surfaces.Kind.SUNKEN, c.x(), c.y(), c.width(),
+                    c.height(), Surfaces.round(theme, 2), well);
+            out.item(slot.itemId(), c.x() + 3, c.y() + 3, 16);
+            if (!slot.obtained()) {
+                // An icon cannot fade, so an empty slot is the icon under a dark veil, as in a collection log.
+                out.fillRect(c.x() + 1, c.y() + 1, c.width() - 2, c.height() - 2, 0, (well & 0x00FFFFFF) | 0xB4000000);
+            }
+            out.fade(base);
+            if (slot.count() > 1) {
+                String n = slot.count() > 999 ? "999+" : Long.toString(slot.count());
+                out.text(n, c.right() - 1 - textWidth(n, TextStyle.CAPTION), c.bottom() - 8, TextStyle.CAPTION,
+                        theme.color(ThemeTokens.TEXT), TextShadow.OUTLINE);
+            }
+        }
+        out.popClip();
+    }
+
+    private void tooltip(DrawList out, UiContext ctx, Theme theme) {
+        int index = hoveredSlot();
+        if (index < 0) return;
+        Slot slot = slots().get(index);
+        var lines = new ArrayList<String>();
+        if (!query.isBlank()) lines.add(sourceOf(slot));
+        if (slot.obtained()) {
+            lines.add("Obtained ×" + number(slot.count()));
+            String date = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ROOT)
+                    .format(Instant.ofEpochMilli(slot.firstMs()).atZone(ZoneId.systemDefault()));
+            lines.add("First " + date + (slot.firstKc() > 0 ? " at " + number(slot.firstKc()) : ""));
+            if (slot.count() > 1 && slot.lastKc() > 0) lines.add("Last at " + number(slot.lastKc()));
+        } else {
+            lines.add("Not obtained yet");
+        }
+        if (slot.oneIn() > 0) {
+            String rate = "1 in " + number(slot.oneIn());
+            if (slot.obtained() && slot.firstKc() > 0) {
+                rate += slot.firstKc() <= slot.oneIn() ? " · lucky" : " · dry ×" + String.format(Locale.ROOT, "%.1f",
+                        (double) slot.firstKc() / slot.oneIn());
+            }
+            lines.add(rate);
+        }
+        float w = textWidth(slot.name(), TextStyle.MEDIUM);
+        for (String line : lines) w = Math.max(w, textWidth(line, TextStyle.CAPTION));
+        w += 12;
+        float h = 16 + lines.size() * 10;
+        Rect c = cellRect(index);
+        float x = c.right() + 4 + w > bounds().right() ? c.x() - 4 - w : c.right() + 4;
+        float y = Math.min(c.y(), bounds().bottom() - h - 2);
+        Surfaces.floating(out, theme, Surfaces.Kind.TOOLTIP, x, y, w, h, Surfaces.round(theme, 3),
+                theme.color(ThemeTokens.SURFACE_RAISED));
+        out.text(slot.name(), x + 6, y + 5, TextStyle.MEDIUM,
+                theme.color(slot.obtained() ? ThemeTokens.ACCENT_TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        for (int i = 0; i < lines.size(); i++) {
+            out.text(lines.get(i), x + 6, y + 17 + i * 10, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_SECONDARY),
+                    TextShadow.NONE);
+        }
+    }
+
+    private String fit(String text, float width, TextStyle style) {
+        if (textWidth(text, style) <= width) return text;
+        String cut = text;
+        while (cut.length() > 1 && textWidth(cut + "…", style) > width) cut = cut.substring(0, cut.length() - 1);
+        return cut + "…";
+    }
+
+    static String number(long n) {
+        return NumberFormat.getIntegerInstance(Locale.ROOT).format(n);
+    }
+}

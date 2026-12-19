@@ -157,6 +157,8 @@ class EverydayTest {
     @Test
     void rareDropsShowATitleFromTheChosenRarity() {
         start();
+        // The collection log's own new-slot cue is tested in CollectionLogTest.
+        harness.kernel().settings().set(CollectionLog.SOUND, "none");
         harness.accept(new Facts.Chat(GameText.of("RARE DROP! Enchanted Ender Pearl (+120% ✯ Magic Find)"), false));
         assertEquals(List.of(), harness.alerts(), "plain rare drops are below the default level");
         harness.accept(new Facts.Chat(GameText.of("CRAZY RARE DROP! Judgement Core"), false));
