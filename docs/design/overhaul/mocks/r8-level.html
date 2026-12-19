@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Round 8 · eight blocky ways to show the SkyBlock level, in the pause card and small in the HUD.
+     Level, XP and look are live. ?look=lite, ?level=246, ?xp=64, ?clean hides the controls. -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>SkyBlock level, eight ideas</title>
+<link rel="stylesheet" href="r8-kit.css"><link rel="stylesheet" href="r8-level.css">
+<style>
+  .gal { display:grid; grid-template-columns:repeat(4,151rem); gap:7rem; margin-top:-21rem }
+  body.tall .gal { grid-template-columns:151rem; margin:12rem 0 64rem }
+  .idea { display:grid; gap:4rem; justify-items:start }
+  .idea h2 { font-size:8.5rem; line-height:11rem; font-weight:600; color:var(--ink); display:flex; gap:5rem }
+  .idea h2 .n { color:var(--accent-text) } body.lite .idea h2 { color:#fff }
+  .card { width:151rem; height:104rem; padding:14rem 11rem 0 }
+  .money { position:absolute; left:11rem; right:11rem; bottom:9rem; display:flex; align-items:center; gap:6rem; border-top:1rem solid #ffffff10; padding-top:8rem; font-size:9rem }
+  .small { height:36rem; width:151rem; display:grid; place-items:center; background:#6f8f5a1f; box-shadow:inset 0 0 0 1rem #ffffff10 }
+</style>
+<body><main class="stage"><section class="gal"></section></main>
+<nav class="bar"></nav>
+<script src="r8-kit.js"></script><script src="r8-level.js"></script>
+<script>
+(async () => {
+  await R8.ready; const { el, q, button } = R8, gal = document.querySelector('.gal'), bar = document.querySelector('.bar');
+  let lvl = +(q.get('level') || 246), xp = +(q.get('xp') || 64), lite = q.get('look') === 'lite';
+  function render() {
+    document.body.classList.toggle('lite', lite); const s = Level.state(lvl, xp, lite); gal.textContent = '';
+    Level.IDEAS.forEach((d, i) => {
+      const money = el('div', 'money', R8.coin('1rem'), el('span', 'muted', 'Purse'), el('span', 'grow'), el('b', 'gold', '2,481,630'));
+      gal.append(el('article', 'idea', el('h2', '', el('span', 'n', String(i + 1)), el('span', '', d.name)), el('div', 'sf card', Level.build('head', i, s), money), el('div', 'small', Level.build('hud', i, s)))); });
+    if (lite) R8.pixelate(gal);
+    read.textContent = `Level ${lvl} · ${s.tier[1]}`; looks.forEach((b, i) => b.classList.toggle('on', lite === !!i));
+  }
+  let run = 0;
+  async function gain(n) { const id = ++run; for (let i = 0; i < n && id === run; i++) { if (++xp >= 100) { xp = 0; lvl++; } render(); await new Promise(r => setTimeout(r, 22)); } }
+  const read = el('span', 'read'); read.style.cssText = 'min-width:104rem;text-align:center;color:var(--ink)';
+  const looks = [button('', 'Overhaul', () => { lite = false; render(); }), button('', 'Lite', () => { lite = true; render(); })];
+  const jump = d => { run++; const k = Math.min(12, Math.max(0, Math.floor(lvl / 40) + d)); lvl = k * 40 + 6; render(); };
+  bar.append(...looks, el('span', 'lab', 'Colour'), button('prev', '‹', () => jump(-1)), read, button('next', '›', () => jump(1)), button('hero gain', 'Gain 25 XP', () => gain(25)));
+  render(); R8.onScale(render); document.body.dataset.ready = 1;
+})();
+</script></body></html>

@@ -110,6 +110,13 @@ Nothing here is built yet, and the language still needs Marc's approval.
   Shift breakdown has even 40 px rows and two quiet rows for raw cost and similar listings;
   `r7-logo?concepts` now shows each direction as hand-placed 16 × 16 pixels (colour and one
   colour, the lit face as an outline) instead of a blurred shrink.
+- **Round 8 mocks** (from [feedback-round8.md](feedback-round8.md); interactive, PNGs at 1920 × 1080;
+  all numbers in [mocks/r8-notes.md](mocks/r8-notes.md)): everything blocky in both looks.
+  `mocks/r8-pause` (`?look=lite`), `r8-level` (eight ways to show the SkyBlock level), `r8-fonts`
+  (six fonts in the same screens, `?compare`), `r8-motion` (six motion personalities) and `r8-logo`
+  (the placeholder refined to the chosen Island Block). **This replaces round 7's coin rule:** both
+  looks draw Hypixel's real coin texture, no vector redraw, and the bank row uses the bank head from
+  the SkyBlock menu. The committed PNGs show our own stand-ins for both.
 - **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
   (branch `claude/font-prototype`): candidate fonts side by side, and Inter in the game at GUI
   scale 2 and 3, rasterised at the exact size (`oversample`) against a scaled pose. They are why

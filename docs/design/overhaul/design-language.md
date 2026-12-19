@@ -2107,6 +2107,14 @@ kerning or smooth text scaling turns out to matter.
 
 ## 17. Changelog
 
+**2026-12-19, round 8 mocks** ([feedback-round8.md](feedback-round8.md); [mocks/r8-notes.md](mocks/r8-notes.md)).
+
+- **Coin:** Hypixel's own texture in both looks, nearest neighbour, read from the loaded server pack;
+  our pixel coin when it is absent. The Overhaul redraw from round 7 is dropped.
+- **Money rows:** "Purse" with the coin, "Bank" with the bank head from the SkyBlock menu.
+- **Open for Marc:** level display (eight ideas), font (six), motion personality (six).
+- **Logo:** direction A, Island Block.
+
 **2026-12-17, round 7: titles, settings levels, blocky editor** ([feedback-round7.md](feedback-round7.md)).
 
 - **Titles back where they orient:** settings area names and `Results`, the editor drawer's

@@ -1,0 +1,51 @@
+/* Round 8 blocky kit. 1rem = 1 gp (the page sets the root font size to the GUI scale in px), so a
+   bevel is always one whole game pixel. Square corners, 1 gp dark outline, 1 gp bevel. */
+@font-face { font-family:"SG"; font-weight:300 700; src:url(fonts/space-grotesk-var.ttf) format("truetype") }
+:root { --ink:#edeeff; --soft:#c3c7ee; --muted:#9196c8; --accent:#7c74ff; --accent-text:#b7b4ff; --danger:#ff7a92;
+  --key:#05061a; --gold:#ffb547; --ui:"SG"; --w:500; --wb:600 }
+* { box-sizing:border-box; margin:0 }
+body { min-height:100vh; background:#0b0c1d; color:var(--soft); font:var(--w) 9rem/12rem var(--ui),sans-serif;
+  font-variant-numeric:tabular-nums lining-nums; overflow:hidden; -webkit-font-smoothing:antialiased; user-select:none; -webkit-user-select:none;
+  text-shadow:0 .67rem 0 rgb(4 5 22 / 62%) }
+body.lite { --gold:#ffaa00; --ink:#fff; --soft:#fff; --muted:#aaa; text-shadow:none }
+button { font:inherit; color:inherit; border:0; background:none; padding:0; text-shadow:inherit; cursor:pointer; text-align:left }
+b { font-weight:var(--wb); color:var(--ink) }
+.world { position:fixed; inset:-12rem; width:calc(100% + 24rem); height:calc(100% + 24rem); z-index:-3; object-fit:cover; image-rendering:pixelated; filter:blur(5rem) saturate(.85) }
+.dim { position:fixed; inset:0; z-index:-2; background:radial-gradient(ellipse at 50% 46%,#0a0b1ec4,#0a0b1ea0 55%,#05061ad0) }
+.lit { position:fixed; inset:0; z-index:-1; mix-blend-mode:screen; pointer-events:none;
+  background:radial-gradient(ellipse 34% 42% at 33% 22%,#5b8cff26,transparent),radial-gradient(ellipse 30% 40% at 70% 74%,#a66bff1c,transparent) }
+body.lite .lit { display:none }
+.stage { position:relative; width:100%; min-height:100vh; display:grid; place-items:center }
+
+/* Surfaces. --hi and --lo are the bevel; --tex is a seeded pixel-stone texture at 1 gp per texel. */
+.sf,.bt { image-rendering:pixelated }
+.sf { position:relative; --hi:#343a6c; --lo:#0b0c20; background:var(--tex),linear-gradient(#1c1f40,#13152d 40%,#0f1126);
+  box-shadow:0 0 0 1rem var(--key),inset 1rem 1rem var(--hi),inset -1rem -1rem var(--lo),0 3rem 0 1rem #03041066,0 6rem 18rem 2rem #03041080 }
+.bt { position:relative; --hi:#484f8c; --lo:#12142e; --bg:linear-gradient(#2d3260,#242850 45%,#1c1f42); background:var(--tex),var(--bg); color:var(--ink);
+  box-shadow:0 0 0 1rem var(--key),inset 1rem 1rem var(--hi),inset -1rem -1rem var(--lo),0 2rem 0 1rem #03041059;
+  display:flex; align-items:center; gap:7rem; padding:0 10rem; height:25rem; white-space:nowrap; transition:filter .09s }
+.bt:hover,.bt.on { --hi:#8b85ff; --lo:#262668; --bg:linear-gradient(#414894,#353b7c 45%,#2a2f66) }
+.bt.hero { --tex:var(--tex2); --hi:#b5b0ff; --lo:#4138ad; --bg:linear-gradient(#8f88ff,#7a72fb 45%,#675ee9); color:#fff; text-shadow:0 .67rem 0 #2d2686 }
+.bt.hero:hover { --hi:#d6d3ff; --bg:linear-gradient(#a29cff,#8b84ff 45%,#766df6) }
+.bt:active,.bt.down { --hi:#0f1128; --lo:#3d4378; padding-top:1rem; box-shadow:0 0 0 1rem var(--key),inset 1rem 1rem var(--hi),inset -1rem -1rem var(--lo) }
+.bt.hero:active,.bt.hero.down { --hi:#4138ad; --lo:#a19bff }
+.well { --hi:#070818; --lo:#2b3060; background:#0b0c20; box-shadow:inset 1rem 1rem var(--hi),inset -1rem -1rem var(--lo) }
+:focus-visible { outline:1rem solid #def5ff; outline-offset:2rem }
+/* Lite: flat fills, the same bevel, no glow and no texture, exactly the picture Marc liked. */
+body.lite .sf { --hi:#2c3060; --lo:#2c3060; background:#14162c; box-shadow:0 0 0 1rem var(--key),inset 1rem 1rem var(--hi),inset -1rem -1rem var(--lo) }
+body.lite .bt { --hi:#3a3f72; --lo:#12142c; background:#22264a; box-shadow:0 0 0 1rem var(--key),inset 1rem 1rem var(--hi),inset -1rem -1rem var(--lo) }
+body.lite .bt:hover,body.lite .bt.on { --hi:#7f78ff; --lo:#23255a; background:#30356a }
+body.lite .bt.hero { --hi:#9a94ff; --lo:#3f38a8; background:#6a62e8 }
+body.lite .bt.hero:hover { background:#7c74fb; --hi:#bdb9ff }
+body.lite .bt:active { --hi:#0f1128; --lo:#3d4378 }
+body.lite .well { --hi:#05061a; --lo:#2c3060; background:#0b0c1d }
+
+.px { display:inline-block; flex:none; image-rendering:pixelated; background-size:100% 100%; background-repeat:no-repeat; vertical-align:middle }
+.pt { display:block; width:max-content }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.muted { color:var(--muted) } .gold { color:var(--gold) } .grow { flex:1 }
+.bar { position:fixed; z-index:20; left:50%; translate:-50%; bottom:4rem; display:flex; gap:4rem; align-items:center; font-size:8rem }
+.bar .bt { height:17rem; padding:0 8rem; gap:5rem } .bar .lab { color:var(--muted); margin:0 2rem 0 6rem; white-space:nowrap }
+.clean .bar,.clean .bar.top { display:none }
+body.tall .bar { flex-wrap:wrap; justify-content:center; width:236rem; row-gap:4rem; bottom:0; padding:5rem 0; background:#0b0d22; box-shadow:0 -1rem var(--key) }
+body.tall { overflow:auto }

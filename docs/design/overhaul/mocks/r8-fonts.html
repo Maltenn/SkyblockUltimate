@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- Round 8 · six fonts for the blocky Overhaul look, live on the same four surfaces: pause,
+     settings, HUD card, tooltip. Keys 1 to 6 or a click. ?font=0..5, ?compare shows all six at once.
+     All are SIL Open Font License 1.1, no Reserved Font Name; licences in fonts/ and fonts/r8/. -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Six fonts for blocky menus</title>
+<link rel="stylesheet" href="r8-kit.css"><link rel="stylesheet" href="r8-level.css">
+<style>
+  @font-face { font-family:Chakra; font-weight:500; src:url(fonts/r8/chakra-petch-500.ttf) } @font-face { font-family:Chakra; font-weight:600; src:url(fonts/r8/chakra-petch-600.ttf) }
+  @font-face { font-family:Oxanium; font-weight:200 800; src:url(fonts/r8/oxanium-var.ttf) } @font-face { font-family:Tektur; font-weight:400 900; src:url(fonts/r8/tektur-var.ttf) }
+  @font-face { font-family:Barlow; font-weight:500; src:url(fonts/r8/barlow-sc-500.ttf) } @font-face { font-family:Barlow; font-weight:600; src:url(fonts/r8/barlow-sc-600.ttf) }
+  @font-face { font-family:Zilla; font-weight:500; src:url(fonts/r8/zilla-slab-500.ttf) } @font-face { font-family:Zilla; font-weight:600; src:url(fonts/r8/zilla-slab-600.ttf) }
+  .all { width:600rem; display:grid; gap:11rem; margin-top:-2rem }
+  .pick { display:grid; grid-template-columns:repeat(6,1fr); gap:5rem } .pick .bt { height:40rem; display:grid; align-content:center; justify-items:start; gap:1rem; padding:0 8rem }
+  .pick .nm2 { font-size:10.5rem; line-height:13rem; font-weight:600 } .pick .why { font-size:7.5rem; line-height:9rem; color:var(--muted) } .pick .bt.on .why { color:#d5d7f7 }
+  .four { display:grid; grid-template-columns:150rem 1fr 176rem; gap:14rem; align-items:start; transition:opacity .08s,transform .22s cubic-bezier(.2,1.4,.4,1) } .four.swap { opacity:0; transform:translateY(3rem) }
+  .col { display:grid; gap:12rem } .acts { display:grid; gap:5rem } .set { padding:9rem 9rem 10rem } .set h3 { font-size:12rem; line-height:15rem; font-weight:600; color:var(--ink); margin-bottom:7rem }
+  .srow { display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 8rem; padding:6rem 7rem; background:#0c0e2280; box-shadow:inset 1rem 1rem #0708187a,inset -1rem -1rem #2a2f5c80; margin-top:4rem } .srow b { font-size:9rem } .srow .h { font-size:8rem; line-height:10rem; color:var(--muted) }
+  .sw { grid-row:span 2; width:22rem; height:12rem; background:#0b0c20; box-shadow:0 0 0 1rem var(--key),inset 1rem 1rem #070818,inset -1rem -1rem #2b3060; position:relative } .sw::after { content:""; position:absolute; left:1rem; top:1rem; width:10rem; height:10rem; background:#6b71a5; box-shadow:inset 1rem 1rem #9aa0d4,inset -1rem -1rem #41466f } .sw.on { background:#5a51d6 } .sw.on::after { left:11rem; background:#f1f2ff; box-shadow:inset 1rem 1rem #fff,inset -1rem -1rem #a9a5e6 }
+  .val { grid-row:span 2; padding:2rem 6rem; font-size:8.5rem; line-height:10rem; color:var(--ink) }
+  .hudc { padding:8rem 10rem 9rem } .hudc .t { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5rem } .hudc .t b { font-size:10rem; color:var(--accent-text) } .hudc .r { display:flex; justify-content:space-between; font-size:8.5rem; line-height:12.5rem } .hudc .r b { font-size:9rem }
+  .tip2 { background:linear-gradient(#1a1b3a,#0e0f24); padding:9rem 10rem 9rem; font-size:8.5rem; line-height:11.5rem; box-shadow:0 0 0 1rem var(--key),inset 0 0 0 1rem #a8702c,0 3rem 0 1rem #03041066 } .tip2 .n { font-size:11rem; line-height:14rem; font-weight:600; color:#ffb547 } .tip2 .st { display:flex; justify-content:space-between } .tip2 .st b { color:#ff7a8a } .tip2 p { margin-top:5rem; color:var(--soft) } .tip2 .gold { font-weight:600 } .tip2 .l { margin-top:6rem; font-weight:600; color:#ffb547; letter-spacing:.04em }
+  .cash { margin-top:8rem } .cash div { display:grid; grid-template-columns:19rem 1fr auto; align-items:center; height:15rem } .cash b { font-size:10.5rem } .cardp { padding:10rem 10rem 8rem } .cardp .hd { width:auto }
+  .cmp { margin-top:-4rem; display:grid; grid-template-columns:repeat(6,1fr); gap:7rem; width:620rem } .cmp > div { display:grid; gap:6rem; align-content:start } .cmp h2 { font-size:13rem; line-height:16rem; color:var(--ink); font-weight:600; white-space:nowrap } .cmp .why { font-size:8rem; color:var(--muted) } .cmp .set,.cmp .tip2,.cmp .hudc { padding:8rem 7rem } .cmp .srow { padding:5rem } .cmp .big1 { font-size:22rem; line-height:24rem; font-weight:600; color:#fff }
+  body.tall .pick { grid-template-columns:1fr 1fr } body.tall .all { width:220rem; padding:10rem 0 } body.tall .four { grid-template-columns:1fr }
+</style>
+<body><main class="stage"></main>
+<script src="r8-kit.js"></script><script src="r8-level.js"></script>
+<script>
+(async () => {
+  await R8.ready; const { el, q, button, icon } = R8, stage = document.querySelector('.stage');
+  const FONTS = [['Space Grotesk', 'SG', 'Today. Wide, quirky', 500, 600, 1], ['Chakra Petch', 'Chakra', 'Cut corners, sci-fi', 500, 600, 1.02], ['Oxanium', 'Oxanium', 'Octagon, arcade', 500, 650, 1.02],
+    ['Tektur', 'Tektur', 'Built from blocks', 450, 600, .95], ['Barlow', 'Barlow', 'Narrow, calm, clear', 500, 600, 1.07], ['Zilla Slab', 'Zilla', 'Slab serif, storybook', 500, 600, 1.07]];
+  await Promise.all(FONTS.flatMap(f => [f[3], f[4]].map(w => document.fonts.load(`${w} 20px ${f[1]}`))));
+  // A font's x-height differs; the factor keeps the visible size equal, so only the character changes.
+  const dress = (n, f) => { n.style.cssText += `;--ui:"${f[1]}";--w:${f[3]};--wb:${f[4]};font-family:"${f[1]}",sans-serif;font-weight:${f[3]};font-size-adjust:none;zoom:1`; n.dataset.k = f[5]; return n; };
+  const B = t => el('b', '', t), S = (c, t) => el('span', c, t);
+  const sw = on => { const b = el('button', 'sw' + (on ? ' on' : '')); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', on); b.setAttribute('aria-label', 'Switch'); b.onclick = () => b.setAttribute('aria-checked', b.classList.toggle('on')); return b; };
+  const srow = (t, h, c) => el('div', 'srow', B(t), c, S('h', h));
+  const hud = () => el('div', 'sf hudc', el('div', 't', B('Farming'), S('muted', 'Wheat')), ...[['Coins per hour', '8,214,000'], ['Crops per hour', '1,302,400'], ['Level 48 in', '2h 16m']].map(([a, b]) => el('div', 'r', S('', a), B(b))));
+  const tip = short => el('div', 'tip2', el('div', 'n', short ? 'Hyperion' : 'Heroic Hyperion'), ...[['Damage', '+326'], ['Strength', '+255'], ['Intelligence', '+660']].map(([a, b]) => el('div', 'st', S('', a), B(b))),
+    short ? null : el('p', '', 'Teleport 10 blocks ahead and hit every enemy around you for 10,000 damage.'), el('div', 'st', S('', short ? 'Est. value' : 'Estimated value'), S('gold', '842.6M')), el('div', 'l', short ? 'LEGENDARY' : 'LEGENDARY DUNGEON SWORD'));
+  const cash = () => el('div', 'cash', el('div', '', R8.coin('1rem'), S('muted', 'Purse'), el('b', 'gold', '2,481,630')), el('div', '', R8.bankHead(15), S('muted', 'Bank'), B('32,000,000')));
+  if (q.has('compare')) {
+    stage.append(el('div', 'cmp', ...FONTS.map(f => dress(el('div', '', el('div', '', el('h2', '', f[0]), el('div', 'why', f[2])), button('hero', 'Back to game', null), button('', 'Mod settings', null, icon('cube')),
+      el('div', 'sf set', el('h3', '', 'Garden'), srow('Pests', 'Alerts', sw(true)), srow('Map', 'Corner', sw(false))), tip(true), el('div', '', el('div', 'big1', '246'), el('div', '', '0123456789'), el('div', '', 'Il1 O0 B8 S5 rn m'))), f))));
+    stage.querySelectorAll('.cmp > div').forEach(scaleText); document.body.dataset.ready = 1; return;
+  }
+  let cur = Math.min(5, +(q.get('font') || 0));
+  const four = el('div', 'four',
+    el('div', 'col', el('div', 'acts', button('hero', 'Back to game', null, icon('play', '#ffffff')), button('', 'Options', null, icon('options')), button('', 'Mod settings', null, icon('cube'))), el('div', 'sf cardp', Level.build('head', 1, Level.state(246, 64, false)), cash())),
+    el('div', 'sf set', el('h3', '', 'Garden'), srow('Pest alerts', 'A sound and a line on screen', sw(true)), srow('Visitor offers', 'What each trade is worth', sw(true)), srow('Plot map', 'A small map in the corner', sw(false)), srow('Crop goal', 'Next milestone to show', el('span', 'well val', 'Wheat 42')), srow('Panel size', 'Small, normal or large', el('span', 'well val', 'Normal'))),
+    el('div', 'col', hud(), tip()));
+  const picks = FONTS.map((f, i) => dress(button('', '', () => show(i), S('nm2', f[0]), S('why', f[2])), f));
+  stage.append(el('div', 'all', el('div', 'pick', ...picks), four));
+  // Rewrites font sizes by the font's factor, measured from the sheet, never by scaling pixels.
+  function scaleText(root) { const k = +root.dataset.k; root.querySelectorAll('*').forEach(n => { n.style.fontSize = ''; }); if (k === 1) return; const all = [...root.querySelectorAll('*')].filter(n => [...n.childNodes].some(c => c.nodeType === 3 && c.data.trim())), sizes = all.map(n => parseFloat(getComputedStyle(n).fontSize)); all.forEach((n, i) => { n.style.fontSize = sizes[i] * k / R8.scale + 'rem'; }); }
+  let t; function show(i, now) { cur = i; picks.forEach((b, k) => b.classList.toggle('on', k === i)); const go = () => { dress(four, FONTS[i]); scaleText(four); four.classList.remove('swap'); }; clearTimeout(t); if (now) return go(); four.classList.add('swap'); t = setTimeout(go, 90); }
+  picks.forEach(scaleText); show(cur, true); addEventListener('keydown', e => { if (e.key >= 1 && e.key <= 6) show(e.key - 1); }); document.body.dataset.ready = 1;
+})();
+</script></body></html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Round 8 · the placeholder mark, refined for the chosen direction A "Island Block".
+     The old straight-tapered tip is now two stone steps on the same 2:1 grid, so the outline is
+     stepped and blocky even in solid black. Three flat colours. Sources: ../logo/mark.svg, mark-mono.svg. -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Logo placeholder, Island Block</title>
+<link rel="stylesheet" href="r8-kit.css">
+<style>
+  .lg { display:grid; grid-template-columns:270rem 270rem; gap:14rem } .sf { padding:16rem } .big { display:grid; place-items:center } .big svg { width:170rem }
+  .lock { display:flex; align-items:center; gap:14rem; height:92rem; justify-content:center } .lock svg { width:54rem } .w1 { font-size:31rem; line-height:32rem; font-weight:700; letter-spacing:.06em; color:#edeeff } .w2 { font-size:11rem; line-height:16rem; letter-spacing:.52em; color:#b7b4ff; font-weight:600 }
+  .sizes { display:grid; grid-template-columns:repeat(5,1fr); gap:8rem; margin-top:14rem; text-align:center; font-size:8rem; color:var(--muted) } .sizes > div { display:grid; gap:5rem; justify-items:center } .b { width:40rem; height:40rem; display:grid; place-items:center } .b svg { width:30rem }
+  .l { background:#eceaf6 } .i { background:#5a51d6 } .r { border-radius:50% } .d { background:#0a0b1e }
+  body.tall .lg { grid-template-columns:220rem; margin:10rem 0 }
+</style>
+<body><main class="stage"><div class="lg"><div class="sf big"></div><div class="sf"><div class="lock"></div><div class="sizes"></div><div class="sizes two"></div></div></div></main>
+<script src="r8-kit.js"></script><script>
+(async () => { await R8.ready; const { el, art, sprite } = R8;
+  // Slabs on a 2:1 grid: [half width, top y, height]; painted from the tip up.
+  const slabs = [[4, 11, 6], [8, 5, 6], [12, 0, 5]];
+  const mark = (t, l, r, gap = 0) => { const p = (f, pts) => `<path fill="${f}" d="M${pts.map(a => a.join(' ')).join('L')}Z"/>`; return `<svg viewBox="-12 -6 24 25" aria-label="Island Block mark" role="img">${slabs.map(([w, y, h]) => p(l, [[-w, y], [0, y + w / 2], [0, y + w / 2 + h], [-w, y + h]]) + p(r, [[w, y], [0, y + w / 2], [0, y + w / 2 + h], [w, y + h]])).join('')}${gap ? `<path d="M-12 0L0 6L12 0M0 6V19" fill="none" stroke="${gap}" stroke-width="1"/>` : ''}${p(t, [[-12, 0], [0, -6], [12, 0], [0, 6]])}${gap ? `<path d="M-12.4 .2L0 6.4L12.4 .2" fill="none" stroke="${gap}" stroke-width="1"/>` : ''}</svg>`; };
+  const C = ['#d6d2ff', '#7c74ff', '#3b3499'], node = h => { const d = el('div'); d.innerHTML = h; return d.firstChild; };
+  const P16 = ['......TTTT......', '...TTTTTTTTTT...', 'TTTTTTTTTTTTTTTT', 'LLLTTTTTTTTTTRRR', 'LLLLLLTTTTRRRRRR', 'LLLLLLLLRRRRRRRR', '...LLLLLRRRRR...', '...LLLLLRRRRR...', '...LLLLLRRRRR...', '...LLLLLRRRRR...', '......LLRR......', '......LLRR......', '......LLRR......', '......LLRR......', '.......LR.......', '................'];
+  document.querySelector('.big').append(node(mark(...C)));
+  document.querySelector('.lock').append(node(mark(...C)), el('div', '', el('div', 'w1', 'SKYBLOCK'), el('div', 'w2', 'ULTIMATE')));
+  const cell = (cls, n, t) => el('div', '', el('div', 'b ' + cls, n), el('span', '', t)), px = (pal, k) => sprite(art(P16, pal), k), col = { T: C[0], L: C[1], R: C[2] };
+  const [a, b] = document.querySelectorAll('.sizes');
+  a.append(cell('d', node(mark(...C)), 'Colour'), cell('l', node(mark('#0a0b1e', '#0a0b1e', '#0a0b1e')), 'Black'), cell('l', node(mark('#0a0b1e', '#0a0b1e', '#0a0b1e', '#eceaf6')), 'One ink'), cell('i', node(mark('#fff', '#fff', '#fff', '#5a51d6')), 'On indigo'), cell('i r', node(mark('#fff', '#cfcbff', '#9d97f5')), 'Round'));
+  b.append(cell('d', px(col, '2rem'), '16, big'), cell('d', px(col, '1px'), '16 px'), cell('d', px(col, '2px'), '32 px'), cell('l', px({ T: '#0a0b1e', L: '#0a0b1e', R: '#0a0b1e' }, '2rem'), '16, black'), cell('l', px({ T: '#8c86e8', L: '#0a0b1e', R: '#0a0b1e' }, '2rem'), '16, two ink'));
+  window.R8Logo = { color: mark(...C), mono: mark('#000', '#000', '#000', '#fff') }; document.body.dataset.ready = 1; })();
+</script></body></html>

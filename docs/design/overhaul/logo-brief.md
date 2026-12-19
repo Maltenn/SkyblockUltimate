@@ -19,30 +19,43 @@ Keep the top broad enough to build on. Let the eye travel up from the tip to tha
 “Ultimate” means one complete mod. Think of a keystone holding many pieces together.
 Each facet should share an edge with the next so the whole island reads as one solid piece.
 
-## 3. Four sketch directions
+## 3. Direction: A “Island Block” (chosen)
 
-### A “Island Block”
+Marc picked this direction on 2026-12-19. Draw an isometric block with a lit top face and a stepped
+stone underside: the moment a block becomes an island. The steps are what make it ours. A straight
+taper reads as a gem or a map pin.
 
-Start here. Refine the placeholder in [r7-logo](mocks/r7-logo.html) (rough sketches of all four on `?concepts`) into an isometric block
-with a lit top face and a faceted shard underneath. Marc liked the small duotone island on the
-Hypixel quick-join button. Borrow its stepped underside to show where the block becomes an island.
-That step could make the outline ours even in black. A straight taper risks looking like a gem or map pin.
+Start from the refined placeholder, [r8-logo](mocks/r8-logo.html) ([mark.svg](logo/mark.svg),
+[mark-mono.svg](logo/mark-mono.svg)):
 
-### B “Monogram SU”
+- Three slabs on one 2:1 grid, 24, 16 and 8 units wide, around one centre line.
+- Three flat colours: top `#d6d2ff`, left `#7c74ff`, right `#3b3499`.
+- In one ink, a gap of one unit separates the three faces, so the cube still reads.
+- The 16 px version is placed by hand. Its steps survive in solid black.
+
+It is a placeholder, not the answer. Keep the idea, the steps and the 16 px test. The proportions,
+the number of steps, the tip and any small sign of life on top are yours to question. Bring
+variations of this one direction.
+
+### Considered
+
+Sketched in [r7-logo](mocks/r7-logo.html) (`?concepts`), not pursued. Kept for the record.
+
+#### B “Monogram SU”
 
 Interlock the S and U along one shared edge. Let their outer strokes form the hexagonal outline
 of a block. The two initials become one object, much as the tools fit together in one mod.
 It could work as a compact stamp on a launcher icon. Watch the bend of the S at 16 px.
 If the gap closes, both letters disappear into a maze.
 
-### C “Keystone”
+#### C “Keystone”
 
 Draw an upright crystal with broad shoulders and a narrow foot. Cut a small floating island
 out of its heart. The outer stone holds the world together. Its heraldic shape could feel
 at home among MMO emblems on the title screen. If the island fills in at small sizes,
 all that remains is a generic loot crystal.
 
-### D “Ascend”
+#### D “Ascend”
 
 Carve an upward chevron out of the block. Let the two edges of the opening climb towards
 the centre of the top face. The eye follows the same path as a player gaining levels.
@@ -137,9 +150,9 @@ Deliver the editable master directly to us. Only final exports go in the public 
 
 ## 12. Review
 
-1. **Roughs, round one** — Show all four directions in black, enlarged and at 16 px.
+1. **Roughs, round one** — Show at least six variations of Island Block in black, enlarged and at 16 px.
 2. **Roughs, round two** — Vary the strongest outlines. Show each in a Discord server list
-   and beside the wordmark on the title mock. Marc picks one direction after this round.
-3. **Refinement** — Finish the geometry, lettering, colour and motion for that direction.
+   and beside the wordmark on the title mock. Marc picks one after this round.
+3. **Refinement** — Finish the geometry, lettering, colour and motion for that version.
    Repeat the three tests before export. Can we recognise it at 16 px? Can we pick it out
    in a row of round Discord icons? Can we read both words over the moving title scene?
