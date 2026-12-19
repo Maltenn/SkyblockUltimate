@@ -36,7 +36,8 @@ const CONTENT_KEYS: &str = include_str!("../keys/content-keys.txt");
 /// Where signed manifests are published: `launcher-<channel>.json` and `.json.sig`.
 /// Keychain entry holding the Microsoft refresh token.
 const REFRESH_KEY: &str = "microsoft-refresh";
-const MANIFEST_BASE: &str = "https://github.com/Maltenn/SkyblockUltimate-Data/releases/latest/download/";
+/// Signed manifests live on this repository's release `content-<channel>` (Launcher content workflow).
+const MANIFEST_BASE: &str = "https://github.com/Maltenn/SkyblockUltimate/releases/download/content-";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -217,7 +218,7 @@ fn fetch_manifest(state: &AppState) -> Result<ContentManifest, String> {
         let s = state.settings.lock().unwrap();
         (s.channel.clone(), s.last_serial)
     };
-    let url = format!("{MANIFEST_BASE}launcher-{channel}.json");
+    let url = format!("{MANIFEST_BASE}{channel}/launcher-{channel}.json");
     let bytes = state.fetcher.get(&url).map_err(|e| e.to_string())?;
     let sig = state.fetcher.get(&format!("{url}.sig")).map_err(|e| e.to_string())?;
     ContentManifest::verify_and_parse(&bytes, &String::from_utf8_lossy(&sig), &keys, last_serial)

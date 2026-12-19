@@ -83,21 +83,22 @@ never goes down** (no rollback), schema version check, safe file names only.
   repository's key. Private half only as the CI secret `SBU_CONTENT_SIGNING_KEY` plus a written
   backup that Marc and Lucas each keep (client.md §4.7). Marc creates it:
   [guides/marc-steps.md](guides/marc-steps.md) §3.
-- **How it is built**: `launcher/content/<channel>.json` lists the dependencies and the
-  performance set by Modrinth slug. The **Launcher content** workflow (run by hand: channel, the
-  mod jar's download URL and version) builds the mod, resolves each Modrinth project to its newest
-  release for the Minecraft version (a beta only with a warning; a missing performance mod is left
-  out with a warning, a missing dependency fails), writes the manifest with
-  `tools/launcher/manifest.mjs` and signs it when the `SBU_CONTENT_SIGNING_KEY` secret exists. The
-  result is a build artifact; publishing it stays a deliberate step.
+- **How it is built and published**: `launcher/content/<channel>.json` lists the dependencies and
+  the performance set by Modrinth slug. The **Launcher content** workflow (run by hand: channel and
+  an optional mod version, default `0.1.0-alpha.<run>`) builds the mod, resolves each Modrinth
+  project to its newest release for the Minecraft version (a beta only with a warning; a missing
+  performance mod is left out with a warning, a missing dependency fails), writes the manifest with
+  `tools/launcher/manifest.mjs`, signs it with `SBU_CONTENT_SIGNING_KEY` and uploads the mod jar,
+  `launcher-<channel>.json` and its `.sig` to this repository's release `content-<channel>`. It
+  refuses to publish without the key.
 - Default performance set (working default until the per-mod licence check, client.md §4.4):
   Sodium, Lithium, ImmediatelyFast, Entity Culling, More Culling, ModernFix on; Iris off.
-- **Where it is published (decided by Marc, 2026-12-15, decision 4.2)**: release assets `launcher-<channel>.json` and `.json.sig`
-  in SkyblockUltimate-Data, which already has a signing workflow. Both repos are private until
-  the first beta, so nothing can download them anonymously before then; the website (#81) on
-  Cloudflare can front them later. Until the first release the launcher only installs from a
-  local dev manifest: `cargo run -p sbu-launcher-core --example manifest_tool -- dev dev.json
-  <jars...>`, then start a debug build with `SBU_DEV_MANIFEST=dev.json`.
+- **Where it is published (2026-12-19, changes decision 4.2)**: the release `content-<channel>` of
+  this repository, `https://github.com/Maltenn/SkyblockUltimate/releases/download/content-<channel>/launcher-<channel>.json`
+  (and `.sig`). This repository is public, so the launcher downloads anonymously, and the key and
+  the workflow live in one place. The release is never marked latest, so it does not pose as a mod
+  release. The website (#81) on Cloudflare can front it later. Without a published manifest the
+  launcher installs only from a local dev manifest (`launcher\dev-run.ps1`, debug builds).
 
 ## 6. Closed-module boundary
 
