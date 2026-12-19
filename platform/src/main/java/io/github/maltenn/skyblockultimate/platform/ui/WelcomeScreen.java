@@ -80,7 +80,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     }
 
     public WelcomeScreen(HudHost host, net.minecraft.client.gui.screens.Screen parent) {
-        super(Component.literal("Skyblock Ultimate"));
+        super(Component.literal("Choose your look"));
         this.host = host;
         this.parent = parent;
         this.settings = host.kernel().settings();
@@ -221,14 +221,11 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
 
     private void welcome(Painter out, Theme theme, Rect s) {
         float cx = s.x() + s.width() / 2;
-        // The block below is 70 tall; centred between the top edge and the footer.
-        float y = s.y() + Math.max(14, (s.height() - 34 - 70) / 2);
+        // The block below is 58 tall; centred between the top edge and the footer.
+        float y = s.y() + Math.max(14, (s.height() - 34 - 58) / 2);
         mark(out, theme, cx, y + 14);
         y += 40;
-        centred(out, "Skyblock Ultimate", cx, y, TextStyle.TITLE_LARGE, theme.color(ThemeTokens.TEXT));
-        y += 18;
-        centred(out, "Every SkyBlock tool, in your look.", cx, y, TextStyle.BODY,
-                theme.color(ThemeTokens.TEXT_SECONDARY));
+        centred(out, "Every SkyBlock tool, in your look", cx, y, TextStyle.TITLE_LARGE, theme.color(ThemeTokens.TEXT));
     }
 
     /** The mark: a diamond in the signature gradient over a soft glow. */

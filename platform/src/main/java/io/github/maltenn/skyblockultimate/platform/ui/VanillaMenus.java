@@ -399,7 +399,7 @@ public final class VanillaMenus {
         }
         if (screen instanceof TitleScreen) {
             VanillaSkin.run(VanillaSkin.Hook.TITLE_SCREEN, graphics, (out, theme) -> {
-                String version = "Minecraft " + SharedConstants.getCurrentVersion().name() + " · Skyblock Ultimate";
+                String version = "Minecraft " + SharedConstants.getCurrentVersion().name();
                 out.text(version, 6, screen.height - 12, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED),
                         TextShadow.NONE);
             });

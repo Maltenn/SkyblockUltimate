@@ -1263,6 +1263,29 @@ Lite (Marc: "should probably just be the Minecraft Hypixel one"). Glass, after t
   (eight steps) and a top light: the upper five GUI pixel rows of each line 42, 34, 24, 12 and 4 %
   toward white. Purse stays gold and Bits aqua: the values carry the accent.
 
+**Round 8.** Marc: "a little too blue and purple, want it to look more like glass. It should say
+Bits and Purse instead of Gold and Diamond, then Objective for your goal. Doesn't need the map
+icon." This replaces round 7's surface and symbols:
+- **Surface:** the world behind the card, really blurred (`FrostedGlass`: the finished frame shrunk
+  to a quarter and an eighth, three small blur steps, 45 % of the colour drained so a blue sky does
+  not make the glass blue), under a neutral smoke tint (`#0C0E10`, 42 → 56 %) and a breath of white
+  (12 → 5 %) so the pane still shows in a cave. The game's own GUI blur works once a frame on the
+  whole screen, so it cannot sit behind one card. If the hook or the blur fails, a denser neutral
+  charcoal (63 → 75 %) is drawn instead.
+- **Shape:** square corners, a 1 gp dark outline, a 1 gp rim lit from the top left (55 % top, 44 →
+  16 % left, 14 to 19 % right and foot), and two diagonal reflections stepped pixel by pixel like
+  the game's glass block. The header rule is a groove: a dark line over a lit one.
+- **Words:** `Purse`, `Bits` and every other `Label: value` line keep the server's word at the left
+  (`#D2D6DA`) and the value in the server's colour at the right. `Objective` and `Slayer Quest` head
+  their lines, Hypixel's direction arrow at the right of the word. No symbols in any style.
+- **Header:** the location in white without an icon; the garden's plot under it; the time over the
+  date, the sun yellow and the moon aqua. Hypixel's blank lines become 3 gp of air.
+- **Recipes compared** over sky, cave and snow: clear (22 to 38 % smoke: text weak over snow), smoked
+  (41 to 56 %: the pane vanished in the cave), milky (47 % plus 20 → 7 % white and grain: cloudy,
+  washed out). Kept: smoked plus a little of milky's white.
+- **Test:** `gradlew :platform:runClientGameTest -PsbuScoreboard` runs only the scoreboard, over sky, cave and
+  snow, with the lines of our live recordings.
+
 ### 9.10 Boss bar and action bar
 
 **Boss bar:**
