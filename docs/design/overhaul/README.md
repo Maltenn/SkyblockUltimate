@@ -117,6 +117,8 @@ Nothing here is built yet, and the language still needs Marc's approval.
   (the placeholder refined to the chosen Island Block). **This replaces round 7's coin rule:** both
   looks draw Hypixel's real coin texture, no vector redraw, and the bank row uses the bank head from
   the SkyBlock menu. The committed PNGs show our own stand-ins for both.
+- Logo, second placeholder (`mocks/r9-logo`, `logo/build.mjs`): a floating island with grass, uneven rock
+  and a tree, after Marc said the stacked slabs looked like a hopper. Five variations to pick from.
 - **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
   (branch `claude/font-prototype`): candidate fonts side by side, and Inter in the game at GUI
   scale 2 and 3, rasterised at the exact size (`oversample`) against a scaled pose. They are why

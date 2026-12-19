@@ -17,3 +17,9 @@ ways for the menus to move, so they feel juicy and smooth. Blocky is the shape; 
 | Tooltips | **Build it**; estimated value: good | |
 | Logo | Direction 1 (A, Island Block) | |
 | Overall | More polish first | |
+
+## First word on round 8 (2026-12-19)
+
+Marc on walkthrough 7: "so so so good". The logo placeholder looked too much like a hopper and has to be
+clearly an island; redrawn the same day (`mocks/r9-logo`). Everything else stays open until Marc and
+Lucas have reviewed it together.
