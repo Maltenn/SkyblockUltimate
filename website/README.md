@@ -18,9 +18,10 @@ step and nothing loaded from other hosts.
 - Pictures are real screens from our client game test (offline test world, no Hypixel server
   pack): `img/*.webp`. The Vanilla, Lite and Overhaul pause menus wipe into each other in the
   preset section. Never commit Hypixel pack art, Hypixel NPC skins (keep the dialogue portrait out)
-  or Minecraft and Hypixel logos. The Vanilla pause shot is from 2026-12-18 and its background
-  does not match the other two; swap in a matched set (same scene, Vanilla, Lite, Overhaul) when
-  the overhaul game test produces one.
+  or Minecraft and Hypixel logos. The pause wipe uses the matched set in `docs/design/website/`
+  (same farm and camera; retake with `gradlew :platform:runClientGameTest -PsbuWebsite`, its README
+  names the files). That set also has chat, tooltip and HUD shots and two motion contact sheets;
+  tooltips are being redesigned, so retake before using them.
 - Claims: only what is built or decided. Pricing follows decisions.md 2026-12-19 (client about $10
   once for one Minecraft account, Ultimate+ about $3 to $5 a month, cosmetics sold on their own);
   it says "set at launch". The compare table has only rows a player cares about (Marc dropped
