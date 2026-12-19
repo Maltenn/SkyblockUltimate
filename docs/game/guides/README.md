@@ -72,7 +72,7 @@ quests need first.
 | Commissions and Dwarven Mines progression | | medium | todo | |
 | Crystal Hollows: Nucleus run and gemstones (alpha 2026-12-16, not live: vanilla ores insta-mine client-side) | | medium | todo | |
 | Glacite Tunnels, mineshafts and fossils (alpha 2026-12-16, not live: Hard Stone and vanilla ores insta-mine client-side in mineshafts) | | medium | todo | |
-| Garden: levels, visitors, milestones, pests | | high | todo | |
+| Garden: levels, visitors, milestones, pests (0.28: Copper renamed Brass; Oct 2026: visitor queue up to 10) | [garden.md](garden.md) | high | draft (level XP table, milestone tables, Oct 2026 visitor rework, 0.28 Brass; visitor timer and pest coins disputed; no Fandom or video) | 2026-12-19 |
 | Jacob's contests: medals and brackets | | medium | todo | |
 | Fishing: rods, sea creatures and trophy fish | | medium | todo | |
 | Fishing Outpost chapters for new players (0.28) | | medium | todo | |
