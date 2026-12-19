@@ -22,8 +22,14 @@ use serde::{Deserialize, Serialize};
 use tauri::{Emitter, Manager, State};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-/// Our Microsoft (Entra) app's client id, set at build time once Mojang approves it (issue #80).
-const MSA_CLIENT_ID: Option<&str> = option_env!("SBU_MSA_CLIENT_ID");
+/// Our Microsoft (Entra) app "Skyblock Ultimate". Public, not a secret; Mojang put it on the
+/// Minecraft services allow list on 2026-12-19 (issue #80). `SBU_MSA_CLIENT_ID` at build time
+/// overrides it (for a test app); an empty value switches Microsoft sign-in off.
+const DEFAULT_MSA_CLIENT_ID: &str = "ede2a781-4681-4647-a818-7da3eba148eb";
+const MSA_CLIENT_ID: Option<&str> = match option_env!("SBU_MSA_CLIENT_ID") {
+    Some(id) => Some(id),
+    None => Some(DEFAULT_MSA_CLIENT_ID),
+};
 const CONTENT_KEYS: &str = include_str!("../keys/content-keys.txt");
 /// Where signed manifests are published: `launcher-<channel>.json` and `.json.sig`.
 /// Keychain entry holding the Microsoft refresh token.

@@ -32,8 +32,9 @@ workflow); Windows needs nothing beyond Rust and the WebView2 runtime Windows 11
 
 ## 3. Two modes
 
-- **Profile mode (now).** Mojang has not approved our Microsoft app yet (#80), so the launcher
-  installs into a launcher the player already has, and that launcher signs in and starts the game:
+- **Profile mode.** The launcher installs into a launcher the player already has, and that
+  launcher signs in and starts the game. It was the only mode until Mojang approved our Microsoft
+  app (#80, 2026-12-19) and stays as the fallback if sign-in ever fails or is revoked:
   - **Official Minecraft Launcher**: writes Fabric's version file (`versions/<id>/<id>.json` from
     `meta.fabricmc.net`, plus the empty jar Fabric's installer also writes) and a "Skyblock
     Ultimate" profile in `launcher_profiles.json` (and the Microsoft Store copy if present), with
@@ -49,7 +50,7 @@ workflow); Windows needs nothing beyond Rust and the WebView2 runtime Windows 11
   fetched by 12 parallel workers that skip what is already there (`core/src/mojang.rs`). Then it
   builds the command (OS rules, classpath, placeholders) and starts Java with the game's output in
   `logs/game.log` (token redacted). Shared files live once in `shared/`, the instance in
-  `instances/skyblock/minecraft`. Usable with an approved Microsoft sign-in, or **today in
+  `instances/skyblock/minecraft`. Usable with Microsoft sign-in (on since 2026-12-19), or **in
   development builds with an offline account** (singleplayer only; offline accounts cannot join
   Hypixel), which lets Marc's PC test the whole path before approval.
   While the game runs the button becomes **Stop**, and **Log** opens `game.log`. When the game
@@ -125,16 +126,16 @@ never goes down** (no rollback), schema version check, safe file names only.
 - **Microsoft**: authorization code with PKCE in the system browser, redirect to
   `http://localhost:28562/callback`, then Xbox Live, XSTS (with plain-language errors for no Xbox
   profile, region and child accounts), Minecraft login, entitlement and profile; refresh supported.
-  Complete and tested against recorded answers, but **switched off until a client id is built in**
-  (`SBU_MSA_CLIENT_ID` at build time, after #80). The Entra app needs that redirect URI registered
-  as a public-client (mobile and desktop) redirect.
+  Complete and tested against recorded answers. **Switched on since 2026-12-19**: our client id is
+  built in by default (`SBU_MSA_CLIENT_ID` at build time overrides it; an empty value switches
+  Microsoft sign-in off again).
 - **The app (registered 2026-12-17):** "Skyblock Ultimate", Application (client) ID
   `ede2a781-4681-4647-a818-7da3eba148eb`, Directory (tenant) ID `8824e5af-20bc-45cd-86ed-62e46e88fec7`,
   personal Microsoft accounts only, public client flows on, redirect `http://localhost:28562/callback`.
   Owned by the project Microsoft account (alias `dev@skyblockultimate.com`). Not a secret: build
-  with `SBU_MSA_CLIENT_ID=ede2a781-4681-4647-a818-7da3eba148eb`. Sent for Mojang's review on
-  2026-12-17 (https://aka.ms/mce-reviewappid, reviewed weekly); until then Minecraft services reject
-  its tokens, so keep the default build in profile mode.
+  into every build. Sent for Mojang's review on 2026-12-17 and **approved for the allow list on
+  2026-12-19** (email from Minecraft enforcement to the project account). Own mode with a real
+  account is now possible in every build; profile mode stays as the fallback (client.md §4.6).
 - **Offline**: development builds only, for starting the game locally in own mode. Offline
   accounts cannot join Hypixel.
 - Only the Microsoft refresh token is kept, in the OS keychain (Windows Credential Manager, macOS
@@ -179,7 +180,11 @@ Cloud sessions cannot reach Mojang's, Fabric's or Modrinth's servers.
 - [ ] Own mode in a debug build: pick "Skyblock Ultimate", make an offline account, press Play.
       It downloads Minecraft 26.4, Fabric and Java 25 (a few hundred MB the first time) and
       starts the game in singleplayer with the mod. Logs: `%APPDATA%\io.github.maltenn.skyblockultimate.launcher\logs\game.log`.
-- [ ] After #80: build with `SBU_MSA_CLIENT_ID`, sign in, then own mode on Hypixel.
+- [ ] **Microsoft sign-in (approved 2026-12-19):** start any build, click **Sign in**, finish in
+      the browser (the page `localhost:28562/callback` says "Signed in"). The chip shows your
+      Minecraft name. Close and reopen the launcher: you stay signed in (keychain).
+- [ ] Own mode on Hypixel: pick **Skyblock Ultimate**, press **Play**, join `mc.hypixel.net`.
+      If sign-in fails, the launcher shows Microsoft's reason in one line; note it for the thread.
 
 ## 10. Next steps
 
