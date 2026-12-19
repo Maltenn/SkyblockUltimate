@@ -12,17 +12,34 @@
   <div class="dim" aria-hidden="true"></div>
   <div class="lit" aria-hidden="true"></div>
 
+  <header class="bar" data-tauri-drag-region>
+    <span class="tag" id="dev" hidden>Dev</span>
+    <div class="win">
+      <button id="win-min" type="button" aria-label="Minimize" title="Minimize"><i class="ic" data-icon="min"></i></button>
+      <button id="win-max" type="button" aria-label="Maximize" title="Maximize"><i class="ic" data-icon="max"></i></button>
+      <button id="win-close" class="x" type="button" aria-label="Close" title="Close"><i class="ic" data-icon="close"></i></button>
+    </div>
+  </header>
+
   <main>
-    <h1 class="title">
-      <img class="island" src="img/logo.svg" alt="">
-      <span class="word"><span class="w1">SKYBLOCK</span><span class="w2">ULTIMATE</span></span>
-      <span class="tag" id="dev" hidden>Dev</span>
+    <h1 class="title" aria-label="Skyblock Ultimate">
+      <span class="mark" aria-hidden="true">
+        <span class="halo"></span>
+        <img class="island" src="img/logo.svg" alt="">
+        <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="spark s4"></i>
+      </span>
+      <span class="word" aria-hidden="true">
+        <span class="w1" data-text="SKYBLOCK">SKYBLOCK</span>
+        <span class="w2"><i class="rule"></i>ULTIMATE<i class="rule"></i></span>
+      </span>
     </h1>
     <div class="stage">
       <section class="menu" aria-label="Play">
         <button id="play" class="bt hero" type="button"><i class="ic" data-icon="play"></i><span id="play-label">Play</span><span class="key" id="play-key" hidden></span></button>
-        <button id="mods" class="bt" type="button"><i class="ic" data-icon="cube"></i><span class="grow">Mods</span><span class="muted" id="mods-count"></span></button>
-        <button id="settings" class="bt" type="button"><i class="ic" data-icon="options"></i><span class="grow">Settings</span><span class="muted" id="memory-hint"></span></button>
+        <div class="pair">
+          <button id="mods" class="bt" type="button"><i class="ic" data-icon="cube"></i><span class="grow">Mods</span><span class="muted" id="mods-count"></span></button>
+          <button id="settings" class="bt" type="button"><i class="ic" data-icon="options"></i><span class="grow">Settings</span></button>
+        </div>
         <div class="blocks" id="progress" aria-hidden="true" hidden></div>
         <p id="result" role="status" aria-live="polite"></p>
       </section>
@@ -34,8 +51,8 @@
         </div>
         <div id="signed-in" hidden>
           <div class="rule-h"></div>
-          <div class="row"><i class="ic" data-icon="clock"></i><span class="grow muted">Played today</span><b id="today">0m</b></div>
-          <div class="row"><i class="ic" data-icon="clock"></i><span class="grow muted">Played in all</span><b id="total">0m</b></div>
+          <div class="row"><i class="ic" data-icon="clock"></i><span class="grow muted">Today</span><b id="today">0m</b></div>
+          <div class="row"><i class="ic" data-icon="clock"></i><span class="grow muted">In all</span><b id="total">0m</b></div>
           <div class="rule-h"></div>
           <button id="sign-out" class="link" type="button"><i class="ic" data-icon="exit"></i>Sign out</button>
         </div>
@@ -47,18 +64,53 @@
     </div>
   </main>
 
-  <dialog id="settings-dialog" class="sf sheet" aria-labelledby="settings-h">
+  <dialog id="settings-dialog" class="sf sheet wide-sheet" aria-labelledby="settings-h">
     <div class="panel-head">
       <h2 id="settings-h">Settings</h2>
       <form method="dialog"><button class="bt square small" aria-label="Close" title="Close"><i class="ic" data-icon="close"></i></button></form>
     </div>
-    <div class="setting">
-      <div class="setting-head"><b>Memory</b><b class="value" id="memory-value">4 GB</b></div>
-      <input id="memory" class="slider" type="range" min="2" max="16" step="1" value="4" aria-label="Memory in GB">
-      <p class="muted small-text">How much memory Minecraft may use. 4 GB suits most PCs; more helps with shaders.</p>
+    <div class="cols">
+      <div class="col">
+        <p class="group">Game</p>
+        <div class="setting">
+          <div class="setting-head"><b>Memory</b><b class="value" id="memory-value">4 GB</b></div>
+          <input id="memory" class="slider" type="range" min="2" max="16" step="1" value="4" aria-label="Memory in GB">
+          <p class="muted small-text">4 GB suits most PCs. More helps with shaders.</p>
+        </div>
+        <div class="setting">
+          <b>Game window</b>
+          <div class="seg" id="window" role="group" aria-label="Game window">
+            <button class="bt" type="button" data-value="auto">Auto</button>
+            <button class="bt" type="button" data-value="hd">720p</button>
+            <button class="bt" type="button" data-value="fullHd">1080p</button>
+            <button class="bt" type="button" data-value="fullscreen">Full</button>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <p class="group">Launcher</p>
+        <div class="setting">
+          <b>When the game starts</b>
+          <div class="seg" id="on-play" role="group" aria-label="When the game starts">
+            <button class="bt" type="button" data-value="stay">Stay</button>
+            <button class="bt" type="button" data-value="minimize">Minimize</button>
+            <button class="bt" type="button" data-value="close">Close</button>
+          </div>
+          <p class="muted small-text" id="on-play-hint"></p>
+        </div>
+        <label class="setting line"><b class="grow">Moving background</b><input id="motion" class="switch" type="checkbox" checked></label>
+      </div>
     </div>
-    <div class="rule-h"></div>
-    <button id="folder" class="bt" type="button"><i class="ic" data-icon="folder"></i><span class="grow">Open game folder</span></button>
+    <div class="setting">
+      <p class="group">Advanced</p>
+      <div class="setting-head"><b>Java arguments</b><span class="muted small-text" id="jvm-state"></span></div>
+      <input id="jvm" class="well field" spellcheck="false" autocomplete="off" placeholder="-XX:+UseZGC" aria-label="Java arguments">
+    </div>
+    <div class="pair">
+      <button id="folder" class="bt" type="button"><i class="ic" data-icon="folder"></i><span class="grow">Game folder</span></button>
+      <button id="repair" class="bt" type="button"><i class="ic" data-icon="repair"></i><span class="grow">Repair files</span></button>
+    </div>
+    <p class="muted small-text center" id="repair-result" role="status" aria-live="polite"></p>
   </dialog>
 
   <dialog id="mods-dialog" class="sf sheet" aria-labelledby="mods-h">

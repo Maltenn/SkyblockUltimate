@@ -96,12 +96,20 @@ pub fn prepare(
     Ok(Prepared { version, java: mojang::java_binary(&runtime_dir, ctx.os) })
 }
 
+/// How the player wants the game started (Settings sheet).
+pub struct Options<'a> {
+    pub max_memory_mb: u32,
+    pub extra_jvm: &'a [String],
+    pub resolution: Option<(u32, u32)>,
+    pub fullscreen: bool,
+}
+
 /// Starts the game. The command (token removed) and the game's output go to `logs/game.log`.
 pub fn start(
     paths: &Paths,
     prepared: &Prepared,
     account: &Account,
-    max_memory_mb: u32,
+    options: &Options,
     launcher_version: &str,
 ) -> Result<std::process::Child, String> {
     let ctx = RuleContext::current();
@@ -118,8 +126,11 @@ pub fn start(
         layout: &layout,
         ctx: &ctx,
         java: &prepared.java,
-        max_memory_mb,
+        max_memory_mb: options.max_memory_mb,
         launcher_version,
+        extra_jvm: options.extra_jvm,
+        resolution: options.resolution,
+        fullscreen: options.fullscreen,
     };
     let cmd = launch::command(&input).map_err(|e| e.to_string())?;
     let log_path = paths.logs.join("game.log");

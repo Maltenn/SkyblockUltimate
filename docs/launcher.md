@@ -229,13 +229,27 @@ after sign-in.
 - **Screens:** [launcher.png](design/launcher/launcher.png), [signed out](design/launcher/launcher-signed-out.png), [mods](design/launcher/mods.png), [settings](design/launcher/settings.png), [sign-in-page.png](design/launcher/sign-in-page.png) (mock data).
 - **Look:** the round 8 kit (`docs/design/overhaul/mocks/r8-kit.css`): 1 rem is one game pixel and
   the page picks a whole-pixel GUI scale for the window; square corners, 1 gp outline and bevel,
-  seeded pixel-stone texture, a blurred pixel island behind everything. A big centred title (the
-  floating island and the word mark), then, lowered below it, the mod's pause menu (layout D, Marc
-  2026-12-19): Play, Mods (how many are on) and Settings on the left, the player's card on the right
-  (head, name, play time today and in all, sign out). Mods and Settings open in sheets. Settings
-  holds the memory slider (2 to 16 GB, default 4, `set_memory`, used as `-Xmx`) and "Open game
-  folder". No Fabric version, game log or source link on the page (Marc: players need none of
-  them); the "not affiliated" line is small, bottom right.
+  seeded pixel-stone texture. Review round 3 (Marc, 2026-12-19):
+  - **One window:** no Windows title bar (`decorations: false`). Our own strip at the top drags the
+    window (double-click maximizes) and has minimize, maximize/restore and close (`capabilities/default.json`
+    grants exactly those window calls).
+  - **Backdrop:** the pixel-art hub from the title-screen mocks (`r5-title.html`), exported as its five
+    parallax planes to `ui/img/world/*.png` (our own art), panning end to end every 2.5 minutes with
+    a lighter blur. It pauses while the game runs and can be turned off (Settings, "Moving
+    background"; reduced-motion also stops it).
+  - **Title:** big island (no bounce; a slow glow and a few twinkles instead) and a blocky, extruded
+    word mark with a light sweep. The word mark sits on the window's centre line.
+  - **Menu:** centred and low: Play, then Mods (how many are on) and Settings side by side. The
+    player's card (head, name, play time, sign out) hangs to its right.
+  - **Settings:** memory (2 to 16 GB, `-Xmx`), game window (Auto, 720p, 1080p, Full: `--width`/`--height`
+    or `--fullscreen`), what the launcher does when the game starts (stay, minimize and come back
+    when it closes, or close), moving background, Java arguments (checked by `launch::parse_jvm_args`:
+    options only, no class path, jar or `-Xmx`), game folder, and "Repair files" (runs the install
+    again, which re-checks every file's hash and re-downloads what is wrong). A launcher auto-update
+    switch waits for the updater key (#144).
+  No Fabric version, game log or source link on the page (Marc: players need none of them); the
+  "not affiliated" line is small, bottom right. `--fullscreen` is an old Minecraft option not yet
+  checked on 26.4; an unknown option is ignored by the game.
 - **Client only (Marc, 2026-12-19):** with Microsoft sign-in approved, the page offers only our own
   client: no choice of launcher. The big button reads "Sign in to play", then "Install" (with a
   "First run" tag) until the instance is installed once, then "Play". Profile mode stays in the core

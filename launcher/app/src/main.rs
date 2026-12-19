@@ -50,6 +50,46 @@ struct Settings {
     last_serial: u64,
     /// How much memory the game may use (-Xmx), in MiB.
     memory_mb: u32,
+    /// The game window when it starts.
+    window: GameWindow,
+    /// What the launcher does once the game has started.
+    on_play: OnPlay,
+    /// The player's own JVM options (Settings > Advanced), checked by `launch::parse_jvm_args`.
+    jvm_args: String,
+}
+
+/// Game window size on start (Settings sheet).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum GameWindow {
+    /// Minecraft's own choice (its last size).
+    #[default]
+    Auto,
+    Hd,
+    FullHd,
+    Fullscreen,
+}
+
+impl GameWindow {
+    fn resolution(self) -> Option<(u32, u32)> {
+        match self {
+            GameWindow::Hd => Some((1280, 720)),
+            GameWindow::FullHd => Some((1920, 1080)),
+            _ => None,
+        }
+    }
+}
+
+/// The launcher window once the game is running.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+enum OnPlay {
+    #[default]
+    Stay,
+    /// Minimized, and brought back when the game closes.
+    Minimize,
+    /// Closed a few seconds after the game starts (no play time or crash help then).
+    Close,
 }
 
 impl Default for Settings {
@@ -62,6 +102,9 @@ impl Default for Settings {
             prism_dir: None,
             last_serial: 0,
             memory_mb: targets::DEFAULT_MAX_MEMORY_MB,
+            window: GameWindow::Auto,
+            on_play: OnPlay::Stay,
+            jvm_args: String::new(),
         }
     }
 }
@@ -277,6 +320,30 @@ fn set_memory(state: State<AppState>, mb: u32) -> Result<u32, String> {
 }
 
 #[tauri::command]
+fn set_window(state: State<AppState>, window: GameWindow) -> Result<(), String> {
+    let mut s = state.settings.lock().unwrap();
+    s.window = window;
+    state.save(&s)
+}
+
+#[tauri::command]
+fn set_on_play(state: State<AppState>, on_play: OnPlay) -> Result<(), String> {
+    let mut s = state.settings.lock().unwrap();
+    s.on_play = on_play;
+    state.save(&s)
+}
+
+/// Saves the player's JVM options after checking them; returns them tidied (one space apart).
+#[tauri::command]
+fn set_jvm_args(state: State<AppState>, text: String) -> Result<String, String> {
+    let args = sbu_launcher_core::launch::parse_jvm_args(&text)?;
+    let mut s = state.settings.lock().unwrap();
+    s.jvm_args = args.join(" ");
+    state.save(&s)?;
+    Ok(s.jvm_args.clone())
+}
+
+#[tauri::command]
 fn set_choice(state: State<AppState>, id: String, enabled: bool) -> Result<(), String> {
     let mut s = state.settings.lock().unwrap();
     s.choices.enabled.insert(id, enabled);
@@ -416,16 +483,41 @@ async fn play(app: tauri::AppHandle) -> Result<u32, String> {
         let account = state.account.lock().unwrap().clone().ok_or("Sign in first.")?;
         install_blocking(&app)?;
         let paths = own::Paths::new(&state.data_dir);
+        let settings = state.settings.lock().unwrap().clone();
+        let extra = sbu_launcher_core::launch::parse_jvm_args(&settings.jvm_args)
+            .map_err(|e| format!("Java arguments (Settings): {e}"))?;
+        let options = own::Options {
+            max_memory_mb: settings.memory_mb,
+            extra_jvm: &extra,
+            resolution: settings.window.resolution(),
+            fullscreen: settings.window == GameWindow::Fullscreen,
+        };
         let child = {
             let prepared = state.prepared.lock().unwrap();
             let prepared = prepared.as_ref().ok_or("The game is not prepared.")?;
-            own::start(&paths, prepared, &account, state.settings.lock().unwrap().memory_mb, VERSION)?
+            own::start(&paths, prepared, &account, &options, VERSION)?
         };
         let pid = child.id();
         *state.game.lock().unwrap() = Some(child);
         let started = std::time::SystemTime::now();
         let watcher = app.clone();
         std::thread::spawn(move || watch_game(&watcher, &paths, started));
+        match settings.on_play {
+            OnPlay::Stay => {}
+            OnPlay::Minimize => {
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.minimize();
+                }
+            }
+            OnPlay::Close => {
+                // Give Java a moment to come up; the game keeps running without us.
+                let app = app.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(4));
+                    app.exit(0);
+                });
+            }
+        }
         Ok(pid)
     })
     .await
@@ -457,6 +549,12 @@ fn watch_game(app: &tauri::AppHandle, paths: &own::Paths, started: std::time::Sy
         && d.report.is_none()
     {
         d.report = Some(path.to_string_lossy().into_owned());
+    }
+    if state.settings.lock().unwrap().on_play == OnPlay::Minimize
+        && let Some(w) = app.get_webview_window("main")
+    {
+        let _ = w.unminimize();
+        let _ = w.set_focus();
     }
     let _ = app.emit("game-exit", GameExit { code, diagnosis });
 }
@@ -621,6 +719,9 @@ fn main() {
             open_log,
             open_folder,
             set_memory,
+            set_window,
+            set_on_play,
+            set_jvm_args,
             sign_in_microsoft,
             sign_in_offline,
             sign_out

@@ -7,6 +7,24 @@ const $ = (id) => document.getElementById(id);
 let state = null;
 let running = false;
 let skinFor = null;
+let repairing = false;
+
+/* ---- our own title bar (the window has no Windows frame) ---- */
+const appWindow = window.__TAURI__.window ? window.__TAURI__.window.getCurrentWindow() : null;
+async function showMaximized() {
+  if (!appWindow) return;
+  const max = await appWindow.isMaximized().catch(() => false);
+  const b = $("win-max");
+  b.querySelector(".ic").dataset.icon = max ? "restore" : "max";
+  b.title = max ? "Restore" : "Maximize";
+  b.setAttribute("aria-label", b.title);
+  icons();
+}
+if (appWindow) {
+  $("win-min").addEventListener("click", () => appWindow.minimize());
+  $("win-max").addEventListener("click", () => appWindow.toggleMaximize());
+  $("win-close").addEventListener("click", () => appWindow.close());
+}
 
 const kindLabel = { mod: "Core", dependency: "Required", module: "Client", performance: "Performance" };
 const groupLabel = { mod: "Skyblock Ultimate", dependency: "Required", module: "Client", performance: "Performance" };
@@ -45,23 +63,53 @@ function texture(name, power) {
   }
   document.documentElement.style.setProperty(name, `url(${c.toDataURL()}) 0 0 / 32rem 32rem`);
 }
-/* The backdrop: a small pixel island scene at dusk, blurred by CSS. */
-function world() {
-  const c = $("world"); c.width = 332; c.height = 192;
-  const g = c.getContext("2d"), R = (x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };
-  ["#3b5aa8", "#4a68b4", "#6380c4", "#8a9bd0", "#c3a9cf", "#f0b8a8"].forEach((f, i) => R(0, i * 16, 332, 192, f));
-  R(250, 52, 18, 18, "#fff1d6");
-  for (let x = 0; x < 332; x += 6) R(x, 92 + Math.round(Math.sin(x / 23) * 4), 6, 100, "#41608a");
-  R(0, 104, 332, 88, "#3f7a3c");
-  for (let y = 112; y < 192; y += 6) R(0, y, 332, 3, y % 12 ? "#5a9a3e" : "#c8a64a");
-  R(200, 64, 56, 44, "#b0443a"); R(196, 56, 64, 10, "#6e2a2a"); R(220, 86, 14, 22, "#5a2620");
-  R(276, 74, 30, 34, "#8a6a4a"); R(272, 68, 38, 8, "#4a3a5a");
-  for (const [x, y] of [[40, 60], [70, 70], [150, 66], [320, 72]]) {
-    R(x + 6, y + 20, 4, 24, "#4a3424"); R(x - 4, y, 24, 24, "#2f6a32"); R(x, y - 6, 16, 8, "#3c8040");
+/* The backdrop: the pixel-art hub from the title-screen mocks (docs/design/overhaul/mocks/r5-title.html),
+   five parallax planes exported as PNGs, panning slowly from end to end. Drawn small (2 canvas pixels per
+   art pixel) and blurred by CSS, so it costs little; it pauses while the game runs. */
+const PLANES = [["sky", 0.06], ["far", 0.22], ["mid", 0.5], ["main", 1], ["front", 1.3]];
+const ART_W = 2200, ART_H = 360, VIEW_W = 640, SWEEP_MS = 150000;
+const planes = [];
+let panFrom = performance.now() - SWEEP_MS * 0.37, lastDraw = 0, frozenAt = 0;
+const motionOn = () => localStorage.getItem("motion") !== "off" && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+function drawWorld(now) {
+  const c = $("world"), aspect = innerWidth / innerHeight;
+  const visW = Math.min(VIEW_W, ART_H * aspect), visH = visW / aspect;
+  const w = Math.round(visW * 2), h = Math.round(visH * 2);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  const t = (now - panFrom) / SWEEP_MS;
+  const cam = (ART_W - visW) * (0.5 - 0.5 * Math.cos(Math.PI * t));
+  const y = (ART_H - visH) * 0.6;
+  g.clearRect(0, 0, w, h);
+  for (const [img, f] of planes) g.drawImage(img, cam * f, y, visW, visH, 0, 0, w, h);
+}
+function tickWorld(now) {
+  requestAnimationFrame(tickWorld);
+  if (!planes.length || running || !motionOn()) {
+    if (!frozenAt) frozenAt = now;
+    return;
   }
+  if (frozenAt) { panFrom += now - frozenAt; frozenAt = 0; }
+  if (now - lastDraw < 33) return;
+  lastDraw = now;
+  drawWorld(now);
+}
+function world() {
+  Promise.all(PLANES.map(([name, f]) => new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => ok([img, f]);
+    img.onerror = fail;
+    img.src = `img/world/${name}.png`;
+  }))).then((loaded) => {
+    planes.push(...loaded);
+    drawWorld(performance.now());
+    requestAnimationFrame(tickWorld);
+  }).catch(() => {});
+  addEventListener("resize", () => { if (planes.length) drawWorld(frozenAt || performance.now()); });
 }
 const ICONS = {
-  play: ["##.......", "####.....", "######...", "########.", "########+", "######++.", "####++...", "##++....."],
+  play: ["##......", "####....", "######..", "########", "######++", "####++..", "##++...."],
   options: ["..##.....", "##++#####", "..##.....", ".........", ".....##..", "#####++##", ".....##.."],
   right: ["#..", "##.", ".##", "##.", "#.."],
   log: ["#########", "#.......#", "#.#####.#", "#.......#", "#.####..#", "#.......#", "#.###...#", "#.......#", "#########"],
@@ -71,12 +119,16 @@ const ICONS = {
   cube: ["....##....", "..######..", "##########", "++######::", "++++##::::", "+++++:::::", "+++++:::::", "+++++:::::", "..+++:::..", "....+:...."],
   exit: ["#####....", "#......#.", "#......##", "#..######", "#..######", "#......##", "#......#.", "#####...."],
   close: ["#.....#", ".#...#.", "..#.#..", "...#...", "..#.#..", ".#...#.", "#.....#"],
+  min: [".......", ".......", ".......", ".......", ".......", ".......", "#######"],
+  max: ["#######", "#.....#", "#.....#", "#.....#", "#.....#", "#.....#", "#######"],
+  restore: ["..#####", "..#...#", "#####.#", "#...#.#", "#...###", "#...#..", "#####.."],
+  repair: [".....##..", "....#..#.", "....#.##.", "...###...", "..###....", ".###.....", "###......", "##.......", "........."],
 };
 const rgba = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, "0");
 function icons() {
   for (const el of document.querySelectorAll("[data-icon]")) {
     const rows = ICONS[el.dataset.icon];
-    const colour = el.closest(".hero") ? "#ffffff" : el.closest(".row,.crumb") ? "#9196c8" : el.closest(".link") ? "#ff7a92" : "#c9ccf2";
+    const colour = el.closest(".hero") ? "#ffffff" : el.closest(".row,.crumb") ? "#9196c8" : el.closest(".link") ? "#ff7a92" : el.closest(".win") ? "#e4e6ff" : "#c9ccf2";
     const c = art(rows, { "#": colour, "+": rgba(colour, 0.55), ":": rgba(colour, 0.28) });
     el.style.setProperty("--ic", `url(${c.toDataURL()})`);
     el.style.setProperty("--w", `${c.width}rem`);
@@ -152,6 +204,7 @@ async function refresh() {
   }
   $("version").textContent = `v${state.version}`;
   showMemory(state.settings.memoryMb || 4096);
+  showOptions();
   $("dev").hidden = !state.devBuild;
   const label = running ? "Stop" : !state.account ? "Sign in to play" : state.installed ? "Play" : "Install";
   $("play-label").textContent = label;
@@ -257,7 +310,6 @@ function showMemory(mb) {
   const gb = Math.round(mb / 1024);
   $("memory").value = gb;
   $("memory-value").textContent = `${gb} GB`;
-  $("memory-hint").textContent = `${gb} GB`;
   $("memory").style.setProperty("--fill", `${((gb - 2) / 14) * 100}%`);
 }
 $("memory").addEventListener("input", () => showMemory($("memory").value * 1024));
@@ -265,7 +317,74 @@ $("memory").addEventListener("change", async () => {
   const mb = await invoke("set_memory", { mb: $("memory").value * 1024 }).catch((e) => { show(String(e), "bad"); return null; });
   if (mb) showMemory(mb);
 });
-$("settings").addEventListener("click", () => $("settings-dialog").showModal());
+$("settings").addEventListener("click", () => { $("repair-result").textContent = ""; $("settings-dialog").showModal(); });
+
+/* ---- the rest of Settings ---- */
+const onPlayHint = {
+  stay: "The launcher stays open and counts your play time.",
+  minimize: "Comes back when the game closes.",
+  close: "Saves memory; no play time or crash help.",
+};
+function showOptions() {
+  const s = state.settings;
+  for (const [id, value] of [["window", s.window || "auto"], ["on-play", s.onPlay || "stay"]]) {
+    for (const b of $(id).children) b.setAttribute("aria-pressed", String(b.dataset.value === value));
+  }
+  $("on-play-hint").textContent = onPlayHint[s.onPlay || "stay"];
+  if (document.activeElement !== $("jvm")) $("jvm").value = s.jvmArgs || "";
+  $("motion").checked = localStorage.getItem("motion") !== "off";
+}
+function segmented(id, command, key) {
+  $(id).addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-value]");
+    if (!b) return;
+    try {
+      await invoke(command, { [key]: b.dataset.value });
+      state.settings[key] = b.dataset.value;
+      showOptions();
+    } catch (err) {
+      show(String(err), "bad");
+    }
+  });
+}
+segmented("window", "set_window", "window");
+segmented("on-play", "set_on_play", "onPlay");
+$("motion").addEventListener("change", () => {
+  localStorage.setItem("motion", $("motion").checked ? "on" : "off");
+});
+async function saveJvm() {
+  const field = $("jvm"), note = $("jvm-state");
+  try {
+    const tidy = await invoke("set_jvm_args", { text: field.value });
+    state.settings.jvmArgs = tidy;
+    field.value = tidy;
+    field.classList.remove("bad");
+    note.className = "muted small-text";
+    note.textContent = tidy ? "Saved" : "";
+  } catch (err) {
+    field.classList.add("bad");
+    note.className = "small-text bad";
+    note.textContent = String(err);
+  }
+}
+$("jvm").addEventListener("change", saveJvm);
+$("jvm").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); saveJvm(); } });
+$("repair").addEventListener("click", async () => {
+  const button = $("repair"), out = $("repair-result");
+  button.disabled = true;
+  out.textContent = "Checking every file…";
+  repairing = true;
+  try {
+    const r = await invoke("install");
+    out.textContent = r.downloaded.length ? `Fixed ${r.downloaded.length} file${r.downloaded.length > 1 ? "s" : ""}. All good now.` : "Every file checked. All good.";
+  } catch (err) {
+    out.textContent = String(err);
+  } finally {
+    repairing = false;
+    button.disabled = false;
+    await refresh();
+  }
+});
 $("folder").addEventListener("click", () => invoke("open_folder").catch((e) => show(String(e), "bad")));
 $("mods").addEventListener("click", () => $("mods-dialog").showModal());
 $("sign-in").addEventListener("click", signIn);
@@ -318,6 +437,10 @@ $("offline-dialog").addEventListener("close", async () => {
 });
 
 listen("install-progress", ({ payload }) => {
+  if (repairing) {
+    if (payload.step && payload.step !== "Done") $("repair-result").textContent = payload.total ? `${payload.step} ${payload.done}/${payload.total}` : `${payload.step}…`;
+    return;
+  }
   progress(payload.done, payload.total);
   if (payload.step && payload.step !== "Done") $("result").textContent = payload.step;
 });
@@ -340,7 +463,7 @@ listen("account-changed", () => refresh());
 
 fit();
 let resizeTimer;
-addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(fit, 60); });
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { fit(); showMaximized(); }, 60); });
 texture("--tex", 1);
 texture("--tex2", 0.45);
 world();
