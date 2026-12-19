@@ -87,7 +87,7 @@ quests need first.
 | Hoppity's Hunt and the Chocolate Factory | | medium | todo | |
 | Events calendar: what to do at each event | | medium | todo | |
 | Mayors: which perks change what you should do | | low | todo | |
-| Making money at each stage | | high | todo | |
+| Making money at each stage (0.27.3 crop NPC nerf; 0.28 death loss 10%) | [making-money.md](making-money.md) | high | draft (methods by stage with measured gross rates and sample sizes, NPC price changes 0.27.3 and 0.28, death-loss rules; final crop prices partly from alpha, rate sites disagree; no Fandom or video) | 2026-12-19 |
 | Galatea, foraging and Hunting (shards, attributes) | | medium | todo | |
 | Bingo profiles | | low | todo | |
 | Private Island building with the latest Minecraft blocks (alpha 2026-12-16, Builder's "Experimental" tab; write once live) | | low | todo | |
