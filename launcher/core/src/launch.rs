@@ -347,6 +347,7 @@ mod tests {
             access_token: "SECRET-TOKEN".into(),
             expires_at: 0,
             refresh_token: None,
+            skin_url: None,
         }
     }
 

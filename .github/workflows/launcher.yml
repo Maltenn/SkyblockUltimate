@@ -32,7 +32,15 @@ jobs:
         with:
           workspaces: launcher
       - run: cargo test --workspace --locked
-      - run: cargo build -p skyblock-ultimate-launcher --release --locked
+      # The installer: Start menu and desktop shortcuts with the logo, uninstaller, WebView2 check.
+      - run: npx --yes @tauri-apps/cli@2 build --ci -- --locked
+        working-directory: launcher/app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skyblock-ultimate-setup-windows
+          path: launcher/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: skyblock-ultimate-launcher-windows

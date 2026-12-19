@@ -8,6 +8,8 @@ mod own;
 mod secrets;
 
 use std::path::PathBuf;
+
+use base64::Engine;
 use std::sync::{Arc, Mutex};
 
 use sbu_launcher_core::auth::{
@@ -141,6 +143,35 @@ fn overview(state: State<AppState>) -> Overview {
         account: state.account.lock().unwrap().as_ref().map(|a| AccountView { name: a.name.clone(), kind: a.kind }),
         settings,
     }
+}
+
+/// The signed-in player's skin as a PNG data URL, for the head next to their name. Skins are
+/// cached by texture id (a skin URL never changes content), so the head shows offline too.
+/// `None` for offline accounts and when the skin cannot be had; the page then draws its own face.
+#[tauri::command]
+async fn player_skin(app: tauri::AppHandle) -> Option<String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let url = state.account.lock().unwrap().as_ref()?.skin_url.clone()?;
+        let id = url.rsplit('/').next().filter(|id| !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric()))?;
+        let path = state.data_dir.join("skins").join(format!("{id}.png"));
+        let bytes = match std::fs::read(&path) {
+            Ok(bytes) => bytes,
+            Err(_) => {
+                let bytes = state.fetcher.get(&url).ok()?;
+                if std::fs::create_dir_all(path.parent()?).is_ok() {
+                    let _ = std::fs::write(&path, &bytes);
+                }
+                bytes
+            }
+        };
+        bytes
+            .starts_with(b"\x89PNG\r\n\x1a\n")
+            .then(|| format!("data:image/png;base64,{}", base64::engine::general_purpose::STANDARD.encode(&bytes)))
+    })
+    .await
+    .ok()
+    .flatten()
 }
 
 #[derive(Serialize)]
@@ -481,6 +512,7 @@ fn restore_account(app: tauri::AppHandle) {
             access_token: String::new(),
             expires_at: 0,
             refresh_token: Some(token),
+            skin_url: None,
         };
         match state.microsoft.refresh(&stub) {
             Ok(account) => {
@@ -551,6 +583,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             overview,
             load_manifest,
+            player_skin,
             set_target,
             set_choice,
             install,

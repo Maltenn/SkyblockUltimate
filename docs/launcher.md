@@ -21,10 +21,10 @@ keeps its history. **The closed modules do not live here**: they go in the priva
 | --- | --- |
 | `launcher/core` | Crate `sbu-launcher-core`: all logic, no UI. Manifest, installs, targets, module boundary, sign-in, launch command. Tested without network or Minecraft |
 | `launcher/app` | Tauri 2 shell: commands the UI calls, the sign-in loopback, settings in the app data folder |
-| `launcher/ui` | Plain HTML, CSS and JS (no build step). Blue, clean, minimal wording, responsive (CLAUDE.md rule 12) |
+| `launcher/ui` | Plain HTML, CSS and JS (no build step). The mod's blocky Overhaul look (§12), with the island logo (`ui/img/logo.svg`, from `docs/design/overhaul/logo/mark.svg`) and Space Grotesk (`ui/fonts`, OFL) |
 | `launcher/app/keys/content-keys.txt` | Public keys that sign content manifests (empty until the first release) |
 | `launcher/core/examples/manifest_tool.rs` | `keygen`, `sign`, and `dev` (unsigned manifest from local jars) |
-| `.github/workflows/launcher.yml` | Linux: fmt, clippy, tests. Windows: tests and a release `.exe` uploaded as a build artifact |
+| `.github/workflows/launcher.yml` | Linux: fmt, clippy, tests. Windows: tests, then the installer (`skyblock-ultimate-setup-windows`) and the bare `.exe` uploaded as build artifacts |
 
 Build: Rust stable (1.85 or newer) in `launcher/`: `cargo test --workspace`, run the app with
 `cargo run -p skyblock-ultimate-launcher`. Linux needs the WebKitGTK 4.1 packages (see the
@@ -169,9 +169,12 @@ data repository's kill switch.
 
 Cloud sessions cannot reach Mojang's, Fabric's or Modrinth's servers.
 
-- [ ] Start the Windows build (artifact `skyblock-ultimate-launcher-windows` from the launcher
-      workflow, or `cargo run -p skyblock-ultimate-launcher` in `launcher/`); it should find
-      `%APPDATA%\.minecraft` and `%APPDATA%\PrismLauncher`.
+- [ ] Install it: artifact `skyblock-ultimate-setup-windows` from the latest launcher workflow run
+      on main, unzip, run `Skyblock Ultimate_<version>_x64-setup.exe` (unsigned until #144, so
+      SmartScreen asks: More info, Run anyway). It installs for the current user only, adds a Start
+      menu entry and, ticked by default on the last page, a desktop shortcut, both with the island
+      logo; the taskbar shows it too. It should find `%APPDATA%\.minecraft` and `%APPDATA%\PrismLauncher`.
+      Uninstall from Windows Settings, Apps.
 - [ ] Make a dev manifest from the built mod jar, Fabric API and the Hypixel Mod API jar
       and start a debug build with it: `powershell -ExecutionPolicy Bypass -File launcher\dev-run.ps1`
       (does `manifest_tool dev` and `SBU_DEV_MANIFEST` for you). Install into Prism, and
@@ -182,8 +185,8 @@ Cloud sessions cannot reach Mojang's, Fabric's or Modrinth's servers.
       It downloads Minecraft 26.4, Fabric and Java 25 (a few hundred MB the first time) and
       starts the game in singleplayer with the mod. Logs: `%APPDATA%\io.github.maltenn.skyblockultimate.launcher\logs\game.log`.
 - [ ] **Microsoft sign-in (approved 2026-12-19):** start any build, click **Sign in**, finish in
-      the browser (the page `localhost:28562/callback` says "Signed in"). The chip shows your
-      Minecraft name. Close and reopen the launcher: you stay signed in (keychain).
+      the browser (the page `localhost:28562/callback` shows our logo and "Signed in"). The account
+      button shows your Minecraft name and your skin's face. Close and reopen the launcher: you stay signed in (keychain).
 - [ ] Own mode on Hypixel: pick **Skyblock Ultimate**, press **Play**, join `mc.hypixel.net`.
       If sign-in fails, the launcher shows Microsoft's reason in one line; note it for the thread.
 
@@ -191,7 +194,7 @@ Cloud sessions cannot reach Mojang's, Fabric's or Modrinth's servers.
 
 - Content pipeline: built (#143); still to do: the publish step and the per-mod licence check.
 - Own mode: natives check on macOS; a live log view inside the launcher.
-- Updater plugin with its key, NSIS installer signing (#144, keys from Marc).
+- Updater plugin with its key, NSIS installer signing (#144, keys from Marc). The installer itself is built (§12).
 - Detect a second copy of a mod the player installed by hand (read `fabric.mod.json` ids).
 
 ## 11. Better than Lunar and Feather, not equal
@@ -206,7 +209,7 @@ clients where players actually complain ([research/commercial-clients.md](resear
 | Ads, store banners, upsells in menus | One screen: where to play, what is installed, one button. No store on the play screen (client.md §7) | Built |
 | Patched or re-hosted mods (Lunar's Sodium) | Performance mods unmodified from their own host, each one a switch, hashes in a signed list | Built |
 | Closed, account-handling code players must trust | Launcher open source; tokens never leave the PC and never reach a log | Built (keychain next) |
-| Clutter, "endless menus" | Minimal wording, short labels, blue theme shared with the in-game HUD, works from small to large windows | Built |
+| Clutter, "endless menus" | Minimal wording, short labels, the in-game blocky look, works from small to large windows | Built |
 | Mods break after updates | Matching sets only (mod, modules, performance set tested together); failed update keeps the old set; never update while the game runs | Built |
 | Generic for every server | SkyBlock-only: tuned memory default, SkyBlock performance set, the mod's own SkyBlock features | Built |
 | "The game crashed" and nothing else | One line naming the cause and the mod to blame, the log one click away | Built (#145) |
@@ -214,3 +217,26 @@ clients where players actually complain ([research/commercial-clients.md](resear
 Still to beat them: a start-to-menu time measured on Marc's PC, and per-instance screenshots in
 the launcher.
 
+## 12. Look and install (2026-12-19)
+
+Marc asked for the launcher to take the mod's blocky Overhaul look, his chosen island logo (option 1,
+"Tree"), the player's head next to their name, a real installer with shortcuts, and a better page
+after sign-in.
+
+- **Screens:** [launcher.png](design/launcher/launcher.png), [sign-in-page.png](design/launcher/sign-in-page.png) (mock data).
+- **Look:** the round 8 kit (`docs/design/overhaul/mocks/r8-kit.css`): 1 rem is one game pixel and
+  the page picks a whole-pixel GUI scale for the window; square corners, 1 gp outline and bevel,
+  seeded pixel-stone texture, a blurred pixel island behind everything. One play column (the
+  floating island, where to play, one big button, a ten-block progress bar as the mod counts XP) and
+  one Mods panel grouped by kind with blocky switches. An empty manifest says "Nothing published yet".
+- **Player head:** sign-in keeps the profile's active skin URL (`Account.skin_url`, only
+  `textures.minecraft.net`, upgraded to https). `player_skin` fetches it once and caches it by
+  texture id in `<app data>/skins/`; the page draws the 8 x 8 face plus the hat layer. Offline
+  accounts and failures show our own pixel face.
+- **Sign-in page:** `app/src/callback.html`, served by `loopback.rs`: logo, word mark, result, next
+  step. It never echoes anything from the request. Other paths get a 404.
+- **Icons:** `app/icons/` are rendered from the mark (`mark-16.svg` for 16 and 24 px); `icon.ico`
+  holds 16 to 256 px. Window, taskbar, Start menu, desktop shortcut and installer use them.
+- **Installer:** Tauri's NSIS bundle, per-user install (no admin prompt), WebView2 bootstrapper if
+  missing, Start menu entry, desktop shortcut on the finish page. Built by the Windows CI job with
+  `npx @tauri-apps/cli@2 build`. Unsigned until #144.

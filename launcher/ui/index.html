@@ -4,66 +4,68 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Skyblock Ultimate</title>
+  <link rel="icon" href="img/logo.svg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <canvas class="world" id="world" aria-hidden="true"></canvas>
+  <div class="dim" aria-hidden="true"></div>
+  <div class="lit" aria-hidden="true"></div>
+
   <header>
     <div class="brand">
-      <span class="logo" aria-hidden="true"></span>
-      <h1>Skyblock Ultimate</h1>
-      <span class="badge" id="dev" hidden>Dev</span>
+      <img class="mark" src="img/logo.svg" alt="">
+      <div class="word"><span class="w1">SKYBLOCK</span><span class="w2">ULTIMATE</span></div>
+      <span class="tag" id="dev" hidden>Dev</span>
     </div>
-    <button id="account" class="chip"><span class="dot" aria-hidden="true"></span><span id="account-name">Sign in</span></button>
+    <button id="account" class="bt account" type="button">
+      <span class="head" aria-hidden="true"><canvas id="face" width="8" height="8"></canvas></span>
+      <span class="who"><b id="account-name">Sign in</b><span class="sub" id="account-sub">Microsoft</span></span>
+    </button>
   </header>
 
   <main>
-    <section class="card wide" aria-labelledby="where-h">
-      <div class="card-head">
-        <h2 id="where-h">Play in</h2>
-        <span class="muted" id="mode-hint"></span>
-      </div>
-      <div class="targets" role="radiogroup" aria-labelledby="where-h">
-        <button class="target" role="radio" data-target="official" aria-checked="false">
-          <strong>Minecraft Launcher</strong>
-          <span class="path" data-path="official"></span>
+    <section class="hero" aria-label="Play">
+      <img class="island" src="img/logo.svg" alt="">
+      <p class="game" id="game">Minecraft 26.4 · Fabric</p>
+
+      <div class="targets" role="radiogroup" aria-label="Play in">
+        <button class="bt target" role="radio" data-target="own" aria-checked="false" disabled>
+          <b>Skyblock Ultimate</b><span class="path" id="own-path">Soon</span>
         </button>
-        <button class="target" role="radio" data-target="prism" aria-checked="false">
-          <strong>Prism</strong>
-          <span class="path" data-path="prism"></span>
+        <button class="bt target" role="radio" data-target="official" aria-checked="false">
+          <b>Minecraft Launcher</b><span class="path" data-path="official"></span>
         </button>
-        <button class="target" role="radio" data-target="own" aria-checked="false" disabled>
-          <strong>Skyblock Ultimate</strong>
-          <span class="path" id="own-path">Soon</span>
+        <button class="bt target" role="radio" data-target="prism" aria-checked="false">
+          <b>Prism</b><span class="path" data-path="prism"></span>
         </button>
       </div>
+
+      <div class="go">
+        <button id="install" class="bt hero-bt" type="button"><span id="install-label">Install</span></button>
+        <button id="log" class="bt square" type="button" title="Game log" aria-label="Game log" hidden>
+          <i class="ic ic-log" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="blocks" id="progress" aria-hidden="true" hidden></div>
+      <p id="result" role="status" aria-live="polite"></p>
     </section>
 
-    <section class="card" aria-labelledby="content-h">
-      <div class="card-head">
+    <section class="sf panel" aria-labelledby="content-h">
+      <div class="panel-head">
         <h2 id="content-h">Mods</h2>
         <span class="muted" id="content-hint"></span>
       </div>
       <ul class="files" id="files"></ul>
     </section>
-
-    <section class="card action" aria-label="Install">
-      <div class="status">
-        <p id="result" role="status" aria-live="polite">Ready</p>
-        <div class="bar" id="progress" hidden><div class="fill" id="fill"></div></div>
-      </div>
-      <div class="row">
-        <button id="log" class="ghost" hidden>Log</button>
-        <button id="install" class="primary">Install</button>
-      </div>
-    </section>
   </main>
 
-  <dialog id="offline-dialog">
+  <dialog id="offline-dialog" class="sf">
     <form method="dialog">
       <h2>Offline account</h2>
       <p class="muted">Dev builds only. Can't join Hypixel.</p>
-      <input id="offline-name" aria-label="Name" placeholder="Name" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+" required>
-      <menu><button value="cancel" class="ghost">Cancel</button><button value="ok" class="primary small">Use</button></menu>
+      <input id="offline-name" class="well" aria-label="Name" placeholder="Name" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+" required>
+      <menu><button value="cancel" class="bt">Cancel</button><button value="ok" class="bt on">Use</button></menu>
     </form>
   </dialog>
 
