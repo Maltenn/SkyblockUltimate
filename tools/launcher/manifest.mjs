@@ -35,7 +35,9 @@ export async function resolve(fetchFn, slug, minecraft) {
   if (!file?.hashes?.sha512 || !file.url.startsWith('https://')) throw new Error(`${slug}: no usable file`);
   const project = await getJson(fetchFn, `${API}/project/${slug}`);
   return {
-    id: slug,
+    id: project.slug || slug,
+    projectId: project.id,
+    needs: (pick.dependencies || []).filter((d) => d.dependency_type === 'required'),
     version: pick.version_number,
     file: safeFileName(file.filename),
     url: file.url,
@@ -69,11 +71,29 @@ export async function build({ set, channel, modJar, modUrl, modVersion, serial, 
       return;
     }
     if (r.prerelease) warnings.push(`${slug}: only a beta (${r.version}) for ${set.minecraft}`);
-    delete r.prerelease;
-    files.push({ ...r, kind, ...extra });
+    const { prerelease, projectId, needs, ...entry } = r;
+    files.push({ ...entry, kind, ...extra });
+    included.add(projectId);
+    included.add(entry.id);
+    wanted.push(...needs.map((d) => ({ ...d, by: entry.id })));
   };
+  // Libraries a chosen mod requires on Modrinth (cloth-config for More Culling, ...): always
+  // installed, since a missing one stops the game at start.
+  const included = new Set();
+  const wanted = [];
   for (const slug of set.dependencies) await add(slug, 'dependency', {});
   for (const p of set.performance) await add(p.slug, 'performance', { optional: true, defaultOn: p.default !== false });
+  while (wanted.length) {
+    const d = wanted.shift();
+    const project = d.project_id || (d.version_id && (await getJson(fetchFn, `${API}/version/${d.version_id}`)).project_id);
+    if (!project || included.has(project)) continue;
+    included.add(project);
+    const r = await resolve(fetchFn, project, set.minecraft);
+    if (!r) throw new Error(`${d.by} needs ${project}, which has no build for Minecraft ${set.minecraft}`);
+    if (included.has(r.id)) continue;
+    warnings.push(`${r.id}: added, required by ${d.by}`);
+    await add(project, 'dependency', {});
+  }
   const manifest = {
     schema: 1,
     channel,
