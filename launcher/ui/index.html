@@ -23,45 +23,27 @@
 
   <main>
     <h1 class="title" aria-label="Skyblock Ultimate">
-      <span class="mark" aria-hidden="true">
-        <span class="halo"></span>
-        <img class="island" src="img/logo.svg" alt="">
-        <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="spark s4"></i>
-      </span>
       <span class="word" aria-hidden="true">
         <span class="w1" data-text="SKYBLOCK">SKYBLOCK</span>
         <span class="w2"><i class="rule"></i>ULTIMATE<i class="rule"></i></span>
       </span>
     </h1>
-    <div class="stage">
-      <section class="menu" aria-label="Play">
-        <button id="play" class="bt hero" type="button"><i class="ic" data-icon="play"></i><span id="play-label">Play</span><span class="key" id="play-key" hidden></span></button>
-        <div class="pair">
-          <button id="mods" class="bt" type="button"><i class="ic" data-icon="cube"></i><span class="grow">Mods</span><span class="muted" id="mods-count"></span></button>
-          <button id="settings" class="bt" type="button"><i class="ic" data-icon="options"></i><span class="grow">Settings</span></button>
-        </div>
-        <div class="blocks" id="progress" aria-hidden="true" hidden></div>
-        <p id="result" role="status" aria-live="polite"></p>
-      </section>
-
-      <section class="sf card" aria-label="Account">
-        <div class="who">
-          <span class="head" aria-hidden="true"><canvas id="face" width="8" height="8"></canvas></span>
-          <div class="names"><b id="account-name">Not signed in</b><span id="account-sub">Microsoft account</span></div>
-        </div>
-        <div id="signed-in" hidden>
-          <div class="rule-h"></div>
-          <div class="row"><i class="ic" data-icon="clock"></i><span class="grow muted">Today</span><b id="today">0m</b></div>
-          <div class="row"><i class="ic" data-icon="clock"></i><span class="grow muted">In all</span><b id="total">0m</b></div>
-          <div class="rule-h"></div>
-          <button id="sign-out" class="link" type="button"><i class="ic" data-icon="exit"></i>Sign out</button>
-        </div>
-        <div id="signed-out" hidden>
-          <p class="muted hint">Sign in with the Microsoft account that owns Minecraft.</p>
-          <button id="sign-in" class="bt on wide" type="button"><span class="grow">Sign in</span><i class="ic" data-icon="right"></i></button>
-        </div>
-      </section>
-    </div>
+    <!-- One panel: the player on top, then Play, Mods and Settings (Marc picked layout D, 2026-12-19). -->
+    <section class="sf hub" aria-label="Play">
+      <div class="who">
+        <span class="head" aria-hidden="true"><canvas id="face" width="8" height="8"></canvas></span>
+        <div class="names"><b id="account-name">Not signed in</b><span id="account-sub">Microsoft account</span></div>
+        <span class="time" id="time" hidden><b id="today">0m</b> today</span>
+        <button id="sign-out" class="bt square small out" type="button" aria-label="Sign out" title="Sign out" hidden><i class="ic" data-icon="exit"></i></button>
+      </div>
+      <button id="play" class="bt hero" type="button"><i class="ic" data-icon="play"></i><span id="play-label">Play</span><span class="key" id="play-key" hidden></span></button>
+      <div class="pair">
+        <button id="mods" class="bt" type="button"><i class="ic" data-icon="cube"></i><span class="grow">Mods</span><span class="muted" id="mods-count"></span></button>
+        <button id="settings" class="bt" type="button"><i class="ic" data-icon="options"></i><span class="grow">Settings</span></button>
+      </div>
+      <div class="blocks" id="progress" aria-hidden="true" hidden></div>
+      <p id="result" role="status" aria-live="polite" hidden></p>
+    </section>
   </main>
 
   <dialog id="settings-dialog" class="sf sheet wide-sheet" aria-labelledby="settings-h">
