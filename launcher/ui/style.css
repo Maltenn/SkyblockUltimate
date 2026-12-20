@@ -75,8 +75,8 @@ b { font-weight: 600; color: var(--ink); }
 
 /* The centre: the title, then one panel (Marc's pick, layout D). */
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 12rem; overflow: auto; }
-/* The word mark sits on the window's centre line, over the menu; the island hangs to its left. */
-main > .title { flex: 1; min-height: 110rem; padding-top: 16rem; translate: -49rem 0; }
+/* The island and the word mark together, centred on the window like the panel below. */
+main > .title { flex: 1; min-height: 110rem; padding-top: 16rem; }
 /* One panel in the middle of the window: the player on top, then Play, Mods and Settings. */
 .hub { align-self: center; width: 196rem; margin-bottom: 14rem; padding: 10rem; display: flex; flex-direction: column; gap: 6rem; }
 .hub .who { margin-bottom: 3rem; }
@@ -192,3 +192,7 @@ menu { display: flex; justify-content: flex-end; gap: 6rem; padding: 0; margin-t
 menu .bt { min-height: 18rem; }
 
 @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }
+
+/* The panel's buttons centre their icon and label (Marc: "center everything"). */
+.hub .bt { justify-content: center; }
+.hub .bt .grow, .hub .bt.hero > span:first-of-type { flex: none; }

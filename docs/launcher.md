@@ -238,7 +238,7 @@ after sign-in.
     a lighter blur. It pauses while the game runs and can be turned off (Settings, "Moving
     background"; reduced-motion also stops it).
   - **Title:** big island (no bounce; a slow glow and a few twinkles instead) and a blocky, extruded
-    word mark with a light sweep. The word mark sits on the window's centre line.
+    word mark with a light sweep. The island and word mark are centred as one group over the panel.
   - **Menu (Marc picked layout D of four, 2026-12-19):** one panel, centred and low: the player on
     top (head, name, today's play time with the total on hover, a small sign-out button), then
     Play, then Mods (how many are on) and Settings side by side. Signed out, the top row says "Not
