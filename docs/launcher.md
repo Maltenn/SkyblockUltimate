@@ -237,8 +237,8 @@ after sign-in.
     parallax planes to `ui/img/world/*.png` (our own art), panning end to end every 2.5 minutes with
     a lighter blur. It pauses while the game runs and can be turned off (Settings, "Moving
     background"; reduced-motion also stops it).
-  - **Title:** a blocky, extruded word mark with a light sweep, centred over the panel. The island
-    logo sits small in the top bar with the name (Marc, 2026-12-19: words centred, logo to the top left).
+  - **Title:** a blocky, extruded word mark with a light sweep, centred over the panel. No logo on
+    the page (Marc, 2026-12-19); the island stays the app icon in the taskbar and shortcuts.
   - **Menu (Marc picked layout D of four, 2026-12-19):** one panel, centred and low: the player on
     top (head, name, today's play time with the total on hover, a small sign-out button), then
     Play, then Mods (how many are on) and Settings side by side. Signed out, the top row says "Not
