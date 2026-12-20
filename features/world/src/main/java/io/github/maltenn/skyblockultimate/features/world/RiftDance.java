@@ -110,7 +110,7 @@ public final class RiftDance implements Feature {
         attempts = context.own(values.publish(ATTEMPTS));
         best = context.own(values.publish(BEST));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("world.rift_dance").name("Dance Room")
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.rift_dance").takesTurns("world.mirror_routes", 10).name("Dance Room")
                 .placement(Placement.screen(Anchor.TOP_CENTER, 0, 40)).show(Show.ALWAYS)
                 .content(reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, new Card("4/32", "Sneak + Jump", .6f, List.of("Stand", "Punch"),

@@ -577,7 +577,7 @@ public final class EditorChrome {
         boolean one = selected.size() == 1;
         Id first = selected.getFirst();
         boolean allLocked = selected.stream().allMatch(id -> editor.entry(id).locked());
-        boolean allHidden = selected.stream().allMatch(id -> editor.entry(id).hidden());
+        boolean allHidden = selected.stream().allMatch(editor::off);
         String name = fit(one ? editor.catalog().name(first)
                 : t("cards_selected").replace("%s", Integer.toString(selected.size())), NAME_WIDTH, TextStyle.MEDIUM);
         float nameW = Math.round(measurer.width(name, TextStyle.MEDIUM)) + 2 * PAD;
@@ -755,15 +755,23 @@ public final class EditorChrome {
     private List<Group> groups(HudEditor editor) {
         Map<String, List<Id>> areas = new LinkedHashMap<>();
         for (Id id : editor.widgets()) {
-            String area = Activities.of(id);
-            areas.computeIfAbsent(area, key -> new ArrayList<>()).add(id);
+            Id place = editor.catalog().place(id);
+            if (place.equals(id)) {
+                // Cards that take turns stand together, the one the place is named after first.
+                List<Id> rows = areas.computeIfAbsent(Activities.of(id), key -> new ArrayList<>());
+                List<Id> turns = editor.catalog().turns(id);
+                if (turns.contains(id)) {
+                    rows.add(id);
+                }
+                turns.stream().filter(card -> !card.equals(id)).forEach(rows::add);
+            }
         }
         List<Group> groups = new ArrayList<>();
         areas.forEach((area, ids) -> {
             boolean live = ids.stream().anyMatch(editor.catalog()::live);
             Boolean folded = collapsed.get(area);
             if (folded == null) {
-                folded = !live && ids.stream().noneMatch(editor.selection()::contains);
+                folded = !live && ids.stream().noneMatch(editor::picked);
                 if (widgetList) {
                     collapsed.put(area, folded);
                 }
@@ -961,12 +969,12 @@ public final class EditorChrome {
                     TextShadow.NONE);
             return;
         }
-        boolean locked = editor.entry(card).locked();
+        boolean locked = editor.entry(editor.catalog().place(card)).locked();
         y = cardSwitch(out, theme, y, "card.visible", Action.HIDE, !editor.entry(card).hidden(), on, clickable, px, py);
         y = cardSwitch(out, theme, y, "card.active", Action.LOCK, editor.show(card) != Show.ALWAYS, on, clickable, px, py);
         out.text(t("card.size"), list.x() + PAD, textY(y, CARD_ROW, TextStyle.BODY), TextStyle.BODY,
                 theme.color(locked ? ThemeTokens.TEXT_DISABLED : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-        if (clickable && editor.selection().equals(Set.of(card))) {
+        if (clickable && editor.selection().equals(Set.of(editor.catalog().place(card)))) {
             float cy = y + (CARD_ROW - CONTROL) / 2;
             float x = list.right() - PAD - 2 * CONTROL - scaleWidth();
             x = control(out, theme, new Button(Action.SCALE_DOWN, new Rect(x, cy, CONTROL, CONTROL), t("scale_down"),
@@ -1038,7 +1046,7 @@ public final class EditorChrome {
 
     private void widgetRow(DrawList out, Theme theme, Rect row, HudEditor editor, Id id, boolean hover,
                            boolean clickable) {
-        boolean selected = editor.selection().contains(id);
+        boolean selected = editor.picked(id);
         boolean shown = !editor.entry(id).hidden();
         rowFill(out, theme, row, hover, selected);
         // A green dot: the card is on the HUD right now. "Pinned" only on the cards that always show:
@@ -1055,7 +1063,14 @@ public final class EditorChrome {
             right -= 4;
         }
         String name = editor.catalog().name(id);
-        float lx = row.x() + PAD + INDENT;
+        // A card that takes turns hangs under the one whose place it shares.
+        boolean turn = !editor.catalog().place(id).equals(id);
+        float lx = row.x() + PAD + INDENT + (turn ? INDENT : 0);
+        if (turn) {
+            int line = theme.color(ThemeTokens.STRIP_DIVIDER);
+            out.fillRect(lx - INDENT + 2, row.y(), 1, ROW / 2, 0, line);
+            out.fillRect(lx - INDENT + 2, row.y() + (int) (ROW / 2), 5, 1, 0, line);
+        }
         out.text(fit(name, right - lx, TextStyle.BODY), lx, textY(row.y(), ROW, TextStyle.BODY), TextStyle.BODY,
                 theme.color(!shown ? ThemeTokens.TEXT_MUTED : hover || selected ? ThemeTokens.TEXT
                         : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);

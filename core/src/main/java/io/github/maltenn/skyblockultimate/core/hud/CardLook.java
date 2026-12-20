@@ -55,13 +55,51 @@ public enum CardLook {
         if (icon == null) {
             return new Element.Box(rows, BoxStyle.HUD_PANEL);
         }
+        // Round 12 (Marc): never the same picture twice. A card whose only picture leads its first row
+        // gives it to the block (the skill's own icon); one with more of them needs no block.
+        List<String> shown = new ArrayList<>();
+        rows.children().forEach(row -> pictures(row, shown));
+        String first = lead(rows.children().getFirst());
+        String item = icon.item();
+        if (shown.size() == 1 && first != null) {
+            item = first;
+            rows = withoutLead(rows);
+        } else if (first != null || shown.contains(item)) {
+            return new Element.Box(rows, BoxStyle.HUD_PANEL);
+        }
         float size = rows.children().size() > 1 ? ICON_SIZE : SMALL_ICON;
         int tint = 0xFF000000 | icon.rgb();
-        var tile = new Element.Box(new Element.ItemIcon(icon.item(), size),
+        var tile = new Element.Box(new Element.ItemIcon(item, size),
                 new BoxStyle(ColorRef.argb(Colors.mix(0xFF0B0C20, tint, 0.24f)),
                         ColorRef.argb(Colors.mix(0xFF0B0C20, tint, 0.5f)), 1, 0, Insets.all(TILE_PAD - 1), 0, 0, 0));
         return new Element.Box(new Element.Flow(true, List.of(tile, new Element.Flex(rows, 1)), 5, Align.CENTER),
                 BoxStyle.HUD_PANEL.withPadding(new Insets(2, 2, 5, 2)));
+    }
+
+    /** The item a row starts with, or null. */
+    private static String lead(Element row) {
+        return row instanceof Element.Flow flow && flow.horizontal() && !flow.children().isEmpty()
+                && flow.children().getFirst() instanceof Element.ItemIcon icon ? icon.itemId() : null;
+    }
+
+    private static void pictures(Element e, List<String> out) {
+        switch (e) {
+            case Element.ItemIcon icon -> out.add(icon.itemId());
+            case Element.Flow flow -> flow.children().forEach(child -> pictures(child, out));
+            case Element.Stack stack -> stack.children().forEach(child -> pictures(child, out));
+            case Element.Box box -> pictures(box.child(), out);
+            case Element.Flex flex -> pictures(flex.child(), out);
+            default -> { }
+        }
+    }
+
+    private static Element.Flow withoutLead(Element.Flow rows) {
+        var first = (Element.Flow) rows.children().getFirst();
+        int from = first.children().size() > 1 && first.children().get(1) instanceof Element.Spacer ? 2 : 1;
+        var out = new ArrayList<>(rows.children());
+        out.set(0, new Element.Flow(true, first.children().subList(from, first.children().size()), first.gap(),
+                first.cross()));
+        return new Element.Flow(false, out, rows.gap(), rows.cross());
     }
 
     private static Element.Box number(Element.Box card, Element.Flow rows) {

@@ -227,7 +227,7 @@ public final class RiftVermin implements Feature {
             widget.close();
             widget = null;
         } else if (settings.get(HUD) && widget == null) {
-            widget = context.service(Hud.class).add(HudWidget.builder("world.rift_vermin").name("Vermin")
+            widget = context.service(Hud.class).add(HudWidget.builder("world.rift_vermin").takesTurns("world.rift_effigies", 35).name("Vermin")
                     .show(Show.WHEN_ACTIVE).activity(VIEW).happening(r -> r.get(VIEW).isPresent())
                     .preview(VIEW, new View(List.of(new Count(27, 4), new Count(8, 1), new Count(19, 2)), 12, 100, 46,
                             "7 in 10 min · 42/h", false))

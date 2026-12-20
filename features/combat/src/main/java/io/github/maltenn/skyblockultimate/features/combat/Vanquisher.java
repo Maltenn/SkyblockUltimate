@@ -443,7 +443,7 @@ public final class Vanquisher implements Feature {
     private void hud(FeatureContext context) {
         var preview = new Display(List.of(new Row("Yours", "3.2M HP · 14 m", Tone.DANGER),
                 new Row("Since last one", "~412 kills", Tone.NEUTRAL)));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud." + ID)
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("combat.area_bosses", 40).name("hud." + ID)
                 .placement(new Placement(new Placement.Target.Widget(Id.of("combat.crimson_minibosses")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(Vanquisher::content).activity(DISPLAY).preview(DISPLAY, preview).build()));

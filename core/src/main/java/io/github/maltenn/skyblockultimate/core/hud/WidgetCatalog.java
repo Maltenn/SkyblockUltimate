@@ -68,6 +68,16 @@ public interface WidgetCatalog {
         return true;
     }
 
+    /** The card whose place a widget shares ({@link io.github.maltenn.skyblockultimate.api.hud.HudWidget#place()}), or itself. */
+    default Id place(Id widget) {
+        return widget;
+    }
+
+    /** The widgets that take turns at this place, the first to show first; only itself for most cards. */
+    default List<Id> turns(Id place) {
+        return List.of(place);
+    }
+
     /** What right-clicking the widget opens. */
     Id settingsLink(Id widget);
 }

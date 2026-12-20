@@ -106,7 +106,7 @@ public final class TeleportMaze implements Feature {
         exact = context.own(values.publish(EXACT));
         distance = context.own(values.publish(DISTANCE));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.teleport_maze").name("Teleport Maze")
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.teleport_maze").takesTurns("dungeons.score", 50).name("Teleport Maze")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(TeleportMaze::content)
                 .preview(CARD, new Card(9, "Pad found, 14 m north-east", "by facing", Tone.SUCCESS)).build()));

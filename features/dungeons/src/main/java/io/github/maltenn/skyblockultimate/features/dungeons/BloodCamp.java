@@ -125,7 +125,7 @@ public final class BloodCamp implements Feature {
         left = context.own(values.publish(LEFT));
         doneIn = context.own(values.publish(DONE_IN));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.blood").name("Blood")
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.blood").takesTurns("dungeons.score", 40).name("Blood")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 180)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent() && visible(clock.millis()))
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))

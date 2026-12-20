@@ -292,6 +292,17 @@ Newest first. One entry per decision: date, what was decided, why.
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
 
+## 2026-12-19: round 12 of the visual overhaul (#160)
+
+From Marc's answers to round 11 ([feedback-round12.md](design/overhaul/feedback-round12.md)):
+
+- **One card for things that never show together:** the dungeon card changes to Livid, a device, the
+  puzzle or the score; each part keeps its own switch. Also Kuudra, area bosses and some Rift cards.
+- **Icons:** a card never shows the same picture twice; a skill uses its item from Your Skills.
+- **Sounds:** found, never made by us, and CC0 only, because the repository is public.
+- **Scoreboard:** Cleaned Hypixel stays; people choose between a few designs, with one per look.
+- **The first launch setup waits** until everything else is final.
+
 ## 2026-12-19: round 11 of the visual overhaul (#160)
 
 Marc's picks from round 10 ([feedback-round11.md](design/overhaul/feedback-round11.md)):

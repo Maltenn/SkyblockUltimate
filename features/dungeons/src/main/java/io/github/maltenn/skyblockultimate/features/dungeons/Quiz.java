@@ -100,7 +100,7 @@ public final class Quiz implements Feature {
         question = context.own(values.publish(QUESTION));
         number = context.own(values.publish(ROUND));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.quiz").name("Quiz")
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.quiz").takesTurns("dungeons.score", 50).name("Quiz")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 170)).show(Show.ALWAYS)
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, new Card(2, "glass_vendor", "ⓑ Wool Weaver", Tone.ACCENT)).build()));

@@ -102,6 +102,67 @@ class HudRuntimeTest {
                 .filter(c -> c.split(" ")[2].startsWith("40x")).count());
         assertEquals(3, hud.panels());
     }
+    private static HudWidget turn(String id, int turn, ValueKey<Long> when, Placement placement) {
+        var b = HudWidget.builder(id).placement(placement)
+                .content(v -> v.get(when).<Element>map(p -> Element.text(id + p)).orElse(Element.EMPTY));
+        return (turn > 0 ? b.takesTurns("test.run", turn) : b).build();
+    }
+
+    /** Round 12: one dungeon card that changes; each part keeps its own switch. */
+    @Test
+    void cardsThatTakeTurnsShareOnePlace() {
+        Id run = Id.of("test.run");
+        Id boss = Id.of("test.boss");
+        hud.add(turn("test.run", 0, PURSE, Placement.screen(Anchor.TOP_LEFT, 8, 8)));
+        hud.add(turn("test.boss", 9, BITS, Placement.screen(Anchor.BOTTOM_RIGHT, -8, -8)));
+        assertEquals(List.of(boss, run), hud.turns(run));
+        assertEquals(run, hud.place(boss));
+        ValuePublisher<Long> purse = values.publish(PURSE);
+        ValuePublisher<Long> bits = values.publish(BITS);
+        purse.set(1L);
+        assertTrue(frame(null).toString().contains("test.run1"));
+        var place = hud.cardAt(10, 10);
+        assertEquals(java.util.Optional.of(run), place);
+        bits.set(2L);
+        frame(null);
+        assertEquals(java.util.Optional.of(boss), hud.cardAt(10, 10), "the boss has its turn, at the run's place");
+        // Switched off, it never takes a turn.
+        layout.put(null, boss, new WidgetLayout(Placement.screen(Anchor.TOP_LEFT, 0, 0), true, false,
+                WidgetStyle.NONE, null));
+        frame(null);
+        assertEquals(java.util.Optional.of(run), hud.cardAt(10, 10));
+    }
+
+    /** Round 12: never the same picture twice on a card. */
+    @Test
+    void theIconBlockTakesTheOnlyPictureOfACardAndStaysAwayFromMore() {
+        var wheat = io.github.maltenn.skyblockultimate.api.ui.Ui.itemRow("minecraft:wheat", "Wheat/h", "1");
+        var coins = io.github.maltenn.skyblockultimate.api.ui.Ui.itemRow("minecraft:gold_nugget", "Profit/h", "2");
+        var plain = io.github.maltenn.skyblockultimate.api.ui.Ui.row("Pests", "3");
+        Id garden = Id.of("garden.hud");
+        assertEquals(List.of("minecraft:wheat"), pictures(CardLook.ICON.apply(panel(wheat, plain), garden)));
+        assertEquals(List.of("minecraft:wheat", "minecraft:gold_nugget"),
+                pictures(CardLook.ICON.apply(panel(wheat, coins), garden)), "no block");
+        assertEquals(2, pictures(CardLook.ICON.apply(panel(plain, coins), garden)).size(), "a block and the coin");
+        assertEquals(1, pictures(CardLook.ICON.apply(panel(plain), garden)).size());
+    }
+
+    private static Element.Box panel(Element... rows) {
+        return new Element.Box(new Element.Flow(false, List.of(rows), 1,
+                io.github.maltenn.skyblockultimate.api.ui.Align.STRETCH),
+                io.github.maltenn.skyblockultimate.api.ui.BoxStyle.HUD_PANEL);
+    }
+
+    private static List<String> pictures(Element e) {
+        return switch (e) {
+            case Element.ItemIcon i -> List.of(i.itemId());
+            case Element.Box b -> pictures(b.child());
+            case Element.Flex f -> pictures(f.child());
+            case Element.Flow f -> f.children().stream().flatMap(c -> pictures(c).stream()).toList();
+            default -> List.of();
+        };
+    }
+
     @Test
     void aHoveredCardExpandsReadsHoveredAndRunsItsClick() {
         int[] clicks = {0};

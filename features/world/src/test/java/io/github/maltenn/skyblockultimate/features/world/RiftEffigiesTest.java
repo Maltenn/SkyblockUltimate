@@ -178,7 +178,8 @@ class RiftEffigiesTest {
         advance(5);
         assertTrue(lines.isEmpty());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
-        assertFalse(game.hud().widgets().contains(Id.of("world.rift_effigies")));
+        Id card = Id.of("world.rift_effigies"); // its place stays while another card takes turns there
+        assertFalse(game.hud().widgets().contains(card) && game.hud().turns(card).contains(card));
         for (var key : List.of(KNOWN, BROKEN, STANDING, LINE, NEXT_INDEX, NEXT_SECONDS))
             assertTrue(values.get(key).isEmpty());
     }

@@ -60,6 +60,8 @@ public final class HudEditor {
     private final EditHistory history = new EditHistory();
     private final Consumer<Id> openSettings;
     private final LinkedHashSet<Id> selection = new LinkedHashSet<>();
+    /** The card last picked in the list at each place where cards take turns. */
+    private final Map<Id, Id> faces = new HashMap<>();
 
     private Id scope;
     /** The activity whose cards are on the canvas, or null for the cards on the HUD now. */
@@ -253,7 +255,7 @@ public final class HudEditor {
         if (resolvedRevision != layout.revision() || screenChanged || !off.equals(offCanvas)) {
             Map<Id, Size> sizes = new LinkedHashMap<>();
             for (Id id : ids) {
-                sizes.put(id, catalog.previewSize(id));
+                sizes.put(id, catalog.previewSize(catalog.place(id).equals(id) ? face(id) : id));
             }
             stretchStacks(ids, off, sizes);
             raw = PlacementResolver.resolve(id -> entry(id).placement(), sizes, off, screen(), vanillaLayout());
@@ -323,6 +325,46 @@ public final class HudEditor {
         resolvedRevision = -1;
     }
 
+    /** The cards that take turns at this card's place (itself alone for most). */
+    public List<Id> turns(Id widget) {
+        return catalog.turns(catalog.place(widget));
+    }
+
+    /**
+     * Which card the canvas draws at a place (round 12): the one picked in the list, else the one on
+     * the HUD now, else the first that is switched on.
+     */
+    public Id face(Id place) {
+        List<Id> cards = catalog.turns(place);
+        Id picked = faces.get(place);
+        if (picked != null && cards.contains(picked)) {
+            return picked;
+        }
+        return cards.stream().filter(id -> !entry(id).hidden() && catalog.live(id)).findFirst()
+                .or(() -> cards.contains(place) && !entry(place).hidden() ? java.util.Optional.of(place) : java.util.Optional.empty())
+                .or(() -> cards.stream().filter(id -> !entry(id).hidden()).findFirst())
+                .orElse(cards.getLast());
+    }
+
+    /** Whether a list row is the picked card: it is selected and the canvas shows it. */
+    public boolean picked(Id widget) {
+        Id place = catalog.place(widget);
+        return selection.contains(place) && face(place).equals(widget);
+    }
+
+    /** Whether nothing shows at a place: every card that takes turns there is switched off. */
+    public boolean off(Id place) {
+        return catalog.turns(place).stream().allMatch(id -> entry(id).hidden());
+    }
+
+    /** Shows or hides one card of the list, not the others at its place. */
+    public void toggleCard(Id widget) {
+        boolean hidden = entry(widget).hidden();
+        remember(List.of(widget));
+        layout.put(scope, widget, entry(widget).withHidden(!hidden));
+        commit(hidden ? "Show" : "Hide");
+    }
+
     /**
      * Whether a widget is drawn on the canvas (round 5: the canvas shows only real cards). A card
      * is when it is on the HUD now (shown and with something to show here), and any card while it
@@ -331,15 +373,18 @@ public final class HudEditor {
      * other activities are not.
      */
     public boolean onCanvas(Id widget) {
+        if (!catalog.place(widget).equals(widget)) {
+            return false; // drawn at the place it shares
+        }
         if (selection.contains(widget)) {
             return true;
         }
-        if (entry(widget).hidden()) {
+        if (off(widget)) {
             return false;
         }
         String of = Activities.of(widget);
-        return activity == null ? catalog.live(widget)
-                : of.equals(activity) || of.equals(Activities.ALWAYS) && catalog.live(widget);
+        boolean live = catalog.turns(widget).stream().anyMatch(id -> !entry(id).hidden() && catalog.live(id));
+        return activity == null ? live : of.equals(activity) || of.equals(Activities.ALWAYS) && live;
     }
 
     /** Shows one activity's cards on the canvas ({@link Activities#ALL}), or the cards on the HUD now for null. */
@@ -504,7 +549,7 @@ public final class HudEditor {
     /** The rectangle of a card that leaves its stack: its own width again, so it snaps as it is drawn. */
     private Rect alone(Id id, Rect inStack) {
         Placement p = entry(id).placement();
-        float width = catalog.previewSize(id).width() * p.scale();
+        float width = catalog.previewSize(face(id)).width() * p.scale();
         return new Rect(inStack.x() + p.self().fx() * (inStack.width() - width), inStack.y(), width, inStack.height());
     }
 
@@ -781,7 +826,14 @@ public final class HudEditor {
     /** Selects exactly these widgets. */
     public void select(Id... ids) {
         selection.clear();
-        selection.addAll(List.of(ids));
+        for (Id id : ids) {
+            Id place = catalog.place(id);
+            selection.add(place);
+            if (catalog.turns(place).size() > 1) {
+                faces.put(place, id);
+                resolvedRevision = -1;
+            }
+        }
     }
 
     public void nudge(float dx, float dy) {
@@ -909,9 +961,12 @@ public final class HudEditor {
         if (selection.isEmpty()) {
             return;
         }
-        boolean allHidden = selection.stream().allMatch(id -> entry(id).hidden());
-        remember(selection);
-        for (Id id : selection) {
+        boolean allHidden = selection.stream().allMatch(this::off);
+        // A place with cards that take turns is one card here: all of them go, or come back.
+        Set<Id> cards = new java.util.LinkedHashSet<>(selection);
+        selection.forEach(id -> cards.addAll(catalog.turns(id)));
+        remember(cards);
+        for (Id id : cards) {
             layout.put(scope, id, entry(id).withHidden(!allHidden));
         }
         commit(allHidden ? "Show" : "Hide");

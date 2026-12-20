@@ -303,7 +303,13 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             case DONE -> onClose();
             case SCALE_DOWN -> editor.scaleSelected(1 / (1 + HudEditor.SCALE_STEP));
             case SCALE_UP -> editor.scaleSelected(1 + HudEditor.SCALE_STEP);
-            case HIDE -> editor.toggleHidden();
+            case HIDE -> {
+                if (button.target() != null) {
+                    editor.toggleCard(button.target()); // one card's page: this card, not its whole place
+                } else {
+                    editor.toggleHidden();
+                }
+            }
             case SCALE -> chrome.editScale(button);
             case LOCK -> editor.toggleShow();
             case POSITION -> editor.toggleLocked();
@@ -315,7 +321,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             case SELECT_WIDGET -> editor.select(button.target());
             case WIDGET -> {
                 editor.select(button.target());
-                editor.toggleHidden();
+                editor.toggleCard(button.target());
             }
         }
     }
@@ -696,6 +702,16 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         @Override
         public boolean listed(Id widget) {
             return delegate.listed(widget);
+        }
+
+        @Override
+        public Id place(Id widget) {
+            return delegate.place(widget);
+        }
+
+        @Override
+        public List<Id> turns(Id place) {
+            return delegate.turns(place);
         }
 
         @Override

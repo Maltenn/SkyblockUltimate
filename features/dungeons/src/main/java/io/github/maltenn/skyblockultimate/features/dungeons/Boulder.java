@@ -85,7 +85,7 @@ public final class Boulder implements Feature {
         next = context.own(values.publish(NEXT));
         exact = context.own(values.publish(EXACT));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.boulder").name("Boulder")
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.boulder").takesTurns("dungeons.score", 50).name("Boulder")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(Boulder::content)
                 .preview(CARD, new Card(2, 5, "Press 3: left", "plan", Tone.ACCENT)).build()));

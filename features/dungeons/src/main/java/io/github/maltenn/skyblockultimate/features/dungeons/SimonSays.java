@@ -85,7 +85,7 @@ public final class SimonSays implements Feature {
         progress = context.own(values.publish(PROGRESS));
         left = context.own(values.publish(LEFT));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Simon Says")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.score", 80).name("Simon Says")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 270)).show(Show.ALWAYS)
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, new Card("Stage 3/5", "B3 · A1 · D4", "Press 2/3", Tone.ACCENT)).build()));

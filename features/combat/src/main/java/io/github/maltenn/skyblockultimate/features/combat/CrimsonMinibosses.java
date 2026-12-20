@@ -364,7 +364,7 @@ public final class CrimsonMinibosses implements Feature {
     private void hud(FeatureContext context) {
         var preview = new Display(List.of(new Row("Magma Boss", State.ALIVE, 0, 0, false),
                 new Row("Bladesoul", State.WAITING, 80, 80, true)), 15);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault()
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("combat.area_bosses", 20).hiddenByDefault()
                 .name("hud." + ID)
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, -8, -16, 1f))

@@ -246,6 +246,14 @@ the real mouse (`sbu-gametest-editor*.png`); `./gradlew :platform:runClientGameT
 the card sheets and the editor in all three looks (`sbu-cards-*.png`) and checks that no two cards
 overlap and the strip covers none.
 
+**Cards that take turns** (round 12, Marc: things that cannot be on screen together are one card that
+changes). `HudWidget.builder("dungeons.quiz").takesTurns("dungeons.score", 50)` shares the place of
+`dungeons.score`: the highest turn with something to say shows there, the card the place is named after
+last. Every part keeps its own switch and preview. The place, size and lock are kept under the named card's
+id, also while that card is switched off. In the editor the canvas has one card for the place and the
+list hangs the parts under it (`HudEditor.face`, `toggleCard`); hiding it on the canvas hides them all.
+Use it only for cards that are never needed at the same moment.
+
 **Live HUD versus editor.** Density first: the live HUD lays a card out with `new
 ElementLayout(measurer, widget.rows(), false)`, so it shows its first one or two lines and drops the
 rest without a hint (a `warning` line is kept ahead of a quiet one; a meter stays with its line).

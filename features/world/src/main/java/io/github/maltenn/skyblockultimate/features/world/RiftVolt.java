@@ -141,7 +141,7 @@ public final class RiftVolt implements Feature {
         watch.configure(settings.get(TEXTURES), radius, settings.get(CHARGE_SECONDS),
                 settings.get(LEARN), settings.get(GUESS));
         if (settings.get(HUD)) {
-            widget = context.service(Hud.class).add(HudWidget.builder("world.rift_volt").name("Volt")
+            widget = context.service(Hud.class).add(HudWidget.builder("world.rift_volt").takesTurns("world.rift_effigies", 40).name("Volt")
                     .show(Show.WHEN_ACTIVE).happening(r -> r.get(NEARBY).orElse(0L) > 0)
                     .content(this::card).preview(NEARBY, 1L).preview(STATE, "charging").preview(DISTANCE, 5.2)
                     .preview(IN_RANGE, 1L).preview(SECONDS, 3.4).preview(STRIKES, 2L).build());
