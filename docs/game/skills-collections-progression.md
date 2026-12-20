@@ -1,5 +1,7 @@
 # Skills, Collections and Overall Progression
 
+> **Out of date in places (organizer, 2026-12-20):** the Collections section is pre-0.28 (`x/83`, old mining tiers). 0.28 (2026-12-08) added the Copper Ingot collection and cut or reshuffled Iron, Gold, Lapis, Cobblestone, Coal and Sand tiers; every tier and key unlock from Hypixel's game data 0.28.0.13 is in [guides/collections.md](guides/collections.md), and SkyBlock Level maximums after 0.28 are in [guides/skyblock-level.md](guides/skyblock-level.md). The guides win where they differ.
+
 > Sources: community Fandom wiki (hypixel-skyblock.fandom.com), full-text snapshot 2026-12-14. Main pages: Skills, Skills/UI, Skill XP Calculation, Hunting, Hunting/Skill UI, Hunting/Leveling Rewards, Attributes, Carpentry, Taming, George, Collections, Collections/UI, Collections/List, Bestiary, Bestiary/UI, Museum, Museum/Milestones, Curator/UI, Fairy Souls, Fairy Souls/UI, Essence, Stats, Magical Power, Harp, Melody/UI, SkyBlock Levels, SkyBlock Levels/UI, SkyBlock Levels/Tasks, SkyBlock Guide, Settings, Profile, Profile/UI, Co-op, Ironman, Stranded, Bingo.
 >
 > Wiki caveats: several pages carry an "Outdated" banner (Museum, Fairy Souls, Stranded). Stat icons and many chat messages are not on the wiki; those items are tagged `[unverified]`. Chat/action-bar strings that are not quoted from a wiki page must be checked in game before a mod depends on them.

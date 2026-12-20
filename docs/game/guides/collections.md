@@ -216,8 +216,9 @@ the collections game data; the wiki tier tables were past the fetch cut.
   86 item collections (likely not yet updated for 0.28 and Galatea). A raw read of the data
   settles it.
 - **Total SkyBlock XP:** the tiers read add up to 792 (3,168 SkyBlock XP at 4 each), while the
-  area file's task table says 3,024 (756 tiers, pre-0.28). Check against the SkyBlock Leveling
-  menu in game; feeds [skyblock-level.md](skyblock-level.md).
+  area file's task table says 3,024 (756 tiers, pre-0.28) and the Minecraft Wiki task page 3,172
+  (0.27.2). [skyblock-level.md](skyblock-level.md) now uses 3,168 as the 0.28 maximum (organizer
+  2026-12-20); check against the SkyBlock Leveling menu in game.
 - **Lily Pad VIII vs IX:** the 0.28 notes put Condensed Lily Pad at VIII; the game data has it
   at IX. The notes also say both "Pond Island moved to Ink Sac II" and "unlocks at Pufferfish
   III"; the data has Ink Sac II.
@@ -225,5 +226,6 @@ the collections game data; the wiki tier tables were past the fetch cut.
 - **Minion tiers per collection:** "Minion Recipes" at tier I is the data's wording; whether
   higher minion tiers need more than tier I was not checked.
 - **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) says
-  `x/83` collections and lists pre-0.28 mining; for the organizer.
+  `x/83` collections and lists pre-0.28 mining; it now carries an out-of-date banner pointing
+  here (organizer 2026-12-20).
 - **Fandom and video:** not read this run.
