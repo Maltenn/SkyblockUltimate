@@ -45,7 +45,9 @@ b { font-weight: 600; color: var(--ink); }
 
 /* Our own title bar: one window, no Windows strip. Drag anywhere on it; buttons on the right. */
 .bar { position: relative; z-index: 2; flex: none; display: flex; align-items: center; height: 16rem; padding-left: 8rem; }
-.bar .tag { pointer-events: none; }
+.bar .tag, .bar-logo, .bar-name { pointer-events: none; }
+.bar-logo { height: 10rem; margin-right: 5rem; filter: drop-shadow(0 1rem 0 #05061a88); }
+.bar-name { margin-right: 5rem; font-size: 5.5rem; font-weight: 600; color: var(--muted); }
 .win { display: flex; margin-left: auto; height: 100%; }
 .win button { display: grid; place-items: center; width: 22rem; height: 100%; color: var(--soft); transition: background .12s var(--ease); }
 .win button:hover { background: #ffffff14; }
@@ -53,15 +55,8 @@ b { font-weight: 600; color: var(--ink); }
 .win .ic { width: 7rem; height: 7rem; opacity: .8; }
 .win button:hover .ic { opacity: 1; }
 
-/* The title: the island and a blocky, extruded word mark that catches a slow light. */
+/* The title: a blocky, extruded word mark that catches a slow light. */
 .title { position: relative; display: flex; align-items: center; justify-content: center; gap: 14rem; font-weight: inherit; }
-.mark { position: relative; display: grid; place-items: center; }
-.island { position: relative; height: 84rem; image-rendering: auto; filter: drop-shadow(0 6rem 0 #05061a66) drop-shadow(0 10rem 14rem #05061aaa); }
-.halo { position: absolute; width: 150rem; height: 150rem; background: radial-gradient(closest-side, #7c74ff55, #5b8cff22 55%, transparent); animation: breathe 6s ease-in-out infinite; }
-@keyframes breathe { 50% { opacity: .55; scale: .92; } }
-.spark { position: absolute; width: 3rem; height: 3rem; background: #e6e4ff; box-shadow: 3rem 0 #b7b4ff80, -3rem 0 #b7b4ff80, 0 3rem #b7b4ff80, 0 -3rem #b7b4ff80; opacity: 0; animation: twinkle 4.8s ease-in-out infinite; }
-.s1 { left: -6rem; top: 8rem; } .s2 { right: -4rem; top: 2rem; animation-delay: 1.2s; } .s3 { right: -10rem; bottom: 22rem; animation-delay: 2.6s; } .s4 { left: 4rem; bottom: 4rem; animation-delay: 3.7s; }
-@keyframes twinkle { 0%, 100% { opacity: 0; scale: .4; } 12% { opacity: 1; scale: 1; } 30% { opacity: 0; scale: .5; } }
 .word { display: flex; flex-direction: column; align-items: stretch; line-height: 1; }
 .w1 { position: relative; font-size: 40rem; font-weight: 700; color: #f4f2ff; letter-spacing: .03em;
   text-shadow: 0 1rem 0 #9b94ff, 0 2rem 0 #5a51d6, 0 3rem 0 #3d35a8, 0 4rem 0 #282276, 0 5rem 0 var(--key), 0 10rem 16rem #05061acc; }
@@ -75,7 +70,7 @@ b { font-weight: 600; color: var(--ink); }
 
 /* The centre: the title, then one panel (Marc's pick, layout D). */
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 12rem; overflow: auto; }
-/* The island and the word mark together, centred on the window like the panel below. */
+/* The word mark alone, centred on the window like the panel below; the island sits small in the top bar. */
 main > .title { flex: 1; min-height: 110rem; padding-top: 16rem; }
 /* One panel in the middle of the window: the player on top, then Play, Mods and Settings. */
 .hub { align-self: center; width: 196rem; margin-bottom: 14rem; padding: 10rem; display: flex; flex-direction: column; gap: 6rem; }
