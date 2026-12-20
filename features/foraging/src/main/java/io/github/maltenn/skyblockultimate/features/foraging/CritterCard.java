@@ -21,7 +21,7 @@ record CritterCard(long count, List<Row> rows, String hint) {
     record Row(String name, String text) {}
 
     static HudWidget widget() {
-        return HudWidget.builder("foraging.critters").name("Critters").show(Show.WHEN_ACTIVE)
+        return HudWidget.builder("foraging.critters").hiddenByDefault().name("Critters").show(Show.WHEN_ACTIVE)
                 .activity(KEY).happening(r -> r.get(KEY).isPresent())
                 .placement(Placement.below(Id.of("foraging.shards"), 4)).content(CritterCard::render)
                 .preview(KEY, new CritterCard(3, List.of(new Row("Hideonleaf", "14 m ↗"),

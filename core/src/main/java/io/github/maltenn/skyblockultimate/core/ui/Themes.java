@@ -206,7 +206,7 @@ public final class Themes {
             .number("hud_margin", 8).number("hud_stack_gap", 4)
             .number("border_width", 1)
             .number("hud_padding", 3).number("hud_padding_v", 3).number("hud_label_gap", 8)
-            .number("hud_min_width", 96).number("hud_meter", 3).number("hud_meter_gap", 4).number("xp_bar", 2)
+            .number("hud_min_width", 40).number("hud_meter", 3).number("hud_meter_gap", 4).number("xp_bar", 2)
             .number("hud_opacity_min", 80)
             .number("surface_text_shadow", 1)
             // type: the game font is used at its own size
@@ -325,7 +325,7 @@ public final class Themes {
             .number("hud_margin", 8).number("hud_stack_gap", 4)
             .number("border_width", 1)
             .number("hud_padding", 6).number("hud_padding_v", 4).number("hud_label_gap", 8)
-            .number("hud_min_width", 96)
+            .number("hud_min_width", 40)
             .number("hud_meter", 3).number("hud_meter_gap", 4).number("xp_bar", 2)
             .number("hud_opacity_min", 80)
             .number("surface_text_shadow", 0)

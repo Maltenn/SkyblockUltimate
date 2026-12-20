@@ -178,7 +178,7 @@ public final class BestCrop implements Feature {
 
     static HudWidget widget() {
         var sample = CropRanking.rank(Map.of("Wheat", 55L, "Carrot", 0L), Map.of("Wheat", 7200L), "garden_xp", 1);
-        return HudWidget.builder("garden.best_crop")
+        return HudWidget.builder("garden.best_crop").hiddenByDefault()
                 .placement(Placement.below(Id.of("garden.hud"), 4))
                 .content(reader -> happening(reader) ? card(reader, false) : Element.EMPTY)
                 .happening(BestCrop::happening)

@@ -113,7 +113,7 @@ public final class SlayerRewards implements Feature {
         context.own(settings.onChange(MENU_MARKS, enabled -> renewMarks()));
         context.own(settings.onChange(COLOR, color -> renewMarks()));
         context.own(settings.onChange(HUD, enabled -> publishRows()));
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.slayer_rewards")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.slayer_rewards").hiddenByDefault()
                 .name("hud.combat.slayer_rewards")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 96, 1f))

@@ -60,7 +60,12 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     /** Whether the one-line hint has been shown once (round 5: at first open only). */
     public static final Setting<Boolean> HINT_SEEN = Setting.toggle("hud_editor.hint_seen", false);
     /** Whether the widget drawer was in when the editor last closed; it opens the same way. */
-    public static final Setting<Boolean> DRAWER_OPEN = Setting.toggle("hud_editor.drawer_open", false);
+    public static final Setting<Boolean> DRAWER_OPEN = Setting.toggle("hud_editor.drawer_open", true);
+    /**
+     * Where the activities are (round 11, Marc: "2 by default and 1 as an option"): in the list at the
+     * side, or also as tabs on top.
+     */
+    public static final Setting<String> ACTIVITIES = Setting.choice("hud_editor.activities", "side", "side", "tabs");
 
     private final HudHost host;
     private final HudEditor editor;
@@ -124,17 +129,18 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                 ? Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR, VanillaElement.BOSS_BAR)
                 : Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR));
         dirty = true;
+        host.kernel().features().setEverywhere(true); // until the screen is gone, see removed()
         if (opening == null) {
             opening = new Tween(host.clock(), 0);
             opening.animateTo(1, host.runtime().theme().number(ThemeTokens.DURATION, 0),
                     io.github.maltenn.skyblockultimate.core.hud.HudRuntime.ENTER);
-            // Round 5: the widget drawer slides in from the left, the way it was left. At the very
-            // first open it stays away (it would cover the top-left cards) and its tab breathes
-            // under a one-line hint, so a new player sees where the widgets are.
+            // Round 11: the list at the side is there from the first open, then the way it was left.
             var settings = host.kernel().settings();
             boolean first = !settings.get(HINT_SEEN);
             drawer = new Tween(host.clock(), 0);
-            setDrawer(!first && settings.get(DRAWER_OPEN));
+            chrome.openGroup(null); // every activity in view, none open: the cards on the HUD now
+            setDrawer(settings.get(DRAWER_OPEN));
+            chrome.setTabs("tabs".equals(settings.get(ACTIVITIES)));
             if (first) {
                 settings.set(HINT_SEEN, true);
                 statusMs = HINT_MS;
@@ -152,6 +158,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     @Override
     public void removed() {
         editor.cancelDrag();
+        host.kernel().features().setEverywhere(false);
         host.save();
     }
 
@@ -303,13 +310,20 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             case BACK -> chrome.closeCard();
             case FEATURE -> toggleFeature(button.target());
             case MORE -> openSettings(featureOf(button.target()));
-            case GROUP -> chrome.toggleGroup(button.label());
+            case GROUP -> showActivity(chrome.groupCollapsed(button.label()) ? button.label() : null);
+            case TAB -> showActivity("now".equals(button.label()) ? null : button.label());
             case SELECT_WIDGET -> editor.select(button.target());
             case WIDGET -> {
                 editor.select(button.target());
                 editor.toggleHidden();
             }
         }
+    }
+
+    /** Opens an activity: its cards in the list and on the canvas; {@code null} for what is on the HUD now. */
+    private void showActivity(String activity) {
+        chrome.openGroup(activity);
+        editor.setActivity(activity);
     }
 
     /** Slides the drawer in on one card's page (round 9: a double click on the card or its row). */
@@ -659,7 +673,14 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
         @Override
         public String name(Id widget) {
-            return I18n.get(delegate.name(widget));
+            String key = delegate.name(widget);
+            if (net.minecraft.locale.Language.getInstance().has(key) || !key.startsWith("hud.")) {
+                return I18n.get(key);
+            }
+            // No name of its own: its feature's, else the id in plain words.
+            String feature = "skyblockultimate.feature." + widget;
+            return net.minecraft.locale.Language.getInstance().has(feature) ? I18n.get(feature)
+                    : io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog.humanize(widget.value().substring(widget.value().indexOf('.') + 1));
         }
 
         @Override

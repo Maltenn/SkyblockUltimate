@@ -256,7 +256,7 @@ public final class TreasureTracker implements Feature {
     }
 
     static HudWidget widget() {
-        return HudWidget.builder("fishing.treasure").name("hud.fishing.treasure")
+        return HudWidget.builder("fishing.treasure").hiddenByDefault().name("hud.fishing.treasure")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("fishing.areas")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .activity(FishingTracker.ACTIVE, SESSION)

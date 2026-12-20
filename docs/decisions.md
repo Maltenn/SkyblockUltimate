@@ -292,6 +292,18 @@ Newest first. One entry per decision: date, what was decided, why.
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
 
+## 2026-12-19: round 11 of the visual overhaul (#160)
+
+Marc's picks from round 10 ([feedback-round11.md](design/overhaul/feedback-round11.md)):
+
+- **Item tooltips:** icon block and price at the top right in all three looks; the best enchants first,
+  the rest with Ctrl. Vanilla keeps the game's box, Lite a stepped colour band, Overhaul a smooth one.
+- **HUD cards** are as wide as what they say; card opacity fades the border too.
+- **HUD editor:** activities in a list at the side (tabs are a choice), few cards on by default.
+- **Chest buttons:** the named row is gone; the side list has 8 buttons.
+- **Chat:** never the name above the message, never a panel fading out to the right.
+- **Scoreboard:** being redesigned from scratch; Frame stays until one is picked.
+
 ## 2026-12-19: round 10 of the visual overhaul (#160)
 
 Marc and Lucas's picks from round 9 ([feedback-round10.md](design/overhaul/feedback-round10.md)):

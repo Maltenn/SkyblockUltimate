@@ -182,7 +182,7 @@ public final class Hotf implements Feature {
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
                 contents.menu().filter(m -> TYPE.equals(m.type()) && settings.get(PANEL))
                         .map(this::panel).orElse(Element.EMPTY)));
-        context.own(context.service(Hud.class).add(HudWidget.builder("foraging.hotf").name(HEART)
+        context.own(context.service(Hud.class).add(HudWidget.builder("foraging.hotf").hiddenByDefault().name(HEART)
                 .placement(Placement.below(Id.of("foraging.wood_rate"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(WHISPERS, AFFORDABLE)
                 .happening(r -> settings.get(HUD) && r.get(AFFORDABLE).orElse(0L) > 0

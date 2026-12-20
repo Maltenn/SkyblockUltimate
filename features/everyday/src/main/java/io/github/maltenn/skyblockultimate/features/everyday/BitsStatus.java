@@ -126,7 +126,7 @@ public final class BitsStatus implements Feature {
             publish();
         }));
         context.own(context.service(Tooltips.class).add(owner, this::tooltip));
-        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.bits")
+        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.bits").hiddenByDefault()
                 .name("Bits Available").placement(Placement.below(Id.of("items.cookie_bits"), 4)).rows(1)
                 .content(BitsStatus::content).preview(AVAILABLE, 4800L).preview(EXACT, false)
                 .preview(HOURS, 12.0).preview(WAITING, false).preview(LIMIT, 500L).build()));

@@ -74,7 +74,7 @@ class HudRuntimeTest {
     }
 
     @Test
-    void cardsInAStackShareTheWidestCardsWidth() {
+    void cardsInAStackLineUpWhenNearlyAsWideAndElseKeepTheirOwnWidth() {
         Id top = Id.of("test.top");
         hud.add(HudWidget.builder(top.value()).placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
                 .content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
@@ -90,12 +90,17 @@ class HudRuntimeTest {
                 .build());
         List<String> widths = frame(null).stream().filter(c -> c.startsWith("fill ") && c.endsWith("#CC000000"))
                 .map(c -> c.split(" ")[2].split("x")[0]).toList();
-        // The stack is one card (round 3, joined stacks) as wide as the longer member; the card on
-        // its own keeps the 96 minimum.
-        assertEquals(2, widths.size(), widths.toString());
-        assertTrue(Float.parseFloat(widths.get(0)) > 96, widths.toString());
-        assertEquals("96", widths.get(1));
-        assertEquals(2, hud.panels());
+        // Round 11: a clearly narrower card keeps its own width and panel, so no card has blank space.
+        assertEquals(List.of("40", "171", "40"), widths);
+        assertEquals(3, hud.panels());
+        // A card nearly as wide as the one above it takes its width, and they share a panel (round 3).
+        hud.add(HudWidget.builder("test.third").placement(Placement.below(Id.of("test.below"), 4))
+                .content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("A much longer label her", "1")))
+                .build());
+        assertEquals(2, frame(null).stream().filter(c -> c.startsWith("fill ") && c.endsWith("#CC000000"))
+                .filter(c -> c.split(" ")[2].startsWith("40x")).count());
+        assertEquals(3, hud.panels());
     }
     @Test
     void aHoveredCardExpandsReadsHoveredAndRunsItsClick() {

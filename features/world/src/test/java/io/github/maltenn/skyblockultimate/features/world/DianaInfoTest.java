@@ -51,6 +51,7 @@ class DianaInfoTest {
         }
         values.observe(LINE, ignored -> values.get(LINE).ifPresent(lines::add));
         game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.showEveryCard();
         location("mini1A", "hub");
         read();
     }

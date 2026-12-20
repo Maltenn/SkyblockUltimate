@@ -37,7 +37,9 @@ import net.minecraft.world.item.ItemStack;
 /**
  * An item's tooltip as a card (design-language.md 9.6, round 8): a header with the item, its name,
  * kind and stars; the lore as sections (statistics, gem slots, enchantments, abilities, text in the
- * game's order); and one price at the foot. Laid out once per content, then only drawn. Every line of
+ * game's order). Round 11 (Marc): the price is at the top right, short, and Shift names it and shows
+ * what it is made of; Lite and Overhaul show the best enchantments and how many more there are (Ctrl
+ * lists them), Classic all of them. Laid out once per content, then only drawn. Every line of
  * the lore is on the card; lines we do not recognise are drawn as text where the game put them.
  */
 final class ItemCard {
@@ -81,6 +83,8 @@ final class ItemCard {
     private final Font font;
     private final boolean smooth;
     private final boolean pixel;
+    /** The Classic look: the game's box, font and colours, no panels or band. */
+    private final boolean classic;
     private final int maxInner;
     private final Input input;
     private final Function<TextPattern, Pattern> patterns;
@@ -103,7 +107,8 @@ final class ItemCard {
         this.patterns = patterns;
         this.compact = compact;
         smooth = UiFonts.smooth();
-        pixel = Surfaces.pixel(theme);
+        classic = VanillaStyle.classic();
+        pixel = classic || Surfaces.pixel(theme);
         maxInner = smooth ? MAX_SMOOTH : MAX_PIXEL;
         line = smooth && !compact ? 11 : 10;
         List<String> plain = input.lore().stream().map(StyledText::plain).toList();
@@ -172,12 +177,12 @@ final class ItemCard {
         }
 
         Header head = new Header(layout, plain);
-        Foot foot = input.price() == null ? null : new Foot(input.price());
+        Foot foot = input.price() == null || !input.shift() ? null : new Foot(input.price());
         int natural = Math.max(head.natural(), foot == null ? 0 : foot.natural());
         for (Block block : blocks) {
             natural = Math.max(natural, block.natural());
         }
-        int least = input.price() != null && input.price().estimate() ? MIN_ESTIMATE : MIN_WIDTH;
+        int least = breakdown ? MIN_ESTIMATE : MIN_WIDTH;
         inner = Math.clamp(natural, least, MAX_DENSE);
 
         headerHeight = head.place(0, inner, header);
@@ -205,12 +210,12 @@ final class ItemCard {
                 blocks.add(new Rule());
                 blocks.add(new Gap(compact ? 3 : 4));
             }
-            case STATS -> blocks.add(pixel ? new Text(lines.stream().map(this::lore).toList(), false) : new Stats(lines));
+            case STATS -> blocks.add(new Stats(lines));
             case GEMS -> {
                 gap(blocks);
                 blocks.add(new Sockets(lines.getFirst()));
             }
-            case ENCHANTS -> blocks.add(pixel ? new Panel(null, null, -1, lines.stream().map(this::lore).map(ItemCard::light).toList())
+            case ENCHANTS -> blocks.add(classic ? new Panel(null, null, -1, lines.stream().map(this::lore).map(ItemCard::light).toList())
                     : new Enchants(lines));
             case ABILITY -> {
                 gap(blocks);
@@ -342,7 +347,10 @@ final class ItemCard {
         }
     }
 
-    /** {@code +325 Damage}: the value in its statistic's colour, bonuses quiet at the right. */
+    /**
+     * {@code +325 Damage}, two beside each other: the value in its statistic's colour, bonuses quiet at
+     * the right. Lite and Classic list them in rows, the name at the left and the value at the right.
+     */
     private final class Stats implements Block {
         private record Cell(FormattedCharSequence value, FormattedCharSequence name, FormattedCharSequence bonus,
                             int width, int bonusWidth) {
@@ -378,7 +386,8 @@ final class ItemCard {
                     value = flat(value, null, server(ServerColors.vanilla(code)));
                 }
                 FormattedCharSequence label = text(name, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY));
-                FormattedCharSequence bonus = valueTo >= plain.codePointCount(0, plain.length()) ? null
+                // The bonuses (reforge, potato books, gems) wait for Ctrl, so the totals stand in two columns.
+                FormattedCharSequence bonus = !classic && !input.ctrl() || valueTo >= plain.codePointCount(0, plain.length()) ? null
                         : look(StyledText.stripLeading(StyledText.slice(text, valueTo, Integer.MAX_VALUE)), TextStyle.CAPTION);
                 bonus = bonus == null ? null : quiet(bonus);
                 cells.add(new Cell(value, label, bonus, font.width(value) + 4 + font.width(label),
@@ -391,8 +400,9 @@ final class ItemCard {
             int most = 0;
             for (int i = 0; i < cells.size(); i++) {
                 Cell cell = cells.get(i);
-                most = Math.max(most, cell.width() + (cell.bonus() == null ? 0 : COLUMN_GAP + cell.bonusWidth()));
-                if (cell.bonus() == null && i + 1 < cells.size() && cells.get(i + 1).bonus() == null) {
+                most = Math.max(most, cell.width() + (cell.bonus() == null ? 0 : COLUMN_GAP + cell.bonusWidth())
+                        + (pixel ? COLUMN_GAP : 0));
+                if (!pixel && cell.bonus() == null && i + 1 < cells.size() && cells.get(i + 1).bonus() == null) {
                     most = Math.max(most, 2 * Math.max(cell.width(), cells.get(i + 1).width()) + COLUMN_GAP);
                 }
             }
@@ -402,6 +412,13 @@ final class ItemCard {
         @Override
         public int place(int y, int width, List<Placed> out) {
             int row = compact ? line : 12;
+            if (pixel) {
+                for (int i = 0; i < cells.size(); i++) {
+                    Cell cell = cells.get(i);
+                    out.add(new Placed(y + i * line, line, (brush, x, top) -> row(brush, cell, x, top, width)));
+                }
+                return cells.size() * line;
+            }
             int half = (width + COLUMN_GAP) / 2;
             int used = 0;
             for (int i = 0; i < cells.size(); i++) {
@@ -427,6 +444,19 @@ final class ItemCard {
                 }
             }
             return used;
+        }
+
+        private void row(Brush brush, Cell cell, int x, int y, int width) {
+            if (cell.name() == null) {
+                print(brush, cell.value(), x, y, 0);
+                return;
+            }
+            int right = x + width - font.width(cell.value());
+            print(brush, cell.name(), x, y, 0);
+            print(brush, cell.value(), right, y, 0);
+            if (cell.bonus() != null && right - 4 - cell.bonusWidth() >= x + font.width(cell.name()) + 4) {
+                print(brush, cell.bonus(), right - 4 - cell.bonusWidth(), y, 0);
+            }
         }
 
         private void cell(Brush brush, Cell cell, int x, int y) {
@@ -513,13 +543,27 @@ final class ItemCard {
 
     /** The ultimate as a foil heading, the others in two or three columns, maxed ones in the rainbow. */
     private final class Enchants implements Block {
-        private record Entry(FormattedCharSequence text, FormattedCharSequence count, int width) {
+        private record Entry(FormattedCharSequence text, FormattedCharSequence count, int width, boolean best) {
+            int level() {
+                String plain = StyledText.plain(text).strip();
+                int total = 0;
+                int last = 0;
+                for (int i = plain.length() - 1; i > plain.lastIndexOf(' '); i--) {
+                    int value = "IVXLC".indexOf(plain.charAt(i)) < 0 ? 0
+                            : new int[] {1, 5, 10, 50, 100}["IVXLC".indexOf(plain.charAt(i))];
+                    total += value < last ? -value : value;
+                    last = Math.max(last, value);
+                }
+                return total;
+            }
         }
 
         private static final int COLUMN_GAP = 8;
         private final List<Entry> ultimates = new ArrayList<>();
         private final List<Entry> grid = new ArrayList<>();
         private final List<Entry> counted = new ArrayList<>();
+        private static final int FEW = 7;
+        private final FormattedCharSequence more;
         private final int columns;
         private final int column;
 
@@ -530,12 +574,30 @@ final class ItemCard {
                 read(text);
                 single += ultimates.size() + grid.size() + counted.size() - before <= 1 ? 1 : 0;
             }
+            int hidden = input.ctrl() ? 0 : keepBest();
+            more = hidden == 0 ? null : text("+" + hidden + " more with Ctrl", TextStyle.CAPTION,
+                    theme.color(ThemeTokens.TEXT_MUTED));
             int widest = grid.stream().mapToInt(Entry::width).max().orElse(0);
             boolean list = lines.size() > 2 && single == lines.size();
             int fit = list ? 1 : grid.size() > 9 && 3 * widest + 2 * COLUMN_GAP <= MAX_DENSE ? 3
                     : 2 * widest + COLUMN_GAP <= maxInner ? 2 : 1;
             columns = Math.clamp(grid.size(), 1, fit);
             column = widest;
+        }
+
+        /** Leaves the best few: maxed before others, then the higher level; returns how many it took out. */
+        private int keepBest() {
+            List<Entry> rest = new ArrayList<>(grid);
+            rest.addAll(counted);
+            rest.sort(java.util.Comparator.comparing(Entry::best).thenComparing(Entry::level).reversed());
+            int keep = Math.max(0, FEW - ultimates.size());
+            if (rest.size() <= keep + 1) {
+                return 0;
+            }
+            List<Entry> gone = rest.subList(keep, rest.size());
+            grid.removeAll(gone);
+            counted.removeAll(gone);
+            return gone.size();
         }
 
         private void read(FormattedCharSequence text) {
@@ -559,7 +621,7 @@ final class ItemCard {
             if (roles.stream().allMatch(role -> role == LoreSpan.Role.ENCHANT_COUNT) && !counted.isEmpty()) {
                 // "4.5k / 5k to V": how far the enchantment above is, in place of its bare count.
                 counted.add(new Entry(counted.getLast().text(), flat(StyledText.stripLeading(text), TextStyle.CAPTION,
-                        theme.color(ThemeTokens.TEXT_MUTED)), counted.removeLast().width()));
+                        theme.color(ThemeTokens.TEXT_MUTED)), counted.getLast().width(), counted.removeLast().best()));
                 return;
             }
             for (int i = 0; i < runs.size(); i++) {
@@ -572,7 +634,8 @@ final class ItemCard {
                 boolean ultimate = roles.get(i) == LoreSpan.Role.ENCHANT_ULTIMATE;
                 FormattedCharSequence label = label(slice(text, runs.get(i)), ultimate
                         ? TextStyle.CARD_TITLE.withWeight(TextStyle.Weight.MEDIUM) : TextStyle.BODY);
-                Entry entry = new Entry(label, count, font.width(label));
+                Entry entry = new Entry(label, count, font.width(label),
+                        roles.get(i) == LoreSpan.Role.ENCHANT_MAX);
                 (ultimate ? ultimates : count != null ? counted : grid).add(entry);
             }
         }
@@ -640,13 +703,17 @@ final class ItemCard {
                 }));
                 used += line;
             }
+            if (more != null) {
+                out.add(new Placed(y + used, line, (brush, x, top) -> print(brush, more, x, top, 0)));
+                used += line;
+            }
             return used;
         }
     }
 
     /** An ability or a set bonus on a raised block: name, what it costs, then what it does. */
     private final class Panel implements Block {
-        private static final int INSET = 5;
+        private final int inset = classic ? 0 : 5;
         private final FormattedCharSequence title;
         private final FormattedCharSequence side;
         private final float worn;
@@ -666,19 +733,21 @@ final class ItemCard {
         @Override
         public int natural() {
             int top = title == null ? 0 : font.width(title) + (side == null ? 0 : 8 + sideWidth());
-            return Math.min(maxInner, Math.max(top, Math.min(widest(lines), maxInner - 24)) + 2 * INSET);
+            return Math.min(maxInner, Math.max(top, Math.min(widest(lines), maxInner - 24)) + 2 * inset);
         }
 
         @Override
         public int place(int y, int width, List<Placed> out) {
-            int room = width - 2 * INSET;
+            int room = width - 2 * inset;
             List<FormattedCharSequence> text = wrapped(lines, room);
             boolean sideBelow = title != null && side != null && font.width(title) + 6 + sideWidth() > room;
             int head = title == null ? 0 : (line + 1) * (sideBelow ? 2 : 1) + (text.isEmpty() ? 0 : 1);
             int meter = worn >= 0 ? 5 : 0;
             int height = 4 + head + meter + text.size() * line + 3;
             out.add(new Placed(y, height, (brush, x, top) -> {
-                if (pixel) {
+                if (classic) {
+                    // The game's tooltip has no panels.
+                } else if (pixel) {
                     brush.painter().fillRect(x, top, width, height, 0, 0x52000000);
                     Surfaces.bevel(brush.painter(), x, top, width, height, true, 0x24C4C0FF, 0x66000000);
                 } else {
@@ -687,9 +756,9 @@ final class ItemCard {
                 }
                 int ty = top + 4;
                 if (title != null) {
-                    print(brush, title, x + INSET, ty, 0);
+                    print(brush, title, x + inset, ty, 0);
                     if (side != null) {
-                        int sx = x + width - INSET - sideWidth() + 2;
+                        int sx = x + width - inset - sideWidth() + 2;
                         int sy = ty + (sideBelow ? line + 1 : 0);
                         if (worn < 0) {
                             keycap(brush, sx, sy - 2, sideWidth(), 12, false);
@@ -701,13 +770,13 @@ final class ItemCard {
             int ty = y + 4 + head;
             if (worn >= 0) {
                 int at = ty - 1;
-                out.add(new Placed(at, 4, (brush, x, top) -> meter(brush, x + INSET, top, room, 3, worn, false)));
+                out.add(new Placed(at, 4, (brush, x, top) -> meter(brush, x + inset, top, room, 3, worn, false)));
                 ty += meter;
             }
             for (int i = 0; i < text.size(); i++) {
                 FormattedCharSequence row = text.get(i);
                 int offset = i * 7;
-                out.add(new Placed(ty, line, (brush, x, top) -> print(brush, row, x + INSET, top, offset)));
+                out.add(new Placed(ty, line, (brush, x, top) -> print(brush, row, x + inset, top, offset)));
                 ty += line;
             }
             return height + (compact ? 1 : 2);
@@ -820,12 +889,14 @@ final class ItemCard {
 
     /** The item in its well, its name, what kind of item it is, and its stars. */
     private final class Header implements Block {
+        private static final int PRICE_GAP = 10;
         private final int well;
         private final FormattedCharSequence name;
         private final FormattedCharSequence kind;
         private final int stars;
         private final int masterStars;
         private final boolean raised;
+        private final FormattedCharSequence price;
 
         Header(LoreLayout layout, List<String> plain) {
             well = input.stack() == null || input.stack().isEmpty() ? 0 : compact ? 20 : 36;
@@ -862,18 +933,31 @@ final class ItemCard {
             kind = words.isEmpty() ? null : text(words, TextStyle.CHIP,
                     Colors.mix(0xFF000000 | color, 0xFF000000 | theme.color(ThemeTokens.TEXT), pixel ? 0 : 0.18f));
             raised = input.item() != null && input.item().recombobulated();
+            price = input.price() == null ? null : text(shortCoins(input.price().coins()),
+                    TextStyle.CARD_TITLE.withWeight(TextStyle.Weight.MEDIUM), classic ? GOLD : 0xFFD27A);
         }
 
         /** The name in the game's colours, or in the rarity colour of our table. */
         private FormattedCharSequence named(FormattedCharSequence text, TextStyle style) {
             FormattedCharSequence styled = look(text, style);
+            if (rarity != 0 && pixel && !classic) {
+                // Lighter than the band it stands on: the game's dark purple would sink into it.
+                return flat(styled, null, Colors.mix(0xFF000000 | rarity, 0xFFFFFFFF, 0.3f));
+            }
             return rarity != 0 && VanillaStyle.remapColors() && !pixel ? flat(styled, null, rarity) : styled;
         }
 
         private int textWidth() {
             int kindWidth = kind == null ? 0 : font.width(kind) + (raised ? 9 : 0);
             int starsWidth = stars == 0 ? 0 : stars * (PixelArt.STAR + 1) + (masterStars == 0 ? 0 : 3 + masterStars * (PixelArt.STAR + 1));
-            return Math.max(font.width(name), Math.max(kindWidth, starsWidth));
+            int priced = price == null ? 0 : PRICE_GAP + font.width(price);
+            // Beside the name; a name too long for that has it beside the kind.
+            return Math.max(font.width(name) + (beside(maxInner) ? priced : 0),
+                    Math.max(kindWidth + (beside(maxInner) ? 0 : priced), starsWidth));
+        }
+
+        private boolean beside(int width) {
+            return price == null || (well == 0 ? 0 : well + 6) + font.width(name) + PRICE_GAP + font.width(price) <= width;
         }
 
         @Override
@@ -894,6 +978,9 @@ final class ItemCard {
                 }
                 int ty = top + (height - 1 - rows) / 2 + 1;
                 print(brush, name, x + left, ty, 0);
+                if (price != null) {
+                    print(brush, price, x + width - font.width(price), ty + (beside(width) ? 0 : nameLine - 1), 0);
+                }
                 ty += nameLine;
                 if (kind != null) {
                     print(brush, kind, x + left, ty, 0);
@@ -940,13 +1027,12 @@ final class ItemCard {
         }
     }
 
-    /** The price: what it is, the amount, and the Shift key when there is more. */
+    /** Shift: what the price is, the whole amount, and what it is made of. */
     private final class Foot implements Block {
         private final PriceCard price;
         private final FormattedCharSequence label;
         private final FormattedCharSequence amount;
         private final FormattedCharSequence tag;
-        private final FormattedCharSequence key;
         private final List<Block> rows = new ArrayList<>();
 
         Foot(PriceCard price) {
@@ -956,10 +1042,7 @@ final class ItemCard {
             amount = text(coins(price.coins()), TextStyle.CARD_TITLE.withWeight(TextStyle.Weight.MEDIUM),
                     pixel ? server(GOLD) : theme.color(ThemeTokens.TEXT));
             tag = price.tag().isEmpty() ? null : text(price.tag(), TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED));
-            boolean more = !price.rows().isEmpty() || !price.quiet().isEmpty() || !price.notes().isEmpty();
-            key = more ? text("SHIFT", TextStyle.CHIP, theme.color(input.shift() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY))
-                    : null;
-            if (input.shift() && !price.estimate()) {
+            if (!price.estimate()) {
                 for (PriceCard.Row row : price.rows()) {
                     rows.add(new Amount(row, true));
                 }
@@ -971,7 +1054,7 @@ final class ItemCard {
         @Override
         public int natural() {
             int most = font.width(label) + 7 + PixelArt.COIN + 3 + font.width(amount)
-                    + (tag == null ? 0 : 5 + font.width(tag)) + (key == null ? 0 : 10 + font.width(key) + 8);
+                    + (tag == null ? 0 : 5 + font.width(tag));
             for (Block row : rows) {
                 most = Math.max(most, row.natural());
             }
@@ -1006,12 +1089,6 @@ final class ItemCard {
                 if (tag != null) {
                     print(brush, tag, at, ty, 0);
                 }
-                if (key != null) {
-                    int keyWidth = font.width(key) + 8;
-                    int press = input.shift() ? 1 : 0;
-                    keycap(brush, x + width - keyWidth, ty - 2 + press, keyWidth, 12, input.shift());
-                    print(brush, key, x + width - keyWidth + 4, ty + press, 0);
-                }
             }));
             out.addAll(inside);
             return height;
@@ -1021,7 +1098,9 @@ final class ItemCard {
     // ---- drawing ----
 
     void drawHeader(Brush brush, int x, int y) {
-        if (!pixel && rarity != 0) {
+        if (pixel && !classic && rarity != 0) {
+            steps(brush.painter(), x + 2, y + 2, width() - 4, headerHeight - 3);
+        } else if (!pixel && rarity != 0) {
             band(brush.painter(), x + 1, y + 1, width() - 2, headerHeight - 2);
         }
         draw(brush, header, x + PAD, y, 1);
@@ -1071,6 +1150,18 @@ final class ItemCard {
         int rgb = rarity & 0xFFFFFF;
         painter.fillHorizontalGradient(x, y, w, h, 0, 0x70000000 | rgb, 0x2A000000 | rgb, 0.42f, rgb);
         painter.fillGradient(x, y, w, h, 0, 0x0CFFFFFF, 0x04FFFFFF, 0.4f, 0x2E000000);
+    }
+
+    /** Lite's band: the rarity's colour in whole steps, as pixel art fades, and a line under it. */
+    private void steps(MinecraftPainter painter, int x, int y, int w, int h) {
+        int rgb = rarity & 0xFFFFFF;
+        int count = 8;
+        for (int i = 0; i < count; i++) {
+            int from = w * i / count;
+            int alpha = 0x4E - i * 9;
+            painter.fillRect(x + from, y, w * (i + 1) / count - from, h, 0, alpha << 24 | rgb);
+        }
+        painter.fillRect(x, y + h - 1, w, 1, 0, 0x8C000000 | rgb);
     }
 
     private void keycap(Brush brush, int x, int y, int w, int h, boolean pressed) {
@@ -1198,7 +1289,12 @@ final class ItemCard {
     private static boolean ends(FormattedCharSequence text, FormattedCharSequence next) {
         String plain = StyledText.plain(text).strip();
         String after = StyledText.plain(next).strip();
-        if (plain.length() < WRAPPED_CHARS || after.isEmpty() || ".!?:)".indexOf(plain.charAt(plain.length() - 1)) >= 0) {
+        if (after.isEmpty()) {
+            return true;
+        }
+        // "take 12,000 damage. Hit" is short, but the next line goes on in lower case: still one sentence.
+        boolean goesOn = Character.isLowerCase(after.codePointAt(0));
+        if (plain.length() < WRAPPED_CHARS && !goesOn || plain.isEmpty() || ".!?:)".indexOf(plain.charAt(plain.length() - 1)) >= 0) {
             return true;
         }
         var color = StyledText.firstStyle(text).getColor();
@@ -1218,6 +1314,15 @@ final class ItemCard {
 
     private static String title(String id) {
         return id.isEmpty() ? id : id.charAt(0) + id.substring(1).toLowerCase(Locale.ROOT).replace('_', ' ');
+    }
+
+    /** {@code 975}, {@code 62.4k}, {@code 742.5M}, {@code 1.3B}: three digits are enough at a glance. */
+    static String shortCoins(double value) {
+        double size = Math.abs(value);
+        int unit = size < 1e3 ? 0 : size < 999_950 ? 1 : size < 999_950_000 ? 2 : 3;
+        double part = value / Math.pow(1000, unit);
+        return new DecimalFormat(unit == 3 ? "#,##0.##" : "#,##0.#", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(part)
+                + " kMB".substring(unit, unit + 1).strip();
     }
 
     private static String coins(double value) {

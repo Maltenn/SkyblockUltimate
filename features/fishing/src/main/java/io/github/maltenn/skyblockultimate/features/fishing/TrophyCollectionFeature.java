@@ -404,7 +404,7 @@ public final class TrophyCollectionFeature implements Feature {
     }
 
     private static HudWidget widget() {
-        return HudWidget.builder("fishing.trophy_collection").name("hud.fishing.trophy_collection")
+        return HudWidget.builder("fishing.trophy_collection").hiddenByDefault().name("hud.fishing.trophy_collection")
                 .placement(new Placement(new Placement.Target.Widget(Id.of("fishing.species")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .show(Show.WHEN_ACTIVE).happening(TrophyCollectionFeature::happening)

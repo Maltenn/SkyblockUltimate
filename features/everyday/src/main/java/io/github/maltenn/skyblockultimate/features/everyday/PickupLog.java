@@ -96,7 +96,7 @@ public final class PickupLog implements Feature {
             }
         });
         context.scheduler().every(20, this::refresh);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Pickups")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Pickups")
                 .placement(Placement.below(Id.of("everyday.coin_tracker"), 4))
                 .show(Show.WHEN_ACTIVE).happening(v -> v.get(PANEL).map(p -> !p.rows().isEmpty()).orElse(false))
                 .activity(PANEL).content(PickupDisplay::content).preview(PANEL, PickupDisplay.preview()).build()));

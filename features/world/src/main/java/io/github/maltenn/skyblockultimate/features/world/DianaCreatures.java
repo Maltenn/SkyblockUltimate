@@ -214,7 +214,7 @@ public final class DianaCreatures implements Feature {
         card.set(snapshot(scope, total, hourly, now));
         // The immutable value includes row order and scope, so even layout changes can reuse the widget.
         if (widget == null) {
-            widget = context.service(Hud.class).add(HudWidget.builder("world.diana_mobs")
+            widget = context.service(Hud.class).add(HudWidget.builder("world.diana_mobs").hiddenByDefault()
                     .name("Creatures").happening(reader -> true)
                     .onClick(() -> values.get(CARD).ifPresent(data -> page = (page + 1) % data.pages()))
                     .content(reader -> reader.get(CARD).map(data -> data.render(page)).orElse(Element.EMPTY))

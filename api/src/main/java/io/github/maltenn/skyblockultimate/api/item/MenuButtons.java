@@ -21,7 +21,7 @@ public interface MenuButtons {
     interface Provider {
         List<MenuButton> buttons(Optional<Menu> menu);
         default void closed() {}
-        /** {@code top} (tabs on the menu), {@code side} (a list beside it) or {@code named} (rows under it). */
+        /** {@code top} (tabs on the menu) or {@code side} (a short list beside it). */
         default String layout() { return "top"; }
     }
 

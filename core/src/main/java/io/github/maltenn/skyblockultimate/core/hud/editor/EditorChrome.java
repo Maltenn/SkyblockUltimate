@@ -38,7 +38,9 @@ import java.util.function.Predicate;
  *   <li>the <b>widget drawer</b>: a panel that slides in from the left edge, a switch per card. Its
  *       tab stays on its right edge, so when the drawer is away the tab waits at the screen's left
  *       edge, at a height where it covers no card; a click on it (or Tab) slides the drawer. A double
- *       click on a card turns it to that card's page ({@link #openCard});</li>
+ *       click on a card turns it to that card's page ({@link #openCard}). It is grouped by activity
+ *       (round 11): opening one shows its cards on the canvas. The activities can also be a row of
+ *       tabs under the strip ({@link #setTabs});</li>
  *   <li>the shortcut sheet on demand ({@code ?} or F1) and a one-line notice.</li>
  * </ul>
  * No permanent legend and no hint line. While a card is dragged the controls step back
@@ -54,6 +56,8 @@ public final class EditorChrome {
         /** The lock: closed, the card shows only while its task is going on; open, always (round 9). */
         LOCK,
         HIDE, GROUP, SELECT_WIDGET, WIDGET,
+        /** A tab of the row under the strip: the activity whose cards the canvas shows. */
+        TAB,
         /** The card page of the drawer: back to the list, the feature's switch, its place, all its settings. */
         BACK, FEATURE, POSITION, MORE
     }
@@ -101,14 +105,16 @@ public final class EditorChrome {
     public static final Map<String, String> ENGLISH = Map.ofEntries(
             Map.entry("widgets", "Widgets"),
             Map.entry("widget_pinned", "Pinned"),
-            Map.entry("area.everyday", "Everyday"),
-            Map.entry("area.garden", "Garden"),
+            Map.entry("area.now", "On now"),
+            Map.entry("area.always", "Always on"),
+            Map.entry("area.farming", "Farming"),
+            Map.entry("area.foraging", "Foraging"),
             Map.entry("area.mining", "Mining"),
-            Map.entry("area.combat", "Combat"),
             Map.entry("area.fishing", "Fishing"),
+            Map.entry("area.combat", "Combat"),
             Map.entry("area.dungeons", "Dungeons"),
-            Map.entry("area.items", "Items"),
-            Map.entry("area.sbu", "Alerts"),
+            Map.entry("area.diana", "Diana"),
+            Map.entry("area.rift", "Rift"),
             Map.entry("cards_selected", "%s cards"),
             Map.entry("back", "Widgets"),
             Map.entry("card.feature", "Feature"),
@@ -168,6 +174,8 @@ public final class EditorChrome {
     private float tabY = -1;
     private Set<VanillaElement> keepClear = Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR);
     private boolean widgetList;
+    private boolean tabs;
+    private Rect tabRow = Rect.EMPTY;
     private final Map<String, Boolean> collapsed = new HashMap<>();
     /** First row of the widget list shown, when the list is taller than the screen. */
     private int listFirst;
@@ -439,6 +447,11 @@ public final class EditorChrome {
         control(out, theme, new Button(Action.DONE, new Rect(x, cy, doneW, CONTROL), doneLabel, true, true, false,
                 null), pointerX, pointerY, Icon.NONE);
 
+        tabRow = Rect.EMPTY;
+        if (tabs) {
+            tabs(editor, theme, out, width, pointerX, pointerY);
+        }
+
         // ---- The selection bar: after a drop, under the selected card.
         if (work != null && !editor.dragging()) {
             selectionBar(editor, theme, out, work, width, height, pointerX, pointerY);
@@ -453,7 +466,8 @@ public final class EditorChrome {
         if (!notice.isEmpty() && noticeOpacity > 0) {
             float w = measurer.width(notice, TextStyle.BODY) + 2 * PAD;
             float nx = Math.round(Math.max(EDGE, Math.min(width - EDGE - w, strip.centerX() - w / 2)));
-            float ny = atBottom ? stripY - 4 - NOTICE_HEIGHT : stripY + STRIP_HEIGHT + 4;
+            float below = tabs ? STRIP_HEIGHT + 3 : 0;
+            float ny = atBottom ? stripY - 4 - NOTICE_HEIGHT - below : stripY + STRIP_HEIGHT + 4 + below;
             float radius = theme.number(ThemeTokens.RADIUS, 0);
             DrawList notes = new DrawList();
             Surfaces.floating(notes, theme, Surfaces.Kind.RAISED, nx, ny, w, NOTICE_HEIGHT, radius,
@@ -649,7 +663,7 @@ public final class EditorChrome {
         float least = Float.MAX_VALUE;
         for (Rect place : places) {
             if (place.x() < EDGE || place.right() > width - EDGE || place.y() < EDGE || place.bottom() > height - EDGE
-                    || grow(place, 2).intersects(strip)) {
+                    || grow(place, 2).intersects(strip) || grow(place, 2).intersects(tabRow)) {
                 continue;
             }
             float cover = covered(editor, place, null);
@@ -665,11 +679,74 @@ public final class EditorChrome {
         collapsed.put(area, !groupCollapsed(area));
     }
 
+    /** Opens one activity's cards in the list and folds the others; folds every one for {@code null}. */
+    public void openGroup(String area) {
+        Activities.ALL.forEach(other -> collapsed.put(other, true));
+        if (area != null) {
+            collapsed.put(area, false);
+        }
+        listFirst = 0;
+    }
+
+    /** Whether the activities also show as tabs under the strip (the player's choice; the list is the default). */
+    public void setTabs(boolean value) {
+        tabs = value;
+    }
+
+    /** The activities as tabs, in the middle under the strip: "On now" first. */
+    private void tabs(HudEditor editor, Theme theme, DrawList out, float width, float px, float py) {
+        List<String> areas = new ArrayList<>();
+        areas.add("now");
+        for (String area : Activities.ALL) {
+            if (editor.widgets().stream().anyMatch(id -> Activities.of(id).equals(area))) {
+                areas.add(area);
+            }
+        }
+        List<Float> widths = new ArrayList<>();
+        float total = 2 * INSET;
+        for (String area : areas) {
+            float w = Math.round(measurer.width(t("area." + area), TextStyle.CAPTION)) + 2 * PAD;
+            widths.add(w);
+            total += w;
+        }
+        float squeeze = Math.min(1, (width - 2 * EDGE - 2 * INSET) / (total - 2 * INSET));
+        total = (total - 2 * INSET) * squeeze + 2 * INSET;
+        float y = atBottom ? strip.y() - 3 - STRIP_HEIGHT : strip.bottom() + 3;
+        Rect row = new Rect(Math.round((width - total) / 2), y, total, STRIP_HEIGHT);
+        tabRow = row;
+        surfaces.add(row);
+        Surfaces.floating(out, theme, Surfaces.Kind.RAISED, row.x(), row.y(), row.width(), row.height(),
+                theme.number(ThemeTokens.RADIUS_HUD, 0), opaque(theme.color(ThemeTokens.SURFACE_RAISED)));
+        float x = row.x() + INSET;
+        for (int i = 0; i < areas.size(); i++) {
+            String area = areas.get(i);
+            float w = widths.get(i) * squeeze;
+            Rect r = new Rect(x, y + INSET, w, CONTROL);
+            boolean on = area.equals(editor.activity() == null ? "now" : editor.activity());
+            boolean hover = r.contains(px, py);
+            if (on || hover) {
+                Surfaces.fill(out, theme, on ? Surfaces.Kind.SELECTED : Surfaces.Kind.HOVER, r.x(), r.y(), w, CONTROL,
+                        theme.number(ThemeTokens.RADIUS_SMALL, 0),
+                        theme.color(on ? ThemeTokens.SURFACE_SELECTED : ThemeTokens.SURFACE_HOVER));
+            }
+            if (on) {
+                out.fillRect(r.x(), r.bottom() - 1, w, 1, 0, theme.color(ThemeTokens.ACCENT));
+            }
+            String label = fit(t("area." + area), w - 2, TextStyle.CAPTION);
+            out.text(label, r.x() + (w - measurer.width(label, TextStyle.CAPTION)) / 2,
+                    textY(r.y(), CONTROL, TextStyle.CAPTION), TextStyle.CAPTION,
+                    theme.color(on ? ThemeTokens.ACCENT_TEXT : hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY),
+                    TextShadow.NONE);
+            add(new Button(Action.TAB, r, area, false, true, on, null));
+            x += w;
+        }
+    }
+
     public boolean groupCollapsed(String area) {
         return collapsed.getOrDefault(area, true);
     }
 
-    private record Group(String area, List<Id> ids, boolean live, boolean folded) {
+    private record Group(String area, List<Id> ids, boolean folded) {
         int rows() {
             return folded ? 1 : 1 + ids.size();
         }
@@ -678,9 +755,7 @@ public final class EditorChrome {
     private List<Group> groups(HudEditor editor) {
         Map<String, List<Id>> areas = new LinkedHashMap<>();
         for (Id id : editor.widgets()) {
-            String value = id.value();
-            int dot = value.indexOf('.');
-            String area = dot < 0 ? value : value.substring(0, dot);
+            String area = Activities.of(id);
             areas.computeIfAbsent(area, key -> new ArrayList<>()).add(id);
         }
         List<Group> groups = new ArrayList<>();
@@ -693,10 +768,10 @@ public final class EditorChrome {
                     collapsed.put(area, folded);
                 }
             }
-            groups.add(new Group(area, ids, live, folded));
+            groups.add(new Group(area, ids, folded));
         });
-        // Stable sort preserves the first catalog occurrence even if a later card is the live one.
-        groups.sort(Comparator.comparing(Group::live).reversed());
+        // The same order as the tabs, always: an activity never moves in the list.
+        groups.sort(Comparator.comparing(group -> Activities.ALL.indexOf(group.area())));
         return groups;
     }
 
@@ -717,9 +792,10 @@ public final class EditorChrome {
                 measurer.width(editor.catalog().name(id), TextStyle.BODY) > LIST_WIDTH - 2 * PAD - INDENT - TOGGLE_ZONE);
         float w = wide ? 176 : LIST_WIDTH;
         // Under the strip only where the strip would overlap it.
-        boolean meetsStrip = strip.x() < EDGE + w + TAB_WIDTH + 4;
-        float top = meetsStrip && !atBottom ? strip.bottom() + 4 : EDGE;
-        float bottom = meetsStrip && atBottom ? strip.y() - 4 : height - EDGE;
+        Rect over = tabRow.width() > 0 ? strip.union(tabRow) : strip;
+        boolean meetsStrip = over.x() < EDGE + w + TAB_WIDTH + 4;
+        float top = meetsStrip && !atBottom ? over.bottom() + 4 : EDGE;
+        float bottom = meetsStrip && atBottom ? over.y() - 4 : height - EDGE;
         float eased = slide;
         float x = Math.round(EDGE - (w + EDGE) * (1 - eased));
         // Round 7: the drawer ends a pad under its last whole row, no strip of empty panel below.

@@ -166,7 +166,7 @@ public final class PestProfit implements Feature {
         context.own(this::finishPending);
         context.scheduler().every(20, this::tick);
         refresh();
-        context.own(context.service(Hud.class).add(HudWidget.builder("garden.pest_profit")
+        context.own(context.service(Hud.class).add(HudWidget.builder("garden.pest_profit").hiddenByDefault()
                 .name("hud.garden.pest_profit").placement(Placement.below(Id.of("garden.hud"), 4))
                 .show(Show.WHEN_ACTIVE).activity(PROFIT_SESSION, LAST_DROP).content(PestProfit::content)
                 .preview(PROFIT_SESSION, 1_200_000L).preview(PROFIT_PER_HOUR, 2_100_000L)

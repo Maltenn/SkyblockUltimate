@@ -125,7 +125,7 @@ public final class Zealots implements Feature {
             triggers.fire(Id.of("zealots.eye_dropped"), Map.of("kills_since_previous", streak));
         }));
         context.on(MenuChanged.class, e -> e.menu().ifPresent(menu -> bestiary(menu, tracker)));
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.zealots")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.zealots").hiddenByDefault()
                 .name("hud.combat.zealots")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, -8, -8, 1f))

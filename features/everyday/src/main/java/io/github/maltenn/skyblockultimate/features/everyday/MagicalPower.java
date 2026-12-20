@@ -132,7 +132,7 @@ public final class MagicalPower implements Feature {
             publish();
         }));
         context.own(context.service(Tooltips.class).add(owner, this::tooltip));
-        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.magical_power")
+        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.magical_power").hiddenByDefault()
                 .name("Magical Power").placement(Placement.below(Id.of("everyday.quiver"), 4))
                 .show(Show.WHEN_ACTIVE).rows(2).activity(MP, POWER, UNASSIGNED).content(MagicalPower::content)
                 .preview(MP, 1263L).preview(POWER, "Bloody").preview(MULTIPLIER, 52.3)

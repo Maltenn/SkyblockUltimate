@@ -41,10 +41,10 @@ public final class Appearance {
     public static final Setting<String> ACCENT = Setting.choice("appearance.style.accent", Themes.DEFAULT_ACCENT.name(),
             Themes.ACCENTS.stream().map(Themes.Accent::name).toArray(String[]::new));
     /**
-     * HUD card background opacity in percent; 92 is the default. 80 is the floor the contrast test
-     * measures at (hud_opacity_min), so a card never gets harder to read than that.
+     * HUD card opacity in percent, the border included; 92 is the default. The contrast test measures
+     * at 80 (hud_opacity_min); a player may go lower on purpose (round 11, Marc picked 45).
      */
-    public static final Setting<Long> CARD_OPACITY = Setting.wholeNumber("appearance.style.card_opacity", 92, 80, 100);
+    public static final Setting<Long> CARD_OPACITY = Setting.wholeNumber("appearance.style.card_opacity", 92, 30, 100);
     /** HUD text straight over the world with the game's shadow and no card. Hard to read over snow. */
     public static final Setting<Boolean> TEXT_ONLY = Setting.toggle("appearance.style.text_only", false);
     /** How a HUD card is arranged (round 10): its icon on a block, the rows alone, or the main number large. */
@@ -92,7 +92,7 @@ public final class Appearance {
     private static final List<Setting<?>> SETTINGS = List.of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
             TEXT_ONLY, FONT,
             AMBIENT_MOTION, REDUCE_MOTION, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
-            TITLE_REALMS, LevelPlate.DISPLAY, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE);
+            TITLE_REALMS, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE);
 
     /** Nesting depth of {@link #batch}; while above 0 a change only marks the look as dirty. */
     private static int batchDepth;
@@ -191,9 +191,7 @@ public final class Appearance {
             colors.put(Id.of("hud_background"), 0);
             colors.put(Id.of("hud_border"), 0);
         } else if (!ownOpacity) {
-            long floor = Math.round(parent.number(ThemeTokens.HUD_OPACITY_MIN, 0));
-            long percent = Math.clamp(opacityPercent, floor, 100);
-            int alpha = (int) Math.round(percent * 255 / 100.0);
+            int alpha = (int) Math.round(Math.clamp(opacityPercent, 30, 100) * 255 / 100.0);
             colors.put(Id.of("hud_background"), alpha << 24 | background & 0xFFFFFF);
         }
         return parent.derive(Id.of("custom_" + parent.id().value()), colors, Map.of());

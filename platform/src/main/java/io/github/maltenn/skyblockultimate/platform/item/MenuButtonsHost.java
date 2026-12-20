@@ -145,11 +145,6 @@ public final class MenuButtonsHost {
                 painter.item(button.icon(), r.x() + 3, r.y() + (r.height() - icon) / 2, icon);
                 painter.text(fit(button.label(), r.width() - 26, TextStyle.CAPTION), r.x() + 22,
                         Math.round(r.y() + (r.height() - 8) / 2), TextStyle.CAPTION, color, TextShadow.NONE);
-            } else if (layout.side().equals("named")) {
-                painter.item(button.icon(), Math.round(r.centerX() - 6), top + 1, 12);
-                String name = fit(button.label(), r.width() - 2, SMALL);
-                painter.text(name, Math.round(r.centerX() - MEASURE.width(name, SMALL) / 2), top + 13, SMALL, color,
-                        TextShadow.NONE);
             } else {
                 painter.item(button.icon(), r.x() + 2, r.y() + 2, 16);
             }
@@ -160,7 +155,6 @@ public final class MenuButtonsHost {
         }
     }
 
-    private static final TextStyle SMALL = new TextStyle(TextStyle.Weight.MEDIUM, 7);
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
     /** The whole name, else its first word, else as much as fits. */

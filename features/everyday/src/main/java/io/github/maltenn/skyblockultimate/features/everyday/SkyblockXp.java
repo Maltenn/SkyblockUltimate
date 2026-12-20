@@ -104,7 +104,7 @@ public final class SkyblockXp implements Feature {
         context.scheduler().every(10, () -> {
             if (burst.open()) burst.due(clock.millis()).ifPresent(this::chat);
         });
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("SkyBlock XP")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("SkyBlock XP")
                 .placement(Placement.below(Id.of("everyday.skill_tracker"), 4))
                 .show(Show.WHEN_ACTIVE).activity(SESSION).content(XpCard::content)
                 .preview(PANEL, XpCard.preview()).build()));

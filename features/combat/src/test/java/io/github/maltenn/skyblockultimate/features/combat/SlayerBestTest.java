@@ -47,6 +47,7 @@ class SlayerBestTest {
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
         game.kernel().settings().set(SlayerTracker.SPAWN_ALERT, false);
+        game.showEveryCard();
     }
 
     @AfterEach
