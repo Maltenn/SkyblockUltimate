@@ -239,8 +239,11 @@ after sign-in.
     background"; reduced-motion also stops it).
   - **Title:** big island (no bounce; a slow glow and a few twinkles instead) and a blocky, extruded
     word mark with a light sweep. The word mark sits on the window's centre line.
-  - **Menu:** centred and low: Play, then Mods (how many are on) and Settings side by side. The
-    player's card (head, name, play time, sign out) hangs to its right.
+  - **Menu (Marc picked layout D of four, 2026-12-19):** one panel, centred and low: the player on
+    top (head, name, today's play time with the total on hover, a small sign-out button), then
+    Play, then Mods (how many are on) and Settings side by side. Signed out, the top row says "Not
+    signed in" and the big button reads "Sign in to play". The other three options (a strip under the
+    menu, a corner chip, a bottom-left panel) are in the thread's mocks only.
   - **Settings:** memory (2 to 16 GB, `-Xmx`), game window (Auto, 720p, 1080p, Full: `--width`/`--height`
     or `--fullscreen`), what the launcher does when the game starts (stay, minimize and come back
     when it closes, or close), moving background, Java arguments (checked by `launch::parse_jvm_args`:

@@ -73,21 +73,24 @@ b { font-weight: 600; color: var(--ink); }
 .w2 .rule:last-child { margin-left: -.62em; background: linear-gradient(90deg, #7c74ff, transparent); }
 .tag { padding: 1rem 4rem; font-size: 5rem; color: var(--accent-text); background: #1c1f42; box-shadow: 0 0 0 1rem var(--key); }
 
-/* The centre, laid out like the mod's pause menu (layout D): buttons left, the player's card right. */
+/* The centre: the title, then one panel (Marc's pick, layout D). */
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 12rem; overflow: auto; }
 /* The word mark sits on the window's centre line, over the menu; the island hangs to its left. */
 main > .title { flex: 1; min-height: 110rem; padding-top: 16rem; translate: -49rem 0; }
-/* The menu sits in the middle of the window; the player's card hangs to its right. */
-.stage { display: grid; grid-template-columns: 1fr 172rem 1fr; column-gap: 16rem; align-items: center; padding-bottom: 14rem; }
-.menu { grid-column: 2; display: flex; flex-direction: column; gap: 6rem; }
-.card { grid-column: 3; justify-self: start; width: 136rem; }
+/* One panel in the middle of the window: the player on top, then Play, Mods and Settings. */
+.hub { align-self: center; width: 196rem; margin-bottom: 14rem; padding: 10rem; display: flex; flex-direction: column; gap: 6rem; }
+.hub .who { margin-bottom: 3rem; }
+.hub .names { flex: 1; }
+.time { font-size: 6rem; color: var(--muted); white-space: nowrap; }
+.time b { font-size: 7rem; }
+.bt.out { min-height: 15rem; width: 15rem; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; }
 .crumb { display: flex; align-items: center; gap: 5rem; margin-bottom: 4rem; font-size: 7.5rem; white-space: nowrap; }
 .crumb .rule { flex: 1; height: 1rem; background: #ffffff1c; }
 .crumb .ic { width: 3rem; height: 5rem; }
 .ic { display: block; flex: none; width: var(--w, 9rem); height: var(--h, 9rem); background: var(--ic) center / 100% 100% no-repeat; image-rendering: pixelated; }
-.menu .bt { min-height: 28rem; font-size: 8.5rem; }
-.menu .bt.hero { min-height: 36rem; font-size: 11rem; font-weight: 600; }
+.hub .bt { min-height: 28rem; font-size: 8.5rem; }
+.hub .bt.hero { min-height: 36rem; font-size: 11rem; font-weight: 600; }
 .bt.hero { --tex: var(--tex2); --hi: #b5b0ff; --lo: #4138ad; --bg: linear-gradient(#8f88ff, #7a72fb 45%, #675ee9); color: #fff; text-shadow: 0 .67rem 0 #2d2686; }
 .bt.hero:hover:not(:disabled) { --hi: #d6d3ff; --lo: #4138ad; --bg: linear-gradient(#a29cff, #8b84ff 45%, #766df6); }
 .bt.hero.stop { --hi: #ffb3c0; --lo: #8a2840; --bg: linear-gradient(#e0607a, #cf4d68 45%, #b83e58); text-shadow: 0 .67rem 0 #6e1d31; }
@@ -104,20 +107,18 @@ main > .title { flex: 1; min-height: 110rem; padding-top: 16rem; translate: -49r
 .blocks i.on { background: linear-gradient(var(--teal-hi), var(--teal) 50%, #23907f); }
 .blocks i.part { background: linear-gradient(#5d9e93, #2f7f72); animation: pulse 1s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
-#result { min-height: 9rem; margin-top: 2rem; text-align: center; color: var(--muted); font-size: 6rem; line-height: 9rem; white-space: pre-line; }
+#result { margin-top: 1rem; text-align: center; color: var(--muted); font-size: 6rem; line-height: 9rem; white-space: pre-line; }
 #result.good { color: var(--soft); }
 #result.bad { color: var(--danger); }
 
-/* The player's card. */
-.card { padding: 12rem 12rem 10rem; display: flex; flex-direction: column; gap: 8rem; }
+/* The player row. */
 .who { display: flex; align-items: center; gap: 8rem; }
 .head { flex: none; display: grid; width: 26rem; height: 26rem; padding: 1rem; background: #0b0c20; box-shadow: 0 0 0 1rem var(--key), inset 1rem 1rem #070818, inset -1rem -1rem #2b3060; }
 .head canvas { width: 100%; height: 100%; image-rendering: pixelated; }
 .names { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .names b { font-size: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .names span { font-size: 6rem; color: var(--muted); }
-.card.on .names span { color: var(--teal); }
-#signed-in, #signed-out { display: flex; flex-direction: column; gap: 7rem; }
+.hub.on .names span { color: var(--teal); }
 .rule-h { height: 1rem; background: #ffffff14; margin: 1rem 0; }
 .row { display: flex; align-items: center; gap: 6rem; font-size: 7.5rem; }
 .row b { font-size: 8.5rem; }
@@ -190,5 +191,4 @@ dialog input { width: 100%; margin-top: 8rem; padding: 6rem 7rem; color: var(--i
 menu { display: flex; justify-content: flex-end; gap: 6rem; padding: 0; margin-top: 10rem; }
 menu .bt { min-height: 18rem; }
 
-@media (max-aspect-ratio: 4/3) { .stage { grid-template-columns: 1fr 172rem 136rem 1fr; } .menu { grid-column: 2; } .card { grid-column: 3; } }
 @media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }

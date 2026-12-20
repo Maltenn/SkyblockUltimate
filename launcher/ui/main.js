@@ -186,6 +186,7 @@ let startedAt = 0;
 function show(text, tone = "") {
   const el = $("result");
   el.textContent = text;
+  el.hidden = !text;
   el.className = tone;
 }
 function progress(done, total) {
@@ -213,18 +214,17 @@ async function refresh() {
   $("play").classList.toggle("stop", running);
   $("play").disabled = !state.ownAvailable;
   const approved = state.microsoft.status === "ready";
-  const card = document.querySelector(".card");
-  card.classList.toggle("on", !!state.account);
+  document.querySelector(".hub").classList.toggle("on", !!state.account);
   $("account-name").textContent = state.account ? state.account.name : "Not signed in";
   $("account-sub").textContent = state.account
     ? state.account.kind === "offline" ? "Offline account" : "Microsoft account"
-    : approved ? "Microsoft account" : "Sign-in soon";
-  $("signed-in").hidden = !state.account;
-  $("signed-out").hidden = !!state.account;
-  $("sign-in").disabled = !approved && !state.devBuild;
+    : approved ? "Sign in with Microsoft" : "Sign-in soon";
+  $("time").hidden = !state.account;
+  $("sign-out").hidden = !state.account;
+  if (!state.account) $("play").disabled = !approved && !state.devBuild;
   const t = playTime();
   $("today").textContent = duration((t.days || {})[today()] || 0);
-  $("total").textContent = duration(t.total || 0);
+  $("time").title = `${duration(t.total || 0)} in all`;
   await updateHead();
 }
 
@@ -387,7 +387,6 @@ $("repair").addEventListener("click", async () => {
 });
 $("folder").addEventListener("click", () => invoke("open_folder").catch((e) => show(String(e), "bad")));
 $("mods").addEventListener("click", () => $("mods-dialog").showModal());
-$("sign-in").addEventListener("click", signIn);
 $("sign-out").addEventListener("click", async () => {
   await invoke("sign_out").catch((e) => show(String(e), "bad"));
   await refresh();
@@ -442,7 +441,7 @@ listen("install-progress", ({ payload }) => {
     return;
   }
   progress(payload.done, payload.total);
-  if (payload.step && payload.step !== "Done") $("result").textContent = payload.step;
+  if (payload.step && payload.step !== "Done") show(payload.step);
 });
 
 listen("game-exit", async ({ payload }) => {
