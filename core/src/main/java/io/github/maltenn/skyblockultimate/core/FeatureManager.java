@@ -30,6 +30,8 @@ public final class FeatureManager implements ErrorSink {
     /** Errors after which a feature is switched off for the session. */
     public static final int MAX_ERRORS = 3;
 
+    private boolean everywhere;
+
     private final ClientThread clientThread;
     private final SimpleEventBus bus;
     private final TickScheduler scheduler;
@@ -91,6 +93,19 @@ public final class FeatureManager implements ErrorSink {
         clientThread.check("FeatureManager.setContext");
         context = Objects.requireNonNull(newContext);
         refresh();
+    }
+
+    /**
+     * While true, every switched-on feature runs wherever the player is. The HUD editor sets it while it is
+     * open (round 11), so an activity's cards can be placed from any island; features that are not for this
+     * island leave again when it closes.
+     */
+    public void setEverywhere(boolean value) {
+        clientThread.check("FeatureManager.setEverywhere");
+        if (everywhere != value) {
+            everywhere = value;
+            refresh();
+        }
     }
 
     /** Re-evaluates every feature, for example after a setting or the kill switch changed. */
@@ -170,7 +185,7 @@ public final class FeatureManager implements ErrorSink {
 
     private boolean scopeMatches(Entry entry) {
         try {
-            return entry.descriptor.scope().matches(context);
+            return everywhere || entry.descriptor.scope().matches(context);
         } catch (RuntimeException e) {
             report(entry.descriptor.id(), "evaluating scope", e);
             return false;

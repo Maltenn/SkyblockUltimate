@@ -87,7 +87,7 @@
 .pan { box-shadow:0 0 0 1rem rgb(5 6 26/var(--a)),inset 1rem 1rem rgb(72 79 140/calc(var(--a)*.7)) }
 .gm.e2 .cl,.gm.e2 .c10,.gm.e2 .bd11b { text-shadow:.7rem 0 #05061a,-.7rem 0 #05061a,0 .7rem #05061a,0 -.7rem #05061a }
 .gm.e3 .cl,.gm.e3 .c10,.gm.e3 .bd11b { text-shadow:.7rem 0 #05061a,-.7rem 0 #05061a,0 .7rem #05061a,0 -.7rem #05061a,1.4rem 1.4rem 0 #05061acc }
-.cl span { display:inline-block; margin-right:2.4rem } .kb14 p span { margin-right:3rem }
+.cl span { display:inline-block; margin-right:2.4rem } .cl .nil { display:none } .br b { white-space:nowrap } .kb14 p span { margin-right:3rem }
 
 /* setup */
 .wz.w11 { width:min(310rem,calc(100% - 8rem)); gap:5rem; left:50%; right:auto; top:6rem; bottom:auto; translate:-50% 0 }

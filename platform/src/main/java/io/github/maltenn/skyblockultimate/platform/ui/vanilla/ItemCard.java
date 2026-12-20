@@ -1289,7 +1289,12 @@ final class ItemCard {
     private static boolean ends(FormattedCharSequence text, FormattedCharSequence next) {
         String plain = StyledText.plain(text).strip();
         String after = StyledText.plain(next).strip();
-        if (plain.length() < WRAPPED_CHARS || after.isEmpty() || ".!?:)".indexOf(plain.charAt(plain.length() - 1)) >= 0) {
+        if (after.isEmpty()) {
+            return true;
+        }
+        // "take 12,000 damage. Hit" is short, but the next line goes on in lower case: still one sentence.
+        boolean goesOn = Character.isLowerCase(after.codePointAt(0));
+        if (plain.length() < WRAPPED_CHARS && !goesOn || plain.isEmpty() || ".!?:)".indexOf(plain.charAt(plain.length() - 1)) >= 0) {
             return true;
         }
         var color = StyledText.firstStyle(text).getColor();

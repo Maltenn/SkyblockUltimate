@@ -746,7 +746,7 @@ public final class EditorChrome {
         return collapsed.getOrDefault(area, true);
     }
 
-    private record Group(String area, List<Id> ids, boolean live, boolean folded) {
+    private record Group(String area, List<Id> ids, boolean folded) {
         int rows() {
             return folded ? 1 : 1 + ids.size();
         }
@@ -768,10 +768,10 @@ public final class EditorChrome {
                     collapsed.put(area, folded);
                 }
             }
-            groups.add(new Group(area, ids, live, folded));
+            groups.add(new Group(area, ids, folded));
         });
-        // Stable sort preserves the first catalog occurrence even if a later card is the live one.
-        groups.sort(Comparator.comparing(Group::live).reversed());
+        // The same order as the tabs, always: an activity never moves in the list.
+        groups.sort(Comparator.comparing(group -> Activities.ALL.indexOf(group.area())));
         return groups;
     }
 

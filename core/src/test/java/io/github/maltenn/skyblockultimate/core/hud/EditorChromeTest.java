@@ -81,10 +81,10 @@ class EditorChromeTest {
     }
 
     @Test
-    void liveGroupsFirstInOrderOfFirstCardAndSelectedGroupOpen() {
+    void groupsKeepTheOrderOfTheTabsAndTheSelectedGroupIsOpen() {
         editor.select(ITEMS);
         paint();
-        assertEquals(List.of("always", "mining", "farming"),
+        assertEquals(List.of("always", "farming", "mining"),
                 buttons(Action.GROUP).stream().map(Button::label).toList());
         assertEquals(List.of(COINS, CLOCK, ITEMS, MINING),
                 buttons(Action.WIDGET).stream().map(Button::target).toList());

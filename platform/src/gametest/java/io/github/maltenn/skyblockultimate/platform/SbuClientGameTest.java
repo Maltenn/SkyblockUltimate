@@ -502,6 +502,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     Looks.choose(settings, none ? "classic" : look);
                     settings.set(io.github.maltenn.skyblockultimate.features.everyday.EventTimers.SOON_MINUTES, 0L);
                     settings.set(io.github.maltenn.skyblockultimate.features.everyday.ConnectionMonitor.HUD, false);
+                    settings.set(io.github.maltenn.skyblockultimate.features.everyday.CollectionLog.BANNER, "off"); // the drop is sample chat
                     for (var module : mod.kernel().modules()) {
                         for (FeatureDescriptor feature : module.features()) {
                             settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(feature.id().value() + ".enabled", feature.enabledByDefault()),
@@ -914,7 +915,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("sbu-gametest-hud-farming");
         hoverGardenCard(context, mod);
 
-        // The clock pinned (Always) joins the skill card's stack, each as wide as its own text (round 11): 3 panels.
+        // The clock pinned (Always) joins the skill card's stack, each as wide as its own text (round 11).
         context.computeOnClient(client -> {
             mod.hud().layout().put(null, CLOCK, hud.defaultLayout(CLOCK).withShow(
                     io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS));
@@ -929,7 +930,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 cards.keySet().equals(java.util.Set.of(CLOCK, SKILL, GARDEN)));
         int panels = context.computeOnClient(client -> hud.panels());
         report.add("HUD panels on screen: " + panels);
-        check("cards of different widths keep their own panel (" + panels + " panels)", panels == 3);
+        boolean snug = cards.get(CLOCK).width() == cards.get(SKILL).width(); // the event's name sets the clock's width
+        check("cards share a panel only when they are about as wide (" + panels + " panels)", panels == (snug ? 2 : 3));
         check("the clock shows one row by default (" + cards.get(CLOCK) + ")",
                 cards.get(CLOCK) != null && cards.get(CLOCK).height() <= 20.5f);
         // A card's height: 8 + 12 per row - 3, so two rows are 29 gp (design-language.md 9.11).
@@ -1450,6 +1452,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.getInput().setCursorPos(0, 0);
             context.waitTicks(8);
             context.takeScreenshot("sbu-gametest-editor-activity-" + activity);
+            noOverlap(context, activity);
+            clickEditor(context, group, activity); // folds again, so every activity is back in view
         }
         context.setScreen(() -> null);
         context.computeOnClient(client -> {
@@ -1465,6 +1469,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.getInput().setCursorPos(0, 0);
         context.waitTicks(8);
         context.takeScreenshot("sbu-gametest-editor-activity-tabs");
+        noOverlap(context, "dungeons");
         context.setScreen(() -> null);
         context.computeOnClient(client -> {
             mod.kernel().settings().reset(HudEditorScreen.ACTIVITIES);
@@ -1472,6 +1477,25 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.setScreen(() -> new HudEditorScreen(mod.hud()));
         context.waitTicks(10);
+    }
+
+    /** Round 11: an activity's cards never cover each other, even with all of them on the canvas. */
+    private void noOverlap(ClientGameTestContext context, String activity) {
+        String pairs = context.computeOnClient(client -> {
+            var e = editorScreen(client).editor();
+            var on = e.widgets().stream().filter(e::onCanvas).toList();
+            var rects = e.rects();
+            List<String> covered = new java.util.ArrayList<>();
+            for (int i = 0; i < on.size(); i++) {
+                for (int j = i + 1; j < on.size(); j++) {
+                    if (rects.get(on.get(i)).intersects(rects.get(on.get(j)))) {
+                        covered.add(on.get(i) + rects.get(on.get(i)).toString() + " / " + on.get(j) + rects.get(on.get(j)));
+                    }
+                }
+            }
+            return String.join("; ", covered);
+        });
+        check("no " + activity + " cards overlap (" + pairs + ")", pairs.isEmpty());
     }
 
     private void clickEditor(ClientGameTestContext context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action action, String label) {
@@ -2261,6 +2285,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             boolean classic = "classic".equals(look);
             for (VanillaStyle.Area area : List.of(VanillaStyle.Area.TOOLTIPS, VanillaStyle.Area.CHAT,
                     VanillaStyle.Area.TAB_LIST)) {
+                if (classic && area == VanillaStyle.Area.TOOLTIPS) {
+                    continue; // round 11: items get our card in the game's own box, TooltipGameTest checks it
+                }
                 check(look + ": " + area + (classic ? " is vanilla" : " is ours"),
                         context.computeOnClient(client -> VanillaStyle.on(area)) != classic);
             }

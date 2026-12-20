@@ -158,7 +158,7 @@
     ac = ac || new AudioContext(); const vol = G.vol / 100 * (G.snd === 1 ? .05 : .12); if (!vol) return;
     ({ click: [[660, 0, .04]], drop: [[523, 0, .12], [659, .1, .12], [784, .2, .12], [1047, .3, .3]], alert: [[880, 0, .1], [880, .16, .1]] })[a].forEach(([f, t, d]) => { const x = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + t; x.type = 'triangle'; x.frequency.value = f; g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0001, at + d); x.connect(g).connect(ac.destination); x.start(at); x.stop(at + d); });
   }
-  const share = () => { const t = {}; for (const [n, , ks] of STEPS) for (const k of ks) { const l = (O[k] || RNG[k])[0]; t[n === l ? n : `${n} ${l.toLowerCase()}`] = O[k] ? O[k][1][G[k]] : G[k] + RNG[k][3]; } send('Choices', t); };
+  const share = () => { const t = {}; for (const [n, , ks] of STEPS) for (const k of ks) { const l = (O[k] || RNG[k])[0]; t[l.startsWith(n) ? l : `${n} ${l.toLowerCase()}`] = O[k] ? O[k][1][G[k]] : G[k] + RNG[k][3]; } send('Choices', t); };
   function chest(v) {
     const cell = x => `<div class="sl well">${x ? it(x, '1.5rem') : ''}</div>`, g = (m, n) => `<div class="grid">${Array.from({ length: n }, (_, i) => cell(m[i])).join('')}</div>`;
     const c = $(`<h3>Ender Chest</h3>${g({ 0: 'chest', 4: 'sword', 11: 'gem', 13: 'coin', 22: 'emerald' }, 27)}<div class="gap"></div>${g({ 0: 'book', 10: 'compass', 28: 'plate', 31: 'star' }, 36)}`, 'sf ch m' + G.ml);
@@ -183,7 +183,7 @@
   function setup() {
     const game = $('', `gm e${G.edge} mo${G.mo} ${G.font === 1 ? 'ba' : ''}`), hud = $('', `hudl ${G.cbg ? 'pan' : ''}`), cards = $('', `cr10 h${G.hs}`), name = STEPS[step][0];
     const split = t => t.split(' ').map(w => `<span>${w}</span>`).join('');
-    for (const [c, rank, col, who, text] of CHAT.slice(-G.ch)) hud.append($(c === 's' ? text.replace(/<s (.*?)>(.*?)<\/s>|(\S+)/g, (m, a, w, p) => a ? `<span ${a}>${w}</span>` : `<span>${p}</span>`) : `<span style="color:${{ p: '#7aa7ff', g: '#5fd58a', d: '#ff8ee0', a: '#8d93bd' }[c]}">${{ p: 'Party &gt;', g: 'Guild &gt;', d: 'From', a: '' }[c]}</span><span style="color:${col}">${rank} ${who}:</span>${split(text)}`, 'cl'));
+    for (const [c, rank, col, who, text] of CHAT.slice(-G.ch)) hud.append($(c === 's' ? text.replace(/<s (.*?)>(.*?)<\/s>|(\S+)/g, (m, a, w, p) => a ? `<span ${a}>${w}</span>` : `<span>${p}</span>`) : `<span class="${c === 'a' ? 'nil' : ''}" style="color:${{ p: '#7aa7ff', g: '#5fd58a', d: '#ff8ee0', a: '#8d93bd' }[c]}">${{ p: 'Party &gt;', g: 'Guild &gt;', d: 'From', a: '' }[c]}</span><span style="color:${col}">${rank} ${who}:</span>${split(text)}`, 'cl'));
     if (G.few !== 2) for (const k of G.few ? ['pet', 'crop', 'pests', 'coins', 'visit', 'clock'] : ['pet', 'crop', 'pests']) cards.append(card(k));
     game.append(cards, G.sb === BOARDS.length ? el('div', 'bd10', oldBoard(3)) : board11(G.sb, { w: 1, m: 3, n: 0, f: G.font }), hud);
     if (name !== 'Menus') game.append(hot(), bars());
@@ -220,7 +220,7 @@
   const V = {
     tooltips: { shade: 1, look: 1, def: { look: 2, t: 0, ...TL[2] }, g: [['look', 'Look', ['Vanilla', 'Lite', 'Overhaul']], ['t', 'Item', ['Sword', 'Pet', 'Armor', 'Material']], ['b', 'Colour band', [...BANDS.map((x, i) => `${i + 1} ${x}`), 'None']], ['cov', 'Band covers', ['Header', 'Thin strip', 'Whole card']], ['dv', 'Under it', DIVS], ['sp', 'Spacing', ['Tight', 'Normal', 'Roomy']], ['fr', 'Frame', ['Rarity corners', 'Rarity line', 'Minecraft', 'Glow']], ['f', 'Font', ['Oxanium', 'Narrow', 'Minecraft']]],
       r: [['s', 'Band strength', 20, 100, '%'], ['w', 'Width', 150, 230, ''], ['a', 'Opacity', 60, 100, '%']], flags: [['cmp', 'Compare all bands'], ['shift', 'Hold Shift'], ['ctrl', 'Hold Ctrl']],
-      draw: () => st.cmp ? el('div', 'gal tg', ...BANDS.map((n, i) => el('div', 'gl', $(`${i + 1} ${n}`, '', 'h3'), tip({ ...st, b: i, w: 168 }, { ...ITEMS[st.t], best: [], ab: null })))) : tip(st, ITEMS[st.t]) },
+      draw: () => st.cmp ? el('div', 'gal tg', ...BANDS.map((n, i) => el('div', 'gl', $(`${i + 1} ${n}`, '', 'h3'), tip({ ...st, b: i, w: 176 }, { ...ITEMS[st.t], best: [], ab: null })))) : tip(st, ITEMS[st.t]) },
     scoreboard: { def: { v: 0, all: 1, w: 1, m: 3, n: 0, f: 0, s: 0 }, g: [['all', 'Show', ['One, in play', 'All at once']], ['v', 'Design', BOARDS.map((x, i) => String(i + 1))], ['w', 'You are in', SIT.map(x => x[0])], ['m', 'You have', ['Nothing', '950', '84k', '8.4M', '324M', '10B']], ['n', 'Numbers', ['Full', 'Short']], ['f', 'Font', ['Oxanium', 'Narrow', 'Minecraft']], ['s', 'World', ['Sky', 'Cave', 'Snow']]], draw: scoreboards },
     setup: { bare: 1, def: {}, g: [], draw: setup } };
 

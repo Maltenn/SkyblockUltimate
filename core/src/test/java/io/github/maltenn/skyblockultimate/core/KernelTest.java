@@ -64,6 +64,18 @@ class KernelTest {
     }
 
     @Test
+    void everywhereRunsFeaturesOfOtherIslandsAndReleasesThemAgain() {
+        switchedOff.add(Id.of("garden.off"));
+        Kernel kernel = kernel(gardenFeature(GARDEN_TIMER, ctx -> { }), gardenFeature(Id.of("garden.off"), ctx -> { }));
+        kernel.features().setContext(HUB);
+        kernel.features().setEverywhere(true);
+        assertEquals(FeatureState.ACTIVE, kernel.features().state(GARDEN_TIMER));
+        assertFalse(kernel.features().state(Id.of("garden.off")) == FeatureState.ACTIVE, "a switched-off feature stays off");
+        kernel.features().setEverywhere(false);
+        assertEquals(FeatureState.ENABLED, kernel.features().state(GARDEN_TIMER));
+    }
+
+    @Test
     void deactivationReleasesEverythingInReverseOrder() {
         Kernel kernel = kernel(gardenFeature(GARDEN_TIMER, ctx -> {
             ctx.own(() -> log.add("close first"));

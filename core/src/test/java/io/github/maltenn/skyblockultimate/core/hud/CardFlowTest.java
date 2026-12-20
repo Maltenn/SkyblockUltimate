@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.hud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
@@ -51,6 +52,25 @@ class CardFlowTest {
         Map<Id, Rect> r = settle(Set.of(A, B), Set.of());
         assertEquals(396, r.get(B).right());
         assertEquals(28, r.get(B).y());
+    }
+
+    @Test
+    void aWiderCardUnderAnotherAtTheRightLinesUpOnTheRight() {
+        card(A, 60, 20, Placement.screen(Anchor.TOP_RIGHT, -4, 4));
+        card(B, 90, 20, Placement.below(A, 4));
+        Map<Id, Rect> r = settle(Set.of(A, B), Set.of());
+        assertEquals(new Rect(306, 28, 90, 20), r.get(B));
+    }
+
+    @Test
+    void aStackThatFitsNowhereInOnePieceIsPlacedCardByCard() {
+        card(C, 400, 40, Placement.screen(Anchor.TOP_LEFT, 0, 0));
+        card(A, 190, 40, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        card(B, 190, 40, Placement.below(A, 4));
+        Map<Id, Rect> r = settle(Set.of(A, B), Set.of());
+        assertFalse(r.get(A).intersects(r.get(B)));
+        assertFalse(r.get(A).intersects(r.get(C)));
+        assertFalse(r.get(B).intersects(r.get(C)));
     }
 
     @Test

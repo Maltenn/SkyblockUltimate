@@ -129,6 +129,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                 ? Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR, VanillaElement.BOSS_BAR)
                 : Set.of(VanillaElement.SIDEBAR, VanillaElement.HOTBAR));
         dirty = true;
+        host.kernel().features().setEverywhere(true); // until the screen is gone, see removed()
         if (opening == null) {
             opening = new Tween(host.clock(), 0);
             opening.animateTo(1, host.runtime().theme().number(ThemeTokens.DURATION, 0),
@@ -157,6 +158,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     @Override
     public void removed() {
         editor.cancelDrag();
+        host.kernel().features().setEverywhere(false);
         host.save();
     }
 
@@ -671,7 +673,14 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
         @Override
         public String name(Id widget) {
-            return I18n.get(delegate.name(widget));
+            String key = delegate.name(widget);
+            if (net.minecraft.locale.Language.getInstance().has(key) || !key.startsWith("hud.")) {
+                return I18n.get(key);
+            }
+            // No name of its own: its feature's, else the id in plain words.
+            String feature = "skyblockultimate.feature." + widget;
+            return net.minecraft.locale.Language.getInstance().has(feature) ? I18n.get(feature)
+                    : io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog.humanize(widget.value().substring(widget.value().indexOf('.') + 1));
         }
 
         @Override
