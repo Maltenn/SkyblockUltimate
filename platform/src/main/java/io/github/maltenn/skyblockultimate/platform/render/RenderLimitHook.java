@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.core.render.DyingLinks;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -27,11 +28,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -62,9 +66,13 @@ public final class RenderLimitHook {
     private static final Map<String, Long> LAST_PLAY = new HashMap<>();
     private static long ticks;
     private static final DyingLinks DYING = new DyingLinks();
-    private static WeakReference<ClientLevel> deathWorld = new WeakReference<>(null);
+    private static WeakReference<ClientLevel> renderWorld = new WeakReference<>(null);
     private static boolean hideDeaths;
     private static long dyingHidden;
+    private static final int CLUTTER_CAP = 4096;
+    private static final IntOpenHashSet COUNTED = new IntOpenHashSet(CLUTTER_CAP + 1);
+    private static boolean hideClutter;
+    private static long clutterHidden;
     private static boolean failed;
     private static long planned;
     private static final Vec3[] EMPTY = new Vec3[0];
@@ -76,6 +84,12 @@ public final class RenderLimitHook {
     private static long particlesDropped;
     private static long blockEffectsDropped;
     private static boolean blockFailed;
+
+    public interface FlashApplied {}
+
+    public static boolean flashHookApplied() {
+        return !failed && FlashApplied.class.isAssignableFrom(ClientLevel.class);
+    }
 
     public interface BlockEffectsApplied {}
 
@@ -91,7 +105,7 @@ public final class RenderLimitHook {
         boolean available = !failed && entityHookApplied() && particleHookApplied() && soundHookApplied();
         registry.report(new Stats(near, hooks, hidden.size(), inGame ? dropped : 0, inGame ? thinned : 0,
                 inGame ? client.getFps() : 0, available, inGame ? particlesSeen : 0, inGame ? particlesDropped : 0,
-                inGame ? blockEffectsDropped : 0, blockEffectsHookApplied(), dyingHidden));
+                inGame ? blockEffectsDropped : 0, blockEffectsHookApplied(), dyingHidden, clutterHidden), flashHookApplied());
     }
 
     private RenderLimitHook() {
@@ -132,9 +146,13 @@ public final class RenderLimitHook {
             ticks++;
             hideDeaths = !failed && registry.current().dying().bodies() && client.level != null
                     && client.player != null && onSkyblock.getAsBoolean();
-            if (deathWorld.get() != client.level) {
+            hideClutter = !failed && registry.current().clutter().active() && client.level != null
+                    && client.player != null && onSkyblock.getAsBoolean();
+            if (!hideClutter && !COUNTED.isEmpty()) COUNTED.clear();
+            if (renderWorld.get() != client.level) {
+                COUNTED.clear();
                 DYING.clear();
-                deathWorld = new WeakReference<>(client.level);
+                renderWorld = new WeakReference<>(client.level);
             }
             if (!DYING.isEmpty()) {
                 if (hideDeaths) DYING.prune(ticks);
@@ -263,6 +281,7 @@ public final class RenderLimitHook {
     /** False when the entity should not be drawn this frame. */
     public static boolean mayRender(Entity entity) {
         try {
+            if (hideClutter && skipEffect(entity)) return false;
             if (hideDeaths && hideDying(entity)) return false;
         } catch (RuntimeException | LinkageError e) {
             fail(e);
@@ -277,6 +296,34 @@ public final class RenderLimitHook {
         }
         Set<Integer> now = hidden;
         return now.isEmpty() || !now.contains(entity.getId());
+    }
+
+    private static boolean skipEffect(Entity entity) {
+        var rule = registry.current().clutter();
+        if ((rule.fallingBlocks() && entity instanceof FallingBlockEntity)
+                || (rule.lightning() && entity instanceof LightningBolt)
+                || (rule.orbs() && entity instanceof ExperienceOrb)) {
+            if (COUNTED.add(entity.getId())) {
+                clutterHidden++;
+                if (COUNTED.size() > CLUTTER_CAP) {
+                    COUNTED.clear();
+                    COUNTED.add(entity.getId());
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public static boolean mayFlash() {
+        try {
+            if (!hideClutter || !registry.current().clutter().skyFlash()) return true;
+            clutterHidden++;
+            return false;
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return true;
+        }
     }
 
     private static boolean hideDying(Entity entity) {
@@ -409,6 +456,8 @@ public final class RenderLimitHook {
 
     public static void fail(Throwable e) {
         failed = true;
+        hideClutter = false;
+        COUNTED.clear();
         hideDeaths = false;
         DYING.clear();
         hiddenHooks = EMPTY;

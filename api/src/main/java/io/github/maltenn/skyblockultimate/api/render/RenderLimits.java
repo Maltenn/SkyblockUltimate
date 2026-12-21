@@ -24,11 +24,18 @@ public interface RenderLimits {
     /** The limits in force now, merged over every open handle. */
     Limits current();
 
-    /** Most recent client plan, with cumulative particle, sound and hidden death counters since startup. */
+    /** Most recent client plan, with cumulative particle, sound and hidden death and clutter counters since startup. */
     @Experimental
     record Stats(int otherHooksNear, int otherHooksHidden, int entitiesHidden, long fishingParticlesDropped,
             long soundsThinned, int fps, boolean available, long particlesSeen, long particlesDropped,
-            long blockEffectsDropped, boolean blockHook, long dyingHidden) {
+            long blockEffectsDropped, boolean blockHook, long dyingHidden, long clutterHidden) {
+        public Stats(int otherHooksNear, int otherHooksHidden, int entitiesHidden, long fishingParticlesDropped,
+                long soundsThinned, int fps, boolean available, long particlesSeen, long particlesDropped,
+                long blockEffectsDropped, boolean blockHook, long dyingHidden) {
+            this(otherHooksNear, otherHooksHidden, entitiesHidden, fishingParticlesDropped, soundsThinned,
+                    fps, available, particlesSeen, particlesDropped, blockEffectsDropped, blockHook, dyingHidden, 0);
+        }
+
         public Stats(int otherHooksNear, int otherHooksHidden, int entitiesHidden, long fishingParticlesDropped,
                 long soundsThinned, int fps, boolean available, long particlesSeen, long particlesDropped,
                 long blockEffectsDropped, boolean blockHook) {
@@ -48,6 +55,11 @@ public interface RenderLimits {
 
     default Stats stats() {
         return Stats.NONE;
+    }
+
+    /** Independent of the entity, particle and sound hooks. */
+    default boolean flashAvailable() {
+        return false;
     }
 
     /** Watch nearby hooks, spare named owners and filter listed particles near hidden hooks. */
@@ -91,6 +103,16 @@ public interface RenderLimits {
 
         public boolean active() {
             return players > 0 || mobs > 0 || stands > 0 || frames > 0 || items > 0;
+        }
+    }
+
+    /** Vanilla effect entities and sky flashes that are not drawn. */
+    @Experimental
+    record Clutter(boolean fallingBlocks, boolean lightning, boolean skyFlash, boolean orbs) {
+        public static final Clutter NONE = new Clutter(false, false, false, false);
+
+        public boolean active() {
+            return fallingBlocks || lightning || skyFlash || orbs;
         }
     }
 
@@ -190,11 +212,13 @@ public interface RenderLimits {
      * @param distances drawing distances and exceptions by entity category
      * @param particles general particle and block effect rules
      * @param dying death animation and linked name tag rules
+     * @param clutter vanilla effects to skip
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
-            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying) {
+            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
+            Clutter clutter) {
         /** Draws everything. */
         public static final Limits NONE = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false);
 
@@ -248,7 +272,17 @@ public interface RenderLimits {
                     fishingFocus, otherHooks, distances, particles, Dying.NONE);
         }
 
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+                int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+                int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+                FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, particles, dying, Clutter.NONE);
+        }
+
         public Limits {
+            Objects.requireNonNull(clutter, "clutter");
             Objects.requireNonNull(dying, "dying");
             Objects.requireNonNull(particles, "particles");
             Objects.requireNonNull(distances, "distances");

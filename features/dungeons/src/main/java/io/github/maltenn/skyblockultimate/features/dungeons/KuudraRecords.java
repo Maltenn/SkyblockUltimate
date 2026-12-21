@@ -1,0 +1,331 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.KuudraCues.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.*;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.*;
+import java.util.*;
+import java.util.function.Consumer;
+
+@RegisterFeature(id = "dungeons.kuudra_records", islands = {"kuudras_hollow", "kuudra", "crimson_isle"})
+public final class KuudraRecords implements Feature {
+    private static final String ID = "dungeons.kuudra_records";
+    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    public static final Setting<Boolean> ON_ISLE = Setting.toggle(ID + ".on_isle", false);
+    public static final Setting<Boolean> CHEST = Setting.toggle(ID + ".chest", true);
+    public static final Setting<Long> RESULT_SECONDS = Setting.wholeNumber(ID + ".result_seconds", 30, 0, 300);
+
+    public static final ValueKey<Long> TIER_NUMBER = ValueKey.of("kuudra.records_tier", Long.class);
+    public static final ValueKey<Long> RUNS = ValueKey.of("kuudra.records_runs", Long.class);
+    public static final ValueKey<Long> TODAY = ValueKey.of("kuudra.records_today", Long.class);
+    public static final ValueKey<Double> BEST = ValueKey.of("kuudra.records_best", Double.class);
+    public static final ValueKey<Double> TYPICAL = ValueKey.of("kuudra.records_typical", Double.class);
+    public static final ValueKey<Double> LAST = ValueKey.of("kuudra.records_last", Double.class);
+    public static final ValueKey<Long> UNFINISHED = ValueKey.of("kuudra.records_unfinished", Long.class);
+    public static final ValueKey<Long> OFFER = ValueKey.of("kuudra.records_chest", Long.class);
+    private static final ValueKey<KuudraRecordCard> CARD = ValueKey.of("kuudra.records_card", KuudraRecordCard.class);
+
+    private final ZoneId zone = ZoneId.systemDefault();
+    private final Map<Integer, KuudraRecordBook> books = new HashMap<>();
+    private FeatureContext context;
+    private InstantSource clock;
+    private Values values;
+    private Settings settings;
+    private Tracker tracker;
+    private Triggers triggers;
+    private Consumer<Long> tierNumber, runs, today, unfinished, offer;
+    private Consumer<Double> best, typical, last;
+    private Consumer<KuudraRecordCard> card;
+    private Subscription timer;
+    private String profile, server;
+    private long started = -1, lastDown = -1, result = -1;
+    private int attempt, selected, chestTier;
+    private boolean reading, showingResult;
+    private KuudraRecordRun pending;
+    private Map<String, Object> timing;
+    private LocalDate publishedDay;
+
+    @Override
+    public void activate(FeatureContext context) {
+        this.context = context;
+        clock = context.service(InstantSource.class);
+        settings = context.service(Settings.class);
+        tracker = context.service(Trackers.class).tracker(context.featureId());
+        triggers = context.service(Triggers.class);
+        values = context.service(Values.class);
+        tierNumber = publisher(TIER_NUMBER);
+        runs = publisher(RUNS);
+        today = publisher(TODAY);
+        unfinished = publisher(UNFINISHED);
+        best = publisher(BEST);
+        typical = publisher(TYPICAL);
+        last = publisher(LAST);
+        offer = publisher(OFFER);
+        card = publisher(CARD);
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Kuudra history")
+                .placement(Placement.below(Id.of("dungeons.kuudra_splits"), 4)).show(Show.WHEN_ACTIVE)
+                .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(KuudraRecords::content)
+                .preview(CARD, KuudraRecordCard.preview()).build()));
+
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), START, m -> start()));
+        context.own(chat.on(context.featureId(), DOWN, m -> down()));
+        context.own(triggers.listen(Id.of("kuudra.run_done"), fields -> {
+            timing = fields;
+            context.scheduler().after(1, () -> {
+                if (timing == fields && pending == null) timing = null;
+            });
+        }));
+        context.on(SidebarChanged.class, e -> {
+            if (started >= 0) readTier();
+            if (!day().equals(publishedDay)) refresh();
+        });
+        context.on(MenuChanged.class, this::menu);
+        context.on(ProfileChanged.class, e -> {
+            if (e.previous().isPresent()) reset();
+        });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> load(id.orElse(null))));
+        server = values.get(SkyblockValues.SERVER).orElse(null);
+        context.own(values.observe(SkyblockValues.SERVER, id -> id.ifPresent(next -> {
+            if (server != null && !server.equals(next)) leave();
+            server = next;
+        })));
+        context.on(ConnectionSample.class, sample -> {
+            if (sample.fresh()) leave();
+        });
+        context.own(values.observe(SkyblockValues.ISLAND, island -> {
+            if (island.map(Islands::id).filter("kuudras_hollow"::equals).isEmpty()) leave();
+            else refresh();
+        }));
+        for (var setting : List.of(HUD, ON_ISLE, CHEST, RESULT_SECONDS))
+            context.own(settings.onChange(setting, v -> {
+                if (!settings.get(CHEST)) closeChest();
+                refresh();
+            }));
+        load(values.get(SkyblockValues.PROFILE_ID).orElse(null));
+    }
+
+    private <T> Consumer<T> publisher(ValueKey<T> key) {
+        var output = context.own(values.publish(key));
+        return next -> {
+            if (Objects.equals(values.get(key).orElse(null), next)) return;
+            if (next == null) output.clear();
+            else output.set(next);
+        };
+    }
+
+    static Element content(ValueReader values) {
+        return values.get(CARD).map(c -> c.render(values.get(HudWidget.EXPANDED).orElse(false)))
+                .orElse(Element.EMPTY);
+    }
+
+    private boolean isle() {
+        return values.get(SkyblockValues.ISLAND).map(Islands::id).filter("crimson_isle"::equals).isPresent();
+    }
+
+    private void reset() {
+        started = lastDown = result = -1;
+        attempt = selected = 0;
+        timing = null;
+        pending = null;
+        closeChest();
+        books.clear();
+        refresh();
+    }
+
+    private void load(String id) {
+        if (profile != null && profile.equals(id)) return;
+        if (profile != null) reset();
+        profile = id;
+        if (id != null) {
+            long newest = -1;
+            int previous = selected;
+            for (int i = 1; i <= 5; i++) {
+                var book = KuudraRecordBook.read(i, tracker.label("T" + i).orElse(""));
+                var buffered = books.put(i, book);
+                if (buffered != null && !buffered.empty()) {
+                    book.merge(buffered, zone);
+                    save(i);
+                }
+                if (book.latestDate() > newest || (selected == 0 && !book.empty())) {
+                    newest = book.latestDate();
+                    selected = i;
+                }
+            }
+            if (previous != 0) selected = previous;
+        }
+        refresh();
+    }
+
+    private KuudraRecordBook book(int tier) {
+        return books.computeIfAbsent(tier, KuudraRecordBook::new);
+    }
+
+    private void save(int tier) {
+        if (profile != null) tracker.setLabel("T" + tier, book(tier).encode());
+    }
+
+    private int sidebarTier() {
+        var lines = DungeonText.lines(context.service(SkyblockState.class).sidebar());
+        return DungeonText.find(lines, TIER).map(m -> Integer.parseInt(m.group("tier"))).orElse(0);
+    }
+
+    private void readTier() {
+        int tier = sidebarTier();
+        if (tier != 0 && tier != attempt) {
+            attempt = selected = tier;
+            refresh();
+        }
+    }
+
+    private void start() {
+        if (isle()) return;
+        leave();
+        started = clock.millis();
+        readTier();
+        refresh();
+    }
+
+    private void leave() {
+        closeChest();
+        int missed = attempt;
+        started = -1;
+        attempt = 0;
+        if (missed != 0) {
+            book(missed).miss();
+            save(missed);
+            triggers.fire(Id.of("kuudra.run_unfinished"), Map.of("tier", missed, "count", book(missed).unfinished()));
+        }
+        refresh();
+    }
+
+    private void down() {
+        long now = clock.millis();
+        if (isle() || pending != null || (lastDown >= 0 && now - lastDown < 10000)) return;
+        int tier = sidebarTier();
+        if (tier == 0) tier = attempt;
+        started = -1;
+        attempt = 0;
+        if (tier == 0) {
+            refresh();
+            return;
+        }
+        lastDown = now;
+        chestTier = settings.get(CHEST) ? tier : 0;
+        reading = false;
+        pending = new KuudraRecordRun(now, tier, -1, -1, null);
+        context.scheduler().after(1, this::finish);
+    }
+
+    private static long millis(Object value) {
+        return value instanceof Number n && n.doubleValue() >= 0 ? Math.round(n.doubleValue() * 1000) : -1;
+    }
+
+    private void finish() {
+        if (pending == null) return;
+        int tier = pending.tier();
+        if (timing != null && timing.get("tier") instanceof Number n && n.intValue() == tier)
+            pending = new KuudraRecordRun(pending.end(), tier, millis(timing.get("seconds")),
+                    millis(timing.get("lag")), pending.coins());
+        timing = null;
+        var run = pending;
+        pending = null;
+        result = run.end();
+        selected = tier;
+        book(tier).add(run, zone);
+        save(tier);
+        refresh();
+        var stats = book(tier).stats(clock.millis(), zone);
+        triggers.fire(Id.of("kuudra.run_recorded"), Map.of("tier", tier, "runs", stats.runs(),
+                "today", stats.today(), "seconds", secondsOrMissing(run.millis()),
+                "typical", secondsOrMissing(stats.typical())));
+        if (run.coins() != null) paid(tier, run.coins());
+    }
+
+    private void closeChest() {
+        chestTier = 0;
+        reading = false;
+    }
+
+    private void menu(MenuChanged event) {
+        if (chestTier == 0) return;
+        if (reading && (event.opened() || event.menu().isEmpty())) {
+            closeChest();
+            return;
+        }
+        if (event.opened()) {
+            var match = KuudraRecordPatterns.CHEST.compiled().matcher(event.menu().orElseThrow().title());
+            reading = match.matches() && match.group("kind").equals("Paid");
+        }
+        if (!reading) return;
+        var prices = context.service(Prices.class);
+        for (var item : event.menu().orElseThrow().items()) {
+            var value = CroesusLore.profit(item.lore(), prices);
+            if (value.isEmpty()) continue;
+            int tier = chestTier;
+            closeChest();
+            if (!value.get().complete()) return;
+            long coins = value.get().coins();
+            if (pending != null) pending = pending.offered(coins);
+            else {
+                book(tier).offer(coins);
+                save(tier);
+                refresh();
+                paid(tier, coins);
+            }
+            return;
+        }
+    }
+
+    private void paid(int tier, long coins) {
+        triggers.fire(Id.of("kuudra.paid_chest"), Map.of("tier", tier, "coins", coins));
+    }
+
+    private static double secondsOrMissing(Long ms) {
+        return ms == null || ms < 0 ? -1 : ms / 1000.0;
+    }
+
+    private LocalDate day() { return clock.instant().atZone(zone).toLocalDate(); }
+
+    private void tick() {
+        if (started >= 0 && clock.millis() - started >= 1800000) leave();
+        else if ((showingResult && !showResult()) || !day().equals(publishedDay)) refresh();
+    }
+
+    private boolean showResult() {
+        return result >= 0 && clock.millis() - result < settings.get(RESULT_SECONDS) * 1000;
+    }
+
+    private void refresh() {
+        publishedDay = day();
+        showingResult = settings.get(HUD) && showResult();
+        if (started >= 0 || showingResult) {
+            if (timer == null) timer = context.scheduler().every(1, this::tick);
+        } else if (timer != null) {
+            timer.close();
+            timer = null;
+        }
+        var s = selected == 0 ? null : book(selected).stats(clock.millis(), zone);
+        tierNumber.accept(s == null ? null : (long) selected);
+        runs.accept(s == null ? null : s.runs());
+        today.accept(s == null ? null : s.today());
+        unfinished.accept(s == null ? null : s.unfinished());
+        best.accept(s == null || s.best() < 0 ? null : s.best() / 1000.0);
+        typical.accept(s == null || s.typical() == null ? null : s.typical() / 1000.0);
+        last.accept(s == null || s.latest() < 0 ? null : s.latest() / 1000.0);
+        offer.accept(s == null ? null : s.chest());
+        boolean onIsle = settings.get(ON_ISLE) && isle() && books.values().stream().anyMatch(b -> b.latestDate() >= 0);
+        card.accept(s != null && settings.get(HUD) && (showingResult || onIsle) ? new KuudraRecordCard(selected, s) : null);
+    }
+}

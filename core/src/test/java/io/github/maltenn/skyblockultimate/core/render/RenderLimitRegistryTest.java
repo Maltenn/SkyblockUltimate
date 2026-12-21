@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Clutter;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Distances;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Dying;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.FishingFocus;
@@ -16,6 +17,21 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitRegistryTest {
+    private static Limits clutter(Clutter rule) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,
+                OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, rule);
+    }
+
+    @Test
+    void combinesEachClutterFlagIndependently() {
+        var a = clutter(new Clutter(true, false, true, false));
+        var b = clutter(new Clutter(false, true, false, true));
+        assertEquals(a, RenderLimitRegistry.strictest(a, Limits.NONE));
+        assertEquals(b, RenderLimitRegistry.strictest(Limits.NONE, b));
+        assertEquals(new Clutter(true, true, true, true), RenderLimitRegistry.strictest(a, b).clutter());
+        assertEquals(a, RenderLimitRegistry.strictest(a, a));
+    }
+
     private static Limits deaths(Dying rule) {
         return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,
                 OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, rule);

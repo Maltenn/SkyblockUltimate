@@ -165,6 +165,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Invincibility](dungeons.md#invincibility-dungeonsinvincibility-488) | Save window, mask and Phoenix cooldowns, inferred worn mask and swap hint | `dungeons.invincibility.enabled`, `.hud`, `.title`, `.sound`, `.ready_alert`, `.swap_hint`, `.item_bar`, `.item_text`, `.tooltip`, `.bonzo_cooldown`, `.spirit_cooldown`, `.phoenix_cooldown`, `.bonzo_invincible`, `.spirit_invincible`, `.phoenix_invincible`, `.mage_reduction`, `.learn`, `.phoenix` |
 | [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) | F7 and M7 Storm pads, Goldor ticks, start countdowns and phase and run lag | `dungeons.tick_timers.enabled`, `.hud`, `.storm`, `.goldor`, `.necron`, `.unit`, `.start_alert`, `.title`, `.sound`, `.cycle_sound`, `.goldor_warn_sound`, `.warn_ticks`, `.storm_cycle_ticks`, `.goldor_start_ticks`, `.goldor_cycle_ticks`, `.necron_start_ticks` |
 | [Kuudra splits](dungeons.md#kuudra-splits-dungeonskuudra_splits) | Phase and run times against your bests per tier, pace, server ticks and lag | `dungeons.kuudra_splits` with `enabled`, `hud`, `lines`, `summary`, `ticks`, `best_sound`, `result_seconds` |
+| [Kuudra history](dungeons.md#kuudra-history-dungeonskuudra_records) | Runs, times, trend, unfinished attempts and paid chest offers per tier | `dungeons.kuudra_records` with `enabled`, `hud`, `on_isle`, `result_seconds`, `chest` |
 | [Terminal times](dungeons.md#terminal-times-dungeonsterm_times) | F7/M7 personal times, median and section bests | `dungeons.term_times.enabled`, `.hud`, `.line`, `.sections`, `.ticks`, `.best_sound` |
 | [Totem of Corruption](combat-fishing.md#totem-of-corruption-fishingtotem-424) | Remaining time and meter, owner, distance, range, catches and nearby count | `fishing.totem` with `.hud`, `.own_only`, `.range`, `.ring`, `.label`, `.ring_color`, `.warn_seconds`, `.warn_sound` and `.range_warning` |
 | [Maddox](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards) | Unclaimed Slayer levels by line, seconds without a quest and phone cooldown | `combat.slayer_rewards` with `.hud`, `.menu_marks`, `.color`, `.claim_reminder`, `.quest_reminder`, `.on_kill`, `.on_fail`, `.delay_seconds` and `.sound` |
@@ -561,6 +562,11 @@ fires once per qualifying drop per run (`name`, `value`) when the alert threshol
 `kuudra.run_seconds`, `kuudra.run_pace`, `kuudra.run_lag`, `kuudra.run_best`, `kuudra.sum_of_best` and
 `kuudra.last_run_seconds`, and fires `kuudra.split` and `kuudra.run_done`.
 
+[Kuudra history](dungeons.md#kuudra-history-dungeonskuudra_records) publishes `kuudra.records_tier`,
+`kuudra.records_runs`, `kuudra.records_today`, `kuudra.records_best`, `kuudra.records_typical`,
+`kuudra.records_last`, `kuudra.records_unfinished` and `kuudra.records_chest`. It fires
+`kuudra.run_recorded`, `kuudra.run_unfinished` and `kuudra.paid_chest`.
+
 [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) supplies `dungeon.tick_phase`,
 `dungeon.tick_next`, `dungeon.tick_count`, `dungeon.tick_cycles`, `dungeon.tick_lag`,
 `dungeon.tick_lag_run` and `dungeon.tick_source`. Rules can use `dungeon.tick_phase_start`,
@@ -605,6 +611,12 @@ count when known). `plant_picked` carries kind and amount when the count drop is
 (area rule applies) and `performance.dead_available` (render hooks available) as Booleans.
 `performance.dead_hidden` counts deaths skipped since startup and `performance.dead_kept`
 counts nearby protected IDs. Both counts are Long values.
+
+[World clutter](performance.md#world-clutter-performanceclutter) publishes three Booleans.
+`performance.clutter_active` means a switch applies here, `performance.clutter_available`
+reports the shared render hooks and `performance.clutter_flash_available` reports the
+sky flash hook. `performance.clutter_hidden` (Long) counts skipped entities and flashes
+since startup.
 
 ### Rules
 

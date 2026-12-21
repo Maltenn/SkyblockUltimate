@@ -63,10 +63,6 @@ public final class BazaarLimit implements Feature {
     @Override
     public void activate(FeatureContext context) {
         var owner = context.featureId();
-        // Switched on again: the old timer was cancelled and the day is read from the label.
-        timer = null;
-        profile = null;
-        day = new BazaarLimitDay();
         clock =context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(owner);
         settings = context.service(Settings.class);
