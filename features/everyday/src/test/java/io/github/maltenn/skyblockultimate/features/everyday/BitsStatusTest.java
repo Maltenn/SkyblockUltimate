@@ -217,6 +217,14 @@ class BitsStatusTest {
     }
 
     @Test
+    void cookieMenuReadsBuffStateFromTheCookieStack() {
+        // SkyHanni BitsApi: in the Booster Cookie menu the "no buff" lines are on the Booster Cookie stack.
+        menu("Booster Cookie", button(1, "Bits", "Bits Available: 12,000"),
+                button(2, "Booster Cookie", "You do not currently have a", "Booster Cookie active!"));
+        row("12k · cookie off", Tone.WARNING);
+    }
+
+    @Test
     void switchingAndRestartRestoreProfileAndResetBaseline() {
         pool(1000);
         chat(EAT);

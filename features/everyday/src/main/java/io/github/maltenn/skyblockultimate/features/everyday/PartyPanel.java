@@ -49,7 +49,8 @@ public final class PartyPanel implements Feature {
                 PartyPatterns.TRANSFERRED);
         observed.accept("SBO PartyFinderManager.kt (leaderChangeRegexes)",
                 PartyPatterns.LEADER_PROMOTED);
-        unverified.accept(PartyPatterns.ROLE_CHANGED);
+        observed.accept("Skysoft ChatTabMessageRouter.kt (party moderator promotions and demotions)",
+                PartyPatterns.ROLE_CHANGED);
         observed.accept("SkyHanni PartyApi.kt (members.start)",
                 PartyPatterns.LIST_HEADER);
         observed.accept("SkyHanni PartyApi.kt (members.list.withkind)",

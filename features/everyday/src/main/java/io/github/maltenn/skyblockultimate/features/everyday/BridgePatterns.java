@@ -8,7 +8,7 @@ final class BridgePatterns {
 
     /** Source: SkyHanni PlayerChatManager.kt; OBSERVED */
     static final TextPattern GUILD_LINE = TextPattern.of("chat.bridge.guild_line",
-            "(?<channel>Guild|Officer) > (?:[\\p{S}\\p{Co}ᛝ] )?(?:\\[[A-Za-zዞ][A-Za-z0-9ዞ+ -]*\\] )?"
+            "(?<channel>Guild|Officer) > (?:[^\\s\\[\\]A-Za-z0-9_] )?(?:\\[[A-Za-zዞ][A-Za-z0-9ዞ+ -]*\\] )?"
                     + "(?<bot>[A-Za-z0-9_]{1,16})(?: \\[[^\\]]+\\])?: (?<body>.+)",
             "Guild > [MVP+] infave [Em]: CEMENT DRINKERS INCORPORATED",
             "Guild > ⚔ [MVP++] RealBacklight: !warp",

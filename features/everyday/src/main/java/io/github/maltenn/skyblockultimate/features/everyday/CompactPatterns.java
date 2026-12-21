@@ -11,10 +11,11 @@ final class CompactPatterns {
 
     /** Source: SkyHanni CompactSplashPotionMessage.kt (splash by a player, rank stripped by its cleanPlayerName); OBSERVED */
     static final TextPattern POTION_SPLASHED_BY = TextPattern.anchored("chat.everyday.potion_splashed_by", "splashed by",
-            "BUFF! You were splashed by " + RANK + "(?<player>\\w{1,16}) with (?<name>[^!]+?)(?: for " + TIME + ")?!" + HINT,
+            "BUFF! You were splashed by (?:\\[\\d{1,4}\\] )?(?:[^\\s\\[\\]A-Za-z0-9_] )?" + RANK + "(?<player>\\w{1,16}) with (?<name>[^!]+?)(?: for " + TIME + ")?!" + HINT,
             "BUFF! You were splashed by Alex with Poisoned Candy I!",
             "BUFF! You were splashed by Alex with Agility IV! Press TAB or type /effects to view your active effects!",
-            "BUFF! You were splashed by [MVP+] Alex with Agility IV! Press TAB or type /effects to view your active effects!");
+            "BUFF! You were splashed by [MVP+] Alex with Agility IV! Press TAB or type /effects to view your active effects!",
+            "BUFF! You were splashed by [300] ⚡ [MVP+] Alex with Agility IV! Press TAB or type /effects to view your active effects!");
     /** Source: SkyHanni CompactBestiaryChatMessage.kt (title constant); OBSERVED */
     static final TextPattern BESTIARY_TITLE = TextPattern.anchored("chat.everyday.bestiary_title", "BESTIARY",
             " *BESTIARY *", " ".repeat(34) + "BESTIARY", "BESTIARY");

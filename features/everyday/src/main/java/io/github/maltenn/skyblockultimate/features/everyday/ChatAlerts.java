@@ -71,7 +71,9 @@ public final class ChatAlerts implements Feature {
             "INSANE DROP! Judgement Core",
             "CRAZY RARE DROP! [Brimstone Handle] (+140% ✯ Magic Find)",
             "RARE DROP! Foul Flesh (+208%\uE01A Magic Find)",
-            "\uE01A RARE DROP! Foul Flesh");
+            "\uE01A RARE DROP! Foul Flesh",
+            "RARE DROP! Sorrow (+210%  Magic Find)", "RARE DROP! Sorrow (+210  Magic Find)",
+            "RARE DROP! Plasma (+183 Magic Find)", "PET DROP! Slug (+78)", "PET DROP! Slug (+140)");
     /** Source: no reference; UNVERIFIED */
     public static final TextPattern SERVER_RESTART = TextPattern.anchored(
             "chat.everyday.server_restart", "This server will restart soon",
