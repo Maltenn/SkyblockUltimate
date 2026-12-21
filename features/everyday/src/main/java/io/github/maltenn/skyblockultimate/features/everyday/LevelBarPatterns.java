@@ -4,11 +4,15 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
 final class LevelBarPatterns {
-    /** Source: SkyHanni SkyBlockXPApi.kt; OBSERVED */
+    /**
+     * Source: SkyHanni SkyBlockXPApi.kt (level REGEX-TEST) and ItemDisplayOverlayFeatures.kt REGEX-TEST; OBSERVED.
+     * "Level 302" is a defensive variant nobody has captured.
+     */
     static final TextPattern LEVEL = TextPattern.of("menu.skyblock_level_bar.level",
             "^(?=Your SkyBlock Level: \\[\\d+\\]$|Level \\d+$)\\D+(?<level>\\d{1,4})\\]?$",
-            "Your SkyBlock Level: [287]", "Level 302");
-    /** Source: SkyHanni SkyBlockXPApi.kt; OBSERVED */
+            "Your SkyBlock Level: [287]", "Level 302",
+            "Your SkyBlock Level: [156]", "Your SkyBlock Level: [399]");
+    /** Source: SkyHanni SkyBlockXPApi.kt (xp REGEX-TEST, strikethrough padding stripped); OBSERVED */
     static final TextPattern XP = TextPattern.of("menu.skyblock_level_bar.xp",
             "^[ \\p{Pd}\\u2500-\\u259f]*(?<xp>\\d{1,2})/100 XP$",
             "        24/100 XP", "---------- 45/100 XP",

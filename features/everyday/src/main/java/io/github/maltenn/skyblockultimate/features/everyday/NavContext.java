@@ -14,7 +14,10 @@ record NavContext(boolean hideCurrentIsland, boolean markCurrent, boolean confir
         for (var b : book) {
             boolean warp = !b.island().isEmpty();
             if (warp && hideCurrentIsland && Islands.id(b.island()).equals(Islands.id(island))) continue;
-            if (!b.islands().isEmpty() && !b.islands().contains(island) || b.hideIslands().contains(island)) continue;
+            // Players may write a Hypixel mode (dynamic) or our id (private_island); compare both as ids.
+            String here = Islands.id(island);
+            if (!b.islands().isEmpty() && b.islands().stream().noneMatch(i -> Islands.id(i).equals(here))
+                    || b.hideIslands().stream().anyMatch(i -> Islands.id(i).equals(here))) continue;
             boolean current = menu.filter(m -> b.currentTypes().contains(m.type())
                     || matcher.matches(b.currentKeys(), m.title())).isPresent();
             State state = current ? (markCurrent ? State.CURRENT : State.DISABLED) : State.NORMAL;
