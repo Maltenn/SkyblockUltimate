@@ -38,13 +38,23 @@ import org.joml.Vector2ic;
  * surface of the look. A SkyBlock item becomes an {@link ItemCard}; menu icons, widget help and
  * vanilla items stay a list of lines in the same box. Item tooltips attach to the hovered slot so
  * they never jitter; one taller than the screen keeps its header and price and scrolls between them.
- * Tooltips with a custom style (another mod's or a data pack's) are left alone.
+ * Tooltips with a custom style (another mod's or a data pack's) are left alone, except Hypixel's own
+ * rarity frames, which its resource pack puts on every SkyBlock item.
  */
 public final class TooltipStyle {
     /** Lines of our features carry this insertion, so the card can group them. */
     public static final String TRAY = "skyblockultimate:tray";
     /** The line that says the price in words: the card draws the {@link PriceCard} in its place. */
     public static final String PRICE = "skyblockultimate:price";
+
+    /**
+     * The namespace of Hypixel's rarity frames ({@code hypixel_skyblock:legendary}), seen live on
+     * 2026-12-21: every SkyBlock item carries one as its {@code tooltip_style}, and our card stands in
+     * for it.
+     */
+    private static final String HYPIXEL = "hypixel_skyblock";
+    /** How far the game's tooltip frame reaches past its text. */
+    private static final int GAME_FRAME = 4;
 
     private static final int MAX_WIDTH = 220;
     private static final int SCREEN_MARGIN = 5;
@@ -114,11 +124,44 @@ public final class TooltipStyle {
 
     /**
      * Draws the tooltip in our style and returns {@code true}, or returns {@code false} for the game
-     * to draw it (our look off, a custom tooltip style, or something we cannot measure).
+     * to draw it (our look off, a custom tooltip style, or something we cannot measure). Either way
+     * {@link #covers} knows where it is.
      */
     public static boolean draw(GuiGraphicsExtractor graphics, Font font, List<ClientTooltipComponent> lines, int mouseX,
             int mouseY, ClientTooltipPositioner positioner, Identifier style) {
-        if (style != null || lines.isEmpty() || !VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)) {
+        if (ours(graphics, font, lines, mouseX, mouseY, positioner, style)) {
+            return true;
+        }
+        if (!lines.isEmpty() && VanillaStyle.host() != null) {
+            try {
+                gameTooltip(graphics, font, lines, mouseX, mouseY, positioner);
+            } catch (RuntimeException | LinkageError e) {
+                shown = new int[4]; // no place known: overlays draw as they did before
+            }
+        }
+        return false;
+    }
+
+    /** Remembers where the game is about to draw this tooltip itself; it never scrolls. */
+    private static void gameTooltip(GuiGraphicsExtractor graphics, Font font, List<ClientTooltipComponent> lines,
+            int mouseX, int mouseY, ClientTooltipPositioner positioner) {
+        int width = 0;
+        int height = lines.size() == 1 ? -2 : 0;
+        for (ClientTooltipComponent line : lines) {
+            width = Math.max(width, line.getWidth(font));
+            height += line.getHeight(font);
+        }
+        Vector2ic at = (positioner == null ? DefaultTooltipPositioner.INSTANCE : positioner)
+                .positionTooltip(graphics.guiWidth(), graphics.guiHeight(), mouseX, mouseY, width, height);
+        lastDraw = VanillaStyle.host().clock().now();
+        shownName = "";
+        overflow = 0;
+        shown = new int[] {at.x() - GAME_FRAME, at.y() - GAME_FRAME, width + 2 * GAME_FRAME, height + 2 * GAME_FRAME};
+    }
+
+    private static boolean ours(GuiGraphicsExtractor graphics, Font font, List<ClientTooltipComponent> lines, int mouseX,
+            int mouseY, ClientTooltipPositioner positioner, Identifier style) {
+        if (style != null && !HYPIXEL.equals(style.getNamespace()) || lines.isEmpty() || !VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)) {
             return false;
         }
         try {

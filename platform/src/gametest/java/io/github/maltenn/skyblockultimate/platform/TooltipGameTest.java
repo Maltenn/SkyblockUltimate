@@ -33,6 +33,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -63,6 +64,9 @@ final class TooltipGameTest {
     private static final int BOOK = 8;
     private static final String[] NAMES = {"hyperion-maxed", "hyperion-clean", "chestplate", "drill", "accessory", "pet",
         "material", "menu", "book"};
+    /** The frame Hypixel's resource pack puts on each item (live, 2026-12-21); one has none. */
+    private static final String[] FRAMES = {"mythic", null, "legendary", "legendary", "epic", "legendary", "rare",
+        "common", "legendary"};
 
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;
@@ -148,6 +152,7 @@ final class TooltipGameTest {
                 !context.computeOnClient(client -> TooltipStyle.wheel(-1)));
 
         scale(3);
+        foreignFrame();
         look("lite");
         for (int item : every ? new int[] {HYPERION, CHESTPLATE, DRILL, PET, MATERIAL, MENU} : new int[] {HYPERION}) {
             hover(item);
@@ -165,6 +170,7 @@ final class TooltipGameTest {
             // Round 11 (Marc): the item card is in all three looks; a menu icon keeps the game's tooltip.
             check.accept("Classic draws the " + NAMES[item] + (item == MENU ? " itself" : " as a card"),
                     VanillaStyle.frames(VanillaStyle.Area.TOOLTIPS) > before == (item != MENU));
+            check.accept("nothing is drawn over the " + NAMES[item] + "'s tooltip", covered());
             shot("classic-" + NAMES[item]);
         }
         check.accept("item tooltips never failed", !VanillaStyle.broken(VanillaStyle.Area.TOOLTIPS));
@@ -174,6 +180,41 @@ final class TooltipGameTest {
         });
         context.setScreen(() -> null);
         scale(scaleBefore);
+    }
+
+    /** Another pack's frame is the game's to draw, and still nothing of ours goes on top of it. */
+    private void foreignFrame() {
+        frame(MATERIAL, Identifier.fromNamespaceAndPath("other_pack", "fancy"));
+        hover(MATERIAL);
+        long before = VanillaStyle.frames(VanillaStyle.Area.TOOLTIPS);
+        context.waitTicks(3);
+        check.accept("a tooltip with another pack's frame stays the game's",
+                VanillaStyle.frames(VanillaStyle.Area.TOOLTIPS) == before);
+        check.accept("nothing is drawn over another pack's tooltip", covered());
+        check.accept("a tooltip of the game leaves the wheel to the screen",
+                !context.computeOnClient(client -> TooltipStyle.wheel(-1)));
+        frame(MATERIAL, Identifier.fromNamespaceAndPath("hypixel_skyblock", FRAMES[MATERIAL]));
+    }
+
+    private void frame(int item, Identifier frame) {
+        world.getServer().runOnServer(server -> {
+            var menu = server.getPlayerList().getPlayers().getFirst().containerMenu;
+            ItemStack stack = menu.getSlot(slot(item)).getItem().copy();
+            stack.set(DataComponents.TOOLTIP_STYLE, frame);
+            menu.getSlot(slot(item)).set(stack);
+            menu.broadcastChanges();
+        });
+        context.waitTicks(5);
+    }
+
+    /** Whether the tooltip's place, right of the pointer, is known to be covered. */
+    private boolean covered() {
+        return context.computeOnClient(client -> {
+            double scale = client.getWindow().getGuiScale();
+            int x = (int) (client.mouseHandler.xpos() / scale);
+            int y = (int) (client.mouseHandler.ypos() / scale);
+            return TooltipStyle.covers(x + 20, y, 1, 1);
+        });
     }
 
     private void look(String look) {
@@ -212,6 +253,10 @@ final class TooltipGameTest {
         ItemStack[] stacks = {hyperion(true), hyperion(false), chestplate(), drill(), accessory(), pet(), material(),
             menu(), book()};
         for (int i = 0; i < stacks.length; i++) {
+            if (FRAMES[i] != null) {
+                stacks[i].set(DataComponents.TOOLTIP_STYLE,
+                        Identifier.fromNamespaceAndPath("hypixel_skyblock", FRAMES[i]));
+            }
             container.setItem(slot(i), stacks[i]);
         }
         world.getServer().runOnServer(server -> {
