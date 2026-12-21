@@ -6,17 +6,33 @@ import java.util.List;
 
 /** Client ticks. Waiting cards start their lifetime only when a slot opens. */
 final class ToastStack {
-    record Card(String title, String text, long count) {}
-    private record Entry(Card card, long expires) {}
-    private record Request(String title, String text, int duration) {}
+    /** What a card shows. {@code left} counts down in twentieths of its time, for the line under it. */
+    record Card(String item, String title, String text, long count, int left) {
+        Card(String title, String text, long count) {
+            this("", title, text, count, STEPS);
+        }
+
+        private Card at(int steps) {
+            return steps == left ? this : new Card(item, title, text, count, steps);
+        }
+    }
+
+    static final int STEPS = 20;
+
+    private record Entry(Card card, long expires, int duration) {}
+    private record Request(String item, String title, String text, int duration) {}
 
     private final List<Entry> visible = new ArrayList<>(3);
     private final ArrayDeque<Request> waiting = new ArrayDeque<>();
     private final ArrayDeque<Long> starts = new ArrayDeque<>();
 
     void offer(long now, String title, String text, int duration) {
+        offer(now, "", title, text, duration);
+    }
+
+    void offer(long now, String item, String title, String text, int duration) {
         advance(now);
-        Request request = new Request(title, text, duration);
+        Request request = new Request(item, title, text, duration);
         if (merge(now, request)) {
             return;
         }
@@ -32,6 +48,9 @@ final class ToastStack {
 
     void advance(long now) {
         visible.removeIf(entry -> entry.expires <= now);
+        visible.replaceAll(entry -> entry.card.item.isEmpty() ? entry : new Entry(
+                entry.card.at((int) Math.ceilDiv((entry.expires - now) * STEPS, (long) entry.duration)),
+                entry.expires, entry.duration));
         while (!starts.isEmpty() && starts.getFirst() <= now - 20) {
             starts.removeFirst();
         }
@@ -48,7 +67,7 @@ final class ToastStack {
             Card card = visible.get(i).card;
             if (card.title.equals(request.title) && card.text.equals(request.text)) {
                 visible.remove(i);
-                visible.addFirst(new Entry(new Card(card.title, card.text, card.count + 1), now + request.duration));
+                visible.addFirst(new Entry(new Card(card.item, card.title, card.text, card.count + 1, STEPS), now + request.duration, request.duration));
                 return true;
             }
         }
@@ -59,7 +78,7 @@ final class ToastStack {
         if (visible.size() == 3) {
             visible.removeLast();
         }
-        visible.addFirst(new Entry(new Card(request.title, request.text, 1), now + request.duration));
+        visible.addFirst(new Entry(new Card(request.item, request.title, request.text, 1, STEPS), now + request.duration, request.duration));
         starts.addLast(now);
     }
 

@@ -3407,12 +3407,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         return "{text:\"" + text + "\",color:\"gold\",italic:false,insertion:\"" + TooltipStyle.TRAY + "\"}";
     }
 
+    /** The shape of a recorded Garden list (2026-12-17) with made-up names and numbers, two player columns. */
     private static final String[][] TAB = {
-        {"§a§lPlayers §f(4)", "§8[§b214§8] §bOakstep", "§8[§b186§8] §6BlueWisp", "§8[§b153§8] §aMallow",
-                "§8[§b128§8] §7Sunfinch"},
-        {"§b§lInfo", " Profile: §aKiwi", " Bank: §618.2M", " Soulflow: §36.24k"},
-        {"§e§lSkills", " Combat: §a42", " Mining: §a38", " Farming: §a35", " Fishing: §a26"},
-        {"§c§lStats", " Strength: §c684", " Crit chance: §9100%", " Crit damage: §9412%", " Speed: §f245"},
+        {"         §a§lPlayers §f(6)", "§8[§b214§8] §bOakstep", "§8[§a186§8] §6BlueWisp §6☀", "§8[§a153§8] §aMallow",
+                "§8[§a128§8] §7Sunfinch"},
+        {"         §a§lPlayers §f(6)", "§8[§e97§8] §7Corvid", "§8[§f63§8] §7Lumen"},
+        {"               §3§lInfo", "§b§lArea: §7Garden", " Server: §8mini12AB", " Gems: §a1,204", " Garden Level: §aXV", "",
+                "§e§lProfile: §aKiwi", " SB Level: §8[§b246§8] §b64§3/§b100 §bXP", " Bank: §624.6M", " Interest: §e14 Hours", "",
+                "§e§lPet:", " §7[Lvl 100] §6Bee", " §b§lMAX LEVEL", "", "§e§lSkills:", " Farming 54: §a100%", " Mining 45: §a12.5%",
+                " Fishing 32: §a35%"},
+        {"               §3§lInfo", "§e§lStats:", " Speed: §f320", " Farming Fortune: §6410", "", "§b§lVisitors: §f(5)", " §aPearl Dealer",
+                " Next Visitor: §cQueue Full!", "", "§4§lPests:", " Alive: §c8", " Plots: §b2§f, §b4§f, §b9", "",
+                "§b§lElection: §r3d", " Paul: §a|||||||||| §f(60%)", "§e§lEvent: §rHarvest Feast", " Ends In: §e5h"},
     };
 
     @SuppressWarnings("unchecked")

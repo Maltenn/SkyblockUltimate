@@ -39,7 +39,9 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.BossBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
@@ -223,6 +225,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         CursorKeeper.register();
         ChatHistory.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io, session.patterns(), session.values());
         StatBars.setSource(session.patterns(), session::context);
+        BossBarStyle.setCatalog(session.patterns());
+        TabListStyle.setCatalog(session.patterns());
         dialogue.setCatalog(session.patterns());
         dialogue.setSkinMemory(new io.github.maltenn.skyblockultimate.core.dialogue.NpcSkinMemory(
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve("npc-skins.json"), io,

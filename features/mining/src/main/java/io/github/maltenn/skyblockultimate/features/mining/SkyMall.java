@@ -205,7 +205,7 @@ public final class SkyMall implements Feature {
                 "wanted", notify, "source", source));
         boolean onIsland = mining();
         if (notify && onIsland) {
-            alerts.title("Sky Mall: " + display, 2);
+            alerts.notice("minecraft:golden_pickaxe", "Sky Mall: " + display, 2);
             alerts.sound(Alerts.Sound.PING);
         }
         // Tracker totals retain delivery dates across restarts and profile switches. Zero means unset.

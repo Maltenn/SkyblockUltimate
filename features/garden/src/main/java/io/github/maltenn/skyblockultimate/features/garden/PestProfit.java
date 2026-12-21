@@ -334,7 +334,7 @@ public final class PestProfit implements Feature {
         long threshold = settings.get(ALERT_VALUE);
         if (!drop.alerted && threshold > 0 && drop.value >= threshold) {
             drop.alerted = true;
-            alerts.title(drop.label(), 3);
+            alerts.notice("minecraft:rotten_flesh", drop.label(), 3);
             alerts.sound(Alerts.Sound.BELL);
             triggers.fire(Id.of("garden.pest_valuable_drop"), Map.of("pest", drop.owner,
                     "item", drop.name, "count", drop.count, "value", drop.value));

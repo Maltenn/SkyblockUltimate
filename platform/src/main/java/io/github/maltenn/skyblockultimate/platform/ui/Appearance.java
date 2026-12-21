@@ -77,6 +77,8 @@ public final class Appearance {
     public static final Setting<Boolean> SURFACE_PAUSE = Setting.toggle("appearance.surface.pause", true);
     /** The title screen's splash text (hidden by default, section 9.1). */
     public static final Setting<Boolean> TITLE_SPLASH = Setting.toggle("appearance.style.title_splash", false);
+    /** The title screen's button that joins Hypixel at once (Marc, round 14). */
+    public static final Setting<Boolean> TITLE_HYPIXEL = Setting.toggle("appearance.style.title_hypixel", true);
     /** The title screen's Realms button (hidden by default, section 9.1). */
     public static final Setting<Boolean> TITLE_REALMS = Setting.toggle("appearance.style.title_realms", false);
 
@@ -92,7 +94,7 @@ public final class Appearance {
     private static final List<Setting<?>> SETTINGS = List.of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
             TEXT_ONLY, FONT,
             AMBIENT_MOTION, REDUCE_MOTION, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
-            TITLE_REALMS, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE);
+            TITLE_REALMS, TITLE_HYPIXEL, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE);
 
     /** Nesting depth of {@link #batch}; while above 0 a change only marks the look as dirty. */
     private static int batchDepth;

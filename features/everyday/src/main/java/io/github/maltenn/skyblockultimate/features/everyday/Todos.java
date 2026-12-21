@@ -226,7 +226,7 @@ public final class Todos implements Feature {
         if (finished && remaining == 0 && visible(task)) {
             triggers.fire(Id.of("todos.all_done"), Map.of("total", (long) view.total));
             if (settings.get(ALL_DONE_ALERT)) {
-                alerts.title("All tasks done", 2);
+                alerts.notice("minecraft:writable_book", "All tasks done", 2);
                 if (settings.get(SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);
             }
         }

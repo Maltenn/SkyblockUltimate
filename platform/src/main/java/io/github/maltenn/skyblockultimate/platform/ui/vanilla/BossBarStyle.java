@@ -5,8 +5,12 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.domain.bossbar.BossBarText;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -17,14 +21,27 @@ import net.minecraft.world.BossEvent;
  * height, a {@code bar_track} track with {@code radius_small}, the fill in the bar's own colour
  * mapped onto our palette (pink, purple and blue in the signature gradient with the ambient drift;
  * red, green, yellow and white in the status colours, which never drift), segment notches as 1 gp
- * {@code surface_sunken} gaps, and the name in Oxanium Medium 9 with a 1 device-pixel shadow.
+ * {@code surface_sunken} gaps. Above the bar, in Oxanium Medium 9 with an outline: the name at the
+ * left end and its value at the right end (Marc, round 14), the time of an event or else how full
+ * the bar is, with Hypixel's long event names shortened ({@link BossBarText}).
  */
 public final class BossBarStyle {
     private static final int WIDTH = 182;
     private static final int HEIGHT = 5;
+    private static final int LABEL_GAP = 8;
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
+    private static PatternCatalog patterns;
+    /** The bar drawn last: the game draws each bar and then its name. */
+    private static float progress;
+    private static final Map<String, BossBarText.Shown> SHOWN = new HashMap<>();
+
     private BossBarStyle() {
+    }
+
+    /** Where the event names' patterns live; set once the session is up. */
+    public static void setCatalog(PatternCatalog catalog) {
+        patterns = catalog;
     }
 
     /** Draws one bar and returns {@code true}, or {@code false} for the game to draw it. */
@@ -32,6 +49,7 @@ public final class BossBarStyle {
         if (!VanillaStyle.on(VanillaStyle.Area.BOSS_BAR)) {
             return false;
         }
+        progress = event.getProgress();
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
             Theme theme = VanillaStyle.theme();
@@ -71,17 +89,28 @@ public final class BossBarStyle {
         }
     }
 
-    /** Draws a bar's name centred on {@code centerX} and returns {@code true}, or {@code false} for the game. */
+    /** Draws a bar's name and value over the bar centred on {@code centerX} and returns {@code true}, or {@code false} for the game. */
     public static boolean name(GuiGraphicsExtractor graphics, Component name, float centerX, int y) {
         if (!VanillaStyle.on(VanillaStyle.Area.BOSS_BAR)) {
             return false;
         }
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
-            String text = StyledText.plain(name.getVisualOrderText());
-            float width = MEASURE.width(text, TextStyle.MEDIUM);
-            painter.text(text, Math.round(centerX - width / 2), y, TextStyle.MEDIUM,
-                    VanillaStyle.theme().color(ThemeTokens.TEXT), TextShadow.SHADOW);
+            BossBarText.Shown shown = shown(StyledText.plain(name.getVisualOrderText()));
+            String value = shown.value().isEmpty() ? Math.round(progress * 100) + "%" : shown.value();
+            int color = VanillaStyle.theme().color(ThemeTokens.TEXT);
+            int left = Math.round(centerX - WIDTH / 2f);
+            float valueWidth = MEASURE.width(value, TextStyle.MEDIUM);
+            float nameWidth = MEASURE.width(shown.name(), TextStyle.MEDIUM);
+            if (nameWidth + valueWidth + LABEL_GAP > WIDTH) {
+                // A name as long as the bar stays centred, as the game has it, and keeps its own value.
+                String text = shown.value().isEmpty() ? shown.name() : shown.name() + "  " + shown.value();
+                painter.text(text, Math.round(centerX - MEASURE.width(text, TextStyle.MEDIUM) / 2), y, TextStyle.MEDIUM,
+                        color, TextShadow.OUTLINE);
+                return true;
+            }
+            painter.text(shown.name(), left, y, TextStyle.MEDIUM, color, TextShadow.OUTLINE);
+            painter.text(value, left + WIDTH - valueWidth, y, TextStyle.MEDIUM, color, TextShadow.OUTLINE);
             return true;
         } catch (RuntimeException | LinkageError e) {
             VanillaStyle.fail(VanillaStyle.Area.BOSS_BAR, e);
@@ -89,5 +118,14 @@ public final class BossBarStyle {
         } finally {
             painter.end();
         }
+    }
+
+    /** Two bars alternate every frame, so the last few names are remembered. */
+    private static BossBarText.Shown shown(String raw) {
+        if (SHOWN.size() > 16) {
+            SHOWN.clear();
+        }
+        return SHOWN.computeIfAbsent(raw, name -> patterns == null ? new BossBarText.Shown(name, "")
+                : BossBarText.read(patterns, name));
     }
 }

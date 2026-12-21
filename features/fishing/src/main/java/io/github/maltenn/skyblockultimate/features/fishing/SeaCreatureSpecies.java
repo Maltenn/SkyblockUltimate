@@ -211,7 +211,7 @@ public final class SeaCreatureSpecies implements Feature {
             triggers.fire(Id.of("fishing.species_first"), Map.of("species", species.key(),
                     "name", species.name(), "category", species.category()));
             if (settings.get(FIRST_ALERT) && !species.rare()) {
-                alerts.title("New: " + species.name(), 3);
+                alerts.notice("minecraft:nautilus_shell", "New: " + species.name(), 3);
                 alerts.sound(Alerts.Sound.LEVEL_UP);
             }
         }

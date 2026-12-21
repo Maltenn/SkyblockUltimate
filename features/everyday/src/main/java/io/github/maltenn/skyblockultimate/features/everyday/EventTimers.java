@@ -208,7 +208,7 @@ public final class EventTimers implements Feature {
         }
         triggers.fire(STARTING_SOON, Map.of("event", event.id(), "name", event.displayName(), "seconds", left));
         if (settings.get(REMIND) && settings.get(REMIND_EVENT.get(event))) {
-            alerts.title(event.displayName() + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
+            alerts.notice("minecraft:clock", event.displayName() + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
             alerts.sound(Alerts.Sound.PING);
         }
     }

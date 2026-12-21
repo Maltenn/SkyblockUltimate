@@ -225,7 +225,7 @@ public final class FishingTracker implements Feature {
             lastCatch = clock.instant();
             triggers.fire(Id.of("fishing.trophy"), Map.of("fish", fish, "tier", tier, "first", first));
             if (settings.get(TROPHY_ALERTS) && (first || tier.equals("DIAMOND"))) {
-                alerts.title((first ? "New: " : "") + fish + " " + tier, 3);
+                alerts.notice("minecraft:tropical_fish", (first ? "New: " : "") + fish + " " + tier, 3);
                 alerts.sound(tier.equals("DIAMOND") ? Alerts.Sound.BELL : Alerts.Sound.LEVEL_UP);
             }
             publish.run();

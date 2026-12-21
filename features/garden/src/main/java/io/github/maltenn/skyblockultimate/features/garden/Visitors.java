@@ -70,7 +70,7 @@ public final class Visitors implements Feature {
                     }
                 }
                 if (settings.get(FULL_ALERT) && n >= MAX && last.size() < MAX) {
-                    alerts.title("Visitor queue full", 2);
+                    alerts.notice("minecraft:emerald", "Visitor queue full", 2);
                     alerts.sound(Alerts.Sound.BELL);
                 }
             }

@@ -204,7 +204,7 @@ public final class FishingRecords implements Feature {
                     triggers.fire(Id.of("fishing.record"), Map.of("record", e.record().id(),
                             "value", e.value(), "previous", e.previous()));
                     if (settings.get(ALERT) && e.previous() >= settings.get(MIN_ALERT)) {
-                        alerts.title("New best · " + e.record().label() + " " + e.value(), 3);
+                        alerts.notice("minecraft:fishing_rod", "New best · " + e.record().label() + " " + e.value(), 3);
                         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);
                     }
                 }
@@ -241,7 +241,7 @@ public final class FishingRecords implements Feature {
                 "great_white_new_best", e.whiteNewBest(), "source", e.source()));
         if (silent || e.total() == 0 || !settings.get(FESTIVAL_SUMMARY)) return;
         boolean chat = e.source().equals("chat");
-        if (chat) alerts.title("Festival · " + e.total() + " sharks", 3);
+        if (chat) alerts.notice("minecraft:fishing_rod", "Festival · " + e.total() + " sharks", 3);
         alerts.chat("Festival: " + e.total() + " sharks (" + breakdown(counts) + ")"
                         + (e.newBest() ? " · new best" : " · best " + best),
                 "Sharks " + best + date(book.bestAt(Record.FESTIVAL_SHARKS))

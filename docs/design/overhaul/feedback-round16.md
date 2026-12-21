@@ -13,6 +13,18 @@ still open. Mocks: `mocks/r16.html` (`#sounds`, `#pause`).
 | Pause menu | Above the level, Blocks letters; more even, perhaps the profile larger than the name | `#pause`: three balances next to round 15's; recommended: Profile first |
 | Sounds | Switch: Click and note. Open and close: Air and a note. Level up: his pick, but "something much quicker and different for the level ups drops", rework the rare mob, use the satisfying clicks in more places, keyboard sounds when typing, a click when picking up items | `#sounds`: a small screen to try them on, plus new options for typing, items, clicks, level up, rare drop, huge drop and rare mob |
 
+## Built from the settled answers
+
+| Part | Where | Notes |
+| --- | --- | --- |
+| Boss bars | `BossBarStyle`, `BossBarText` | Name left, value right; mining event names shortened from proven patterns; other bars show how full they are |
+| Pop-ups | `Alerts.notice`, `AlertCenter` | News ("Inventory full", "Outbid") is a card with a picture at the top right for at least 3 seconds. Lines that need a reaction this second ("REEL", boss moves) stay near the crosshair, now plain outlined words without the box |
+| Title screen | `VanillaMenus`, `HypixelJoin` | As picked: Huge, Blocks |
+| Tab list | `TabSheet`, `TabHalves` | Two halves |
+| Settings | `SettingsPage` | Branch lines; above five settings, short switches share a row. Sliders, choices and texts keep the whole width so no name is cut |
+
+Still to build: the dungeon card's "now" section, the pause card and the sounds (both still open).
+
 ## The new sounds
 
 - **Quick rewards:** level up 0.3 to 0.5 s, rare drop 0.6 to 0.8 s, huge drop 1.2 to 1.3 s (round 15: 1.7 to

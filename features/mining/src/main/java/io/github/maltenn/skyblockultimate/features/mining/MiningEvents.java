@@ -108,7 +108,7 @@ public final class MiningEvents implements Feature {
             soon.set(name);
             triggers.fire(eventTrigger, Map.of("name", name, "state", "soon"));
             if (settings.get(EVENT_ALERTS)) {
-                alerts.title(name + " in 20s", 2);
+                alerts.notice("minecraft:clock", name + " in 20s", 2);
                 alerts.sound(Alerts.Sound.PING);
             }
         }));
@@ -139,7 +139,7 @@ public final class MiningEvents implements Feature {
                 }
                 triggers.fire(Id.of("mining.rare"), Map.of("what", title));
                 if (settings.get(RARE_ALERTS)) {
-                    alerts.title(title, 2.5);
+                    alerts.notice("minecraft:clock", title, 2.5);
                     alerts.sound(rare.sound());
                 }
             }));

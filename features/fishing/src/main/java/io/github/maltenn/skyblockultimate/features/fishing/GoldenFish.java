@@ -229,7 +229,7 @@ public final class GoldenFish implements Feature {
     }
 
     private void announce(String text, Alerts.Sound sound) {
-        if (settings.get(TITLE)) alerts.title(text, 2);
+        if (settings.get(TITLE)) alerts.notice("minecraft:tropical_fish", text, 2);
         else alerts.line(text, 3);
         if (settings.get(SOUND)) alerts.sound(sound);
     }

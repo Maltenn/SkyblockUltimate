@@ -338,6 +338,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.ability_ready` | observed | `Mining Speed Boost is now available!` (SkyHanni ChatFilter.kt) |
 | `tab.players_header` | verified | testkit recordings/live · `Players (24)` |
 | `tab.info_header` | verified | testkit recordings/live · `Info` |
+| `bossbar.passive_event` | observed | SkyHanni MiningEventsApi.kt · `PASSIVE EVENT 2X POWDER RUNNING FOR 06:34` |
+| `bossbar.event` | observed | SkyHanni MiningEventsApi.kt · `EVENT RAFFLE ACTIVE IN DIVAN'S GATEWAY for 01:06` |
 | `tab.known_widget` | verified | testkit recordings/live · SkyHanni TabWidget.kt · `Skills`, plus Good to know · fixed · Recognize standalone spawn and egg headers |
 | `tab.fishing.volcano` | OBSERVED | SkyHanni TabWidget.kt VOLCANO and VolcanoExplosivityDisplay.kt confirm the header shape only. The words in `Volcano: INACTIVE` and `Volcano: ACTIVE` are our examples. |
 | `tab.fishing.volcano_erupting` | UNVERIFIED | no reference · `ERUPTING`, `Eruption` are guesses pending a Crimson recording. Both Volcano keys are feature-local. Live overrides require domain catalogue registration. |

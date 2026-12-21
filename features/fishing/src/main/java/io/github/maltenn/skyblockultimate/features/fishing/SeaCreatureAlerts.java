@@ -60,7 +60,7 @@ public final class SeaCreatureAlerts implements Feature {
                 count.set(Math.round(tracker.total("rare")));
                 triggers.fire(Id.of("fishing.rare_catch"), Map.of("creature", creature.name()));
                 if (settings.get(TITLE)) {
-                    alerts.title(creature.name() + "!", 3);
+                    alerts.notice("minecraft:nautilus_shell", creature.name() + "!", 3);
                 }
                 if (settings.get(SOUND)) {
                     alerts.sound(Alerts.Sound.BELL);

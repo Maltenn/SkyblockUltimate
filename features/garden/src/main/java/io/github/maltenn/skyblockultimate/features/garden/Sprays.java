@@ -238,7 +238,7 @@ public final class Sprays implements Feature {
         var repellent = due.remove(SprayBook.REPELLENT);
         if (repellent != null) {
             if (settings.get(REPELLENT_ALERT)) {
-                alerts.title("Repellent ended", 2);
+                alerts.notice("minecraft:glass_bottle", "Repellent ended", 2);
                 alerts.chat("Repellent ended (" + repellent.material() + ")");
                 alerts.sound(Alerts.Sound.PING);
             }
@@ -246,7 +246,7 @@ public final class Sprays implements Feature {
         }
         if (due.isEmpty()) return;
         if (settings.get(ENDED_ALERT)) {
-            alerts.title("Spray ended", 2);
+            alerts.notice("minecraft:glass_bottle", "Spray ended", 2);
             alerts.chat("Spray ended: " + names(due));
             alerts.sound(Alerts.Sound.PING);
         }
