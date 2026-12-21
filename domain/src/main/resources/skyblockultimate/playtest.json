@@ -1250,17 +1250,20 @@
           "todo": [
             "Start a tier III+ Vampire quest and /sbu record start",
             "Fight through one Mania, one Twinclaws and a Killer Spring",
-            "Steak the boss when the title shows"
+            "Steak the boss when the title shows",
+            "Carry a Healing Melon; drop to 4 hearts once"
           ],
           "judge": [
             "Twinclaws countdown matches the tag and the hit",
             "Mania hits 0 at landing and ring status matches your feet",
             "Steak! shows exactly when the stake works",
             "Spring row and label match the spring",
-            "Note /sbu values slayer.vampire_last_head_texture"
+            "Note /sbu values slayer.vampire_last_head_texture",
+            "Heal title shows once at 4 hearts with the melon's ❤",
+            "Hearts card matches your heart bar"
           ],
-          "features": ["slayer-vampire"],
-          "enable": ["combat.vampire", "combat.slayer"],
+          "features": ["slayer-vampire", "rift-melon"],
+          "enable": ["combat.vampire", "combat.slayer", "combat.melon"],
           "optional": true
         },
         {
