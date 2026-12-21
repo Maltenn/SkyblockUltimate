@@ -45,11 +45,12 @@ final class ChatChannelPatterns {
             "The party was disbanded because the party leader disconnected.");
     /** Source: SkyHanni PartyApi.kt; OBSERVED */
     static final TextPattern JOINED = TextPattern.anchored("chat.current_channel.party_joined", "party",
-            "(?:You have joined )?" + PLAYER + "(?:'s? party!| joined the party\\.)",
+            "(?:You have joined )?" + PLAYER + "(?:'s? party!| joined the party\\.)|You'll be partying with: .+",
             "You have joined [VIP] Alex's party!", "Alex joined the party.",
             "You have joined [MVP+] Throwpo's party!",
             "[MVP+] Throwpo joined the party.",
-            "You have joined James' party!");
+            "You have joined James' party!",
+            "You'll be partying with: [VIP] FungalBeatle550");
     /** Source: SkyHanni TabWidget.kt; OBSERVED */
     static final TextPattern SIZE = TextPattern.of("tab.current_channel.party_size",
             "Party:? \\((?<count>[0-9]{1,4})\\)", "Party (3)", "Party: (0)");

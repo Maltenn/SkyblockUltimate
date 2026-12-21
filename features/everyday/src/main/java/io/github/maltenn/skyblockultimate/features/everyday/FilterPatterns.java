@@ -6,14 +6,17 @@ import java.util.List;
 final class FilterPatterns {
     private FilterPatterns() {}
 
-    private static final String PLAYER = "(?:\\[\\d{1,4}\\] )?(?:[⚡ᛝ] )?(?:\\[[A-Z]+\\+*\\] )?\\w{1,16}(?: ♲)?";
+    // Level emblems are any of ~80 symbols and letters (Skyblocker Constants.LEVEL_EMBLEMS), some outside the BMP.
+    private static final String PLAYER = "(?:\\[\\d{1,4}\\] )?(?:[^\\s\\[\\]A-Za-z0-9_] )?(?:\\[[A-Z]+\\+*\\] )?\\w{1,16}(?: ♲)?";
     private static final String NUMBER = "\\d[\\d,]*";
     private static final String CLASS = "(?:Archer|Berserk|Healer|Mage|Tank)";
 
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */
-    static final TextPattern WARPING = TextPattern.of("chat.filter.warping", "Warping(?: you to your SkyBlock island| using transfer token)?\\.\\.\\.",
+    static final TextPattern WARPING = TextPattern.of("chat.filter.warping", "(?:Warping(?: you to your SkyBlock island| using transfer token)?\\.\\.\\.|Finding player\\.\\.\\."
+                    + "|Sending a visit request\\.\\.\\.|Warped to .+!)",
             "Warping...", "Warping you to your SkyBlock island...",
-            "Warping using transfer token...");
+            "Warping using transfer token...", "Finding player...", "Sending a visit request...",
+            "Warped to Canvas Room!", "Warped to Void Sepulture!");
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */
     static final TextPattern SENDING = TextPattern.of("chat.filter.sending", "(?:Sending to server|Request join for) .+\\.\\.\\.",
             "Sending to server mini123A...", "Request join for Hub #12 (mini123A)...",
@@ -21,7 +24,9 @@ final class FilterPatterns {
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */
     static final TextPattern PROFILE = TextPattern.of("chat.filter.profile", "(?:You are playing on profile: .+|Profile ID: [0-9A-Fa-f-]+|"
             + "Welcome to Hypixel SkyBlock!)", "You are playing on profile: Apple",
-            "Profile ID: ABCD-1234", "Profile ID: 0b6e6c1a-1d2b-4c35-8b1d-2f3a4b5c6d7e", "Welcome to Hypixel SkyBlock!");
+            "Profile ID: ABCD-1234", "Profile ID: 0b6e6c1a-1d2b-4c35-8b1d-2f3a4b5c6d7e", "Welcome to Hypixel SkyBlock!",
+            "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16",
+            "You are playing on profile: 691d6a3b-23ea-4541-80b5-771facc73b16");
     /** Source: Skyblocker ImplosionFilter.java; OBSERVED */
     static final TextPattern ABILITY_DAMAGE = TextPattern.of("chat.filter.ability_damage", "Your .+ hit [\\d,]+ enem(?:y|ies) for [\\d,.]+ damage\\.",
             "Your Implosion hit 3 enemies for 1,234,567.8 damage.",
@@ -41,7 +46,7 @@ final class FilterPatterns {
             "[MVP+] Someone joined the lobby!", " >>> [MVP++] Someone joined the lobby! <<<",
             "Alex spooked into the lobby!",
             "Alex slid into the lobby!");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Skysoft ChatTabMessageRouter.kt; OBSERVED */
     static final TextPattern LOGINS = TextPattern.of("chat.filter.logins", "(?:Friend|Guild) > \\w{1,16} (?:joined|left)\\.",
             "Friend > Someone joined.", "Guild > Someone left.");
     /** Source: Skyblocker ComboFilter.java; OBSERVED */
@@ -50,7 +55,7 @@ final class FilterPatterns {
             "+5 Kill Combo +3%  Magic Find",
             "+10 Kill Combo +10 coins per kill",
             "+20 Kill Combo +15☯ Combat Wisdom",
-            "+50 Kill Combo",
+            "+50 Kill Combo", "+175 Kill Combo", "+5 Kill Combo +3% ✯ Magic Find",
             "Your Kill Combo has expired! You reached a 11 Kill Combo!");
 
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */
@@ -58,7 +63,7 @@ final class FilterPatterns {
             "(?i)(?:Putting (?:coins|item) in escrow|Claiming order"
                     + "|\\[Bazaar] (?:Submitting (?:sell offer|buy order)|Executing instant (?:buy|sell)"
                     + "|Cancelling order|Claiming order|Putting goods in escrow)|Setting up the auction|Depositing coins"
-                    + "|Withdrawing coins|Claiming BIN auction)\\.\\.\\.",
+                    + "|Withdrawing coins|Claiming BIN auction|Processing (?:purchase|bid))\\.\\.\\.",
             "Putting coins in escrow...", "Claiming order...", "Setting up the auction...",
             "Depositing coins...", "Withdrawing coins...", "Claiming BIN auction...",
             "Putting item in escrow...",
@@ -68,7 +73,7 @@ final class FilterPatterns {
             "[Bazaar] Executing instant buy...",
             "[Bazaar] Cancelling order...",
             "[Bazaar] Claiming order...",
-            "[Bazaar] Putting goods in escrow...");
+            "[Bazaar] Putting goods in escrow...", "Processing purchase...", "Processing bid...");
     /** Source: Skyblocker AutopetFilter.java; OBSERVED */
     static final TextPattern AUTOPET = TextPattern.anchored("chat.filter.autopet", "Autopet ",
             "Autopet equipped your \\[Lvl \\d+\\] .+!(?: (?:VIEW RULE|\\[VIEW RULE\\]))?",
@@ -107,13 +112,15 @@ final class FilterPatterns {
             "[290] ⚡ [MVP+] Player has [Withered Hyperion ✪✪✪✪✪]",
             "[MVP+] Player is holding [Mithril Drill SX-R226]",
             "[290] ⚡ Player is holding [Oak Leaves]",
-            "Player is holding [Nether Star]");
+            "Player is holding [Nether Star]", "[300] α [MVP+] Player is holding [Hyperion]");
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */
     static final TextPattern GUILD_EXP = TextPattern.anchored("chat.filter.guild_exp", "EXP",
             "(?:You earned " + NUMBER + " (?:GEXP|Event EXP)(?: \\+ " + NUMBER + " Event EXP)? from playing SkyBlock!|\\+" + NUMBER + " Event EXP!?)",
             "You earned 1,040 GEXP from playing SkyBlock!", "+70 Event EXP",
             "You earned 50 Event EXP from playing SkyBlock!",
-            "You earned 1,000 GEXP + 40 Event EXP from playing SkyBlock!");
+            "You earned 1,000 GEXP + 40 Event EXP from playing SkyBlock!",
+            "You earned 2 GEXP from playing SkyBlock!", "You earned 2 GEXP + 210 Event EXP from playing SkyBlock!",
+            "You earned 10 Event EXP from playing SkyBlock!");
     /** Source: Skyblocker SkyMallFilter.java; OBSERVED */
     static final TextPattern SKY_MALL = TextPattern.of("chat.filter.sky_mall",
             "(?:(?:\\[Sky Mall\\]|Sky Mall[!:]|Sky Mall buff:) .+|Your (?:new )?Sky Mall buff .+"
@@ -134,36 +141,48 @@ final class FilterPatterns {
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */
     static final TextPattern ANNOUNCEMENTS = TextPattern.of("chat.filter.announcements",
             "(?i)(?:Fire Sale[!: ].+|A FIRE SALE A.*|\\s*♨ (?:A )?Fire Sales? for .+ (?:ended|(?:is|are) starting soon)!"
-                    + "|\\s*♨ .+ (?:Skin|Rune|Dye) (?:for a limited time )?\\(.+ left\\)!?|(?:Hypixel )?(?:Store|Rank) (?:Sale|Promotion)[!: ].+"
+                    + "|\\s*♨ .+ (?:Skin|Rune|Dye) (?:for a limited time )?\\(.+ left\\)!?"
+                    + "|\\s*♨ Visit the Community Shop in the next .+ to grab yours!.*|\\s*♨ And \\d+ more!"
+                    + "|\\s*♨ Selling multiple items for a limited time!|(?:Hypixel )?(?:Store|Rank) (?:Sale|Promotion)[!: ].+"
                     + "|(?:Visit|Check out) (?:the )?Hypixel Store[! .].*|Buy (?:a rank|ranks) .+)",
             "FIRE SALE! A new skin is available!", "Hypixel Store Sale: Save on ranks!", "Rank Sale! Ends today.",
             "♨ A Fire Sale for Hat is starting soon!",
             "♨ Fire Sales for Hats are starting soon!",
             "♨ Fire Sales for Hats ended!",
-            "♨ Hat Skin (100 left)!");
+            "♨ Hat Skin (100 left)!", "A FIRE SALE A", "♨ Selling multiple items for a limited time!",
+            "♨ Visit the Community Shop in the next 3h to grab yours! [WARP]", "   ♨ And 4 more!");
     /** Source: SkyHanni WatchdogHider.kt; OBSERVED */
     static final TextPattern WATCHDOG = TextPattern.of("chat.filter.watchdog",
             "\\s*(?:[▬=\\- ]*\\[WATCHDOG ANNOUNCEMENT\\][▬=\\- ]*"
-                    + "|(?i:(?:Watchdog|(?:Our )?Staff(?: members)?)(?: has| have)? banned " + NUMBER
-                    + " (?:more |additional |other )?players(?: in the last 7 days)?[!.]?"
-                    + "|Blacklisted (?:mods|modifications) are bannable[!.]))\\s*",
+                    + "|(?i:(?:Watchdog|(?:Our )?Staff(?: members)?)(?: has| have)? banned (?:an additional )?" + NUMBER
+                    + "(?: (?:more |additional |other )?players)?(?: in the last 7 days)?[!.]?"
+                    + "|Blacklisted (?:mods|modifications) are (?:a )?bannable(?: offen[cs]e)?[!.]))\\s*",
             "▬ [WATCHDOG ANNOUNCEMENT] ▬", "Watchdog banned 4,000 players in the last 7 days.",
-            "Staff banned 370 more players!", "Blacklisted mods are bannable!");
-    /** Source: SkyHanni DungeonDeathCounter.kt; OBSERVED */
+            "Staff banned 370 more players!", "Blacklisted mods are bannable!", "[WATCHDOG ANNOUNCEMENT]",
+            "Watchdog has banned 5,565 players in the last 7 days.",
+            "Staff have banned an additional 1,234 in the last 7 days.",
+            "Blacklisted modifications are a bannable offense!");
+    // Outside dungeons (the category is off there): any reason after another player's name.
+    /** Source: SkyHanni PlayerDeathManager.kt, DungeonDeathCounter.kt; OBSERVED */
     static final TextPattern DEATHS = TextPattern.anchored("chat.filter.deaths", "☠ ",
-            "\\s*☠ (?!You\\b)\\w{1,16} (?:was killed by .+|died(?: .+)?[!.]?)",
+            "\\s*☠ (?!You\\b)\\w{1,16} (?:was killed by .+|died(?: .+)?[!.]?|(?!was\\b|died\\b).+[!.])",
             "☠ Someone was killed by Zombie.", "☠ Example_1 died in the void.",
             " ☠ ZeroHazel was killed by Ashfang.",
             " ☠ Someone was killed by Someone and became a ghost.",
             " ☠ Someone died to a trap and became a ghost.",
             " ☠ Someone died to a mob and became a ghost.",
-            " ☠ Someone died and became a ghost.");
+            " ☠ Someone died and became a ghost.",
+            " ☠ ZeroHazel fell into the void.", " ☠ Someone burned to death.",
+            " ☠ Someone fell to their death with help from Someone and became a ghost.",
+            " ☠ Someone suffocated and became a ghost.");
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */
     static final TextPattern DUNGEON_CLASS = TextPattern.of("chat.filter.dungeon_class",
             "(?:Your " + CLASS + " stats are doubled because you are the only player using this class[!.]"
-                    + "|(?:" + CLASS + "|Class) Milestone (?:[0-9]+|[IVX]+|[①-⑩])(?:[ :!].*)?)",
+                    + "|(?:" + CLASS + "|Class) Milestone (?:[0-9]+|[IVX]+|[❶-❿①-⑩])(?:[ :!].*)?)",
             "Your Mage stats are doubled because you are the only player using this class!",
-            "Healer Milestone 2: 1,500 health restored");
+            "Healer Milestone 2: 1,500 health restored",
+            "Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s",
+            "Tank Milestone ❷: You have tanked and dealt 180,000 Total Damage so far! 16s");
     /** Source: SkyHanni DungeonChatFilter.kt; OBSERVED */
     static final TextPattern DUNGEON_NOISE = TextPattern.of("chat.filter.dungeon_noise",
             "(?:(?:This|The) chest (?:is locked|has already been searched)|You already searched this chest"

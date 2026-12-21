@@ -47,6 +47,11 @@ class DropLineTest {
         check(examples.next(), "crazy_rare", "Brimstone Handle", 1, 140, 0);
         check(examples.next(), "rare", "Foul Flesh", 1, 208, 0);
         check(examples.next(), "rare", "Foul Flesh", 1, 0, 0);
+        check(examples.next(), "rare", "Sorrow", 1, 210, 0);
+        check(examples.next(), "rare", "Sorrow", 1, 210, 0);
+        check(examples.next(), "rare", "Plasma", 1, 183, 0);
+        check(examples.next(), "pet", "Slug", 1, 0, 78);
+        check(examples.next(), "pet", "Slug", 1, 0, 140);
         assertFalse(examples.hasNext());
         check("RARE DROP! 1,234x Sorrow (+1,002 Magic Find)", "rare", "Sorrow", 1234, 1002, 0);
     }

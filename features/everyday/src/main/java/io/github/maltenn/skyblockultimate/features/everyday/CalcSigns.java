@@ -9,11 +9,11 @@ final class CalcSigns {
             "\\^{6,}", "^^^^^^", "^^^^^^^^^^^^^^^");
     /** Source: SkyHanni SignUtils.kt; OBSERVED */
     static final TextPattern NUMBER = TextPattern.of("sign.everyday.number_prompt",
-            "(?i).*\\b(?:amount|price|bid|quantity|how\\s+many)\\b.*",
-            "Enter amount", "Enter price", "Enter bid amount", "Quantity", "How many?");
+            "(?i).*\\b(?:amount|price|bid|quantity|how\\s+many|speed\\s+cap)\\b.*",
+            "Enter amount", "Enter price", "Enter bid amount", "Quantity", "How many?", "speed cap!");
     /** Source: Skyblocker LocalPlayerMixin.java; OBSERVED */
     static final TextPattern SEARCH = TextPattern.of("sign.everyday.search_prompt",
-            "(?i).*\\b(?:query|search|name)\\b.*", "Enter query", "Search auctions", "Item name");
+            "(?i).*\\b(?:query|search|name)\\b.*", "Enter query", "enter query", "Search auctions", "Item name");
 
     private CalcSigns() {}
 
