@@ -274,6 +274,8 @@ public final class StandardServices {
                 configDir.resolve("custom.json"), io, problems);
         custom.load();
         custom.start(kernel.events(), triggers, hud, chatFilter);
+        custom.setPaused(kernel.pause().paused());
+        kernel.settings().onChange(PauseGate.SWITCH, custom::setPaused);
     }
 
     /** Where alert chat lines and sounds go; set by the platform. */

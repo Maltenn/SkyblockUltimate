@@ -13,6 +13,7 @@
 | [Honeyhives](#honeyhives-589) (`foraging.honeyhive`) | Torrhus Canyon (`foraging_3`) and optional reminders anywhere | Learned hives, per-hive refill timers, ready reminders, Queen Bee and Beekeeper |
 | [Queen Ant](#queen-ant-611-foragingqueen_ant) (`foraging.queen_ant`) | Torrhus Canyon | Spawn alert, direction and session counts |
 | [Phantom sounds](#phantom-sounds-621-foragingphantoms) (`foraging.phantoms`) | Galatea and Critter Safari | Quiet flaps and repeated cries |
+| [Capsules](#critter-capsules-foragingcapsule) (`foraging.capsule`) | Critter Safari (`safari`) | Target, time to the result, reappear marker and catch record |
 | [Huntrap guard](#huntrap-guard-598) (`foraging.huntrap_guard`) | All SkyBlock islands | Chat warning before clicking an empty trap |
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 | [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
@@ -747,6 +748,67 @@ may suppress sparkles before capture. Check other green sparkles for false marks
 visibility behind walls, drop lifetime and spawns in all three areas. Capture pickup
 lines with counts, plurals or non-shard rewards if they exist. Only the single-shard
 form has a reference.
+
+## Critter Capsules (`foraging.capsule`)
+
+On by default (SAFE) in the Critter Safari. The throw message opens a Capsule card for
+the oldest pending target. A repeat throw number counts consecutive escapes of that
+kind since its last catch this session. After three results the meter estimates time
+left from the last 20 catches and escapes of that kind on this profile. Until then
+the timer counts up. “Any moment” means the usual time has passed. The final result
+stays for three seconds. Details show catches out of throws and both inventory counts.
+
+### Settings
+
+Under `foraging.capsule.`, `marker`, `label`, `skip_sure` and `result_card` default on.
+Set `color` to RRGGBB or leave it blank for the blue critter mark. Five catches
+without a single recorded escape hide that kind’s marker until the first escape.
+`timeout_seconds` defaults to 20 (5–60). `low_capsules` defaults to 3 (0–64, zero
+disables it). Once the plain count falls to the threshold or below, five seconds
+with no pending attempt give a missed capsule time to return. One quiet line appears
+if still low. The count must rise above the threshold to arm it again.
+
+### Values and triggers
+
+Under `foraging.`, `capsule_target`, `capsule_throw` and learned `capsule_seconds_left`
+follow the oldest attempt. `capsule_state` reads catching, caught or escaped.
+`capsule_marked` counts marked attempts. `capsules_left` and `capsules_masterful_left`
+appear after an inventory snapshot. `capsule_thrown_session`, `capsule_caught_session`,
+`capsule_escaped_session` and `capsule_catch_rate` summarize the session. The percentage
+uses only known results and appears after the first one.
+
+`capsule_thrown` carries critter, throw and marked. `capsule_caught` and
+`capsule_escaped` carry critter, throw, seconds and that kind’s profile totals for
+caught and escaped. `capsules_low` carries left.
+
+### Rules
+
+Only visible name tags seen within the preceding three seconds qualify. A recent
+throw direction breaks ties, otherwise the closest matching tag wins. The fixed
+box uses the matching visible body or sits under the tag. Neither box nor label
+shows through walls or beyond 48 blocks. No tag means no mark. Up to eight throws
+can wait at once. Results close the oldest matching throw. Overflow, timeout,
+leaving, switching profile or disabling quietly drop pending attempts without
+adding a result. Nothing is sent, clicked or hidden.
+
+### Not verified yet
+
+Record the island mode `safari`, both item IDs and the three [chat lines](game-state.md#critter-capsules)
+word for word with any leading glyphs, for both capsule types. Masterful attempts
+currently require the same messages. Check whether armour stands supply the tags,
+what comes between icon and name, whether names match chat, whether tags disappear
+during capture and how high they sit above bodies. Check marker height, escape
+location, timing by kind, missed capsule return and delay, and whether another
+player’s throws produce messages for us. Miss, return, flee, title, action bar
+and item lore text have no declared patterns.
+
+### Not in this run
+
+Aim preview and glow need measured trajectories and entity support. Hiding flying
+or dropped capsules needs a render filter. No crosshair line, bestiary, checklist,
+critter, rarity or location list, key bind, command, click or sound. Critter highlights,
+Honeybug hives, Hideyho and the Safari event belong to `hunt-safari`. Shard counts
+and values stay with `foraging.shards`. No API, platform or domain code changes.
 
 ## Plants (#638, `foraging.plants`)
 

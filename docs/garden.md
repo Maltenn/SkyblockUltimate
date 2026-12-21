@@ -965,6 +965,64 @@ The fortune calculation comes from [game notes](game/farming-garden.md) pending 
 No extra slot overlay, calls to Phillip, warps, shop profit per pest
 (`farm-shops`), Hooverius vinyl, pest-count fortune penalty or kill counting.
 
+## Contest rewards (garden.contest_rewards)
+
+Open **Your Contests** at Jacob to see waiting rewards and your best score, best bracket
+and contest count for each crop. The newest crop comes first. Green slots are claimable.
+Letters show brackets and a dash marks a score without a bracket. Hover for the local
+start time, score, best and gap to the next bracket when the lore gives both numbers.
+
+The count is as of your last look at the list, adjusted for claims seen in chat.
+Read every page in one opening for a complete count. Until then, other pages may still
+reflect an earlier visit. The Garden and Hub HUD shows only waiting or likely rewards.
+Details show the age after six hours. Waiting medals are an estimate from the
+[wiki bracket table](game/farming-garden.md). Bronze, Silver and Gold each pay one
+of their tier. Platinum adds Bronze to Gold and Diamond adds Silver to Gold.
+
+**Likely** means the active crop matched a listed contest crop for at least 60
+one-second samples during a contest. This cannot tell whether you harvested the
+100 crops required. The guess stays separate and clears on the next list reading.
+History and guesses persist per profile. The newest 600 contests keep their details,
+including thresholds. Older results contribute to crop totals and bests. Claims
+add to session and saved counters even if the contest was never opened.
+
+### Settings
+
+All switches under `garden.contest_rewards` default on. `enabled` controls the feature,
+`panel` and `hover` control the two menu cards, `tint` and `slot_text` control slot marks
+and `guess` controls likely participation. `rows` shows 5 crops by default (1 to 13).
+
+### Values and triggers
+
+Under `garden.contest_`, `unclaimed`, `unclaimed_brackets`, `waiting_gold`, `waiting_silver`
+and `waiting_bronze` describe the list. `likely_new` counts guesses. `history_count` includes
+older results and `last` describes the latest one. `claimed_tickets` counts Jacob's Tickets,
+`claimed_medals` sums the three tiers and `claimed_bits` counts Bits on this profile.
+`rewards_card` feeds the HUD. Zero and unknown values are absent.
+
+- `garden.contest_rewards_waiting` fires on an increase (`count`, `brackets`, `gold`, `silver`, `bronze`).
+- `garden.contest_claimed` fires once per block (`contests`, `tickets`, `carnival`, `gold`, `silver`, `bronze`, `bits`, `books`).
+- `garden.contest_personal_best` joins Jacob's three lines within three seconds (`crop`, `score`, `previous`, `fortune`).
+- `garden.contest_likely` fires when a guess is added (`crop`).
+
+### Not verified yet
+
+Use the optional **Contest rewards** playtest to record both title forms, icon dates,
+crop, placement, score, Top % thresholds, stripped icon spacing, claim line position
+and a score without a bracket. The score and threshold examples are constructed.
+Check list retention, expiry, the main button's participation and medal counts, bulk
+button lore, Finnegan wording, contest sidebar and start and end chat. Record single
+and bulk claims, including any different single message, spacing, order, whether Bits
+always end the block and whether payouts match estimates. Check Jacob's three lines
+and fortune glyph, `garden.crop` against the tab crops, and both cards beside the tooltip.
+
+### Not in this run
+
+`garden.shops` owns balances and Anita. `farm-medal` covers threshold averages, fortune
+and time needed. No chat changes, Finnegan mark, speed summary, upcoming list, calendar
+or sidebar changes, website, click, claim, warp, key, command, input field, sign, title,
+sound or API addition.
+
 ## Composter upgrades (garden.composter_upgrade)
 
 Open **Composter Upgrades** to compare all five next tiers. Payback is the time it takes

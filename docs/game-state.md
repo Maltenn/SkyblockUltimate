@@ -1431,6 +1431,15 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | Crit particle | unverified | Check the minecraft:crit rate near Invisibugs and nearby fights on Galatea. |
 | Optional name tag | unverified | Check whether any of the three visible kinds also has a SkyBlock mob name. |
 
+## Critter Capsules
+
+| Signal | Confidence | Notes |
+| --- | --- | --- |
+| `foraging.capsule.thrown` | OBSERVED | Skysoft CapsuleHelper.kt THROW_MESSAGE has the expression but no example line. |
+| `foraging.capsule.escaped` | OBSERVED | Skysoft CapsuleHelper.kt ESCAPE_MESSAGE has the expression but no example line. |
+| `foraging.capsule.caught` | OBSERVED | Skysoft CapsuleHelper.kt CAPTURE_MESSAGE and SkyHanni AttributeShardsData.kt captured.shard examples. Reads the critter, excludes Hideyho rewards. |
+| `foraging.capsule.tag` | OBSERVED | Only the first glyph and trailing name come from Skysoft SafariCritterDetector.kt. Skyblocker SafariGlowAdder.java checks for SPARKLING. Interior text and example layout need recording. |
+
 ## Chat coordinates (#375)
 
 These keyed patterns identify whole player lines. All capture `sender` and `message`.
@@ -1990,6 +1999,15 @@ locally against the parsed mob name.
 | --- | --- | --- |
 | `chat.combat.vanquisher_spawning` | observed | `A Vanquisher is spawning nearby!` with optional punctuation and surrounding spaces, no chat prefix. · SkyHanni VanquisherApi.kt · matched · Retained and tested |
 | `mob.combat.vanquisher` | observed | Whole parsed mob name `Vanquisher`, case sensitive. · SkyHanni VanquisherApi.kt · matched · Retained and tested |
+
+## Pablo, Sirih and Avorius (#776)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.combat.npc_pablo_ask` | observed | `[NPC] Pablo: ✆ Bring me that Enchanted Dandelion as soon as you can!` · Four forms with optional phone and a flower capture · SkyHanni PabloHelper.kt crimson.pablo.helper |
+| `chat.combat.npc_sirih_oink` | observed | `[NPC] Sirih: ✆ Oink?` · Optional phone, period, question mark or exclamation mark · SkyHanni SirihHelper.kt crimson.sirih.helper.colorless |
+| `chat.combat.npc_avorius_thirst` | observed | `[NPC] Avorius: I am quite thirsty all the time, it's a rare condition.` · Three full lines · SkyHanni AvoriusHelper.kt crimson.avorius.helper |
+| `tab.combat.npc_faction` | observed | `Mage Reputation:` or `Barbarian Reputation:` with optional trailing text · SkyHanni data/model/TabWidget.kt REPUTATION |
 
 ## Diana mob info (#440)
 
@@ -2794,6 +2812,29 @@ Key | Confidence | Source · example
 `menu.items.bazaar_offer_price` | OBSERVED | SkyHanni BazaarApi.kt · `At what price are you selling?`
 `items.bazaar_sign_amount` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `Enter amount`
 `items.bazaar_sign_side` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `to order`, `to sell`
+
+## Contest rewards
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.garden.contests_title` | OBSERVED | SkyHanni FarmingContestApi.kt · `Your Contests`, `(1/2) Your Contests` |
+| `menu.garden.contest_date` | OBSERVED | SkyHanni FarmingContestApi.kt · `Spring 31st, Year 494` |
+| `menu.garden.contest_crop` | OBSERVED | SkyHanni FarmingContestApi.kt · `Carrot Contest` |
+| `menu.garden.contest_score` | UNVERIFIED | no reference · shape from the reference, example constructed · SkyHanni JacobFarmingContestsInventory.kt · `Your score: 1,240,000` |
+| `menu.garden.contest_placed` | OBSERVED | SkyHanni JacobFarmingContestsInventory.kt and Skyblocker JacobMedalBackground.java · `You placed in the BRONZE bracket!` |
+| `menu.garden.contest_threshold` | UNVERIFIED | no reference · shape from the reference, example constructed · SkyHanni ContestBracket.kt · `GOLD (Top 5%): 123,000` |
+| `menu.garden.contest_claim` | OBSERVED | SkyHanni JacobFarmingContestsInventory.kt · `Click to claim reward!` |
+| `chat.garden.contest_claim_open` | OBSERVED | SkyHanni CompactJacobClaim.kt · `  FARMING CONTEST REWARDS CLAIMED` |
+| `chat.garden.contest_claim_contest` | OBSERVED | SkyHanni CompactJacobClaim.kt · `   » Melon Slice Contest on Early Spring 17th, Year 473` |
+| `chat.garden.contest_claim_rewards` | OBSERVED | SkyHanni CompactJacobClaim.kt · `  REWARDS` |
+| `chat.garden.contest_claim_ticket` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    Jacob's Ticket x271` |
+| `chat.garden.contest_claim_book` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    4x Turbo-Wheat I Book` |
+| `chat.garden.contest_claim_medal` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    +1 gold medal` |
+| `chat.garden.contest_claim_bits` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    +2,293 Bits` |
+| `chat.garden.contest_claim_overclocker` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    Overclocker 3000 x4` |
+| `chat.garden.contest_best_new` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: You collected 1,400,694 items! PERSONAL BEST!` |
+| `chat.garden.contest_best_old` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: Your previous Personal Best was 1,176,372.` |
+| `chat.garden.contest_best_fortune` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: Your Personal Bests perk is now granting you +46.69 Potato Fortune!` |
 
 ## Composter upgrade costs
 

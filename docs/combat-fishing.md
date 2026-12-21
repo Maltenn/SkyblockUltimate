@@ -815,6 +815,64 @@ is global and where it plays, the level, ☠ and health format, body visibility,
 and whether `MobDied` fires. Once hit attribution is available, compare `hitByPlayerRecently`
 with actual kills. Check the `/pc !vq` edit, second Enter and party echo becoming a chat marker.
 
+### Pablo, Sirih and Avorius (#776, `combat.crimson_npcs`)
+
+Pablo can ask for a flower by Abiphone anywhere in SkyBlock. On the Crimson Isle,
+pig Sirih asks for Sulphur and Avorius for a Cup of Blood. SkyHanni's three helpers
+offer a clickable sack fetch when the item is absent from inventory. They track no phases.
+Our display remembers one request per NPC per profile. Without a known profile it lasts
+only for the session. The card shows the newest request first and the others in details.
+
+#### Values and rules
+
+Under `combat.crimson_npcs_`, `open` counts requests and `list` names them. The newest
+sets `npc`, `item`, `item_id` when resolved, `held`, `sacks` when known, `phase` and
+occasionally `cost`. A flower uses its exact name ignoring case until the item ID resolves.
+Inventory wins (`ready`), then positive stock (`in_sacks`, ~ for estimates), then
+`missing`. Unknown stock stays blank. A missing item can show the price of one from
+Bazaar buy or lowest BIN. Ironman, Stranded and Bingo get no price. All values disappear
+with the last request.
+
+A new request or different flower fires `combat.crimson_npc_asked` with `npc`, `item`,
+`held`, `sacks` (−1 if unknown) and `phone`. A repeated request keeps its original time
+and can repeat the five-second line after a minute. Already holding the item silences
+the line and ping. Moving into ready fires `combat.crimson_npc_ready`. Losing the item
+on the isle closes the request and fires `combat.crimson_npc_given`. Both carry `npc`
+and `item`. **Given is inferred** from inventory loss. Dropping the item or using
+Sulphur elsewhere on the isle can close it too. Another request reopens it.
+
+The latest Reputation header is saved per profile. Known Mage excludes Sirih and
+known Barbarian excludes Avorius. Both work with unknown faction. This separate
+faction read remains until the manager combines it with `combat.kuudra_keys`.
+
+#### Settings
+
+Under `combat.crimson_npcs`, `hud`, `line`, `pablo`, `sirih`, `avorius`, `count_sacks`
+and `cost` start on. Turning off an NPC clears that request. `sound` and `everywhere`
+start off. Enable them for a ping with the line or for the card away from the isle.
+`forget_hours` defaults to 24 (1–72). Older requests expire silently on load or
+at the next minute check.
+
+#### Not verified yet
+
+Record all three face to face and by Abiphone, including the exact spacing around
+✆ and whether it remains a plain character. Check Pablo's four forms for additions
+and collect the flower names. Avorius might repeat the same lines while declining a cup.
+No reference establishes an Avorius call, a thank-you, refusal, early return or
+reputation-gain line. Record those, the Reputation header, how much Sulphur Sirih
+takes, whether hand-ins fire `ItemLost`, and whether each flower, Sulphur and Cup
+of Blood appears in `SackStock` and under what name.
+
+The wiki lists Pablo under Mage extras. Like SkyHanni we accept any faction, but the
+reward may be Mage-only. Check with a Barbarian. The Abiphone guide and SkyHanni
+changelog disagree on Sirih's pronoun, so the display uses the name. Rewards and
+repeat intervals are wiki-only and the meaning of a day is unclear. Neither is shown.
+
+#### Not in this run
+
+No sack fetch, click, command, waypoint, menu or tooltip changes, reputation totals,
+daily quests, other faction one-shots, reward timers or API changes.
+
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows

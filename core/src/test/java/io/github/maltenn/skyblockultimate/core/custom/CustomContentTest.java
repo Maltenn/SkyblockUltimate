@@ -5,9 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.ErrorSink;
+import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
+import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
+import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -60,6 +67,53 @@ class CustomContentTest {
         return new CustomContent(thread, values, alerts, (InstantSource) () -> now,
                 (owner, during, error) -> shown.add("error " + during + ": " + error.getMessage()),
                 folder.resolve("custom.json"), Runnable::run, problem -> shown.add("problem " + problem));
+    }
+
+    @Test
+    void pausedEditsSaveWithoutLiveWidgetsFiltersOrActions() {
+        var content = content();
+        ErrorSink errors = (id, where, error) -> { throw new AssertionError(error); };
+        var events = new SimpleEventBus(thread, errors);
+        var triggers = new TriggerRegistry(thread, errors);
+        var filters = new ChatFilterRegistry(thread, errors);
+        var widgets = new ArrayList<Id>();
+        Hud hud = widget -> {
+            widgets.add(widget.id());
+            return () -> widgets.remove(widget.id());
+        };
+        content.putWidget(new CustomContent.CustomWidget("old", List.of(Template.parse("old")), Optional.empty()));
+        content.putRule(RuleSpec.parse("match", "chat sample do hide chat seen"));
+        content.putRule(RuleSpec.parse("event", "trigger test.fire do chat fired"));
+        content.setPaused(true);
+        content.start(events, triggers, hud, filters);
+        assertEquals(List.of(), widgets);
+        content.setPaused(false);
+        assertEquals(List.of(Id.of("custom.old")), widgets);
+        assertEquals(ChatFilter.Decision.HIDE, filters.decide("sample"));
+        content.setPaused(true);
+        events.post(new ChatReceived("sample"));
+        triggers.fire(Id.of("test.fire"), Map.of());
+        assertEquals(List.of(), shown);
+        assertEquals(ChatFilter.Decision.KEEP, filters.decide("sample"));
+        content.removeWidget("old");
+        content.putWidget(new CustomContent.CustomWidget("new", List.of(Template.parse("new")), Optional.empty()));
+        content.setRuleEnabled("match", false);
+        content.putRule(RuleSpec.parse("edited", "chat sample do chat edited"));
+        assertEquals(List.of(), widgets);
+        content.flush();
+        var copy = content();
+        copy.load();
+        assertEquals(content.toJson(), copy.toJson());
+        content.setPaused(false);
+        content.setPaused(false);
+        assertEquals(List.of(Id.of("custom.new")), widgets);
+        events.post(new ChatReceived("sample"));
+        triggers.fire(Id.of("test.fire"), Map.of());
+        assertEquals(List.of("chat edited", "chat fired"), shown);
+        content.stop();
+        content.setPaused(true);
+        content.setPaused(false);
+        assertEquals(List.of(), widgets);
     }
 
     @Test

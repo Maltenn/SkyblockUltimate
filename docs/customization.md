@@ -14,6 +14,42 @@ Everything here prints only to your own screen; nothing is sent to the server.
 `prices.valuation_changed` fires once when that value changes. Its fields are `valuation` (the new
 value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-values-pricesvaluation).
 
+### Pause everything
+
+Open `/sbu settings` and choose **Mod** or search for **pause**. Switch **Pause everything**
+on to stop features, your own widgets and rules. A small **Paused** chip stays at the top left.
+Switch it off or restart the game to resume. **Resume after (minutes)** remembers your preferred
+timer from 0 to 240 minutes. Zero means no timer. Changing it during a pause restarts the
+countdown. The chip rounds remaining minutes up.
+
+Your switches stay as you set them. Edits you make while paused are saved and apply when
+you resume. Features start fresh for your current island. Saved data stays intact, but trackers
+miss events during the pause. Capture, game-state readers, `/sbu record`, notices, the kill
+switch, Appearance and a running playtest's card keep working. Existing alerts expire normally.
+
+The kill switch takes priority over pause, then playtest overrides, then your switches.
+If the kill switch disables `sbu.pause`, the pause ends and follows the session switch again
+when the kill is withdrawn. The value `sbu.paused` is true only during a pause and
+`sbu.pause_minutes_left` is available only during a countdown.
+
+### Not verified yet
+
+- Check the chip's size and position beside the vanilla HUD and notice panel at 854 × 480 and 1920 × 1080.
+- Check the two rows under Mod and confirm menus, tooltips and the world lose all feature overlays.
+- Change servers while paused and check the right features return on resume.
+
+### Not in this run
+
+- A `/sbu pause [minutes|off]` command or key bind. Both could use `kernel.settings().set(PauseGate.SWITCH, ...)`.
+- A pause line in `/sbu status`, a warning at playtest start, dimmed or marked settings rows
+  and an explanation in the empty HUD editor.
+- Per-area pauses. Add-ons can introduce new areas, and a free-text selector needs input tests.
+  `PauseGate.holds` identifies the affected features.
+- Pausing Appearance or saving a pause across restarts. A future persistent option would
+  need explicit opt-in and a startup reminder.
+- A new API type or `FeatureState.PAUSED`. The gate uses existing lifecycle, kill switch,
+  settings catalogue, settings screen and playtest code unchanged.
+
 ### Built-in widgets (move them with `/sbu hud`)
 
 | Widget | Shows | Settings |
@@ -25,6 +61,7 @@ value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-v
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
 | [Visitor markers](garden.md#visitor-markers-635-gardenvisitor_world) | Visitor status and rare reward warnings | `garden.visitor_world` with `enabled`, `labels`, `outline`, `hide_click`, `rewards`, `use_value`, `alert`, `refuse_tint`, `panel`, `first_offer` |
 | [Shopping list](garden.md#visitor-stock-gardenvisitor_stock) | Missing visitor items and Bazaar cost | `garden.visitor_stock` with `enabled`, `panel`, `hud`, `where`, `rows`, `cost`, `count_inventory`, `stale_hours`, `skip`, `covered_alert`, `sound` |
+| [Contest rewards](garden.md#contest-rewards-gardencontest_rewards) | Waiting rewards, estimated medals and crop history | `garden.contest_rewards` with `enabled`, `panel`, `hover`, `tint`, `slot_text`, `rows`, `guess` |
 | [Visitor log](garden.md#visitor-log-gardenvisitor_log) | Confirmed profit, visitor history and logbook totals | `garden.visitor_log` with `enabled`, `panel`, `hover`, `mark_never`, `scope` |
 | [Composter upgrades](garden.md#composter-upgrades-gardencomposter_upgrade) | Next tier by payback, optional HUD and purchase trigger | `garden.composter_upgrade` with `enabled`, `refill_hours`, `count_brass`, `panel`, `hover`, `tooltip`, `slot_text`, `tint` |
 | [Garden shops](garden.md#garden-shops-gardenshops) | Best trades per currency and wallet worth, optional HUD | `garden.shops` with `enabled`, `panel`, `rows`, `others`, `price`, `stale_days` |
@@ -107,6 +144,7 @@ value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-v
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
 | [Phantom sounds](foraging.md#phantom-sounds-621-foragingphantoms) | Mute or thin phantom flaps, cries and hits on Galatea and in the Critter Safari | `foraging.phantoms.enabled` with flaps, cries, hits, gap_seconds, galatea, safari |
 | [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) | Mark Floor Drops on Galatea, Torrhus Canyon and the Critter Safari, visible blocks only | `foraging.floor_drops.enabled` with range, linger_seconds, min_particles, label, color |
+| [Critter Capsules](foraging.md#critter-capsules-foragingcapsule) | Track Safari throws, return spots, timing and catches | `foraging.capsule.enabled` with marker, label, color, skip_sure, result_card, low_capsules, timeout_seconds |
 | [Plants](foraging.md#plants-638-foragingplants) | Mark Lushlilac, Sea Lumies and Ruby Veilshroom | `foraging.plants.enabled` with lushlilac, sea_lumies, sea_lumies_min, veilshroom, range, memory_range, labels, beam, card, lushlilac_color, sea_lumies_color, veilshroom_color |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
@@ -188,6 +226,7 @@ value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-v
 | [Wrong quest](combat-fishing.md#wrong-quest-warnings-570-combatslayer_wrong) | Wrong area, wrong target, kills not counting and no-quest warnings, Maddox menu marks | `combat.slayer_wrong` with `.title`, `.sound`, `.chat`, `.arrival`, `.row`, `.wrong_target`, `.uncounted`, `.no_quest`, `.menu_marks`, `.kills`, `.uncounted_kills`, `.cooldown_seconds`, `.grace_seconds`, `.learned` |
 | [Blood](dungeons.md#blood-room-dungeonsblood-438) | Watcher phase, summons, move delay, lag, kill countdown, mobs left and typical clear time | `dungeons.blood` with `.hud`, `.marks`, `.announce`, `.alert_kill`, `.sound`, `.lead_ms`, `.radius`, `.color_stop`, `.learn` and `.reset_floor` |
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Owner, health, range, recent share, estimated kills and session spawns | `combat.vanquisher.hud`, `.kills_since` |
+| [Crimson errands](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs) | Newest requested item, readiness, sack count or buy price, other requests in details |
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
 | [End Stone Protector](combat-fishing.md#end-stone-protector-562-combatend_protector) | End Stone Protector stage, location and contribution | `combat.end_protector.enabled`, `.rise_alert`, `.waypoint`, `.result`, `.location` |
 | [Broodmother](combat-fishing.md#broodmother-567-combatbroodmother) | Broodmother measured spawn window, lobby memory and history | `combat.broodmother.enabled`, `.arrival`, `.slain_line`, `.nest_quiet`, `.learn`, `.forget_minutes`, `.mob` |
@@ -233,6 +272,8 @@ a break does not lower your rate.
 ### Your own widgets
 
 Garden shops exposes rates, best items, balance values and affordability under `garden.shop_`, medal counts under `garden.medals_` and the triggers `garden.shop_read` and `garden.shop_best_changed`.
+
+[Contest rewards](garden.md#contest-rewards-gardencontest_rewards) publishes `garden.contest_unclaimed`, waiting medals, likely entries, history and claimed totals, with triggers `garden.contest_rewards_waiting`, `garden.contest_claimed`, `garden.contest_personal_best` and `garden.contest_likely`.
 
 For the Shopping list, `garden.visitor_stock_missing` counts kinds, `garden.visitor_stock_items` counts units
 and `garden.visitor_stock_cost` appears only for complete totals. `garden.visitors_covered`
@@ -657,6 +698,12 @@ and `queen_ants_session` under `foraging.`. Triggers use the same prefix with
 under `foraging.`. Triggers use the same prefix with `floor_drop_seen` (x, y, z and
 distance when known) and `floor_drop_found` (shard).
 
+[Critter Capsules](foraging.md#critter-capsules-foragingcapsule) publishes `capsule_target`,
+`capsule_seconds_left`, `capsule_throw`, `capsule_state`, `capsule_marked`, `capsules_left`,
+`capsules_masterful_left`, `capsule_thrown_session`, `capsule_caught_session`,
+`capsule_escaped_session` and `capsule_catch_rate` under `foraging.` and fires
+`capsule_thrown`, `capsule_caught`, `capsule_escaped` and `capsules_low` under the same prefix.
+
 [Plants](foraging.md#plants-638-foragingplants) publishes `plants_nearby`, `lushlilacs_nearby`,
 `sea_lumies_nearby` and `veilshrooms_nearby` under `foraging.` for the marks shown.
 `plant_distance` is the nearest distance to one decimal and absent with no marks.
@@ -715,6 +762,8 @@ Use [Garden event values](garden.md#crop-fever-and-harvest-feast-farm-events) su
 The `calculator.applied` trigger supplies `where` (`chat` or `sign`), `expression` without the prefix and numeric `result`.
 
 Vanquisher rules receive `vanquisher.spawned` (`owner`, `distance`, `approximate`, `kills_since`), `vanquisher.killed` (`owner`, `seconds_alive`), `vanquisher.gone` (`owner`, `seconds_seen`), `vanquisher.share_filled` (`owner`, `channel`) and `vanquisher.share_received` (`sender`, `channel`, `distance`), all without coordinates.
+
+Crimson errands publish `combat.crimson_npcs_` values `open`, `list`, `npc`, `item`, `item_id`, `held`, `sacks`, `phase` and `cost` when known. Rules receive `combat.crimson_npc_asked` (`npc`, `item`, `held`, `sacks` with −1 for unknown, `phone`), `combat.crimson_npc_ready` and `combat.crimson_npc_given` (both `npc`, `item`). Given is inferred from item loss on the isle.
 
 Dragon rules receive `dragon.spawned` (`kind`, `my_eyes`, `eyes_total`, `late`), `dragon.superior` (`my_eyes`, `since_last`, `late`), `dragon.eye_placed` (`player`, `eyes`, `mine`) and `dragon.down` (`kind`, `seconds_alive`).
 Protector rules receive `protector.stage` (`stage`, `location`, `source`), `protector.rising` (`location`, `x`, `z`, `distance` when known), `protector.spawned` (`location`) and `protector.down` (`place`, `damage`, `zealots`, `weight`, `seconds_alive`).

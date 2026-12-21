@@ -33,6 +33,7 @@ class ForagingPatternsTest {
                 BeaconCooldown.LINE,
                 HivePatterns.LOOT, HivePatterns.QUEEN, HivePatterns.BUFF, HivePatterns.REFILL, HivePatterns.DAY,
                 LassoHunt.REEL, LassoHunt.CAUGHT,
+                CapsulePatterns.THROWN, CapsulePatterns.ESCAPED, CapsulePatterns.CAUGHT, CapsulePatterns.TAG,
                 ShardLines.HUNT, ShardLines.FISHING, ShardLines.LOOT_SHARE, ShardLines.CHARM,
                 ShardLines.CAPTURE, ShardLines.FLOOR, ShardLines.BOSS, ShardLines.SENT, ShardLines.FUSION,
                 BoxPatterns.TITLE, BoxPatterns.OWNED, BoxPatterns.SYPHON, BoxPatterns.ATTRIBUTE,

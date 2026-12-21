@@ -124,7 +124,7 @@ Game data lives in a separate data repository (§7).
 
 States: `REGISTERED -> ENABLED -> ACTIVE -> ENABLED -> DISABLED`, plus `FAILED`.
 
-- **Enabled** means the user (and the kill switch) allow it. **Active** means its scope currently
+- **Enabled** means the user, kill switch and `PauseGate` allow it. **Active** means its scope currently
   applies (for example "on SkyBlock, in the Garden"). Scope is declared, not coded:
   `scope = island(GARDEN)`, optionally combined with conditions from the value registry (§8).
 - When a feature becomes active it receives a **`FeatureContext`**. Every resource it acquires goes
@@ -349,7 +349,8 @@ also be rebuilt, restyled or recombined by a user without code.
   at most an optional stopgap. Every feature shows as on, off, or locked with the reason (kill
   switch, missing dependency, failed).
 - Values are resolved in layers: default, then the active user profile, then context overrides
-  (per island, per Skyblock profile, per condition), then the in-memory kill switch.
+  (per island, per Skyblock profile, per condition), then the in-memory kill switch,
+  with a separate session-only pause gate beside these layers.
 - Storage: one file per module, keyed by stable ids. Unknown keys are preserved, so removing an
   add-on or downgrading never deletes settings. Each module carries its own config version and
   its own migrations, with tests. Atomic writes and rotating backups.

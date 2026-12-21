@@ -636,6 +636,26 @@
           "enable": []
         },
         {
+          "id": "pause",
+          "title": "Pause everything",
+          "where": "Anywhere",
+          "todo": [
+            "Open /sbu settings and search pause",
+            "Switch Pause everything on, close the screen",
+            "Walk around for 10 s, open a menu, hover an item",
+            "Switch it off again"
+          ],
+          "judge": [
+            "Every card, mark and world shape is gone",
+            "Only a small Paused chip, top left",
+            "No title, sound or chat line",
+            "After switching off: same cards as before",
+            "Your own switches are unchanged"
+          ],
+          "features": ["qol-disable"],
+          "optional": true
+        },
+        {
           "id": "sounds",
           "title": "Sound library",
           "where": "Anywhere",
@@ -2801,6 +2821,30 @@
           "optional": true
         },
         {
+          "id": "capsule",
+          "title": "Critter Capsules",
+          "where": "Critter Safari",
+          "todo": [
+            "Run /sbu status once: note the island mode",
+            "Throw capsules at five critters, two of one kind",
+            "Watch one escape from behind a wall",
+            "Throw one Masterful capsule if you have one",
+            "Miss once and let the capsule come back"
+          ],
+          "judge": [
+            "Card names the target right after the throw line",
+            "Box sits where the critter pops back out",
+            "No box through walls; box gone at the result",
+            "Caught or Escaped shows 3 s, then no card",
+            "Capsules left matches your inventory",
+            "Note the three chat lines word for word",
+            "Note a critter name tag and the Masterful lines"
+          ],
+          "features": ["hunt-capsule"],
+          "enable": ["foraging.capsule"],
+          "optional": true
+        },
+        {
           "id": "plants",
           "title": "Lushlilac, Sea Lumies, Veilshroom",
           "where": "Galatea (Moonglade Marsh), then Torrhus Canyon",
@@ -3210,6 +3254,30 @@
             "garden.crop_fever"
           ],
           "optional": true
+        },
+        {
+          "id": "contest_rewards",
+          "title": "Contest rewards",
+          "where": "Your Garden: Jacob by the Barn",
+          "todo": [
+            "Open Jacob, click Claim your rewards!",
+            "Hover a waiting and a claimed contest",
+            "Open page 2 if there is one",
+            "Claim one reward, then use the bulk claim",
+            "Close the menu and read the card"
+          ],
+          "judge": [
+            "To claim count matches the green slots",
+            "Letters match each contest's bracket",
+            "Hover shows score, next bracket, real date",
+            "Claim lines in chat lower the count",
+            "Medals claimed match the waiting estimate",
+            "Card is gone when nothing is left",
+            "Note the score and Top % lore lines"
+          ],
+          "features": ["farm-contest-rewards"],
+          "enable": ["garden.contest_rewards", "garden.contest"],
+          "optional": true
         }
       ]
     },
@@ -3519,6 +3587,27 @@
           "enable": [
             "combat.crimson_minibosses"
           ]
+        },
+        {
+          "id": "crimson_npcs",
+          "title": "Pablo, Sirih and Avorius",
+          "where": "Crimson Isle, both faction towns",
+          "todo": [
+            "Talk to Pablo, Avorius and pig Sirih, no item held",
+            "Call Pablo and Sirih with the Abiphone",
+            "Take the item from your sacks, hand it in",
+            "Talk to each again right after"
+          ],
+          "judge": [
+            "Line names the item and your sack count",
+            "Card shows on the isle, Ready with the item",
+            "Card closes after the hand-in",
+            "Note every line each NPC says, with symbols",
+            "Note how much Sulphur Sirih takes"
+          ],
+          "features": ["crimson-npcs"],
+          "enable": ["combat.crimson_npcs"],
+          "optional": true
         },
         {
           "id": "armor_stacks",
