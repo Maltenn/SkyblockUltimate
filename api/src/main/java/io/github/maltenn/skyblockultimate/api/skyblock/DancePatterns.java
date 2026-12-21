@@ -10,21 +10,21 @@ public final class DancePatterns {
     private static final String ACTION = "(?:don'?t\\s+)?(?:move|stand|sneak|jump|punch)";
     private static final String JOIN = "(?:\\s*[+,&]\\s*|\\s+and\\s+)";
 
-    /** Source: Skyblocker Area.java; OBSERVED */
+    /** Source: Skyblocker Area.java, SkyHanni RiftApi.kt; OBSERVED */
     public static final TextPattern AREA = TextPattern.of("sidebar.rift.mirrorverse",
             "(?i)^mirrorverse$", "Mirrorverse");
 
-    /** Source: no reference; UNVERIFIED */
+    /** The instruction titles; SkyHanni keeps them in repo data we do not have. Source: no reference; UNVERIFIED */
     public static final TextPattern STEP = TextPattern.of("title.rift.dance_step",
             "(?i)^\\s*(?<action>" + ACTION + ")(?:" + JOIN + "(?<tail>" + ACTION
                     + "(?:" + JOIN + ACTION + ")*+))?\\s*!?\\s*$",
             "Move!", "Stand!", "Sneak!", "Jump!", "Don't jump!", "Punch!", "Sneak + Jump!", "Move and Punch!");
 
-    /** Source: no reference; UNVERIFIED */
+    /** Title wording named in SkyHanni DanceRoomHelperConfig.kt (it hides these titles). Source: SkyHanni DanceRoomHelperConfig.kt; OBSERVED */
     public static final TextPattern START = TextPattern.of("title.rift.dance_start",
             "(?i)^it'?s happening!?$", "It's happening!");
 
-    /** Source: no reference; UNVERIFIED */
+    /** Source: SkyHanni DanceRoomHelperConfig.kt (title wording); OBSERVED */
     public static final TextPattern CHEER = TextPattern.of("title.rift.dance_cheer",
             "(?i)^keep it up!?$", "Keep it up!");
 

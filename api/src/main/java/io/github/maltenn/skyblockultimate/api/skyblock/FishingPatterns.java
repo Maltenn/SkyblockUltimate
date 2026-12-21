@@ -9,9 +9,15 @@ public final class FishingPatterns {
     private FishingPatterns() {
     }
 
-    /** Source: SkyHanni FishingProfitTracker.kt, RareDropMessages.kt, ChatFilter.kt, AttributeShardsData.kt; OBSERVED */
+    /**
+     * Treasure catches start with an icon (a private-use glyph, or ⛃ and ♪ in Feesh's captures);
+     * junk and music catches use the same shape.
+     * Source: SkyHanni FishingProfitTracker.kt, RareDropMessages.kt, ChatFilter.kt, AttributeShardsData.kt,
+     * Feesh ShardsCaughtPublisher.kt, TreasureCatchPublisher.kt; OBSERVED
+     */
     public static final TextPattern CATCH = TextPattern.of("chat.fishing.loot",
-            "(?:\\p{Co} )?(?:(?:GOOD|GREAT|OUTSTANDING) CATCH! (?:You (?:caught|found) )?|You caught )"
+            "(?:[\\p{Co}\\p{So}] )?(?:(?:(?:GOOD|GREAT|OUTSTANDING)(?: JUNK)?|MUSICAL) CATCH! (?:You (?:caught|found) )?"
+                    + "|You caught )"
                     + "(?:an? )?(?:(?<count>[0-9][0-9,]{0,12})x? )?(?:\\[Lvl 1] )?"
                     + "(?<item>[^!.:]{1,80}?)(?: x(?<suffix>[0-9]{1,9}))?[!.]?",
             "You caught a Raw Fish!", "GOOD CATCH! You caught 4x Enchanted Raw Fish!",
@@ -22,5 +28,9 @@ public final class FishingPatterns {
             "GOOD CATCH! You found a Light Bait.", "GOOD CATCH! You found a Hot Bait.",
             "GOOD CATCH! You found a Spooky Bait.", "\uE025 GOOD CATCH! You caught Water Snake Shard x3!",
             "\uE025 GREAT CATCH! You caught Giant Water Bug Shard x3!",
-            "\uE025 GOOD CATCH! You caught a Water Snake Shard!", "OUTSTANDING CATCH! You caught a [Lvl 1] Squid!");
+            "\uE025 GOOD CATCH! You caught a Water Snake Shard!", "OUTSTANDING CATCH! You caught a [Lvl 1] Squid!",
+            "⛃ GOOD CATCH! You caught a Shinyfish Shard!", "⛃ GOOD CATCH! You caught an Abyssal Lanternfish Shard!",
+            "\uE025 GOOD CATCH! You caught Solar Shard!", "\uE025 OUTSTANDING CATCH! You caught a Giant Water Bug Shard x7!",
+            "\uE025 GOOD CATCH! You caught an Ember Shard x2!", "♪ MUSICAL CATCH! You caught a Music Disc - Cat!",
+            "\uE025 GOOD JUNK CATCH! You caught a Rusty Coin!");
 }
