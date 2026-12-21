@@ -1,0 +1,85 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
+
+final class SpookyBook {
+    static final long DUPLICATE_MS = 2000;
+    private static final long TAIL_MS = 300_000;
+    private final Map<String, Long> appearances = new HashMap<>();
+    private String kind;
+    private long sidebarEnd = Long.MIN_VALUE;
+    private long resultEnd = Long.MIN_VALUE;
+    private long activeUntil = Long.MIN_VALUE;
+    private long sampledAt;
+    private long elapsed;
+    private long base = -1;
+    private long previous = -1;
+    private SpookyPatterns.Candy candy;
+    private long score;
+    private long position;
+
+    boolean chest(String next, long now) {
+        Long last = appearances.get(next);
+        if (last != null && now - last < DUPLICATE_MS) return false;
+        kind = next;
+        appearances.put(next, now);
+        return true;
+    }
+
+    String kind() { return kind; }
+
+    long since(long now) {
+        return kind == null ? -1 : Math.max(0, now - appearances.get(kind)) / 1000;
+    }
+
+    boolean up(long now, long window) {
+        return kind != null && since(now) < window;
+    }
+
+    void sidebar(long seconds, long now) {
+        sidebarEnd = now + seconds * 1000;
+    }
+
+    // Account only for the part of a long tick that was covered by a festival.
+    long refresh(long now) {
+        if (activeUntil > sampledAt) elapsed += Math.max(0, Math.min(now, activeUntil) - sampledAt);
+        sampledAt = now;
+        long end = sidebarEnd;
+        if (end <= now) {
+            var instant = Instant.ofEpochMilli(now);
+            var festival = SkyblockEvent.SPOOKY_FESTIVAL.current(instant);
+            if (festival.isActive(instant)) end = festival.end().toEpochMilli();
+        }
+        activeUntil = end > now || kind == null ? end : appearances.get(kind) + TAIL_MS;
+        return end > now ? (end - now + 999) / 1000 : -1;
+    }
+
+    boolean active(long now) { return now < activeUntil; }
+
+    long average(long chests) {
+        return chests < 2 ? -1 : elapsed / 1000 / chests;
+    }
+
+    void read(SpookyPatterns.Candy reading) {
+        candy = reading;
+        if (reading == null) return;
+        if (base < 0 || reading.points() < previous) base = reading.points();
+        previous = reading.points();
+    }
+
+    SpookyPatterns.Candy candy() { return candy; }
+    long gained() { return candy == null ? -1 : candy.points() - base; }
+
+    void result(long points, long rank, long now) {
+        score = points;
+        position = rank;
+        resultEnd = now + TAIL_MS;
+    }
+
+    boolean finished(long now) { return now < resultEnd; }
+    long score() { return score; }
+    long position() { return position; }
+}

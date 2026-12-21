@@ -939,6 +939,15 @@ The [Hidden Jerry timer](everyday.md#hidden-jerries-332) requires the initial sm
 and captures `colour` before the whole word Jerry. No hover or formatting is required.
 Record a Jerry term to check the examples and the five-second duplicate window.
 
+## Spooky Festival (#754)
+
+| Key | Plain example | Confidence |
+| --- | --- | --- |
+| `chat.spooky.chest` | `SPOOKY! A Trick or Treat Chest has appeared!`, `PARTY! A Party Chest has appeared!` | OBSERVED · SkyHanni SpookyChestAlert.kt, event.spooky.chat.chest |
+| `sidebar.spooky.festival` | `Spooky Festival 50:54` | OBSERVED · SkyHanni ScoreboardPattern.kt, spooky |
+| `tab.spooky.candy` | `Your Candy: 1 Green, 0 Purple (1 pts.)` | OBSERVED prefix · SkyHanni ScoreboardEventSpooky.kt, counts from its display sample only |
+| `chat.spooky.result` | `                   Your Candy: 4,036 (Position #342)` | OBSERVED · SkyHanni SpookyAchievement.kt, spooky-candy |
+
 ## Mayor and election (#218)
 
 The [Everyday card](everyday.md#mayor-and-election) uses these feature-local

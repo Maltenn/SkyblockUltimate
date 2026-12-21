@@ -90,6 +90,23 @@
           "optional": true
         },
         {
+          "id": "spooky",
+          "title": "Spooky Festival chests",
+          "todo": [
+            "During a Spooky Festival, kill mobs until a chest appears",
+            "Open the tab list once and stay until the festival ends"
+          ],
+          "judge": [
+            "Title and sound when the chest line arrives",
+            "Card shows time left, chests and candy",
+            "Note how long the chest stays and where it is",
+            "Final candy and position after the end"
+          ],
+          "optional": true,
+          "features": ["event-spooky"],
+          "enable": ["everyday.spooky"]
+        },
+        {
           "id": "audit-effects",
           "title": "Potions, spades and prompts",
           "todo": [
