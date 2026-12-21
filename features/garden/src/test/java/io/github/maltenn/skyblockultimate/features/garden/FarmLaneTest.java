@@ -51,6 +51,9 @@ class FarmLaneTest {
         scan = game.session().mobs().need();
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        // Farm start (garden.farm_start) draws its own markers in the same world shapes list.
+        settings.set(Setting.toggle("garden.farm_start.enabled", true), false);
+        game.kernel().features().refresh();
         held = values.publish(SkyblockValues.HELD_ITEM);
         held.set(ToolCheckTest.tool("THEORETICAL_HOE_WHEAT", 1000));
         values.observe(ValueKey.of("sbu.alert.line", String.class), line ->
@@ -104,7 +107,7 @@ class FarmLaneTest {
             assertTrue(values.get(key).isEmpty(), key.toString());
         }
         assertEquals(Element.EMPTY, FarmLaneCard.content(values));
-        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        assertTrue(game.services().worldShapes().shapes().isEmpty(), () -> game.services().worldShapes().shapes().toString());
     }
 
     @Test
