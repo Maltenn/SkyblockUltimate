@@ -2863,6 +2863,31 @@
           "optional": true
         },
         {
+          "id": "goldor_tasks",
+          "title": "Goldor's sections",
+          "where": "Floor 7 or Master 7, Goldor's room",
+          "todo": [
+            "Play all four sections, look at open terminals",
+            "Have someone do a device early",
+            "Break one gate early if the team does"
+          ],
+          "judge": [
+            "Card counts match the chat counter",
+            "Section number is right after each gate",
+            "Open terminals, levers and devices are outlined",
+            "An outline goes when its task is done",
+            "Nothing shows through a wall",
+            "Card goes after the Core opens"
+          ],
+          "features": [
+            "dungeon-terminal-hud"
+          ],
+          "enable": [
+            "dungeons.terminal_hud"
+          ],
+          "optional": true
+        },
+        {
           "id": "sadan",
           "title": "Sadan's Terracottas",
           "where": "Floor 6 or Master 6 boss room",
