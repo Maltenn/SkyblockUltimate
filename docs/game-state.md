@@ -2122,6 +2122,7 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 
 | Key | Confidence | Example |
 | --- | --- | --- |
+| `tab.diana_lobby.player` | observed | SkyHanni AdvancedPlayerList.kt, TabListReader.kt · Captures `name` after the level and optional rank in `[281] [YOUTUBE] Remittal`. |
 | `tab.profile_icons.player` | observed | SkyHanni AdvancedPlayerList.kt, TabListReader.kt, DungeonApi.kt, HypixelData.kt · `[290] Skirtwearer ꀾ♲` |
 | `tab.profile_icons.stranded_icon` | unverified | no reference · `☀` |
 | `chat.profile_icons.public` | observed | SkyHanni PlayerChatManager.kt · `[58] nea89o: haiiiii` |

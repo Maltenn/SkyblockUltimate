@@ -1,5 +1,6 @@
 # Better, not equal: where we stand against SkyHanni, Skyblocker and SBO
 
+| World · [Diana lobby](combat-fishing.md#diana-lobby) | **ahead**, live check pending | Skysoft warns about too many strangers and can post that to party or guild chat by itself. SkyHanni, Skyblocker and SBO have no equivalent. We measure arrival speed with an adjustable count and window. Known party members arriving together stay silent. Alerts stay local, messages are never sent and custom rules get counts and a trigger without names. | No list of players you trust outside the party | Record a full Hub during Diana to check tab coverage, timing, usual traffic and party lookups |
 Marc's bar (2026-12-14, CLAUDE.md rule 11): every feature must beat the best existing version, not
 just match it. This page is the honest running audit of what has shipped. Sources: our studies in
 [docs/mods/](mods/) (SkyHanni 9.8.0, Skyblocker main, SBO 0.8.1). Update it with every feature PR.

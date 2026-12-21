@@ -3389,6 +3389,39 @@ tier word, whether death fires on capture, hatch delay and whether the hatch get
 DPS, time left, common mobs, history screens or charts, phase splits and reading other
 mods' kill messages.
 
+## Diana lobby
+
+`world.diana_lobby` is on by default in the Hub during a confirmed Mythological Ritual.
+Turn on `always` to watch the Hub even when the ritual is inactive or unknown.
+Four strangers arriving within 60 seconds give one local alert. The line shows the
+time between the first and last arrival. Hover for the ten newest names and a count
+of any others. Turn off `names`, `title` or `sound` independently. Nothing is sent
+to chat, and the feature never changes lobbies.
+
+The first five seconds of a populated tab list establish who was already there.
+The watch checks once a second, ignores empty lists and waits a second read before
+accepting a drop of more than half. It remembers up to 200 names, including people
+who leave, so returning players count only once. Changing lobby or profile, leaving
+the Hub or stopping the watch clears that history.
+
+With a roster, the watch gives new names three seconds to resolve and removes anyone
+later identified as a party member. Without one it requests a refresh once per lobby,
+counts everyone except you as a stranger and shows `party unknown` on the optional
+`hud` card below the fight timer.
+
+Set `strangers` (2–15) and `window_seconds` (15–300) to tune the alert. Another
+burst can alert once the count has fallen below half the threshold and
+`cooldown_seconds` (30–900, default 180) have passed since the last alert.
+Rules can read `diana.lobby_players`, `diana.lobby_strangers` and `diana.lobby_new`
+while active. The `diana.lobby_filling` trigger carries only counts and elapsed seconds.
+There is no list of trusted players outside your party.
+
+### Not verified yet
+
+Record a busy Hub during Diana. Check whether every player appears in tab, how long
+the list takes to fill after joining, whether four arrivals in 60 seconds stands out
+from normal traffic, and whether `Party.uuid` resolves newcomers within three seconds.
+
 ## Diana sharing (#542)
 
 ### How sharing works

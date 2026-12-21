@@ -3078,13 +3078,15 @@
             "King Minos hit phases do not reset the timer",
             "Cocooned rare: note the exact CAUGHT line",
             "Shared rare mobs show a label",
-            "Dug-up mob health shows, glyph heart too"
+            "Dug-up mob health shows, glyph heart too",
+            "No lobby alert when your own party joins"
           ],
           "features": [
             "diana-markers",
             "diana-griffin",
             "diana-kill-time",
-            "diana-share"
+            "diana-share",
+            "diana-lobby"
           ],
           "enable": [
             "world.diana_burrows",
@@ -3092,6 +3094,7 @@
             "world.diana_mobs",
             "world.diana_rare",
             "world.diana_times",
+            "world.diana_lobby",
             "world.diana_share",
             "world.chat_coords",
             "everyday.griffin_check"
