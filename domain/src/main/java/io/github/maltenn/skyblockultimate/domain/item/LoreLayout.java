@@ -20,8 +20,6 @@ import java.util.regex.Pattern;
  * @param type the item type from that line ({@code DUNGEON SWORD}), or empty
  */
 public record LoreLayout(OptionalInt rarityLine, Optional<Rarity> rarity, String type, List<Section> sections) {
-    /** The rarity line is one of the last lines; only the menu's and the game's own lines follow it. */
-    private static final int RARITY_SEARCH = 14;
 
     public enum Kind {
         /** Plain lines. */
@@ -86,10 +84,10 @@ public record LoreLayout(OptionalInt rarityLine, Optional<Rarity> rarity, String
         LoreLayout read() {
             int rarity = -1;
             Matcher found = null;
-            for (int i = lines.size() - 1, seen = 0; i >= 0 && seen < RARITY_SEARCH && rarity < 0; i--) {
+            for (int i = lines.size() - 1, seen = 0; i >= 0 && seen < ItemReader.RARITY_SEARCH && rarity < 0; i--) {
                 if (text(i).isEmpty()) continue;
                 seen++;
-                found = match(ItemReader.RARITY_LINE, i);
+                found = match(LorePatterns.NOT_RARITY, i) == null ? match(ItemReader.RARITY_LINE, i) : null;
                 if (found != null) rarity = i;
             }
             List<Section> sections = new ArrayList<>();
