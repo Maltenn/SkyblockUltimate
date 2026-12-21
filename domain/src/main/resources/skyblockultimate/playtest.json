@@ -3944,6 +3944,33 @@
           "optional": true
         },
         {
+          "id": "chocolate_shop",
+          "title": "Chocolate Shop",
+          "where": "Anywhere: /cf, then the Chocolate Shop",
+          "todo": [
+            "Type /cf, then open the Chocolate Shop",
+            "Hover one entry you can afford and one you cannot",
+            "Click an entry once to open its amount menu, go back",
+            "Open Hoppity's shop in the Hub if it is there"
+          ],
+          "judge": [
+            "Costs in the card match the lore",
+            "Balance matches /cf after a minute",
+            "Time to afford looks right",
+            "No Resale card for chocolate entries",
+            "Note the line shown when you cannot afford one",
+            "Note if the shop has a Sell Item slot"
+          ],
+          "features": [
+            "hoppity-shop"
+          ],
+          "enable": [
+            "items.chocolate_shop",
+            "items.npc_shop"
+          ],
+          "optional": true
+        },
+        {
           "id": "jerry",
           "title": "Hidden Jerry",
           "where": "Jerry's Workshop or Mayor Jerry",

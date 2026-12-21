@@ -2889,6 +2889,20 @@ Key | Confidence | Source · example
 | `menu.garden.shop_item` | OBSERVED | SkyHanni UtilsPatterns.kt item.amount.front and item.amount.behind, ItemUtilsTest.kt · `Jacob's Ticket x32` |
 | `sidebar.garden.medals` | OBSERVED | SkyHanni CurrencyApi.kt medal.amount and ScoreboardPattern.kt medals · `SILVER medals: 1,154` |
 
+## Chocolate Shop
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.chocolate_shop.title` | OBSERVED | SkyHanni CFShopPrice.kt shop.title · `Chocolate Shop` |
+| `menu.chocolate_shop.options` | OBSERVED | SkyHanni UtilsPatterns.kt inventory.shopoptions · `Shop Trading Options` |
+| `menu.chocolate_shop.back` | OBSERVED | SkyHanni CFShopPrice.kt back button lore · `To Chocolate Shop` |
+| `menu.hoppity_shop.title` | OBSERVED | SkyHanni HoppityApi.kt hoppity.inventory · `Hoppity` |
+| `menu.chocolate_shop.cost` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount and Skyblocker ChocolateFactorySolver.java · `46,559,892,200 Chocolate` |
+| `menu.chocolate_shop.spent` | OBSERVED | SkyHanni CFShopPrice.kt shop.spent · `Chocolate Spent: 0` |
+| `menu.chocolate_factory.balance` | VERIFIED | Recording 2026-12-14_09-51-05 slot 13, Skyblocker ChocolateFactorySolver.java and SkyHanni CFDataLoader.kt · `55,517,206,796 Chocolate` |
+| `menu.chocolate_factory.rate` | VERIFIED | Recording 2026-12-14_09-51-05 slot 13 and SkyHanni CFDataLoader.kt chocolate.persecond · `31,737.78 per second` |
+| `chat.chocolate_shop.bought` | OBSERVED | SkyHanni CFShopPrice.kt shop.bought · `You bought Supreme Chocolate Bar x5!` |
+
 ## Ultrasequencer
 
 | Key | Confidence | Source · example |

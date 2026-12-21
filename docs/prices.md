@@ -1068,6 +1068,67 @@ Record Fear Mongerer, Junker Joel and Terry on 26.x. SkyHanni confirms the gener
 Check each title (display only), Cost header, coloured Green Candy x80 suffix, 250,000 Coins,
 click prompt and whether Bat Talisman shows x1. Confirm the cost covers the whole displayed stack.
 
+## Chocolate Shop (items.chocolate_shop)
+
+Open `/cf` on any island, then open the Chocolate Shop. The card ranks the displayed stacks by
+coins per million chocolate. It subtracts extra coins and materials from resale proceeds using
+the Resale price mode and Bazaar tax or auction fees on both sides. Ironman, Stranded and Bingo
+use NPC values. Missing prices and unreadable costs stay out of the ranking. The Resale card
+steps aside for chocolate entries, including in mixed shops.
+
+Slot numbers show the rate, with green for the best positive return and red for a loss.
+The card shows how many purchases fit your balance, the wait for one or the shortfall.
+Balance worth assumes you can repeatedly buy the best entry and sell at today's price.
+The amount menu narrows the card to the matching item when possible. Hoppity uses the same
+ranking for chocolate entries. **To buy** counts click prompts across currencies. A missing
+prompt could mean an earlier purchase or insufficient funds.
+
+The balance is an estimate from your last `/cf` visit on this profile. The ≈ includes production
+up to the time limit. After that the estimate freezes and shows the reading's age. Without a
+rate it uses the reading and its age. Matching purchase messages during shopping or within
+five seconds of closing the shop or amount menu deduct chocolate. Reopen `/cf` to reset it.
+The last page and wallet are saved per profile. The optional Chocolate HUD starts hidden.
+
+### Settings
+
+Under `items.chocolate_shop.`, `enabled`, `panel`, `slot_text` and `tooltip` default on.
+`rows` defaults to 6 (1–15). Tooltips warn of losses and purchases using at least
+`warn_percent` of your balance (50, range 1–100). `estimate_minutes` defaults to 30
+(0–240, zero disables production estimates).
+
+Both stops default off. Enable `guard` to stop a known resale loss or set `guard_percent`
+above zero (0–100) for a share of your balance. Each stops your own click once in the
+Chocolate Shop only. Click again within three seconds to proceed. The mod never buys or
+sends anything for you.
+
+### Values and triggers
+
+`items.chocolate_balance`, `items.chocolate_per_second`, `items.chocolate_best`,
+`items.chocolate_best_rate` (coins per million), `items.chocolate_worth` and
+`items.chocolate_spent` remain available after closing when known. The estimate updates
+on menu and data changes. `items.chocolate_guard_blocked` counts stops this session.
+Only open menus set `items.chocolate_shop_open` (`shop`, `options`, `hoppity`),
+`items.chocolate_affordable` (positive entries affordable once) and, at Hoppity,
+`items.hoppity_to_buy`.
+
+`items.chocolate_shop_read` fires once per opening with a known rate and carries `shop`,
+`entries` and, when known, `best`, `rate` and `affordable`. `items.chocolate_guard_stopped`
+carries `item`, `reason` and `count`. `items.chocolate_guard_confirmed` carries `item`.
+
+### Not verified yet
+
+Record the shop title, cost header, blank line, Chocolate spacing, extra materials, click prompt,
+stock, already bought and unaffordable text, any shop balance and the fit beside tooltips.
+Check `Shop Trading Options` and `To Chocolate Shop`, `Chocolate Spent:` in slot 50 and
+the exact `You bought …!` receipt. A Sell Item or buyback slot can classify the menu as
+`SELL`, bypassing both stops. Check Hoppity's shop and visitor titles, currencies and
+bought or unaffordable text. Production elsewhere or offline and the factory's Max Chocolate
+cap still need verification.
+
+### Not done yet
+
+Hover breakdown with slot highlight, item scale, yearly reminder and factory upgrade advice.
+
 ## Essence and stars
 
 The optional `ItemUpgrades` service reads `upgrade_costs` and `prestige` from the daily Hypixel

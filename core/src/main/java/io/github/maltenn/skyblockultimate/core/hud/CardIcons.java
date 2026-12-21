@@ -165,6 +165,7 @@ public final class CardIcons {
             Map.entry("items.bazaar_flip", new Icon("minecraft:gold_ingot", 0x5FD58A)),
             Map.entry("items.bazaar_limit", new Icon("minecraft:emerald_block", 0x5FD58A)),
             Map.entry("items.bazaar_watch", new Icon("minecraft:paper", 0x5FD58A)),
+            Map.entry("items.chocolate_shop", new Icon("minecraft:cocoa_beans", 0xC98D4E)),
             Map.entry("items.compactor", new Icon("minecraft:piston", 0xC98D4E)),
             Map.entry("items.cookie_bits", new Icon("minecraft:cookie", 0xFFB547)),
             Map.entry("items.experiment_profit", new Icon("minecraft:experience_bottle", 0xB58CFF)),
