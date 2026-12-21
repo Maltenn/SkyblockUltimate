@@ -15,6 +15,16 @@ class DamageSplashTest {
     }
 
     @Test
+    void referenceSplashes() {
+        assertEquals(86761, DamageSplash.parse("86761").orElseThrow().amount());
+        var crit = DamageSplash.parse("✧3470472✧").orElseThrow();
+        assertTrue(crit.crit());
+        assertEquals(3470472, crit.amount());
+        assertEquals(179_481_824_995L, DamageSplash.parse("179,481,824,995").orElseThrow().amount());
+        assertEquals("☄", DamageSplash.parse("✧4,949✧☄").orElseThrow().suffix());
+    }
+
+    @Test
     void strictFramesAndSources() {
         assertEquals(12345, DamageSplash.parse("12,345").orElseThrow().amount());
         assertFalse(DamageSplash.parse("987").orElseThrow().crit());

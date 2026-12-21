@@ -58,22 +58,25 @@ public final class AreaBosses implements Feature {
     public static final ValueKey<String> ARACHNE_STATE = ValueKey.of("area_boss.arachne_state", String.class);
     public static final ValueKey<String> NEXT = ValueKey.of("area_boss.next", String.class);
 
-    /** Source: SkyHanni SpidersDenApi.kt; OBSERVED */
+    /** Source: SkyHanni SpidersDenApi.kt, TabWidget.kt (BROODMOTHER) and BroodmotherFeatures.kt; OBSERVED */
     static final TextPattern BROOD_TAB = TextPattern.of("tab.combat.broodmother",
             "(?:Broodmother: *)?(?<stage>Slain|Dormant|Soon|Awakening|Imminent|Alive)!?",
             "Broodmother: Soon", "Broodmother: Awakening", "Broodmother: Alive!");
-    /** Source: SkyHanni TabWidget.kt; OBSERVED */
+    /**
+     * Source: no reference; UNVERIFIED. SkyHanni TabWidget.kt only proves the widget line
+     * "Protector: (any text)"; the stage words come from the wiki (docs/game/combat-slayers.md).
+     */
     static final TextPattern PROTECTOR_TAB = TextPattern.of("tab.combat.protector",
             "(?:Protector: *)?(?:Stage:? *)?(?<stage>[1-5]|Imminent|Awakening|Summoned|Alive)(?:/5)?!?",
             "Stage: 3", "Protector: Imminent", "Summoned");
-    /** Source: SkyHanni TabWidget.kt; OBSERVED */
+    /** Source: SkyHanni TabWidget.kt (EYES_PLACED alternatives); OBSERVED */
     static final TextPattern EGG_STATE = TextPattern.of("tab.combat.dragon_state",
             "(?<alive>Dragon spawned!)|Egg respawning!", "Dragon spawned!", "Egg respawning!");
-    /** Source: SkyHanni TabWidget.kt; OBSERVED */
+    /** Source: SkyHanni TabWidget.kt (EYES_PLACED); OBSERVED */
     static final TextPattern EYES_TAB = TextPattern.of("tab.combat.dragon_eyes",
             "(?:Eyes placed: *)?(?<eyes>[0-8])(?:/8)?", "Eyes placed: 6/8");
     private static final String TYPE = "(?<kind>Strong|Wise|Old|Protector|Unstable|Young|Superior)";
-    /** Source: SkyHanni TabWidget.kt; OBSERVED */
+    /** Source: SkyHanni TabWidget.kt (DRAGON, "Dragon: (Type)"); OBSERVED. The unbracketed and Alive forms are extra variants. */
     static final TextPattern DRAGON_TAB = TextPattern.of("tab.combat.dragon",
             "(?:Dragon: *)?(?:Alive!?|(?=\\([^()]+\\)|[^()]+$)\\(?" + TYPE
                     + "(?: Dragon)?\\)?(?: Alive!?)?)",

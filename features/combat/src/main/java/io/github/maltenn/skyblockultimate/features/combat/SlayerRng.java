@@ -43,7 +43,8 @@ final class SlayerRng {
     private static final String NUMBER = SlayerTracker.NUMBER;
     /** Source: SkyHanni SlayerRngMeterDisplay.kt; OBSERVED */
     static final TextPattern UPDATE = TextPattern.anchored("chat.combat.slayer_rng", "RNG Meter",
-            "\\s*RNG Meter - (?<xp>" + NUMBER + ") Stored XP\\s*", "   RNG Meter - 12,500 Stored XP");
+            "\\s*RNG Meter - (?<xp>" + NUMBER + ") Stored XP\\s*", "   RNG Meter - 12,500 Stored XP",
+            "   RNG Meter - 728,269 Stored XP");
     /** Source: SkyHanni SlayerRngMeterDisplay.kt; OBSERVED */
     static final TextPattern TITLE = TextPattern.of("menu.combat.slayer_rng",
             "(?<boss>[A-Za-z ]+) RNG Meter", "Revenant Horror RNG Meter");
@@ -54,9 +55,13 @@ final class SlayerRng {
     static final TextPattern PROGRESS = TextPattern.of("menu.combat.slayer_rng_progress",
             "(?:Stored )?(?:Slayer )?XP: (?<xp>" + NUMBER + ")\\s*/\\s*(?<goal>" + NUMBER + ")(?: XP)?",
             "Slayer XP: 1,000/7,977", "Slayer XP: 20,625/7,917", "Slayer XP: 1.5k/2M");
-    /** Source: no reference; UNVERIFIED */
+    /**
+     * SkyHanni reads this lore line by its start only (in the Catacombs RNG Meter), so the ending
+     * is left open. Source: SkyHanni RngMeterInventory.kt; OBSERVED
+     */
     static final TextPattern NONE = TextPattern.of("menu.combat.slayer_rng_none",
-            "You don't have an RNG drop selected\\..*", "You don't have an RNG drop selected.");
+            ".*You don't have an RNG drop\\b.*", "You don't have an RNG drop selected.",
+            "You don't have an RNG drop selected!");
 
     private final Values values;
     private final Trackers trackers;

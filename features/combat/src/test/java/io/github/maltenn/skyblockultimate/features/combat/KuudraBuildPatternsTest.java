@@ -15,7 +15,8 @@ class KuudraBuildPatternsTest {
                     assertEquals(pattern == other, pattern.compiled().matcher(example).matches(), example);
                 }
             }
-            for (String text : List.of("Supply chest here", "Supply received", "Sneak and punch to build!",
+            for (String text : List.of("Supply chest here", "Supply received", "✓ SUPPLIES RECEIVED ✓",
+                    "SNEAK + PUNCH", "Sneak and punch to build!",
                     "45", "[Lv90] Zombie 2,000/2,000❤", "Dropship", "Progress 101%", "Build 101%", "Ballista 2.5%")) {
                 assertFalse(pattern.compiled().matcher(text).matches(), text);
             }

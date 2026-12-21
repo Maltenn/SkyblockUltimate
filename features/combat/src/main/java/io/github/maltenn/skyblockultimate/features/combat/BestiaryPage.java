@@ -75,7 +75,8 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
         void read(List<String> lines) {
             for (int i = 0; i < lines.size(); i++) {
                 String line = lines.get(i).strip();
-                String after = i + 1 < lines.size() ? lines.get(i + 1).strip() : "";
+                // The bar line is struck-through spaces then the count: keep its last word, as SkyHanni does.
+                String after = i + 1 < lines.size() ? lastWord(lines.get(i + 1).strip()) : "";
                 var counts = FAMILIES.compiled().matcher(line);
                 var progress = NEXT.compiled().matcher(line);
                 var all = OVERALL.compiled().matcher(line);
@@ -117,6 +118,10 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
                     exact &= n.exact();
                 }
             }
+        }
+
+        private static String lastWord(String line) {
+            return line.substring(line.lastIndexOf(' ') + 1);
         }
 
         private static Fraction fraction(String line) {

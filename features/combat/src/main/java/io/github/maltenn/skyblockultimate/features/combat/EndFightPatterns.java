@@ -23,12 +23,15 @@ final class EndFightPatterns {
             "          3rd Damager - [MVP+] Dustbringer - 1,091,163",
             "              1st Damager - [VIP] filip_zd - 3,965,533");
 
-    // The Protector example is ours, based on the reference's boss alternation.
-    /** Source: SkyHanni ScoreboardPattern.kt (bosshp); OBSERVED */
+    // The Protector example is ours, based on the reference's boss alternation. The heart is either
+    // the old glyph or Hypixel's private-use health icon (SkyHanni SkyblockStat.HEALTH, U+E010).
+    /** Source: SkyHanni ScoreboardPattern.kt (bosshp) and DragonFeatures.kt (scoreboard dragon); OBSERVED */
     static final TextPattern BOSS_HP = TextPattern.of("sidebar.combat.end_boss_hp",
-            "(?<boss>Protector|Dragon) HP: (?<hp>[\\d,]+) ?❤?",
+            "(?<boss>Protector|Dragon) HP: (?<hp>[\\d,]+(?:\\.\\d+)?) ?[❤\\x{e000}-\\x{f8ff}]?",
             "Protector HP: 4,600,000 ❤",
             "Dragon HP: 14,659,354 ❤",
+            "Dragon HP: 2,317,156 \uE010",
+            "Protector HP: 4,600,000 \uE010",
             "Dragon HP: 2,317,156",
             "Dragon HP: 8,612,684");
 

@@ -132,6 +132,16 @@ class ArmorStacksTest {
     }
 
     @Test
+    void dungeonSkillsWidgetCarriesFerocity() {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Skills: Catacombs 42: 12.3%"), GameText.of(" Ferocity: \uE00B75"))));
+        assertEquals(75, values.get(FEROCITY).orElseThrow());
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Skills: Combat 50: MAX"), GameText.of(" Farming 60: MAX"))));
+        assertEquals(75, values.get(FEROCITY).orElseThrow());
+    }
+
+    @Test
     void hintOnlyOnFirstActiveCard() {
         tab("Speed: 100");
         assertEquals(Element.EMPTY, StackCard.content(values));

@@ -676,7 +676,7 @@ nearby Zealot kills since the last Summoning Eye, expected eyes at 1 per 420 kil
 eyes per active hour, profile eyes and average kills per eye. The expectation is a baseline,
 not a prediction of the next drop. The average stays blank until the first eye.
 
-- Turn on `combat.zealots.count_bruisers` to include Zealot Bruisers. Special Zealots count as kills.
+- Zealot Bruisers count by default (#510); turn off `combat.zealots.count_bruisers` to skip them. Special Zealots count as kills.
 - A special spawn gets a title and rare bell by default (`combat.zealots.spawn_alert`).
   Only a Summoning Eye rare drop in chat increments eyes and resets the streak.
 - The `zealots` tracker keeps session and profile counts for `kills`, `eyes`, `since_eye` and

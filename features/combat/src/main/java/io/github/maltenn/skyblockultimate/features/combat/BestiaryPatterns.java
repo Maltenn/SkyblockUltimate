@@ -68,9 +68,11 @@ final class BestiaryPatterns {
             "You haven't unlocked this Family yet!",
             "You haven't unlocked this Family yet!");
 
+    // SkyHanni matches "Families Found.*" and reads the count from the progress bar line below,
+    // so the value on this line is optional.
     /** Source: SkyHanni BestiaryApi.kt; OBSERVED */
     static final TextPattern FAMILIES = TextPattern.of("menu.combat.bestiary_families",
-            "Families (?<kind>Found|Completed):? (?:(?<count>" + N + "/" + N + ")(?: \\(?" + P + "\\)?)?|" + P + ")",
+            "Families (?<kind>Found|Completed):?(?: (?:(?<count>" + N + "/" + N + ")(?: \\(?" + P + "\\)?)?|" + P + "))?",
             "Families Found 9/10",
             "Families Completed 6/10",
             "Families Completed: 100%");
