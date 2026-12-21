@@ -115,12 +115,6 @@ public final class TooltipRegistry implements Tooltips {
         return found;
     }
 
-    /** The lines beside a price card: as {@link #lines(SkyblockItem, boolean)} without the owners of cards. */
-    @Experimental
-    public List<TooltipLine> linesBesideCard(SkyblockItem item, boolean shiftDown) {
-        return plain(ownedLinesBesideCard(item, shiftDown));
-    }
-
     @Experimental
     public List<OwnedLine> ownedLinesBesideCard(SkyblockItem item, boolean shiftDown) {
         if (providers.isEmpty()) return List.of();

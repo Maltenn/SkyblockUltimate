@@ -420,11 +420,6 @@ public final class SettingsPage {
         }
     }
 
-    private String areaLabel(String module) {
-        return areas.stream().filter(a -> a.module().equals(module)).map(SettingsCatalog.Area::label).findFirst()
-                .orElse(module);
-    }
-
     private SettingsCatalog.Row findFeature(String featureId) {
         if (featureId == null) {
             return null;
