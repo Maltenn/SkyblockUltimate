@@ -7,7 +7,7 @@
   "key.skyblockultimate.dialogue_next": "Next dialogue line",
   "key.skyblockultimate.playtest.next": "Playtest: next step",
   "key.skyblockultimate.playtest.back": "Playtest: previous step",
-  "key.skyblockultimate.playtest.mark": "Playtest: mark this moment",
+  "key.skyblockultimate.playtest.mark": "Note this moment (marks it in a playtest)",
   "skyblockultimate.hud_editor.title": "HUD editor",
   "skyblockultimate.hud_editor.chrome.area.now": "On now",
   "skyblockultimate.hud_editor.chrome.area.always": "Always on",

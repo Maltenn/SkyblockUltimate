@@ -127,6 +127,10 @@ Read the last one before picking up anything the other side started.
   **stay quiet until there is something to act on now** (no "nothing yet" cards, no alert for a state that already held
   before a world change, small lines instead of banners for minor news).
 
+- **In-game notes (#794, 2026-12-21):** `/sbu note <text>` or the `\` key saves a remark with a picture, the cards and alerts of
+  the last minute (and which feature they came from) and a replayable minute of facts, on the player's PC only. When Marc has
+  been playing, collect them there with `python tools/playtest/notes.py` and fix from that: [docs/guides/notes.md](docs/guides/notes.md).
+
 - #48 local replay added three scrubbed sessions and 30 newly verified keys. See docs/game-state.md for remaining gaps.
 
 Foundation done; first features built (December 2026). Milestone A, "Everyday HUD": SkyBlock clock

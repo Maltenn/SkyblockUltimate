@@ -170,6 +170,14 @@ final class SbuCommands {
                                 .then(ClientCommands.argument("tracker", StringArgumentType.word())
                                         .executes(ctx -> resetTracker(ctx, mod)))))
                 .then(playtestCommands(mod))
+                .then(ClientCommands.literal("note").executes(ctx -> {
+                    mod.notes().command("");
+                    return 1;
+                }).then(ClientCommands.argument("text", StringArgumentType.greedyString()).executes(ctx -> {
+                    mod.notes().command(StringArgumentType.getString(ctx, "text"));
+                    return 1;
+                })))
+                .then(ClientCommands.literal("notes").executes(ctx -> notes(ctx, mod)))
                 .then(ClientCommands.literal("guide").executes(ctx -> toggleGuide(ctx, mod))
                         .then(ClientCommands.literal("list").executes(ctx -> listGuide(ctx, mod)))
                         .then(ClientCommands.literal("reset").executes(ctx -> {
@@ -304,6 +312,19 @@ final class SbuCommands {
         }
         if (result.message() != null) say(ctx, result.message());
         if (result.search() != null) mod.requestCollection(result.search());
+        return 1;
+    }
+
+    /** {@code /sbu notes}: how many are waiting; a click opens their folder. */
+    private static int notes(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        long count = mod.notes().count();
+        if (count == 0) {
+            say(ctx, "No notes yet. /sbu note <text>, or the note key (\\)");
+            return 1;
+        }
+        ctx.getSource().sendFeedback(Component.literal("[SBU] " + count + (count == 1 ? " note" : " notes")
+                + " on this PC. Click to open the folder")
+                .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(mod.notes().folder()))));
         return 1;
     }
 

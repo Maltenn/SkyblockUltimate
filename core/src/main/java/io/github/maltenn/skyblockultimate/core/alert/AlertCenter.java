@@ -66,6 +66,9 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     private final ValuePublisher<Long> count;
     private final List<ValuePublisher<ToastStack.Card>> slots;
     private final ToastStack stack = new ToastStack();
+    private final AlertLog log = new AlertLog(System::currentTimeMillis);
+    /** The feature whose alert is being shown right now, or empty for the mod itself. */
+    private String speaker = "";
     private int shownSlots;
     private String current;
     private long repeats;
@@ -88,6 +91,22 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         line = values.publish(LINE);
         count = values.publish(COUNT);
         slots = SLOTS.stream().map(values::publish).toList();
+    }
+
+    /** What was said lately and by which feature, for {@code /sbu note}. */
+    public AlertLog log() {
+        return log;
+    }
+
+    /** Runs one alert call of a feature, so the log knows whose it is. */
+    private void as(Id feature, Runnable call) {
+        String before = speaker;
+        speaker = feature.value();
+        try {
+            call.run();
+        } finally {
+            speaker = before;
+        }
     }
 
     /** Registers all three alert widgets under one lifetime. */
@@ -150,6 +169,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     @Override
     public void line(String text, double seconds) {
         thread.check("Alerts.line");
+        log.add(speaker, "line", limit(text));
         startExpiry();
         String shown = limit(text);
         repeats = shown.equals(current) ? repeats + 1 : 1;
@@ -162,6 +182,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     @Override
     public void toast(String heading, String text, double seconds) {
         thread.check("Alerts.toast");
+        log.add(speaker, "card", limit(heading + ": " + text));
         startExpiry();
         stack.offer(tick, limit(heading), limit(text), duration(seconds));
         publishCards();
@@ -170,6 +191,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     @Override
     public void notice(String itemId, String text, double seconds) {
         thread.check("Alerts.notice");
+        log.add(speaker, "notice", limit(text));
         startExpiry();
         String shown = limit(text);
         output.notice(shown);
@@ -241,6 +263,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     @Override
     public void title(String text, double seconds) {
         thread.check("Alerts.title");
+        log.add(speaker, "banner", limit(text));
         String shown = text.length() > MAX_TEXT ? text.substring(0, MAX_TEXT) : text;
         title.set(shown);
         if (pendingClear != null) {
@@ -256,12 +279,14 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     @Override
     public void chat(String text) {
         thread.check("Alerts.chat");
+        log.add(speaker, "chat", limit(text));
         output.chat(CHAT_PREFIX + text);
     }
 
     @Override
     public void chat(String text, String hover) {
         thread.check("Alerts.chat");
+        log.add(speaker, "chat", limit(text));
         output.chat(CHAT_PREFIX + text, hover);
     }
 
@@ -352,6 +377,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
             report(decision.missing().get(), decision.route());
         }
         if (decision.volume() == 0) return;
+        if (choice.kind() != SoundChoice.Kind.NONE) log.add(key.isEmpty() ? speaker : key, "sound", choice.name());
         Sound fallback = original.cue().orElse(Sound.PING);
         Path path = choice.kind() == SoundChoice.Kind.FILE ? folder.directory.resolve(choice.name()) : null;
         Runnable failed = () -> {
@@ -391,12 +417,12 @@ public final class AlertCenter implements Alerts, SoundLibrary {
 
     public Alerts forFeature(Id id) {
         return new Alerts() {
-            public void title(String text, double seconds) { AlertCenter.this.title(text, seconds); }
-            public void chat(String text) { AlertCenter.this.chat(text); }
-            public void chat(String text, String hover) { AlertCenter.this.chat(text, hover); }
-            public void line(String text, double seconds) { AlertCenter.this.line(text, seconds); }
-            public void toast(String title, String text, double seconds) { AlertCenter.this.toast(title, text, seconds); }
-            public void notice(String itemId, String text, double seconds) { AlertCenter.this.notice(itemId, text, seconds); }
+            public void title(String text, double seconds) { as(id, () -> AlertCenter.this.title(text, seconds)); }
+            public void chat(String text) { as(id, () -> AlertCenter.this.chat(text)); }
+            public void chat(String text, String hover) { as(id, () -> AlertCenter.this.chat(text, hover)); }
+            public void line(String text, double seconds) { as(id, () -> AlertCenter.this.line(text, seconds)); }
+            public void toast(String title, String text, double seconds) { as(id, () -> AlertCenter.this.toast(title, text, seconds)); }
+            public void notice(String itemId, String text, double seconds) { as(id, () -> AlertCenter.this.notice(itemId, text, seconds)); }
             public void sound(Sound sound) { play(SoundChoice.of(sound)); }
             public void play(SoundChoice choice) { AlertCenter.this.play(id.value(), choice); }
         };

@@ -178,6 +178,10 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuSetup')) {
         vmArg '-Dsbu.gametest.setup=true'
     }
+    // `-PsbuNotes`: only the in-game notes (docs/guides/notes.md).
+    if (project.hasProperty('sbuNotes')) {
+        vmArg '-Dsbu.gametest.notes=true'
+    }
     // `-PsbuWebsite`: one farm in vanilla, Classic, Lite and Overhaul, for skyblockultimate.com (round 10).
     if (project.hasProperty('sbuWebsite')) {
         vmArg '-Dsbu.gametest.website=true'

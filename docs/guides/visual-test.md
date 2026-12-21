@@ -43,3 +43,17 @@ launcher. The rest of the launcher checks are in [launcher.md §9](../launcher.m
 
 Write the choice under 5.1 to 5.3 in decisions-for-marc.md (or tell an assistant). Changing a
 default is one line in `core/ui/Themes.java` plus the default in `platform/ui/Appearance.java`.
+
+## The client game test on a Linux machine without a graphics card
+
+Works in a cloud container that may reach Fabric's and Mojang's hosts (2026-12-21). Minecraft 26.4
+refuses a software Vulkan device and SDL finds no GLX visual under Xvfb, so ask for EGL:
+
+```
+apt-get install -y libgl1-mesa-dri libegl-mesa0 xvfb
+export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1
+xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" ./gradlew :platform:runClientGameTest -PsbuNotes
+```
+
+`-PsbuNotes` takes about a minute. If the log says "Failed to create backend OpenGL", the client waits
+forever on an error window: stop it.
