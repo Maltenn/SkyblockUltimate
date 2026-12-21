@@ -66,8 +66,11 @@ public final class SeaCreatureSpecies implements Feature {
             "Double Hook!", "It's a Double Hook!", "Double Hook! Nice!",
             "It's a Double Hook! Woot woot!", "Double Hook! Woot woot!");
     /**
-     * Source: Skyblocker SeaCreature.java; OBSERVED
-     * Sea Guardian, Night Squid and Sea Emperor — Source: no reference; UNVERIFIED
+     * Source: Feesh SeaCreatures.kt (exact unformatted line), Skyblocker SeaCreature.java, SkyHanni-REPO
+     * SeaCreatures (copied in Skysoft sea_creature_catches.json); OBSERVED for one line of every species but
+     * Sea Emperor. The alternates in data/fishing/sea_creatures.csv that no reference has (a second Night Squid,
+     * Frozen Steve, Frosty, Werewolf, Trash Gobbler and Banshee line, case and full-stop variants, both Sea
+     * Emperor lines) are no reference; UNVERIFIED (playtest step fishing.compact_catch)
      */
     static final Map<Species, TextPattern> PATTERNS = SeaCreatureCatalog.all().stream()
             .collect(Collectors.toUnmodifiableMap(Function.identity(), SeaCreatureSpecies::pattern));

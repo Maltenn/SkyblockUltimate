@@ -23,9 +23,10 @@ final class ReadyPatterns {
             "\\s*(?<stat>Sea Creature Chance|Fishing Speed|Treasure Chance|Trophy (?:Fish )?Chance|Double Hook Chance): .*",
             "Sea Creature Chance: +4.5%", "Fishing Speed: +30", "Treasure Chance: +1%",
             "Trophy Fish Chance: +10%", "Trophy Chance: +5%", "Double Hook Chance: +2%");
-    /** Source: Feesh ItemUtils.kt (isFishingRod); OBSERVED. Optional Fishing is ours. */
+    /** Source: Feesh ItemUtils.kt (isFishingRod, a name that contains "Carnival Rod"); OBSERVED.
+     * Optional Fishing and a name prefix (reforge, star icon) are ours. */
     static final TextPattern CARNIVAL = TextPattern.of("item.fishing.carnival_rod",
-            "Carnival (?:Fishing )?Rod", "Carnival Rod");
+            "(?:.+ )?Carnival (?:Fishing )?Rod", "Carnival Rod");
     /** Source: Feesh ItemUtils.kt (isFishingRod); OBSERVED */
     static final TextPattern BROKEN = TextPattern.of("lore.fishing.broken_rod",
             ".*This rod is broken.*", "This rod is broken");

@@ -15,7 +15,8 @@ class LootsharePatternsTest {
                 assertFalse(match.group("player").isEmpty());
             }
         }
-        for (String item : List.of("2x Birries Shards", "a catch of 1x Birries Shard")) {
+        for (String item : List.of("2x Birries Shards", "a catch of 1x Birries Shard", "an Alligator Shard",
+                "a Titanoboa Shard", "3 Torrid Shards")) {
             assertFalse(LootsharePatterns.SHARE.compiled().matcher(
                     "LOOT SHARE! You received " + item + " for assisting Finch!").matches());
         }

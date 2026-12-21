@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -138,6 +139,13 @@ public final class FishingAreas implements Feature {
             long count = match.group("count") == null ? 1 : match.number("count");
             if (count > 0 && count <= Integer.MAX_VALUE) dropped(match.group("item"), (int) count);
         }));
+        // Dyes never come as a DROP! line: the server announces "WOW! <player> found a Carmine Dye #1!" to
+        // everyone (Feesh RareDropsPublisher.kt, Skyblocker DyeSpecialEffects.java), so count the item itself.
+        context.on(ItemGained.class, gain -> {
+            if (gain.count() > 0 && gain.id().startsWith("DYE_") && gain.name().endsWith(" Dye")) {
+                dropped(gain.name(), gain.count());
+            }
+        });
         context.scheduler().every(20, this::refresh);
         update();
         context.own(context.service(Hud.class).add(widget()));

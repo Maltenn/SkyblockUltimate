@@ -90,6 +90,17 @@ class TrophyCollectionFeatureTest {
     }
 
     @Test
+    void doubleCatchCountsBothFish() {
+        var first = listen("new_tier");
+        String line = "\uE02A TROPHY FISH! You caught Mana Ray BRONZE x2!";
+        assertEquals(line + " (#2 · new)", game.services().chatFilter().decide(line).replacement().orElseThrow());
+        chat(line);
+        assertEquals(2L, values.get(TOTAL).orElseThrow());
+        assertEquals(1L, values.get(CELLS).orElseThrow());
+        assertEquals(1, first.size());
+    }
+
+    @Test
     void fifteenthSpeciesAlertsExactlyOnce() {
         var ready = listen("rank_ready");
         TrophyCatalog.all().stream().filter(f -> !f.name().contains("-")).limit(16).forEach(f ->

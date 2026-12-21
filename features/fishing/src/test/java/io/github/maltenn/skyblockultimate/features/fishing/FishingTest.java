@@ -98,6 +98,14 @@ class FishingTest {
     }
 
     @Test
+    void doubleTrophyCatchCountsTwice() {
+        Values values = harness.kernel().services().get(Values.class);
+        chat("\uE02A TROPHY FISH! You caught Mana Ray BRONZE x2!");
+        assertEquals(Optional.of(2L), values.get(FishingTracker.TROPHY_TOTAL));
+        assertEquals(Optional.of("Mana Ray BRONZE"), values.get(FishingTracker.TROPHY_LAST));
+    }
+
+    @Test
     void formattedTrophyUsesPlainTextAndSurvivesAnInterleavedDoubleHookNotice() {
         var values = harness.kernel().services().get(Values.class);
         chat("It's a Double Hook! Woot woot!");

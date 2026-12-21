@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -247,18 +248,28 @@ public final class FishingBait implements Feature {
             "LAVA_BAIT", "lava", "HOT_BAIT", "lava", "MAGMA_BAIT", "lava",
             "WATER_BAIT", "water", "FISH_BAIT", "water", "ICE_BAIT", "water", "SHARK_BAIT", "water");
 
+    /** Live, an active Fishing Festival shows in the tab Event widget with an "Ends In" line. */
+    private boolean festival() {
+        if (state.sidebar().lines().stream()
+                .anyMatch(line -> BaitReadings.FESTIVAL.compiled().matcher(line).matches())) return true;
+        return state.tabList().widgets().stream()
+                .filter(w -> BaitReadings.FESTIVAL.compiled().matcher(w.header().strip()).matches())
+                .anyMatch(w -> w.lines().stream()
+                        .anyMatch(line -> BaitReadings.EVENT_ENDS.compiled().matcher(line).matches()));
+    }
+
     private void checkPlace() {
         if (busy() || selected == null || selected.isEmpty()) return;
         String place = values.get(SkyblockValues.BOBBER_LIQUID).orElseGet(() ->
-                switch (values.get(SkyblockValues.ISLAND).orElse("")) {
+                // ISLAND holds Hypixel's mode (foraging_1, winter); compare through our ids.
+                switch (Islands.id(values.get(SkyblockValues.ISLAND).orElse(""))) {
                     case "crimson_isle" -> "lava";
-                    case "hub", "park", "winter" -> "water";
+                    case "hub", "the_park", "jerrys_workshop" -> "water";
                     default -> "";
                 });
         String expected = LIQUID.get(selected);
         if (expected == null || expected.equals(place)) place = "";
-        if (selected.equals("SHARK_BAIT") && state.sidebar().lines().stream()
-                .noneMatch(line -> BaitReadings.FESTIVAL.compiled().matcher(line).matches())) {
+        if (selected.equals("SHARK_BAIT") && !festival()) {
             place = "Outside Fishing Festival";
         }
         if (selected.equals("SPOOKY_BAIT") && !SkyblockEvent.SPOOKY_FESTIVAL.current(clock.instant())

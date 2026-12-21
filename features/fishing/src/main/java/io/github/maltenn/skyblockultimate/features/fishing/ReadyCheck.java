@@ -305,7 +305,7 @@ public final class ReadyCheck implements Feature {
             for (String line : part.lines().toList()) {
                 var row = state.compiled(SackPatterns.ROW).matcher(line);
                 if (row.matches() && Long.parseLong(row.group("delta").replace(",", "")) < 0
-                        && BaitReadings.bait(row.group("item").toUpperCase(Locale.ROOT).replace(' ', '_'))) {
+                        && BaitReadings.bait(BaitReadings.id(row.group("item")))) {
                     sack.used(clock.instant());
                     sackReading("sack");
                     return;

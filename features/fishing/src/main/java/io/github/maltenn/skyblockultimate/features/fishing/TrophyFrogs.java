@@ -162,7 +162,7 @@ public final class TrophyFrogs implements Feature {
         String key = frog.get().key();
         TrophyTier tier = TrophyTier.parse(match.group("tier"));
         String cell = tier.counter(key);
-        long after = book.count(key, tier) + pending.merge(cell, 1L, Long::sum);
+        long after = book.count(key, tier) + pending.merge(cell, count(match.group("count")), Long::sum);
         if (dedupe.alreadyCounted(cell, clock.millis())) after--;
         String mode = settings.get(CATCH_LINE);
         if (mode.equals("off")) return Decision.KEEP;
@@ -188,10 +188,17 @@ public final class TrophyFrogs implements Feature {
         if (discovery) {
             if (!dedupe.discovery(key, tier, now)) return;
         } else {
-            pending.computeIfPresent(tier.counter(key), (counter, n) -> n == 1 ? null : n - 1);
+            long caught = count(match.group("count"));
+            pending.computeIfPresent(tier.counter(key), (counter, n) -> n <= caught ? null : n - caught);
             if (!dedupe.catchLine(key, tier, now)) return;
+            // "Reality Hopper BRONZE x2!" (Feesh) is two catches in one line.
+            for (long i = 1; i < caught; i++) record(frog, tier, book.caught(key, tier), "chat");
         }
         record(frog, tier, book.caught(key, tier), discovery ? "discovery" : "chat");
+    }
+
+    private static long count(String suffix) {
+        return suffix == null ? 1 : Math.max(1, Long.parseLong(suffix));
     }
 
     private void inventory(InventorySnapshot snapshot) {
@@ -289,7 +296,9 @@ public final class TrophyFrogs implements Feature {
     private static boolean happening(ValueReader v) {
         String island = v.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
         return v.get(HUD_ENABLED).orElse(true) && v.get(FishingTracker.ACTIVE).orElse(false)
-                && (island.equals("galatea") || island.equals("torrhus_canyon") || v.get(RECENT).orElse(false));
+                // Feesh TrophyCatchPublisher.kt reads frog catches on Lotus Atoll (mode lotus_atoll).
+                && (island.equals("lotus_atoll") || island.equals("galatea") || island.equals("torrhus_canyon")
+                        || v.get(RECENT).orElse(false));
     }
 
     private static HudWidget widget() {

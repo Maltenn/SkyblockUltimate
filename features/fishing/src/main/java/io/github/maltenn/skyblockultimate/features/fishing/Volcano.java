@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -25,7 +26,6 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 @RegisterFeature(id = "fishing.volcano", islands = {"crimson_isle"})
 public final class Volcano implements Feature {
@@ -92,10 +92,28 @@ public final class Volcano implements Feature {
                         .orElse(Element.EMPTY))
                 .preview(CARD, new VolcanoCard("ACTIVE", false, "4m 12s", VolcanoBook.Phase.WAITING,
                         "~3m", "", List.of())).build()));
-        context.on(TabWidgetChanged.class, event -> {
-            if ("Volcano".equals(event.name())) read(event.widget());
-        });
-        read(context.service(SkyblockState.class).tabList().widget("Volcano"));
+        var state = context.service(SkyblockState.class);
+        // Live (recording 2026-12-14, Crimson Isle) "Volcano: INACTIVE" is an indented line of the
+        // Area widget, not a widget of its own, so any widget change may carry it.
+        context.on(TabWidgetChanged.class, event -> read(state.tabList()));
+        read(state.tabList());
+    }
+
+    private void read(TabList tab) {
+        var own = tab.widget("Volcano");
+        if (own.isPresent() && VolcanoPatterns.HEADER.compiled().matcher(own.get().header()).matches()) {
+            read(own.get().header(), own.get().lines());
+            return;
+        }
+        for (TabWidget widget : tab.widgets()) {
+            for (String line : widget.lines()) {
+                if (VolcanoPatterns.HEADER.compiled().matcher(line.strip()).matches()) {
+                    read(line.strip(), List.of());
+                    return;
+                }
+            }
+        }
+        read("", List.of());
     }
 
     private void reset() {
@@ -105,15 +123,15 @@ public final class Volcano implements Feature {
         refresh();
     }
 
-    private void read(Optional<TabWidget> widget) {
+    private void read(String header, List<String> lines) {
         long now = clock.millis();
-        var match = VolcanoPatterns.HEADER.compiled().matcher(widget.map(TabWidget::header).orElse(""));
+        var match = VolcanoPatterns.HEADER.compiled().matcher(header);
         if (!match.matches()) {
             book.gone(now);
             refresh();
             return;
         }
-        hints = widget.orElseThrow().lines().stream().limit(3).toList();
+        hints = lines.stream().limit(3).toList();
         String text = match.group("status").strip();
         boolean active = VolcanoPatterns.ERUPTING.compiled().matcher(text).matches();
         var old = book.read(text, active, now);

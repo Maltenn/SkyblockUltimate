@@ -81,6 +81,17 @@ class VolcanoTest {
     }
 
     @Test
+    void liveAreaWidgetLine() {
+        // Live recording 2026-12-14, Crimson Isle: the status is an indented line of the Area widget.
+        tab("Area: Crimson Isle", " Server: mini74K", " Gems: 298", " Ashfall: in 28m \uE091",
+                " Volcano: INACTIVE", "", "Profile: Apple");
+        assertEquals("INACTIVE", values.get(Volcano.STATUS).orElseThrow());
+        tab("Area: Crimson Isle", " Server: mini74K", " Volcano: ACTIVE");
+        assertEquals("ACTIVE", values.get(Volcano.STATUS).orElseThrow());
+        assertEquals("INACTIVE", values.get(Volcano.PREVIOUS).orElseThrow());
+    }
+
+    @Test
     void transitionAndTransfer() {
         tab("Volcano: INACTIVE");
         assertEquals("INACTIVE", values.get(Volcano.STATUS).orElseThrow());
