@@ -816,7 +816,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-social | Hide fake players from social screens | SB | missing | low | S | todo | Filter NPC entries from player lists. |
 | qol-hotkey-context | Context-aware command keys and shared presets | SO | partial | high | M | done | #499, PR #518; needs recording. `core.keys` plus CommandKeys/SbuCommands; reuses the rule expression parser, SBU-KEYS1 share strings, migration of old keys. Promoted 2026-12-17 15:55 to keep 10 queued. /sbu key has flat keys. Add conditions (island, area, class, mayor, plot, and/or/not) and share strings. Still one command per press. |
 | qol-streamer | Streamer mode against stream sniping | CW | missing | med | M | todo | One switch: scramble lobby id, hide tab list, F3 and route markers and chat coordinates; a chip shows it is on. Useful for Lucas's videos. |
-| qol-cursor | Keep cursor position when menus open | Odin/SS | missing | med | S | todo | Restore only when a menu reopens within a short window; no clicks. |
+| qol-cursor | Keep cursor position when menus open | Odin/SS | missing | med | S | marc | Marc asked 2026-12-21 (Ender Chest pages). Built by hand: platform/menu/CursorKeeper, Menus > Keep cursor. Needs the playtest step keep-cursor. |
 | qol-camera | Skip front-facing third-person view | Odin | missing | low | S | todo | Local camera preference. |
 | qol-zoom | Camera zoom key | SS | missing | med | S | todo | Hold or toggle, scroll adjust, smooth transition. |
 | qol-warp-alias | Short warp commands such as /garden | SS | missing | med | S | next | Promoted 2026-12-21 14:00 to keep 10 queued (small, no UI styling); brief still to write. Typed client command maps to one /warp; skip names Hypixel already owns. |

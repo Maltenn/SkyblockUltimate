@@ -5,7 +5,7 @@
       "id": "hub",
       "name": "Hub and everyday",
       "where": "The Hub",
-      "minutes": 31,
+      "minutes": 33,
       "steps": [
         {
           "id": "hud",
@@ -41,6 +41,22 @@
             "everyday.mayor",
             "everyday.connection",
             "everyday.skyblock_xp"
+          ]
+        },
+        {
+          "id": "keep-cursor",
+          "title": "Cursor between menus",
+          "todo": [
+            "Open /ec and point at Next Page",
+            "Click it 3 times without moving the mouse",
+            "Do the same in /storage and the SkyBlock menu"
+          ],
+          "judge": [
+            "Cursor stays on Next Page after each click",
+            "Esc, then a menu a few seconds later: cursor starts centred"
+          ],
+          "features": [
+            "qol-cursor"
           ]
         },
         {
