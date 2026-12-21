@@ -51,8 +51,8 @@ public final class VanillaStyle {
             BoardLook.RECEIPT.id(), Arrays.stream(BoardLook.values()).map(BoardLook::id).toArray(String[]::new));
     /** The items on the scoreboard, beside the place and the money. */
     public static final Setting<Boolean> SCOREBOARD_ICONS = Setting.toggle("appearance.game_ui.scoreboard_icons", true);
-    /** The boxes item tooltips are drawn in: the look's own, or one of the three. */
-    public static final Setting<String> TOOLTIP_SKIN = Setting.choice("appearance.tooltip.skin", "look", "look", "modern",
+    /** The boxes item tooltips are drawn in: Overhaul's, Lite's or the game's. */
+    public static final Setting<String> TOOLTIP_SKIN = Setting.choice("appearance.tooltip.skin", "modern", "modern",
             "lite", "vanilla");
     /** What moves on an item's card. */
     public static final Setting<String> TOOLTIP_EFFECT = Setting.choice("appearance.tooltip.effect",
@@ -138,7 +138,7 @@ public final class VanillaStyle {
 
     /** The theme item tooltips are drawn in: the look's, or the one the player gave them. */
     static Theme tooltipTheme() {
-        return settings == null ? theme() : Appearance.skin(settings, TOOLTIP_SKIN, theme());
+        return settings == null ? theme() : Appearance.skin(settings, TOOLTIP_SKIN);
     }
 
     static <T> T choice(Setting<T> setting) {

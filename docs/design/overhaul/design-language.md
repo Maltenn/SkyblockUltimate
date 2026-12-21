@@ -1300,6 +1300,8 @@ Lite (Marc: "should probably just be the Minecraft Hypixel one"). Glass, after t
   (eight steps) and a top light: the upper five GUI pixel rows of each line 42, 34, 24, 12 and 4 %
   toward white. Purse stays gold and Bits aqua: the values carry the accent.
 
+**Round 12 replaced everything below with the Receipt board** (`BoardLook`); this is kept as history.
+
 **Round 8.** Marc: "a little too blue and purple, want it to look more like glass. It should say
 Bits and Purse instead of Gold and Diamond, then Objective for your goal. Doesn't need the map
 icon." This replaces round 7's surface and symbols:

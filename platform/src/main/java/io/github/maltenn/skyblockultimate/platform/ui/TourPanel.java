@@ -33,14 +33,16 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  * keeps it. Client thread only.
  */
 final class TourPanel {
-    private static final float GAP = 7;
+    /** Between two controls; it closes up before the panel has to scroll. */
+    private static final float GAP = 6;
+    private static final float LEAST_GAP = 3;
     private static final float LABEL = 11;
-    private static final float SEGMENT = 16;
-    private static final float SLIDER = 20;
+    private static final float SEGMENT = 15;
+    private static final float SLIDER = 18;
     private static final float TOGGLE = 14;
     private static final float NAME = 12;
-    private static final float LEAST_PICTURE = 24;
-    private static final float MOST_PICTURE = 44;
+    private static final float LEAST_PICTURE = 17;
+    private static final float MOST_PICTURE = 64;
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
     /** A clickable option of this frame. */
@@ -59,6 +61,7 @@ final class TourPanel {
     private int focus;
     private boolean keyboard;
     private int dragging = -1;
+    private float gap = GAP;
     private float scroll;
     private float most;
     private Rect area = Rect.EMPTY;
@@ -116,16 +119,15 @@ final class TourPanel {
         }
         float least = switch (picture) {
             case "" -> widest + 8;
-            case "font", "edge", "accent", "effect" -> Math.max(38, widest + 4);
+            case "font", "edge", "accent", "effect" -> Math.max(34, widest + 2);
+            case "menu" -> Math.max(46, widest + 2);
             default -> Math.max(66, widest + 4);
         };
         int most = (int) ((width + 4) / (least + 4));
         int count = names.size();
-        if (count <= most) {
-            return count;
-        }
-        // An even split (2 by 2) over a lone last option.
-        return Math.clamp(count % 2 == 0 && most >= 2 && count / 2 <= most ? count / 2 : most, 1, count);
+        most = Math.max(most, picture.isEmpty() ? 1 : 2);
+        // Even rows (2 by 2, 3 and 2) over a full row and a lone last option.
+        return Math.ceilDiv(count, Math.ceilDiv(count, most));
     }
 
     private static List<String> names(Control control) {
@@ -157,19 +159,23 @@ final class TourPanel {
         };
     }
 
-    private float total(float width, float tile) {
-        float sum = -GAP;
+    private float total(float width, float tile, float between) {
+        float sum = -between;
         for (Control control : part.controls()) {
-            sum += height(control, width, tile) + GAP;
+            sum += height(control, width, tile) + between;
         }
         return sum;
     }
 
     /** Pictures as tall as the panel allows, so a part fits without scrolling where it can. */
-    private float tile(float width, float room) {
+    private float fit(float width, float room) {
         float tile = MOST_PICTURE;
-        while (tile > LEAST_PICTURE && total(width, tile) > room) {
+        gap = GAP;
+        while (tile > LEAST_PICTURE && total(width, tile, gap) > room) {
             tile -= 1;
+        }
+        while (gap > LEAST_GAP && total(width, tile, gap) > room) {
+            gap -= 1;
         }
         return tile;
     }
@@ -185,8 +191,8 @@ final class TourPanel {
         area = where;
         spots.clear();
         tracks.clear();
-        float tile = tile(where.width(), where.height());
-        most = Math.max(0, total(where.width(), tile) - where.height());
+        float tile = fit(where.width(), where.height());
+        most = Math.max(0, total(where.width(), tile, gap) - where.height());
         scroll = Math.clamp(scroll, 0, most);
         boolean inside = where.contains(mouseX, mouseY) && dragging < 0;
         Map<String, JsonElement> tried = Map.of();
@@ -214,7 +220,7 @@ final class TourPanel {
                     }
                 }
             }
-            y += tall + GAP;
+            y += tall + gap;
         }
         out.popClip();
         if (most > 0) {
@@ -312,7 +318,7 @@ final class TourPanel {
                 theme.color(lit ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
         String shown = value + slider.unit();
         out.text(shown, box.right() - caption(shown), box.y(), TextStyle.CAPTION, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
-        Rect track = new Rect(box.x(), box.y() + 13, box.width(), 4);
+        Rect track = new Rect(box.x(), box.y() + 12, box.width(), 4);
         tracks.set(index, new Rect(box.x(), box.y(), box.width(), box.height()));
         out.strokeRect(track.x() - 1, track.y() - 1, track.width() + 2, track.height() + 2, 1, 0,
                 theme.color(ThemeTokens.PIXEL_OUTLINE));
@@ -346,8 +352,10 @@ final class TourPanel {
         out.strokeRect(x - 1, box.y() + 1, 26, 12, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
         out.fillRect(x, box.y() + 2, 24, 10, 0,
                 theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
-        Surfaces.control(out, theme, Surfaces.Kind.RAISED, on ? x + 13 : x + 1, box.y() + 3, 10, 8, 1, 0,
-                on ? theme.color(ThemeTokens.KNOB_ON) : theme.color(ThemeTokens.SURFACE_SELECTED) | 0xFF000000);
+        float knob = on ? x + 14 : x;
+        int face = (on ? theme.color(ThemeTokens.KNOB_ON) : theme.color(ThemeTokens.TEXT_MUTED)) | 0xFF000000;
+        out.fillRect(knob, box.y() + 2, 10, 10, 0, face);
+        out.fillRect(knob, box.y() + 10, 10, 2, 0, Colors.mix(face, 0xFF000000, 0.3f));
     }
 
     // ---- input ----------------------------------------------------------------------------------
@@ -449,10 +457,10 @@ final class TourPanel {
             }
         }
         keyboard = true;
-        float tile = tile(area.width(), area.height());
+        float tile = fit(area.width(), area.height());
         float top = 0;
         for (int i = 0; i < focus; i++) {
-            top += height(part.controls().get(i), area.width(), tile) + GAP;
+            top += height(part.controls().get(i), area.width(), tile) + gap;
         }
         float bottom = top + height(part.controls().get(focus), area.width(), tile);
         scroll = Math.clamp(scroll, bottom - area.height(), Math.max(top, bottom - area.height()));

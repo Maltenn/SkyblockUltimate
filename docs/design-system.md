@@ -317,6 +317,9 @@ own drawing for the session and `/sbu status` and the game test report it.
   value. Lite keeps the plain label and value card; Classic draws the game's scoreboard.
   *Round 8:* Glass is neutral frosted glass (`FrostedGlass.draw` puts the blurred world behind any
   unrotated rectangle), square, with words instead of symbols.
+  *Round 12 (now):* every look uses **Receipt**; Cleaned Hypixel, Ledger, Place header, Tiles and
+  Header receipt are the other choices (`core.ui.board.BoardLook`). Glass, Frame and the rest are gone,
+  and `FrostedGlass` with them.
   *Round 10:* Overhaul's own style is **Frame** (`SidebarStyle.Style.FRAME`); Glass stays a choice.
   *Round 7:* Overhaul's own style was **Glass** (stacked time and date, outlined top-lit text;
   design-language.md 9.9), and Lite draws the game's own scoreboard like Classic unless the

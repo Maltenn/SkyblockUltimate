@@ -163,7 +163,7 @@ public enum CardLook {
         out.add(new Element.Flow(false, List.of(
                 new Element.Box(fact.value().withScale(BIG), BoxStyle.NONE.withPadding(new Insets(0, BIG_DROP, 0, 0))),
                 picture == null ? word : new Element.Flow(true, List.of(picture, word), 3, Align.CENTER)),
-                -BIG_DROP, Align.START));
+                -1, Align.START));
         out.addAll(rows.children().subList(1, rows.children().size()));
         return new Element.Box(new Element.Flow(false, out, rows.gap(), rows.cross()), BoxStyle.HUD_PANEL);
     }

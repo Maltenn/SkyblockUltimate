@@ -56,9 +56,8 @@ public final class Appearance {
     /** The edge on text over the world: HUD cards, the scoreboard and chat. */
     public static final Setting<String> TEXT_EDGE = Setting.choice("appearance.style.text_edge", TextEdge.BOTH.id(),
             Arrays.stream(TextEdge.values()).map(TextEdge::id).toArray(String[]::new));
-    /** The blocks menus are drawn in where Menu look is on: the look's own, Overhaul's or Lite's. */
-    public static final Setting<String> MENU_SKIN = Setting.choice("appearance.style.menu_skin", "look", "look", "modern",
-            "lite");
+    /** The blocks menus are drawn in where Menu look is on: Overhaul's or Lite's. */
+    public static final Setting<String> MENU_SKIN = Setting.choice("appearance.style.menu_skin", "modern", "modern", "lite");
     /** {@code smooth}: Oxanium at the exact screen size (the default); {@code game}: the game's pixel font. */
     public static final Setting<String> FONT = Setting.choice("appearance.style.font", "smooth", "smooth", "game");
     /** The slow colour loops of section 7.1 (the drifting signature gradient). Reduce motion stops them too. */
@@ -179,12 +178,11 @@ public final class Appearance {
      */
     static final long OWN_OPACITY = -1;
 
-    /** {@code setting}'s own theme, or {@code look} where it follows the look. */
-    public static Theme skin(Settings settings, Setting<String> setting, Theme look) {
+    /** The theme {@code setting} names, in the player's accent. */
+    public static Theme skin(Settings settings, Setting<String> setting) {
         String base = settings.get(setting);
         String accent = settings.get(ACCENT);
-        return "look".equals(base) ? look
-                : SKINS.computeIfAbsent(base + accent, key -> theme(base, accent, OWN_OPACITY, false));
+        return SKINS.computeIfAbsent(base + accent, key -> theme(base, accent, OWN_OPACITY, false));
     }
 
     private static final Map<String, Theme> SKINS = new HashMap<>();

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import com.google.gson.JsonElement;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.LoreSpan;
 import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -49,6 +50,7 @@ import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
@@ -71,8 +73,8 @@ public final class TourStage {
             "§3Your Farming skill is now level §b38§3!",
             "§b[MVP§c+§b] Kelpie§f: anyone up for Floor 5?",
             "§eYou bought §fEnchanted Bread §ex16 for §67,200 Coins§e.",
-            "§2Guild > §a[VIP] Tobin §e[Officer]§f: event starts at eight",
-            "§6§lRARE DROP! §9Enchanted Ender Pearl §b(+94% Magic Find)",
+            "§2Guild > §a[VIP] Tobin §e[Officer]§f: event at eight",
+            "§6§lRARE DROP! §9Enchanted Ender Pearl",
             "§7Mossy: thanks for the help earlier",
             "§9Party §8> §b[MVP§c+§b] Kelpie§f: warping in ten",
             "§aYou sold §fEnchanted Carrot §ax64 for §612,800 Coins§a!",
@@ -80,8 +82,9 @@ public final class TourStage {
             "§eThe Dark Auction opens in §c5 minutes§e.");
     private static final List<String> SWORD = List.of("§6Hyperion", "§7Damage: §c+260", "§7Strength: §c+150",
             "§7Intelligence: §a+350", "§7Ferocity: §a+30", "",
-            "§9§d§lUltimate Wise V§9, §9Critical VII", "§9Cleave VI§9, §9Ender Slayer VII", "§9Giant Killer VII§9, §9Looting V",
-            "§9Sharpness VII§9, §9Vampirism VI", "", "§7Deals +§c50% §7damage to Withers.", "",
+            "§d§lUltimate Wise V§9, §6Critical VII§9, §9Cleave V", "§9Ender Slayer VI§9, §6Giant Killer VII§9, §9Looting IV",
+            "§6Sharpness VII§9, §9Vampirism V§9, §9Venomous V", "§9Lethality V§9, §9Thunderlord V§9, §9Smite VI", "",
+            "§7Deals +§c50% §7damage to Withers.", "",
             "§6§lLEGENDARY DUNGEON SWORD");
     private static final PriceCard PRICE = new PriceCard("Lowest BIN", 780_000_000, "", false, List.of(), List.of(), List.of());
     /** Slot, item and rarity of the sample chest. */
@@ -102,6 +105,9 @@ public final class TourStage {
     private Theme theme;
     private float w;
     private float h;
+    private float all;
+    /** The chat of this part reaches over the hotbar, so the health and mana above it stay out. */
+    private boolean chatOver;
 
     public TourStage(HudHost host) {
         this.host = host;
@@ -122,17 +128,20 @@ public final class TourStage {
         float scale = Math.min(1, Math.min(area.width() / LEAST_WIDTH, area.height() / LEAST_HEIGHT));
         w = (float) Math.floor(area.width() / scale);
         h = (float) Math.floor(area.height() / scale);
+        all = graphics.guiWidth() / scale;
         out = host.painter().begin(graphics);
         graphics.pose().pushMatrix();
         graphics.pose().translate(area.x(), area.y());
         graphics.pose().scale(scale);
+        chatOver = List.of("text", "chat", "done").contains(part) && chatWidth() + 12 > w / 2 - 91;
         try {
             switch (part) {
                 case "text" -> {
                     hotbar(1, false);
                     chat(false, false);
                     boardAboveChat();
-                    cards(1);
+                    // On a narrow stage the third card would run into the scoreboard.
+                    cards(1, w < 330 ? 2 : 3);
                 }
                 case "chat" -> {
                     hotbar(1, false);
@@ -179,7 +188,8 @@ public final class TourStage {
                     hotbar(1, true);
                     chat(false, false);
                     boardAboveChat();
-                    cards(1);
+                    // On a narrow stage the third card would run into the scoreboard.
+                    cards(1, w < 330 ? 2 : 3);
                 }
             }
         } finally {
@@ -188,8 +198,9 @@ public final class TourStage {
         }
     }
 
+    /** Dims what is not the part's own, over the whole screen: beside the panel nothing stays lit. */
     private void veil() {
-        out.fillRect(0, 0, w, h, 0, 0x8C05061A);
+        out.fillRect(0, 0, all, h, 0, 0x8C05061A);
     }
 
     private double now() {
@@ -216,10 +227,14 @@ public final class TourStage {
 
     /** The three cards down the left side; returns where they end. */
     private void cards(float scale) {
+        cards(scale, CARDS.length);
+    }
+
+    private void cards(float scale, int count) {
         CardLook look = CardLook.of(settings.get(Appearance.CARD_LOOK));
         float y = 8;
         out.withEdge(TextEdge.of(settings.get(Appearance.TEXT_EDGE)));
-        for (int i = 0; i < CARDS.length; i++) {
+        for (int i = 0; i < count; i++) {
             DrawList list = new DrawList();
             Size size = CardSample.record(card(i), CARDS[i], look, theme, MEASURE, list);
             out.pushTransform(8, Math.round(y), scale);
@@ -375,7 +390,9 @@ public final class TourStage {
             }
         }
         blit("hud/experience_bar_background", 0, 31, 182, 5);
-        stats(0, 30, moving);
+        if (!chatOver) {
+            stats(0, 30, moving);
+        }
         out.popTransform();
     }
 
@@ -407,9 +424,26 @@ public final class TourStage {
     private static List<FormattedCharSequence> sword;
     private static ItemStack swordStack;
 
+    /** A line of the sample's lore, its enchantments marked as our own lore layout marks them. */
+    private static FormattedCharSequence lore(String line) {
+        if (!line.matches(".* [IVX]+(§9, .*)?") || line.startsWith("§7")) {
+            return Component.literal(line).getVisualOrderText();
+        }
+        MutableComponent out = Component.empty();
+        for (String one : line.split("§9, ")) {
+            if (!out.getSiblings().isEmpty()) {
+                out.append(Component.literal("§9, "));
+            }
+            LoreSpan.Role role = one.startsWith("§d") ? LoreSpan.Role.ENCHANT_ULTIMATE
+                    : one.startsWith("§6") ? LoreSpan.Role.ENCHANT_MAX : LoreSpan.Role.ENCHANT;
+            out.append(Component.literal(one).withStyle(style -> style.withInsertion(TextEffects.mark(role))));
+        }
+        return out.getVisualOrderText();
+    }
+
     private void tooltip() {
         if (sword == null) {
-            sword = SWORD.stream().map(line -> Component.literal(line).getVisualOrderText()).toList();
+            sword = SWORD.stream().map(TourStage::lore).toList();
             swordStack = new ItemStack(Items.IRON_SWORD);
         }
         int cx = Math.round(w / 2);
@@ -431,7 +465,7 @@ public final class TourStage {
 
     /** The theme chest menus are drawn in, or null for the game's own. */
     private Theme menuTheme() {
-        return settings.get(Appearance.MENU_LOOK) ? Appearance.skin(settings, Appearance.MENU_SKIN, theme) : null;
+        return settings.get(Appearance.MENU_LOOK) ? Appearance.skin(settings, Appearance.MENU_SKIN) : null;
     }
 
     private void menus() {
@@ -661,8 +695,8 @@ public final class TourStage {
                 case "menu" -> menuPicture("false".equals(value(values, "appearance.style.menu_look")) ? null
                         : Themes.blocky(plain(value(values, "appearance.style.menu_skin"),
                                 settings.get(Appearance.ACCENT))), r);
-                case "level" -> fitted(r, 130, LevelPlate.height(value(values, "appearance.style.level_display"), false) + 14,
-                        () -> level(value(values, "appearance.style.level_display"), 0, 25, 130));
+                case "level" -> fitted(r, 130, 36,
+                        () -> level(value(values, "appearance.style.level_display"), 0, 18, 130));
                 default -> { }
             }
         } finally {
@@ -695,12 +729,13 @@ public final class TourStage {
     }
 
     private void font(boolean game, Rect r) {
+        int size = Math.round(Math.min(14, r.height() - 6));
         boolean before = !UiFonts.smooth();
         UiFonts.setGameFont(game);
         try {
-            TextStyle style = new TextStyle(TextStyle.Weight.MEDIUM, 14);
+            TextStyle style = new TextStyle(TextStyle.Weight.MEDIUM, size);
             float wide = MEASURE.width("Aa 12", style);
-            out.text("Aa 12", Math.round(r.centerX() - wide / 2), Math.round(r.y() + (r.height() - 14) / 2), style,
+            out.text("Aa 12", Math.round(r.centerX() - wide / 2), Math.round(r.y() + (r.height() - size) / 2), style,
                     0xFFF1F0FF, TextShadow.NONE);
         } finally {
             UiFonts.setGameFont(before);
@@ -732,7 +767,13 @@ public final class TourStage {
             BoardLook.Pen pen = new BoardLook.Pen(MEASURE, theme, !UiFonts.smooth(), TextShadow.NONE, 0.7f, BoardLook.Rise.STILL);
             Board board = sampleBoard(look);
             BoardLook.Drawn drawn = look.draw(board, pen, look.width(board, pen));
-            fitted(r, drawn.width(), drawn.height(), () -> drawn.list().replay(out));
+            // From its top at the full width: the head is what tells the styles apart.
+            float scale = Math.min(1, (r.width() - 6) / drawn.width());
+            float tall = drawn.height() * scale;
+            out.pushTransform(r.x() + (r.width() - drawn.width() * scale) / 2,
+                    r.y() + Math.max(3, (r.height() - tall) / 2), scale);
+            drawn.list().replay(out);
+            out.popTransform();
         } finally {
             UiFonts.setGameFont(before);
         }
@@ -756,10 +797,11 @@ public final class TourStage {
     }
 
     private void effect(CardEffect effect, Rect r) {
+        float inset = Math.min(8, Math.round(r.height() / 5));
         float x = r.x() + 9;
-        float y = r.y() + 8;
         float wide = r.width() - 18;
-        float tall = r.height() - 15;
+        float tall = Math.round(Math.min(r.height() - 2 * inset, wide * 0.8f));
+        float y = Math.round(r.y() + (r.height() - tall) / 2);
         int rgb = theme.color(ThemeTokens.RARITY_LEGENDARY) & 0xFFFFFF;
         float time = still() ? 700 : (float) now();
         effect.around(out, x, y, wide, tall, rgb, 4, time);

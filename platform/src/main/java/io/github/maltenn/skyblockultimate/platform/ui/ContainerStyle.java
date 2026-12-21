@@ -280,13 +280,12 @@ public final class ContainerStyle {
 
     private boolean enabled() {
         Settings settings = kernel.settings();
-        return kernel.features().state(Appearance.FEATURE) == FeatureState.ACTIVE && settings.get(Appearance.MENU_LOOK)
-                && (!"look".equals(settings.get(Appearance.MENU_SKIN)) || !"vanilla".equals(settings.get(Appearance.THEME)));
+        return kernel.features().state(Appearance.FEATURE) == FeatureState.ACTIVE && settings.get(Appearance.MENU_LOOK);
     }
 
-    /** The theme menus are drawn in: the look's, or the one the player gave them. */
+    /** The theme menus are drawn in. */
     private Theme theme() {
-        return Appearance.skin(kernel.settings(), Appearance.MENU_SKIN, hud.runtime().theme());
+        return Appearance.skin(kernel.settings(), Appearance.MENU_SKIN);
     }
 
     private void endFrame(GuiGraphicsExtractor graphics) {

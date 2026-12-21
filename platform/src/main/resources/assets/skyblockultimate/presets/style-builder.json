@@ -55,7 +55,7 @@
           ]
         },
         {
-          "name": "Colour",
+          "name": "Color",
           "picture": "accent",
           "options": [
             {
@@ -76,7 +76,14 @@
                 "appearance.style.accent": "violet"
               }
             }
-          ]
+          ],
+          "only": {
+            "setting": "appearance.style.theme",
+            "is": [
+              "modern",
+              "lite"
+            ]
+          }
         }
       ]
     },
@@ -164,6 +171,10 @@
               true
             ]
           }
+        },
+        {
+          "name": "Our chat",
+          "setting": "appearance.game_ui.chat"
         }
       ]
     },
@@ -212,7 +223,7 @@
               }
             },
             {
-              "name": "Header + receipt",
+              "name": "Header receipt",
               "set": {
                 "appearance.game_ui.scoreboard_style": "header_receipt"
               }
@@ -340,12 +351,6 @@
           },
           "options": [
             {
-              "name": "Your look",
-              "set": {
-                "appearance.tooltip.skin": "look"
-              }
-            },
-            {
               "name": "Overhaul",
               "set": {
                 "appearance.tooltip.skin": "modern"
@@ -358,7 +363,7 @@
               }
             },
             {
-              "name": "Minecraft",
+              "name": "Vanilla",
               "set": {
                 "appearance.tooltip.skin": "vanilla"
               }
@@ -408,7 +413,7 @@
           ]
         },
         {
-          "name": "Header colour",
+          "name": "Header color",
           "setting": "appearance.tooltip.header",
           "min": 0,
           "max": 100,
@@ -443,6 +448,10 @@
               }
             }
           ]
+        },
+        {
+          "name": "Our item card",
+          "setting": "appearance.game_ui.tooltips"
         }
       ]
     },
@@ -451,7 +460,7 @@
       "name": "Menus",
       "controls": [
         {
-          "name": "Blocks",
+          "name": "Menu style",
           "picture": "menu",
           "options": [
             {
@@ -469,7 +478,7 @@
               }
             },
             {
-              "name": "Minecraft",
+              "name": "Vanilla",
               "set": {
                 "appearance.style.menu_look": false
               }

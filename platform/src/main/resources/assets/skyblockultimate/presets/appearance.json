@@ -10,8 +10,8 @@
         "appearance.game_ui.chat": true,
         "appearance.style.card_look": "badge",
         "appearance.style.text_only": false,
-        "appearance.style.menu_skin": "look",
-        "appearance.tooltip.skin": "look",
+        "appearance.style.menu_skin": "modern",
+        "appearance.tooltip.skin": "modern",
         "appearance.tooltip.header": 46,
         "appearance.style.level_display": "blocks",
         "appearance.chat.tabs": true,
@@ -21,6 +21,8 @@
     "lite": {
       "settings": {
         "appearance.style.theme": "lite",
+        "appearance.style.menu_skin": "lite",
+        "appearance.tooltip.skin": "lite",
         "appearance.style.font": "game",
         "appearance.style.ambient_motion": false,
         "appearance.style.vanilla_menus": false,
@@ -42,6 +44,7 @@
     "classic": {
       "settings": {
         "appearance.style.theme": "vanilla",
+        "appearance.tooltip.skin": "vanilla",
         "appearance.style.font": "game",
         "appearance.style.ambient_motion": false,
         "appearance.style.vanilla_menus": false,

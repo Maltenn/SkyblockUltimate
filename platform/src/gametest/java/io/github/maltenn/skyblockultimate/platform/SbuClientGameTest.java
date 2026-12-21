@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
 import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
+import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.world.IslandNames;
 import io.github.maltenn.skyblockultimate.core.world.WaypointCodec;
@@ -67,7 +68,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
-import io.github.maltenn.skyblockultimate.platform.ui.FrostedGlass;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatFold;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
@@ -371,7 +371,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * Hypixel's scoreboard as our live recordings show it (testkit recordings/live, 2026-12-14):
      * the title, the order, the blank lines and the colours. The location icon is the text symbol
      * from before Hypixel's resource pack drew it, because the test has no such pack;
-     * {@link #glassScoreboard} also feeds the glyph the server sends now.
+     * {@link #scoreboardScenes} also feeds the glyph the server sends now.
      */
     private static final List<String> SIDEBAR = List.of("§712/15/26 §8m22DG", "  ", " Late Winter 14th",
             " §710:40pm §e☀", " §7⏣ §bVillage", "   ", "§fPurse: §68,412,906", "§fBits: §b14,250", "    ",
@@ -403,7 +403,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             sidebar(world, SIDEBAR);
             context.waitTicks(5);
             scoreboardStyles(context, world);
-            glassScoreboard(context, world);
+            scoreboardScenes(context, world);
         }
         write();
         if (!failures.isEmpty()) {
@@ -575,10 +575,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /**
-     * Round 8: the glass scoreboard over open sky, in a dark cave and before snow (Marc: "want it to
-     * look more like glass"), then the server's other lines on it: each number keeps its word.
+     * The scoreboard over open sky, in a dark cave and before snow, then the server's other lines on
+     * it: each number keeps its word.
      */
-    private void glassScoreboard(ClientGameTestContext context, TestSingleplayerContext world) {
+    private void scoreboardScenes(ClientGameTestContext context, TestSingleplayerContext world) {
         context.computeOnClient(client -> {
             var hud = mod().hud();
             if (hud.runtime().widgets().contains(CLOCK)) {
@@ -589,13 +589,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         var server = world.getServer();
         server.runCommand("kill @e[type=item]"); // the leaves' drops
-        // Overhaul's own board is the frame since round 10; glass stays a choice.
-        context.runOnClient(client -> mod().kernel().settings().set(VanillaStyle.SCOREBOARD_STYLE, "glass"));
-        context.waitTicks(3);
-        long blurred = context.computeOnClient(client -> FrostedGlass.frames());
-        glassShots(context, "sky");
-        check("the world is blurred behind the glass scoreboard",
-                context.computeOnClient(client -> FrostedGlass.frames()) > blurred && !FrostedGlass.broken());
+        boardShots(context, "sky");
         check("the scoreboard names every number", SidebarStyle.report().equals("Village | 10:40pm ☀ | "
                 + "Late Winter 14th | Purse: 8,412,906 | Bits: 14,250 | Objective | Talk to the Elder"));
         // A cave around the player: deepslate, ores and one light.
@@ -604,26 +598,25 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         server.runCommand("execute at @p run fill ^-6 ^1 ^9 ^-7 ^2 ^9 minecraft:deepslate_diamond_ore");
         server.runCommand("execute at @p run setblock ^-2 ^ ^7 minecraft:lantern");
         server.runCommand("execute at @p run setblock ^-8 ^ ^8 minecraft:lantern");
-        glassShots(context, "cave");
+        boardShots(context, "cave");
         sidebar(world, SIDEBAR_SLAYER);
         context.waitTicks(5);
         check("the server's own location glyph is read, and the slayer quest keeps its words",
                 SidebarStyle.report().equals("Graveyard | 4:30am ☽ | Winter 18th | Purse: 23,056,953 (+5) | Bits: 16,278"
                         + " | Slayer Quest | Revenant Horror V | (1,777/10k) Combat XP"));
-        glassShots(context, "slayer");
+        boardShots(context, "slayer");
         server.runCommand("execute at @p run fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air");
         server.runCommand("execute at @p run fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:snow_block");
         server.runCommand("execute at @p run fill ^-2 ^ ^8 ^-16 ^4 ^10 minecraft:snow_block");
         server.runCommand("execute at @p run fill ^-5 ^1 ^7 ^-7 ^2 ^7 minecraft:quartz_bricks");
         server.runCommand("execute at @p run fill ^-9 ^4 ^7 ^-11 ^5 ^7 minecraft:sea_lantern");
         sidebar(world, SIDEBAR);
-        glassShots(context, "snow");
+        boardShots(context, "snow");
         sidebar(world, SIDEBAR_GARDEN);
         context.waitTicks(5);
         check("the garden's lines keep their words", SidebarStyle.report().equals("The Garden | Plot - 14 | 1:20pm ☀ | Winter 18th"
                 + " | Purse: 23,056,953 | Copper: 4,432 | Sowdust: 287,461 | Objective: ⬈ | Claim the Stone Pickaxe"));
-        glassShots(context, "garden");
-        context.runOnClient(client -> mod().kernel().settings().reset(VanillaStyle.SCOREBOARD_STYLE));
+        boardShots(context, "garden");
         sidebar(world, SIDEBAR);
         server.runCommand("execute at @p run fill ~-9 ~-1 ~-9 ~9 ~-1 ~9 minecraft:grass_block");
         server.runCommand("execute at @p run fill ~-17 ~ ~-17 ~17 ~6 ~17 minecraft:air");
@@ -634,9 +627,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(10);
     }
 
-    private static void glassShots(ClientGameTestContext context, String scene) {
+    private static void boardShots(ClientGameTestContext context, String scene) {
         context.waitTicks(20);
-        context.takeScreenshot("sbu-r8-scoreboard-glass-" + scene);
+        context.takeScreenshot("sbu-scoreboard-" + scene);
     }
 
     /** {@code -PsbuCards}: the sheets of every card, then the HUD editor in Overhaul, Lite and Classic. */
@@ -959,9 +952,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         float area = cards.values().stream().map(r -> r.width() * r.height()).reduce(0f, Float::sum);
         report.add("coverage at the 480 x 270 design size: " + area / (480f * 270f));
         context.takeScreenshot("sbu-gametest-hud");
-        // The three card looks (round 10), and every icon is an item this Minecraft has.
+        // Every card design, and every icon is an item this Minecraft has.
         var looks = mod().kernel().settings();
-        for (String look : List.of("plain", "number")) {
+        for (String look : List.of("line", "ring", "number", "tiles", "bare", "badge")) {
             context.runOnClient(client -> looks.set(Appearance.CARD_LOOK, look));
             context.waitTicks(4);
             context.takeScreenshot("sbu-gametest-hud-cards-" + look);
@@ -2184,7 +2177,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         world.getServer().runCommand("effect clear @a"); // the effects' swirl particles off the scoreboard shots
         sidebarLooks(context);
         scoreboardStyles(context, world);
-        glassScoreboard(context, world);
+        scoreboardScenes(context, world);
 
         // The tooltip: open the inventory and put the real pointer on the sword's slot.
         context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(
@@ -2240,8 +2233,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * itself in a world once; its look tabs are clicked with the real mouse and flip the world
      * behind it. Then, for each look, the same scene: the HUD with chat, scoreboard and boss bar,
      * the item tooltip in the inventory, a SkyBlock chest menu and the open chat, each checked
-     * against what the look restyles (Classic: no vanilla surface; Lite: only ours, chest menus
-     * and tooltips light) and the set of running features, which a look never changes.
+     * against what the look restyles and the set of running features, which a look never changes.
      */
     private void looks(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
         var settings = mod.kernel().settings();
@@ -2273,42 +2265,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     §b1290/1290✎ Mana\"");
         context.waitTicks(8);
         context.takeScreenshot("sbu-looks-tour-welcome");
-        context.computeOnClient(client -> {
-            ((WelcomeScreen) client.gui.screen()).go(1);
-            return null;
-        });
-        context.getInput().setCursorPos(0, 0);
-        context.waitTicks(10);
-        context.takeScreenshot("sbu-looks-tour-overhaul");
-        // The real mouse on the Lite tab, then Classic with the arrow key.
-        double[] liteTab = context.computeOnClient(client -> tabCentre(client, 1));
-        if (liteTab != null) {
-            context.getInput().setCursorPos(liteTab[0], liteTab[1]);
-            context.waitTicks(1);
-            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-            context.waitTicks(10);
-        }
-        check("clicking the Lite tab applies Lite", context.computeOnClient(client ->
-                "lite".equals(settings.get(Appearance.LOOK)) && "lite".equals(settings.get(Appearance.THEME))));
-        context.takeScreenshot("sbu-looks-tour-lite");
-        context.getInput().pressKey(InputConstants.KEY_RIGHT);
-        context.waitTicks(10);
-        check("the right arrow goes on to Classic", context.computeOnClient(client ->
-                "classic".equals(settings.get(Appearance.LOOK)) && "vanilla".equals(settings.get(Appearance.THEME))));
-        context.takeScreenshot("sbu-looks-tour-classic");
-        context.getInput().pressKey(InputConstants.KEY_RIGHT);
-        context.waitTicks(4);
-        context.getInput().pressKey(InputConstants.KEY_RETURN);
-        context.waitTicks(10);
-        check("Enter goes to the next step", context.computeOnClient(client ->
-                client.gui.screen() instanceof WelcomeScreen w && w.step() == 2 && "overhaul".equals(w.look())));
-        context.takeScreenshot("sbu-looks-tour-presets");
-        context.getInput().pressKey(InputConstants.KEY_RETURN);
-        context.waitTicks(10);
-        context.takeScreenshot("sbu-looks-tour-done");
-        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        // SetupGameTest goes through the tour itself, with the real mouse and keys.
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
         context.waitTicks(3);
-        check("Play closes the tour", context.computeOnClient(client -> client.gui.screen() == null));
+        check("Escape closes the tour", context.computeOnClient(client -> client.gui.screen() == null));
 
         for (String look : Looks.LEVELS) {
             context.computeOnClient(client -> {
@@ -2323,17 +2283,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check(look + ": the running features are unchanged", features.equals(context.computeOnClient(client ->
                     activeFeatures(mod))));
             boolean classic = "classic".equals(look);
+            // Item cards, chat and the scoreboard are ours in every look, drawn in its own style (round 12).
             for (VanillaStyle.Area area : List.of(VanillaStyle.Area.TOOLTIPS, VanillaStyle.Area.CHAT,
-                    VanillaStyle.Area.TAB_LIST)) {
-                if (classic && area == VanillaStyle.Area.TOOLTIPS) {
-                    continue; // round 11: items get our card in the game's own box, TooltipGameTest checks it
-                }
-                check(look + ": " + area + (classic ? " is vanilla" : " is ours"),
-                        context.computeOnClient(client -> VanillaStyle.on(area)) != classic);
+                    VanillaStyle.Area.SCOREBOARD)) {
+                check(look + ": " + area + " is ours", context.computeOnClient(client -> VanillaStyle.on(area)));
             }
-            // Round 7: Lite keeps Hypixel's own scoreboard, as Classic does.
-            check(look + ": scoreboard " + ("overhaul".equals(look) ? "ours" : "vanilla"),
-                    context.computeOnClient(client -> VanillaStyle.on(VanillaStyle.Area.SCOREBOARD)) == "overhaul".equals(look));
+            check(look + ": the tab list is " + (classic ? "vanilla" : "ours"),
+                    context.computeOnClient(client -> VanillaStyle.on(VanillaStyle.Area.TAB_LIST)) != classic);
             check(look + ": boss bar " + ("overhaul".equals(look) ? "ours" : "vanilla"),
                     context.computeOnClient(client -> VanillaStyle.on(VanillaStyle.Area.BOSS_BAR)) == "overhaul".equals(look));
 
@@ -2493,16 +2449,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("back on Overhaul every look setting is at its default", context.computeOnClient(client ->
                 "modern".equals(settings.get(Appearance.THEME)) && settings.get(VanillaStyle.TOOLTIPS)
                         && settings.get(Appearance.VANILLA_MENUS) && settings.get(ChatStyle.SMOOTH)));
-    }
-
-    /** The window position of a look tab on the open tour, or null. */
-    private static double[] tabCentre(net.minecraft.client.Minecraft client, int index) {
-        if (!(client.gui.screen() instanceof WelcomeScreen tour)) {
-            return null;
-        }
-        Rect tab = tour.tabRect(index);
-        double scale = client.getWindow().getGuiScale();
-        return new double[] {tab.centerX() * scale, tab.centerY() * scale};
+        new SetupGameTest(context, mod, this::check).run(false);
     }
 
     /** The ids of the features running now, sorted, as one line. */
@@ -3636,14 +3583,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(40);
         long before = context.computeOnClient(client -> {
-            settings.set(Appearance.THEME, "vanilla");
+            settings.set(VanillaStyle.SCOREBOARD, false);
             return VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD);
         });
         context.waitTicks(5);
-        check("Classic draws the game's own scoreboard", VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD) == before);
+        check("switched off, the game draws its own scoreboard", VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD) == before);
         context.takeScreenshot("sbu-r5-sidebar-classic");
         context.computeOnClient(client -> {
-            settings.reset(Appearance.THEME);
+            settings.reset(VanillaStyle.SCOREBOARD);
             return null;
         });
         context.waitTicks(5);
@@ -3652,7 +3599,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     /**
      * Round 6: every scoreboard style over a busy background (sky, horizon, leaves, stone and wool
      * at the right of the view), at 1920 x 1080, for the comparison sheet in
-     * docs/design/overhaul/r6-scoreboard.md; then the Lite look's own style and its flat card.
+     * docs/design/overhaul/r6-scoreboard.md; then the Lite look.
      */
     private void scoreboardStyles(ClientGameTestContext context, TestSingleplayerContext world) {
         var settings = mod().kernel().settings();
@@ -3673,8 +3620,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             world.getServer().runCommand(command);
         }
         context.waitTicks(10);
-        List<String> styles = List.of("card", "frame", "fade", "glass", "compact", "minimal", "strip", "pixel");
-        for (String style : styles) {
+        for (String style : java.util.Arrays.stream(BoardLook.values()).map(BoardLook::id).toList()) {
             long before = context.computeOnClient(client -> {
                 settings.set(VanillaStyle.SCOREBOARD_STYLE, style);
                 return VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD);
@@ -3688,26 +3634,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(5);
-        // Round 10: Frame is Overhaul's own style.
-        context.takeScreenshot("sbu-r6-scoreboard-overhaul-default");
-        // The Lite look: the game's own scoreboard (round 7), then the flat card a player can still pick.
+        // The same board on the Lite look.
         context.computeOnClient(client -> {
             Looks.choose(settings, "lite");
             return null;
         });
-        long liteBefore = context.computeOnClient(client -> VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD));
         context.waitTicks(40);
-        check("Lite draws Hypixel's own scoreboard",
-                VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD) == liteBefore);
         context.takeScreenshot("sbu-r6-scoreboard-lite-default");
         context.computeOnClient(client -> {
-            settings.set(VanillaStyle.SCOREBOARD_STYLE, "card");
-            return null;
-        });
-        context.waitTicks(5);
-        context.takeScreenshot("sbu-r6-scoreboard-lite-card");
-        context.computeOnClient(client -> {
-            settings.reset(VanillaStyle.SCOREBOARD_STYLE);
             Looks.choose(settings, "overhaul");
             mod().hud().layout().put(null, CLOCK, null);
             return null;

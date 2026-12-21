@@ -1301,7 +1301,7 @@ final class ItemCard {
             if (joined == null) {
                 joined = Component.empty();
             } else {
-                joined.append(Component.literal(" ").setStyle(StyledText.firstStyle(text)));
+                joined.append(Component.literal(enchants(lines.get(i - 1)) && enchants(text) ? ", " : " ").setStyle(StyledText.firstStyle(text)));
             }
             joined.append(StyledText.component(text));
             if (i + 1 == lines.size() || ends(text, lines.get(i + 1))) {
@@ -1310,6 +1310,14 @@ final class ItemCard {
             }
         }
         return out;
+    }
+
+    private static final java.util.regex.Pattern ENCHANT_LIST =
+            java.util.regex.Pattern.compile("(?:[A-Z][\\w' -]+ [IVXLC]+(?:, |$))+");
+
+    /** A line of enchantments: Hypixel writes no comma where such a list goes on in the next line. */
+    private static boolean enchants(FormattedCharSequence text) {
+        return ENCHANT_LIST.matcher(StyledText.plain(text).strip()).matches();
     }
 
     /** Whether {@code text} was ended on purpose: short, a full stop, a heading or a "name: value" line. */

@@ -29,7 +29,6 @@
     "FireOverlayMixin",
     "GuiGraphicsExtractorMixin",
     "GuiMessageMixin",
-    "GuiRendererMixin",
     "HudMixin",
     "InventoryScreenMixin",
     "ItemStackMixin",

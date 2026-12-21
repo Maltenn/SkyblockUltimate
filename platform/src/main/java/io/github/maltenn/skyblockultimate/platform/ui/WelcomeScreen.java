@@ -68,6 +68,9 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     /** The two buttons under the looks. */
     private static final float CHOICES_H = 38;
     private static final float PANEL_PAD = 10;
+    /** The room a look's scene needs under its name. */
+    private static final float SCENE_W = 124;
+    private static final float SCENE_H = 128;
     private static final double FLIP_MS = 2400;
     private static final String CUSTOMIZE = "Customize";
     private static final String COMPARE = "Compare";
@@ -456,7 +459,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         out.popClip();
         float tx = well.right() + 9;
         out.text(CUSTOMIZE, tx, top + 7, TextStyle.CARD_TITLE, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
-        out.text(mine ? "Change anything you like" : "Start from " + Looks.name(look) + ", make it yours", tx, top + 20,
+        out.text(mine ? "Change anything you like" : "Start from " + Looks.name(look), tx, top + 20,
                 TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
         if (arrow == null) {
             arrow = new Mover(host.clock(), 0);
@@ -504,11 +507,15 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         out.text(name, col.x() + (col.width() - nw) / 2, col.y() + 6, label, nameColor,
                 pixel ? TextShadow.SHADOW : TextShadow.NONE);
 
-        float x = col.x() + (col.width() - 6 * 18 - 8) / 2;
-        float y = col.y() + 22;
-        miniChest(out, theme, classic, x, y, eased);
-        miniCard(out, theme, x, y + 50, pixel);
-        miniTooltip(out, theme, classic, col.right() - 5, y + 72, pixel);
+        // On a large GUI scale the scene shrinks into its column instead of being cut.
+        float small = Math.min(1, Math.min(col.width() / SCENE_W, (col.height() - 20) / SCENE_H));
+        float wide = col.width() / small;
+        float x = Math.round((wide - 6 * 18 - 8) / 2);
+        out.pushTransform(col.x(), col.y() + 22, small);
+        miniChest(out, theme, classic, x, 0, eased);
+        miniCard(out, theme, x, 50, pixel);
+        miniTooltip(out, theme, classic, wide - 5, 72, pixel);
+        out.popTransform();
 
         if (lit < 1) {
             // The looks not picked sit back behind a veil of the stage colour.
@@ -644,7 +651,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     // ---- the tour -------------------------------------------------------------------------------
 
     private Rect panelRect() {
-        float w = Math.clamp(Math.round(width * 0.36f), 150, 188);
+        float w = Math.clamp(Math.round(width * 0.36f), 150, 210);
         return new Rect(width - w - 6, 6, w, height - 12);
     }
 
@@ -661,7 +668,8 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         float w = r.width() - 2 * PANEL_PAD;
         boolean last = step > parts.size();
         String name = last ? "All set" : parts.get(step - 1).name();
-        String pointed = progress(out, theme, x, r.y() + 25, w);
+        String under = progress(out, theme, x, r.y() + 25, w);
+        String pointed = comparing ? "Before" : under;
         out.text(pointed == null ? name : pointed, x, r.y() + 8, TextStyle.TITLE,
                 theme.color(pointed == null ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED), TextShadow.NONE);
         float turned = EASE.apply(progress(stepAt, Motion.PAGE_MS));
@@ -672,7 +680,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         if (last) {
             done(content, theme, x, r.y() + 40, w);
         } else {
-            Rect controls = new Rect(x, r.y() + 38, w, foot - 24 - (r.y() + 38));
+            Rect controls = new Rect(x, r.y() + 36, w, foot - 22 - (r.y() + 36));
             // While the start is held up for comparison the controls keep showing the player's own.
             tried = panel.draw(content, base, graphics, theme, controls, comparing ? -1 : (float) mouseX, (float) mouseY);
         }
@@ -689,9 +697,6 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
             button(out, theme, "Next", "next", new Rect(x + 50 + finish, foot, w - 50 - finish, 20), true, () -> go(step + 1));
         }
         base.popTransform();
-        if (comparing) {
-            banner(base, theme, "The start: " + Looks.name(look), r.x() / 2);
-        }
         if (!last) {
             present(comparing ? partStart() : tried);
         }
@@ -709,7 +714,10 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
             Rect hit = new Rect(left - 1, y - 3, wide + 2, 10);
             boolean hover = over(hit);
             out.fillRect(left, y, wide, 4, 0, theme.color(here ? ThemeTokens.ACCENT : hover ? ThemeTokens.TEXT_MUTED
-                    : i + 1 < step ? ThemeTokens.ACCENT_PRESSED : ThemeTokens.BAR_TRACK) | 0xFF000000);
+                    : ThemeTokens.BAR_TRACK) | 0xFF000000);
+            if (i + 1 < step && !hover) {
+                out.fillRect(left, y, wide, 4, 0, Colors.withAlpha(theme.color(ThemeTokens.ACCENT), 0x66));
+            }
             Surfaces.bevel(out, theme, left, y, wide, 4, !here);
             int target = i + 1;
             hits.add(new Hit(hit, () -> go(target), "part " + parts.get(i).id()));
@@ -741,14 +749,6 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         if (live) {
             hits.add(new Hit(r, action, name));
         }
-    }
-
-    /** A word over the stage while the start is held up. */
-    private void banner(Painter out, Theme theme, String text, float cx) {
-        float w = Math.round(measure.width(text, TextStyle.MEDIUM)) + 16;
-        float x = Math.round(cx - w / 2);
-        Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, x, 6, w, 17, 0, solid(theme));
-        out.text(text, x + 8, 10, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
     }
 
     private void done(Painter out, Theme theme, float x, float y, float w) {

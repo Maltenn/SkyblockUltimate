@@ -114,8 +114,8 @@ final class MotionSheets {
         step(clock, 100);
         step(clock, 100);
         step(clock, 100);
-        Rect next = context.computeOnClient(client -> ((WelcomeScreen) client.gui.screen()).hitRect("Start"));
-        check.accept(look + ": the tour has its Start button", next != Rect.EMPTY);
+        Rect next = context.computeOnClient(client -> ((WelcomeScreen) client.gui.screen()).hitRect("Customize"));
+        check.accept(look + ": the tour has its Customize button", next != Rect.EMPTY);
         Rect near = new Rect(next.x() - 14, next.y() - 10, next.width() + 28, next.height() + 20);
         double scale = scale();
         List<BufferedImage> frames = new ArrayList<>();
