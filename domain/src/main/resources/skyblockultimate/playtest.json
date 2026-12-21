@@ -5,7 +5,7 @@
       "id": "hub",
       "name": "Hub and everyday",
       "where": "The Hub",
-      "minutes": 30,
+      "minutes": 31,
       "steps": [
         {
           "id": "hud",
@@ -18,6 +18,7 @@
           ],
           "judge": [
             "Clock and next event match tab",
+            "Clock card time = sidebar time, not 10 min behind",
             "Pet card matches your pet",
             "Cookie and Bits match tab",
             "Mayor matches the election"
@@ -49,10 +50,12 @@
             "Open Your Bids and hover a timed auction",
             "Record a bid confirmation if bidding normally",
             "Switch to your current channel again",
-            "Capture friend and guild joins and a restart notice"
+            "Capture friend and guild joins and a restart notice",
+            "Fill your inventory; copy a Watchdog block if one comes"
           ],
           "judge": [
-            "Check bidder, time left and the channel reminder"
+            "Check bidder, time left and the channel reminder",
+            "Restart line vs sidebar Server closing time"
           ],
           "optional": true
         },
@@ -61,7 +64,7 @@
           "title": "Election, weather and timers",
           "todo": [
             "Record the Election tab and Jerry calendar lore",
-            "Capture weather, forecast and sidebar timers",
+            "Capture weather on Spider's Den, the Park or Galatea",
             "Watch a Time Tower boost end",
             "Hover the beacon tier and Stats Tuning items"
           ],
@@ -90,13 +93,15 @@
           "todo": [
             "Go to the Hub forest or mine",
             "Break blocks for two minutes",
-            "Pick up what drops"
+            "Pick up what drops",
+            "Let a sack compact a stack, e.g. 160 into 1 enchanted"
           ],
           "judge": [
             "Skill card: XP gain = action bar",
             "Coin card goes up when you sell",
             "Pickup log lists your drops",
-            "Sack message is short and right"
+            "Sack message is short and right",
+            "Pickup log: compaction is one line, not -160 and +1"
           ],
           "features": [
             "hud-coin-rate",
@@ -127,7 +132,8 @@
           ],
           "judge": [
             "Each tooltip shows lowest BIN",
-            "Over- or underpriced is marked"
+            "Over- or underpriced is marked",
+            "Slot labels in the Browser stay readable, no overlap"
           ],
           "features": [
             "price-bin",
@@ -185,7 +191,8 @@
             "Best way to sell is shown",
             "Item, amount and price match the cancelled order",
             "Tab offers the old price in the price sign",
-            "Your orders show filled/outbid"
+            "Your orders show filled/outbid",
+            "Note an order's Expires in line"
           ],
           "features": [
             "price-bazaar",
@@ -287,16 +294,18 @@
           "title": "Wardrobe, pets, accessories",
           "where": "Anywhere",
           "todo": [
-            "Check contacts and locked and unlocked warp lore",
-            "Type /wardrobe and hover a set",
+            "Right-click your Abiphone: note title and contacts",
+            "Type /wardrobe, hover a set, an empty and a locked slot",
             "Type /pets and hover your pet",
             "In the Hub, offer George a pet; do not accept",
             "Type /accessories",
             "Hover a loadout, its edit hint, helmet and pet",
+            "If you can, rename a loadout and reopen Loadouts",
             "Check worn equipment in /stats"
           ],
           "judge": [
             "Loadouts card lists your sets",
+            "A renamed loadout keeps its number",
             "Pet XP and level match the menu",
             "George offer matches the tooltip",
             "Magical Power matches the bag"
@@ -381,13 +390,15 @@
             "(not the AOTV: it has none)",
             "Use its ability three times",
             "If you have a bow, shoot it",
-            "If owned, cast Fire Freeze and Ragnarock"
+            "If owned, cast Fire Freeze and Ragnarock",
+            "Hover the Ragnarock Axe for its full lore"
           ],
           "judge": [
             "Cooldown shows on the slot",
             "Cooldown card matches the timer",
             "Quiver card counts arrows",
-            "Check freeze timer and axe Strength gain"
+            "Check freeze timer and axe Strength gain",
+            "Note the action bar text of each cast (Mana, CASTING)"
           ],
           "features": [
             "hud-cooldowns",
@@ -937,14 +948,14 @@
             "Go to Maddox (Hub tavern)",
             "Click Maddox, open RNG Meter",
             "Inspect locked tiers and level rewards",
-            "Check RNG lore with no item selected",
-            "Try a Maddox call with poor reception",
+            "Check RNG lore with and without a drop selected",
+            "Call Maddox: answered, unanswered, poor reception",
             "Back, start any slayer quest"
           ],
           "judge": [
             "Slayer level/XP = Maddox menu",
             "RNG card = RNG Meter %",
-            "Slayer card shows kills left",
+            "Slayer card shows kills left on a Combat XP quest",
             "Check XP, tier cost and reward hints",
             "Check answer, failed call and reception text"
           ],
@@ -1026,12 +1037,12 @@
             "Take the Hub portal to The End",
             "Go to the Dragon's Nest (not the Hideout)",
             "Kill five Zealots",
-            "If available, kill a Bruiser and get an eye"
+            "In the Bruiser Hideout, kill one Bruiser"
           ],
           "judge": [
             "Zealot card counts each kill",
             "Special Zealot chance shown",
-            "Verify Bruiser toggle and eye drop count"
+            "Bruisers count by default; eye drop line counted"
           ],
           "features": [
             "combat-zealots"
@@ -1083,7 +1094,7 @@
           "id": "deployables",
           "title": "Deployables",
           "todo": [
-            "Look for the owner above the timer",
+            "Stand next to another player",
             "Place a flare, orb or Power Orb",
             "Wait until it runs out",
             "Look for the owner above the timer"
@@ -1182,7 +1193,8 @@
           ],
           "judge": [
             "Dagger advice matches attunement",
-            "Fire pillars warned in time"
+            "Fire pillars warned in time",
+            "Pillar hit count runs below 8, down to 1 hit"
           ],
           "features": [
             "slayer-blaze-attune",
@@ -1483,7 +1495,8 @@
           "title": "Rare sea creature",
           "todo": [
             "Keep fishing until a rare spawns",
-            "Record Sea Guardian, Night Squid and Sea Emperor chat/tags"
+            "Record Sea Guardian, Night Squid and Sea Emperor chat/tags",
+            "Record catches in Winter, Spooky, Bayou and Hub pools"
           ],
           "judge": [
             "Alert fires once",
@@ -1541,8 +1554,8 @@
           "id": "festival",
           "title": "Festival, cap and lootshare",
           "todo": [
-            "Use Shark Bait at Fishing Festival and record the sidebar",
-            "Fish up to the personal cap and capture any limit message",
+            "At a Fishing Festival use Shark Bait; record sidebar and Tab",
+            "Fish at the Barn up to the cap; capture the limit line",
             "Record a party LS call and assistance after the kill"
           ],
           "judge": [
@@ -1729,7 +1742,8 @@
           "judge": [
             "Commission card = tab list",
             "Targets are marked in the world",
-            "Powder rate, cooldown, fuel right"
+            "Powder rate, cooldown, fuel right",
+            "Event card time = Tab Mining Event and Ends in"
           ],
           "features": [
             "mine-commissions",
@@ -1808,7 +1822,8 @@
           "judge": [
             "Nucleus card tracks crystals",
             "Compass line points right",
-            "Gem profit card moves"
+            "Gem profit card moves",
+            "Name-coords and x:, y:, z: shares both mark"
           ],
           "features": [
             "mine-nucleus",
@@ -1946,6 +1961,7 @@
           "judge": [
             "Cold card = sidebar, warns early",
             "Pity and corpse loot right",
+            "Note the mineshaft portal chat line wording",
             "Gem name matches the glass and the item you get",
             "Vein marks sit on the veins and stop at walls",
             "After a server switch the same veins are still there"
@@ -1997,7 +2013,7 @@
             "Worm or Scatha changes to Worm or Scatha! to match the mob",
             "Panel Worm row counts 30s down to Ready",
             "Scatha row counts the worm you killed",
-            "Check [Lv5] Worm or [Lv10] Scatha tag (mob.mining.worm)"
+            "Note the worm tag: [Lv5] Stoneworm 5/5❤ or other"
           ],
           "features": ["mine-scatha"],
           "enable": ["mining.scatha", "mining.events", "mining.hud"],
@@ -2009,6 +2025,7 @@
           "where": "Glacite Mineshaft",
           "todo": [
             "Enter a Glacite Mineshaft",
+            "Inside, run /sbu status and note the island mode",
             "Mine ores, metal and gems until a Suspicious Scrap drops",
             "Keep mining a little, then leave the shaft"
           ],
@@ -2103,7 +2120,8 @@
             "Record a shared tree and its cutter count",
             "Go to Galatea",
             "Cut down one big tree",
-            "Hover the sack summary to show log names"
+            "Hover the sack summary to show log names",
+            "If you can, cut Fig and Mangrove and hover the sack rows"
           ],
           "judge": [
             "Tree card tracks progress to 100%",
@@ -2331,7 +2349,7 @@
       "id": "garden",
       "name": "Garden",
       "where": "The Garden (/warp garden)",
-      "minutes": 20,
+      "minutes": 21,
       "steps": [
         {
           "id": "arrive",
@@ -2371,11 +2389,13 @@
             "Go to a plot with a crop",
             "Farm it for two minutes",
             "Then hold a wrong tool a moment",
-            "Open Crop Milestones"
+            "Open Crop Milestones",
+            "Add Crop Milestones to /tab, farm, read the widget"
           ],
           "judge": [
             "BPS and crop rate are believable",
             "Milestone card = Crop Milestones",
+            "Slot tiers show for Roman item names (Wheat XXIII)",
             "Wrong tool warning fires"
           ],
           "features": [
@@ -2626,6 +2646,7 @@
             "Countdown ends with the real fever",
             "Drop lines are counted with their tier",
             "In-season crops match the menu",
+            "Melon Slice and mushrooms count as their crop",
             "Next-season times match the All Crops lore"
           ],
           "features": ["farm-events"],
@@ -2645,7 +2666,8 @@
           "todo": [
             "Warp to the Dungeon Hub",
             "Open Croesus (by the spawn)",
-            "Hover timed and free chests for expiry units and cost"
+            "Hover timed and free chests for expiry units and cost",
+            "Press Tab and note the Essence widget lines"
           ],
           "judge": [
             "Unopened chests counted right"
@@ -2679,7 +2701,10 @@
             "Secrets, crypts, deaths right",
             "Splits and door/key help right",
             "Blessing levels match Tab and add up on a second find",
-            "Check chat.dungeon.blessing_granted (Wizard)"
+            "Check chat.dungeon.blessing_granted (Wizard)",
+            "Blood summon count follows the Watcher lines",
+            "Team card Ult ready = Tab Ultimate: line",
+            "Note Redstone Warrior or King Midas tags if met"
           ],
           "features": [
             "dungeon-score",
@@ -2865,7 +2890,7 @@
           "title": "Kuudra run",
           "todo": [
             "Play a Kuudra run",
-            "Pick up supplies and deliver a chest",
+            "Pick up supplies, look at an empty spot, deliver one",
             "Record pile progress and completion",
             "Look at the Dropship during its attack",
             "Finish the run and stay 20 s after KUUDRA DOWN",
