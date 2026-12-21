@@ -282,10 +282,10 @@ class GuardiansTest {
     }
 
     @Test
-    void defaultIconLookPaintsBothRowsAndDetails() {
+    void defaultBadgeLookPaintsBothRowsAndDetails() {
         side("M3", 2);
         game.accept(chat(ENTRY));
-        game.hud().setCardLook(CardLook.ICON);
+        game.hud().setCardLook(CardLook.BADGE);
         settings.set(MASTER, 10.0);
         four(1000, 0, 1000, 1000);
         painted("Revive in 10.0s", "H 100 · R 0 · L 100 · C 100");
