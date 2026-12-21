@@ -378,7 +378,9 @@ public final class GameSession {
      * Applies what the data repository says about patterns, for chat and for the sidebar, tab-list
      * and menu readers alike (docs/data-repo.md): replacement expressions, each with examples of the
      * new wording, and the kill switch's test for patterns that must match nothing. An override that
-     * fails validation is ignored and the built-in expression stays in force.
+     * fails validation is ignored and the built-in expression stays in force. The corrections are
+     * also applied process-wide through {@link TextPattern#applyRemote}, so they reach feature
+     * patterns that are not in the catalogue.
      *
      * @param isDisabled true for pattern keys the kill switch turns off
      * @return the rejected overrides with the reason, for the debug report
@@ -387,6 +389,8 @@ public final class GameSession {
         kernel.clientThread().check("GameSession.setPatternOverrides");
         Map<Id, String> rejected = new LinkedHashMap<>(chat.setRemote(overrides, isDisabled));
         rejected.putAll(patterns.setRemote(overrides, isDisabled));
+        // Features that match with a pattern constant directly (pattern.compiled()) see the same.
+        rejected.putAll(TextPattern.applyRemote(overrides, isDisabled));
         return rejected;
     }
 
