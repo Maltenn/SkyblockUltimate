@@ -92,6 +92,13 @@ final class SbuCommands {
                     mod.requestTour();
                     return 1;
                 }))
+                .then(ClientCommands.literal("style").executes(ctx -> {
+                    mod.requestStyles("");
+                    return 1;
+                }).then(ClientCommands.argument("code", StringArgumentType.greedyString()).executes(ctx -> {
+                    mod.requestStyles(StringArgumentType.getString(ctx, "code"));
+                    return 1;
+                })))
                 .then(ClientCommands.literal("settings").executes(ctx -> {
                     mod.requestSettings("");
                     return 1;

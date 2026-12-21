@@ -22,6 +22,7 @@ pub mod launch;
 pub mod manifest;
 pub mod modules;
 pub mod mojang;
+pub mod style;
 pub mod targets;
 
 /// The Minecraft version this launcher build installs by default.
