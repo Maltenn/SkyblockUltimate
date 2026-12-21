@@ -21,7 +21,7 @@ keeps its history. **The closed modules do not live here**: they go in the priva
 | --- | --- |
 | `launcher/core` | Crate `sbu-launcher-core`: all logic, no UI. Manifest, installs, targets, module boundary, sign-in, launch command. Tested without network or Minecraft |
 | `launcher/app` | Tauri 2 shell: commands the UI calls, the sign-in loopback, settings in the app data folder |
-| `launcher/ui` | Plain HTML, CSS and JS (no build step). The mod's blocky Overhaul look (§12), with the island logo (`ui/img/logo.svg`, from `docs/design/overhaul/logo/mark.svg`) and Space Grotesk (`ui/fonts`, OFL) |
+| `launcher/ui` | Plain HTML, CSS and JS (no build step). The mod's blocky Overhaul look (§12), with the island logo (`ui/img/logo.svg`, from `docs/design/overhaul/logo/mark.svg`) and Space Grotesk (`ui/fonts`, OFL); the Look page also uses Oxanium and a modified Monocraft (OFL) |
 | `launcher/app/keys/content-keys.txt` | Public keys that sign content manifests (empty until the first release) |
 | `launcher/core/examples/manifest_tool.rs` | `keygen`, `sign`, and `dev` (unsigned manifest from local jars) |
 | `.github/workflows/launcher.yml` | Linux: fmt, clippy, tests. Windows: tests, then the installer (`skyblock-ultimate-setup-windows`) and the bare `.exe` uploaded as build artifacts |
@@ -257,6 +257,12 @@ after sign-in.
   client: no choice of launcher. The big button reads "Sign in to play", then "Install" (with a
   "First run" tag) until the instance is installed once, then "Play". Profile mode stays in the core
   crate (`targets.rs`) but has no button.
+- **Look page (2026-12-21, #691):** the **Look** button between Play and Mods opens the mod's setup as
+  a page: three looks, saved styles, a code box and the tour with a live sample
+  ([look.png](design/launcher/look.png), [look-tour.png](design/launcher/look-tour.png)). Commands `styles` (reads) and `wear_style` (writes the
+  request the mod takes at its next start) in `app/src/main.rs`, file rules in `core/src/style.rs`,
+  page in `ui/style/`. `ui/style/style-builder.json` must equal the mod's file; a test in
+  `tools/launcher/test/` checks it. How it all fits: [style-builder.md](style-builder.md), section 9.
 - **Play time:** counted by the page from Play to the game's exit, kept in the webview's local
   storage by local day (30 days) plus a total; it never leaves the PC.
 - **Player head:** sign-in keeps the profile's active skin URL (`Account.skin_url`, only

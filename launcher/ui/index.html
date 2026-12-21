@@ -6,6 +6,7 @@
   <title>Skyblock Ultimate</title>
   <link rel="icon" href="img/logo.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style/look.css">
 </head>
 <body>
   <canvas class="world" id="world" aria-hidden="true"></canvas>
@@ -37,6 +38,7 @@
         <button id="sign-out" class="bt square small out" type="button" aria-label="Sign out" title="Sign out" hidden><i class="ic" data-icon="exit"></i></button>
       </div>
       <button id="play" class="bt hero" type="button"><i class="ic" data-icon="play"></i><span id="play-label">Play</span><span class="key" id="play-key" hidden></span></button>
+      <button id="look-open" class="bt" type="button"><i class="ic" data-icon="look"></i><span class="grow">Look</span><span class="muted" id="look-name"></span></button>
       <div class="pair">
         <button id="mods" class="bt" type="button"><i class="ic" data-icon="cube"></i><span class="grow">Mods</span><span class="muted" id="mods-count"></span></button>
         <button id="settings" class="bt" type="button"><i class="ic" data-icon="options"></i><span class="grow">Settings</span></button>
@@ -45,6 +47,7 @@
       <p id="result" role="status" aria-live="polite" hidden></p>
     </section>
   </main>
+  <section id="look" aria-label="Your look" hidden></section>
 
   <dialog id="settings-dialog" class="sf sheet wide-sheet" aria-labelledby="settings-h">
     <div class="panel-head">
@@ -115,5 +118,6 @@
 
   <footer><span id="version"></span><span>Not affiliated with Mojang, Microsoft or Hypixel</span></footer>
   <script src="main.js"></script>
+  <script type="module" src="style/look.js"></script>
 </body>
 </html>

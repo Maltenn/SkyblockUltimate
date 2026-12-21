@@ -2297,9 +2297,76 @@ warning's location. Check tooltip clearance at 1920 × 1080 and GUI scale 3.
 
 ### Not done yet
 
-This feature only displays information. Sign filling and presets belong to
-`item-supercraft`. A Craft Item list would need a recipe source. There are no buy
+This feature only displays information. Craft plans now check presets. Sign filling
+is still pending. A Craft Item list would need a recipe source. There are no buy
 or sack commands, click blocking or profit verdicts.
+
+## Craft plans (items.supercraft_presets)
+
+Open a recipe once to teach this profile its ingredients, output and lock state.
+Only menus with the Supercraft button and at least one ingredient count. There is
+no recipe repository. Reopen a recipe to refresh it after a game update. The book
+holds 150 recipes and 400 unlocks. Open collection menus to learn which tiers
+unlock recipes and see progress such as **Ice X · 70.8%**. A reached tier with a
+locked recipe may have another requirement.
+
+### Targets and presets
+
+In `/sbu settings craft`, set **Targets** to
+`Enchanted Cookie:64; Enchanted Hay Bale:1k`. Use names or IDs, commas or
+semicolons and optional k, m or b suffixes. Up to 12 targets share stock in list
+order. Goals include items already held. Omit the amount for one craft's output.
+The sack pins low mark is ignored. Open an unknown recipe to start planning it.
+
+Enable **Craft plan** in the HUD editor to follow targets after closing menus.
+**Craft first** lists saved recipes for missing ingredients. Only the materials
+still needed at the end of those branches count toward the shortage and Bazaar
+buy cost. Hover a missing item for its total shortage and first target, or a
+collection tier for the target it unlocks.
+
+The open recipe's counts win, then inventory plus sacks. A `~` marks an inexact
+sack or a recent recipe count with its age. With only inventory, `≥` marks a
+lower bound. Unknown stock (`?`) counts as zero for planning. Neither a lower
+bound nor an unknown material can make a target ready. Ironman, Stranded and
+Bingo show counts without coins. A missing price hides the total.
+
+Set **Amounts** to `64, 160, 1k` for up to four preset numbers of **crafts**.
+The second card checks each directly against stock before you open the sign.
+It shows the first shortage and the number of others. It never types into the sign.
+
+### Settings
+
+Under `items.supercraft_presets`, `.targets` and `.amounts` start empty. The
+feature, `.panel`, `.tooltip`, `.cost`, `.done_alert` and `.remember` start on.
+Turn off `.remember` for memory only. The hidden HUD allows `.hud_rows` 1–12
+(default 6). Set `.depth` to 0–3 craft-first levels (default 2) and
+`.lore_minutes` to 0–240 (default 30, zero disables saved counts).
+
+### Values and triggers
+
+With prefix `items.supercraft_`, `targets` counts resolved targets,
+`targets_ready`, `targets_done` and `locked_targets` count their states and
+`next_target` names the first still needing attention. `missing_items` counts
+units and `missing_cost` requires a complete quote. `saved_recipes` counts
+recipes and `crafted_session` counts items from Supercraft chat.
+
+The same prefix applies to `recipe_saved` (item, ingredients, locked),
+`plan_ready` (item, crafts), `target_done` (item, goal) and `crafted` (item,
+amount, target). Chat never changes stock. Reaching a goal on a stock update
+shows one three-second line per goal when alerts are enabled.
+
+### Not verified yet
+
+Record Supercraft chat to check glyphs and whether xN means items (assumed) or
+crafts. Check where `Recipe not unlocked!` appears and whether a requirement
+line exists. Check button availability, minion tier titles for plural rewards,
+unstarted collection tiers and glyphs in reward lore. Compare sack-only counts
+with Supercraft lore and check both cards leave the tooltip clear.
+
+### Not done yet
+
+No sign filling, click-to-add targets, clipboard, commands, unseen recipes,
+Forge or Kat planning, or craft-versus-buy verdict.
 
 ## Anvil helper (#610, `items.anvil`)
 

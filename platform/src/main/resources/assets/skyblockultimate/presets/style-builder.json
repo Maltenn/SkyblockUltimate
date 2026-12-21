@@ -626,5 +626,51 @@
         }
       ]
     }
-  ]
+  ],
+  "code": {
+    "looks": ["overhaul", "lite", "classic"],
+    "settings": [
+      {"setting": "appearance.style.theme", "bits": 3, "values": ["modern", "lite", "vanilla"]},
+      {"setting": "appearance.style.accent", "bits": 4, "values": ["indigo", "blue", "violet"]},
+      {"setting": "appearance.style.font", "bits": 4, "values": ["smooth", "game"]},
+      {"setting": "appearance.style.text_edge", "bits": 3, "values": ["none", "shadow", "outline", "both"]},
+      {"setting": "appearance.style.ambient_motion", "bits": 1},
+      {"setting": "appearance.style.vanilla_menus", "bits": 1},
+      {"setting": "appearance.style.menu_look", "bits": 1},
+      {"setting": "appearance.style.menu_skin", "bits": 3, "values": ["modern", "lite"]},
+      {"setting": "appearance.style.filler_panes", "bits": 1},
+      {"setting": "appearance.style.rarity_tint", "bits": 1},
+      {"setting": "appearance.style.text_only", "bits": 1},
+      {"setting": "appearance.style.card_look", "bits": 4, "values": ["badge", "line", "ring", "number", "tiles", "bare"]},
+      {"setting": "appearance.style.card_opacity", "bits": 7},
+      {"setting": "appearance.style.level_display", "bits": 4, "values": ["blocks", "bar", "banner", "number"]},
+      {"setting": "appearance.surface.containers", "bits": 1},
+      {"setting": "appearance.surface.npc_dialogue", "bits": 1},
+      {"setting": "appearance.surface.pause", "bits": 1},
+      {"setting": "hud_editor.activities", "bits": 2, "values": ["side", "tabs"]},
+      {"setting": "everyday.quicknav.layout", "bits": 2, "values": ["top", "side"]},
+      {"setting": "appearance.game_ui.tooltips", "bits": 1},
+      {"setting": "appearance.tooltip.skin", "bits": 3, "values": ["modern", "lite", "vanilla"]},
+      {"setting": "appearance.tooltip.effect", "bits": 4, "values": ["embers", "burning", "aurora", "forge", "none"]},
+      {"setting": "appearance.tooltip.header", "bits": 7},
+      {"setting": "appearance.tooltip.enchants", "bits": 2, "values": ["best", "all"]},
+      {"setting": "appearance.game_ui.chat", "bits": 1},
+      {"setting": "appearance.game_ui.tab_list", "bits": 1},
+      {"setting": "appearance.game_ui.scoreboard", "bits": 1},
+      {"setting": "appearance.game_ui.scoreboard_style", "bits": 5, "values": ["receipt", "hypixel", "ledger", "header", "tiles", "header_receipt"]},
+      {"setting": "appearance.game_ui.scoreboard_icons", "bits": 1},
+      {"setting": "appearance.game_ui.boss_bar", "bits": 1},
+      {"setting": "appearance.game_ui.original_colors", "bits": 1},
+      {"setting": "appearance.chat.smooth_font", "bits": 1},
+      {"setting": "appearance.chat.roomy", "bits": 1},
+      {"setting": "appearance.chat.tabs", "bits": 1},
+      {"setting": "appearance.chat.size", "bits": 8},
+      {"setting": "appearance.chat.width", "bits": 9},
+      {"setting": "appearance.chat.lines", "bits": 5},
+      {"setting": "appearance.chat.panel_opacity", "bits": 7},
+      {"setting": "appearance.chat.action_bar", "bits": 1},
+      {"setting": "appearance.chat.stat_bars", "bits": 1},
+      {"setting": "appearance.chat.bar_numbers", "bits": 1}
+    ]
+  }
 }

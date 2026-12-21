@@ -1416,6 +1416,11 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | `foraging.shards.loot_share` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `LOOT SHARE! You received 2x Birries Shards for assisting Finch!` Also accepts the from-player ending. |
 | `foraging.shards.charm` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `CHARM! You charmed the Haggard and received 1 Haggard Shard!` The reward can differ from the charmed creature. |
 | `foraging.shards.capture` | observed | SkyHanni AttributeShardsData.kt. `CAPTURE! You found the Hideyho, and as a reward they gave you 4x Hideyho Shard!` Also matches the caught/gained and he/she/it variants. |
+| `foraging.hideyho.first_found` | observed | SkyHanni HideyhoFinder.kt first-found. `[MOB] Hideyho: Hehe, you found me!` |
+| `foraging.hideyho.hiding` | observed | SkyHanni HideyhoFinder.kt begin-hiding. `[MOB] Hideyho: No peeking!` |
+| `foraging.hideyho.found` | observed | SkyHanni HideyhoFinder.kt found-after-hiding. `[MOB] Hideyho: Aah! You found me!` |
+| `foraging.safari.captured` | observed | SkyHanni ScoreboardPattern.kt captured-mobs. `Captured Mobs: 0`, `Captured Mobs: 14`. Also accepts thousands separators. |
+| `foraging.safari.tag` | observed | Skysoft SafariCritterDetector.kt (icon first and name last), Skyblocker SafariGlowAdder.java (SPARKLING). Constructed example `\uE087 SPARKLING Gimmiegold`. Confirm glyph and word order live. |
 | `foraging.shards.floor` | observed | SkyHanni AttributeShardsData.kt. `FLOOR DROP! You found Mossybit Shard on the ground!` Check single drops. |
 | `foraging.shards.boss` | observed | SkyHanni AttributeShardsData.kt. `SHARD! Your contribution earned you the End Stone Protector Shard!` Check article. |
 | `foraging.shards.sent` | observed | SkyHanni AttributeShardsData.kt, SBO ShardStock.kt. `You sent 6 Birries Shards to your Hunting Box.` Confirm transfers after a Bazaar buy. |
@@ -2541,6 +2546,12 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `sidebar.combat.end_boss_hp` | observed | SkyHanni ScoreboardPattern.kt (bosshp) · `Protector HP: 4,600,000 ❤` |
 | `sidebar.combat.end_damage` | observed | SkyHanni ScoreboardPattern.kt (bossdamage) · `Your Damage: 0` |
 
+## Ender Nodes (#786)
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.combat.ender_node` | observed | SkyHanni EnderNodeTracker.kt (one, multi) · `ENDER NODE! You found Enchanted Obsidian!` · `ENDER NODE! You found 5x Enchanted Ender Pearl!` · `ENDER NODE! You found Endermite Nest!` |
+
 ## Broodmother (#567)
 
 | Key | Confidence | Source and example |
@@ -2655,6 +2666,18 @@ The separate `chat.fold.ability` pattern misses comma combos like `1,187`.
 | `lore.items.supercraft_amount` | observed | SkyHanni SuperCraftingInventory.kt (crafting.count) · `Crafting 1,111 items into your sacks!` |
 | `lore.items.recipe_locked` | observed | Skyblocker SupercraftReminder.java · `Recipe not unlocked!` |
 | `lore.items.supercraft_short` | unverified | no reference · `✖ 12/32 Enchanted Cocoa Beans` |
+
+## Craft plans
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `chat.items.supercrafted` | observed | SkyHanni SuperCraftFeatures.kt (inventory.supercrafting.craft.new), Skysoft SkyBlockSupercrafts.kt · `You Supercrafted Enchanted Ender Pearl!`, `You Supercrafted Enchanted Mithril x3!` |
+| `menu.items.collection_tier` | verified | recording 2026-12-14_09-51-05 · `Cactus II`, `Glacite VIII`, `Ice X` |
+| `lore.items.collection_progress` | verified | recording 2026-12-14_09-51-05 · `Progress: 100%`, `Progress: 62%`, `Progress: 70.8%` |
+| `lore.items.collection_count` | verified | recording 2026-12-14_09-51-05 · `176,942/250k`, `1,371,960/100` with leading spaces |
+| `lore.items.collection_rewards` | verified | recording 2026-12-14_09-51-05 · `Rewards:` |
+| `lore.items.collection_recipe` | verified | recording 2026-12-14_09-51-05 · `  Frozen Scythe Recipe`, `  Enchanted Cactus Green Recipe`, `  Hard Stone Minion Recipes` |
+| `lore.items.collection_recipe_wrap` | verified | recording 2026-12-14_09-51-05 · `  Recipe` after `  Personal Farming Compactor 4000` |
 
 ## Anvil helper (#610)
 
@@ -2966,3 +2989,17 @@ Reuses `items.essence_cost_label` and `sidebar.combat.kuudra_tier`.
 | `sidebar.dungeon.f3_guardian` | observed | SkyHanni ScoreboardPattern.kt (floor3guardians) · `- Chaos 1`, `- Healthy 1.2M❤`, `- Laser 850k`, `- Reinforced` |
 
 Reuses `chat.dungeon.boss_entry`, `chat.dungeon.phase.guardians` and `chat.dungeon.run_end`.
+
+## Class milestones
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `chat.dungeon.class_milestone` | observed | SkyHanni DungeonMilestonesDisplay.kt (`dungeon.milestone.colorless`) · `Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s`, `Tank Milestone ❷: You have tanked and dealt 180,000 Total Damage so far! 16s`. Wiki only · `Healer Milestone ①: You have healed 500 total damage this run!` |
+| `tab.dungeon.milestone` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Your Milestone: ?`. Later values unknown. |
+| `tab.dungeon.team_damage` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Team Damage Dealt: 0❤` |
+| `tab.dungeon.team_healing` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Team Healing Done: 0❤` |
+| `chat.dungeon.summary_damage` | observed | Odin ExtraStats.kt damageRegex · matching example `Total Damage as Mage: 1,234,567` |
+| `chat.dungeon.summary_healing` | observed | Odin ExtraStats.kt healRegex · matching example `Ally Healing: 1,234 (NEW RECORD!)` |
+| `chat.dungeon.no_milestone` | observed | Odin ExtraStats.kt cancel list · `+0 Experience (No Class Milestone Reached)` |
+
+Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.

@@ -61,12 +61,8 @@ import org.slf4j.LoggerFactory;
  * from the settings screen's Tour button or {@code /sbu tour}. Escape closes it at any step with
  * every kept choice in place. Nothing here is sent to the server.
  */
-public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen {
-    private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
+public final class WelcomeScreen extends SheetScreen {
     private static final int LOOK_STEP = 0;
-    private static final float SHEET_W = 424;
-    private static final float SHEET_H = 248;
-    private static final float PAD = 14;
     /** The two buttons under the looks. */
     private static final float CHOICES_H = 38;
     private static final float PANEL_PAD = 10;
@@ -76,7 +72,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     private static final double FLIP_MS = 2400;
     private static final String CUSTOMIZE = "Customize";
     private static final String COMPARE = "Compare";
-    private static final Easing EASE = Easing.cubicBezier(.2f, .8f, .2f, 1);
+    private static final String STYLES = "Styles and codes";
     private static final Element.Box CONTEST = (Element.Box) Ui.card(Ui.row("Contest", "Now", Tone.SUCCESS));
     /** The sample chest: slot index (row * 9 + column) to a vanilla item and its rarity token. */
     private static final String[][] CHEST_ITEMS = {
@@ -87,21 +83,12 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     /** The hovered slot of the side-by-side scenes (the sword moved into their six columns). */
     private static final int MINI_HOVERED = 7;
 
-    private final HudHost host;
-    private final SettingsStore settings;
-    private final net.minecraft.client.gui.screens.Screen parent;
-    private final Map<String, Setting<?>> known = Looks.tourKnown();
     private final List<StyleCatalog.Part> parts = Looks.catalog().parts();
     private final TourStage stage;
     private final TourPanel panel;
-    private final MinecraftTextMeasurer measure = new MinecraftTextMeasurer();
     private final AlphaPainter fade = new AlphaPainter();
     private final AlphaPainter sheetFade = new AlphaPainter();
-    private final List<Hit> hits = new ArrayList<>();
-    private final Map<String, Feel> feels = new HashMap<>();
     private final Rect[] columns = new Rect[Looks.LEVELS.size()];
-    /** What the screen shows over the player's own settings now, never stored. */
-    private Map<String, JsonElement> shown = Map.of();
     private int step;
     private String look;
     private String previousLook;
@@ -109,7 +96,6 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     private boolean mine;
     /** The keyboard is on Customize and not on the button beside it. */
     private boolean onCustomize;
-    private boolean keyboard;
     private boolean comparing;
     /** The panel keeps the look it opened in, so trying a font or theme on never moves the controls. */
     private Theme panelTheme;
@@ -120,22 +106,10 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     private double panelAt = Double.NaN;
     private int direction = 1;
     private Mover arrow;
-    private double mouseX = -1;
-    private double mouseY = -1;
-    private int drawFailures;
-
-    /** A clickable area of this frame. */
-    private record Hit(Rect rect, Runnable action, String name) {
-    }
 
     public WelcomeScreen(HudHost host, net.minecraft.client.gui.screens.Screen parent) {
-        super(Component.literal("Choose your look"));
-        this.host = host;
-        this.parent = parent;
-        this.settings = host.kernel().settings();
-        this.look = Looks.current(settings);
-        this.previousLook = look;
-        this.mine = !Looks.untouched(settings);
+        super(host, "Choose your look", parent);
+        refresh();
         this.stage = new TourStage(host);
         this.panel = new TourPanel(settings, known, stage, this::sound);
         settings.set(Looks.WELCOME_SEEN, true);
@@ -169,11 +143,6 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         return tab == null ? Rect.EMPTY : tab;
     }
 
-    /** Where a button was drawn last frame, by its label; {@link Rect#EMPTY} without it. */
-    public Rect hitRect(String name) {
-        return hits.stream().filter(h -> h.name().equals(name)).map(Hit::rect).findFirst().orElse(Rect.EMPTY);
-    }
-
     /** Where an option of the open part was drawn last frame. */
     public Rect optionRect(String control, String option) {
         return panel.spot(control, option);
@@ -197,9 +166,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         stepAt = host.clock().now();
         host.setStaged(step != LOOK_STEP);
         if (step == LOOK_STEP) {
-            look = Looks.current(settings);
-            previousLook = look;
-            mine = !Looks.untouched(settings);
+            refresh();
             panelAt = Double.NaN;
         } else if (step <= parts.size()) {
             panel.show(parts.get(step - 1));
@@ -207,11 +174,36 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         click(1.0f);
     }
 
+    /** Starts from what the player has now. */
+    private void refresh() {
+        look = Looks.current(settings);
+        previousLook = look;
+        mine = !Looks.untouched(settings);
+    }
+
+    /** Also runs when the player comes back from the styles. */
+    @Override
+    protected void init() {
+        host.setStaged(step != LOOK_STEP);
+        refresh();
+        super.init();
+    }
+
+    private void styles() {
+        present(Map.of());
+        click(1.0f);
+        if (minecraft != null) {
+            minecraft.gui.setScreen(new StylesScreen(host, this));
+        }
+    }
+
     /** Stores the look shown (unless the player keeps their own mix) and starts the panel in it. */
     private void settle() {
         present(Map.of());
         if (!mine) {
+            Styles.keepMix(settings);
             Looks.choose(settings, look);
+            Styles.named(settings, "");
         }
         ChatStyle.adoptSliders();
         panelTheme = Themes.blocky(host.runtime().theme());
@@ -245,18 +237,6 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         pick(Looks.LEVELS.get(mine ? i : Math.floorMod(i + by, Looks.LEVELS.size())));
     }
 
-    /** Shows these values over the player's own, in place of what was shown before. */
-    private void present(Map<String, JsonElement> values) {
-        if (values.equals(shown)) {
-            return;
-        }
-        Appearance.batch(() -> {
-            StyleCatalog.hide(shown.keySet(), settings, known);
-            StyleCatalog.show(values, settings, known);
-        });
-        shown = values;
-    }
-
     /** What this part had in the look the player started from. */
     private Map<String, JsonElement> partStart() {
         Map<String, JsonElement> values = new LinkedHashMap<>(Looks.start(look));
@@ -271,38 +251,8 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         click(0.9f);
     }
 
-    /** Our own sound, or the game's click where the look keeps the game's. */
-    private void sound(UiSound sound) {
-        if (MenuSounds.menus()) {
-            MenuSounds.screen(sound);
-        } else if (sound != UiSound.SLIDE) {
-            click(1);
-        }
-    }
-
-    private void click(float pitch) {
-        if (MenuSounds.menus()) {
-            MenuSounds.click();
-        } else if (minecraft != null) {
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch, 0.25f));
-        }
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
-
-    @Override
-    public void onClose() {
-        if (minecraft != null) {
-            minecraft.gui.setScreen(parent);
-        }
-    }
-
     @Override
     public void removed() {
-        present(Map.of());
         host.setStaged(false);
         super.removed();
     }
@@ -316,9 +266,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
             return;
         }
         if (step == LOOK_STEP) {
-            // A light veil only: the HUD, chat and hotbar stay readable behind the sheet, since they
-            // are what changes when the player flips looks.
-            graphics.fill(0, 0, width, height, host.runtime().theme().color(ThemeTokens.EDITOR_SCRIM));
+            veil(graphics);
         }
     }
 
@@ -352,35 +300,13 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
                 }
             }
         } catch (RuntimeException | LinkageError e) {
-            if (drawFailures++ < 3) {
-                LOG.error("Skyblock Ultimate could not draw the setup", e);
-            }
+            failed("the setup", e);
         } finally {
             host.painter().end();
         }
     }
 
-    /** 0 to 1 over {@code ms} since {@code since}; 1 at once with reduced motion. */
-    private float progress(double since, double ms) {
-        if (Double.isNaN(since) || host.clock().reducedMotion()) {
-            return 1;
-        }
-        return (float) Math.clamp((host.clock().now() - since) / ms, 0, 1);
-    }
-
-    /** A surface's colour with nothing showing through it. */
-    private static int solid(Theme theme) {
-        int flat = theme.color(ThemeTokens.SURFACE);
-        return flat >>> 24 < 0xF0 ? 0xF0000000 | flat & 0xFFFFFF : flat;
-    }
-
     // ---- the looks ------------------------------------------------------------------------------
-
-    private Rect sheetRect() {
-        float w = Math.min(SHEET_W, width - 16f);
-        float h = Math.min(SHEET_H, height - 12f);
-        return new Rect(Math.round((width - w) / 2), Math.round((height - h) / 2), w, h);
-    }
 
     /**
      * The looks side by side (round 6, Marc: "tweak"; fewer words, no title): one column per look,
@@ -429,8 +355,10 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
             UiFonts.setGameFont(gameFont);
             UiFonts.setPixelShadow(pixelShadow);
         }
-        centred(out, mine ? "You have your own mix. Pick a look to start over from it." : Looks.line(look),
-                s.x() + s.width() / 2, bottom + 6, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY));
+        out.text(mine ? "Your own mix. Pick a look to start over." : Looks.line(look), s.x() + PAD, bottom + 6,
+                TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        float styles = Math.round(measure.width(STYLES, TextStyle.CAPTION)) + 14;
+        quiet(out, theme, STYLES, STYLES, new Rect(s.right() - PAD - styles, bottom + 3, styles, 14), true, this::styles);
 
         float use = Math.round((s.width() - 2 * PAD - gap) * 0.36f);
         String label = mine ? "Keep mine" : "Use " + Looks.name(look);
@@ -771,18 +699,6 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
                 changed, this::reset);
     }
 
-    private void quiet(Painter out, Theme theme, String label, String name, Rect r, boolean live, Runnable action) {
-        boolean hover = live && over(r);
-        out.fillRect(r.x(), r.y(), r.width(), r.height(), 0,
-                theme.color(hover ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
-        out.text(label, Math.round(r.x() + (r.width() - measure.width(label, TextStyle.CAPTION)) / 2), r.y() + 3,
-                TextStyle.CAPTION, theme.color(!live ? ThemeTokens.TEXT_DISABLED : hover ? ThemeTokens.TEXT
-                        : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-        if (live) {
-            hits.add(new Hit(r, action, name));
-        }
-    }
-
     private void done(Painter out, Theme theme, float x, float y, float w) {
         out.text("This is your SkyBlock now.", x, y, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_SECONDARY),
                 TextShadow.NONE);
@@ -792,6 +708,8 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
                 minecraft.gui.setScreen(new HudEditorScreen(host));
             }
         });
+        y += 24;
+        button(out, theme, "Save or share it", "styles", new Rect(x, y, w, 20), false, this::styles);
         y += 32;
         String[][] rows = {{"/sbu tour", "This setup again"}, {"/sbu hud", "Move and resize cards"},
                 {"/sbu settings", "Every option"}};
@@ -802,38 +720,6 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         }
     }
 
-    private boolean over(Rect r) {
-        return r.contains((float) mouseX, (float) mouseY);
-    }
-
-    /** A key; {@code place} keeps its feel when the label changes ("Next" into "Play"). */
-    private void button(Painter out, Theme theme, String label, String place, Rect r, boolean primary, Runnable action) {
-        Feel feel = feels.computeIfAbsent(place, k -> new Feel(host.clock()));
-        boolean hover = over(r);
-        feel.update(hover);
-        int rest = theme.color(primary ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_RAISED);
-        int lit = theme.color(primary ? ThemeTokens.ACCENT_HOVER : ThemeTokens.SURFACE_HOVER);
-        int glow = theme.color(ThemeTokens.GLOW);
-        if (primary && feel.light() > 0 && glow >>> 24 != 0) {
-            out.shadow(r.x(), r.y(), r.width(), r.height(), 0, 4, 0, Colors.scaleAlpha(glow, feel.light()));
-        }
-        float top = Surfaces.control(out, theme, primary ? Surfaces.Kind.ACCENT : Surfaces.Kind.RAISED, r.x(), r.y(),
-                r.width(), r.height(), Surfaces.BUTTON_DEPTH, feel.offset(Surfaces.pixel(theme)),
-                Colors.mix(rest, lit, feel.light()));
-        out.text(label, Math.round(r.x() + (r.width() - measure.width(label, TextStyle.MEDIUM)) / 2),
-                top + Math.round((r.height() - 10) / 2), TextStyle.MEDIUM,
-                theme.color(primary ? ThemeTokens.TEXT_ON_ACCENT : hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY),
-                TextShadow.NONE);
-        hits.add(new Hit(r, () -> {
-            feel.press();
-            action.run();
-        }, label));
-    }
-
-    private void centred(Painter out, String text, float cx, float y, TextStyle style, int argb) {
-        out.text(text, Math.round(cx - measure.width(text, style) / 2), y, style, argb, TextShadow.NONE);
-    }
-
     // ---- input ----------------------------------------------------------------------------------
 
     private boolean onPart() {
@@ -841,24 +727,11 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     }
 
     @Override
-    public void mouseMoved(double x, double y) {
-        mouseX = x;
-        mouseY = y;
-        keyboard = false;
-    }
-
-    @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (MouseButtons.toolkit(event) != io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent.LEFT) {
             return false;
         }
-        for (Hit hit : List.copyOf(hits)) {
-            if (hit.rect().contains((float) event.x(), (float) event.y())) {
-                hit.action().run();
-                return true;
-            }
-        }
-        return onPart() && panel.click((float) event.x(), (float) event.y());
+        return press(event) || onPart() && panel.click((float) event.x(), (float) event.y());
     }
 
     @Override
@@ -874,7 +747,6 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        feels.values().forEach(Feel::release);
         panel.release();
         comparing = false;
         return super.mouseReleased(event);

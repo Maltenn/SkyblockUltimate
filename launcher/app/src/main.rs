@@ -581,6 +581,20 @@ fn open_folder(state: State<AppState>) -> Result<(), String> {
     tauri_plugin_opener::open_path(dir, None::<&str>).map_err(|e| e.to_string())
 }
 
+/// The player's look in the game: worn or waiting, and the saved ones (Look page).
+#[tauri::command]
+fn styles(state: State<AppState>) -> sbu_launcher_core::style::Styles {
+    sbu_launcher_core::style::load(&own::Paths::new(&state.data_dir).game_dir)
+}
+
+/// Leaves a style for the game's next start. Returns whether the game runs now, so the page can say so.
+#[tauri::command]
+fn wear_style(state: State<AppState>, code: String) -> Result<bool, String> {
+    let id = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |t| t.as_nanos());
+    sbu_launcher_core::style::request(&own::Paths::new(&state.data_dir).game_dir, &format!("{id:x}"), &code)?;
+    Ok(state.game.lock().unwrap().is_some())
+}
+
 #[tauri::command]
 async fn sign_in_microsoft(app: tauri::AppHandle) -> Result<AccountView, String> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -722,6 +736,8 @@ fn main() {
             set_window,
             set_on_play,
             set_jvm_args,
+            styles,
+            wear_style,
             sign_in_microsoft,
             sign_in_offline,
             sign_out

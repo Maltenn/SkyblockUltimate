@@ -86,6 +86,7 @@ final class PlaytestHost {
     private KeyMapping nextKey;
     private KeyMapping backKey;
     private KeyMapping markKey;
+    private Runnable flagOutside = () -> { };
 
     private final Kernel kernel;
     /** Feature switches this run turned on (as temporary overrides, never saved), to undo at the end. */
@@ -174,6 +175,9 @@ final class PlaytestHost {
         boolean next = consume(nextKey);
         boolean back = consume(backKey);
         boolean mark = consume(markKey);
+        if (mark) {
+            flag();
+        }
         if (!playtest.running()) {
             return;
         }
@@ -182,9 +186,6 @@ final class PlaytestHost {
         }
         if (back) {
             back();
-        }
-        if (mark) {
-            mark("");
         }
         if (micLive && !mic.isOn()) {
             micLive = false;
@@ -329,6 +330,24 @@ final class PlaytestHost {
         playtest.back();
         announce();
         refresh();
+    }
+
+    KeyMapping markKey() {
+        return markKey;
+    }
+
+    /** What the flag key does outside a playtest: open the note box ({@link NoteHost}). */
+    void onFlagOutside(Runnable value) {
+        flagOutside = value;
+    }
+
+    /** The flag key: marks the moment in a playtest, starts a note otherwise. */
+    void flag() {
+        if (playtest.running()) {
+            mark("");
+        } else {
+            flagOutside.run();
+        }
     }
 
     void mark(String note) {

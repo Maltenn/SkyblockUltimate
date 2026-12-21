@@ -133,6 +133,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             websiteShots(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.notes")) {
+            notesOnly(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.setup")) {
             setupOnly(context, mod);
             return;
@@ -255,6 +259,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             huntrapGuard(context, world, mod);
             signPrice(context, mod);
             new InputGameTest(context, world, mod, this::check, report::add).run();
+            new NotesGameTest(context, world, mod, this::check).run();
             menus(context, world, mod);
             pauseMenu(context, mod);
             waypointTransfer(context, mod);
@@ -463,6 +468,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new TooltipGameTest(context, world, mod, this::check).run(true);
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuNotes}: only the in-game notes. */
+    private void notesOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            new NotesGameTest(context, world, mod, this::check).run();
         }
         write();
         if (!failures.isEmpty()) {
