@@ -105,6 +105,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         SkyblockUltimateClient mod = mod();
         // The first-launch tour would open over the first world; its own section below opens it.
         context.runOnClient(client -> mod.kernel().settings().set(Looks.WELCOME_SEEN, true));
+        Integer critique = Integer.getInteger("sbu.gametest.critique");
+        if (critique != null) {
+            critique(context, mod, critique);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.small")) {
             smallWindow(context, mod);
             return;
@@ -370,7 +375,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /** A mining event's boss bar as the server names it (SkyHanni MiningEventTracker.kt). */
-    private static final String BOSS_EVENT = "§e§lPASSIVE EVENT §b§l2X POWDER §e§lRUNNING FOR §a§l06:34";
+    static final String BOSS_EVENT = "§e§lPASSIVE EVENT §b§l2X POWDER §e§lRUNNING FOR §a§l06:34";
 
     /**
      * Hypixel's scoreboard as our live recordings show it (testkit recordings/live, 2026-12-14):
@@ -384,13 +389,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private static final List<String> SIDEBAR_SLAYER = List.of("§712/14/26 §8m13DV", "  ", " Winter 18th",
             " §74:30am §b☽", " §7\ue067 §cGraveyard", "   ", "§fPurse: §623,056,953 §e(+5)", "§fBits: §b16,278", "    ",
             "§fSlayer Quest", "§5Revenant Horror V", " §7(§e1,777§7/§c10k§7) Combat XP", "     ", "§ewww.hypixel.net");
-    private static final List<String> SIDEBAR_GARDEN = List.of("§712/14/26 §8m74K", "  ", " Winter 18th",
+    static final List<String> SIDEBAR_GARDEN = List.of("§712/14/26 §8m74K", "  ", " Winter 18th",
             " §71:20pm §e☀", " §7\ue067 §aThe Garden", "   §aPlot §7- §b14", "   ", "§fPurse: §623,056,953",
             "§fCopper: §c4,432", "§fSowdust: §2287,461", "    ", "§fObjective §e§l⬈", "§eClaim the Stone Pickaxe",
             "     ", "§ewww.hypixel.net");
 
     /** Shows {@code lines} on the sidebar, top to bottom, under the server's title. */
-    private static void sidebar(TestSingleplayerContext world, List<String> lines) {
+    static void sidebar(TestSingleplayerContext world, List<String> lines) {
         var server = world.getServer();
         server.runCommand("scoreboard objectives remove sbu");
         server.runCommand("scoreboard objectives add sbu dummy \"§e§lSKYBLOCK\"");
@@ -473,6 +478,20 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty()) {
             throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
         }
+    }
+
+    /** {@code -PsbuCritique=<GUI scale>}: a picture of every screen in every look at one size. */
+    private void critique(ClientGameTestContext context, SkyblockUltimateClient mod, int scale) {
+        var sheets = new CritiqueSheets(context, mod, scale);
+        sheets.title();
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            sheets.world(world);
+            if (scale == 2) {
+                sheets.cards();
+            }
+        }
+        write();
     }
 
     /** {@code -PsbuNotes}: only the in-game notes. */
@@ -830,7 +849,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private static final Id GARDEN = Id.of("garden.hud");
 
     /** Drops every layout entry of the installed widgets, so they sit at their real defaults. */
-    private static void resetLayout(SkyblockUltimateClient mod) {
+    static void resetLayout(SkyblockUltimateClient mod) {
         for (Id id : mod.hud().runtime().widgets()) {
             mod.hud().layout().put(null, id, null);
         }
@@ -1587,7 +1606,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /** A point inside a card on the editor canvas, in window pixels, or null. */
-    private static double[] editorPoint(ClientGameTestContext context, Id widget, float fx, float fy) {
+    static double[] editorPoint(ClientGameTestContext context, Id widget, float fx, float fy) {
         return context.computeOnClient(client -> {
             HudEditorScreen s = editorScreen(client);
             if (s == null) {
@@ -1667,9 +1686,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /** Slots of the fake SkyBlock Menu that hold buttons; every other slot is a filler pane. */
-    private static final Map<Integer, ItemStack> BUTTONS = new java.util.LinkedHashMap<>();
+    static final Map<Integer, ItemStack> BUTTONS = new java.util.LinkedHashMap<>();
 
-    private static SimpleContainer skyblockMenu() {
+    static SimpleContainer skyblockMenu() {
         BUTTONS.clear();
         BUTTONS.put(13, named(Items.PLAYER_HEAD, "Your SkyBlock Profile"));
         BUTTONS.put(19, skillsButton());
@@ -1696,7 +1715,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         return container;
     }
 
-    private static void fillInventory(Player player) {
+    static void fillInventory(Player player) {
         var inv = player.getInventory();
         inv.clearContent();
         inv.setItem(0, skyblockItem(Items.DIAMOND_SWORD, "ASPECT_OF_THE_DRAGONS", "Aspect of the Dragons",
@@ -1719,7 +1738,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         inv.setItem(34, skyblockItem(Items.NETHER_STAR, "DIVAN_FRAGMENT", "Divan Fragment", "DIVINE"));
     }
 
-    private static void open(ClientGameTestContext context, TestSingleplayerContext world, SimpleContainer container,
+    static void open(ClientGameTestContext context, TestSingleplayerContext world, SimpleContainer container,
             int rows, String title) {
         world.getServer().runOnServer(server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -1731,7 +1750,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /** The advancement toasts of the fresh world would cover the right half of the menu screenshots. */
-    private static void clearToasts(ClientGameTestContext context) {
+    static void clearToasts(ClientGameTestContext context) {
         context.runOnClient(client -> client.gui.toastManager().clear());
         context.waitTicks(2);
     }
@@ -3468,7 +3487,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     };
 
     @SuppressWarnings("unchecked")
-    private static List<net.minecraft.client.multiplayer.PlayerInfo> addTabEntries(net.minecraft.client.Minecraft client) {
+    static List<net.minecraft.client.multiplayer.PlayerInfo> addTabEntries(net.minecraft.client.Minecraft client) {
         List<net.minecraft.client.multiplayer.PlayerInfo> added = new ArrayList<>();
         try {
             var connection = client.getConnection();
@@ -3497,7 +3516,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     @SuppressWarnings("unchecked")
-    private static void removeTabEntries(net.minecraft.client.Minecraft client, List<net.minecraft.client.multiplayer.PlayerInfo> fakes) {
+    static void removeTabEntries(net.minecraft.client.Minecraft client, List<net.minecraft.client.multiplayer.PlayerInfo> fakes) {
         try {
             var connection = client.getConnection();
             var mapField = connection.getClass().getDeclaredField("playerInfoMap");

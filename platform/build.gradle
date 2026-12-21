@@ -149,6 +149,11 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     } else {
         programArgs '--width', '1920', '--height', '1080'
     }
+    // `-PsbuCritique=<GUI scale>`: a picture of every screen in every look; add `-PsbuSmallWindow` for
+    // the small window (GUI scale 2).
+    if (project.hasProperty('sbuCritique')) {
+        vmArg "-Dsbu.gametest.critique=${project.property('sbuCritique')}"
+    }
     // `-PsbuBars`: only the health and mana bars, at GUI scales 2, 3 and 4 (round 7).
     if (project.hasProperty('sbuBars')) {
         vmArg '-Dsbu.gametest.bars=true'
