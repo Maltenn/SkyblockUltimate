@@ -349,10 +349,18 @@ public final class ItemHooks {
             String text = decoration.text().get();
             int color = 0xFF000000 | decoration.textRgb();
             // Bottom right like the stack count; stacks keep their count there, so ours goes top left.
-            if (count > 1) {
-                graphics.text(font, text, x, y, color, true);
+            // Never wider than the slot (#505): wide labels shrink, and past half size they are cut.
+            SlotTextFit fit = SlotTextFit.of(text, font::width);
+            float left = count > 1 ? x : x + 17 - fit.width(font::width);
+            float top = count > 1 ? y : y + 18 - font.lineHeight * fit.scale();
+            if (fit.scale() == 1f) {
+                graphics.text(font, fit.text(), Math.round(left), Math.round(top), color, true);
             } else {
-                graphics.text(font, text, x + 17 - font.width(text), y + 9, color, true);
+                graphics.pose().pushMatrix();
+                graphics.pose().translate(left, top);
+                graphics.pose().scale(fit.scale(), fit.scale());
+                graphics.text(font, fit.text(), 0, 0, color, true);
+                graphics.pose().popMatrix();
             }
         }
     }
