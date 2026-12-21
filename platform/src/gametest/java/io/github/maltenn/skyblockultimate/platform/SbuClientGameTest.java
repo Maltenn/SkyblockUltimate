@@ -2991,7 +2991,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 "§e[NPC] §bFarmer Jon§f: I'll meet you by the gate. Bring the wheat!")) {
             world.getServer().runCommand("tellraw @a \"" + line + "\"");
         }
-        context.waitTicks(3);
+        waitForBox(context, host); // it first waits to see whether a menu follows
         check("NPC lines open the dialogue box", context.computeOnClient(client -> host.model().open()
                 && "Farmer Jon".equals(host.model().speaker()) && host.model().count() == 4));
         report.add("dialogue: " + context.computeOnClient(client -> host.status()));
@@ -3049,13 +3049,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 !context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.coversHotbar()));
         context.takeScreenshot("sbu-dialogue-closed");
         world.getServer().runCommand("tellraw @a \"§e[NPC] §bFarmer Jon§f: Oh, and one more thing!\"");
-        context.waitTicks(3);
+        context.waitTicks(12); // longer than the box waits for a menu
         check("the rest of that NPC's lines stay in chat only", !context.computeOnClient(client -> host.model().open()));
 
         // Space: a jump unless the player turned "Space also advances" on (and it is safe).
         world.getServer().runCommand("tellraw @a \"§e[NPC] §aJacob§f: The next contest starts soon.\"");
         world.getServer().runCommand("tellraw @a \"§e[NPC] §aJacob§f: Wheat, Carrot and Pumpkin this time.\"");
-        context.waitTicks(3);
+        waitForBox(context, host);
         context.getInput().pressKey(InputConstants.KEY_RETURN); // finish typing line 1
         context.waitTicks(2);
         context.getInput().pressKey(InputConstants.KEY_SPACE);
@@ -3082,7 +3082,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(2);
         world.getServer().runCommand("tellraw @a \"§e[NPC] §bBanker§f: Hello there!\"");
-        context.waitTicks(3);
+        context.waitTicks(12);
         check("NPC dialogue off: no box", !context.computeOnClient(client -> host.model().open()));
         context.computeOnClient(client -> {
             settings.reset(enabled);
@@ -3090,7 +3090,42 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(2);
+        npcWithMenu(context, world, host);
         npcPortrait(context, world, host);
+    }
+
+    /** Waits until the box is on screen: a first line is held back a moment in case a menu follows. */
+    private static void waitForBox(ClientGameTestContext context,
+            io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost host) {
+        for (int i = 0; i < 40 && !context.computeOnClient(client -> host.model().open()); i++) {
+            context.waitTicks(1);
+        }
+    }
+
+    /**
+     * Marc (2026-12-21): no dialogue box when the NPC is about to bring up a menu, like Maddox. The
+     * line and a real container menu arrive together; the box shows neither before nor after it.
+     */
+    private void npcWithMenu(ClientGameTestContext context, TestSingleplayerContext world,
+            io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost host) {
+        context.computeOnClient(client -> {
+            host.model().reset();
+            return null;
+        });
+        for (int visit = 1; visit <= 2; visit++) {
+            world.getServer().runCommand("tellraw @a \"§e[NPC] §bMaddox§f: Hello?\"");
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().openMenu(
+                    new SimpleMenuProvider((id, inventory, player) -> ChestMenu.threeRows(id, inventory),
+                            Component.literal("Slayer"))));
+            context.waitFor(client -> client.gui.screen() instanceof AbstractContainerScreen<?>, 100);
+            boolean before = context.computeOnClient(client -> host.model().open());
+            context.waitTicks(3);
+            context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            context.waitFor(client -> client.gui.screen() == null, 100);
+            context.waitTicks(12);
+            check("an NPC who opens a menu gets no dialogue box, visit " + visit,
+                    !before && !context.computeOnClient(client -> host.model().open()));
+        }
     }
 
     /**
@@ -3195,8 +3230,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.getInput().pressKey(InputConstants.KEY_RETURN);
             context.waitTicks(1);
         }
-        context.waitTicks(60); // line 3 typed out; the bust breathes on
+        // Checked at once: on a slow machine line 3 has moved on by itself after the wait below.
         check("Enter moves on to line 3", context.computeOnClient(client -> host.model().number() == 3));
+        context.waitTicks(60); // line 3 typed out; the bust breathes on
         context.takeScreenshot("sbu-dialogue-portrait-line3-scale3");
         setGuiScale(context, 2);
         context.takeScreenshot("sbu-dialogue-portrait-line3-scale2");
@@ -3222,7 +3258,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(3);
         world.getServer().runCommand("tellraw @a \"§e[NPC] §aGardener Ivy§f: Classic keeps me in the chat.\"");
-        context.waitTicks(5);
+        context.waitTicks(12);
         check("Classic keeps NPC lines in chat", !context.computeOnClient(client -> host.model().open()));
         context.takeScreenshot("sbu-dialogue-portrait-classic");
         context.computeOnClient(client -> {
