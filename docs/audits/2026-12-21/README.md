@@ -107,3 +107,7 @@ Also open from the reports: the client game test stopped early (Marc was recordi
 search test is written but not run, and Fabric's test input cannot press Ctrl, so Ctrl+F stays
 untested. Text display entities are not captured, and the sound hook also sees locally played
 sounds (input and live, risks 4 and 7).
+
+## Client game test after the merge
+
+2026-12-21, on main after #723 (Marc's PC): `./gradlew :platform:runClientGameTest` passed all 512 checks, including the new `InputGameTest` input paths and the rewritten menu search checks. What it cannot cover is listed in [input-and-live.md](input-and-live.md).
