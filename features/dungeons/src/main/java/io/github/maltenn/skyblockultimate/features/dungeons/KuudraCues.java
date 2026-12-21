@@ -14,7 +14,7 @@ final class KuudraCues {
     static final TextPattern START = TextPattern.of("chat.dungeon.kuudra_start",
             "^\\[NPC] Elle: ARGH! All of the supplies fell into the lava!.*$",
             "[NPC] Elle: ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!");
-    /** Source: Skyblocker Kuudra.java; OBSERVED */
+    /** Source: Skyblocker Kuudra.java, Odin SplitsManager.kt; OBSERVED */
     static final TextPattern READY = TextPattern.of("chat.dungeon.kuudra_ready",
             "^\\[NPC] Elle: Phew! The Ballista is finally ready!.*$",
             "[NPC] Elle: Phew! The Ballista is finally ready! It should be strong enough to tank Kuudra's blows now!");
@@ -26,7 +26,7 @@ final class KuudraCues {
     /** Source: SkyHanni KuudraApi.kt chat.complete; OBSERVED */
     static final TextPattern DOWN = TextPattern.of("chat.dungeon.kuudra_down",
             "^\\s*KUUDRA DOWN!\\s*$", "KUUDRA DOWN!", "    KUUDRA DOWN!  ");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Odin SplitsManager.kt, KuudraUtils.kt; OBSERVED */
     static final TextPattern SUPPLIES = TextPattern.of("chat.dungeon.kuudra_supplies_done",
             "^\\[NPC] Elle: OMG! Great work collecting my supplies!.*$",
             "[NPC] Elle: OMG! Great work collecting my supplies!");

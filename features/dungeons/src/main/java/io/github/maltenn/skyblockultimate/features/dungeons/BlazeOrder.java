@@ -53,7 +53,7 @@ public final class BlazeOrder implements Feature {
     public static final ValueKey<String> WARNING = ValueKey.of("dungeon.blaze_warning", String.class);
     static final ValueKey<Boolean> SHOW = ValueKey.of("dungeon.blaze_hud", Boolean.class);
 
-    /** Source: no reference; UNVERIFIED */
+    /** Tab Puzzles widget name "Higher Or Lower". Source: Odin DungeonEnums.kt (Puzzle), DungeonListener.kt; OBSERVED */
     static final TextPattern PUZZLE = TextPattern.of("tab.dungeon.blaze_puzzle",
             "(?i)^(?:.*higher or lower.*|blaze)$", "Higher Or Lower", "Higher or Lower", "Blaze");
     private static final Set<String> BOWS = Set.of("RUNAANS_BOW", "HURRICANE_BOW");

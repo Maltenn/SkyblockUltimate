@@ -36,4 +36,16 @@ class StartsWithTest {
         assertEquals(List.of(34), StartsWith.read(menu(45, item(34, "Stone"), item(35, "Stone"),
                 item(37, "Stone"))).orElseThrow().targets());
     }
+
+    @Test
+    void nativeGlintIsNotAClick() {
+        // Odin StartsWithHandler.kt: items that always glint stay targets until clicked.
+        var star = new MenuItem(10, "minecraft:nether_star", Optional.empty(), 1, "Star", List.of(), true);
+        var apple = new MenuItem(11, "minecraft:enchanted_golden_apple", Optional.empty(), 1, "Golden Apple", List.of(), true);
+        var clicked = new MenuItem(12, "minecraft:stone", Optional.empty(), 1, "Stone", List.of(), true);
+        var board = StartsWith.read(menu(54, star, apple, clicked)).orElseThrow();
+        assertEquals(List.of(10), board.targets());
+        assertEquals(List.of(12), board.done());
+        assertEquals(List.of(11), board.others());
+    }
 }

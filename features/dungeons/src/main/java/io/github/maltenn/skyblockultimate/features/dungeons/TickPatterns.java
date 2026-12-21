@@ -5,7 +5,10 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 final class TickPatterns {
     private TickPatterns() {}
 
-    /** Source: Skyblocker GoldorWaypointsManager.java; OBSERVED */
+    /**
+     * Source: Skyblocker GoldorWaypointsManager.java, Odin TickTimers.kt; OBSERVED. The "At least my son" fallback
+     * (Storm's second death line) has no reference.
+     */
     static final TextPattern STORM_DEFEATED = TextPattern.anchored("chat.dungeon.f7.storm_defeated",
             "[BOSS] Storm:", "^\\[BOSS] Storm:\\s+(?:I should have known (?:that )?I stood no chance"
                     + "|At least my son died by your hands)\\b.*$",

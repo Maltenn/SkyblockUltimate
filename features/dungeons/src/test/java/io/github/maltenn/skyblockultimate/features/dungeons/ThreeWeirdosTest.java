@@ -104,6 +104,42 @@ class ThreeWeirdosTest {
     }
 
     @Test
+    void referenceTablesAreDisjoint() {
+        for (String line : CluePatterns.ANSWER.examples()) {
+            assertFalse(CluePatterns.WRONG.compiled().matcher(line).matches(), line);
+            assertTrue(CluePatterns.CLUE.compiled().matcher(line).matches(), line);
+        }
+        for (String line : CluePatterns.WRONG.examples()) {
+            assertFalse(CluePatterns.ANSWER.compiled().matcher(line).matches(), line);
+            assertTrue(CluePatterns.CLUE.compiled().matcher(line).matches(), line);
+        }
+    }
+
+    @Test
+    void hypixelAnswerLineNamesTheHolder() {
+        open();
+        bodies();
+        // Lines as Skyblocker ThreeWeirdos.java and Odin WeirdosSolver.kt read them.
+        game.accept(chat("[NPC] Hope: One of us is telling the truth!"));
+        game.accept(chat("[NPC] Mira: The reward isn't in any of our chests."));
+        assertEquals("Mira", values.get(CHEST).orElseThrow());
+        assertEquals("solved", values.get(STATE).orElseThrow());
+        assertEquals("chat [SBU] Three Weirdos: open Mira's chest", game.alerts().getLast());
+    }
+
+    @Test
+    void twoHypixelWrongLinesLeaveTheThird() {
+        open();
+        bodies();
+        game.accept(chat("[NPC] Hope: They are both lying, the reward is in my chest!"));
+        assertTrue(values.get(CHEST).isEmpty());
+        assertEquals("Baxter or Mira", values.get(CANDIDATES).orElseThrow());
+        game.accept(chat("[NPC] Baxter: Hope is telling the truth and the reward is in his chest."));
+        assertEquals("Mira", values.get(CHEST).orElseThrow());
+        assertEquals("solved", values.get(STATE).orElseThrow());
+    }
+
+    @Test
     void namedRowExpandsPartialEvidenceAndFourthSpeakerEvictsOldest() {
         open();
         game.accept(chat("[NPC] Baxter: Both of them are truthful and Mira has it."));
