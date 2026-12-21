@@ -14,12 +14,12 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 final class PlotBook {
-    /** Source: SBU 2026-12-14 live recordings; VERIFIED */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed), no reference mod; VERIFIED */
     static final TextPattern PRESET = TextPattern.of("menu.garden.plot_preset",
             "Preset: (?<preset>.+)", "Preset: FullInfinite1", "Preset: EMPTY");
-    /** Source: SBU 2026-12-14 live recordings; VERIFIED */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed), SkyHanni GardenPlotApi.kt (locked when lore has Cost:); VERIFIED */
     static final TextPattern COST = TextPattern.of("menu.garden.plot_cost", "Cost:", "Cost:");
-    /** Source: SBU 2026-12-14 live recordings; VERIFIED */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed), SkyHanni GardenPlotApi.kt (greenhouse); VERIFIED */
     static final TextPattern GREENHOUSE = TextPattern.of("menu.garden.plot_greenhouse",
             "Greenhouse Plot", "Greenhouse Plot");
 

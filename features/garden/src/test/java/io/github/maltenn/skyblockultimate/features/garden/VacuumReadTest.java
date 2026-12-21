@@ -24,6 +24,9 @@ class VacuumReadTest {
             assertEquals(2161, VacuumRead.pests(item(id, "", null, "Other", "Vacuum Bag: 2,161 \uE07F Pests")).orElseThrow());
         }
         assertEquals(1, VacuumRead.pests(item("OTHER", "VACUUM", null, "Vacuum Bag: 1 Pest")).orElseThrow());
+        // 2026-12-14 capture: the icon kept (held item) or removed by cleaning (two spaces left).
+        assertEquals(205, VacuumRead.pests(item("INFINI_VACUUM", "", null, "Vacuum Bag: 205 \uE07F Pests ")).orElseThrow());
+        assertEquals(205, VacuumRead.pests(item("INFINI_VACUUM", "", null, "Vacuum Bag: 205  Pests")).orElseThrow());
     }
 
     @Test
