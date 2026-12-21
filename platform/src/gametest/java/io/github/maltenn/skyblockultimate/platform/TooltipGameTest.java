@@ -72,6 +72,8 @@ final class TooltipGameTest {
     private final TestSingleplayerContext world;
     private final SkyblockUltimateClient mod;
     private final BiConsumer<String, Boolean> check;
+    /** Where the pointer is, in window pixels. */
+    private double[] pointer = new double[2];
 
     TooltipGameTest(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
             BiConsumer<String, Boolean> check) {
@@ -211,9 +213,7 @@ final class TooltipGameTest {
     private boolean covered() {
         return context.computeOnClient(client -> {
             double scale = client.getWindow().getGuiScale();
-            int x = (int) (client.mouseHandler.xpos() / scale);
-            int y = (int) (client.mouseHandler.ypos() / scale);
-            return TooltipStyle.covers(x + 20, y, 1, 1);
+            return TooltipStyle.covers((int) (pointer[0] / scale) + 20, (int) (pointer[1] / scale), 1, 1);
         });
     }
 
@@ -288,6 +288,7 @@ final class TooltipGameTest {
         check.accept("the " + NAMES[item] + " is in a slot", at != null);
         if (at != null) {
             context.getInput().setCursorPos(at[0], at[1]);
+            pointer = at;
         }
         context.waitTicks(8);
     }
