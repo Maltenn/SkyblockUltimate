@@ -1,0 +1,36 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static io.github.maltenn.skyblockultimate.features.garden.VisitorStockBook.*;
+
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+class VisitorStockCardTest {
+    private final Row flour = new Row("Fine Flour", 28, 12, "", "Duke", 3200);
+    private final Row wheat = new Row("Wheat", 3, 2, "Sacks not read", "", -1);
+    private final Visitor visitor = new Visitor("Sam", List.of(flour, wheat), false, false);
+
+    @Test void panelLimitsRowsAndShowsOneHint() {
+        assertEquals(Element.EMPTY, VisitorStockCard.panel(null, 1));
+        assertEquals(Ui.card(Ui.header("Stock", Ui.chip("Missing 17", Tone.DANGER)), List.of(
+                Ui.row("Fine Flour", "12/28", Tone.DANGER), Ui.hint("Shared with Duke"))),
+                VisitorStockCard.panel(visitor, 1));
+        var ready = new Visitor("Duke", List.of(new Row("Wheat", 3, 4, "", "", 0)), false, false);
+        assertEquals(Ui.card(Ui.header("Stock", Ui.chip("Ready", Tone.SUCCESS)),
+                List.of(Ui.row("Wheat", "4/3", Tone.SUCCESS))), VisitorStockCard.panel(ready, 1));
+        assertEquals(Ui.card(Ui.header("Stock", Ui.chip("Missing 1", Tone.DANGER)),
+                List.of(Ui.row("Wheat", "2/3", Tone.WARNING), Ui.hint("Sacks not read"))),
+                VisitorStockCard.panel(new Visitor("Sam", List.of(wheat), false, false), 1));
+    }
+
+    @Test void partialTotalAndTruncation() {
+        var result = new Result(Map.of("Sam", visitor), visitor.rows(), List.of(), 1, List.of(), false);
+        String hud = VisitorStockCard.hud(result, 1, true).toString();
+        for (String label : List.of("0 of 2 ready", "×16", "+1 more", "Total", "~3", "1 unread", "Sacks not read"))
+            assertTrue(hud.contains(label), label);
+        assertFalse(hud.contains("Wheat"));
+        assertNotEquals(Element.EMPTY, VisitorStockCard.preview());
+    }
+}

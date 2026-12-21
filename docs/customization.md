@@ -18,6 +18,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Reforge advice](prices.md#reforge-advice-631-itemsreforge) | Ranked tooltip, menu prices, targets, roll count and overwrite warning | `items.reforge.enabled` with tooltip, panel, highlight, focus, target, rows, stones_at_blacksmith, warn_stone_overwrite |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
 | [Visitor markers](garden.md#visitor-markers-635-gardenvisitor_world) | Visitor status and rare reward warnings | `garden.visitor_world` with `enabled`, `labels`, `outline`, `hide_click`, `rewards`, `use_value`, `alert`, `refuse_tint`, `panel`, `first_offer` |
+| [Shopping list](garden.md#visitor-stock-gardenvisitor_stock) | Missing visitor items and Bazaar cost | `garden.visitor_stock` with `enabled`, `panel`, `hud`, `where`, `rows`, `cost`, `count_inventory`, `stale_hours`, `skip`, `covered_alert`, `sound` |
 | [Visitor log](garden.md#visitor-log-gardenvisitor_log) | Confirmed profit, visitor history and logbook totals | `garden.visitor_log` with `enabled`, `panel`, `hover`, `mark_never`, `scope` |
 | [Composter upgrades](garden.md#composter-upgrades-gardencomposter_upgrade) | Next tier by payback, optional HUD and purchase trigger | `garden.composter_upgrade` with `enabled`, `refill_hours`, `count_brass`, `panel`, `hover`, `tooltip`, `slot_text`, `tint` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
@@ -143,6 +144,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other` and `.alert_end` |
 | [Diana creature counts](combat-fishing.md#diana-creature-counts-429) | Creatures by species, shares, session rate and eligible rare streaks | `world.diana_mobs` with `.hud`, `.hud_always`, `.scope`, `.rows`, `.percent`, `.since_time`, `.warn_factor` and `.gate_by_griffin` |
 | [Rare mob timer](combat-fishing.md#diana-fight-timers-653) | Fight time against best, average and kill count | `world.diana_times` with `.hud`, `.line`, `.record_alert`, `.others`, `.scope` |
+| [Diana Magic Find](combat-fishing.md#diana-magic-find) | Last, best, average, trend and drop counts by reward | `world.diana_magic_find` with `.hud`, `.scope`, `.rows`, `.show_missing`, `.record_line` and `.sound` |
 | [Diana lobby](combat-fishing.md#diana-lobby) | Players, party members present and recent strangers | `world.diana_lobby` with `.hud` (off), `.strangers`, `.window_seconds`, `.cooldown_seconds`, `.title`, `.sound`, `.names`, `.always` |
 | [Diana mob info](combat-fishing.md#diana-mob-info-440) | Nearest rare or common fight, health or hit progress, phase and warnings | `world.diana_info` with `.hud`, `.labels`, `.range`, `.phases`, `.shuriken`, `.low_percent`, `.low_health` and `.freeze` |
 | [Diana sharing](combat-fishing.md#diana-sharing-542) | Your rare mob to share, received shares with sender, distance and time left | `world.diana_share` with `.hud`, `.share`, `.token`, `.receive`, `.title`, `.seconds` |
@@ -211,6 +213,14 @@ Times count active play only: a gap of more than three minutes between gains pau
 a break does not lower your rate.
 
 ### Your own widgets
+
+For the Shopping list, `garden.visitor_stock_missing` counts kinds, `garden.visitor_stock_items` counts units
+and `garden.visitor_stock_cost` appears only for complete totals. `garden.visitors_covered`
+and `garden.visitor_stock_unread` count visitors. `garden.visitor_stock_text` lists
+purchases and `garden.visitor_stock_next` names the first item.
+
+Triggers include `garden.visitor_covered` (`name`), `garden.visitors_all_covered` (no fields)
+and `garden.visitor_stock_changed` (`missing`, `items`, `cost` or -1).
 
 Visitor markers expose counts `garden.visitors_new`, `garden.visitors_ready` and
 `garden.visitor_unmarked`, plus `garden.visitor_rare` as a list of visitors and rewards.
@@ -525,6 +535,14 @@ for B and C. Rules can use `timers.started`, `timers.paused`, `timers.finished`,
 `dungeon.nearest_door` and `dungeon.nearest_door_distance`. Rules can use
 `dungeon.door_opened` (`door`, `player`) and `dungeon.door_near` (`door`, `has_key`).
 
+[Chest profit](dungeons.md#chest-profit-dungeonschest_profit) publishes `dungeon.chest_best`
+and `dungeon.chest_best_profit` for a positive winner, `dungeon.chest_second` for a recommended
+second tier, `dungeon.chest_open_profit` while the open cost is known, and the flags
+`dungeon.chest_incomplete` and `dungeon.chest_rerolled`. A minimum can include partial loot.
+`dungeon.chest_profit_ready` fires once when the run icons are read (`best`, `profit`, `chests`,
+`floor`). Without a winner the name is empty and profit is zero. `dungeon.chest_valuable`
+fires once per qualifying drop per run (`name`, `value`) when the alert threshold is positive.
+
 [Spirit Leap](dungeons.md#spirit-leap-dungeonsleap-380) supplies `dungeon.leap_targets`
 (ready count while open) and `dungeon.last_leap` (last target this run). Rules can use
 `dungeon.leap_menu_opened` (`ready`, `dead`, `offline`) and `dungeon.leaped` (`player`,
@@ -581,6 +599,11 @@ distance when known) and `floor_drop_found` (shard).
 placed scan support and `plant_counts_available` reports count support, false with unknown
 Sea Lumies counts. `plant_seen` fires once per position per island visit (kind, x, y, z,
 count when known). `plant_picked` carries kind and amount when the count drop is known.
+
+[Dying mobs](performance.md#dying-mobs-performancedead) publishes `performance.dead_active`
+(area rule applies) and `performance.dead_available` (render hooks available) as Booleans.
+`performance.dead_hidden` counts deaths skipped since startup and `performance.dead_kept`
+counts nearby protected IDs. Both counts are Long values.
 
 ### Rules
 
@@ -843,6 +866,8 @@ Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `
 Diana creature counts supplies `diana.creature_dug` for each dig and `diana.rare_streak` for each rare, with the same `kind` as `diana.rare_dug`.
 Diana sharing supplies `diana.share_ready` (`kind`, `own`, `approximate`), `diana.share_filled` (`kind`, `channel`), `diana.share_sent` (`kind`, `channel`), `diana.share_received` (`kind`, `sender`, `channel`, `distance`) and `diana.share_cleared` (`kind`, `sender`, `reason`).
 Diana fight timers supply `diana.time_started` (kind and owner) and `diana.time_ended` (also fight and alive tenths, quality flags, cocoon, outcome, record, best, average and kills).
+Diana Magic Find publishes `diana.magic_find_last`, `diana.magic_find_last_reward` (key), `diana.magic_find_best` and `diana.magic_find_average` (one decimal) across all own readings in the chosen scope. All four are absent until a reading exists.
+`diana.magic_find_drop` fires once per matching line with `reward` (key), `name`, `magic_find` (line reading), `best`, `average`, `drops` (own quantity for this reward in scope), `lootshare` and `record` (improved an existing profile best). Missing readings, bests and averages use -1.
 Diana lobby publishes `diana.lobby_players` (present), `diana.lobby_strangers` (present outside your party, excluding you) and `diana.lobby_new` (strangers arriving within the window) while active. Its `diana.lobby_filling` trigger supplies `new`, `seconds` (actual arrival span), `players` and `strangers`, without names.
 Diana mob info supplies `diana.phase_started` (`kind`, `name`, `phase`, `hits`, `number`), `diana.phase_ended` (`kind`, `phase`, `seconds`), `diana.low_health` (`kind`, `health`, `max`, `percent`), `diana.no_shuriken` (`kind`, `distance`) and `diana.freeze_ending` (`kind`, `seconds_left`).
 

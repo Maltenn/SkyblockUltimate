@@ -844,6 +844,44 @@ Shopping lists, sack counts and crafting hints belong to other rows. No refusal 
 or block, ItemGuard listener, chat changes, forecasts, reset command (features cannot
 register commands) or SkyHanni statistics import.
 
+## Visitor stock (garden.visitor_stock)
+
+Open your sacks and then each offer. **Stock** shows available/requested after earlier
+visitors reserve their share in tab order. If two visitors want four and three of an
+item and you have five, the second has one left and **Shopping** lists two. It prices
+only missing units using the instant buy or order setting from Visitor value. The list
+follows you to the Hub. It sends nothing and has no click or sign actions.
+
+A missing sack entry means unknown. The estimate then uses inventory alone. A tilde
+marks uncertain counts. Old or estimated sacks cannot trigger a covered alert unless
+inventory alone suffices. Reopen a partly delivered offer to replace the old request.
+Unread visitors and missing prices make the total incomplete (`~`). A visitor disappears
+when their name leaves the queue. Losing the widget on island change preserves the
+last queue. A profile change clears the list.
+
+### Settings
+
+Under `garden.visitor_stock.`, `panel`, `hud`, `cost`, `count_inventory` and
+`covered_alert` start on. `sound` starts off. Set `where` to `garden`, `garden_hub`
+(default) or `everywhere`. `rows` defaults to 6 (1–12), `stale_hours` to 24 (1–720).
+Use `skip` for comma-separated visitor names to exclude from stock and cost.
+
+### Values and triggers
+
+`garden.visitor_stock_missing` counts kinds, `garden.visitor_stock_items` counts units
+and `garden.visitor_stock_cost` appears only for complete totals. `garden.visitors_covered`
+and `garden.visitor_stock_unread` count visitors. `garden.visitor_stock_text` lists
+purchases and `garden.visitor_stock_next` names the first item.
+
+Triggers include `garden.visitor_covered` (`name`), `garden.visitors_all_covered` (no fields)
+and `garden.visitor_stock_changed` (`missing`, `items`, `cost` or -1).
+
+### Not verified yet
+
+Record a single unit without an amount, remaining lore after partial delivery, any
+refusal chat and the delay before accepted visitors leave tab. Compare offer and sack
+ids against Bazaar names for Enchanted Hay Bale, Mutant Nether Wart and compacted crops.
+
 ## Vacuum bag (garden.vacuum)
 
 The Vacuum card pairs your vacuum's lore with the Pests widget's Bonus line.

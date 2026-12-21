@@ -1,0 +1,207 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.ChestProfit.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.lang.reflect.Proxy;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ChestProfitTest {
+    private ReplayHarness game;
+    private SkyblockState state;
+    private Settings settings;
+    private Values values;
+    private Instant now = Instant.EPOCH;
+    private final List<Map<String, Object>> opened = new ArrayList<>();
+    private final List<Map<String, Object>> valuable = new ArrayList<>();
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        state = game.kernel().services().get(SkyblockState.class);
+        settings = game.kernel().services().get(Settings.class);
+        values = game.kernel().services().get(Values.class);
+        game.services().triggers().listen(Id.of("dungeon.chest_profit_ready"), opened::add);
+        game.services().triggers().listen(Id.of("dungeon.chest_valuable"), valuable::add);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "dungeon", null));
+        game.prices().name("A", "Apple").bazaar("DUNGEON_CHEST_KEY", 40, 30)
+                .bazaar("KISMET_FEATHER", 50, 20).bazaar("ESSENCE_WITHER", 10, 5);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertEquals(List.of(), game.errors());
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    private SlotItem item(int slot, String name, String... lines) {
+        return new SlotItem(slot, "minecraft:player_head", null, 1, GameText.of(name),
+                java.util.Arrays.stream(lines).map(GameText::of).toList());
+    }
+
+    private Menu page(String title, SlotItem... items) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(1, List.of(items)));
+        return state.menu().orElseThrow();
+    }
+
+    private Menu run(String status) {
+        return page("Master Catacombs - Floor V",
+                item(11, "Gold", "Contents", "Apple", "Wither Essence x8", "", "Cost", "FREE", "", status),
+                item(12, "Wood", "Contents", "Apple", "", "Cost", "10 Coins"));
+    }
+
+    private Optional<SlotDecoration> decoration(Menu menu, int slot) {
+        return game.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu);
+    }
+
+    private String panel() {
+        var panels = game.services().menuPanels();
+        panels.update(new MenuContents(state.menu(), List.of()), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()));
+        StringBuilder text = new StringBuilder();
+        Painter reader = (Painter) Proxy.newProxyInstance(Painter.class.getClassLoader(), new Class<?>[]{Painter.class},
+                (proxy, method, args) -> {
+                    if (method.getName().equals("text")) text.append(args[0]);
+                    return null;
+                });
+        panels.drawList().replay(reader);
+        return text.toString();
+    }
+
+
+    private float hover(Menu menu) {
+        return game.services().menuPanels().hover(menu, menu.item(11).orElseThrow(), false,
+                Themes.MODERN, new ElementLayout(new FixedWidthMeasurer())).height();
+    }
+
+    @Test
+    void latePricesAndSettings() {
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "dungeon_hub", null));
+        settings.set(ALERT_VALUE, 100L);
+        Menu menu = run("");
+        assertTrue(panel().contains("M5"));
+        assertTrue(values.get(INCOMPLETE).orElseThrow());
+        assertTrue(decoration(menu, 11).orElseThrow().highlight().isEmpty());
+        game.prices().lowestBin("A", 200).averageBin("A", 150, 100);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertEquals(140L, values.get(BEST_PROFIT).orElseThrow());
+        assertEquals("Wood", values.get(SECOND).orElseThrow());
+        assertTrue(panel().contains("Best"));
+        assertTrue(decoration(menu, 11).orElseThrow().highlight().isPresent());
+        assertTrue(decoration(menu, 12).orElseThrow().highlight().isPresent());
+        assertTrue(hover(menu) > 0);
+        settings.set(HOVER, false);
+        assertEquals(0, hover(menu));
+        settings.set(SLOT_MARKS, false);
+        assertTrue(decoration(menu, 11).orElseThrow().highlight().isEmpty());
+        settings.set(KEY_MARGIN, 61L);
+        assertTrue(values.get(SECOND).isEmpty());
+        settings.set(KEY_MARGIN, 0L);
+        settings.set(KEY_ADVICE, false);
+        assertTrue(values.get(SECOND).isEmpty());
+        settings.set(PRICE, "buy");
+        assertEquals(180L, values.get(BEST_PROFIT).orElseThrow());
+        settings.set(ESSENCE, false);
+        assertEquals(100L, values.get(BEST_PROFIT).orElseThrow());
+        settings.set(STEADY_PRICES, false);
+        assertEquals(200L, values.get(BEST_PROFIT).orElseThrow());
+        settings.set(BREAKDOWN, false);
+        assertFalse(panel().contains("Apple"));
+        settings.set(PANEL, false);
+        assertTrue(panel().isEmpty());
+        assertEquals(1, opened.size());
+        assertEquals(2, valuable.size());
+        settings.set(Setting.toggle("dungeons.chest_profit.enabled", true), false);
+        game.kernel().features().refresh();
+        assertTrue(values.get(BEST).isEmpty());
+        assertTrue(values.get(INCOMPLETE).isEmpty());
+        assertTrue(decoration(menu, 11).isEmpty());
+    }
+
+    @Test
+    void openAndReturn() {
+        game.prices().lowestBin("A", 100);
+        run("");
+        settings.set(REROLL_BELOW, 100L);
+        page("Gold Chest", item(1, "Wither Essence x8"), item(2, "Open Reward Chest", "FREE"),
+                item(3, "Reroll Chest"));
+        assertTrue(panel().contains("Reroll?"));
+        assertEquals(40L, values.get(OPEN_PROFIT).orElseThrow());
+        assertEquals("Wood", values.get(BEST).orElseThrow());
+        game.accept(new Facts.MenuContents(1, List.of(item(1, "Wither Essence x8"),
+                item(2, "Open Reward Chest", "FREE"), item(3, "Reroll Chest", "You already rerolled a chest!"))));
+        assertTrue(panel().contains("Kismet"));
+        assertTrue(values.get(REROLLED).orElseThrow());
+        assertEquals(20L, values.get(OPEN_PROFIT).orElseThrow());
+        settings.set(KISMET_COST, false);
+        assertFalse(panel().contains("Kismet"));
+        assertEquals(40L, values.get(OPEN_PROFIT).orElseThrow());
+        run("Already opened!");
+        assertTrue(panel().contains("Opened"));
+        assertEquals(60L, values.get(BEST_PROFIT).orElseThrow());
+        assertEquals("Wood", values.get(SECOND).orElseThrow());
+        assertTrue(panel().contains("Key"));
+        assertEquals(1, opened.size());
+        assertTrue(values.get(OPEN_PROFIT).isEmpty());
+        page("Catacombs - Floor VII", item(12, "Wood", "Contents", "Apple", "", "FREE"));
+        assertEquals(100L, values.get(BEST_PROFIT).orElseThrow());
+        assertEquals(2, opened.size());
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        assertTrue(values.get(BEST).isEmpty());
+    }
+
+    @Test
+    void ignoresUnrelatedAndWaitsForLore() {
+        page("Kuudra", item(1, "Wood", "Contents", "Apple", "", "FREE"));
+        assertTrue(values.get(INCOMPLETE).isEmpty());
+        page("Catacombs - Floor VII", item(11, "Gold", "Contents", "Apple", "", "FREE"), item(12, "Wood"));
+        assertTrue(opened.isEmpty());
+        game.accept(new Facts.MenuContents(1, List.of(item(11, "Gold", "Contents", "Apple", "", "FREE"),
+                item(12, "Wood", "Contents", "Wither Essence", "", "FREE"))));
+        assertEquals(1, opened.size());
+        assertEquals("F7", opened.getFirst().get("floor"));
+        assertTrue(valuable.isEmpty());
+    }
+
+    @Test
+    void profileAndServerReset() {
+        game.prices().lowestBin("A", 100);
+        run("");
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b11"), false));
+        assertTrue(values.get(BEST).isEmpty());
+        run("");
+        assertTrue(values.get(BEST).isPresent());
+        values.publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.SERVER).set("mini2");
+        assertTrue(values.get(BEST).isEmpty());
+    }
+}

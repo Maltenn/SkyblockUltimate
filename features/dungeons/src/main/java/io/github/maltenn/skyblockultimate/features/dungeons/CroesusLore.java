@@ -28,10 +28,11 @@ final class CroesusLore {
     /** Source: no reference; UNVERIFIED */
     static final TextPattern UNIT = pattern("unit", "(\\d{1,4})([dhms])", "10m");
     /** Source: Skyblocker CroesusProfit.java; OBSERVED */
-    static final TextPattern CONTENTS = pattern("contents", ".*\\bContents\\b.*", "Contents:");
+    static final TextPattern CONTENTS = pattern("contents", ".*\\bContents\\b.*", "Contents:", "Contents");
     /** Source: Skyblocker CroesusProfit.java; OBSERVED */
-    static final TextPattern COST = pattern("cost", "[^\\d]*(\\d[\\d,]*(?:\\.\\d+)?) Coins?", "100,000 Coins");
-    /** Source: no reference; UNVERIFIED */
+    static final TextPattern COST = pattern("cost", "[^\\d]*(\\d[\\d,]*(?:\\.\\d+)?) Coins?",
+            "100,000 Coins", "250,000 Coins", "500,000 Coins", "1,000,000 Coins");
+    /** Source: SkyHanni InstanceChestProfit.kt croesuscost; OBSERVED */
     static final TextPattern FREE = pattern("free", "(?i)(?:Cost: )?FREE!?", "FREE");
     /** Source: Skyblocker ChestValue.java; OBSERVED */
     static final TextPattern DROP = pattern("drop", "(?:([\\d,]+)x )?(.+?)(?: x([\\d,]+))?", "Wither Essence x20");

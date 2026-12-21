@@ -149,10 +149,13 @@ class CroesusTest {
         var menu = new Menu("dungeon_rewards", "Catacombs - Floor VII", Optional.of("VII"), 54,
                 List.of(new MenuItem(10, "chest", Optional.empty(), 1, "Gold", good),
                         new MenuItem(11, "chest", Optional.empty(), 1, "Wood", partial)));
-        assertTrue(Croesus.decorate("Gold", good, menu, prices).orElseThrow().highlight().isPresent());
-        assertFalse(Croesus.decorate("Stone", loss, menu, prices).orElseThrow().highlight().isPresent());
-        var unknown = Croesus.decorate("Wood", partial, menu, prices).orElseThrow();
-        assertEquals(Optional.of("?"), unknown.text());
+        var options = ChestProfitLedger.Options.DEFAULT;
+        var ranking = ChestProfitLedger.rank(menu.items().stream().flatMap(i -> ChestProfitReader.icon(i).stream()).toList(),
+                ChestProfitLedger.market(prices, options), options);
+        assertTrue(Croesus.decorate(ranking.rows().getFirst(), ranking, true).highlight().isPresent());
+        assertTrue(Croesus.decorate("Stone", loss, menu, prices).isEmpty());
+        var unknown = Croesus.decorate(ranking.rows().getLast(), ranking, true);
+        assertEquals(Optional.of("500+"), unknown.text());
         assertFalse(unknown.highlight().isPresent());
     }
 }

@@ -4,14 +4,32 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Distances;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Dying;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.FishingFocus;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.OtherHooks;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ParticleRules;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitRegistryTest {
+    private static Limits deaths(Dying rule) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,
+                OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, rule);
+    }
+
+    @Test
+    void combinesDeathFlagsAndProtectsBothExceptionLists() {
+        var a = deaths(new Dying(true, false, false, Set.of(1, 2)));
+        var b = deaths(new Dying(false, true, true, Set.of(2, 3)));
+        assertEquals(a, RenderLimitRegistry.strictest(a, Limits.NONE));
+        assertEquals(b, RenderLimitRegistry.strictest(Limits.NONE, b));
+        assertEquals(new Dying(true, true, true, Set.of(1, 2, 3)), RenderLimitRegistry.strictest(a, b).dying());
+    }
+
     @Test
     void independentHandlesRestoreEachOther() {
         ClientThread thread = new ClientThread();

@@ -1,0 +1,160 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import static io.github.maltenn.skyblockultimate.features.garden.VisitorStock.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.core.ui.*;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class VisitorStockTest {
+    private ReplayHarness game;
+    private Values values;
+    private ValuePublisher<SackStock> sacks;
+    private final List<Map<String, Object>> covered = new ArrayList<>();
+    private final List<Map<String, Object>> all = new ArrayList<>();
+    private final List<Map<String, Object>> changes = new ArrayList<>();
+
+    @BeforeEach void start(@TempDir Path folder) {
+        var module = new GeneratedModule().modules().getFirst();
+        var features = module.features().stream().filter(f -> Set.of("garden.visitors", "garden.visitor_stock",
+                "garden.visitor_value").contains(f.id().value())).toList();
+        game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
+                new ModuleDescriptor(module.id(), module.dependsOn(), features));
+        game.prices().name("HAY", "Enchanted Hay Bale").bazaar("HAY", 10, 6);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("garden");
+        values = game.session().values();
+        sacks = values.publish(SackStock.STOCK);
+        game.services().triggers().listen(Id.of("garden.visitor_covered"), covered::add);
+        game.services().triggers().listen(Id.of("garden.visitors_all_covered"), all::add);
+        game.services().triggers().listen(Id.of("garden.visitor_stock_changed"), changes::add);
+        tab("Sam");
+    }
+
+    @AfterEach void safe() {
+        assertTrue(game.services().itemGuard().isEmpty());
+        assertTrue(game.alerts().stream().allMatch(s -> s.equals("sound PING")), game.alerts().toString());
+        assertEquals(List.of(), game.errors());
+    }
+
+    private void location(String island) {
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, island, null));
+    }
+
+    private void tab(String name) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of("          Coop (1)", "Me",
+                "", "               Info", "Area: Garden", name.isEmpty() ? "Visitors: (0)" : "Visitors: (1)",
+                " " + name, " Next Visitor: 5m").stream().map(GameText::of).toList()));
+    }
+
+    private void open() {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Sam"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(12, "minecraft:clay", null, 1,
+                GameText.of("Accept Offer"), List.of("Items Required:", "Enchanted Hay Bale x28", "Rewards:",
+                        "+20 Copper").stream().map(GameText::of).toList()))));
+    }
+
+    private String panel() {
+        var panels = game.services().menuPanels();
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        panels.update(new MenuContents(menu, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(120, 100);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    private void inventory(int count) {
+        var item = new SkyblockItem("HAY", Optional.empty(), "Hay", List.of(), count, Optional.empty(), "",
+                false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, item, 9, item)));
+    }
+
+    @Test void stockAndSettingsFollowLiveInputs() {
+        var settings = game.kernel().settings();
+        inventory(2);
+        assertTrue(values.get(ITEMS).isEmpty());
+        open();
+        assertTrue(panel().contains("4/28"), panel());
+        sacks.set(new SackStock(List.of(new SackStock.Entry("Hay", Optional.of("HAY"), 8, true, 0))));
+        assertTrue(panel().contains("12/28"), panel());
+        assertEquals("Enchanted Hay Bale x16", values.get(TEXT).orElseThrow());
+        assertEquals("Enchanted Hay Bale", values.get(NEXT).orElseThrow());
+        assertEquals(Map.of("missing", 1L, "items", 16L, "cost", 160d), changes.getLast());
+        settings.set(VisitorValue.PRICE_SOURCE, "order");
+        assertEquals(96d, values.get(TOTAL).orElseThrow());
+        game.prices().bazaar("HAY", 10, 5);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(80d, values.get(TOTAL).orElseThrow());
+        settings.set(ROWS, 1L);
+        settings.set(HOURS, 1L);
+        settings.set(INVENTORY, false);
+        assertEquals(20L, values.get(ITEMS).orElseThrow());
+        settings.set(PANEL, false);
+        assertFalse(panel().contains("Stock"));
+        settings.set(PANEL, true);
+        game.accept(new Facts.Chat(GameText.of("You gave some of the required items!"), false));
+        assertTrue(panel().contains("Reopen offer"), panel());
+        open();
+        assertFalse(panel().contains("Reopen offer"));
+        game.accept(new Facts.MenuOpened(2, GameText.of("Bazaar"), 54));
+        assertFalse(panel().contains("Stock"));
+        location("hub");
+        open();
+        assertFalse(panel().contains("Stock"));
+        assertTrue(values.get(Visitors.NAMES).isEmpty());
+        assertTrue(values.get(CARD).isPresent());
+        settings.set(WHERE, "garden");
+        assertTrue(values.get(CARD).isEmpty());
+        settings.set(WHERE, "everywhere");
+        settings.set(COST, false);
+        assertFalse(values.get(CARD).orElseThrow().toString().contains("Total"));
+        settings.set(HUD, false);
+        assertTrue(values.get(CARD).isEmpty());
+        settings.set(SKIP, "sam");
+        assertEquals(0L, values.get(ITEMS).orElseThrow());
+        settings.set(SKIP, "");
+        assertEquals(20L, values.get(ITEMS).orElseThrow());
+        location("garden");
+        tab("");
+        assertTrue(values.get(ITEMS).isEmpty());
+        assertEquals(Map.of("missing", 0L, "items", 0L, "cost", -1d), changes.getLast());
+    }
+
+    @Test void localCoverageOnceThenProfileAndDisableClear() {
+        open();
+        game.kernel().settings().set(SOUND, true);
+        inventory(14);
+        inventory(1);
+        inventory(14);
+        assertEquals(List.of(Map.of("name", "Sam")), covered);
+        assertEquals(List.of(Map.of()), all);
+        assertEquals(List.of("sound PING"), game.alerts());
+        assertEquals("Visitors covered", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        assertTrue(values.get(CARD).isEmpty());
+        game.kernel().events().post(new ProfileChanged(Optional.of("Apple"), "Pear"));
+        assertTrue(values.get(TEXT).isEmpty());
+        open();
+        assertEquals(28L, values.get(ITEMS).orElseThrow());
+        game.kernel().settings().set(ALERT, false);
+        inventory(14);
+        assertEquals(2, covered.size());
+        assertEquals(List.of("sound PING"), game.alerts());
+        game.kernel().settings().set(Setting.toggle("garden.visitor_stock.enabled", true), false);
+        game.kernel().features().refresh();
+        for (var key : List.of(MISSING, ITEMS, TOTAL, COVERED, UNREAD, TEXT, NEXT, CARD))
+            assertTrue(values.get(key).isEmpty());
+    }
+}

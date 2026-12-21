@@ -231,14 +231,39 @@ Reordering can change this estimate. Expired entries leave both counts.
   `unclaimed` and posts a chat warning once at or above `dungeons.croesus.threshold`
   (default 50). Falling below the threshold re-arms it.
 
-Catacombs and Kuudra reward icons show estimated net coins. The reader looks up names between
-`Contents` and the next blank line through the live item index, includes priced essence and
-quantities, and subtracts the coin cost. A missing price or unknown cost shows `?` and excludes
-the chest from ranking. The highest complete profits share a tint. Key costs and Kismet detection
-are outside this estimate. Kismet needs styled lore.
+Kuudra icons retain the coin-only estimate using live item names and essence. Missing
+prices or costs show `?`. Catacombs labels and tints use Chest profit below.
 
 Record paged menus, all three states, expiry, Master floors, Kuudra tiers, free and paid
 rewards to verify the new patterns. Tests currently use synthetic examples.
+
+### Chest profit (`dungeons.chest_profit`)
+
+Enabled by default across SkyBlock. In a Catacombs run menu, hover a chest for all drops.
+After a run, inspect each reward chest to add it to the comparison. The newest reading
+replaces that tier. The list resets at Croesus, on another run title, server or profile,
+or when leaving the dungeon and Dungeon Hub. Identical titles alone cannot distinguish runs.
+
+The panel reads `Contents` up to the blank line and checks cost and claim state below it.
+An open chest needs both reward and reroll buttons. Its stacks use item price keys.
+Books, shards and essence have dedicated keys. Spirit uses the cheaper of Epic and
+Legendary because colour is unavailable. Missing quotes on known unsold drops show
+`no market`. Other unknown drops give a minimum (+), unknown costs give `?`.
+Only complete positive profits can win. Cheaper openings win ties. The second tint
+requires enough profit to cover a Dungeon Chest Key plus the chosen margin. Once a
+chest is claimed, all remaining costs include one key. No clicks or chat are sent.
+
+Under `dungeons.chest_profit.`, `panel`, `breakdown`, `hover`, `slot_marks`, `essence`,
+`steady_prices`, `key_advice` and `kismet_cost` default on. Steady prices cap lowest BIN
+at the three-day average when available. Bazaar `price` defaults to `sell` and accepts
+`buy`. Set `key_margin` in coins (default 0). Positive `reroll_below` suggests a feather
+for the highest tier seen. Positive `alert_value` enables valuable-drop rules. Both default
+to 0. See [customization](customization.md) for `dungeon.chest_*` values and triggers.
+
+Record all six tiers, both title forms, button slots, key and coin order, opened and
+rerolled lore, single essence and shard quantities, books, starred and shiny drops and
+Spirit. Iron is supported only by Odin and excluded here. A used feather is charged
+only from the open reroll button. Croesus overview strikethrough needs styled lore.
 
 ## Three Weirdos (`dungeons.weirdos`, #263)
 

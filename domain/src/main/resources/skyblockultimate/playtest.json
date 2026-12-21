@@ -997,18 +997,22 @@
           "todo": [
             "Record the boss owner tag",
             "Kill the quest's mobs",
+            "Kill mobs with performance.dead on, then off",
             "Keep going until the boss spawns",
             "Record mob names, skulls and boss timer",
             "Kill the boss, pick up the loot"
           ],
           "judge": [
             "A warning came just before spawn",
+            "Dying mobs and their name vanish at once",
+            "Boss death and damage numbers still show",
             "Your boss is highlighted, HP shown",
             "Kill time and profit are logged",
             "XP per kill ignores nearby player names"
           ],
           "features": [
             "slayer-spawn-soon",
+            "perf-dead",
             "slayer-spawn",
             "slayer-boss",
             "slayer-health",
@@ -1022,6 +1026,7 @@
           "enable": [
             "combat.slayer",
             "combat.boss_highlight",
+            "performance.dead",
             "combat.slayer_minibosses",
             "combat.slayer_profit",
             "combat.slayer_best"
@@ -2446,12 +2451,16 @@
             "Walk to a visitor in the barn",
             "Right-click to see the offer",
             "Check missing item markers",
+            "Open your sacks, then two visitor offers",
+            "Open the Bazaar: compare the shopping list",
             "Accept one offer, refuse another, wait 20 seconds",
             "Give only part of the items once if an offer allows it",
             "Open the Visitor's Logbook and turn every page"
           ],
           "judge": [
             "Offer shows cost and profit",
+            "Stock panel have/need = sacks + inventory",
+            "Shopping list shows only what is missing",
             "Visitor log counts one accepted and one refused",
             "Logbook panel says when pages are missing",
             "Any chat line after refusing (text unknown)"
@@ -2459,11 +2468,14 @@
           "features": [
             "farm-visitor-value",
             "farm-visitor-alert",
+            "farm-visitor-stock",
             "farm-visitor-log"
           ],
           "enable": [
             "garden.visitors",
             "garden.visitor_value",
+            "garden.visitor_stock",
+            "items.sack_contents",
             "garden.visitor_log"
           ]
         },
@@ -2689,18 +2701,24 @@
           "todo": [
             "Warp to the Dungeon Hub",
             "Open Croesus (by the spawn)",
+            "Open an unclaimed run, hover each chest",
+            "Open one chest, then go back to the run",
             "Hover timed and free chests for expiry units and cost",
             "Press Tab and note the Essence widget lines"
           ],
           "judge": [
-            "Unopened chests counted right"
+            "Unopened chests counted right",
+            "Best chest and profit look right",
+            "Key and Kismet show as costs"
           ],
           "features": [
             "dungeon-croesus",
+            "dungeon-profit",
             "dungeon-records"
           ],
           "enable": [
             "dungeons.croesus",
+            "dungeons.chest_profit",
             "dungeons.stats"
           ]
         },
@@ -2717,7 +2735,8 @@
             "Capture a Watcher loss and wrong Livid dialogue on F5",
             "Record Phoenix or mask name, cooldown and save chat",
             "Find a blessing, compare the card with the Tab footer",
-            "F4+: give the Wizard his crystal ball, record his line"
+            "F4+: give the Wizard his crystal ball, record his line",
+            "Open a reward chest, check the profit card"
           ],
           "judge": [
             "Score card = end screen score",
@@ -3096,6 +3115,7 @@
             "Warns with the wrong pet",
             "Timer starts at the first hit and stops at death",
             "King Minos hit phases do not reset the timer",
+            "Magic Find card matches the drop line in chat",
             "Cocooned rare: note the exact CAUGHT line",
             "Shared rare mobs show a label",
             "Dug-up mob health shows, glyph heart too",
@@ -3105,6 +3125,7 @@
             "diana-markers",
             "diana-griffin",
             "diana-kill-time",
+            "diana-magic-find",
             "diana-share",
             "diana-lobby"
           ],
@@ -3114,6 +3135,8 @@
             "world.diana_mobs",
             "world.diana_rare",
             "world.diana_times",
+            "world.diana_magic_find",
+            "everyday.chat_alerts",
             "world.diana_lobby",
             "world.diana_share",
             "world.chat_coords",

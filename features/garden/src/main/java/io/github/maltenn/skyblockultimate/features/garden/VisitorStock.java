@@ -1,0 +1,210 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.InstantSource;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/** Keeps the last Garden queue available while shopping in the Hub. */
+@RegisterFeature(id = "garden.visitor_stock")
+public final class VisitorStock implements Feature {
+    private static final String ID = "garden.visitor_stock";
+    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
+    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    public static final Setting<String> WHERE = Setting.choice(ID + ".where", "garden_hub",
+            "garden", "garden_hub", "everywhere");
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12);
+    public static final Setting<Boolean> COST = Setting.toggle(ID + ".cost", true);
+    public static final Setting<Boolean> INVENTORY = Setting.toggle(ID + ".count_inventory", true);
+    public static final Setting<Long> HOURS = Setting.wholeNumber(ID + ".stale_hours", 24, 1, 720);
+    public static final Setting<String> SKIP = Setting.text(ID + ".skip", "");
+    public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".covered_alert", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
+
+    static final ValueKey<Long> MISSING = ValueKey.of(ID + "_missing", Long.class);
+    static final ValueKey<Long> ITEMS = ValueKey.of(ID + "_items", Long.class);
+    static final ValueKey<Double> TOTAL = ValueKey.of(ID + "_cost", Double.class);
+    static final ValueKey<Long> COVERED = ValueKey.of("garden.visitors_covered", Long.class);
+    static final ValueKey<Long> UNREAD = ValueKey.of(ID + "_unread", Long.class);
+    static final ValueKey<String> TEXT = ValueKey.of(ID + "_text", String.class);
+    static final ValueKey<String> NEXT = ValueKey.of(ID + "_next", String.class);
+    static final ValueKey<Element> CARD = ValueKey.of(ID + "_card", Element.class);
+    private static final SackStock UNKNOWN = new SackStock(List.of());
+
+    private VisitorStockBook book;
+    private Map<String, Long> inventory;
+    private SackStock sacks;
+    private Optional<Menu> menu;
+    private String current;
+    private Element panel = Element.EMPTY;
+    private MenuPanels panels;
+    private Subscription registration;
+    private Id owner;
+    private Values values;
+    private Settings settings;
+    private Alerts alerts;
+    private Triggers triggers;
+    private Prices prices;
+    private InstantSource clock;
+    private ValuePublisher<Long> missing, items, covered, unread;
+    private ValuePublisher<Double> total;
+    private ValuePublisher<String> text, next;
+    private ValuePublisher<Element> card;
+
+    @Override
+    public void activate(FeatureContext context) {
+        values = context.service(Values.class);
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        prices = context.service(Prices.class);
+        clock = context.service(InstantSource.class);
+        missing = context.own(values.publish(MISSING));
+        items = context.own(values.publish(ITEMS));
+        total = context.own(values.publish(TOTAL));
+        covered = context.own(values.publish(COVERED));
+        unread = context.own(values.publish(UNREAD));
+        text = context.own(values.publish(TEXT));
+        next = context.own(values.publish(NEXT));
+        card = context.own(values.publish(CARD));
+        panels = context.service(MenuPanels.class);
+        owner = context.featureId();
+        context.own(this::closePanel);
+        reset();
+        sacks = values.get(SackStock.STOCK).orElse(UNKNOWN);
+        book.names(values.get(Visitors.NAMES));
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Shopping list")
+                .placement(Placement.below(Id.of("garden.visitor_log"), 4)).show(Show.WHEN_ACTIVE)
+                .happening(reader -> reader.get(CARD).isPresent())
+                .content(reader -> reader.get(CARD).orElse(Element.EMPTY))
+                .preview(CARD, VisitorStockCard.preview()).build()));
+        context.on(ProfileChanged.class, ignored -> reset());
+        context.on(MenuChanged.class, event -> read(event.menu()));
+        context.on(InventorySnapshot.class, event -> {
+            inventory = VisitorStockBook.count(event);
+            if (!book.empty()) refresh();
+        });
+        context.on(PricesUpdated.class, ignored -> refresh());
+        context.own(values.observe(Visitors.NAMES, names -> {
+            book.names(names);
+            refresh();
+        }));
+        context.own(values.observe(SackStock.STOCK, stock -> {
+            sacks = stock.orElse(UNKNOWN);
+            refresh();
+        }));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(),
+                VisitorWorldPatterns.VISITOR_PARTIAL, match -> {
+                    book.partial();
+                    refresh();
+                }));
+        for (var key : List.of(PANEL, HUD, WHERE, ROWS, COST, INVENTORY, HOURS, SKIP, ALERT, SOUND,
+                VisitorValue.PRICE_SOURCE)) context.own(settings.onChange(key, ignored -> refresh()));
+        read(context.service(SkyblockState.class).menu());
+    }
+
+    private void reset() {
+        book = new VisitorStockBook();
+        inventory = Map.of();
+        sacks = UNKNOWN;
+        menu = Optional.empty();
+        current = null;
+        refresh();
+    }
+
+    private String island() {
+        return Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
+    }
+
+    private void read(Optional<Menu> open) {
+        menu = open;
+        current = island().equals("garden") ? open.flatMap(m ->
+                VisitorOffer.read(m, values.get(Visitors.NAMES).orElse(""))).map(book::read).orElse(null) : null;
+        refresh();
+    }
+
+    private void closePanel() {
+        if (registration != null) registration.close();
+        registration = null;
+        panel = Element.EMPTY;
+    }
+
+    private void showPanel(Element content) {
+        if (panel.equals(content)) return;
+        closePanel();
+        panel = content;
+        if (!panel.equals(Element.EMPTY)) {
+            registration = panels.add(owner, contents -> menu.equals(contents.menu()) ? panel : Element.EMPTY);
+        }
+    }
+
+    private void refresh() {
+        if (book.empty()) {
+            closePanel();
+            boolean cleared = values.get(MISSING).isPresent();
+            for (var publisher : List.of(missing, items, total, covered, unread, text, next, card)) publisher.clear();
+            if (cleared) triggers.fire(Id.of(ID + "_changed"), Map.of("missing", 0L, "items", 0L, "cost", -1d));
+            return;
+        }
+        var result = book.calculate(settings.get(INVENTORY) ? inventory : Map.of(), sacks, prices,
+                settings.get(VisitorValue.PRICE_SOURCE).equals("order"), clock.millis(),
+                settings.get(HOURS), settings.get(SKIP));
+        int limit = settings.get(ROWS).intValue();
+        String island = island();
+        if (current != null && settings.get(PANEL) && island.equals("garden"))
+            showPanel(VisitorStockCard.panel(result.visitors().get(current), limit));
+        else closePanel();
+        boolean visible = switch (settings.get(WHERE)) {
+            case "everywhere" -> true;
+            case "garden" -> island.equals("garden");
+            default -> island.equals("garden") || island.equals("hub");
+        };
+        if (visible && settings.get(HUD) && !result.shopping().isEmpty())
+            card.set(VisitorStockCard.hud(result, limit, settings.get(COST)));
+        else card.clear();
+        publish(result);
+        for (String name : result.alerts()) {
+            triggers.fire(Id.of("garden.visitor_covered"), Map.of("name", name));
+            if (settings.get(ALERT)) {
+                alerts.line(name + " covered", 2);
+                if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+            }
+        }
+        if (result.allCovered()) {
+            triggers.fire(Id.of("garden.visitors_all_covered"), Map.of());
+            if (settings.get(ALERT)) alerts.line("Visitors covered", 2);
+        }
+    }
+
+    private void publish(VisitorStockBook.Result result) {
+        long kinds = result.shopping().size();
+        long count = result.items();
+        double cost = result.complete() ? result.cost() : -1;
+        String list = result.shopping().stream().map(r -> r.name() + " x" + r.missing())
+                .collect(Collectors.joining(", "));
+        boolean changed = !values.get(TEXT).equals(Optional.of(list)) || values.get(TOTAL).orElse(-1d) != cost;
+        missing.set(kinds);
+        items.set(count);
+        if (cost < 0) total.clear();
+        else total.set(cost);
+        covered.set(result.covered());
+        unread.set((long) result.unread());
+        text.set(list);
+        if (kinds == 0) next.clear();
+        else next.set(result.shopping().getFirst().name());
+        if (changed) triggers.fire(Id.of(ID + "_changed"), Map.of("missing", kinds, "items", count, "cost", cost));
+    }
+}

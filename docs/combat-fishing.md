@@ -3389,6 +3389,38 @@ tier word, whether death fires on capture, hatch delay and whether the hatch get
 DPS, time left, common mobs, history screens or charts, phase splits and reading other
 mods' kill messages.
 
+## Diana Magic Find
+
+`world.diana_magic_find` (#731) is on by default in the Hub while the ritual is active
+or unknown. The card works without a spade. It listens to `drop.rare` from Rare drops
+(`everyday.chat_alerts`). Turning Rare drops off pauses collection and shows a hint.
+The ten rewards are Chimera, Looting 7, Daedalus Stick, Minos Relic, Shimmering Wool,
+Manti-core, Fateful Stinger, Brain Food, Crown of Greed and Hilt of Revelations.
+
+Each line counts once as a sample if it gives your own Magic Find from 1 to 100,000.
+A stack adds its whole quantity to drops. Two lines in the same second both count.
+Missing readings still count as drops. Loot shares have their own count and never
+change your readings. Each reward saves totals and the latest ten timed samples for
+both this election term and the profile. A new term clears only the term figures.
+`/sbu tracker reset` clears session counters and leaves this saved history intact.
+
+Use `scope` to switch from `term` to `profile`. The `hud` shows the most recent rewards
+first, up to `rows` (5 by default, 1–10). Enable `show_missing` to include unseen rewards.
+Hold HUD details for the average, own and shared counts and, after six readings,
+the difference between the newest three readings' mean and the previous three's.
+A profile improvement highlights the row for ten seconds. After three earlier readings
+for that reward, `record_line` shows the old and new best locally for four seconds.
+Enable `sound` to add a ping. No chat or party messages are sent.
+
+[Custom rules](customization.md) can use the latest reading and reward, overall best
+and average, and the `diana.magic_find_drop` trigger.
+
+### Not verified yet
+
+Record the Diana playtest step to check the exact Magic Find suffix with or without
+the percent sign and icon, which rewards print it, whether shares include a reading
+and whether the loot share notice arrives before or after the drop line.
+
 ## Diana lobby
 
 `world.diana_lobby` is on by default in the Hub during a confirmed Mythological Ritual.
