@@ -39,7 +39,9 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 12 | nav-line | Guide line to typed coordinates |  |  |
 | 13 | qol-warp-alias | Short warp commands such as /garden |  |  |
 | 14 | qol-menu-switch | Close stale menus after switching islands |  |  |
-| 15 | perf-dead | Suppress dead entity rendering |  |  |
+| 15 | perf-dead | Suppress dead entity rendering | #738 | 2026-12-21 14:06 |
+| 16 | perf-world-clutter | Hide falling blocks, lightning, sky flash and XP orbs |  |  |
+| 17 | dungeon-secret-chime | Secret discovery sound |  |  |
 
 ## Milestones
 
@@ -70,6 +72,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-21 14:06: Nothing to harvest: combat-area-effects (#730), diana-magic-find (#731), dungeon-profit (#734) and farm-visitor-stock (#735) were started at 13:57 and are still running. Filled the fifth slot with perf-dead (#738, `performance.dead`: dying mobs and their name tag are not drawn, bosses and named mobs keep their death; new brief, studied against Odin and Skysoft). farm-pest-warp (#728) stays in `review`: Marc is playing and `G:\sbu-manager\no-game-test` is set, so no client game test. Promoted perf-world-clutter and dungeon-secret-chime to keep 10 `next`. Codex weekly use 12%.
 - 2026-12-21 13:58: landed item-modified-mark (#725), kuudra-alignment (#726), diana-lobby (#727) and mine-efficient-miner (#729, adds the experimental `VisibleBlocks` api) in batch PR #733 (local gate 5,635 tests and GitHub CI green; the manager committed the workers' uncommitted output, added three card icons and resolved two playtest.json conflicts). farm-pest-warp (#728) is built and reviewed but held in `review`: its input change needs the client game test, and both runs lost the graphics device (NVIDIA driver reset, another game open on the PC) after about 395 passing checks, none failing. Started combat-area-effects (#730), diana-magic-find (#731), dungeon-profit (#734) and farm-visitor-stock (#735); new briefs written for the last two. Fifth slot left empty: bz-limit waits for farm-visitor-stock (both edit features/items), price-ironman runs alone. Promoted nav-line, qol-warp-alias, qol-menu-switch and perf-dead. 277 merged, next milestone 280. Codex weekly usage 11%.
 - 2026-12-21 13:22: Nothing landed. All five workers from 13:03 stopped at 13:10 with partial, uncommitted work: the Codex Store app updated itself (26.1215.5372 to 26.1215.8310) under them, so the sandbox helper path vanished (`codex-windows-sandbox-setup.exe`, program not found). Not a usage limit, slots stay 5. Relaunched all five on the same ids and worktrees with a continuation header (finish what is there; the manager commits, since git's `index.lock` is denied inside the new sandbox). 10 rows `next`.
 - 2026-12-21 13:03: Codex's weekly window reset early (12:52, 2% used), so five workers started from origin/main: item-modified-mark (#725), kuudra-alignment (#726), diana-lobby (#727), farm-pest-warp (#728) and mine-efficient-miner (#729). Each brief got a header with the lessons of the pattern re-audit (PR #723, not on main yet: glyphs, whole-line chat patterns, live island names). Three stopped in the first minute on a mismatch between brief and code and were restarted with a ruling: no second key for the modified-mark note (absent where Shift shows the price breakdown), one small edit to `KeyVariant.checked` allowed, and the Glacite check lives in `SpreadMap` with `BlockTable` unchanged. Nothing to harvest. Promoted dungeon-profit, dungeon-terminal-hud and farm-visitor-stock to keep 10 queued: the high rows left are all L, and these three stand on parts that are merged; their briefs are still to write.
@@ -588,7 +591,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-secret-waypoints | Room-specific secret waypoints | SB | missing | high | L | todo | Depends on accurate room identification and secret data. |
 | dungeon-secret-sync | Party room and secret synchronization | SB | missing | high | L | todo | Requires optional network service and validated shared state. Beyond this: docs/mods/Odin.md. |
 | dungeon-secret-personal | Per-player secrets found | SB | missing | high | M | done | #353, PR #359; needs recording. Track individual discoveries separately from team totals. |
-| dungeon-secret-chime | Secret discovery sound | SH | missing | med | S | todo | Needs reliable secret collection signals. Beyond this: docs/mods/Odin.md. |
+| dungeon-secret-chime | Secret discovery sound | SH | missing | med | S | next | Promoted 2026-12-21 14:06 to keep 10 queued (small; after dungeon-profit, same module); brief still to write. Needs reliable secret collection signals. Beyond this: docs/mods/Odin.md. |
 | dungeon-room-preview | Room browser and practice previews | SB | missing | med | L | todo | Depends on reusable room model and secret data. |
 | dungeon-rare-room | Rare room alerts | SB | missing | med | S | todo | Depends on room recognition. |
 | dungeon-copilot | Contextual next-step guidance | SH | missing | high | L | todo | Combine room, objective and encounter state. |
@@ -842,7 +845,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 |---|---|---|---|---|---|---|---|
 | perf-particles | Reduce excessive particle rendering | SH/SBO | partial | high | M | done | #457. Done 2026-12-17, PR #466. Off by default; FPS unmeasured in game. Needs recording. |
 | perf-distance | Limit distant entity rendering | SH | partial | high | M | done | #441, PR #454. Off by default; needs FPS measurement. |
-| perf-dead | Suppress dead entity rendering | SH | missing | med | S | next | Promoted 2026-12-21 14:00 to keep 10 queued (small, no UI styling); brief still to write. Avoid rendering entities during unnecessary death frames. |
+| perf-dead | Suppress dead entity rendering | SH | missing | med | S | codex | Issue #738, worker started 2026-12-21 14:06 (brief G:\sbu-manager\briefs\perf-dead.md). `performance.dead` through a new `RenderLimits.Dying`; references are Odin and Skysoft (no such option found in SkyHanni 9.8.0). Avoid rendering entities during unnecessary death frames. |
 | perf-damage | Limit damage-number clutter | SH/SB | done | high | S | done | Existing render budget caps visible damage numbers. |
 | perf-stands | Reduce unnecessary armor stand rendering | SH | done | high | S | done | Decorative stand suppression exists. Performance impact remains unmeasured. |
 | perf-players | Reduce crowd rendering in busy areas | SH | done | high | S | done | Strong preset supports busy-island player suppression. |
@@ -852,5 +855,5 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | perf-dungeon | Suppress excess post-boss dungeon effects | SH | partial | med | M | todo | General limits exist without dungeon completion detection for rendering. |
 | perf-chunks | Cache previously observed Hub terrain | SBO | missing | med | L | todo | SBO maintains terrain data for distant burrow calculations. Beyond this: docs/mods/Skysoft.md. |
 | perf-shaders | Explicit Iris shader compatibility | SB | missing | med | L | todo | Requires shader-specific testing of custom HUD and world rendering. |
-| perf-world-clutter | Hide falling blocks, lightning, sky flash and XP orbs | Odin/SO | missing | med | S | todo | Separate toggles; complements perf-particles and perf-dead. |
+| perf-world-clutter | Hide falling blocks, lightning, sky flash and XP orbs | Odin/SO | missing | med | S | next | Promoted 2026-12-21 14:06 to keep 10 queued (small, follows perf-dead in features/performance, so after it lands); brief still to write. Separate toggles; complements perf-particles and perf-dead. |
 | perf-sludge | Hide mass Sludges in the Crystal Hollows | CW | missing | low | S | todo | Hide once a crowd is present; hiding only. |
