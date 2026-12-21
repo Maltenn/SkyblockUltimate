@@ -213,7 +213,7 @@ final class TooltipGameTest {
     private boolean covered() {
         return context.computeOnClient(client -> {
             double scale = client.getWindow().getGuiScale();
-            return TooltipStyle.covers((int) (pointer[0] / scale) + 20, (int) (pointer[1] / scale), 1, 1);
+            return TooltipStyle.covers((int) (pointer[0] / scale) + 40, (int) (pointer[1] / scale), 1, 1);
         });
     }
 
