@@ -267,7 +267,7 @@ class SlayerLevelTest {
         open("Revenant Horror", item(1, "Boss Leveling Rewards", "Max level reached"));
         assertTrue(tips.lines(item).isEmpty());
         assertTrue(values.get(SlayerLevel.MAXED).orElseThrow());
-        assertEquals(List.of("title Zombie Slayer LVL 9!", "sound BELL"), harness.alerts());
+        assertEquals(List.of("title Zombie Slayer LVL 9!", "sound LEVEL_UP"), harness.alerts());
     }
 
     private static SlotItem item(int slot, String name, String lore) {

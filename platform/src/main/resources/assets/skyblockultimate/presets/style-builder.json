@@ -595,6 +595,36 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sounds",
+      "name": "Sounds",
+      "controls": [
+        {
+          "name": "Buttons and menus",
+          "setting": "appearance.sounds.menus"
+        },
+        {
+          "name": "Items",
+          "setting": "appearance.sounds.items"
+        },
+        {
+          "name": "Level ups and drops",
+          "setting": "appearance.sounds.moments"
+        },
+        {
+          "name": "Typing",
+          "setting": "appearance.sounds.typing"
+        },
+        {
+          "name": "Volume",
+          "setting": "appearance.sounds.volume",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%"
+        }
+      ]
     }
   ]
 }

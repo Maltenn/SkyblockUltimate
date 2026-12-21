@@ -76,7 +76,7 @@ public final class Forge implements Feature {
                     changed = true;
                     triggers.fire(Id.of("mining.forge_ready"), Map.of("item", slot.item()));
                     if (settings.get(READY_ALERT)) {
-                        alerts.title(slot.item() + " ready", 3);
+                        alerts.notice("minecraft:furnace", slot.item() + " ready", 3);
                         alerts.sound(Alerts.Sound.BELL);
                     }
                 }

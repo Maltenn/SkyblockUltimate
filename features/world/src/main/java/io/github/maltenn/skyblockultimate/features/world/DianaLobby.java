@@ -169,7 +169,7 @@ public final class DianaLobby implements Feature {
 
     private void alert(DianaLobbyWatch.Snapshot s) {
         var alerts = context.service(Alerts.class);
-        if (settings.get(TITLE)) alerts.title("Lobby filling up", 2.5);
+        if (settings.get(TITLE)) alerts.notice("minecraft:player_head", "Lobby filling up", 2.5);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
         int count = s.recent().size();
         String hover = "";

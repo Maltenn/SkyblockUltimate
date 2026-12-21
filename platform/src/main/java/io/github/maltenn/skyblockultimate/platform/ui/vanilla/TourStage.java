@@ -39,6 +39,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.Looks;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
+import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -180,6 +181,7 @@ public final class TourStage {
                     veil();
                     pause();
                 }
+                case "sounds" -> veil(); // WelcomeScreen puts its keys to press here
                 case "motion" -> {
                     veil();
                     motion();
@@ -602,7 +604,7 @@ public final class TourStage {
     private void pause() {
         Minecraft client = Minecraft.getInstance();
         boolean ours = settings.get(Appearance.SURFACE_PAUSE);
-        float wide = Math.min(w - 24, ours ? 230 : 204);
+        float wide = Math.min(w - 24, 204);
         float x = Math.round((w - wide) / 2);
         String[] rows = {"Back to game", "Advancements", "Statistics", "Options", "Disconnect"};
         if (!ours) {
@@ -621,22 +623,15 @@ public final class TourStage {
             }
             return;
         }
-        Theme skin = Themes.blocky(theme);
-        float y = Math.round(h / 2 - 88);
-        ContainerLook.panel(out, skin, x, y, wide, 68, true);
-        out.fillRect(x + 11, y + 11, 46, 46, 0, 0xFF05061A);
-        if (client.player != null) {
-            PlayerFaceExtractor.extractRenderState(graphics, client.player.getSkin(), Math.round(x) + 12, Math.round(y) + 12, 44);
-        }
-        level(settings.get(LevelPlate.DISPLAY), x + 66, y + 34, wide - 78);
-        for (int i = 0; i < 4; i++) {
-            float by = y + 78 + i * 24;
-            boolean first = i == 0;
-            Surfaces.control(out, skin, first ? Surfaces.Kind.ACCENT : Surfaces.Kind.RAISED, x, by, wide, 20,
-                    Surfaces.BUTTON_DEPTH, 0, skin.color(first ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_RAISED));
-            String label = first ? rows[0] : new String[] {"SkyBlock menu", "Options", "Disconnect"}[i - 1];
-            out.text(label, Math.round(x + (wide - MEASURE.width(label, TextStyle.MEDIUM)) / 2), by + 5, TextStyle.MEDIUM,
-                    skin.color(first ? ThemeTokens.TEXT_ON_ACCENT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        float scale = Math.min(1, (w - 16) / VanillaMenus.SAMPLE_WIDTH);
+        LevelPlate.preview(new long[] {214, 62});
+        out.pushTransform(Math.round((w - VanillaMenus.SAMPLE_WIDTH * scale) / 2),
+                Math.round((h - VanillaMenus.SAMPLE_HEIGHT * scale) / 2), scale);
+        try {
+            VanillaMenus.sample(graphics, out, Themes.blocky(theme));
+        } finally {
+            out.popTransform();
+            LevelPlate.preview(null);
         }
     }
 

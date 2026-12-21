@@ -47,7 +47,7 @@ class FishingTest {
         chat("You caught a Squid.");
         assertEquals(List.of(), harness.alerts());
         chat("Double Hook! You have angered a legendary creature... Lord Jawbus has arrived.");
-        assertEquals(List.of("title Lord Jawbus!", "sound BELL"), harness.alerts());
+        assertEquals(List.of("title Lord Jawbus!", "sound MOB"), harness.alerts());
         assertEquals(List.of(Map.of("creature", "Lord Jawbus")), fired);
         assertEquals(Optional.of(1L), harness.kernel().services().get(Values.class).get(SeaCreatureAlerts.RARE_CATCHES));
     }
@@ -66,7 +66,7 @@ class FishingTest {
         Settings settings = harness.kernel().services().get(Settings.class);
         settings.set(SeaCreatureAlerts.TITLE, false);
         chat("What is this creature!?");
-        assertEquals(List.of("sound BELL"), harness.alerts());
+        assertEquals(List.of("sound MOB"), harness.alerts());
     }
 
     @Test
@@ -91,7 +91,7 @@ class FishingTest {
         chat("TROPHY FISH! You caught a Moldfin SILVER.");
         chat("TROPHY FISH! You caught a Moldfin SILVER.");
         chat("TROPHY FISH! You caught an Obfuscated 1 DIAMOND.");
-        assertEquals(List.of("title New: Moldfin SILVER", "sound LEVEL_UP", "title New: Obfuscated 1 DIAMOND", "sound BELL"),
+        assertEquals(List.of("title New: Moldfin SILVER", "sound LEVEL_UP", "title New: Obfuscated 1 DIAMOND", "sound RARE"),
                 harness.alerts());
         assertEquals(Optional.of(3L), values.get(FishingTracker.TROPHY_TOTAL));
         assertEquals(Optional.of("Obfuscated 1 DIAMOND"), values.get(FishingTracker.TROPHY_LAST));

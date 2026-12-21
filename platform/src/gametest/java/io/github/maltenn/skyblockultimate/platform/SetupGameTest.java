@@ -128,6 +128,16 @@ final class SetupGameTest {
         click(tour(t -> t.optionRect("Our scoreboard", "")));
         shot("scoreboard-game");
         click(tour(t -> t.hitRect("Reset")));
+        go("sounds");
+        context.waitTicks(5);
+        for (MenuSounds.Sample sound : MenuSounds.Sample.values()) {
+            check.accept("setup: a key to hear " + sound.label, !tour(t -> t.hitRect(sound.label)).equals(Rect.EMPTY));
+        }
+        check.accept("setup: typing is silent until switched on", !MenuSounds.Sample.TYPE.on());
+        click(tour(t -> t.optionRect("Typing", "")));
+        check.accept("setup: the switch turns typing on", MenuSounds.Sample.TYPE.on());
+        click(tour(t -> t.hitRect("Type")));
+        click(tour(t -> t.hitRect("Reset")));
         click(tour(t -> t.hitRect("Finish")));
         shot("done-overhaul");
         check.accept("setup: Finish goes to the last page", tour(t -> t.part().equals("done")));

@@ -181,7 +181,7 @@ public final class Auctions implements Feature {
         Long previous = titles.get(item);
         if (!settings.get(OUTBID) || (previous != null && millis - previous < settings.get(COOLDOWN) * 1000)) return;
         titles.put(item, millis);
-        alerts.title("Outbid on " + item, 3);
+        alerts.notice("minecraft:gold_ingot", "Outbid on " + item, 3);
         String detail = bidder + " +" + coins(by);
         if (bid.top > 0) {
             detail += " · top " + coins(bid.top);
@@ -206,7 +206,7 @@ public final class Auctions implements Feature {
         tracker.add("sold_coins", amount);
         sold.set((long) tracker.session("sold_coins"));
         triggers.fire(Id.of("auction.sold"), Map.of("item", item, "buyer", match.group("buyer"), "coins", amount));
-        if (settings.get(SOLD)) alerts.title("Sold " + item + " · " + coins(amount), 3);
+        if (settings.get(SOLD)) alerts.notice("minecraft:gold_ingot", "Sold " + item + " · " + coins(amount), 3);
     }
 
     private void menu(Menu menu) {

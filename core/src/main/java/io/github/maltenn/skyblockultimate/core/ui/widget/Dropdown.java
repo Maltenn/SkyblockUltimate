@@ -78,6 +78,7 @@ public final class Dropdown extends Component {
         int clamped = Math.max(0, Math.min(options.size() - 1, value));
         if (clamped != index) {
             index = clamped;
+            sound(UiSound.CLICK);
             onChange.accept(value());
         }
         repaint();

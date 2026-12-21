@@ -80,10 +80,10 @@ public final class MiningEvents implements Feature {
             "You hear the sound of something approaching...");
 
     static final List<Rare> RARES = List.of(
-            new Rare(GOLDEN_GOBLIN, "{kind} Goblin", Alerts.Sound.BELL),
+            new Rare(GOLDEN_GOBLIN, "{kind} Goblin", Alerts.Sound.MOB),
             new Rare(FALLEN_STAR, "Fallen Star \u00B7 {where}", Alerts.Sound.PING),
-            new Rare(POWDER_GHAST, "Powder Ghast \u00B7 {where}", Alerts.Sound.BELL),
-            new Rare(MINESHAFT_PORTAL, "Mineshaft", Alerts.Sound.BELL),
+            new Rare(POWDER_GHAST, "Powder Ghast \u00B7 {where}", Alerts.Sound.MOB),
+            new Rare(MINESHAFT_PORTAL, "Mineshaft", Alerts.Sound.MOB),
             new Rare(WORM, "Worm or Scatha", Alerts.Sound.WARNING));
 
     private String event;
@@ -108,7 +108,7 @@ public final class MiningEvents implements Feature {
             soon.set(name);
             triggers.fire(eventTrigger, Map.of("name", name, "state", "soon"));
             if (settings.get(EVENT_ALERTS)) {
-                alerts.title(name + " in 20s", 2);
+                alerts.notice("minecraft:clock", name + " in 20s", 2);
                 alerts.sound(Alerts.Sound.PING);
             }
         }));
@@ -139,7 +139,7 @@ public final class MiningEvents implements Feature {
                 }
                 triggers.fire(Id.of("mining.rare"), Map.of("what", title));
                 if (settings.get(RARE_ALERTS)) {
-                    alerts.title(title, 2.5);
+                    alerts.notice("minecraft:clock", title, 2.5);
                     alerts.sound(rare.sound());
                 }
             }));

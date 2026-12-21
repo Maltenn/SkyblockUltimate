@@ -262,7 +262,7 @@ public final class EvolvingProgress implements Feature {
         readiness.put(uuid, true);
         triggers.fire(Id.of("items.evolving_ready"), Map.of("item", p.id(), "held", p.held()));
         if (settings.get(READY_ALERT)) {
-            alerts.title(p.name() + " ready", 2);
+            alerts.notice("minecraft:nether_star", p.name() + " ready", 2);
             alerts.sound(Alerts.Sound.LEVEL_UP);
         }
     }

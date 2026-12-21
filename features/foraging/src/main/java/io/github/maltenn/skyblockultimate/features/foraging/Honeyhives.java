@@ -284,7 +284,7 @@ public final class Honeyhives implements Feature {
         tracker.add("queen_bee", 1);
         triggers.fire(Id.of("foraging.queen_bee"), coordinates(hive.map(Hive::position).orElse(null)));
         update();
-        if (settings.get(QUEEN_ALERT)) alerts.title("Honeyhive refilled", 2);
+        if (settings.get(QUEEN_ALERT)) alerts.notice("minecraft:honey_bottle", "Honeyhive refilled", 2);
     }
 
     private void buff(String perk) {
@@ -373,7 +373,7 @@ public final class Honeyhives implements Feature {
         if (watch == null) alerts.chat("Honeyhives ready in Torrhus Canyon (/warp torrhus)");
         else {
             if (first) alerts.line("Honeyhive ready · " + count, 3);
-            if (finished && size >= 2) alerts.title("Honeyhives ready", 2);
+            if (finished && size >= 2) alerts.notice("minecraft:honey_bottle", "Honeyhives ready", 2);
             alerts.sound(Alerts.Sound.PING);
         }
     }

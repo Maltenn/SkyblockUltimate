@@ -46,6 +46,20 @@ class ToastStackTest {
         assertEquals(List.of("4"), texts());
     }
 
+    @Test
+    void aNoticeCountsDownAndARepeatStartsItAgain() {
+        stack.offer(0, "minecraft:chest", "Inventory full", "", 40);
+        assertEquals(20, stack.card(0).left());
+        stack.advance(10);
+        assertEquals(15, stack.card(0).left());
+        stack.advance(39);
+        assertEquals(1, stack.card(0).left());
+        stack.offer(39, "minecraft:chest", "Inventory full", "", 40);
+        assertEquals(new ToastStack.Card("minecraft:chest", "Inventory full", "", 2, 20), stack.card(0));
+        stack.advance(79);
+        assertEquals(0, stack.size());
+    }
+
     private List<String> texts() {
         return stack.cards().stream().map(ToastStack.Card::text).toList();
     }

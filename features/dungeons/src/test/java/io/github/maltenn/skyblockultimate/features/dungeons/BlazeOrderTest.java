@@ -175,7 +175,7 @@ class BlazeOrderTest {
         assertEquals("unknown", kills.getFirst().get("in_order"));
         assertEquals("true", kills.getLast().get("in_order"));
         assertEquals(1, done.size());
-        row("Done", Tone.SUCCESS);
+        assertFalse(DungeonRun.content(values).toString().contains("Blaze"), "a finished puzzle leaves the card");
         stopped();
     }
 
@@ -227,7 +227,7 @@ class BlazeOrderTest {
         game.accept(tab("10", 2, 1, 0, "Blaze: [✔]"));
         game.ticks(5);
         stopped();
-        row("Done", Tone.SUCCESS);
+        assertFalse(DungeonRun.content(values).toString().contains("Blaze"), "a finished puzzle leaves the card");
     }
 
     @Test

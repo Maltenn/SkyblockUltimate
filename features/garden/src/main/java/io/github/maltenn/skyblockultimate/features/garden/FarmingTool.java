@@ -156,7 +156,7 @@ public final class FarmingTool implements Feature {
 
     private static void alert(Settings settings, Alerts alerts, ToolCheck.State result) {
         boolean unknown = result.crop().isEmpty();
-        if (settings.get(TITLE)) alerts.title(unknown ? result.needed() : "Use " + result.needed(), 2);
+        if (settings.get(TITLE)) alerts.notice("minecraft:golden_hoe", unknown ? result.needed() : "Use " + result.needed(), 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         if (settings.get(CHAT)) {
             String tool = switch (result.status()) {

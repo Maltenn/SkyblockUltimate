@@ -58,6 +58,8 @@ class SettingsPageTest {
     private static final Setting<String> COLOR = Setting.text("look.style.color", "#7C74FF");
     private static final Setting<Boolean> MOTION = Setting.toggle("look.style.motion", true);
 
+    private static final Setting<Long> BIG_AT = Setting.wholeNumber("big.card.at", 4, 0, 8);
+
     private SettingsStore store;
     private SettingsCatalog catalog;
     private final AtomicInteger refreshed = new AtomicInteger();
@@ -85,6 +87,11 @@ class SettingsPageTest {
             many.add(feature("mining.f" + i, Setting.toggle("mining.f" + i + ".x", false)));
         }
         modules.add(new ModuleDescriptor(Id.of("mining"), Set.of(), many));
+        Setting<?>[] eight = new Setting<?>[8];
+        for (int i = 0; i < 8; i++) {
+            eight[i] = i == 2 ? BIG_AT : Setting.toggle("big.card.t" + i, false);
+        }
+        modules.add(new ModuleDescriptor(Id.of("big"), Set.of(), List.of(feature("big.card", eight))));
         catalog = new SettingsCatalog(modules, (key, fallback) -> switch (key) {
             case "setting.look.style.motion.desc" -> "Slow colour drift on meters.";
             case "feature.garden.pests.desc" -> "Pests alive and the next spray.";
@@ -624,5 +631,70 @@ class SettingsPageTest {
             }
         }
         return on;
+    }
+
+    private static Toggle toggle(Component c, String id) {
+        if (c instanceof Toggle t && t.label().equalsIgnoreCase(id)) {
+            return t;
+        }
+        for (Component child : c.children()) {
+            Toggle found = toggle(child, id);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    private static Toggle toggle(SettingsPage page, String id) {
+        for (int i = 0; i < page.list().count(); i++) {
+            Toggle found = toggle(page.list().row(i), id);
+            if (found != null) {
+                page.list().reveal(i);
+                return found;
+            }
+        }
+        return null;
+    }
+
+    @Test
+    void manySettingsPutShortSwitchesInTwoColumns() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "big.card");
+        UiRoot root = open(page, 480, 270);
+        assertEquals("big.card", page.openFeature());
+        assertEquals(9, page.rows().size());
+        // t0 and t1 share a row; the number keeps its own; t3 and t4 share the next.
+        Toggle t0 = toggle(page, "t0");
+        Toggle t1 = toggle(page, "t1");
+        assertNotNull(t0);
+        assertNotNull(t1);
+        root.layout();
+        assertEquals(t0.bounds().y(), t1.bounds().y());
+        assertTrue(t0.bounds().right() < t1.bounds().x());
+        assertTrue(toggle(page, "t3").bounds().y() > t1.bounds().bottom());
+
+        // Each half answers its own click, on the switch and on its name.
+        click(root, t1);
+        assertEquals(true, store.get(Setting.toggle("big.card.t1", false)));
+        assertEquals(false, store.get(Setting.toggle("big.card.t0", false)));
+        Rect half = t0.parent().bounds();
+        click(root, half.x() + SettingsPage.INDENT_OPTION + 4, t0.bounds().centerY());
+        assertEquals(true, store.get(Setting.toggle("big.card.t0", false)));
+
+        // Left on a setting goes back to its feature.
+        root.focus(toggle(page, "t1"));
+        root.key(key(Key.LEFT));
+        root.render(new RecordingPainter());
+    }
+
+    @Test
+    void narrowScreensStackThem() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "big.card");
+        UiRoot root = open(page, 320, 240);
+        Toggle t0 = toggle(page, "t0");
+        Toggle t1 = toggle(page, "t1");
+        root.layout();
+        assertTrue(t1.bounds().y() >= t0.bounds().bottom());
+        assertEquals(t0.bounds().right(), t1.bounds().right());
     }
 }

@@ -29,6 +29,8 @@ import io.github.maltenn.skyblockultimate.core.ui.anim.Motion;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Feel;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiSound;
+import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TourStage;
 import java.util.ArrayList;
@@ -135,7 +137,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         this.previousLook = look;
         this.mine = !Looks.untouched(settings);
         this.stage = new TourStage(host);
-        this.panel = new TourPanel(settings, known, stage, () -> click(1.1f));
+        this.panel = new TourPanel(settings, known, stage, this::sound);
         settings.set(Looks.WELCOME_SEEN, true);
     }
 
@@ -269,8 +271,19 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         click(0.9f);
     }
 
+    /** Our own sound, or the game's click where the look keeps the game's. */
+    private void sound(UiSound sound) {
+        if (MenuSounds.menus()) {
+            MenuSounds.screen(sound);
+        } else if (sound != UiSound.SLIDE) {
+            click(1);
+        }
+    }
+
     private void click(float pitch) {
-        if (minecraft != null) {
+        if (MenuSounds.menus()) {
+            MenuSounds.click();
+        } else if (minecraft != null) {
             minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, pitch, 0.25f));
         }
     }
@@ -329,6 +342,9 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
                 UiFonts.setGameFont(panelGameFont);
                 UiFonts.setPixelShadow(Surfaces.pixel(panelTheme));
                 try {
+                    if ("sounds".equals(part())) {
+                        keys(graphics, right.x() - 2);
+                    }
                     side(graphics, right);
                 } finally {
                     UiFonts.setGameFont(game);
@@ -649,6 +665,22 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
     }
 
     // ---- the tour -------------------------------------------------------------------------------
+
+    /** The sounds as keys to press, two across; one whose switch is off is dimmed and silent. */
+    private void keys(GuiGraphicsExtractor graphics, float room) {
+        MinecraftPainter out = host.painter().begin(graphics);
+        MenuSounds.Sample[] all = MenuSounds.Sample.values();
+        float wide = Math.min(110, (room - 30) / 2);
+        float x = Math.round(room / 2 - wide - 3);
+        float y = Math.round(height / 2f - all.length / 4f * 32 + 3);
+        centred(out, "Press to hear them", room / 2, y - 20, TextStyle.BODY, panelTheme.color(ThemeTokens.TEXT_SECONDARY));
+        for (int i = 0; i < all.length; i++) {
+            MenuSounds.Sample one = all[i];
+            Rect r = new Rect(x + i % 2 * (wide + 6), y + i / 2 * 32, wide, 26);
+            Painter pen = one.on() ? out : fade.wrap(out, 0.4f);
+            button(pen, panelTheme, one.label, "sound " + one, r, false, one::play);
+        }
+    }
 
     private Rect panelRect() {
         float w = Math.clamp(Math.round(width * 0.36f), 150, 210);

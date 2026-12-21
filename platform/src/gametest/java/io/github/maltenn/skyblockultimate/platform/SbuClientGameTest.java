@@ -1473,22 +1473,22 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
         // Round 12: one dungeon card; a part picked in the list is what the canvas shows, with its own switch.
         Id dungeon = Id.of("dungeons.score");
-        Id starred = Id.of("dungeons.starred");
+        Id blood = Id.of("dungeons.blood");
         clickEditor(context, group, "dungeons");
         check("the dungeon cards that take turns are one card", context.computeOnClient(client -> {
             var e = editorScreen(client).editor();
-            return e.onCanvas(dungeon) && !e.onCanvas(starred) && e.turns(dungeon).size() > 8;
+            return e.onCanvas(dungeon) && !e.onCanvas(blood) && e.turns(dungeon).size() > 8;
         }));
         context.takeScreenshot("sbu-gametest-editor-one-dungeon-card");
-        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SELECT_WIDGET, "Starred");
+        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SELECT_WIDGET, "Blood");
         check("a part picked in the list shows on the card", context.computeOnClient(client ->
-                starred.equals(editorScreen(client).editor().face(dungeon))));
+                blood.equals(editorScreen(client).editor().face(dungeon))));
         context.takeScreenshot("sbu-gametest-editor-one-dungeon-card-part");
-        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGET, "Starred");
+        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGET, "Blood");
         check("a part's switch turns off only that part", context.computeOnClient(client -> {
             var e = editorScreen(client).editor();
-            boolean only = e.entry(starred).hidden() && !e.off(dungeon);
-            e.toggleCard(starred);
+            boolean only = e.entry(blood).hidden() && !e.off(dungeon);
+            e.toggleCard(blood);
             return only;
         }));
         clickEditor(context, group, "dungeons");
@@ -3400,12 +3400,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         return "{text:\"" + text + "\",color:\"gold\",italic:false,insertion:\"" + TooltipStyle.TRAY + "\"}";
     }
 
+    /** The shape of a recorded Garden list (2026-12-17) with made-up names and numbers, two player columns. */
     private static final String[][] TAB = {
-        {"§a§lPlayers §f(4)", "§8[§b214§8] §bOakstep", "§8[§b186§8] §6BlueWisp", "§8[§b153§8] §aMallow",
-                "§8[§b128§8] §7Sunfinch"},
-        {"§b§lInfo", " Profile: §aKiwi", " Bank: §618.2M", " Soulflow: §36.24k"},
-        {"§e§lSkills", " Combat: §a42", " Mining: §a38", " Farming: §a35", " Fishing: §a26"},
-        {"§c§lStats", " Strength: §c684", " Crit chance: §9100%", " Crit damage: §9412%", " Speed: §f245"},
+        {"         §a§lPlayers §f(6)", "§8[§b214§8] §bOakstep", "§8[§a186§8] §6BlueWisp §6☀", "§8[§a153§8] §aMallow",
+                "§8[§a128§8] §7Sunfinch"},
+        {"         §a§lPlayers §f(6)", "§8[§e97§8] §7Corvid", "§8[§f63§8] §7Lumen"},
+        {"               §3§lInfo", "§b§lArea: §7Garden", " Server: §8mini12AB", " Gems: §a1,204", " Garden Level: §aXV", "",
+                "§e§lProfile: §aKiwi", " SB Level: §8[§b246§8] §b64§3/§b100 §bXP", " Bank: §624.6M", " Interest: §e14 Hours", "",
+                "§e§lPet:", " §7[Lvl 100] §6Bee", " §b§lMAX LEVEL", "", "§e§lSkills:", " Farming 54: §a100%", " Mining 45: §a12.5%",
+                " Fishing 32: §a35%"},
+        {"               §3§lInfo", "§e§lStats:", " Speed: §f320", " Farming Fortune: §6410", "", "§b§lVisitors: §f(5)", " §aPearl Dealer",
+                " Next Visitor: §cQueue Full!", "", "§4§lPests:", " Alive: §c8", " Plots: §b2§f, §b4§f, §b9", "",
+                "§b§lElection: §r3d", " Paul: §a|||||||||| §f(60%)", "§e§lEvent: §rHarvest Feast", " Ends In: §e5h"},
     };
 
     @SuppressWarnings("unchecked")
@@ -4112,7 +4118,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             var w = widget(client.gui.screen(), "menu.returnToGame");
             return w == null ? null : new int[] {w.getX(), w.getWidth()};
         });
-        int expected = context.computeOnClient(client -> (client.gui.screen().width - 160 - 14 - 184) / 2);
+        int expected = context.computeOnClient(client -> (client.gui.screen().width - 160 - 14 - 200) / 2);
         check("pause column and the player's card stand in the middle", back != null && back[0] == expected && back[1] == 160);
         check("pause menu shows four buttons and More", context.computeOnClient(client -> {
             var screen = client.gui.screen();

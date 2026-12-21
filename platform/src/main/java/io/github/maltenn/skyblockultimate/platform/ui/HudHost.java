@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
@@ -153,6 +154,9 @@ public final class HudHost {
     }
 
     private void draw(GuiGraphicsExtractor graphics) {
+        if (TabListStyle.open()) {
+            return;
+        }
         Minecraft client = Minecraft.getInstance();
         if (staged || client.gui.screen() instanceof HudEditorScreen) {
             return; // the editor draws every widget itself

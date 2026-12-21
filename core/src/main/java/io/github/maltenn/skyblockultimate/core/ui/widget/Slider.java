@@ -80,6 +80,7 @@ public final class Slider extends Component {
         double snapped = snap(newValue);
         if (snapped != value) {
             value = snapped;
+            sound(UiSound.SLIDE);
             onChange.accept(value);
             repaint();
         }

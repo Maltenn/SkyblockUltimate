@@ -202,7 +202,7 @@ public final class TotemOfCorruption implements Feature {
             long leftSeconds = timer.seconds(now);
             if (!warned && leftSeconds > 0 && leftSeconds <= settings.get(WARN_SECONDS)) {
                 warned = true;
-                alerts.title("Totem ends in " + leftSeconds + "s", 2);
+                alerts.notice("minecraft:totem_of_undying", "Totem ends in " + leftSeconds + "s", 2);
                 if (settings.get(WARN_SOUND)) alerts.sound(Alerts.Sound.WARNING);
                 triggers.fire(Id.of("fishing.totem_expiring"), Map.of("seconds", leftSeconds, "own", true));
             }

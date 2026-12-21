@@ -106,7 +106,7 @@ class AreaBossesTest {
         assertEquals(List.of(Map.of("boss", "Broodmother")), spawned);
         assertTrue(values.get(AreaBosses.LATEST).isEmpty());
         assertTrue(values.get(AreaBosses.EARLIEST).isEmpty());
-        assertEquals(List.of("title Broodmother soon", "sound WARNING", "title Broodmother!", "sound RARE"),
+        assertEquals(List.of("title Broodmother soon", "sound WARNING", "title Broodmother!", "sound MOB"),
                 game.alerts());
         assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive", Tone.DANGER)), AreaBosses.content(values));
         advance(7);

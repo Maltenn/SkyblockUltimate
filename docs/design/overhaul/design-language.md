@@ -944,9 +944,14 @@ doc's default is blur plus scrim, because it gives depth without glass.
   `Minecraft 26.4 · Skyblock Ultimate`. Right: the copyright line, which stays visible. A 24 gp
   fade (0 → 70 % scrim colour) sits under them, because the 35 % panorama scrim cannot keep
   `text_muted` readable over a bright panorama.
-- **Not added:** no Hypixel or "Play SkyBlock" button, no gradient line, no replacement wordmark,
-  no animated logo.
-  A Hypixel quick-join exists only as an **off-by-default** setting until Marc approves it.
+- **Round 15 (Marc, "Build this") replaces the layout above:** our hub art fills the screen (a
+  stand-in until the artist's), dark behind the column and clear from the middle on; the name
+  SKYBLOCK ULTIMATE in block letters, 45 % of the width, instead of the Minecraft logo; one left
+  column 7.5 % in, from 42 % down: **Hypixel** (26 tall, the hero button, joins at once, its ping at
+  the right), Singleplayer, Multiplayer, then Options with language, accessibility and Quit beside it.
+  "Hypixel button" is a setting, on by default; without it Multiplayer is the hero.
+- **Joining** does what choosing Hypixel in the server list does, with the player's own entry when
+  there is one. The ping is the server list's status request, once a minute at most.
 - **Buttons from other mods:** any button we do not recognise is kept, in our style, under our
   column. If the layout collides, the host layout is kept and only the styling applies.
 
@@ -1243,6 +1248,11 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
   (as a HUD card, 9.11). No shadow, no motion. Rows are Inter (names Body, values Numeric).
 
 **Content:**
+- **Round 15 (Marc, "Clean now"): two halves.** Hypixel's usual SkyBlock list is sorted (`TabSheet`):
+  players left; right a strip (place and server, profile with level and bank, pet) and the groups,
+  this place first, then skills and stats, then events. Each group has its colour down the side and on
+  its name; the panel is 80 %. Every line keeps a place, a widget we do not know counts as part of
+  this place. Dungeon lists, lists that do not fit and lists with Hypixel's header on use the sheet below.
 - Hypixel's columns and grouping are kept (no invented categories).
 - Columns size to their content; the sheet may use the screen's width minus 8 gp on each side, and
   columns close up from 16 to 8 gp before the game's own list is used. A column holding only a

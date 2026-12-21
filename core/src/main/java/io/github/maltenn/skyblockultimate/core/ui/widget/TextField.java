@@ -145,6 +145,9 @@ public class TextField extends Component {
 
     private void changed(String before) {
         if (!before.equals(state.text())) {
+            sound(state.text().length() < before.length() ? UiSound.DELETE
+                    : state.text().codePoints().filter(c -> c == ' ').count() > before.codePoints().filter(c -> c == ' ').count()
+                    ? UiSound.SPACE : UiSound.KEY);
             onChange.accept(state.text());
         }
         repaint();

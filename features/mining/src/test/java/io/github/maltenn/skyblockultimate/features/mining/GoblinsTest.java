@@ -149,7 +149,7 @@ class GoblinsTest {
         chat("A Golden Goblin has spawned!");
         assertTrue(game.session().mobs().wanted());
         read(mob(4, "Golden Goblin", false, false, true));
-        assertEquals(List.of("title Golden Goblin", "sound BELL"), game.alerts());
+        assertEquals(List.of("title Golden Goblin", "sound MOB"), game.alerts());
         assertEquals(1, picks.size());
         assertEquals(4L, values.get(GOBLIN_OWN_DISTANCE).orElseThrow());
         now = now.plusSeconds(6);
@@ -231,6 +231,6 @@ class GoblinsTest {
         assertTrue(game.alerts().isEmpty());
         chat("A Golden Goblin has spawned!");
         assertFalse(game.session().mobs().wanted());
-        assertEquals(List.of("title Golden Goblin", "sound BELL"), game.alerts());
+        assertEquals(List.of("title Golden Goblin", "sound MOB"), game.alerts());
     }
 }

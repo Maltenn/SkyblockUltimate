@@ -143,7 +143,7 @@ class SeaCreatureSpeciesTest {
     @Test
     void rareDroughtCountsAcrossCategoriesAndResetsOnAlternate() {
         chat(HYDRA);
-        assertEquals(List.of("title Water Hydra!", "sound BELL"), replay.alerts());
+        assertEquals(List.of("title Water Hydra!", "sound MOB"), replay.alerts());
         chat(THUNDER);
         chat("Double Hook! " + SQUID);
         assertEquals("Water Hydra 3", values.get(SeaCreatureSpecies.DROUGHT).orElseThrow());

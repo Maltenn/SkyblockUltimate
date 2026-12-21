@@ -190,12 +190,12 @@ public final class HiddenJerry implements Feature {
         armed = true;
         publish();
         triggers.fire(Id.of("jerry.found"), Map.of("colour", colour, "gap_seconds", spawn.gapSeconds(), "session", count()));
-        if (settings.get(FOUND_SOUND)) alerts.sound(Alerts.Sound.BELL);
+        if (settings.get(FOUND_SOUND)) alerts.sound(Alerts.Sound.MOB);
         if ("golden".equals(colour)) {
             triggers.fire(Id.of("jerry.golden"), Map.of("session", count()));
             if (settings.get(GOLDEN_ALERT)) {
-                alerts.title("Golden Jerry!", 2.0);
-                alerts.sound(Alerts.Sound.RARE);
+                alerts.notice("minecraft:emerald", "Golden Jerry!", 2.0);
+                alerts.sound(Alerts.Sound.MOB);
             }
         }
     }
@@ -229,7 +229,7 @@ public final class HiddenJerry implements Feature {
             armed = false;
             if (active) {
                 triggers.fire(Id.of("jerry.ready"), Map.of("since_seconds", age));
-                if (settings.get(READY_TITLE)) alerts.title("Jerry ready", 1.5);
+                if (settings.get(READY_TITLE)) alerts.notice("minecraft:emerald", "Jerry ready", 1.5);
                 if (settings.get(READY_SOUND)) alerts.sound(Alerts.Sound.PING);
                 if (settings.get(READY_CHAT)) alerts.chat("Hidden Jerry can spawn again");
             }

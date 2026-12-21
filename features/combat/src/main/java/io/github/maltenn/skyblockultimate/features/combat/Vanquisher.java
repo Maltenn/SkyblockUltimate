@@ -294,7 +294,7 @@ public final class Vanquisher implements Feature {
                 }
                 if (own) {
                     if (settings.get(TITLE)) alerts.title("Vanquisher!", 3);
-                    if (settings.get(SOUND)) alerts.sound(Alerts.Sound.RARE);
+                    if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
                     if (settings.get(CHAT)) {
                         if (settings.get(SHARE)) alerts.chat("Your Vanquisher spawned. Type " + share.token()
                                 + " in chat to share it.", "Enter fills coordinates locally. Review and send it yourself.");
@@ -325,7 +325,7 @@ public final class Vanquisher implements Feature {
         triggers.fire(Id.of("vanquisher.share_received"), Map.of("sender", sender, "channel", channel, "distance", d));
         if (settings.get(PARTY_ALERT)) {
             alerts.title("Vanquisher from " + sender, 3);
-            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.RARE);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
         }
         refresh();
     }

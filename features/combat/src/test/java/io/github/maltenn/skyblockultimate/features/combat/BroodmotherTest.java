@@ -231,7 +231,7 @@ class BroodmotherTest {
         assertEquals(1, alerts("Broodmother spawns in 0:00–0:30"));
         tab("Alive!");
         assertEquals(1, alerts("title Broodmother!"));
-        assertEquals(1, alerts("sound RARE"));
+        assertEquals(1, alerts("sound MOB"));
         assertEquals(0, alerts("Broodmother · Alive"));
     }
 

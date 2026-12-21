@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiSound;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TourStage;
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +53,7 @@ final class TourPanel {
     private final SettingsStore settings;
     private final Map<String, Setting<?>> known;
     private final TourStage stage;
-    private final Runnable tick;
+    private final java.util.function.Consumer<UiSound> tick;
     private final AlphaPainter dim = new AlphaPainter();
     private final List<Spot> spots = new ArrayList<>();
     private final List<Rect> tracks = new ArrayList<>();
@@ -66,8 +67,9 @@ final class TourPanel {
     private float most;
     private Rect area = Rect.EMPTY;
 
-    /** @param tick plays the click sound */
-    TourPanel(SettingsStore settings, Map<String, Setting<?>> known, TourStage stage, Runnable tick) {
+    /** @param tick plays what just happened */
+    TourPanel(SettingsStore settings, Map<String, Setting<?>> known, TourStage stage,
+            java.util.function.Consumer<UiSound> tick) {
         this.settings = settings;
         this.known = known;
         this.stage = stage;
@@ -417,6 +419,7 @@ final class TourPanel {
     private void set(Slider slider, long value) {
         if (value != number(slider)) {
             keep(Map.of(slider.setting(), new JsonPrimitive(value)));
+            tick.accept(UiSound.SLIDE);
         }
     }
 
@@ -434,7 +437,7 @@ final class TourPanel {
             case View v -> view = option;
             case Slider slider -> { }
         }
-        tick.run();
+        tick.accept(control instanceof Toggle toggle ? on(toggle) ? UiSound.SWITCH_ON : UiSound.SWITCH_OFF : UiSound.CLICK);
     }
 
     boolean wheel(double amount) {

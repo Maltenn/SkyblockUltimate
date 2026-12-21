@@ -92,7 +92,7 @@ class PestProfitTest {
         assertEquals(1354480, tracker.session("profit_locust"));
         assertEquals(true, drops.getLast().get("rare"));
         assertEquals(1, valuable.size());
-        assertEquals(List.of("title Mutant Nether Wart x9 1.4M", "sound BELL"), game.alerts());
+        assertEquals(List.of("title Mutant Nether Wart x9 1.4M", "sound RARE"), game.alerts());
         settings.set(ALERT_VALUE, 2_000_000L);
         chat(RARE);
         assertEquals(2, game.alerts().size());

@@ -8,6 +8,8 @@ import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.platform.mixin.PlayerTabOverlayAccessor;
+import io.github.maltenn.skyblockultimate.domain.tab.TabSheet;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
@@ -25,7 +27,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
- * The tab list as one sheet (design-language.md 9.8): a {@code hud_background} sheet with
+ * The tab list. Hypixel's usual list is sorted into two halves ({@link TabHalves}); any other
+ * structured list is one sheet (design-language.md 9.8): a {@code hud_background} sheet with
  * {@code radius_large}, centred 8 gp from the top, padded 8, with the HUD edge, highlight and grain
  * and no shadow. Hypixel's columns and grouping are kept: bold lines become Section headings in
  * {@code text_muted}, {@code Label: value} lines become rows with the value right-aligned, player
@@ -39,9 +42,9 @@ public final class TabListStyle {
     private static final int MAX_ROWS = 20;
     private static final int PAD = 8;
     private static final int LABEL_GAP = 8;
-    private static final int LINE = 11;
+    static final int LINE = 11;
     /** The row height when 11 gp rows would not fit the screen (small windows, full columns). */
-    private static final int LINE_COMPACT = 9;
+    static final int LINE_COMPACT = 9;
     /** The sheet is a surface the player holds a key to read: nearly opaque, so boss bars behind it never show through. */
     private static final int SHEET_ALPHA = 0xF7;
     private static final int GAP = 4;
@@ -51,14 +54,31 @@ public final class TabListStyle {
     private static final Pattern LABELLED = Pattern.compile("^\\s*([^:]{1,30}):\\s*(.+?)\\s*$");
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
+    private static TabSheet sheet;
+    private static final long SHOWN_NANOS = 250_000_000L;
+    private static long halvesAt = System.nanoTime() - SHOWN_NANOS;
+
     private TabListStyle() {
     }
 
-    private enum Kind {
+    /**
+     * Whether our two halves are on screen. They are see-through, so the HUD cards, the boss bars and
+     * the scoreboard step aside while the key is held: numbers under numbers cannot be read.
+     */
+    public static boolean open() {
+        return System.nanoTime() - halvesAt < SHOWN_NANOS && Minecraft.getInstance().options.keyPlayerList.isDown();
+    }
+
+    /** Where the tab list's patterns live; set once the session is up. */
+    public static void setCatalog(PatternCatalog catalog) {
+        sheet = new TabSheet(catalog);
+    }
+
+    enum Kind {
         HEADING, PLAYER, LABELLED, TEXT, GAP
     }
 
-    private record Row(Kind kind, String left, String right, FormattedCharSequence text, PlayerInfo head,
+    record Row(Kind kind, String left, String right, FormattedCharSequence text, PlayerInfo head,
             float width) {
         int height(int line) {
             return switch (kind) {
@@ -95,6 +115,11 @@ public final class TabListStyle {
         StyledText.Look look = new StyledText.Look(ServerColors.Where.HUD, smooth ? TextStyle.BODY : null,
                 theme.color(ThemeTokens.TEXT) & 0xFFFFFF);
 
+        if (halves(graphics, overlay, screenWidth, theme, infos, font, look)) {
+            halvesAt = System.nanoTime();
+            VanillaStyle.drawn(VanillaStyle.Area.TAB_LIST);
+            return true;
+        }
         int slots = infos.size();
         int rows = slots;
         int cols = 1;
@@ -226,6 +251,26 @@ public final class TabListStyle {
         return true;
     }
 
+    /** Hypixel's usual SkyBlock list, sorted into our two halves; {@code false} for any other list. */
+    private static boolean halves(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth, Theme theme,
+            List<PlayerInfo> infos, Font font, StyledText.Look look) {
+        if (sheet == null || VanillaStyle.setting(VanillaStyle.TAB_HEADER)) {
+            return false; // with Hypixel's header and footer on, its own columns stay under them
+        }
+        List<String> plain = new ArrayList<>(infos.size());
+        for (PlayerInfo info : infos) {
+            plain.add(StyledText.plain(overlay.getNameForDisplay(info).getVisualOrderText()));
+        }
+        return sheet.plan(plain).filter(plan -> TabHalves.draw(graphics, plan,
+                slot -> classify(overlay.getNameForDisplay(infos.get(slot)), infos.get(slot), font, look), screenWidth, theme))
+                .isPresent();
+    }
+
+    static void drawRow(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme, Row row, float x, float y,
+            float columnWidth, int line) {
+        drawRow(graphics, painter, Minecraft.getInstance().font, theme, row, x, y, columnWidth, line);
+    }
+
     private static void drawRow(GuiGraphicsExtractor graphics, MinecraftPainter painter, Font font, Theme theme, Row row,
             float x, float y, float columnWidth, int line) {
         float textY = y + (line - 9) / 2f;
@@ -307,6 +352,10 @@ public final class TabListStyle {
         if (labelled.matches()) {
             String label = labelled.group(1).strip();
             String value = labelled.group(2);
+            if (value.startsWith("|")) {
+                // Hypixel draws a vote as a row of strokes before its share: the share says it.
+                value = value.replace("|", "").replace("(", "").replace(")", "").strip();
+            }
             float width = MEASURE.width(label, TextStyle.BODY) + LABEL_GAP + MEASURE.width(value, TextStyle.MEDIUM);
             return new Row(Kind.LABELLED, label, value, null, null, width);
         }

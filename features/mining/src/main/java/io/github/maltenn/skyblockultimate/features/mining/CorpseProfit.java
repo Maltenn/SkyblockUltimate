@@ -160,7 +160,7 @@ public final class CorpseProfit implements Feature {
             triggers.fire(Id.of("mining.corpse_valuable"), Map.of("item", reward.name(), "count", reward.count(),
                     "value", reward.value(), "type", type));
             if (settings.get(VALUABLE_ALERT)) {
-                alerts.title(reward.name() + "!", 3);
+                alerts.notice("minecraft:armor_stand", reward.name() + "!", 3);
                 alerts.sound(Alerts.Sound.RARE);
             }
         }

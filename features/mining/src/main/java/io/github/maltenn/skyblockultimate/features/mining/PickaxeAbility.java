@@ -80,7 +80,7 @@ public final class PickaxeAbility implements Feature {
         };
         Runnable ready = () -> {
             if (settings.get(READY_ALERT)) {
-                alerts.title(ability + " ready", 1.5);
+                alerts.notice("minecraft:diamond_pickaxe", ability + " ready", 1.5);
                 alerts.sound(Alerts.Sound.PING);
             }
         };

@@ -82,6 +82,19 @@ class AlertCenterTest {
     }
 
     @Test
+    void aNoticeSplitsItsDetailAndStaysThreeSeconds() {
+        alerts.notice("minecraft:gold_ingot", "Sold Hyperion · 912M", 1);
+        var card = values.get(AlertCenter.SLOTS.getFirst()).orElseThrow();
+        assertEquals("Sold Hyperion", card.title());
+        assertEquals("912M", card.text());
+        advance(55);
+        assertNotEquals(Optional.empty(), values.get(AlertCenter.SLOTS.getFirst()));
+        assertEquals(Optional.empty(), values.get(AlertCenter.TITLE));
+        advance(10);
+        assertEquals(Optional.empty(), values.get(AlertCenter.SLOTS.getFirst()));
+    }
+
+    @Test
     void chatFallbacks() {
         List<String> log = new ArrayList<>();
         Alerts bare = new Alerts() {

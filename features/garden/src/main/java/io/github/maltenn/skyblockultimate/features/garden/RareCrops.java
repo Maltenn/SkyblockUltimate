@@ -120,7 +120,7 @@ public final class RareCrops implements Feature {
         var gap = drop.previous();
         refresh();
         if (alert.equals("all") || very && alert.equals("very")) {
-            alerts.title(item, 2);
+            alerts.notice("minecraft:sunflower", item, 2);
             alerts.sound(Alerts.Sound.PING);
         }
         triggers.fire(Id.of("garden.rare_crop"), Map.of("item", item, "very", very,

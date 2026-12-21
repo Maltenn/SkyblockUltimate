@@ -98,7 +98,7 @@ class SpecialMobsTest {
         assertEquals(0xFFFF55FF, box.argb());
         assertFalse(box.throughWalls());
         assertFalse(box.filled());
-        assertEquals(List.of("title Runic Zombie", "sound RARE"), game.alerts());
+        assertEquals(List.of("title Runic Zombie", "sound MOB"), game.alerts());
         assertEquals(1, spots.size());
         assertEquals("runic", spots.getFirst().get("kind"));
         assertEquals(1L, values.get(SpecialMobs.RUNIC_NEAR).orElseThrow());

@@ -21,8 +21,8 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
 1. **Looks.** Overhaul, Lite and Vanilla side by side, the same small scene in each. **Use** takes the
    look and is done. **Customize** beside it has one small window in which a card changes design every
    few seconds; no glow, no badge. A player with their own mix is offered **Keep mine** first.
-2. **The tour.** Nine parts: Text, Chat, Scoreboard, HUD cards, Health and mana, Item tooltips, Menus,
-   Pause menu, Motion. The game screen fills the left with a sample SkyBlock moment, drawn by the real
+2. **The tour.** Ten parts: Text, Chat, Scoreboard, HUD cards, Health and mana, Item tooltips, Menus,
+   Pause menu, Motion, Sounds (keys to press and hear them). The game screen fills the left with a sample SkyBlock moment, drawn by the real
    painters from the real settings; the part's own pieces stay lit and the rest is dimmed. The controls
    are in a panel at the right.
    - Pointing at an option tries it on the sample at once; only a click keeps it. Nothing tried on is
@@ -46,6 +46,7 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
 | Item tooltips | Overhaul box, embers, best enchantments | Lite box, no effect, best enchantments | the game's box, no effect, all enchantments |
 | Menus | Overhaul blocks, inventory too, NPC box | Lite blocks, inventory the game's, NPC box | the game's |
 | Pause menu | Ours, ten blocks | Ours, ten blocks | the game's |
+| Sounds | Ours; typing off | Ours; typing off | the game's; typing off |
 
 **Adding an option:** give it a real setting, add the setting to `Looks.known()` (when a look sets it)
 or `tourKnown()`, add the control to `presets/style-builder.json`, and draw it in `TourStage`. A
@@ -55,8 +56,8 @@ with no option of a choice picked, and on a look that changes something the tour
 `./gradlew :platform:runClientGameTest -PsbuSetup` clicks through all of it with the real mouse and
 keys and takes a picture of every page in every look, and at GUI scale 2, 3 and 6.
 
-**Next:** sounds, tab list, title screen, boss bars, pop-ups and settings rows become parts or
-options once the overhaul builds their settings.
+**One design each, no choice yet:** tab list, title screen, boss bars, pop-ups and settings rows. They
+join the tour when a second design of one is built.
 
 ## 1. The flow
 

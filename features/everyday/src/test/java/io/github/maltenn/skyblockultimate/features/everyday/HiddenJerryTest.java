@@ -113,7 +113,7 @@ class HiddenJerryTest {
         assertEquals(Map.of("session", 2L), payloads.getLast());
         assertTrue(values.get(HiddenJerry.COOLDOWN_LEARNED).orElseThrow());
         assertEquals(1L, values.get(HiddenJerry.GOLDEN).orElseThrow());
-        assertEquals(List.of("title Golden Jerry!", "sound RARE"), game.alerts());
+        assertEquals(List.of("title Golden Jerry!", "sound MOB"), game.alerts());
         assertEquals(Ui.card(Ui.row("Next Jerry", "in " + SkyblockCalendar.countdown(Duration.ofSeconds(300)), Tone.NEUTRAL),
                 Ui.meter(0, Tone.INFO), Ui.chip("Golden", Tone.WARNING)), HiddenJerry.content(values));
         advance(60);

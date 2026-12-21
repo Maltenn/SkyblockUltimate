@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.components.SplashRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -23,6 +24,12 @@ abstract class TitleScreenSkinMixin {
             @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractPanorama(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", shift = At.Shift.AFTER)})
     private void sbu$backdrop(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         VanillaMenus.titleBackdrop((Screen) (Object) this, graphics);
+    }
+
+    @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/components/LogoRenderer;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IF)V"), require = 0)
+    private boolean sbu$logo(LogoRenderer logo, GuiGraphicsExtractor graphics, int width, float alpha) {
+        return !VanillaMenus.hideLogo((Screen) (Object) this);
     }
 
     @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE",

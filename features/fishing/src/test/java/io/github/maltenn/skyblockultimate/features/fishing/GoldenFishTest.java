@@ -90,7 +90,7 @@ class GoldenFishTest {
         assertEquals(List.of(Map.of("earliest", 480L)), events.get("window"));
         chat(SPAWN);
         assertEquals("spawned", get("state"));
-        assertTrue(game.alerts().containsAll(List.of("title Golden Fish!", "sound BELL")));
+        assertTrue(game.alerts().containsAll(List.of("title Golden Fish!", "sound MOB")));
         assertEquals(List.of(Map.of("wait", 481L)), events.get("spawned"));
         advance(40);
         chat(HOOK);
@@ -184,7 +184,7 @@ class GoldenFishTest {
         assertTrue(lines.containsAll(List.of("Golden Fish!", "Reel it in!")));
         assertEquals(1, lines.stream().filter("Golden Fish leaves in 10s"::equals).count());
         assertTrue(game.alerts().stream().noneMatch(List.of("title Golden Fish!", "title Reel it in!",
-                "sound BELL", "sound PING")::contains));
+                "sound MOB", "sound PING")::contains));
         chat(GONE);
         assertEquals(-1L, events.get("ended").getFirst().get("wait"));
     }

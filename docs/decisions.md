@@ -303,6 +303,57 @@ Newest first. One entry per decision: date, what was decided, why.
   Card designs: Badge (default), One line, Ring, Big number, Tiles, No panel. The earlier designs and
   the glass blur behind them are removed.
 
+## 2026-12-21: the overhaul is settled, "Build everything" (#160)
+
+From Marc's answers to round 16:
+
+- **Sounds:** Typing is Deep and **off by default**, items are the Switch pair, buttons, tabs and sliders the
+  Switch click, level up is Click, click, up, rare drop is Latch, huge drop is Two hits, rare mob is Ping and
+  echo; the rest as in rounds 14 and 15. In the mod: `MenuSounds`, settings `appearance.sounds.*`.
+- **Pause menu:** the Profile first card.
+- **Pop-ups:** news is a card at the top right; lines that need a reaction this second stay near the
+  crosshair as plain words (our choice, Marc can change it).
+
+## 2026-12-21: round 16 of the visual overhaul (#160)
+
+From Marc's answers to round 15 ([feedback-round16.md](design/overhaul/feedback-round16.md)):
+
+- **Tab list:** Two halves (players left, everything else right), colour edges, 80 % panel.
+- **Settings:** Branch; a feature with many options puts them in two columns.
+- **Title screen:** build it, with the name Huge in block letters.
+- **Dungeon card:** settled as in round 15 (Ring, tick timer on its own card).
+- **Sounds:** Switch is Click and note, Open and close is Air and a note. Clicks go in more places:
+  typing, picking up items, buttons and sliders. Rewards become quick.
+
+## 2026-12-21: round 15 of the visual overhaul (#160)
+
+From Marc's answers to round 14 ([feedback-round15.md](design/overhaul/feedback-round15.md)):
+
+- **HUD cards:** Badge is the default (replaces One line, which stays offered).
+- **Logo:** the island is only an icon (shortcut, taskbar, mod list). Everywhere else it is the words.
+- **Title screen:** our blocky buttons, "Hypixel" first, the hub art, a bigger name.
+- **Pause menu:** the name on the level card; More becomes a row of icons.
+- **Settings rows:** Branch. **Boss bars:** name and value above, shortened words.
+- **Pop-ups:** Icon card at the top right. **Dungeon card:** Ring; No panel backing 7 %.
+- **Tab list:** colour edges on an 80 % panel; the layout is still open.
+- **Sounds:** warm vibes (soft vibraphone) for Click, Done, Not possible, Notice, Coins, Rare mob and
+  Timer done; the soft glass Warning. Switch, Open and Close, and the big moments are still open.
+
+## 2026-12-21: round 14 of the visual overhaul (#160)
+
+From Marc's answers to round 13 ([feedback-round14.md](design/overhaul/feedback-round14.md)):
+
+- **HUD cards:** One line is the default (replaces Ring, which stays offered with Big number, Tiles, No
+  panel and Badge). No panel gets a very light backing and no chip backdrops.
+- **Scoreboard:** Header and tiles is dropped, next to Solid block.
+- **Title screen:** the earlier mockup with the instant join Hypixel button is the direction (replaces
+  "off by default until Marc approves it").
+- **Dungeon card:** the moments stand; the F7 tick timer is a card of its own. Garden icon: Sunflower.
+- **First setup:** no step for how many cards; only relevant cards show.
+- **Kept as they are:** feature options, accent colour, potion effects, chat, HUD editor, chest buttons,
+  health and mana bars, NPC dialogue, menu motion.
+- **Sounds:** research first, his picks second ([rules](research/ui-sounds.md)).
+
 ## 2026-12-21: round 13 of the visual overhaul (#160)
 
 From Marc's answers to round 12 ([feedback-round13.md](design/overhaul/feedback-round13.md)):

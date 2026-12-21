@@ -12,6 +12,19 @@ public interface Alerts {
     /** Big text in the middle of the screen for {@code seconds}, movable in the HUD editor. */
     void title(String text, double seconds);
 
+    /**
+     * News that needs no reaction right now ("Inventory full", "Outbid on Hyperion"): a card with a
+     * picture at the edge of the screen for {@code seconds}, so it never covers the crosshair. Use
+     * {@link #title} for something the player must act on this second.
+     *
+     * @param itemId the picture, such as {@code minecraft:chest}
+     * @param text what happened; a part after {@code " · "} becomes the card's second line
+     */
+    @Experimental
+    default void notice(String itemId, String text, double seconds) {
+        title(text, seconds);
+    }
+
     /** A line in the player's own chat, marked as coming from the mod. */
     void chat(String text);
 
@@ -47,11 +60,17 @@ public interface Alerts {
         PING,
         /** A level-up chime. */
         LEVEL_UP,
-        /** An attention-grabbing bell, for rare events. */
+        /** Something you waited for is ready or needs a look; two soft notes. */
         BELL,
-        /** A higher bell for rare spawns and drops. */
+        /** A rare drop: quick, but not a normal pickup. */
         RARE,
-        /** A low warning tone. */
-        WARNING
+        /** A warning: act now. */
+        WARNING,
+        /** The drops you tell friends about; the biggest sound there is. */
+        HUGE,
+        /** Something rare is near you: a rare mob, a rare sea creature, a portal. */
+        MOB,
+        /** Coins came in: a sale or a profit. */
+        COINS
     }
 }

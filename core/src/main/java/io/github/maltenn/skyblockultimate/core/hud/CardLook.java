@@ -80,7 +80,7 @@ public enum CardLook {
                 || rows.horizontal() || rows.children().isEmpty()) {
             return card;
         }
-        Pictured p = Pictured.of(rows, CardIcons.of(widget));
+        Pictured p = Pictured.of(lines(rows, open), CardIcons.of(widget));
         return switch (this) {
             case PLAIN -> card;
             case LINE -> line(p, open);
@@ -90,6 +90,29 @@ public enum CardLook {
             case BARE -> bare(p);
             case BADGE -> badge(p);
         };
+    }
+
+    /**
+     * The rows this design arranges. A row can be a block of lines (the dungeon card's run and what
+     * happens now); the designs that place each line apart take them one by one.
+     */
+    private Element.Flow lines(Element.Flow rows, boolean open) {
+        if (this == BADGE || this == BARE || rows.children().stream().noneMatch(CardLook::block)) {
+            return rows;
+        }
+        List<Element> all = new ArrayList<>();
+        for (Element row : rows.children()) {
+            if (block(row)) {
+                all.addAll(((Element.Flow) row).children());
+            } else {
+                all.add(row);
+            }
+        }
+        return new Element.Flow(false, this == LINE && !open && !all.isEmpty() ? all.subList(0, 1) : all, rows.gap(), rows.cross());
+    }
+
+    private static boolean block(Element row) {
+        return row instanceof Element.Flow flow && !flow.horizontal();
     }
 
     /**

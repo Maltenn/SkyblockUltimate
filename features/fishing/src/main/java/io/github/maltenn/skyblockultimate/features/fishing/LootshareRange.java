@@ -308,7 +308,7 @@ public final class LootshareRange implements Feature {
         boolean covered = s != null && s.covered();
         String result = s == null ? "no creature seen" : name + (covered ? " in range"
                 : " " + blocks(radius - s.distance()) + " blocks out");
-        alerts.title("Lootshare · " + result, 2);
+        alerts.notice("minecraft:fishing_rod", "Lootshare · " + result, 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
         triggers.fire(Id.of("fishing.lootshare_called"), Map.of("in_range", covered,
                 "distance", s == null ? -1.0 : s.distance(), "name", name));
