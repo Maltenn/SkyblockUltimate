@@ -1,0 +1,260 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.Looks;
+import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+
+/**
+ * The first-launch setup, driven as a player drives it: real pointer moves, clicks, drags and keys.
+ * {@code -PsbuSetup} runs only this, with every part in every look and at GUI scales 2, 3 and 4.
+ */
+final class SetupGameTest {
+    private final ClientGameTestContext context;
+    private final SkyblockUltimateClient mod;
+    private final BiConsumer<String, Boolean> check;
+
+    SetupGameTest(ClientGameTestContext context, SkyblockUltimateClient mod, BiConsumer<String, Boolean> check) {
+        this.context = context;
+        this.mod = mod;
+        this.check = check;
+    }
+
+    /** @param every every part in every look and at every scale; else one pass at the usual scale */
+    void run(boolean every) {
+        int scaleBefore = context.computeOnClient(client -> client.options.guiScale().get());
+        context.runOnClient(client -> {
+            mod.session().accept(new Facts.HypixelHello("PRODUCTION"));
+            mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub"));
+            Looks.choose(mod.kernel().settings(), "overhaul");
+        });
+        scale(4);
+        looks();
+        parts();
+        keys();
+        if (every) {
+            for (String look : Looks.LEVELS) {
+                pages(look, 4);
+            }
+            pages("overhaul", 3);
+            pages("overhaul", 2);
+            pages("overhaul", 6);
+        }
+        scale(scaleBefore);
+        context.runOnClient(client -> Looks.choose(mod.kernel().settings(), "overhaul"));
+        context.waitTicks(5);
+    }
+
+    /** Looks are only tried on until a button is pressed. */
+    private void looks() {
+        open();
+        shot("looks-overhaul");
+        point(tour(t -> t.hitRect("Customize")));
+        context.waitTicks(4);
+        shot("looks-customize-hover");
+        click(tour(t -> t.tabRect(1)));
+        shot("looks-lite");
+        check.accept("setup: a look is tried on, not stored", "lite".equals(get(Appearance.THEME))
+                && "modern".equals(own(Appearance.THEME)));
+        click(tour(t -> t.tabRect(2)));
+        shot("looks-vanilla");
+        click(tour(t -> t.tabRect(1)));
+        key(InputConstants.KEY_ESCAPE);
+        check.accept("setup: Escape on the looks keeps the player's own", "modern".equals(get(Appearance.THEME)));
+        open();
+        click(tour(t -> t.tabRect(1)));
+        click(tour(t -> t.hitRect("Use Lite")));
+        check.accept("setup: Use stores the look", "lite".equals(own(Appearance.THEME))
+                && tour(t -> t.part().equals("done")));
+        shot("done-lite");
+        click(tour(t -> t.hitRect("Play")));
+        check.accept("setup: Play closes it and the HUD is back",
+                context.computeOnClient(client -> client.gui.screen() == null) && !HudHost.staged());
+        context.runOnClient(client -> Looks.choose(mod.kernel().settings(), "overhaul"));
+    }
+
+    /** One option of every kind, by hand. */
+    private void parts() {
+        open();
+        click(tour(t -> t.hitRect("Customize")));
+        check.accept("setup: Customize opens the first part and hides the real HUD",
+                tour(t -> t.part().equals("text")) && HudHost.staged());
+        go("cards");
+        point(tour(t -> t.optionRect("Style", "Ring")));
+        context.waitTicks(3);
+        check.accept("setup: pointing tries a card on", "ring".equals(get(Appearance.CARD_LOOK))
+                && "badge".equals(own(Appearance.CARD_LOOK)));
+        context.waitTicks(5);
+        check.accept("setup: it stays on while pointed at", "ring".equals(get(Appearance.CARD_LOOK)));
+        shot("cards-try-ring");
+        point(new Rect(20, 200, 1, 1));
+        context.waitTicks(3);
+        check.accept("setup: moving away takes it off", "badge".equals(get(Appearance.CARD_LOOK)));
+        click(tour(t -> t.optionRect("Style", "Tiles")));
+        check.accept("setup: a click keeps it", "tiles".equals(own(Appearance.CARD_LOOK)));
+        hold(tour(t -> t.hitRect("Compare")));
+        context.waitTicks(3);
+        check.accept("setup: Compare holds up the start", "badge".equals(get(Appearance.CARD_LOOK))
+                && "tiles".equals(own(Appearance.CARD_LOOK)));
+        shot("cards-compare");
+        release();
+        check.accept("setup: letting go brings the pick back", "tiles".equals(get(Appearance.CARD_LOOK)));
+        click(tour(t -> t.hitRect("Reset")));
+        check.accept("setup: Reset puts the part back", "badge".equals(own(Appearance.CARD_LOOK)));
+
+        go("chat");
+        Rect track = tour(t -> t.optionRect("Width", ""));
+        hold(new Rect(track.x() + track.width() / 2, track.y() + 12, 1, 1));
+        point(new Rect(track.right() + 10, track.y() + 12, 1, 1));
+        release();
+        check.accept("setup: a slider drags to its end", own(ChatStyle.WIDTH) == 400L);
+        shot("chat-wide");
+        click(tour(t -> t.hitRect("Reset")));
+        click(tour(t -> t.optionRect("Show me", "Typing")));
+        shot("chat-typing");
+        go("scoreboard");
+        click(tour(t -> t.optionRect("Pictures", "")));
+        check.accept("setup: a switch switches", !own(VanillaStyle.SCOREBOARD_ICONS));
+        shot("scoreboard-no-pictures");
+        click(tour(t -> t.optionRect("Our scoreboard", "")));
+        shot("scoreboard-game");
+        click(tour(t -> t.hitRect("Reset")));
+        go("sounds");
+        context.waitTicks(5);
+        for (MenuSounds.Sample sound : MenuSounds.Sample.values()) {
+            check.accept("setup: a key to hear " + sound.label, !tour(t -> t.hitRect(sound.label)).equals(Rect.EMPTY));
+        }
+        check.accept("setup: typing is silent until switched on", !MenuSounds.Sample.TYPE.on());
+        click(tour(t -> t.optionRect("Typing", "")));
+        check.accept("setup: the switch turns typing on", MenuSounds.Sample.TYPE.on());
+        click(tour(t -> t.hitRect("Type")));
+        click(tour(t -> t.hitRect("Reset")));
+        click(tour(t -> t.hitRect("Finish")));
+        shot("done-overhaul");
+        check.accept("setup: Finish goes to the last page", tour(t -> t.part().equals("done")));
+        click(tour(t -> t.hitRect("Play")));
+        check.accept("setup: back to exactly Overhaul after the resets",
+                "overhaul".equals(context.computeOnClient(client -> Looks.current(mod.kernel().settings()))));
+    }
+
+    /** The whole way without a mouse. */
+    private void keys() {
+        open();
+        point(new Rect(1, 1, 1, 1));
+        key(InputConstants.KEY_RIGHT);
+        check.accept("setup: the arrow keys switch looks", tour(t -> t.look().equals("lite")));
+        key(InputConstants.KEY_TAB);
+        key(InputConstants.KEY_TAB);
+        shot("keys-customize");
+        key(InputConstants.KEY_RETURN);
+        check.accept("setup: Enter on Customize starts from the look", tour(t -> t.part().equals("text"))
+                && "lite".equals(own(Appearance.THEME)));
+        key(InputConstants.KEY_DOWN);
+        key(InputConstants.KEY_LEFT);
+        check.accept("setup: left picks the option before", "smooth".equals(own(Appearance.FONT)));
+        shot("keys-part");
+        for (int i = 0; i < tour(WelcomeScreen::steps) - 2; i++) {
+            key(InputConstants.KEY_RETURN);
+        }
+        check.accept("setup: Enter leads to the last page", tour(t -> t.part().equals("done")));
+        key(InputConstants.KEY_RETURN);
+        check.accept("setup: and out", context.computeOnClient(client -> client.gui.screen() == null));
+        open();
+        check.accept("setup: the player's own mix is offered again", !tour(t -> t.hitRect("Keep mine")).equals(Rect.EMPTY));
+        shot("looks-mine");
+        key(InputConstants.KEY_ESCAPE);
+        context.runOnClient(client -> Looks.choose(mod.kernel().settings(), "overhaul"));
+    }
+
+    /** Every page of one look at one GUI scale. */
+    private void pages(String look, int scale) {
+        scale(scale);
+        context.runOnClient(client -> Looks.choose(mod.kernel().settings(), look));
+        open();
+        shot(look + "-" + scale + "-0-looks");
+        int last = tour(WelcomeScreen::steps) - 1;
+        for (int i = 1; i <= last; i++) {
+            int page = i;
+            context.runOnClient(client -> ((WelcomeScreen) client.gui.screen()).go(page));
+            context.waitTicks(12);
+            shot(look + "-" + scale + "-" + i + "-" + tour(WelcomeScreen::part));
+        }
+        key(InputConstants.KEY_ESCAPE);
+    }
+
+    // ---- driving it ----
+
+    private void open() {
+        context.setScreen(() -> new WelcomeScreen(mod.hud(), null));
+        context.waitTicks(10);
+    }
+
+    private void go(String part) {
+        click(tour(t -> t.hitRect("part " + part)));
+        check.accept("setup: the bar goes to " + part, tour(t -> t.part().equals(part)));
+        context.waitTicks(8);
+    }
+
+    private <T> T tour(Function<WelcomeScreen, T> read) {
+        return context.computeOnClient(client -> read.apply((WelcomeScreen) client.gui.screen()));
+    }
+
+    private <T> T get(Setting<T> setting) {
+        return context.computeOnClient(client -> mod.kernel().settings().get(setting));
+    }
+
+    private <T> T own(Setting<T> setting) {
+        return context.computeOnClient(client -> mod.kernel().settings().own(setting));
+    }
+
+    private void point(Rect at) {
+        double scale = context.computeOnClient(client -> (double) client.getWindow().getGuiScale());
+        context.getInput().setCursorPos((at.x() + at.width() / 2) * scale, (at.y() + at.height() / 2) * scale);
+        context.waitTicks(1);
+    }
+
+    private void click(Rect at) {
+        hold(at);
+        release();
+    }
+
+    private void hold(Rect at) {
+        point(at);
+        context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(1);
+    }
+
+    private void release() {
+        context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(4);
+    }
+
+    private void key(int key) {
+        context.getInput().pressKey(key);
+        context.waitTicks(3);
+    }
+
+    private void shot(String name) {
+        context.takeScreenshot("setup-" + name);
+    }
+
+    private void scale(int scale) {
+        context.runOnClient(client -> {
+            client.options.guiScale().set(scale);
+            client.resizeGui();
+            if (scale > 0 && client.getWindow().getGuiScale() != scale) {
+                client.getWindow().setGuiScale(scale);
+            }
+        });
+        context.waitTicks(5);
+    }
+}

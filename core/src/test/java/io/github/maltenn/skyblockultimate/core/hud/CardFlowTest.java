@@ -32,7 +32,7 @@ class CardFlowTest {
 
     private Map<Id, Rect> settle(Set<Id> free, Set<Id> loose) {
         Map<Id, Rect> rects = PlacementResolver.resolve(placements::get, sizes, Set.of(), SCREEN, Map.of());
-        CardFlow.settle(rects, List.copyOf(sizes.keySet()), placements::get, free, loose, SCREEN);
+        CardFlow.settle(rects, List.copyOf(sizes.keySet()), placements::get, free, loose, List.of(), SCREEN);
         return rects;
     }
 
@@ -120,7 +120,7 @@ class CardFlowTest {
         card(C, 80, 20, Placement.below(B, 4));
         Map<Id, Rect> r = PlacementResolver.resolve(placements::get, sizes, Set.of(B), SCREEN, Map.of());
         assertEquals(28, r.get(C).y(), "one gap, not two");
-        CardFlow.settle(r, List.of(A, B, C), placements::get, Set.of(A, B, C), Set.of(), SCREEN);
+        CardFlow.settle(r, List.of(A, B, C), placements::get, Set.of(A, B, C), Set.of(), List.of(), SCREEN);
         assertEquals(28, r.get(C).y());
         assertEquals(Map.of(A, A, C, A), CardFlow.stackRoots(List.of(A, C), placements::get), "still one stack");
     }
@@ -131,5 +131,19 @@ class CardFlowTest {
         card(B, 60, 20, Placement.screen(Anchor.TOP_LEFT, 4, 4));
         Map<Id, Rect> r = settle(Set.of(B), Set.of(A));
         assertEquals(new Rect(4, 4, 60, 20), r.get(B));
+    }
+
+    @Test
+    void onlyADefaultCardThatReachesTheBossBarMovesUnderIt() {
+        Rect bar = new Rect(109, 3, 182, 14);
+        card(A, 150, 20, Placement.screen(Anchor.TOP_LEFT, 4, 4));
+        card(B, 60, 20, Placement.screen(Anchor.TOP_RIGHT, -4, 4));
+        Map<Id, Rect> r = PlacementResolver.resolve(placements::get, sizes, Set.of(), SCREEN, Map.of());
+        CardFlow.settle(r, List.of(A, B), placements::get, Set.of(A, B), Set.of(), List.of(bar), SCREEN);
+        assertEquals(new Rect(4, 21, 150, 20), r.get(A));
+        assertEquals(new Rect(336, 4, 60, 20), r.get(B));
+        r = PlacementResolver.resolve(placements::get, sizes, Set.of(), SCREEN, Map.of());
+        CardFlow.settle(r, List.of(A, B), placements::get, Set.of(B), Set.of(), List.of(bar), SCREEN);
+        assertEquals(new Rect(4, 4, 150, 20), r.get(A), "placed by the player");
     }
 }

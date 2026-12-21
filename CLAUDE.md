@@ -111,8 +111,10 @@ Read the last one before picking up anything the other side started.
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
 
-- **Make it yours (plan, 2026-12-19):** three presets, then a guided Customize menu in the mod and the
-  launcher: [docs/style-builder.md](docs/style-builder.md), prototype in `docs/design/overhaul/mocks/style-builder.html`.
+- **Setup tour (#691, 2026-12-21):** three looks, then an optional self-guided tour with a live sample
+  screen (`WelcomeScreen`, `TourPanel`, `TourStage`). Every new look setting goes into `Looks.known()` and
+  `presets/style-builder.json`: [docs/style-builder.md](docs/style-builder.md), section 0. Share codes and
+  the launcher page are still planned there. Check it with `:platform:runClientGameTest -PsbuSetup`.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area> [full]|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in

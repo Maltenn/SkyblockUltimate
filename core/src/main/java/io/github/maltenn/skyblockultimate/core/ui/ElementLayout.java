@@ -132,6 +132,7 @@ public final class ElementLayout {
             }
             case Element.Spacer s -> LayoutNode.leaf(s, c.clampWidth(s.width()), c.clampHeight(s.height()));
             case Element.ItemIcon i -> LayoutNode.leaf(i, c.clampWidth(i.size()), c.clampHeight(i.size()));
+            case Element.Ring r -> LayoutNode.leaf(r, c.clampWidth(r.size()), c.clampHeight(r.size()));
             case Element.Bar b -> {
                 float w = b.width() > 0 ? b.width() : Float.isFinite(c.maxWidth()) ? c.maxWidth() : 0;
                 yield LayoutNode.leaf(b, c.clampWidth(w), c.clampHeight(b.height()));
@@ -375,6 +376,7 @@ public final class ElementLayout {
                     }
                 }
             }
+            case Element.Ring r -> ring(out, x, y, r, theme.color(r.fill()), theme.color(r.track()));
             case Element.ItemIcon i -> out.item(i.itemId(), x, y, node.width());
             default -> {
             }
@@ -383,5 +385,38 @@ public final class ElementLayout {
         for (int i = 0; i < children.size(); i++) {
             paint(children.get(i), x + node.childX()[i], y + node.childY()[i], theme, out, surface);
         }
+    }
+
+    /** How thick a ring is, in GUI pixels. */
+    private static final float RING = 3;
+
+    /** A ring of whole-pixel cells, each row's equal neighbours drawn as one run. */
+    private static void ring(DrawList out, float x, float y, Element.Ring ring, int fill, int track) {
+        int cells = Math.round(ring.size());
+        float middle = cells / 2f;
+        for (int row = 0; row < cells; row++) {
+            int from = 0;
+            int color = 0;
+            for (int column = 0; column <= cells; column++) {
+                int here = column == cells ? 0 : ringCell(column + 0.5f - middle, row + 0.5f - middle, middle,
+                        ring.progress(), fill, track);
+                if (here != color) {
+                    if (color != 0) {
+                        out.fillRect(x + from, y + row, column - from, 1, 0, color);
+                    }
+                    from = column;
+                    color = here;
+                }
+            }
+        }
+    }
+
+    private static int ringCell(float dx, float dy, float radius, float progress, int fill, int track) {
+        double far = Math.hypot(dx, dy);
+        if (far > radius || far < radius - RING) {
+            return 0;
+        }
+        double turn = Math.atan2(dx, -dy) / (2 * Math.PI);
+        return (turn < 0 ? turn + 1 : turn) < progress ? fill : track;
     }
 }

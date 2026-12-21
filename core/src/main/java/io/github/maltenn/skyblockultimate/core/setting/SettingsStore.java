@@ -56,6 +56,11 @@ public final class SettingsStore implements Settings {
         return userValue(setting).orElse(setting.defaultValue());
     }
 
+    /** The player's own value (or the default), whatever {@link #override} shows in its place. */
+    public <T> T own(Setting<T> setting) {
+        return userValue(setting).orElse(setting.defaultValue());
+    }
+
     @Override
     public <T> void set(Setting<T> setting, T value) {
         clientThread.check("Settings.set");

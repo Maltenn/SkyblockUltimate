@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Insets;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -45,6 +46,8 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     /** Chat lines from the mod start with this, so players can tell them from the server's. */
     public static final String CHAT_PREFIX = "[SBU] ";
     private static final int MAX_TEXT = 120;
+    /** A notice stays at least three seconds: it is at the edge of the screen, so it takes longer to notice. */
+    private static final int NOTICE_TICKS = 60;
 
     static final ValueKey<String> LINE = ValueKey.of("sbu.alert.line", String.class);
     static final ValueKey<Long> COUNT = ValueKey.of("sbu.alert.line_count", Long.class);
@@ -110,7 +113,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         Subscription cards = hud.add(HudWidget.builder("sbu.alert.toast").show(Show.ALWAYS)
                 .placement(Placement.screen(Anchor.TOP_RIGHT, -4, 4))
                 .content(AlertCenter::cards)
-                .preview(SLOTS.getFirst(), new ToastStack.Card("Rule", "Rare drop!", 1))
+                .preview(SLOTS.getFirst(), new ToastStack.Card("minecraft:chest", "Inventory full", "Your sacks still have room", 1, ToastStack.STEPS))
                 .build());
         return () -> {
             cards.close();
@@ -123,11 +126,25 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         List<Element> cards = new ArrayList<>();
         for (var slot : SLOTS) {
             values.get(slot).ifPresent(card -> {
+                if (!card.item().isEmpty()) {
+                    cards.add(notice(card));
+                    return;
+                }
                 Element badge = card.count() > 1 ? Ui.chip("×" + card.count(), Tone.ACCENT) : Element.EMPTY;
                 cards.add(Ui.card(Ui.header(card.title(), badge), List.of(Ui.line(card.text()))));
             });
         }
         return cards.isEmpty() ? Element.EMPTY : new Element.Flow(false, cards, Ui.ROW_GAP, Align.END);
+    }
+
+    /** News: the picture in its own tile, what happened, one quiet line about it, and the time it has left. */
+    private static Element notice(ToastStack.Card card) {
+        Element tile = new Element.Box(new Element.ItemIcon(card.item(), 16),
+                BoxStyle.NONE.withBackground(ThemeTokens.SURFACE_SUNKEN).withPadding(Insets.all(3)));
+        Element title = Ui.value(card.title() + (card.count() > 1 ? "  ×" + card.count() : ""));
+        Element words = card.text().isEmpty() ? title
+                : new Element.Flow(false, List.of(title, Ui.hint(card.text())), 1, Align.START);
+        return Ui.card(Element.row(6, tile, words), Ui.meter(card.left() / (float) ToastStack.STEPS, Tone.ACCENT));
     }
 
     @Override
@@ -147,6 +164,18 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         thread.check("Alerts.toast");
         startExpiry();
         stack.offer(tick, limit(heading), limit(text), duration(seconds));
+        publishCards();
+    }
+
+    @Override
+    public void notice(String itemId, String text, double seconds) {
+        thread.check("Alerts.notice");
+        startExpiry();
+        String shown = limit(text);
+        output.notice(shown);
+        int split = shown.indexOf(" · ");
+        stack.offer(tick, itemId, split < 0 ? shown : shown.substring(0, split),
+                split < 0 ? "" : shown.substring(split + 3), Math.max(duration(seconds), NOTICE_TICKS));
         publishCards();
     }
 
@@ -196,12 +225,12 @@ public final class AlertCenter implements Alerts, SoundLibrary {
     }
 
     /**
-     * The alert banner: big flat text in the warning tone on a rounded card. Twice the font size,
-     * a whole number so the pixel font stays crisp.
+     * The alert banner, for what needs a reaction this second: plain outlined words over the world,
+     * no box (Marc, round 14: the orange text in a box was "really ugly"). Twice the font size, a
+     * whole number so the pixel font stays crisp.
      */
     static Element banner(String text) {
-        return new Element.Box(Ui.flat(Span.of(text, ThemeTokens.WARNING)).withScale(2f),
-                BoxStyle.HUD_PANEL.withRadius(BoxStyle.RADIUS_THEME_LARGE).withPadding(Insets.symmetric(10, 6)));
+        return Ui.flat(Span.of(text)).withShadow(TextShadow.OUTLINE).withScale(2f);
     }
 
     /** Where chat lines and sounds go; set by the platform once the game is up. */
@@ -367,6 +396,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
             public void chat(String text, String hover) { AlertCenter.this.chat(text, hover); }
             public void line(String text, double seconds) { AlertCenter.this.line(text, seconds); }
             public void toast(String title, String text, double seconds) { AlertCenter.this.toast(title, text, seconds); }
+            public void notice(String itemId, String text, double seconds) { AlertCenter.this.notice(itemId, text, seconds); }
             public void sound(Sound sound) { play(SoundChoice.of(sound)); }
             public void play(SoundChoice choice) { AlertCenter.this.play(id.value(), choice); }
         };

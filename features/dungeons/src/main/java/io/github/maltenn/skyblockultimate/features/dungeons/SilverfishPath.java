@@ -84,7 +84,7 @@ public final class SilverfishPath implements Feature {
         next = context.own(values.publish(NEXT));
         exact = context.own(values.publish(EXACT));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.silverfish").name("Ice Path")
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.silverfish").takesTurns("dungeons.score", 50).name("Ice Path")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(SilverfishPath::content)
                 .preview(CARD, new Card(3, "Hit from the south", "plan", Tone.ACCENT)).build()));
@@ -109,8 +109,13 @@ public final class SilverfishPath implements Feature {
         refresh();
     }
 
-    static Element content(ValueReader values) {
+    /** Its lines for the one dungeon card. */
+    static Element part(ValueReader values) {
         return values.get(CARD).map(Card::render).orElse(Element.EMPTY);
+    }
+
+    static Element content(ValueReader values) {
+        return DungeonCard.alone(values, part(values));
     }
 
     private Pattern expression(TextPattern pattern) {

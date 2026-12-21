@@ -214,7 +214,7 @@ public final class GoldenFish implements Feature {
         fishWait = clock.elapsed(now);
         clock.spawned(now);
         publish(now);
-        if (settings.get(SPAWN_ALERT)) announce("Golden Fish!", Alerts.Sound.BELL);
+        if (settings.get(SPAWN_ALERT)) announce("Golden Fish!", Alerts.Sound.MOB);
         triggers.fire(Id.of("fishing.golden_spawned"), Map.of("wait", fishWait));
     }
 
@@ -229,7 +229,7 @@ public final class GoldenFish implements Feature {
     }
 
     private void announce(String text, Alerts.Sound sound) {
-        if (settings.get(TITLE)) alerts.title(text, 2);
+        if (settings.get(TITLE)) alerts.notice("minecraft:tropical_fish", text, 2);
         else alerts.line(text, 3);
         if (settings.get(SOUND)) alerts.sound(sound);
     }

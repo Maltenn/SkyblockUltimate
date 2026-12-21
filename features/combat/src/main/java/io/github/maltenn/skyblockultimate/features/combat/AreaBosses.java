@@ -245,7 +245,7 @@ public final class AreaBosses implements Feature {
         // The measured window owns the warning. Keep the rule edge above.
         if (soon && boss.equals(BossClock.BROOD) && values.get(Broodmother.LATEST).isPresent()) return;
         if (settings.get(TITLE)) alerts.title(boss + (soon ? " soon" : "!"), soon ? 2 : 3);
-        if (settings.get(SOUND)) alerts.sound(soon ? Alerts.Sound.WARNING : Alerts.Sound.RARE);
+        if (settings.get(SOUND)) alerts.sound(soon ? Alerts.Sound.WARNING : Alerts.Sound.MOB);
         if (soon && settings.get(CHAT)) {
             alerts.chat(boss + (change.seconds() > 0 ? " spawns within " + duration(change.seconds()) : " spawning soon"));
         }

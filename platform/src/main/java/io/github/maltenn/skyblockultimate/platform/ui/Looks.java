@@ -1,8 +1,12 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.core.setting.LookPreset;
+import io.github.maltenn.skyblockultimate.core.setting.StyleCatalog;
+import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import java.io.IOException;
@@ -15,7 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The three looks, Overhaul, Lite and Classic (docs/themes.md): each is the Appearance preset in
+ * The three looks, Overhaul, Lite and Vanilla (stored as {@code classic}; docs/themes.md): each is the Appearance preset in
  * {@code assets/skyblockultimate/presets/appearance.json}, applied over the existing appearance
  * settings as one change. A look decides how every surface is drawn, never which features run.
  * Client thread only.
@@ -30,7 +34,12 @@ public final class Looks {
     /** Set once the first-launch tour has opened, so it opens once. Not listed in the settings screen. */
     public static final Setting<Boolean> WELCOME_SEEN = Setting.toggle("appearance.welcome.seen", false);
 
+    /** The chest buttons' own setting; their feature lives in a module this one cannot name. */
+    public static final Setting<String> CHEST_BUTTONS = Setting.choice("everyday.quicknav.layout", "top", "top", "side");
+    private static final String TOUR = "/assets/skyblockultimate/presets/style-builder.json";
+
     private static LookPreset preset;
+    private static StyleCatalog catalog;
 
     private Looks() {
     }
@@ -39,7 +48,7 @@ public final class Looks {
     public static String name(String look) {
         return switch (look) {
             case "lite" -> "Lite";
-            case "classic" -> "Classic";
+            case "classic" -> "Vanilla";
             default -> "Overhaul";
         };
     }
@@ -47,9 +56,9 @@ public final class Looks {
     /** One line on what a look is, for the tour and the settings row. */
     public static String line(String look) {
         return switch (look) {
-            case "lite" -> "Our UI, pixel-crisp like Minecraft's own.";
-            case "classic" -> "SkyBlock as it is, every feature kept.";
-            default -> "Everything restyled, smooth and lit.";
+            case "lite" -> "Minecraft's own look, cleaned up.";
+            case "classic" -> "SkyBlock as you know it, with every feature.";
+            default -> "Every screen restyled.";
         };
     }
 
@@ -76,15 +85,77 @@ public final class Looks {
     /** Every setting a look may change, by id. */
     public static Map<String, Setting<?>> known() {
         Map<String, Setting<?>> known = new LinkedHashMap<>();
-        for (Setting<?> setting : List.of(Appearance.THEME, Appearance.FONT, Appearance.AMBIENT_MOTION,
-                Appearance.VANILLA_MENUS, Appearance.SURFACE_PAUSE, Appearance.MENU_LOOK, Appearance.FILLER_PANES, Appearance.RARITY_TINT,
+        for (Setting<?> setting : List.of(Appearance.THEME, Appearance.FONT, Appearance.TEXT_EDGE,
+                Appearance.AMBIENT_MOTION, Appearance.VANILLA_MENUS, Appearance.SURFACE_PAUSE, Appearance.MENU_LOOK,
+                Appearance.MENU_SKIN, Appearance.FILLER_PANES, Appearance.RARITY_TINT, Appearance.CARD_LOOK,
                 Appearance.CARD_OPACITY, Appearance.TEXT_ONLY, Appearance.SURFACE_CONTAINERS,
-                Appearance.SURFACE_NPC_DIALOGUE, VanillaStyle.TOOLTIPS, VanillaStyle.CHAT, VanillaStyle.TAB_LIST,
-                VanillaStyle.SCOREBOARD, VanillaStyle.BOSS_BAR, VanillaStyle.ORIGINAL_COLORS, ChatStyle.SMOOTH,
-                ChatStyle.ROOMY, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS)) {
+                Appearance.SURFACE_NPC_DIALOGUE, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, VanillaStyle.TOOLTIPS,
+                VanillaStyle.TOOLTIP_SKIN, VanillaStyle.TOOLTIP_EFFECT, VanillaStyle.TOOLTIP_HEADER,
+                VanillaStyle.TOOLTIP_ENCHANTS, VanillaStyle.CHAT, VanillaStyle.TAB_LIST, VanillaStyle.SCOREBOARD,
+                VanillaStyle.SCOREBOARD_STYLE, VanillaStyle.SCOREBOARD_ICONS, VanillaStyle.BOSS_BAR,
+                VanillaStyle.ORIGINAL_COLORS, ChatStyle.SMOOTH, ChatStyle.ROOMY, ChatStyle.TABS, ChatStyle.SIZE,
+                ChatStyle.WIDTH, ChatStyle.LINES, ChatStyle.PANEL_OPACITY, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS,
+                ChatStyle.BAR_NUMBERS)) {
             known.put(setting.id().value(), setting);
         }
         return known;
+    }
+
+    /** The parts and options of the setup tour, read once from the jar. */
+    static synchronized StyleCatalog catalog() {
+        if (catalog == null) {
+            try (InputStream in = Looks.class.getResourceAsStream(TOUR)) {
+                if (in == null) {
+                    throw new IOException(TOUR + " is missing");
+                }
+                catalog = StyleCatalog.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            } catch (IOException | IllegalArgumentException e) {
+                LOG.error("Skyblock Ultimate could not read the setup tour; only the three looks are offered", e);
+                catalog = StyleCatalog.parse("{\"parts\":[]}");
+            }
+        }
+        return catalog;
+    }
+
+    /** Every setting the setup tour may change: the looks' own, and a few that no look touches. */
+    public static Map<String, Setting<?>> tourKnown() {
+        Map<String, Setting<?>> known = known();
+        for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.REDUCE_MOTION, CHEST_BUTTONS, MenuSounds.MENUS,
+                MenuSounds.ITEMS, MenuSounds.MOMENTS, MenuSounds.TYPING, MenuSounds.VOLUME)) {
+            known.put(setting.id().value(), setting);
+        }
+        return known;
+    }
+
+    /** Every value of a look: the ones it names, and the default for the settings only other looks name. */
+    static Map<String, JsonElement> values(String look) {
+        Map<String, Setting<?>> known = known();
+        Map<String, JsonElement> values = new LinkedHashMap<>();
+        preset().ids().stream().filter(known::containsKey)
+                .forEach(id -> values.put(id, json(known.get(id).defaultValue())));
+        values.putAll(preset().level(look));
+        return values;
+    }
+
+    /** Everything the tour can change, as it is when a player starts from this look. */
+    static Map<String, JsonElement> start(String look) {
+        Map<String, JsonElement> values = new LinkedHashMap<>();
+        tourKnown().forEach((id, setting) -> values.put(id, json(setting.defaultValue())));
+        values.putAll(values(look));
+        return values;
+    }
+
+    private static JsonElement json(Object value) {
+        return switch (value) {
+            case Boolean on -> new JsonPrimitive(on);
+            case Number number -> new JsonPrimitive(number);
+            default -> new JsonPrimitive(value.toString());
+        };
+    }
+
+    /** Whether the player's settings are exactly one of the three looks. */
+    static boolean untouched(Settings settings) {
+        return preset().current(settings, known()).isPresent();
     }
 
     /** Applies a look's preset as one change (the HUD re-themes once). */

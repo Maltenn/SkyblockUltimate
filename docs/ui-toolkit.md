@@ -244,7 +244,16 @@ drag). Icons come from `core.hud.editor.Glyphs` (10 × 10, 1 px stroke), so they
 it moves only cards nobody placed, and nothing is stored. The client game test drives the editor with
 the real mouse (`sbu-gametest-editor*.png`); `./gradlew :platform:runClientGameTest -PsbuCards` runs only
 the card sheets and the editor in all three looks (`sbu-cards-*.png`) and checks that no two cards
-overlap and the strip covers none.
+overlap and the strip covers none. While a boss bar shows, a default card that reaches it moves below it too
+(`setKeepClear`, 2026-12-21); a card the player placed stays.
+
+**Cards that take turns** (round 12, Marc: things that cannot be on screen together are one card that
+changes). `HudWidget.builder("dungeons.quiz").takesTurns("dungeons.score", 50)` shares the place of
+`dungeons.score`: the highest turn with something to say shows there, the card the place is named after
+last. Every part keeps its own switch and preview. The place, size and lock are kept under the named card's
+id, also while that card is switched off. In the editor the canvas has one card for the place and the
+list hangs the parts under it (`HudEditor.face`, `toggleCard`); hiding it on the canvas hides them all.
+Use it only for cards that are never needed at the same moment.
 
 **Live HUD versus editor.** Density first: the live HUD lays a card out with `new
 ElementLayout(measurer, widget.rows(), false)`, so it shows its first one or two lines and drops the

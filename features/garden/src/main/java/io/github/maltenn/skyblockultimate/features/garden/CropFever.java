@@ -123,7 +123,7 @@ public final class CropFever implements Feature {
         String crop = values.get(FarmingRate.CROP).filter(s -> !s.isBlank()).orElse(FeverLedger.UNKNOWN);
         finish(ledger.start(crop, line.number("seconds"), clock.millis()));
         refresh();
-        if (settings.get(ALERT)) alerts.title("Crop Fever - " + crop, 2);
+        if (settings.get(ALERT)) alerts.notice("minecraft:glistering_melon_slice", "Crop Fever - " + crop, 2);
         triggers.fire(Id.of("garden.fever_start"), Map.of("crop", crop));
     }
 

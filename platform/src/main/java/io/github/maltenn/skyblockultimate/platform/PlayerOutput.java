@@ -70,11 +70,13 @@ final class PlayerOutput implements ClientOutput {
                 if (event.isEmpty()) return false;
                 manager.play(SimpleSoundInstance.forUI(event.get(), pitch, level));
             }
-            case CUE -> manager.play(switch (choice.cue().orElseThrow()) {
+            case CUE -> manager.play(MenuSounds.moments() ? MenuSounds.cue(choice.cue().orElseThrow(), pitch, level)
+                    : switch (choice.cue().orElseThrow()) {
                 case PING -> SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 2 * pitch, level);
                 case LEVEL_UP -> SimpleSoundInstance.forUI(Holder.direct(SoundEvents.PLAYER_LEVELUP), pitch, level);
                 case BELL -> SimpleSoundInstance.forUI(Holder.direct(SoundEvents.BELL_BLOCK), pitch, level);
-                case RARE -> SimpleSoundInstance.forUI(Holder.direct(SoundEvents.BELL_BLOCK), 1.5f * pitch, level);
+                case RARE, HUGE, MOB -> SimpleSoundInstance.forUI(Holder.direct(SoundEvents.BELL_BLOCK), 1.5f * pitch, level);
+                case COINS -> SimpleSoundInstance.forUI(Holder.direct(SoundEvents.EXPERIENCE_ORB_PICKUP), pitch, level);
                 case WARNING -> SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 0.6f * pitch, level);
             });
         }

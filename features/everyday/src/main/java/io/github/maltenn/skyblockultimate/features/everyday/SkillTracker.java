@@ -91,6 +91,15 @@ public final class SkillTracker implements Feature {
                 .build()));
     }
 
+    /** The item of each skill in Hypixel's Your Skills menu (recording live/2026-12-14-menus). */
+    static final Map<String, String> ICONS = Map.ofEntries(
+            Map.entry("Combat", "minecraft:stone_sword"), Map.entry("Farming", "minecraft:golden_hoe"),
+            Map.entry("Fishing", "minecraft:fishing_rod"), Map.entry("Mining", "minecraft:stone_pickaxe"),
+            Map.entry("Foraging", "minecraft:jungle_sapling"), Map.entry("Enchanting", "minecraft:enchanting_table"),
+            Map.entry("Alchemy", "minecraft:brewing_stand"), Map.entry("Carpentry", "minecraft:crafting_table"),
+            Map.entry("Taming", "minecraft:polar_bear_spawn_egg"), Map.entry("Hunting", "minecraft:lead"),
+            Map.entry("Runecrafting", "minecraft:magma_cream"), Map.entry("Social", "minecraft:emerald"));
+
     static Element content(ValueReader reader) {
         if (reader.get(LAST).isEmpty()) {
             return Element.EMPTY;
@@ -105,7 +114,8 @@ public final class SkillTracker implements Feature {
                 .map(s -> Ui.row("Next level in", SkyblockCalendar.countdown(Duration.ofSeconds(s))))
                 .orElse(Element.EMPTY);
         return Ui.card(Element.EMPTY, List.of(
-                Ui.row(reader.get(LAST).get() + " XP/h", new Span(Format.shortNumber(rate), ThemeTokens.TEXT, true)),
+                Ui.itemRow(ICONS.getOrDefault(reader.get(LAST).get(), "minecraft:experience_bottle"),
+                        reader.get(LAST).get() + " XP/h", new Span(Format.shortNumber(rate), ThemeTokens.TEXT, true)),
                 next,
                 Ui.row("Session XP", gained, Tone.SUCCESS)));
     }

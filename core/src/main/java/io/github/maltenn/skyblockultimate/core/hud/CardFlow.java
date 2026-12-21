@@ -101,12 +101,13 @@ public final class CardFlow {
      * @param order the cards in drawing order; earlier ones keep their spot
      * @param free cards still at their default spot
      * @param loose cards that neither move nor push (being dragged, alerts)
+     * @param fixed what the game itself draws there now, such as a boss bar
      */
     public static void settle(Map<Id, Rect> rects, List<Id> order, Function<Id, Placement> placements, Set<Id> free,
-                              Set<Id> loose, Rect screen) {
+                              Set<Id> loose, List<Rect> fixed, Rect screen) {
         Map<Id, List<Id>> under = new LinkedHashMap<>();
         List<Id> roots = new ArrayList<>();
-        List<Rect> taken = new ArrayList<>();
+        List<Rect> taken = new ArrayList<>(fixed);
         for (Id id : order) {
             Rect r = rects.get(id);
             if (r == null || loose.contains(id)) {

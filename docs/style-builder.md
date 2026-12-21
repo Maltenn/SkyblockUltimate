@@ -1,6 +1,7 @@
 # Make it yours: build your own SkyBlock style
 
-**Status:** plan and clickable prototype, 2026-12-19. Nothing here is in the mod or the launcher yet.
+**Status:** the mod's setup tour is built (2026-12-21, section 0); share codes, saved styles and the
+launcher page are still a plan. Where section 0 and the plan below differ, section 0 is what the mod does.
 Asked for by Marc (2026-12-19), for the mod and the launcher: a menu that walks the player through the
 ways the UI, menus, text, inventory, scoreboard, tab list and the rest can look, "lets them click between options
 and set their ideal preference". Then: "three presets and then a customize button and it guides the
@@ -10,6 +11,53 @@ Prototype: [mocks/style-builder.html](design/overhaul/mocks/style-builder.html).
 [themes.md](themes.md) (the three looks) and [settings-presets.md](settings-presets.md) (how a
 player's own changes sit on top of a preset). Part of
 [#160](https://github.com/Maltenn/SkyblockUltimate/issues/160).
+
+## 0. What is built: the setup tour (2026-12-21)
+
+Opens by itself once, in the first world; `/sbu tour` opens it again. Code: `WelcomeScreen` (the
+pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (the presets),
+`core.setting.StyleCatalog` (the file format).
+
+1. **Looks.** Overhaul, Lite and Vanilla side by side, the same small scene in each. **Use** takes the
+   look and is done. **Customize** beside it has one small window in which a card changes design every
+   few seconds; no glow, no badge. A player with their own mix is offered **Keep mine** first.
+2. **The tour.** Ten parts: Text, Chat, Scoreboard, HUD cards, Health and mana, Item tooltips, Menus,
+   Pause menu, Motion, Sounds (keys to press and hear them). The game screen fills the left with a sample SkyBlock moment, drawn by the real
+   painters from the real settings; the part's own pieces stay lit and the rest is dimmed. The controls
+   are in a panel at the right.
+   - Pointing at an option tries it on the sample at once; only a click keeps it. Nothing tried on is
+     ever stored (`SettingsStore.own` is the player's value, `override` what is shown).
+   - **Hold to compare** shows what the part had at the start; **Reset** puts it back.
+   - Every part starts on what the look has, so Next never changes anything. The squares at the top
+     jump to any part and **Finish** works everywhere.
+   - Keyboard: up and down pick a control, left and right change it, C compares, Enter and Tab go on,
+     Backspace goes back, Escape leaves. The narrator reads the control in use.
+3. **All set.** The whole sample lit, a button to the HUD editor, and the three commands.
+
+**The three presets** (`presets/appearance.json`), paired from Marc's review rounds 8 to 14:
+
+| | Overhaul | Lite | Vanilla (id `classic`) |
+| --- | --- | --- | --- |
+| Text | Oxanium, outline and shadow | Minecraft font, outline | Minecraft font, shadow |
+| Chat | 236 wide, 6 lines, 115 %, roomy, panel 52 % | 275 wide, 5 lines, panel 95 % | 320 wide, 10 lines, panel 50 % |
+| Scoreboard | Receipt | Receipt | Receipt |
+| HUD cards | Badge, 71 % solid | Badge, 85 % | Badge, 55 % |
+| Health and mana | Bars with numbers | Hearts | Hearts |
+| Item tooltips | Overhaul box, embers, best enchantments | Lite box, no effect, best enchantments | the game's box, no effect, all enchantments |
+| Menus | Overhaul blocks, inventory too, NPC box | Lite blocks, inventory the game's, NPC box | the game's |
+| Pause menu | Ours, ten blocks | Ours, ten blocks | the game's |
+| Sounds | Ours; typing off | the same | the same (Marc: only typing is off) |
+
+**Adding an option:** give it a real setting, add the setting to `Looks.known()` (when a look sets it)
+or `tourKnown()`, add the control to `presets/style-builder.json`, and draw it in `TourStage`. A
+control is a `picture` choice, a plain choice, a slider or a switch, and may be `only` live while
+another setting has a value. `LooksTest` fails on an unknown setting or value, on a look that starts
+with no option of a choice picked, and on a look that changes something the tour does not offer.
+`./gradlew :platform:runClientGameTest -PsbuSetup` clicks through all of it with the real mouse and
+keys and takes a picture of every page in every look, and at GUI scale 2, 3 and 6.
+
+**One design each, no choice yet:** tab list, title screen, boss bars, pop-ups and settings rows. They
+join the tour when a second design of one is built.
 
 ## 1. The flow
 

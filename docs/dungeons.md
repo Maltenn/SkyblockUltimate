@@ -56,6 +56,21 @@ sound); settings `dungeons.score.s_alert`, `dungeons.score.s_plus_alert`. Values
 `dungeon.crypts`, `dungeon.deaths`, `dungeon.puzzles`, `dungeon.full_speed_left`. Trigger
 `dungeon.score_reached` (`score` 270 or 300).
 
+### One card for the whole run
+
+Marc, rounds 12 to 15 of the overhaul: what you need at a moment is on the card, the rest is not
+(`DungeonCard`, moments in [feedback-round13.md](design/overhaul/feedback-round13.md)).
+
+- Always: floor, time and score. Nothing in the start room.
+- Until the boss: secrets left, crypts below 5, open puzzles, a living Mimic.
+- Deaths above 0; "Blood done" from then on.
+- Joining while they have something to say, each with its own switch: Livid, Simon Says, Arrow Align,
+  the puzzles and the blood room. They draw their own card only when the score card is off.
+- Finished puzzles leave. Starred mobs are off the card and hidden by default; tick timers are their own card.
+- Your secrets, bonus events, unclaimed chests, full speed and best time wait for the details key.
+
+The stage comes from the boss entry and "Defeated" chat lines (`SplitCues`).
+
 ## Bonus events (`dungeons.special`, #250)
 
 Hold Left Alt for the score card's Bonus row. A check means killed, a dash means open and

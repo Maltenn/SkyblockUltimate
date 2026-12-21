@@ -1,0 +1,90 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+/** The one dungeon card through a run: only what matters at that moment. */
+class DungeonCardTest {
+    private final Map<ValueKey<?>, Object> values = new HashMap<>();
+    private final ValueReader reader = new ValueReader() {
+        @Override
+        @SuppressWarnings("unchecked")
+        public <T> Optional<T> get(ValueKey<T> key) {
+            return Optional.ofNullable((T) values.get(key));
+        }
+    };
+
+    private String card() {
+        return DungeonRun.content(reader).toString();
+    }
+
+    private void clearing() {
+        values.put(DungeonCard.HOST, true);
+        values.put(DungeonRun.FLOOR, "F7");
+        values.put(DungeonRun.SECONDS, 108L);
+        values.put(DungeonRun.SCORE, 118L);
+        values.put(DungeonRun.RANK, "C");
+        values.put(DungeonRun.SECRETS_NEEDED, 37L);
+        values.put(DungeonRun.CRYPTS, 0L);
+        values.put(DungeonRun.DEATHS, 0L);
+        values.put(DungeonRun.PUZZLES, "0/2");
+    }
+
+    @Test
+    void nothingInTheStartRoom() {
+        values.put(DungeonRun.FLOOR, "F7");
+        values.put(DungeonRun.SECONDS, 0L);
+        values.put(DungeonRun.SCORE, 100L);
+        assertSame(Element.EMPTY, DungeonRun.content(reader));
+    }
+
+    @Test
+    void clearingShowsWhatCanStillRaiseTheScore() {
+        clearing();
+        String card = card();
+        for (String part : new String[] {"Catacombs F7", "1:48", "118 C", "37 more", "Crypts ", "0/5", "Puzzles ", "0/2"}) {
+            assertTrue(card.contains(part), part);
+        }
+        assertFalse(card.contains("Deaths"));
+        values.put(DungeonRun.CRYPTS, 5L);
+        values.put(DungeonRun.PUZZLES, "2/2");
+        values.put(DungeonRun.DEATHS, 1L);
+        card = card();
+        assertFalse(card.contains("Crypts") || card.contains("Puzzles"), "full facts leave");
+        assertTrue(card.contains("Deaths"));
+    }
+
+    @Test
+    void aPartJoinsWhileItHasSomethingToSayAndDrawsNoSecondCard() {
+        clearing();
+        var simon = new SimonSays.Card("Stage 3/5", "B3 · A1", "Press 2/3", Tone.ACCENT);
+        assertFalse(card().contains("Simon Says"));
+        values.put(SimonSays.CARD, simon);
+        assertTrue(card().contains("Simon Says") && card().contains("Press 2/3"));
+        assertSame(Element.EMPTY, DungeonCard.alone(reader, simon.render()));
+        values.remove(DungeonCard.HOST);
+        assertSame(Ui.card(Ui.line("x")).getClass(), DungeonCard.alone(reader, simon.render()).getClass());
+    }
+
+    @Test
+    void theBossRoomDropsWhatNoLongerCounts() {
+        clearing();
+        values.put(DungeonCard.BLOOD_DONE, true);
+        assertTrue(card().contains("Blood done"));
+        values.put(DungeonCard.STAGE, "boss");
+        String card = card();
+        assertFalse(card.contains("Secrets") || card.contains("Crypts") || card.contains("Puzzles"));
+        assertTrue(card.contains("118 C") && card.contains("Blood done") && card.contains("Catacombs F7, boss"));
+    }
+}

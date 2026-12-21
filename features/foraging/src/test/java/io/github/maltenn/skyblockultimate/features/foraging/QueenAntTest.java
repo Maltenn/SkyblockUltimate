@@ -109,7 +109,7 @@ class QueenAntTest {
         chat(HILL);
         now = 356;
         scan(body(1, 1), tag(1, 1), body(2, 4), tag(2, 4));
-        assertEquals(List.of("title Queen Ant!", "sound RARE"), game.alerts());
+        assertEquals(List.of("title Queen Ant!", "sound MOB"), game.alerts());
         assertEquals("Queen Ant · 4 m ←", values.get(MESSAGE).orElseThrow());
         assertEquals(List.of(Map.of("distance", 4L, "seconds_after", .4, "health", 1000L)), events.get(FOUND));
         assertTrue(values.get(ACTIVE).orElseThrow());

@@ -294,7 +294,7 @@ public final class Vanquisher implements Feature {
                 }
                 if (own) {
                     if (settings.get(TITLE)) alerts.title("Vanquisher!", 3);
-                    if (settings.get(SOUND)) alerts.sound(Alerts.Sound.RARE);
+                    if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
                     if (settings.get(CHAT)) {
                         if (settings.get(SHARE)) alerts.chat("Your Vanquisher spawned. Type " + share.token()
                                 + " in chat to share it.", "Enter fills coordinates locally. Review and send it yourself.");
@@ -325,7 +325,7 @@ public final class Vanquisher implements Feature {
         triggers.fire(Id.of("vanquisher.share_received"), Map.of("sender", sender, "channel", channel, "distance", d));
         if (settings.get(PARTY_ALERT)) {
             alerts.title("Vanquisher from " + sender, 3);
-            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.RARE);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
         }
         refresh();
     }
@@ -443,7 +443,7 @@ public final class Vanquisher implements Feature {
     private void hud(FeatureContext context) {
         var preview = new Display(List.of(new Row("Yours", "3.2M HP · 14 m", Tone.DANGER),
                 new Row("Since last one", "~412 kills", Tone.NEUTRAL)));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("hud." + ID)
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("combat.area_bosses", 40).name("hud." + ID)
                 .placement(new Placement(new Placement.Target.Widget(Id.of("combat.crimson_minibosses")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(Vanquisher::content).activity(DISPLAY).preview(DISPLAY, preview).build()));

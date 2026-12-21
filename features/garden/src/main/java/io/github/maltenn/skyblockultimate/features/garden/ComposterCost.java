@@ -263,7 +263,7 @@ public final class ComposterCost implements Feature {
     }
 
     private void alert(String title) {
-        alerts.title(title, 2);
+        alerts.notice("minecraft:composter", title, 2);
         alerts.sound(Alerts.Sound.WARNING);
     }
 }

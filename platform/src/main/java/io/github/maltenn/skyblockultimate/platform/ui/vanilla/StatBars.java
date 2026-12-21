@@ -377,7 +377,9 @@ public final class StatBars {
             java.util.Arrays.fill(glint, Colors.withAlpha(0xFFFFFF, Math.round(0x80 * bar.shimmerStrength)));
             rows(painter, bx, top, Math.max(0, at), Math.min(shown, at + 8), glint, 0, 0);
         }
-        number(painter, bar, value, bonus, bx, top, low);
+        if (ChatStyle.numbers()) {
+            number(painter, bar, value, bonus, bx, top, low);
+        }
     }
 
     /** {@code v} on the device pixel grid. */

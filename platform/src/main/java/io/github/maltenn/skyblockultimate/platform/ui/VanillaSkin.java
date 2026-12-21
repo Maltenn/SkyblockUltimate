@@ -68,6 +68,8 @@ public final class VanillaSkin {
     private static final Map<Hook, Boolean> FIRED = new EnumMap<>(Hook.class);
     private static final Map<Hook, Boolean> FAILED = new EnumMap<>(Hook.class);
     private static final Map<AbstractWidget, Role> ROLES = new WeakHashMap<>();
+    /** Buttons that show a drawn picture instead of their words (the pause menu's icon row). */
+    private static final Map<AbstractWidget, MenuIcon> ICONS = new WeakHashMap<>();
     /** Left-aligned labels (the pause column, section 9.2). */
     private static final Map<AbstractWidget, Boolean> LEFT = new WeakHashMap<>();
     /** Shorter English labels on our title and pause layouts ("Options" for "Options..."), section 9.1 and 9.2. */
@@ -203,6 +205,12 @@ public final class VanillaSkin {
 
     static Role role(AbstractWidget widget) {
         return ROLES.get(widget);
+    }
+
+    /** Draws a picture instead of the label; the message still names the button for the narrator and its tooltip. */
+    static void setIcon(AbstractWidget widget, MenuIcon icon) {
+        ICONS.put(widget, icon);
+        widget.setTooltip(net.minecraft.client.gui.components.Tooltip.create(widget.getMessage()));
     }
 
     static void setLeftAligned(AbstractWidget widget, boolean left) {
@@ -446,6 +454,13 @@ public final class VanillaSkin {
         Component message = button.getMessage();
         if (button.active && hasOwnColour(message)) {
             return false;
+        }
+        MenuIcon icon = ICONS.get(button);
+        if (icon != null) {
+            return run(Hook.LABEL, graphics, (out, theme) -> arriving(button, out, theme, p -> icon.draw(p,
+                    button.getX() + (button.getWidth() - icon.width()) / 2f,
+                    button.getY() + (button.getHeight() - icon.height()) / 2f + (button.active ? faceOffset(button, theme) - 1 : 0),
+                    labelColour(button, null, theme))));
         }
         String text = SHORT.getOrDefault(button, message.getString());
         Role role = ROLES.get(button);

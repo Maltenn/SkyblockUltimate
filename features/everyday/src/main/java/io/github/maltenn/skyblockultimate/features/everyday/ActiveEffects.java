@@ -224,7 +224,7 @@ public final class ActiveEffects implements Feature {
         else triggers.fire(Id.of("effects.ended"), Map.of("name", raw, "group", "other"));
         if (fallback && settings.get(WARN_OTHER)) {
             String message = (tracked == null ? raw : tracked) + " expired";
-            if (settings.get(TITLE)) alerts.title(message, 2);
+            if (settings.get(TITLE)) alerts.notice("minecraft:potion", message, 2);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
             if (settings.get(CHAT)) alerts.chat(message);
         }
@@ -316,7 +316,7 @@ public final class ActiveEffects implements Feature {
             default -> WARN_OTHER;
         })) return;
         String time = shortTime(e.seconds());
-        if (settings.get(TITLE)) alerts.title(e.name() + " " + time, 2);
+        if (settings.get(TITLE)) alerts.notice("minecraft:potion", e.name() + " " + time, 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
         if (settings.get(CHAT)) alerts.chat(e.name() + (change.ended() ? " ended" : " ends in " + time));
     }

@@ -296,7 +296,7 @@ public final class SackWatch implements Feature {
         last.set(message);
         switch (settings.get(ALERT)) {
             case "off" -> { return; }
-            case "title" -> alerts.title(message, 3);
+            case "title" -> alerts.notice("minecraft:chest", message, 3);
             case "line" -> alerts.line(message, 3);
             case "chat" -> {
                 var detail = new StringJoiner("\n");

@@ -76,7 +76,7 @@ class RareDropsTest {
     @Test
     void gatesOnlyAffectAnnouncements() {
         chat("PET DROP! Rat");
-        assertEquals(List.of("title Rat", "sound BELL"), game.alerts());
+        assertEquals(List.of("title Rat", "sound RARE"), game.alerts());
         settings.set(PETS, false);
         chat("PET DROP! Rat");
         settings.set(ALWAYS, "Sorrow, judgement core");

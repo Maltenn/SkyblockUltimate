@@ -44,6 +44,26 @@
           ]
         },
         {
+          "id": "overhaul-menus",
+          "title": "New menus and sounds",
+          "todo": [
+            "Join from the title screen's Hypixel button",
+            "Press Esc and point at the five small icons",
+            "Hold Tab in the Hub, the Park and the Garden",
+            "Lift and drop an item, then click a SkyBlock menu",
+            "Let a mining event or a boss bar show"
+          ],
+          "judge": [
+            "Joining works, your resource pack answer is kept",
+            "Tab shows two halves, nothing missing or cut off",
+            "SkyBlock menu items click, real items lift and drop",
+            "Boss bar: short name left, time or percent right"
+          ],
+          "features": [
+            "hud-tab-layout", "qol-sounds"
+          ]
+        },
+        {
           "id": "keep-cursor",
           "title": "Cursor between menus",
           "todo": [
@@ -73,8 +93,12 @@
             "Final candy and position after the end"
           ],
           "optional": true,
-          "features": ["event-spooky"],
-          "enable": ["everyday.spooky"]
+          "features": [
+            "event-spooky"
+          ],
+          "enable": [
+            "everyday.spooky"
+          ]
         },
         {
           "id": "earn",
@@ -105,8 +129,56 @@
             "items.sack_changes"
           ]
         },
-        {"id": "drops", "title": "Rare drop history", "where": "Anywhere you get rare drops (slayer, Diana, fishing, pests)", "todo": ["Turn on the drop line and the Rare drops card", "Get two rare drops of any kind, one with Magic Find", "Type !drop in chat and look at the hint"], "judge": ["Item and count are clean", "Count, gap and value in the line match", "Hover shows the history", "Enter fills /pc text; nothing is sent by itself"], "features": ["chat-drop-custom"], "enable": ["everyday.chat_alerts"], "optional": true},
-        {"id": "collection-log", "title": "Collection log", "where": "A slayer boss, a dungeon run or a Kuudra run", "todo": ["Kill a slayer boss and get any rare drop", "Open a reward chest and claim it", "Type /sbu log and search for the item"], "judge": ["Banner names the item, source and kills", "Slot sits in the right source", "Kill count went up by one", "Chest loot sits under its floor"], "features": ["drops-collection-log"], "enable": ["everyday.collection_log", "everyday.chat_alerts", "combat.slayer", "dungeons.stats", "dungeons.kuudra_splits"], "optional": true},
+        {
+          "id": "drops",
+          "title": "Rare drop history",
+          "where": "Anywhere you get rare drops (slayer, Diana, fishing, pests)",
+          "todo": [
+            "Turn on the drop line and the Rare drops card",
+            "Get two rare drops of any kind, one with Magic Find",
+            "Type !drop in chat and look at the hint"
+          ],
+          "judge": [
+            "Item and count are clean",
+            "Count, gap and value in the line match",
+            "Hover shows the history",
+            "Enter fills /pc text; nothing is sent by itself"
+          ],
+          "features": [
+            "chat-drop-custom"
+          ],
+          "enable": [
+            "everyday.chat_alerts"
+          ],
+          "optional": true
+        },
+        {
+          "id": "collection-log",
+          "title": "Collection log",
+          "where": "A slayer boss, a dungeon run or a Kuudra run",
+          "todo": [
+            "Kill a slayer boss and get any rare drop",
+            "Open a reward chest and claim it",
+            "Type /sbu log and search for the item"
+          ],
+          "judge": [
+            "Banner names the item, source and kills",
+            "Slot sits in the right source",
+            "Kill count went up by one",
+            "Chest loot sits under its floor"
+          ],
+          "features": [
+            "drops-collection-log"
+          ],
+          "enable": [
+            "everyday.collection_log",
+            "everyday.chat_alerts",
+            "combat.slayer",
+            "dungeons.stats",
+            "dungeons.kuudra_splits"
+          ],
+          "optional": true
+        },
         {
           "id": "auction",
           "title": "Auction House",
@@ -283,8 +355,12 @@
             "Note the slot count of each tier you own",
             "Note any extra lines in the item's own lore"
           ],
-          "features": ["item-compactor"],
-          "enable": ["items.compactor"],
+          "features": [
+            "item-compactor"
+          ],
+          "enable": [
+            "items.compactor"
+          ],
           "optional": true
         },
         {
@@ -452,15 +528,21 @@
           "id": "chat_history",
           "title": "Chat kept across restarts",
           "where": "Hub",
-          "todo": ["Check Chat history is on in /sbu settings",
-                   "Chat a little, get a /msg from a friend if you can",
-                   "Scroll up past 100 lines",
-                   "Quit the game, start it and join Hypixel again"],
-          "judge": ["Scrolling goes past 100 lines",
-                    "Earlier chat line, then old messages with colours and hovers",
-                    "Private messages were not restored",
-                    "No alert or rule fired twice on join"],
-          "features": ["chat-history"],
+          "todo": [
+            "Check Chat history is on in /sbu settings",
+            "Chat a little, get a /msg from a friend if you can",
+            "Scroll up past 100 lines",
+            "Quit the game, start it and join Hypixel again"
+          ],
+          "judge": [
+            "Scrolling goes past 100 lines",
+            "Earlier chat line, then old messages with colours and hovers",
+            "Private messages were not restored",
+            "No alert or rule fired twice on join"
+          ],
+          "features": [
+            "chat-history"
+          ],
           "enable": [],
           "optional": true
         },
@@ -468,10 +550,24 @@
           "id": "party",
           "title": "Party roster",
           "where": "Hub, with one or two friends",
-          "todo": ["Join or make a party before and after logging in", "Walk away from a party member, then back", "Promote a member to moderator, then to leader", "Have one member switch servers, then leave the party"],
-          "judge": ["The card lists everyone with the right leader", "Distance and mark change near 30 blocks", "Roles update after promote and demote", "Away and leave show without /party list"],
-          "features": ["hud-party"],
-          "enable": ["everyday.party"],
+          "todo": [
+            "Join or make a party before and after logging in",
+            "Walk away from a party member, then back",
+            "Promote a member to moderator, then to leader",
+            "Have one member switch servers, then leave the party"
+          ],
+          "judge": [
+            "The card lists everyone with the right leader",
+            "Distance and mark change near 30 blocks",
+            "Roles update after promote and demote",
+            "Away and leave show without /party list"
+          ],
+          "features": [
+            "hud-party"
+          ],
+          "enable": [
+            "everyday.party"
+          ],
           "optional": true
         },
         {
@@ -481,9 +577,15 @@
             "Open Fast Travel and an island submenu",
             "Hover locked and unlocked warps"
           ],
-          "judge": ["Check /warp commands and scroll requirements"],
-          "features": ["nav-warp"],
-          "enable": ["world.warp_suggest"]
+          "judge": [
+            "Check /warp commands and scroll requirements"
+          ],
+          "features": [
+            "nav-warp"
+          ],
+          "enable": [
+            "world.warp_suggest"
+          ]
         },
         {
           "id": "waypoints",
@@ -548,8 +650,12 @@
             "The file plays at the game's volume",
             "Mode off silences every mod sound"
           ],
-          "features": ["qol-sounds"],
-          "enable": ["everyday.sounds"]
+          "features": [
+            "qol-sounds"
+          ],
+          "enable": [
+            "everyday.sounds"
+          ]
         },
         {
           "id": "trade",
@@ -682,8 +788,12 @@
             "Every click goes through, also the wrong one",
             "Round and goal match the menu"
           ],
-          "features": ["item-experiment-chrono"],
-          "enable": ["items.chronomatron"],
+          "features": [
+            "item-experiment-chrono"
+          ],
+          "enable": [
+            "items.chronomatron"
+          ],
           "optional": true
         },
         {
@@ -703,8 +813,12 @@
             "Every click goes through, also the wrong one",
             "Goal matches the Stakes menu"
           ],
-          "features": ["item-experiment-ultra"],
-          "enable": ["items.ultrasequencer"],
+          "features": [
+            "item-experiment-ultra"
+          ],
+          "enable": [
+            "items.ultrasequencer"
+          ],
           "optional": true
         },
         {
@@ -755,134 +869,276 @@
           "enable": [
             "everyday.quicknav"
           ]
-          },
-          {
+        },
+        {
           "id": "pet_leveling",
           "title": "Pet leveling profit",
           "where": "Anywhere, /pets",
-          "todo": ["Hover a pet below level 100, then hold Shift", "Open /pets and look at the Pet leveling card", "Hover a level 100 pet if you have one"],
-          "judge": ["Profit and coins per XP shown, or a clear no-price line", "Card ranks your pets and lists picks", "XP to 100 matches the pet XP line"],
-          "features": ["price-pet-leveling"],
-          "enable": ["items.pet_leveling"],
+          "todo": [
+            "Hover a pet below level 100, then hold Shift",
+            "Open /pets and look at the Pet leveling card",
+            "Hover a level 100 pet if you have one"
+          ],
+          "judge": [
+            "Profit and coins per XP shown, or a clear no-price line",
+            "Card ranks your pets and lists picks",
+            "XP to 100 matches the pet XP line"
+          ],
+          "features": [
+            "price-pet-leveling"
+          ],
+          "enable": [
+            "items.pet_leveling"
+          ],
           "optional": true
         },
         {
           "id": "chat_compact",
           "title": "Short potion, bestiary and coin lines",
           "where": "Hub; any mob area for bestiary",
-          "todo": ["Drink or splash a potion", "Ask a friend to splash you if you can", "Kill mobs until a bestiary tier goes up", "Enable everyday.chat_compact.coins and sell to an NPC"],
-          "judge": ["One short Potion line with the original on hover", "One Bestiary line with milestone and full block on hover", "No stray lines lost; only the top border stays", "Coin amount shortened, rest of the line intact"],
-          "features": ["chat-compact"],
-          "enable": ["everyday.chat_compact"],
+          "todo": [
+            "Drink or splash a potion",
+            "Ask a friend to splash you if you can",
+            "Kill mobs until a bestiary tier goes up",
+            "Enable everyday.chat_compact.coins and sell to an NPC"
+          ],
+          "judge": [
+            "One short Potion line with the original on hover",
+            "One Bestiary line with milestone and full block on hover",
+            "No stray lines lost; only the top border stays",
+            "Coin amount shortened, rest of the line intact"
+          ],
+          "features": [
+            "chat-compact"
+          ],
+          "enable": [
+            "everyday.chat_compact"
+          ],
           "optional": true
         },
         {
           "id": "tuning",
           "title": "Stats Tuning overview",
           "where": "The Hub, Maxwell",
-          "todo": ["Talk to Maxwell and hover the Stats Tuning button", "Open Stats Tuning and look at the card beside it", "Hover each Load button", "Add one point to a stat, then reopen Stats Tuning"],
-          "judge": ["Card lists your stats with points and bonus", "Unspent count matches the menu", "Selected template is highlighted", "Load hover shows what would change", "The Stats Tuning button shows the unspent count"],
-          "features": ["item-tuning"],
-          "enable": ["items.tuning", "items.slot_text", "everyday.magical_power"],
+          "todo": [
+            "Talk to Maxwell and hover the Stats Tuning button",
+            "Open Stats Tuning and look at the card beside it",
+            "Hover each Load button",
+            "Add one point to a stat, then reopen Stats Tuning"
+          ],
+          "judge": [
+            "Card lists your stats with points and bonus",
+            "Unspent count matches the menu",
+            "Selected template is highlighted",
+            "Load hover shows what would change",
+            "The Stats Tuning button shows the unspent count"
+          ],
+          "features": [
+            "item-tuning"
+          ],
+          "enable": [
+            "items.tuning",
+            "items.slot_text",
+            "everyday.magical_power"
+          ],
           "optional": true
         },
         {
           "id": "power_stones",
           "title": "Power comparison and stones",
           "where": "The Hub, Maxwell; then the Power Stones Guide",
-          "todo": ["Talk to Maxwell and look at the Powers card", "Hover three powers, then hold Shift", "Add a power to the favorites setting", "Open the Power Stones Guide, hover a missing one"],
-          "judge": ["Hover shows gains and losses vs the selected power", "Learned and locked powers are told apart", "Favorites are highlighted, tooltip stays readable", "Guide card shows learned count and stone cost", "Note the exact Stats and Unique Power Bonus lines"],
-          "features": ["item-power-stones"],
-          "enable": ["items.power_stones", "everyday.magical_power"],
+          "todo": [
+            "Talk to Maxwell and look at the Powers card",
+            "Hover three powers, then hold Shift",
+            "Add a power to the favorites setting",
+            "Open the Power Stones Guide, hover a missing one"
+          ],
+          "judge": [
+            "Hover shows gains and losses vs the selected power",
+            "Learned and locked powers are told apart",
+            "Favorites are highlighted, tooltip stays readable",
+            "Guide card shows learned count and stone cost",
+            "Note the exact Stats and Unique Power Bonus lines"
+          ],
+          "features": [
+            "item-power-stones"
+          ],
+          "enable": [
+            "items.power_stones",
+            "everyday.magical_power"
+          ],
           "optional": true
         },
         {
           "id": "reforge",
           "title": "Reforge advice and rolls",
           "where": "The Hub, Blacksmith; then The Hex",
-          "todo": ["Hover a sword, then hold Shift", "Open the Blacksmith and put the sword in", "Roll it once, read the chat and the card", "Open The Hex, go to Reforges"],
-          "judge": ["Tooltip names the best reforge and its gain", "Card lists options with costs and needs", "Roll count and coins match what you paid", "Note the button's coin line exactly", "Hex highlights the target's stone if shown"],
-          "features": ["item-reforge"],
-          "enable": ["items.reforge", "items.upgrade_audit"],
+          "todo": [
+            "Hover a sword, then hold Shift",
+            "Open the Blacksmith and put the sword in",
+            "Roll it once, read the chat and the card",
+            "Open The Hex, go to Reforges"
+          ],
+          "judge": [
+            "Tooltip names the best reforge and its gain",
+            "Card lists options with costs and needs",
+            "Roll count and coins match what you paid",
+            "Note the button's coin line exactly",
+            "Hex highlights the target's stone if shown"
+          ],
+          "features": [
+            "item-reforge"
+          ],
+          "enable": [
+            "items.reforge",
+            "items.upgrade_audit"
+          ],
           "optional": true
         },
         {
           "id": "npc_shop",
           "title": "NPC shop resale",
           "where": "Any NPC shop, including Fear Mongerer, Junker Joel or Terry",
-          "todo": ["Open an NPC shop that trades for items, or any Hub shop", "Look at the Resale card and the numbers on the slots", "Hover a trade, then hold Shift", "Hover a stacked entry if the shop has one"],
-          "judge": ["Each trade shows a profit or a clear no price", "Costs in the Shift breakdown match the lore", "Stacked entries count the whole stack", "Slot numbers do not cover anything else"],
-          "features": ["price-npc-shops"],
-          "enable": ["items.npc_shop"],
+          "todo": [
+            "Open an NPC shop that trades for items, or any Hub shop",
+            "Look at the Resale card and the numbers on the slots",
+            "Hover a trade, then hold Shift",
+            "Hover a stacked entry if the shop has one"
+          ],
+          "judge": [
+            "Each trade shows a profit or a clear no price",
+            "Costs in the Shift breakdown match the lore",
+            "Stacked entries count the whole stack",
+            "Slot numbers do not cover anything else"
+          ],
+          "features": [
+            "price-npc-shops"
+          ],
+          "enable": [
+            "items.npc_shop"
+          ],
           "optional": true
         },
         {
           "id": "anvil",
           "title": "Anvil helper",
           "where": "Your island or the Hub, an Anvil",
-          "todo": ["Open an Anvil and put one enchanted book in the left slot", "Hover a tinted book or piece of gear in your inventory", "Add a matching book on the right, then a lower-level book", "Put a sword on the left and a weaker matching book on right"],
-          "judge": ["Equal books are tinted and say the next level", "Card outcome matches the game's result item", "Lower or wasted books are warned about", "Cost matches the Combine button", "Card does not cover the tooltip"],
-          "features": ["item-anvil"],
-          "enable": ["items.anvil"],
+          "todo": [
+            "Open an Anvil and put one enchanted book in the left slot",
+            "Hover a tinted book or piece of gear in your inventory",
+            "Add a matching book on the right, then a lower-level book",
+            "Put a sword on the left and a weaker matching book on right"
+          ],
+          "judge": [
+            "Equal books are tinted and say the next level",
+            "Card outcome matches the game's result item",
+            "Lower or wasted books are warned about",
+            "Cost matches the Combine button",
+            "Card does not cover the tooltip"
+          ],
+          "features": [
+            "item-anvil"
+          ],
+          "enable": [
+            "items.anvil"
+          ],
           "optional": true
         },
         {
           "id": "profile_icons",
           "title": "Profile icons in chat",
           "where": "Hub (busy lobby)",
-          "todo": ["Find an Ironman or Bingo player in the tab list", "Wait for them to talk in all chat", "Hover the icon", "If possible, check a Stranded player and guild or party chat"],
-          "judge": ["The icon sits right after the name", "Rank colours, hover and click on the name still work", "No double icon where Hypixel already shows one", "Note how Stranded players look in the tab list"],
-          "features": ["chat-profile-icons"],
-          "enable": ["everyday.profile_icons"],
+          "todo": [
+            "Find an Ironman or Bingo player in the tab list",
+            "Wait for them to talk in all chat",
+            "Hover the icon",
+            "If possible, check a Stranded player and guild or party chat"
+          ],
+          "judge": [
+            "The icon sits right after the name",
+            "Rank colours, hover and click on the name still work",
+            "No double icon where Hypixel already shows one",
+            "Note how Stranded players look in the tab list"
+          ],
+          "features": [
+            "chat-profile-icons"
+          ],
+          "enable": [
+            "everyday.profile_icons"
+          ],
           "optional": true
         },
         {
           "id": "server_history",
           "title": "Servers you were on before",
           "where": "Hub, then any public island",
-          "todo": ["Note the server id in the sidebar",
-                   "Warp to another island, wait 20 s, then /hub",
-                   "Use the Hub Selector to switch hubs and come back",
-                   "Restart the game and join the same hub again"],
-          "judge": ["Back on the same id: one line with the right time",
-                    "A new id gives no line",
-                    "No line on Private Island or Garden",
-                    "Looks restarted shows only after a server restart"],
-          "features": ["qol-server-history"],
-          "enable": ["everyday.server_history"],
+          "todo": [
+            "Note the server id in the sidebar",
+            "Warp to another island, wait 20 s, then /hub",
+            "Use the Hub Selector to switch hubs and come back",
+            "Restart the game and join the same hub again"
+          ],
+          "judge": [
+            "Back on the same id: one line with the right time",
+            "A new id gives no line",
+            "No line on Private Island or Garden",
+            "Looks restarted shows only after a server restart"
+          ],
+          "features": [
+            "qol-server-history"
+          ],
+          "enable": [
+            "everyday.server_history"
+          ],
           "optional": true
         },
         {
           "id": "evolving",
           "title": "Evolving and stacking",
           "where": "Anywhere with an evolving item and a stacking tool",
-          "todo": ["Carry a Bottle of Jyrre, Dark Cacao Truffle or Discrite",
-                   "Check inventory and hotbar, then hover the item",
-                   "Use Compact, Cultivating, Absorb or Champion for 5 minutes",
-                   "Hover the tool"],
-          "judge": ["Slot percent and bar match the game's held time",
-                    "Time left matches the item's own lore, if it shows one",
-                    "Remaining count and unit match the enchant line",
-                    "The rate and time estimate look right for how fast you work"],
-          "features": ["item-evolving"],
-          "enable": ["items.evolving"],
+          "todo": [
+            "Carry a Bottle of Jyrre, Dark Cacao Truffle or Discrite",
+            "Check inventory and hotbar, then hover the item",
+            "Use Compact, Cultivating, Absorb or Champion for 5 minutes",
+            "Hover the tool"
+          ],
+          "judge": [
+            "Slot percent and bar match the game's held time",
+            "Time left matches the item's own lore, if it shows one",
+            "Remaining count and unit match the enchant line",
+            "The rate and time estimate look right for how fast you work"
+          ],
+          "features": [
+            "item-evolving"
+          ],
+          "enable": [
+            "items.evolving"
+          ],
           "optional": true
         },
         {
           "id": "todos",
           "title": "To-do list",
           "where": "Hub, then the Dwarven Mines",
-          "todo": ["Run /sbu todo template mining",
-                   "Add one: /sbu todo add test Test task",
-                   "Run /sbu todo done test, then undo test",
-                   "Give Fetchur his item",
-                   "Run /sbu todo share and import it again"],
-          "judge": ["Card shows 0/2, then counts the test task",
-                    "Fetchur ticks off by itself",
-                    "Reset time looks right for midnight ET",
-                    "Import adds nothing twice"],
-          "features": ["chat-todos"],
-          "enable": ["everyday.todos"],
+          "todo": [
+            "Run /sbu todo template mining",
+            "Add one: /sbu todo add test Test task",
+            "Run /sbu todo done test, then undo test",
+            "Give Fetchur his item",
+            "Run /sbu todo share and import it again"
+          ],
+          "judge": [
+            "Card shows 0/2, then counts the test task",
+            "Fetchur ticks off by itself",
+            "Reset time looks right for midnight ET",
+            "Import adds nothing twice"
+          ],
+          "features": [
+            "chat-todos"
+          ],
+          "enable": [
+            "everyday.todos"
+          ],
           "optional": true
         },
         {
@@ -903,8 +1159,12 @@
             "Note the vitality segment text in the action bar",
             "Check Speed: line in the tab Stats widget"
           ],
-          "features": ["hud-extra-stats"],
-          "enable": ["everyday.extra_stats"],
+          "features": [
+            "hud-extra-stats"
+          ],
+          "enable": [
+            "everyday.extra_stats"
+          ],
           "optional": true
         }
       ]
@@ -1036,8 +1296,13 @@
             "Wrong slayer title once",
             "No slayer quest title once"
           ],
-          "features": ["slayer-wrong"],
-          "enable": ["combat.slayer", "combat.slayer_wrong"],
+          "features": [
+            "slayer-wrong"
+          ],
+          "enable": [
+            "combat.slayer",
+            "combat.slayer_wrong"
+          ],
           "optional": true
         },
         {
@@ -1077,8 +1342,13 @@
             "Spawn kind matches the chat",
             "A Superior gets the gold title and two-note sound"
           ],
-          "features": ["combat-superior"],
-          "enable": ["combat.superior_dragon", "combat.area_bosses"],
+          "features": [
+            "combat-superior"
+          ],
+          "enable": [
+            "combat.superior_dragon",
+            "combat.area_bosses"
+          ],
           "optional": true
         },
         {
@@ -1097,8 +1367,14 @@
             "Your Zealots count goes up",
             "Summary place and damage match chat"
           ],
-          "features": ["combat-protector"],
-          "enable": ["combat.end_protector", "combat.area_bosses", "combat.zealots"],
+          "features": [
+            "combat-protector"
+          ],
+          "enable": [
+            "combat.end_protector",
+            "combat.area_bosses",
+            "combat.zealots"
+          ],
           "optional": true
         },
         {
@@ -1147,25 +1423,55 @@
           "id": "broodmother",
           "title": "Broodmother",
           "where": "Spider's Den, top of the Spider Mound",
-          "todo": ["Turn on the Broodmother tab widget", "Stay through two stage changes", "Wait for the spawn and help kill it", "Hop to another lobby and back"],
-          "judge": ["Row time matches the next stage change", "One soon title, one spawn title", "HP shows on the row while alive", "Return shows your last visit"],
-          "features": ["combat-broodmother"],
-          "enable": ["combat.broodmother", "combat.area_bosses"],
+          "todo": [
+            "Turn on the Broodmother tab widget",
+            "Stay through two stage changes",
+            "Wait for the spawn and help kill it",
+            "Hop to another lobby and back"
+          ],
+          "judge": [
+            "Row time matches the next stage change",
+            "One soon title, one spawn title",
+            "HP shows on the row while alive",
+            "Return shows your last visit"
+          ],
+          "features": [
+            "combat-broodmother"
+          ],
+          "enable": [
+            "combat.broodmother",
+            "combat.area_bosses"
+          ],
           "optional": true
         },
         {
           "id": "arachne",
           "title": "Arachne",
           "where": "Spider's Den, Arachne's Sanctuary",
-          "todo": ["Kill Keepers in Arachne's Burrow", "Place a Calling (4/4) or a Crystal, or join one",
-            "Fight Arachne to the end, read the recap"],
-          "judge": ["Keeper outlines and count; note the Keeper tag", "Altar timer hits zero as she arrives",
-            "Crystal timer settles to 21 s or 37 s", "Arrival line matches chat.combat.arachne_start",
-            "Note awakening line order vs arrival", "Brood title at 50% and 20%; brood count right",
-            "Note Arachne and Brood tags: level and health", "Fight time matches; recap shows damage",
-            "Venom lines count; note any other venom text", "Over 10 min only: bored line text"],
-          "features": ["combat-arachne"],
-          "enable": ["combat.arachne", "combat.area_bosses"],
+          "todo": [
+            "Kill Keepers in Arachne's Burrow",
+            "Place a Calling (4/4) or a Crystal, or join one",
+            "Fight Arachne to the end, read the recap"
+          ],
+          "judge": [
+            "Keeper outlines and count; note the Keeper tag",
+            "Altar timer hits zero as she arrives",
+            "Crystal timer settles to 21 s or 37 s",
+            "Arrival line matches chat.combat.arachne_start",
+            "Note awakening line order vs arrival",
+            "Brood title at 50% and 20%; brood count right",
+            "Note Arachne and Brood tags: level and health",
+            "Fight time matches; recap shows damage",
+            "Venom lines count; note any other venom text",
+            "Over 10 min only: bored line text"
+          ],
+          "features": [
+            "combat-arachne"
+          ],
+          "enable": [
+            "combat.arachne",
+            "combat.area_bosses"
+          ],
           "optional": true
         },
         {
@@ -1236,8 +1542,15 @@
             "Heal title shows once at 4 hearts with the melon's ❤",
             "Hearts card matches your heart bar"
           ],
-          "features": ["slayer-vampire", "rift-melon"],
-          "enable": ["combat.vampire", "combat.slayer", "combat.melon"],
+          "features": [
+            "slayer-vampire",
+            "rift-melon"
+          ],
+          "enable": [
+            "combat.vampire",
+            "combat.slayer",
+            "combat.melon"
+          ],
           "optional": true
         },
         {
@@ -1254,8 +1567,13 @@
             "Ring matches where the blast kills",
             "Note slayer.revenant_boom_last and _boom_gap"
           ],
-          "features": ["slayer-revenant"],
-          "enable": ["combat.revenant", "combat.slayer"],
+          "features": [
+            "slayer-revenant"
+          ],
+          "enable": [
+            "combat.revenant",
+            "combat.slayer"
+          ],
           "optional": true
         },
         {
@@ -1378,8 +1696,12 @@
             "Soul label names the mob that died",
             "Note the soul head texture from /sbu record"
           ],
-          "features": ["combat-summons"],
-          "enable": ["combat.summons"],
+          "features": [
+            "combat-summons"
+          ],
+          "enable": [
+            "combat.summons"
+          ],
           "optional": true
         },
         {
@@ -1399,8 +1721,12 @@
             "Note cocoon.texture from /sbu status or the widget",
             "Others' cocoons show after the texture is learned"
           ],
-          "features": ["combat-cocoon"],
-          "enable": ["combat.cocoon"],
+          "features": [
+            "combat-cocoon"
+          ],
+          "enable": [
+            "combat.cocoon"
+          ],
           "optional": true
         }
       ]
@@ -1457,8 +1783,13 @@
             "Grappling Hook warning after two seconds",
             "No repeat on the next casts"
           ],
-          "features": ["fish-ready-check"],
-          "enable": ["fishing.ready_check", "fishing.bait"],
+          "features": [
+            "fish-ready-check"
+          ],
+          "enable": [
+            "fishing.ready_check",
+            "fishing.bait"
+          ],
           "optional": true
         },
         {
@@ -1544,8 +1875,13 @@
             "Party mods turn the spot line into a waypoint",
             "Pressing twice fast shows the wait hint"
           ],
-          "features": ["fish-share-key"],
-          "enable": ["fishing.share_key", "fishing.areas"],
+          "features": [
+            "fish-share-key"
+          ],
+          "enable": [
+            "fishing.share_key",
+            "fishing.areas"
+          ],
           "optional": true
         },
         {
@@ -1560,8 +1896,13 @@
             "Dry count resets, streak moves",
             "Fishing profit adds it once"
           ],
-          "features": ["fish-treasure"],
-          "enable": ["fishing.treasure", "fishing.tracker"],
+          "features": [
+            "fish-treasure"
+          ],
+          "enable": [
+            "fishing.treasure",
+            "fishing.tracker"
+          ],
           "optional": true
         },
         {
@@ -1664,75 +2005,138 @@
           "id": "compact_catch",
           "title": "Short catch lines",
           "where": "Any fishing spot",
-          "todo": ["Fish until a sea creature and a Double Hook", "Hover a short catch line"],
-          "judge": ["One line per catch, Double Hook merged", "Hover shows the game's text", "Species counts still go up"],
-          "features": ["fish-compact-catch"],
-          "enable": ["fishing.compact_catch", "fishing.species"],
+          "todo": [
+            "Fish until a sea creature and a Double Hook",
+            "Hover a short catch line"
+          ],
+          "judge": [
+            "One line per catch, Double Hook merged",
+            "Hover shows the game's text",
+            "Species counts still go up"
+          ],
+          "features": [
+            "fish-compact-catch"
+          ],
+          "enable": [
+            "fishing.compact_catch",
+            "fishing.species"
+          ],
           "optional": true
         },
         {
           "id": "records",
           "title": "Fishing records",
           "where": "Any fishing spot; a Fishing Festival for the shark part",
-          "todo": ["Fish until a Double Hook and a treasure or junk catch", "Reel once without a bite", "At a Fishing Festival, catch sharks and stay until it ends"],
-          "judge": ["Records card counts the streaks", "An empty reel does not break the treasure streak", "Festival summary matches your shark catches"],
-          "features": ["fish-records"],
-          "enable": ["fishing.records", "fishing.treasure", "fishing.species"],
+          "todo": [
+            "Fish until a Double Hook and a treasure or junk catch",
+            "Reel once without a bite",
+            "At a Fishing Festival, catch sharks and stay until it ends"
+          ],
+          "judge": [
+            "Records card counts the streaks",
+            "An empty reel does not break the treasure streak",
+            "Festival summary matches your shark catches"
+          ],
+          "features": [
+            "fish-records"
+          ],
+          "enable": [
+            "fishing.records",
+            "fishing.treasure",
+            "fishing.species"
+          ],
           "optional": true
         },
         {
           "id": "charge_bottle",
           "title": "Thunder Bottle charge",
           "where": "Any fishing spot with a Thunder, Storm or Hurricane Bottle",
-          "todo": ["Open the inventory and hover the uncharged bottle",
-                   "Kill sea creatures for a while and look again"],
-          "judge": ["The slot charge percentage rises with kills",
-                    "The tooltip line matches the bottle's own charge line",
-                    "Lore like Charge: 18,500/50,000 (lore.fishing.bottle_charge)"],
-          "features": ["fish-thunder-bottle"],
-          "enable": ["fishing.charge_bottle", "fishing.tracker"],
+          "todo": [
+            "Open the inventory and hover the uncharged bottle",
+            "Kill sea creatures for a while and look again"
+          ],
+          "judge": [
+            "The slot charge percentage rises with kills",
+            "The tooltip line matches the bottle's own charge line",
+            "Lore like Charge: 18,500/50,000 (lore.fishing.bottle_charge)"
+          ],
+          "features": [
+            "fish-thunder-bottle"
+          ],
+          "enable": [
+            "fishing.charge_bottle",
+            "fishing.tracker"
+          ],
           "optional": true
         },
         {
           "id": "rod_parts",
           "title": "Rod parts",
           "where": "Anywhere, with a rod that has parts (and one with Expertise)",
-          "todo": ["Check rod slots in your inventory and hotbar",
-                   "Hover a rod, then hold Shift",
-                   "Hover a rod with Expertise"],
-          "judge": ["Slot letters match the rod's Hook, Line and Sinker",
-                    "Only the three part names show; Shift shows the full text",
-                    "ථ Treasure Hook / ꨃ Line NONE (lore.fishing.rod_part)",
-                    "Expertise kills match the game's count"],
-          "features": ["fish-rod-parts"],
-          "enable": ["fishing.rod_parts"],
+          "todo": [
+            "Check rod slots in your inventory and hotbar",
+            "Hover a rod, then hold Shift",
+            "Hover a rod with Expertise"
+          ],
+          "judge": [
+            "Slot letters match the rod's Hook, Line and Sinker",
+            "Only the three part names show; Shift shows the full text",
+            "ථ Treasure Hook / ꨃ Line NONE (lore.fishing.rod_part)",
+            "Expertise kills match the game's count"
+          ],
+          "features": [
+            "fish-rod-parts"
+          ],
+          "enable": [
+            "fishing.rod_parts"
+          ],
           "optional": true
         },
         {
           "id": "junk_books",
           "title": "Junk books",
           "where": "Anywhere with cheap and valuable enchanted books",
-          "todo": ["Open the inventory and a chest with books in it",
-                   "Hover a red book, then a book that is not red",
-                   "Add a book name to fishing.junk_books.keep and look again"],
-          "judge": ["Only cheap or listed books are red; their level still shows",
-                    "The tooltip says why and the price matches the Bazaar",
-                    "First line like Corruption I (lore.fishing.book_enchant)",
-                    "Kept and locked books are never red"],
-          "features": ["fish-junk-books"],
-          "enable": ["fishing.junk_books"],
+          "todo": [
+            "Open the inventory and a chest with books in it",
+            "Hover a red book, then a book that is not red",
+            "Add a book name to fishing.junk_books.keep and look again"
+          ],
+          "judge": [
+            "Only cheap or listed books are red; their level still shows",
+            "The tooltip says why and the price matches the Bazaar",
+            "First line like Corruption I (lore.fishing.book_enchant)",
+            "Kept and locked books are never red"
+          ],
+          "features": [
+            "fish-junk-books"
+          ],
+          "enable": [
+            "fishing.junk_books"
+          ],
           "optional": true
         },
         {
           "id": "thunder_sparks",
           "title": "Thunder Sparks",
           "where": "Crimson Isle lava, a Thunder fight",
-          "todo": ["Kill a Thunder (yours or a party member's)", "Look at the sparks it leaves",
-                   "Walk into two sparks, leave one alone", "Note fishing.thunder_spark_candidate"],
-          "judge": ["Every spark has a box and a label", "No box shows through blocks or deep lava",
-                    "Collected goes up only for sparks you touched", "Box sits on the spark, not beside it"],
-          "features": ["fish-thunder"],
-          "enable": ["fishing.thunder_sparks"],
+          "todo": [
+            "Kill a Thunder (yours or a party member's)",
+            "Look at the sparks it leaves",
+            "Walk into two sparks, leave one alone",
+            "Note fishing.thunder_spark_candidate"
+          ],
+          "judge": [
+            "Every spark has a box and a label",
+            "No box shows through blocks or deep lava",
+            "Collected goes up only for sparks you touched",
+            "Box sits on the spark, not beside it"
+          ],
+          "features": [
+            "fish-thunder"
+          ],
+          "enable": [
+            "fishing.thunder_sparks"
+          ],
           "optional": true
         }
       ]
@@ -1896,8 +2300,13 @@
             "Costs match what you handed in",
             "Run time matches the run"
           ],
-          "features": ["mine-nucleus-profit"],
-          "enable": ["mining.nucleus_profit", "mining.nucleus"],
+          "features": [
+            "mine-nucleus-profit"
+          ],
+          "enable": [
+            "mining.nucleus_profit",
+            "mining.nucleus"
+          ],
           "optional": true
         },
         {
@@ -1918,8 +2327,13 @@
             "Note whether the scrap is spent on start",
             "Note Fossil Dust and Powder line format"
           ],
-          "features": ["mine-fossil-profit"],
-          "enable": ["mining.fossil_profit", "mining.scrap"],
+          "features": [
+            "mine-fossil-profit"
+          ],
+          "enable": [
+            "mining.fossil_profit",
+            "mining.scrap"
+          ],
           "optional": true
         },
         {
@@ -1962,7 +2376,10 @@
             "Streak ends when the speed drops",
             "Outlined blocks break; Last row is close to chat"
           ],
-          "features": ["mine-flowstate", "mine-pickobulus"],
+          "features": [
+            "mine-flowstate",
+            "mine-pickobulus"
+          ],
           "enable": [
             "mining.flowstate",
             "mining.pickobulus",
@@ -2024,8 +2441,13 @@
             "Row goes away after the hand-in",
             "His second answer is the come-back line"
           ],
-          "features": ["mine-fetchur"],
-          "enable": ["mining.fetchur", "mining.hud"],
+          "features": [
+            "mine-fetchur"
+          ],
+          "enable": [
+            "mining.fetchur",
+            "mining.hud"
+          ],
           "optional": true
         },
         {
@@ -2043,8 +2465,14 @@
             "Scatha row counts the worm you killed",
             "Note the worm tag: [Lv5] Stoneworm 5/5❤ or other"
           ],
-          "features": ["mine-scatha"],
-          "enable": ["mining.scatha", "mining.events", "mining.hud"],
+          "features": [
+            "mine-scatha"
+          ],
+          "enable": [
+            "mining.scatha",
+            "mining.events",
+            "mining.hud"
+          ],
           "optional": true
         },
         {
@@ -2063,8 +2491,13 @@
             "Mayhem shows if the scrap buff line appeared on entry",
             "After leaving, Last shaft row in the Dwarven Mines"
           ],
-          "features": ["mine-scrap"],
-          "enable": ["mining.scrap", "mining.hud"],
+          "features": [
+            "mine-scrap"
+          ],
+          "enable": [
+            "mining.scrap",
+            "mining.hud"
+          ],
           "optional": true
         },
         {
@@ -2082,8 +2515,12 @@
             "The marker disappears after you mine it",
             "Note the reward line and what he says when done today"
           ],
-          "features": ["mine-puzzler"],
-          "enable": ["mining.puzzler"],
+          "features": [
+            "mine-puzzler"
+          ],
+          "enable": [
+            "mining.puzzler"
+          ],
           "optional": true
         },
         {
@@ -2106,8 +2543,14 @@
             "Note Don's full line (chat.mining.don_full)",
             "Record any chat line when the Cult meeting starts"
           ],
-          "features": ["mine-dailies"],
-          "enable": ["mining.dailies", "mining.hud", "mining.events"],
+          "features": [
+            "mine-dailies"
+          ],
+          "enable": [
+            "mining.dailies",
+            "mining.hud",
+            "mining.events"
+          ],
           "optional": true
         },
         {
@@ -2129,8 +2572,14 @@
             "Your goblin outlined with a 30s countdown",
             "Note real raid length and the bonus kill count"
           ],
-          "features": ["mine-goblin"],
-          "enable": ["mining.goblins", "mining.events", "mining.hud"],
+          "features": [
+            "mine-goblin"
+          ],
+          "enable": [
+            "mining.goblins",
+            "mining.events",
+            "mining.hud"
+          ],
           "optional": true
         }
       ]
@@ -2343,8 +2792,12 @@
             "Note how often it sparkles and how long it lies",
             "Check the pickup line (foraging.shards.floor)"
           ],
-          "features": ["forage-floor-drop"],
-          "enable": ["foraging.floor_drops"],
+          "features": [
+            "forage-floor-drop"
+          ],
+          "enable": [
+            "foraging.floor_drops"
+          ],
           "optional": true
         },
         {
@@ -2366,8 +2819,12 @@
             "Note any decorative block wrongly boxed",
             "Note where Veilshroom Bunch comes from"
           ],
-          "features": ["forage-plants"],
-          "enable": ["foraging.plants"],
+          "features": [
+            "forage-plants"
+          ],
+          "enable": [
+            "foraging.plants"
+          ],
           "optional": true
         }
       ]
@@ -2578,8 +3035,13 @@
             "Bucket green if watered or no water needed. Log dry lore",
             "Same Next Stage on both crops, or a timer per crop?"
           ],
-          "features": ["farm-greenhouse"],
-          "enable": ["garden.greenhouse", "garden.hud"],
+          "features": [
+            "farm-greenhouse"
+          ],
+          "enable": [
+            "garden.greenhouse",
+            "garden.hud"
+          ],
           "optional": true
         },
         {
@@ -2597,8 +3059,12 @@
             "In trap chip matches the trap's bait. Log its slot",
             "Log what an empty bait slot shows"
           ],
-          "features": ["farm-pest-bait"],
-          "enable": ["garden.pest_bait"],
+          "features": [
+            "farm-pest-bait"
+          ],
+          "enable": [
+            "garden.pest_bait"
+          ],
           "optional": true
         },
         {
@@ -2616,8 +3082,14 @@
             "Card total = tab Alive, plots = tab Plots",
             "After the kill, count and card update"
           ],
-          "features": ["farm-desk-pests"],
-          "enable": ["garden.desk_pests", "garden.pests", "garden.pest_finder"],
+          "features": [
+            "farm-desk-pests"
+          ],
+          "enable": [
+            "garden.desk_pests",
+            "garden.pests",
+            "garden.pest_finder"
+          ],
           "optional": true
         },
         {
@@ -2684,8 +3156,12 @@
             "Card hides after 5 s still and returns on a turn",
             "Taking the tool back shows the card at once"
           ],
-          "features": ["farm-direction"],
-          "enable": ["garden.look"],
+          "features": [
+            "farm-direction"
+          ],
+          "enable": [
+            "garden.look"
+          ],
           "optional": true
         },
         {
@@ -2705,8 +3181,13 @@
             "Melon Slice and mushrooms count as their crop",
             "Next-season times match the All Crops lore"
           ],
-          "features": ["farm-events"],
-          "enable": ["garden.crop_fever", "garden.harvest_feast"]
+          "features": [
+            "farm-events"
+          ],
+          "enable": [
+            "garden.crop_fever",
+            "garden.harvest_feast"
+          ]
         },
         {
           "id": "rare_crops",
@@ -2721,8 +3202,13 @@
             "Totals survive the relog",
             "Tier drops count under Bonus drops"
           ],
-          "features": ["farm-dicer"],
-          "enable": ["garden.rare_crops", "garden.crop_fever"],
+          "features": [
+            "farm-dicer"
+          ],
+          "enable": [
+            "garden.rare_crops",
+            "garden.crop_fever"
+          ],
           "optional": true
         }
       ]
@@ -2733,6 +3219,26 @@
       "where": "Dungeon Hub (/warp dungeon_hub)",
       "minutes": 35,
       "steps": [
+        {
+          "id": "one-card",
+          "title": "One dungeon card",
+          "todo": [
+            "Do an F7 run with the score card on",
+            "Watch it in a puzzle, the blood room and the boss"
+          ],
+          "judge": [
+            "No card in the start room",
+            "Blood, puzzles, Simon Says join only while you do them",
+            "No second card for the same thing",
+            "Secrets and crypts leave in the boss room"
+          ],
+          "features": [
+            "dungeon-score"
+          ],
+          "enable": [
+            "dungeons.score"
+          ]
+        },
         {
           "id": "hub",
           "title": "Dungeon Hub",
@@ -3125,9 +3631,16 @@
             "Hover your Crux accessory",
             "Fight a Volt and compare its tag with the lore"
           ],
-          "judge": ["The estimate advances for the matching mob only"],
-          "features": ["rift-crux"],
-          "enable": ["world.rift_crux", "world.rift_volt"],
+          "judge": [
+            "The estimate advances for the matching mob only"
+          ],
+          "features": [
+            "rift-crux"
+          ],
+          "enable": [
+            "world.rift_crux",
+            "world.rift_volt"
+          ],
           "optional": true
         },
         {
@@ -3154,26 +3667,31 @@
             "world.enigma_souls"
           ]
         },
-          {
-            "id": "vermin",
-            "title": "Vermin and burgers",
-            "where": "West Village then SkyBlock Menu",
-            "optional": true,
-            "todo": [
-              "Hold the Turbomax Vacuum",
-              "Vacuum one Silverfish, one Spider and one Fly",
-              "Open the Vermin Bin",
-              "Open /sblevels then Consumable Items and check the burger",
-              "Eat a burger if you have one and read the stacks line"
-            ],
-            "judge": [
-              "Counts per kind match the vacuum item",
-              "The Vermin card follows each vacuum chat line",
-              "Burger stacks match the Consumable Items percentage"
-            ],
-            "features": ["rift-vermin"],
-            "enable": ["world.rift_vermin", "world.mcgrubber"]
-          },
+        {
+          "id": "vermin",
+          "title": "Vermin and burgers",
+          "where": "West Village then SkyBlock Menu",
+          "optional": true,
+          "todo": [
+            "Hold the Turbomax Vacuum",
+            "Vacuum one Silverfish, one Spider and one Fly",
+            "Open the Vermin Bin",
+            "Open /sblevels then Consumable Items and check the burger",
+            "Eat a burger if you have one and read the stacks line"
+          ],
+          "judge": [
+            "Counts per kind match the vacuum item",
+            "The Vermin card follows each vacuum chat line",
+            "Burger stacks match the Consumable Items percentage"
+          ],
+          "features": [
+            "rift-vermin"
+          ],
+          "enable": [
+            "world.rift_vermin",
+            "world.mcgrubber"
+          ]
+        },
         {
           "id": "dance",
           "title": "Dance Room",
@@ -3188,8 +3706,12 @@
             "Card shows the same prompt as the title",
             "Second attempt shows the next steps"
           ],
-          "features": ["rift-dance"],
-          "enable": ["world.rift_dance"]
+          "features": [
+            "rift-dance"
+          ],
+          "enable": [
+            "world.rift_dance"
+          ]
         },
         {
           "id": "mirror",
@@ -3208,8 +3730,12 @@
             "Card counts falls and time",
             "Nothing shows through walls"
           ],
-          "features": ["rift-mirror"],
-          "enable": ["world.mirror_routes"]
+          "features": [
+            "rift-mirror"
+          ],
+          "enable": [
+            "world.mirror_routes"
+          ]
         }
       ]
     },

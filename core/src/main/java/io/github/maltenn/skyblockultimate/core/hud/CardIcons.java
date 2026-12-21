@@ -4,7 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import java.util.Map;
 
 /**
- * The icon and tint of every HUD card ({@link CardLook#ICON}), in one list so they can be compared:
+ * The icon and tint of every HUD card ({@link CardLook}), in one list so they can be compared:
  * the thing the card is about, as an item a player knows, and no two cards that can be on screen
  * together alike. HudCardsTest fails when a new card has none; the game test checks the items exist.
  */
@@ -149,7 +149,7 @@ public final class CardIcons {
             Map.entry("garden.crop_fever", new Icon("minecraft:glistering_melon_slice", 0xFF7A7A)),
             Map.entry("garden.farm_guide", new Icon("minecraft:diamond_hoe", 0x8FE6FF)),
             Map.entry("garden.harvest_feast", new Icon("minecraft:pumpkin_pie", 0xFF9F43)),
-            Map.entry("garden.hud", new Icon("minecraft:wheat", 0xF0C541)),
+            Map.entry("garden.hud", new Icon("minecraft:sunflower", 0xF0C541)),
             Map.entry("garden.look", new Icon("minecraft:compass", 0xFF7A7A)),
             Map.entry("garden.pest_profit", new Icon("minecraft:silverfish_spawn_egg", 0xC9CDEA)),
             Map.entry("garden.rare_crops", new Icon("minecraft:wheat_seeds", 0x7BE87B)),

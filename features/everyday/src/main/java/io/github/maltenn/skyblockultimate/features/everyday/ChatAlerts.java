@@ -159,7 +159,7 @@ public final class ChatAlerts implements Feature {
             triggers.fire(io.github.maltenn.skyblockultimate.api.Id.of("server.restarting"),
                     Map.of("reason", m.group("reason")));
             if (settings.get(RESTART)) {
-                alerts.title("Server restarting soon", 4);
+                alerts.notice("minecraft:nether_star", "Server restarting soon", 4);
                 alerts.sound(Alerts.Sound.WARNING);
             }
         }));
@@ -250,8 +250,8 @@ public final class ChatAlerts implements Feature {
         boolean pet = line.rarity().equals("pet");
         if (listed(NEVER, item) || !(listed(ALWAYS, item) || shouldShow(line.kind(), settings.get(DROP_LEVEL))
                 || pet && settings.get(PETS))) return;
-        alerts.title(DropTemplate.fill(text(settings, TITLE_TEXT), fields), 3);
-        alerts.sound(pet || ORDER.indexOf(line.kind()) >= 2 ? Alerts.Sound.BELL : Alerts.Sound.PING);
+        alerts.notice("minecraft:nether_star", DropTemplate.fill(text(settings, TITLE_TEXT), fields), 3);
+        alerts.sound(ORDER.indexOf(line.kind()) >= 3 ? Alerts.Sound.HUGE : Alerts.Sound.RARE);
         if (settings.get(LINE)) alerts.chat(DropTemplate.fill(text(settings, LINE_TEXT), fields), hover(seen));
     }
 

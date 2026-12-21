@@ -49,13 +49,15 @@ import java.util.function.Function;
  *     card's choice, for example the price a profit counts at); client-side only, never a message
  *     to the server. {@code null} when a click does nothing. While the pointer is over a card, its
  *     content reads {@link #HOVERED} as {@code true} and the card opens like the details key
+ * @param place the card whose place this one shares ({@link Builder#takesTurns}), or its own id
+ * @param turn who goes first at a shared place: the highest with something to show
  */
 @Experimental
 public record HudWidget(Id id, String name, Id settings, Placement defaultPlacement,
                         Function<ValueReader, Element> content, Map<ValueKey<?>, Object> previewValues,
                         Show show, boolean shownByDefault, Set<Id> activity, int rows,
                         Predicate<ValueReader> happening, boolean system,
-                        Runnable click) {
+                        Runnable click, Id place, int turn) {
     /**
      * {@code true} while the pointer is over this card in the open chat (round 5): the card is
      * drawn expanded, with a handle, and its content may show its controls (a price source strip).
@@ -78,7 +80,7 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
     public HudWidget(Id id, String name, Id settings, Placement defaultPlacement,
                      Function<ValueReader, Element> content, Map<ValueKey<?>, Object> previewValues) {
         this(id, name, settings, defaultPlacement, content, previewValues, Show.WHEN_ACTIVE, true, Set.of(),
-                io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS, null, false, null);
+                io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS, null, false, null, null, 0);
     }
 
     public HudWidget {
@@ -88,6 +90,7 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
         Objects.requireNonNull(defaultPlacement);
         Objects.requireNonNull(content);
         Objects.requireNonNull(show);
+        place = place == null ? id : place;
         activity = Set.copyOf(activity);
         if (rows < 1 || rows > io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS) {
             throw new IllegalArgumentException("a card shows 1 or 2 rows by default, not " + rows);
@@ -141,6 +144,8 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
         private Predicate<ValueReader> happening;
         private boolean system;
         private Runnable click;
+        private Id place;
+        private int turn;
 
         private Builder(Id id) {
             this.id = id;
@@ -227,10 +232,22 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
             return this;
         }
 
+        /**
+         * Takes turns with {@code widget} (round 12, Marc: things that cannot be on screen together are one
+         * card that changes): the cards that share a place show one at a time, the one with the highest
+         * {@code turn} that has something to say, where the player put {@code widget}. Each keeps its own
+         * switch. {@code widget} itself has turn 0: it shows when no other one does.
+         */
+        public Builder takesTurns(String widget, int value) {
+            this.place = Id.of(widget);
+            this.turn = value;
+            return this;
+        }
+
         public HudWidget build() {
             return new HudWidget(id, name != null ? name : "hud." + id, settings != null ? settings : id,
                     placement, content, preview, show, shownByDefault, activity, rows, happening, system,
-                    click);
+                    click, place, turn);
         }
     }
 }

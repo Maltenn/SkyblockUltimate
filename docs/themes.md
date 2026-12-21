@@ -12,6 +12,11 @@ look plus the all in one QOL mod." Related: [design-language.md](design/overhaul
 player's changes layer), [design-system.md](design-system.md) (what is built), and the bars study
 [round4-mmo-bars.md](research/ui-overhaul/round4-mmo-bars.md).
 
+**Now (2026-12-21):** the looks are Overhaul, Lite and **Vanilla** (the id stays `classic`). Chat, item
+cards and the scoreboard are ours in all three, drawn in each look's own style, and each surface has its
+own setting. The preset values, the first-launch setup and how to add an option are in
+[style-builder.md, section 0](style-builder.md); where the table in section 3 differs, that page wins.
+
 ## 1. In five lines
 
 1. A **look** is one choice with three values: **Overhaul**, **Lite**, **Classic**. It decides

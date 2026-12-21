@@ -38,4 +38,8 @@ public interface ClientOutput {
         public void sound(Alerts.Sound sound) {
         }
     };
+
+    /** A notice was raised. Its card is a HUD widget and needs nothing from here; the replay harness listens. */
+    default void notice(String text) {
+    }
 }

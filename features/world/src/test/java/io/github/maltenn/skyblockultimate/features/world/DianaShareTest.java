@@ -104,7 +104,7 @@ class DianaShareTest {
     void sharedPointAndCleanup() {
         chat(BOB);
         assertTrue(game.alerts().contains("title Inquisitor from Bob"));
-        assertTrue(game.alerts().contains("sound RARE"));
+        assertTrue(game.alerts().contains("sound MOB"));
         assertEquals(List.of("received"), events);
         assertEquals(1L, values.get(RECEIVED).orElseThrow());
         assertEquals("Minos Inquisitor · Bob", values.get(NEAREST).orElseThrow());

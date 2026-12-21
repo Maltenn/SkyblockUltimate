@@ -189,7 +189,7 @@ public final class VisitorWorld implements Feature {
             triggers.fire(Id.of("garden.visitor_rare_found"), Map.of("name", name, "item", reward.item(),
                     "reason", reward.reason(), "value", reward.value().orElse(-1)));
             if (settings.get(ALERT)) {
-                alerts.title("Rare reward: " + reward.item(), 2);
+                alerts.notice("minecraft:emerald", "Rare reward: " + reward.item(), 2);
                 alerts.chat(name + " offers " + reward.item());
                 alerts.sound(Alerts.Sound.PING);
             }

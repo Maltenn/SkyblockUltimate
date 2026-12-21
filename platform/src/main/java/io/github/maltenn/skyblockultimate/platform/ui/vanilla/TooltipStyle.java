@@ -38,13 +38,23 @@ import org.joml.Vector2ic;
  * surface of the look. A SkyBlock item becomes an {@link ItemCard}; menu icons, widget help and
  * vanilla items stay a list of lines in the same box. Item tooltips attach to the hovered slot so
  * they never jitter; one taller than the screen keeps its header and price and scrolls between them.
- * Tooltips with a custom style (another mod's or a data pack's) are left alone.
+ * Tooltips with a custom style (another mod's or a data pack's) are left alone, except Hypixel's own
+ * rarity frames, which its resource pack puts on every SkyBlock item.
  */
 public final class TooltipStyle {
     /** Lines of our features carry this insertion, so the card can group them. */
     public static final String TRAY = "skyblockultimate:tray";
     /** The line that says the price in words: the card draws the {@link PriceCard} in its place. */
     public static final String PRICE = "skyblockultimate:price";
+
+    /**
+     * The namespace of Hypixel's rarity frames ({@code hypixel_skyblock:legendary}), seen live on
+     * 2026-12-21: every SkyBlock item carries one as its {@code tooltip_style}, and our card stands in
+     * for it.
+     */
+    private static final String HYPIXEL = "hypixel_skyblock";
+    /** How far the game's tooltip frame reaches past its text. */
+    private static final int GAME_FRAME = 4;
 
     private static final int MAX_WIDTH = 220;
     private static final int SCREEN_MARGIN = 5;
@@ -56,12 +66,14 @@ public final class TooltipStyle {
             Function<TextPattern, Pattern> patterns) {
     }
 
-    private record Key(long content, boolean shift, PriceCard price, int theme, int scale, int room, boolean smooth) {
+    private record Key(long content, boolean shift, PriceCard price, int theme, boolean all, int scale, int room, boolean smooth) {
     }
 
     private static Details details;
     private static Key cardKey;
     private static ItemCard card;
+    private static Key sampleKey;
+    private static ItemCard sample;
 
     private static String shownName = "";
     private static boolean shownShift;
@@ -77,13 +89,6 @@ public final class TooltipStyle {
 
     /** One line of a plain tooltip as we lay it out. */
     private record Row(FormattedCharSequence text, ClientTooltipComponent image, int width, int height) {
-    }
-
-    /**
-     * A screen that shows an item tooltip outside a container (the first-launch tour's preview):
-     * its tooltips are read as item tooltips, as over a filled slot.
-     */
-    public interface ItemPreview {
     }
 
     /** Called by the item hooks after they added their lines: what the card needs beyond the text. */
@@ -114,11 +119,44 @@ public final class TooltipStyle {
 
     /**
      * Draws the tooltip in our style and returns {@code true}, or returns {@code false} for the game
-     * to draw it (our look off, a custom tooltip style, or something we cannot measure).
+     * to draw it (our look off, a custom tooltip style, or something we cannot measure). Either way
+     * {@link #covers} knows where it is.
      */
     public static boolean draw(GuiGraphicsExtractor graphics, Font font, List<ClientTooltipComponent> lines, int mouseX,
             int mouseY, ClientTooltipPositioner positioner, Identifier style) {
-        if (style != null || lines.isEmpty() || !VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)) {
+        if (ours(graphics, font, lines, mouseX, mouseY, positioner, style)) {
+            return true;
+        }
+        if (!lines.isEmpty() && VanillaStyle.host() != null) {
+            try {
+                gameTooltip(graphics, font, lines, mouseX, mouseY, positioner);
+            } catch (RuntimeException | LinkageError e) {
+                shown = new int[4]; // no place known: overlays draw as they did before
+            }
+        }
+        return false;
+    }
+
+    /** Remembers where the game is about to draw this tooltip itself; it never scrolls. */
+    private static void gameTooltip(GuiGraphicsExtractor graphics, Font font, List<ClientTooltipComponent> lines,
+            int mouseX, int mouseY, ClientTooltipPositioner positioner) {
+        int width = 0;
+        int height = lines.size() == 1 ? -2 : 0;
+        for (ClientTooltipComponent line : lines) {
+            width = Math.max(width, line.getWidth(font));
+            height += line.getHeight(font);
+        }
+        Vector2ic at = (positioner == null ? DefaultTooltipPositioner.INSTANCE : positioner)
+                .positionTooltip(graphics.guiWidth(), graphics.guiHeight(), mouseX, mouseY, width, height);
+        lastDraw = VanillaStyle.host().clock().now();
+        shownName = "";
+        overflow = 0;
+        shown = new int[] {at.x() - GAME_FRAME, at.y() - GAME_FRAME, width + 2 * GAME_FRAME, height + 2 * GAME_FRAME};
+    }
+
+    private static boolean ours(GuiGraphicsExtractor graphics, Font font, List<ClientTooltipComponent> lines, int mouseX,
+            int mouseY, ClientTooltipPositioner positioner, Identifier style) {
+        if (style != null && !HYPIXEL.equals(style.getNamespace()) || lines.isEmpty() || !VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)) {
             return false;
         }
         try {
@@ -130,10 +168,11 @@ public final class TooltipStyle {
             // positioned tooltip keeps its positioner.
             boolean pointer = positioner == null || positioner instanceof DefaultTooltipPositioner;
             SlotWidget slot = pointer ? hoveredItemSlot() : null;
-            boolean item = slot != null || Minecraft.getInstance().gui.screen() instanceof ItemPreview;
-            Theme theme = Themes.blocky(VanillaStyle.theme());
+            boolean item = slot != null;
+            boolean game = game();
+            Theme theme = Themes.blocky(VanillaStyle.tooltipTheme());
             ItemCard found = item && !texts.contains(null) ? card(theme, font, texts, slot, graphics.guiHeight()) : null;
-            if (found == null && VanillaStyle.classic()) {
+            if (found == null && game) {
                 return false;
             }
             if (found != null) {
@@ -160,7 +199,7 @@ public final class TooltipStyle {
         PriceCard price = known == null ? null : known.price();
         ItemStack stack = slot != null ? slot.slot().getItem() : known != null ? known.stack() : ItemStack.EMPTY;
         int room = screenH - 2 * SCREEN_MARGIN;
-        Key key = new Key(fingerprint(texts, stack) * 2 + (ctrl ? 1 : 0), shift, price, theme.revision(), UiFonts.guiScale(), room, UiFonts.smooth());
+        Key key = new Key(fingerprint(texts, stack) * 2 + (ctrl ? 1 : 0), shift, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
         if (key.equals(cardKey)) {
             return card;
         }
@@ -177,6 +216,11 @@ public final class TooltipStyle {
                 lore, context, shift, ctrl), known == null ? TextPattern::compiled : known.patterns(), room);
         cardKey = key;
         return card;
+    }
+
+    /** Whether every enchantment shows without Ctrl. */
+    static boolean allEnchants() {
+        return "all".equals(VanillaStyle.choice(VanillaStyle.TOOLTIP_ENCHANTS));
     }
 
     private static long fingerprint(List<FormattedCharSequence> texts, ItemStack stack) {
@@ -223,23 +267,32 @@ public final class TooltipStyle {
         int y = at[1];
         shown = new int[] {x, y, width, height};
 
+        paint(graphics, font, theme, item, x, y, height, settle);
+    }
+
+    /** The card with its body moved up by {@link #scroll} where it does not fit. */
+    private static void paint(GuiGraphicsExtractor graphics, Font font, Theme theme, ItemCard item, int x, int y, int height,
+            float settle) {
+        int width = item.width();
+        int bodyView = height - item.headerHeight - item.footerHeight;
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         graphics.pose().pushMatrix();
         try {
             ItemCard.Brush brush = new ItemCard.Brush(graphics, font, painter, theme,
                     VanillaStyle.host().ambient().running() ? (float) VanillaStyle.host().ambient().time() : 0);
+            item.drawAround(brush, x, y, height);
             frame(painter, theme, x, y, width, height, item.rarityColor());
             item.drawHeader(brush, x, y);
             int bodyY = y + item.headerHeight;
-            if (overflow > 0) {
+            if (item.bodyHeight > bodyView) {
                 painter.pushClip(x + 1, bodyY, width - 2, bodyView);
             }
             item.drawBody(brush, x, bodyY - Math.round(scroll), settle);
-            if (overflow > 0) {
+            if (item.bodyHeight > bodyView) {
                 painter.popClip();
                 int track = bodyView - 6;
                 int thumb = Math.max(10, track * bodyView / item.bodyHeight);
-                int top = bodyY + 3 + Math.round((track - thumb) * scroll / overflow);
+                int top = bodyY + 3 + Math.round((track - thumb) * scroll / (item.bodyHeight - bodyView));
                 painter.fillRect(x + width - 4, bodyY + 3, 2, track, 0, 0x59000000);
                 painter.fillRect(x + width - 4, top, 2, thumb, 0, theme.color(ThemeTokens.TEXT_MUTED));
             }
@@ -248,6 +301,31 @@ public final class TooltipStyle {
             graphics.pose().popMatrix();
             painter.end();
         }
+    }
+
+    /**
+     * An item card for the setup tour, centred on a point.
+     *
+     * @return its place: left, top, width, height; {@code null} for lines that are no item
+     */
+    static int[] sample(GuiGraphicsExtractor graphics, ItemStack stack, List<FormattedCharSequence> lines, PriceCard price,
+            int centerX, int centerY, int room) {
+        Theme theme = Themes.blocky(VanillaStyle.tooltipTheme());
+        Font font = Minecraft.getInstance().font;
+        Key key = new Key(centerX, false, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
+        if (!key.equals(sampleKey)) {
+            sampleKey = key;
+            sample = ItemCard.of(theme, font, new ItemCard.Input(stack, null, price, lines.getFirst(),
+                    lines.subList(1, lines.size()), List.of(), false, false), TextPattern::compiled, room);
+        }
+        if (sample == null) {
+            return null;
+        }
+        int height = Math.min(sample.height(), room);
+        int[] at = {centerX - sample.width() / 2, centerY - height / 2, sample.width(), height};
+        scroll = 0;
+        paint(graphics, font, theme, sample, at[0], at[1], height, 1);
+        return at;
     }
 
     // ---- everything else ----
@@ -354,7 +432,7 @@ public final class TooltipStyle {
 
     /** The blocky box: shadow, dark outline, lit fill with its bevel; Lite keeps its own pixel frame. */
     private static void frame(MinecraftPainter painter, Theme theme, int x, int y, int width, int height, int rarity) {
-        if (VanillaStyle.classic()) {
+        if (game()) {
             gameFrame(painter, x, y, width, height);
             return;
         }
@@ -378,7 +456,7 @@ public final class TooltipStyle {
     }
 
     /** Classic: the game's own tooltip box, cut corners and the purple line inside the edge. */
-    private static void gameFrame(MinecraftPainter painter, int x, int y, int w, int h) {
+    static void gameFrame(MinecraftPainter painter, int x, int y, int w, int h) {
         int fill = 0xF0100010;
         painter.fillRect(x + 1, y, w - 2, h, 0, fill);
         painter.fillRect(x, y + 1, 1, h - 2, 0, fill);
@@ -435,7 +513,7 @@ public final class TooltipStyle {
      * wrapped here, in the font they are drawn in, so a line of lore must arrive whole.
      */
     public static int splitWidth() {
-        return VanillaStyle.on(VanillaStyle.Area.TOOLTIPS) && (!VanillaStyle.classic() || hoveredItemSlot() != null)
+        return VanillaStyle.on(VanillaStyle.Area.TOOLTIPS) && (!game() || hoveredItemSlot() != null)
                 ? 2000 : 0;
     }
 
@@ -459,6 +537,11 @@ public final class TooltipStyle {
             }
         }
         return lines;
+    }
+
+    /** Whether tooltips are drawn in the game's own box. */
+    static boolean game() {
+        return VanillaStyle.tooltipTheme().id().value().contains("vanilla");
     }
 
     private static boolean is(FormattedCharSequence text, String mark) {

@@ -191,9 +191,9 @@ public final class DianaRare implements Feature {
     private void dug(RareKind type) {
         book.dug(type, position.feet().orElse(player), clock.millis());
         if (settings.get(ALERT_OWN)) {
-            if (settings.get(TITLE)) alerts.title(type.word + "!", 2.5);
+            if (settings.get(TITLE)) alerts.notice("minecraft:golden_shovel", type.word + "!", 2.5);
             else alerts.line(type.word + "!", 3);
-            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.RARE);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
         }
         triggers.fire(DUG, Map.of("kind", type.value));
         refresh();

@@ -118,7 +118,7 @@ public final class KuudraDanger implements Feature {
         context.on(BlockChanged.class, this::changed);
         context.on(MobsUpdated.class, ignored -> update());
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Kuudra danger")
-                .placement(Placement.below(Id.of("combat.kuudra_health"), 4)).show(Show.ALWAYS)
+                .placement(Placement.below(Id.of("combat.kuudra_supplies"), 4)).show(Show.ALWAYS)
                 .content(KuudraDanger::content).preview(VISIBLE, true).preview(FLOOR_AVAILABLE, true)
                 .preview(LEVEL, 5L).preview(DROPSHIP_DISTANCE, 8.2).preview(BOSS_GAP, 12.4)
                 .preview(KuudraHealth.SEEN, true).build()));

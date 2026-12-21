@@ -4,10 +4,12 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StyledText;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -27,6 +29,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Hud.class)
 abstract class HudMixin implements ItemHooks.HotbarApplied {
+    /** The setup tour shows samples in place of the player's own HUD. */
+    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true, require = 0)
+    private void sbu$staged(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        if (HudHost.staged()) {
+            ci.cancel();
+        }
+    }
+
     @Inject(method = "extractSlot", at = @At("TAIL"), require = 0)
     private void sbu$hotbarMark(GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack stack,
                                 int seed, CallbackInfo ci) {
@@ -41,7 +51,7 @@ abstract class HudMixin implements ItemHooks.HotbarApplied {
 
     @Inject(method = "displayScoreboardSidebar", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$sidebar(GuiGraphicsExtractor graphics, Objective objective, CallbackInfo ci) {
-        if (SidebarStyle.draw(graphics, objective)) {
+        if (TabListStyle.open() || SidebarStyle.draw(graphics, objective)) {
             ci.cancel();
         }
     }

@@ -38,9 +38,20 @@ public final class UiRoot {
     private float pointerX = Float.NaN;
     private float pointerY = Float.NaN;
 
+    private java.util.function.Consumer<UiSound> sounds = sound -> { };
+
     public UiRoot(Component content, UiContext context) {
         this.holder = new Component.RootHolder(this, content);
         this.context = context;
+    }
+
+    /** Who plays the screen's sounds; nobody by default. */
+    public void onSound(java.util.function.Consumer<UiSound> value) {
+        sounds = java.util.Objects.requireNonNull(value);
+    }
+
+    void sound(UiSound sound) {
+        sounds.accept(sound);
     }
 
     public void setContext(UiContext value) {

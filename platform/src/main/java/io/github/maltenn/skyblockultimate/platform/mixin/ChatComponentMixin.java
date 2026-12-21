@@ -54,6 +54,11 @@ abstract class ChatComponentMixin implements ChatStyle.View {
     public abstract boolean isChatFocused();
 
     @Shadow
+    private int getLineHeight() {
+        throw new AssertionError("shadowed");
+    }
+
+    @Shadow
     private void refreshTrimmedMessages() {
         throw new AssertionError("shadowed");
     }
@@ -92,7 +97,7 @@ abstract class ChatComponentMixin implements ChatStyle.View {
         for (int i = 0; i < count; i++) {
             widths[i] = minecraft.font.width(trimmedMessages.get(i + chatScrollbarPos).content());
         }
-        float scale = minecraft.options.chatScale().get().floatValue();
+        float scale = (float) ChatStyle.scale(minecraft.options.chatScale().get());
         int chatBottom = Mth.floor((screenHeight - 40) / scale);
         int entryHeight = (int) (9 * (ChatStyle.spacing(minecraft.options.chatLineSpacing().get()) + 1.0));
         ChatBacking.begin(widths, chatBottom, entryHeight, opacity);
@@ -112,9 +117,18 @@ abstract class ChatComponentMixin implements ChatStyle.View {
     /** The open chat ends at about the crosshair by default (round 9). */
     @Inject(method = "getHeight()I", at = @At("RETURN"), cancellable = true, require = 0)
     private void sbu$height(CallbackInfoReturnable<Integer> cir) {
-        if (isChatFocused()) {
-            cir.setReturnValue(ChatStyle.openHeight(cir.getReturnValue()));
-        }
+        cir.setReturnValue(isChatFocused() ? ChatStyle.openHeight(cir.getReturnValue())
+                : ChatStyle.closedHeight(cir.getReturnValue(), getLineHeight()));
+    }
+
+    @Inject(method = "getWidth()I", at = @At("RETURN"), cancellable = true, require = 0)
+    private void sbu$width(CallbackInfoReturnable<Integer> cir) {
+        cir.setReturnValue(ChatStyle.width(cir.getReturnValue()));
+    }
+
+    @Inject(method = "getScale()D", at = @At("RETURN"), cancellable = true, require = 0)
+    private void sbu$scale(CallbackInfoReturnable<Double> cir) {
+        cir.setReturnValue(ChatStyle.scale(cir.getReturnValue()));
     }
 
     /** Page size and scrolling use the same spacing as the draw. */

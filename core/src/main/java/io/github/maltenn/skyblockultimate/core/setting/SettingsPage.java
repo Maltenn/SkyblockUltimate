@@ -61,6 +61,9 @@ import java.util.function.Consumer;
  * shape: blocky heading bars, then rows of a name, its line and a control at the right. Search lists matches across areas under each area's name. At 640 gp wide or
  * more a preview window shows the open feature's HUD card at its real size.
  *
+ * <p>A feature's settings hang on a branch from it (round 15); with many of them, short switches
+ * stand in two columns.
+ *
  * <p>Every row is clickable anywhere (6.1): a click on an option row outside its control does
  * what the control would (flip a switch, go to the next option, open a dropdown) or focuses it.
  * Every change is stored at once and can be undone for the session; switching a feature calls
@@ -95,6 +98,16 @@ public final class SettingsPage {
     /** The tree's guide lines: under the area's chevron, and under the feature's start. */
     static final float GUIDE_AREA = 11;
     static final float GUIDE_FEATURE = 27;
+    /** The branch from a feature's line to each of its settings. */
+    static final float BRANCH = 6;
+    /** The branch under a feature in the search results. */
+    static final float GUIDE_RESULT = 8;
+    /** More settings than this and short switches stand in two columns. */
+    static final int MANY_OPTIONS = 5;
+    /** The longest name and line that fit half a row. */
+    private static final int HALF_LABEL = 20;
+    private static final int HALF_LINE = 28;
+    private static final float HALF_GAP = 10;
 
     /** Where the player was, so reopening the screen restores it (9.12, memory). */
     public record Memory(String area, String feature, float scroll) {
@@ -480,10 +493,17 @@ public final class SettingsPage {
         }
     }
 
-    /** Level 3: one setting. */
-    private record OptionItem(SettingsCatalog.Row row, boolean nested) implements Item {
+    /** Level 3: one setting; the {@code last} one ends the branch. */
+    private record OptionItem(SettingsCatalog.Row row, boolean nested, boolean last) implements Item {
         public String key() {
             return "o:" + row.setting().id().value();
+        }
+    }
+
+    /** Two short switches side by side, in a feature with many settings (Marc, round 15). */
+    private record OptionPair(SettingsCatalog.Row left, SettingsCatalog.Row right, boolean last) implements Item {
+        public String key() {
+            return "o:" + left.setting().id().value();
         }
     }
 
@@ -493,7 +513,7 @@ public final class SettingsPage {
         }
     }
 
-    private static float fullHeight(Item item) {
+    private float fullHeight(Item item) {
         return switch (item) {
             case Spacer s -> s.height();
             case AreaHead a -> AREA_STEP;
@@ -501,8 +521,35 @@ public final class SettingsPage {
             case Results r -> RESULTS_STEP;
             case FeatureItem f -> f.row().description().isEmpty() ? ROW_STEP + 2 : FEATURE_STEP;
             case OptionItem o -> o.row().description().isEmpty() ? ROW_STEP + 2 : FEATURE_STEP;
+            case OptionPair p -> sheet.narrow ? optionHeight(p.left()) + optionHeight(p.right())
+                    : Math.max(optionHeight(p.left()), optionHeight(p.right()));
             case Empty e -> 44;
         };
+    }
+
+    private static float optionHeight(SettingsCatalog.Row row) {
+        return row.description().isEmpty() ? ROW_STEP + 2 : FEATURE_STEP;
+    }
+
+    /**
+     * An open feature's settings: one under the other while there are few. With more than
+     * {@link #MANY_OPTIONS}, neighbouring short switches share a row, so a long list stays in view;
+     * sliders, choices and texts keep the whole width.
+     */
+    private static void addOptions(List<Item> out, List<SettingsCatalog.Row> options) {
+        for (int i = 0; i < options.size(); i++) {
+            SettingsCatalog.Row option = options.get(i);
+            if (options.size() > MANY_OPTIONS && i + 1 < options.size() && halfWide(option) && halfWide(options.get(i + 1))) {
+                out.add(new OptionPair(option, options.get(++i), i + 1 == options.size()));
+            } else {
+                out.add(new OptionItem(option, true, i + 1 == options.size()));
+            }
+        }
+    }
+
+    private static boolean halfWide(SettingsCatalog.Row option) {
+        return option.setting() != null && option.setting().defaultValue() instanceof Boolean
+                && option.label().length() <= HALF_LABEL && option.description().length() <= HALF_LINE;
     }
 
     private float shownHeight(int index) {
@@ -532,11 +579,13 @@ public final class SettingsPage {
             int count = (int) found.stream().filter(r -> r.kind() != SettingsCatalog.Kind.SECTION).count();
             shown.addAll(found);
             out.add(new Results(count));
-            for (SettingsCatalog.Row row : found) {
+            for (int i = 0; i < found.size(); i++) {
+                SettingsCatalog.Row row = found.get(i);
+                boolean last = i + 1 == found.size() || found.get(i + 1).kind() != SettingsCatalog.Kind.OPTION;
                 switch (row.kind()) {
                     case SECTION -> out.add(new Section(row.label()));
                     case FEATURE -> out.add(new FeatureItem(row, !optionsOf(row).isEmpty(), true, false));
-                    case OPTION -> out.add(new OptionItem(row, false));
+                    case OPTION -> out.add(new OptionItem(row, false, last));
                 }
             }
             if (found.isEmpty()) {
@@ -558,9 +607,9 @@ public final class SettingsPage {
                 shown.add(head);
                 if (isOpen(head)) {
                     for (SettingsCatalog.Row option : f.subList(1, f.size())) {
-                        out.add(new OptionItem(option, true));
                         shown.add(option);
                     }
+                    addOptions(out, f.subList(1, f.size()));
                     out.add(new Spacer("of:" + head.feature().id().value(), 6, 1));
                 }
             }
@@ -623,6 +672,9 @@ public final class SettingsPage {
             if (item instanceof OptionItem o && o.nested()) {
                 out.add("f:" + o.row().feature().id().value());
                 out.add("a:" + o.row().module());
+            } else if (item instanceof OptionPair p) {
+                out.add("f:" + p.left().feature().id().value());
+                out.add("a:" + p.left().module());
             } else if (item instanceof FeatureItem f && f.nested()) {
                 out.add("a:" + f.row().module());
             }
@@ -771,7 +823,7 @@ public final class SettingsPage {
         for (int i = at; i < settled.size(); i++) {
             Item item = settled.get(i);
             if (i > at && (item instanceof AreaHead || key.startsWith("f:") && !(item instanceof OptionItem)
-                    && !(item instanceof Spacer))) {
+                    && !(item instanceof OptionPair) && !(item instanceof Spacer))) {
                 break;
             }
             bottom += fullHeight(item);
@@ -860,8 +912,9 @@ public final class SettingsPage {
             case AreaHead a -> new AreaRow(a.area());
             case Section s -> new SectionRow(s.label());
             case Results r -> new ResultsRow(r.count());
-            case FeatureItem f -> new SettingRow(f.row(), true, f.openable(), f.chevron(), f.nested());
-            case OptionItem o -> new SettingRow(o.row(), false, false, false, o.nested());
+            case FeatureItem f -> new SettingRow(f.row(), true, f.openable(), f.chevron(), f.nested(), false);
+            case OptionItem o -> new SettingRow(o.row(), false, false, false, o.nested(), o.last());
+            case OptionPair p -> new PairRow(p);
             case Empty e -> new EmptyRow();
         };
     }
@@ -1286,6 +1339,12 @@ public final class SettingsPage {
                             focusKey("a:" + m);
                         }
                     }
+                    return true;
+                }
+                case OptionPair p when !openIt -> {
+                    String id = p.left().feature().id().value();
+                    closeFeature();
+                    focusKey("f:" + id);
                     return true;
                 }
                 case OptionItem o when o.nested() && !openIt -> {
@@ -1896,6 +1955,55 @@ public final class SettingsPage {
         }
     }
 
+    /** Two settings side by side; one under the other on a narrow screen. */
+    private final class PairRow extends Component {
+        private final SettingRow left;
+        private final SettingRow right;
+        private final OptionPair model;
+
+        PairRow(OptionPair model) {
+            this.model = model;
+            left = adopt(new SettingRow(model.left(), false, false, false, true, model.last()));
+            right = adopt(new SettingRow(model.right(), false, false, false, true, model.last()));
+        }
+
+        @Override
+        public List<Component> children() {
+            return List.of(left, right);
+        }
+
+        @Override
+        public Size measure(UiContext ctx, Constraints c) {
+            return new Size(c.clampWidth(Float.MAX_VALUE), c.clampHeight(fullHeight(model)));
+        }
+
+        @Override
+        protected void arrange(UiContext ctx) {
+            Rect b = bounds();
+            if (sheet.narrow) {
+                float first = Math.min(b.height(), optionHeight(model.left()));
+                right.half = false;
+                left.stacked = true;
+                left.setBounds(new Rect(b.x(), b.y(), b.width(), first), ctx);
+                right.setBounds(new Rect(b.x(), b.y() + first, b.width(), b.height() - first), ctx);
+                return;
+            }
+            // Both switches end where the full rows' switches would, seen from their own half.
+            float start = b.x() + INDENT_OPTION;
+            float half = (b.right() - 12 - start - HALF_GAP) / 2;
+            right.half = true;
+            left.stacked = false;
+            left.setBounds(new Rect(b.x(), b.y(), INDENT_OPTION + half + 12, b.height()), ctx);
+            right.setBounds(new Rect(start + half + HALF_GAP, b.y(), b.right() - start - half - HALF_GAP, b.height()), ctx);
+        }
+
+        @Override
+        public void paint(DrawList out, UiContext ctx) {
+            left.paint(out, ctx);
+            right.paint(out, ctx);
+        }
+    }
+
     /** An area's name over its search results (Medium, {@code text_secondary}). */
     private final class SectionRow extends ClippedRow {
         private final String text;
@@ -1941,15 +2049,23 @@ public final class SettingsPage {
         private final boolean openable;
         private final boolean chevron;
         private final boolean nested;
+        /** The last setting under its feature: the branch ends here. */
+        private final boolean last;
         private final Component control;
         private Rect resetRect = Rect.EMPTY;
+        /** The right one of two settings in a row: its own small indent and no tree lines. */
+        private boolean half;
+        /** The first of two settings under each other on a narrow screen: the branch goes on. */
+        private boolean stacked;
 
-        SettingRow(SettingsCatalog.Row model, boolean featureRow, boolean openable, boolean chevron, boolean nested) {
+        SettingRow(SettingsCatalog.Row model, boolean featureRow, boolean openable, boolean chevron, boolean nested,
+                boolean last) {
             this.model = model;
             this.featureRow = featureRow;
             this.openable = openable;
             this.chevron = chevron;
             this.nested = nested;
+            this.last = last;
             this.control = adopt(featureRow
                     ? new Toggle(model.label(), settings.get(toggleOf(model)), v -> {
                         change(toggleOf(model), v);
@@ -2024,15 +2140,15 @@ public final class SettingsPage {
         private float rightInset() {
             // A setting's control ends where the feature switches end (round 7): one control column
             // down the whole tree, the chevrons' column left clear.
-            return chevron || nested ? 4 + 12 : 4;
+            return chevron || nested || !featureRow ? 4 + 12 : 4;
         }
 
         private float labelX() {
             Rect b = bounds();
             if (!nested) {
-                return b.x() + 6 + (featureRow ? 0 : 10);
+                return b.x() + (featureRow ? 6 : GUIDE_RESULT + BRANCH + 6);
             }
-            return b.x() + (featureRow ? INDENT_FEATURE : INDENT_OPTION);
+            return b.x() + (half ? HALF_GAP : featureRow ? INDENT_FEATURE : INDENT_OPTION);
         }
 
         @Override
@@ -2104,12 +2220,17 @@ public final class SettingsPage {
             if (feel.update(hot)) {
                 repaint();
             }
-            float fillX = nested ? b.x() + INDENT_FEATURE - 6 : b.x();
-            if (nested) {
+            float fillX = half ? b.x() + 4 : !featureRow ? labelX() - 5 : nested ? b.x() + INDENT_FEATURE - 6 : b.x();
+            if (nested && !half) {
                 guide(out, theme, b.x() + GUIDE_AREA, b.y(), b.height());
-                if (!featureRow) {
-                    guide(out, theme, b.x() + GUIDE_FEATURE, b.y(), b.height());
-                }
+            }
+            if (!featureRow && !half) {
+                // The branch: down from the feature, across to this setting, and no further after the last one.
+                float x = b.x() + (nested ? GUIDE_FEATURE : GUIDE_RESULT);
+                float across = Math.round(lineTop() + ROW_HEIGHT / 2);
+                guide(out, theme, x, b.y(), last && !stacked ? Math.max(0, across + 1 - b.y()) : b.height());
+                out.fillRect(x + 1, across, BRANCH, 1, 0,
+                        Colors.withAlpha(theme.color(ThemeTokens.ACCENT), Surfaces.pixel(theme) ? 110 : 70));
             }
             if (open) {
                 Surfaces.fill(out, theme, Surfaces.Kind.SELECTED, fillX, top, b.right() - fillX, rowH, radius,

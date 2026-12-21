@@ -130,6 +130,15 @@ Nothing here is built yet, and the language still needs Marc's approval.
 - **Round 9 mocks** (from [feedback-round9.md](feedback-round9.md)): `mocks/r9.html`, one page with six
   comparisons picked by the address (`#settings`, `#chest`, `#chat`, `#scoreboard`, `#cards`, `#tooltips`),
   in Oxanium, with our own drawings only.
+- **Round 12 mocks** (from [feedback-round12.md](feedback-round12.md)): `mocks/r12.html` (`#scoreboard`,
+  `#tooltips`, `#cards`, `#sounds`); the sounds are found, CC0, with their sources in `mocks/snd12/SOURCES.md`.
+- **Round 16 mocks** (from [feedback-round16.md](feedback-round16.md)): `mocks/r16.html` (`#sounds`, `#pause`).
+- **Round 15 mocks** (from [feedback-round15.md](feedback-round15.md)): `mocks/r15.html` (`#tab`, `#sounds`,
+  `#settings`, `#title`, `#pause`, `#dungeon`, `#together`).
+- **Round 14 mocks** (from [feedback-round14.md](feedback-round14.md)): `mocks/r14.html` (`#dungeon`,
+  `#title`, `#settings`, `#pause`, `#tab`, `#boss`, `#alerts`, `#sounds`, `#offered`, `#together`).
+- **Round 13 mocks** (from [feedback-round13.md](feedback-round13.md)): `mocks/r13.html` (`#dungeon`,
+  `#icons`, `#sounds`, `#offered`, `#together`); real item art is read from the git-ignored `sources/`.
 - **Round 11 mocks** (from [feedback-round11.md](feedback-round11.md)): `mocks/r11.html` (`#tooltips`,
   `#scoreboard`, `#setup`).
 - **Round 10 mocks** (from [feedback-round10.md](feedback-round10.md)): `mocks/r10.html` (`#tooltips`,

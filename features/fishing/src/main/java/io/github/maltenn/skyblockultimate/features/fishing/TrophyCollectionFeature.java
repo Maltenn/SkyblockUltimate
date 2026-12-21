@@ -294,7 +294,7 @@ public final class TrophyCollectionFeature implements Feature {
             triggers.fire(Id.of("trophy.rank_ready"), Map.of("rank", earned.key(),
                     "progress", book.progress(earned), "goal", book.goal(earned)));
             if (settings.get(RANK_ALERT)) {
-                alerts.title(TrophyMenus.title(earned.key()) + " ready at Odger", 3);
+                alerts.notice("minecraft:tropical_fish", TrophyMenus.title(earned.key()) + " ready at Odger", 3);
                 alerts.sound(Alerts.Sound.LEVEL_UP);
             }
         }

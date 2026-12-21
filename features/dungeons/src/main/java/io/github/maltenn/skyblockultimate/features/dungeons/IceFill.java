@@ -93,9 +93,9 @@ public final class IceFill implements Feature {
         left = context.own(values.publish(LEFT));
         read = context.own(values.publish(OBSTACLES_READ));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.ice_fill").name("Ice Fill")
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.ice_fill").takesTurns("dungeons.score", 50).name("Ice Fill")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
-                .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
+                .content(v -> DungeonCard.alone(v, v.get(CARD).map(Card::render).orElse(Element.EMPTY)))
                 .preview(CARD, new Card(2, "14 cells left", "route", Tone.ACCENT)).build()));
         context.own(this::release);
         for (var setting : List.of(ROUTE, AHEAD, FULL_ROUTE, TURN_MARKS, HUD, COLOR_ROUTE, COLOR_NEXT)) {

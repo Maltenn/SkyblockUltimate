@@ -60,6 +60,25 @@ class HudEditorTest {
         editor.pointerUp(at(x1, y1, mods));
     }
 
+    /** Round 12: the canvas has one card for the place; the list keeps a switch for each part. */
+    @Test
+    void cardsThatTakeTurnsAreOneCardOnTheCanvas() {
+        catalog.places.put(bits, purse);
+        assertTrue(editor.onCanvas(purse));
+        assertFalse(editor.onCanvas(bits));
+        editor.select(bits);
+        assertEquals(Set.of(purse), editor.selection());
+        assertEquals(bits, editor.face(purse));
+        assertTrue(editor.picked(bits) && !editor.picked(purse));
+        assertEquals(40, editor.rects().get(purse).width(), "the picked part's own size");
+        editor.toggleCard(bits);
+        assertTrue(editor.entry(bits).hidden() && !editor.entry(purse).hidden());
+        editor.toggleHidden();
+        assertTrue(editor.off(purse));
+        editor.toggleHidden();
+        assertFalse(editor.entry(bits).hidden() || editor.entry(purse).hidden());
+    }
+
     @Test
     void dragMovesAndAutoAnchorsAndUndoRestoresExactly() {
         drag(20, 15, 320, 215, Modifiers.ALT);

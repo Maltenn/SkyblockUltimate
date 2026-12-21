@@ -251,7 +251,7 @@ public final class BitsStatus implements Feature {
             if (settings.get(NO_COOKIE_ALERT)) title = "Bits waiting for Cookie Buff";
         }
         if (title != null) {
-            alerts.title(title, 2);
+            alerts.notice("minecraft:diamond", title, 2);
             alerts.sound(Alerts.Sound.WARNING);
         }
     }

@@ -185,7 +185,7 @@ public final class FishingBait implements Feature {
         }
         if (changed) {
             triggers.fire(Id.of("fishing.bait_changed"), Map.of("from", BaitReadings.name(selected), "to", name));
-            if (settings.get(CHANGE)) alerts.title(name, 1);
+            if (settings.get(CHANGE)) alerts.notice("minecraft:cod", name, 1);
         }
         selected = id;
         type.set(name);
@@ -236,11 +236,11 @@ public final class FishingBait implements Feature {
         if (count == 0 && fishing && !profile.empty) {
             profile.empty = true;
             triggers.fire(Id.of("fishing.bait_empty"), Map.of());
-            if (settings.get(EMPTY)) alerts.title("No Bait", 2);
+            if (settings.get(EMPTY)) alerts.notice("minecraft:cod", "No Bait", 2);
         } else if (count > 0 && shortSupply && fishing && !stock.warned) {
             stock.warned = true;
             triggers.fire(Id.of("fishing.bait_low"), Map.of("type", name, "left", count, "minutes", eta));
-            alerts.title(name + " " + count, 2);
+            alerts.notice("minecraft:cod", name + " " + count, 2);
         }
         if (count > 0) profile.empty = false;
     }
@@ -280,7 +280,7 @@ public final class FishingBait implements Feature {
         if (!key.equals(profile.mismatch) && !place.isEmpty()) {
             String name = BaitReadings.name(selected);
             triggers.fire(Id.of("fishing.bait_mismatch"), Map.of("type", name, "place", place));
-            if (settings.get(MISMATCH)) alerts.title(name + " · " + place, 2);
+            if (settings.get(MISMATCH)) alerts.notice("minecraft:cod", name + " · " + place, 2);
         }
         profile.mismatch = key;
     }

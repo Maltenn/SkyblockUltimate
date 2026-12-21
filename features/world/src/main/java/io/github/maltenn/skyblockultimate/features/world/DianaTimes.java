@@ -280,7 +280,7 @@ public final class DianaTimes implements Feature {
             lastTime.set(e.oneHit() ? null : e.fightMillis() / 100);
             if (settings.get(LINE) && e.owner() != Owner.OTHER) alerts.line(line(e, outcome), 4);
             if (record && settings.get(RECORD_ALERT) && records.timed(e.kind(), prefix) >= 3) {
-                alerts.title("New best " + TimeText.duration(e.fightMillis()), 2);
+                alerts.notice("minecraft:golden_shovel", "New best " + TimeText.duration(e.fightMillis()), 2);
                 alerts.sound(Alerts.Sound.LEVEL_UP);
             }
             var fields = new HashMap<String, Object>();

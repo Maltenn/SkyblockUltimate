@@ -280,7 +280,7 @@ public final class SpecialMobs implements Feature {
         if (now - lastAlert >= WINDOW && (runic || s.kind().corrupted() && settings.get(ALERT_CORRUPTED))) {
             lastAlert = now;
             alerts.title((runic ? "Runic " : "Corrupted ") + s.baseName(), 2);
-            alerts.sound(runic ? Alerts.Sound.RARE : Alerts.Sound.PING);
+            alerts.sound(runic ? Alerts.Sound.MOB : Alerts.Sound.PING);
         }
     }
 

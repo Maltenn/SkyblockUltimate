@@ -48,6 +48,7 @@ class HoneyhivesTest {
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("foraging_3");
         game.services().alerts().setOutput(new ClientOutput() {
+            @Override public void notice(String text) { output.add(text); }
             @Override public void chat(String text) { output.add(text); }
             @Override public void sound(Alerts.Sound sound) { output.add(sound); }
         });

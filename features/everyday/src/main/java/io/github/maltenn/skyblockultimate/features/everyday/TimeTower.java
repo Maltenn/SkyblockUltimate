@@ -217,7 +217,7 @@ public final class TimeTower implements Feature {
     }
 
     private void alert(String title, Alerts.Sound sound, String message) {
-        if (settings.get(TITLE)) alerts.title(title, 2);
+        if (settings.get(TITLE)) alerts.notice("minecraft:clock", title, 2);
         if (settings.get(SOUND)) alerts.sound(sound);
         if (settings.get(CHAT)) alerts.chat(message);
     }

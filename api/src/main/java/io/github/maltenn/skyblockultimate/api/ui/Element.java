@@ -90,6 +90,18 @@ public sealed interface Element {
         }
     }
 
+    /**
+     * A blocky progress ring {@code size} wide, filled clockwise from the top. {@code progress} is
+     * clamped to 0..1. Put it under an icon in a {@link Stack}.
+     */
+    record Ring(float progress, float size, ColorRef fill, ColorRef track) implements Element {
+        public Ring {
+            Objects.requireNonNull(fill);
+            Objects.requireNonNull(track);
+            progress = Float.isNaN(progress) ? 0 : Math.max(0, Math.min(1, progress));
+        }
+    }
+
     /** An item's icon, for example {@code minecraft:diamond} or a SkyBlock item id. */
     record ItemIcon(String itemId, float size) implements Element {
         public ItemIcon {

@@ -86,7 +86,7 @@ class ScathaTest {
         var types = listen("worm_type");
         chat(SPAWN);
         mob(1, "[Lv10] Scatha 10,000/10,000❤");
-        assertEquals(List.of("title Worm or Scatha", "sound WARNING", "title Scatha!", "sound RARE"), game.alerts());
+        assertEquals(List.of("title Worm or Scatha", "sound WARNING", "title Scatha!", "sound MOB"), game.alerts());
         assertEquals(List.of(Map.of("kind", "unknown")), spawned);
         assertEquals(List.of(Map.of("kind", "scatha", "streak", 0L)), types);
         assertEquals(1L, get(Scatha.SCATHAS_SESSION));

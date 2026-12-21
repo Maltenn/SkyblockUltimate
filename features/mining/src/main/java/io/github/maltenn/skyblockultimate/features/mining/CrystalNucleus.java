@@ -224,7 +224,7 @@ public final class CrystalNucleus implements Feature {
         if (!ready && run.ready()) {
             triggers.fire(Id.of("mining.nucleus_ready"), Map.of());
             if (settings.get(ALERT_READY)) {
-                alerts.title("All five crystals · Go to the Nucleus", 3);
+                alerts.notice("minecraft:amethyst_shard", "All five crystals · Go to the Nucleus", 3);
                 alerts.sound(Alerts.Sound.LEVEL_UP);
             }
         }

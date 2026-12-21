@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
 import io.github.maltenn.skyblockultimate.features.everyday.CollectionView;
+import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import java.util.ArrayList;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
@@ -62,6 +63,7 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
             }
         };
         this.root = new UiRoot(page, new UiContext(new MinecraftTextMeasurer(), theme(), clock, clipboard));
+        root.onSound(MenuSounds::screen);
         last = values.get(CollectionView.VIEW).orElse(null);
     }
 

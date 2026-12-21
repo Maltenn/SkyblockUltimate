@@ -249,7 +249,7 @@ public final class ContainerStyle {
             return true;
         }
         try {
-            Theme theme = style.hud.runtime().theme();
+            Theme theme = style.theme();
             MinecraftPainter painter = style.hud.painter().begin(graphics);
             try {
                 ContainerLook.hoverWell(painter, theme, widget.getX(), widget.getY());
@@ -280,9 +280,12 @@ public final class ContainerStyle {
 
     private boolean enabled() {
         Settings settings = kernel.settings();
-        String theme = settings.get(Appearance.THEME);
-        return kernel.features().state(Appearance.FEATURE) == FeatureState.ACTIVE && settings.get(Appearance.MENU_LOOK)
-                && ("modern".equals(theme) || "lite".equals(theme));
+        return kernel.features().state(Appearance.FEATURE) == FeatureState.ACTIVE && settings.get(Appearance.MENU_LOOK);
+    }
+
+    /** The theme menus are drawn in. */
+    private Theme theme() {
+        return Appearance.skin(kernel.settings(), Appearance.MENU_SKIN);
     }
 
     private void endFrame(GuiGraphicsExtractor graphics) {
@@ -338,7 +341,7 @@ public final class ContainerStyle {
             infos.clear();
         }
 
-        Theme theme = hud.runtime().theme();
+        Theme theme = theme();
         boolean pixel = Surfaces.pixel(theme);
         hud.advanceClocks();
         rise(screen, graphics, theme);
@@ -465,12 +468,12 @@ public final class ContainerStyle {
     }
 
     private int rarityColor(Rarity rarity) {
-        return hud.runtime().theme().color(Id.of("rarity_" + rarity.name().toLowerCase(Locale.ROOT))) & 0x00FFFFFF
+        return theme().color(Id.of("rarity_" + rarity.name().toLowerCase(Locale.ROOT))) & 0x00FFFFFF
                 | 0xFF000000;
     }
 
     private void drawLabels(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
-        Theme theme = hud.runtime().theme();
+        Theme theme = theme();
         MinecraftPainter painter = hud.painter().begin(graphics);
         try {
             if (screen instanceof InventoryScreen) {

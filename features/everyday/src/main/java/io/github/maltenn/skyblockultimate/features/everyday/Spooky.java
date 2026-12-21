@@ -205,7 +205,7 @@ public final class Spooky implements Feature {
                 "total", identified ? (long) tracker.total("chests") : count(),
                 "seconds_since", since, "seconds_left", left));
         if (!party && settings.get(PARTY_ONLY)) return;
-        if (settings.get(TITLE)) alerts.title(party ? "Party chest" : "Trick or Treat chest", 2);
+        if (settings.get(TITLE)) alerts.notice("minecraft:jack_o_lantern", party ? "Party chest" : "Trick or Treat chest", 2);
         switch (settings.get(SOUND)) {
             case "bell" -> alerts.sound(Alerts.Sound.BELL);
             case "ping" -> alerts.sound(Alerts.Sound.PING);

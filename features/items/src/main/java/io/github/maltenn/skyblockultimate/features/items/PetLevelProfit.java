@@ -340,6 +340,6 @@ public final class PetLevelProfit implements Feature {
             String extra = quote.orElseThrow().gain().isPresent() ? ", " + signed(delta) + " over level 1" : "";
             alerts.chat(name + " maxed: sells for ~" + amount(net) + " net" + extra);
         }
-        if (settings.get(MAXED_TITLE)) alerts.title(name + " maxed", 2);
+        if (settings.get(MAXED_TITLE)) alerts.notice("minecraft:bone", name + " maxed", 2);
     }
 }

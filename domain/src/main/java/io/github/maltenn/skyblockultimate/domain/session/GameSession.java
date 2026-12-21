@@ -127,6 +127,7 @@ public final class GameSession {
         MenuTypes.register(patterns);
         ProfileState.register(patterns);
         ActionBarState.register(patterns);
+        io.github.maltenn.skyblockultimate.domain.bossbar.BossBarText.register(patterns);
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);

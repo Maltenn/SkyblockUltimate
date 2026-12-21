@@ -157,7 +157,7 @@ public final class BeaconTuner implements Feature {
             triggers.fire(Id.of("foraging.beacon_ready"), Map.of());
             if (settings.get(READY_ALERT)) {
                 Alerts alerts = context.service(Alerts.class);
-                alerts.title("Beacon ready", 1.5);
+                alerts.notice("minecraft:beacon", "Beacon ready", 1.5);
                 alerts.sound(Alerts.Sound.PING);
             }
         }

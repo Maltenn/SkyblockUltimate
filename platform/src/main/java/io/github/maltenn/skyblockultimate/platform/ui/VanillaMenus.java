@@ -7,8 +7,10 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -32,6 +34,7 @@ import net.minecraft.client.gui.screens.reporting.DraftIconButton;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -43,7 +46,9 @@ import org.slf4j.LoggerFactory;
  * under our column, on the pause menu under More. If anything goes wrong the host layout stays,
  * styled only.
  *
- * <p>Title: Singleplayer, Multiplayer (the primary button with the hero halo), Options and Quit
+ * <p>Title (round 15): our name in block letters over our hub art, then one left column: Hypixel (the
+ * hero button, joins at once), Singleplayer, Multiplayer, and Options beside the small buttons. With
+ * the Hypixel button switched off, Multiplayer is the hero again. Before round 15: Options and Quit
  * side by side with language and accessibility beside them; splash text and Realms hidden unless
  * switched on; a footer with the version and the mod name. Pause: the name plate with the SkyBlock level (round 9), a context line, then Back to
  * game (primary), Options, Mod settings, a gap and Disconnect, left-aligned at x = 24 over a darker
@@ -54,10 +59,19 @@ public final class VanillaMenus {
 
     private static final int PAUSE_WIDTH = 160;
     /** The player's card beside the column (round 10): as tall as the three buttons it stands next to. */
-    private static final int CARD_WIDTH = 184;
+    private static final int CARD_WIDTH = 200;
     private static final int CARD_GAP = 14;
-    private static final int HEAD = 32;
+    private static final int HEAD = 48;
+    /** The name of the mod over the profile, small (Marc, round 16: "Profile first"). */
+    private static final int CARD_WORD_W = 92;
     private static final int TITLE_WIDTH = 200;
+    private static final int HERO_ROW = 26;
+    private static final int QUIT_WIDTH = 36;
+    /** Our own hub art (docs/design/overhaul/mocks, a stand-in until the artist's) and our name in block letters. */
+    private static final Identifier HUB = Identifier.fromNamespaceAndPath("skyblockultimate", "textures/gui/title/hub.png");
+    private static final Identifier WORD = Identifier.fromNamespaceAndPath("skyblockultimate", "textures/gui/title/word.png");
+    private static final float WORD_RATIO = 237f / 1024f;
+    private static final Map<Screen, WeakReference<Button>> JOIN = new WeakHashMap<>();
     private static final int ROW = 20;
     private static final int GAP = 4;
 
@@ -162,13 +176,27 @@ public final class VanillaMenus {
         if (single == null || options == null || quit == null) {
             throw new IllegalStateException("title screen buttons not found");
         }
-        int x = width / 2 - TITLE_WIDTH / 2;
-        int y = height / 4 + 48;
+        int x = titleX(width);
+        int y = titleTop(height);
+        if (VanillaSkin.settings().get(Appearance.TITLE_HYPIXEL)) {
+            Button join = Button.builder(Component.literal("Hypixel"), _ -> HypixelJoin.join(screen))
+                    .bounds(x, y, TITLE_WIDTH, HERO_ROW).build();
+            VanillaSkin.setRole(join, VanillaSkin.Role.HERO);
+            VanillaSkin.setLeftAligned(join, true);
+            widgets.add(join);
+            JOIN.put(screen, new WeakReference<>(join));
+            HypixelJoin.ask();
+            ScreenEvents.remove(screen).register(_ -> HypixelJoin.close());
+            y += HERO_ROW + 2 * GAP;
+        } else if (multi != null) {
+            VanillaSkin.setRole(multi, VanillaSkin.Role.HERO);
+        }
         place(single, x, y, TITLE_WIDTH);
+        VanillaSkin.setLeftAligned(single, true);
         y += ROW + GAP;
         if (multi != null) {
             place(multi, x, y, TITLE_WIDTH);
-            VanillaSkin.setRole(multi, VanillaSkin.Role.HERO);
+            VanillaSkin.setLeftAligned(multi, true);
             if (friends != null) {
                 friends.setPosition(x + TITLE_WIDTH + GAP, y);
             }
@@ -184,19 +212,20 @@ public final class VanillaMenus {
         }
         VanillaSkin.setShortLabel(options, "Options");
         VanillaSkin.setShortLabel(quit, "Quit");
-        int half = (TITLE_WIDTH - GAP) / 2;
-        place(options, x, y, half);
-        place(quit, x + half + GAP, y, half);
-        if (language != null) {
-            language.setPosition(x - GAP - language.getWidth(), y);
+        VanillaSkin.setLeftAligned(options, true);
+        int right = x + TITLE_WIDTH - QUIT_WIDTH;
+        place(quit, right, y, QUIT_WIDTH);
+        for (AbstractWidget small : new AbstractWidget[] {accessibility, language}) {
+            if (small != null) {
+                right -= small.getWidth() + GAP;
+                small.setPosition(right, y);
+            }
         }
-        if (accessibility != null) {
-            accessibility.setPosition(x + TITLE_WIDTH + GAP, y);
-        }
+        place(options, x, y, right - GAP - x);
         y += ROW + GAP;
         for (AbstractWidget other : others) {
             int w = Math.min(other.getWidth(), TITLE_WIDTH);
-            place(other, width / 2 - w / 2, y, w);
+            place(other, x, y, w);
             y += other.getHeight() + GAP;
         }
         if (copyright != null) {
@@ -205,6 +234,50 @@ public final class VanillaMenus {
             copyright.setWidth(cw);
             copyright.setPosition(width - cw - 6, height - 12);
         }
+    }
+
+    /** The left edge of the title column: 7.5 % in, but never so far that the column leaves the screen. */
+    static int titleX(int width) {
+        return Math.max(4, Math.min(Math.round(width * 0.075f), width - TITLE_WIDTH - 28));
+    }
+
+    /** The top of the title column: 42 % down, higher when the rows would not fit. */
+    static int titleTop(int height) {
+        int rows = HERO_ROW + 2 * GAP + 3 * ROW + 2 * GAP;
+        return Math.max(4, Math.min(Math.round(height * 0.42f), height - rows - 20));
+    }
+
+    /**
+     * Our name above the column, as wide as the art allows: 45 % of the screen, less when the space
+     * over the column is low. Returns {x, y, width, height}.
+     */
+    static int[] titleWord(int width, int height) {
+        int x = titleX(width);
+        int top = titleTop(height);
+        int w = Math.min(Math.round(width * 0.45f), 300);
+        int h = Math.round(w * WORD_RATIO);
+        int most = Math.max(10, top - 20);
+        if (h > most) {
+            h = most;
+            w = Math.round(h / WORD_RATIO);
+        }
+        return new int[] {x, Math.max(6, (top - h) / 2 + 2), w, h};
+    }
+
+    /** Whether the game's own logo is hidden because ours is drawn. */
+    public static boolean hideLogo(Screen screen) {
+        return restyledLayout(screen) && VanillaSkin.activeOn(VanillaSkin.Hook.TITLE_SCREEN, screen);
+    }
+
+    /** Our hub art, filling the screen like a cover picture, the tower kept in view. */
+    private static void hub(GuiGraphicsExtractor graphics, int w, int h) {
+        float screen = w / (float) h;
+        float art = 640f / 360f;
+        float u = Math.min(1, screen / art);
+        float v = Math.min(1, art / screen);
+        float left = (1 - u) * 0.62f;
+        float top = (1 - v) * 0.5f;
+        graphics.blit(HUB, 0, 0, w, h, left, left + u, top, top + v);
     }
 
     private static void place(AbstractWidget widget, int x, int y, int width) {
@@ -224,8 +297,20 @@ public final class VanillaMenus {
             int w = screen.width;
             int h = screen.height;
             int scrim = theme.color(ThemeTokens.SCRIM);
-            out.fillRect(0, 0, w, h, 0, Colors.withAlpha(scrim, 89));
+            hub(graphics, w, h);
+            // Dark behind the column so its text reads, clear from the middle on.
+            int solid = Math.round(w * 0.3f);
+            out.fillRect(0, 0, solid, h, 0, Colors.withAlpha(scrim, 225));
+            int steps = 24;
+            for (int i = 0; i < steps; i++) {
+                int from = solid + Math.round(w * 0.24f * i / steps);
+                int to = solid + Math.round(w * 0.24f * (i + 1) / steps);
+                float ease = 1 - (i + 0.5f) / steps;
+                out.fillRect(from, 0, to - from, h, 0, Colors.withAlpha(scrim, Math.round(225 * ease * ease * (3 - 2 * ease))));
+            }
             aurora(out, theme, w, h);
+            int[] word = titleWord(w, h);
+            graphics.blit(WORD, word[0], word[1], word[0] + word[2], word[1] + word[3], 0, 1, 0, 1);
             out.grain(0, 0, w, h, 0, theme.number(ThemeTokens.GRAIN_BACKDROP, 0) / 1000f);
             int fade = Colors.withAlpha(scrim, 179);
             out.fillGradient(0, h - 24, w, 24, 0, fade & 0x00FFFFFF, Colors.withAlpha(scrim, 110), 0.5f, fade);
@@ -305,11 +390,24 @@ public final class VanillaMenus {
             default -> { }
         }
         VanillaSkin.setRole(back, VanillaSkin.Role.PRIMARY);
-        VanillaSkin.setRole(more, VanillaSkin.Role.QUIET);
-        for (AbstractWidget w : List.of(back, options, settings, disconnect, more)) {
+        for (AbstractWidget w : List.of(back, options, settings, disconnect)) {
             VanillaSkin.setLeftAligned(w, true);
         }
-        PauseLayout layout = new PauseLayout(back, options, settings, disconnect, more, extra);
+        // The game's own small actions show as a row of pictures (Marc, round 14); More holds the rest.
+        List<AbstractWidget> icons = new ArrayList<>();
+        for (AbstractWidget w : List.copyOf(extra)) {
+            MenuIcon icon = MenuIcon.of(w instanceof net.minecraft.client.gui.components.FriendsButton ? "gui.friends.open" : key(w));
+            if (icon != null) {
+                if (w instanceof SpriteIconButton sprite) {
+                    sprite.setDisplayState(SpriteIconButton.DisplayState.TEXT_ONLY); // our picture, not its own
+                }
+                VanillaSkin.setIcon(w, icon);
+                icons.add(w);
+                extra.remove(w);
+            }
+        }
+        VanillaSkin.setIcon(more, MenuIcon.MORE);
+        PauseLayout layout = new PauseLayout(back, options, settings, disconnect, more, icons, extra);
         LAYOUTS.put(screen, layout);
         for (AbstractWidget w : extra) {
             VanillaSkin.setLeftAligned(w, true);
@@ -321,7 +419,7 @@ public final class VanillaMenus {
     }
 
     private record PauseLayout(AbstractWidget back, AbstractWidget options, AbstractWidget settings,
-            AbstractWidget disconnect, AbstractWidget more, List<AbstractWidget> extra) {
+            AbstractWidget disconnect, AbstractWidget more, List<AbstractWidget> icons, List<AbstractWidget> extra) {
     }
 
     private static final Map<Screen, PauseLayout> LAYOUTS = new WeakHashMap<>();
@@ -360,8 +458,17 @@ public final class VanillaMenus {
         y += 12 - GAP;
         place(l.disconnect(), left, y, PAUSE_WIDTH);
         y += ROW + GAP;
-        float labelWidth = VanillaSkin.measurer().width(l.more().getMessage().getString(), TextStyle.BODY);
-        place(l.more(), left, y, (int) Math.ceil(labelWidth) + 6 + 6 + 9);
+        List<AbstractWidget> row = new ArrayList<>(l.icons());
+        l.more().setVisible(!l.extra().isEmpty());
+        if (!l.extra().isEmpty()) {
+            row.add(l.more());
+        }
+        for (int i = 0; i < row.size(); i++) {
+            int from = left + Math.round(i * (PAUSE_WIDTH + GAP) / (float) row.size());
+            int to = left + Math.round((i + 1) * (PAUSE_WIDTH + GAP) / (float) row.size()) - GAP;
+            place(row.get(i), from, y, to - from);
+            row.get(i).setHeight(ROW);
+        }
         y += ROW + GAP;
         // The expansion: in place under More; when it would not all fit there, as one second column
         // to the right, from the top of the buttons (never split with a lone row under More).
@@ -398,35 +505,73 @@ public final class VanillaMenus {
                 String version = "Minecraft " + SharedConstants.getCurrentVersion().name();
                 out.text(version, 6, screen.height - 12, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED),
                         TextShadow.NONE);
+                WeakReference<Button> shown = JOIN.get(screen);
+                Button join = shown == null ? null : shown.get();
+                HypixelJoin.tick();
+                if (join != null && HypixelJoin.ping().isPresent()) {
+                    String ms = HypixelJoin.ping().getAsLong() + " ms";
+                    float x = join.getRight() - 8 - VanillaSkin.measurer().width(ms, TextStyle.CAPTION);
+                    int ink = theme.color(ThemeTokens.TEXT_ON_ACCENT);
+                    out.text(ms, x, join.getY() + (join.getHeight() - 9) / 2f + 1, TextStyle.CAPTION, ink, TextShadow.NONE);
+                    out.fillRect(x - 7, join.getY() + join.getHeight() / 2f - 1.5f, 4, 4, 0, theme.color(ThemeTokens.SUCCESS));
+                }
             });
         } else if (screen instanceof PauseScreen) {
             VanillaSkin.run(VanillaSkin.Hook.PAUSE_SCREEN, graphics, (out, theme) -> {
                 contextLine(out, theme, screen);
                 if (cardFits(screen.width) && !cardCovered) {
                     playerCard(graphics, out, theme, columnX(screen.width) + PAUSE_WIDTH + CARD_GAP,
-                            pauseTop(screen.height) + 9 + 8);
+                            pauseTop(screen.height) + 9 + 8, context.get().onSkyblock());
                 }
             });
         }
     }
 
+    /** The size of {@link #sample}. */
+    public static final int SAMPLE_WIDTH = PAUSE_WIDTH + CARD_GAP + CARD_WIDTH;
+    public static final int SAMPLE_HEIGHT = 3 * (ROW + GAP) + 12 + ROW;
+
+    /** The pause menu as it looks on SkyBlock, for the setup tour: the column and the player's card, at 0, 0. */
+    public static void sample(GuiGraphicsExtractor graphics, Painter out, Theme theme) {
+        String[] labels = {"Back to game", "Options", "Mod settings", "Disconnect"};
+        for (int i = 0; i < labels.length; i++) {
+            int y = i * (ROW + GAP) + (i == 3 ? 12 - GAP : 0);
+            Surfaces.control(out, theme, i == 0 ? Surfaces.Kind.ACCENT : Surfaces.Kind.RAISED, 0, y, PAUSE_WIDTH, ROW,
+                    Surfaces.BUTTON_DEPTH, 0, theme.color(i == 0 ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_RAISED));
+            out.text(labels[i], 8, y + 5, TextStyle.MEDIUM,
+                    theme.color(i == 0 ? ThemeTokens.TEXT_ON_ACCENT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        }
+        playerCard(graphics, out, theme, PAUSE_WIDTH + CARD_GAP, 0, true);
+    }
+
     /** The player's head, and beside it their name plate and SkyBlock level (round 10, Marc and Lucas). */
-    private static void playerCard(GuiGraphicsExtractor graphics, Painter out, Theme theme, int x, int y) {
-        int h = 3 * (ROW + GAP) - GAP;
+    private static void playerCard(GuiGraphicsExtractor graphics, Painter out, Theme theme, int x, int y, boolean skyblock) {
+        // As tall as the column from Back to game to Disconnect, so both stand even.
+        int h = 3 * (ROW + GAP) + 12 - GAP + ROW;
         ContainerLook.panel(out, theme, x, y, CARD_WIDTH, h, true);
-        int pad = (h - HEAD) / 2;
-        int hx = x + 12;
+        int wordH = Math.round(CARD_WORD_W * WORD_RATIO);
+        int wordX = x + (CARD_WIDTH - CARD_WORD_W) / 2;
+        graphics.blit(WORD, wordX, y + 7, wordX + CARD_WORD_W, y + 7 + wordH, 0, 1, 0, 1);
+        int line = y + 7 + wordH + 5;
+        out.fillRect(x + 10, line, CARD_WIDTH - 20, 1, 0, 0x20FFFFFF);
+        int pad = line - y + 1 + (h - (line - y) - 1 - HEAD) / 2;
+        int hx = x + 10;
         out.fillRect(hx - 1, y + pad - 1, HEAD + 2, HEAD + 2, 0, 0xFF05061A);
         Minecraft client = Minecraft.getInstance();
         if (client.player != null) {
             PlayerFaceExtractor.extractRenderState(graphics, client.player.getSkin(), hx, y + pad, HEAD);
         }
         String display = VanillaSkin.settings().get(LevelPlate.DISPLAY);
-        boolean skyblock = context.get().onSkyblock();
         float plate = LevelPlate.height(display, skyblock);
         int left = hx + HEAD + 8;
-        LevelPlate.draw(out, theme, display, client.getUser().getName(), skyblock, left, y + Math.round((h - plate) / 2),
-                x + CARD_WIDTH - 12 - left);
+        String progress = LevelPlate.progress(display, skyblock);
+        float block = plate + (progress.isEmpty() ? 0 : 11);
+        float top = Math.round(y + pad + (HEAD - block) / 2);
+        LevelPlate.draw(out, theme, display, client.getUser().getName(), skyblock, left, top, x + CARD_WIDTH - 10 - left);
+        if (!progress.isEmpty()) {
+            out.text(progress, left + 1, top + plate + 3, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_SECONDARY),
+                    TextShadow.SHADOW);
+        }
     }
 
     /**

@@ -284,7 +284,7 @@ public final class BarnTimer implements Feature {
         }
         for (var alarm : alarms.check(cycle, limits, notice)) {
             boolean quiet = alarm.kind().equals("near_cap");
-            if (!quiet && settings.get(TITLE) && alarms.allowTitle(now)) alerts.title(alarm.text(), 2);
+            if (!quiet && settings.get(TITLE) && alarms.allowTitle(now)) alerts.notice("minecraft:fishing_rod", alarm.text(), 2);
             else alerts.line(alarm.text(), 3);
             if (!quiet && settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
             triggers.fire(Id.of("fishing.barn_alarm"), Map.of("kind", alarm.kind(), "own", cycle.own(),

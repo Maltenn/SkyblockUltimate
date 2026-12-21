@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.RoundedRect;
+import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AmbientClock;
 import java.nio.charset.StandardCharsets;
@@ -81,6 +82,8 @@ public final class MinecraftPainter implements Painter {
     /** Product of the scales pushed with {@link #pushTransform}, for text and grain at device size. */
     private final float[] scales = new float[64];
     private AmbientClock ambient;
+    /** The player's edge for text over the world, or null to draw each text as it asks. */
+    private TextEdge edge;
     private boolean grainBroken;
     private boolean shadowBroken;
     private boolean lightBroken;
@@ -95,6 +98,7 @@ public final class MinecraftPainter implements Painter {
     /** Points the painter at this frame's graphics. */
     public MinecraftPainter begin(GuiGraphicsExtractor value) {
         graphics = value;
+        edge = null;
         font = Minecraft.getInstance().font;
         transformDepth = 0;
         clipDepth = 0;
@@ -105,6 +109,15 @@ public final class MinecraftPainter implements Painter {
     /** The clock the ambient colour loops read ({@link #ambientDrift()}); without one they stay still. */
     public void setAmbient(AmbientClock value) {
         ambient = value;
+    }
+
+    /**
+     * Gives every light text the player's {@link TextEdge} until {@link #end}; null draws each text as
+     * it asks.
+     */
+    public MinecraftPainter withEdge(TextEdge value) {
+        edge = value;
+        return this;
     }
 
     @Override
@@ -182,15 +195,18 @@ public final class MinecraftPainter implements Painter {
         if (text.isEmpty() || (argb >>> 24) == 0) {
             return;
         }
+        // Light text only: an edge under dark text (on an accent button) only muddies it.
+        boolean light = (argb >> 16 & 0xFF) + (argb >> 8 & 0xFF) + (argb & 0xFF) > 3 * 110;
+        TextEdge over = edge == null || !light ? null : edge.over(shadow);
         if (UiFonts.smooth()) {
-            smoothText(text, x, y, style, argb, shadow);
+            smoothText(text, x, y, style, argb, shadow, over);
             return;
         }
-        // Light text only: a game shadow under dark text (on an accent button) only muddies it.
-        if (shadow == TextShadow.NONE && UiFonts.pixelShadow()
-                && (argb >> 16 & 0xFF) + (argb >> 8 & 0xFF) + (argb & 0xFF) > 3 * 110) {
+        if (over == null && shadow == TextShadow.NONE && UiFonts.pixelShadow() && light) {
             shadow = TextShadow.SHADOW;
         }
+        boolean outline = over == null ? shadow == TextShadow.OUTLINE : over.outline();
+        boolean dropped = over == null ? shadow == TextShadow.SHADOW : over.shadow();
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(x, y);
@@ -200,15 +216,15 @@ public final class MinecraftPainter implements Painter {
         }
         if (UiFonts.gameBold(style)) {
             Component component = Component.literal(text).withStyle(ChatFormatting.BOLD);
-            if (shadow == TextShadow.OUTLINE) {
+            if (outline) {
                 outline(component, argb, 1);
             }
-            graphics.text(font, component, 0, 0, argb, shadow == TextShadow.SHADOW);
+            graphics.text(font, component, 0, 0, argb, dropped);
         } else {
-            if (shadow == TextShadow.OUTLINE) {
+            if (outline) {
                 outline(Component.literal(text), argb, 1);
             }
-            graphics.text(font, text, 0, 0, argb, shadow == TextShadow.SHADOW);
+            graphics.text(font, text, 0, 0, argb, dropped);
         }
         pose.popMatrix();
     }
@@ -218,7 +234,8 @@ public final class MinecraftPainter implements Painter {
      * pixel, the origin snapped to a whole device pixel, never scaled (section 3.2). Its shadow is
      * one device pixel, not the game's one GUI pixel, which reads as a double image at scale 3.
      */
-    private void smoothText(String text, float x, float y, TextStyle style, int argb, TextShadow shadow) {
+    private void smoothText(String text, float x, float y, TextStyle style, int argb, TextShadow shadow,
+            TextEdge over) {
         float device = deviceScale();
         // Under a card's own scale (or a HUD scale) the device size of the text is not a whole
         // multiple of a generated font: pick the generated size and raster whose pixels land
@@ -247,7 +264,9 @@ public final class MinecraftPainter implements Painter {
             device *= rest;
         }
         float px = 1 / device;
-        if (shadow == TextShadow.NONE) {
+        if (over != null) {
+            edge(component, argb, over, px);
+        } else if (shadow == TextShadow.NONE) {
             // Option A's soft edge on our surfaces (round 5): depth without blur.
             UiFonts.edge(graphics, px, argb >>> 24, color -> graphics.text(font, component, 0, 0, color, false));
         } else if (shadow == TextShadow.SHADOW) {
@@ -265,6 +284,29 @@ public final class MinecraftPainter implements Painter {
         graphics.text(font, component, 0, 0, argb, false);
         pose.popMatrix();
     }
+
+    /** A drop shadow half a GUI pixel away and a ring one device pixel wide, as the player chose. */
+    private void edge(Component text, int argb, TextEdge over, float px) {
+        Matrix3x2fStack pose = graphics.pose();
+        int alpha = argb >>> 24;
+        if (over.shadow() && alpha >= 16) {
+            float drop = Math.max(px, 0.5f) + (over.outline() ? px : 0);
+            pose.pushMatrix();
+            pose.translate(drop, drop);
+            graphics.text(font, text, 0, 0, Math.round(alpha * 0.6f) << 24, false);
+            pose.popMatrix();
+        }
+        if (over.outline()) {
+            for (float[] step : RING) {
+                pose.pushMatrix();
+                pose.translate(step[0] * px, step[1] * px);
+                graphics.text(font, text, 0, 0, alpha << 24 | OUTLINE_COLOR & 0x00FFFFFF, false);
+                pose.popMatrix();
+            }
+        }
+    }
+
+    private static final float[][] RING = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
 
     private void outline(Component text, int argb, float offset) {
         int color = (argb & 0xFF000000) | (OUTLINE_COLOR & 0x00FFFFFF);

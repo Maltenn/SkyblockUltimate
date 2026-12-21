@@ -114,7 +114,7 @@ class DianaRareTest {
         game.ticks(11);
         assertEquals("own", values.get(OWNER).orElseThrow());
         assertEquals(List.of(Map.of("kind", "minos_inquisitor", "owner", "own")), owners);
-        assertEquals(List.of("title Minos Inquisitor!", "sound RARE"), game.alerts());
+        assertEquals(List.of("title Minos Inquisitor!", "sound MOB"), game.alerts());
         assertTrue(values.get(LINE).isEmpty());
         assertEquals(2, shapes().size());
         var box = assertInstanceOf(Shape.Outline.class, shapes().getFirst());

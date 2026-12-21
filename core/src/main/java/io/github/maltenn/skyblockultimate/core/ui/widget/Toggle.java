@@ -98,6 +98,7 @@ public final class Toggle extends Component {
 
     private void flipNow() {
         on = !on;
+        sound(on ? UiSound.SWITCH_ON : UiSound.SWITCH_OFF);
         onChange.accept(on);
         repaint();
     }

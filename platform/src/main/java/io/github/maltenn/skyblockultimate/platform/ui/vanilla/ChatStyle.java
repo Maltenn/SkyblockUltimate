@@ -57,19 +57,24 @@ public final class ChatStyle {
      * leaves the action bar and the armour row is hidden (round 5: no armour or defence at all).
      */
     public static final Setting<Boolean> STAT_BARS = Setting.toggle("appearance.chat.stat_bars", true);
+    /** The current value on each bar. */
+    public static final Setting<Boolean> BAR_NUMBERS = Setting.toggle("appearance.chat.bar_numbers", true);
+    /** The chat's size in percent of the game's (round 10: the only size setting the mod has). */
+    public static final Setting<Long> SIZE = Setting.wholeNumber("appearance.chat.size", 115, 70, 130);
+    /** The chat's width on the screen, in GUI pixels. */
+    public static final Setting<Long> WIDTH = Setting.wholeNumber("appearance.chat.width", 236, 160, 400);
+    /** How many lines show while the chat is closed. */
+    public static final Setting<Long> LINES = Setting.wholeNumber("appearance.chat.lines", 6, 3, 12);
+    /** How solid the panel behind new lines is, its border included, in percent; the open chat is a step more solid. */
+    public static final Setting<Long> PANEL_OPACITY = Setting.wholeNumber("appearance.chat.panel_opacity", 52, 0, 100);
+    private static final float OPEN_STEP = 0.32f;
     /**
-     * Whether the narrower default chat width was applied once (round 6). Internal: not listed in
-     * the settings screen; the width itself is the game's own Chat Settings slider.
+     * Whether an earlier version narrowed the game's Chat Width slider to {@link #OLD_WIDTH} (round
+     * 6). Internal: not listed in the settings screen. {@link #WIDTH} does that now, so the slider
+     * goes back to the game's default once.
      */
     public static final Setting<Boolean> WIDTH_APPLIED = Setting.toggle("appearance.chat.default_width_applied", false);
-    /**
-     * The chat width the mod starts players on (round 6, Marc: the chat "takes almost the whole
-     * screen" with blank space beside the words): the game's Chat Width slider at 60 %, 208 GUI
-     * pixels instead of its 320 (about 40 % of a 1080p screen), which fits a typical SkyBlock line.
-     * Applied once, only while the slider is still at the game's default; the player moves it
-     * freely after that, in every look.
-     */
-    public static final double DEFAULT_WIDTH = 0.6;
+    public static final double OLD_WIDTH = 0.6;
     private static final Map<ChatFold, Setting<Boolean>> FOLDS = new EnumMap<>(ChatFold.class);
 
     static {
@@ -78,13 +83,9 @@ public final class ChatStyle {
         }
     }
 
-    /**
-     * The panel behind the chat (round 9, Marc: transparent "when text pops up in chat while you
-     * aren't focused", the blue one when it is open): {@code open} only behind the open chat,
-     * {@code always} behind new lines too, {@code clear} barely there even then.
-     */
+    /** Where the chat's panel shows: behind new lines too ({@code always}), or only behind the open chat. */
     public static final Setting<String> BACKGROUND = Setting.choice("appearance.chat.background", "always",
-            "always", "open", "clear");
+            "always", "open");
 
     static final Id FEATURE = Id.of("appearance.chat");
     /** Line spacing when Roomy lines is on: 11 gp per line instead of 9, unless the player set more. */
@@ -176,20 +177,21 @@ public final class ChatStyle {
 
     /** The feature that carries the chat settings. */
     public static FeatureDescriptor feature() {
-        List<Setting<?>> list = new ArrayList<>(List.of(BACKGROUND, SMOOTH, ROOMY, TABS, TAB_SENDS, MERGE, ACTION_BAR,
-                STAT_BARS));
+        List<Setting<?>> list = new ArrayList<>(List.of(SIZE, WIDTH, LINES, PANEL_OPACITY, BACKGROUND, SMOOTH, ROOMY, TABS, TAB_SENDS, MERGE, ACTION_BAR,
+                STAT_BARS, BAR_NUMBERS));
         list.addAll(FOLDS.values());
         List<Setting<?>> all = List.copyOf(list);
         Feature feature = context -> {
             settings = context.service(Settings.class);
             active = true;
             for (Setting<?> setting : all) {
-                if (setting != TAB_SENDS && setting != MERGE && setting != ACTION_BAR && setting != STAT_BARS) {
+                if (setting != TAB_SENDS && setting != MERGE && setting != ACTION_BAR && setting != STAT_BARS
+                        && setting != BAR_NUMBERS && setting != PANEL_OPACITY) {
                     context.own(settings.onChange(setting, value -> relayout()));
                 }
             }
             context.own(settings.onChange(VanillaStyle.CHAT, value -> relayout()));
-            applyDefaultWidth(settings);
+            dropOldWidth(settings);
             // The theme and font decide whether the calm chat and Oxanium apply at all.
             context.own(settings.onChange(io.github.maltenn.skyblockultimate.platform.ui.Appearance.THEME,
                     value -> relayout()));
@@ -205,37 +207,85 @@ public final class ChatStyle {
         return new FeatureDescriptor(FEATURE, Scope.always(), RulesRating.SAFE, true, () -> feature, () -> all);
     }
 
-    /**
-     * Narrows the chat once (see {@link #DEFAULT_WIDTH}): only when the game's Chat Width is still
-     * its default (full); a width the player chose is never touched. Client-side display only.
-     */
-    static void applyDefaultWidth(Settings store) {
-        if (store == null || store.get(WIDTH_APPLIED)) {
-            return;
+    /** Undoes the slider change of an earlier version, once; a width the player chose is never touched. */
+    static void dropOldWidth(Settings store) {
+        Minecraft minecraft = Minecraft.getInstance();
+        var options = minecraft == null ? null : minecraft.options;
+        if (store == null || options == null || !store.get(WIDTH_APPLIED)) {
+            return; // before the game's options exist; clientStarted() tries again
         }
-        try {
-            Minecraft minecraft = Minecraft.getInstance();
-            var options = minecraft == null ? null : minecraft.options;
-            if (options == null) {
-                return; // before the game's options exist; clientStarted() tries again
-            }
-            if (options.chatWidth().get() >= 0.999) {
-                options.chatWidth().set(DEFAULT_WIDTH);
-                options.save();
-                LOG.info("Skyblock Ultimate: chat width set to {} % (adjust it in Chat Settings)",
-                        Math.round(DEFAULT_WIDTH * 100));
-            }
-            store.set(WIDTH_APPLIED, true);
-        } catch (RuntimeException | LinkageError e) {
-            LOG.warn("Skyblock Ultimate could not set the default chat width; the game's width stays", e);
+        if (Math.abs(options.chatWidth().get() - OLD_WIDTH) < 1e-3) {
+            options.chatWidth().set(1.0);
+            options.save();
+        }
+        store.set(WIDTH_APPLIED, false);
+    }
+
+    /** The game has started (its options are loaded). */
+    public static void clientStarted() {
+        if (active) {
+            dropOldWidth(settings);
         }
     }
 
-    /** The game has started (its options are loaded): the one-time chat width, if still due. */
-    public static void clientStarted() {
-        if (active) {
-            applyDefaultWidth(settings);
+    /**
+     * Moves the game's own chat sliders into our settings, so the setup tour's sliders start where the
+     * player's chat is and have an effect.
+     */
+    public static void adoptSliders() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (settings == null || minecraft.options == null) {
+            return;
         }
+        var options = minecraft.options;
+        boolean moved = false;
+        if (own(options.chatWidth())) {
+            settings.set(WIDTH, (long) Math.clamp(net.minecraft.client.gui.components.ChatComponent.getWidth(
+                    options.chatWidth().get()), 160, 400));
+            options.chatWidth().set(1.0);
+            moved = true;
+        }
+        if (own(options.chatScale())) {
+            settings.set(SIZE, (long) Math.clamp(Math.round(options.chatScale().get() * 100), 70, 130));
+            options.chatScale().set(1.0);
+            moved = true;
+        }
+        if (moved) {
+            options.save();
+        }
+    }
+
+    /** Whether the player moved this slider away from full, which is where the game starts it. */
+    private static boolean own(net.minecraft.client.OptionInstance<Double> slider) {
+        return slider.get() < 0.999;
+    }
+
+    /** The scale the chat is drawn and clicked at: our setting, unless the player moved the game's slider. */
+    public static double scale(double game) {
+        return on() && game > 0.999 ? settings.get(SIZE) / 100.0 : game;
+    }
+
+    /** {@link #scale(double)} from the game's options. */
+    static float scale() {
+        return (float) scale(Minecraft.getInstance().options.chatScale().get());
+    }
+
+    /** The chat's width in GUI pixels: our setting, unless the player moved the game's slider. */
+    public static int width(int game) {
+        return on() && !own(Minecraft.getInstance().options.chatWidth()) ? settings.get(WIDTH).intValue() : game;
+    }
+
+    /** {@link #width(int)} from the game's options. */
+    static int width() {
+        return width(net.minecraft.client.gui.components.ChatComponent.getWidth(
+                Minecraft.getInstance().options.chatWidth().get()));
+    }
+
+    /** The closed chat's height: our number of lines, unless the player moved the game's slider. */
+    public static int closedHeight(int game, int lineHeight) {
+        double slider = Minecraft.getInstance().options.chatHeightUnfocused().get();
+        double start = net.minecraft.client.gui.components.ChatComponent.defaultUnfocusedPct();
+        return on() && Math.abs(slider - start) < 1e-3 ? settings.get(LINES).intValue() * lineHeight : game;
     }
 
     /** The fold settings, for the game test. */
@@ -257,9 +307,14 @@ public final class ChatStyle {
         return settings == null || "always".equals(settings.get(BACKGROUND));
     }
 
+    /** How solid the panel behind new lines is, 0 to 1. */
+    static float panelOpacity() {
+        return settings == null ? 0.5f : settings.get(PANEL_OPACITY) / 100f;
+    }
+
     /** How solid the open chat's panel is, 0 to 1. */
     static float sheetOpacity() {
-        return settings != null && "clear".equals(settings.get(BACKGROUND)) ? 0.4f : 0.84f;
+        return Math.min(1, panelOpacity() + OPEN_STEP);
     }
 
     /**
@@ -275,7 +330,7 @@ public final class ChatStyle {
             return height;
         }
         float room = minecraft.getWindow().getGuiScaledHeight() / 2f - 40;
-        return Math.min(height, Math.max(36, Math.round(room / minecraft.options.chatScale().get().floatValue())));
+        return Math.min(height, Math.max(36, Math.round(room / scale())));
     }
 
     /** Whether the open chat shows the tab row. */
@@ -290,8 +345,11 @@ public final class ChatStyle {
 
     /** Whether the action bar gets its backing and Oxanium. */
     public static boolean actionBarOn() {
-        return active && settings != null && setting(ACTION_BAR) && VanillaStyle.on(VanillaStyle.Area.ACTION_BAR)
-                && !"vanilla".equals(settings.get(io.github.maltenn.skyblockultimate.platform.ui.Appearance.THEME));
+        return active && settings != null && setting(ACTION_BAR) && VanillaStyle.on(VanillaStyle.Area.ACTION_BAR);
+    }
+
+    static boolean numbers() {
+        return settings == null || settings.get(BAR_NUMBERS);
     }
 
     /** Whether the stat bars setting is on (the rest of the conditions are in {@link StatBars}). */
@@ -484,9 +542,8 @@ public final class ChatStyle {
             return content;
         }
         try {
-            boolean backed = Minecraft.getInstance().options.textBackgroundOpacity().get() >= 0.05 && backed();
-            // Medium weight: Regular read too thin on the backing (Marc, round 4).
-            StyledText.Look look = new StyledText.Look(ServerColors.Where.CHAT, TextStyle.MEDIUM, -1, backed);
+            // Medium weight: Regular read too thin on the backing (Marc, round 4). ChatBacking draws the edge.
+            StyledText.Look look = new StyledText.Look(ServerColors.Where.CHAT, TextStyle.MEDIUM, -1, true);
             return StyledText.component(StyledText.restyle(content.getVisualOrderText(), look));
         } catch (RuntimeException e) {
             VanillaStyle.fail(VanillaStyle.Area.CHAT, e);

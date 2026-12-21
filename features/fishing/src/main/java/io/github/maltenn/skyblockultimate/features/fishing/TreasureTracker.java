@@ -188,7 +188,7 @@ public final class TreasureTracker implements Feature {
     }
 
     private void alert(String text) {
-        alerts.title(text, 3);
+        alerts.notice("minecraft:chest", text, 3);
         alerts.sound(Alerts.Sound.LEVEL_UP);
     }
 

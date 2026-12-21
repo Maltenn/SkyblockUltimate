@@ -7,12 +7,16 @@ import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
 import io.github.maltenn.skyblockultimate.api.feature.Scope;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.core.ui.CardEffect;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
+import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.board.BoardLook;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Supplier;
 import org.slf4j.Logger;
@@ -22,7 +26,7 @@ import org.slf4j.LoggerFactory;
  * Our look on the game's own UI (design-language.md 9.6 to 9.10): tooltips, the chat backing, the
  * tab list, the scoreboard, the boss bar and the server colour table on chat and the action bar.
  * The feature {@code appearance.game_ui} (in the Appearance module) carries a switch for each
- * area; switching the feature off, or choosing the vanilla theme, leaves the game's UI untouched.
+ * area; switching the feature off leaves the game's UI untouched.
  *
  * <p>The hooks are optional mixins (the mixin config is not required and every injector has
  * {@code require = 0}); each area that throws switches itself off for the session and the vanilla
@@ -42,12 +46,22 @@ public final class VanillaStyle {
     public static final Setting<Boolean> SCOREBOARD_TITLE = Setting.toggle("appearance.game_ui.scoreboard_title", false);
     /** The server's website line and the lobby id on the scoreboard: hidden by default. */
     public static final Setting<Boolean> SCOREBOARD_SERVER = Setting.toggle("appearance.game_ui.scoreboard_server", false);
-    /**
-     * How the scoreboard looks (round 6): {@code auto} picks the look's own (round 10: Overhaul frame,
-     * Lite the game's own scoreboard); the others are the round 6 study's variants, kept as a choice.
-     */
-    public static final Setting<String> SCOREBOARD_STYLE = Setting.choice("appearance.game_ui.scoreboard_style", "auto",
-            "auto", "frame", "glass", "fade", "compact", "minimal", "strip", "pixel", "card");
+    /** How the scoreboard is drawn: the designs Marc kept (rounds 12 and 13), the same in every look. */
+    public static final Setting<String> SCOREBOARD_STYLE = Setting.choice("appearance.game_ui.scoreboard_style",
+            BoardLook.RECEIPT.id(), Arrays.stream(BoardLook.values()).map(BoardLook::id).toArray(String[]::new));
+    /** The items on the scoreboard, beside the place and the money. */
+    public static final Setting<Boolean> SCOREBOARD_ICONS = Setting.toggle("appearance.game_ui.scoreboard_icons", true);
+    /** The boxes item tooltips are drawn in: Overhaul's, Lite's or the game's. */
+    public static final Setting<String> TOOLTIP_SKIN = Setting.choice("appearance.tooltip.skin", "modern", "modern",
+            "lite", "vanilla");
+    /** What moves on an item's card. */
+    public static final Setting<String> TOOLTIP_EFFECT = Setting.choice("appearance.tooltip.effect",
+            CardEffect.EMBERS.id(), Arrays.stream(CardEffect.values()).map(CardEffect::id).toArray(String[]::new));
+    /** How strongly the header takes the rarity's colour, in percent. */
+    public static final Setting<Long> TOOLTIP_HEADER = Setting.wholeNumber("appearance.tooltip.header", 46, 0, 100);
+    /** Every enchantment at once, or the best few with the rest on Ctrl. */
+    public static final Setting<String> TOOLTIP_ENCHANTS = Setting.choice("appearance.tooltip.enchants", "best", "best",
+            "all");
     public static final Setting<Boolean> BOSS_BAR = Setting.toggle("appearance.game_ui.boss_bar", true);
     /**
      * The potion effect icons on the HUD and the effect boxes beside the inventory (round 5, Marc:
@@ -59,7 +73,7 @@ public final class VanillaStyle {
 
     static final Id FEATURE = Id.of("appearance.game_ui");
     private static final List<Setting<?>> SETTINGS = List.of(TOOLTIPS, CHAT, TAB_LIST, TAB_HEADER, SCOREBOARD,
-            SCOREBOARD_STYLE, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR, POTION_EFFECTS, ORIGINAL_COLORS);
+            SCOREBOARD_STYLE, SCOREBOARD_ICONS, TOOLTIP_SKIN, TOOLTIP_EFFECT, TOOLTIP_HEADER, TOOLTIP_ENCHANTS, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR, POTION_EFFECTS, ORIGINAL_COLORS);
 
     /** The areas, each switched by its setting and off for the session after a failure. */
     public enum Area {
@@ -92,18 +106,11 @@ public final class VanillaStyle {
         if (!active || host == null || settings == null || BROKEN[area.ordinal()]) {
             return false;
         }
-        // Round 11 (Marc): item tooltips are cards in all three looks; the rest of Classic is the game's.
-        if (classic() && area != Area.TOOLTIPS) {
-            return false;
-        }
         return switch (area) {
             case TOOLTIPS -> settings.get(TOOLTIPS);
             case CHAT -> settings.get(CHAT);
             case TAB_LIST -> settings.get(TAB_LIST);
-            // Lite (round 7, Marc: "the right hand scoreboard should probably just be the Minecraft
-            // Hypixel one"): the game's own scoreboard unless the player picked a style.
-            case SCOREBOARD -> settings.get(SCOREBOARD)
-                    && !(lite() && "auto".equals(settings.get(SCOREBOARD_STYLE)));
+            case SCOREBOARD -> settings.get(SCOREBOARD);
             case BOSS_BAR -> settings.get(BOSS_BAR);
             case ACTION_BAR -> true;
         };
@@ -124,22 +131,18 @@ public final class VanillaStyle {
                 && !"vanilla".equals(settings.get(Appearance.THEME));
     }
 
-    /**
-     * Whether the Lite look is on (docs/themes.md: the theme {@code lite}): our surfaces take the
-     * lighter recipe (the scoreboard keeps its label and value rows, no header or symbols).
-     */
-    static boolean lite() {
-        return settings != null && "lite".equals(settings.get(Appearance.THEME));
+    /** The edge the player chose for text over the world. */
+    static TextEdge edge() {
+        return settings == null ? TextEdge.NONE : TextEdge.of(settings.get(Appearance.TEXT_EDGE));
     }
 
-    /** Whether the Classic look is on (the theme {@code vanilla}): the game's UI, with our item cards. */
-    static boolean classic() {
-        return settings != null && "vanilla".equals(settings.get(Appearance.THEME));
+    /** The theme item tooltips are drawn in: the look's, or the one the player gave them. */
+    static Theme tooltipTheme() {
+        return settings == null ? theme() : Appearance.skin(settings, TOOLTIP_SKIN);
     }
 
-    /** The scoreboard style the player chose ({@code auto} before the settings load). */
-    static String scoreboardStyle() {
-        return settings == null ? "auto" : settings.get(SCOREBOARD_STYLE);
+    static <T> T choice(Setting<T> setting) {
+        return settings == null ? setting.defaultValue() : settings.get(setting);
     }
 
     static boolean setting(Setting<Boolean> setting) {

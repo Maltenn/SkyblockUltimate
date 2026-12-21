@@ -70,7 +70,7 @@ public final class LevelPlate {
     }
 
     /** Its height; without a level (not in SkyBlock, or not read yet) only the plate with the name. */
-    static int height(String display, boolean skyblock) {
+    public static int height(String display, boolean skyblock) {
         long[] now = skyblock || shownInstead != null ? read() : null;
         if (now == null || now[1] < 0) {
             return PLATE_H;
@@ -83,8 +83,14 @@ public final class LevelPlate {
         };
     }
 
+    /** "64 of 100 XP" under the displays that do not say it themselves; empty without a level. */
+    static String progress(String display, boolean skyblock) {
+        long[] now = skyblock || shownInstead != null ? read() : null;
+        return now == null || now[1] < 0 || display.equals("banner") || display.equals("bar") ? "" : now[1] + " of 100 XP";
+    }
+
     /** Draws the plate and the display with its top left at {@code x, y}, {@code w} wide. */
-    static void draw(Painter out, Theme theme, String display, String name, boolean skyblock, float x, float y,
+    public static void draw(Painter out, Theme theme, String display, String name, boolean skyblock, float x, float y,
             float w) {
         long[] now = skyblock || shownInstead != null ? read() : null;
         if (now == null) {

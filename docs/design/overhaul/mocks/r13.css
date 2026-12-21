@@ -1,0 +1,19 @@
+/* Round 13 */
+.tx13 { image-rendering:pixelated; flex:none; vertical-align:middle; filter:drop-shadow(0 .67rem 0 #05061a88) }
+.dun13 { align-items:flex-start } .dun13 .in { min-width:80rem } .dun13 small em { font-style:normal; float:right; padding-left:8rem; color:#8f97c4 }
+.dun13 p b i { font-style:normal; font-weight:600 } .dun13 .hh em { font-style:normal; margin-left:auto; padding-left:8rem; color:#c9ccf2; font-size:8rem }
+.ch13 { display:flex; flex-wrap:wrap; gap:2rem; margin:2rem 0 1rem } .ch13 s { text-decoration:none; font-size:7.5rem; line-height:9rem; padding:0 3rem; background:#262a52; color:#aeb3dc } .ch13 s b { color:#fff; font-weight:600 } .ch13 s.ok { color:#7be88f; background:#1d3a2c }
+.sec13 { margin-top:3rem; padding-top:2.5rem; border-top:1rem solid color-mix(in srgb,var(--c) 55%,#0000) } .sec13 small { display:flex !important; align-items:center; gap:2.5rem; color:var(--c) !important; font-weight:600 }
+.none13 { font-size:9rem; color:#ffffffa0; padding:6rem 10rem; border:1rem dashed #ffffff60 }
+.full13 { position:absolute; inset:0; overflow:auto } .side13 { position:absolute; left:12rem; top:12rem } .ctl13 { position:absolute; left:8rem; right:8rem; bottom:8rem; padding:5rem 6rem; background:#0b0d22e6; color:#c5c9ea } .ctl13 b { color:#fff }
+.steps13 { display:flex; flex-wrap:wrap; gap:3rem; margin-bottom:4rem } .steps13 .bt { height:15rem; padding:0 6rem } .say13 { font-size:9rem }
+.all13 { display:grid; grid-template-columns:repeat(auto-fill,minmax(150rem,1fr)); gap:10rem 8rem; padding:12rem; align-items:start } .cap13 { font-size:9rem; color:#fff; text-shadow:0 .67rem 0 #000; margin-bottom:3rem }
+.ic13 { padding:10rem; display:grid; gap:10rem; max-width:420rem } .gp13 { display:flex; flex-wrap:wrap; gap:4rem; padding:6rem; background:#12142bd9 } .gh13 { flex-basis:100%; font-size:9rem; color:#fff } .gh13 small { display:block; color:#aeb3dc; font-size:8rem }
+.gi13 { display:flex; align-items:center; gap:4rem; padding:3rem 6rem; text-align:left } .gi13 small { display:block; font-size:7rem; color:#aeb3dc }
+.it13 { background:#12142bd9; padding:6rem; font-size:9rem; color:#dfe2fb } .it13 p { display:grid; grid-template-columns:minmax(0,1.3fr) 26rem 34rem minmax(0,2.4fr); gap:5rem; align-items:center; margin:0; padding:2rem 0; border-bottom:1rem solid #ffffff12 }
+.it13 .th13 { color:#8f97c4; font-size:8rem } .it13 small { color:#aeb3dc; font-size:8rem }
+.so13 .srw { grid-template-columns:40rem repeat(6,minmax(0,1fr)) }
+.tg13s { position:absolute; inset:0 } .tg13 { position:absolute; left:8rem; top:10rem; display:grid; gap:5rem; justify-items:start } .tgs13 { position:absolute; right:8rem; top:30%; transform:translateY(-50%) } .tgt13 { position:absolute; left:50%; top:8rem; transform:translateX(-45%) }
+@media (max-width:700px) { .it13 p { grid-template-columns:minmax(0,1fr) 22rem 26rem; } .it13 p small { grid-column:1/-1 } .so13 .srw { grid-template-columns:repeat(3,minmax(0,1fr)) } .so13 .srw i { grid-column:1/-1 } }
+.ofs13 { padding:8rem; display:grid; gap:12rem } .oh13 { font-size:10rem; color:#fff; margin-bottom:4rem } .oh13 small { display:block; font-size:8rem; color:#aeb3dc } .og13 h3 em { margin-left:4rem }
+.tg13s.nar13 { position:static; display:flex; flex-direction:column; gap:8rem; padding:6rem } .nar13 > * { position:static !important; transform:none !important }

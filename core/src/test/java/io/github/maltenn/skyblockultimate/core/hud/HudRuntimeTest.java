@@ -102,6 +102,120 @@ class HudRuntimeTest {
                 .filter(c -> c.split(" ")[2].startsWith("40x")).count());
         assertEquals(3, hud.panels());
     }
+    private static HudWidget turn(String id, int turn, ValueKey<Long> when, Placement placement) {
+        var b = HudWidget.builder(id).placement(placement)
+                .content(v -> v.get(when).<Element>map(p -> Element.text(id + p)).orElse(Element.EMPTY));
+        return (turn > 0 ? b.takesTurns("test.run", turn) : b).build();
+    }
+
+    /** Round 12: one dungeon card that changes; each part keeps its own switch. */
+    @Test
+    void cardsThatTakeTurnsShareOnePlace() {
+        Id run = Id.of("test.run");
+        Id boss = Id.of("test.boss");
+        hud.add(turn("test.run", 0, PURSE, Placement.screen(Anchor.TOP_LEFT, 8, 8)));
+        hud.add(turn("test.boss", 9, BITS, Placement.screen(Anchor.BOTTOM_RIGHT, -8, -8)));
+        assertEquals(List.of(boss, run), hud.turns(run));
+        assertEquals(run, hud.place(boss));
+        ValuePublisher<Long> purse = values.publish(PURSE);
+        ValuePublisher<Long> bits = values.publish(BITS);
+        purse.set(1L);
+        assertTrue(frame(null).toString().contains("test.run1"));
+        var place = hud.cardAt(10, 10);
+        assertEquals(java.util.Optional.of(run), place);
+        bits.set(2L);
+        frame(null);
+        assertEquals(java.util.Optional.of(boss), hud.cardAt(10, 10), "the boss has its turn, at the run's place");
+        // Switched off, it never takes a turn.
+        layout.put(null, boss, new WidgetLayout(Placement.screen(Anchor.TOP_LEFT, 0, 0), true, false,
+                WidgetStyle.NONE, null));
+        frame(null);
+        assertEquals(java.util.Optional.of(run), hud.cardAt(10, 10));
+    }
+
+    /** Round 12: never the same picture twice on a card. */
+    @Test
+    void aCardsIconTakesItsOnlyPictureAndStaysAwayFromMore() {
+        var wheat = io.github.maltenn.skyblockultimate.api.ui.Ui.itemRow("minecraft:wheat", "Wheat/h", "1");
+        var coins = io.github.maltenn.skyblockultimate.api.ui.Ui.itemRow("minecraft:gold_nugget", "Profit/h", "2");
+        var plain = io.github.maltenn.skyblockultimate.api.ui.Ui.row("Pests", "3");
+        Id garden = Id.of("garden.hud");
+        for (CardLook look : List.of(CardLook.LINE, CardLook.RING, CardLook.NUMBER, CardLook.TILES, CardLook.BARE,
+                CardLook.BADGE)) {
+            assertEquals(List.of("minecraft:wheat"), pictures(look.apply(panel(wheat, plain), garden, true)), look.name());
+            assertEquals(List.of("minecraft:wheat", "minecraft:gold_nugget"),
+                    pictures(look.apply(panel(wheat, coins), garden, true)), look + " adds no picture");
+            assertEquals(2, pictures(look.apply(panel(plain, coins), garden, true)).size(), look + ": its own and the coin");
+            assertEquals(List.of("minecraft:sunflower"), pictures(look.apply(panel(plain), garden, true)), look.name());
+        }
+    }
+
+    /** Round 13: one slim line by default, everything while the card is open. */
+    @Test
+    void theDefaultLookShowsOneLineUntilTheCardIsOpen() {
+        hud.setCardLook(CardLook.LINE);
+        hud.add(HudWidget.builder("test.line").placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
+                .content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("First", "1"),
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("Second", "2"),
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.meter(0.5f))).build());
+        String closed = frame(null).toString();
+        assertTrue(closed.contains("First") && !closed.contains("Second"), closed);
+        hud.setExpanded(true);
+        assertTrue(frame(null).toString().contains("Second"));
+    }
+
+    @Test
+    void theRingShowsTheCardsProgress() {
+        var card = panel(io.github.maltenn.skyblockultimate.api.ui.Ui.row("Farming", "61%"),
+                io.github.maltenn.skyblockultimate.api.ui.Ui.meter(0.61f));
+        String ring = CardLook.RING.apply(card, Id.of("everyday.skill_tracker"), false).toString();
+        assertTrue(ring.contains("Ring[progress=0.61") && !ring.contains("Bar["), ring);
+        var measurer = new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer();
+        var layout = new io.github.maltenn.skyblockultimate.core.ui.ElementLayout(measurer);
+        var half = new Element.Ring(0.5f, 24, io.github.maltenn.skyblockultimate.api.ui.ColorRef.argb(0xFFFF0000),
+                io.github.maltenn.skyblockultimate.api.ui.ColorRef.argb(0xFF0000FF));
+        var out = new io.github.maltenn.skyblockultimate.core.ui.DrawList();
+        var node = layout.layout(half, io.github.maltenn.skyblockultimate.core.ui.Constraints.UNBOUNDED);
+        assertEquals(24, node.width());
+        layout.paint(node, 0, 0, io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN, out);
+        var painter = new io.github.maltenn.skyblockultimate.core.ui.RecordingPainter();
+        out.replay(painter);
+        int filled = 0;
+        int left = 0;
+        for (String call : painter.calls) {
+            String[] parts = call.split("[ ,x]"); // fill x,y wxh #color
+            float x = Float.parseFloat(parts[1]);
+            float w = Float.parseFloat(parts[3]);
+            if (call.endsWith("#FFFF0000")) {
+                assertTrue(x >= 12, "clockwise from the top: " + call);
+                filled += (int) w;
+            } else {
+                assertTrue(x + w <= 12, call);
+                left += (int) w;
+            }
+        }
+        assertEquals(filled, left, "half filled");
+        assertTrue(filled > 60, "" + filled);
+    }
+
+    private static Element.Box panel(Element... rows) {
+        return new Element.Box(new Element.Flow(false, List.of(rows), 1,
+                io.github.maltenn.skyblockultimate.api.ui.Align.STRETCH),
+                io.github.maltenn.skyblockultimate.api.ui.BoxStyle.HUD_PANEL);
+    }
+
+    private static List<String> pictures(Element e) {
+        return switch (e) {
+            case Element.ItemIcon i -> List.of(i.itemId());
+            case Element.Box b -> pictures(b.child());
+            case Element.Flex f -> pictures(f.child());
+            case Element.Flow f -> f.children().stream().flatMap(c -> pictures(c).stream()).toList();
+            case Element.Stack s -> s.children().stream().flatMap(c -> pictures(c).stream()).toList();
+            default -> List.of();
+        };
+    }
+
     @Test
     void aHoveredCardExpandsReadsHoveredAndRunsItsClick() {
         int[] clicks = {0};
