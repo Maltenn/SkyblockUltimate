@@ -68,6 +68,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.NetworkCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.NetworkHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
+import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
@@ -215,7 +216,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ChatStyle.setCatalog(session.patterns());
         ChatStyle.setContext(session::context);
         ChatCopy.watchHook();
-        io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper.register();
+        CursorKeeper.register();
         ChatHistory.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io, session.patterns(), session.values());
         StatBars.setSource(session.patterns(), session::context);
         dialogue.setCatalog(session.patterns());
@@ -435,7 +436,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         List<ModuleDescriptor> modules = new ArrayList<>();
         modules.add(Appearance.module(() -> hud, dialogue.feature()));
         modules.add(ChatCopy.module());
-        modules.add(io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper.module());
+        modules.add(CursorKeeper.module());
         FabricLoader loader = FabricLoader.getInstance();
         var environment = new UpdateNotifier.Environment(
                 loader.getModContainer(MOD_ID).orElseThrow().getMetadata().getVersion().getFriendlyString(),
