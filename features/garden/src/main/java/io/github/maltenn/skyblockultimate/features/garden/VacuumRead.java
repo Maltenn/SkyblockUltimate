@@ -13,7 +13,7 @@ final class VacuumRead {
     static OptionalLong pests(SkyblockItem item) {
         if (!vacuum(item)) return OptionalLong.empty();
         for (String line : item.lore()) {
-            var match = VacuumPatterns.BAG.compiled().matcher(line);
+            var match = VacuumPatterns.BAG.compiled().matcher(line.strip());
             if (!match.matches()) continue;
             try {
                 return OptionalLong.of(Long.parseLong(match.group("pests").replace(",", "")));

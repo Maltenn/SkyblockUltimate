@@ -20,6 +20,19 @@ final class FeastRead {
         return Map.copyOf(icons);
     }
 
+    /**
+     * The crop an item name stands for. Like SkyHanni CropType.getByNameOrNull, accept the
+     * menu names {@code Melon Slice} and the mushroom colours as well as our short names.
+     */
+    static String crop(String itemName) {
+        String name = itemName.strip();
+        return switch (name) {
+            case "Melon Slice" -> "Melon";
+            case "Red Mushroom", "Brown Mushroom" -> "Mushroom";
+            default -> name;
+        };
+    }
+
     static boolean isMain(Menu menu) {
         return FarmEventPatterns.MAIN.compiled().matcher(menu.title().strip()).matches();
     }
@@ -33,14 +46,14 @@ final class FeastRead {
         return menu.items().stream().filter(item -> item.lore().stream().map(String::strip).noneMatch(line ->
                 FarmEventPatterns.OUT.compiled().matcher(line).matches()
                         || FarmEventPatterns.IN.compiled().matcher(line).matches()))
-                .map(MenuItem::name).map(String::strip).filter(ICONS::containsKey).distinct().toList();
+                .map(MenuItem::name).map(FeastRead::crop).filter(ICONS::containsKey).distinct().toList();
     }
 
     static Map<String, OptionalLong> next(Menu menu) {
         if (!isAll(menu)) return Map.of();
         Map<String, OptionalLong> result = new HashMap<>();
         for (MenuItem item : menu.items()) {
-            String name = item.name().strip();
+            String name = crop(item.name());
             if (!ICONS.containsKey(name)) continue;
             for (String line : item.lore()) {
                 if (FarmEventPatterns.OUT.compiled().matcher(line.strip()).matches()) {
