@@ -3254,6 +3254,30 @@
             "garden.crop_fever"
           ],
           "optional": true
+        },
+        {
+          "id": "contest_rewards",
+          "title": "Contest rewards",
+          "where": "Your Garden: Jacob by the Barn",
+          "todo": [
+            "Open Jacob, click Claim your rewards!",
+            "Hover a waiting and a claimed contest",
+            "Open page 2 if there is one",
+            "Claim one reward, then use the bulk claim",
+            "Close the menu and read the card"
+          ],
+          "judge": [
+            "To claim count matches the green slots",
+            "Letters match each contest's bracket",
+            "Hover shows score, next bracket, real date",
+            "Claim lines in chat lower the count",
+            "Medals claimed match the waiting estimate",
+            "Card is gone when nothing is left",
+            "Note the score and Top % lore lines"
+          ],
+          "features": ["farm-contest-rewards"],
+          "enable": ["garden.contest_rewards", "garden.contest"],
+          "optional": true
         }
       ]
     },

@@ -2813,6 +2813,29 @@ Key | Confidence | Source · example
 `items.bazaar_sign_amount` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `Enter amount`
 `items.bazaar_sign_side` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `to order`, `to sell`
 
+## Contest rewards
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.garden.contests_title` | OBSERVED | SkyHanni FarmingContestApi.kt · `Your Contests`, `(1/2) Your Contests` |
+| `menu.garden.contest_date` | OBSERVED | SkyHanni FarmingContestApi.kt · `Spring 31st, Year 494` |
+| `menu.garden.contest_crop` | OBSERVED | SkyHanni FarmingContestApi.kt · `Carrot Contest` |
+| `menu.garden.contest_score` | UNVERIFIED | no reference · shape from the reference, example constructed · SkyHanni JacobFarmingContestsInventory.kt · `Your score: 1,240,000` |
+| `menu.garden.contest_placed` | OBSERVED | SkyHanni JacobFarmingContestsInventory.kt and Skyblocker JacobMedalBackground.java · `You placed in the BRONZE bracket!` |
+| `menu.garden.contest_threshold` | UNVERIFIED | no reference · shape from the reference, example constructed · SkyHanni ContestBracket.kt · `GOLD (Top 5%): 123,000` |
+| `menu.garden.contest_claim` | OBSERVED | SkyHanni JacobFarmingContestsInventory.kt · `Click to claim reward!` |
+| `chat.garden.contest_claim_open` | OBSERVED | SkyHanni CompactJacobClaim.kt · `  FARMING CONTEST REWARDS CLAIMED` |
+| `chat.garden.contest_claim_contest` | OBSERVED | SkyHanni CompactJacobClaim.kt · `   » Melon Slice Contest on Early Spring 17th, Year 473` |
+| `chat.garden.contest_claim_rewards` | OBSERVED | SkyHanni CompactJacobClaim.kt · `  REWARDS` |
+| `chat.garden.contest_claim_ticket` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    Jacob's Ticket x271` |
+| `chat.garden.contest_claim_book` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    4x Turbo-Wheat I Book` |
+| `chat.garden.contest_claim_medal` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    +1 gold medal` |
+| `chat.garden.contest_claim_bits` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    +2,293 Bits` |
+| `chat.garden.contest_claim_overclocker` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    Overclocker 3000 x4` |
+| `chat.garden.contest_best_new` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: You collected 1,400,694 items! PERSONAL BEST!` |
+| `chat.garden.contest_best_old` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: Your previous Personal Best was 1,176,372.` |
+| `chat.garden.contest_best_fortune` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: Your Personal Bests perk is now granting you +46.69 Potato Fortune!` |
+
 ## Composter upgrade costs
 
 | Key | Confidence | Source · example |
