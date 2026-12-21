@@ -32,6 +32,10 @@ public final class TooltipRegistry implements Tooltips {
     private final List<Writer> writers = new ArrayList<>();
     private final java.util.Set<Id> reported = new java.util.HashSet<>();
 
+    public record OwnedEdit(Id owner, LoreEdit edit) { }
+
+    public record OwnedLine(Id owner, TooltipLine line) { }
+
     @Experimental
     @Override
     public Subscription rewriteLore(Id owner, LoreRewriter rewriter) {
@@ -43,9 +47,15 @@ public final class TooltipRegistry implements Tooltips {
 
     @Experimental
     public List<LoreEdit> loreEdits(SkyblockItem item, boolean shiftDown) {
+        var edits = ownedEdits(item, shiftDown);
+        return edits.isEmpty() ? List.of() : edits.stream().map(OwnedEdit::edit).toList();
+    }
+
+    @Experimental
+    public List<OwnedEdit> ownedEdits(SkyblockItem item, boolean shiftDown) {
         thread.check("Tooltips.loreEdits");
         if (writers.isEmpty()) return List.of();
-        List<LoreEdit> accepted = new ArrayList<>();
+        List<OwnedEdit> accepted = new ArrayList<>();
         int size = item.lore().size();
         for (Writer writer : List.copyOf(writers)) {
             try {
@@ -54,19 +64,20 @@ public final class TooltipRegistry implements Tooltips {
                 LoreEdit edit = result.get();
                 if (edit.to() > size || edit.lines().size() > 80
                         || edit.lines().stream().anyMatch(line -> line.original() >= size)
-                        || accepted.stream().anyMatch(other -> other.from() < edit.to() && edit.from() < other.to())) {
+                        || accepted.stream().anyMatch(other -> other.edit().from() < edit.to() && edit.from() < other.edit().to())) {
                     if (reported.add(writer.owner())) {
                         errors.report(writer.owner(), "lore for " + item.id(),
                                 new IllegalArgumentException("Invalid or overlapping lore edit"));
                     }
                     continue;
                 }
-                accepted.add(edit);
+                accepted.add(new OwnedEdit(writer.owner(), edit));
             } catch (RuntimeException | LinkageError | AssertionError e) {
-                errors.report(writer.owner(), "lore for " + item.id(), e);
+                if (reported.add(writer.owner())) errors.report(writer.owner(), "lore for " + item.id(), e);
             }
         }
-        accepted.sort(java.util.Comparator.comparingInt(LoreEdit::from).thenComparingInt(LoreEdit::to));
+        accepted.sort(java.util.Comparator.comparingInt((OwnedEdit e) -> e.edit().from())
+                .thenComparingInt(e -> e.edit().to()));
         return List.copyOf(accepted);
     }
 
@@ -107,6 +118,12 @@ public final class TooltipRegistry implements Tooltips {
     /** The lines beside a price card: as {@link #lines(SkyblockItem, boolean)} without the owners of cards. */
     @Experimental
     public List<TooltipLine> linesBesideCard(SkyblockItem item, boolean shiftDown) {
+        return plain(ownedLinesBesideCard(item, shiftDown));
+    }
+
+    @Experimental
+    public List<OwnedLine> ownedLinesBesideCard(SkyblockItem item, boolean shiftDown) {
+        if (providers.isEmpty()) return List.of();
         var owners = priced.stream().map(PriceEntry::owner).collect(java.util.stream.Collectors.toSet());
         return collect(item.id(), owners, provider -> provider.lines(item, shiftDown));
     }
@@ -136,19 +153,33 @@ public final class TooltipRegistry implements Tooltips {
     }
 
     public List<TooltipLine> lines(SkyblockItem item, boolean shiftDown) {
+        return plain(ownedLines(item, shiftDown));
+    }
+
+    public List<OwnedLine> ownedLines(SkyblockItem item, boolean shiftDown) {
+        if (providers.isEmpty()) return List.of();
         return collect(item.id(), java.util.Set.of(), provider -> provider.lines(item, shiftDown));
     }
 
     public List<TooltipLine> iconLines(List<String> lore, boolean shiftDown) {
+        return plain(ownedIconLines(lore, shiftDown));
+    }
+
+    public List<OwnedLine> ownedIconLines(List<String> lore, boolean shiftDown) {
+        if (providers.isEmpty()) return List.of();
         return collect("menu icon", java.util.Set.of(), provider -> provider.iconLines(lore, shiftDown));
     }
 
-    private List<TooltipLine> collect(String label, java.util.Set<Id> without,
+    private static List<TooltipLine> plain(List<OwnedLine> lines) {
+        if (lines.isEmpty()) return List.of();
+        var result = new ArrayList<TooltipLine>(lines.size());
+        for (var line : lines) result.add(line.line());
+        return result;
+    }
+
+    private List<OwnedLine> collect(String label, java.util.Set<Id> without,
                                       java.util.function.Function<ShiftProvider, List<TooltipLine>> read) {
-        if (providers.isEmpty()) {
-            return List.of();
-        }
-        List<TooltipLine> lines = new ArrayList<>();
+        List<OwnedLine> lines = new ArrayList<>();
         for (Entry entry : List.copyOf(providers)) {
             if (without.contains(entry.owner())) {
                 continue;
@@ -156,7 +187,8 @@ public final class TooltipRegistry implements Tooltips {
             try {
                 List<TooltipLine> added = read.apply(entry.provider());
                 if (added != null) {
-                    lines.addAll(added.size() > MAX_LINES_PER_PROVIDER ? added.subList(0, MAX_LINES_PER_PROVIDER) : added);
+                    int count = Math.min(added.size(), MAX_LINES_PER_PROVIDER);
+                    for (var line : added.subList(0, count)) lines.add(new OwnedLine(entry.owner(), line));
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "tooltip for " + label, e);

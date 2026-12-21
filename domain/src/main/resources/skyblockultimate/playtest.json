@@ -339,17 +339,20 @@
           ],
           "judge": [
             "Enchants are grouped and coloured",
+            "Edited lines end in a small mark; Shift names the feature",
             "Stars and essence costs show",
             "Slot numbers match the items"
           ],
           "features": [
             "item-enchant",
+            "item-modified-mark",
             "item-slot-basic",
             "item-rarity",
             "price-essence"
           ],
           "enable": [
             "items.enchant_lore",
+            "items.modified_mark",
             "items.essence",
             "items.slot_text",
             "items.rarity_background",
@@ -1952,6 +1955,7 @@
           "where": "Glacite Tunnels",
           "todo": [
             "Go into the Glacite Tunnels",
+            "Mine Umber and Tungsten for a minute each",
             "Stay until Cold climbs",
             "Check Pity in Tab and any Pity menu lore",
             "Enter a mineshaft if one opens",
@@ -1964,19 +1968,22 @@
             "Note the mineshaft portal chat line wording",
             "Gem name matches the glass and the item you get",
             "Vein marks sit on the veins and stop at walls",
+            "Best tint clears more blocks; none shows through walls",
             "After a server switch the same veins are still there"
           ],
           "features": [
             "mine-cold",
             "mine-pity",
             "mine-corpse-profit",
-            "mine-tunnel-gems"
+            "mine-tunnel-gems",
+            "mine-efficient-miner"
           ],
           "enable": [
             "mining.cold",
             "mining.mineshaft",
             "mining.corpse_profit",
-            "mining.tunnel_gems"
+            "mining.tunnel_gems",
+            "mining.spread_map"
           ],
           "optional": true
         },
@@ -2890,6 +2897,7 @@
           "title": "Kuudra run",
           "todo": [
             "Play a Kuudra run",
+            "If someone has a Gyro wand, get Cells Alignment",
             "Pick up supplies, look at an empty spot, deliver one",
             "Record pile progress and completion",
             "Look at the Dropship during its attack",
@@ -2902,6 +2910,7 @@
             "Poison warning fires if low",
             "Pickup and delivery counts match",
             "Check build percent and helper count",
+            "Alignment ends when the card says so",
             "Check Dropship name and warning",
             "Each split ends when the phase ends in the video",
             "Note the order of Elle's POW and lair lines",
@@ -2911,6 +2920,7 @@
             "kuudra-supplies",
             "kuudra-health",
             "kuudra-poison",
+            "kuudra-alignment",
             "kuudra-splits"
           ],
           "enable": [
@@ -2918,6 +2928,7 @@
             "combat.kuudra_health",
             "combat.kuudra_poison",
             "combat.kuudra_build",
+            "combat.cells_alignment",
             "combat.kuudra_danger",
             "dungeons.kuudra_splits"
           ],
@@ -3071,13 +3082,15 @@
             "King Minos hit phases do not reset the timer",
             "Cocooned rare: note the exact CAUGHT line",
             "Shared rare mobs show a label",
-            "Dug-up mob health shows, glyph heart too"
+            "Dug-up mob health shows, glyph heart too",
+            "No lobby alert when your own party joins"
           ],
           "features": [
             "diana-markers",
             "diana-griffin",
             "diana-kill-time",
-            "diana-share"
+            "diana-share",
+            "diana-lobby"
           ],
           "enable": [
             "world.diana_burrows",
@@ -3085,6 +3098,7 @@
             "world.diana_mobs",
             "world.diana_rare",
             "world.diana_times",
+            "world.diana_lobby",
             "world.diana_share",
             "world.chat_coords",
             "everyday.griffin_check"

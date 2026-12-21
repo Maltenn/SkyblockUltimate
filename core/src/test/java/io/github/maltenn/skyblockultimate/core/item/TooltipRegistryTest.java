@@ -40,4 +40,56 @@ class TooltipRegistryTest {
         assertThrows(IllegalArgumentException.class, () -> LoreLine.of());
         assertThrows(IllegalArgumentException.class, () -> new LoreEdit(2, 1, List.of()));
     }
+
+    private final SkyblockItem item = new SkyblockItem("TEST", Optional.empty(), "", List.of("a", "b"), 1,
+            Optional.empty(), "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(),
+            List.of(), Optional.empty(), Map.of());
+
+    @Test
+    void onlyAcceptedWritersKeepTheirOwnersInLoreOrder() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var errors = new ArrayList<Id>();
+        var registry = new TooltipRegistry(thread, (owner, during, error) -> errors.add(owner));
+        var first = new LoreEdit(0, 1, List.of());
+        var last = new LoreEdit(1, 2, List.of());
+        registry.rewriteLore(Id.of("test.last"), (i, shift) -> Optional.of(last));
+        registry.rewriteLore(Id.of("test.overlap"), (i, shift) -> Optional.of(last));
+        registry.rewriteLore(Id.of("test.range"), (i, shift) -> Optional.of(new LoreEdit(2, 3, List.of())));
+        registry.rewriteLore(Id.of("test.throw"), (i, shift) -> { throw new AssertionError(); });
+        registry.rewriteLore(Id.of("test.first"), (i, shift) -> Optional.of(first));
+        assertEquals(List.of(new TooltipRegistry.OwnedEdit(Id.of("test.first"), first),
+                new TooltipRegistry.OwnedEdit(Id.of("test.last"), last)), registry.ownedEdits(item, true));
+        assertEquals(List.of(first, last), registry.loreEdits(item, true));
+        assertEquals(List.of(Id.of("test.overlap"), Id.of("test.range"), Id.of("test.throw")), errors);
+    }
+
+    @Test
+    void cappedPerProviderEvenBesideCardsAndOnIcons() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new TooltipRegistry(thread, (owner, during, error) -> fail(error));
+        var a = Id.of("test.a");
+        var b = Id.of("test.b");
+        var line = new TooltipLine("text", 0);
+        var provider = new Tooltips.ShiftProvider() {
+            public List<TooltipLine> lines(SkyblockItem i, boolean shift) {
+                return iconLines(i.lore(), shift);
+            }
+            public List<TooltipLine> iconLines(List<String> lore, boolean shift) {
+                return Collections.nCopies(shift ? 13 : 1, line);
+            }
+        };
+        registry.addWithShift(a, provider);
+        registry.addWithShift(b, provider);
+        registry.addPrice(a, i -> Optional.empty());
+        var owned = registry.ownedLines(item, true);
+        assertEquals(24, owned.size());
+        assertEquals(Collections.nCopies(12, new TooltipRegistry.OwnedLine(a, line)), owned.subList(0, 12));
+        assertEquals(Collections.nCopies(12, new TooltipRegistry.OwnedLine(b, line)), owned.subList(12, 24));
+        assertEquals(owned.subList(12, 24), registry.ownedLinesBesideCard(item, true));
+        assertEquals(owned, registry.ownedIconLines(item.lore(), true));
+        assertEquals(owned.stream().map(TooltipRegistry.OwnedLine::line).toList(), registry.lines(item, true));
+        assertEquals(List.of(line, line), registry.iconLines(item.lore(), false));
+    }
 }
