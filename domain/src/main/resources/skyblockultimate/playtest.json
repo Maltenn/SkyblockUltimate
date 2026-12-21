@@ -3019,6 +3019,9 @@
           "title": "Kuudra run",
           "todo": [
             "Play a Kuudra run",
+            "Hold a pearl, aim at a supply pile with the marker",
+            "Throw from three distances",
+            "Stand on each safe spot and switch on Add here",
             "If someone has a Gyro wand, get Cells Alignment",
             "Pick up supplies, look at an empty spot, deliver one",
             "Record pile progress and completion",
@@ -3029,6 +3032,8 @@
           ],
           "judge": [
             "Supply spots are marked",
+            "Pearl lands where the card said",
+            "Learned piles are marked in the next run",
             "Kuudra health and outline are right",
             "Poison warning fires if low",
             "Pickup and delivery counts match",
@@ -3042,6 +3047,7 @@
           ],
           "features": [
             "kuudra-supplies",
+            "kuudra-safe",
             "kuudra-health",
             "kuudra-poison",
             "kuudra-alignment",
@@ -3050,6 +3056,7 @@
           ],
           "enable": [
             "combat.kuudra_supplies",
+            "combat.kuudra_spots",
             "combat.kuudra_health",
             "combat.kuudra_poison",
             "combat.kuudra_build",
