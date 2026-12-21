@@ -18,9 +18,12 @@ final class GreenhousePatterns {
     static final TextPattern STATUS = TextPattern.of("lore.garden.greenhouse_status",
             "Status: (?<status>[A-Z][A-Za-z ]{0,30})", "Status: Harvestable");
 
-    /** Source: SkyHanni HarvestableHighlight.kt (prefixes); OBSERVED */
+    /**
+     * Source: SkyHanni HarvestableHighlight.kt (line prefixes "Drops: " and "Rewards: "); OBSERVED.
+     * The text after the colon has no reference example, and cleaned lore loses trailing spaces.
+     */
     static final TextPattern DROPS = TextPattern.of("lore.garden.greenhouse_drops",
-            "(?<kind>Drops|Rewards): .*", "Drops: ", "Rewards: ");
+            "(?<kind>Drops|Rewards):(?: .*)?", "Drops: ", "Rewards: ", "Drops:", "Rewards:");
 
     /** Source: SkyHanni HarvestableHighlight.kt (water); OBSERVED */
     static final TextPattern WATER_OK = TextPattern.of("lore.garden.greenhouse_water_ok",

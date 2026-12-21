@@ -155,10 +155,30 @@ final class CropMilestones {
         if (!m.matches() || !MilestoneTable.CROPS.containsKey(canonical(m.group(1)))) {
             return Optional.empty();
         }
-        int tier = Integer.parseInt(m.group(2));
-        return tier <= MilestoneTable.MAX
-                ? Optional.of(SlotDecoration.text(m.group(2), tier == MilestoneTable.MAX ? 0xFFAA00 : 0xFFFFFF))
+        int tier = tier(m.group(2));
+        return tier >= 0 && tier <= MilestoneTable.MAX
+                ? Optional.of(SlotDecoration.text(Integer.toString(tier), tier == MilestoneTable.MAX ? 0xFFAA00 : 0xFFFFFF))
                 : Optional.empty();
+    }
+
+    /** {@code 23} or {@code XXIII} as 23; -1 when it is not a valid number. */
+    static int tier(String text) {
+        if (text.chars().allMatch(Character::isDigit)) return Integer.parseInt(text);
+        int total = 0;
+        int previous = 0;
+        for (int i = text.length() - 1; i >= 0; i--) {
+            int value = switch (text.charAt(i)) {
+                case 'I' -> 1;
+                case 'V' -> 5;
+                case 'X' -> 10;
+                case 'L' -> 50;
+                default -> -1;
+            };
+            if (value < 0) return -1;
+            total += value < previous ? -value : value;
+            previous = Math.max(previous, value);
+        }
+        return total;
     }
 
     void menu(String name, List<String> lore) {

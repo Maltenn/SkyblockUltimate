@@ -111,4 +111,11 @@ class HarvestFeastTest {
         open("All Crops", crop(7, "Wheat", "Will be in-season in 13m!"));
         assertTrue(values.get(PANEL).isPresent());
     }
+
+    @Test void menuCropNamesLikeSkyHanni() {
+        var reads = listen("feast_read");
+        open("Harvest Feast", crop(0, "Carrot", ""), crop(4, "Potato", ""),
+                crop(8, "Melon Slice", ""), crop(9, "Red Mushroom", ""));
+        assertEquals("Carrot, Potato, Melon, Mushroom", reads.getLast().get("crops"));
+    }
 }

@@ -9,22 +9,27 @@ final class GardenPatterns {
     static final TextPattern TAB = TextPattern.of("tab.garden.milestone",
             "[^A-Za-z]*([A-Za-z ]+) (\\d{1,2}): (MAX|\\d{1,3}(?:\\.\\d+)?%)",
             "Cocoa Beans 31: 68%", "Potato 32: 97.7%", "Potato 46: MAX", "Cocoa Beans 46: MAX");
-    /** Source: Skyblocker CropMilestonesAdder.java; OBSERVED */
+    /**
+     * Source: SBU raw recording 2026-12-14_09-51-05 (Crop Milestones menu, Roman tiers), Skyblocker
+     * CropMilestonesAdder.java (Arabic tiers when the Roman numeral setting is off); OBSERVED
+     */
     static final TextPattern ICON = TextPattern.of("menu.garden.milestone",
-            "([A-Za-z ]+?)(?: Milestone)? (\\d{1,2})",
+            "([A-Za-z ]+?)(?: Milestone)? (\\d{1,2}|[IVXL]{1,7})",
+            "Wheat XXIII", "Potato XLV", "Melon Slice XXI", "Cocoa Beans XXI", "Moonflower XXXV", "Wild Rose XXII",
             "Wheat 12", "Cocoa Beans Milestone 46");
-    /** Source: SkyHanni CropMilestonesApi.kt; OBSERVED */
+    /** Source: SkyHanni CropMilestonesApi.kt, SBU raw recording 2026-12-14_09-51-05; OBSERVED */
     static final TextPattern HARVEST = TextPattern.of("menu.garden.harvest",
             "Harvest (.+?) on .+",
-            "Harvest Wheat on your Garden to", "Harvest Cocoa Beans on your");
-    /** Source: SkyHanni CropMilestonesApi.kt; OBSERVED */
+            "Harvest Wheat on your Garden to", "Harvest Cocoa Beans on your", "Harvest Sugar Cane on your Garden",
+            "Harvest Melon Slice on your Garden", "Harvest Wild Rose on your Garden to");
+    /** Source: SkyHanni CropMilestonesApi.kt, SBU raw recording 2026-12-14_09-51-05; OBSERVED */
     static final TextPattern TOTAL = TextPattern.of("menu.garden.total",
             "Total: (\\d{1,3}(?:,\\d{3}){1,4}|\\d{1,15}|\\d{1,6}(?:\\.\\d{1,3})?[kKmMbB])",
-            "Total: 36,967,397", "Total: 1.5M");
+            "Total: 36,967,397", "Total: 1.5M", "Total: 64,849,230", "Total: 60");
 
-    /** Source: SkyHanni ComposterDisplay.kt, TabWidget.kt, PestSpawnTimer.kt; OBSERVED */
+    /** Source: SkyHanni ComposterDisplay.kt, TabWidget.kt, PestSpawnTimer.kt, SBU raw recording 2026-12-14_09-51-05 (Composter widget); OBSERVED */
     static final TextPattern NUMBER = TextPattern.of("tab.garden.number",
-            "\\(?([0-9][0-9,]*(?:\\.\\d+)?)\\s*([kKmMbB]?)\\)?", "(0)", "8", "2k", "1.5M", "1,000", "2B");
+            "\\(?([0-9][0-9,]*(?:\\.\\d+)?)\\s*([kKmMbB]?)\\)?", "(0)", "8", "2k", "1.5M", "1,000", "2B", "220k", "60");
     /** Source: SkyHanni EffectApi.kt, PestSpawnTimer.kt, CalendarApi.kt; OBSERVED */
     static final TextPattern TIME = TextPattern.of("tab.garden.duration",
             "(?=\\d)(?:(\\d{1,6})d)?\\s*(?:(\\d{1,6})h)?\\s*(?:(\\d{1,6})m)?\\s*(?:(\\d{1,6})s)?",
@@ -32,19 +37,19 @@ final class GardenPatterns {
     /** Source: SkyHanni VisitorApi.kt; OBSERVED */
     static final TextPattern NAME = TextPattern.of("garden.name",
             "[^\\p{L}:]*(?<name>\\p{L}[^:]*)", "Emissary Carlton", "Madame Eleanor Q. Goldsworth III", "Lazy Miner");
-    /** Source: Skyblocker JacobsContestWidget.java, SkyHanni GardenNextJacobContest.kt; OBSERVED */
+    /** Source: Skyblocker JacobsContestWidget.java, SkyHanni GardenNextJacobContest.kt, SBU raw recording 2026-12-14_09-51-05; OBSERVED */
     static final TextPattern CROP = TextPattern.of("tab.garden.contest_crop",
             "[^\\p{L}:]*(?<crop>\\p{L}[^:]*?)(?:(?: ◆ | )?Top [\\d.]+%| ◆)?",
             "○ Cactus", "Carrot", "○ Melon", "Mushroom", "○ Pumpkin", "○ Wheat", "○ Wheat ◆ Top 1.5%");
-    /** Source: Skyblocker JacobsContestWidget.java; OBSERVED */
+    /** Source: Skyblocker JacobsContestWidget.java, SBU raw recording 2026-12-14_09-51-05 ("Starts In: 8m"); OBSERVED */
     static final TextPattern START = TextPattern.of("tab.garden.contest_start",
-            "Starts [iI]n: (?<time>.+)", "Starts in: 9m", "Starts In: 1h 5m");
-    /** Source: SkyHanni ComposterApi.kt; OBSERVED */
+            "Starts [iI]n: (?<time>.+)", "Starts in: 9m", "Starts In: 1h 5m", "Starts In: 8m");
+    /** Source: SkyHanni ComposterApi.kt, SBU raw recording 2026-12-14_09-51-05 (Time Left, Bonus); OBSERVED */
     static final TextPattern INACTIVE = TextPattern.of("tab.garden.inactive", "(?i)INACTIVE", "INACTIVE");
-    /** Source: SkyHanni TabWidget.kt; OBSERVED */
+    /** Source: SkyHanni TabWidget.kt, SBU raw recording 2026-12-14_09-51-05 ("Full Traps: #1"); OBSERVED */
     static final TextPattern TRAPS = TextPattern.of("tab.garden.traps",
             "None|(?<list>#[0-9]+(?:, #[0-9]+)*)", "#1, #2, #3", "#2, #3", "#3", "None");
-    /** Source: SkyHanni PestType.kt; OBSERVED */
+    /** Source: SkyHanni PestType.kt, SBU raw recording 2026-12-14_09-51-05 (Bestiary); OBSERVED */
     static final TextPattern PEST = TextPattern.of("garden.pest",
             "(?i)Fly|Beetle|Cricket|Moth|Locust|Slug|Rat|Mite|Mosquito|Earthworm|Firefly|Dragonfly"
                     + "|Praying Mantis|Lunar Moth|Field Mouse",
