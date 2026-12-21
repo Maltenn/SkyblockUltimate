@@ -2945,6 +2945,28 @@
           "optional": true
         },
         {
+          "id": "safari",
+          "title": "Safari critters and Hideyho",
+          "where": "Critter Safari",
+          "todo": [
+            "Catch two critters of different kinds",
+            "Walk past more of those kinds and new ones",
+            "Find Hideyho, wait for No peeking, search",
+            "Find him again (or note someone else did)"
+          ],
+          "judge": [
+            "New kinds are marked, caught kinds are not",
+            "Captured Mobs on the card matches the sidebar",
+            "The Hideyho timer starts on No peeking",
+            "Places you found him get marked next time",
+            "Note any Sparkling critter and its tag",
+            "Check the Hideyho lines (foraging.hideyho.*)"
+          ],
+          "features": ["hunt-safari"],
+          "enable": ["foraging.safari", "foraging.shards"],
+          "optional": true
+        },
+        {
           "id": "plants",
           "title": "Lushlilac, Sea Lumies, Veilshroom",
           "where": "Galatea (Moonglade Marsh), then Torrhus Canyon",

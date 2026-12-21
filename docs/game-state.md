@@ -1416,6 +1416,11 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | `foraging.shards.loot_share` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `LOOT SHARE! You received 2x Birries Shards for assisting Finch!` Also accepts the from-player ending. |
 | `foraging.shards.charm` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `CHARM! You charmed the Haggard and received 1 Haggard Shard!` The reward can differ from the charmed creature. |
 | `foraging.shards.capture` | observed | SkyHanni AttributeShardsData.kt. `CAPTURE! You found the Hideyho, and as a reward they gave you 4x Hideyho Shard!` Also matches the caught/gained and he/she/it variants. |
+| `foraging.hideyho.first_found` | observed | SkyHanni HideyhoFinder.kt first-found. `[MOB] Hideyho: Hehe, you found me!` |
+| `foraging.hideyho.hiding` | observed | SkyHanni HideyhoFinder.kt begin-hiding. `[MOB] Hideyho: No peeking!` |
+| `foraging.hideyho.found` | observed | SkyHanni HideyhoFinder.kt found-after-hiding. `[MOB] Hideyho: Aah! You found me!` |
+| `foraging.safari.captured` | observed | SkyHanni ScoreboardPattern.kt captured-mobs. `Captured Mobs: 0`, `Captured Mobs: 14`. Also accepts thousands separators. |
+| `foraging.safari.tag` | observed | Skysoft SafariCritterDetector.kt (icon first and name last), Skyblocker SafariGlowAdder.java (SPARKLING). Constructed example `\uE087 SPARKLING Gimmiegold`. Confirm glyph and word order live. |
 | `foraging.shards.floor` | observed | SkyHanni AttributeShardsData.kt. `FLOOR DROP! You found Mossybit Shard on the ground!` Check single drops. |
 | `foraging.shards.boss` | observed | SkyHanni AttributeShardsData.kt. `SHARD! Your contribution earned you the End Stone Protector Shard!` Check article. |
 | `foraging.shards.sent` | observed | SkyHanni AttributeShardsData.kt, SBO ShardStock.kt. `You sent 6 Birries Shards to your Hunting Box.` Confirm transfers after a Bazaar buy. |
