@@ -17,6 +17,7 @@
 | [Huntrap guard](#huntrap-guard-598) (`foraging.huntrap_guard`) | All SkyBlock islands | Chat warning before clicking an empty trap |
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 | [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
+| [Shard fusion](#shard-fusion-foragingfusion) (`foraging.fusion`) | All SkyBlock islands | Learned input counts, output progress, profit, repeats and fusion log |
 
 ## Tree progress (303)
 
@@ -423,8 +424,8 @@ Earthworm, Field Mouse, Inferno Demonlord, Inkling and Packrat use the ordinary 
 until confirmed. No guessed mappings.
 
 Separate work covers Hunting Box stock and value, attributes and syphon needs
-(`hunt-box`, `hunt-attributes`), syphon and level tracking, fusion recipes and previews
-(`hunt-fusion`), goals and SkyShards imports. Pickup logging and fishing profit are
+(`hunt-box`, `hunt-attributes`), syphon and level tracking, goals and SkyShards imports.
+Pickup logging and fishing profit are
 unchanged. There is no reliable attempt count for drop chances or Magic Find odds.
 
 ## Critters (395)
@@ -545,6 +546,71 @@ Both `Syphon 3 shards to level up!` and `Syphon 3 more to level up!` are support
 Record a filtered page, a locked shard and a maxed shard to check the icon name, rarity,
 shard code and maxed lore. The menu
 patterns are feature-local, so they are not yet correctable from the data repository.
+
+## Shard fusion (foraging.fusion)
+
+Open the Fusion Machine in the Fusion House on Galatea or through Kysha's Abiphone contact
+anywhere. The feature is SAFE and on by default. Nothing is clicked, sent or fused for you.
+
+- **Fusion Box** shows how many fusions each stack covers. Visit Confirm Fusion to teach it
+  the required count for a shard. A later reading replaces that count. Unknown requirements
+  stay blank. The panel ranks positive counts and shows the value of one input set.
+- **Shard Fusion** ranks shard icons on this page by unit value. Hover for owned count,
+  level and remaining shards for the next level. The layout may include inputs too.
+- **Confirm Fusion** shows each input's cost, stock and remainder, the output and its
+  progress after one shard, gross value in and out, profit, affordable repeats and their
+  total profit. Two slots using the same shard share one combined requirement. An ambiguous
+  result leaves the inputs visible and says `output not read`.
+
+### Values and rules
+
+An `Owned:` line wins. Otherwise we use the profile's Hunting Box copy, including pending
+transfers, adjusted for logged inputs and outputs since the last box read. Counts stop at
+zero. An old copy shows its age using the Hunting Box stale threshold. Missing stock leaves
+repeats unknown. Only a complete copy can infer new shards from absence. The explicit
+`NEW SHARD` flag also counts. Locked attributes have no level projection.
+
+Prices are gross Bazaar prices like the Hunting Box, before tax. Missing prices leave profit
+unknown. Ironman, Stranded and Bingo show counts only. The preview assumes one output and
+no extra fee. Chat supplies the real quantity, including special fusions and doubles.
+
+The log accepts `FUSION!` while a readable fusion menu is open or up to ten seconds later.
+Lines before profile identification are dropped. A name matching the last confirmation
+uses its inputs even for repeats. Other results count as inputs unknown. Only fully priced
+fusions contribute to net value. One Pure Reptile message within ten seconds of both the
+fusion and menu counts once. Lifetime totals, requirements and changes persist per profile.
+
+All keys below start with `foraging.`. Unknown values are absent.
+
+- `fusion_open` gives box, pick or confirm. Confirmation adds `fusion_output`, `fusion_new`,
+  `fusion_profit`, `fusion_repeats` and `fusion_ready_to_level`.
+- `fusions_session`, `fusions_total`, `fusion_shards_session`, `fusion_profit_session`,
+  `fusion_unpriced_session`, `fusion_reptiles_session` and `fusion_learned` work off-menu.
+- `fusion_read` carries output, new, profit, repeats and ready. `fusion_done` carries output,
+  count, inputs_known, profit and session. Unknown profit and repeats use -1 in triggers.
+  `fusion_pure_reptile` carries output. Fire `fusion_reset` to clear only the session.
+
+### Settings
+
+Under `foraging.fusion.`, panel, hover, slot_text and log default on. require_shift defaults
+off. rows defaults to 5 (1–12). price_source defaults to insta_sell (instant sell), with
+sell_order (instant buy) and none available.
+
+### Not verified yet
+
+Record all three titles and the position of the Fusion Box page counter. Check
+`Required to fuse: N`, the first result lore line with and without `NEW SHARD`, and whether
+special results show a count of two. Check for `Owned:` on both earlier menus, the Fusion
+Box shard count line, which Shard Fusion icons are results, input labels, confirm button and
+insufficient stock wording. Capture the full `PURE REPTILE` tail and order relative to
+`FUSION!`, including a repeat from Fusion Box. Check tooltip clearance on all three menus.
+
+### Not done yet
+
+No shipped recipes or guessed family costs. Skysoft's wiki-derived table is CC BY-NC-SA 3.0
+and unsuitable for this distribution. Build a future planner from our own recorded input
+pairs and results in SkyblockUltimate-Data under our own licence. Machine muting through
+`Sounds.quiet` and Attribute Menu levels are separate work. No automated keys or loss guard.
 
 ## Honeyhives (#589)
 

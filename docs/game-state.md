@@ -1663,6 +1663,20 @@ These keys are feature-local. Live data overrides still need domain catalogue re
 
 These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns cannot yet be corrected remotely because the domain catalogue has no registration hook for them.
 
+## Shard fusion
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.fusion.box_title` | observed | SkyHanni AttributeShardsData.kt `inventory.attributeshards.fusion-box`. Fusion Box with optional leading (1/3) or (10/13). |
+| `menu.fusion.pick_title` | observed | SkyHanni AttributeShardsData.kt `inventory.attributeshards.shard-fusion`. Shard Fusion. |
+| `menu.fusion.confirm_title` | observed | SkyHanni AttributeShardsData.kt `inventory.attributeshards.confirm-fusion`. Confirm Fusion. |
+| `menu.fusion.required` | observed | SkyHanni AttributeShardsData.kt `inventory.attributeshards.fuse.required.colorless`, read by FusionData.kt. Required to fuse: 5. |
+| `menu.fusion.result` | observed | SkyHanni ItemResolutionQuery.kt `misc.itemresolution.shard`. Condor or Condor NEW SHARD on the first lore line of a non-input. |
+| `chat.fusion.pure_reptile` | observed | SkyHanni FusionDisplay.kt `attributeshards.pure-reptile-chat`. PURE REPTILE prefix only. The optional tail needs a recording. |
+
+`FusionPatterns.ALL` supplies these feature patterns. Names, owned counts and fusion gains reuse
+`menu.hunting_box.name`, `menu.hunting_box.owned` and `foraging.shards.fusion`.
+
 ## Honeyhives (#589)
 
 | Pattern | Confidence | Expected text or form |
@@ -2025,6 +2039,35 @@ locally against the parsed mob name.
 | `chat.diana.share_note` | observed | SkyHanni RareMobWaypointShare.kt, SBO WaypointManager.kt — `Minos Inquisitor spawned at [ ⏣ Mountain ]!` |
 | `chat.diana.share_dead` | observed | SkyHanni RareMobWaypointShare.kt, SBO RareMobKillTime.kt — `[SBO] Minos Inquisitor died ~k3pq` |
 | `chat.diana.player_death` | observed | SBO WaypointManager.kt (deathRegex), SkyHanni DungeonDeathCounter.kt (form) — `☠ Alice was killed by Minos Inquisitor.` Hub wording awaits a recording. |
+
+## Diana Sphinx questions (#779)
+
+All keys below start with `chat.diana.sphinx.`. Dispatch accepts data repository
+corrections. As with Quiz, the arrival-time mark uses built-in expressions for
+feature-local keys. Questions ignore case. Answers match a complete A, B or C
+option with the given text. Surrounding spaces are allowed.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `header` | observed | `Question` — SBO SphinxChatHider.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `option` | observed | `   A) Slime`, `B) Mushroom Desert`, `C) 7` (letter, text) — SBO SphinxSolver.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `footer` | observed | `Click your response to answer!` — SBO SphinxChatHider.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `result` | observed | `Right answer! The Sphinx is intrigued by your superior intellect.` (Skysoft DianaSphinxAnswerHighlighter.kt), `Wrong answer!` prefix only (SBO SphinxChatHider.kt), verdict plus optional multiline tail |
+| `q_not_a_pet` / `a_not_a_pet` | observed | Which of these is NOT a pet? → `Slime` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_fishing_festival` / `a_fishing_festival` | observed | What type of mob is exclusive to the Fishing Festival? → `Shark` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_trevor` / `a_trevor` | observed | Where is Trevor the Trapper found? → `Mushroom Desert` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_rod_parts` / `a_rod_parts` | observed | Who helps you apply Rod Parts? → `Roddy` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_gem_breaking_power` / `a_gem_breaking_power` | observed | Which type of Gemstone has the lowest Breaking Power? → `Ruby` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_after_mythic` / `a_after_mythic` | observed | Which item rarity comes after Mythic? → `Divine` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_dark_purple_dye` / `a_dark_purple_dye` | observed | How do you obtain the Dark Purple Dye? → `Dark Auction` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_chocolate_factory` / `a_chocolate_factory` | observed | Who runs the Chocolate Factory? → `Hoppity` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_catacombs_floors` / `a_catacombs_floors` | observed | How many floors are there in The Catacombs? → `7` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_first_slayer` / `a_first_slayer` | observed | What is the first type of slayer Maddox offers? → `Zombie` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_pests` / `a_pests` | observed | What item do you use to kill Pests? → `Vacuum` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_gold_essence` / `a_gold_essence` | observed | Who owns the Gold Essence Shop? → `Marigold` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_not_a_gemstone` / `a_not_a_gemstone` | observed | Which of these is NOT a type of Gemstone? → `Prismite` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_junker_joel` / `a_junker_joel` | observed | What does Junker Joel collect? → `Junk` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_titanoboa` / `a_titanoboa` | observed | Where is the Titanoboa found? → `Backwater Bayou` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
 
 ## Simon Says (#446)
 
@@ -2859,6 +2902,20 @@ Key | Confidence | Source · example
 | `menu.garden.shop_coins` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount · `29.1 Coins` |
 | `menu.garden.shop_item` | OBSERVED | SkyHanni UtilsPatterns.kt item.amount.front and item.amount.behind, ItemUtilsTest.kt · `Jacob's Ticket x32` |
 | `sidebar.garden.medals` | OBSERVED | SkyHanni CurrencyApi.kt medal.amount and ScoreboardPattern.kt medals · `SILVER medals: 1,154` |
+
+## Chocolate Shop
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.chocolate_shop.title` | OBSERVED | SkyHanni CFShopPrice.kt shop.title · `Chocolate Shop` |
+| `menu.chocolate_shop.options` | OBSERVED | SkyHanni UtilsPatterns.kt inventory.shopoptions · `Shop Trading Options` |
+| `menu.chocolate_shop.back` | OBSERVED | SkyHanni CFShopPrice.kt back button lore · `To Chocolate Shop` |
+| `menu.hoppity_shop.title` | OBSERVED | SkyHanni HoppityApi.kt hoppity.inventory · `Hoppity` |
+| `menu.chocolate_shop.cost` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount and Skyblocker ChocolateFactorySolver.java · `46,559,892,200 Chocolate` |
+| `menu.chocolate_shop.spent` | OBSERVED | SkyHanni CFShopPrice.kt shop.spent · `Chocolate Spent: 0` |
+| `menu.chocolate_factory.balance` | VERIFIED | Recording 2026-12-14_09-51-05 slot 13, Skyblocker ChocolateFactorySolver.java and SkyHanni CFDataLoader.kt · `55,517,206,796 Chocolate` |
+| `menu.chocolate_factory.rate` | VERIFIED | Recording 2026-12-14_09-51-05 slot 13 and SkyHanni CFDataLoader.kt chocolate.persecond · `31,737.78 per second` |
+| `chat.chocolate_shop.bought` | OBSERVED | SkyHanni CFShopPrice.kt shop.bought · `You bought Supreme Chocolate Bar x5!` |
 
 ## Ultrasequencer
 
