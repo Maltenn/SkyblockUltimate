@@ -292,6 +292,21 @@ Newest first. One entry per decision: date, what was decided, why.
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
 
+## 2026-12-21: round 14 of the visual overhaul (#160)
+
+From Marc's answers to round 13 ([feedback-round14.md](design/overhaul/feedback-round14.md)):
+
+- **HUD cards:** One line is the default (replaces Ring, which stays offered with Big number, Tiles, No
+  panel and Badge). No panel gets a very light backing and no chip backdrops.
+- **Scoreboard:** Header and tiles is dropped, next to Solid block.
+- **Title screen:** the earlier mockup with the instant join Hypixel button is the direction (replaces
+  "off by default until Marc approves it").
+- **Dungeon card:** the moments stand; the F7 tick timer is a card of its own. Garden icon: Sunflower.
+- **First setup:** no step for how many cards; only relevant cards show.
+- **Kept as they are:** feature options, accent colour, potion effects, chat, HUD editor, chest buttons,
+  health and mana bars, NPC dialogue, menu motion.
+- **Sounds:** research first, his picks second ([rules](research/ui-sounds.md)).
+
 ## 2026-12-21: round 13 of the visual overhaul (#160)
 
 From Marc's answers to round 12 ([feedback-round13.md](design/overhaul/feedback-round13.md)):

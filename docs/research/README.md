@@ -14,6 +14,7 @@ source are marked in each report.
 | [commercial-clients.md](commercial-clients.md) | Lunar, Badlion, Feather (now Dawn), LabyMod 4, Essential, OptiFine: performance claims, UX, cosmetics, Hypixel limits |
 | [ui-frameworks.md](ui-frameworks.md) | YACL, owo-lib, MidnightLib, Cloth Config, Mod Menu, MoulConfig, Elementa, LibGui, Fzzy Config, ResourcefulConfig, vanilla 26.x GUI |
 | [hud-and-overlays.md](hud-and-overlays.md) | HUD editors and world overlays in SkyHanni, Skyblocker, SBO, NEU, Skytils, Odin, Firmament, SBA, Lunar, MiniHUD, JourneyMap, Xaero |
+| [ui-sounds.md](ui-sounds.md) | What makes UI sounds smooth and pleasant, with our rules (2026-12-21) |
 | [cosmetics-and-visuals.md](cosmetics-and-visuals.md) | Cosmetics systems, SkyBlock texture packs (Catharsis, Firmament), visual polish, Iris compatibility |
 
 ---
