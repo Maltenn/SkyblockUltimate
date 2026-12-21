@@ -624,6 +624,12 @@ reports the shared render hooks and `performance.clutter_flash_available` report
 sky flash hook. `performance.clutter_hidden` (Long) counts skipped entities and flashes
 since startup.
 
+[Fire overlay](performance.md#fire-overlay-performancefire) publishes three Booleans.
+`performance.fire_active` means the settings apply here, `performance.fire_available`
+reports the overlay hook and `performance.fire_burning` tracks whether you are on fire.
+To keep a warning when hiding the flames, use
+`/sbu widget add Burning {performance.fire_burning}`.
+
 ### Rules
 
 ```

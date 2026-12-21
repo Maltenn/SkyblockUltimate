@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.BlockBursts;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Fire;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stats;
 import io.github.maltenn.skyblockultimate.core.render.DyingLinks;
@@ -22,6 +23,7 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -72,6 +74,9 @@ public final class RenderLimitHook {
     private static final int CLUTTER_CAP = 4096;
     private static final IntOpenHashSet COUNTED = new IntOpenHashSet(CLUTTER_CAP + 1);
     private static boolean hideClutter;
+    private static boolean hideFire;
+    private static float fireShift;
+    private static int fireOpacity = 100;
     private static long clutterHidden;
     private static boolean failed;
     private static long planned;
@@ -86,6 +91,12 @@ public final class RenderLimitHook {
     private static boolean blockFailed;
 
     public interface FlashApplied {}
+
+    public interface FireApplied {}
+
+    public static boolean fireHookApplied() {
+        return !failed && FireApplied.class.isAssignableFrom(ScreenEffectRenderer.class);
+    }
 
     public static boolean flashHookApplied() {
         return !failed && FlashApplied.class.isAssignableFrom(ClientLevel.class);
@@ -105,7 +116,8 @@ public final class RenderLimitHook {
         boolean available = !failed && entityHookApplied() && particleHookApplied() && soundHookApplied();
         registry.report(new Stats(near, hooks, hidden.size(), inGame ? dropped : 0, inGame ? thinned : 0,
                 inGame ? client.getFps() : 0, available, inGame ? particlesSeen : 0, inGame ? particlesDropped : 0,
-                inGame ? blockEffectsDropped : 0, blockEffectsHookApplied(), dyingHidden, clutterHidden), flashHookApplied());
+                inGame ? blockEffectsDropped : 0, blockEffectsHookApplied(), dyingHidden, clutterHidden),
+                flashHookApplied(), fireHookApplied(), inGame && client.player.isOnFire());
     }
 
     private RenderLimitHook() {
@@ -144,10 +156,10 @@ public final class RenderLimitHook {
         }
         try {
             ticks++;
-            hideDeaths = !failed && registry.current().dying().bodies() && client.level != null
-                    && client.player != null && onSkyblock.getAsBoolean();
-            hideClutter = !failed && registry.current().clutter().active() && client.level != null
-                    && client.player != null && onSkyblock.getAsBoolean();
+            boolean inGame = !failed && client.level != null && client.player != null && onSkyblock.getAsBoolean();
+            hideDeaths = inGame && registry.current().dying().bodies();
+            hideClutter = inGame && registry.current().clutter().active();
+            cacheFire(inGame ? registry.current().fire() : Fire.NONE);
             if (!hideClutter && !COUNTED.isEmpty()) COUNTED.clear();
             if (renderWorld.get() != client.level) {
                 COUNTED.clear();
@@ -163,7 +175,6 @@ public final class RenderLimitHook {
                 registry.report(Stats.NONE);
                 return;
             }
-            boolean inGame = onSkyblock.getAsBoolean() && client.level != null && client.player != null;
             Limits now = inGame ? registry.current() : Limits.NONE;
             // Resolve ids once so a particle never needs to build an identifier string.
             if (particleIds.isEmpty() && (now.otherHooks().particleRadius() > 0 || now.fishingFocus().radius() > 0
@@ -315,6 +326,27 @@ public final class RenderLimitHook {
         return false;
     }
 
+    private static void cacheFire(Fire fire) {
+        hideFire = fire.hide();
+        fireShift = fire.lower() / 200.0f;
+        fireOpacity = fire.opacity();
+    }
+
+    public static boolean mayBurn() {
+        return !hideFire;
+    }
+
+    public static float fireY(float y) {
+        return fireShift == 0 ? y : y - fireShift;
+    }
+
+    public static int fireColor(int argb) {
+        if (fireOpacity == 100) return argb;
+        // Round in integer arithmetic, including exact half steps.
+        int alpha = ((argb >>> 24) * fireOpacity + 50) / 100;
+        return (alpha << 24) | (argb & 0x00FFFFFF);
+    }
+
     public static boolean mayFlash() {
         try {
             if (!hideClutter || !registry.current().clutter().skyFlash()) return true;
@@ -457,6 +489,7 @@ public final class RenderLimitHook {
     public static void fail(Throwable e) {
         failed = true;
         hideClutter = false;
+        cacheFire(Fire.NONE);
         COUNTED.clear();
         hideDeaths = false;
         DYING.clear();
