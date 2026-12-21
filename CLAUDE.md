@@ -150,6 +150,7 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   for every launcher (all QoL features), and our own client (launcher plus closed add-on modules:
   full progression, ghost guide, shared cosmetics, leaderboards, party finder) built in parallel;
   the client carries the monetization. Decisions from the Marc and Lucas call in its §11.
+- **Ghost guide (#69, proposal, 2026-12-21):** design and mockup in [docs/design/ghost-guide/](docs/design/ghost-guide/README.md); not built, waits for Marc's and Lucas's answers. The free mod still needs soul markers and a route line (#103).
 - **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
   platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.
