@@ -1,7 +1,9 @@
 package io.github.maltenn.skyblockultimate.core.dialogue;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -12,7 +14,13 @@ import java.util.Objects;
  * <p>Rules (the "Key safety" comment on #179): lines advance on their own, so the key is only a
  * shortcut; the last line closes itself. {@link #advance} first finishes the typing, then goes to
  * the next line, and on the last line closes. {@link #close} (Escape) closes the whole dialogue:
- * the rest of what that NPC is saying is not shown until they pause. Nothing here sends anything
+ * the rest of what that NPC is saying is not shown until they pause.
+ *
+ * <p>Some NPCs say a line and open their menu (Maddox, shops; Marc: "don't bring up the popups
+ * dialogue menu when you are talking to someone that is about to bring up a menu"). In the
+ * recordings the menu opens in the same tick as the line. So a first line waits {@link #HOLD_MS}
+ * before the box opens, {@link #menuOpened} drops the dialogue the menu answers, and an NPC who did
+ * that gets no box from then on, until a line of theirs brings no menu. Nothing here sends anything
  * anywhere; every line also stays in chat.
  */
 public final class NpcDialogue {
@@ -20,6 +28,10 @@ public final class NpcDialogue {
     public static final double CONTINUE_MS = 8_000;
     /** After Escape, that NPC's lines stay in chat only until they pause this long. */
     public static final double MUTE_MS = 4_000;
+    /** How long a first line waits for a menu before the box opens. */
+    public static final double HOLD_MS = 300;
+    /** A menu this soon after a line is what the NPC was talking about. */
+    public static final double MENU_MS = 3_000;
     /** Typing speed, characters per second. */
     public static final double CHARS_PER_SECOND = 45;
 
@@ -48,6 +60,22 @@ public final class NpcDialogue {
     private String muted;
     private double mutedUntil = Double.NEGATIVE_INFINITY;
     private boolean instant;
+    private final double hold;
+    /** A first line is waiting to see whether a menu follows. */
+    private boolean waiting;
+    private double waitingSince;
+    /** NPCs whose last lines brought a menu, with the time of a line that has not brought one yet (or NaN). */
+    private final Map<String, Double> menuNpcs = new HashMap<>();
+
+    /** Opens the box as soon as a line arrives. */
+    public NpcDialogue() {
+        this(0);
+    }
+
+    /** @param hold how long a first line waits for a menu before the box opens, in milliseconds */
+    public NpcDialogue(double hold) {
+        this.hold = hold;
+    }
 
     /** Reduce motion: lines show in full at once. */
     public void setInstant(boolean value) {
@@ -69,6 +97,14 @@ public final class NpcDialogue {
             mutedUntil = now + MUTE_MS;
             return false;
         }
+        if (menuNpcs.containsKey(who)) {
+            double before = menuNpcs.get(who);
+            if (Double.isNaN(before) || now - before <= MENU_MS) {
+                menuNpcs.put(who, Double.isNaN(before) ? now : before);
+                return false;
+            }
+            menuNpcs.remove(who); // they said something and no menu came: they are talking again
+        }
         muted = null;
         boolean continues = who.equals(speaker) && now - lastLineAt <= CONTINUE_MS && !lines.isEmpty();
         if (!continues) {
@@ -76,27 +112,55 @@ public final class NpcDialogue {
             speaker = who;
             index = 0;
             lines.add(line);
-            startLine(now);
-            if (!open) {
-                openedAt = now;
-            }
-            open = true;
+            begin(now);
         } else {
             lines.add(line);
-            if (!open) {
+            if (!open && !waiting) {
                 // It had closed itself after the last line; the NPC carries on.
                 index = lines.size() - 1;
-                startLine(now);
-                open = true;
-                openedAt = now;
+                begin(now);
             }
         }
         lastLineAt = now;
         return true;
     }
 
+    private void begin(double now) {
+        if (open || hold <= 0) {
+            show(now);
+        } else {
+            waiting = true;
+            waitingSince = now;
+        }
+    }
+
+    private void show(double now) {
+        waiting = false;
+        startLine(now);
+        if (!open) {
+            openedAt = now;
+        }
+        open = true;
+    }
+
+    /**
+     * A menu opened from the world. When an NPC spoke just before, the menu is their answer: the box
+     * goes (it does not wait behind the menu), and their next lines stay in chat.
+     */
+    public void menuOpened(double now) {
+        menuNpcs.replaceAll((who, line) -> !Double.isNaN(line) && now - line <= MENU_MS ? Double.valueOf(Double.NaN) : line);
+        if (speaker == null || lines.isEmpty() || now - lastLineAt > MENU_MS) {
+            return;
+        }
+        menuNpcs.put(speaker, Double.NaN);
+        reset();
+    }
+
     /** Moves on by itself: a fully typed line waits its reading time, then the next one or the end. */
     public void tick(double now) {
+        if (waiting && now - waitingSince >= hold) {
+            show(now);
+        }
         if (!open) {
             return;
         }
@@ -149,6 +213,7 @@ public final class NpcDialogue {
         lines.clear();
         speaker = null;
         muted = null;
+        waiting = false;
         closedAt = Double.NEGATIVE_INFINITY;
     }
 

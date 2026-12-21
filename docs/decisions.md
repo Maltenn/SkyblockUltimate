@@ -292,6 +292,14 @@ Newest first. One entry per decision: date, what was decided, why.
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
 
+## 2026-12-21: no dialogue box before a menu (#179)
+
+Marc: "don't bring up the popups dialogue menu when you are talking to someone that is about to bring up a
+menu like maddox." In the recordings Maddox's menu opens in the same tick as the line. So the box waits
+0.3 s after a first line, a menu within 3 s of a line drops the dialogue instead of leaving it waiting
+behind the menu, and that NPC's lines stay in chat until one of them brings no menu. No list of names, so
+it covers every NPC (`NpcDialogue`).
+
 ## 2026-12-21: the setup tour (#691)
 
 - Marc: presets for Vanilla, Lite and Overhaul paired from his feedback, a Customize that is appealing

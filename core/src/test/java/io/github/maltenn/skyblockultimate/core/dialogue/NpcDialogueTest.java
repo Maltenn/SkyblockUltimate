@@ -171,4 +171,48 @@ class NpcDialogueTest {
         assertEquals(DialogueView.PortraitStyle.PIXEL, DialogueView.PortraitStyle.of(Themes.LITE));
         assertEquals(DialogueView.PortraitStyle.VANILLA, DialogueView.PortraitStyle.of(Themes.VANILLA));
     }
+
+    @Test
+    void anNpcWhoOpensAMenuGetsNoBox() {
+        NpcDialogue d = new NpcDialogue(NpcDialogue.HOLD_MS);
+        // Maddox in the recording: the line and the menu in one tick.
+        assertTrue(d.offer("Maddox", "Hello?", 1000));
+        assertFalse(d.open());
+        d.menuOpened(1000);
+        d.tick(5000);
+        assertFalse(d.open());
+        // The next time nothing even waits, also when their menu takes two seconds.
+        assertFalse(d.offer("Maddox", "You hear the line pick up...", 20_000));
+        d.menuOpened(22_000);
+        assertFalse(d.offer("Maddox", "Hello?", 40_000));
+        assertFalse(d.open());
+    }
+
+    @Test
+    void aMenuThatOpensLateTakesTheBoxWithItAndTheNpcMayTalkAgain() {
+        NpcDialogue d = new NpcDialogue(NpcDialogue.HOLD_MS);
+        d.offer("Smith", "Let me see...", 0);
+        d.tick(200);
+        assertFalse(d.open());
+        d.tick(300);
+        assertTrue(d.open());
+        assertEquals(300, d.openedAt());
+        d.menuOpened(2000);
+        assertFalse(d.open());
+        // A line that brings no menu: they are only talking, so the line after it has the box again.
+        assertFalse(d.offer("Smith", "Nice weather.", 10_000));
+        assertTrue(d.offer("Smith", "Did you hear?", 14_000));
+        d.tick(14_300);
+        assertTrue(d.open());
+    }
+
+    @Test
+    void aMenuLongAfterTheTalkChangesNothing() {
+        NpcDialogue d = new NpcDialogue(NpcDialogue.HOLD_MS);
+        d.offer("Guide", "Welcome.", 0);
+        d.tick(300);
+        d.menuOpened(3500);
+        assertTrue(d.open());
+        assertTrue(d.offer("Guide", "Look around.", 4000));
+    }
 }

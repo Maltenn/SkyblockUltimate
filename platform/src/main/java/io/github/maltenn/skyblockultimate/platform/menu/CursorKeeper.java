@@ -36,6 +36,7 @@ public final class CursorKeeper {
     /** A menu was removed and nothing has grabbed the mouse since: the grab is that menu closing. */
     private static boolean menuClosing;
     private static boolean failed;
+    private static double[] lastSpot;
 
     private CursorKeeper() {
     }
@@ -91,6 +92,7 @@ public final class CursorKeeper {
      */
     public static double[] afterRelease() {
         menuClosing = false;
+        lastSpot = null;
         if (!active) {
             return null;
         }
@@ -100,11 +102,17 @@ public final class CursorKeeper {
             var window = client.getWindow();
             double[] spot = MEMORY.restore(window.getScreenWidth(), window.getScreenHeight(),
                     System.currentTimeMillis(), settings == null ? WINDOW.defaultValue() : settings.get(WINDOW));
-            return opening instanceof AbstractContainerScreen<?> ? spot : null;
+            lastSpot = opening instanceof AbstractContainerScreen<?> ? spot : null;
+            return lastSpot;
         } catch (RuntimeException | LinkageError e) {
             fail(e);
             return null;
         }
+    }
+
+    /** For the game test: where the last screen opening put the cursor, or {@code null} for the centre. */
+    public static double[] lastSpot() {
+        return lastSpot;
     }
 
     private static void fail(Throwable e) {

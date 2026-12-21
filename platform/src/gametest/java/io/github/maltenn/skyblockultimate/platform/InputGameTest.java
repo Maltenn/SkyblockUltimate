@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
@@ -338,8 +339,11 @@ final class InputGameTest {
 
     /**
      * A menu closed and reopened at once (how Hypixel turns a page) keeps the cursor; a menu opened
-     * after the reopen window starts centred as in vanilla. Needs a focused window: without one the
-     * game never grabs the mouse, so there is nothing to keep and the step only reports.
+     * after the reopen window starts centred as in vanilla. Fabric's test harness stops the game from
+     * moving the real pointer, and since 26.4 opening a screen ends by reading the real pointer, so
+     * the position after it is wherever the mouse of this PC is. The check therefore reads the spot
+     * our hook asked for ({@link CursorKeeper#lastSpot}), which is what the game then warps to. With
+     * the real mouse this was checked by hand on 2026-12-21.
      */
     private void keepCursor() {
         context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
@@ -356,7 +360,9 @@ final class InputGameTest {
             grabbed = c.mouseHandler.isMouseGrabbed();
             c.gui.setScreen(new InventoryScreen(c.player));
             var window = c.getWindow();
-            return new double[] {grabbed ? 1 : 0, c.mouseHandler.getScaledXPos(window), c.mouseHandler.getScaledYPos(window),
+            double[] spot = CursorKeeper.lastSpot();
+            return new double[] {grabbed ? 1 : 0, spot == null ? -1 : MouseHandler.getScaledXPos(window, spot[0]),
+                    spot == null ? -1 : MouseHandler.getScaledYPos(window, spot[1]),
                     MouseHandler.getScaledXPos(window, x), MouseHandler.getScaledYPos(window, y)};
         });
         context.waitTicks(2);
@@ -372,10 +378,7 @@ final class InputGameTest {
         context.waitTicks(20);
         context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
         context.waitTicks(2);
-        boolean centred = context.computeOnClient(c -> {
-            var window = c.getWindow();
-            return Math.abs(c.mouseHandler.getScaledXPos(window) - MouseHandler.getScaledXPos(window, window.getScreenWidth() / 2.0)) < 1.5;
-        });
+        boolean centred = context.computeOnClient(c -> CursorKeeper.lastSpot() == null); // left where vanilla puts it
         check.accept("a menu opened after the reopen window starts centred", centred);
         context.setScreen(() -> null);
     }
