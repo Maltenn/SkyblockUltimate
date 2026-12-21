@@ -292,6 +292,17 @@ Newest first. One entry per decision: date, what was decided, why.
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
 
+## 2026-12-21: the setup tour (#691)
+
+- Marc: presets for Vanilla, Lite and Overhaul paired from his feedback, a Customize that is appealing
+  without being over the top, then a one-time self-guided tour that sets up the look like his UI
+  reviews do. Built as [style-builder.md](style-builder.md), section 0.
+- A menu's blocks and a tooltip's box are named outright (`modern`, `lite`, `vanilla`); the old "follow
+  the look" value is gone, so the tour always shows one option picked.
+- Scoreboards offered: Receipt (default), Cleaned Hypixel, Ledger, Place header, Tiles, Header receipt.
+  Card designs: Badge (default), One line, Ring, Big number, Tiles, No panel. The earlier designs and
+  the glass blur behind them are removed.
+
 ## 2026-12-21: round 13 of the visual overhaul (#160)
 
 From Marc's answers to round 12 ([feedback-round13.md](design/overhaul/feedback-round13.md)):
