@@ -76,6 +76,8 @@ import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.Styles;
+import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
@@ -159,6 +161,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private EntityCapture entities;
     private boolean openHudEditor;
     private boolean openTour;
+    private String styleCode;
     private int worldTicks;
     private String settingsQuery;
     private String collectionQuery;
@@ -243,6 +246,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hud.register();
         // Minecraft's own screens in our look (design-language.md 9.1 to 9.3), each hook optional.
         VanillaSkin.install(hud, kernel.settings());
+        Styles.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         MenuSounds.install(kernel.settings(), session.values());
         LevelPlate.setValues(session::values);
         VanillaMenus.register(session::context, () -> requestSettings(""));
@@ -317,11 +321,15 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         guide.onCaptured(playtest::captured);
         guide.quietWhile(playtest::running);
         ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
-        ClientLifecycleEvents.CLIENT_STARTED.register(client -> ChatStyle.clientStarted());
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
+            ChatStyle.clientStarted();
+            Styles.takeRequest(kernel.settings());
+        });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             playtest.shutdown();
             kernel.features().shutdown();
             settingsFile.flush();
+            Styles.flush(kernel.settings());
             services.flush();
             CommandCompletion.flush();
         });
@@ -584,6 +592,14 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             openTour = false;
             client.gui.setScreen(new WelcomeScreen(hud, client.gui.screen()));
         }
+        if (styleCode != null && !(client.gui.screen() instanceof ChatScreen)) {
+            StylesScreen styles = new StylesScreen(hud, client.gui.screen());
+            if (!styleCode.isEmpty()) {
+                styles.add(styleCode);
+            }
+            styleCode = null;
+            client.gui.setScreen(styles);
+        }
         if (settingsQuery != null && !(client.gui.screen() instanceof ChatScreen)) {
             String query = settingsQuery;
             settingsQuery = null;
@@ -610,6 +626,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** Opens the first-launch tour on the next tick. */
     void requestTour() {
         openTour = true;
+    }
+
+    /** Opens the player's styles on the next tick, adding the one in {@code code} (may be empty). */
+    void requestStyles(String code) {
+        styleCode = code;
     }
 
     /** Opens the HUD editor on the next tick. */

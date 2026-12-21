@@ -36,7 +36,7 @@ public final class Looks {
 
     /** The chest buttons' own setting; their feature lives in a module this one cannot name. */
     public static final Setting<String> CHEST_BUTTONS = Setting.choice("everyday.quicknav.layout", "top", "top", "side");
-    private static final String TOUR = "/assets/skyblockultimate/presets/style-builder.json";
+    static final String TOUR = "/assets/skyblockultimate/presets/style-builder.json";
 
     private static LookPreset preset;
     private static StyleCatalog catalog;
@@ -145,7 +145,7 @@ public final class Looks {
         return values;
     }
 
-    private static JsonElement json(Object value) {
+    static JsonElement json(Object value) {
         return switch (value) {
             case Boolean on -> new JsonPrimitive(on);
             case Number number -> new JsonPrimitive(number);

@@ -7,9 +7,12 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.Looks;
+import io.github.maltenn.skyblockultimate.platform.ui.Styles;
+import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -41,6 +44,7 @@ final class SetupGameTest {
         looks();
         parts();
         keys();
+        styles();
         if (every) {
             for (String look : Looks.LEVELS) {
                 pages(look, 4);
@@ -173,6 +177,122 @@ final class SetupGameTest {
         shot("looks-mine");
         key(InputConstants.KEY_ESCAPE);
         context.runOnClient(client -> Looks.choose(mod.kernel().settings(), "overhaul"));
+    }
+
+    /** Saving, sharing and wearing whole styles, and the launcher's way in. */
+    private void styles() {
+        String shared = "SBU1-UgED4SKA4QS44t3OWmacmDw";
+        open();
+        click(tour(t -> t.hitRect("Styles and codes")));
+        context.waitTicks(8);
+        check.accept("styles: a plain look stands there under its name", styles(StylesScreen::names).equals(List.of("Overhaul")));
+        shot("styles-first");
+        clipboard("no code here");
+        click(styles(t -> t.hitRect("Paste a code")));
+        check.accept("styles: text without a code is refused", styles(StylesScreen::said).equals("No style code there."));
+        clipboard("mine: " + shared + " :)");
+        click(styles(t -> t.hitRect("Paste a code")));
+        context.waitTicks(4);
+        check.accept("styles: a pasted code is a style, tried on and not stored",
+                styles(StylesScreen::names).equals(List.of("Overhaul", "Shared style"))
+                        && "tiles".equals(get(Appearance.CARD_LOOK)) && "badge".equals(own(Appearance.CARD_LOOK)));
+        shot("styles-pasted");
+        click(styles(t -> t.hitRect("Paste a code")));
+        check.accept("styles: the same code is not added twice", styles(StylesScreen::names).size() == 2);
+        click(styles(t -> t.hitRect("Rename")));
+        type("farm");
+        shot("styles-rename");
+        key(InputConstants.KEY_RETURN);
+        check.accept("styles: a new name", styles(StylesScreen::names).get(1).equals("farm"));
+        click(styles(t -> t.hitRect("Use")));
+        check.accept("styles: Use stores all of it", "tiles".equals(own(Appearance.CARD_LOOK))
+                && own(ChatStyle.WIDTH) == 301L && "violet".equals(own(Appearance.ACCENT))
+                && styles(StylesScreen::names).equals(List.of("farm")));
+        point(new Rect(1, 1, 1, 1));
+        shot("styles-worn");
+        click(styles(t -> t.hitRect("Copy code")));
+        check.accept("styles: its code is the one that came in",
+                shared.equals(context.computeOnClient(client -> client.keyboardHandler.getClipboard())));
+        key(InputConstants.KEY_ESCAPE);
+        check.accept("styles: Escape goes back to the setup", context.computeOnClient(client ->
+                client.gui.screen() instanceof WelcomeScreen));
+        key(InputConstants.KEY_ESCAPE);
+
+        context.runOnClient(client -> mod.kernel().settings().set(Appearance.CARD_LOOK, "ring"));
+        openStyles();
+        check.accept("styles: a style changed by hand is marked", styles(StylesScreen::names).equals(List.of("farm, edited", "farm")));
+        shot("styles-edited");
+        click(styles(t -> t.hitRect("Save as new")));
+        type("ring farm");
+        key(InputConstants.KEY_RETURN);
+        check.accept("styles: saved beside it", styles(StylesScreen::names).equals(List.of("farm", "ring farm")));
+        click(styles(t -> t.tileRect(0)));
+        click(styles(t -> t.hitRect("Delete")));
+        check.accept("styles: deleted", styles(StylesScreen::names).equals(List.of("ring farm")));
+        shot("styles-deleted");
+        click(styles(t -> t.hitRect("Undo")));
+        check.accept("styles: and back", styles(StylesScreen::names).equals(List.of("farm", "ring farm")));
+        for (int i = 0; i < 6; i++) {
+            context.runOnClient(client -> mod.kernel().settings().set(Appearance.CARD_OPACITY,
+                    mod.kernel().settings().own(Appearance.CARD_OPACITY) + 5));
+            openStyles();
+            click(styles(t -> t.hitRect("Save as new").equals(Rect.EMPTY) ? t.hitRect("Save this look") : t.hitRect("Save as new")));
+            key(InputConstants.KEY_RETURN);
+        }
+        shot("styles-many");
+        check.accept("styles: eight of them", styles(StylesScreen::names).size() == 8);
+        key(InputConstants.KEY_ESCAPE);
+
+        // A mix no style holds is kept when a look replaces it, and the launcher's file is worn once.
+        context.runOnClient(client -> mod.kernel().settings().set(Appearance.CARD_LOOK, "number"));
+        open();
+        click(tour(t -> t.tabRect(1)));
+        click(tour(t -> t.hitRect("Use Lite")));
+        openStyles();
+        shot("styles-last-mix");
+        check.accept("styles: the mix a look replaced is kept", styles(StylesScreen::names).contains("Last mix"));
+        key(InputConstants.KEY_ESCAPE);
+        java.nio.file.Path request = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()
+                .resolve("skyblockultimate").resolve("style-request.json");
+        for (int i = 0; i < 2; i++) {
+            write(request, "{\"version\": 1, \"id\": \"game-test\", \"code\": \"" + shared + "\"}");
+            context.runOnClient(client -> Styles.takeRequest(mod.kernel().settings()));
+            check.accept("styles: the launcher's file is taken away", !java.nio.file.Files.exists(request));
+            check.accept("styles: the launcher's style is worn " + (i == 0 ? "" : "only once"),
+                    (i == 0 ? "tiles" : "badge").equals(own(Appearance.CARD_LOOK)));
+            context.runOnClient(client -> Looks.choose(mod.kernel().settings(), "overhaul"));
+        }
+        context.runOnClient(client -> {
+            mod.kernel().settings().set(Appearance.ACCENT, "indigo");
+            Looks.choose(mod.kernel().settings(), "overhaul");
+        });
+    }
+
+    private void openStyles() {
+        context.setScreen(() -> new StylesScreen(mod.hud(), null));
+        context.waitTicks(10);
+    }
+
+    private <T> T styles(Function<StylesScreen, T> read) {
+        return context.computeOnClient(client -> read.apply((StylesScreen) client.gui.screen()));
+    }
+
+    private void clipboard(String text) {
+        context.runOnClient(client -> client.keyboardHandler.setClipboard(text));
+    }
+
+    private void type(String text) {
+        text.toUpperCase(java.util.Locale.ROOT).chars().forEach(c -> context.getInput().pressKey(
+                c == ' ' ? InputConstants.KEY_SPACE : InputConstants.KEY_A + c - 'A'));
+        context.waitTicks(3);
+    }
+
+    private static void write(java.nio.file.Path file, String text) {
+        try {
+            java.nio.file.Files.writeString(file, text);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     /** Every page of one look at one GUI scale. */

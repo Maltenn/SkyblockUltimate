@@ -700,6 +700,40 @@ public final class TourStage {
         }
     }
 
+    /** A whole style in small: its HUD card beside its scoreboard, in its font, accent and opacity. */
+    public void style(GuiGraphicsExtractor target, MinecraftPainter painter, Map<String, JsonElement> values, Rect r) {
+        graphics = target;
+        out = painter;
+        theme = Appearance.theme(value(values, "appearance.style.theme"), value(values, "appearance.style.accent"),
+                Long.parseLong(value(values, "appearance.style.card_opacity")),
+                "true".equals(value(values, "appearance.style.text_only")));
+        boolean font = !UiFonts.smooth();
+        boolean pixel = UiFonts.pixelShadow();
+        UiFonts.setGameFont("game".equals(value(values, "appearance.style.font")));
+        UiFonts.setPixelShadow(Surfaces.pixel(theme));
+        out.pushClip(r.x(), r.y(), r.width(), r.height());
+        try {
+            // Half sky, half grass, so an opacity and an edge show for what they are.
+            out.fillGradient(r.x(), r.y(), r.width(), r.height(), 0, 0xFF7FA3D6, 0xFF93A9B8, 0.62f, 0xFF4E6B3C);
+            TextEdge edge = TextEdge.of(value(values, "appearance.style.text_edge"));
+            CardLook look = CardLook.of(value(values, "appearance.style.card_look"));
+            DrawList list = new DrawList();
+            Size size = CardSample.record(card(1), CARDS[1], look, theme, MEASURE, list);
+            float half = Math.round(r.width() * 0.56f);
+            out.withEdge(edge);
+            fitted(new Rect(r.x(), r.y(), half, r.height()), size.width(), size.height(), () -> list.replay(out));
+            boolean ours = "true".equals(value(values, "appearance.game_ui.scoreboard"));
+            out.withEdge(ours ? edge : null);
+            boardPicture(ours ? BoardLook.of(value(values, "appearance.game_ui.scoreboard_style")) : BoardLook.HYPIXEL,
+                    new Rect(r.x() + half, r.y(), r.width() - half, r.height()));
+        } finally {
+            out.withEdge(null);
+            out.popClip();
+            UiFonts.setGameFont(font);
+            UiFonts.setPixelShadow(pixel);
+        }
+    }
+
     private final Map<String, Theme> plain = new HashMap<>();
 
     /** A look's theme in an accent, for one picture. */
