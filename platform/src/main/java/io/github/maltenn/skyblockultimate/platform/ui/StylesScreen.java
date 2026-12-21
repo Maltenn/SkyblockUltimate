@@ -40,7 +40,7 @@ import net.minecraft.network.chat.Component;
 public final class StylesScreen extends SheetScreen {
     private static final int ACROSS = 3;
     private static final float GAP = 8;
-    private static final float TILE_H = 77;
+    private static final float TILE_H = 75;
     private static final float NAME_H = 16;
     private static final int CARET_MS = 530;
 

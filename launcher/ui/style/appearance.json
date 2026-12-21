@@ -1,0 +1,74 @@
+{
+  "area": "appearance",
+  "levels": {
+    "overhaul": {
+      "settings": {
+        "appearance.game_ui.scoreboard_style": "receipt",
+        "appearance.game_ui.scoreboard_icons": true,
+        "appearance.game_ui.scoreboard": true,
+        "appearance.game_ui.tooltips": true,
+        "appearance.game_ui.chat": true,
+        "appearance.style.card_look": "badge",
+        "appearance.style.text_only": false,
+        "appearance.style.menu_skin": "modern",
+        "appearance.tooltip.skin": "modern",
+        "appearance.tooltip.header": 46,
+        "appearance.style.level_display": "blocks",
+        "appearance.chat.tabs": true,
+        "appearance.chat.bar_numbers": true
+      }
+    },
+    "lite": {
+      "settings": {
+        "appearance.style.theme": "lite",
+        "appearance.style.menu_skin": "lite",
+        "appearance.tooltip.skin": "lite",
+        "appearance.style.font": "game",
+        "appearance.style.ambient_motion": false,
+        "appearance.style.vanilla_menus": false,
+        "appearance.surface.containers": false,
+        "appearance.chat.smooth_font": false,
+        "appearance.chat.roomy": false,
+        "appearance.chat.action_bar": false,
+        "appearance.chat.stat_bars": false,
+        "appearance.game_ui.boss_bar": false,
+        "appearance.style.text_edge": "outline",
+        "appearance.style.card_opacity": 85,
+        "appearance.chat.panel_opacity": 95,
+        "appearance.chat.size": 100,
+        "appearance.chat.width": 275,
+        "appearance.chat.lines": 5,
+        "appearance.tooltip.effect": "none"
+      }
+    },
+    "classic": {
+      "settings": {
+        "appearance.style.theme": "vanilla",
+        "appearance.tooltip.skin": "vanilla",
+        "appearance.style.font": "game",
+        "appearance.style.ambient_motion": false,
+        "appearance.style.vanilla_menus": false,
+        "appearance.style.menu_look": false,
+        "appearance.style.filler_panes": true,
+        "appearance.surface.containers": false,
+        "appearance.surface.pause": false,
+        "appearance.surface.npc_dialogue": false,
+        "appearance.game_ui.tab_list": false,
+        "appearance.game_ui.boss_bar": false,
+        "appearance.game_ui.original_colors": true,
+        "appearance.chat.smooth_font": false,
+        "appearance.chat.roomy": false,
+        "appearance.chat.action_bar": false,
+        "appearance.chat.stat_bars": false,
+        "appearance.style.text_edge": "shadow",
+        "appearance.style.card_opacity": 55,
+        "appearance.chat.panel_opacity": 50,
+        "appearance.chat.size": 100,
+        "appearance.chat.width": 320,
+        "appearance.chat.lines": 10,
+        "appearance.tooltip.effect": "none",
+        "appearance.tooltip.enchants": "all"
+      }
+    }
+  }
+}

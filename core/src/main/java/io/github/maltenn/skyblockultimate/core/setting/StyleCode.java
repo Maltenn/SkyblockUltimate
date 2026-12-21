@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  * each setting in the table's order; padded to a byte and closed by a CRC-16 of what came before. The
  * table only ever grows at its end, and so do the values of a setting. So an old code still reads: a
  * setting it does not have keeps the value of its look. The launcher reads and writes the same codes
- * ({@code launcher/ui/style.js}).
+ * ({@code launcher/ui/style/style.js}).
  *
  * <p>A code is text from a stranger: anything that is not exactly right is refused as a whole.
  */

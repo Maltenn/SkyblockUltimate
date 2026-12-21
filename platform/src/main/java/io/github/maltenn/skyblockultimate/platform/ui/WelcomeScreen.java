@@ -203,6 +203,7 @@ public final class WelcomeScreen extends SheetScreen {
         if (!mine) {
             Styles.keepMix(settings);
             Looks.choose(settings, look);
+            Styles.named(settings, "");
         }
         ChatStyle.adoptSliders();
         panelTheme = Themes.blocky(host.runtime().theme());

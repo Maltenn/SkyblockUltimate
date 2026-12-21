@@ -250,7 +250,7 @@ final class SetupGameTest {
         click(tour(t -> t.hitRect("Use Lite")));
         openStyles();
         shot("styles-last-mix");
-        check.accept("styles: the mix a look replaced is kept", styles(StylesScreen::names).contains("Last mix"));
+        check.accept("styles: the mix a look replaced is kept", styles(StylesScreen::names).subList(0, 2).equals(List.of("Lite", "Last mix")));
         key(InputConstants.KEY_ESCAPE);
         java.nio.file.Path request = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()
                 .resolve("skyblockultimate").resolve("style-request.json");

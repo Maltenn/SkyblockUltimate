@@ -10,6 +10,8 @@ import io.github.maltenn.skyblockultimate.core.setting.StyleCatalog;
 import io.github.maltenn.skyblockultimate.core.setting.StyleCode.BadCode;
 import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -100,7 +102,7 @@ class LooksTest {
 
     /**
      * Codes players have must keep meaning the same. The launcher's test reads this file too
-     * ({@code launcher/ui/style.test.mjs}). When the table grows, add a code here; never change one.
+     * ({@code tools/launcher/test/style.test.mjs}). When the table grows, add a code here; never change one.
      */
     @Test
     void theCodesOutThereStillRead() throws Exception {
@@ -114,6 +116,15 @@ class LooksTest {
                 one.getAsJsonObject("values").asMap().forEach((id, value) ->
                         assertEquals(value.getAsString(), style.values().get(id).getAsString(), id));
             }
+        }
+    }
+
+    /** The launcher cannot ask the mod what a look starts from, so it ships the codes of the three. */
+    @Test
+    void theLauncherStartsFromTheSameLooks() throws Exception {
+        var shipped = JsonParser.parseString(Files.readString(Path.of("../launcher/ui/style/looks.json"))).getAsJsonObject();
+        for (String look : Looks.LEVELS) {
+            assertEquals(Styles.code(from(look)), shipped.get(look).getAsString(), "launcher/ui/style/looks.json: " + look);
         }
     }
 }
