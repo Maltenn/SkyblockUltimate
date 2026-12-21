@@ -17,11 +17,13 @@ final class FightPatterns {
     /** Source: SkyHanni SlayerType.kt, Skyblocker SlayerType.java; OBSERVED */
     static final TextPattern BOSS_LINE = TextPattern.of("sidebar.combat.slayer_boss",
             "(?<boss>[A-Za-z' ]+?) (?<tier>[IVX]+)", "Revenant Horror V", "Voidgloom Seraph II",
-            "Atoned Horror V", "Conjoined Brood V", "Bloodfiend IV");
+            "Atoned Horror V", "Conjoined Brood V", "Bloodfiend IV", "Riftstalker Bloodfiend V",
+            "Tarantula Broodfather IV", "Inferno Demonlord IV");
     /** Source: SkyHanni DamageIndicatorManager.kt; OBSERVED */
     static final TextPattern HITS = TextPattern.of("mob.combat.slayer_hits",
             "^(?:.* )?(\\d+) Hits?\\b", "1 Hit", "100 Hits",
-            "[Lv655]  Voidgloom Seraph IV 94 Hits", "[Lv655]  Voidgloom Seraph IV 33 Hits");
+            "[Lv655]  Voidgloom Seraph IV 94 Hits", "[Lv655]  Voidgloom Seraph IV 33 Hits",
+            "☠ Voidgloom Seraph IV 1 Hit");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern PLAYER = TextPattern.of("mob.combat.player_candidate",
             "[a-zA-Z0-9]{1,16}|\\[.*|.*_.*", "Alex42", "[VIP] Alex", "Some_Name");

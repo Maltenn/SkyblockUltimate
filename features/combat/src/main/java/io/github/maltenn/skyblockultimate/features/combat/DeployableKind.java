@@ -1,13 +1,17 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
-/** Unverified ranges (blocks) and seconds. Zero duration means learn the largest timer seen. */
+/**
+ * Ranges (blocks) match SkyHanni Deployable.kt; flare range 40 and three minutes match SkyHanni
+ * FlareDisplay.kt. Orb lifetimes set the bar length and the "placed by you" check (timer near full).
+ * Zero duration means learn the largest timer seen.
+ */
 enum DeployableKind {
-    // Power orb ranges and lifetimes need a live placement at each tier.
+    // Orb lifetimes still need a live placement at each tier.
     RADIANT("Radiant", "orb", 1, 18, 30, "RADIANT_POWER_ORB"),
     MANA("Mana Flux", "orb", 2, 18, 30, "MANA_FLUX_POWER_ORB"),
     OVERFLUX("Overflux", "orb", 3, 18, 60, "OVERFLUX_POWER_ORB"),
     PLASMA("Plasmaflux", "orb", 4, 20, 60, "PLASMAFLUX_POWER_ORB"),
-    // Flares assume three minutes from client spawn.
+    // Flares: three minutes from client spawn, as SkyHanni counts it.
     WARNING("Warning Flare", "flare", 1, 40, 180, "WARNING_FLARE"),
     ALERT("Alert Flare", "flare", 2, 40, 180, "ALERT_FLARE"),
     SOS("SOS Flare", "flare", 3, 40, 180, "SOS_FLARE"),

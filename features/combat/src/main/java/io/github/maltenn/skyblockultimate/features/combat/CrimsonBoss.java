@@ -8,7 +8,10 @@ import java.util.Map;
 import java.util.Optional;
 
 enum CrimsonBoss {
-    // Unverified sidebar zones and seed points from our Crimson Isle notes.
+    // Zones are compared with the sidebar area. Each name is in the sidebar location lists of SkyHanni
+    // DiscordLocationKey.kt and skysoft SkyBlockLocationCatalog.kt; which zone each boss stands in is
+    // unverified (SkyHanni CrimsonMinibossRespawnTimer.kt uses coordinate boxes instead). The two seeds
+    // lie inside those boxes.
     BLADESOUL("bladesoul", "Bladesoul", "Stronghold", new Vec3(-295, 83, -518)),
     ASHFANG("ashfang", "Ashfang", "Ruins of Ashfang", new Vec3(-485, 137, -1016)),
     MAGE_OUTLAW("mage_outlaw", "Mage Outlaw", "Courtyard", null),

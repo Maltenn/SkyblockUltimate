@@ -9,9 +9,12 @@ import java.util.*;
 
 /** Ownership is a distance estimate. The tag has no owner, and the boss can vanish during demons. */
 final class PillarWatch {
-    /** Source: SkyHanni FirePillarDisplay.kt; OBSERVED */
+    /**
+     * Source: SkyHanni FirePillarDisplay.kt ("2s 8 hits"), Skyblocker FirePillarAnnouncer.java (any hit count,
+     * whole name); OBSERVED. Counts below 8 and "1 hit" are our reading of a falling count: playtest them.
+     */
     static final TextPattern PILLAR = TextPattern.of("mob.combat.fire_pillar",
-            "(?<seconds>[0-7](?:\\.\\d{1,2})?)s (?<hits>[0-9]) hits?", "2s 8 hits", "7s 8 hits", "6.5s 8 hits", "3s 2 hits", "1s 1 hit");
+            "(?<seconds>[0-7](?:\\.\\d{1,2})?)s (?<hits>\\d{1,2}) hits?", "2s 8 hits", "7s 8 hits", "6.5s 8 hits", "3s 2 hits", "1s 1 hit");
 
     record Pillar(int id, Vec3 position, double seconds, long hits, double distance, boolean own, boolean behind) {
         boolean urgent() { return seconds <= 2 || behind; }

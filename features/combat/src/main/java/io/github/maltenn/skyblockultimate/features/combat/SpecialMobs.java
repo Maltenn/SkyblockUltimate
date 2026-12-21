@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -150,9 +151,9 @@ public final class SpecialMobs implements Feature {
     }
 
     private void reset() {
-        String island = values.get(SkyblockValues.ISLAND).orElse("");
+        String island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
         // Tracking and the HUD values need reads even with all visual options off.
-        if (island.equals("rift") || island.equals("dungeon")) {
+        if (island.equals("the_rift") || island.equals("dungeon")) {
             release();
         } else if (need == null) {
             need = mobs.need();
