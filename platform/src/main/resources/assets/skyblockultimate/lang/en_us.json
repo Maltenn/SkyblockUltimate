@@ -59,6 +59,7 @@
   "key.skyblockultimate.command_10": "Command key 10",
   "hud.combat.slayer": "Slayer quest and tracker",
   "hud.combat.deployables": "Deployables",
+  "hud.combat.cells_alignment": "Cells Alignment",
   "skyblockultimate.feature.combat.slayer_level": "Slayer level",
   "skyblockultimate.feature.combat.slayer_level.desc": "XP and bosses to your next slayer level.",
   "skyblockultimate.setting.combat.slayer_level.hud": "Show on Slayer HUD",

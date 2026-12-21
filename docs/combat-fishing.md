@@ -248,6 +248,36 @@ hints. This excludes stunner roles and perks, stomach pods and stun detection, f
 (`kuudra-fresh`), crate priority (`kuudra-crate-priority`), safe spots and pearls (`kuudra-safe`)
 and party sharing of build progress.
 
+### Cells Alignment (combat.cells_alignment)
+
+The **Alignment** meter follows the latest expiry of casts that affected you. Times never stack.
+Up to five of ten tracked casters appear, with cooling casters first in readiness order.
+Each active row counts down independently. A tilde marks an estimated cooldown. Your own
+Gyrokinetic Wand timer takes precedence only for Cells Alignment. **You aligned** counts
+other players. That message alone starts your cooldown. A self message within 500 ms in either
+order belongs to the same cast. Server, island and profile changes clear the card.
+
+#### Settings
+
+SAFE and enabled throughout SkyBlock. Under `combat.cells_alignment.`, `only_kuudra` defaults
+off. Set `duration_seconds` (6, range 1–15) and `cooldown_seconds` (10, range 1–60).
+Both `hud` and `casters` default on. With `warn` on, crossing `warn_seconds` (1.5, range 0.5–5)
+shows a local line and plays a `sound` by default. Turn on `title` for a title instead.
+An extension can rearm the warning. Nothing is sent to chat or party.
+
+#### Values and triggers
+
+Under `combat.alignment_`, `active`, `tenths`, `by` (current source or empty), `casters`
+and `aligned_others` (zero without a count) clear when the last timer ends.
+Triggers are `started` (self, seconds), `ending` (seconds) and `ended` (no fields).
+
+#### Not verified yet
+
+Coleweight's archived gyroGui.js read 1.8.9 chat. Record all three lines with `/sbu record`,
+including the inferred subject **You**, singular **1 other player**, and the spacing between
+the two outgoing messages. Check the six-second effect, ten-second cooldown and whether
+a second cast extends the first.
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes

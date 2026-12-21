@@ -2893,6 +2893,7 @@
           "title": "Kuudra run",
           "todo": [
             "Play a Kuudra run",
+            "If someone has a Gyro wand, get Cells Alignment",
             "Pick up supplies, look at an empty spot, deliver one",
             "Record pile progress and completion",
             "Look at the Dropship during its attack",
@@ -2905,6 +2906,7 @@
             "Poison warning fires if low",
             "Pickup and delivery counts match",
             "Check build percent and helper count",
+            "Alignment ends when the card says so",
             "Check Dropship name and warning",
             "Each split ends when the phase ends in the video",
             "Note the order of Elle's POW and lair lines",
@@ -2914,6 +2916,7 @@
             "kuudra-supplies",
             "kuudra-health",
             "kuudra-poison",
+            "kuudra-alignment",
             "kuudra-splits"
           ],
           "enable": [
@@ -2921,6 +2924,7 @@
             "combat.kuudra_health",
             "combat.kuudra_poison",
             "combat.kuudra_build",
+            "combat.cells_alignment",
             "combat.kuudra_danger",
             "dungeons.kuudra_splits"
           ],
