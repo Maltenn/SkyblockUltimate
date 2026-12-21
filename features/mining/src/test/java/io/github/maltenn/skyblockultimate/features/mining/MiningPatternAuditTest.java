@@ -18,6 +18,7 @@ class MiningPatternAuditTest {
     @TestFactory
     Stream<DynamicTest> examplesAndDispatchAnchors() {
         List<TextPattern> patterns = new ArrayList<>(List.of(
+                PickobulusPatterns.NONE, PickobulusPatterns.HEADER,
                 MiningPatterns.COMMISSION, MiningPatterns.FORGE, MiningPatterns.FREE,
                 MiningPatterns.NUMBER, MiningPatterns.DURATION, MiningPatterns.COLOR,
                 MiningPatterns.PITY_MENU, MiningPatterns.KEEPER, MiningPatterns.SCENT,

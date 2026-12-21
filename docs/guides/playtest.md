@@ -33,7 +33,7 @@ You can split it by area, over several days or between Marc and Lucas. Progress 
 | `rift`: Rift time, Rift Guide, Enigma Souls | The Rift | 15 |
 | `events`: Diana, Chocolate Factory, Hidden Jerry, Island Beacon, effects (all optional) | depends | 0 to 15 |
 
-That is about **2.3 hours** for the required steps (39 of the 140 steps) and **3.8 hours** with every optional one.
+That is about **2.3 hours** for the required steps (39 of the 141 steps) and **3.8 hours** with every optional one.
 **A run only holds the required steps** (since the first walkthrough, 2026-12-21): `/sbu playtest start hub full`
 adds the optional ones, and `events` has nothing else, so it always shows them. Fewer steps also switch on
 fewer features at once. Steps never ask you to "record" or "capture" a line of text: the log does that by itself.

@@ -42,6 +42,8 @@
     "SkyFlashMixin",
     "SlotWidgetMixin",
     "SoundManagerMixin",
+    "StatusIconListMixin",
+    "StatusIconsMixin",
     "TooltipMixin",
     "skin.AbstractButtonSkinMixin",
     "skin.AbstractScrollAreaSkinMixin",

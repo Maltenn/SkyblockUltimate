@@ -13,12 +13,26 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.FishingFocus;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.OtherHooks;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ParticleRules;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitsTest {
+    @Test
+    void statusIconRulesNormalizeIdsAndRequireSomethingToHide() {
+        assertFalse(StatusIcons.NONE.active());
+        assertFalse(new StatusIcons(0, true, Set.of(), Set.of("speed"), true).active());
+        assertTrue(new StatusIcons(1, false, Set.of(), Set.of(), false).active());
+        var rule = new StatusIcons(0, false, Set.of(" SPEED "), Set.of(" Mod:Jump "), false);
+        assertTrue(rule.active());
+        assertEquals(Set.of("minecraft:speed"), rule.hide());
+        assertEquals(Set.of("mod:jump"), rule.keep());
+        assertThrows(IllegalArgumentException.class, () -> new StatusIcons(-1, false, Set.of(), Set.of(), false));
+        assertThrows(IllegalArgumentException.class, () -> new StatusIcons(0, false, Set.of(" "), Set.of(), false));
+    }
+
     @Test
     void firePercentagesIncludeBothEndpoints() {
         assertFalse(Fire.NONE.active());
@@ -45,7 +59,11 @@ class RenderLimitsTest {
                 new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
                         FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE),
                 new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
-                        FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, Clutter.NONE))) {
+                        FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, Clutter.NONE),
+                new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                        FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                        Clutter.NONE, Fire.NONE))) {
+            assertEquals(StatusIcons.NONE, limits.statusIcons());
             assertEquals(Fire.NONE, limits.fire());
             assertEquals(Clutter.NONE, limits.clutter());
             assertEquals(Dying.NONE, limits.dying());

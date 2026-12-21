@@ -105,6 +105,47 @@ During a Jerry term, use `/sbu record` while chopping logs for 20 minutes. Check
 Separate work covers the visible Jerry box and line (`event-jerry-marker`), Jerry Box value
 or profit, Season of Jerry and Jerry's Workshop timers.
 
+## Spooky Festival chests (#754, `everyday.spooky`)
+
+Enabled across SkyBlock by default. A Trick or Treat Chest or Party Chest announcement
+plays a bell and shows a two-second title, even during a bonus festival. If you miss the
+title behind a menu, the card below Hidden Jerry shows how long ago the chest appeared.
+The 30-second highlight is a display choice. The actual chest lifetime is unknown.
+Repeat lines for the same kind within two seconds count once. Counts track announcements,
+not openings. Nothing changes chat or marks the world.
+
+The sidebar countdown takes priority over the calendar. With neither source, a chest
+keeps the card active for five minutes without an end estimate. The meter tracks the
+elapsed part of an hour. After two chests, the average divides active session time by
+chests. The candy rows disappear when the footer reading disappears. Points gained start
+at the first reading and reset when points fall. The final score and rank stay visible
+for five minutes and are saved as `last_candy` and `last_position` for a known profile.
+
+Under `everyday.spooky`, `title`, `hud` and the `candy` rows start on. Set `sound` to
+`bell` (default), `ping`, `rare` or `off`. Set `window_seconds` from 5 to 120.
+`party_only` starts off and limits only the title and sound.
+
+| Rule value | Meaning |
+| --- | --- |
+| `spooky.active`, `spooky.seconds_left` | Festival detected and time remaining when known |
+| `spooky.chest_up`, `spooky.since_chest`, `spooky.last_chest` | Highlight active, age in seconds and kind (`trick` or `party`). Age and kind require a chest |
+| `spooky.chests`, `spooky.party_chests`, `spooky.chests_total` | Session count, Party subset and saved profile total |
+| `spooky.candy_green`, `spooky.candy_purple`, `spooky.candy_points` | Current footer counts and score |
+| `spooky.final_candy`, `spooky.final_position` | Score and rank for five minutes after the result |
+
+`spooky.chest` sends rules `kind`, `session`, `total` (session until identified),
+`seconds_since` (−1 for the first) and `seconds_left` (−1 if unknown).
+`spooky.result` supplies `candy` and `position`. Both fire even with alerts muted.
+
+### Not verified yet
+
+Record a festival with the optional Hub playtest step. Check both chest lines, spacing,
+trailing text, who receives them, chest location, object type, lifetime and whether two
+can coexist. Capture the last minute and a bonus festival on the sidebar. Check the
+footer layout, numbers above 999, any required tab widget and the centred result.
+Start, active, end, cancel, Bat Piñata and Bat Firework announcements still need samples.
+No patterns for those announcements are registered.
+
 ## Active pet
 
 Enable the Pet widget in SkyBlock's tab settings for regular XP updates. Open `/pets` on the
