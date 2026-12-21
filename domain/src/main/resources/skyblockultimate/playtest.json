@@ -866,6 +866,34 @@
           "optional": true
         },
         {
+          "id": "supercraft_plan",
+          "title": "Craft plan",
+          "where": "Anywhere, /viewrecipe and /collections",
+          "todo": [
+            "Set two targets and 64, 1k in /sbu settings craft",
+            "Open both targets' recipes once",
+            "Open a collection whose next tier gives a recipe",
+            "Supercraft one target once"
+          ],
+          "judge": [
+            "Missing amounts match the Supercraft lore",
+            "Presets say ready or short correctly",
+            "Unlock tier and percent match the menu",
+            "Target turns done after the craft",
+            "Note any requirement line in a locked recipe",
+            "Cards do not cover the tooltip"
+          ],
+          "features": [
+            "item-supercraft"
+          ],
+          "enable": [
+            "items.supercraft_presets",
+            "items.supercraft_max",
+            "items.sack_contents"
+          ],
+          "optional": true
+        },
+        {
           "id": "quicknav",
           "title": "Quick navigation",
           "where": "Anywhere on SkyBlock",

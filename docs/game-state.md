@@ -2656,6 +2656,18 @@ The separate `chat.fold.ability` pattern misses comma combos like `1,187`.
 | `lore.items.recipe_locked` | observed | Skyblocker SupercraftReminder.java · `Recipe not unlocked!` |
 | `lore.items.supercraft_short` | unverified | no reference · `✖ 12/32 Enchanted Cocoa Beans` |
 
+## Craft plans
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `chat.items.supercrafted` | observed | SkyHanni SuperCraftFeatures.kt (inventory.supercrafting.craft.new), Skysoft SkyBlockSupercrafts.kt · `You Supercrafted Enchanted Ender Pearl!`, `You Supercrafted Enchanted Mithril x3!` |
+| `menu.items.collection_tier` | verified | recording 2026-12-14_09-51-05 · `Cactus II`, `Glacite VIII`, `Ice X` |
+| `lore.items.collection_progress` | verified | recording 2026-12-14_09-51-05 · `Progress: 100%`, `Progress: 62%`, `Progress: 70.8%` |
+| `lore.items.collection_count` | verified | recording 2026-12-14_09-51-05 · `176,942/250k`, `1,371,960/100` with leading spaces |
+| `lore.items.collection_rewards` | verified | recording 2026-12-14_09-51-05 · `Rewards:` |
+| `lore.items.collection_recipe` | verified | recording 2026-12-14_09-51-05 · `  Frozen Scythe Recipe`, `  Enchanted Cactus Green Recipe`, `  Hard Stone Minion Recipes` |
+| `lore.items.collection_recipe_wrap` | verified | recording 2026-12-14_09-51-05 · `  Recipe` after `  Personal Farming Compactor 4000` |
+
 ## Anvil helper (#610)
 
 | Key | Confidence | Source and examples |
