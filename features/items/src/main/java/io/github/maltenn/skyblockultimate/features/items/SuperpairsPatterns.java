@@ -30,9 +30,9 @@ final class SuperpairsPatterns {
     static final TextPattern CLICKS = TextPattern.anchored("menu.experiment.clicks", "Remaining Clicks",
             "Remaining Clicks: (?<clicks>[0-9]+)", "Remaining Clicks: 22", "Remaining Clicks: 0");
 
-    /** Source: SkyHanni ExperimentationSuperpairApi.kt (powerups.lore); OBSERVED */
+    /** Source: SkyHanni ExperimentationSuperpairApi.kt (powerups.lore, same expression, so "Powerups" counts too); OBSERVED */
     static final TextPattern POWERUP = TextPattern.of("menu.experiment.powerup",
-            "(?i).*\\bpowerup\\b.*", "Superpairs Powerup");
+            "(?i).*powerup.*", "Superpairs Powerup");
 
     /** Source: SkyHanni ExperimentationTableApi.kt (book, inventory.experiment-over.rewards); OBSERVED */
     static final TextPattern BOOK = TextPattern.of("menu.experiment.book_enchant",
