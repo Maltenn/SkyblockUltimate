@@ -16,6 +16,7 @@ class ScrapPatternsTest {
             }
             for (String other : List.of("EXCAVATOR! You found a Suspicious Scrap",
                     "You received a ☘ Mining Fortune buff from your Mineshaft Mayhem perk!",
+                    "MAYHEM! You received a ☘ Mining Fortune buff from your Mineshaft Mayhem perk!",
                     "[NPC] Gwendolyn: EXCAVATOR! You found a Suspicious Scrap!",
                     "MINESHAFT! A mineshaft portal spawned nearby!", "2x Suspicious Scrap")) {
                 assertFalse(pattern.compiled().matcher(other).matches());

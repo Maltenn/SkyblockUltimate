@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.OptionalLong;
@@ -110,22 +111,22 @@ final class RaidState {
     }
 
     EnumSet<Edge> tab(TabList tab, long time) {
-        var widgets = tab.widgets();
         deadline = OptionalLong.empty();
-        for (int i = 0; i < widgets.size(); i++) {
-            var widget = widgets.get(i);
-            String header = widget.header();
-            if (GoblinPatterns.EVENT_NONE.compiled().matcher(header).matches()) return chatEnded(time);
-            var event = GoblinPatterns.EVENT_WIDGET.compiled().matcher(header);
+        // Skyblocker PlayerListManager sees "Mining Event: ..." and "Ends in: ..." as unindented headers;
+        // SkyHanni MiningEventsApi reads them as lines of the "Event:" widget. Read both layouts in order.
+        List<String> rows = new ArrayList<>();
+        for (var widget : tab.widgets()) {
+            rows.add(widget.header());
+            rows.addAll(widget.lines());
+        }
+        for (int i = 0; i < rows.size(); i++) {
+            String row = rows.get(i).strip();
+            if (GoblinPatterns.EVENT_NONE.compiled().matcher(row).matches()) return chatEnded(time);
+            var event = GoblinPatterns.EVENT_WIDGET.compiled().matcher(row);
             if (!event.matches()) continue;
             if (!"Goblin Raid".equals(event.group("event"))) return chatEnded(time);
             signal(time, false);
-            for (String line : widget.lines()) {
-                duration(line, time);
-                if (deadline.isPresent()) break;
-            }
-            // Skyblocker PlayerListManager: missing indentation makes this the next header.
-            if (deadline.isEmpty() && i + 1 < widgets.size()) duration(widgets.get(i + 1).header(), time);
+            for (int j = i + 1; j < Math.min(rows.size(), i + 3) && deadline.isEmpty(); j++) duration(rows.get(j), time);
             break;
         }
         return edges(time);

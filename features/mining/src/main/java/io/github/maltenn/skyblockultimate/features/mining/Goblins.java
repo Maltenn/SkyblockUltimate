@@ -170,7 +170,7 @@ public final class Goblins implements Feature {
             if (raid.active()) update(edges);
         });
         context.on(TabWidgetChanged.class, event -> {
-            if (mines() && ("Mining Event".equals(event.name()) || "Ends in".equals(event.name()))) {
+            if (mines() && ("Mining Event".equals(event.name()) || "Ends in".equals(event.name()) || "Event".equals(event.name()))) {
                 update(raid.tab(game.tabList(), now()));
             }
         });
