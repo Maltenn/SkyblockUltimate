@@ -100,7 +100,7 @@ Gemstone Fortune, Pristine and drills are in [mining.md](../mining.md) and
 | Structure loot chest | fixed spots, the same items for everyone in the lobby (powder varies); the Jungle Temple pair needs the Jungle Key |
 | Commission (Hollows) | 1,000 Gemstone Powder (2,000 at HotM 10) |
 | Nucleus at HotM 10 | 2,000-7,000 powder instead of HotM XP |
-| Boosts | Powder Buff perk, gemstone drills +5 to +20%, Scatha and Goblin pets, Crystal Serendipity (10% for double loot), Rockfall +10%, Front Loaded per SkyKings (first 2,500 gems a day give 3x powder; disputed, see open questions) |
+| Boosts | Powder Buff perk, gemstone drills +5 to +20%, Scatha and Goblin pets, Crystal Serendipity (10% for double loot), Rockfall +10%, Front Loaded (first 2,500 gems a day give 3x powder, +150 Gemstone Fortune, +250 Mining Speed; 2024-08-20 notes) |
 
 SkyKings' chest route: max Great Explorer, level a Mole pet to about 70, then use Sheer Force (HotM 10)
 or Pickobulus on straight Hard Stone tunnels.
@@ -159,9 +159,11 @@ Bran, and a COMMON Scatha pet at 0.75% (0.28). It is always charmed on kill for 
 ## Open questions
 
 - The Crystal Hollows page still lists Mining XII and HotM 4; 0.28 removed Mining XII from the
-  Dwarven Mines gate. Is Mining XII still needed for the Hollows? Needs Fandom or a live check.
-- Front Loaded: SkyKings (2026-12-15) describes it (3x powder on the first 2,500 gems a day); the
-  area file says it left the tree. Same dispute as in [heart-of-the-mountain.md](heart-of-the-mountain.md).
+  Dwarven Mines gate. Is Mining XII still needed for the Hollows? The 0.28 notes do not mention the Hollows at all
+  (organizer, 2026-12-21), so the gate there may be the old Mines one carried over. Needs Fandom or a live check.
+- Front Loaded (settled by the organizer, 2026-12-21): the 2024-08-20 patch notes keep it in tier IV
+  (x3 Gemstone Powder, +150 Gemstone Fortune, +250 Mining Speed on the first 2,500 gems a day), so
+  SkyKings is right and the area file is wrong; see [heart-of-the-mountain.md](heart-of-the-mountain.md).
 - Lobby lifetime: SkyKings says lobbies close by day count, the area file calls the reset schedule
   unverified. The exact day limit is unknown.
 - The Treasure Chest page is marked outdated and gives no powder amounts per chest.
