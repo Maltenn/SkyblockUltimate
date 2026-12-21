@@ -20,4 +20,17 @@ class SackRowsTest {
             assertEquals(1, partial.rows().size());
         }
     }
+
+    @Test void nettedAndCompacted() {
+        String text = "[Sacks] +2,092 items, -2,080 items. (Last 30s.)";
+        var hover = List.of("Added items:\n +2,079 Oak Log (Foraging Sack)\n +13 Enchanted Oak Log (Foraging Sack)",
+                "Removed items:\n -2,080 Oak Log (Foraging Sack)\n -5 Coal (Mining Sack)\n -2 Stick (Foraging Sack)",
+                " +2 Stick (Foraging Sack)");
+        var netted = SackRows.parse(new ChatReceived(text, hover), TextPattern::compiled).netted();
+        assertEquals(List.of(new SackRows.Row("Oak Log", -1), new SackRows.Row("Enchanted Oak Log", 13),
+                new SackRows.Row("Coal", -5)), netted);
+        assertTrue(SackRows.compacted(netted.get(0), netted));
+        assertFalse(SackRows.compacted(netted.get(1), netted));
+        assertFalse(SackRows.compacted(netted.get(2), netted), "no Enchanted Coal added");
+    }
 }

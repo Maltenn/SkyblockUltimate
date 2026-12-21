@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.function.Function;
 import java.util.regex.Pattern;
@@ -29,5 +30,36 @@ record SackRows(List<Row> rows, boolean incomplete) {
             }
         }
         return new SackRows(List.copyOf(rows), incomplete || rows.isEmpty());
+    }
+
+    /**
+     * The rows with each item netted to one change (#506): a sack that compacts while it fills
+     * reports {@code +2,079 Oak Log} and {@code -2,080 Oak Log} in the same message. Items whose
+     * changes cancel out are dropped; order follows each item's first row.
+     */
+    List<Row> netted() {
+        var net = new LinkedHashMap<String, Long>();
+        for (Row row : rows) {
+            net.merge(row.name(), row.delta(), Long::sum);
+        }
+        List<Row> out = new ArrayList<>();
+        net.forEach((name, delta) -> {
+            if (delta != 0) out.add(new Row(name, delta));
+        });
+        return List.copyOf(out);
+    }
+
+    /**
+     * True when {@code row} is what is left of a compaction: a net removal of an item whose
+     * enchanted form ({@code Enchanted <name>}) was added in the same message. Its value still
+     * counts, but it is not a pickup row of its own.
+     */
+    static boolean compacted(Row row, List<Row> netted) {
+        if (row.delta() >= 0) return false;
+        String product = "Enchanted " + row.name();
+        for (Row other : netted) {
+            if (other.delta() > 0 && other.name().equalsIgnoreCase(product)) return true;
+        }
+        return false;
     }
 }

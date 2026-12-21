@@ -90,9 +90,12 @@ public final class PickupLog implements Feature {
         SkyblockState state = context.service(SkyblockState.class);
         context.on(ChatReceived.class, chat -> {
             if (!settings.get(SACKS)) return;
-            for (var row : SackRows.parse(chat, state::compiled).rows()) {
+            // One change per item and message (#506): compaction removes and adds in one update.
+            List<SackRows.Row> rows = SackRows.parse(chat, state::compiled).netted();
+            for (var row : rows) {
                 var id = prices.idForName(row.name());
-                change(id.orElse(row.name()), id.orElse(""), row.name(), row.delta(), PickupBook.Source.SACK);
+                change(id.orElse(row.name()), id.orElse(""), row.name(), row.delta(),
+                        SackRows.compacted(row, rows) ? PickupBook.Source.COMPACTED : PickupBook.Source.SACK);
             }
         });
         context.scheduler().every(20, this::refresh);
