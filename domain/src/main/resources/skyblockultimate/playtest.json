@@ -200,7 +200,8 @@
             "Place a cheap buy order, then cancel it",
             "Click Reorder, press Tab in both signs",
             "Do the same with a sell offer",
-            "Capture a fill notice or sell claim if one arrives"
+            "Capture a fill notice or sell claim if one arrives",
+            "Buy and sell one cheap item instantly"
           ],
           "judge": [
             "Quick amounts and Max work",
@@ -208,7 +209,8 @@
             "Item, amount and price match the cancelled order",
             "Tab offers the old price in the price sign",
             "Your orders show filled/outbid",
-            "Note an order's Expires in line"
+            "Note an order's Expires in line",
+            "Today's traded coins match your own trades"
           ],
           "features": [
             "price-bazaar",
@@ -216,7 +218,8 @@
             "bz-sell-method",
             "bz-orders",
             "bz-reorder",
-            "bz-order-history"
+            "bz-order-history",
+            "bz-limit"
           ],
           "enable": [
             "items.bazaar_quantity",
@@ -224,7 +227,8 @@
             "items.bazaar_orders",
             "items.bazaar_watch",
             "items.bazaar_reorder",
-            "items.price_tooltips"
+            "items.price_tooltips",
+            "items.bazaar_limit"
           ]
         },
         {
