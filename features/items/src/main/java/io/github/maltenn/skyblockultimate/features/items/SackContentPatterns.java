@@ -8,7 +8,7 @@ final class SackContentPatterns {
 
     private static final String NUMBER = "(?:\\d{1,3}(?:,\\d{3}){1,4}|\\d{1,15})";
     private static final String VALUE = NUMBER + "(?:[.]\\d{1,6}(?=[kKmMbB]))?[kKmMbB]?";
-    /** Source: Skyblocker SackOfSacksMenu.java; OBSERVED */
+    /** Source: Skyblocker radialMenu/menus/SackOfSacksMenu.java and SkyOcean Buttons.kt ("Sack of Sacks"); "Sacks" has no reference; OBSERVED */
     static final TextPattern HUB = TextPattern.anchored("menu.sacks.hub", "Sack",
             "Sacks|Sack of Sacks", "Sacks", "Sack of Sacks");
     /** Source: SkyHanni SackApi.kt; OBSERVED */
@@ -27,9 +27,9 @@ final class SackContentPatterns {
             " Rough Sapphire Gemstone", " Rough Amethyst Gemstone", " Rough Jasper Gemstone",
             " Rough Ruby Gemstone", " Rough Opal Gemstone", " Rough Onyx Gemstone", " Rough Aquamarine Gemstone",
             " Flawed Citrine Gemstone", " Fine Peridot Gemstone", "Amber Gemstones", "Jade Gemstone");
-    /** Source: SkyHanni SackApi.kt; OBSERVED */
+    /** Source: SkyHanni SackApi.kt (gemstone.count.colorless, which also takes k/M counts); OBSERVED */
     static final TextPattern GEM_ROW = TextPattern.of("menu.sacks.gem_row",
-            " *(?:(?<quality>Rough|Flawed|Fine|Flawless|Perfect)|Amount): (?<have>" + NUMBER + ")(?: \\([^)]+\\))?",
+            " *(?:(?<quality>Rough|Flawed|Fine|Flawless|Perfect)|Amount): (?<have>" + VALUE + ")(?: \\([^)]+\\))?",
             " Rough: 78,999 (78,999)", " Flawed: 604 (48,320)", " Fine: 35 (224,000)", " Amount: 5,968",
             "Fine: 23", "Rough: 2,603 (2.6k)");
     static final List<TextPattern> ALL = List.of(HUB, SACK, STORED, GEM_NAME, GEM_ROW);
