@@ -1955,6 +1955,7 @@
           "where": "Glacite Tunnels",
           "todo": [
             "Go into the Glacite Tunnels",
+            "Mine Umber and Tungsten for a minute each",
             "Stay until Cold climbs",
             "Check Pity in Tab and any Pity menu lore",
             "Enter a mineshaft if one opens",
@@ -1967,19 +1968,22 @@
             "Note the mineshaft portal chat line wording",
             "Gem name matches the glass and the item you get",
             "Vein marks sit on the veins and stop at walls",
+            "Best tint clears more blocks; none shows through walls",
             "After a server switch the same veins are still there"
           ],
           "features": [
             "mine-cold",
             "mine-pity",
             "mine-corpse-profit",
-            "mine-tunnel-gems"
+            "mine-tunnel-gems",
+            "mine-efficient-miner"
           ],
           "enable": [
             "mining.cold",
             "mining.mineshaft",
             "mining.corpse_profit",
-            "mining.tunnel_gems"
+            "mining.tunnel_gems",
+            "mining.spread_map"
           ],
           "optional": true
         },

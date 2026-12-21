@@ -271,6 +271,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         itemKeys.register(keyCategory);
         shareKeys = new ShareKeys(keyCategory);
         services.setPlayerPosition(new ClientPosition());
+        services.setVisibleBlocks(new ClientVisibleBlocks());
         WorldSignals signals = new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock());
         services.setParticles(signals);
         services.setSounds(signals.sounds());

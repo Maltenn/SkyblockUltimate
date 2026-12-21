@@ -1201,6 +1201,49 @@ mineshafts, Crystal Hollows (`mine-hollows-spots`), sharing learned spots with
 `mining.commission_route`, regrowth timers, hotkeys, commands, individual
 deletion and imports from other mods are outside this feature.
 
+## Spread map (`mining.spread_map`)
+
+Look at or break Umber or Tungsten in a Glacite area or mineshaft. The map
+tints visible blocks of that metal. Green marks at least 90% of the highest
+neighbour count, blue at least 60%, grey the rest. A uniform view is blue
+with no pick. The outline favours the most useful neighbours for the saved
+Efficient Miner level, then the densest cluster. At level L we estimate
+`ceil((3 + 3L) / 100)` possible extras, zero at level zero. With no saved
+level we use the full count. Ties favour the crosshair, then the nearest
+block. A visible pick in the top set stays until beaten by two.
+
+Only a clear ray to an open face qualifies. Neighbour totals include unseen
+blocks. Their positions stay private. Movement checks use whole blocks and
+five-degree steps every ten ticks. Metal changes request a scan next tick,
+with at least four ticks between scans. Standing still costs no repeat scan.
+The map never aims, clicks or mines.
+
+Settings under `mining.spread_map.` apply immediately.
+
+- `show` defaults to `umber_tungsten`, with `umber` and `tungsten` filters.
+  `count` defaults to `touching` (26 neighbours). Choose `faces` for six.
+- `radius` defaults to 6 blocks (3–8), `max` to 40 blocks (5–120) and
+  `opacity` to 30% (10–80%). `show_rest` starts off. `pick` and `hud` start on.
+- `linger_seconds` keeps the last metal active for 10 seconds (2–60).
+
+The card compares your target with the highest score. After five samples it
+shows average extra blocks over up to 50 breaks of this metal on this server.
+Each direct break opens a 250 ms window for distinct other blocks of the same
+metal cleared within two blocks. A clear beyond two and within five spoils
+the sample unless another overlapping break can account for it. Each extra
+goes to the closest eligible break, newest on ties. The meter also counts
+samples where all extras shared a face, including breaks with no extras.
+
+Values `mining.spread_target`, `mining.spread_best`, `mining.spread_metal` and
+`mining.spread_average_hundredths` clear when inactive. No trigger.
+
+### Not verified yet
+
+Record both metals. Check block ids, face versus diagonal spread, chains,
+spread across variants such as clay and cobblestone, and interference from
+nearby miners. Check that inset tints show on opaque surfaces, disappear
+behind walls and keep frame times steady with 120 boxes.
+
 ## Crystal Hollows zone borders (`mining.area_walls`)
 
 In the Crystal Hollows, approach a border to see a small grid in the colour of the

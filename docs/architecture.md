@@ -190,6 +190,7 @@ Experimental `PlayerPosition` provides optional client-thread feet coordinates v
 Its optional `look()` and `walkSpeed()` return client yaw and pitch and the estimated Speed stat excluding sprint.
 `vitals()` returns optional vanilla health, maximum health, absorption, air ticks, maximum air and whether the player’s eyes are underwater on the client thread.
 Its independent experimental `target()` reads only the vanilla crosshair block id and corner, with `targetAvailable()` false if the read fails or has no source.
+Experimental `VisibleBlocks.near(ids, radius)` returns up to 200 visible blocks nearest first within 1–8 blocks of the eyes, spending at most 400 rays and exposing unseen neighbours only as six-face and 26-neighbour totals.
 The experimental `Mobs.watchBodies`, `bodies()` and `bodiesAvailable()` cover visible living entities only.
 
 Turns what the game receives into small immutable **facts** on the client thread: chat line,
