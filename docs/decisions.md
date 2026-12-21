@@ -292,6 +292,17 @@ Newest first. One entry per decision: date, what was decided, why.
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
 
+## 2026-12-21: round 16 of the visual overhaul (#160)
+
+From Marc's answers to round 15 ([feedback-round16.md](design/overhaul/feedback-round16.md)):
+
+- **Tab list:** Two halves (players left, everything else right), colour edges, 80 % panel.
+- **Settings:** Branch; a feature with many options puts them in two columns.
+- **Title screen:** build it, with the name Huge in block letters.
+- **Dungeon card:** settled as in round 15 (Ring, tick timer on its own card).
+- **Sounds:** Switch is Click and note, Open and close is Air and a note. Clicks go in more places:
+  typing, picking up items, buttons and sliders. Rewards become quick.
+
 ## 2026-12-21: round 15 of the visual overhaul (#160)
 
 From Marc's answers to round 14 ([feedback-round15.md](design/overhaul/feedback-round15.md)):
