@@ -58,3 +58,15 @@
 .hd15 { align-items:stretch } .st14 { display:flex; flex-direction:column; gap:3rem; padding:4rem 5rem; background:#ffffff0d } .st14>b { font-size:9.5rem; color:#fff } .st14>small { flex:1 } .st14 .bt { height:15rem; padding:0 5rem; font-size:8rem; justify-content:center } .st14>div { display:grid; gap:3rem }
 @media (max-aspect-ratio:1/1) { .sr14 { grid-template-columns:1fr 1fr } .sr14>i { grid-column:1/-1; margin-top:4rem } .hd15>i { display:none } .sr14>.bt span { white-space:normal } }
 @media (max-aspect-ratio:1/1) { .sv3 .hd14 { flex-wrap:wrap; row-gap:3rem } .sv3 .hd14>span:first-child { flex:1 0 100% } .sv3 .hd14 s { flex:1; justify-content:flex-start } }
+/* pop-ups */
+.al14 { position:absolute; z-index:3; left:50%; translate:-50% 0; top:34rem; display:flex; align-items:center; gap:5rem; width:max-content; max-width:calc(100% - 12rem); font-size:9.5rem; line-height:12rem; color:#c5c9ea; text-shadow:0 .67rem 0 #05061a; animation:al14 3.4s ease-out both } .al14 b { color:#fff } .al14 p { margin:0; display:grid } .pl1 { top:auto; bottom:42rem } .pl2 { left:auto; translate:none; right:8rem; top:8rem }
+@keyframes al14 { 0% { opacity:0; transform:translateY(-5rem) } 7%,100% { opacity:1; transform:none } }
+.a0 { top:36%; padding:6rem 10rem; background:#12142be0; box-shadow:0 0 0 1rem #05061a } .a0 b { font:500 20rem/22rem var(--ui); color:#ffb547 }
+.a1 { padding:2rem 7rem 2rem 5rem; background:#12142bdc; box-shadow:0 0 0 1rem #05061ab0,inset 0 -1rem var(--c) }
+.a2 { padding:3rem 10rem 4rem 3rem; background:#12142bea; box-shadow:0 0 0 1rem #05061a,inset 1rem 1rem #3d4378 } .ti15 { width:24rem; height:24rem; display:grid; place-items:center; background:color-mix(in srgb,var(--c) 24%,#0b0c20) } .a2 u { position:absolute; left:0; bottom:0; height:1rem; width:100%; background:var(--c); transform-origin:left; animation:ou14 3.4s linear both } @keyframes ou14 { to { transform:scaleX(0) } }
+.a3 { padding:4rem 60rem; background:linear-gradient(90deg,#0000,#0c0e24e6 28%,#0c0e24e6 72%,#0000) } .a3 b { font-size:11rem }
+.a4 { flex-direction:column; gap:1rem; text-shadow:.7rem 0 #05061a,-.7rem 0 #05061a,0 .7rem #05061a,0 -.7rem #05061a,0 0 5rem #05061a } .a4 b { font-size:12rem; line-height:15rem; border-bottom:1rem solid var(--c); padding:0 4rem 1rem }
+.a5 { padding:4rem 9rem 4rem 7rem; background:#12142be0; box-shadow:0 0 0 1rem #05061ab0,inset 2rem 0 var(--c); right:0; animation-name:as14 } @keyframes as14 { 0% { opacity:0; transform:translateX(24rem) } 8%,100% { opacity:1; transform:none } }
+.ca14 { display:flex; gap:8rem; align-items:center } .ag14 { height:16rem; padding:0 6rem; font-size:8rem; flex:none } .xh14 { position:absolute; left:50%; top:50%; width:9rem; height:9rem; translate:-50% -50%; background:linear-gradient(#fff,#fff) 50%/1rem 100% no-repeat,linear-gradient(#fff,#fff) 50%/100% 1rem no-repeat; opacity:.8 }
+@media (max-aspect-ratio:1/1) { .pl1 { bottom:84rem } .pl2 { right:6rem } .a3 { padding:4rem 14rem } .ca14 { flex-wrap:wrap; gap:4rem } .a0 b { font-size:16rem } }
+@media (prefers-reduced-motion:reduce) { .al14,.a2 u { animation:none } }

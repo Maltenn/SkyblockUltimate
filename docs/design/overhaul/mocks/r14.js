@@ -402,6 +402,15 @@
     return el('div', 'sc15', w, left, sb, hot(), caption(BN, BS, i));
   }
 
+  // ---- pop-ups: "Inventory full", "Outbid", "No Bits left" ----------------------------------------------------
+  const AL = [['Inventory full', 'Your sacks still have room', 'chest', '#ffb547'], ['Outbid', 'Hyperion, now 912M', 'gold', '#ff8a94'], ['No Bits left', 'Your Booster Cookie runs on', 'cookie', '#8fe6ff'], ['Runic Zombie', '18 blocks away', 'rotten', '#b58cff']];
+  const AN = ['As it is now', 'One line', 'Icon card', 'Ribbon', 'Quiet text', 'Side note'], AS = ['Big orange text in a box, in the middle of your view.', 'The shape of your default cards: a picture, what happened, and the detail.', 'The picture in its own tile, two short lines, and a line that runs out as it leaves.', 'A soft band that fades out to both sides, no box.', 'Just the words with a thin line in their colour under them.', 'Slides in from the edge of the screen with a colour bar, out of your way.'];
+  function alert14() {
+    const [t, d, i, c] = AL[st.w2], v = st.v, h = [`<b>${t}</b>`, `${it(i, '1.3rem')}<b>${t}</b><span>${d}</span>`, `<div class="ti15">${it(i, '1.9rem')}</div><p><b>${t}</b><span>${d}</span></p><u></u>`, `${it(i, '1.5rem')}<b>${t}</b><span>${d}</span>`, `<b>${t}</b><span>${d}</span>`, `${it(i, '1.6rem')}<p><b>${t}</b><span>${d}</span></p>`][v];
+    const n = $(h, `al14 a${v} pl${v === 0 ? 0 : v === 5 ? 2 : st.pl}`); n.style.setProperty('--c', c); const again = $('▶ Show it again', 'bt ag14', 'button'); again.type = 'button'; again.onclick = () => { const x = n.cloneNode(true); document.querySelector('.al14').replaceWith(x); };
+    return el('div', 'sc15', n, el('div', 'set12 tg13', ...Object.values(CD).slice(0, 2).map(q => hc(2, q, { ...st, ic: 0, a: 80 }))), el('div', 'tgs13', sb12(5, { ...st, p: 1, l: 1, c: 0, n: 0, f: 0, w: 1, m: 3 })), $('', 'xh14'), hot(), el('div', 'cp14 ca14', $(`<b>${v + 1} ${AN[v]}</b> ${AS[v]}`, 'say13'), again));
+  }
+
   // ---- what each setting offers: One line is the card default, Header and tiles is gone -----------------------
   CD.garden[1] = 'sunflower'; CD.pests[1] = 'trap'; CD.boss[1] = 'pearl';
   const offer = (title, names, list, cell, say) => el('div', 'of13', $(`<b>${title}</b><small>${say}</small>`, 'oh13'),
@@ -450,6 +459,7 @@
     pause: { shade: 1, def: { lg: 0, mo: 0, s: 0 }, g: [['lg', 'Logo', ['Above the buttons', 'On the level card', 'Bottom corner', 'Top of the screen']], ['mo', 'More', ['Icon row', 'Clear name', 'As now']]], draw: pause14, tell: ['lg', 'mo'] },
     tab: { def: { v: 2, op: 58, s: 0 }, g: [['v', 'Style', TN], WORLD], r: [['op', 'Panel', 15, 95, '%']], draw: tab14, tell: ['v'] },
     boss: { def: { v: 1, wd2: 0, n2: 1, s: 0 }, g: [['v', 'Style', BN], ['wd2', 'Words', ['Shortened', 'As Hypixel writes it']], ['n2', 'Bars', ['1', '2', '3']], WORLD], draw: boss14, tell: ['v', 'wd2'] },
+    alerts: { def: { v: 1, w2: 0, pl: 0, s: 0 }, g: [['v', 'Style', AN], ['pl', 'Where', ['Under the top', 'Above the hotbar', 'Top right']], ['w2', 'Says', ['Inventory full', 'Outbid', 'No Bits left', 'Rare mob']], WORLD], draw: alert14, tell: ['v', 'pl'] },
     sounds: { def: { vol: 51 }, g: [], r: [['vol', 'Volume', 0, 100, '%']], draw: sounds13 },
     together: { def: { lk2: 1, s: 0, t: 0 }, g: [['lk2', 'Look', ['Lite', 'Overhaul']], WORLD], draw: together },
     offered: { shade: 1, def: { s: 0, t: 0 }, g: [WORLD], draw: offered } };

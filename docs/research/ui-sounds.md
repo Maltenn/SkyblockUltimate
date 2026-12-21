@@ -42,6 +42,7 @@ The numbers are our own starting points, informed by the sources. Level is again
 | Open, Close | 0.3 s | 10 to 15 ms | a gentle rise, the same back down | -5, -6 dB |
 | Done | 0.5 s | 6 ms | two notes, up a fifth | -2 dB |
 | Not possible | 0.2 s | 6 ms | low, flat or down a step | -3 dB |
+| Rare mob | 0.8 s | 12 ms | up a fifth, then the top note again | +1 dB |
 | Notice, Timer done | 0.7 to 1 s | 10 ms | two soft notes | 0 dB |
 | Coins | 0.2 s | 3 ms | none | -5 dB |
 | Level up, Rare drop | 1.4 s | 15 to 20 ms | a chord opening slowly | +1 dB |

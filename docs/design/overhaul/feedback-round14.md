@@ -1,7 +1,7 @@
 # Marc's feedback on round 13 (2026-12-21)
 
 Round 14 brief: "Another round of options first". Mocks: `mocks/r14.html` (`#dungeon`, `#title`,
-`#settings`, `#pause`, `#tab`, `#boss`, `#sounds`, `#offered`, `#together`).
+`#settings`, `#pause`, `#tab`, `#boss`, `#alerts`, `#sounds`, `#offered`, `#together`).
 
 | Screen | Answer | What we did |
 | --- | --- | --- |
@@ -15,6 +15,8 @@ Round 14 brief: "Another round of options first". Mocks: `mocks/r14.html` (`#dun
 | Pause menu | What does More do? Add our logo | `#pause`: four places for the logo; More as an icon row, a clearer name, or as now |
 | Tab list | More transparent, lines or something to help reading, group things | `#tab`: seven groups, five styles, an opacity slider |
 | Boss bars (HUD) | Doesn't love the text | `#boss`: five new styles, with shortened words or Hypixel's own; recommended: One line |
+| Pop-ups (his playtest) | "Inventory full", "Outbid" and "No Bits left" look "really ugly" | `#alerts`: five new shapes in three places; recommended: One line under the top |
+| Rare mob sound (his playtest) | Not recognised | A Rare mob role in every set of `#sounds`; the pop-up names the mob |
 | First setup | The card step should not be needed, only relevant cards show | Dropped; the setup is rebuilt in its own thread |
 | Feature options, accent, potion effects, chat, HUD editor, chest buttons, bars, NPC dialogue, menu motion | Keep | Decided |
 
