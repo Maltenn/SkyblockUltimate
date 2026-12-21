@@ -115,8 +115,13 @@ class FishingBaitTest {
     void lowRearmsOnlyAboveHysteresisAndEmptyWaitsForReturn() {
         var low = listen("low");
         var empty = listen("empty");
-        inventory(64);
+        inventory(0);
         rod();
+        assertEquals(0, empty.size()); // holding a rod is not fishing
+        inventory(64);
+        assertEquals(0, low.size());
+        var hook = values.publish(SkyblockValues.BOBBER_TENTHS);
+        hook.set(0L);
         inventory(96);
         inventory(63);
         assertEquals(1, low.size());
@@ -124,7 +129,6 @@ class FishingBaitTest {
         inventory(64);
         assertEquals(2, low.size());
         inventory(0);
-        var hook = values.publish(SkyblockValues.BOBBER_TENTHS);
         hook.set(0L);
         hook.clear();
         hook.set(0L);

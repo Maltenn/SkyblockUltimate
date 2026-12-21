@@ -278,7 +278,9 @@ With `everyday.bits.enabled`, open the SkyBlock Menu, Community Shop or Booster 
 to check Bits Available. This is the pool you can still earn. The existing Cookie Buff
 widget shows your spendable purse and buff timer. The diamond row below it reads **~4.8k left · 12h**.
 The tilde marks an estimate, including a restored balance. Opening a menu refreshes the exact
-count. **12k waiting** means the buff is off. **No Bits left** means the pool is empty.
+count. **12k waiting** means the buff is off. **0** means the pool is empty: nothing left to earn until
+the next Booster Cookie. The alerts compare with the stored pool, so a world change or restart never
+repeats them, and the drain warning comes at most once a day.
 
 Hours are play time at your measured pace. The rate uses complete intervals between gains
 in the last three hours, ignoring gaps over 40 minutes. It needs two gains and elapsed time.
@@ -1112,7 +1114,8 @@ These estimates can miss simultaneous problems or multiple gaps within one sampl
 
 Ping is the median of up to 60 passive round trips over 15 seconds. Jitter is the median
 absolute change between successive readings. Exact round trips require F3 network charts
-or another mod requesting pings. Otherwise the card labels the tab estimate **listed** or shows **?**.
+or another mod requesting pings. Otherwise the card labels the tab estimate **listed** or shows **?**. A listed 1 ms is Hypixel's
+placeholder and counts as unknown.
 
 **Outside this change** — no outgoing ping timer (architecture §10, requires Marc's decision),
 automatic party replies (events cannot send chat), `/sbu tps`, graph, shared tick clock,
@@ -1492,8 +1495,8 @@ would always require a player action.
 ## Full inventory (#515)
 
 Inventory space shows the number of free slots near the hotbar while space is low. Move the
-chip with `/sbu hud`. By default, three free slots or fewer gives a title and a ping after
-half a second. At zero, "Inventory full" and a stronger sound warn once, even during the
+chip with `/sbu hud`. By default, three free slots or fewer gives a small line above the
+action bar and a ping after half a second. At zero, "Inventory full" warns once, even during the
 low warning's cooldown. If already full when the first warning is due, only the full warning plays.
 
 The count covers SkyBlock stacks in your hotbar and main storage (slots 0..35). Armour and
@@ -1517,7 +1520,7 @@ in sacks or read raw vanilla slots.
 | `settle_ticks` | 10 | Wait 0–100 ticks for a sustained crossing. Zero warns immediately. After a low warning, reaching zero starts a fresh wait. |
 | `cooldown` | 30 | Minimum seconds between warnings of the same kind (0–600). |
 | `full_alert` | on | Use the separate full warning at zero, including with threshold 0. Off uses only the normal low warning if armed. |
-| `title`, `sound`, `hud` | all on | Switch the two-second title, sound and chip independently. |
+| `title`, `sound`, `hud` | all on | Switch the three-second line, sound and chip independently. |
 | `skip_islands` | empty | Comma-separated island ids such as `garden,dungeon`. Ignores case and surrounding spaces. |
 
 ### Values and rules

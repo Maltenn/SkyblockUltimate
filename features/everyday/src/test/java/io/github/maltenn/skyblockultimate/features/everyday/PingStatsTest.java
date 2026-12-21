@@ -26,6 +26,8 @@ class PingStatsTest {
         assertEquals(98, stats.ping());
         assertEquals("listed", stats.source());
         assertNull(stats.jitter());
+        sample(16500, 1);
+        assertNull(stats.ping());
         sample(17000, null);
         assertNull(stats.source());
     }

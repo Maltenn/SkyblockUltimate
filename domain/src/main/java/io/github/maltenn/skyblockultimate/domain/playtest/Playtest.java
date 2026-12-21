@@ -33,9 +33,10 @@ public final class Playtest {
 
     /**
      * Starts a run over one area (by id) or, with an empty id, over the whole route, at its first step
-     * not done yet (the first step when all are done). Returns false for an unknown area.
+     * not done yet (the first step when all are done). Optional steps only join with {@code optional},
+     * or when the area has no others. Returns false for an unknown area.
      */
-    public boolean start(String areaId) {
+    public boolean start(String areaId, boolean optional) {
         List<PlaytestScript.Step> steps;
         if (areaId == null || areaId.isBlank()) {
             steps = script.steps();
@@ -48,7 +49,8 @@ public final class Playtest {
             steps = area.get().steps();
             scope = area.get().id();
         }
-        queue = steps;
+        List<PlaytestScript.Step> required = steps.stream().filter(s -> !s.optional()).toList();
+        queue = optional || required.isEmpty() ? steps : required;
         index = 0;
         while (index < queue.size() && done.contains(queue.get(index).id())) {
             index++;

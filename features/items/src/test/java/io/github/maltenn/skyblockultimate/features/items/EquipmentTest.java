@@ -93,8 +93,7 @@ class EquipmentTest {
         start();
         profile("Apple", 1);
         assertEquals(0L, value("known"));
-        assertTrue(feature.panel(INVENTORY).toString().contains("Open Stats & Equipment once"));
-        assertNotEquals(Size.ZERO, panelSize());
+        assertEquals(Element.EMPTY, feature.panel(INVENTORY));
         open(stats());
         assertEquals(4L, value("known"));
         assertEquals("Strengthened Molten Necklace", value("necklace"));
@@ -170,8 +169,9 @@ class EquipmentTest {
         location("rift");
         assertNull(value("cloak"));
         assertEquals(0L, value("known"));
-        assertTrue(feature.panel(INVENTORY).toString().contains("Equipment · Rift"));
+        assertEquals(Element.EMPTY, feature.panel(INVENTORY));
         open(sets("Equipped"));
+        assertTrue(feature.panel(INVENTORY).toString().contains("Equipment · Rift"));
         assertEquals("Cape", value("cloak"));
         assertEquals("Empty", value("belt"));
         assertTrue(feature.panel(INVENTORY).toString().contains("Bracelet"));

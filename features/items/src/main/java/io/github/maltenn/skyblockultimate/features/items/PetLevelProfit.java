@@ -236,7 +236,7 @@ public final class PetLevelProfit implements Feature {
             rows.add(Ui.header("Picks"));
             picks.stream().limit(limit).map(Row::render).forEach(rows::add);
         }
-        if (rows.isEmpty()) rows.add(Ui.hint("No level 100 prices yet"));
+        if (rows.isEmpty()) return Element.EMPTY;
         return Ui.card(Ui.header("Pet leveling"), rows);
     }
 

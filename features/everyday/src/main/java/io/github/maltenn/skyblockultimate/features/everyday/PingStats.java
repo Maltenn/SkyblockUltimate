@@ -18,7 +18,8 @@ final class PingStats {
         }
         jitter = null;
         if (pongs.isEmpty()) {
-            ping = s.listedLatency() == null ? null : s.listedLatency().longValue();
+            // Hypixel lists 1 ms for everyone: a placeholder, not a measurement.
+            ping = s.listedLatency() == null || s.listedLatency() <= 1 ? null : s.listedLatency().longValue();
             return;
         }
         long[] samples = new long[pongs.size()];

@@ -60,36 +60,6 @@
           ]
         },
         {
-          "id": "audit-hub",
-          "title": "Everyday chat and auctions",
-          "todo": [
-            "Open Your Bids and hover a timed auction",
-            "Record a bid confirmation if bidding normally",
-            "Switch to your current channel again",
-            "Capture friend and guild joins and a restart notice",
-            "Fill your inventory; copy a Watchdog block if one comes"
-          ],
-          "judge": [
-            "Check bidder, time left and the channel reminder",
-            "Restart line vs sidebar Server closing time"
-          ],
-          "optional": true
-        },
-        {
-          "id": "audit-events",
-          "title": "Election, weather and timers",
-          "todo": [
-            "Record the Election tab and Jerry calendar lore",
-            "Capture weather on Spider's Den, the Park or Galatea",
-            "Watch a Time Tower boost end",
-            "Hover the beacon tier and Stats Tuning items"
-          ],
-          "judge": [
-            "Check vote shares, borrowed mayor and weather times"
-          ],
-          "optional": true
-        },
-        {
           "id": "spooky",
           "title": "Spooky Festival chests",
           "todo": [
@@ -105,20 +75,6 @@
           "optional": true,
           "features": ["event-spooky"],
           "enable": ["everyday.spooky"]
-        },
-        {
-          "id": "audit-effects",
-          "title": "Potions, spades and prompts",
-          "todo": [
-            "Record potion names, expiry and clear messages",
-            "Use a spade outside the ritual and hover its name",
-            "Record an Abiphone call and a requeue prompt",
-            "Capture invite, trade and duel prompts with hover"
-          ],
-          "judge": [
-            "Check effect names and prompt choices"
-          ],
-          "optional": true
         },
         {
           "id": "earn",
@@ -156,7 +112,6 @@
           "title": "Auction House",
           "where": "Hub, Auction House",
           "todo": [
-            "Capture any bid or sale notice during play",
             "Walk to the Auction House",
             "Talk to an Auction Master",
             "Click Auctions Browser",
@@ -217,7 +172,6 @@
             "Place a cheap buy order, then cancel it",
             "Click Reorder, press Tab in both signs",
             "Do the same with a sell offer",
-            "Capture a fill notice or sell claim if one arrives",
             "Buy and sell one cheap item instantly"
           ],
           "judge": [
@@ -458,7 +412,6 @@
           "id": "chat",
           "title": "Chat tools",
           "todo": [
-            "Record friend and guild invites and any warning",
             "Press T and type =2.5m/4",
             "Do not send it: watch the answer",
             "Clear, type /warp and a space, press Tab",
@@ -1017,13 +970,11 @@
           "title": "Slayer boss fight",
           "where": "Where your quest's mobs live",
           "todo": [
-            "Record the boss owner tag",
             "Kill the quest's mobs",
             "Kill mobs with performance.dead on, then off",
             "Turn on performance.clutter in a thunderstorm",
             "Stand in fire with performance.fire on, then off",
             "Keep going until the boss spawns",
-            "Record mob names, skulls and boss timer",
             "Kill the boss, pick up the loot"
           ],
           "judge": [
@@ -1794,8 +1745,7 @@
             "Press Tab: read your commissions",
             "Go to one commission's area",
             "Mine for a minute, use ability",
-            "Check ability status in Tab",
-            "Record event warnings, Fallen Star and Powder Ghast if seen"
+            "Check ability status in Tab"
           ],
           "judge": [
             "Mining Fatigue icon gone; debuffs still show",
@@ -2189,7 +2139,6 @@
           "id": "trees",
           "title": "Cut trees",
           "todo": [
-            "Record a shared tree and its cutter count",
             "Go to Galatea",
             "Cut down one big tree",
             "Hover the sack summary to show log names",
@@ -2791,12 +2740,8 @@
             "Join or start any floor",
             "Play the run normally",
             "Use a Spirit Leap if you have one",
-            "Record Spirit Leap head colours and teleport chat",
-            "Capture a revive, Bat, Mimic and final secrets count",
-            "Capture a Watcher loss and wrong Livid dialogue on F5",
-            "Record Phoenix or mask name, cooldown and save chat",
             "Find a blessing, compare the card with the Tab footer",
-            "F4+: give the Wizard his crystal ball, record his line",
+            "F4+: give the Wizard his crystal ball",
             "Open a reward chest, check the profit card"
           ],
           "judge": [
@@ -3081,8 +3026,7 @@
           "todo": [
             "Inspect a Rift shop without selling",
             "Enter the Rift",
-            "Walk around for a minute",
-            "Record the warning as Rift Time runs out"
+            "Walk around for a minute"
           ],
           "judge": [
             "Rift time card matches the action bar",

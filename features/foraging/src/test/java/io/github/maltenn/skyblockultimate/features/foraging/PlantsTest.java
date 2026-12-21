@@ -68,7 +68,7 @@ class PlantsTest {
         assertTrue(values.get(PlantCard.KEY).isEmpty());
         var ruby = block(RUBY_VEILSHROOM, 4, null);
         read(block(LUSHLILAC, 1, null), block(SEA_LUMIES, 2, 3L), block(SEA_LUMIES, 3, 2L), ruby);
-        assertEquals(4, marks().size());
+        assertEquals(3, marks().size()); // no label on the Lushlilac
         assertTrue(marks().contains(new Shape.Outline(Box.block(1, 64, 0).grow(.002), 0x55FF55FF, true, false)));
         assertTrue(marks().contains(new Shape.Label(new Vec3(2.5, 65.3, .5), "Sea Lumies ×3", 0xFF55FFFF, false, true)));
         assertEquals(2L, values.get(Plants.NEARBY).orElseThrow());
@@ -96,13 +96,13 @@ class PlantsTest {
         var events = game.kernel().events();
         var growth = new BlockChanged("minecraft:air", LUSHLILAC.block, pos, now);
         events.post(growth);
-        assertEquals(2, marks().size());
+        assertEquals(1, marks().size());
         events.post(new BlockUsed(LUSHLILAC.block, pos, now));
         assertTrue(marks().isEmpty());
         events.post(new BlockChanged(LUSHLILAC.block, "minecraft:azalea", pos, now));
         assertEquals(List.of(Map.of("kind", "Lushlilac")), picked);
         events.post(growth);
-        assertEquals(2, marks().size());
+        assertEquals(1, marks().size());
         assertEquals(1, seen.size());
         location("foraging_3");
         assertEquals(Set.of(RUBY_VEILSHROOM.block), watched);
@@ -115,13 +115,13 @@ class PlantsTest {
         read(block(LUSHLILAC, 1, null), block(SEA_LUMIES, 2, 2L));
         var settings = game.kernel().settings();
         settings.set(Plants.SEA_LUMIES_MIN, 2L);
-        assertEquals(4, marks().size());
+        assertEquals(3, marks().size());
         settings.set(Plants.LUSHLILAC, false);
         assertEquals(2, marks().size());
         settings.set(Plants.LUSHLILAC, true);
         settings.set(Plants.LUSHLILAC_COLOR, "801234ab");
         settings.set(Plants.BEAM, true);
-        assertEquals(5, marks().size());
+        assertEquals(4, marks().size());
         for (var shape : marks()) {
             assertTrue(shape instanceof Shape.Outline o && !o.throughWalls()
                     || shape instanceof Shape.Label l && !l.throughWalls());

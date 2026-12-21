@@ -33,6 +33,9 @@ public final class MenuLook {
             "Cancel");
     private static final Pattern PAGE = Pattern.compile("^(.*?)\\s*\\((\\d{1,3})/(\\d{1,3})\\)\\s*$");
 
+    /** Hypixel's newer order, {@code "(1/3) Pets"}: the page is dropped, the arrows already show there is more. */
+    private static final Pattern LEADING_PAGE = Pattern.compile("^\\s*\\(\\d{1,3}/\\d{1,3}\\)\\s*(\\S.*)$");
+
     private MenuLook() {
     }
 
@@ -95,7 +98,8 @@ public final class MenuLook {
         if (m.matches() && !m.group(1).isBlank()) {
             return new Title(m.group(1), Optional.of(m.group(2) + "/" + m.group(3)));
         }
-        return new Title(title.strip(), Optional.empty());
+        Matcher leading = LEADING_PAGE.matcher(title);
+        return new Title((leading.matches() ? leading.group(1) : title).strip(), Optional.empty());
     }
 
     /** The layouts by menu type, for lookups per frame. A type listed twice keeps its first entry. */

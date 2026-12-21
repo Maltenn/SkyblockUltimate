@@ -4,7 +4,6 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
-import java.util.List;
 
 final class EquipmentCard {
     private EquipmentCard() {}
@@ -24,7 +23,7 @@ final class EquipmentCard {
                 case WORN -> Ui.itemRow(slot.skyblockId().orElseThrow(), label, slot.name());
             });
         }
-        if (oldest == Long.MAX_VALUE) return Ui.card(Ui.header(title), List.of(Ui.hint("Open Stats & Equipment once")));
+        if (oldest == Long.MAX_VALUE) return Element.EMPTY;
         long age = now - oldest;
         Tone tone = age > staleHours * 3_600_000 ? Tone.WARNING : Tone.NEUTRAL;
         long minutes = age / 60_000;

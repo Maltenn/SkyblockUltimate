@@ -98,7 +98,10 @@ class PlaytestTest {
         Playtest run = new Playtest(script, List.of("a.one", "gone.step"));
         assertEquals(List.of("a.one"), run.done());
         assertFalse(run.current().isPresent());
-        assertTrue(run.start(""));
+        assertTrue(run.start("", false));
+        assertEquals("b.three", run.current().orElseThrow().id()); // the optional step stays out
+        assertEquals(2, run.length());
+        assertTrue(run.start("", true));
         assertEquals("a.two", run.current().orElseThrow().id());
         assertEquals(2, run.position());
         assertEquals("b.three", run.skip().orElseThrow().id());
@@ -108,8 +111,8 @@ class PlaytestTest {
         assertTrue(run.isDone("b.three"));
         assertEquals("b.three", run.back().orElseThrow().id());
 
-        assertFalse(run.start("nope"));
-        assertTrue(run.start("B"));
+        assertFalse(run.start("nope", true));
+        assertTrue(run.start("B", false));
         assertEquals(Set.of("garden.farming"), run.enables());
         assertEquals("b", run.scope());
         // Every step of B is done: the run starts at its first step again.
