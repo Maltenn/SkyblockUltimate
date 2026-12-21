@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
+/** Mineshaft corpse loot. Source: SkyHanni CorpseLoot.kt, Skyblocker CorpseProfitTracker.java; OBSERVED */
 @Experimental
 public final class CorpsePatterns {
     public static final TextPattern HEADER = TextPattern.anchored("chat.mining.corpse_loot", "CORPSE LOOT!",

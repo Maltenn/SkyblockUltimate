@@ -158,7 +158,7 @@ public final class ChatPatterns {
         catalog.observed("SkyHanni AcceptLastPartyInvite.kt", PARTY_INVITE);
         catalog.observed("SkyHanni RareDropMessages.kt", RARE_DROP);
         catalog.observed("SkyHanni ChatFilter.kt", SEPARATORS, LOBBY, TRAVEL, PRESENCE);
-        catalog.observed("SkyHanni FishingProfitTracker.kt, ChatFilter.kt, RareDropMessages.kt, AttributeShardsData.kt",
+        catalog.observed("SkyHanni FishingProfitTracker.kt, ChatFilter.kt, RareDropMessages.kt, AttributeShardsData.kt, Feesh TreasureCatchPublisher.kt",
                 io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.CATCH);
         catalog.observed("Skyblocker AbilityFilterTest.java / SkyHanni ChatFilter.kt", ABILITY);
         catalog.observed("Skyblocker AdFilter.java", ADS);

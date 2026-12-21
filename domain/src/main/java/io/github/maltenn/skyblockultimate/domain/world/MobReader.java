@@ -71,7 +71,7 @@ public final class MobReader {
     }
 
     public static void register(PatternCatalog catalog) {
-        catalog.observed("SkyHanni Deployable.kt", DeployablePatterns.TIMER);
+        catalog.observed("SkyHanni Deployable.kt, Feesh DeployablesTimer.kt", DeployablePatterns.TIMER);
         catalog.observed("SkyHanni TreeProgressDisplay.kt", TreePatterns.PROGRESS);
         catalog.observed("Skyblocker MetalDetector.java", KEEPER);
         catalog.observed("SkyHanni MobFilter.kt", NAME, SPAWNED_BY);

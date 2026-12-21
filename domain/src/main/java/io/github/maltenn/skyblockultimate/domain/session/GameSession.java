@@ -129,21 +129,24 @@ public final class GameSession {
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
-        patterns.observed("Skyblocker Area.java", DancePatterns.AREA);
-        patterns.unverified(DancePatterns.STEP, DancePatterns.START, DancePatterns.CHEER);
+        patterns.observed("Skyblocker Area.java, SkyHanni RiftApi.kt", DancePatterns.AREA);
+        patterns.observed("SkyHanni DanceRoomHelperConfig.kt (title wording)", DancePatterns.START, DancePatterns.CHEER);
+        patterns.unverified(DancePatterns.STEP);
         io.github.maltenn.skyblockultimate.domain.command.CompletionLearner.register(patterns);
         patterns.observed("SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt", SackPatterns.SUMMARY);
         patterns.observed("SkyHanni SackApi.kt", SackPatterns.ROW, SackPatterns.MORE);
         patterns.observed("Skyblocker SackMessagePrice.java", SackPatterns.HEADER);
-        patterns.observed("SkyHanni CorpseLoot.kt", CorpsePatterns.ALL.toArray(TextPattern[]::new));
+        patterns.observed("SkyHanni CorpseLoot.kt, Skyblocker CorpseProfitTracker.java", CorpsePatterns.ALL.toArray(TextPattern[]::new));
         patterns.observed("SkyHanni CrystalNucleusChatFilter.kt", NucleusPatterns.HEADER, NucleusPatterns.NAME,
                 NucleusPatterns.PLACED, NucleusPatterns.KEEPER, NucleusPatterns.NPC);
-        patterns.observed("SkyHanni MetalDetectorSolver.kt", MetalPatterns.FOUND);
+        patterns.observed("SkyHanni MetalDetectorSolver.kt, CrystalNucleusChatFilter.kt, Skyblocker MetalDetector.java",
+                MetalPatterns.FOUND);
         patterns.observed("SkyHanni CrystalNucleusApi.kt", NucleusPatterns.BUNDLE);
         patterns.observed("Skyblocker WishingCompassSolver.java", NucleusPatterns.STATUS);
         patterns.unverified(NucleusPatterns.SHARE);
         patterns.observed("SkyHanni EssenceShopHelper.kt", EssencePatterns.TITLE, EssencePatterns.HEADER);
-        patterns.observed("Skyblocker EssenceShopPrice.java", EssencePatterns.COST, EssencePatterns.LABEL);
+        patterns.observed("Skyblocker EssenceShopPrice.java", EssencePatterns.COST);
+        patterns.observed("SkyHanni LoreCostUtils.kt", EssencePatterns.LABEL);
         patterns.observed("Skyblocker EssenceShopAdder.java / SkyHanni EssenceShopHelper.kt", EssencePatterns.DONE);
         patterns.unverified(EssencePatterns.TAB);
         this.profile = new ProfileState(new PublishedValues(values), kernel.events());
