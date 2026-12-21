@@ -1,0 +1,336 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.features.items.SlotLock;
+import io.github.maltenn.skyblockultimate.platform.mixin.AbstractSignEditScreenAccessor;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.inventory.SignEditScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignText;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+
+/**
+ * Player input through the real keys and mouse (audit 2026-12-21, input-and-live.md): the slot
+ * lock key on the hotbar and over a menu slot, a locked slot keeping a drop and a click, a command
+ * key reaching the shared command gate (and staying quiet with a screen open), the wiki key over a
+ * menu item, the menu search box typed from key presses (a click to focus, letters, the inventory key kept
+ * from the menu), the chat and sign calculators on Enter, and copying a chat line with a right
+ * click. Each step restores what it changed.
+ */
+final class InputGameTest {
+    private static final Facts.Location HUB = new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub");
+
+    private final ClientGameTestContext context;
+    private final TestSingleplayerContext world;
+    private final SkyblockUltimateClient mod;
+    private final BiConsumer<String, Boolean> check;
+    private final Consumer<String> report;
+
+    InputGameTest(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod,
+                  BiConsumer<String, Boolean> check, Consumer<String> report) {
+        this.context = context;
+        this.world = world;
+        this.mod = mod;
+        this.check = check;
+        this.report = report;
+    }
+
+    void run() {
+        var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
+        boolean creative = context.computeOnClient(c -> c.player.getAbilities().instabuild);
+        world.getServer().runCommand("gamemode survival @a");
+        context.runOnClient(c -> mod.session().accept(HUB));
+        context.waitTicks(3);
+        try {
+            slotLock();
+            commandKey();
+            itemWiki();
+            menuSearch();
+            chatCalculator();
+            signCalculator();
+            chatCopy();
+        } finally {
+            context.setScreen(() -> null);
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().getInventory().clearContent());
+            if (creative) world.getServer().runCommand("gamemode creative @a");
+            context.runOnClient(c -> mod.session().accept(previous));
+            context.waitTicks(5);
+        }
+    }
+
+    private long locked() {
+        return context.computeOnClient(c -> mod.session().values().get(SlotLock.COUNT).orElse(-1L));
+    }
+
+    private ItemStack serverSlot(int slot) {
+        return world.getServer().computeOnServer(server ->
+                server.getPlayerList().getPlayers().getFirst().getInventory().getItem(slot).copy());
+    }
+
+    /** K on the hotbar locks the held slot; Q and a click then keep the item; K over the slot unlocks it. */
+    private void slotLock() {
+        var enabled = Setting.toggle("items.slot_lock.enabled", true);
+        var settings = mod.kernel().settings();
+        context.runOnClient(c -> {
+            settings.override(enabled, true);
+            mod.kernel().features().refresh();
+            settings.set(SlotLock.SLOTS, "");
+        });
+        world.getServer().runOnServer(server -> {
+            var inventory = server.getPlayerList().getPlayers().getFirst().getInventory();
+            inventory.clearContent();
+            inventory.setItem(0, SbuClientGameTest.skyblockItem(Items.IRON_SWORD, "SBU_LOCK_PROBE", "Lock Probe", "RARE SWORD"));
+        });
+        context.waitTicks(5);
+        try {
+            context.getInput().pressKey(InputConstants.KEY_1);
+            context.waitTicks(2);
+            context.getInput().pressKey(InputConstants.KEY_K);
+            context.waitTicks(3);
+            check.accept("the slot lock key locks the held hotbar slot (" + locked() + ")", locked() == 1);
+
+            context.getInput().pressKey(InputConstants.KEY_Q);
+            context.waitTicks(6);
+            check.accept("a locked hotbar slot keeps its item on the drop key",
+                    serverSlot(0).getHoverName().getString().equals("Lock Probe")
+                            && context.computeOnClient(c -> !c.player.getInventory().getItem(0).isEmpty()));
+
+            context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+            context.waitTicks(6);
+            double[] at = SbuClientGameTest.slotCentre(context, 0, true);
+            check.accept("the locked slot is on screen", at != null);
+            if (at == null) return;
+            context.getInput().setCursorPos(at[0], at[1]);
+            context.waitTicks(2);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(4);
+            check.accept("a click on a locked slot does not pick the item up", context.computeOnClient(c ->
+                    c.player.containerMenu.getCarried().isEmpty() && !c.player.getInventory().getItem(0).isEmpty()));
+            context.takeScreenshot("sbu-input-slot-locked");
+            context.getInput().pressKey(InputConstants.KEY_K);
+            context.waitTicks(3);
+            check.accept("the slot lock key over a menu slot unlocks it (" + locked() + ")", locked() == 0);
+            check.accept("the lock key in a menu leaves the menu open", context.computeOnClient(c ->
+                    c.gui.screen() instanceof InventoryScreen));
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(c -> {
+                settings.reset(SlotLock.SLOTS);
+                settings.clearOverride(enabled);
+                mod.kernel().features().refresh();
+            });
+            context.waitTicks(3);
+        }
+    }
+
+    /** A bound command key sends its command through the gate once; with a screen open it sends nothing. */
+    private void commandKey() {
+        var settings = mod.kernel().settings();
+        var sent = new CopyOnWriteArrayList<String>();
+        var original = context.computeOnClient(c -> {
+            var sink = mod.commandKeys().sender.sink;
+            mod.commandKeys().sender.sink = sent::add;
+            settings.set(KeyBook.commandSetting(1), "/pets");
+            KeyMapping key = KeyMapping.get("key.skyblockultimate.command_1");
+            key.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_J));
+            KeyMapping.resetMapping();
+            return sink;
+        });
+        try {
+            context.waitTicks(2);
+            context.getInput().pressKey(InputConstants.KEY_J);
+            context.waitTicks(3);
+            check.accept("a bound command key sends its command without the slash " + sent, sent.equals(List.of("pets")));
+            context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+            context.waitTicks(10); // past the gate's minimum gap
+            context.getInput().pressKey(InputConstants.KEY_J);
+            context.waitTicks(3);
+            check.accept("a command key with a screen open sends nothing " + sent, sent.size() == 1);
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(c -> {
+                mod.commandKeys().sender.sink = original;
+                settings.reset(KeyBook.commandSetting(1));
+                KeyMapping.get("key.skyblockultimate.command_1").setKey(InputConstants.UNKNOWN);
+                KeyMapping.resetMapping();
+            });
+            context.waitTicks(2);
+        }
+    }
+
+    private void openChest(String title, SimpleContainer chest) {
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            player.closeContainer();
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> ChestMenu.threeRows(id, inventory, chest),
+                    Component.literal(title)));
+        });
+        context.waitTicks(10);
+    }
+
+    /** The wiki key (F4) over a SkyBlock item in a menu asks to open its page. */
+    private void itemWiki() {
+        var chest = new SimpleContainer(27);
+        chest.setItem(13, SbuClientGameTest.skyblockItem(Items.IRON_SWORD, "HYPERION", "Hyperion", "LEGENDARY SWORD"));
+        openChest("Auctions Browser", chest);
+        try {
+            double[] at = SbuClientGameTest.slotCentre(context, 13, false);
+            check.accept("the wiki item is on screen", at != null);
+            if (at == null) return;
+            context.getInput().setCursorPos(at[0], at[1]);
+            context.waitTicks(3);
+            context.getInput().pressKey(InputConstants.KEY_F4);
+            context.waitTicks(5);
+            String screen = context.computeOnClient(c -> c.gui.screen() == null ? "none" : c.gui.screen().getClass().getSimpleName());
+            report.accept("wiki key screen: " + screen);
+            check.accept("the wiki key over a menu item asks to open the page (" + screen + ")",
+                    context.computeOnClient(c -> c.gui.screen() instanceof ConfirmLinkScreen));
+        } finally {
+            context.setScreen(() -> null);
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+            context.waitTicks(3);
+        }
+    }
+
+    /** Ctrl+F focuses the menu search; letters type from key presses; E is kept from the menu. */
+    private void menuSearch() {
+        var chest = new SimpleContainer(27);
+        chest.setItem(0, new ItemStack(Items.TORCH, 16));
+        chest.setItem(1, new ItemStack(Items.COAL, 8));
+        openChest("Chest", chest);
+        try {
+            context.getInput().setCursorPos(0, 0);
+            context.waitTicks(3);
+            // Fabric's test input sends every key with no modifier bits, so Ctrl+F cannot be pressed
+            // here; a click on the box focuses it the same way.
+            double[] box = context.computeOnClient(c -> mod.menuExtras().searchBox().map(r -> new double[] {
+                    r.centerX() * c.getWindow().getGuiScale(), r.centerY() * c.getWindow().getGuiScale()}).orElse(null));
+            check.accept("the menu search box is drawn", box != null);
+            if (box == null) return;
+            context.getInput().setCursorPos(box[0], box[1]);
+            context.waitTicks(2);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            check.accept("a click on the menu search focuses it", context.computeOnClient(c -> mod.menuExtras().searchFocused()));
+            for (int key : new int[] {InputConstants.KEY_T, InputConstants.KEY_O, InputConstants.KEY_R,
+                    InputConstants.KEY_C, InputConstants.KEY_H, InputConstants.KEY_E}) {
+                context.getInput().pressKey(key);
+                context.waitTicks(1);
+            }
+            context.waitTicks(2);
+            String typed = context.computeOnClient(c -> mod.menuExtras().searchText());
+            check.accept("letters type into the menu search from key presses (" + typed + ")", "torche".equals(typed));
+            check.accept("typing e in the search keeps the menu open", context.computeOnClient(c ->
+                    c.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen));
+            context.takeScreenshot("sbu-input-menu-search");
+            context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
+            context.waitTicks(1);
+            context.getInput().pressKey(InputConstants.KEY_RETURN);
+            context.waitTicks(2);
+            check.accept("Backspace and Enter edit and leave the search", context.computeOnClient(c ->
+                    "torch".equals(mod.menuExtras().searchText()) && !mod.menuExtras().searchFocused()));
+            context.getInput().pressKey(InputConstants.KEY_E);
+            context.waitTicks(4);
+            check.accept("with the search left, the inventory key closes the menu again",
+                    context.computeOnClient(c -> c.gui.screen() == null));
+        } finally {
+            context.setScreen(() -> null);
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+            context.waitTicks(3);
+        }
+    }
+
+    /** "=12*3" then Enter puts the result in the chat field without sending anything. */
+    private void chatCalculator() {
+        var history = context.computeOnClient(c -> List.copyOf(c.gui.hud.getChat().getRecentChat()));
+        context.setScreen(() -> new ChatScreen("=12*3", false));
+        context.waitTicks(4);
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitTicks(3);
+        String field = context.computeOnClient(c -> c.gui.screen() instanceof ChatScreen chat
+                && chat.getFocused() instanceof EditBox box ? box.getValue() : "<closed>");
+        check.accept("Enter on =12*3 writes 36 into the chat field (" + field + ")", "36".equals(field));
+        check.accept("the calculator sends nothing", context.computeOnClient(c ->
+                history.equals(List.copyOf(c.gui.hud.getChat().getRecentChat()))));
+        context.setScreen(() -> null);
+        context.waitTicks(2);
+    }
+
+    /** On Hypixel's number sign, typing 12*3 then Enter writes 36 on the first line. */
+    private void signCalculator() {
+        context.setScreen(() -> {
+            var client = Minecraft.getInstance();
+            var sign = new SignBlockEntity(client.player.blockPosition(), Blocks.OAK_SIGN.defaultBlockState());
+            sign.setLevel(client.level);
+            // Hypixel's amount sign (SkyHanni SignUtils.kt, Skyblocker LocalPlayerMixin.java).
+            List<Component> lines = List.of(Component.empty(), Component.literal("^^^^^^^^^^^^^^^"),
+                    Component.literal("Enter amount"), Component.empty());
+            sign.setText(new SignText(lines, lines, DyeColor.BLACK, false), SignTextSlot.FRONT);
+            return new SignEditScreen(sign, SignTextSlot.FRONT, false);
+        });
+        try {
+            context.waitTicks(4);
+            context.getInput().typeChars("12*3");
+            context.waitTicks(2);
+            context.getInput().pressKey(InputConstants.KEY_RETURN);
+            context.waitTicks(3);
+            String first = context.computeOnClient(c -> c.gui.screen() instanceof AbstractSignEditScreenAccessor sign
+                    ? sign.sbu$messages()[0] : "<closed>");
+            check.accept("Enter on a number sign writes the result (" + first + ")", "36".equals(first));
+        } finally {
+            context.setScreen(() -> null);
+            context.waitTicks(2);
+        }
+    }
+
+    /** A right click on a chat line copies that message. */
+    private void chatCopy() {
+        String probe = "SBU copy probe 4821";
+        world.getServer().runCommand("tellraw @a \"" + probe + "\"");
+        context.waitTicks(5);
+        context.runOnClient(c -> c.keyboardHandler.setClipboard(""));
+        context.setScreen(() -> new ChatScreen("", false));
+        context.waitTicks(5);
+        try {
+            double scale = context.computeOnClient(c -> c.getWindow().getGuiScale());
+            int height = context.computeOnClient(c -> c.getWindow().getGuiScaledHeight());
+            String copied = "";
+            int hitAt = -1;
+            for (int y = height - 16; y > height - 140 && !copied.contains(probe); y -= 3) {
+                context.getInput().setCursorPos(24 * scale, y * scale);
+                context.waitTicks(1);
+                context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+                context.waitTicks(1);
+                copied = context.computeOnClient(c -> c.keyboardHandler.getClipboard());
+                hitAt = y;
+            }
+            report.accept("chat copy hit at " + hitAt + " gp of " + height + ": " + copied);
+            check.accept("a right click on a chat line copies it (" + copied + ")", copied.contains(probe));
+        } finally {
+            context.setScreen(() -> null);
+            context.waitTicks(2);
+        }
+    }
+}

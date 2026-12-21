@@ -119,6 +119,16 @@ public final class MenuExtras {
         return boxShown && searching() && search.focused();
     }
 
+    /** What the search box holds, for the client game test. */
+    public String searchText() {
+        return search.text();
+    }
+
+    /** Where the search box was last drawn in GUI pixels, if it was, for the client game test. */
+    public Optional<Rect> searchBox() {
+        return boxShown ? Optional.of(new Rect(boxX, boxY, boxWidth, BOX_HEIGHT)) : Optional.empty();
+    }
+
     private boolean searching() {
         return searchOn.getAsBoolean() && onSkyblock.getAsBoolean();
     }
