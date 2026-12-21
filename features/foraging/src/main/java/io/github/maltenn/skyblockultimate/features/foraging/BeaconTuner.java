@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -37,10 +38,14 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
 
-@RegisterFeature(id = "foraging.beacon", islands = {"galatea", "foraging_2"})
+// SkyHanni scopes the beacon solver and warning to both custom-tree islands (IslandTypeTag.FORAGING_CUSTOM_TREES).
+@RegisterFeature(id = "foraging.beacon", islands = {"galatea", "foraging_2", "torrhus_canyon", "foraging_3"})
 public final class BeaconTuner implements Feature {
     private static final String BASS = "minecraft:block.note_block.bass";
-    private static final String WIDGET = "Moonglade Beacon";
+    /** Source: SkyHanni TabWidget.kt (MOONGLADE_BEACON, any "... Beacon" header); OBSERVED */
+    static final TextPattern WIDGET = TextPattern.of("tab.foraging.beacon_widget",
+            "\\w+ Beacon", "Moonglade Beacon");
+    private static final Set<String> ISLANDS = Set.of("galatea", "foraging_2", "torrhus_canyon", "foraging_3");
     private static final boolean LEFT_STEPS_FORWARD = true;
     private static final int DONE = 0x403adf86;
     public static final Setting<Boolean> SLOT_TEXT = Setting.toggle("foraging.beacon.slot_text", true);
@@ -114,7 +119,7 @@ public final class BeaconTuner implements Feature {
             }
         });
         ctx.on(TabWidgetChanged.class, e -> {
-            if (WIDGET.equals(e.name())) tab();
+            if (WIDGET.compiled().matcher(e.name()).matches()) tab();
         });
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> update(true)));
         ctx.own(values.observe(SkyblockValues.ISLAND, ignored -> {
@@ -128,12 +133,13 @@ public final class BeaconTuner implements Feature {
     }
 
     private boolean here() {
-        return values.get(SkyblockValues.ISLAND).filter(Set.of("galatea", "foraging_2")::contains).isPresent();
+        return values.get(SkyblockValues.ISLAND).filter(ISLANDS::contains).isPresent();
     }
 
     private void tab() {
         if (!here()) return;
-        var reading = game.tabList().widget(WIDGET)
+        var reading = game.tabList().widgets().stream()
+                .filter(w -> WIDGET.compiled().matcher(w.name()).matches()).findFirst()
                 .flatMap(w -> BeaconCooldown.read(w.lines(), BeaconCooldown.LINE.compiled()));
         if (reading.isEmpty()) {
             ready.clear();

@@ -77,7 +77,7 @@ public final class Hotf implements Feature {
             "(?:Tokens?(?: of the Forest)?(?: Available)?|Available Tokens?): (?<n>\\d{1,3})",
             "Token of the Forest: 3",
             "Tokens of the Forest: 0");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference (SkyHanni HotfData.kt reads spent tokens from the Reset item instead); UNVERIFIED */
     static final TextPattern USED = TextPattern.of("menu.foraging.hotf_spent",
             "(?:Tokens?(?: of the Forest)? Spent|Spent Tokens?(?: of the Forest)?): (?<n>\\d{1,3})",
             "Tokens Spent: 9");
@@ -99,7 +99,7 @@ public final class Hotf implements Feature {
             "Whispers: 4.2k (+44)",
             "Whispers: 141 (+1)",
             "Whispers: 17k (+40)");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference (HotF tier line); UNVERIFIED */
     static final TextPattern RANK = TextPattern.of("menu.foraging.hotf_tier",
             "(?:Heart of the Forest )?(?:Tier|Level):? (?<n>\\d{1,3})(?:/\\d+)?", "Tier 7");
     /** Source: SkyHanni HotfData.kt; OBSERVED */
