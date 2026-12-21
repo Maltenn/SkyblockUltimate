@@ -74,6 +74,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Harvest Feast](garden.md#crop-fever-and-harvest-feast-farm-events) | Current and upcoming crops from Ted | `garden.harvest_feast` with `enabled`, `anywhere`, `rows` |
 | [Farm guide](garden.md#farming-speed-and-angles-360-gardenfarm_guide) | Compare live speed and angles with lane targets and tune speed from measured breaks | `garden.farm_guide` with `enabled`, `layout_<crop>`, `speed_tolerance`, `yaw_tolerance`, `pitch_tolerance`, `speed_title`, `look_title`, `save_look`, `reset_look`, `sign_suggest` |
 | [Look](garden.md#yaw-and-pitch-624-gardenlook) | Live yaw, pitch, facing and axis offset | `garden.look` (hidden by default) with `enabled`, `decimals`, `idle_seconds`, `tool_only`, `outside_garden` |
+| [Farm start](garden.md#farm-start-and-last-stop-gardenfarm_start) | Last stop and farm start per crop and plot, distance and age | `garden.farm_start` (hidden by default) with `enabled`, `show`, `beam`, `through_walls`, `hud`, `all_plots`, `min_blocks`, `near_blocks`, `keep_hours`, `pin_start`, `unpin`, `forget` |
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Kuudra supplies](combat-fishing.md#kuudra-supplies-373-combatkuudra_supplies) | Phase, supply progress or fuel count, carrying and nearest target | `combat.kuudra_supplies` with `markers`, `show`, `drop_spots`, `fuel`, `line`, `hud`, `alert_done`, `color_pile`, `color_target`, `color_drop` |
@@ -299,6 +300,8 @@ Configure Plots exposes `garden.desk_pest_total` (menu count), `garden.desk_infe
 `garden.desk_top_plot` (label, absent at zero) and `garden.desk_pest_mismatch` (false if tab data is unknown).
 
 Pest profit exposes `garden.pest_profit_session`, `garden.pest_profit_per_hour`, `garden.pest_profit_total`, `garden.pest_profit_per_kill`, `garden.pest_kills_session`, `garden.pest_loot_value`, `garden.pest_coins_session`, `garden.pest_bits_session`, `garden.pest_spray_cost`, `garden.pest_last_drop`, `garden.pest_last_kill`, `garden.pest_top_drop`, `garden.pest_profit_by_pest`, `garden.pest_profit_unpriced`. Spray cost is positive. Per-kill profit appears after the first kill.
+
+Farm start exposes `garden.farm_start_*`, `garden.farm_stop_*` and `garden.farm_runs_session`, fires `garden.farm_run_start`, `garden.farm_run_end`, `garden.farm_start_moved` and `garden.farm_start_pinned`, and listens for `garden.farm_start_reset`.
 
 Look works anywhere in SkyBlock, even with the card hidden. `look.yaw` and `look.pitch` give
 full-precision degrees. `look.yaw_text` and `look.pitch_text` use your chosen decimals.

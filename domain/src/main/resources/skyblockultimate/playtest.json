@@ -3231,6 +3231,33 @@
           "optional": true
         },
         {
+          "id": "farm_start",
+          "title": "Farm start and last stop",
+          "where": "Your Garden, a plot with a farm",
+          "todo": [
+            "Farm one lane for 30 seconds, then stop",
+            "Walk 20 blocks away holding the tool",
+            "Teleport with /plottp, then /warp garden",
+            "Walk back and farm on from the marker",
+            "Farm a second plot of the same crop"
+          ],
+          "judge": [
+            "Last stop marker sits where you stopped",
+            "Start marker sits where the lane begins",
+            "Distances match the card",
+            "Markers hide while farming and at the spot",
+            "Two plots keep their own start"
+          ],
+          "features": [
+            "farm-start"
+          ],
+          "enable": [
+            "garden.farm_start",
+            "garden.bps"
+          ],
+          "optional": true
+        },
+        {
           "id": "farm_events",
           "title": "Crop Fever and Feast",
           "todo": [

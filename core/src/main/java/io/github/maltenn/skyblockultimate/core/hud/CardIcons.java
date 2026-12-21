@@ -153,6 +153,7 @@ public final class CardIcons {
             Map.entry("garden.contest_rewards", new Icon("minecraft:gold_ingot", 0xFFD65A)),
             Map.entry("garden.crop_fever", new Icon("minecraft:glistering_melon_slice", 0xFF7A7A)),
             Map.entry("garden.farm_guide", new Icon("minecraft:diamond_hoe", 0x8FE6FF)),
+            Map.entry("garden.farm_start", new Icon("minecraft:lodestone", 0x8FE6FF)),
             Map.entry("garden.harvest_feast", new Icon("minecraft:pumpkin_pie", 0xFF9F43)),
             Map.entry("garden.hud", new Icon("minecraft:sunflower", 0xF0C541)),
             Map.entry("garden.look", new Icon("minecraft:compass", 0xFF7A7A)),

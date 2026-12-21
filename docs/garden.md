@@ -453,6 +453,64 @@ keeps its own tenths, targets, tolerance alerts and saved looks per crop and pro
 Compare with F3 through north, at ±90 pitch and on a diagonal lane. Check Squeaky Mousemat
 decimal precision and whether five seconds works while farming a lane.
 
+## Farm start and last stop (garden.farm_start)
+
+Hold your crop's tool after a break or teleport. A beam and filled block mark your last
+stop. An outline marks the usual start on that plot. Markers hide when you reach them.
+Add **Farm start** in `/sbu hud` for the plot, distances, time since stopping, starting
+yaw and pitch when available, and last run's block count. The card can say **at start**.
+Both the card and markers hide while you farm.
+
+Positions stay on this computer, separately for each profile, crop and plot. Nothing
+is aimed or moved. A local break counts when the tool matches the crop and the broken
+block is on a plot outside the Barn. These are client predictions. We save the block
+at your feet at the first and last breaks, falling back to the crop if feet are unknown.
+
+A pause of `garden.bps.run_gap` seconds (shared with Blocks/s, default 5), changing
+crop or plot, a teleport, leaving the world or disabling the feature ends a run.
+A jump over 12 blocks between four-tick samples counts as a teleport. Switching
+profiles discards the open run because storage already belongs to the new profile.
+Only runs reaching `min_blocks` update history. Of the last five starts, the one with
+the most neighbours within three horizontal blocks wins. The newest wins ties.
+Resuming within four blocks of the stop replaces it when the next run qualifies.
+
+### Values and rules
+
+Under `garden.`, use `farm_start_crop`, `farm_start_plot`, `farm_start_distance`,
+`farm_start_pinned`, `farm_stop_plot`, `farm_stop_distance`, `farm_stop_age` (seconds),
+`farm_stop_blocks`, `farm_runs_session` and `farm_start_state`. Distances are in blocks.
+The newest visible stop selects the plot, otherwise the most recent farm does.
+
+`garden.farm_run_start` reports crop, plot, `resumed` and `at_start` on the first counted
+break. `garden.farm_run_end` reports stored runs with blocks, seconds and reason.
+`garden.farm_start_moved` and `garden.farm_start_pinned` identify the crop and plot.
+Fire `garden.farm_start_reset` with a crop name in `crop` to clear its stops or omit
+the field for all crops. No coordinates are shared.
+
+### Settings
+
+- `garden.farm_start` is enabled by default. Choose `both` (default), `start` or
+  `last_stop` under `show`. The `beam`, `through_walls` and `hud` switches default on.
+  The card starts hidden in the HUD editor. Enable `all_plots` for up to six nearest starts.
+- `min_blocks` defaults to 20 (5–200), `near_blocks` to 4 (2–16) and `keep_hours`
+  to 12 (0–72, zero keeps stops indefinitely). Starts never expire.
+- Hold the tool and use `pin_start` on the plot to save your feet and look. Use
+  `unpin` to return to the learned start or `forget` to remove that crop's history
+  across plots. Each switch resets and reports its result in `garden.farm_start_state`.
+
+### Not verified yet
+
+Record full-speed break rates and block IDs for melon, pumpkin, cocoa, cactus,
+mushrooms and flowers. Check feet and marker placement, crop visibility and the
+12-block threshold with Rancher's Boots, `/plottp`, `/warp garden`, desk and pest
+teleports. Follow up on Greenhouse coordinates. If they overlap a Garden plot,
+breaks there may count. SkyHanni excludes the Greenhouse.
+
+### Not in this run
+
+Lane and direction reminders (`farm-lane`), walking paths, waypoint entries,
+coordinate sharing, commands, keys, chat lines and new game text readers.
+
 ## Composter cost (#249)
 
 Open **Composter** or **Composter Upgrades** for a read-only ranking by coins per 1,000
