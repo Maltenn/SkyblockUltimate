@@ -1682,9 +1682,10 @@ Hives are `minecraft:bee_nest` blocks without a `minecraft:birch_fence` above (S
 | `items.bazaar_order_expiry` | observed | Skyblocker BazaarHelper.java · `Expires in 6h 15m` or `Order expired!`. |
 | `chat.bazaar.setup` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Buy Order Setup! 64x Wheat for 320 coins!` or Sell Offer with total. |
 | `chat.bazaar.instant` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Bought 1x Small Storage for 3,999.5 coins!` or `[Bazaar] Sold 1x Coal for 4.2 coins!` |
-| `chat.bazaar.filled` | unverified | no reference · `[Bazaar] Your Sell Offer for 8x Red Sand has been filled!` or Buy Order. |
+| `chat.bazaar.filled` | observed | Skysoft BazaarTrackerChat.kt · `[Bazaar] Your Buy Order for 64x Wheat was filled!` |
 | `chat.bazaar.claimed_buy` | observed | SkyHanni BazaarOrderApi.kt · `[Bazaar] Claimed 64x Wheat worth 320 coins bought at 5 coins each!` |
-| `chat.bazaar.claimed_sell` | unverified | no reference · `[Bazaar] Claimed 150 coins from selling 5x Clay at 30 coins each!` |
+| `chat.bazaar.claimed_sell` | observed | Skysoft BazaarTrackerChat.kt · `[Bazaar] Claimed 150 coins from selling 5x Clay at 30 each!` |
+| `items.bazaar_tax` | observed | SkyHanni BazaarApi.kt and Skysoft BazaarTrackerParsing.kt · `Current tax: 1%` |
 | `chat.bazaar.cancelled_buy` | observed | SkyHanni BazaarOrderApi.kt · `[Bazaar] Buy Order Cancelled! Refunded 320 coins!` |
 | `chat.bazaar.cancelled_sell` | observed | SkyHanni ChatFilter.kt · `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
 | `chat.bazaar.flipped` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Flipped 64x Wheat for an expected profit of 12.8 coins!` |
@@ -2803,6 +2804,21 @@ Key | Confidence | Source · example
 | `menu.garden.composter_upgrade_currency` | OBSERVED | SkyHanni GardenComposterInventoryFeatures.kt and SkyblockCurrency.kt · `250 Copper`, `1,400 Copper`. SBU sidebar supplies the word in `250 Brass` |
 | `menu.garden.composter_upgrade_item` | OBSERVED | SkyHanni ItemUtils.readItemAmount, ItemUtilsTest.kt examples from other menus · `Jacob's Ticket x32`, `1x Enchanted Sugar Cane`, `Hoe of Greatest Tilling`. Also accepts `Enchanted Hay Bale x1,024` |
 
+## Garden shops
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.garden.shop_anita` | OBSERVED | SkyHanni AnitaMedalProfit.kt · `Anita` |
+| `menu.garden.shop_skymart` | OBSERVED | SkyHanni SkyMartCopperPrice.kt · prefix only, wiki example `SkyMart Pests` |
+| `menu.garden.shop_pesthunter` | OBSERVED | SkyHanni PesthunterProfit.kt · `Pesthunter's Wares` |
+| `menu.garden.shop_click` | OBSERVED | SkyHanni LoreCostUtils.kt trade.click · `Click to trade!` |
+| `menu.garden.shop_brass` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount · `250 Copper`. The word `Brass` comes from our sidebar reading |
+| `menu.garden.shop_pests` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount · `40 Pests` |
+| `menu.garden.shop_medal` | OBSERVED | SkyHanni LoreCostUtils.kt, ItemUtilsTest.kt, SkyblockCurrency.kt and SkyOcean IngredientParser.kt · `Gold medal x2` |
+| `menu.garden.shop_coins` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount · `29.1 Coins` |
+| `menu.garden.shop_item` | OBSERVED | SkyHanni UtilsPatterns.kt item.amount.front and item.amount.behind, ItemUtilsTest.kt · `Jacob's Ticket x32` |
+| `sidebar.garden.medals` | OBSERVED | SkyHanni CurrencyApi.kt medal.amount and ScoreboardPattern.kt medals · `SILVER medals: 1,154` |
+
 ## Ultrasequencer
 
 | Key | Confidence | Source · example |
@@ -2831,3 +2847,15 @@ Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment
 `combat.kuudra_spots` adds no patterns. It reads `sidebar.combat.kuudra_tier`,
 `mob.combat.kuudra_drop_open` (unverified), `mob.combat.kuudra_drop_done` and the existing
 `chat.combat.kuudra_` keys `elle`, `lava`, `collected`, `ready`, `lair`, `end` and `supply_recovered`.
+
+## Kuudra keys (#768)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.combat.emissary_shop` | observed | `Mage Shop` or `Barbarian Shop` · Skyblocker Kuudra.java |
+| `menu.combat.key_cost_coins` | observed | `500,000 Coins` · Skyblocker Kuudra.java and ChestValue.java, SkyHanni InstanceChestProfit.kt |
+| `menu.combat.key_cost_item` | observed | `Gold medal x2`, `8x Enchanted Pork`, `Enchanted Pork` · SkyHanni LoreCostUtils.kt and UtilsPatterns.kt, generic form only |
+| `tab.combat.reputation_header` | observed | `Barbarian Reputation:` or `Mage Reputation:` · SkyHanni TabWidget.kt |
+| `tab.combat.reputation_count` | observed | `19,130` or `635` · SkyHanni CrimsonIsleReputationApi.kt |
+
+Reuses `items.essence_cost_label` and `sidebar.combat.kuudra_tier`.

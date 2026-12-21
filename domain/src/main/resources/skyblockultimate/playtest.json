@@ -244,7 +244,9 @@
             "Place a cheap buy order, then cancel it",
             "Click Reorder, press Tab in both signs",
             "Do the same with a sell offer",
-            "Buy and sell one cheap item instantly"
+            "Buy and sell one cheap item instantly",
+            "Fill a small buy order, claim it, sell it by offer",
+            "Claim the coins and compare with your purse"
           ],
           "judge": [
             "Quick amounts and Max work",
@@ -253,7 +255,9 @@
             "Tab offers the old price in the price sign",
             "Your orders show filled/outbid",
             "Note an order's Expires in line",
-            "Today's traded coins match your own trades"
+            "Today's traded coins match your own trades",
+            "Flips card: cost, profit and tax match your own sum",
+            "Sell claim coins are after tax; note the tax line"
           ],
           "features": [
             "price-bazaar",
@@ -262,7 +266,8 @@
             "bz-orders",
             "bz-reorder",
             "bz-order-history",
-            "bz-limit"
+            "bz-limit",
+            "bz-flip"
           ],
           "enable": [
             "items.bazaar_quantity",
@@ -271,7 +276,8 @@
             "items.bazaar_watch",
             "items.bazaar_reorder",
             "items.price_tooltips",
-            "items.bazaar_limit"
+            "items.bazaar_limit",
+            "items.bazaar_flip"
           ]
         },
         {
@@ -3114,6 +3120,28 @@
           "optional": true
         },
         {
+          "id": "garden_shops",
+          "title": "Garden shops",
+          "where": "Your Garden: the Desk, Anita and Phillip",
+          "todo": [
+            "Open every SkyMart page from the Desk",
+            "Open Anita's shop, then Pesthunter's Wares",
+            "Hover one entry you cannot afford in each shop",
+            "Open Jacob's contest menu once"
+          ],
+          "judge": [
+            "Costs in the card match the lore (Brass or Copper?)",
+            "x n matches what your balance can buy",
+            "Medal totals match Jacob's menu",
+            "Other shops show after closing the menu",
+            "Card fits under the Resale card",
+            "Note the line shown when you cannot afford one"
+          ],
+          "features": ["farm-shops"],
+          "enable": ["garden.shops", "garden.vacuum", "items.npc_shop"],
+          "optional": true
+        },
+        {
           "id": "look",
           "title": "Yaw and pitch",
           "where": "Your Garden, F3 open, Look card added in /sbu hud",
@@ -3487,6 +3515,31 @@
           ],
           "enable": [
             "combat.stacks"
+          ],
+          "optional": true
+        },
+        {
+          "id": "kuudra_keys",
+          "title": "Kuudra keys",
+          "where": "Crimson Isle, your faction's Emissary",
+          "todo": [
+            "Turn on the Reputation widget in /tab",
+            "Open your Emissary and hover every Kuudra key",
+            "Hover a key you cannot buy yet",
+            "Enter Kuudra without a key for that tier"
+          ],
+          "judge": [
+            "Prices and amounts match the key lore",
+            "Faction and reputation match Tab",
+            "Missing list matches inventory and sacks",
+            "Warning names the right tier, once",
+            "Note the lore of a locked key"
+          ],
+          "features": [
+            "crimson-keys"
+          ],
+          "enable": [
+            "combat.kuudra_keys"
           ],
           "optional": true
         },

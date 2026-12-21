@@ -113,6 +113,8 @@ Lava fishing can yield Trophy Fish in 4 tiers. Overall tier odds: Bronze 73.353%
 | Fiery | 7,000 rep | 80 | 1.5M + 60/40 + 2 NS (craft: 4 Burning Keys) |
 | Infernal | 12,000 rep | 100 | 3M + 120/80 + 2 NS (craft: 4 Fiery Keys) |
 
+Skyblocker, Odin and the NEU repo list the same material amounts for both factions (2 / 4 / 16 / 40 / 80), and the coin price varies per player.
+
 Keys are Co-op soulbound, also drop from minibosses and Magma Boss. Elle's Kuudra requires Combat 22 for the isle; Crimson gear tier levels listed above. Kuudra can be re-joined after a disconnect and the leader can requeue from the post-run chat prompt (2023-08-03 changes). Kuudra Party Finder exists.
 
 **Phases** (the wiki's current description):

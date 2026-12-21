@@ -334,6 +334,66 @@ Bundled safe and fixed standing places need our own recording. Pile names and pa
 calls belong to `kuudra-crate-priority`. A throw-before-pickup hint needs recorded pickup timing.
 There is no flight path, guidance outside Kuudra, party sharing or remote motion tuning.
 
+### Kuudra keys (#768, `combat.kuudra_keys`)
+
+The Paid Chest takes one key of the run's tier. Open your faction's Emissary to compare
+all five tiers. The green row is the highest you can buy with the stock and reputation
+we know about. On the Isle the card hides once you hold enough of your target key.
+In the Hollow it follows the run tier and warns once per server if the first inventory
+after arrival has no matching key. It waits for both the sidebar tier and inventory.
+
+#### Values and rules
+
+Keys count **in your inventory only**. Coins come from your purse. The bank is excluded.
+Materials include inventory and, by default, sacks. A question mark on stock means the
+sack count is unknown. We count only what we can see. A tilde marks an estimate.
+Buy rest prices only the missing items, using Bazaar buy then lowest BIN. The purse
+shortfall is separate. Missing prices suppress the affected estimate. Ironman, Stranded
+and Bingo get quantities without market estimates.
+
+The open shop determines faction, then the Reputation widget, then the saved faction.
+Without a faction we still check stars and purse. Each profile remembers both factions'
+reputation and shop readings separately. Auto follows the last sidebar tier, otherwise
+the highest wiki gate met, otherwise Basic. The wiki suggests either faction counts, so
+we use the higher known number. Gates inform the recommendation. Affordable counts
+whole recipes from stock alone. Unknown reputation allows only Basic in the recommendation.
+
+| Tier | List coins | Enchanted Mycelium (Mage) or Enchanted Red Sand (Barbarian) | Nether Stars | Wiki reputation |
+| --- | ---: | ---: | ---: | ---: |
+| Basic | 200,000 | 2 | 2 | 0 |
+| Hot | 400,000 | 4 | 2 | 1,000 |
+| Burning | 750,000 | 16 | 2 | 3,000 |
+| Fiery | 1,500,000 | 40 | 2 | 7,000 |
+| Infernal | 3,000,000 | 80 | 2 | 12,000 |
+
+A trailing `?` marks fallback prices or amounts. Skyblocker's KuudraProfileData.java
+supplies list coins. Odin's Vesuvius.kt assumes a fixed discount and NEU's Mage Basic
+price is an outlier. Skyblocker's ChestValue.java, Odin and NEU's Emissary files agree
+on amounts for both factions. The [wiki table](game/crimson-kuudra-rift.md) gives
+2 / 6 / 20 / 60 / 120 Red Sand instead. Your shop wins. Without a Cost header we can
+learn coins alone. An unrecognized cost line leaves the previous offer untouched.
+
+#### Settings
+
+`hud`, `panel`, `count_sacks`, `cost` (Buy rest) and `run_warning` start on. `sound`
+adds a ping and starts off. `tier` defaults to `auto` or choose Basic through Infernal.
+`keep` defaults to 1 (0–64, zero hides the Isle card).
+
+#### Not verified yet
+
+Record both shop titles and every key's full lore, including locked keys, cost header,
+coin, material and star order, trade hints and refusal text. Check Barbarian amounts,
+how prices move with reputation and whether buying is gated by either or the current
+faction. Record the Reputation widget header, number, extra lines, whether it needs
+enabling and any reputation-gain chat. Check whether all three ingredients reach
+`SackStock` and whether the sidebar shows the tier before the run starts.
+
+#### Not in this run
+
+Chest profit and the paid-chest decision, reputation and daily quests, crafting from
+four lower keys, backpacks, Ender Chest, bank, waypoints, slot or tooltip text,
+purchases and API additions are outside this feature.
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes

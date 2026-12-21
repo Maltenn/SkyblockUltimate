@@ -1,0 +1,91 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import java.util.*;
+import static io.github.maltenn.skyblockultimate.features.garden.ShopRead.*;
+
+record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
+    private static final String DOT = " · ";
+
+    private static String coins(double amount) {
+        return (amount < 0 ? "-" : "") + GardenHud.compact(Math.round(Math.abs(amount)));
+    }
+
+    private String age(ShopRates.Row row) {
+        long days = (now - row.seen()) / 86400;
+        return days > staleDays ? DOT + "seen " + days + "d ago" : "";
+    }
+
+    private Element trade(ShopRates.Row row) {
+        var entry = row.entry();
+        String label = entry.name() + (entry.count() > 1 ? " x" + entry.count() : "");
+        if (row.rate().isEmpty()) return Ui.row(label, "no price: " + row.missing(), Tone.WARNING);
+        double rate = row.rate().orElseThrow();
+        String unit = row.unit() == Unit.PESTS ? "pest" : row.unit().title;
+        String buys = row.buys(wallet).map(n -> n > 0 ? DOT + "x" + n
+                : DOT + "short " + row.shortage(wallet).orElseThrow()).orElse("");
+        Tone tone = rate <= 0 ? Tone.DANGER : rates.best().get(row.unit()) == row ? Tone.SUCCESS : Tone.NEUTRAL;
+        return Ui.row(label, coins(rate) + " / " + unit + buys + age(row), tone);
+    }
+
+    private Element other(Unit u) {
+        var best = rates.best().get(u);
+        if (best != null) return Ui.row(u.title, coins(best.rate().orElseThrow()) + DOT + best.entry().name() + age(best));
+        String prompt = switch (u.shop) {
+            case ANITA -> "open Anita";
+            case SKYMART -> "open SkyMart";
+            case PESTHUNTER -> "open Phillip's shop";
+        };
+        if (rates.rows().stream().anyMatch(r -> r.unit() == u)) {
+            prompt = rates.rows().stream().anyMatch(r -> r.unit() == u && r.rate().isPresent()) ? "no gain" : "no price";
+        }
+        return Ui.row(u.title, prompt, Tone.NEUTRAL);
+    }
+
+    Element panel(Kind shop, int limit, boolean others) {
+        var balance = new StringJoiner(DOT);
+        var omitted = new StringJoiner(", ");
+        var tail = new ArrayList<Element>();
+        for (Unit u : Unit.values()) {
+            if (u.shop == shop) wallet.get(u).ifPresent(n -> balance.add(String.format(Locale.ROOT, "%,d ", n) + u.title));
+            else if (others) tail.add(other(u));
+            if (rates.worth(u, wallet).isEmpty()) omitted.add(u.title);
+        }
+        var hints = new StringJoiner(DOT);
+        var rows = new ArrayList<Element>();
+        int unread = 0, unsold = 0;
+        for (Unit u : rates.order(shop, wallet)) {
+            for (var row : rates.rows()) {
+                if (row.unit() != u) continue;
+                if (!row.entry().readable()) unread++;
+                else if (row.value().isEmpty()) unsold++;
+                else if (rows.size() < limit) rows.add(trade(row));
+            }
+        }
+        if (unsold > 0) hints.add(unsold + " no resale");
+        if (unread > 0) hints.add(unread + " unread");
+        if (rates.rows().stream().anyMatch(r -> r.unit().shop == shop && r.rate().isPresent())
+                && rates.best().keySet().stream().noneMatch(u -> u.shop == shop)) hints.add("no gain");
+        if (rates.npc()) hints.add("NPC values");
+        var total = rates.total(wallet, Unit.values());
+        // Four comparisons and a wallet fill the five extra lines. Share the wallet line in that case.
+        boolean share = tail.size() == 4 && total.isPresent() && rows.size() == limit && hints.length() > 0;
+        if (!share && hints.length() > 0) tail.addFirst(Ui.hint(hints.toString()));
+        total.ifPresent(n -> tail.add(Ui.row("Wallet", coins(n)
+                + (omitted.length() == 0 ? "" : DOT + "excl. " + omitted)
+                + (share ? DOT + hints : ""), Tone.ACCENT)));
+        rows.addAll(tail);
+        return Ui.card(Ui.header("Garden shops", Ui.value(balance.toString())), rows);
+    }
+
+    static Element hud(ValueReader values) {
+        var rows = new ArrayList<Element>();
+        for (Unit u : Unit.values()) {
+            values.get(GardenShops.rate(u)).ifPresent(rate -> values.get(GardenShops.best(u))
+                    .ifPresent(name -> rows.add(Ui.row(u.title, coins(rate) + DOT + name))));
+        }
+        values.get(GardenShops.WALLET).ifPresent(n -> rows.add(Ui.row("Wallet", coins(n), Tone.ACCENT)));
+        return Ui.card(Ui.header("Garden shops"), rows);
+    }
+}

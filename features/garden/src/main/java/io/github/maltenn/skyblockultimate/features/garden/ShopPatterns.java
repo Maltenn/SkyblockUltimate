@@ -1,0 +1,49 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.List;
+
+final class ShopPatterns {
+    private ShopPatterns() {}
+
+    private static final String KEY = "menu.garden.shop_";
+    private static final String NUMBER = "(?:\\d{1,3}(?:,\\d{3})+|\\d+)";
+    private static final String SPACE = " +(?:\\p{Co} +)?";
+    private static final String UNIT = "(?<amount>" + NUMBER + ")" + SPACE;
+    private static final String MEDALS = "(?i:(?<tier>Gold|Silver|Bronze) +medals?)(?: +x(?<amount>" + NUMBER + "))?";
+
+    /** Source: SkyHanni AnitaMedalProfit.kt; OBSERVED */
+    static final TextPattern ANITA = TextPattern.of(KEY + "anita", "Anita", "Anita");
+    /** Source: SkyHanni SkyMartCopperPrice.kt; OBSERVED prefix, wiki pages */
+    static final TextPattern SKY = TextPattern.of(KEY + "skymart", "SkyMart +(?<page>\\S.*)",
+            "SkyMart Farming Essentials", "SkyMart Pests");
+    /** Source: SkyHanni PesthunterProfit.kt; OBSERVED */
+    static final TextPattern PHILLIP = TextPattern.of(KEY + "pesthunter", "Pesthunter's Wares", "Pesthunter's Wares");
+    /** Source: SkyHanni LoreCostUtils.kt trade.click; OBSERVED */
+    static final TextPattern CLICK = TextPattern.of(KEY + "click",
+            "You can't afford this upgrade!|(?:Left )?Click to (?:buy|trade|donate|bake|level up|unlock)!",
+            "Click to trade!", "Click to buy!", "Click to unlock!", "Left Click to unlock!",
+            "You can't afford this upgrade!", "Click to bake!", "Click to level up!", "Click to donate!");
+    /** Source: SkyHanni SkyblockCurrency.kt utils.currency.amount; OBSERVED Copper, Brass from our sidebar */
+    static final TextPattern BRASS = TextPattern.of(KEY + "brass", UNIT + "(?:Brass|Copper)",
+            "250 Copper", "250 Brass", "1,500 Brass");
+    /** Source: SkyHanni SkyblockCurrency.kt utils.currency.amount; OBSERVED */
+    static final TextPattern PESTS = TextPattern.of(KEY + "pests", UNIT + "Pests?", "40 Pests", "1 Pest", "1,500 Pests");
+    /** Source: SkyHanni LoreCostUtils.kt, ItemUtilsTest.kt, SkyblockCurrency.kt and SkyOcean IngredientParser.kt; OBSERVED */
+    static final TextPattern MEDAL = TextPattern.of(KEY + "medal", MEDALS, "Silver medal x2", "Gold medal", "Gold medal x2");
+    /** Source: SkyHanni SkyblockCurrency.kt utils.currency.amount; OBSERVED */
+    static final TextPattern COINS = TextPattern.of(KEY + "coins", "(?<amount>" + NUMBER + "(?:\\.\\d+)?)" + SPACE + "Coins?",
+            "1,940,000 Coins", "29.1 Coins", "1 Coin");
+    /** Source: SkyHanni UtilsPatterns.kt item.amount.front and item.amount.behind, ItemUtilsTest.kt; OBSERVED */
+    static final TextPattern ITEM = TextPattern.of(KEY + "item",
+            "(?!(?i:gold|silver|bronze) +(?i:medals?)(?: +x[\\d,]+)?$)(?![\\d,]+x .* x[\\d,]+$)"
+                    + "(?:(?<before>" + NUMBER + ")x +)?(?<name>\\p{Lu}[\\p{L}'’\\-]*(?: +[\\p{L}'’\\-]+)*)"
+                    + "(?: +x(?<after>" + NUMBER + "))?",
+            "Jacob's Ticket x32", "Hoe of Greatest Tilling", "Delicate V", "1x Enchanted Sugar Cane", "8x Enchanted Pork");
+    /** Source: SkyHanni CurrencyApi.kt medal.amount and ScoreboardPattern.kt medals; OBSERVED */
+    static final TextPattern TOTAL = TextPattern.of("sidebar.garden.medals",
+            "(?<tier>GOLD|SILVER|BRONZE) +medals: +(?<amount>" + NUMBER + ")",
+            "GOLD medals: 174", "SILVER medals: 16", "BRONZE medals: 6", "SILVER medals: 1,154");
+
+    static final List<TextPattern> ALL = List.of(ANITA, SKY, PHILLIP, CLICK, BRASS, PESTS, MEDAL, COINS, ITEM, TOTAL);
+}

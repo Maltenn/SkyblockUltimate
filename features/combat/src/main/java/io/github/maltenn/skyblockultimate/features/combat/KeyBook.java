@@ -1,0 +1,165 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import java.util.*;
+
+final class KeyBook {
+    enum Source { UNKNOWN, SAVED, TAB, SHOP }
+    record Stock(long amount, boolean sacksUnknown, boolean approximate) {
+        String mark() { return (approximate ? "~" : "") + amount + (sacksUnknown ? "?" : ""); }
+    }
+    record Plan(KeyTier tier, KeyFaction faction, long held, KeyShop.Offer offer, Stock material, Stock stars,
+                Long missingCoins, long missingMaterial, long missingStars, long affordable,
+                Long repShort, Double buyCost, Double keyCost) {
+        boolean eligible() { return repShort == null ? tier == KeyTier.BASIC : repShort == 0; }
+        String mark() { return offer.materialsRead() ? "" : " ?"; }
+        String missing() {
+            var parts = new ArrayList<String>();
+            if (faction == null) parts.add("Faction unknown");
+            else if (missingMaterial > 0) parts.add(shortage(missingMaterial, material) + faction.material);
+            if (missingStars > 0) parts.add(shortage(missingStars, stars) + KeyTier.STAR_NAME);
+            if (missingCoins == null) parts.add("Purse unknown");
+            else if (missingCoins > 0) parts.add(KeyCard.compact(missingCoins) + " coins");
+            return String.join(", ", parts);
+        }
+        private static String shortage(long count, Stock stock) {
+            return (stock.approximate ? "~" : "") + count + (stock.sacksUnknown ? "? " : " ");
+        }
+    }
+
+    private final Map<KeyFaction, Long> reps = new EnumMap<>(KeyFaction.class);
+    private final Map<KeyFaction, Map<KeyTier, KeyShop.Offer>> shops = new EnumMap<>(KeyFaction.class);
+    private KeyFaction saved, tab, shop;
+    KeyTier lastRun;
+
+    Source source() {
+        if (shop != null) return Source.SHOP;
+        if (tab != null) return Source.TAB;
+        return saved == null ? Source.UNKNOWN : Source.SAVED;
+    }
+
+    KeyFaction faction() { return shop != null ? shop : tab != null ? tab : saved; }
+    Long reputation() { return reps.get(faction()); }
+
+    void widget(KeyFaction faction, Long count) {
+        tab = faction;
+        if (count != null) reps.put(faction, count);
+        if (shop == null && tab != null) saved = tab;
+    }
+
+    Map<KeyTier, Long> learn(KeyShop.Reading reading) {
+        var changes = new EnumMap<KeyTier, Long>(KeyTier.class);
+        shop = reading == null ? null : reading.faction();
+        if (shop == null) return changes;
+        saved = shop;
+        var offers = shops.computeIfAbsent(shop, ignored -> new EnumMap<>(KeyTier.class));
+        reading.offers().forEach((tier, offer) -> {
+            if (!offer.readable()) return;
+            var old = offers.get(tier);
+            var next = offer.materialsRead() ? offer : new KeyShop.Offer(offer.coins(),
+                    old == null ? tier.material : old.material(), old == null ? tier.stars : old.stars(),
+                    old != null && old.materialsRead());
+            offers.put(tier, next);
+            if (old == null || old.coins() != next.coins()) changes.put(tier, old == null ? -1L : old.coins());
+        });
+        return changes;
+    }
+
+    private Long gate(KeyTier tier) {
+        return reps.values().stream().max(Long::compare).map(rep -> Math.max(0, tier.gate - rep)).orElse(null);
+    }
+
+    KeyTier target(String setting) {
+        for (var tier : KeyTier.values()) if (tier.name().equalsIgnoreCase(setting)) return tier;
+        if (lastRun != null) return lastRun;
+        var result = KeyTier.BASIC;
+        for (var tier : KeyTier.values()) if (Long.valueOf(0).equals(gate(tier))) result = tier;
+        return result;
+    }
+
+    static int best(Collection<Plan> plans) {
+        return plans.stream().filter(p -> p.eligible() && p.affordable > 0)
+                .mapToInt(p -> p.tier.number).max().orElse(0);
+    }
+
+    record Resources(Map<String, Long> inventory, SackStock sacks, boolean countSacks, Long purse, Prices prices) {
+        Stock stock(String id) {
+            long held = inventory.getOrDefault(id, 0L);
+            var entry = countSacks ? sacks.forItem(id).orElse(null) : null;
+            return entry == null ? new Stock(held, countSacks, false)
+                    : new Stock(held + entry.amount(), false, !entry.exact());
+        }
+
+        private double price(String id, long count) {
+            if (count == 0) return 0;
+            return count * prices.bazaarBuy(id).orElseGet(() -> prices.lowestBin(id).orElse(Double.NaN));
+        }
+
+        Double cost(KeyFaction faction, long material, long stars, long coins) {
+            if (faction == null || prices.valuation() == Valuation.NPC) return null;
+            double sum = coins + price(faction.id, material) + price(KeyTier.STAR, stars);
+            return Double.isFinite(sum) ? sum : null;
+        }
+    }
+
+    Plan plan(KeyTier tier, Resources r) {
+        var faction = faction();
+        var offer = shops.getOrDefault(faction, Map.of()).getOrDefault(tier,
+                new KeyShop.Offer(tier.coins, tier.material, tier.stars, false));
+        var material = faction == null ? new Stock(0, true, false) : r.stock(faction.id);
+        var stars = r.stock(KeyTier.STAR);
+        long missing = Math.max(0, offer.material() - material.amount);
+        long missingStars = Math.max(0, offer.stars() - stars.amount);
+        long affordable = r.purse == null ? 0 : Math.min(r.purse / offer.coins(),
+                Math.min(material.amount / offer.material(), stars.amount / offer.stars()));
+        return new Plan(tier, faction, r.inventory.getOrDefault(tier.id, 0L), offer, material, stars,
+                r.purse == null ? null : Math.max(0, offer.coins() - r.purse), missing, missingStars,
+                affordable, gate(tier), r.cost(faction, missing, missingStars, 0),
+                r.cost(faction, offer.material(), offer.stars(), offer.coins()));
+    }
+
+    String encode() {
+        var out = new StringJoiner("\n");
+        out.add("v1").add(faction() == null ? "-" : faction().name()).add(lastRun == null ? "-" : lastRun.name());
+        for (var f : KeyFaction.values()) {
+            out.add(reps.getOrDefault(f, -1L).toString());
+            for (var t : KeyTier.values()) {
+                var offer = shops.getOrDefault(f, Map.of()).get(t);
+                if (offer == null) out.add("-");
+                else out.add(offer.materialsRead() ? "full" : "coins").add(Long.toString(offer.coins()))
+                        .add(Long.toString(offer.material())).add(Long.toString(offer.stars()));
+            }
+        }
+        return out.toString();
+    }
+
+    static KeyBook decode(String text) {
+        var book = new KeyBook();
+        if (text == null) return book;
+        try {
+            var lines = text.lines().iterator();
+            if (!lines.next().equals("v1")) return book;
+            String faction = lines.next(), run = lines.next();
+            if (!faction.equals("-")) book.saved = KeyFaction.valueOf(faction);
+            if (!run.equals("-")) book.lastRun = KeyTier.valueOf(run);
+            for (var f : KeyFaction.values()) {
+                long rep = Long.parseLong(lines.next());
+                if (rep < -1) return new KeyBook();
+                if (rep >= 0) book.reps.put(f, rep);
+                for (var t : KeyTier.values()) {
+                    String type = lines.next();
+                    if (type.equals("-")) continue;
+                    if (!type.equals("full") && !type.equals("coins")) return new KeyBook();
+                    var offer = new KeyShop.Offer(Long.parseLong(lines.next()), Long.parseLong(lines.next()),
+                            Long.parseLong(lines.next()), type.equals("full"));
+                    if (!offer.readable() || offer.material() <= 0 || offer.stars() <= 0) return new KeyBook();
+                    book.shops.computeIfAbsent(f, ignored -> new EnumMap<>(KeyTier.class)).put(t, offer);
+                }
+            }
+            return lines.hasNext() ? new KeyBook() : book;
+        } catch (IllegalArgumentException | NoSuchElementException ignored) {
+            return new KeyBook();
+        }
+    }
+}

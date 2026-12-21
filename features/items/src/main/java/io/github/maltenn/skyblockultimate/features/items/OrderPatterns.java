@@ -60,7 +60,7 @@ public final class OrderPatterns {
             "Sell Offer Setup! 447,199x Spider Essence for 486,999,711 coins.",
             "Sell Offer Setup! 5x Enchanted Melon Block for 250,303 coins.",
             "Buy Order Setup! 64x Wheat for 320 coins!", "Sell Offer Setup! 8x Red Sand for 1,012.8 coins.");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Skysoft BazaarTrackerChat.kt (filled notice); OBSERVED */
     static final TextPattern NOTICE = chat("filled", "(?:Your )?" + SIDE + " for " + GOODS
                     + " (?:was|has been) filled[!.]?",
             "Your Buy Order for 64x Wheat was filled!", "Your Sell Offer for 8x Red Sand has been filled!");
@@ -72,9 +72,11 @@ public final class OrderPatterns {
             "Claimed 64x Carrot worth 38.4 coins bought for 0.6 each!",
             "Claimed 64x Wheat worth 320 coins bought at 5 coins each!",
             "Claimed 3x Coal worth 33.6 coins (11.2 coins per unit).");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Skysoft BazaarTrackerChat.kt (sell claim); OBSERVED */
     static final TextPattern SELL_CLAIM = chat("claimed_sell", "Claimed " + COST
                     + " from selling " + GOODS + " (?:at |\\()" + UNIT + "\\)?[!.]?",
+            "Claimed 150 coins from selling 5x Clay at 30 each!",
+            "Claimed 1,234,567.8 coins from selling 2,048x Enchanted Coal at 610.5 each!",
             "Claimed 150 coins from selling 5x Clay at 30 coins each!",
             "Claimed 8.4 coins from selling 2x Wheat (4.2 coins per unit).");
     /** Source: SkyHanni BazaarOrderApi.kt; OBSERVED */

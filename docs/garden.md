@@ -1014,3 +1014,58 @@ tier's effects with tab balances and check both cards fit beside the menu and to
 No cost ladder or total to the final tier, sack or inventory counts, purchases, Bazaar
 searches, alerts, ingredient edits to vanilla lore, taxes, changes to Composter cost or
 its panel, changes to `garden.hud`, or Crop and Greenhouse upgrade menus.
+
+## Garden shops (garden.shops)
+
+Open Anita anywhere, or SkyMart and Pesthunter's Wares in the Garden. The Resale
+card covers individual profits, slots and tooltips. Garden shops compares what
+each Brass, Gold medal, Silver medal, Bronze medal or pest buys across remembered
+pages. A visitor offer or category picker leaves the saved trades alone.
+
+Each rate takes the stack's resale value, subtracts coins and materials and divides
+by the currency cost. Only positive rates can win. Missing material prices name the
+item. Unpriced rewards count as no resale, malformed costs as unread. A missing
+click line does not exclude a trade. The quantity or shortage checks only the
+named currency. It cannot check stock, unlocks or whether you have the extras.
+
+Wallet worth multiplies each known balance by its best rate, assuming the trade
+can be repeated and sold at today's price. This includes fractional spending power.
+The total excludes currencies missing a balance or a winning rate. Brass follows
+the sidebar, pests follow the vacuum or Phillip's bag line, and medal totals from
+the sidebar or menu lore persist per profile. Open each page to refresh it.
+The book holds 12 pages of up to 60 trades each. Old pages still count.
+
+### Settings
+
+The feature starts on. Under `garden.shops`, `panel` and `others` start on,
+`rows` defaults to 5 (1–12) and `stale_days` to 14 (1–90). `price` defaults to
+`auto` for Bazaar instant sell, lowest BIN or NPC. `offer` prefers Bazaar buy
+prices for rewards. Ironman, Stranded and Bingo use NPC prices either way.
+The optional Garden shops HUD starts hidden and activates with a wallet value.
+
+### Values and triggers
+
+Under `garden.shop_`, each of `brass`, `gold`, `silver`, `bronze` and `pest`
+has a `_rate` and `_best` name. Totals are `brass_value`, `medal_value`,
+`pest_value` and `wallet_value`. Medal counts are `garden.medals_gold`,
+`garden.medals_silver` and `garden.medals_bronze`. Only `garden.shop_open`
+and `garden.shop_affordable` (profitable trades within budget) clear on close.
+`garden.shop_read` fires once per priced opening with `shop`, `currency`, `best`,
+`rate`, `affordable` and `trades`. A different winner fires
+`garden.shop_best_changed` with `currency`, `item`, `rate` and `previous`.
+
+### Not verified yet
+
+Record all three titles, SkyMart page names, Brass or Copper, each Cost header
+and blank line, medal plurals and spacing before xN. Capture click lines and
+replacements for unaffordable, locked, owned or stock-limited entries, amounts
+in display names, coin-only entries and Phillip's pet. Check contest sidebar
+totals against Jacob's menu, Anita's possible medal exchanges and whether both
+cards fit beside the menu with a tooltip open.
+
+### Not in this run
+
+No changes to `skymart.csv`, `garden.coins_per_brass`, VisitorQuote or
+ComposterPayback. Resale owns slot text, hover details, fees and taxes.
+No medal conversion, Anita upgrade planner, unclaimed contest rewards
+(`farm-contest-rewards`), other Hub shops, clicks, purchases, warps or API changes.
