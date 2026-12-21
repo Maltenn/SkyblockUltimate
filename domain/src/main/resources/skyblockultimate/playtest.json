@@ -2446,12 +2446,16 @@
             "Walk to a visitor in the barn",
             "Right-click to see the offer",
             "Check missing item markers",
+            "Open your sacks, then two visitor offers",
+            "Open the Bazaar: compare the shopping list",
             "Accept one offer, refuse another, wait 20 seconds",
             "Give only part of the items once if an offer allows it",
             "Open the Visitor's Logbook and turn every page"
           ],
           "judge": [
             "Offer shows cost and profit",
+            "Stock panel have/need = sacks + inventory",
+            "Shopping list shows only what is missing",
             "Visitor log counts one accepted and one refused",
             "Logbook panel says when pages are missing",
             "Any chat line after refusing (text unknown)"
@@ -2459,11 +2463,14 @@
           "features": [
             "farm-visitor-value",
             "farm-visitor-alert",
+            "farm-visitor-stock",
             "farm-visitor-log"
           ],
           "enable": [
             "garden.visitors",
             "garden.visitor_value",
+            "garden.visitor_stock",
+            "items.sack_contents",
             "garden.visitor_log"
           ]
         },

@@ -33,6 +33,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import java.time.InstantSource;
 import java.util.HashMap;
 import java.util.List;
@@ -96,6 +97,8 @@ public final class SackContents implements Feature {
     private SackBook.Totals total;
     private List<SackBook.Entry> sorted = List.of();
 
+    private ValuePublisher<SackStock> stock;
+    private SackStock previousStock;
     private ValuePublisher<Double> value;
     private ValuePublisher<Long> items;
     private ValuePublisher<Long> kinds;
@@ -122,6 +125,7 @@ public final class SackContents implements Feature {
         panels = context.service(MenuPanels.class);
         prices = context.service(Prices.class);
         Values values = context.service(Values.class);
+        stock = context.own(values.publish(SackStock.STOCK));
         value = context.own(values.publish(VALUE));
         items = context.own(values.publish(ITEMS));
         kinds = context.own(values.publish(KINDS));
@@ -170,6 +174,8 @@ public final class SackContents implements Feature {
     private void reset() {
         profile = null;
         summary = null;
+        stock.clear();
+        previousStock = null;
         book = new SackBook();
         alerted.clear();
         tips.clear();
@@ -259,6 +265,16 @@ public final class SackContents implements Feature {
         groups = book.sacks(stacks, near, clock.millis());
         total = book.totals(stacks, near);
         sorted = book.entries("", settings.get(SORT), stacks);
+        var index = book.index();
+        var snapshot = new SackStock(sorted.stream().map(e -> new SackStock.Entry(
+                e.name(), e.id(), e.amount(), !e.approx() && !book.inDoubt(e)
+                && e.certainty() != SackBook.Certainty.LOWER_BOUND, index.get(e.slug()).readMillis()))
+                .sorted(java.util.Comparator.comparing(SackStock.Entry::name)).toList());
+        if (!snapshot.equals(previousStock)) {
+            previousStock = snapshot;
+            if (snapshot.entries().isEmpty()) stock.clear();
+            else stock.set(snapshot);
+        }
         refreshPanels();
         if (groups.isEmpty() && book.unaccounted == 0) return;
         var read = groups.stream().filter(g -> g.sack().read()).toList();

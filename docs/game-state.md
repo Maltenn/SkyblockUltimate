@@ -13,6 +13,8 @@ All through `api`, never by reading Minecraft or raw text:
   gems, fairy souls, bank (tab list and chat); the open menu's type. Present only on SkyBlock and
   only once the game has shown them; a line missing from one update keeps its last value, because
   the sidebar flickers while Hypixel rewrites it.
+- **Sack stock** (`SackStock.STOCK`, `items.sack_stock`) exposes per-profile counts,
+  certainty and sack read times through `Values`. A missing entry means unknown.
 - **Store** (`SkyblockState` service): the current `Sidebar` (lines, blank-line sections, unparsed
   lines), `TabList` (players, widgets, footer) and open `Menu` (type, title detail, items with
   plain name and lore).

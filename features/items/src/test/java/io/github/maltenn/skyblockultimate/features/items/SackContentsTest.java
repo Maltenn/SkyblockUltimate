@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -127,10 +128,13 @@ class SackContentsTest {
         assertEquals(1L, values.get(NEAR_FULL).orElseThrow());
         hub();
         game.kernel().settings().set(FULL_SOUND, true);
+        var before = values.get(SackStock.STOCK).orElseThrow();
         String add = "[Sacks] +4 items. (Last 30s.)";
         String detail = "+4 Coal (Large Mining Sack)";
         chat(add, detail);
         assertEquals(16.0, values.get(SackChanges.LAST_NET).orElseThrow());
+        assertEquals(List.of(20156L, 20160L), List.of(before, values.get(SackStock.STOCK).orElseThrow())
+                .stream().map(s -> s.forItem("COAL").orElseThrow().amount()).toList());
         assertEquals(20160L, values.get(ITEMS).orElseThrow());
         assertEquals(1L, values.get(FULL).orElseThrow());
         assertEquals(List.of(Map.of("item", "Coal", "item_id", "COAL", "sack", "Mining Sack",
