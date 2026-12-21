@@ -13,9 +13,11 @@
 | [Honeyhives](#honeyhives-589) (`foraging.honeyhive`) | Torrhus Canyon (`foraging_3`) and optional reminders anywhere | Learned hives, per-hive refill timers, ready reminders, Queen Bee and Beekeeper |
 | [Queen Ant](#queen-ant-611-foragingqueen_ant) (`foraging.queen_ant`) | Torrhus Canyon | Spawn alert, direction and session counts |
 | [Phantom sounds](#phantom-sounds-621-foragingphantoms) (`foraging.phantoms`) | Galatea and Critter Safari | Quiet flaps and repeated cries |
+| [Capsules](#critter-capsules-foragingcapsule) (`foraging.capsule`) | Critter Safari (`safari`) | Target, time to the result, reappear marker and catch record |
 | [Huntrap guard](#huntrap-guard-598) (`foraging.huntrap_guard`) | All SkyBlock islands | Chat warning before clicking an empty trap |
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 | [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
+| [Shard fusion](#shard-fusion-foragingfusion) (`foraging.fusion`) | All SkyBlock islands | Learned input counts, output progress, profit, repeats and fusion log |
 
 ## Tree progress (303)
 
@@ -422,8 +424,8 @@ Earthworm, Field Mouse, Inferno Demonlord, Inkling and Packrat use the ordinary 
 until confirmed. No guessed mappings.
 
 Separate work covers Hunting Box stock and value, attributes and syphon needs
-(`hunt-box`, `hunt-attributes`), syphon and level tracking, fusion recipes and previews
-(`hunt-fusion`), goals and SkyShards imports. Pickup logging and fishing profit are
+(`hunt-box`, `hunt-attributes`), syphon and level tracking, goals and SkyShards imports.
+Pickup logging and fishing profit are
 unchanged. There is no reliable attempt count for drop chances or Magic Find odds.
 
 ## Critters (395)
@@ -544,6 +546,71 @@ Both `Syphon 3 shards to level up!` and `Syphon 3 more to level up!` are support
 Record a filtered page, a locked shard and a maxed shard to check the icon name, rarity,
 shard code and maxed lore. The menu
 patterns are feature-local, so they are not yet correctable from the data repository.
+
+## Shard fusion (foraging.fusion)
+
+Open the Fusion Machine in the Fusion House on Galatea or through Kysha's Abiphone contact
+anywhere. The feature is SAFE and on by default. Nothing is clicked, sent or fused for you.
+
+- **Fusion Box** shows how many fusions each stack covers. Visit Confirm Fusion to teach it
+  the required count for a shard. A later reading replaces that count. Unknown requirements
+  stay blank. The panel ranks positive counts and shows the value of one input set.
+- **Shard Fusion** ranks shard icons on this page by unit value. Hover for owned count,
+  level and remaining shards for the next level. The layout may include inputs too.
+- **Confirm Fusion** shows each input's cost, stock and remainder, the output and its
+  progress after one shard, gross value in and out, profit, affordable repeats and their
+  total profit. Two slots using the same shard share one combined requirement. An ambiguous
+  result leaves the inputs visible and says `output not read`.
+
+### Values and rules
+
+An `Owned:` line wins. Otherwise we use the profile's Hunting Box copy, including pending
+transfers, adjusted for logged inputs and outputs since the last box read. Counts stop at
+zero. An old copy shows its age using the Hunting Box stale threshold. Missing stock leaves
+repeats unknown. Only a complete copy can infer new shards from absence. The explicit
+`NEW SHARD` flag also counts. Locked attributes have no level projection.
+
+Prices are gross Bazaar prices like the Hunting Box, before tax. Missing prices leave profit
+unknown. Ironman, Stranded and Bingo show counts only. The preview assumes one output and
+no extra fee. Chat supplies the real quantity, including special fusions and doubles.
+
+The log accepts `FUSION!` while a readable fusion menu is open or up to ten seconds later.
+Lines before profile identification are dropped. A name matching the last confirmation
+uses its inputs even for repeats. Other results count as inputs unknown. Only fully priced
+fusions contribute to net value. One Pure Reptile message within ten seconds of both the
+fusion and menu counts once. Lifetime totals, requirements and changes persist per profile.
+
+All keys below start with `foraging.`. Unknown values are absent.
+
+- `fusion_open` gives box, pick or confirm. Confirmation adds `fusion_output`, `fusion_new`,
+  `fusion_profit`, `fusion_repeats` and `fusion_ready_to_level`.
+- `fusions_session`, `fusions_total`, `fusion_shards_session`, `fusion_profit_session`,
+  `fusion_unpriced_session`, `fusion_reptiles_session` and `fusion_learned` work off-menu.
+- `fusion_read` carries output, new, profit, repeats and ready. `fusion_done` carries output,
+  count, inputs_known, profit and session. Unknown profit and repeats use -1 in triggers.
+  `fusion_pure_reptile` carries output. Fire `fusion_reset` to clear only the session.
+
+### Settings
+
+Under `foraging.fusion.`, panel, hover, slot_text and log default on. require_shift defaults
+off. rows defaults to 5 (1–12). price_source defaults to insta_sell (instant sell), with
+sell_order (instant buy) and none available.
+
+### Not verified yet
+
+Record all three titles and the position of the Fusion Box page counter. Check
+`Required to fuse: N`, the first result lore line with and without `NEW SHARD`, and whether
+special results show a count of two. Check for `Owned:` on both earlier menus, the Fusion
+Box shard count line, which Shard Fusion icons are results, input labels, confirm button and
+insufficient stock wording. Capture the full `PURE REPTILE` tail and order relative to
+`FUSION!`, including a repeat from Fusion Box. Check tooltip clearance on all three menus.
+
+### Not done yet
+
+No shipped recipes or guessed family costs. Skysoft's wiki-derived table is CC BY-NC-SA 3.0
+and unsuitable for this distribution. Build a future planner from our own recorded input
+pairs and results in SkyblockUltimate-Data under our own licence. Machine muting through
+`Sounds.quiet` and Attribute Menu levels are separate work. No automated keys or loss guard.
 
 ## Honeyhives (#589)
 
@@ -747,6 +814,67 @@ may suppress sparkles before capture. Check other green sparkles for false marks
 visibility behind walls, drop lifetime and spawns in all three areas. Capture pickup
 lines with counts, plurals or non-shard rewards if they exist. Only the single-shard
 form has a reference.
+
+## Critter Capsules (`foraging.capsule`)
+
+On by default (SAFE) in the Critter Safari. The throw message opens a Capsule card for
+the oldest pending target. A repeat throw number counts consecutive escapes of that
+kind since its last catch this session. After three results the meter estimates time
+left from the last 20 catches and escapes of that kind on this profile. Until then
+the timer counts up. “Any moment” means the usual time has passed. The final result
+stays for three seconds. Details show catches out of throws and both inventory counts.
+
+### Settings
+
+Under `foraging.capsule.`, `marker`, `label`, `skip_sure` and `result_card` default on.
+Set `color` to RRGGBB or leave it blank for the blue critter mark. Five catches
+without a single recorded escape hide that kind’s marker until the first escape.
+`timeout_seconds` defaults to 20 (5–60). `low_capsules` defaults to 3 (0–64, zero
+disables it). Once the plain count falls to the threshold or below, five seconds
+with no pending attempt give a missed capsule time to return. One quiet line appears
+if still low. The count must rise above the threshold to arm it again.
+
+### Values and triggers
+
+Under `foraging.`, `capsule_target`, `capsule_throw` and learned `capsule_seconds_left`
+follow the oldest attempt. `capsule_state` reads catching, caught or escaped.
+`capsule_marked` counts marked attempts. `capsules_left` and `capsules_masterful_left`
+appear after an inventory snapshot. `capsule_thrown_session`, `capsule_caught_session`,
+`capsule_escaped_session` and `capsule_catch_rate` summarize the session. The percentage
+uses only known results and appears after the first one.
+
+`capsule_thrown` carries critter, throw and marked. `capsule_caught` and
+`capsule_escaped` carry critter, throw, seconds and that kind’s profile totals for
+caught and escaped. `capsules_low` carries left.
+
+### Rules
+
+Only visible name tags seen within the preceding three seconds qualify. A recent
+throw direction breaks ties, otherwise the closest matching tag wins. The fixed
+box uses the matching visible body or sits under the tag. Neither box nor label
+shows through walls or beyond 48 blocks. No tag means no mark. Up to eight throws
+can wait at once. Results close the oldest matching throw. Overflow, timeout,
+leaving, switching profile or disabling quietly drop pending attempts without
+adding a result. Nothing is sent, clicked or hidden.
+
+### Not verified yet
+
+Record the island mode `safari`, both item IDs and the three [chat lines](game-state.md#critter-capsules)
+word for word with any leading glyphs, for both capsule types. Masterful attempts
+currently require the same messages. Check whether armour stands supply the tags,
+what comes between icon and name, whether names match chat, whether tags disappear
+during capture and how high they sit above bodies. Check marker height, escape
+location, timing by kind, missed capsule return and delay, and whether another
+player’s throws produce messages for us. Miss, return, flee, title, action bar
+and item lore text have no declared patterns.
+
+### Not in this run
+
+Aim preview and glow need measured trajectories and entity support. Hiding flying
+or dropped capsules needs a render filter. No crosshair line, bestiary, checklist,
+critter, rarity or location list, key bind, command, click or sound. Critter highlights,
+Honeybug hives, Hideyho and the Safari event belong to `hunt-safari`. Shard counts
+and values stay with `foraging.shards`. No API, platform or domain code changes.
 
 ## Plants (#638, `foraging.plants`)
 

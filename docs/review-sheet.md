@@ -148,6 +148,8 @@ Ghost guide (#69, mascot #79), mod cosmetics with a free track (#53), ranks and 
 
 **Recommended:** Ghost guide with hub fairy souls first: the fairy souls guide is drafted and it shows the client off. Cosmetics second. Videos last.
 
+**New (2026-12-21):** the ghost guide has a [design](design/ghost-guide/README.md) and an [interactive mockup](https://claude.ai/artifact/3eaGJWmniqXxYE7UnKDnBY) to try before deciding.
+
 Links: [#69](https://github.com/Maltenn/SkyblockUltimate/issues/69), [#53](https://github.com/Maltenn/SkyblockUltimate/issues/53), [#52](https://github.com/Maltenn/SkyblockUltimate/issues/52), [#56](https://github.com/Maltenn/SkyblockUltimate/issues/56), [#54](https://github.com/Maltenn/SkyblockUltimate/issues/54)
 
 ### 2. Progression design

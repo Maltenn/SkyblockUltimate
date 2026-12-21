@@ -815,6 +815,64 @@ is global and where it plays, the level, ☠ and health format, body visibility,
 and whether `MobDied` fires. Once hit attribution is available, compare `hitByPlayerRecently`
 with actual kills. Check the `/pc !vq` edit, second Enter and party echo becoming a chat marker.
 
+### Pablo, Sirih and Avorius (#776, `combat.crimson_npcs`)
+
+Pablo can ask for a flower by Abiphone anywhere in SkyBlock. On the Crimson Isle,
+pig Sirih asks for Sulphur and Avorius for a Cup of Blood. SkyHanni's three helpers
+offer a clickable sack fetch when the item is absent from inventory. They track no phases.
+Our display remembers one request per NPC per profile. Without a known profile it lasts
+only for the session. The card shows the newest request first and the others in details.
+
+#### Values and rules
+
+Under `combat.crimson_npcs_`, `open` counts requests and `list` names them. The newest
+sets `npc`, `item`, `item_id` when resolved, `held`, `sacks` when known, `phase` and
+occasionally `cost`. A flower uses its exact name ignoring case until the item ID resolves.
+Inventory wins (`ready`), then positive stock (`in_sacks`, ~ for estimates), then
+`missing`. Unknown stock stays blank. A missing item can show the price of one from
+Bazaar buy or lowest BIN. Ironman, Stranded and Bingo get no price. All values disappear
+with the last request.
+
+A new request or different flower fires `combat.crimson_npc_asked` with `npc`, `item`,
+`held`, `sacks` (−1 if unknown) and `phone`. A repeated request keeps its original time
+and can repeat the five-second line after a minute. Already holding the item silences
+the line and ping. Moving into ready fires `combat.crimson_npc_ready`. Losing the item
+on the isle closes the request and fires `combat.crimson_npc_given`. Both carry `npc`
+and `item`. **Given is inferred** from inventory loss. Dropping the item or using
+Sulphur elsewhere on the isle can close it too. Another request reopens it.
+
+The latest Reputation header is saved per profile. Known Mage excludes Sirih and
+known Barbarian excludes Avorius. Both work with unknown faction. This separate
+faction read remains until the manager combines it with `combat.kuudra_keys`.
+
+#### Settings
+
+Under `combat.crimson_npcs`, `hud`, `line`, `pablo`, `sirih`, `avorius`, `count_sacks`
+and `cost` start on. Turning off an NPC clears that request. `sound` and `everywhere`
+start off. Enable them for a ping with the line or for the card away from the isle.
+`forget_hours` defaults to 24 (1–72). Older requests expire silently on load or
+at the next minute check.
+
+#### Not verified yet
+
+Record all three face to face and by Abiphone, including the exact spacing around
+✆ and whether it remains a plain character. Check Pablo's four forms for additions
+and collect the flower names. Avorius might repeat the same lines while declining a cup.
+No reference establishes an Avorius call, a thank-you, refusal, early return or
+reputation-gain line. Record those, the Reputation header, how much Sulphur Sirih
+takes, whether hand-ins fire `ItemLost`, and whether each flower, Sulphur and Cup
+of Blood appears in `SackStock` and under what name.
+
+The wiki lists Pablo under Mage extras. Like SkyHanni we accept any faction, but the
+reward may be Mage-only. Check with a Barbarian. The Abiphone guide and SkyHanni
+changelog disagree on Sirih's pronoun, so the display uses the name. Rewards and
+repeat intervals are wiki-only and the meaning of a day is unclear. Neither is shown.
+
+#### Not in this run
+
+No sack fetch, click, command, waypoint, menu or tooltip changes, reputation totals,
+daily quests, other faction one-shots, reward timers or API changes.
+
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
@@ -838,6 +896,35 @@ Deaths need no melee hit, so bow and ability kills can register. Other players' 
 also count, and a mob that dies between reads can be missed. Record a crowded End run with
 normal and Bruiser tags, spawn and drop chat (including Magic Find), and the Bestiary summary
 to verify attribution limits, wording, slot 4 and whether chat precedes the death read.
+
+### Ender Nodes (#786, `combat.ender_nodes`)
+
+In The End, purple outlines mark up to 16 nearby nodes, nearest first. A server particle
+packet counts once at its base position, before spread, Minimal or local filters. Endermen's
+client effects never count. A quarter or three quarters along an axis points to the block
+on the lower or higher side respectively (check Y, X, Z in order). Five portal and five witch
+packets across the block's faces in three seconds confirm it. Outlines respect depth and
+the 32-block range limit even for long-distance packets. Range and expiry refresh every ten ticks.
+
+- A block change removes the outline. Mining chat removes the targeted node or the nearest
+  within six blocks. A first hit alone leaves it up. Server, island and profile changes clear it.
+- The first `ENDER NODE!` with a known profile starts the card. Earlier lines are discarded.
+  Each line counts one node and either a Nest or the named quantity. The first 64 names get
+  separate counters per profile, then extras share Other. The card ranks up to three by session
+  value then quantity. Profit uses prices at discovery (NPC on Ironman, Stranded and Bingo).
+  Unpriced drops, including Enderman pets of unknown rarity, add no estimate.
+  `/sbu tracker reset ender_nodes` clears session counts and active-hour rates, keeping totals.
+- Under `combat.ender_nodes.`, `enabled`, `outline`, `tracker` and `hud` start on. `filled` starts
+  off, `color` is ARGB `FFC77DFF`, `range` defaults to 32 blocks (8–32) and `hold` to five
+  seconds (2–15) after confirmation. Tracking works without the packet hook or outlines.
+- Under `ender_nodes.`, widgets read `near`, `nearest`, `mined`, `mined_total`, `per_hour`, `nests`,
+  `drops`, `profit`, `profit_per_hour`, `unpriced` and `npc`. Rules receive `found` (x, y, z, distance),
+  `mined` (item, amount, value or −1, session) and `nest` (session).
+
+**Not verified yet.** Record single, 5x, rune, Enderman pet and Nest lines with glyphs and hover
+to verify wording and pet rarity. Record portal and witch packet coordinates, fractions, counts,
+spread, rate per face and always-show flags. Check confirmation delay and false positives at
+5 + 5 in three seconds, block changes on mining, the next spawn and frame time with several outlines.
 
 ### Ghosts (#619, `combat.ghosts`)
 
@@ -3668,6 +3755,63 @@ Automatic spawn, death, cocoon and kill-time messages are excluded permanently.
 Generic chat markers keep their own style and lifetime. No new `/sbu` command or
 per-mob toggles are included. Loot sharing (`diana-lootshare`) and fight timers
 (`diana-kill-time`) are separate work.
+
+## Diana Sphinx questions (#779, `world.diana_sphinx`)
+
+### How it works
+
+In the Hub, read the Sphinx's question and click your answer yourself. The mod never
+answers for you. It inserts a small green ✔ at the end of Hypixel's own chat line so
+the original text, click and hover stay in place. Only the current question's answer
+counts. Ruby can be right for Breaking Power without getting a check beside it when
+the Sphinx asks which option is not a gemstone.
+
+Each `Question` starts fresh. The first nonblank line opens a two-line card with the
+topic and expected answer. The letter appears when the option arrives. An unknown
+question gets one local warning with the question on hover. If three distinct letters
+arrive without the expected answer, the card says `no match` and a local warning names
+the expected answer. A result or new header clears the card. After 30 seconds without
+a header, question or new option, the mod clears it too. This window follows Skysoft.
+
+SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt agree on all
+15 pairs. The [keyed patterns](game-state.md#diana-sphinx-questions-779) let the data
+repository correct either half for dispatch. The arrival-time mark uses built-in
+expressions until these keys join the domain catalogue. The initial answer label
+also comes from the built-in table. A matched option supplies its actual text.
+
+### Settings
+
+Under `world.diana_sphinx`, `mark`, `hud` and `unknown_line` start on. Turning off
+`mark` pauses tracking and clears the session, as does disabling the feature or
+leaving the Hub. `hud` controls the card and `unknown_line` controls both warnings.
+The five-second answer `line` and `sound` ping are independently opt-in.
+
+### Values and triggers
+
+During a question, `diana.sphinx_question` holds the slug or `unknown`,
+`diana.sphinx_answer` holds the expected answer then the letter and text (absent
+for unknown questions), and `diana.sphinx_state` is `waiting`, `answer`, `unknown`
+or `mismatch`. Session counts `diana.sphinx_right` and `diana.sphinx_wrong` appear
+after their first result. The mod cannot tell which option you clicked.
+
+Triggers under `diana.sphinx_` are `question` (question slug, known), `answer`
+(question slug, letter, text), `unknown` (question text), `mismatch` (question slug,
+answer) and `result` (right, question slug). Unknown slugs use `unknown`.
+
+### Not verified yet
+
+Record the header, question, options and footer with spacing and blank lines. Check
+for wrapping, a combined header and question, glyphs, wrong options, hover text,
+new questions and whether the marked option stays clickable. Capture the full wrong
+answer and any multiline result, timeout wording and server time limit. Check how
+many questions one Sphinx asks (SBO saw `Sphinx Question 1/3`) and whether teammates
+see them. NPC lines and reward wording also lack a recording.
+
+### Not in this run
+
+No clicks, commands, key binds, custom clickable lines, hiding, collapsing or
+recolouring. No name tag or question count reader, rewards (Myth the Fish),
+achievements, party call-outs, domain catalogue changes or API additions.
 
 ## Warp suggestions (`world.warp_suggest`, #464)
 

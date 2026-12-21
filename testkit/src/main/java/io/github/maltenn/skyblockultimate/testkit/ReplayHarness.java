@@ -69,6 +69,12 @@ public final class ReplayHarness {
         return new ReplayHarness(null, new Services(folder, clock), modules);
     }
 
+    /** {@link #withServices(Path, InstantSource, ModuleDescriptor...)} with fixed toggles instead of the settings. */
+    public static ReplayHarness withServices(Path folder, InstantSource clock, FeatureToggles toggles,
+                                             ModuleDescriptor... modules) {
+        return new ReplayHarness(toggles, new Services(folder, clock), modules);
+    }
+
     private record Services(Path folder, InstantSource clock) {
     }
 

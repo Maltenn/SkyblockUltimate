@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.PauseGate;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence.LoadResult;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
 import java.io.IOException;
@@ -18,6 +19,21 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class SettingsPersistenceTest {
+    @Test
+    void pauseNeverDirtiesTheFile() throws IOException {
+        var persistence = open();
+        store.sessionOnly(PauseGate.SWITCH);
+        store.set(SECONDS, 70L);
+        ticks(persistence, SettingsPersistence.SAVE_DELAY_TICKS);
+        byte[] before = Files.readAllBytes(file);
+        for (boolean paused : List.of(true, false)) {
+            store.set(PauseGate.SWITCH, paused);
+            assertFalse(persistence.hasUnsavedChanges());
+            ticks(persistence, SettingsPersistence.SAVE_DELAY_TICKS);
+            org.junit.jupiter.api.Assertions.assertArrayEquals(before, Files.readAllBytes(file));
+        }
+    }
+
     private static final Setting<Long> SECONDS = Setting.wholeNumber("garden.timer.seconds", 30, 5, 600);
 
     @TempDir

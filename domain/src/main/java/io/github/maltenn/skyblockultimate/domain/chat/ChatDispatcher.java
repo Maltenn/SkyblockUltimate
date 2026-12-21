@@ -33,7 +33,8 @@ public final class ChatDispatcher implements ChatPatterns {
     private final Map<Id, Group> groups = new HashMap<>();
     private final Map<Id, PatternOverride> overrides = new HashMap<>();
     private Predicate<Id> disabled = key -> false;
-    private Group[] snapshot = new Group[0];
+    /** The groups to match, or {@code null} after a change: an island change makes hundreds at once. */
+    private Group[] snapshot;
 
     public ChatDispatcher(ClientThread clientThread, ErrorSink errors) {
         this.clientThread = Objects.requireNonNull(clientThread);
@@ -53,7 +54,7 @@ public final class ChatDispatcher implements ChatPatterns {
             throw new IllegalArgumentException("pattern key " + pattern.key() + " is used for two expressions");
         }
         group.add(registration);
-        rebuild();
+        snapshot = null;
         Group joined = group;
         return () -> remove(joined, registration);
     }
@@ -68,7 +69,7 @@ public final class ChatDispatcher implements ChatPatterns {
         if (group.registrations.length == 0) {
             groups.remove(group.declared.key());
         }
-        rebuild();
+        snapshot = null;
     }
 
     /**
@@ -105,7 +106,7 @@ public final class ChatDispatcher implements ChatPatterns {
                 rejected.put(group.declared.key(), e.getMessage());
             }
         }
-        rebuild();
+        snapshot = null;
         return rejected;
     }
 
@@ -115,7 +116,7 @@ public final class ChatDispatcher implements ChatPatterns {
         if (plainText.length() > MAX_TEXT_LENGTH) {
             return;
         }
-        for (Group group : snapshot) {
+        for (Group group : snapshot()) {
             TextPattern pattern = group.effective;
             if (pattern.anchor().isPresent() && !plainText.contains(pattern.anchor().get())) {
                 continue;
@@ -139,7 +140,7 @@ public final class ChatDispatcher implements ChatPatterns {
 
     /** Number of distinct patterns currently being matched, for diagnostics. */
     public int activePatterns() {
-        return snapshot.length;
+        return snapshot().length;
     }
 
     private TextPattern effective(TextPattern declared) {
@@ -155,9 +156,12 @@ public final class ChatDispatcher implements ChatPatterns {
         return override == null ? declared : declared.withOverride(override);
     }
 
-    private void rebuild() {
-        Predicate<Id> off = disabled;
-        snapshot = groups.values().stream().filter(g -> !off.test(g.declared.key())).toArray(Group[]::new);
+    private Group[] snapshot() {
+        if (snapshot == null) {
+            Predicate<Id> off = disabled;
+            snapshot = groups.values().stream().filter(g -> !off.test(g.declared.key())).toArray(Group[]::new);
+        }
+        return snapshot;
     }
 
     private static final class Group {

@@ -4,18 +4,22 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.world.SoundQuietRegistry;
+import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
 import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import java.lang.invoke.MethodHandles;
@@ -41,6 +45,8 @@ import org.slf4j.LoggerFactory;
 public final class WorldSignals implements Particles {
     private static WorldSignals current;
     private final Map<String, Integer> watched = new HashMap<>();
+    private final Map<String, Integer> sent = new HashMap<>();
+    private boolean sentFailed;
     private final Kernel kernel;
     private final ItemBridge items;
     private final BooleanSupplier active;
@@ -289,6 +295,35 @@ public final class WorldSignals implements Particles {
                 keys.forEach(key -> watched.computeIfPresent(key, (k, n) -> n == 1 ? null : n - 1));
             }
         };
+    }
+
+    @Override
+    public Subscription watchSent(Set<String> types) {
+        return watch(sent, types);
+    }
+
+    @Override
+    public boolean sentAvailable() {
+        return !sentFailed && CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);
+    }
+
+    public static void particleSent(ClientboundLevelParticlesPacket packet) {
+        WorldSignals hook = current;
+        if (hook == null) return;
+        try {
+            if (!Minecraft.getInstance().isSameThread() || hook.sentFailed || hook.sent.isEmpty()
+                    || !hook.active.getAsBoolean()) return;
+            String type = String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(packet.particle().getType()));
+            if (hook.sent.containsKey(type)) {
+                hook.kernel.events().post(new ParticleSent(type, new Vec3(packet.x(), packet.y(), packet.z()),
+                        new Vec3(packet.xDist(), packet.yDist(), packet.zDist()), packet.count(),
+                        packet.alwaysShow() || packet.overrideLimiter(), System.currentTimeMillis()));
+            }
+        } catch (RuntimeException | LinkageError error) {
+            if (hook.sentFailed) return;
+            hook.sentFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Particle packet observations disabled", error);
+        }
     }
 
     public static void particle(ParticleOptions options, double x, double y, double z) {

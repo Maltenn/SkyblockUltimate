@@ -636,6 +636,26 @@
           "enable": []
         },
         {
+          "id": "pause",
+          "title": "Pause everything",
+          "where": "Anywhere",
+          "todo": [
+            "Open /sbu settings and search pause",
+            "Switch Pause everything on, close the screen",
+            "Walk around for 10 s, open a menu, hover an item",
+            "Switch it off again"
+          ],
+          "judge": [
+            "Every card, mark and world shape is gone",
+            "Only a small Paused chip, top left",
+            "No title, sound or chat line",
+            "After switching off: same cards as before",
+            "Your own switches are unchanged"
+          ],
+          "features": ["qol-disable"],
+          "optional": true
+        },
+        {
           "id": "sounds",
           "title": "Sound library",
           "where": "Anywhere",
@@ -842,6 +862,34 @@
           ],
           "enable": [
             "items.supercraft_max"
+          ],
+          "optional": true
+        },
+        {
+          "id": "supercraft_plan",
+          "title": "Craft plan",
+          "where": "Anywhere, /viewrecipe and /collections",
+          "todo": [
+            "Set two targets and 64, 1k in /sbu settings craft",
+            "Open both targets' recipes once",
+            "Open a collection whose next tier gives a recipe",
+            "Supercraft one target once"
+          ],
+          "judge": [
+            "Missing amounts match the Supercraft lore",
+            "Presets say ready or short correctly",
+            "Unlock tier and percent match the menu",
+            "Target turns done after the craft",
+            "Note any requirement line in a locked recipe",
+            "Cards do not cover the tooltip"
+          ],
+          "features": [
+            "item-supercraft"
+          ],
+          "enable": [
+            "items.supercraft_presets",
+            "items.supercraft_max",
+            "items.sack_contents"
           ],
           "optional": true
         },
@@ -1326,6 +1374,31 @@
           "enable": [
             "combat.zealots"
           ]
+        },
+        {
+          "id": "ender_nodes",
+          "title": "Ender Nodes",
+          "where": "The End, Zealot area",
+          "todo": [
+            "Find purple node particles on a block",
+            "Walk round it, then behind a wall",
+            "Mine three nodes",
+            "Set particles to Minimal, find one more"
+          ],
+          "judge": [
+            "Outline sits on the node block",
+            "Outline goes once the node is mined",
+            "No outline through walls or past 32 blocks",
+            "Card counts nodes, Nests and drops",
+            "Note any ENDER NODE line not counted"
+          ],
+          "features": [
+            "combat-nodes"
+          ],
+          "enable": [
+            "combat.ender_nodes"
+          ],
+          "optional": true
         },
         {
           "id": "dragon",
@@ -2682,6 +2755,28 @@
           "optional": true
         },
         {
+          "id": "fusion",
+          "title": "Shard fusion",
+          "where": "Galatea Fusion House, or Kysha on the Abiphone",
+          "todo": [
+            "Open your Hunting Box once",
+            "Open the Fusion Machine, pick two shards",
+            "Hover the results, then open Confirm Fusion",
+            "Fuse once, then repeat it from the Fusion Box"
+          ],
+          "judge": [
+            "Inputs, owned and output match the menu",
+            "Profit and repeats look right",
+            "Fusion Box counts after one Confirm",
+            "Note Owned lines in Fusion Box and Shard Fusion",
+            "Note the full PURE REPTILE line if it shows",
+            "Card does not cover the item tooltip"
+          ],
+          "features": ["hunt-fusion"],
+          "enable": ["foraging.fusion", "foraging.hunting_box"],
+          "optional": true
+        },
+        {
           "id": "honeyhive",
           "title": "Honeyhives",
           "where": "Torrhus Canyon",
@@ -2798,6 +2893,30 @@
           "enable": [
             "foraging.floor_drops"
           ],
+          "optional": true
+        },
+        {
+          "id": "capsule",
+          "title": "Critter Capsules",
+          "where": "Critter Safari",
+          "todo": [
+            "Run /sbu status once: note the island mode",
+            "Throw capsules at five critters, two of one kind",
+            "Watch one escape from behind a wall",
+            "Throw one Masterful capsule if you have one",
+            "Miss once and let the capsule come back"
+          ],
+          "judge": [
+            "Card names the target right after the throw line",
+            "Box sits where the critter pops back out",
+            "No box through walls; box gone at the result",
+            "Caught or Escaped shows 3 s, then no card",
+            "Capsules left matches your inventory",
+            "Note the three chat lines word for word",
+            "Note a critter name tag and the Masterful lines"
+          ],
+          "features": ["hunt-capsule"],
+          "enable": ["foraging.capsule"],
           "optional": true
         },
         {
@@ -3165,6 +3284,33 @@
           "optional": true
         },
         {
+          "id": "farm_start",
+          "title": "Farm start and last stop",
+          "where": "Your Garden, a plot with a farm",
+          "todo": [
+            "Farm one lane for 30 seconds, then stop",
+            "Walk 20 blocks away holding the tool",
+            "Teleport with /plottp, then /warp garden",
+            "Walk back and farm on from the marker",
+            "Farm a second plot of the same crop"
+          ],
+          "judge": [
+            "Last stop marker sits where you stopped",
+            "Start marker sits where the lane begins",
+            "Distances match the card",
+            "Markers hide while farming and at the spot",
+            "Two plots keep their own start"
+          ],
+          "features": [
+            "farm-start"
+          ],
+          "enable": [
+            "garden.farm_start",
+            "garden.bps"
+          ],
+          "optional": true
+        },
+        {
           "id": "farm_events",
           "title": "Crop Fever and Feast",
           "todo": [
@@ -3209,6 +3355,30 @@
             "garden.rare_crops",
             "garden.crop_fever"
           ],
+          "optional": true
+        },
+        {
+          "id": "contest_rewards",
+          "title": "Contest rewards",
+          "where": "Your Garden: Jacob by the Barn",
+          "todo": [
+            "Open Jacob, click Claim your rewards!",
+            "Hover a waiting and a claimed contest",
+            "Open page 2 if there is one",
+            "Claim one reward, then use the bulk claim",
+            "Close the menu and read the card"
+          ],
+          "judge": [
+            "To claim count matches the green slots",
+            "Letters match each contest's bracket",
+            "Hover shows score, next bracket, real date",
+            "Claim lines in chat lower the count",
+            "Medals claimed match the waiting estimate",
+            "Card is gone when nothing is left",
+            "Note the score and Top % lore lines"
+          ],
+          "features": ["farm-contest-rewards"],
+          "enable": ["garden.contest_rewards", "garden.contest"],
           "optional": true
         }
       ]
@@ -3316,6 +3486,28 @@
             "dungeons.blood",
             "dungeons.blessings"
           ]
+        },
+        {
+          "id": "class_milestone",
+          "title": "Class milestones",
+          "where": "Any floor F1 or higher",
+          "todo": [
+            "Record with /sbu record for the whole run",
+            "Play your class; note each Milestone chat line",
+            "Open Tab after a milestone; click EXTRA STATS at the end"
+          ],
+          "judge": [
+            "Card step = the chat line's step",
+            "Next target matches the wiki table",
+            "Healer thresholds from the wiki table, check live",
+            "Boss warning only below ❸",
+            "Note the Tab 'Your Milestone:' value",
+            "Note Archer, Berserk, Healer wording",
+            "Team share is plausible"
+          ],
+          "features": ["dungeon-milestone"],
+          "enable": ["dungeons.class_milestone"],
+          "optional": true
         },
         {
           "id": "puzzles",
@@ -3519,6 +3711,27 @@
           "enable": [
             "combat.crimson_minibosses"
           ]
+        },
+        {
+          "id": "crimson_npcs",
+          "title": "Pablo, Sirih and Avorius",
+          "where": "Crimson Isle, both faction towns",
+          "todo": [
+            "Talk to Pablo, Avorius and pig Sirih, no item held",
+            "Call Pablo and Sirih with the Abiphone",
+            "Take the item from your sacks, hand it in",
+            "Talk to each again right after"
+          ],
+          "judge": [
+            "Line names the item and your sack count",
+            "Card shows on the isle, Ready with the item",
+            "Card closes after the hand-in",
+            "Note every line each NPC says, with symbols",
+            "Note how much Sulphur Sirih takes"
+          ],
+          "features": ["crimson-npcs"],
+          "enable": ["combat.crimson_npcs"],
+          "optional": true
         },
         {
           "id": "armor_stacks",
@@ -3818,6 +4031,26 @@
           "optional": true
         },
         {
+          "id": "diana_sphinx",
+          "title": "Sphinx questions",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Record with /sbu record before digging",
+            "Dig until a Sphinx asks a question",
+            "Read the mark, then click the answer yourself"
+          ],
+          "judge": [
+            "A green check sits after the right option",
+            "Clicking the marked option still answers",
+            "Card shows while the question is open",
+            "Note the wrong-answer line, word for word",
+            "Note how many questions one Sphinx asks"
+          ],
+          "features": ["diana-sphinx"],
+          "enable": ["world.diana_sphinx", "world.diana_rare"],
+          "optional": true
+        },
+        {
           "id": "hoppity",
           "title": "Chocolate Factory",
           "todo": [
@@ -3831,6 +4064,33 @@
           ],
           "enable": [
             "everyday.time_tower"
+          ],
+          "optional": true
+        },
+        {
+          "id": "chocolate_shop",
+          "title": "Chocolate Shop",
+          "where": "Anywhere: /cf, then the Chocolate Shop",
+          "todo": [
+            "Type /cf, then open the Chocolate Shop",
+            "Hover one entry you can afford and one you cannot",
+            "Click an entry once to open its amount menu, go back",
+            "Open Hoppity's shop in the Hub if it is there"
+          ],
+          "judge": [
+            "Costs in the card match the lore",
+            "Balance matches /cf after a minute",
+            "Time to afford looks right",
+            "No Resale card for chocolate entries",
+            "Note the line shown when you cannot afford one",
+            "Note if the shop has a Sell Item slot"
+          ],
+          "features": [
+            "hoppity-shop"
+          ],
+          "enable": [
+            "items.chocolate_shop",
+            "items.npc_shop"
           ],
           "optional": true
         },

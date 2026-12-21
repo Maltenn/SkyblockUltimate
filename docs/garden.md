@@ -453,6 +453,64 @@ keeps its own tenths, targets, tolerance alerts and saved looks per crop and pro
 Compare with F3 through north, at ±90 pitch and on a diagonal lane. Check Squeaky Mousemat
 decimal precision and whether five seconds works while farming a lane.
 
+## Farm start and last stop (garden.farm_start)
+
+Hold your crop's tool after a break or teleport. A beam and filled block mark your last
+stop. An outline marks the usual start on that plot. Markers hide when you reach them.
+Add **Farm start** in `/sbu hud` for the plot, distances, time since stopping, starting
+yaw and pitch when available, and last run's block count. The card can say **at start**.
+Both the card and markers hide while you farm.
+
+Positions stay on this computer, separately for each profile, crop and plot. Nothing
+is aimed or moved. A local break counts when the tool matches the crop and the broken
+block is on a plot outside the Barn. These are client predictions. We save the block
+at your feet at the first and last breaks, falling back to the crop if feet are unknown.
+
+A pause of `garden.bps.run_gap` seconds (shared with Blocks/s, default 5), changing
+crop or plot, a teleport, leaving the world or disabling the feature ends a run.
+A jump over 12 blocks between four-tick samples counts as a teleport. Switching
+profiles discards the open run because storage already belongs to the new profile.
+Only runs reaching `min_blocks` update history. Of the last five starts, the one with
+the most neighbours within three horizontal blocks wins. The newest wins ties.
+Resuming within four blocks of the stop replaces it when the next run qualifies.
+
+### Values and rules
+
+Under `garden.`, use `farm_start_crop`, `farm_start_plot`, `farm_start_distance`,
+`farm_start_pinned`, `farm_stop_plot`, `farm_stop_distance`, `farm_stop_age` (seconds),
+`farm_stop_blocks`, `farm_runs_session` and `farm_start_state`. Distances are in blocks.
+The newest visible stop selects the plot, otherwise the most recent farm does.
+
+`garden.farm_run_start` reports crop, plot, `resumed` and `at_start` on the first counted
+break. `garden.farm_run_end` reports stored runs with blocks, seconds and reason.
+`garden.farm_start_moved` and `garden.farm_start_pinned` identify the crop and plot.
+Fire `garden.farm_start_reset` with a crop name in `crop` to clear its stops or omit
+the field for all crops. No coordinates are shared.
+
+### Settings
+
+- `garden.farm_start` is enabled by default. Choose `both` (default), `start` or
+  `last_stop` under `show`. The `beam`, `through_walls` and `hud` switches default on.
+  The card starts hidden in the HUD editor. Enable `all_plots` for up to six nearest starts.
+- `min_blocks` defaults to 20 (5–200), `near_blocks` to 4 (2–16) and `keep_hours`
+  to 12 (0–72, zero keeps stops indefinitely). Starts never expire.
+- Hold the tool and use `pin_start` on the plot to save your feet and look. Use
+  `unpin` to return to the learned start or `forget` to remove that crop's history
+  across plots. Each switch resets and reports its result in `garden.farm_start_state`.
+
+### Not verified yet
+
+Record full-speed break rates and block IDs for melon, pumpkin, cocoa, cactus,
+mushrooms and flowers. Check feet and marker placement, crop visibility and the
+12-block threshold with Rancher's Boots, `/plottp`, `/warp garden`, desk and pest
+teleports. Follow up on Greenhouse coordinates. If they overlap a Garden plot,
+breaks there may count. SkyHanni excludes the Greenhouse.
+
+### Not in this run
+
+Lane and direction reminders (`farm-lane`), walking paths, waypoint entries,
+coordinate sharing, commands, keys, chat lines and new game text readers.
+
 ## Composter cost (#249)
 
 Open **Composter** or **Composter Upgrades** for a read-only ranking by coins per 1,000
@@ -964,6 +1022,64 @@ The fortune calculation comes from [game notes](game/farming-garden.md) pending 
 
 No extra slot overlay, calls to Phillip, warps, shop profit per pest
 (`farm-shops`), Hooverius vinyl, pest-count fortune penalty or kill counting.
+
+## Contest rewards (garden.contest_rewards)
+
+Open **Your Contests** at Jacob to see waiting rewards and your best score, best bracket
+and contest count for each crop. The newest crop comes first. Green slots are claimable.
+Letters show brackets and a dash marks a score without a bracket. Hover for the local
+start time, score, best and gap to the next bracket when the lore gives both numbers.
+
+The count is as of your last look at the list, adjusted for claims seen in chat.
+Read every page in one opening for a complete count. Until then, other pages may still
+reflect an earlier visit. The Garden and Hub HUD shows only waiting or likely rewards.
+Details show the age after six hours. Waiting medals are an estimate from the
+[wiki bracket table](game/farming-garden.md). Bronze, Silver and Gold each pay one
+of their tier. Platinum adds Bronze to Gold and Diamond adds Silver to Gold.
+
+**Likely** means the active crop matched a listed contest crop for at least 60
+one-second samples during a contest. This cannot tell whether you harvested the
+100 crops required. The guess stays separate and clears on the next list reading.
+History and guesses persist per profile. The newest 600 contests keep their details,
+including thresholds. Older results contribute to crop totals and bests. Claims
+add to session and saved counters even if the contest was never opened.
+
+### Settings
+
+All switches under `garden.contest_rewards` default on. `enabled` controls the feature,
+`panel` and `hover` control the two menu cards, `tint` and `slot_text` control slot marks
+and `guess` controls likely participation. `rows` shows 5 crops by default (1 to 13).
+
+### Values and triggers
+
+Under `garden.contest_`, `unclaimed`, `unclaimed_brackets`, `waiting_gold`, `waiting_silver`
+and `waiting_bronze` describe the list. `likely_new` counts guesses. `history_count` includes
+older results and `last` describes the latest one. `claimed_tickets` counts Jacob's Tickets,
+`claimed_medals` sums the three tiers and `claimed_bits` counts Bits on this profile.
+`rewards_card` feeds the HUD. Zero and unknown values are absent.
+
+- `garden.contest_rewards_waiting` fires on an increase (`count`, `brackets`, `gold`, `silver`, `bronze`).
+- `garden.contest_claimed` fires once per block (`contests`, `tickets`, `carnival`, `gold`, `silver`, `bronze`, `bits`, `books`).
+- `garden.contest_personal_best` joins Jacob's three lines within three seconds (`crop`, `score`, `previous`, `fortune`).
+- `garden.contest_likely` fires when a guess is added (`crop`).
+
+### Not verified yet
+
+Use the optional **Contest rewards** playtest to record both title forms, icon dates,
+crop, placement, score, Top % thresholds, stripped icon spacing, claim line position
+and a score without a bracket. The score and threshold examples are constructed.
+Check list retention, expiry, the main button's participation and medal counts, bulk
+button lore, Finnegan wording, contest sidebar and start and end chat. Record single
+and bulk claims, including any different single message, spacing, order, whether Bits
+always end the block and whether payouts match estimates. Check Jacob's three lines
+and fortune glyph, `garden.crop` against the tab crops, and both cards beside the tooltip.
+
+### Not in this run
+
+`garden.shops` owns balances and Anita. `farm-medal` covers threshold averages, fortune
+and time needed. No chat changes, Finnegan mark, speed summary, upcoming list, calendar
+or sidebar changes, website, click, claim, warp, key, command, input field, sign, title,
+sound or API addition.
 
 ## Composter upgrades (garden.composter_upgrade)
 

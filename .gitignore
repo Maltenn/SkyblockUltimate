@@ -37,3 +37,6 @@ node_modules/
 dist/
 .dev.vars
 .admin-token
+
+# Python
+__pycache__/

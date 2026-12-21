@@ -55,6 +55,18 @@ class AlertCenterTest {
     }
 
     @Test
+    void theLogKnowsWhichFeatureSpoke() {
+        var pests = alerts.forFeature(Id.of("garden.pests"));
+        pests.title("Pest!", 2);
+        pests.sound(Alerts.Sound.PING);
+        alerts.chat("from the mod");
+        var log = alerts.log().since(0);
+        assertEquals(List.of("chat", "sound", "banner"), log.stream().map(AlertLog.Entry::kind).toList());
+        assertEquals(List.of("", "garden.pests", "garden.pests"), log.stream().map(AlertLog.Entry::feature).toList());
+        assertEquals("Pest!", log.getLast().text());
+    }
+
+    @Test
     void aFeaturesNoticeIsACardAndNotTheBanner() {
         alerts.forFeature(Id.of("everyday.full_inventory")).notice("minecraft:chest", "Inventory full", 3);
         assertEquals("Inventory full", values.get(AlertCenter.SLOTS.getFirst()).orElseThrow().title());

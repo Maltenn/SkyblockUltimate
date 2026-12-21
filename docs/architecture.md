@@ -124,7 +124,7 @@ Game data lives in a separate data repository (§7).
 
 States: `REGISTERED -> ENABLED -> ACTIVE -> ENABLED -> DISABLED`, plus `FAILED`.
 
-- **Enabled** means the user (and the kill switch) allow it. **Active** means its scope currently
+- **Enabled** means the user, kill switch and `PauseGate` allow it. **Active** means its scope currently
   applies (for example "on SkyBlock, in the Garden"). Scope is declared, not coded:
   `scope = island(GARDEN)`, optionally combined with conditions from the value registry (§8).
 - When a feature becomes active it receives a **`FeatureContext`**. Every resource it acquires goes
@@ -184,6 +184,7 @@ Two levels, so that no feature ever parses raw game text.
 ### 5.1 Capture (in `platform`)
 
 Experimental `api.world` signals include read-only `ItemUsed`, client-predicted `BlockBroken` and watched `ParticleSeen` before render limits, with `Particles.available()` for fallback.
+Experimental `Particles.watchSent` delivers one `ParticleSent` per watched server packet at its base position before spread and client limits, excluding client-made particles, with `sentAvailable()` for hook health.
 Experimental `Sounds.watch` delivers client-thread `SoundHeard` events with raw pitch and volume before filtering standard sound instances. Check `Sounds.available()` for hook failure.
 Experimental `Sounds.quiet` stops or thins positional sounds by exact id even near the player. Zero mutes and the strictest rule wins. Use `quieted(ids)` for counts and `quietAvailable()` for fallback.
 Experimental `PlayerPosition` provides optional client-thread feet coordinates via `feet()`, with `available()` false if the platform hook is missing or fails.
@@ -349,7 +350,8 @@ also be rebuilt, restyled or recombined by a user without code.
   at most an optional stopgap. Every feature shows as on, off, or locked with the reason (kill
   switch, missing dependency, failed).
 - Values are resolved in layers: default, then the active user profile, then context overrides
-  (per island, per Skyblock profile, per condition), then the in-memory kill switch.
+  (per island, per Skyblock profile, per condition), then the in-memory kill switch,
+  with a separate session-only pause gate beside these layers.
 - Storage: one file per module, keyed by stable ids. Unknown keys are preserved, so removing an
   add-on or downgrading never deletes settings. Each module carries its own config version and
   its own migrations, with tests. Atomic writes and rotating backups.

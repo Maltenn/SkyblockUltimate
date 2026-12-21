@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.ElementText;
 import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
@@ -1022,6 +1023,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     public boolean onScreen(Id widget) {
         Slot slot = slot(widget);
         return slot.visible && !slot.drawList.isEmpty() && awake(slot);
+    }
+
+    /** The words on the card right now, for {@code /sbu note}. */
+    public String text(Id widget) {
+        return ElementText.of(slot(widget).content);
     }
 
     /** Whether the widget's happening signal is true now (round 4), for tests and the editor. */

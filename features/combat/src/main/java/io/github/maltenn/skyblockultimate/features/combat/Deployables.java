@@ -76,6 +76,7 @@ public final class Deployables implements Feature {
     private final Map<String, Instant> pending = new LinkedHashMap<>();
     private final Map<String, Instant> reminded = new HashMap<>();
     private Mobs mobs;
+    private DeployableScan scan;
     private SkyblockState state;
     private InstantSource clock;
     private Tracker tracker;
@@ -164,7 +165,11 @@ public final class Deployables implements Feature {
             return;
         }
         Instant now = clock.instant();
-        var scan = new DeployableScan(state.compiled(DeployablePatterns.TIMER), state.compiled(DeployablePatterns.OWNER));
+        var timer = state.compiled(DeployablePatterns.TIMER);
+        var owner = state.compiled(DeployablePatterns.OWNER);
+        if (scan == null || !scan.uses(timer, owner)) {
+            scan = new DeployableScan(timer, owner);
+        }
         boolean hadInstances = !instances.isEmpty();
         var present = new HashSet<Integer>();
         for (Seen seen : scan.read(mobs.nameTags(), mobs.heads(), mobs.player().get(), now)) {

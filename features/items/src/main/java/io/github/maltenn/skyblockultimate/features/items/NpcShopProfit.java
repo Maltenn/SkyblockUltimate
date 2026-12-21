@@ -138,11 +138,13 @@ public final class NpcShopProfit implements Feature {
         var next = new HashMap<Integer, SlotDecoration>();
         long minimum = settings.get(MIN_PROFIT);
         boolean showSlots = settings.get(SLOT_TEXT);
-        TradeSlots.assign(menu, contents.items()).placed().forEach((slot, item) ->
-                ShopTrade.read(item, prices::idForName).map(pricer::quote).ifPresent(q -> {
-                    ranked.add(q);
-                    if (showSlots) q.profit().ifPresent(p -> next.put(slot, mark(p, minimum)));
-                }));
+        TradeSlots.assign(menu, contents.items()).placed().forEach((slot, item) -> {
+            if (ChocolateRead.paysChocolate(item)) return;
+            ShopTrade.read(item, prices::idForName).map(pricer::quote).ifPresent(q -> {
+                ranked.add(q);
+                if (showSlots) q.profit().ifPresent(p -> next.put(slot, mark(p, minimum)));
+            });
+        });
         updateMarks(next);
         ranked.sort(Comparator.comparingDouble((ShopQuote q) -> q.profit().orElse(Double.NEGATIVE_INFINITY)).reversed());
         publish(menu.title(), ranked, minimum);
@@ -186,6 +188,7 @@ public final class NpcShopProfit implements Feature {
     }
 
     private List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
+        if (ChocolateRead.paysChocolate(item)) return List.of();
         if (!settings.get(TOOLTIP) || rift()) return List.of();
         var trade = ShopTrade.read(item, prices::idForName);
         if (trade.isEmpty()) return List.of();

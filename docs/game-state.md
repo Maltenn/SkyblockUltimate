@@ -1431,6 +1431,15 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | Crit particle | unverified | Check the minecraft:crit rate near Invisibugs and nearby fights on Galatea. |
 | Optional name tag | unverified | Check whether any of the three visible kinds also has a SkyBlock mob name. |
 
+## Critter Capsules
+
+| Signal | Confidence | Notes |
+| --- | --- | --- |
+| `foraging.capsule.thrown` | OBSERVED | Skysoft CapsuleHelper.kt THROW_MESSAGE has the expression but no example line. |
+| `foraging.capsule.escaped` | OBSERVED | Skysoft CapsuleHelper.kt ESCAPE_MESSAGE has the expression but no example line. |
+| `foraging.capsule.caught` | OBSERVED | Skysoft CapsuleHelper.kt CAPTURE_MESSAGE and SkyHanni AttributeShardsData.kt captured.shard examples. Reads the critter, excludes Hideyho rewards. |
+| `foraging.capsule.tag` | OBSERVED | Only the first glyph and trailing name come from Skysoft SafariCritterDetector.kt. Skyblocker SafariGlowAdder.java checks for SPARKLING. Interior text and example layout need recording. |
+
 ## Chat coordinates (#375)
 
 These keyed patterns identify whole player lines. All capture `sender` and `message`.
@@ -1654,6 +1663,20 @@ These keys are feature-local. Live data overrides still need domain catalogue re
 | `menu.hunting_box.search` | observed | SkyHanni AttributeShardsData.kt. `Query: Voracious Spider` indicates filtered contents. |
 
 These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns cannot yet be corrected remotely because the domain catalogue has no registration hook for them.
+
+## Shard fusion
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.fusion.box_title` | observed | SkyHanni AttributeShardsData.kt `inventory.attributeshards.fusion-box`. Fusion Box with optional leading (1/3) or (10/13). |
+| `menu.fusion.pick_title` | observed | SkyHanni AttributeShardsData.kt `inventory.attributeshards.shard-fusion`. Shard Fusion. |
+| `menu.fusion.confirm_title` | observed | SkyHanni AttributeShardsData.kt `inventory.attributeshards.confirm-fusion`. Confirm Fusion. |
+| `menu.fusion.required` | observed | SkyHanni AttributeShardsData.kt `inventory.attributeshards.fuse.required.colorless`, read by FusionData.kt. Required to fuse: 5. |
+| `menu.fusion.result` | observed | SkyHanni ItemResolutionQuery.kt `misc.itemresolution.shard`. Condor or Condor NEW SHARD on the first lore line of a non-input. |
+| `chat.fusion.pure_reptile` | observed | SkyHanni FusionDisplay.kt `attributeshards.pure-reptile-chat`. PURE REPTILE prefix only. The optional tail needs a recording. |
+
+`FusionPatterns.ALL` supplies these feature patterns. Names, owned counts and fusion gains reuse
+`menu.hunting_box.name`, `menu.hunting_box.owned` and `foraging.shards.fusion`.
 
 ## Honeyhives (#589)
 
@@ -1992,6 +2015,15 @@ locally against the parsed mob name.
 | `chat.combat.vanquisher_spawning` | observed | `A Vanquisher is spawning nearby!` with optional punctuation and surrounding spaces, no chat prefix. · SkyHanni VanquisherApi.kt · matched · Retained and tested |
 | `mob.combat.vanquisher` | observed | Whole parsed mob name `Vanquisher`, case sensitive. · SkyHanni VanquisherApi.kt · matched · Retained and tested |
 
+## Pablo, Sirih and Avorius (#776)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.combat.npc_pablo_ask` | observed | `[NPC] Pablo: ✆ Bring me that Enchanted Dandelion as soon as you can!` · Four forms with optional phone and a flower capture · SkyHanni PabloHelper.kt crimson.pablo.helper |
+| `chat.combat.npc_sirih_oink` | observed | `[NPC] Sirih: ✆ Oink?` · Optional phone, period, question mark or exclamation mark · SkyHanni SirihHelper.kt crimson.sirih.helper.colorless |
+| `chat.combat.npc_avorius_thirst` | observed | `[NPC] Avorius: I am quite thirsty all the time, it's a rare condition.` · Three full lines · SkyHanni AvoriusHelper.kt crimson.avorius.helper |
+| `tab.combat.npc_faction` | observed | `Mage Reputation:` or `Barbarian Reputation:` with optional trailing text · SkyHanni data/model/TabWidget.kt REPUTATION |
+
 ## Diana mob info (#440)
 
 | Pattern | Confidence | Expected text or form |
@@ -2008,6 +2040,35 @@ locally against the parsed mob name.
 | `chat.diana.share_note` | observed | SkyHanni RareMobWaypointShare.kt, SBO WaypointManager.kt — `Minos Inquisitor spawned at [ ⏣ Mountain ]!` |
 | `chat.diana.share_dead` | observed | SkyHanni RareMobWaypointShare.kt, SBO RareMobKillTime.kt — `[SBO] Minos Inquisitor died ~k3pq` |
 | `chat.diana.player_death` | observed | SBO WaypointManager.kt (deathRegex), SkyHanni DungeonDeathCounter.kt (form) — `☠ Alice was killed by Minos Inquisitor.` Hub wording awaits a recording. |
+
+## Diana Sphinx questions (#779)
+
+All keys below start with `chat.diana.sphinx.`. Dispatch accepts data repository
+corrections. As with Quiz, the arrival-time mark uses built-in expressions for
+feature-local keys. Questions ignore case. Answers match a complete A, B or C
+option with the given text. Surrounding spaces are allowed.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `header` | observed | `Question` — SBO SphinxChatHider.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `option` | observed | `   A) Slime`, `B) Mushroom Desert`, `C) 7` (letter, text) — SBO SphinxSolver.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `footer` | observed | `Click your response to answer!` — SBO SphinxChatHider.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `result` | observed | `Right answer! The Sphinx is intrigued by your superior intellect.` (Skysoft DianaSphinxAnswerHighlighter.kt), `Wrong answer!` prefix only (SBO SphinxChatHider.kt), verdict plus optional multiline tail |
+| `q_not_a_pet` / `a_not_a_pet` | observed | Which of these is NOT a pet? → `Slime` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_fishing_festival` / `a_fishing_festival` | observed | What type of mob is exclusive to the Fishing Festival? → `Shark` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_trevor` / `a_trevor` | observed | Where is Trevor the Trapper found? → `Mushroom Desert` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_rod_parts` / `a_rod_parts` | observed | Who helps you apply Rod Parts? → `Roddy` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_gem_breaking_power` / `a_gem_breaking_power` | observed | Which type of Gemstone has the lowest Breaking Power? → `Ruby` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_after_mythic` / `a_after_mythic` | observed | Which item rarity comes after Mythic? → `Divine` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_dark_purple_dye` / `a_dark_purple_dye` | observed | How do you obtain the Dark Purple Dye? → `Dark Auction` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_chocolate_factory` / `a_chocolate_factory` | observed | Who runs the Chocolate Factory? → `Hoppity` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_catacombs_floors` / `a_catacombs_floors` | observed | How many floors are there in The Catacombs? → `7` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_first_slayer` / `a_first_slayer` | observed | What is the first type of slayer Maddox offers? → `Zombie` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_pests` / `a_pests` | observed | What item do you use to kill Pests? → `Vacuum` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_gold_essence` / `a_gold_essence` | observed | Who owns the Gold Essence Shop? → `Marigold` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_not_a_gemstone` / `a_not_a_gemstone` | observed | Which of these is NOT a type of Gemstone? → `Prismite` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_junker_joel` / `a_junker_joel` | observed | What does Junker Joel collect? → `Junk` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_titanoboa` / `a_titanoboa` | observed | Where is the Titanoboa found? → `Backwater Bayou` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
 
 ## Simon Says (#446)
 
@@ -2481,6 +2542,12 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `sidebar.combat.end_boss_hp` | observed | SkyHanni ScoreboardPattern.kt (bosshp) · `Protector HP: 4,600,000 ❤` |
 | `sidebar.combat.end_damage` | observed | SkyHanni ScoreboardPattern.kt (bossdamage) · `Your Damage: 0` |
 
+## Ender Nodes (#786)
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.combat.ender_node` | observed | SkyHanni EnderNodeTracker.kt (one, multi) · `ENDER NODE! You found Enchanted Obsidian!` · `ENDER NODE! You found 5x Enchanted Ender Pearl!` · `ENDER NODE! You found Endermite Nest!` |
+
 ## Broodmother (#567)
 
 | Key | Confidence | Source and example |
@@ -2595,6 +2662,18 @@ The separate `chat.fold.ability` pattern misses comma combos like `1,187`.
 | `lore.items.supercraft_amount` | observed | SkyHanni SuperCraftingInventory.kt (crafting.count) · `Crafting 1,111 items into your sacks!` |
 | `lore.items.recipe_locked` | observed | Skyblocker SupercraftReminder.java · `Recipe not unlocked!` |
 | `lore.items.supercraft_short` | unverified | no reference · `✖ 12/32 Enchanted Cocoa Beans` |
+
+## Craft plans
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `chat.items.supercrafted` | observed | SkyHanni SuperCraftFeatures.kt (inventory.supercrafting.craft.new), Skysoft SkyBlockSupercrafts.kt · `You Supercrafted Enchanted Ender Pearl!`, `You Supercrafted Enchanted Mithril x3!` |
+| `menu.items.collection_tier` | verified | recording 2026-12-14_09-51-05 · `Cactus II`, `Glacite VIII`, `Ice X` |
+| `lore.items.collection_progress` | verified | recording 2026-12-14_09-51-05 · `Progress: 100%`, `Progress: 62%`, `Progress: 70.8%` |
+| `lore.items.collection_count` | verified | recording 2026-12-14_09-51-05 · `176,942/250k`, `1,371,960/100` with leading spaces |
+| `lore.items.collection_rewards` | verified | recording 2026-12-14_09-51-05 · `Rewards:` |
+| `lore.items.collection_recipe` | verified | recording 2026-12-14_09-51-05 · `  Frozen Scythe Recipe`, `  Enchanted Cactus Green Recipe`, `  Hard Stone Minion Recipes` |
+| `lore.items.collection_recipe_wrap` | verified | recording 2026-12-14_09-51-05 · `  Recipe` after `  Personal Farming Compactor 4000` |
 
 ## Anvil helper (#610)
 
@@ -2796,6 +2875,29 @@ Key | Confidence | Source · example
 `items.bazaar_sign_amount` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `Enter amount`
 `items.bazaar_sign_side` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `to order`, `to sell`
 
+## Contest rewards
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.garden.contests_title` | OBSERVED | SkyHanni FarmingContestApi.kt · `Your Contests`, `(1/2) Your Contests` |
+| `menu.garden.contest_date` | OBSERVED | SkyHanni FarmingContestApi.kt · `Spring 31st, Year 494` |
+| `menu.garden.contest_crop` | OBSERVED | SkyHanni FarmingContestApi.kt · `Carrot Contest` |
+| `menu.garden.contest_score` | UNVERIFIED | no reference · shape from the reference, example constructed · SkyHanni JacobFarmingContestsInventory.kt · `Your score: 1,240,000` |
+| `menu.garden.contest_placed` | OBSERVED | SkyHanni JacobFarmingContestsInventory.kt and Skyblocker JacobMedalBackground.java · `You placed in the BRONZE bracket!` |
+| `menu.garden.contest_threshold` | UNVERIFIED | no reference · shape from the reference, example constructed · SkyHanni ContestBracket.kt · `GOLD (Top 5%): 123,000` |
+| `menu.garden.contest_claim` | OBSERVED | SkyHanni JacobFarmingContestsInventory.kt · `Click to claim reward!` |
+| `chat.garden.contest_claim_open` | OBSERVED | SkyHanni CompactJacobClaim.kt · `  FARMING CONTEST REWARDS CLAIMED` |
+| `chat.garden.contest_claim_contest` | OBSERVED | SkyHanni CompactJacobClaim.kt · `   » Melon Slice Contest on Early Spring 17th, Year 473` |
+| `chat.garden.contest_claim_rewards` | OBSERVED | SkyHanni CompactJacobClaim.kt · `  REWARDS` |
+| `chat.garden.contest_claim_ticket` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    Jacob's Ticket x271` |
+| `chat.garden.contest_claim_book` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    4x Turbo-Wheat I Book` |
+| `chat.garden.contest_claim_medal` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    +1 gold medal` |
+| `chat.garden.contest_claim_bits` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    +2,293 Bits` |
+| `chat.garden.contest_claim_overclocker` | OBSERVED | SkyHanni CompactJacobClaim.kt · `    Overclocker 3000 x4` |
+| `chat.garden.contest_best_new` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: You collected 1,400,694 items! PERSONAL BEST!` |
+| `chat.garden.contest_best_old` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: Your previous Personal Best was 1,176,372.` |
+| `chat.garden.contest_best_fortune` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: Your Personal Bests perk is now granting you +46.69 Potato Fortune!` |
+
 ## Composter upgrade costs
 
 | Key | Confidence | Source · example |
@@ -2819,6 +2921,20 @@ Key | Confidence | Source · example
 | `menu.garden.shop_coins` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount · `29.1 Coins` |
 | `menu.garden.shop_item` | OBSERVED | SkyHanni UtilsPatterns.kt item.amount.front and item.amount.behind, ItemUtilsTest.kt · `Jacob's Ticket x32` |
 | `sidebar.garden.medals` | OBSERVED | SkyHanni CurrencyApi.kt medal.amount and ScoreboardPattern.kt medals · `SILVER medals: 1,154` |
+
+## Chocolate Shop
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.chocolate_shop.title` | OBSERVED | SkyHanni CFShopPrice.kt shop.title · `Chocolate Shop` |
+| `menu.chocolate_shop.options` | OBSERVED | SkyHanni UtilsPatterns.kt inventory.shopoptions · `Shop Trading Options` |
+| `menu.chocolate_shop.back` | OBSERVED | SkyHanni CFShopPrice.kt back button lore · `To Chocolate Shop` |
+| `menu.hoppity_shop.title` | OBSERVED | SkyHanni HoppityApi.kt hoppity.inventory · `Hoppity` |
+| `menu.chocolate_shop.cost` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount and Skyblocker ChocolateFactorySolver.java · `46,559,892,200 Chocolate` |
+| `menu.chocolate_shop.spent` | OBSERVED | SkyHanni CFShopPrice.kt shop.spent · `Chocolate Spent: 0` |
+| `menu.chocolate_factory.balance` | VERIFIED | Recording 2026-12-14_09-51-05 slot 13, Skyblocker ChocolateFactorySolver.java and SkyHanni CFDataLoader.kt · `55,517,206,796 Chocolate` |
+| `menu.chocolate_factory.rate` | VERIFIED | Recording 2026-12-14_09-51-05 slot 13 and SkyHanni CFDataLoader.kt chocolate.persecond · `31,737.78 per second` |
+| `chat.chocolate_shop.bought` | OBSERVED | SkyHanni CFShopPrice.kt shop.bought · `You bought Supreme Chocolate Bar x5!` |
 
 ## Ultrasequencer
 
@@ -2869,3 +2985,17 @@ Reuses `items.essence_cost_label` and `sidebar.combat.kuudra_tier`.
 | `sidebar.dungeon.f3_guardian` | observed | SkyHanni ScoreboardPattern.kt (floor3guardians) · `- Chaos 1`, `- Healthy 1.2M❤`, `- Laser 850k`, `- Reinforced` |
 
 Reuses `chat.dungeon.boss_entry`, `chat.dungeon.phase.guardians` and `chat.dungeon.run_end`.
+
+## Class milestones
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `chat.dungeon.class_milestone` | observed | SkyHanni DungeonMilestonesDisplay.kt (`dungeon.milestone.colorless`) · `Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s`, `Tank Milestone ❷: You have tanked and dealt 180,000 Total Damage so far! 16s`. Wiki only · `Healer Milestone ①: You have healed 500 total damage this run!` |
+| `tab.dungeon.milestone` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Your Milestone: ?`. Later values unknown. |
+| `tab.dungeon.team_damage` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Team Damage Dealt: 0❤` |
+| `tab.dungeon.team_healing` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Team Healing Done: 0❤` |
+| `chat.dungeon.summary_damage` | observed | Odin ExtraStats.kt damageRegex · matching example `Total Damage as Mage: 1,234,567` |
+| `chat.dungeon.summary_healing` | observed | Odin ExtraStats.kt healRegex · matching example `Ally Healing: 1,234 (NEW RECORD!)` |
+| `chat.dungeon.no_milestone` | observed | Odin ExtraStats.kt cancel list · `+0 Experience (No Class Milestone Reached)` |
+
+Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
