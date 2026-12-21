@@ -16,18 +16,22 @@ import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 public final class SidebarPatterns {
     private static final String REFERENCE = "SkyHanni ScoreboardPattern.kt";
 
+    /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern SERVER = TextPattern.of(
             "sidebar.server",
             "(?<date>\\d{1,2}/\\d{1,2}/\\d{2}) (?<server>[mM]\\w+)",
             "12/14/26 m1A", "11/15/24 m10DH", "01/02/27 M24B");
+    /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern DATE = TextPattern.of(
             "sidebar.date",
             "(?<season>(?:Early |Late )?(?:Spring|Summer|Autumn|Winter)) (?<day>\\d{1,2})(?:st|nd|rd|th)?",
             "Summer 12", "Late Winter 14th", "Early Spring 13th", "Summer 1st", "Autumn 22nd", "Spring 3rd");
+    /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern TIME = TextPattern.of(
             "sidebar.time",
             "(?<time>\\d{1,2}:\\d{2} ?(?:am|pm))(?: ?[☀☽⚡☔])?",
             "1:00pm ⚡", "8:50am☔", "8:50am", "5:50am ☽", "10:40pm ☀");
+    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED */
     public static final TextPattern AREA = TextPattern.of(
             "sidebar.area",
             "[⏣ф] (?<area>.+)",
@@ -36,44 +40,54 @@ public final class SidebarPatterns {
      * The area line as Hypixel sends it since late 2026: the location icon is no longer a text
      * character, so the line is just the name ("Your Island", "Plot - 12", "The Garden x8" with a
      * pest count). Only the line right after the time is read this way.
+     * Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED
      */
     public static final TextPattern AREA_AFTER_TIME = TextPattern.of(
             "sidebar.area_after_time",
             "(?<area>[A-Z][^:]*?)(?: +x\\d+)?",
             "Your Island", "Village", "Plot - 12", "The Garden  x8", "Crimson Isle");
+    /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern PROFILE_MODE = TextPattern.of(
             "sidebar.profile_mode",
             "(?:[♲☀Ⓑ] (?<mode>Ironman|Stranded|Bingo)|SKYBLOCK ♲)",
             "SKYBLOCK ♲", "♲ Ironman", "☀ Stranded", "Ⓑ Bingo");
+    /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt, PurseApi.kt; VERIFIED */
     public static final TextPattern PURSE = TextPattern.of(
             "sidebar.purse",
             "(?:Purse|Piggy): (?<coins>[\\d,]+)(?:\\.\\d+)?(?: ?\\([+-][\\d,.]+\\))?",
             "Piggy: 1,234.5 (-12.5)", "Purse: 1,234,567", "Piggy: 950", "Purse: 1,234.5", "Purse: 423,085,776 (+5)");
+    /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern BITS = TextPattern.of(
             "sidebar.bits",
             "Bits: (?<bits>[\\d,]+)(?: \\(\\+[\\d,]+\\))?",
             "Bits: 140,965", "Bits: 500 (+25)");
+    /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern COPPER = TextPattern.of(
             "sidebar.copper",
             "(?:Brass|Copper): (?<amount>[\\d,]+)(?: \\(\\+[\\d,]+\\))?",
             "Brass: 260", "Copper: 3,416", "Copper: 3,436 (+20)");
+    /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern MOTES = TextPattern.of(
             "sidebar.motes",
             "Motes: (?<amount>(?:\\d{1,3}(?:,\\d{3}){0,4}|\\d{1,15})(?:\\.\\d+)?)(?: \\(\\+\\d[\\d,]*(?:\\.\\d+)?\\))?",
             "Motes: 137,242", "Motes: 2,868,062.5 (+10)");
+    /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern NORTH_STARS = TextPattern.of(
             "sidebar.north_stars",
             "North Stars: (?<amount>[\\d,]+)(?: \\(\\+[\\d,]+\\))?",
             "North Stars: 1,539");
+    /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern OBJECTIVE = TextPattern.of(
             "sidebar.objective",
             "(?:Objective|Quest)(?: [⬇⬆⬈⬊])?",
             "Quest", "Objective", "Objective ⬇");
+    /** Source: live recording 2026-12-14; SkyHanni ScoreboardPattern.kt; VERIFIED */
     public static final TextPattern FOOTER = TextPattern.of(
             "sidebar.footer",
             "(?:www|alpha)\\.hypixel\\.net",
             "www.hypixel.net", "alpha.hypixel.net");
 
+    /** Source: SBO World.kt; OBSERVED */
     static final TextPattern PLAIN_TITLE = TextPattern.of("sidebar.plain_title", "SKYBLOCK", "SKYBLOCK");
 
     private SidebarPatterns() {

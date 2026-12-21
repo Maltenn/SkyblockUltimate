@@ -30,7 +30,10 @@ public final class LiveEvidence {
             "menu.collection", "menu.bestiary", "menu.bazaar_category", "menu.bazaar_item", "menu.bank",
             "menu.bank_deposit", "menu.bank_withdrawal", "menu.booster_cookie", "menu.calendar", "menu.fast_travel",
             "menu.profile_management", "menu.skyblock_leveling", "menu.fairy_souls", "menu.garden_upgrades",
-            "chat.profile.joined", "chat.profile.id");
+            "chat.profile.joined", "chat.profile.id",
+            // Audit 2026-12-21: the coverage report found these in the same recordings.
+            "chat.fold.separators", "chat.fold.travel", "chat.fold.presence", "chat.fold.lobby", "chat.fold.ads",
+            "chat.fold.sky_mall", "actionbar.skyblock_xp", "tab.pet.header");
 
     private LiveEvidence() {
     }
