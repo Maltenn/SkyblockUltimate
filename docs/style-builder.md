@@ -1,7 +1,8 @@
 # Make it yours: build your own SkyBlock style
 
-**Status:** the mod's setup tour is built (2026-12-21, section 0); share codes, saved styles and the
-launcher page are still a plan. Where section 0 and the plan below differ, section 0 is what the mod does.
+**Status:** built (2026-12-21): the mod's setup tour (section 0), and share codes, saved styles and the
+launcher's Look page (section 9). Still a plan: a skin per surface (3.1) and the extra fonts (5.5). Where
+sections 0 and 9 differ from the plan in 1 to 5, they are what the code does.
 Asked for by Marc (2026-12-19), for the mod and the launcher: a menu that walks the player through the
 ways the UI, menus, text, inventory, scoreboard, tab list and the rest can look, "lets them click between options
 and set their ideal preference". Then: "three presets and then a customize button and it guides the
@@ -32,7 +33,8 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
      jump to any part and **Finish** works everywhere.
    - Keyboard: up and down pick a control, left and right change it, C compares, Enter and Tab go on,
      Backspace goes back, Escape leaves. The narrator reads the control in use.
-3. **All set.** The whole sample lit, a button to the HUD editor, and the three commands.
+3. **All set.** The whole sample lit, a button to the HUD editor, **Save or share it** (section 9), and
+   the three commands.
 
 **The three presets** (`presets/appearance.json`), paired from Marc's review rounds 8 to 14:
 
@@ -53,6 +55,7 @@ or `tourKnown()`, add the control to `presets/style-builder.json`, and draw it i
 control is a `picture` choice, a plain choice, a slider or a switch, and may be `only` live while
 another setting has a value. `LooksTest` fails on an unknown setting or value, on a look that starts
 with no option of a choice picked, and on a look that changes something the tour does not offer.
+Then add it to the share codes and to the launcher (section 9, "Adding a setting").
 `./gradlew :platform:runClientGameTest -PsbuSetup` clicks through all of it with the real mouse and
 keys and takes a picture of every page in every look, and at GUI scale 2, 3 and 6.
 
@@ -173,3 +176,63 @@ lets the player mix freely, and makes a style something to share.
 1. Which fonts, level displays and motions stay as options, and which one is the default of each.
 2. Whether a later version gets a free colour picker instead of three colours. Recommended: start with
    the three, because the contrast test covers them.
+
+## 9. What is built: styles, codes and the launcher page (2026-12-21)
+
+A **style** is the value of every display setting in the code table, with the look it started from.
+It never holds a feature switch, a key, a sound or the reduce-motion choice: those belong to the
+person, not to the style.
+
+### In the game
+
+- `/sbu style` opens the styles screen (`StylesScreen`); so do **Styles and codes** on the look page
+  and **Save or share it** at the end of the tour. A row holds the style worn now (if not saved yet)
+  and the saved ones, each a live picture. Pointing at one tries it on, a click wears it.
+- Save, rename, update, delete (with undo) and copy the code. 24 styles, names up to 20 letters.
+- Wearing another style while an unsaved mix is on keeps that mix as **Last mix**, so a click never
+  loses work. A saved style changed by hand is shown as "name, edited".
+- `/sbu style <code>` or **Paste** shows the code's style first; nothing changes until it is used.
+
+### Codes
+
+`SBU1-` and 20 or more letters, digits, `-` and `_`, for example `SBU1-UgAD4QRw4QC44N3N2Gacya0`.
+
+- Contents, base64url of a bit string: how many settings the writer knew (7 bits), the look (3 bits),
+  each setting in table order (`bits` wide: a switch, a place in `values`, or a whole number), zero
+  padding to a byte, and a CRC-16/CCITT-FALSE of all of it.
+- A code comes from a stranger. It is read completely before anything is applied, only through the
+  table; an unknown version, wrong length, wrong checksum, unknown option or number out of range is
+  refused with a sentence that says which.
+- A code from an older version lacks the newest settings; those take the look's value. A code from a
+  newer version is refused with "made with a newer version".
+
+**Adding a setting** (the table is `code` in `presets/style-builder.json`): append it at the **end**.
+Never reorder, remove or narrow an entry, and only append to `values`, or old codes change meaning.
+Leave spare bits for a choice that can grow. Then copy the file to `launcher/ui/style/style-builder.json`, and
+update `launcher/ui/style/looks.json` with the codes of the three looks (`LooksTest` prints the
+expected ones). `LooksTest` fails when the tour offers a setting the table lacks, and holds fixed
+codes that must keep reading the same (`platform/src/test/resources/style-codes.json`).
+
+### Launcher
+
+The hub has a **Look** button: the three looks side by side, the saved styles, a box for a code, then
+the same tour (without Sounds, which need the game). `launcher/ui/style/`: `style.js` (the codec and
+the tour's rules, a second implementation tested against the same fixed codes), `scene.js` (the
+sample screen, drawn in HTML), `look.js` (the page). The pictures are close drawings, not the mod's
+painters, so a design changed in the mod is changed in `scene.js` too.
+
+Files, all in the instance's `config/skyblockultimate/`:
+
+| File | Written by | Read by |
+| --- | --- | --- |
+| `style-request.json` (`version`, `id`, `code`) | launcher, on Done | mod, at the next start: applied once and deleted, also when refused. Counts as the first-launch setup |
+| `style.json` (`version`, `look`, `code`, and a name when it has one) | mod, on every change | launcher, for the button's name and the page's start |
+| `styles.json` | mod | mod, and the launcher's Saved row |
+
+The launcher never writes `settings.json`. A look picked while the game runs is used from the next start.
+
+Tests: `StyleCodeTest`, `SavedStylesTest`, `LooksTest`, the "styles:" steps of `-PsbuSetup`,
+`tools/launcher/test/style.test.mjs` and the `style` tests in `launcher/core`.
+
+**Better than theirs:** SkyHanni, Skyblocker and SBO share a config as a file or a long blob, if at
+all. Ours is one short line for chat, shows the result before it is used, cannot switch features, and works before the game has ever started.

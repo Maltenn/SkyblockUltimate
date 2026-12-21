@@ -113,8 +113,9 @@ Read the last one before picking up anything the other side started.
 
 - **Setup tour (#691, 2026-12-21):** three looks, then an optional self-guided tour with a live sample
   screen (`WelcomeScreen`, `TourPanel`, `TourStage`). Every new look setting goes into `Looks.known()` and
-  `presets/style-builder.json`: [docs/style-builder.md](docs/style-builder.md), section 0. Share codes and
-  the launcher page are still planned there. Check it with `:platform:runClientGameTest -PsbuSetup`.
+  `presets/style-builder.json`: [docs/style-builder.md](docs/style-builder.md), section 0. Styles can be
+  saved and shared as a code (`/sbu style`), and the launcher has the same setup (`launcher/ui/style/`): a new
+  look setting is also appended to the `code` table and copied to the launcher (section 9 there). Check it with `:platform:runClientGameTest -PsbuSetup`.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area> [full]|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
