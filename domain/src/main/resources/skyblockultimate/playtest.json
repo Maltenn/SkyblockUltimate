@@ -1773,6 +1773,7 @@
           "id": "commissions",
           "title": "Commissions and powder",
           "todo": [
+            "Potion effects on, performance.status_icons on, then off",
             "Press Tab: read your commissions",
             "Go to one commission's area",
             "Mine for a minute, use ability",
@@ -1780,12 +1781,14 @@
             "Record event warnings, Fallen Star and Powder Ghast if seen"
           ],
           "judge": [
+            "Mining Fatigue icon gone; debuffs still show",
             "Commission card = tab list",
             "Targets are marked in the world",
             "Powder rate, cooldown, fuel right",
             "Event card time = Tab Mining Event and Ends in"
           ],
           "features": [
+            "qol-status-icons",
             "mine-commissions",
             "mine-commission-target",
             "mine-commission-route",
@@ -1795,6 +1798,7 @@
             "item-fuel"
           ],
           "enable": [
+            "performance.status_icons",
             "mining.hud",
             "mining.commissions",
             "mining.commission_target",

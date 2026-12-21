@@ -4,13 +4,17 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.BlockBursts;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Fire;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stats;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import io.github.maltenn.skyblockultimate.core.render.DyingLinks;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -21,6 +25,8 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
@@ -28,6 +34,8 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -74,6 +82,10 @@ public final class RenderLimitHook {
     private static final int CLUTTER_CAP = 4096;
     private static final IntOpenHashSet COUNTED = new IntOpenHashSet(CLUTTER_CAP + 1);
     private static boolean hideClutter;
+    private static StatusIcons icons = StatusIcons.NONE;
+    private static Set<MobEffect> hiddenIcons = Set.of();
+    private static Set<MobEffect> keptIcons = Set.of();
+    private static boolean iconsCleared;
     private static boolean hideFire;
     private static float fireShift;
     private static int fireOpacity = 100;
@@ -93,6 +105,16 @@ public final class RenderLimitHook {
     public interface FlashApplied {}
 
     public interface FireApplied {}
+    public interface IconsApplied {}
+    public interface IconListApplied {}
+
+    public static boolean statusIconsHookApplied() {
+        return !failed && IconsApplied.class.isAssignableFrom(Hud.class);
+    }
+
+    public static boolean statusIconListHookApplied() {
+        return !failed && IconListApplied.class.isAssignableFrom(EffectsInInventory.class);
+    }
 
     public static boolean fireHookApplied() {
         return !failed && FireApplied.class.isAssignableFrom(ScreenEffectRenderer.class);
@@ -125,6 +147,7 @@ public final class RenderLimitHook {
 
     public static void install(RenderLimitRegistry limitRegistry, BooleanSupplier skyblock) {
         registry = limitRegistry;
+        iconsCleared = false;
         onSkyblock = skyblock;
     }
 
@@ -160,6 +183,8 @@ public final class RenderLimitHook {
             hideDeaths = inGame && registry.current().dying().bodies();
             hideClutter = inGame && registry.current().clutter().active();
             cacheFire(inGame ? registry.current().fire() : Fire.NONE);
+            cacheIcons(inGame ? registry.current().statusIcons() : StatusIcons.NONE);
+            reportIcons(client.player);
             if (!hideClutter && !COUNTED.isEmpty()) COUNTED.clear();
             if (renderWorld.get() != client.level) {
                 COUNTED.clear();
@@ -326,6 +351,75 @@ public final class RenderLimitHook {
         return false;
     }
 
+    private static void cacheIcons(StatusIcons next) {
+        if (icons == next) return;
+        if (!next.active()) next = StatusIcons.NONE;
+        hiddenIcons = resolveEffects(next.hide());
+        keptIcons = resolveEffects(next.keep());
+        icons = next;
+    }
+
+    private static Set<MobEffect> resolveEffects(Set<String> ids) {
+        if (ids.isEmpty()) return Set.of();
+        Set<MobEffect> effects = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (MobEffect effect : BuiltInRegistries.MOB_EFFECT) {
+            if (ids.contains(String.valueOf(BuiltInRegistries.MOB_EFFECT.getKey(effect)))) effects.add(effect);
+        }
+        return effects;
+    }
+
+    public static boolean showsIcon(MobEffectInstance instance) {
+        if (icons == StatusIcons.NONE) return true;
+        try {
+            MobEffect effect = instance.getEffect().value();
+            return RenderPlan.showIcon(hiddenIcons.contains(effect), keptIcons.contains(effect),
+                    effect.isBeneficial(), instance.isInfiniteDuration(), instance.getDuration(), icons);
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return true;
+        }
+    }
+
+    public static Collection<MobEffectInstance> listed(Collection<MobEffectInstance> effects) {
+        if (!icons.inventory()) return effects;
+        try {
+            for (var effect : effects) {
+                if (!showsIcon(effect)) {
+                    var kept = new ArrayList<MobEffectInstance>(effects.size());
+                    for (var candidate : effects) {
+                        if (showsIcon(candidate)) kept.add(candidate);
+                    }
+                    return failed ? effects : kept;
+                }
+            }
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+        }
+        return effects;
+    }
+
+    private static void reportIcons(LocalPlayer player) {
+        if (!icons.active()) {
+            if (!iconsCleared) registry.reportStatusIcons(statusIconsHookApplied(), 0, 0);
+            iconsCleared = true;
+            return;
+        }
+        iconsCleared = false;
+        if (ticks % 20 != 0) return;
+        int shown = 0;
+        int suppressed = 0;
+        boolean available = statusIconsHookApplied();
+        if (available && !VanillaStyle.effectsHidden()) {
+            for (var instance : player.getActiveEffects()) {
+                if (!instance.showIcon()) continue;
+                if (showsIcon(instance)) shown++;
+                else suppressed++;
+                if (failed) return;
+            }
+        }
+        registry.reportStatusIcons(available, shown, suppressed);
+    }
+
     private static void cacheFire(Fire fire) {
         hideFire = fire.hide();
         fireShift = fire.lower() / 200.0f;
@@ -490,6 +584,10 @@ public final class RenderLimitHook {
         failed = true;
         hideClutter = false;
         cacheFire(Fire.NONE);
+        icons = StatusIcons.NONE;
+        hiddenIcons = Set.of();
+        keptIcons = Set.of();
+        iconsCleared = false;
         COUNTED.clear();
         hideDeaths = false;
         DYING.clear();

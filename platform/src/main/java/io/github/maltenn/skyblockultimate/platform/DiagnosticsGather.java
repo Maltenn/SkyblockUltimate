@@ -123,6 +123,8 @@ final class DiagnosticsGather {
         flag(result, "Sound limit", () -> RenderLimitHook.soundHookApplied());
         flag(result, "Block effects", () -> RenderLimitHook.blockEffectsHookApplied());
         flag(result, "Fire overlay", () -> RenderLimitHook.fireHookApplied());
+        flag(result, "Status icons", () -> RenderLimitHook.statusIconsHookApplied());
+        flag(result, "Status icon list", () -> RenderLimitHook.statusIconListHookApplied());
         read("render limits", () -> result.add(new HookLine("Render limits",
                 RenderLimitHook.failed() ? "FAILED" : "WORKING", RenderLimitHook.hiddenCount() + " entities hidden, "
                 + RenderLimitHook.stats().particlesDropped() + " particles dropped, "

@@ -24,6 +24,25 @@ public final class RenderLimitRegistry implements RenderLimits {
     private boolean flashAvailable;
     private boolean fireAvailable;
     private boolean burning;
+    private boolean iconsAvailable;
+    private int iconsShown;
+    private int iconsHidden;
+
+    @Override
+    public boolean statusIconsAvailable() { return iconsAvailable; }
+
+    @Override
+    public int statusIconsShown() { return iconsShown; }
+
+    @Override
+    public int statusIconsHidden() { return iconsHidden; }
+
+    public void reportStatusIcons(boolean available, int shown, int hidden) {
+        thread.check("RenderLimits.reportStatusIcons");
+        iconsAvailable = available;
+        iconsShown = shown;
+        iconsHidden = hidden;
+    }
 
     @Override
     public boolean fireAvailable() {
@@ -109,7 +128,19 @@ public final class RenderLimitRegistry implements RenderLimits {
                 a.hideOtherBobbers() || b.hideOtherBobbers(), a.hideChum() || b.hideChum(),
                 merge(a.fishingFocus(), b.fishingFocus()), merge(a.otherHooks(), b.otherHooks()),
                 merge(a.distances(), b.distances()), merge(a.particles(), b.particles()),
-                merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()), merge(a.fire(), b.fire()));
+                merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()), merge(a.fire(), b.fire()),
+                merge(a.statusIcons(), b.statusIcons()));
+    }
+
+    private static StatusIcons merge(StatusIcons a, StatusIcons b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        var hide = new HashSet<>(a.hide());
+        hide.addAll(b.hide());
+        var keep = new HashSet<>(a.keep());
+        keep.addAll(b.keep());
+        return new StatusIcons(min(a.lastingSeconds(), b.lastingSeconds()), a.keepHarmful() || b.keepHarmful(),
+                hide, keep, a.inventory() || b.inventory());
     }
 
     private static Fire merge(Fire a, Fire b) {

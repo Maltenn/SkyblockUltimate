@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.render;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Distances;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -19,6 +20,15 @@ import java.util.regex.Pattern;
  * frame pays one hash lookup per entity (architecture §18.2 rule 4).
  */
 public final class RenderPlan {
+    /** Apply only after vanilla permits an icon. The expiry boundary itself is visible. */
+    public static boolean showIcon(boolean hideListed, boolean keepListed, boolean beneficial,
+            boolean infinite, int ticksLeft, StatusIcons rule) {
+        if (!rule.active() || keepListed) return true;
+        if (hideListed) return false;
+        if (!beneficial && rule.keepHarmful()) return true;
+        return rule.lastingSeconds() == 0 || (!infinite && ticksLeft <= rule.lastingSeconds() * 20L);
+    }
+
     /** Digits with Hypixel's damage decorations around them ({@code ✧12,345✧}, {@code 1,234}). */
     private static final Pattern DAMAGE = Pattern.compile("^[^\\p{L}\\d]*[\\d][\\d,.]*[kKmMbB]?[^\\p{L}\\d]*$");
 

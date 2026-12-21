@@ -641,6 +641,13 @@ reports the overlay hook and `performance.fire_burning` tracks whether you are o
 To keep a warning when hiding the flames, use
 `/sbu widget add Burning {performance.fire_burning}`.
 
+[Status icons](performance.md#status-icons-performancestatus_icons) publishes
+`performance.status_icons_active` and `performance.status_icons_available` (Boolean)
+for the configured filter and HUD hook. `performance.status_icons_shown` and
+`performance.status_icons_hidden` (Long) count HUD icons kept and filtered.
+Both read zero with Game UI → Potion effects off.
+Try `/sbu widget add Icons {performance.status_icons_shown}`.
+
 ### Rules
 
 ```
