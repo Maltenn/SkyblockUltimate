@@ -132,6 +132,7 @@ public final class MinecraftPainter implements Painter {
 
     /** Undoes any transform or clip a broken draw list left open, so the game's own GUI is unaffected. */
     public void end() {
+        QuadBatch.flush();
         while (clipDepth > 0) {
             popClip();
         }
@@ -172,12 +173,23 @@ public final class MinecraftPainter implements Painter {
         fillSquare(x, y, width, height, argb);
     }
 
+    /** The unit square under the current pose, {@code first} at its top and {@code last} at its bottom. */
+    private void quad(int first, int last) {
+        if (QuadBatch.on()) {
+            QuadBatch.add(graphics, first, last);
+        } else if (first == last) {
+            graphics.fill(0, 0, 1, 1, first);
+        } else {
+            graphics.fillGradient(0, 0, 1, 1, first, last);
+        }
+    }
+
     private void fillSquare(float x, float y, float width, float height, int argb) {
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(x, y);
         pose.scale(width, height);
-        graphics.fill(0, 0, 1, 1, argb);
+        quad(argb, argb);
         pose.popMatrix();
     }
 
@@ -479,15 +491,11 @@ public final class MinecraftPainter implements Painter {
             pose.translate(from + length, y);
             pose.rotate((float) (Math.PI / 2));
             pose.scale(height, length);
-            graphics.fillGradient(0, 0, 1, 1, b, a);
+            quad(b, a);
         } else {
             pose.translate(x, from);
             pose.scale(width, length);
-            if (a == b) {
-                graphics.fill(0, 0, 1, 1, a);
-            } else {
-                graphics.fillGradient(0, 0, 1, 1, a, b);
-            }
+            quad(a, b);
         }
         pose.popMatrix();
     }
@@ -546,7 +554,7 @@ public final class MinecraftPainter implements Painter {
                 pose.translate(x + s, y + height);
                 pose.rotate((float) (-Math.PI / 4));
                 pose.scale(length, lineWidth);
-                graphics.fill(0, 0, 1, 1, argb);
+                quad(argb, argb);
                 pose.popMatrix();
             }
         } finally {

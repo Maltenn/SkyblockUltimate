@@ -154,6 +154,11 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuJfr')) {
         vmArg "-XX:StartFlightRecording=filename=${layout.buildDirectory.get()}/gametest.jfr,settings=profile"
     }
+    // `-PsbuCost`: what a frame of the HUD, the pause menu, the chat, a tooltip and a menu costs the
+    // client thread, per look, as COST lines in sbu-gametest.txt (docs/own-cost.md).
+    if (project.hasProperty('sbuCost')) {
+        vmArg '-Dsbu.gametest.cost=true'
+    }
     // `-PsbuBars`: only the health and mana bars, at GUI scales 2, 3 and 4 (round 7).
     if (project.hasProperty('sbuBars')) {
         vmArg '-Dsbu.gametest.bars=true'

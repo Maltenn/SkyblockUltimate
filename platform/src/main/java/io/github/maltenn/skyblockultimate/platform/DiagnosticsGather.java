@@ -132,6 +132,7 @@ final class DiagnosticsGather {
         detail(result, "Name tags", () -> NameTagTextHook.status());
         detail(result, "Slot backgrounds", () -> ItemHooks.backgroundStatus());
         detail(result, "Hotbar marks", () -> ItemHooks.markStatus());
+        detail(result, "Rectangle batches", () -> io.github.maltenn.skyblockultimate.platform.ui.QuadBatch.status());
         read("vanilla HUD", () -> {
             var hud = mod.hud().vanilla();
             return result.add(new HookLine("Vanilla HUD", hud.failures() > 0 ? "FAILED" : "WORKING",
