@@ -292,6 +292,20 @@ Newest first. One entry per decision: date, what was decided, why.
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
 
+## 2026-12-21: round 15 of the visual overhaul (#160)
+
+From Marc's answers to round 14 ([feedback-round15.md](design/overhaul/feedback-round15.md)):
+
+- **HUD cards:** Badge is the default (replaces One line, which stays offered).
+- **Logo:** the island is only an icon (shortcut, taskbar, mod list). Everywhere else it is the words.
+- **Title screen:** our blocky buttons, "Hypixel" first, the hub art, a bigger name.
+- **Pause menu:** the name on the level card; More becomes a row of icons.
+- **Settings rows:** Branch. **Boss bars:** name and value above, shortened words.
+- **Pop-ups:** Icon card at the top right. **Dungeon card:** Ring; No panel backing 7 %.
+- **Tab list:** colour edges on an 80 % panel; the layout is still open.
+- **Sounds:** warm vibes (soft vibraphone) for Click, Done, Not possible, Notice, Coins, Rare mob and
+  Timer done; the soft glass Warning. Switch, Open and Close, and the big moments are still open.
+
 ## 2026-12-21: round 14 of the visual overhaul (#160)
 
 From Marc's answers to round 13 ([feedback-round14.md](design/overhaul/feedback-round14.md)):
