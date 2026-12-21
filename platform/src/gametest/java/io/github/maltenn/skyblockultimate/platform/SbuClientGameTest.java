@@ -614,7 +614,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         boardShots(context, "snow");
         sidebar(world, SIDEBAR_GARDEN);
         context.waitTicks(5);
-        check("the garden's lines keep their words: " + SidebarStyle.report(), SidebarStyle.report().equals("The Garden | Plot - 14 | 1:20pm ☀  Winter 18th"
+        check("the garden's lines keep their words: " + SidebarStyle.report(), SidebarStyle.report().equals("The Garden | 1:20pm ☀  Winter 18th | Plot - 14"
                 + " | Purse: 23,056,953 | Copper: 4,432 | Sowdust: 287,461 | Objective: ⬈ | Claim the Stone Pickaxe"));
         boardShots(context, "garden");
         sidebar(world, SIDEBAR);
