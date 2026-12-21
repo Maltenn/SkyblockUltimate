@@ -37,20 +37,23 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 10 | qol-resource-pack | Keep the SkyBlock resource pack between servers |  | brief ready; held: Hypixel rules call for Marc (pack answers without reload) |
 | 11 | qol-disable | Temporarily disable all features | #774 | review: PR #781 green, merge waits for Marc |
 | 13 | farm-contest-rewards | Unclaimed contest rewards and history | #772 | review: PR #781 green, merge waits for Marc |
-| 14 | dungeon-milestone | Class milestone and contribution display | #782 | codex 2026-12-21 17:26 (relaunched) |
+| 14 | dungeon-milestone | Class milestone and contribution display | #782 | review: PR #791 (stacked on #784), merge waits for Marc |
 | 15 | hunt-capsule | Critter capsule helper | #773 | review: PR #781 green, merge waits for Marc |
 | 16 | crimson-npcs | Pablo, Sirih and Avorius quest guidance | #776 | review: PR #781 green, merge waits for Marc |
-| 17 | item-supercraft | Supercraft ingredient reminders and presets | #785 | codex 2026-12-21 17:35 |
+| 17 | item-supercraft | Supercraft ingredient reminders and presets | #785 | review: PR #791 (stacked on #784), merge waits for Marc |
 | 18 | hunt-fusion | Attribute fusion preview and requirements | #783 | review: PR #784 (stacked on #781), merge waits for Marc |
 | 19 | hoppity-shop | Chocolate shop value and purchase safeguards | #780 | review: PR #784 green (stacked on #781), merge waits for Marc |
 | 20 | diana-sphinx | Sphinx question answer suggestions | #779 | review: PR #784 green (stacked on #781), merge waits for Marc |
-| 21 | combat-nodes | Ender Node indicators | #786 | codex 2026-12-21 17:37 |
-| 22 | farm-start | Last farming position and crop start markers | #787 | codex 2026-12-21 17:33 |
-| 23 | dungeon-shadow | Shadow Assassin jump warning |  |  |
-| 24 | mine-precision | Precision Mining target indicator |  |  |
-| 25 | hunt-safari | Safari creature and Hideyho helper |  |  |
+| 21 | combat-nodes | Ender Node indicators | #786 | review: PR #791 (stacked on #784), merge waits for Marc |
+| 22 | farm-start | Last farming position and crop start markers | #787 | review: PR #791 (stacked on #784), merge waits for Marc |
+| 23 | dungeon-shadow | Shadow Assassin jump warning | #790 | brief ready; held until combat-nodes (#786) lands (both edit ClientPacketListenerMixin) |
+| 24 | mine-precision | Precision Mining target indicator | #788 | codex 2026-12-21 17:49 |
+| 25 | hunt-safari | Safari creature and Hideyho helper | #789 | codex 2026-12-21 17:51 |
 | 26 | farm-lane | Lane-end and direction reminders |  |  |
 | 27 | slayer-cleanup | Boss-specific sound and visual cleanup |  |  |
+| 28 | rift-shy | Shy encounter warning |  |  |
+| 29 | crimson-matriarch | Matriarch encounter helper |  |  |
+| 30 | dungeon-boots | Spring Boots charge and F7 timing |  |  |
 
 ## Milestones
 
@@ -83,6 +86,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-21 17:58: batch PR #791 stacked on #784 (all three wait for Marc's merge): dungeon-milestone (#782, `dungeons.class_milestone`), farm-start (#787, `garden.farm_start`), item-supercraft (#785, `items.supercraft_presets`) and combat-nodes (#786, `combat.ender_nodes`, adds the experimental `Particles.watchSent` with an optional particle-packet hook); workers could not commit, the manager committed their output and compared the milestone, Supercraft and Ender Node chat patterns with SkyHanni. Started mine-precision (#788) and hunt-safari (#789) on briefs studied by subagents; dungeon-shadow (#790) brief ready but held (same mixin as combat-nodes). Promoted rift-shy, crimson-matriarch, dungeon-boots. Codex weekly 19%.
 - 2026-12-21 17:38: batch PR #784 stacked on #781 (both still wait for Marc's merge): diana-sphinx (#779, `world.diana_sphinx`), hoppity-shop (#780, `items.chocolate_shop`) and hunt-fusion (#783, `foraging.fusion`); local gate 6,130 tests green; workers could not commit, the manager committed their output, compared one pattern per feature with the reference file and fixed one indent. dungeon-milestone (#782) relaunched with a Healer threshold ruling. Started item-supercraft (#785), combat-nodes (#786, adds the experimental `Particles.watchSent`, touches platform) and farm-start (#787) on briefs studied by subagents. Promoted mine-precision, hunt-safari, farm-lane, slayer-cleanup. Codex weekly 19%.
 - 2026-12-21 17:30: batch PR #781 (crimson-npcs #776, hunt-capsule #773, qol-disable #774, farm-contest-rewards #772; workers could not commit, manager committed; Pablo/Sirih patterns compared with SkyHanni) has local gate 6,044 tests and CI green, but the merge was blocked by auto mode, so it waits for Marc. Started dungeon-milestone (#782) and hunt-fusion (#783) on new briefs. Briefs ready but held: qol-menu-switch (game test), qol-resource-pack (rules call for Marc). Promoted combat-nodes, farm-start, dungeon-shadow. Four workers running. 298 merged (302 with #781), next milestone 300.
 - 2026-12-21 16:57: landed dungeon-guardian (#770, `dungeons.guardians`) in batch PR #778 (local gate 5,970 tests and GitHub CI green; the manager committed the worker output and changed its test from `CardLook.ICON` to `BADGE`, the default since the overhaul merge #715; patterns compared with Skyblocker `GuardianHealth.java` and SkyHanni `floor3guardians`). Relaunched qol-disable (#774) and farm-contest-rewards (#772) with rulings; started diana-sphinx (#779) and hoppity-shop (#780) on new briefs. Six workers running. 298 merged, next milestone 300.
@@ -285,7 +289,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-recipe-integration | REI and JEI recipe integration | SB | missing | med | M | todo | Depends on normalized recipe data. |
 | item-wand-preview | Builder's Wand placement preview | SB | missing | med | M | todo | Show intended placement area before use. |
 | item-sacks | Sack contents and capacity overview | SH/SB | partial | high | M | done | PR #402. Needs recording (menus, capacity). |
-| item-supercraft | Supercraft ingredient reminders and presets | SH/SB | missing | med | M | codex | #785, `items.supercraft_presets`, started 2026-12-21 17:35 on a brief studied by a subagent (builds on Supercraft max; display-only presets, no sign typing). Promoted 2026-12-21 16:40 to keep 10 queued (no input handling, no UI styling); brief still to write. Show saved recipes, missing materials and prerequisites. Beyond this: docs/mods/Skysoft.md. |
+| item-supercraft | Supercraft ingredient reminders and presets | SH/SB | missing | med | M | review | Batch PR #791 (2026-12-21 17:58, stacked on #784): local gate green; waits for Marc after #781 and #784. #785, `items.supercraft_presets`, started 2026-12-21 17:35 on a brief studied by a subagent (builds on Supercraft max; display-only presets, no sign typing). Promoted 2026-12-21 16:40 to keep 10 queued (no input handling, no UI styling); brief still to write. Show saved recipes, missing materials and prerequisites. Beyond this: docs/mods/Skysoft.md. |
 | item-quick-craft | Quick Craft confirmation | SH | missing | high | S | done | #272, PR #278. Needs recording. Prevent expensive accidental crafting selections. |
 | item-menu-focus | Dim irrelevant or unavailable menu items | SH | partial | med | M | todo | Search dims nonmatches. Missing context-aware menu rules. |
 | item-museum | Museum donation status and missing items | SH/SB | missing | high | L | todo | Cache donated items and identify eligible inventory contents. |
@@ -394,7 +398,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-summons | Summoned mob health and soul details | SH | missing | med | M | done | PR #641 (#632). Summon tag UNVERIFIED; needs recording. |
 | combat-zealots | Zealot kills and special Zealot counter | SH/SB | missing | high | M | done | PR #241 (#229). api.world.MobDied, eyes only on real drop, rates and odds, Bestiary separate. Needs recording. |
 | combat-protector | Endstone Protector stage and location | SH/SB | missing | med | M | done | #562, PR #569; needs recording (tab phase words, six spots). Extends the AreaBosses Protector row. |
-| combat-nodes | Ender Node indicators | SB | missing | med | M | codex | #786, `combat.ender_nodes`, started 2026-12-21 17:37 on a brief studied by a subagent (Skyblocker outlines, SkyHanni loot tracker; adds the experimental `Particles.watchSent` from the particle packet, touches platform). Promoted 2026-12-21 17:30 to keep 10 queued (med, M, no input handling, no UI styling); brief still to write. Recognize visible node effects. |
+| combat-nodes | Ender Node indicators | SB | missing | med | M | review | Batch PR #791 (2026-12-21 17:58, stacked on #784): local gate green; waits for Marc after #781 and #784. #786, `combat.ender_nodes`, started 2026-12-21 17:37 on a brief studied by a subagent (Skyblocker outlines, SkyHanni loot tracker; adds the experimental `Particles.watchSent` from the particle packet, touches platform). Promoted 2026-12-21 17:30 to keep 10 queued (med, M, no input handling, no UI styling); brief still to write. Recognize visible node effects. |
 | combat-dragon | Dragon contribution and profit tracker | SH | missing | med | L | todo | Include eye costs, placement and priced rewards. |
 | combat-superior | Superior Dragon notification | SH | missing | med | S | done | PR #564 (#558), merged 2026-12-17. Needs a live recording for its unverified text. |
 | combat-ghost | Ghost kills and loot tracker | SH | missing | med | M | done | #619, merged in PR #623 (2026-12-17 23:58). Track kills, drops and hourly returns. |
@@ -486,7 +490,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-mineshaft | Mineshaft entrance and discovered corpse markers | SH/SB | missing | high | L | todo | Track observed locations within temporary instances. Beyond this: docs/mods/SkyOcean.md. |
 | mine-corpse-profit | Corpse loot and profit tracker | SH/SB | missing | high | M | done | PR #298 (#295). mining.corpse_profit; needs recording. |
 | mine-pity | Mineshaft pity and cave-in timer | SH | missing | high | M | done | PR #342 (#334). Needs recording. Requires verified mining and instance signals. |
-| mine-precision | Precision Mining target indicator | SH | missing | med | M | next | Promoted 2026-12-21 17:28 to keep 10 queued (med, M, no input handling, no UI styling); brief still to write. Enhance visible server-provided target effects. |
+| mine-precision | Precision Mining target indicator | SH | missing | med | M | codex | #788, `mining.precision_target`, started 2026-12-21 17:49 on a brief studied by a subagent (SkyHanni PrecisionMiningHighlight particles; no api change). Promoted 2026-12-21 17:28 to keep 10 queued (med, M, no input handling, no UI styling); brief still to write. Enhance visible server-provided target effects. |
 | mine-flowstate | Flowstate progress and personal best | SH | missing | med | M | done | PR #670 (#661). `mining.flowstate`; bonus is an estimate. Needs recording. |
 | mine-fetchur | Fetchur daily requested item | SB | missing | med | S | done | PR #592 (#582). #582, started 2026-12-17 21:10; predicts the item from the date before talking to Fetchur. Match daily clues to known items. Beyond this: docs/mods/SkyOcean.md. |
 | mine-puzzler | Puzzler directional clue helper | SB | missing | med | S | done | #607, PR #613 (2026-12-17 22:55; needs recording). #607, started 2026-12-17 22:34. Promoted 2026-12-17 22:15 to keep 10 queued. Translate displayed directions into a destination. |
@@ -531,7 +535,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hunt-fusion | Attribute fusion preview and requirements | SH | missing | med | M | review | Batch PR #784 (2026-12-21, stacked on #781): added after the first gate; waits for Marc after #781. #783, `foraging.fusion`, started 2026-12-21 17:27 on a brief studied by a subagent (SkyHanni FusionDisplay/AttributeShardsData, Skysoft fusion panel; no recipe data shipped, wiki data is CC BY-NC-SA). Promoted 2026-12-21 16:40 to keep 10 queued (no input handling, no UI styling); brief still to write. Show potential results and required ingredients. |
 | hunt-box | Hunting box contents and value | SH/SB | missing | high | M | done | #406, merged in batch PR #419 (2026-12-17). Manager fixed local pattern compile and slot-mark refresh. Needs recording. |
 | hunt-trap | Huntrap misclick protection | SH | missing | med | S | done | #598, PR #605 (2026-12-17 22:45; needs recording). #598, started 2026-12-17 22:10. Brief G:\sbu-manager\briefs\hunt-trap.md (adds ItemGuard.Action.MENU, cases in ItemProtection and SlotLock, platform hook and a client game test). Warn before unintended interactions. |
-| hunt-safari | Safari creature and Hideyho helper | SH/SB | missing | med | M | next | Promoted 2026-12-21 17:28 to keep 10 queued (med, M, no input handling, no UI styling); brief still to write. Track event targets and visible creature indicators. |
+| hunt-safari | Safari creature and Hideyho helper | SH/SB | missing | med | M | codex | #789, `foraging.safari`, started 2026-12-21 17:51 on a brief studied by a subagent (Hideyho search from SkyHanni chat lines, critters in sight, sidebar capture count; no api change). Promoted 2026-12-21 17:28 to keep 10 queued (med, M, no input handling, no UI styling); brief still to write. Track event targets and visible creature indicators. |
 | hunt-phantom | Mute repetitive phantom sounds | SH/SB | missing | med | S | done | #621, merged in PR #623 (2026-12-17 23:58), started 2026-12-17 23:28 (features/foraging; adds experimental Sounds.quiet + platform hook, needs client game test). Promoted 2026-12-17 23:15 to keep 10 queued. Context-specific sound filtering. |
 | hunt-coupon | Agatha coupon profit comparison | SH | missing | low | S | todo | Compare available rewards using market prices. |
 | forage-shulker | Recolour Galatea shulkers for visibility | SO | missing | low | S | todo | Colour change on visible mobs only. |
@@ -558,7 +562,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-tool | Wrong farming tool warning | SH | missing | high | M | done | #273, PR #282. Needs recording. Compare targeted crop with equipped tool. |
 | farm-plot | Plot borders, numbers and locations | SH/SB | missing | high | M | done | #376, PR #387; needs recording. Requires Garden coordinate mapping. |
 | farm-plot-cost | Plot prices and unlock status | SH | missing | med | S | done | #437, PR #454. Needs recording. |
-| farm-start | Last farming position and crop start markers | SH | partial | med | M | codex | #787, `garden.farm_start`, started 2026-12-21 17:33 on a brief studied by a subagent (SkyHanni GardenStartLocation only; per crop and plot, reads no game text). Promoted 2026-12-21 17:30 to keep 10 queued (med, M, no input handling, no UI styling); brief still to write. Manual waypoints exist without automatic activity history. |
+| farm-start | Last farming position and crop start markers | SH | partial | med | M | review | Batch PR #791 (2026-12-21 17:58, stacked on #784): local gate green; waits for Marc after #781 and #784. #787, `garden.farm_start`, started 2026-12-21 17:33 on a brief studied by a subagent (SkyHanni GardenStartLocation only; per crop and plot, reads no game text). Promoted 2026-12-21 17:30 to keep 10 queued (med, M, no input handling, no UI styling); brief still to write. Manual waypoints exist without automatic activity history. |
 | farm-visitors | Visitor queue and next arrival | SH/SB | done | high | S | done | Shows waiting visitors and arrival time. |
 | farm-visitor-alert | New visitor and full queue alerts | SH | done | high | S | done | Configurable arrival notifications and queue warnings. |
 | farm-visitor-value | Visitor offer cost and profitability | SH/SB | missing | high | M | done | PR #232 (#220). Needs a recording of visitor offer lore. |
@@ -603,7 +607,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-time | Run duration and speed score estimate | SB | done | high | S | done | Shows remaining full-speed scoring time. |
 | dungeon-splits | Blood, clear, boss and phase splits | SB | partial | high | M | done | PR #240 (#228). Segment and cumulative PBs, sidebar correction, sum of best, last 10 runs per floor. Needs recording. Beyond this: docs/mods/Odin.md. |
 | dungeon-records | Floor statistics and personal bests | SB | done | high | S | done | Existing end-of-run statistics track floor records. |
-| dungeon-milestone | Class milestone and contribution display | SH | missing | med | M | codex | Relaunched 17:26: first run stopped on Healer thresholds (wiki table vs formula); ruled: wiki table for Healer, formulas for the rest. #782, `dungeons.class_milestone`, started 2026-12-21 17:25 on a brief studied by a subagent (SkyHanni DungeonMilestonesDisplay, Skyblocker tab placeholder, Odin ExtraStats; Archer/Berserk/Healer wording and thresholds unverified). Promoted 2026-12-21 16:25 to keep 10 queued (no input handling, no UI styling); brief still to write. Show class-specific eligibility and progress. |
+| dungeon-milestone | Class milestone and contribution display | SH | missing | med | M | review | Batch PR #791 (2026-12-21 17:58, stacked on #784): local gate green; waits for Marc after #781 and #784. Relaunched 17:26: first run stopped on Healer thresholds (wiki table vs formula); ruled: wiki table for Healer, formulas for the rest. #782, `dungeons.class_milestone`, started 2026-12-21 17:25 on a brief studied by a subagent (SkyHanni DungeonMilestonesDisplay, Skyblocker tab placeholder, Odin ExtraStats; Archer/Berserk/Healer wording and thresholds unverified). Promoted 2026-12-21 16:25 to keep 10 queued (no input handling, no UI styling); brief still to write. Show class-specific eligibility and progress. |
 | dungeon-callouts | Death, key, puzzle and blood alerts | SH/SB | done | high | S | done | Existing chat-driven callouts require real-run confirmation. |
 | dungeon-special | Mimic, Prince and Bat notifications | SB | missing | high | M | done | PR #254 (#250). Mimic, Prince and Bat in the score, inferred Mimic, late missing-Mimic hint. Needs recording. |
 | dungeon-map | Custom dungeon map | SB | missing | high | L | todo | Needs map decoding, room geometry and live state. Beyond this: docs/mods/Odin.md. |
@@ -642,8 +646,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-guardian | F3 Guardian health display | SB | missing | med | M | done | PR #778 (issue #770), merged 2026-12-21. #770, `dungeons.guardians`, started 2026-12-21. Promoted 2026-12-21 15:45 to keep 10 queued (no input handling, no UI styling); brief written 2026-12-21 16:10; stopped once on HUD line limits, relaunched 16:23 with a two-line layout ruling. Combine individual Guardian health into one panel. |
 | dungeon-livid | Correct Livid identification | SH/SB | missing | high | M | done | PR #485 (#473). Ceiling block change cross-checked with tag colour; adds experimental Mobs.tagColor. Needs recording. |
 | dungeon-terracotta | F6 Terracotta phase timer | SH | missing | med | S | done | PR #752 (2026-12-21): `dungeons.terracotta`, phase and respawn timers, reuses the split cues; needs recording (pot id, delays, phase length). |
-| dungeon-shadow | Shadow Assassin jump warning | SH | missing | med | M | next | Promoted 2026-12-21 17:30 to keep 10 queued (med, M, no input handling, no UI styling); brief still to write. Detect attack cues and notify immediately. |
-| dungeon-boots | Spring Boots charge and F7 timing | SH | missing | med | M | todo | Track charge and encounter-specific timing. |
+| dungeon-shadow | Shadow Assassin jump warning | SH | missing | med | M | next | #790. Brief ready 2026-12-21 (G:\sbu-manager\briefs\dungeon-shadow.md): `dungeons.shadow_assassin` from the world-border warning packet SkyHanni reads; adds api `BorderWarning`, a domain fact and a platform capture. Held until combat-nodes (#786) lands. Promoted 2026-12-21 17:30 to keep 10 queued (med, M, no input handling, no UI styling); brief still to write. Detect attack cues and notify immediately. |
+| dungeon-boots | Spring Boots charge and F7 timing | SH | missing | med | M | next | Promoted 2026-12-21 17:58 to keep startable rows queued (med, M, no input handling, no UI styling); brief still to write. Track charge and encounter-specific timing. |
 | dungeon-croesus | Croesus unopened chests and capacity | SH/SB | missing | high | M | done | PR #225 (#216). Per-profile pages, capacity, expiry, chest profit. Needs recording. Beyond this: docs/mods/Odin.md. |
 | dungeon-profit | Chest profit and best reward selection | SH/SB | missing | high | L | done | PR #739 (issue #734), merged 2026-12-21: `dungeons.chest_profit`, twelve chest patterns OBSERVED. Needs recording. #734. Started 2026-12-21 14:00. Promoted 2026-12-21 13:20 to keep 10 queued (Croesus chests (#225) and item prices are in); brief still to write. Include opening cost, item pricing and Kismet usage. Beyond this: docs/mods/Odin.md. |
 | dungeon-salvage | Salvage and sellable item identification | SB | missing | high | M | done | #546, PR #554 (2026-12-17). Museum donation status scoped out (follow-up). |
@@ -684,7 +688,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | crimson-dojo | Dojo rank and test-specific guidance | SH/SB | missing | med | L | todo | SB supports all seven tests. Keep assistance informational. |
 | crimson-volcano | Volcano explosivity and eruption information | SH | missing | med | S | done | PR #670 (#660). `fishing.volcano`; Gusher window is an estimate. Needs recording. |
 | crimson-sulphur | Sulphur Skitter and geyser indicators | SH | missing | low | M | todo | Recognize visible environmental effects. |
-| crimson-matriarch | Matriarch encounter helper | SH | missing | med | M | todo | Track relevant encounter timing and objectives. |
+| crimson-matriarch | Matriarch encounter helper | SH | missing | med | M | next | Promoted 2026-12-21 17:58 to keep startable rows queued (med, M, no input handling, no UI styling); brief still to write. Track relevant encounter timing and objectives. |
 | crimson-miniboss | Crimson miniboss respawn timers | SH | missing | high | M | done | PR #396. Learned respawn windows; needs recording. |
 | crimson-rescue | Rescue mission waypoints | SH | missing | med | M | todo | Requires mission-specific location data. |
 | crimson-vanquisher | Vanquisher alerts and coordinate sharing | SH | missing | high | M | done | #439, PR #454. Kill estimates wait on mob hit attribution. Needs recording. |
@@ -706,7 +710,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | rift-motes | Motes item prices and earning rate | SH/SB | missing | high | M | done | PR #485 (#474). Adds experimental Prices.motesSell; tooltips, menu totals, earnings card. Needs recording. |
 | rift-enigma | Enigma Soul waypoints and checklist | SH/SB | missing | high | M | done | PR #396. Soul position list ships empty (#397); needs recording. |
 | rift-guide | Rift Guide objective highlights | SH | missing | high | M | done | #401, merged in batch PR #409 (2026-12-17). Needs recording. |
-| rift-shy | Shy encounter warning | SH | missing | med | M | todo | Detect relevant encounter cues. |
+| rift-shy | Shy encounter warning | SH | missing | med | M | next | Promoted 2026-12-21 17:58 to keep startable rows queued (med, M, no input handling, no UI styling); brief still to write. Detect relevant encounter cues. |
 | rift-creatures | Larva, Odonata and Blobbercyst identification | SH | partial | med | M | todo | Generic mob selection lacks Rift-specific recognition. |
 | rift-crux | Crux Talisman progress and Volt warnings | SH | missing | high | M | done | #447. Done 2026-12-17, PR #461. Needs a Dreadfarm recording. Needs recording. |
 | rift-kloon | Kloon hacking puzzle guidance | SH | missing | med | M | todo | Interpret visible puzzle information. |
