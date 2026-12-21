@@ -59,7 +59,7 @@ impl Listener {
     }
 }
 
-/// The page the browser shows after the redirect: our mark, the result, and where to go next. It
+/// The page the browser shows after the redirect: our word mark (the island only as the tab icon), the result, and where to go next. It
 /// says nothing from the request itself, so nothing a URL carries ends up in the page.
 fn page(ok: bool) -> String {
     use base64::Engine;

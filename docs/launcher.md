@@ -263,8 +263,9 @@ after sign-in.
   `textures.minecraft.net`, upgraded to https). `player_skin` fetches it once and caches it by
   texture id in `<app data>/skins/`; the page draws the 8 x 8 face plus the hat layer. Offline
   accounts and failures show our own pixel face.
-- **Sign-in page:** `app/src/callback.html`, served by `loopback.rs`: logo, word mark, result, next
-  step. It never echoes anything from the request. Other paths get a 404.
+- **Sign-in page:** `app/src/callback.html`, served by `loopback.rs`: word mark, result, next step.
+  The island logo is used only as an icon (app, taskbar, shortcuts, installer, tab icon), never on a
+  page (Marc, 2026-12-21). It never echoes anything from the request. Other paths get a 404.
 - **Icons:** `app/icons/` are rendered from the mark (`mark-16.svg` for 16 and 24 px); `icon.ico`
   holds 16 to 256 px. Window, taskbar, Start menu, desktop shortcut and installer use them.
 - **Installer:** Tauri's NSIS bundle, per-user install (no admin prompt), WebView2 bootstrapper if
