@@ -287,7 +287,7 @@ final class SelfTest {
         net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
         data.putString("id", "PET");
         data.putString("petInfo", "{\"type\":\"GUARDIAN\",\"tier\":\"LEGENDARY\",\"exp\":0}");
-        String skin = mod.items().catalog().appearance("WARNING_FLARE").flatMap(a -> a.skin()).orElse("e30=");
+        String skin = mod.items().catalog().appearance("ANITA_TALISMAN").flatMap(a -> a.skin()).orElse("e30=");
         net.minecraft.world.item.ItemStack stack = io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter.build(
                 new io.github.maltenn.skyblockultimate.core.item.ItemAppearance("minecraft:player_head",
                         java.util.Optional.of(skin), java.util.OptionalInt.empty(), false));

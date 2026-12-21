@@ -274,7 +274,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             check("world shapes draw", WorldShapeRenderer.frames() > shapeFramesBefore);
             check("world shapes never failed", WorldShapeRenderer.failures() == 0);
-            context.takeScreenshot("sbu-gametest-world-shapes");
+            frameShot(context, "sbu-gametest-world-shapes");
             context.computeOnClient(client -> {
                 shapes.close();
                 return null;
@@ -290,15 +290,16 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("a pet's picture is learned from the pet", context.computeOnClient(client -> {
                 boolean learned = SelfTest.learnsPetSkin(mod);
                 mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.alert.Alerts.class)
-                        .notice("PET:GUARDIAN", "Guardian", 5);
+                        .notice("PET:GUARDIAN", "Guardian", 2);
                 return learned;
             }));
             context.waitTicks(10);
-            context.takeScreenshot("sbu-gametest-near-label-and-pet");
+            frameShot(context, "sbu-gametest-near-label-and-pet");
             context.computeOnClient(client -> {
                 near.close();
                 return null;
             });
+            context.waitTicks(60); // the pop-up is gone before the editor checks which cards overlap
             WorldShapeRenderer.drawAnywhere = false;
 
             context.computeOnClient(client -> {
@@ -1766,6 +1767,19 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             }
             return "missing";
         });
+    }
+
+    /**
+     * The last normally drawn frame. {@code takeScreenshot} draws its frame inside the game tick, where world
+     * shapes go to the tick's collector and never reach the picture.
+     */
+    private static void frameShot(ClientGameTestContext context, String name) {
+        context.computeOnClient(client -> {
+            net.minecraft.client.Screenshot.grab(client.gameDirectory, name + ".png", client.gameRenderer.mainRenderTarget(), 1,
+                    message -> { });
+            return null;
+        });
+        context.waitTicks(5);
     }
 
     private void clickSlot(ClientGameTestContext context, int index, boolean own) {
