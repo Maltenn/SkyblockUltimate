@@ -1,0 +1,25 @@
+// What the mod costs without Minecraft: startup, each captured fact, each tick, each HUD frame.
+// `./gradlew :bench:run` prints a table (docs/performance.md, "Our own cost"). Not part of the mod.
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':testkit')
+    for (area in ['everyday', 'items', 'combat', 'fishing', 'world', 'garden', 'dungeons', 'performance',
+                  'mining', 'foraging']) {
+        implementation project(":features:${area}")
+    }
+    runtimeOnly "com.google.code.gson:gson:${gson_version}"
+}
+
+application {
+    mainClass = 'io.github.maltenn.skyblockultimate.bench.Bench'
+}
+
+tasks.named('run') {
+    args project(':testkit').file('src/test/resources/recordings/live')
+    if (project.hasProperty('sbuJfr')) {
+        jvmArgs "-XX:StartFlightRecording=filename=${layout.buildDirectory.get()}/bench.jfr,settings=profile"
+    }
+}

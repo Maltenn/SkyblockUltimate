@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 /** Declarative controls. Only the platform owns input and command delivery. */
 @Experimental
@@ -34,12 +35,15 @@ public interface MenuButtons {
      */
     @Experimental
     record MenuButton(String id, String label, String icon, String command, State state, boolean confirm) {
+        private static final Pattern ID = Pattern.compile("[a-z][a-z0-9]*(?:_[a-z0-9]+)*");
+        private static final Pattern ICON = Pattern.compile("[A-Z0-9_:]+|minecraft:[a-z0-9_.-]+");
+
         public MenuButton {
-            if (id == null || !id.matches("[a-z][a-z0-9]*(?:_[a-z0-9]+)*"))
+            if (id == null || !ID.matcher(id).matches())
                 throw new IllegalArgumentException("Use a lower snake case id");
             if (unsafe(label) || label.isBlank() || label.length() > 24)
                 throw new IllegalArgumentException("Label needs 1 to 24 plain characters");
-            if (icon == null || !icon.matches("[A-Z0-9_:]+|minecraft:[a-z0-9_.-]+"))
+            if (icon == null || !ICON.matcher(icon).matches())
                 throw new IllegalArgumentException("Use a SkyBlock item id or minecraft:item");
             if (unsafe(command) || command.contains(";") || command.contains("&&"))
                 throw new IllegalArgumentException("Use one plain command without ; or &&");
