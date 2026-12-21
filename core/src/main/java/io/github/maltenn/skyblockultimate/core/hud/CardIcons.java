@@ -36,6 +36,7 @@ public final class CardIcons {
             Map.entry("combat.cells_alignment", new Icon("minecraft:lodestone", 0x8FE6FF)),
             Map.entry("combat.cocoon", new Icon("minecraft:cobweb", 0xDFE4FF)),
             Map.entry("combat.crimson_minibosses", new Icon("minecraft:magma_cream", 0xFF7A4D)),
+            Map.entry("combat.crimson_npcs", new Icon("minecraft:poppy", 0xFF746E)),
             Map.entry("combat.damage", new Icon("minecraft:netherite_sword", 0xFF7A7A)),
             Map.entry("combat.deployables", new Icon("minecraft:end_rod", 0x8FE6FF)),
             Map.entry("combat.end_protector", new Icon("minecraft:iron_block", 0xDFE4FF)),

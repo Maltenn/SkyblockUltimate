@@ -3521,6 +3521,27 @@
           ]
         },
         {
+          "id": "crimson_npcs",
+          "title": "Pablo, Sirih and Avorius",
+          "where": "Crimson Isle, both faction towns",
+          "todo": [
+            "Talk to Pablo, Avorius and pig Sirih, no item held",
+            "Call Pablo and Sirih with the Abiphone",
+            "Take the item from your sacks, hand it in",
+            "Talk to each again right after"
+          ],
+          "judge": [
+            "Line names the item and your sack count",
+            "Card shows on the isle, Ready with the item",
+            "Card closes after the hand-in",
+            "Note every line each NPC says, with symbols",
+            "Note how much Sulphur Sirih takes"
+          ],
+          "features": ["crimson-npcs"],
+          "enable": ["combat.crimson_npcs"],
+          "optional": true
+        },
+        {
           "id": "armor_stacks",
           "title": "Armor stacks and Ferocity",
           "where": "Crimson Isle, any mobs",

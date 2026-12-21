@@ -1991,6 +1991,15 @@ locally against the parsed mob name.
 | `chat.combat.vanquisher_spawning` | observed | `A Vanquisher is spawning nearby!` with optional punctuation and surrounding spaces, no chat prefix. · SkyHanni VanquisherApi.kt · matched · Retained and tested |
 | `mob.combat.vanquisher` | observed | Whole parsed mob name `Vanquisher`, case sensitive. · SkyHanni VanquisherApi.kt · matched · Retained and tested |
 
+## Pablo, Sirih and Avorius (#776)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.combat.npc_pablo_ask` | observed | `[NPC] Pablo: ✆ Bring me that Enchanted Dandelion as soon as you can!` · Four forms with optional phone and a flower capture · SkyHanni PabloHelper.kt crimson.pablo.helper |
+| `chat.combat.npc_sirih_oink` | observed | `[NPC] Sirih: ✆ Oink?` · Optional phone, period, question mark or exclamation mark · SkyHanni SirihHelper.kt crimson.sirih.helper.colorless |
+| `chat.combat.npc_avorius_thirst` | observed | `[NPC] Avorius: I am quite thirsty all the time, it's a rare condition.` · Three full lines · SkyHanni AvoriusHelper.kt crimson.avorius.helper |
+| `tab.combat.npc_faction` | observed | `Mage Reputation:` or `Barbarian Reputation:` with optional trailing text · SkyHanni data/model/TabWidget.kt REPUTATION |
+
 ## Diana mob info (#440)
 
 | Pattern | Confidence | Expected text or form |
