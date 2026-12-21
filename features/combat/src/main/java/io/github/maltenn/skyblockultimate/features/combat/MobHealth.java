@@ -304,12 +304,17 @@ public final class MobHealth implements Feature {
     static Vec3 position(Mob mob, List<NameTag> tags) {
         Vec3 head = new Vec3(mob.position().x(), mob.box().orElseThrow().max().y(), mob.position().z());
         Vec3 best = null;
+        double nearest = Double.POSITIVE_INFINITY;
         // Use the parsed name to distinguish the health line from timers and owner lines.
         for (NameTag tag : tags) {
+            double distance = head.distanceTo(tag.position());
+            if (distance >= nearest) {
+                continue;
+            }
             String line = tag.text().strip();
-            if (line.contains(mob.name()) && mob.lines().contains(line)
-                    && (best == null || head.distanceTo(tag.position()) < head.distanceTo(best))) {
+            if (line.contains(mob.name()) && mob.lines().contains(line)) {
                 best = tag.position();
+                nearest = distance;
             }
         }
         return best == null ? head.add(0, ABOVE_BODY, 0) : best.add(0, -BELOW_TAG, 0);

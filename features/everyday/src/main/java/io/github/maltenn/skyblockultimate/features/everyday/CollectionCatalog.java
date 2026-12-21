@@ -99,7 +99,16 @@ final class CollectionCatalog {
         size = n;
     }
 
+    /** The log in the jar. It never changes, so it is read once and kept for the next island. */
     static CollectionCatalog bundled() {
+        return Bundled.CATALOG;
+    }
+
+    private static final class Bundled {
+        static final CollectionCatalog CATALOG = load();
+    }
+
+    private static CollectionCatalog load() {
         try (InputStream in = CollectionCatalog.class.getResourceAsStream(RESOURCE)) {
             if (in == null) return new CollectionCatalog(List.of());
             return parse(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
