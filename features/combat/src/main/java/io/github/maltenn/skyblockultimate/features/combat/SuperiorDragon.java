@@ -206,7 +206,7 @@ public final class SuperiorDragon implements Feature {
         if (settings.get(SOUND)) {
             alerts.sound(Alerts.Sound.BELL);
             if (!fight.late()) context.scheduler().after(6, () -> {
-                if (altar.current() == fight && settings.get(SOUND)) alerts.sound(Alerts.Sound.RARE);
+                if (altar.current() == fight && settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
             });
         }
         if (!settings.get(CHAT)) return;

@@ -282,8 +282,8 @@ public final class CrimsonMinibosses implements Feature {
                 notifyLocal(name + " soon", 2, Alerts.Sound.WARNING);
                 if (settings.get(CHAT)) alerts.chat(name + " respawns in " + duration(change.seconds()));
             }
-            case SPAWNING -> notifyLocal(name + " spawning", 2, Alerts.Sound.RARE);
-            case SPAWNED -> notifyLocal(name + "!", 3, Alerts.Sound.RARE);
+            case SPAWNING -> notifyLocal(name + " spawning", 2, Alerts.Sound.MOB);
+            case SPAWNED -> notifyLocal(name + "!", 3, Alerts.Sound.MOB);
         }
     }
 

@@ -4138,7 +4138,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             var w = widget(client.gui.screen(), "menu.returnToGame");
             return w == null ? null : new int[] {w.getX(), w.getWidth()};
         });
-        int expected = context.computeOnClient(client -> (client.gui.screen().width - 160 - 14 - 184) / 2);
+        int expected = context.computeOnClient(client -> (client.gui.screen().width - 160 - 14 - 200) / 2);
         check("pause column and the player's card stand in the middle", back != null && back[0] == expected && back[1] == 160);
         check("pause menu shows four buttons and More", context.computeOnClient(client -> {
             var screen = client.gui.screen();

@@ -190,12 +190,12 @@ public final class HiddenJerry implements Feature {
         armed = true;
         publish();
         triggers.fire(Id.of("jerry.found"), Map.of("colour", colour, "gap_seconds", spawn.gapSeconds(), "session", count()));
-        if (settings.get(FOUND_SOUND)) alerts.sound(Alerts.Sound.BELL);
+        if (settings.get(FOUND_SOUND)) alerts.sound(Alerts.Sound.MOB);
         if ("golden".equals(colour)) {
             triggers.fire(Id.of("jerry.golden"), Map.of("session", count()));
             if (settings.get(GOLDEN_ALERT)) {
                 alerts.notice("minecraft:emerald", "Golden Jerry!", 2.0);
-                alerts.sound(Alerts.Sound.RARE);
+                alerts.sound(Alerts.Sound.MOB);
             }
         }
     }

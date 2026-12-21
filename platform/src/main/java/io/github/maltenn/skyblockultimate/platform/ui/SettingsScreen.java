@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
+import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
@@ -81,6 +82,7 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         };
         this.root = new UiRoot(page.root(), new UiContext(new MinecraftTextMeasurer(), theme(), clock,
                 clipboard));
+        root.onSound(MenuSounds::screen);
     }
 
     /** Our own screens are blocky in every look, Classic included (round 8). */

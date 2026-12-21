@@ -72,7 +72,7 @@ class CocoonsTest {
         settings.set(WARN_NAMES, "spider, GHOUL");
         chat(CAUGHT);
         assertTrue(game.alerts().contains("title Cocooned Crypt Ghoul"));
-        assertTrue(game.alerts().contains("sound BELL"));
+        assertTrue(game.alerts().contains("sound MOB"));
         assertEquals("Crypt Ghoul", values.get(LAST_NAME).orElseThrow());
         assertEquals("Crypt Ghoul", caught.getFirst().get("name"));
         assertEquals(1L, values.get(SESSION).orElseThrow());

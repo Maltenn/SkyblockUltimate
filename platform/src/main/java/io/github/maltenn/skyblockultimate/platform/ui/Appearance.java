@@ -91,10 +91,11 @@ public final class Appearance {
     public static final Setting<Boolean> SURFACE_NPC_DIALOGUE = Setting.toggle("appearance.surface.npc_dialogue", true);
 
     static final Id FEATURE = Id.of("appearance.style");
-    private static final List<Setting<?>> SETTINGS = List.of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
+    private static final List<Setting<?>> SETTINGS = java.util.stream.Stream.concat(List.<Setting<?>>of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
             TEXT_ONLY, FONT,
             AMBIENT_MOTION, REDUCE_MOTION, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
-            TITLE_REALMS, TITLE_HYPIXEL, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE);
+            TITLE_REALMS, TITLE_HYPIXEL, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE).stream(),
+            io.github.maltenn.skyblockultimate.platform.MenuSounds.SETTINGS.stream()).toList();
 
     /** Nesting depth of {@link #batch}; while above 0 a change only marks the look as dirty. */
     private static int batchDepth;

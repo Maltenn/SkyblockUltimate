@@ -153,6 +153,14 @@ public abstract class Component {
         return root();
     }
 
+    /** Tells the screen what the player just did here; silent until the platform listens. */
+    protected final void sound(UiSound sound) {
+        UiRoot root = root();
+        if (root != null) {
+            root.sound(sound);
+        }
+    }
+
     /** Called when the pointer moves over this component (it is the deepest one under it). */
     public void onHover(PointerEvent event) {
     }

@@ -176,7 +176,7 @@ public final class RareHighlight implements Feature {
                 triggers.fire(Id.of("fishing.rare_seen"), Map.of("species", s.key(), "name", s.name(),
                         "rarity", s.rarity(), "own", mine));
                 if (!mine && settings.get(OTHERS_TITLE)) alerts.notice("minecraft:nautilus_shell", s.name() + " nearby", 2);
-                if (!mine && settings.get(OTHERS_SOUND)) alerts.sound(Alerts.Sound.BELL);
+                if (!mine && settings.get(OTHERS_SOUND)) alerts.sound(Alerts.Sound.MOB);
             }
             case RareCreatures.Soon(Species s, long left) -> {
                 triggers.fire(Id.of("fishing.rare_despawn_soon"), Map.of("species", s.key(),

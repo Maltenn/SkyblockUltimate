@@ -288,7 +288,7 @@ public final class SlayerLevel implements Feature {
         triggers.fire(Id.of("slayer.level_up"), Map.of("type", line.type, "level", (long) level));
         if (settings.get(ALERT)) {
             alerts.title(line.word + " Slayer LVL " + level + "!", 3);
-            alerts.sound(Alerts.Sound.BELL);
+            alerts.sound(Alerts.Sound.LEVEL_UP);
         }
     }
 

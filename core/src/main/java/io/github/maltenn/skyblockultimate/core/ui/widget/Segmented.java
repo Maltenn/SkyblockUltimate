@@ -64,6 +64,7 @@ public final class Segmented extends Component {
         int clamped = Math.floorMod(value, options.size());
         if (clamped != index) {
             index = clamped;
+            sound(UiSound.CLICK);
             onChange.accept(value());
         }
         repaint();

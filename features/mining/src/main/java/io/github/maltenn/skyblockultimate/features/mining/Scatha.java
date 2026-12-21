@@ -181,7 +181,7 @@ public final class Scatha implements Feature {
             typed(kind.id());
             if (settings.get(TYPE_ALERT)) {
                 alerts.notice("minecraft:stone", kind.title(), 2.5);
-                if (kind == WormKind.SCATHA) alerts.sound(Alerts.Sound.RARE);
+                if (kind == WormKind.SCATHA) alerts.sound(Alerts.Sound.MOB);
             }
         });
     }

@@ -80,10 +80,10 @@ public final class MiningEvents implements Feature {
             "You hear the sound of something approaching...");
 
     static final List<Rare> RARES = List.of(
-            new Rare(GOLDEN_GOBLIN, "{kind} Goblin", Alerts.Sound.BELL),
+            new Rare(GOLDEN_GOBLIN, "{kind} Goblin", Alerts.Sound.MOB),
             new Rare(FALLEN_STAR, "Fallen Star \u00B7 {where}", Alerts.Sound.PING),
-            new Rare(POWDER_GHAST, "Powder Ghast \u00B7 {where}", Alerts.Sound.BELL),
-            new Rare(MINESHAFT_PORTAL, "Mineshaft", Alerts.Sound.BELL),
+            new Rare(POWDER_GHAST, "Powder Ghast \u00B7 {where}", Alerts.Sound.MOB),
+            new Rare(MINESHAFT_PORTAL, "Mineshaft", Alerts.Sound.MOB),
             new Rare(WORM, "Worm or Scatha", Alerts.Sound.WARNING));
 
     private String event;

@@ -214,7 +214,7 @@ public final class GoldenFish implements Feature {
         fishWait = clock.elapsed(now);
         clock.spawned(now);
         publish(now);
-        if (settings.get(SPAWN_ALERT)) announce("Golden Fish!", Alerts.Sound.BELL);
+        if (settings.get(SPAWN_ALERT)) announce("Golden Fish!", Alerts.Sound.MOB);
         triggers.fire(Id.of("fishing.golden_spawned"), Map.of("wait", fishWait));
     }
 

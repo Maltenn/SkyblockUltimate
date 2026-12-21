@@ -412,7 +412,7 @@ class MiningTest {
         int before = harness.alerts().size();
         chat("✯ A Fallen Star has crashed at Royal Mines! Nearby ore and Powder drops are amplified!");
         chat("A Diamond Goblin has spawned!");
-        assertEquals(List.of("title Fallen Star · Royal Mines", "sound PING", "title Diamond Goblin", "sound BELL"),
+        assertEquals(List.of("title Fallen Star · Royal Mines", "sound PING", "title Diamond Goblin", "sound MOB"),
                 harness.alerts().subList(before, harness.alerts().size()));
     }
 

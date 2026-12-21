@@ -106,7 +106,7 @@ public final class Cocoons implements Feature {
             Set<String> targets = entries(settings.get(WARN_NAMES).toLowerCase(Locale.ROOT));
             if (targets.isEmpty() || targets.stream().anyMatch(last.toLowerCase(Locale.ROOT)::contains)) {
                 if (settings.get(OWN_TITLE)) alerts.title("Cocooned " + last, 1.5);
-                if (settings.get(OWN_SOUND)) alerts.sound(Alerts.Sound.BELL);
+                if (settings.get(OWN_SOUND)) alerts.sound(Alerts.Sound.MOB);
             }
             triggers.fire(Id.of("cocoon.caught"), Map.of("name", last));
             redraw();
@@ -118,7 +118,7 @@ public final class Cocoons implements Feature {
             slayer.set(true);
             context.scheduler().after(120, this::refresh);
             if (settings.get(SLAYER_TITLE)) alerts.title("Slayer boss cocooned", 1.5);
-            if (settings.get(SLAYER_SOUND)) alerts.sound(Alerts.Sound.BELL);
+            if (settings.get(SLAYER_SOUND)) alerts.sound(Alerts.Sound.MOB);
             triggers.fire(Id.of("cocoon.slayer"), Map.of());
         }));
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.cocoon").hiddenByDefault()

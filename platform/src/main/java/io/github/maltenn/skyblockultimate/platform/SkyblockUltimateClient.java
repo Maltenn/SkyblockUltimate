@@ -243,6 +243,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hud.register();
         // Minecraft's own screens in our look (design-language.md 9.1 to 9.3), each hook optional.
         VanillaSkin.install(hud, kernel.settings());
+        MenuSounds.install(kernel.settings(), session.values());
         LevelPlate.setValues(session::values);
         VanillaMenus.register(session::context, () -> requestSettings(""));
         guide = new GuideHost(session.patterns(), session.values(),

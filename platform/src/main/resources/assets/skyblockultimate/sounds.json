@@ -1,0 +1,132 @@
+{
+  "ui.click": {
+    "sounds": [
+      "skyblockultimate:ui/click"
+    ]
+  },
+  "ui.slide": {
+    "sounds": [
+      "skyblockultimate:ui/slide"
+    ]
+  },
+  "ui.switch_on": {
+    "sounds": [
+      "skyblockultimate:ui/switch_on"
+    ]
+  },
+  "ui.switch_off": {
+    "sounds": [
+      "skyblockultimate:ui/switch_off"
+    ]
+  },
+  "ui.open": {
+    "sounds": [
+      "skyblockultimate:ui/open"
+    ]
+  },
+  "ui.close": {
+    "sounds": [
+      "skyblockultimate:ui/close"
+    ]
+  },
+  "ui.pick_up": {
+    "sounds": [
+      "skyblockultimate:ui/pick_up"
+    ]
+  },
+  "ui.put_down": {
+    "sounds": [
+      "skyblockultimate:ui/put_down"
+    ]
+  },
+  "ui.space": {
+    "sounds": [
+      "skyblockultimate:ui/space"
+    ]
+  },
+  "ui.delete": {
+    "sounds": [
+      "skyblockultimate:ui/delete"
+    ]
+  },
+  "ui.enter": {
+    "sounds": [
+      "skyblockultimate:ui/enter"
+    ]
+  },
+  "ui.done": {
+    "sounds": [
+      "skyblockultimate:ui/done"
+    ]
+  },
+  "ui.deny": {
+    "sounds": [
+      "skyblockultimate:ui/deny"
+    ]
+  },
+  "ui.notice": {
+    "sounds": [
+      "skyblockultimate:ui/notice"
+    ]
+  },
+  "ui.coins": {
+    "sounds": [
+      "skyblockultimate:ui/coins"
+    ]
+  },
+  "ui.timer": {
+    "sounds": [
+      "skyblockultimate:ui/timer"
+    ]
+  },
+  "ui.warning": {
+    "sounds": [
+      "skyblockultimate:ui/warning"
+    ]
+  },
+  "ui.level_up": {
+    "sounds": [
+      "skyblockultimate:ui/level_up"
+    ]
+  },
+  "ui.rare_drop": {
+    "sounds": [
+      "skyblockultimate:ui/rare_drop"
+    ]
+  },
+  "ui.huge_drop": {
+    "sounds": [
+      "skyblockultimate:ui/huge_drop"
+    ]
+  },
+  "ui.rare_mob": {
+    "sounds": [
+      "skyblockultimate:ui/rare_mob"
+    ]
+  },
+  "ui.key_1": {
+    "sounds": [
+      "skyblockultimate:ui/key_1"
+    ]
+  },
+  "ui.key_2": {
+    "sounds": [
+      "skyblockultimate:ui/key_2"
+    ]
+  },
+  "ui.key_3": {
+    "sounds": [
+      "skyblockultimate:ui/key_3"
+    ]
+  },
+  "ui.key_4": {
+    "sounds": [
+      "skyblockultimate:ui/key_4"
+    ]
+  },
+  "ui.key_5": {
+    "sounds": [
+      "skyblockultimate:ui/key_5"
+    ]
+  }
+}

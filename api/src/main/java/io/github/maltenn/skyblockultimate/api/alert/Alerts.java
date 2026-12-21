@@ -60,11 +60,17 @@ public interface Alerts {
         PING,
         /** A level-up chime. */
         LEVEL_UP,
-        /** An attention-grabbing bell, for rare events. */
+        /** Something you waited for is ready or needs a look; two soft notes. */
         BELL,
-        /** A higher bell for rare spawns and drops. */
+        /** A rare drop: quick, but not a normal pickup. */
         RARE,
-        /** A low warning tone. */
-        WARNING
+        /** A warning: act now. */
+        WARNING,
+        /** The drops you tell friends about; the biggest sound there is. */
+        HUGE,
+        /** Something rare is near you: a rare mob, a rare sea creature, a portal. */
+        MOB,
+        /** Coins came in: a sale or a profit. */
+        COINS
     }
 }

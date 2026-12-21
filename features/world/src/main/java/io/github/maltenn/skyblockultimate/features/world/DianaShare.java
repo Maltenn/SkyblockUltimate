@@ -251,7 +251,7 @@ public final class DianaShare implements Feature {
         cleared(book.received(sender, channel, kind, point, now));
         refresh();
         if (settings.get(TITLE)) alerts.notice("minecraft:player_head", shortName(kind) + " from " + sender, 3);
-        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.RARE);
+        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
         triggers.fire(Id.of("diana.share_received"), Map.of("kind", kind.value, "channel", channel,
                 "sender", sender, "distance", fields.getOrDefault("distance", -1L)));
     }

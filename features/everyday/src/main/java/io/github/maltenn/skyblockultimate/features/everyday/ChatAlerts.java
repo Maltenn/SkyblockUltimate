@@ -251,7 +251,7 @@ public final class ChatAlerts implements Feature {
         if (listed(NEVER, item) || !(listed(ALWAYS, item) || shouldShow(line.kind(), settings.get(DROP_LEVEL))
                 || pet && settings.get(PETS))) return;
         alerts.notice("minecraft:nether_star", DropTemplate.fill(text(settings, TITLE_TEXT), fields), 3);
-        alerts.sound(pet || ORDER.indexOf(line.kind()) >= 2 ? Alerts.Sound.BELL : Alerts.Sound.PING);
+        alerts.sound(ORDER.indexOf(line.kind()) >= 3 ? Alerts.Sound.HUGE : Alerts.Sound.RARE);
         if (settings.get(LINE)) alerts.chat(DropTemplate.fill(text(settings, LINE_TEXT), fields), hover(seen));
     }
 

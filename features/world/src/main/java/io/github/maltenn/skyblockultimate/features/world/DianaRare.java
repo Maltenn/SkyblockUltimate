@@ -193,7 +193,7 @@ public final class DianaRare implements Feature {
         if (settings.get(ALERT_OWN)) {
             if (settings.get(TITLE)) alerts.notice("minecraft:golden_shovel", type.word + "!", 2.5);
             else alerts.line(type.word + "!", 3);
-            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.RARE);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.MOB);
         }
         triggers.fire(DUG, Map.of("kind", type.value));
         refresh();

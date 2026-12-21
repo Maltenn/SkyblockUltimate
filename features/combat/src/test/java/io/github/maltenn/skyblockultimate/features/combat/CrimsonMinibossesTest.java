@@ -110,7 +110,7 @@ class CrimsonMinibossesTest {
         read("Bladesoul", 2);
         assertEquals("alive", value("bladesoul_state"));
         assertTrue(spawned.isEmpty());
-        assertEquals(List.of("title Bladesoul soon", "sound WARNING", "title Bladesoul spawning", "sound RARE"),
+        assertEquals(List.of("title Bladesoul soon", "sound WARNING", "title Bladesoul spawning", "sound MOB"),
                 game.alerts());
     }
 

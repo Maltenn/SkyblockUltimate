@@ -58,9 +58,11 @@ public final class VanillaMenus {
 
     private static final int PAUSE_WIDTH = 160;
     /** The player's card beside the column (round 10): as tall as the three buttons it stands next to. */
-    private static final int CARD_WIDTH = 184;
+    private static final int CARD_WIDTH = 200;
     private static final int CARD_GAP = 14;
-    private static final int HEAD = 32;
+    private static final int HEAD = 48;
+    /** The name of the mod over the profile, small (Marc, round 16: "Profile first"). */
+    private static final int CARD_WORD_W = 92;
     private static final int TITLE_WIDTH = 200;
     private static final int HERO_ROW = 26;
     private static final int QUIT_WIDTH = 36;
@@ -387,11 +389,21 @@ public final class VanillaMenus {
             default -> { }
         }
         VanillaSkin.setRole(back, VanillaSkin.Role.PRIMARY);
-        VanillaSkin.setRole(more, VanillaSkin.Role.QUIET);
-        for (AbstractWidget w : List.of(back, options, settings, disconnect, more)) {
+        for (AbstractWidget w : List.of(back, options, settings, disconnect)) {
             VanillaSkin.setLeftAligned(w, true);
         }
-        PauseLayout layout = new PauseLayout(back, options, settings, disconnect, more, extra);
+        // The game's own small actions show as a row of pictures (Marc, round 14); More holds the rest.
+        List<AbstractWidget> icons = new ArrayList<>();
+        for (AbstractWidget w : List.copyOf(extra)) {
+            MenuIcon icon = MenuIcon.of(w instanceof net.minecraft.client.gui.components.FriendsButton ? "gui.friends.open" : key(w));
+            if (icon != null) {
+                VanillaSkin.setIcon(w, icon);
+                icons.add(w);
+                extra.remove(w);
+            }
+        }
+        VanillaSkin.setIcon(more, MenuIcon.MORE);
+        PauseLayout layout = new PauseLayout(back, options, settings, disconnect, more, icons, extra);
         LAYOUTS.put(screen, layout);
         for (AbstractWidget w : extra) {
             VanillaSkin.setLeftAligned(w, true);
@@ -403,7 +415,7 @@ public final class VanillaMenus {
     }
 
     private record PauseLayout(AbstractWidget back, AbstractWidget options, AbstractWidget settings,
-            AbstractWidget disconnect, AbstractWidget more, List<AbstractWidget> extra) {
+            AbstractWidget disconnect, AbstractWidget more, List<AbstractWidget> icons, List<AbstractWidget> extra) {
     }
 
     private static final Map<Screen, PauseLayout> LAYOUTS = new WeakHashMap<>();
@@ -442,8 +454,17 @@ public final class VanillaMenus {
         y += 12 - GAP;
         place(l.disconnect(), left, y, PAUSE_WIDTH);
         y += ROW + GAP;
-        float labelWidth = VanillaSkin.measurer().width(l.more().getMessage().getString(), TextStyle.BODY);
-        place(l.more(), left, y, (int) Math.ceil(labelWidth) + 6 + 6 + 9);
+        List<AbstractWidget> row = new ArrayList<>(l.icons());
+        l.more().setVisible(!l.extra().isEmpty());
+        if (!l.extra().isEmpty()) {
+            row.add(l.more());
+        }
+        for (int i = 0; i < row.size(); i++) {
+            int from = left + Math.round(i * (PAUSE_WIDTH + GAP) / (float) row.size());
+            int to = left + Math.round((i + 1) * (PAUSE_WIDTH + GAP) / (float) row.size()) - GAP;
+            place(row.get(i), from, y, to - from);
+            row.get(i).setHeight(ROW);
+        }
         y += ROW + GAP;
         // The expansion: in place under More; when it would not all fit there, as one second column
         // to the right, from the top of the buttons (never split with a lone row under More).
@@ -504,10 +525,16 @@ public final class VanillaMenus {
 
     /** The player's head, and beside it their name plate and SkyBlock level (round 10, Marc and Lucas). */
     private static void playerCard(GuiGraphicsExtractor graphics, Painter out, Theme theme, int x, int y) {
-        int h = 3 * (ROW + GAP) - GAP;
+        // As tall as the column from Back to game to Disconnect, so both stand even.
+        int h = 3 * (ROW + GAP) + 12 - GAP + ROW;
         ContainerLook.panel(out, theme, x, y, CARD_WIDTH, h, true);
-        int pad = (h - HEAD) / 2;
-        int hx = x + 12;
+        int wordH = Math.round(CARD_WORD_W * WORD_RATIO);
+        int wordX = x + (CARD_WIDTH - CARD_WORD_W) / 2;
+        graphics.blit(WORD, wordX, y + 7, wordX + CARD_WORD_W, y + 7 + wordH, 0, 1, 0, 1);
+        int line = y + 7 + wordH + 5;
+        out.fillRect(x + 10, line, CARD_WIDTH - 20, 1, 0, 0x20FFFFFF);
+        int pad = line - y + 1 + (h - (line - y) - 1 - HEAD) / 2;
+        int hx = x + 10;
         out.fillRect(hx - 1, y + pad - 1, HEAD + 2, HEAD + 2, 0, 0xFF05061A);
         Minecraft client = Minecraft.getInstance();
         if (client.player != null) {
@@ -517,8 +544,14 @@ public final class VanillaMenus {
         boolean skyblock = context.get().onSkyblock();
         float plate = LevelPlate.height(display, skyblock);
         int left = hx + HEAD + 8;
-        LevelPlate.draw(out, theme, display, client.getUser().getName(), skyblock, left, y + Math.round((h - plate) / 2),
-                x + CARD_WIDTH - 12 - left);
+        String progress = LevelPlate.progress(display, skyblock);
+        float block = plate + (progress.isEmpty() ? 0 : 11);
+        float top = Math.round(y + pad + (HEAD - block) / 2);
+        LevelPlate.draw(out, theme, display, client.getUser().getName(), skyblock, left, top, x + CARD_WIDTH - 10 - left);
+        if (!progress.isEmpty()) {
+            out.text(progress, left + 1, top + plate + 3, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_SECONDARY),
+                    TextShadow.SHADOW);
+        }
     }
 
     /**

@@ -30,6 +30,9 @@ public final class SoundBoard implements Feature, SoundLibrary.Listener {
     public static final Setting<String> BELL = Setting.text(PREFIX + "bell", "");
     public static final Setting<String> RARE = Setting.text(PREFIX + "rare", "");
     public static final Setting<String> WARNING = Setting.text(PREFIX + "warning", "");
+    public static final Setting<String> HUGE = Setting.text(PREFIX + "huge", "");
+    public static final Setting<String> MOB = Setting.text(PREFIX + "mob", "");
+    public static final Setting<String> COINS = Setting.text(PREFIX + "coins", "");
     public static final Setting<String> ROUTES = Setting.text(PREFIX + "routes", "");
     public static final Setting<Boolean> WARN_MISSING = Setting.toggle(PREFIX + "warn_missing", true);
 
@@ -54,7 +57,7 @@ public final class SoundBoard implements Feature, SoundLibrary.Listener {
         errors = context.own(values.publish(ValueKey.of("sounds.route_errors", Long.class)));
         context.own(() -> library.configure(SoundSetup.DEFAULT));
         context.own(library.listen(this));
-        for (Setting<?> setting : List.of(MODE, VOLUME, PING, LEVEL_UP, BELL, RARE, WARNING, ROUTES, WARN_MISSING)) {
+        for (Setting<?> setting : List.of(MODE, VOLUME, PING, LEVEL_UP, BELL, RARE, WARNING, HUGE, MOB, COINS, ROUTES, WARN_MISSING)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
         files.set((long) library.files().size());
@@ -64,7 +67,7 @@ public final class SoundBoard implements Feature, SoundLibrary.Listener {
     private void configure() {
         Map<String, SoundChoice> valid = new HashMap<>();
         List<String> invalid = new ArrayList<>();
-        for (var setting : List.of(PING, LEVEL_UP, BELL, RARE, WARNING)) {
+        for (var setting : List.of(PING, LEVEL_UP, BELL, RARE, WARNING, HUGE, MOB, COINS)) {
             String spec = settings.get(setting);
             String key = "cue:" + setting.id().value().substring(PREFIX.length());
             if (!spec.isBlank()) SoundChoice.parse(spec).ifPresentOrElse(

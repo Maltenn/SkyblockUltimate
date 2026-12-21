@@ -226,6 +226,6 @@ class DianaCreaturesTest {
         assertEquals(1, digs.size());
         assertEquals(1, streaks.size());
         assertEquals(announced.getFirst().get("kind"), streaks.getFirst().get("kind"));
-        assertEquals(List.of("title Minos Inquisitor!", "sound RARE"), game.alerts());
+        assertEquals(List.of("title Minos Inquisitor!", "sound MOB"), game.alerts());
     }
 }

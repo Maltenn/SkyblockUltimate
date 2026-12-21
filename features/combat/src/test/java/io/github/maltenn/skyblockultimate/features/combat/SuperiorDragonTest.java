@@ -86,7 +86,7 @@ class SuperiorDragonTest {
         game.ticks(4);
         assertEquals("sound BELL", sounds().getLast());
         game.ticks(1);
-        assertEquals("sound RARE", sounds().getLast());
+        assertEquals("sound MOB", sounds().getLast());
         now = now.plusSeconds(17);
         chat("    SUPERIOR DRAGON DOWN!");
         assertEquals(List.of(Map.of("kind", "Superior", "seconds_alive", 17L)), down);
@@ -169,13 +169,13 @@ class SuperiorDragonTest {
         settings.set(SuperiorDragon.CHAT, false);
         chat(SPAWN);
         game.ticks(6);
-        assertEquals(List.of("sound BELL", "sound RARE"), game.alerts());
+        assertEquals(List.of("sound BELL", "sound MOB"), game.alerts());
         chat("SUPERIOR DRAGON DOWN!");
         settings.set(SuperiorDragon.CHAT, true);
         settings.set(SuperiorDragon.SOUND, false);
         chat(SPAWN);
         game.ticks(6);
-        assertEquals(List.of("sound BELL", "sound RARE",
+        assertEquals(List.of("sound BELL", "sound MOB",
                 "chat [SBU] Superior Dragon! Your eyes: 0/8 · 8 unknown"), game.alerts());
     }
 

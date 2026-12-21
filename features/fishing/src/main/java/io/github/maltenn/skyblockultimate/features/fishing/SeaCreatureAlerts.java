@@ -63,7 +63,7 @@ public final class SeaCreatureAlerts implements Feature {
                     alerts.notice("minecraft:nautilus_shell", creature.name() + "!", 3);
                 }
                 if (settings.get(SOUND)) {
-                    alerts.sound(Alerts.Sound.BELL);
+                    alerts.sound(Alerts.Sound.MOB);
                 }
             }));
         }
