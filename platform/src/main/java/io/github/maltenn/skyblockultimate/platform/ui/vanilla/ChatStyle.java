@@ -345,8 +345,7 @@ public final class ChatStyle {
 
     /** Whether the action bar gets its backing and Oxanium. */
     public static boolean actionBarOn() {
-        return active && settings != null && setting(ACTION_BAR) && VanillaStyle.on(VanillaStyle.Area.ACTION_BAR)
-                && !"vanilla".equals(settings.get(io.github.maltenn.skyblockultimate.platform.ui.Appearance.THEME));
+        return active && settings != null && setting(ACTION_BAR) && VanillaStyle.on(VanillaStyle.Area.ACTION_BAR);
     }
 
     static boolean numbers() {

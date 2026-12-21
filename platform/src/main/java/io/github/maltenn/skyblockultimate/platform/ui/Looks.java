@@ -1,8 +1,11 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.core.setting.LookPreset;
+import io.github.maltenn.skyblockultimate.core.setting.StyleCatalog;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import java.io.IOException;
@@ -30,7 +33,12 @@ public final class Looks {
     /** Set once the first-launch tour has opened, so it opens once. Not listed in the settings screen. */
     public static final Setting<Boolean> WELCOME_SEEN = Setting.toggle("appearance.welcome.seen", false);
 
+    /** The chest buttons' own setting; their feature lives in a module this one cannot name. */
+    public static final Setting<String> CHEST_BUTTONS = Setting.choice("everyday.quicknav.layout", "top", "top", "side");
+    private static final String TOUR = "/assets/skyblockultimate/presets/style-builder.json";
+
     private static LookPreset preset;
+    private static StyleCatalog catalog;
 
     private Looks() {
     }
@@ -90,6 +98,62 @@ public final class Looks {
             known.put(setting.id().value(), setting);
         }
         return known;
+    }
+
+    /** The parts and options of the setup tour, read once from the jar. */
+    static synchronized StyleCatalog catalog() {
+        if (catalog == null) {
+            try (InputStream in = Looks.class.getResourceAsStream(TOUR)) {
+                if (in == null) {
+                    throw new IOException(TOUR + " is missing");
+                }
+                catalog = StyleCatalog.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+            } catch (IOException | IllegalArgumentException e) {
+                LOG.error("Skyblock Ultimate could not read the setup tour; only the three looks are offered", e);
+                catalog = StyleCatalog.parse("{\"parts\":[]}");
+            }
+        }
+        return catalog;
+    }
+
+    /** Every setting the setup tour may change: the looks' own, and a few that no look touches. */
+    public static Map<String, Setting<?>> tourKnown() {
+        Map<String, Setting<?>> known = known();
+        for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.REDUCE_MOTION, CHEST_BUTTONS)) {
+            known.put(setting.id().value(), setting);
+        }
+        return known;
+    }
+
+    /** Every value of a look: the ones it names, and the default for the settings only other looks name. */
+    static Map<String, JsonElement> values(String look) {
+        Map<String, Setting<?>> known = known();
+        Map<String, JsonElement> values = new LinkedHashMap<>();
+        preset().ids().stream().filter(known::containsKey)
+                .forEach(id -> values.put(id, json(known.get(id).defaultValue())));
+        values.putAll(preset().level(look));
+        return values;
+    }
+
+    /** Everything the tour can change, as it is when a player starts from this look. */
+    static Map<String, JsonElement> start(String look) {
+        Map<String, JsonElement> values = new LinkedHashMap<>();
+        tourKnown().forEach((id, setting) -> values.put(id, json(setting.defaultValue())));
+        values.putAll(values(look));
+        return values;
+    }
+
+    private static JsonElement json(Object value) {
+        return switch (value) {
+            case Boolean on -> new JsonPrimitive(on);
+            case Number number -> new JsonPrimitive(number);
+            default -> new JsonPrimitive(value.toString());
+        };
+    }
+
+    /** Whether the player's settings are exactly one of the three looks. */
+    static boolean untouched(Settings settings) {
+        return preset().current(settings, known()).isPresent();
     }
 
     /** Applies a look's preset as one change (the HUD re-themes once). */

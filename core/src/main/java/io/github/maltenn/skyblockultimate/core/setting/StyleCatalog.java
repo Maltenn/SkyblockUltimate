@@ -98,7 +98,7 @@ public final class StyleCatalog {
             values = List.copyOf(values);
         }
 
-        public boolean met(Settings settings, Map<String, Setting<?>> known) {
+        public boolean met(SettingsStore settings, Map<String, Setting<?>> known) {
             return values.stream().anyMatch(value -> has(settings, known, setting, value));
         }
     }
@@ -187,14 +187,14 @@ public final class StyleCatalog {
         }
     }
 
-    /** Whether every value of the option is what the player has now. */
-    public static boolean chosen(Option option, Settings settings, Map<String, Setting<?>> known) {
+    /** Whether every value of the option is the player's own now (not only {@link #show}n). */
+    public static boolean chosen(Option option, SettingsStore settings, Map<String, Setting<?>> known) {
         return option.values().entrySet().stream().allMatch(e -> has(settings, known, e.getKey(), e.getValue()));
     }
 
-    private static boolean has(Settings settings, Map<String, Setting<?>> known, String id, JsonElement value) {
+    private static boolean has(SettingsStore settings, Map<String, Setting<?>> known, String id, JsonElement value) {
         Setting<?> setting = known.get(id);
-        return setting != null && Objects.equals(LookPreset.decode(setting, value).orElse(null), settings.get(setting));
+        return setting != null && Objects.equals(LookPreset.decode(setting, value).orElse(null), settings.own(setting));
     }
 
     /** Stores these values as the player's own. */

@@ -382,7 +382,7 @@
               }
             },
             {
-              "name": "Burning frame",
+              "name": "Burning",
               "set": {
                 "appearance.tooltip.effect": "burning"
               }
@@ -394,7 +394,7 @@
               }
             },
             {
-              "name": "Forge light",
+              "name": "Forge",
               "set": {
                 "appearance.tooltip.effect": "forge"
               }
@@ -504,21 +504,17 @@
           }
         },
         {
-          "name": "Our pause menu",
-          "setting": "appearance.surface.pause"
-        },
-        {
           "name": "NPC dialogue box",
           "setting": "appearance.surface.npc_dialogue"
         }
       ]
     },
     {
-      "id": "level",
-      "name": "SkyBlock level",
+      "id": "pause",
+      "name": "Pause menu",
       "controls": [
         {
-          "name": "Style",
+          "name": "SkyBlock level",
           "picture": "level",
           "options": [
             {
@@ -545,7 +541,17 @@
                 "appearance.style.level_display": "number"
               }
             }
-          ]
+          ],
+          "only": {
+            "setting": "appearance.surface.pause",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Our menu",
+          "setting": "appearance.surface.pause"
         }
       ]
     },

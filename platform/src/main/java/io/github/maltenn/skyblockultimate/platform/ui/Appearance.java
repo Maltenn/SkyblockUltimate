@@ -189,7 +189,7 @@ public final class Appearance {
 
     private static final Map<String, Theme> SKINS = new HashMap<>();
 
-    static Theme theme(String base, String accent, long opacityPercent, boolean textOnly) {
+    public static Theme theme(String base, String accent, long opacityPercent, boolean textOnly) {
         Theme parent = switch (base) {
             case "vanilla" -> Themes.VANILLA;
             case "lite" -> Themes.LITE;

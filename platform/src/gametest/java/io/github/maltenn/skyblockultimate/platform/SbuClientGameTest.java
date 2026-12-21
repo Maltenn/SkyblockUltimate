@@ -133,6 +133,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             websiteShots(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.setup")) {
+            setupOnly(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.tooltips")) {
             tooltipsOnly(context, mod);
             return;
@@ -459,6 +463,20 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new TooltipGameTest(context, world, mod, this::check).run(true);
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuSetup}: only the first-launch setup, every page in every look and at several GUI scales. */
+    private void setupOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            world.getServer().runCommand("time set 4000");
+            world.getServer().runCommand("gamerule show_advancement_messages false");
+            new SetupGameTest(context, mod, this::check).run(true);
         }
         write();
         if (!failures.isEmpty()) {
@@ -2661,22 +2679,23 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             client.gui.hud.getChat().clearMessages(false);
             return null;
         });
-        // Round 6: the chat starts narrow. The test client resets the game's options to their
-        // defaults, so the one-time step runs again here, as on a first start.
+        // Our width setting took over from the narrowed slider: that slider goes back once, a player's own stays.
+        check("the slider an earlier version narrowed goes back to full", context.computeOnClient(client -> {
+            mod().kernel().settings().set(ChatStyle.WIDTH_APPLIED, true);
+            client.options.chatWidth().set(ChatStyle.OLD_WIDTH);
+            ChatStyle.clientStarted();
+            return Math.abs(client.options.chatWidth().get() - 1) < 1e-6
+                    && !mod().kernel().settings().get(ChatStyle.WIDTH_APPLIED);
+        }));
         check("a player's own chat width is never changed", context.computeOnClient(client -> {
-            mod().kernel().settings().reset(ChatStyle.WIDTH_APPLIED);
             client.options.chatWidth().set(0.8);
             ChatStyle.clientStarted();
-            return Math.abs(client.options.chatWidth().get() - 0.8) < 1e-6
-                    && mod().kernel().settings().get(ChatStyle.WIDTH_APPLIED);
-        }));
-        check("the chat starts narrow: 60 % of the game's Chat Width (round 6)", context.computeOnClient(client -> {
-            mod().kernel().settings().reset(ChatStyle.WIDTH_APPLIED);
+            boolean kept = Math.abs(client.options.chatWidth().get() - 0.8) < 1e-6 && ChatStyle.width(264) == 264;
             client.options.chatWidth().set(1.0);
-            ChatStyle.clientStarted();
-            return Math.abs(client.options.chatWidth().get() - ChatStyle.DEFAULT_WIDTH) < 1e-6
-                    && mod().kernel().settings().get(ChatStyle.WIDTH_APPLIED);
+            return kept;
         }));
+        check("the chat is as wide as our setting", context.computeOnClient(client ->
+                ChatStyle.width(320) == mod().kernel().settings().get(ChatStyle.WIDTH)));
         check("tab click switches channel by default (round 4)",
                 context.computeOnClient(client -> mod().kernel().settings().get(ChatStyle.TAB_SENDS)));
         // This test world is no Hypixel server: no /chat commands to the integrated server.

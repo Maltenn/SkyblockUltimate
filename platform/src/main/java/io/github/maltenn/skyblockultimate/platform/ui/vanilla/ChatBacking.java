@@ -221,16 +221,12 @@ public final class ChatBacking {
             Theme theme = VanillaStyle.theme();
             // The lines fade by scaling the game's own opacity: keep that fade on the player's opacity.
             int shown = Math.round(Math.min(1f, alpha / (backgroundOpacity * 255f)) * ChatStyle.panelOpacity() * 255f);
-            int flat = Colors.withAlpha(theme.color(ThemeTokens.HUD_BACKGROUND), shown);
-            int topStop = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_TOP), flat);
-            int bottomStop = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_BOTTOM), flat);
             // Text starts at 0 in the chat's own coordinates; the game's fills start 4 left of it.
             float w = width + PAD_LEFT + PAD_RIGHT;
             float h = bottom - top + 2 * PAD_Y;
             MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
             try {
-                painter.fillGradient(-PAD_LEFT, top - PAD_Y, w, h, theme.number(ThemeTokens.RADIUS, 3), topStop, flat,
-                        theme.number(ThemeTokens.LIGHT_MID_STOP, 45) / 100f, bottomStop);
+                panel(painter, theme, -PAD_LEFT, top - PAD_Y, w, h, shown);
                 VanillaStyle.drawn(VanillaStyle.Area.CHAT);
                 lastX = -PAD_LEFT;
                 lastY = top - PAD_Y;
@@ -243,5 +239,14 @@ public final class ChatBacking {
         } catch (RuntimeException e) {
             VanillaStyle.fail(VanillaStyle.Area.CHAT, e);
         }
+    }
+
+    /** The panel itself; {@code alpha} is 0 to 255. */
+    static void panel(MinecraftPainter painter, Theme theme, float x, float y, float w, float h, int alpha) {
+        int flat = Colors.withAlpha(theme.color(ThemeTokens.HUD_BACKGROUND), alpha);
+        painter.fillGradient(x, y, w, h, theme.number(ThemeTokens.RADIUS, 3),
+                Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_TOP), flat), flat,
+                theme.number(ThemeTokens.LIGHT_MID_STOP, 45) / 100f,
+                Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_BOTTOM), flat));
     }
 }

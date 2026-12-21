@@ -72,6 +72,8 @@ public final class TooltipStyle {
     private static Details details;
     private static Key cardKey;
     private static ItemCard card;
+    private static Key sampleKey;
+    private static ItemCard sample;
 
     private static String shownName = "";
     private static boolean shownShift;
@@ -87,13 +89,6 @@ public final class TooltipStyle {
 
     /** One line of a plain tooltip as we lay it out. */
     private record Row(FormattedCharSequence text, ClientTooltipComponent image, int width, int height) {
-    }
-
-    /**
-     * A screen that shows an item tooltip outside a container (the first-launch tour's preview):
-     * its tooltips are read as item tooltips, as over a filled slot.
-     */
-    public interface ItemPreview {
     }
 
     /** Called by the item hooks after they added their lines: what the card needs beyond the text. */
@@ -173,7 +168,7 @@ public final class TooltipStyle {
             // positioned tooltip keeps its positioner.
             boolean pointer = positioner == null || positioner instanceof DefaultTooltipPositioner;
             SlotWidget slot = pointer ? hoveredItemSlot() : null;
-            boolean item = slot != null || Minecraft.getInstance().gui.screen() instanceof ItemPreview;
+            boolean item = slot != null;
             boolean game = game();
             Theme theme = Themes.blocky(VanillaStyle.tooltipTheme());
             ItemCard found = item && !texts.contains(null) ? card(theme, font, texts, slot, graphics.guiHeight()) : null;
@@ -272,6 +267,14 @@ public final class TooltipStyle {
         int y = at[1];
         shown = new int[] {x, y, width, height};
 
+        paint(graphics, font, theme, item, x, y, height, settle);
+    }
+
+    /** The card with its body moved up by {@link #scroll} where it does not fit. */
+    private static void paint(GuiGraphicsExtractor graphics, Font font, Theme theme, ItemCard item, int x, int y, int height,
+            float settle) {
+        int width = item.width();
+        int bodyView = height - item.headerHeight - item.footerHeight;
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         graphics.pose().pushMatrix();
         try {
@@ -281,15 +284,15 @@ public final class TooltipStyle {
             frame(painter, theme, x, y, width, height, item.rarityColor());
             item.drawHeader(brush, x, y);
             int bodyY = y + item.headerHeight;
-            if (overflow > 0) {
+            if (item.bodyHeight > bodyView) {
                 painter.pushClip(x + 1, bodyY, width - 2, bodyView);
             }
             item.drawBody(brush, x, bodyY - Math.round(scroll), settle);
-            if (overflow > 0) {
+            if (item.bodyHeight > bodyView) {
                 painter.popClip();
                 int track = bodyView - 6;
                 int thumb = Math.max(10, track * bodyView / item.bodyHeight);
-                int top = bodyY + 3 + Math.round((track - thumb) * scroll / overflow);
+                int top = bodyY + 3 + Math.round((track - thumb) * scroll / (item.bodyHeight - bodyView));
                 painter.fillRect(x + width - 4, bodyY + 3, 2, track, 0, 0x59000000);
                 painter.fillRect(x + width - 4, top, 2, thumb, 0, theme.color(ThemeTokens.TEXT_MUTED));
             }
@@ -298,6 +301,31 @@ public final class TooltipStyle {
             graphics.pose().popMatrix();
             painter.end();
         }
+    }
+
+    /**
+     * An item card for the setup tour, centred on a point.
+     *
+     * @return its place: left, top, width, height; {@code null} for lines that are no item
+     */
+    static int[] sample(GuiGraphicsExtractor graphics, ItemStack stack, List<FormattedCharSequence> lines, PriceCard price,
+            int centerX, int centerY, int room) {
+        Theme theme = Themes.blocky(VanillaStyle.tooltipTheme());
+        Font font = Minecraft.getInstance().font;
+        Key key = new Key(centerX, false, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
+        if (!key.equals(sampleKey)) {
+            sampleKey = key;
+            sample = ItemCard.of(theme, font, new ItemCard.Input(stack, null, price, lines.getFirst(),
+                    lines.subList(1, lines.size()), List.of(), false, false), TextPattern::compiled, room);
+        }
+        if (sample == null) {
+            return null;
+        }
+        int height = Math.min(sample.height(), room);
+        int[] at = {centerX - sample.width() / 2, centerY - height / 2, sample.width(), height};
+        scroll = 0;
+        paint(graphics, font, theme, sample, at[0], at[1], height, 1);
+        return at;
     }
 
     // ---- everything else ----
@@ -428,7 +456,7 @@ public final class TooltipStyle {
     }
 
     /** Classic: the game's own tooltip box, cut corners and the purple line inside the edge. */
-    private static void gameFrame(MinecraftPainter painter, int x, int y, int w, int h) {
+    static void gameFrame(MinecraftPainter painter, int x, int y, int w, int h) {
         int fill = 0xF0100010;
         painter.fillRect(x + 1, y, w - 2, h, 0, fill);
         painter.fillRect(x, y + 1, 1, h - 2, 0, fill);
