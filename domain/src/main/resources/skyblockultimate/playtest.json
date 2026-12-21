@@ -3308,6 +3308,27 @@
           "optional": true
         },
         {
+          "id": "farm_lane",
+          "title": "Lane-end reminders",
+          "where": "Your Garden, a farm with several lanes",
+          "todo": [
+            "Farm two lanes there and back",
+            "Farm a third lane to its end",
+            "Rewarp at the end of the last lane",
+            "Farm a second farm of the same crop"
+          ],
+          "judge": [
+            "One line and sound shortly before the end",
+            "It names the right way to walk next",
+            "No reminder while learning or paused",
+            "Marker sits at the lane end",
+            "Each farm keeps its own ends"
+          ],
+          "features": ["farm-lane"],
+          "enable": ["garden.lane_alerts", "garden.bps"],
+          "optional": true
+        },
+        {
           "id": "look",
           "title": "Yaw and pitch",
           "where": "Your Garden, F3 open, Look card added in /sbu hud",

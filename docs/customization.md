@@ -72,6 +72,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Crop Fever](garden.md#crop-fever-and-harvest-feast-farm-events) | Countdown, breaks, tiers and profit | `garden.crop_fever` with `enabled`, `alert`, `end_alert`, `always`. Shares `garden.farming.price_source` |
 | [Rare crop drops](garden.md#rare-crop-drops-gardenrare_crops) | Session and profile counts, dry spells and bonus tiers | `garden.rare_crops` with `enabled`, `alert`, `always`, `rows`, `tiers` |
 | [Harvest Feast](garden.md#crop-fever-and-harvest-feast-farm-events) | Current and upcoming crops from Ted | `garden.harvest_feast` with `enabled`, `anywhere`, `rows` |
+| [Lane](garden.md#lane-end-reminders-gardenlane_alerts) | Blocks and seconds to the lane end, heading | `garden.lane_alerts` (hidden by default) with `enabled`, `seconds_before`, `line`, `title`, `sound`, `marker`, `through_walls`, `hud`, `min_pass`, `forget` |
 | [Farm guide](garden.md#farming-speed-and-angles-360-gardenfarm_guide) | Compare live speed and angles with lane targets and tune speed from measured breaks | `garden.farm_guide` with `enabled`, `layout_<crop>`, `speed_tolerance`, `yaw_tolerance`, `pitch_tolerance`, `speed_title`, `look_title`, `save_look`, `reset_look`, `sign_suggest` |
 | [Look](garden.md#yaw-and-pitch-624-gardenlook) | Live yaw, pitch, facing and axis offset | `garden.look` (hidden by default) with `enabled`, `decimals`, `idle_seconds`, `tool_only`, `outside_garden` |
 | [Farm start](garden.md#farm-start-and-last-stop-gardenfarm_start) | Last stop and farm start per crop and plot, distance and age | `garden.farm_start` (hidden by default) with `enabled`, `show`, `beam`, `through_walls`, `hud`, `all_plots`, `min_blocks`, `near_blocks`, `keep_hours`, `pin_start`, `unpin`, `forget` |
@@ -305,6 +306,7 @@ Configure Plots exposes `garden.desk_pest_total` (menu count), `garden.desk_infe
 Pest profit exposes `garden.pest_profit_session`, `garden.pest_profit_per_hour`, `garden.pest_profit_total`, `garden.pest_profit_per_kill`, `garden.pest_kills_session`, `garden.pest_loot_value`, `garden.pest_coins_session`, `garden.pest_bits_session`, `garden.pest_spray_cost`, `garden.pest_last_drop`, `garden.pest_last_kill`, `garden.pest_top_drop`, `garden.pest_profit_by_pest`, `garden.pest_profit_unpriced`. Spray cost is positive. Per-kill profit appears after the first kill.
 
 Farm start exposes `garden.farm_start_*`, `garden.farm_stop_*` and `garden.farm_runs_session`, fires `garden.farm_run_start`, `garden.farm_run_end`, `garden.farm_start_moved` and `garden.farm_start_pinned`, and listens for `garden.farm_start_reset`.
+Lane exposes `garden.lane_heading`, `garden.lane_blocks_left`, `garden.lane_seconds_left`, `garden.lane_length`, `garden.lane_passes` and `garden.lane_state`, fires `garden.lane_end_soon`, `garden.lane_switched` and `garden.lane_learned`, and listens for `garden.lane_reset`.
 
 Look works anywhere in SkyBlock, even with the card hidden. `look.yaw` and `look.pitch` give
 full-precision degrees. `look.yaw_text` and `look.pitch_text` use your chosen decimals.
