@@ -2871,7 +2871,7 @@
             "Drink a Ferocity potion or use a Ferocity buff"
           ],
           "judge": [
-            "Count, max and set name match the bar",
+            "Count, max, set name match (Crimson: Dominus 10)",
             "Decay countdown matches the real losses",
             "Full and dropping alerts fire once",
             "Ferocity bonus shows the buff only",
@@ -3070,7 +3070,8 @@
             "Timer starts at the first hit and stops at death",
             "King Minos hit phases do not reset the timer",
             "Cocooned rare: note the exact CAUGHT line",
-            "Shared rare mobs show a label"
+            "Shared rare mobs show a label",
+            "Dug-up mob health shows, glyph heart too"
           ],
           "features": [
             "diana-markers",
