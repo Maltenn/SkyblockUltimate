@@ -104,7 +104,7 @@ public final class MetalDetector implements Feature {
         ctx.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
         ctx.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
         ctx.own(values.observe(SkyblockValues.AREA, area -> {
-            if (area.filter(a -> !a.isBlank() && !a.contains("Divan")).isPresent()) reset();
+            if (area.filter(a -> !a.isBlank() && !MiningPatterns.DIVAN.compiled().matcher(a.strip()).matches()).isPresent()) reset();
         }));
         ctx.own(triggers.listen(Id.of("mining.metal_reset"), ignored -> reset()));
         ctx.own(ctx.service(ChatPatterns.class).on(ctx.featureId(), MetalPatterns.FOUND, ignored -> found()));

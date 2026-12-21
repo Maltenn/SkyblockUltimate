@@ -58,6 +58,16 @@ class RaidStateTest {
     }
 
     @Test
+    void eventInsideTheEventWidget() {
+        // SkyHanni MiningEventsApi reads the event as lines of the "Event:" widget.
+        var nested = new TabList(List.of(), List.of(new TabWidget("Event", "Event:",
+                List.of("Mining Event: Goblin Raid", "Ends in: 2m"), false)), List.of());
+        raid.tab(nested, 0);
+        assertTrue(raid.active());
+        assertEquals(120, raid.secondsLeft().orElseThrow());
+    }
+
+    @Test
     void bothTabShapesAndOneWarning() {
         raid.tab(tab("Goblin Raid", "Ends in: 5m 30s"), 0);
         assertTrue(raid.active());

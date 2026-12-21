@@ -13,6 +13,13 @@ final class MiningPatterns {
     /** Source: SkyHanni MiningApi.kt; OBSERVED */
     static final TextPattern CAMP = TextPattern.of("area.mining.camp", "Dwarven Base Camp", "Dwarven Base Camp");
 
+    /** Source: SkyHanni IslandGraphs.kt (glacite area pattern); OBSERVED */
+    static final TextPattern FOSSIL_CENTER = TextPattern.of("area.mining.fossil_center", "Fossil Research Center",
+            "Fossil Research Center");
+
+    /** Source: SkyHanni MiningApi.kt (area.minesofdivan); OBSERVED */
+    static final TextPattern DIVAN = TextPattern.of("area.mining.mines_of_divan", "Mines of Divan", "Mines of Divan");
+
     /** Source: SkyHanni HotmData.kt; OBSERVED */
     static final TextPattern POWDER = TextPattern.of("tab.mining.powder",
             "(?i)\\s*(?<type>Mithril|Gemstone|Glacite)(?: Powder)?:\\s*(?<amount>[\\d,]+(?:\\.\\d+)?\\s*[kmb]?)\\s*",
@@ -38,12 +45,13 @@ final class MiningPatterns {
     /** Source: Skyblocker ForgeWidget.java; OBSERVED */
     static final TextPattern FORGE = TextPattern.of("tab.mining.forge",
             "(?:Slot\\s*)?#?(?<slot>\\d{1,3})[).:]?\\s+(?<item>.+?)(?::\\s*|\\s+)(?<time>Ready!?|READY|COMPLETED?|(?:\\d+[dhms]\\s*)+)",
-            "Slot 2: Refined Mithril Ready!", "1) Refined Diamond: 2h 5m", "2) Refined Mithril: Ready!");
+            "Slot 2: Refined Mithril Ready!", "1) Refined Diamond: 2h 5m", "2) Refined Mithril: Ready!",
+            "1) Refined Diamond: Ready!", "3) Gemstone Mixture: 3h 59m 12s");
 
     /** Source: Skyblocker ForgeWidget.java; OBSERVED */
     static final TextPattern FREE = TextPattern.of("tab.mining.forge_free",
             "(?:Slot\\s*)?#?(?<slot>\\d{1,3})[).:]?\\s+(?:EMPTY|Empty|LOCKED|Locked|Unused)\\.?",
-            "1) EMPTY", "2) LOCKED");
+            "1) EMPTY", "2) LOCKED", "3) LOCKED");
 
     /** Source: SkyHanni HotmData.kt; OBSERVED */
     static final TextPattern NUMBER = TextPattern.of("mining.number",

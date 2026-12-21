@@ -32,7 +32,8 @@ final class GoblinPatterns {
     /** Source: SkyHanni MiningEventsApi.kt; OBSERVED */
     static final TextPattern EVENT_WIDGET = TextPattern.of("tab.mining.event_widget",
             "Mining Event: (?<event>.+)",
-            "Mining Event: Goblin Raid", "Mining Event: Mithril Gourmand", "Mining Event: 2x Powder");
+            "Mining Event: Goblin Raid", "Mining Event: Mithril Gourmand", "Mining Event: 2x Powder",
+            "Mining Event: Raffle", "Mining Event: Better Together", "Mining Event: Gone with the Wind");
 
     /** Source: SkyHanni MiningEventsApi.kt; OBSERVED */
     static final TextPattern EVENT_NONE = TextPattern.of("tab.mining.event_none",
