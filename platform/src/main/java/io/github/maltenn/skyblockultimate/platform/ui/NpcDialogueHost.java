@@ -31,6 +31,8 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
@@ -103,7 +105,7 @@ public final class NpcDialogueHost {
 
     private static NpcDialogueHost instance;
 
-    private final NpcDialogue model = new NpcDialogue();
+    private final NpcDialogue model = new NpcDialogue(NpcDialogue.HOLD_MS);
     private final Supplier<HudHost> hud;
     private final BooleanSupplier onSkyblock;
     private final Supplier<Optional<String>> island;
@@ -187,6 +189,13 @@ public final class NpcDialogueHost {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay) {
                 onChat(message.getString());
+            }
+        });
+        // An NPC who opens their menu has said what they had to say: no box before it, none after it.
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            // Id 0 is the player's own inventory (also the creative one): that is not the NPC's menu.
+            if (active && screen instanceof AbstractContainerScreen<?> menu && menu.getMenu().containerId != 0) {
+                model.menuOpened(clock);
             }
         });
         // Last: the box is the one thing in front while an NPC talks (over chat and the sidebar).
