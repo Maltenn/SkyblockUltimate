@@ -31,14 +31,13 @@ import net.minecraft.util.FormattedCharSequence;
  * {@code text_muted}, {@code Label: value} lines become rows with the value right-aligned, player
  * lines ({@code [214] Name}) get the head, the name and the level without brackets in
  * {@code text_secondary}, empty lines become 4 gp gaps. Hypixel's header and footer are hidden by
- * default. When the sheet would need more room than the screen or 480 gp, or the server shows a
- * score in the list, the game draws its own tab list.
+ * default. A column that holds only a heading (Hypixel repeats "Players (12)" over a second column
+ * that may stay empty) is left out. When the sheet would need more room than the screen, or the
+ * server shows a score in the list, the game draws its own tab list.
  */
 public final class TabListStyle {
     private static final int MAX_ROWS = 20;
-    private static final int DESIGN_WIDTH = 480;
     private static final int PAD = 8;
-    private static final int COLUMN_GAP = 16;
     private static final int LABEL_GAP = 8;
     private static final int LINE = 11;
     /** The row height when 11 gp rows would not fit the screen (small windows, full columns). */
@@ -125,14 +124,21 @@ public final class TabListStyle {
             return false; // not Hypixel's layout (a plain server list keeps vanilla's pings and heads)
         }
 
+        columns.removeIf(column -> column.stream().allMatch(row -> row.kind() == Kind.HEADING || row.kind() == Kind.GAP));
+        if (columns.isEmpty()) {
+            return false;
+        }
+
         float[] widths = new float[columns.size()];
-        float contentWidth = 0;
+        float columnsWidth = 0;
         for (int c = 0; c < columns.size(); c++) {
             for (Row row : columns.get(c)) {
                 widths[c] = Math.max(widths[c], row.width());
             }
-            contentWidth += widths[c] + (c > 0 ? COLUMN_GAP : 0);
+            columnsWidth += widths[c];
         }
+        int columnGap = TabListFit.columnGap(columnsWidth, columns.size(), screenWidth, PAD);
+        float contentWidth = columnsWidth + columnGap * (columns.size() - 1);
 
         // Hypixel's header and footer (ads, store links), only when the player asks for them.
         List<FormattedCharSequence> header = new ArrayList<>();
@@ -173,7 +179,7 @@ public final class TabListStyle {
         }
 
         float sheetWidth = (float) Math.ceil(contentWidth + 2 * PAD);
-        if (sheetWidth > Math.min(DESIGN_WIDTH, screenWidth - 16) || sheetHeight > room) {
+        if (sheetWidth > TabListFit.room(screenWidth) || sheetHeight > room) {
             return false; // vanilla's layout fits more; it is used instead
         }
         float x = Math.round((screenWidth - sheetWidth) / 2);
@@ -202,7 +208,7 @@ public final class TabListStyle {
                     drawRow(graphics, painter, font, theme, row, cx, ry, widths[c], line);
                     ry += row.height(line);
                 }
-                cx += widths[c] + COLUMN_GAP;
+                cx += widths[c] + columnGap;
             }
             cy += contentHeight;
             if (!footer.isEmpty()) {
