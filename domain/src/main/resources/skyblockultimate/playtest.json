@@ -2871,6 +2871,32 @@
             "dungeons.term_times"
           ],
           "optional": true
+        },
+        {
+          "id": "sadan",
+          "title": "Sadan's Terracottas",
+          "where": "Floor 6 or Master 6 boss room",
+          "todo": [
+            "Enter the boss room and kill a few Terracottas",
+            "Stay until Sadan shouts ENOUGH!",
+            "Record pot IDs and phase length on both floors"
+          ],
+          "judge": [
+            "Card starts when Sadan speaks",
+            "A countdown stands where each one died",
+            "It comes back as the countdown hits 0",
+            "Card and countdowns go at ENOUGH!",
+            "Only the final time stays for three seconds",
+            "Check 15s on F6, 12s on M6 and any unrelated pot changes",
+            "Compare phase lengths across runs"
+          ],
+          "features": [
+            "dungeon-terracotta"
+          ],
+          "enable": [
+            "dungeons.terracotta"
+          ],
+          "optional": true
         }
       ]
     },

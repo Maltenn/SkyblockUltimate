@@ -579,6 +579,12 @@ fires once per qualifying drop per run (`name`, `value`) when the alert threshol
 `dungeon.tick_lag_run` and `dungeon.tick_source`. Rules can use `dungeon.tick_phase_start`,
 `dungeon.tick_countdown_done`, `dungeon.tick_cycle` and `dungeon.tick_phase_end`.
 
+[Terracotta timer](dungeons.md#terracotta-timer) supplies `dungeon.terracotta_seconds`,
+`dungeon.terracotta_left` (estimated), `dungeon.terracotta_waiting` and `dungeon.terracotta_next`
+(seconds until the next return). Rules can use `dungeon.terracotta_start` (`floor`),
+`dungeon.terracotta_respawn` (`waiting`) and `dungeon.terracotta_end`
+(`floor`, `seconds`, `ticks`, `respawns`, `source`).
+
 Terminal times supplies `dungeon.term_last`, `dungeon.term_seconds`, `dungeon.term_ticks`, `dungeon.term_best`, `dungeon.term_delta`, `dungeon.term_mine`, `dungeon.term_section` and `dungeon.term_section_seconds`. Rules can use `dungeon.term_done` and `dungeon.term_section_done`.
 
 [Blessings](dungeons.md#blessings-dungeonsblessings) supplies `dungeon.blessing_power`, `dungeon.blessing_time`, `dungeon.blessing_life`, `dungeon.blessing_stone`, `dungeon.blessing_wisdom`, `dungeon.blessings` and `dungeon.blessings_estimate`. Rules can use `dungeon.blessing_gained` (`type`, `level`, `total`, `player`, `source`).
