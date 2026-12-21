@@ -25,7 +25,7 @@ are approximate (marked ~).
 | [world](world.md) | 79 | 49 | 6 | 0 | 0 | 18 + 3 Dance (api) | 4 / 2 |
 | [fishing and foraging](fishing-foraging.md) | 112 + 125 generated | 83 | 17 | 17 | 6 | 21 | 26 / 10 |
 | [input and live capture](input-and-live.md) | 25 input paths, capture layer, ~300 island scopes | - | 2 capture, 2 island scope | - | - | see its risk list | - |
-| glyph sweep | report pending | | | | | | |
+| [icon glyphs](glyphs.md) | 996 probed (api + features) | 19 already glyph-safe | 8 regex + 1 new + 14 examples | - | 1 to VERIFIED | 4 (playtest steps) | 3 / 3 |
 | **Total** (pattern areas) | **~1,180 + 125 generated** | **~870** | **~200** | **~108** | **~71** | **~180** | **~158 / 22** |
 
 ## Top live bugs found and fixed
@@ -56,7 +56,7 @@ Each of these passed its unit tests but would have failed (or did fail) on the l
 
 ## Cross-cutting findings
 
-- **Icon glyphs.** Hypixel's resource pack sends private-use characters (U+E010 health, U+E003 mana, U+E028, U+E067 for the location, and more) where ❤, ✎, ❈, ⏣ used to be. Only a few patterns know them; 23 files still use ❤, 27 ✦, 19 ✯. This is the largest single cause of "worked in tests, dead live". Menu, sidebar and tab text is cleaned of these glyphs, tooltip lore, chat, action bar and name tags keep them, so a pattern must accept both forms. The glyph sweep (report pending) covers the rest.
+- **Icon glyphs.** Hypixel's resource pack sends private-use characters (U+E010 health, U+E003 mana, U+E028, U+E067 for the location, and more) where ❤, ✎, ❈, ⏣ used to be. Only a few patterns know them; 23 files still use ❤, 27 ✦, 19 ✯. This is the largest single cause of "worked in tests, dead live". Menu, sidebar and tab text is cleaned of these glyphs, tooltip lore, chat, action bar and name tags keep them, so a pattern must accept both forms. The glyph sweep ([glyphs.md](glyphs.md)) fixed the rest it found (Stats Tuning, Bloodfiend steak, Diana tags, Goblin Raid kills, armor stacks, starred-mob render limits) and keeps the old-symbol to glyph table. Still open in domain: double spaces left where cleaning removes a glyph, and the action bar area line (`\uE067 <area>`) that nothing reads yet.
 - **ChatDispatcher uses `matcher.matches()`.** A chat pattern must cover the whole line. Any tail or prefix we have not seen (`(NEW RECORD!)`, `MAYHEM! `, trailing padding, a click label) silently drops the line. Every area checked its chat patterns for this; new chat patterns must allow known tails.
 - **Chat capture phase.** Capture ran in Fabric's default `ALLOW_GAME` phase, so a line that SkyHanni or Skyblocker hides first never reached us. It now registers its own phase before the default one, for `ALLOW_GAME` and `ALLOW_CHAT`.
 - **Override path for `compiled()`.** About 730 feature call sites in 277 files match with `SomePatterns.X.compiled()` directly, which skipped data-repo overrides and the kill switch. `TextPattern.compiled()` now returns the remote expression in force for its key (`TextPattern.applyRemote`, called from `GameSession.setPatternOverrides`). `ItemReader`'s three reads still need a signature change in platform. Tests that set overrides must reset them.
