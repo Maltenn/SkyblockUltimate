@@ -24,9 +24,9 @@ final class BitsPatterns {
             "\\s*FAME RANK UP +" + RANK + "\\s*", "  FAME RANK UP Famous Player",
             "  FAME RANK UP Statesperson");
     /** Source: SkyHanni BitsApi.kt; OBSERVED */
-    private static final TextPattern AVAILABLE = TextPattern.of("bits.pool", "Bits Available: " + NUMBER + "(?: .+)?",
+    private static final TextPattern AVAILABLE = TextPattern.of("bits.pool", "Bits Available: " + NUMBER + "(?:\\s*[^\\d,\\s].*)?",
             "Bits Available: 19,176", "Bits Available: 0",
-            "Bits Available: 19,176 (available)");
+            "Bits Available: 19,176 (available)", "Bits Available: 19,176(+4,800)");
     /** Source: SkyHanni BitsApi.kt; OBSERVED */
     private static final TextPattern PURSE = TextPattern.of("bits.purse",
             "Bits Purse: (?<amount>\\d{1,3}(?:\\.\\d{3}){1,3}|\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})", "Bits Purse: 283,149",
@@ -47,13 +47,13 @@ final class BitsPatterns {
             "Duration: (?=\\d)(?:(?<y>\\d{1,4})y *)?(?:(?<d>\\d{1,6})d *)?(?:(?<h>\\d{1,5})h *)?"
                     + "(?:(?<m>\\d{1,5})m *)?(?:(?<s>\\d{1,5})s)?",
             "Duration: 140d 8h 35m 36s", "Duration: 2h");
-    /** Source: SkyHanni BitsPerCookieVisual.kt; OBSERVED */
+    /** Source: SkyHanni BitsPerCookieVisual.kt (amountPattern); OBSERVED */
     private static final TextPattern AMOUNT = TextPattern.of("bits.amount", "Amount: " + NUMBER + "x?(?: .*)?", "Amount: 3x",
             "Amount: 1x",
             "Amount: 3");
     /** Source: SkyHanni BitsPerCookieVisual.kt; OBSERVED */
     private static final TextPattern STACK = TextPattern.of("bits.stack", "Booster Cookie x" + NUMBER + "(?: .*)?", "Booster Cookie x3",
-            "Booster Cookie x3 (3x)");
+            "Booster Cookie x3 (3x)", "Booster Cookie x6");
     static final List<TextPattern> ALL = List.of(COOKIE, BONUS, UP, AVAILABLE, PURSE, FAME_ITEM, FAME, OFF, DURATION, AMOUNT, STACK);
 
     private BitsPatterns() {}
@@ -78,7 +78,12 @@ final class BitsPatterns {
             Matcher fame = find(FAME, menu.items().stream()
                     .filter(i -> FAME_ITEM.compiled().matcher(i.name()).matches())
                     .flatMap(i -> i.lore().stream()).toList());
-            if (find(OFF, lore) != null) seconds = 0L;
+            // The buff state sits on the Booster Cookie stack of these menus, not on the Bits stack (SkyHanni BitsApi).
+            List<String> cookie = menu.item("Booster Cookie").map(i -> i.lore()).orElse(List.of());
+            Matcher time = find(DURATION, cookie);
+            if (find(OFF, cookie) != null) seconds = 0L;
+            else if (time != null) seconds = (((part(time, "y") * 365 + part(time, "d")) * 24
+                    + part(time, "h")) * 60 + part(time, "m")) * 60 + part(time, "s");
             if (fame != null) rank = fame.group("rank");
         }
         return new Reading(amount(AVAILABLE, lore), seconds, sky ? null : amount(PURSE, lore), rank);

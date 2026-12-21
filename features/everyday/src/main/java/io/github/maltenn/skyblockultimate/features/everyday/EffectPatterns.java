@@ -28,10 +28,16 @@ final class EffectPatterns {
             "BUFF! You have gained Harvest Harbinger V!",
             "BUFF! You have gained Poisoned Candy I!",
             "BUFF! You splashed yourself with Poisoned Candy I!",
-            "BUFF! You were splashed by Alex with Poisoned Candy I!");
-    /** Source: no reference; UNVERIFIED */
+            "BUFF! You were splashed by Alex with Poisoned Candy I!",
+            "BUFF! You were splashed by Alex with Healing VIII!");
+    /** Source: SkyHanni NonGodPotEffectDisplay.kt; OBSERVED */
     static final TextPattern CLEARED = TextPattern.anchored("effects.cleared", "cleared all",
             "You cleared all of your active effects!" + HINT, "You cleared all of your active effects!");
+    /** Source: SkyHanni EffectApi.kt (hot-chocolate-mixin-consume); OBSERVED */
+    static final TextPattern MIXIN = TextPattern.anchored("effects.mixin_extended", " have been extended by ",
+            ".*The effects of the (?<name>.+? Mixin) have been extended by " + TIME + "!.*",
+            "SCHLURP! The effects of the Hot Chocolate Mixin have been extended by 86h 24m! They will pause if your God Potion expires.",
+            "SCHLURP! The effects of the Zombie Brain Mixin have been extended by 86h 24m!");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern EXPIRED = TextPattern.anchored("effects.expired", "has expired",
             "Your (?<name>.+?)(?: effect)? has expired[!.]?" + HINT, "Your Pest Repellent effect has expired!");
@@ -76,12 +82,12 @@ final class EffectPatterns {
     static final TextPattern SALT_EXPIRED = TextPattern.anchored("effects.salt_expired", "SALT: Your",
             "SALT: Your (?<name>.+?) has expired!",
             "SALT: Your Lushlilac has expired!");
-    static final List<TextPattern> ALL = List.of(GOD, GAINED, CLEARED, EXPIRED,
+    static final List<TextPattern> ALL = List.of(GOD, GAINED, CLEARED, MIXIN, EXPIRED,
             MOBY_DUCK_CONSUMED, MOBY_DUCK_EXPIRING, MOBY_DUCK_EXPIRED, SALT_EXPIRED,
             REMAINING, PARTIAL, TAB, COUNT, HEADER);
     /** Source: SkyHanni EffectApi.kt; OBSERVED */
     private static final TextPattern UNIT = TextPattern.of("effects.unit", "(\\d+)([dhms])", "12h");
-    /** Source: SkyHanni EffectApi.kt; OBSERVED */
+    /** Source: SkyHanni EffectApi.kt (tab.repellent, Pests widget); OBSERVED */
     private static final TextPattern REPELLENT = TextPattern.of("effects.repellent",
             "(?i)Repellent: (?<tier>Regular|Max) \\(" + TIME + "\\)",
             "Repellent: MAX (12s)", "Repellent: Regular (58m)", "Repellent: Max (58m)");
@@ -143,6 +149,19 @@ final class EffectPatterns {
 
     static Reading readTab(List<String> lines) {
         return lines(lines, true);
+    }
+
+    /** SkyHanni EffectApi reads the repellent from the Garden's Pests widget; only that line is an effect there. */
+    static Reading readRepellent(List<String> lines) {
+        Map<String, Long> times = new LinkedHashMap<>();
+        for (String raw : lines) {
+            var repellent = REPELLENT.compiled().matcher(EverydayText.clean(raw));
+            if (repellent.matches()) {
+                String suffix = repellent.group("tier").equalsIgnoreCase("max") ? " MAX" : "";
+                times.put("Pest Repellent" + suffix, seconds(repellent.group("time")));
+            }
+        }
+        return new Reading(times, false, -1);
     }
 
     static Reading readFooter(List<String> footer) {

@@ -78,6 +78,7 @@ public final class Weather implements Feature {
     private Triggers triggers;
     private WeatherBook book;
     private String island = "";
+    private List<String> lastTab;
     private String shown = "";
     private Observation live, sidebar;
     private long missingSince, savedAt;
@@ -129,9 +130,8 @@ public final class Weather implements Feature {
         context.own(() -> { if (hint != null) hint.close(); });
         context.own(settings.onChange(WARP_HINT, this::enableHint));
         enableHint(settings.get(WARP_HINT));
-        context.on(TabWidgetChanged.class, event -> {
-            if (widget(event.name())) tab(event.widget());
-        });
+        // Hypixel lists weather as one "Event: in 7m" line inside whichever widget holds it (Feesh WeatherTimer).
+        context.on(TabWidgetChanged.class, event -> tab(context.service(SkyblockState.class).tabList().widgets()));
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar().lines()));
         initial();
         context.scheduler().every(20, this::tick);
@@ -180,6 +180,7 @@ public final class Weather implements Feature {
         book.forgetCurrent(id);
         sidebar = null;
         live = null;
+        lastTab = null;
         missingSince = clock.millis();
         refresh(false);
     }
@@ -190,16 +191,28 @@ public final class Weather implements Feature {
 
     private void initial() {
         var sky = context.service(SkyblockState.class);
-        tab(sky.tabList().widgets().stream().filter(w -> widget(w.name())).findFirst());
+        tab(sky.tabList().widgets());
         sidebar(sky.sidebar().lines());
     }
 
-    private void tab(Optional<TabWidget> widget) {
-        var reading = widget.flatMap(w -> {
-            var lines = new ArrayList<>(w.lines());
-            lines.addFirst(w.headerValue());
-            return WeatherPatterns.read(lines);
+    private void tab(List<TabWidget> widgets) {
+        var lines = new ArrayList<String>();
+        widgets.stream().filter(w -> widget(w.name())).findFirst().ifPresent(w -> {
+            lines.add(w.headerValue());
+            lines.addAll(w.lines());
         });
+        for (TabWidget w : widgets) {
+            var own = new ArrayList<String>();
+            own.add(w.header());
+            own.addAll(w.lines());
+            for (String line : own) {
+                if (WeatherPatterns.LINE.compiled().matcher(line.strip()).matches()) lines.add(line);
+            }
+        }
+        // One tab update posts an event per changed widget; read each distinct weather state once.
+        if (lines.equals(lastTab)) return;
+        lastTab = lines;
+        var reading = lines.isEmpty() ? Optional.<Reading>empty() : WeatherPatterns.read(lines);
         if (reading.isPresent()) accept(new Observation(reading.get(), clock.millis(), "tab"));
         else fallback();
     }
