@@ -1663,6 +1663,20 @@ These keys are feature-local. Live data overrides still need domain catalogue re
 
 These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns cannot yet be corrected remotely because the domain catalogue has no registration hook for them.
 
+## Shard fusion
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.fusion.box_title` | observed | SkyHanni AttributeShardsData.kt `inventory.attributeshards.fusion-box`. Fusion Box with optional leading (1/3) or (10/13). |
+| `menu.fusion.pick_title` | observed | SkyHanni AttributeShardsData.kt `inventory.attributeshards.shard-fusion`. Shard Fusion. |
+| `menu.fusion.confirm_title` | observed | SkyHanni AttributeShardsData.kt `inventory.attributeshards.confirm-fusion`. Confirm Fusion. |
+| `menu.fusion.required` | observed | SkyHanni AttributeShardsData.kt `inventory.attributeshards.fuse.required.colorless`, read by FusionData.kt. Required to fuse: 5. |
+| `menu.fusion.result` | observed | SkyHanni ItemResolutionQuery.kt `misc.itemresolution.shard`. Condor or Condor NEW SHARD on the first lore line of a non-input. |
+| `chat.fusion.pure_reptile` | observed | SkyHanni FusionDisplay.kt `attributeshards.pure-reptile-chat`. PURE REPTILE prefix only. The optional tail needs a recording. |
+
+`FusionPatterns.ALL` supplies these feature patterns. Names, owned counts and fusion gains reuse
+`menu.hunting_box.name`, `menu.hunting_box.owned` and `foraging.shards.fusion`.
+
 ## Honeyhives (#589)
 
 | Pattern | Confidence | Expected text or form |

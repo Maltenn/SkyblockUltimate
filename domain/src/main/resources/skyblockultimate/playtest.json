@@ -2702,6 +2702,28 @@
           "optional": true
         },
         {
+          "id": "fusion",
+          "title": "Shard fusion",
+          "where": "Galatea Fusion House, or Kysha on the Abiphone",
+          "todo": [
+            "Open your Hunting Box once",
+            "Open the Fusion Machine, pick two shards",
+            "Hover the results, then open Confirm Fusion",
+            "Fuse once, then repeat it from the Fusion Box"
+          ],
+          "judge": [
+            "Inputs, owned and output match the menu",
+            "Profit and repeats look right",
+            "Fusion Box counts after one Confirm",
+            "Note Owned lines in Fusion Box and Shard Fusion",
+            "Note the full PURE REPTILE line if it shows",
+            "Card does not cover the item tooltip"
+          ],
+          "features": ["hunt-fusion"],
+          "enable": ["foraging.fusion", "foraging.hunting_box"],
+          "optional": true
+        },
+        {
           "id": "honeyhive",
           "title": "Honeyhives",
           "where": "Torrhus Canyon",
