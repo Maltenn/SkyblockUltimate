@@ -636,6 +636,26 @@
           "enable": []
         },
         {
+          "id": "pause",
+          "title": "Pause everything",
+          "where": "Anywhere",
+          "todo": [
+            "Open /sbu settings and search pause",
+            "Switch Pause everything on, close the screen",
+            "Walk around for 10 s, open a menu, hover an item",
+            "Switch it off again"
+          ],
+          "judge": [
+            "Every card, mark and world shape is gone",
+            "Only a small Paused chip, top left",
+            "No title, sound or chat line",
+            "After switching off: same cards as before",
+            "Your own switches are unchanged"
+          ],
+          "features": ["qol-disable"],
+          "optional": true
+        },
+        {
           "id": "sounds",
           "title": "Sound library",
           "where": "Anywhere",

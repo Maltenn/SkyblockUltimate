@@ -72,7 +72,7 @@ public final class UpdateNotifier {
     public ModuleDescriptor module() {
         var feature = new FeatureDescriptor(Id.of("sbu.update_check"), Scope.always(), RulesRating.SAFE, true,
                 () -> context -> new Activation(context).start(), () -> List.of(CHANNEL, CHAT, OTHER));
-        return new ModuleDescriptor(Id.of("sbu"), Set.of(), List.of(feature));
+        return new ModuleDescriptor(Id.of("sbu"), Set.of(), List.of(feature, io.github.maltenn.skyblockultimate.core.PauseReminder.feature()));
     }
 
     public Result result() {

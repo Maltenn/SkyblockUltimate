@@ -6,8 +6,10 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsFeatureToggles;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsStore;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -23,6 +25,7 @@ public final class Kernel {
     private final TickScheduler scheduler;
     private final FeatureManager features;
     private final SettingsStore settings;
+    private final PauseGate pause;
 
     /**
      * The kernel as the game uses it: features are switched by their {@code <id>.enabled} setting.
@@ -53,10 +56,23 @@ public final class Kernel {
         this.bus = new SimpleEventBus(clientThread, routed);
         this.scheduler = new TickScheduler(clientThread, routed);
         this.settings = new SettingsStore(clientThread);
+        settings.sessionOnly(PauseGate.SWITCH);
         services.register(Settings.class, settings);
+        var kept = new HashSet<>(Set.of(PauseGate.FEATURE));
+        for (ModuleDescriptor module : this.modules) {
+            if (PauseGate.KEPT_MODULES.contains(module.id().value())) {
+                module.features().forEach(feature -> kept.add(feature.id()));
+            }
+        }
+        this.pause = new PauseGate(settings, toggles.apply(settings), all, kept);
         this.features = new FeatureManager(
-                clientThread, bus, scheduler, services, toggles.apply(settings), errorLog, all);
+                clientThread, bus, scheduler, services, pause, errorLog, all);
         sink[0] = features;
+        settings.onChange(PauseGate.SWITCH, on -> features.refresh());
+    }
+
+    public PauseGate pause() {
+        return pause;
     }
 
     /** Called by the platform once per client tick. */

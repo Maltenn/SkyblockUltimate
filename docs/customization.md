@@ -14,6 +14,42 @@ Everything here prints only to your own screen; nothing is sent to the server.
 `prices.valuation_changed` fires once when that value changes. Its fields are `valuation` (the new
 value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-values-pricesvaluation).
 
+### Pause everything
+
+Open `/sbu settings` and choose **Mod** or search for **pause**. Switch **Pause everything**
+on to stop features, your own widgets and rules. A small **Paused** chip stays at the top left.
+Switch it off or restart the game to resume. **Resume after (minutes)** remembers your preferred
+timer from 0 to 240 minutes. Zero means no timer. Changing it during a pause restarts the
+countdown. The chip rounds remaining minutes up.
+
+Your switches stay as you set them. Edits you make while paused are saved and apply when
+you resume. Features start fresh for your current island. Saved data stays intact, but trackers
+miss events during the pause. Capture, game-state readers, `/sbu record`, notices, the kill
+switch, Appearance and a running playtest's card keep working. Existing alerts expire normally.
+
+The kill switch takes priority over pause, then playtest overrides, then your switches.
+If the kill switch disables `sbu.pause`, the pause ends and follows the session switch again
+when the kill is withdrawn. The value `sbu.paused` is true only during a pause and
+`sbu.pause_minutes_left` is available only during a countdown.
+
+### Not verified yet
+
+- Check the chip's size and position beside the vanilla HUD and notice panel at 854 × 480 and 1920 × 1080.
+- Check the two rows under Mod and confirm menus, tooltips and the world lose all feature overlays.
+- Change servers while paused and check the right features return on resume.
+
+### Not in this run
+
+- A `/sbu pause [minutes|off]` command or key bind. Both could use `kernel.settings().set(PauseGate.SWITCH, ...)`.
+- A pause line in `/sbu status`, a warning at playtest start, dimmed or marked settings rows
+  and an explanation in the empty HUD editor.
+- Per-area pauses. Add-ons can introduce new areas, and a free-text selector needs input tests.
+  `PauseGate.holds` identifies the affected features.
+- Pausing Appearance or saving a pause across restarts. A future persistent option would
+  need explicit opt-in and a startup reminder.
+- A new API type or `FeatureState.PAUSED`. The gate uses existing lifecycle, kill switch,
+  settings catalogue, settings screen and playtest code unchanged.
+
 ### Built-in widgets (move them with `/sbu hud`)
 
 | Widget | Shows | Settings |
