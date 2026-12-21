@@ -1751,6 +1751,66 @@ No through-wall or distance-scaled labels, outlines, beams, name changes, damage
 rates, time-to-kill, ability calls, Rogue counts, party messages or API additions.
 `combat.fire_freeze` owns the cast cue and `dungeons.splits` owns phase times.
 
+## Class milestones (`dungeons.class_milestone`, #782)
+
+### How it works
+
+On F1–F7 and M1–M7 the first milestone line or boss entry wakes the card. The Entrance
+has no milestones. We read the step from chat, so missing ❶ still lets us recognize ❷.
+A private-use symbol has no known number. Only then do we count a line and show the
+estimate with `~`. The everyday `everyday.chat_filter.dungeon_class` filter can hide
+these lines from chat, but the card still sees them.
+
+Only ❷ and ❸ affect rewards. Boss entry is the only alert, once per run. Below ❷
+you still need a chest unlock. At ❷ you still need ❸ for full Catacombs and class XP.
+The score card carries the step below ❸. With score off, the standalone card shows
+the next known target or a chest reminder. By default it shows success for five seconds
+at ❸ and then stays quiet. Hold details for the last amount, time and team share when known.
+
+[Wiki targets](game/dungeons.md#classes) have not been checked live. Mage and Berserk use
+total damage, Archer ranged damage, Tank damage tanked and dealt, Healer health healed.
+Healer thresholds are from the wiki table, check live. Mage F2 uses 2M for ❸.
+No targets for ❺–❽, Tank or Healer ❹, or Master Tank or Healer.
+
+Team damage and healing come from Tab labels every ten ticks. Click Hypixel's own
+EXTRA STATS line for your final totals. We never send a command. Your share uses
+the last positive team total for the same stat, and is absent if the last reading
+was zero or missing. The first summary line or ten seconds after run end fires
+one summary. Later lines can complete the values without another announcement.
+
+### Values and rules
+
+Under `dungeon.`, `milestone` starts at zero. `milestone_class` uses your line first
+and the teammates feature as fallback. `milestone_next`, `milestone_amount`,
+`milestone_chest` and `milestone_full_xp` describe the target, last reported amount
+and eligibility. `team_damage`, `team_healing`, `my_damage`, `my_healing` and
+`my_share` (whole percent) appear when known.
+
+- `dungeon.milestone_reached` gives step, class, amount, seconds and counted.
+- `dungeon.milestone_short` gives step, need, target and class at boss entry.
+- `dungeon.milestone_summary` gives step, reached, class, damage, healing and share.
+  Unknown trigger fields use -1. No player names are included.
+
+### Settings
+
+Under `dungeons.class_milestone.`, `hud` and `boss_warn` start on. `sound` (missing
+chest only) and `summary_line` (one local chat line) start off. `show_after` defaults
+to `three`. Choose `nine` to stay until ❾ or `never` to skip the success moment at ❸.
+
+### Not verified yet
+
+Record each class word for word. Only Mage and Tank have reference chat examples.
+Check Archer, Berserk and Healer, today's ❷, ② or private-use step, the time after
+`so far!`, and whether rejoining replays milestones. Capture Tab's `Your Milestone:`
+after a step, any progress, both team number formats, the EXTRA STATS block including
+class XP and any other end-screen milestone text. Check thresholds by floor and in Master Mode.
+
+### Not in this run
+
+No source shows live progress between steps. No class or Catacombs XP tracking,
+teammate milestones, hiding or rewriting chat, sending `/showextrastats` or other
+commands, API additions, domain catalogue migration or progression changes.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.

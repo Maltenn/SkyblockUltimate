@@ -2966,3 +2966,17 @@ Reuses `items.essence_cost_label` and `sidebar.combat.kuudra_tier`.
 | `sidebar.dungeon.f3_guardian` | observed | SkyHanni ScoreboardPattern.kt (floor3guardians) · `- Chaos 1`, `- Healthy 1.2M❤`, `- Laser 850k`, `- Reinforced` |
 
 Reuses `chat.dungeon.boss_entry`, `chat.dungeon.phase.guardians` and `chat.dungeon.run_end`.
+
+## Class milestones
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `chat.dungeon.class_milestone` | observed | SkyHanni DungeonMilestonesDisplay.kt (`dungeon.milestone.colorless`) · `Mage Milestone ❷: You have dealt 300,000 Total Damage so far! 07s`, `Tank Milestone ❷: You have tanked and dealt 180,000 Total Damage so far! 16s`. Wiki only · `Healer Milestone ①: You have healed 500 total damage this run!` |
+| `tab.dungeon.milestone` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Your Milestone: ?`. Later values unknown. |
+| `tab.dungeon.team_damage` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Team Damage Dealt: 0❤` |
+| `tab.dungeon.team_healing` | observed | Skyblocker DungeonsTabPlaceholder.java and DungeonDeathWidget.java · `Team Healing Done: 0❤` |
+| `chat.dungeon.summary_damage` | observed | Odin ExtraStats.kt damageRegex · matching example `Total Damage as Mage: 1,234,567` |
+| `chat.dungeon.summary_healing` | observed | Odin ExtraStats.kt healRegex · matching example `Ally Healing: 1,234 (NEW RECORD!)` |
+| `chat.dungeon.no_milestone` | observed | Odin ExtraStats.kt cancel list · `+0 Experience (No Class Milestone Reached)` |
+
+Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.

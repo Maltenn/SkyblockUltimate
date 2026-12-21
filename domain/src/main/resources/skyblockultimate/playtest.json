@@ -3408,6 +3408,28 @@
           ]
         },
         {
+          "id": "class_milestone",
+          "title": "Class milestones",
+          "where": "Any floor F1 or higher",
+          "todo": [
+            "Record with /sbu record for the whole run",
+            "Play your class; note each Milestone chat line",
+            "Open Tab after a milestone; click EXTRA STATS at the end"
+          ],
+          "judge": [
+            "Card step = the chat line's step",
+            "Next target matches the wiki table",
+            "Healer thresholds from the wiki table, check live",
+            "Boss warning only below ❸",
+            "Note the Tab 'Your Milestone:' value",
+            "Note Archer, Berserk, Healer wording",
+            "Team share is plausible"
+          ],
+          "features": ["dungeon-milestone"],
+          "enable": ["dungeons.class_milestone"],
+          "optional": true
+        },
+        {
           "id": "puzzles",
           "title": "Puzzles",
           "where": "Inside a dungeon",

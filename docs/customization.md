@@ -218,6 +218,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Teleport Maze](dungeons.md#teleport-maze-dungeonsteleport_maze-550) | Correct pad, used pads, pads left | `dungeons.teleport_maze.enabled`, `.hud`, `.marks`, `.show_used`, `.look_hint`, `.show_centre`, `.color_good`, `.color_used` |
 | [Livid](dungeons.md#livid-dungeonslivid-473) | Ceiling colour, distance, match state, wrong kills and Master changes | `dungeons.livid.enabled`, `.hud`, `.outline`, `.label`, `.mark_tag`, `.hide_wrong_tags`, `.alert`, `.sound`, `.hold_seconds`, `.color` |
 | [Guardians](dungeons.md#guardians-dungeonsguardians-770) | Total and call above H/R/L/C, then Professor health. Details show spread, revives and sidebar source or individual health. | `dungeons.guardians.enabled`, `.hud`, `.numbers`, `.labels`, `.professor`, `.alert_ready`, `.alert_ahead`, `.sound`, `.ready_percent`, `.ahead_gap`, `.window_seconds`, `.window_seconds_master` |
+| [Class milestones](dungeons.md#class-milestones-dungeonsclass_milestone-782) | Step on the score card or a separate card with the next known target. Details show the last amount and team share. | `dungeons.class_milestone.enabled`, `.hud`, `.boss_warn`, `.sound`, `.summary_line`, `.show_after` |
 | [Invincibility](dungeons.md#invincibility-dungeonsinvincibility-488) | Save window, mask and Phoenix cooldowns, inferred worn mask and swap hint | `dungeons.invincibility.enabled`, `.hud`, `.title`, `.sound`, `.ready_alert`, `.swap_hint`, `.item_bar`, `.item_text`, `.tooltip`, `.bonzo_cooldown`, `.spirit_cooldown`, `.phoenix_cooldown`, `.bonzo_invincible`, `.spirit_invincible`, `.phoenix_invincible`, `.mage_reduction`, `.learn`, `.phoenix` |
 | [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) | F7 and M7 Storm pads, Goldor ticks, start countdowns and phase and run lag | `dungeons.tick_timers.enabled`, `.hud`, `.storm`, `.goldor`, `.necron`, `.unit`, `.start_alert`, `.title`, `.sound`, `.cycle_sound`, `.goldor_warn_sound`, `.warn_ticks`, `.storm_cycle_ticks`, `.goldor_start_ticks`, `.goldor_cycle_ticks`, `.necron_start_ticks` |
 | [Kuudra splits](dungeons.md#kuudra-splits-dungeonskuudra_splits) | Phase and run times against your bests per tier, pace, server ticks and lag | `dungeons.kuudra_splits` with `enabled`, `hud`, `lines`, `summary`, `ticks`, `best_sound`, `result_seconds` |
@@ -672,6 +673,13 @@ health readings on one row because HUD cards hold two lines. Custom widgets can 
 `dungeon.professor_health` and `dungeon.professor_percent` follow. Rules can use
 `dungeon.guardians_start`, `dungeon.guardian_down`, `dungeon.guardian_revived`,
 `dungeon.guardian_ahead`, `dungeon.guardians_ready` and `dungeon.guardians_done`.
+
+[Class milestones](dungeons.md#class-milestones-dungeonsclass_milestone-782) supplies
+`dungeon.milestone`, `dungeon.milestone_class`, `dungeon.milestone_next`,
+`dungeon.milestone_amount`, `dungeon.milestone_chest`, `dungeon.milestone_full_xp`,
+`dungeon.team_damage`, `dungeon.team_healing`, `dungeon.my_damage`, `dungeon.my_healing`
+and `dungeon.my_share` (percent). Rules can use `dungeon.milestone_reached`,
+`dungeon.milestone_short` and `dungeon.milestone_summary`.
 
 Terminal times supplies `dungeon.term_last`, `dungeon.term_seconds`, `dungeon.term_ticks`, `dungeon.term_best`, `dungeon.term_delta`, `dungeon.term_mine`, `dungeon.term_section` and `dungeon.term_section_seconds`. Rules can use `dungeon.term_done` and `dungeon.term_section_done`.
 
