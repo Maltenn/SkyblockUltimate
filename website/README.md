@@ -6,8 +6,8 @@ step and nothing loaded from other hosts.
 
 - Look (redesign, 2026-12-19): the mod's blocky Overhaul from round 8 and 9 (square, outlined,
   bevelled surfaces, purple and grey, `docs/design/overhaul/mocks/r8-kit.css`), the Oxanium font
-  (self-hosted, OFL, `fonts/OFL-oxanium.txt`), and the island logo (`img/mark.svg`, copied from
-  `docs/design/overhaul/logo/`). Rule 12 in CLAUDE.md: few words.
+  (self-hosted, OFL, `fonts/OFL-oxanium.txt`), and the SKYBLOCK ULTIMATE wordmark in text. The island logo
+  is only the favicon (Marc, 2026-12-21: no island outside icons such as the shortcut and taskbar). Rule 12 in CLAUDE.md: few words.
 - Theme (Marc, 2026-12-19): how customizable everything is, not presets. "Make it yours" is a
   live sketch of the style builder (docs/style-builder.md): a mock game screen in HTML whose font,
   colour, panels, scoreboard, bars and layout follow the chosen options; a cursor tours the options
