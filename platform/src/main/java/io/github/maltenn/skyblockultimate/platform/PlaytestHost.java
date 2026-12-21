@@ -209,12 +209,12 @@ final class PlaytestHost {
         return pressed;
     }
 
-    /** Starts (or restarts) a run over one area, or the whole route with an empty id. */
-    String start(String areaId) {
+    /** Starts (or restarts) a run over one area, or the whole route with an empty id; optional steps on request. */
+    String start(String areaId, boolean optional) {
         if (playtest.running()) {
             stop("restart");
         }
-        if (!playtest.start(areaId)) {
+        if (!playtest.start(areaId, optional)) {
             return "No area called " + areaId + ". Areas: " + String.join(", ",
                     playtest.script().areas().stream().map(PlaytestScript.Area::id).toList());
         }
@@ -408,7 +408,7 @@ final class PlaytestHost {
                     + " min  §8(" + area.where() + ")");
         }
         lines.add("§7All areas: about " + required + " min, " + playtest.script().minutes()
-                + " with the optional steps. §f/sbu playtest start <area>");
+                + " with the optional steps. §f/sbu playtest start <area>§7, add §ffull§7 for those");
         return lines;
     }
 

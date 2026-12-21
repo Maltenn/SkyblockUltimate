@@ -219,7 +219,8 @@ public final class Plants implements Feature {
         });
         int fill = 0x55000000 | (color & 0xFFFFFF);
         draw.add(new Shape.Outline(Box.block(spot.x(), spot.y(), spot.z()).grow(.002), fill, true, false));
-        if (rank <= settings.get(LABELS)) {
+        // The Lushlilac's outline says enough (Marc, playtest 2026-12-21).
+        if (rank <= settings.get(LABELS) && spot.kind() != PlantKind.LUSHLILAC) {
             String suffix = spot.count().isPresent() ? " ×" + spot.count().getAsInt() : "";
             draw.add(new Shape.Label(spot.center().add(0, .8, 0), spot.kind().display() + suffix, color, false, true));
         }

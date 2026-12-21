@@ -191,13 +191,32 @@ class BitsStatusTest {
         assertEquals(2, fired("low"));
         sidebar(300);
         sidebar(501);
-        row("None left", Tone.DANGER);
+        row("0", Tone.NEUTRAL);
         assertEquals(1, fired("empty"));
         pool(0);
         game.ticks(60);
         assertEquals(1, fired("empty"));
         assertEquals(6, game.alerts().size());
         pool(50);
+        pool(0);
+        assertEquals(2, fired("empty"));
+    }
+
+    @Test
+    void aStoredEmptyPoolStaysQuietAfterAWorldChange() {
+        pool(300);
+        pool(0);
+        assertEquals(1, fired("empty"));
+        int before = game.alerts().size();
+        game.services().flush();
+        healthy();
+        // A new session, as after an island change: the pool is read back, nothing new happened.
+        start();
+        game.ticks(60);
+        assertEquals(0, count());
+        assertEquals(1, fired("empty"));
+        assertTrue(before > 0 && game.alerts().isEmpty());
+        pool(40);
         pool(0);
         assertEquals(2, fired("empty"));
     }

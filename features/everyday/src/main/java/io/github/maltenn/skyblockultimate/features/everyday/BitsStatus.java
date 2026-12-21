@@ -218,23 +218,32 @@ public final class BitsStatus implements Feature {
     private void warn(double left, double cookieHours, boolean off) {
         long count = pool.available;
         long threshold = settings.get(WARN);
+        // Features restart on every world change: a pool read back from storage is not news.
+        if (pool.restored) {
+            pool.restored = false;
+            pool.low = count <= threshold;
+            pool.empty = count == 0;
+            pool.waiting = off && count > 0;
+        }
         if (count > threshold * 1.5) pool.low = false;
         if (count > 0) pool.empty = false;
         String title = null;
         if (count == 0 && !pool.empty) {
             pool.empty = true;
             triggers.fire(Id.of("bits.empty"), Map.of("exact", pool.exact));
-            if (settings.get(EMPTY_ALERT)) title = "No Bits left";
+            if (settings.get(EMPTY_ALERT)) title = "No Bits left to earn";
         }
         if (count > 0 && count <= threshold && !pool.low) {
             pool.low = true;
             triggers.fire(Id.of("bits.low"), Map.of("available", count, "hours_left", left));
-            title = count + " Bits left";
+            title = count + " Bits left to earn";
         }
         if (count > 0 && left >= 0 && cookieHours - left > 24 && !pool.drained) {
             pool.drained = true;
-            triggers.fire(Id.of("bits.drain_before_cookie"), Map.of("hours_left", left, "cookie_hours", cookieHours));
-            if (settings.get(DRAIN_ALERT) && title == null) title = "Bits run out before Cookie Buff";
+            if (pool.tellDrain(clock.millis())) {
+                triggers.fire(Id.of("bits.drain_before_cookie"), Map.of("hours_left", left, "cookie_hours", cookieHours));
+                if (settings.get(DRAIN_ALERT) && title == null) title = "Bits run out before Cookie Buff";
+            }
         }
         if (count > 0 && off && !pool.waiting) {
             pool.waiting = true;
@@ -260,7 +269,7 @@ public final class BitsStatus implements Feature {
     static Element content(ValueReader values) {
         long count = values.get(AVAILABLE).orElse(-1L);
         if (count < 0) return Element.EMPTY;
-        if (count == 0) return Ui.card(Ui.itemRow("diamond", "Bits Available", "None left", Tone.DANGER));
+        if (count == 0) return Ui.card(Ui.itemRow("diamond", "Bits Available", "0", Tone.NEUTRAL));
         boolean off = values.get(WAITING).orElse(false);
         String number = (values.get(EXACT).orElse(false) ? "" : "~") + Format.shortNumber(count);
         String suffix = off ? " · cookie off" : values.get(HOURS)

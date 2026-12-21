@@ -310,6 +310,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 recorder, () -> tick);
         playtest.register(hud.runtime(), keyCategory);
         guide.onCaptured(playtest::captured);
+        guide.quietWhile(playtest::running);
         ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> ChatStyle.clientStarted());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {

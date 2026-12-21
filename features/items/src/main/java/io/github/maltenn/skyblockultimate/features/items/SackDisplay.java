@@ -26,7 +26,8 @@ final class SackDisplay {
         boolean unknown = panel.get().incomplete() && panel.get().items().stream().noneMatch(SackLedger.Item::priced);
         rows.add(Ui.row("Value, last " + panel.get().minutes() + " min", unknown ? "?" : signed(net) + (panel.get().npc() ? " NPC" : ""),
                 net > 0 ? Tone.SUCCESS : net < 0 ? Tone.WARNING : Tone.NEUTRAL));
-        rows.add(Ui.row("Value/h", unknown ? "?" : signed(values.get(SackChanges.RATE).orElse(0.0))));
+        double rate = values.get(SackChanges.RATE).orElse(0.0);
+        if (!unknown && rate != 0) rows.add(Ui.row("Value/h", signed(rate))); // 0 while it is still measuring
         for (var item : panel.get().items()) {
             rows.add(Ui.row(item.name() + " " + count(item.delta()),
                     item.priced() ? value(item) + " coins" : panel.get().npc() ? "?" : "No price"));

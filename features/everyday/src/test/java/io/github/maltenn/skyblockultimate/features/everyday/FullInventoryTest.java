@@ -28,6 +28,7 @@ class FullInventoryTest {
     private ReplayHarness game;
     private Settings settings;
     private Instant now = Instant.EPOCH;
+    private final List<String> notices = new ArrayList<>();
     private final List<Map<String, Object>> low = new ArrayList<>();
     private final List<Map<String, Object>> full = new ArrayList<>();
     private final List<Map<String, Object>> cleared = new ArrayList<>();
@@ -37,6 +38,8 @@ class FullInventoryTest {
         game = ReplayHarness.withServices(folder, () -> now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().settings();
+        game.session().values().observe(Id.of("sbu.alert.line"),
+                line -> line.ifPresent(text -> notices.add("line " + text)));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
         game.services().triggers().listen(Id.of("inventory.low"), low::add);
         game.services().triggers().listen(Id.of("inventory.full"), full::add);
@@ -70,8 +73,9 @@ class FullInventoryTest {
     }
 
     private List<String> alerts() {
-        return game.alerts().stream().filter(line -> line.startsWith("title Inventory")
-                || line.equals("sound PING") || line.equals("sound WARNING")).toList();
+        var all = new ArrayList<>(notices);
+        all.addAll(game.alerts());
+        return all.stream().filter(line -> line.startsWith("line Inventory") || line.equals("sound PING")).toList();
     }
 
     private void unknown() {
@@ -92,12 +96,12 @@ class FullInventoryTest {
         assertTrue(alerts().isEmpty());
         occupied(33);
         advance(1);
-        assertEquals(List.of("title Inventory: 3 free", "sound PING"), alerts());
+        assertEquals(List.of("line Inventory: 3 free", "sound PING"), alerts());
         assertEquals(List.of(Map.of("empty", 3L, "threshold", 3L)), low);
         occupied(36);
         assertEquals(true, value("full"));
         advance(10);
-        assertEquals(List.of("title Inventory: 3 free", "sound PING", "title Inventory full", "sound WARNING"), alerts());
+        assertEquals(List.of("line Inventory: 3 free", "line Inventory full", "sound PING", "sound PING"), alerts());
         assertEquals(List.of(Map.of("empty", 0L)), full);
         occupied(32);
         assertTrue(cleared.isEmpty());
@@ -140,7 +144,7 @@ class FullInventoryTest {
         assertTrue(cleared.isEmpty());
         occupied(35);
         advance(10);
-        assertEquals(List.of("title Inventory: 1 free", "sound PING"), alerts());
+        assertEquals(List.of("line Inventory: 1 free", "sound PING"), alerts());
     }
 
     @Test

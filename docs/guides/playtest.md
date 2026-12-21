@@ -33,7 +33,10 @@ You can split it by area, over several days or between Marc and Lucas. Progress 
 | `rift`: Rift time, Rift Guide, Enigma Souls | The Rift | 15 |
 | `events`: Diana, Chocolate Factory, Hidden Jerry, Island Beacon, effects (all optional) | depends | 0 to 15 |
 
-That is about **2.3 hours** for the required steps (38 of the 140 steps) and **3.8 hours** with every optional one.
+That is about **2.3 hours** for the required steps (39 of the 140 steps) and **3.8 hours** with every optional one.
+**A run only holds the required steps** (since the first walkthrough, 2026-12-21): `/sbu playtest start hub full`
+adds the optional ones, and `events` has nothing else, so it always shows them. Fewer steps also switch on
+fewer features at once. Steps never ask you to "record" or "capture" a line of text: the log does that by itself.
 The 2026-12-21 pattern re-audit added its live checks to existing steps rather than new ones
 ([audit summary](../audits/2026-12-21/README.md#what-still-needs-a-live-test)).
 `/sbu playtest` in game prints the same table with your progress. A good first session is `hub` (about 30 minutes).
@@ -51,7 +54,7 @@ The 2026-12-21 pattern re-audit added its live checks to existing steps rather t
 ## Playing it
 
 1. **Start the screen recording first.** Then join SkyBlock and run `/sbu playtest start` for the whole route, or `/sbu playtest start garden`
-   for one area. Tab completes the area names.
+   for one area. Tab completes the area names. Add `full` for the optional steps.
 2. **Nothing to set up:** starting a run turns on every feature its steps test, as a temporary
    override on top of your settings. Nothing is saved, and `/sbu playtest stop` (or closing the
    game) puts your own settings back. A feature the remote kill switch turned off stays off.
@@ -103,7 +106,8 @@ python tools/playtest/frames.py "E:/Videos/2026-12-17 15-08-49.mp4"
 It finds the playtest in the Prism instance "SkyblockUltimate-Dev" that overlaps the video, takes
 a frame every 2 seconds of each step plus three frames around each `\` flag, and writes them with
 `review.md` into `<video name>.review/` next to the video. `review.md` lists each step with what was
-done, what to **check**, and its frames. Options: `--log` for another marker file or folder,
+done, what to **check**, and its frames. Options: `--log` for another marker file or folder
+(for our own launcher: `%APPDATA%/io.github.maltenn.skyblockultimate.launcher/instances/skyblock/minecraft/skyblockultimate/recordings`),
 `--start "2026-12-17 15:08:49"` when the file name has no time, `--offset 1.5` (seconds) if the
 panel in the frames is a step ahead or behind, `--every 1` for more frames.
 

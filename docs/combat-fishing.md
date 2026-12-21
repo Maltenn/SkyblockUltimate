@@ -866,7 +866,7 @@ unavailable, 4× and 12× can identify Runic and both respectively. A 3× ratio 
 never identifies Corrupted. Changing island, server or profile clears the comparison.
 
 Only the nearest 30 visible bodies get outlines or labels, never through walls.
-Loose tags can still count and alert. A first sighting can give one title and sound,
+Loose tags can still count and alert. With an alert switched on, a first sighting gives one title and sound,
 with a shared ten-second cooldown. Sightings, attributed kills and chat rune drops
 count by session and profile. A dual sighting or kill counts in both categories.
 Add **Special mobs** in the HUD editor for nearby counts, nearest mob, session kills
@@ -874,8 +874,8 @@ and runes. The card starts hidden.
 
 #### Settings
 
-Under `combat.special_mobs.`, `enabled`, `box` and `alert_runic` start on.
-`label` and `alert_corrupted` start off. `range` defaults to 32 blocks (4–64).
+Under `combat.special_mobs.`, `enabled` and `box` start on.
+`label`, `alert_runic` and `alert_corrupted` start off. `range` defaults to 32 blocks (4–64).
 `runic_color`, `corrupted_color` and `both_color` accept RRGGBB or AARRGGBB,
 defaulting to `FFFF55FF`, `FFAA00AA` and `FFFF5555` respectively.
 
@@ -1615,8 +1615,9 @@ These are display marks only. Clicks always pass through.
 
 ##### Settings
 
-Under `combat.slayer_wrong`, `enabled`, `title`, `sound`, `chat`, `arrival`, `row`, `wrong_target`,
-`uncounted`, `no_quest`, `menu_marks` and `learned` default on. Set `kills` (2, range 1–10)
+Under `combat.slayer_wrong`, `enabled`, `title`, `sound`, `chat`, `row`, `wrong_target`,
+`uncounted`, `no_quest`, `menu_marks` and `learned` default on. `arrival` (a line when you land on an
+island without your quest's mobs) is off. Set `kills` (2, range 1–10)
 for wrong targets and gaps, `uncounted_kills` (3, 2–20), `grace_seconds` (5, 0–30) and the
 shared active warning interval `cooldown_seconds` (60, 10–600).
 
@@ -2066,6 +2067,7 @@ the first usable interval and rounds up on the card. Cancelled casts and refunds
 - `fishing.bait_low` carries type, left and minutes (-1 before pace is known). It fires once per
   type at 64 remaining or five minutes by default. A refill must exceed 1.5 times both applicable
   thresholds to rearm. Adjust `fishing.bait.warn_at` and `fishing.bait.warn_minutes`.
+- Low and empty only fire while your bobber is out, never for just holding a rod.
 - `fishing.bait_empty` fires once until bait returns. `fishing.bait_changed` carries from and to.
   `fishing.bait_mismatch` carries type and place. Title switches under `fishing.bait.` are
   `no_bait_alert`, `change_alert` and `mismatch_alert`, all on by default. Rules still receive events.
