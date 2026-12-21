@@ -97,6 +97,12 @@ recording captured. Whoever processes it:
 5. **Report back** in the thread or `#dev-chat`: what was fixed, what became an issue, and which
    steps still need a session (the report's "Not visited" list).
 
+## In-game notes (`/sbu note`)
+
+Small remarks written while playing, each with a picture and a short replay, on the player's PC:
+`python tools/playtest/notes.py` lists the open ones there. The steps from note to fix are in
+[notes.md](notes.md).
+
 ## When the two disagree or collide
 
 - Two branches changed the same file: the second to merge pulls main into their branch and resolves;

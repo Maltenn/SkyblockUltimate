@@ -12,6 +12,9 @@ Marc chose this on 2026-12-17: most checks are "do these numbers match", which i
 in a video than to describe out loud. The microphone (`/sbu playtest mic on`) still works for
 anyone who wants to talk through it; see "Voice notes" below.
 
+For a remark while just playing, without a playtest, use [in-game notes](notes.md): the same `\` key or
+`/sbu note <text>`.
+
 The mod only shows the way. It never moves, clicks or sends a command for you, so this is safe
 under Hypixel's rules. Nothing is uploaded.
 
