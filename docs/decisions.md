@@ -292,6 +292,17 @@ Newest first. One entry per decision: date, what was decided, why.
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
 
+## 2026-12-21: the overhaul is settled, "Build everything" (#160)
+
+From Marc's answers to round 16:
+
+- **Sounds:** Typing is Deep and **off by default**, items are the Switch pair, buttons, tabs and sliders the
+  Switch click, level up is Click, click, up, rare drop is Latch, huge drop is Two hits, rare mob is Ping and
+  echo; the rest as in rounds 14 and 15. In the mod: `MenuSounds`, settings `appearance.sounds.*`.
+- **Pause menu:** the Profile first card.
+- **Pop-ups:** news is a card at the top right; lines that need a reaction this second stay near the
+  crosshair as plain words (our choice, Marc can change it).
+
 ## 2026-12-21: round 16 of the visual overhaul (#160)
 
 From Marc's answers to round 15 ([feedback-round16.md](design/overhaul/feedback-round16.md)):

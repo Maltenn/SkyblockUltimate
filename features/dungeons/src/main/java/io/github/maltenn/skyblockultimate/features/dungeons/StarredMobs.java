@@ -108,7 +108,7 @@ public final class StarredMobs implements Feature {
         stars = context.own(values.publish(STARRED_KILLS));
         bosses = context.own(values.publish(MINIBOSS_KILLS));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.starred").takesTurns("dungeons.score", 10).name("Starred")
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.starred").hiddenByDefault().name("Starred")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 120)).show(Show.ALWAYS)
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, new Card(1, true, "Shadow Assassin 1.2M", 9, 2)).build()));

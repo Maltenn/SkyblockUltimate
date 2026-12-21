@@ -23,7 +23,9 @@ still open. Mocks: `mocks/r16.html` (`#sounds`, `#pause`).
 | Tab list | `TabSheet`, `TabHalves` | Two halves |
 | Settings | `SettingsPage` | Branch lines; above five settings, short switches share a row. Sliders, choices and texts keep the whole width so no name is cut |
 
-Still to build: the dungeon card's "now" section, the pause card and the sounds (both still open).
+| Pause menu | `VanillaMenus`, `MenuIcon` | Profile first card; Advancements, Statistics, Friends, Report players and Report bugs as pictures with tooltips, the last button holds the rest |
+| Sounds | `MenuSounds`, `UiSound` | Marc's set, bundled as ogg (145 KB). Settings: menu sounds, item sounds, our alert sounds, typing (off), volume |
+| Dungeon card | `DungeonCard` | One card; see [dungeons.md](../../dungeons.md) |
 
 ## The new sounds
 

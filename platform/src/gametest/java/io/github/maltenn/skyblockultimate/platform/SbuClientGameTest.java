@@ -1458,22 +1458,22 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
         // Round 12: one dungeon card; a part picked in the list is what the canvas shows, with its own switch.
         Id dungeon = Id.of("dungeons.score");
-        Id starred = Id.of("dungeons.starred");
+        Id blood = Id.of("dungeons.blood");
         clickEditor(context, group, "dungeons");
         check("the dungeon cards that take turns are one card", context.computeOnClient(client -> {
             var e = editorScreen(client).editor();
-            return e.onCanvas(dungeon) && !e.onCanvas(starred) && e.turns(dungeon).size() > 8;
+            return e.onCanvas(dungeon) && !e.onCanvas(blood) && e.turns(dungeon).size() > 8;
         }));
         context.takeScreenshot("sbu-gametest-editor-one-dungeon-card");
-        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SELECT_WIDGET, "Starred");
+        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SELECT_WIDGET, "Blood");
         check("a part picked in the list shows on the card", context.computeOnClient(client ->
-                starred.equals(editorScreen(client).editor().face(dungeon))));
+                blood.equals(editorScreen(client).editor().face(dungeon))));
         context.takeScreenshot("sbu-gametest-editor-one-dungeon-card-part");
-        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGET, "Starred");
+        clickEditor(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGET, "Blood");
         check("a part's switch turns off only that part", context.computeOnClient(client -> {
             var e = editorScreen(client).editor();
-            boolean only = e.entry(starred).hidden() && !e.off(dungeon);
-            e.toggleCard(starred);
+            boolean only = e.entry(blood).hidden() && !e.off(dungeon);
+            e.toggleCard(blood);
             return only;
         }));
         clickEditor(context, group, "dungeons");

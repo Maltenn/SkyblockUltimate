@@ -128,7 +128,7 @@ public final class BloodCamp implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.blood").takesTurns("dungeons.score", 40).name("Blood")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 180)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent() && visible(clock.millis()))
-                .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
+                .content(v -> DungeonCard.alone(v, v.get(CARD).map(Card::render).orElse(Element.EMPTY)))
                 .preview(CARD, new Card("spawning", 22, 7, 12, 21.4, true, .4, 2.1, 3, 52)).build()));
 
         var id = context.featureId();

@@ -132,8 +132,13 @@ public final class TeleportMaze implements Feature {
         refresh();
     }
 
-    static Element content(ValueReader values) {
+    /** Its lines for the one dungeon card. */
+    static Element part(ValueReader values) {
         return values.get(CARD).map(Card::render).orElse(Element.EMPTY);
+    }
+
+    static Element content(ValueReader values) {
+        return DungeonCard.alone(values, part(values));
     }
 
     private Pattern expression(TextPattern pattern) {
