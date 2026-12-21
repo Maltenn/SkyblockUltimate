@@ -36,7 +36,7 @@ import java.util.Map;
 @RegisterFeature(id = "combat.zealots", islands = {"combat_3"})
 public final class Zealots implements Feature {
     static final Id TRACKER = Id.of("zealots");
-    public static final Setting<Boolean> COUNT_BRUISERS = Setting.toggle("combat.zealots.count_bruisers", false);
+    public static final Setting<Boolean> COUNT_BRUISERS = Setting.toggle("combat.zealots.count_bruisers", true);
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.zealots.spawn_alert", true);
     public static final ValueKey<Long> KILLS = ValueKey.of("zealots.kills", Long.class);
     public static final ValueKey<Long> SINCE = ValueKey.of("zealots.since_eye", Long.class);
@@ -48,19 +48,25 @@ public final class Zealots implements Feature {
     /** Source: Skyblocker TheEnd.java; OBSERVED */
     static final TextPattern SPAWN = TextPattern.anchored("chat.combat.special_zealot", "spawned nearby",
             "\\s*A special Zealot has spawned nearby!\\s*", "A special Zealot has spawned nearby!");
-    /** Source: no reference; UNVERIFIED */
+    /**
+     * Source: no reference; UNVERIFIED. No reference mod reads the Summoning Eye drop line (Skyblocker
+     * TheEnd.java counts an eye on the special spawn line instead); the Magic Find suffix variants
+     * (with or without %, icon or stripped icon) follow SkyHanni GhostTracker.kt and RareDropMessages.kt.
+     */
     static final TextPattern DROP = TextPattern.anchored("chat.combat.summoning_eye", "Summoning Eye",
-            "\\s*RARE DROP! (?:Summoning Eye|\\(Summoning Eye\\))(?: \\(\\+[\\d,]+%? ?(?:[✯\uE01A] )?Magic Find\\))?\\s*",
-            "RARE DROP! Summoning Eye", "RARE DROP! (Summoning Eye) (+120% ✯ Magic Find)");
+            "\\s*RARE DROP! (?:Summoning Eye|\\(Summoning Eye\\))(?: \\(\\+[\\d,]+%? *(?:[✯\uE01A] *)?Magic Find\\))?\\s*",
+            "RARE DROP! Summoning Eye", "RARE DROP! (Summoning Eye) (+120% ✯ Magic Find)",
+            "RARE DROP! Summoning Eye (+208 ✯ Magic Find)", "RARE DROP! Summoning Eye (+183 Magic Find)",
+            "RARE DROP! Summoning Eye (+210%  Magic Find)");
     /** Source: Skyblocker EndStatsBestiaryUpdater.java; OBSERVED */
     static final TextPattern TITLE = TextPattern.of("menu.combat.zealots", "The End ➜ Zealots?", "The End ➜ Zealot");
     /** Source: Skyblocker EndStatsBestiaryUpdater.java; OBSERVED */
     static final TextPattern COUNT = TextPattern.of("menu.combat.zealot_kills",
             "Kills: (?<kills>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})", "Kills: 12,345");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference; UNVERIFIED (no reference mod tells Bruisers apart by name; SkyHanni MobHighlight.kt uses max health) */
     static final TextPattern BRUISER = TextPattern.of("mob.combat.zealot_bruiser",
-            "(?i).*bruiser.*", "Zealot Bruiser");
-    /** Source: Skyblocker TheEnd.java; OBSERVED */
+            "(?i).*\\bZealot Bruiser\\b.*", "Zealot Bruiser");
+    /** Source: Skyblocker TheEnd.java (any name tag containing "zealot", Bruisers included); OBSERVED */
     static final TextPattern NAME = TextPattern.of("mob.combat.zealot", "(?i).*\\bZealot\\b.*",
             "[Lv55] Zealot 13,000❤", "Special Zealot", "Zealot Bruiser");
 
