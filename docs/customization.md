@@ -612,6 +612,12 @@ count when known). `plant_picked` carries kind and amount when the count drop is
 `performance.dead_hidden` counts deaths skipped since startup and `performance.dead_kept`
 counts nearby protected IDs. Both counts are Long values.
 
+[World clutter](performance.md#world-clutter-performanceclutter) publishes three Booleans.
+`performance.clutter_active` means a switch applies here, `performance.clutter_available`
+reports the shared render hooks and `performance.clutter_flash_available` reports the
+sky flash hook. `performance.clutter_hidden` (Long) counts skipped entities and flashes
+since startup.
+
 ### Rules
 
 ```

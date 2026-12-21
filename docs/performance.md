@@ -245,6 +245,47 @@ may disappear before reaching zero. Look for living mobs reporting zero in the R
 and check the Dungeons and Kuudra exclusions. Measure FPS on and off in the same dense
 fight before claiming a gain.
 
+## World clutter (performance.clutter)
+
+Off by default. Choose which effects to hide on SkyBlock. Switches affect entities
+already in view. Falling blocks still land, orbs can still be collected and sounds
+still play. The client keeps all entities and sends nothing to the server.
+
+### Settings
+
+| Under `performance.clutter.` | Default | Effect |
+| --- | --- | --- |
+| `falling_blocks` | off | Hide falling blocks. Hypixel also uses them for visible effects. |
+| `lightning` | on | Hide the bolt independently of the sky flash. |
+| `sky_flash` | on | Prevent new white sky flashes. A flash already underway finishes normally. |
+| `xp_orbs` | on | Hide vanilla experience orbs. |
+| `where` | everywhere | All known islands. Choose `busy` for the Hub, Dungeon Hub, Crimson Isle and Dwarven Mines only. |
+| `dungeons` | off | Allow the falling block and bolt settings in Dungeons and Kuudra. By default both stay visible as boss cues. Flash and orb settings still apply. |
+
+### Values
+
+- `performance.clutter_active` (Boolean) means at least one switch applies here.
+- `performance.clutter_hidden` (Long) counts skipped entities and flashes since startup.
+- `performance.clutter_available` (Boolean) reports the shared render hooks.
+- `performance.clutter_flash_available` (Boolean) reports the optional flash hook separately.
+
+### Cost
+
+The existing entity hook checks one flag when off and tests entity classes when on.
+No extra world scan or per-frame allocation. A set counts each entity ID once until
+the world changes, the limits turn off or the set exceeds 4,096 entries. Each skipped
+flash adds one. Settings and island changes apply immediately. Values refresh every
+20 ticks and publish only changes. A missing flash hook leaves the other switches
+working. Render failures restore normal drawing.
+
+### Not verified yet
+
+Try the slayer fight playtest in a thunderstorm with the release jar. Check the flash
+hook, bolt and sounds separately. Record where vanilla XP orbs appear and whether
+falling blocks or bolts signal attacks in Dungeons, Kuudra, Thunder, Lord Jawbus,
+slayer fights, Spooky events or Diana hunts. Review exceptions after recording.
+Compare FPS in the same scene with the feature on and off.
+
 ## Particle filter (#457, `performance.particles`)
 
 **SAFE, off by default** on all SkyBlock islands until measured in game. Filtering skips

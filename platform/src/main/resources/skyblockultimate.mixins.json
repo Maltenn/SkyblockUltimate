@@ -38,6 +38,7 @@
     "ParticleEngineMixin",
     "PlayerTabOverlayAccessor",
     "PlayerTabOverlayMixin",
+    "SkyFlashMixin",
     "SlotWidgetMixin",
     "SoundManagerMixin",
     "TooltipMixin",

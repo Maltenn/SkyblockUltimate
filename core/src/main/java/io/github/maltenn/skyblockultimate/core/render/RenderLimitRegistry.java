@@ -21,9 +21,21 @@ public final class RenderLimitRegistry implements RenderLimits {
     private long version;
     private Stats stats = Stats.NONE;
 
+    private boolean flashAvailable;
+
+    @Override
+    public boolean flashAvailable() {
+        return flashAvailable;
+    }
+
     public void report(Stats report) {
+        report(report, false);
+    }
+
+    public void report(Stats report, boolean flashAvailable) {
         thread.check("RenderLimits.report");
         stats = Objects.requireNonNull(report);
+        this.flashAvailable = flashAvailable;
     }
 
     @Override
@@ -79,7 +91,14 @@ public final class RenderLimitRegistry implements RenderLimits {
                 a.hideOtherBobbers() || b.hideOtherBobbers(), a.hideChum() || b.hideChum(),
                 merge(a.fishingFocus(), b.fishingFocus()), merge(a.otherHooks(), b.otherHooks()),
                 merge(a.distances(), b.distances()), merge(a.particles(), b.particles()),
-                merge(a.dying(), b.dying()));
+                merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()));
+    }
+
+    private static Clutter merge(Clutter a, Clutter b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        return new Clutter(a.fallingBlocks() || b.fallingBlocks(), a.lightning() || b.lightning(),
+                a.skyFlash() || b.skyFlash(), a.orbs() || b.orbs());
     }
 
     private static Dying merge(Dying a, Dying b) {

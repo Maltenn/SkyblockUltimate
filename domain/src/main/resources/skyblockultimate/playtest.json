@@ -1002,6 +1002,7 @@
             "Record the boss owner tag",
             "Kill the quest's mobs",
             "Kill mobs with performance.dead on, then off",
+            "Turn on performance.clutter in a thunderstorm",
             "Keep going until the boss spawns",
             "Record mob names, skulls and boss timer",
             "Kill the boss, pick up the loot"
@@ -1009,6 +1010,7 @@
           "judge": [
             "A warning came just before spawn",
             "Dying mobs and their name vanish at once",
+            "No bolt, no white sky, no XP orbs; sounds stay",
             "Boss death and damage numbers still show",
             "Your boss is highlighted, HP shown",
             "Kill time and profit are logged",
@@ -1017,6 +1019,7 @@
           "features": [
             "slayer-spawn-soon",
             "perf-dead",
+            "perf-world-clutter",
             "slayer-spawn",
             "slayer-boss",
             "slayer-health",
@@ -1031,6 +1034,7 @@
             "combat.slayer",
             "combat.boss_highlight",
             "performance.dead",
+            "performance.clutter",
             "combat.slayer_minibosses",
             "combat.slayer_profit",
             "combat.slayer_best"
