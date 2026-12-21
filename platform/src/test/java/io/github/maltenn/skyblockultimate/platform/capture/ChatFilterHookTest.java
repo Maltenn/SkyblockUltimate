@@ -34,7 +34,43 @@ class ChatFilterHookTest {
         assertEquals(new HoverEvent.ShowText(Component.literal("Ironman")), icon.getHoverEvent());
         assertNull(icon.getClickEvent());
         assertSame(message, ChatFilterHook.decorate(message, "wrong", decision));
-        var legacy = Component.literal("§a[VIP] Name: hi");
-        assertSame(legacy, ChatFilterHook.decorate(legacy, message.getString(), decision));
+    }
+
+    /** Hypixel sends codes inside literal text, as in the live recordings: they become styles. */
+    @Test
+    void decoratesLegacyCodedLines() {
+        var click = Style.EMPTY.withClickEvent(new ClickEvent.RunCommand("/profile"));
+        var legacy = Component.literal("§b[MVP§c+§b] Name§f: §lhi§r ok").setStyle(click);
+        String plain = GameTexts.of(legacy).plain();
+        assertEquals("[MVP+] Name: hi ok", plain);
+        var decision = Decision.insert(List.of(new Insert(11, List.of(new Span(" ♲", 0xAAAAAA, false)),
+                Optional.empty())));
+        var result = ChatFilterHook.decorate(legacy, plain, decision);
+        assertNotSame(legacy, result);
+        assertEquals("[MVP+] Name ♲: hi ok", result.getString());
+        var parts = result.getSiblings();
+        assertEquals("[MVP", parts.get(0).getString());
+        assertEquals(0x55FFFF, parts.get(0).getStyle().getColor().getValue());
+        assertEquals(click.getClickEvent(), parts.get(0).getStyle().getClickEvent());
+        assertEquals("+", parts.get(1).getString());
+        assertEquals(0xFF5555, parts.get(1).getStyle().getColor().getValue());
+        assertEquals("] Name", parts.get(2).getString());
+        assertEquals(" ♲", parts.get(3).getString());
+        var hi = parts.stream().filter(p -> p.getString().equals("hi")).findFirst().orElseThrow();
+        assertTrue(hi.getStyle().isBold());
+        var ok = parts.getLast();
+        assertEquals(" ok", ok.getString());
+        assertFalse(ok.getStyle().isBold());
+        assertNull(ok.getStyle().getColor());
+        assertEquals(click.getClickEvent(), ok.getStyle().getClickEvent());
+    }
+
+    @Test
+    void splitsAtCodesAndKeepsALoneTrailingSign() {
+        var texts = new java.util.ArrayList<String>();
+        var styles = new java.util.ArrayList<Style>();
+        ChatFilterHook.splitLegacy(Style.EMPTY, "§aA§zB§", texts, styles);
+        assertEquals(List.of("AB§"), texts);
+        assertEquals(0x55FF55, styles.getFirst().getColor().getValue());
     }
 }

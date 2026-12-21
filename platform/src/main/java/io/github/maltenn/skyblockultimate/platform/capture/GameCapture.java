@@ -12,6 +12,7 @@ import java.util.Objects;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.event.Event;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -19,6 +20,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -68,15 +70,23 @@ public final class GameCapture {
 
     /** Registers the Fabric API listeners. Called once at startup. */
     public void register() {
-        // The allow event, not GAME: lines the chat filter hides must still be recorded, and this
-        // listener is registered before the filter's.
-        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+        // The allow events, not GAME or CHAT: lines a chat filter hides must still be recorded.
+        // Fabric stops asking at the first listener that says no, so capture runs in its own phase
+        // ahead of the default one: a line another mod (SkyHanni, Skyblocker chat rules) or our
+        // own filter hides is still seen by our features. Allow runs before any modify listener,
+        // so the text is the server's.
+        Identifier phase = Identifier.fromNamespaceAndPath("skyblockultimate", "capture");
+        ClientReceiveMessageEvents.ALLOW_GAME.addPhaseOrdering(phase, Event.DEFAULT_PHASE);
+        ClientReceiveMessageEvents.ALLOW_CHAT.addPhaseOrdering(phase, Event.DEFAULT_PHASE);
+        ClientReceiveMessageEvents.ALLOW_GAME.register(phase, (message, overlay) -> {
             gameHover = overlay ? List.of() : GameTexts.hovers(message);
             queue.offer(new Facts.Chat(GameTexts.of(message), overlay, gameHover));
             return true;
         });
-        ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) ->
-                queue.offer(new Facts.Chat(GameTexts.of(message), false)));
+        ClientReceiveMessageEvents.ALLOW_CHAT.register(phase, (message, signed, sender, params, time) -> {
+            queue.offer(new Facts.Chat(GameTexts.of(message), false));
+            return true;
+        });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             forget();
             queue.offer(new Facts.Connection(true));

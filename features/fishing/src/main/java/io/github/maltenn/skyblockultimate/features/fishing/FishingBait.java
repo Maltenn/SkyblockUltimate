@@ -252,7 +252,7 @@ public final class FishingBait implements Feature {
         String place = values.get(SkyblockValues.BOBBER_LIQUID).orElseGet(() ->
                 switch (values.get(SkyblockValues.ISLAND).orElse("")) {
                     case "crimson_isle" -> "lava";
-                    case "hub", "park", "winter" -> "water";
+                    case "hub", "foraging_1", "winter" -> "water";
                     default -> "";
                 });
         String expected = LIQUID.get(selected);

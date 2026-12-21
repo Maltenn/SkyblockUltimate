@@ -177,7 +177,7 @@ public final class Weather implements Feature {
     private void arrive(String id) {
         island = Islands.id(id);
         shown = id;
-        book.forgetCurrent(id);
+        book.forgetCurrent(island);
         sidebar = null;
         live = null;
         lastTab = null;
