@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghost guide mockup</title>
+<meta name="claude:search" content="Interactive mockup of the ghost guide for Skyblock Ultimate: a small translucent spirit leads you past eight fairy souls in a blocky 3D village. Watch it or walk yourself, switch the trail, the marker and the lead, compare routes through all 81 Hub souls on a map, and copy your picks. Dark indigo, square game panels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d0f22;--panel:#171a35;--raised:#232749;--raised2:#181b36;--sel:#363b6d;--ink:#edeeff;--soft:#c3c7ee;--mute:#9ba0d0;--acc:#7c74ff;--acct:#b7b4ff;--line:#22264a;--ok:#4fd6a8;--gold:#ffc870}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Oxanium,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.1;margin:0 0 6px;font-weight:700}
+p{margin:0;color:var(--soft);max-width:66ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+header{padding-block:22px 16px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.view{position:relative;aspect-ratio:16/10;background:#7fa6e8;outline:2px solid #060714;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.view canvas{display:block;width:100%;height:100%;outline:none}
+.view canvas:focus-visible{box-shadow:inset 0 0 0 2px #def5ff}
+.cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;pointer-events:none;opacity:.85;background:linear-gradient(#fff,#fff) 50%/2px 100% no-repeat,linear-gradient(#fff,#fff) 50%/100% 2px no-repeat;mix-blend-mode:difference}
+.blk{border:0;color:var(--ink);background:linear-gradient(var(--raised),var(--raised2));box-shadow:inset 2px 2px #cfcbff2e,inset -2px -2px #00000073,0 0 0 2px #060714;font:600 16px/1 Oxanium,"Segoe UI",system-ui,sans-serif}
+button.blk{min-height:44px;padding:0 14px;cursor:pointer;transition:transform .11s,background .11s}
+button.blk:hover{background:linear-gradient(#2a2e57,#1f2345);transform:translateY(-1px)}
+button.blk:active,button.blk[aria-pressed=true]{transform:none;background:linear-gradient(#363b6d,#282d56);box-shadow:inset 2px 2px #00000073,inset -2px -2px #cfcbff2e,0 0 0 2px #060714;color:#fff}
+button:focus-visible,textarea:focus-visible{outline:2px solid #def5ff;outline-offset:3px}
+.hud{position:absolute;pointer-events:none;color:#fff;text-shadow:0 1px 2px #000a}
+.card{left:26px;top:22px;padding:8px 14px 8px 26px;background:linear-gradient(#191c38eb,#0d0f22eb);box-shadow:inset 2px 2px #cfcbff2e,inset -2px -2px #00000073,0 0 0 2px #060714e6}
+.card i{position:absolute;left:-15px;top:-11px;width:32px;height:32px}
+.card div{display:flex;gap:18px;justify-content:space-between;font-size:16px;line-height:1.35}.card span{color:#c6caf0}.card b{font-weight:600;font-variant-numeric:tabular-nums}
+.card.line{padding:5px 12px 5px 30px}.card.line i{top:-3px;left:-10px}.card.line div+div{display:none}
+.card,.play{z-index:2}.mark{left:0;top:0;text-align:center;will-change:transform;font-weight:600;font-size:15px}
+.mark:before{content:"";display:block;width:14px;height:14px;margin:0 auto 4px;background:#fff;box-shadow:0 0 0 3px var(--acc),0 0 0 5px #060714;transform:rotate(45deg)}
+.say{left:14px;bottom:14px;font-size:16px;font-weight:600;padding:4px 10px;background:#0a0b1e99;opacity:0;transition:opacity .3s}.say b{color:#ff73d9}.say.on{opacity:1}
+.tip{left:50%;bottom:16%;transform:translateX(-50%);font-weight:600;white-space:nowrap;padding:5px 12px;background:#0a0b1ea6;opacity:0;transition:opacity .2s}.tip.on{opacity:1}
+.play{position:absolute;right:12px;top:12px;display:flex;gap:10px}
+.opts{display:flex;flex-direction:column;gap:18px}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:6px;font-weight:600;color:var(--soft);font-size:15px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}.seg button.blk{padding:0 4px;font-size:15px;min-height:44px;position:relative}
+.seg button[data-rec]:after,.big button[data-rec]:after{content:"";position:absolute;right:6px;top:6px;width:7px;height:7px;background:var(--ok)}
+.key{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}.key:before{content:"";width:7px;height:7px;background:var(--ok);flex:none}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}.bar p{font-size:15px;color:var(--mute);margin-left:4px;flex:1 1 240px}
+.band{padding-block:clamp(36px,5vw,64px)}
+.band.alt{background:#141736}
+.mapg{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.map{background:#0b0c1d;box-shadow:inset 2px 2px #00000073,inset -2px -2px #ffffff0a,0 0 0 2px #060714}
+.map svg{display:block;width:100%;height:auto}
+.map text{font:600 9px Oxanium,sans-serif;fill:#b8bde6;paint-order:stroke;stroke:#0b0c1d;stroke-width:2.5px}
+.map rect.s{cursor:pointer}
+.rows{display:grid;gap:10px;margin-block:18px}
+.rows button.blk{display:grid;grid-template-columns:1fr auto;gap:8px 10px;padding:12px 14px;text-align:left;align-items:baseline}
+.rows b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.rows i{grid-column:1/-1;height:6px;background:#0b0c1d;position:relative}.rows i:after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--acc)}
+.pick{min-height:3em;color:var(--ink)}
+.q{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:20px}
+.q h3{margin:0 0 4px;font-size:20px;line-height:1.2}.q p{margin-bottom:12px}
+.big{display:grid;gap:6px}.big button.blk{text-align:left;padding:10px 14px;line-height:1.3;position:relative;min-height:48px}
+textarea{width:100%;min-height:92px;margin-top:6px;padding:10px 12px;font:500 16px/1.4 Oxanium,"Segoe UI",sans-serif;color:var(--ink);background:#0b0c1d;border:0;box-shadow:inset 2px 2px #00000073,0 0 0 2px #060714;resize:vertical}
+.copy{background:linear-gradient(#8b84ff,#7068f4)!important;color:#0b0a1e;font-weight:700}
+a{color:var(--acct)}
+#out{width:100%;margin-top:12px;display:none}
+@media(max-width:960px){.stage{grid-template-columns:minmax(0,1fr)}.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.mapg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.view{aspect-ratio:4/5;margin-inline:-16px}.opts,.q{grid-template-columns:minmax(0,1fr)}.card{left:22px;top:20px}.card div{font-size:15px}.map text{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Ghost guide</h1><p>A small spirit only you can see. It walks the way to the next fairy soul, waits for you and shows you the jumps.</p></header>
+  <div class="stage">
+    <div><div class="view" id="view">
+      <canvas id="game" tabindex="0" aria-label="3D village. The spirit leads past eight fairy souls."></canvas>
+      <div class="cross"></div>
+      <div class="hud card" id="card"><i id="ico"></i><div><span>Hub</span><b id="cnt">0/81</b></div><div><span>Next</span><b id="nxt"></b></div></div>
+      <div class="hud mark" id="mark"></div>
+      <div class="hud say" id="say"><b>SOUL!</b> You found a Fairy Soul!</div>
+      <div class="hud tip" id="tip"></div>
+      <div class="play"><button class="blk" id="play">Walk yourself</button></div>
+    </div>
+  <div class="bar"><button class="blk" id="pause">Pause</button><button class="blk" id="skip">Skip soul</button><button class="blk" id="again">Start over</button><button class="blk" id="night" aria-pressed="false">Night</button><p id="help"></p></div></div>
+    <div class="opts" id="opts"></div>
+  </div>
+</div>
+
+<div class="band alt" style="margin-top:36px"><div class="wrap mapg">
+  <div class="map" id="map"></div>
+  <div><h2>All 81 Hub souls, one walk</h2>
+    <p>Real positions, worked out for this mockup. Straight lines between souls, so real walking is longer.</p>
+    <div class="rows" id="rows"></div>
+    <p class="pick" id="pick" aria-live="polite">Pick a soul on the map.</p></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>For Marc and Lucas</h2>
+  <p>The buttons beside the village are picks too. Copy everything here and paste it in the project chat.</p>
+  <div class="q" id="ask"></div>
+  <div style="margin-top:24px"><label for="note" style="font-weight:600">Anything else</label><textarea id="note"></textarea></div>
+  <div class="bar"><button class="blk copy" id="copy">Copy my picks</button><p id="copied" role="status"></p></div>
+  <textarea id="out" readonly aria-label="Your picks"></textarea>
+  <p style="margin-top:28px;font-size:14px;color:var(--mute)">The village is a stand-in built around the real soul positions, and the spirit is a placeholder: Lucas writes the mascot brief. It walks the first eight souls of our order from the other end. Soul positions: Minecraft Wiki, read 17 December 2026. Not affiliated with Hypixel.</p>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="souls.js"></script>
+<script src="world.js"></script>
+<script src="sim.js"></script>
+<script src="page.js"></script>
+<script src="view.js"></script>
+</body>
+</html>

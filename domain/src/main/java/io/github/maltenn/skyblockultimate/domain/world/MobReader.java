@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.world;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
@@ -13,12 +14,14 @@ import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
+import java.util.Set;
 import java.util.regex.Matcher;
 
 /**
@@ -73,6 +76,38 @@ public final class MobReader {
     private static final double ABOVE = 3.5;
 
     private final PatternCatalog patterns;
+    /** Name tags barely change between two reads, so each text is matched once while it shows. */
+    private final TextMemo<Label> labels = new TextMemo<>(this::label);
+
+    /** What one tag says: the owner line, or a mob's name; {@link #NONE} for anything else. */
+    private record Label(String spawnedBy, String name, OptionalInt level, OptionalLong health, OptionalLong max,
+            boolean skull, boolean bracket, boolean hasHealth) {
+        static final Label NONE = new Label(null, null, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
+                false, false, false);
+
+        /** A line with health or a level beats a bare name such as a timer-less label. */
+        boolean detailed() {
+            return hasHealth || level.isPresent();
+        }
+    }
+
+    private Label label(String line) {
+        Matcher by = patterns.compiled(SPAWNED_BY).matcher(line);
+        if (by.matches()) {
+            return new Label(by.group("player"), null, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
+                    false, false, false);
+        }
+        Matcher m = patterns.compiled(NAME).matcher(line);
+        if (!m.matches()) {
+            return Label.NONE;
+        }
+        String level = m.group("level");
+        String health = m.group("health");
+        return new Label(null, m.group("name").strip(),
+                level == null ? OptionalInt.empty() : OptionalInt.of(Integer.parseInt(level)),
+                number(health), number(m.group("max")), m.group("skull") != null, m.group("bracket") != null,
+                health != null);
+    }
 
     public MobReader(PatternCatalog patterns) {
         this.patterns = Objects.requireNonNull(patterns);
@@ -95,6 +130,7 @@ public final class MobReader {
 
     /** Adds available top-line colours to colors under the resulting mob ids. */
     public List<Mob> read(Facts.Entities seen, Map<Integer, Integer> colors) {
+        labels.begin(patterns.compiled(SPAWNED_BY), patterns.compiled(NAME));
         List<SeenEntity> bodies = new ArrayList<>();
         List<SeenEntity> tags = new ArrayList<>();
         for (SeenEntity e : seen.entities()) {
@@ -113,8 +149,8 @@ public final class MobReader {
             // A decorated boss label alone cannot identify a nearby player as its body.
             // Keep the tag available for text edits without drawing a box around that player.
             if (body != null && SeenEntity.PLAYER.equals(body.kind())) {
-                Matcher label = patterns.compiled(NAME).matcher(tag.name().strip());
-                if (label.matches() && label.group("bracket") != null && label.group("level") == null) {
+                Label label = labels.get(tag.name().strip());
+                if (label.bracket() && label.level().isEmpty()) {
                     continue; // MobState still publishes the raw tag.
                 }
             }
@@ -138,7 +174,7 @@ public final class MobReader {
         }
         // Tags with no body under them: stack the ones above each other, and keep stacks with a name.
         loose.sort(Comparator.comparingDouble(SeenEntity::y).reversed());
-        List<SeenEntity> used = new ArrayList<>();
+        Set<SeenEntity> used = new HashSet<>();
         for (SeenEntity top : loose) {
             if (used.contains(top)) {
                 continue;
@@ -181,10 +217,17 @@ public final class MobReader {
         SeenEntity best = null;
         double bestScore = Double.MAX_VALUE;
         for (SeenEntity body : bodies) {
-            double sideways = Math.hypot(tag.x() - body.x(), tag.z() - body.z());
             double top = body.y() + body.height();
             double above = tag.y() - top;
-            if (sideways > body.width() / 2 + SIDEWAYS || above < -0.6 || above > ABOVE) {
+            double reach = body.width() / 2 + SIDEWAYS;
+            double dx = tag.x() - body.x();
+            double dz = tag.z() - body.z();
+            // Most bodies are nowhere near: rule them out before the slow, exact distance.
+            if (above < -0.6 || above > ABOVE || Math.abs(dx) > reach || Math.abs(dz) > reach) {
+                continue;
+            }
+            double sideways = Math.hypot(dx, dz);
+            if (sideways > reach) {
                 continue;
             }
             double score = sideways * 4 + Math.abs(above);
@@ -200,33 +243,21 @@ public final class MobReader {
         tags.sort(Comparator.comparingDouble(SeenEntity::y).reversed());
         List<String> lines = tags.stream().map(t -> t.name().strip()).toList();
         Optional<String> spawnedBy = Optional.empty();
-        Matcher name = null;
+        Label name = null;
         for (String line : lines) {
-            Matcher by = patterns.compiled(SPAWNED_BY).matcher(line);
-            if (by.matches()) {
-                spawnedBy = Optional.of(by.group("player"));
-                continue;
-            }
-            Matcher m = patterns.compiled(NAME).matcher(line);
-            if (m.matches() && (name == null || betterName(m, name))) {
-                name = m;
+            Label label = labels.get(line);
+            if (label.spawnedBy() != null) {
+                spawnedBy = Optional.of(label.spawnedBy());
+            } else if (label.name() != null && (name == null || !name.detailed() && label.detailed())) {
+                name = label;
             }
         }
         if (name == null) {
             return Optional.empty();
         }
-        OptionalInt level = name.group("level") == null ? OptionalInt.empty()
-                : OptionalInt.of(Integer.parseInt(name.group("level")));
-        boolean boss = name.group("skull") != null || name.group("bracket") != null;
         boolean own = spawnedBy.isPresent() && spawnedBy.get().equalsIgnoreCase(self);
-        return Optional.of(new Mob(id, name.group("name").strip(), level, number(name.group("health")),
-                number(name.group("max")), boss, spawnedBy, own, lines, feet, box));
-    }
-
-    /** A line with health or a level beats a bare name such as a timer-less label. */
-    private static boolean betterName(Matcher candidate, Matcher current) {
-        return current.group("health") == null && current.group("level") == null
-                && (candidate.group("health") != null || candidate.group("level") != null);
+        return Optional.of(new Mob(id, name.name(), name.level(), name.health(), name.max(),
+                name.skull() || name.bracket(), spawnedBy, own, lines, feet, box));
     }
 
     /** Reads {@code 2,000}, {@code 1.5k}, {@code 15M} or {@code 2B}. */

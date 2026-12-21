@@ -144,6 +144,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private HudHost hud;
     private GuideHost guide;
     private PlaytestHost playtest;
+    private NoteHost notes;
     private NoticeHost notices;
     private StandardServices services;
     private PartyClient party;
@@ -318,6 +319,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         playtest = new PlaytestHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 recorder, () -> tick);
         playtest.register(hud.runtime(), keyCategory);
+        notes = new NoteHost(this, FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("notes"), io);
+        notes.register(playtest::flag);
+        playtest.onFlagOutside(notes::box);
         guide.onCaptured(playtest::captured);
         guide.quietWhile(playtest::running);
         ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
@@ -571,6 +575,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         // The playtest card says what to do and where; the checklist would sit on top of it.
         guide.tick(recorder.isRecording() && !playtest.running());
         playtest.tick();
+        notes.tick(client);
         notices.tick();
         commandKeys.tick(client);
         shareKeys.tick(client, kernel, session);
@@ -640,6 +645,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     private void apply(Fact fact) {
         recorder.record(tick, fact);
+        notes.fact(tick, fact);
         try {
             if (recorder.isRecording()) {
                 guide.recorded(fact);
@@ -686,6 +692,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     PlaytestHost playtest() {
         return playtest;
+    }
+
+    NoteHost notes() {
+        return notes;
     }
 
     GameSession session() {

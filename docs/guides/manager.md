@@ -51,8 +51,9 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      **No game test while Marc plays (Marc, 2026-12-21):** the game test opens a Minecraft window
      over his game. Skip it, and say so in the run log and the PR, when `G:\sbu-manager\no-game-test`
      exists (delete it only when Marc says testing may resume) or when any Minecraft client that
-     is not ours is running (a `javaw`/`java` process whose command line has `minecraft` or
-     `net.fabricmc` and does not contain `G:\sbu-manager`). Never stop or touch his game. A
+     is running at all (a `javaw`/`java` process whose command line has `minecraft`,
+     `net.fabricmc` or `gametest`, ours included: other sessions run game tests on this PC too,
+     and only one Minecraft may run at a time). Never stop or touch his game. A
      skipped game test holds back only the features that need it; the rest of the batch merges.
    - Build in the worktree: `.\gradlew.bat build -PskipPlatform` (JDK: G:\sbu-manager\jdk25; add --no-daemon),
      plus `:platform:build` when platform changed.
@@ -107,6 +108,15 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
 
 ## Boundaries
 
+- **Quiet until it matters (Marc's playtest, 2026-12-21, docs/playtests/2026-12-21.md):** alerts
+  fire only when the player can act now, never for a state that already held before a world
+  change; cards stay hidden until they have something to show (no "nothing yet" cards); minor
+  news is a small line, not a banner. Every brief says so, and the review checks it.
+- **New HUD cards and settings follow the merged visual overhaul** (PR 771,
+  `docs/design/overhaul/design-language.md`): use its card looks and setting rows, do not invent
+  styling.
+- **Batch PRs target main, never another open batch PR.** If the last batch is still open,
+  rebase this one onto main without it, so one stuck PR never holds back the next.
 - Never touch the visual overhaul (`platform/ui`, themes, `docs/design/`) or progression.
 - Never work on an issue assigned to a person.
 - Game text follows the reference mods (above); a row whose text no reference mod reads still

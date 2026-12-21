@@ -19,6 +19,8 @@ include 'core'
 include 'domain'
 include 'testkit'
 include 'processor'
+// Measures our own cost (docs/own-cost.md); not in the mod jar.
+include 'bench'
 include 'features:everyday'
 include 'features:items'
 include 'features:combat'

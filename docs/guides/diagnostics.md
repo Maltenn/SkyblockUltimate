@@ -26,6 +26,7 @@ doesn't rule out a bug. Search for the feature or check the full report next.
   with the mod. A failed download can leave a good cached release active.
   **Patterns** lists confidence counts and effective overrides and disabled keys.
 - **Settings** shows changes and temporary overrides. Check for playtest overrides.
+  While paused, `sbu.pause.enabled` appears among the changed settings.
   **Location** helps spot an unknown island. **Session** includes dropped facts,
   uptime, recording and playtest state. **Recent problems** keeps the last 25 distinct
   problems, with a count and time of the latest occurrence.

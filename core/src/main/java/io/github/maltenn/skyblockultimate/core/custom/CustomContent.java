@@ -219,6 +219,8 @@ public final class CustomContent {
     private final Map<String, Subscription> shown = new HashMap<>();
     private final List<Subscription> listeners = new ArrayList<>();
     private Hud hud;
+    private boolean paused;
+    private Runnable subscribe;
     private boolean dirty;
     private int quietTicks;
 
@@ -237,6 +239,21 @@ public final class CustomContent {
     /** Starts listening for chat and triggers and shows the widgets. Call once at startup. */
     public void start(SimpleEventBus events, Triggers triggers, Hud hudService, ChatFilter chatFilter) {
         thread.check("CustomContent.start");
+        stop();
+        subscribe = () -> attach(events, triggers, hudService, chatFilter);
+        if (!paused) subscribe.run();
+    }
+
+    /** Keep edits and the startup services while releasing all live registrations. */
+    public void setPaused(boolean value) {
+        thread.check("CustomContent.setPaused");
+        if (paused == value) return;
+        paused = value;
+        if (paused) detach();
+        else if (subscribe != null) subscribe.run();
+    }
+
+    private void attach(SimpleEventBus events, Triggers triggers, Hud hudService, ChatFilter chatFilter) {
         this.hud = Objects.requireNonNull(hudService);
         listeners.add(events.subscribe(OWNER, ChatReceived.class,
                 EventPriority.NORMAL, e -> onChat(e.text())));
@@ -622,6 +639,12 @@ public final class CustomContent {
 
     /** Stops listening and removes the widgets from the HUD. */
     public void stop() {
+        subscribe = null;
+        detach();
+    }
+
+    private void detach() {
+        hud = null;
         listeners.forEach(Subscription::close);
         listeners.clear();
         List.copyOf(shown.keySet()).forEach(this::hide);
