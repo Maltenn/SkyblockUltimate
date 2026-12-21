@@ -2802,6 +2802,21 @@ Key | Confidence | Source · example
 | `menu.garden.composter_upgrade_currency` | OBSERVED | SkyHanni GardenComposterInventoryFeatures.kt and SkyblockCurrency.kt · `250 Copper`, `1,400 Copper`. SBU sidebar supplies the word in `250 Brass` |
 | `menu.garden.composter_upgrade_item` | OBSERVED | SkyHanni ItemUtils.readItemAmount, ItemUtilsTest.kt examples from other menus · `Jacob's Ticket x32`, `1x Enchanted Sugar Cane`, `Hoe of Greatest Tilling`. Also accepts `Enchanted Hay Bale x1,024` |
 
+## Garden shops
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.garden.shop_anita` | OBSERVED | SkyHanni AnitaMedalProfit.kt · `Anita` |
+| `menu.garden.shop_skymart` | OBSERVED | SkyHanni SkyMartCopperPrice.kt · prefix only, wiki example `SkyMart Pests` |
+| `menu.garden.shop_pesthunter` | OBSERVED | SkyHanni PesthunterProfit.kt · `Pesthunter's Wares` |
+| `menu.garden.shop_click` | OBSERVED | SkyHanni LoreCostUtils.kt trade.click · `Click to trade!` |
+| `menu.garden.shop_brass` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount · `250 Copper`. The word `Brass` comes from our sidebar reading |
+| `menu.garden.shop_pests` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount · `40 Pests` |
+| `menu.garden.shop_medal` | OBSERVED | SkyHanni LoreCostUtils.kt, ItemUtilsTest.kt, SkyblockCurrency.kt and SkyOcean IngredientParser.kt · `Gold medal x2` |
+| `menu.garden.shop_coins` | OBSERVED | SkyHanni SkyblockCurrency.kt utils.currency.amount · `29.1 Coins` |
+| `menu.garden.shop_item` | OBSERVED | SkyHanni UtilsPatterns.kt item.amount.front and item.amount.behind, ItemUtilsTest.kt · `Jacob's Ticket x32` |
+| `sidebar.garden.medals` | OBSERVED | SkyHanni CurrencyApi.kt medal.amount and ScoreboardPattern.kt medals · `SILVER medals: 1,154` |
+
 ## Ultrasequencer
 
 | Key | Confidence | Source · example |

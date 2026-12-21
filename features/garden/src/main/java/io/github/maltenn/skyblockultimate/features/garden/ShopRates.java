@@ -1,0 +1,67 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.price.*;
+import java.util.*;
+import static io.github.maltenn.skyblockultimate.features.garden.ShopRead.*;
+
+record ShopRates(List<Row> rows, Map<Unit, Row> best, boolean npc) {
+    record Row(ShopBook.Entry entry, long seen, OptionalDouble value, OptionalDouble rate, String missing) {
+        Unit unit() { return entry.unit(); }
+        Optional<Long> buys(ShopWallet wallet) {
+            return wallet.get(unit()).filter(n -> entry.amount() > 0).map(n -> n / entry.amount());
+        }
+        Optional<Long> shortage(ShopWallet wallet) {
+            return wallet.get(unit()).filter(n -> n < entry.amount()).map(n -> entry.amount() - n);
+        }
+    }
+
+    static ShopRates price(ShopBook book, Prices prices, boolean offer) {
+        boolean npc = prices.valuation() == Valuation.NPC;
+        var rows = new ArrayList<Row>();
+        for (var sheet : book.all().values()) {
+            for (var entry : sheet.entries()) rows.add(quote(entry, sheet.seen(), prices, offer && !npc));
+        }
+        rows.sort(Comparator.comparingDouble((Row r) -> r.rate.orElse(Double.NEGATIVE_INFINITY))
+                .reversed().thenComparing(r -> r.entry.name()));
+        var best = new EnumMap<Unit, Row>(Unit.class);
+        for (var row : rows) if (row.rate.orElse(0) > 0) best.putIfAbsent(row.unit(), row);
+        return new ShopRates(List.copyOf(rows), Map.copyOf(best), npc);
+    }
+
+    private static Row quote(ShopBook.Entry e, long seen, Prices prices, boolean offer) {
+        var none = OptionalDouble.empty();
+        if (!e.readable()) return new Row(e, seen, none, none, "");
+        var price = offer ? prices.bazaarBuy(e.key()) : none;
+        if (price.isEmpty()) price = prices.worthOf(e.key());
+        if (price.isEmpty()) return new Row(e, seen, none, none, "");
+        var value = OptionalDouble.of(price.getAsDouble() * Math.max(1, e.count()));
+        double extras = e.coins();
+        for (var material : e.materials()) {
+            var id = material.id().or(() -> prices.idForName(material.name()));
+            var cost = id.map(prices::worthOf).orElse(none);
+            if (cost.isEmpty()) return new Row(e, seen, value, none, material.name());
+            extras += cost.getAsDouble() * material.amount();
+        }
+        return new Row(e, seen, value, OptionalDouble.of((value.getAsDouble() - extras) / e.amount()), "");
+    }
+
+    Optional<Double> worth(Unit unit, ShopWallet wallet) {
+        var row = best.get(unit);
+        return row == null ? Optional.empty() : wallet.get(unit).map(n -> n * row.rate.orElseThrow());
+    }
+
+    Optional<Double> total(ShopWallet wallet, Unit... units) {
+        return Arrays.stream(units).flatMap(u -> worth(u, wallet).stream()).reduce(Double::sum);
+    }
+
+    List<Unit> order(Kind shop, ShopWallet wallet) {
+        return Arrays.stream(Unit.values()).filter(u -> u.shop == shop)
+                .sorted(Comparator.comparingDouble((Unit u) -> worth(u, wallet).orElse(-1d)).reversed()
+                        .thenComparing(u -> wallet.get(u).isEmpty())).toList();
+    }
+
+    long affordable(Kind shop, ShopWallet wallet) {
+        return rows.stream().filter(r -> r.unit().shop == shop && r.rate.orElse(0) > 0
+                && r.buys(wallet).orElse(0L) > 0).count();
+    }
+}

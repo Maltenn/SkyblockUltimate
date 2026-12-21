@@ -2648,6 +2648,28 @@
           "optional": true
         },
         {
+          "id": "garden_shops",
+          "title": "Garden shops",
+          "where": "Your Garden: the Desk, Anita and Phillip",
+          "todo": [
+            "Open every SkyMart page from the Desk",
+            "Open Anita's shop, then Pesthunter's Wares",
+            "Hover one entry you cannot afford in each shop",
+            "Open Jacob's contest menu once"
+          ],
+          "judge": [
+            "Costs in the card match the lore (Brass or Copper?)",
+            "x n matches what your balance can buy",
+            "Medal totals match Jacob's menu",
+            "Other shops show after closing the menu",
+            "Card fits under the Resale card",
+            "Note the line shown when you cannot afford one"
+          ],
+          "features": ["farm-shops"],
+          "enable": ["garden.shops", "garden.vacuum", "items.npc_shop"],
+          "optional": true
+        },
+        {
           "id": "look",
           "title": "Yaw and pitch",
           "where": "Your Garden, F3 open, Look card added in /sbu hud",
