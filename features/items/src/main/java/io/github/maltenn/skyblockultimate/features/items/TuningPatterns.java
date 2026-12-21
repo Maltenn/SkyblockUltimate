@@ -6,17 +6,22 @@ import java.util.List;
 final class TuningPatterns {
     private TuningPatterns() {}
 
-    /** Source: SkyHanni MaxwellApi.kt tuning.name; OBSERVED */
+    /** Source: SkyHanni MaxwellApi.kt tuning.name; OBSERVED. Since the stat icon update the icon is a
+     * private-use glyph (Marc's recording 2026-12-17: "\uE00D Strength 1,099.55"), which our menu cleaning
+     * removes, so the icon is optional. */
     static final TextPattern STAT_NAME = TextPattern.of(
             "menu.tuning.stat_name",
-            "(?<icon>\\S) (?<name>[A-Z][A-Za-z ]{1,30})",
-            "❤ Health", "❈ Defense", "✦ Speed", "❁ Strength", "☠ Crit Damage", "☣ Crit Chance", "⚔ Attack Speed", "✎ Intelligence");
+            "(?:(?<icon>[^\\s\\w]) +|(?=(?:Health|Defense|Speed|Strength|Crit Damage|Crit Chance|Attack Speed|Intelligence)$))"
+                    + "(?<name>[A-Z][A-Za-z ]{1,30})",
+            "❤ Health", "❈ Defense", "✦ Speed", "❁ Strength", "☠ Crit Damage", "☣ Crit Chance", "⚔ Attack Speed", "✎ Intelligence",
+            "Health", "Intelligence", "\uE010 Health");
 
     /** Source: SkyHanni MaxwellApi.kt thaumaturgy.statstuning; OBSERVED */
     static final TextPattern STAT_BONUS = TextPattern.anchored(
             "menu.tuning.stat_bonus", "You have: ",
-            "You have: (?<total>[\\d,.]+[kKmM]?) \\+ (?<bonus>[\\d,.]+) (?<icon>\\S)",
-            "You have: 1,347 + 6 ✎", "You have: 812 + 3 ❈", "You have: 412.5 + 7.5 ✦");
+            "You have: (?<total>[\\d,.]+[kKmM]?) \\+ (?<bonus>[\\d,.]+)(?: (?<icon>[^\\s\\w]))?",
+            "You have: 1,347 + 6 ✎", "You have: 812 + 3 ❈", "You have: 412.5 + 7.5 ✦",
+            "You have: 1,347 + 6", "You have: 1,347 + 6 \uE003");
 
     /** Source: SkyHanni LoadoutApi.kt tuningheader and MaxwellApi.kt gui.thaumaturgy.start; OBSERVED */
     static final TextPattern YOUR_TUNING = TextPattern.of(
@@ -24,11 +29,13 @@ final class TuningPatterns {
             "Your tuning:",
             "Your tuning:");
 
-    /** Source: SkyHanni MaxwellApi.kt gui.thaumaturgy.data reads the shape (+amount, icon, name) but no reference gives an example string; UNVERIFIED */
+    /** Source: SkyHanni MaxwellApi.kt gui.thaumaturgy.data (shape), SBU raw recording 2026-12-17 (not committed):
+     * "+50.1\uE001 Attack Speed"; VERIFIED. Menu cleaning removes the glyph, so the icon is optional. */
     static final TextPattern TUNING_LINE = TextPattern.of(
             "menu.tuning.tuning_line",
-            "\\+(?<amount>[\\d,.]+)(?<icon>\\S) (?<name>[A-Z][A-Za-z ]{1,30})",
-            "+34❁ Strength", "+20⚔ Attack Speed", "+7☣ Crit Chance", "+30❤ Health");
+            "\\+(?<amount>[\\d,.]+)(?<icon>[^\\s\\w,.])? *(?<name>[A-Z][A-Za-z ]{1,30})",
+            "+34❁ Strength", "+20⚔ Attack Speed", "+7☣ Crit Chance", "+30❤ Health",
+            "+50.1 Attack Speed", "+50.1\uE001 Attack Speed", "+34 Strength");
 
     /** Source: SkyHanni StatsTuning.kt (Template Stats); OBSERVED */
     static final TextPattern TEMPLATE_LOADING = TextPattern.of(

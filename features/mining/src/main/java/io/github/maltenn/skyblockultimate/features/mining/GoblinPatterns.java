@@ -21,8 +21,8 @@ final class GoblinPatterns {
 
     /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED. The example with a tail is ours. */
     static final TextPattern RAID_KILLS = TextPattern.of("sidebar.mining.raid_kills",
-            "Your kills: (?<kills>[\\d,]+) ☠(?: \\(\\+(?<gained>[\\d,]+)\\))?",
-            "Your kills: 85 ☠", "Your kills: 85 ☠ (+1)");
+            "Your kills: (?<kills>[\\d,]+)(?: ☠)?(?: \\(\\+(?<gained>[\\d,]+)\\))?",
+            "Your kills: 85", "Your kills: 85 ☠", "Your kills: 85 ☠ (+1)");
 
     /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED */
     static final TextPattern RAID_HINT = TextPattern.of("sidebar.mining.raid_hint",

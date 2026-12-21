@@ -11,6 +11,7 @@ public final class MetalPatterns {
             "You found Gemstone Powder x147 with your Metal Detector!",
             "You found ☘ Flawed Jade Gemstone x4 with your Metal Detector!",
             "You found ☘ Flawed Jade Gemstone x2 with your Metal Detector!",
+            "You found \uE053 Flawed Jade Gemstone x2 with your Metal Detector!",
             "You found Scavenged Diamond Axe with your Metal Detector!",
             "You found Scavenged Emerald Hammer with your Metal Detector!");
 

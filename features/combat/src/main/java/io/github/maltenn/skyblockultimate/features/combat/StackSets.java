@@ -29,18 +29,22 @@ final class StackSets {
             for (String line : piece) {
                 var header = StackPatterns.BONUS.compiled().matcher(line);
                 var stack = StackPatterns.SYMBOL.compiled().matcher(line);
+                var first = StackPatterns.SYMBOL_FIRST.compiled().matcher(line);
                 var limit = StackPatterns.MAX.compiled().matcher(line);
                 var decay = StackPatterns.DECAY.compiled().matcher(line);
+                // Current lore puts "ᝐ Dominus." and the decay on one wrapped line, so decay is read on its own.
+                if (decay.matches()) seconds = Double.parseDouble(decay.group("seconds"));
                 if (header.matches()) {
                     bonus = header.group("name");
                     worn = Integer.parseInt(header.group("worn"));
                 } else if (stack.matches()) {
                     if (!symbol.equals(stack.group("symbol"))) break;
                     name = stack.group("name");
+                } else if (first.matches()) {
+                    if (!symbol.equals(first.group("symbol"))) break;
+                    name = first.group("name");
                 } else if (limit.matches()) {
                     max = Integer.parseInt(limit.group("max"));
-                } else if (decay.matches()) {
-                    seconds = Double.parseDouble(decay.group("seconds"));
                 }
             }
             if (name == null) continue;

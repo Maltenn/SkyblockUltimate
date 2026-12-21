@@ -43,11 +43,12 @@ final class Gem {
     static final String GLYPH = "\\s*(?:[^\\p{L}\\d\\s]\\uFE0F?\\s*)?";
     static final String NAME = "(?<gem>" + Stream.of(Type.values()).map(Type::label)
             .collect(Collectors.joining("|")) + ") Gemstone";
-    /** Source: SkyHanni SackApi.kt; OBSERVED */
+    /** Source: SkyHanni SackApi.kt; OBSERVED. Glyph per gem from Marc's recording 2026-12-17 (Amber U+E015,
+     * Topaz U+E01C; SkyHanni's REGEX-TEST lines have those two the other way round). */
     static final TextPattern GEM_NAME = TextPattern.of("item.mining.gem_name",
             GLYPH + "(?<tier>Rough|Flawed|Fine|Flawless|Perfect) " + NAME,
             "Rough Ruby Gemstone", "❤ Flawed Ruby Gemstone", "☘ Fine Jade Gemstone",
-            "\uE053 Rough Jade Gemstone", "\uE01C Rough Amber Gemstone", "\uE015 Rough Topaz Gemstone",
+            "\uE053 Rough Jade Gemstone", "\uE015 Rough Amber Gemstone", "\uE01C Rough Topaz Gemstone",
             "\uE003 Rough Sapphire Gemstone", "\uE008 Rough Amethyst Gemstone", "\uE00D Rough Jasper Gemstone",
             "\uE010 Rough Ruby Gemstone", "\uE027 Rough Opal Gemstone", "\uE007 Rough Onyx Gemstone",
             "\uE00C Rough Aquamarine Gemstone", "\uE054 Flawed Citrine Gemstone", "\uE051 Fine Peridot Gemstone");

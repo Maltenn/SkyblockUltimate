@@ -107,7 +107,7 @@ final class TuningReading {
                     var bonus = amount(m.group("amount"));
                     if (bonus.isEmpty()) break;
                     current.put(key(name), bonus.getAsDouble());
-                    rounded.put(key(name), new Stat(key(name), name, m.group("icon"), OptionalLong.empty(), bonus));
+                    rounded.put(key(name), new Stat(key(name), name, Objects.requireNonNullElse(m.group("icon"), ""), OptionalLong.empty(), bonus));
                 }
                 continue;
             }
@@ -121,7 +121,7 @@ final class TuningReading {
             var bonus = find(item, STAT_BONUS);
             if (count.isEmpty() && bonus.isEmpty()) continue;
             String name = title.group("name");
-            stats.put(key(name), new Stat(key(name), name, title.group("icon"),
+            stats.put(key(name), new Stat(key(name), name, Objects.requireNonNullElse(title.group("icon"), ""),
                     count.map(m -> points(m.group("points"))).orElseGet(OptionalLong::empty),
                     bonus.map(m -> amount(m.group("bonus"))).orElseGet(OptionalDouble::empty)));
         }

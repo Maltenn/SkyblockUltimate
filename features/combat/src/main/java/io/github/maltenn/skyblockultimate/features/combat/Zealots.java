@@ -56,7 +56,7 @@ public final class Zealots implements Feature {
     static final TextPattern DROP = TextPattern.anchored("chat.combat.summoning_eye", "Summoning Eye",
             "\\s*RARE DROP! (?:Summoning Eye|\\(Summoning Eye\\))(?: \\(\\+[\\d,]+%? *(?:[✯\uE01A] *)?Magic Find\\))?\\s*",
             "RARE DROP! Summoning Eye", "RARE DROP! (Summoning Eye) (+120% ✯ Magic Find)",
-            "RARE DROP! Summoning Eye (+208 ✯ Magic Find)", "RARE DROP! Summoning Eye (+183 Magic Find)",
+            "RARE DROP! Summoning Eye (+208 ✯ Magic Find)", "RARE DROP! Summoning Eye (+183\uE01A Magic Find)", "RARE DROP! Summoning Eye (+183 Magic Find)",
             "RARE DROP! Summoning Eye (+210%  Magic Find)");
     /** Source: Skyblocker EndStatsBestiaryUpdater.java; OBSERVED */
     static final TextPattern TITLE = TextPattern.of("menu.combat.zealots", "The End ➜ Zealots?", "The End ➜ Zealot");

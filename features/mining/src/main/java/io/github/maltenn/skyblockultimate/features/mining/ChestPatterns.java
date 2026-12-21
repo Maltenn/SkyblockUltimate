@@ -21,7 +21,7 @@ final class ChestPatterns {
             "(?:\\s*[+•·▪-]?\\s*(?=(?:[^\\d].*? [xX])?(?<amount>\\d{1,15}(?:,\\d{3}){0,4})(?:\\s|$))"
                     + "| {4}(?!REWARDS\\b|.*CHEST\\b))"
                     + "(?:\\k<amount>\\s+)?(?:[^\\p{L}\\d\\s]\uFE0F? )?(?<item>\\p{L}[^:!]*?)(?: [xX]\\k<amount>)?\\s*",
-            "    Goblin Egg", "    ⸕ Rough Amber Gemstone x24", "    FTX 3070",
+            "    Goblin Egg", "    ⸕ Rough Amber Gemstone x24", "    \uE015 Rough Amber Gemstone x24", "    FTX 3070",
             "+1,234 Gemstone Powder", "Glacite Powder x32", "• 2 Fine Ruby",
             "    Green Goblin Egg", "    Gold Essence x3", "    Gemstone Powder x537", "    Mithril Powder x153",
             "    ❤ Rough Ruby Gemstone x24", "    Wishing Compass x3", "    Treasurite");
