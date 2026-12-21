@@ -191,6 +191,7 @@ public final class CardIcons {
             Map.entry("performance.particles", new Icon("minecraft:firework_star", 0xC9CDEA)),
             Map.entry("world.coord_share", new Icon("minecraft:filled_map", 0x7AA7FF)),
             Map.entry("world.diana_lobby", new Icon("minecraft:bell", 0xFFB547)),
+            Map.entry("world.diana_sphinx", new Icon("minecraft:book", 0xFFB547)),
             Map.entry("world.diana_share", new Icon("minecraft:goat_horn", 0xFFB547)),
             Map.entry("world.diana_times", new Icon("minecraft:golden_shovel", 0xF0C541)),
             Map.entry("world.diana_magic_find", new Icon("minecraft:nautilus_shell", 0x63B5FF)),

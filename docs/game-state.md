@@ -2026,6 +2026,35 @@ locally against the parsed mob name.
 | `chat.diana.share_dead` | observed | SkyHanni RareMobWaypointShare.kt, SBO RareMobKillTime.kt — `[SBO] Minos Inquisitor died ~k3pq` |
 | `chat.diana.player_death` | observed | SBO WaypointManager.kt (deathRegex), SkyHanni DungeonDeathCounter.kt (form) — `☠ Alice was killed by Minos Inquisitor.` Hub wording awaits a recording. |
 
+## Diana Sphinx questions (#779)
+
+All keys below start with `chat.diana.sphinx.`. Dispatch accepts data repository
+corrections. As with Quiz, the arrival-time mark uses built-in expressions for
+feature-local keys. Questions ignore case. Answers match a complete A, B or C
+option with the given text. Surrounding spaces are allowed.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `header` | observed | `Question` — SBO SphinxChatHider.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `option` | observed | `   A) Slime`, `B) Mushroom Desert`, `C) 7` (letter, text) — SBO SphinxSolver.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `footer` | observed | `Click your response to answer!` — SBO SphinxChatHider.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `result` | observed | `Right answer! The Sphinx is intrigued by your superior intellect.` (Skysoft DianaSphinxAnswerHighlighter.kt), `Wrong answer!` prefix only (SBO SphinxChatHider.kt), verdict plus optional multiline tail |
+| `q_not_a_pet` / `a_not_a_pet` | observed | Which of these is NOT a pet? → `Slime` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_fishing_festival` / `a_fishing_festival` | observed | What type of mob is exclusive to the Fishing Festival? → `Shark` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_trevor` / `a_trevor` | observed | Where is Trevor the Trapper found? → `Mushroom Desert` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_rod_parts` / `a_rod_parts` | observed | Who helps you apply Rod Parts? → `Roddy` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_gem_breaking_power` / `a_gem_breaking_power` | observed | Which type of Gemstone has the lowest Breaking Power? → `Ruby` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_after_mythic` / `a_after_mythic` | observed | Which item rarity comes after Mythic? → `Divine` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_dark_purple_dye` / `a_dark_purple_dye` | observed | How do you obtain the Dark Purple Dye? → `Dark Auction` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_chocolate_factory` / `a_chocolate_factory` | observed | Who runs the Chocolate Factory? → `Hoppity` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_catacombs_floors` / `a_catacombs_floors` | observed | How many floors are there in The Catacombs? → `7` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_first_slayer` / `a_first_slayer` | observed | What is the first type of slayer Maddox offers? → `Zombie` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_pests` / `a_pests` | observed | What item do you use to kill Pests? → `Vacuum` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_gold_essence` / `a_gold_essence` | observed | Who owns the Gold Essence Shop? → `Marigold` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_not_a_gemstone` / `a_not_a_gemstone` | observed | Which of these is NOT a type of Gemstone? → `Prismite` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_junker_joel` / `a_junker_joel` | observed | What does Junker Joel collect? → `Junk` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+| `q_titanoboa` / `a_titanoboa` | observed | Where is the Titanoboa found? → `Backwater Bayou` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
+
 ## Simon Says (#446)
 
 | Pattern | Confidence | Expected text or form |

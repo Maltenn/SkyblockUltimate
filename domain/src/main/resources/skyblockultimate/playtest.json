@@ -3907,6 +3907,26 @@
           "optional": true
         },
         {
+          "id": "diana_sphinx",
+          "title": "Sphinx questions",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Record with /sbu record before digging",
+            "Dig until a Sphinx asks a question",
+            "Read the mark, then click the answer yourself"
+          ],
+          "judge": [
+            "A green check sits after the right option",
+            "Clicking the marked option still answers",
+            "Card shows while the question is open",
+            "Note the wrong-answer line, word for word",
+            "Note how many questions one Sphinx asks"
+          ],
+          "features": ["diana-sphinx"],
+          "enable": ["world.diana_sphinx", "world.diana_rare"],
+          "optional": true
+        },
+        {
           "id": "hoppity",
           "title": "Chocolate Factory",
           "todo": [

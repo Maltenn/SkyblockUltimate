@@ -3727,6 +3727,63 @@ Generic chat markers keep their own style and lifetime. No new `/sbu` command or
 per-mob toggles are included. Loot sharing (`diana-lootshare`) and fight timers
 (`diana-kill-time`) are separate work.
 
+## Diana Sphinx questions (#779, `world.diana_sphinx`)
+
+### How it works
+
+In the Hub, read the Sphinx's question and click your answer yourself. The mod never
+answers for you. It inserts a small green ✔ at the end of Hypixel's own chat line so
+the original text, click and hover stay in place. Only the current question's answer
+counts. Ruby can be right for Breaking Power without getting a check beside it when
+the Sphinx asks which option is not a gemstone.
+
+Each `Question` starts fresh. The first nonblank line opens a two-line card with the
+topic and expected answer. The letter appears when the option arrives. An unknown
+question gets one local warning with the question on hover. If three distinct letters
+arrive without the expected answer, the card says `no match` and a local warning names
+the expected answer. A result or new header clears the card. After 30 seconds without
+a header, question or new option, the mod clears it too. This window follows Skysoft.
+
+SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt agree on all
+15 pairs. The [keyed patterns](game-state.md#diana-sphinx-questions-779) let the data
+repository correct either half for dispatch. The arrival-time mark uses built-in
+expressions until these keys join the domain catalogue. The initial answer label
+also comes from the built-in table. A matched option supplies its actual text.
+
+### Settings
+
+Under `world.diana_sphinx`, `mark`, `hud` and `unknown_line` start on. Turning off
+`mark` pauses tracking and clears the session, as does disabling the feature or
+leaving the Hub. `hud` controls the card and `unknown_line` controls both warnings.
+The five-second answer `line` and `sound` ping are independently opt-in.
+
+### Values and triggers
+
+During a question, `diana.sphinx_question` holds the slug or `unknown`,
+`diana.sphinx_answer` holds the expected answer then the letter and text (absent
+for unknown questions), and `diana.sphinx_state` is `waiting`, `answer`, `unknown`
+or `mismatch`. Session counts `diana.sphinx_right` and `diana.sphinx_wrong` appear
+after their first result. The mod cannot tell which option you clicked.
+
+Triggers under `diana.sphinx_` are `question` (question slug, known), `answer`
+(question slug, letter, text), `unknown` (question text), `mismatch` (question slug,
+answer) and `result` (right, question slug). Unknown slugs use `unknown`.
+
+### Not verified yet
+
+Record the header, question, options and footer with spacing and blank lines. Check
+for wrapping, a combined header and question, glyphs, wrong options, hover text,
+new questions and whether the marked option stays clickable. Capture the full wrong
+answer and any multiline result, timeout wording and server time limit. Check how
+many questions one Sphinx asks (SBO saw `Sphinx Question 1/3`) and whether teammates
+see them. NPC lines and reward wording also lack a recording.
+
+### Not in this run
+
+No clicks, commands, key binds, custom clickable lines, hiding, collapsing or
+recolouring. No name tag or question count reader, rewards (Myth the Fish),
+achievements, party call-outs, domain catalogue changes or API additions.
+
 ## Warp suggestions (`world.warp_suggest`, #464)
 
 Enabled by default, rated SAFE. The Warp card compares your distance to the newest fresh
