@@ -1,0 +1,209 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import static io.github.maltenn.skyblockultimate.features.foraging.SafariHelper.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class SafariHelperTest {
+    private static final String HIDE = "[MOB] Hideyho: No peeking!";
+    private static final String FIRST = "[MOB] Hideyho: Hehe, you found me!";
+    private static final String FOUND = "[MOB] Hideyho: Aah! You found me!";
+    private static final String CATCH = "CAPTURE! You caught a Strongarm and gained 2x Strongarm Shard!";
+    @TempDir Path folder;
+    private long now;
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+    private final List<Map<String, Object>> ends = new ArrayList<>();
+
+    @BeforeEach void start() {
+        var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(), m.dependsOn(),
+                m.features().stream().filter(f -> Set.of(Id.of("foraging.safari"), Id.of("foraging.shards"))
+                        .contains(f.id())).toList()));
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().settings();
+        game.services().triggers().listen(Id.of("foraging.hideyho_found"), ends::add);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("safari");
+    }
+
+    @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
+
+    private void location(String mode) {
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, mode, null));
+    }
+
+    private void chat(String line) { game.accept(new Facts.Chat(GameText.of(line), false)); }
+
+    private void read(int x, SeenEntity... tags) {
+        game.accept(new Facts.Entities("Me", x, 64, 0, List.of(tags)));
+    }
+
+    private SeenEntity tag(int id, String name, int x) {
+        return new SeenEntity(id, SeenEntity.NAME_TAG, "\uE087 " + name, x, 64, 0, .5, 2);
+    }
+
+    private List<Shape> marks() { return game.services().worldShapes().shapes(); }
+    private SafariCard card() { return values.get(SafariCard.KEY).orElseThrow(); }
+
+    @Test void marksAndCounts() {
+        var kinds = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("foraging.safari_new_kind"), kinds::add);
+        assertTrue(values.get(SafariCard.KEY).isEmpty());
+        read(0, tag(1, "Strongarm", 6), tag(2, "Mantis Shrimp", 25));
+        assertEquals(2, marks().size());
+        assertEquals(6.0, values.get(NEAREST_NEW_DISTANCE).orElseThrow());
+        chat(CATCH);
+        assertTrue(marks().isEmpty());
+        settings.set(MARK, "all");
+        assertEquals(2, marks().size());
+        settings.set(RANGE, 30L);
+        assertEquals(4, marks().size());
+        settings.set(MAX_MARKS, 1L);
+        assertEquals("Strongarm", ((Shape.Label) marks().getLast()).text());
+        settings.set(MARK, "off");
+        assertTrue(marks().isEmpty());
+        assertEquals(1, card().captured());
+        chat(CATCH);
+        assertEquals(List.of(Map.of("name", "Strongarm")), kinds);
+        scoreboard("Captured Mobs: 14");
+        assertEquals(14L, values.get(CAPTURED).orElseThrow());
+        assertEquals(14, card().captured());
+        assertEquals(2L, values.get(CAPTURES_RUN).orElseThrow());
+        scoreboard("Other");
+        assertEquals(2, card().captured());
+        settings.set(HUD, false);
+        assertTrue(values.get(SafariCard.KEY).isEmpty());
+    }
+
+    private void scoreboard(String line) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of(line))));
+    }
+
+    @Test void sparklingOnceEvenAfterExpiry() {
+        var alerts = new ArrayList<Object>();
+        values.observe(Id.of("sbu.alert.line"), line -> line.ifPresent(alerts::add));
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("foraging.safari_sparkling"), events::add);
+        settings.set(MARK, "off");
+        chat(CATCH);
+        var rare = tag(7, "SPARKLING Strongarm", 12);
+        read(0, rare);
+        assertEquals("Strongarm · 12 blocks", card().sparkling());
+        assertFalse(((Shape.Outline) marks().getFirst()).throughWalls());
+        now = 3100;
+        game.ticks(6);
+        assertTrue(marks().isEmpty());
+        read(0, rare);
+        assertEquals(1, alerts.size());
+        assertEquals(List.of(Map.of("name", "Strongarm")), events);
+        settings.set(SPARKLING, false);
+        assertTrue(marks().isEmpty());
+    }
+
+    @Test void searchAndLearn() {
+        var starts = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("foraging.hideyho_hiding"), starts::add);
+        read(0);
+        chat(FIRST);
+        assertEquals(1L, values.get(HIDEYHO_PLACES_KNOWN).orElseThrow());
+        chat(HIDE);
+        assertEquals("hiding 0s", card().search());
+        assertTrue(marks().isEmpty());
+        read(30);
+        chat(FOUND);
+        assertEquals(2L, values.get(HIDEYHO_PLACES_KNOWN).orElseThrow());
+        chat(HIDE);
+        assertEquals(Map.of("places_known", 2L), starts.getLast());
+        assertTrue(marks().stream().anyMatch(Shape.Beam.class::isInstance));
+        settings.set(SPOTS_THROUGH_WALLS, false);
+        assertFalse(((Shape.Outline) marks().getFirst()).throughWalls());
+        now = 80000;
+        game.ticks(6);
+        assertEquals("hiding 1m 20s · 1 place left", card().search());
+        read(5);
+        assertEquals(0L, values.get(HIDEYHO_PLACES_LEFT).orElseThrow());
+        read(10, tag(1, "Hideyho", 21));
+        assertEquals("in sight · 11 blocks", card().search());
+        assertEquals(2, marks().size());
+        chat(FOUND);
+        chat("CAPTURE! You found Hideyho, and as a reward he gave you 4x Hideyho Shard!");
+        assertEquals(Map.of("reason", "found", "seconds", 80L, "places_checked", 1L), ends.getLast());
+        assertEquals(2, ends.size());
+        assertEquals(1L, values.get(KINDS_RUN).orElseThrow());
+        assertTrue(settings.get(SPOTS_DATA).contains("21.0,"));
+        assertTrue(marks().isEmpty());
+    }
+
+    @Test void otherEndingsAndScope() {
+        read(0);
+        chat(HIDE);
+        chat("LOOT SHARE! You received 2x Hideyho Shards for assisting Blue!");
+        assertEquals("shared", ends.getLast().get("reason"));
+        chat(HIDE);
+        now = 300000;
+        game.ticks(6);
+        assertEquals("timeout", ends.getLast().get("reason"));
+        chat(HIDE);
+        location("hub");
+        assertEquals("left", ends.getLast().get("reason"));
+        for (String mode : List.of("hub", "foraging_2")) {
+            location(mode);
+            chat(HIDE);
+            chat(CATCH);
+            read(0, tag(1, "Strongarm", 5));
+            assertTrue(marks().isEmpty());
+            assertTrue(values.get(CAPTURES_RUN).isEmpty());
+            assertTrue(values.get(HIDEYHO_SEARCHING).isEmpty());
+        }
+    }
+
+    @Test void serverTransferOnSameIsland() {
+        read(0, tag(1, "Strongarm", 6));
+        chat(CATCH);
+        chat("Profile ID: 11111111-1111-1111-1111-111111111111");
+        assertEquals(1L, values.get(CAPTURES_RUN).orElseThrow());
+        chat(HIDE);
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "safari", null));
+        assertEquals("left", ends.getLast().get("reason"));
+        assertEquals(0L, values.get(CAPTURES_RUN).orElseThrow());
+        assertTrue(marks().isEmpty());
+    }
+
+    @Test void resetAndDisable() {
+        chat("Profile ID: 11111111-1111-1111-1111-111111111111");
+        read(0);
+        chat(FIRST);
+        chat(HIDE);
+        read(20);
+        chat("CAPTURE! You found Hideyho, and as a reward he gave you a Hideyho Shard!");
+        assertEquals("found", ends.getLast().get("reason"));
+        chat("Profile ID: 22222222-2222-2222-2222-222222222222");
+        assertEquals(0L, values.get(CAPTURES_RUN).orElseThrow());
+        assertEquals(2L, values.get(HIDEYHO_PLACES_KNOWN).orElseThrow());
+        chat(HIDE);
+        read(10, tag(1, "Strongarm", 5));
+        assertFalse(marks().isEmpty());
+        settings.set(Setting.toggle("foraging.safari.enabled", true), false);
+        game.kernel().features().refresh();
+        assertTrue(marks().isEmpty());
+        for (var key : List.of(SafariCard.KEY, CAPTURED, CAPTURES_RUN, KINDS_RUN, NEAREST_NEW,
+                NEAREST_NEW_DISTANCE, SPARKLING_NAME, HIDEYHO_SEARCHING, HIDEYHO_SECONDS,
+                HIDEYHO_PLACES_LEFT, HIDEYHO_PLACES_KNOWN, HIDEYHO_DISTANCE)) assertTrue(values.get(key).isEmpty());
+    }
+}

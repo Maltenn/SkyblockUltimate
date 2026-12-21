@@ -922,6 +922,61 @@ states and regrowth times. Check whether Sea Lumies yield one pickle or a whole 
 whether counts read 1–4 and how often they sit more than 12 blocks below the player.
 Identify the source of Veilshroom Bunch before adding a mark.
 
+## Critter Safari (`foraging.safari`)
+
+On the Safari, visible critter tags get an outline and distance label until you catch
+that kind. Live marks stop at walls. A Sparkling tag gets a gold mark and one short
+alert per tag ID each run, even for a caught kind. Sightings expire after three seconds.
+Enable the hidden Safari card in the HUD editor to see the active search, Sparkling
+and nearest new critter, plus kinds caught. It stays quiet between sightings and searches.
+
+Keep Shards enabled for captures and shared finds. Each capture counts once regardless
+of shard quantity. The card prefers Captured Mobs from the sidebar. Leaving, changing
+server or switching profile starts a fresh checklist.
+
+“No peeking!” starts the timer. With no other places learned, only the timer appears.
+Places come only from your own finds on this computer, shared across profiles. We save
+the nearest Hideyho tag within 12 blocks or use your feet, merging finds within four
+blocks and keeping 40 places. The last find is excluded. Nearby places come first.
+Walking within six blocks checks one off unless Hideyho is within ten blocks of it.
+Seeing his tag replaces place markers with his live mark and distance.
+
+### Values and rules
+
+All IDs below start with `foraging.`. `safari_captured` is the sidebar count when present.
+`safari_captures_run` and `safari_kinds_run` count personal captures and distinct kinds.
+`safari_nearest_new`, `safari_nearest_new_distance` and `safari_sparkling` describe sightings.
+`hideyho_searching`, `hideyho_seconds`, `hideyho_places_left`, `hideyho_places_known`
+and `hideyho_distance` track the search and live distance in blocks.
+
+`safari_new_kind` and `safari_sparkling` carry name. `hideyho_hiding` carries places_known.
+`hideyho_found` carries seconds, places_checked and reason. A find or capture ends the
+search as `found`, a shared Hideyho shard as `shared`, departure as `left` and the
+local timer as `timeout`.
+
+### Settings
+
+Under `foraging.safari.`, `mark` defaults to `uncaught` with `all` and `off` available.
+`range` (24 blocks, 8–48) and `max_marks` (8, 0–20) limit ordinary marks.
+`sparkling`, `hideyho` and `hud` default on, `sound` off. `spot_markers` (5, 0–10)
+limits learned places. Turn off `spots_through_walls` to remove beams and depth-test
+places. `search_minutes` defaults to 5 (1–15). Hidden `spots_data` holds personal finds.
+
+### Not verified yet
+
+Record all three [Hideyho lines](game-state.md), including punctuation and the
+`[MOB]` prefix. We reject `[NPC]`. Check his tag, round count, time limit and what
+happens when another player finds him. No patterns cover expiry, another player's
+find message, titles, action bar or sidebar area names. Confirm Captured Mobs, the
+tag glyph and SPARKLING position, and compare tag names with `foraging.shard_gained`
+for Mantis Shrimp and Hideyho.
+
+### Not in this run
+
+No supplied coordinates, routes, area names or per-area checklist. No item displays
+(Duplico, Rockmite mounds, Gimmiegold heads), shulker or bat watches, capsule hiding,
+commands, key binds, clicks or outgoing chat.
+
 ## Not done yet
 
 The [five tree patterns](game-state.md#foraging-trees-303) are observed in SkyHanni and Skyblocker. Record two Fig
