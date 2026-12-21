@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Clutter;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Distances;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Dying;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Fire;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.FishingFocus;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.OtherHooks;
@@ -17,6 +18,40 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitRegistryTest {
+    private static Limits fire(Fire rule) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,
+                OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, Clutter.NONE, rule);
+    }
+
+    @Test
+    void combinesFireAdjustmentsIndependently() {
+        var a = fire(new Fire(true, 10, 20));
+        var b = fire(new Fire(false, 80, 90));
+        var expected = new Fire(true, 80, 20);
+        assertEquals(expected, RenderLimitRegistry.strictest(a, b).fire());
+        assertEquals(expected, RenderLimitRegistry.strictest(b, a).fire());
+    }
+
+    @Test
+    void olderReportsClearFireState() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new RenderLimitRegistry(thread);
+        var stats = registry.stats();
+        registry.report(stats, false, true, true);
+        assertTrue(registry.fireAvailable());
+        assertTrue(registry.burning());
+        assertFalse(registry.stats().available());
+        registry.report(stats, true);
+        assertTrue(registry.flashAvailable());
+        assertFalse(registry.fireAvailable());
+        assertFalse(registry.burning());
+        registry.report(stats, false, true, true);
+        registry.report(stats);
+        assertFalse(registry.fireAvailable());
+        assertFalse(registry.burning());
+    }
+
     private static Limits clutter(Clutter rule) {
         return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,
                 OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, rule);

@@ -1320,9 +1320,35 @@ Twinclaws timing, Steak glyph and `HOLY_ICE` item ID. Compare the vehicle type a
 ride estimate with landing and the reported 22 seconds of immunity. Check safe and unsafe
 floor blocks, both head hashes and false positives from nearby heads.
 
-**Not done yet.** Impel, Clotgoyles, Healing Melon, ring-coloured titles and built-in
+**Not done yet.** Impel, Clotgoyles, ring-coloured titles and built-in
 head hashes remain open. MobReader still needs to flag skull-less Bloodfiends as bosses
 for the shared highlight and timer.
+
+#### Healing Melon (`combat.melon`)
+
+In the Rift (live mode `rift`, island ID `the_rift`), the Hearts card shows current and
+maximum hearts, a red meter and the best heal you carry while low. The count includes
+all three kinds across hotbar and backpack. Skysoft’s item list gives `HEALING_MELON`
+7❤, `JUICY_HEALING_MELON` 9❤ and `LUSCIOUS_HEALING_MELON` 12❤. No melon shows as
+“None”. The reminder never selects, moves or uses an item.
+
+Enabled by default. Set `where` to `chateau` (Stillgore Château and Oubliette, default),
+`quest` (active Vampire quest) or `rift` (anywhere). Leaving that scope clears the card
+and values. Every two ticks we halve vanilla health and maximum health, ignoring absorption.
+At or below `hearts` (4 by default, range 0.5–20), one warning sounds and a title appears
+for 1.5 seconds. Full health never warns. Recover more than half a heart above the threshold
+to re-arm. Set `repeat_seconds` to 1–30 for reminders while low (0 disables repeats).
+Turn off `title` for a three-second line, `sound` to mute it or `without_melon` to skip
+warnings when carrying none. See [Healing Melon rules](customization.md#healing-melon-rules)
+for heart and inventory values and low and safe triggers.
+
+**Not verified yet.** Record the heart bar against vanilla health, including extra Rift gear
+hearts and the Oubliette. Capture both sidebar area lines, all three item IDs, lore and
+actual heals, whether a bite consumes the melon or has a cooldown, and any chat or action
+bar feedback when healing.
+
+**Not done yet.** Inventory reads give no slot for a hotbar check or highlight. The reminder
+doesn’t check the 50 mana cost, Slayer requirements or cooldown.
 
 #### Atoned Horror explosion (`combat.revenant`)
 

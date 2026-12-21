@@ -62,6 +62,16 @@ public interface RenderLimits {
         return false;
     }
 
+    /** Whether the first-person fire hook applied, independent of other hooks. */
+    default boolean fireAvailable() {
+        return false;
+    }
+
+    /** Whether the player is on fire right now. False outside SkyBlock. */
+    default boolean burning() {
+        return false;
+    }
+
     /** Watch nearby hooks, spare named owners and filter listed particles near hidden hooks. */
     @Experimental
     record OtherHooks(boolean watch, Set<String> keepOwners, double particleRadius, Set<String> particles) {
@@ -113,6 +123,22 @@ public interface RenderLimits {
 
         public boolean active() {
             return fallingBlocks || lightning || skyFlash || orbs;
+        }
+    }
+
+    /** First-person flames. Lowering and retained opacity are percentages of maximum travel and vanilla alpha. */
+    @Experimental
+    record Fire(boolean hide, int lower, int opacity) {
+        public static final Fire NONE = new Fire(false, 0, 100);
+
+        public Fire {
+            if (lower < 0 || lower > 100 || opacity < 0 || opacity > 100) {
+                throw new IllegalArgumentException("Fire percentages must be 0 to 100");
+            }
+        }
+
+        public boolean active() {
+            return hide || lower > 0 || opacity < 100;
         }
     }
 
@@ -213,12 +239,13 @@ public interface RenderLimits {
      * @param particles general particle and block effect rules
      * @param dying death animation and linked name tag rules
      * @param clutter vanilla effects to skip
+     * @param fire first-person flame adjustments
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
             FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
-            Clutter clutter) {
+            Clutter clutter, Fire fire) {
         /** Draws everything. */
         public static final Limits NONE = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false);
 
@@ -281,7 +308,18 @@ public interface RenderLimits {
                     fishingFocus, otherHooks, distances, particles, dying, Clutter.NONE);
         }
 
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+                int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+                int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+                FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
+                Clutter clutter) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, particles, dying, clutter, Fire.NONE);
+        }
+
         public Limits {
+            Objects.requireNonNull(fire, "fire");
             Objects.requireNonNull(clutter, "clutter");
             Objects.requireNonNull(dying, "dying");
             Objects.requireNonNull(particles, "particles");

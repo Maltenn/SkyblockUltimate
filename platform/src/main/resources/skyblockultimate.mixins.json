@@ -26,6 +26,7 @@
     "EffectsInInventoryMixin",
     "EntityRenderDispatcherMixin",
     "EntityRendererNameMixin",
+    "FireOverlayMixin",
     "GuiGraphicsExtractorMixin",
     "GuiMessageMixin",
     "GuiRendererMixin",

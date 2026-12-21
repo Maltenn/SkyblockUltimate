@@ -286,6 +286,41 @@ falling blocks or bolts signal attacks in Dungeons, Kuudra, Thunder, Lord Jawbus
 slayer fights, Spooky events or Diana hunts. Review exceptions after recording.
 Compare FPS in the same scene with the feature on and off.
 
+## Fire overlay (performance.fire)
+
+Off by default because the flames warn you when you burn. Lower, fade or hide both
+first-person flames on SkyBlock. Burning mobs, other players, fire blocks and
+particles stay visible. Nothing changes on the server.
+
+### Settings
+
+| Under `performance.fire.` | Default | Effect |
+| --- | --- | --- |
+| `hide` | off | Skip both flames regardless of the sliders. |
+| `lower` | 60 | Move down by 0 to 100% of the available travel (half a quad at 100). |
+| `opacity` | 50 | Keep 0 to 100% of vanilla opacity. Zero makes both flames invisible. |
+| `where` | everywhere | Choose `fiery` for the Crimson Isle and Kuudra only, keeping the warning elsewhere. |
+
+### Values
+
+- `performance.fire_active` (Boolean) means the current settings request a change here.
+- `performance.fire_available` (Boolean) reports the optional overlay hook independently.
+- `performance.fire_burning` (Boolean) tracks the player's fire state even with hidden flames.
+
+### Cost
+
+Settings and island changes update the selection immediately. Each tick caches
+three numbers or flags. Drawing uses only primitive arithmetic. Status is checked
+every 20 ticks and only changes are published. A missing hook or render failure
+leaves vanilla flames in place.
+
+### Not verified yet
+
+Check the release jar in first person with default and custom fire textures. Watch
+both flames for flicker, try hiding them and check for a strip at maximum lowering.
+Tune the defaults and compare the burning value with visible flames during Blaze
+slayer, lava exposure and Kuudra.
+
 ## Particle filter (#457, `performance.particles`)
 
 **SAFE, off by default** on all SkyBlock islands until measured in game. Filtering skips

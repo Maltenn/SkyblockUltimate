@@ -22,6 +22,18 @@ public final class RenderLimitRegistry implements RenderLimits {
     private Stats stats = Stats.NONE;
 
     private boolean flashAvailable;
+    private boolean fireAvailable;
+    private boolean burning;
+
+    @Override
+    public boolean fireAvailable() {
+        return fireAvailable;
+    }
+
+    @Override
+    public boolean burning() {
+        return burning;
+    }
 
     @Override
     public boolean flashAvailable() {
@@ -33,9 +45,15 @@ public final class RenderLimitRegistry implements RenderLimits {
     }
 
     public void report(Stats report, boolean flashAvailable) {
+        report(report, flashAvailable, false, false);
+    }
+
+    public void report(Stats report, boolean flashAvailable, boolean fireAvailable, boolean burning) {
         thread.check("RenderLimits.report");
         stats = Objects.requireNonNull(report);
         this.flashAvailable = flashAvailable;
+        this.fireAvailable = fireAvailable;
+        this.burning = burning;
     }
 
     @Override
@@ -91,7 +109,13 @@ public final class RenderLimitRegistry implements RenderLimits {
                 a.hideOtherBobbers() || b.hideOtherBobbers(), a.hideChum() || b.hideChum(),
                 merge(a.fishingFocus(), b.fishingFocus()), merge(a.otherHooks(), b.otherHooks()),
                 merge(a.distances(), b.distances()), merge(a.particles(), b.particles()),
-                merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()));
+                merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()), merge(a.fire(), b.fire()));
+    }
+
+    private static Fire merge(Fire a, Fire b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        return new Fire(a.hide() || b.hide(), Math.max(a.lower(), b.lower()), Math.min(a.opacity(), b.opacity()));
     }
 
     private static Clutter merge(Clutter a, Clutter b) {
