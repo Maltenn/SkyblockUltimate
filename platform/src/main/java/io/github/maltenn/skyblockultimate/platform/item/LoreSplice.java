@@ -3,7 +3,9 @@ package io.github.maltenn.skyblockultimate.platform.item;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.item.LoreEdit;
 import io.github.maltenn.skyblockultimate.api.item.LoreLine;
+import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry.OwnedEdit;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 
@@ -23,6 +25,22 @@ final class LoreSplice {
             if (i == lore.size()) return start;
         }
         return -1;
+    }
+
+    /** Sorted edits in display order, so the note can keep first appearance order. */
+    static <T> boolean apply(List<T> tooltip, int start, List<OwnedEdit> edits,
+                             IntFunction<T> original, BiFunction<OwnedEdit, LoreLine, T> build) {
+        if (start < 1 || edits.isEmpty()) return false;
+        int offset = start;
+        for (var owned : edits) {
+            var edit = owned.edit();
+            var lines = edit.lines().stream().map(line -> line.original() < 0
+                    ? build.apply(owned, line) : original.apply(line.original())).toList();
+            tooltip.subList(offset + edit.from(), offset + edit.to()).clear();
+            tooltip.addAll(offset + edit.from(), lines);
+            offset += lines.size() - (edit.to() - edit.from());
+        }
+        return true;
     }
 
     static <T> boolean apply(List<T> tooltip, int start, List<LoreEdit> edits,

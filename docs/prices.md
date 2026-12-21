@@ -95,6 +95,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
 | [Enchantment lore](#enchantment-lore-345) | Level colours, compact lines, stacking progress and Shift upgrade cost | `enchant_lore.*` |
+| [Changed-line marks](#changed-line-marks) | A small star after rewritten lines and feature names on Shift | `modified_mark.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
@@ -128,6 +129,18 @@ Reference readers cover the Cookie Buff tab widget lines, the `Cost` /
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
 `Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
 product's SkyBlock id.
+
+## Changed-line marks
+
+`items.modified_mark` is on by default. A muted `*` follows new wording in the edited
+range. Blank lines and untouched originals stay unmarked, even when moved. Turn on
+`recoloured` to include replacement lines whose words match a line in that range.
+Classic tooltips also mark appended lines. Styled tooltips separate them in the tray.
+
+Hold Shift for the last tray row. It names up to three features in display order,
+then shows how many more contributed. Hold Ctrl too when an estimated price breakdown
+hides the tray. Turn off `added` to omit features that only appended lines, or
+`note` to hide the whole row. Both settings default to on.
 
 ## Enchantment lore (#345)
 

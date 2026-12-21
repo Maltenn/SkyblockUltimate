@@ -339,17 +339,20 @@
           ],
           "judge": [
             "Enchants are grouped and coloured",
+            "Edited lines end in a small mark; Shift names the feature",
             "Stars and essence costs show",
             "Slot numbers match the items"
           ],
           "features": [
             "item-enchant",
+            "item-modified-mark",
             "item-slot-basic",
             "item-rarity",
             "price-essence"
           ],
           "enable": [
             "items.enchant_lore",
+            "items.modified_mark",
             "items.essence",
             "items.slot_text",
             "items.rarity_background",
