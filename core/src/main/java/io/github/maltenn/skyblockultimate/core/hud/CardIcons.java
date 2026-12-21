@@ -135,6 +135,7 @@ public final class CardIcons {
             Map.entry("fishing.trophy_collection", new Icon("minecraft:pufferfish", 0xFFB547)),
             Map.entry("fishing.trophy_frogs", new Icon("minecraft:frogspawn", 0x7BE87B)),
             Map.entry("fishing.volcano", new Icon("minecraft:lava_bucket", 0xFF7A4D)),
+            Map.entry("foraging.capsule", new Icon("minecraft:ender_pearl", 0x45D5BF)),
             Map.entry("foraging.critters", new Icon("minecraft:armadillo_scute", 0xFF9F6B)),
             Map.entry("foraging.honeyhive", new Icon("minecraft:honeycomb", 0xFFB547)),
             Map.entry("foraging.hotf", new Icon("minecraft:oak_sapling", 0x7BE87B)),

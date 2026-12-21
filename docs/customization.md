@@ -107,6 +107,7 @@ value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-v
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
 | [Phantom sounds](foraging.md#phantom-sounds-621-foragingphantoms) | Mute or thin phantom flaps, cries and hits on Galatea and in the Critter Safari | `foraging.phantoms.enabled` with flaps, cries, hits, gap_seconds, galatea, safari |
 | [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) | Mark Floor Drops on Galatea, Torrhus Canyon and the Critter Safari, visible blocks only | `foraging.floor_drops.enabled` with range, linger_seconds, min_particles, label, color |
+| [Critter Capsules](foraging.md#critter-capsules-foragingcapsule) | Track Safari throws, return spots, timing and catches | `foraging.capsule.enabled` with marker, label, color, skip_sure, result_card, low_capsules, timeout_seconds |
 | [Plants](foraging.md#plants-638-foragingplants) | Mark Lushlilac, Sea Lumies and Ruby Veilshroom | `foraging.plants.enabled` with lushlilac, sea_lumies, sea_lumies_min, veilshroom, range, memory_range, labels, beam, card, lushlilac_color, sea_lumies_color, veilshroom_color |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
@@ -657,6 +658,12 @@ and `queen_ants_session` under `foraging.`. Triggers use the same prefix with
 `floor_drop_distance` (nearest), `floor_drops_found_session` and `floor_drops_available`
 under `foraging.`. Triggers use the same prefix with `floor_drop_seen` (x, y, z and
 distance when known) and `floor_drop_found` (shard).
+
+[Critter Capsules](foraging.md#critter-capsules-foragingcapsule) publishes `capsule_target`,
+`capsule_seconds_left`, `capsule_throw`, `capsule_state`, `capsule_marked`, `capsules_left`,
+`capsules_masterful_left`, `capsule_thrown_session`, `capsule_caught_session`,
+`capsule_escaped_session` and `capsule_catch_rate` under `foraging.` and fires
+`capsule_thrown`, `capsule_caught`, `capsule_escaped` and `capsules_low` under the same prefix.
 
 [Plants](foraging.md#plants-638-foragingplants) publishes `plants_nearby`, `lushlilacs_nearby`,
 `sea_lumies_nearby` and `veilshrooms_nearby` under `foraging.` for the marks shown.

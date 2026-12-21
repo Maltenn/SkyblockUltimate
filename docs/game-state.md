@@ -1431,6 +1431,15 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | Crit particle | unverified | Check the minecraft:crit rate near Invisibugs and nearby fights on Galatea. |
 | Optional name tag | unverified | Check whether any of the three visible kinds also has a SkyBlock mob name. |
 
+## Critter Capsules
+
+| Signal | Confidence | Notes |
+| --- | --- | --- |
+| `foraging.capsule.thrown` | OBSERVED | Skysoft CapsuleHelper.kt THROW_MESSAGE has the expression but no example line. |
+| `foraging.capsule.escaped` | OBSERVED | Skysoft CapsuleHelper.kt ESCAPE_MESSAGE has the expression but no example line. |
+| `foraging.capsule.caught` | OBSERVED | Skysoft CapsuleHelper.kt CAPTURE_MESSAGE and SkyHanni AttributeShardsData.kt captured.shard examples. Reads the critter, excludes Hideyho rewards. |
+| `foraging.capsule.tag` | OBSERVED | Only the first glyph and trailing name come from Skysoft SafariCritterDetector.kt. Skyblocker SafariGlowAdder.java checks for SPARKLING. Interior text and example layout need recording. |
+
 ## Chat coordinates (#375)
 
 These keyed patterns identify whole player lines. All capture `sender` and `message`.

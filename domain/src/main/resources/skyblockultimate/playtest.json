@@ -2801,6 +2801,30 @@
           "optional": true
         },
         {
+          "id": "capsule",
+          "title": "Critter Capsules",
+          "where": "Critter Safari",
+          "todo": [
+            "Run /sbu status once: note the island mode",
+            "Throw capsules at five critters, two of one kind",
+            "Watch one escape from behind a wall",
+            "Throw one Masterful capsule if you have one",
+            "Miss once and let the capsule come back"
+          ],
+          "judge": [
+            "Card names the target right after the throw line",
+            "Box sits where the critter pops back out",
+            "No box through walls; box gone at the result",
+            "Caught or Escaped shows 3 s, then no card",
+            "Capsules left matches your inventory",
+            "Note the three chat lines word for word",
+            "Note a critter name tag and the Masterful lines"
+          ],
+          "features": ["hunt-capsule"],
+          "enable": ["foraging.capsule"],
+          "optional": true
+        },
+        {
           "id": "plants",
           "title": "Lushlilac, Sea Lumies, Veilshroom",
           "where": "Galatea (Moonglade Marsh), then Torrhus Canyon",
