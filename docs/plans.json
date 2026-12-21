@@ -203,6 +203,15 @@
       "watch": [
         "docs/style-builder.md"
       ]
+    },
+    {
+      "id": "ghost-guide",
+      "title": "Ghost guide: a spirit that shows the way",
+      "file": "docs/design/ghost-guide/README.md",
+      "summary": "Proposal for Marc and Lucas, nothing built yet. A small spirit only you can see leads you to each Hub fairy soul, waits for you and shows the jumps. Covers what SkyHanni and Skyblocker already do, how the guide behaves, which souls it can know about, an order through all 81 souls, recording routes, what goes in the free mod and the client, and the questions to answer. Has an interactive mockup.",
+      "watch": [
+        "docs/design/ghost-guide/README.md"
+      ]
     }
   ]
 }
