@@ -37,6 +37,16 @@ Verdicts: **ahead** (we already do something none of them do, or do it clearly b
 | Potion effects | ahead | #283 keeps vanilla hiding and adds a quiet per-profile card across restarts. God Potion has its own timer and end warning. New effect names work immediately. Exact /effects times and a missing-entry hint supplement tab data. One title, sound and optional chat survive skipped seconds. Rules get values and triggers. SkyHanni checks one exact second for each effect without a God Potion warning, Skyblocker mirrors tab text and SBO has no counterpart | Verify wording, rounding and mixin pauses live |
 | Game menus (title, pause, options) | **ahead** | Game menus (2026-12-15, design-language.md 9.1 to 9.3): the title screen, a four-button pause menu with More, and every vanilla screen (buttons, sliders, fields, tabs, lists, key binds) in the same look as the HUD, each hook falling back to vanilla on its own. None of the three restyles these screens | Text inside edit boxes and world/server/pack list rows still in the game font; key conflicts in `danger` with `!`; a hover glow pass on lists |
 
+**Pattern re-audit, 2026-12-21** ([summary](audits/2026-12-21/README.md)). Now ahead: data-repo
+overrides and the kill switch reach every feature pattern through `compiled()` (SkyHanni's repo
+patterns cover only what it registers there); chat capture runs before other mods' filters, so a
+line SkyHanni or Skyblocker hides still reaches our readers; Three Weirdos decides from the 18 fixed
+server lines first and keeps a logic solver as fallback. Still behind: the Mimic is found by name
+only (Skyblocker and Odin use the entity), Zealots count every nearby death (Skyblocker only the
+ones you hit), the slayer quest has no tab-widget fallback (SkyHanni), Ragnarock starts from the
+mana part of the action bar instead of `CASTING` (SkyHanni), Kuudra's Supplies split starts later
+than Odin's, and private-use icon glyphs are still missing from many patterns (glyph sweep pending).
+
 ## By milestone
 
 | Area (ours) | Verdict | Best rival today | What we lack | To get ahead |

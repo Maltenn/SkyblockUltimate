@@ -115,8 +115,11 @@ public final class ArmorStacks implements Feature {
             }
         }));
         context.own(values.observe(SkyblockValues.ARMOR_STACKS, ignored -> stacks()));
+        // In dungeons the stats sit under "Skills: Catacombs ..." (SkyHanni TabWidget DUNGEON_SKILLS_AND_STATS).
         context.on(TabWidgetChanged.class, event -> {
-            if (event.name().equals("Stats")) tab(event.widget());
+            if (event.name().equals("Stats") || event.name().equals("Skills") && hasFerocity(event.widget())) {
+                tab(event.widget());
+            }
         });
         context.own(settings.onChange(SHOW_STACKS, ignored -> render()));
         context.own(settings.onChange(SHOW_FEROCITY, ignored -> render()));
@@ -204,6 +207,11 @@ public final class ArmorStacks implements Feature {
             }
         }
         render();
+    }
+
+    private static boolean hasFerocity(Optional<TabWidget> widget) {
+        return widget.isPresent() && widget.get().lines().stream()
+                .anyMatch(line -> StackPatterns.FEROCITY.compiled().matcher(line).matches());
     }
 
     private void tab(Optional<TabWidget> widget) {

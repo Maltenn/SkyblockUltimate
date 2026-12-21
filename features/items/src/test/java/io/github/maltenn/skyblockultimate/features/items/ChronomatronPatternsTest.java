@@ -17,5 +17,8 @@ class ChronomatronPatternsTest {
                 assertFalse(pattern.compiled().matcher(bad).matches());
             }
         }
+        for (var other : List.of("Superpairs ➜ Stakes", "Ultrasequencer ➜ Stakes")) {
+            assertFalse(ChronomatronPatterns.STAKES.compiled().matcher(other).matches());
+        }
     }
 }

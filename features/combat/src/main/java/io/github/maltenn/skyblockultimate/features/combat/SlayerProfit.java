@@ -60,6 +60,7 @@ public final class SlayerProfit implements Feature {
             "RARE DROP! Enchanted Book", "RARE DROP! Enchanted Book (+208 ✯ Magic Find)",
             "RARE DROP! Enchanted Book (+208% ✯ Magic Find)", "RARE DROP! Foul Flesh (+208%\uE01A Magic Find)",
             "RARE DROP! (Revenant Viscera) (+124% ✯ Magic Find)",
+            "RARE DROP! Sorrow (+210% \uE01A Magic Find)", "RARE DROP! Plasma (+183\uE01A Magic Find)",
             "VERY RARE DROP! (2x Foul Flesh)",
             "CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)",
             "PRAY TO RNGESUS DROP! Judgement Core");

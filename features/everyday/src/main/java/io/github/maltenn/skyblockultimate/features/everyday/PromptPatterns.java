@@ -22,14 +22,16 @@ final class PromptPatterns {
                     + "[:.!]?\\s*(?<choices>" + OPTION + "(?:" + GAP + OPTION + "){1,63})\\s*$",
             "Click an option: [Forest] [Caves]", "Select one of the following options: [Trade] - [Leave]",
             "Click an option: [YES] - [NO]");
-    /** Source: no reference; UNVERIFIED */
+    // The live ring line names no caller. The named-caller forms after it have no reference.
+    /** Source: SkyHanni AbiphoneFeatures.kt (ring line); OBSERVED */
     static final TextPattern CALL = TextPattern.anchored("chat.prompt.call", "[",
-            "(?i)^\\s*(?:☏\\s*)?(?:\\[Abiphone]\\s*)?"
+            "(?i)^\\s*(?:✆\\s*(?:RING\\.{3}\\s*){1,3}|(?:☏\\s*)?(?:\\[Abiphone]\\s*)?"
                     + "(?=(?:incoming (?:Abiphone )?call from |[^\\[]+ is calling\\b))"
                     + "(?:incoming (?:Abiphone )?call from )?(?<caller>[\\w' -]{1,48}?)"
-                    + "(?: is calling(?: you)?(?: on your Abiphone)?)?[!:.]*\\s*"
+                    + "(?: is calling(?: you)?(?: on your Abiphone)?)?[!:.]*\\s*)"
                     + "(?<choices>\\[(?:click (?:here )?to )?(?:pick up|answer|accept call)])\\s*$",
-            "[Abiphone] Trevor is calling! [Pick Up]", "Incoming Abiphone call from Maddox! [Answer]");
+            "[Abiphone] Trevor is calling! [Pick Up]", "Incoming Abiphone call from Maddox! [Answer]",
+            "✆ RING...  [PICK UP]", "✆ RING... RING...  [PICK UP]", "✆ RING... RING... RING...  [PICK UP]");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern REQUEUE = TextPattern.anchored("chat.prompt.requeue", "[",
             "(?i)^\\s*(?=[^\\]]*\\b(?:re-?queue|queue again)\\b)"

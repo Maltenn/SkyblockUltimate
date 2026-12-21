@@ -33,6 +33,19 @@ class MenuTypesTest {
     }
 
     @Test
+    void referenceVariantsOfMenuTitles() {
+        var search = recognise("Auctions: \"hyperion\"").orElseThrow();
+        assertEquals("auctions_browser", search.type());
+        assertEquals(Optional.of("hyperion"), search.detail());
+        assertEquals("auctions_browser", recognise("Auctions: \"New Year C").orElseThrow().type());
+        assertEquals("bestiary", recognise("Fishing ➜ Lava").orElseThrow().type());
+        assertEquals("bazaar_item", recognise("Farming ➜ Wheat").orElseThrow().type());
+        assertEquals("sack", recognise("Enchanted Agronomy Sack").orElseThrow().type());
+        assertEquals("contacts", recognise("Abiphone X Plus").orElseThrow().type());
+        assertEquals("player_trade", recognise("You     1").orElseThrow().type());
+    }
+
+    @Test
     void terminalLetters() {
         for (String letter : List.of("A", "S")) {
             var match = recognise("What starts with: '" + letter + "'?").orElseThrow();

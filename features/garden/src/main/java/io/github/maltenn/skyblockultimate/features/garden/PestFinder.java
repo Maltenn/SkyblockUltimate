@@ -75,19 +75,23 @@ public final class PestFinder implements Feature {
     public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
     public static final Setting<Boolean> CLEAR_TITLE = Setting.toggle(PREFIX + "clear_title", false);
 
-    // 2026-12-14 recording, after private-use icons are removed.
-    /** Source: SBU 2026-12-14 live recordings; VERIFIED */
+    // 2026-12-14 recording, after private-use icons are removed: "Plot - 14 \uE07F x1" becomes two spaces.
+    /** Source: testkit recordings/live/2026-12-14-guide-1.jsonl, SkyHanni PestApi.kt (scoreboard.plot.pests); VERIFIED */
     static final TextPattern SIDEBAR = TextPattern.of("sidebar.garden.plot_pests",
             "(?:Plot - (?<plot>.+?)|The Garden)  ?x(?<count>\\d+)", "Plot - 14  x1", "The Garden  x8",
             "The Garden  x1", "Plot - 4  x1");
-    /** Source: SBU 2026-12-14 live recordings; VERIFIED */
+    /** Source: SBU raw recording 2026-12-14_09-51-05 (not committed), SkyHanni GardenPlotApi.kt, Skyblocker GardenPlots.java; VERIFIED */
     static final TextPattern CONFIGURE = TextPattern.of("menu.garden.configure_plots",
             "Configure Plots", "Configure Plots");
-    /** Source: SBU 2026-12-14 live recordings; VERIFIED */
+    /**
+     * Source: SBU raw recording 2026-12-14_09-51-05 (not committed), SkyHanni PestApi.kt (inventory), SkyOcean DeskPestHighlight.kt; VERIFIED.
+     * The pest icon is private-use (removed by CleanText, leaving two spaces); the optional ൠ is the
+     * form SkyOcean matches, kept so a visible glyph does not break the read.
+     */
     static final TextPattern LORE = TextPattern.of("menu.garden.plot_pests",
-            "This plot has (?<count>\\d+)  ?Pests?!", "This plot has 1  Pest!", "This plot has 2  Pests!",
-            "This plot has 5  Pests!");
-    static final String TRAIL_PARTICLE = "minecraft:angry_villager"; // Unverified.
+            "(?:ൠ )?This plot has (?<count>\\d+) +(?:ൠ +)?Pests?!", "This plot has 1  Pest!", "This plot has 2  Pests!",
+            "This plot has 5  Pests!", "ൠ This plot has 2 ൠ Pests!");
+    static final String TRAIL_PARTICLE = "minecraft:angry_villager"; // SkyHanni PestParticleWaypoint.kt; not in a capture.
     private static final int FLOOR_Y = 66; // Unverified.
     private static final Predicate<String> SPECIES = GardenPatterns.PEST.compiled().asMatchPredicate();
 

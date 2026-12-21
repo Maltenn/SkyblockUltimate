@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -25,6 +26,12 @@ class ChatCoordPatternsTest {
             assertEquals("Alice", match.group("sender"));
             assertEquals("12 70 -30", match.group("message"));
         }
+    }
+
+    @Test
+    void stashLinesAreNotWhispers() {
+        assertFalse(ChatCoordPatterns.PRIVATE.compiled().matcher("From stash: Pufferfish").matches());
+        assertFalse(ChatCoordPatterns.PRIVATE.compiled().matcher("From stash: Wheat").matches());
     }
 
     @Test

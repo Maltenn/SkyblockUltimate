@@ -56,10 +56,15 @@ final class BottleCharge {
                 // Broken decimal or out-of-range count. Try another line.
             }
         }
-        // UNVERIFIED, no reference for this custom-data key.
-        var count = item.number("thunder_charge").filter(n -> n.longValue() >= 0)
+        // Custom-data key and full charges from Feesh ThunderBottleProgress.kt (OBSERVED).
+        var count = item.number("thunder_charge").filter(n -> n.doubleValue() >= 0)
                 .map(n -> OptionalLong.of(n.longValue())).orElse(OptionalLong.empty());
-        return Optional.of(new Reading(kind.get(), false, count, OptionalLong.empty(), OptionalDouble.empty()));
+        if (count.isEmpty()) {
+            return Optional.of(new Reading(kind.get(), false, count, OptionalLong.empty(), OptionalDouble.empty()));
+        }
+        long max = kind.get().maxCharge();
+        return Optional.of(new Reading(kind.get(), false, count, OptionalLong.of(max),
+                OptionalDouble.of(Math.clamp(100.0 * count.getAsLong() / max, 0, 100))));
     }
 
     private static long number(String text) {

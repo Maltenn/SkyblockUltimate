@@ -8,9 +8,9 @@ public final class LividPatterns {
     /** Source: SkyHanni DungeonLividFinder.kt; OBSERVED */
     public static final TextPattern TAG = TextPattern.of("mob.dungeon.livid",
             "^(?:\\w+ Livid|\\s*[﴾﴿\\[(]?\\s*(?:\uE07B\uE073 )?Livid(?:\\s+" + HP + "(?:/" + HP + ")?\\s*[❤♥])?\\s*[﴾﴿\\])]?\\s*)$",
-            "﴾ \uE07B\uE073 Livid 7M❤ ﴿", "﴾ Livid 7M❤ ﴿", "Doctor Livid", "Livid 450M/600M❤", "Livid");
+            "﴾ \uE07B\uE073 Livid 7M❤ ﴿", "﴾ Livid 7M❤ ﴿", "﴾  Livid 7M❤ ﴿", "Doctor Livid", "Livid 450M/600M❤", "Livid");
     private static final String SPEAKER = "^\\[BOSS] (?<name>[A-Za-z]+) Livid: ";
-    /** Source: SkyHanni MobFinder.kt; OBSERVED */
+    /** Source: SkyHanni damageindicator/MobFinder.kt (correctLividPattern); OBSERVED */
     public static final TextPattern FOUND = TextPattern.of("chat.dungeon.livid_found",
             SPEAKER + "Impossible! How did you figure out which one I was\\b.*$",
             "[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!",
@@ -19,7 +19,7 @@ public final class LividPatterns {
     public static final TextPattern WRONG = TextPattern.of("chat.dungeon.livid_wrong",
             SPEAKER + "(?:Wrong one!|Keep looking!).*$",
             "[BOSS] Azure Livid: Wrong one!", "[BOSS] Crimson Livid: Keep looking!");
-    /** Source: SkyHanni MobFinder.kt; OBSERVED */
+    /** Source: SkyHanni damageindicator/MobFinder.kt ("This Orb you see"); OBSERVED. "Oh my shadows!": no reference */
     public static final TextPattern INTRO = TextPattern.of("chat.dungeon.livid_intro",
             "^\\[BOSS] Livid: (?:Oh my shadows!|This Orb you see, is Thorn, or what is left of him\\.).*$",
             "[BOSS] Livid: This Orb you see, is Thorn, or what is left of him.",

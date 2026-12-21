@@ -52,10 +52,15 @@ public final class SlayerMinibosses implements Feature {
             .flatMap(kind -> MinibossRoster.names(kind, 5).stream()).collect(Collectors.toUnmodifiableSet());
     static final int MAX = 8;
     private static final long WINDOW_MS = 3000;
-    /** Source: Skyblocker SlayerMinibossSpawnFilter.java; OBSERVED */
-    static final TextPattern SPAWN = TextPattern.anchored("chat.combat.slayer_miniboss_spawned", "SLAYER MINI-BOSS",
-            "^\\s*SLAYER MINI-BOSS (?<name>[^:]+?) has spawned!\\s*$",
-            "SLAYER MINI-BOSS Voidcrazed Maniac has spawned!", "SLAYER MINI-BOSS Revenant Sycophant has spawned!");
+    /**
+     * Two live forms: Skyblocker's "SLAYER MINI-BOSS ... has spawned!" and Skysoft's
+     * "SLAYER MINIBOSS! The ... spawned!".
+     * Source: Skyblocker SlayerMinibossSpawnFilter.java, Skysoft SlayerQuestState.kt; OBSERVED
+     */
+    static final TextPattern SPAWN = TextPattern.anchored("chat.combat.slayer_miniboss_spawned", "SLAYER MINI",
+            "^\\s*SLAYER MINI-?BOSS!? (?:The )?(?<name>[^:]+?) (?:has )?spawned!\\s*$",
+            "SLAYER MINI-BOSS Voidcrazed Maniac has spawned!", "SLAYER MINI-BOSS Revenant Sycophant has spawned!",
+            "SLAYER MINIBOSS! The Revenant Sycophant spawned!", "SLAYER MINIBOSS! The Kindleheart Demon spawned!");
 
     private record Spawn(String name, long at) {}
 

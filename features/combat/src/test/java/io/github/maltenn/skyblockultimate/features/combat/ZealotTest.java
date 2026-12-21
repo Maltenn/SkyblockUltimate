@@ -56,14 +56,15 @@ class ZealotTest {
         death("Enderman");
         death("Zealot Bruiser");
         death("[Lv55] Zealot 13,000❤");
-        assertEquals(1L, values.get(Zealots.KILLS).orElseThrow());
-        game.kernel().services().get(Settings.class).set(Zealots.COUNT_BRUISERS, true);
+        assertEquals(2L, values.get(Zealots.KILLS).orElseThrow());
+        game.kernel().services().get(Settings.class).set(Zealots.COUNT_BRUISERS, false);
         death("Zealot Bruiser");
+        death("[Lv55] Zealot 13,000❤");
         location("hub");
         death("Zealot");
         chat("RARE DROP! Summoning Eye");
         assertTrue(values.get(Zealots.KILLS).isEmpty());
-        assertEquals(2, tracker.total("kills"));
+        assertEquals(3, tracker.total("kills"));
         assertEquals(0, tracker.total("eyes"));
     }
 

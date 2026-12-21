@@ -27,26 +27,25 @@ public final class DungeonCallouts implements Feature {
     public static final Setting<Boolean> PUZZLES = Setting.toggle("dungeons.callouts.puzzles", true);
     public static final Setting<Boolean> DEATHS = Setting.toggle("dungeons.callouts.deaths", true);
 
-    /** Source: SkyHanni DungeonCopilot.kt; OBSERVED */
+    /** Source: SkyHanni DungeonCopilot.kt, Odin DoorHighlight.kt; OBSERVED */
     public static final TextPattern KEY_OBTAINED = TextPattern.of("chat.dungeon.key_obtained",
-            "^(?:\\[[^\\]]+\\] )?(?<player>\\w+) has obtained (?<key>Wither|Blood) Key!",
+            "^(?:\\[[^\\]]+\\] ?)?(?<player>\\w{1,16}) has obtained (?<key>Wither|Blood) Key!?$",
             "[MVP+] Player1 has obtained Wither Key!", "Player2 has obtained Blood Key!");
-    /** Source: SkyHanni DungeonCopilot.kt; OBSERVED */
+    /** Source: SkyHanni DungeonCopilot.kt, Odin DoorHighlight.kt; OBSERVED */
     public static final TextPattern KEY_PICKED = TextPattern.of("chat.dungeon.key_picked_up",
             "^A (?<key>Wither|Blood) Key was picked up!", "A Wither Key was picked up!", "A Blood Key was picked up!");
     /** Source: SkyHanni DungeonCopilot.kt; OBSERVED */
     public static final TextPattern BLOOD_SPAWNED = TextPattern.anchored("chat.dungeon.blood_spawned",
             "That will be enough for now", "^\\[BOSS\\] The Watcher: That will be enough for now\\.",
             "[BOSS] The Watcher: That will be enough for now.");
-    /** Source: Skyblocker DungeonScore.java; OBSERVED */
+    /** Source: Skyblocker DungeonScore.java, Odin DungeonListener.kt; OBSERVED */
     public static final TextPattern BLOOD_DONE = TextPattern.anchored("chat.dungeon.blood_done",
             "You have proven yourself", "^\\[BOSS\\] The Watcher: You have proven yourself\\. You may pass\\.",
             "[BOSS] The Watcher: You have proven yourself. You may pass.");
-    /** Source: SkyHanni CrashOnTttFail.kt; OBSERVED */
+    /** Source: SkyHanni CrashOnTttFail.kt, Odin PuzzleSolvers.kt; OBSERVED */
     public static final TextPattern PUZZLE_FAIL = TextPattern.anchored("chat.dungeon.puzzle_fail",
-            "PUZZLE FAIL!", "^PUZZLE FAIL! (?<rest>.+)", "PUZZLE FAIL! Webhead1104 lost Tic Tac Toe! Yikes!",
-            "PUZZLE FAIL! Player1 killed a Blaze in the wrong order! Yikes!");
-    /** Source: SkyHanni DungeonDeathCounter.kt; OBSERVED */
+            "PUZZLE FAIL!", "^PUZZLE FAIL! (?<rest>.+)", "PUZZLE FAIL! Webhead1104 lost Tic Tac Toe! Yikes!");
+    /** Source: SkyHanni DungeonDeathCounter.kt, Skyblocker DungeonPlayerManager.java, Odin DungeonListener.kt; OBSERVED */
     public static final TextPattern DEATH = TextPattern.anchored("chat.dungeon.death", "☠",
             "^\\s*☠ (?!Defeated )(?<text>.+)", " ☠ You were killed by Zombie Grunt and became a ghost.",
             " ☠ Player1 was killed by Crypt Lurker and became a ghost.");

@@ -63,7 +63,7 @@ final class ExperimentPatterns {
             "(?<amount>(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?)(?<unit>[kMB]?) Enchanting Exp",
             "131k Enchanting Exp", "42,000 Enchanting Exp", "300,000 Enchanting Exp",
             "151,000 Enchanting Exp", "6.5k Enchanting Exp", "5.5k Enchanting Exp",
-            "31k Enchanting Exp");
+            "31k Enchanting Exp", "41k Enchanting Exp", "137k Enchanting Exp", "3.5k Enchanting Exp");
 
     /** Source: SkyHanni ExperimentationTableApi.kt (chat.xpbottle); OBSERVED */
     static final TextPattern BOTTLE = TextPattern.of("text.experiment.bottle",

@@ -54,7 +54,8 @@ final class PartyPatterns {
             "(?:\\[[^\\]]{1,20}] )?(?<by>\\w{1,16}) has promoted (?:\\[[^\\]]{1,20}] )?(?<leader>\\w{1,16}) to Party Leader\\.?",
             "[MVP+] Alex has promoted [VIP] Bob to Party Leader");
 
-    /** Source: no reference; UNVERIFIED */
+    // Examples constructed from Skysoft's routing pattern; nobody has a captured line.
+    /** Source: Skysoft ChatTabMessageRouter.kt (has promoted .+ to Party Moderator, has demoted .+ to Party Member); OBSERVED */
     static final TextPattern ROLE_CHANGED = TextPattern.anchored("chat.party.role_changed", "to Party",
             "(?:\\[[^\\]]{1,20}] )?(?<by>\\w{1,16}) has (?<change>promoted|demoted) (?:\\[[^\\]]{1,20}] )?(?<target>\\w{1,16}) to Party (?<role>Moderator|Member)\\.?",
             "[MVP+] Alex has promoted Bob to Party Moderator",

@@ -2,27 +2,29 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import static io.github.maltenn.skyblockultimate.features.combat.SlayerLevels.*;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import java.util.Optional;
 import java.util.Set;
 
+/** Island ids go through {@link Islands#id}, so a Hypixel mode ({@code combat_1}) and our id both work. */
 final class SlayerAreas {
     enum Verdict { OK, WRONG_AREA, UNKNOWN, NO_SLAYER_AREA, IGNORED }
 
     static boolean ignored(String id) {
-        return switch (id) {
-            case "dungeon", "kuudras_hollow", "kuudra", "garden" -> true;
+        return switch (Islands.id(id)) {
+            case "dungeon", "kuudras_hollow", "garden" -> true;
             default -> false;
         };
     }
 
     static Set<SlayerLevels> island(String id) {
-        return switch (id) {
+        return switch (Islands.id(id)) {
             case "hub" -> Set.of(ZOMBIE, WOLF);
-            case "combat_1" -> Set.of(SPIDER);
+            case "spiders_den" -> Set.of(SPIDER);
             case "crimson_isle" -> Set.of(SPIDER, BLAZE);
-            case "foraging_1" -> Set.of(WOLF);
-            case "combat_3" -> Set.of(ENDERMAN);
-            case "rift" -> Set.of(VAMPIRE);
+            case "the_park" -> Set.of(WOLF);
+            case "the_end" -> Set.of(ENDERMAN);
+            case "the_rift" -> Set.of(VAMPIRE);
             default -> Set.of();
         };
     }
@@ -56,13 +58,13 @@ final class SlayerAreas {
     }
 
     static String islandName(String id) {
-        return switch (id) {
+        return switch (Islands.id(id)) {
             case "hub" -> "Hub";
-            case "combat_1" -> "Spider's Den";
+            case "spiders_den" -> "Spider's Den";
             case "crimson_isle" -> "Crimson Isle";
-            case "foraging_1" -> "The Park";
-            case "combat_3" -> "The End";
-            case "rift" -> "The Rift";
+            case "the_park" -> "The Park";
+            case "the_end" -> "The End";
+            case "the_rift" -> "The Rift";
             default -> "";
         };
     }

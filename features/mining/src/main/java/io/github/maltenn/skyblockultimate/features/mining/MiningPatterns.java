@@ -13,6 +13,13 @@ final class MiningPatterns {
     /** Source: SkyHanni MiningApi.kt; OBSERVED */
     static final TextPattern CAMP = TextPattern.of("area.mining.camp", "Dwarven Base Camp", "Dwarven Base Camp");
 
+    /** Source: SkyHanni IslandGraphs.kt (glacite area pattern); OBSERVED */
+    static final TextPattern FOSSIL_CENTER = TextPattern.of("area.mining.fossil_center", "Fossil Research Center",
+            "Fossil Research Center");
+
+    /** Source: SkyHanni MiningApi.kt (area.minesofdivan); OBSERVED */
+    static final TextPattern DIVAN = TextPattern.of("area.mining.mines_of_divan", "Mines of Divan", "Mines of Divan");
+
     /** Source: SkyHanni HotmData.kt; OBSERVED */
     static final TextPattern POWDER = TextPattern.of("tab.mining.powder",
             "(?i)\\s*(?<type>Mithril|Gemstone|Glacite)(?: Powder)?:\\s*(?<amount>[\\d,]+(?:\\.\\d+)?\\s*[kmb]?)\\s*",
@@ -28,6 +35,7 @@ final class MiningPatterns {
     static final TextPattern BUFF_KIND = TextPattern.of("mining.sky_mall_kind",
             "(?i).*(?<kind>goblin|titanium|cooldown|powder|mining fortune|mining speed).*",
             "Gain +100⸕ Mining Speed.", "Gain +50☘ Mining Fortune.", "Gain +15% more Powder while mining.",
+            "Gain +100\uE015 Mining Speed.", "Gain +100 Mining Speed.",
             "-20% Pickaxe Ability cooldowns.", "10x chance to find Golden and Diamond Goblins.", "Gain 5x Titanium drops.");
 
     /** Source: Skyblocker CommsWidget.java; OBSERVED */
@@ -38,12 +46,13 @@ final class MiningPatterns {
     /** Source: Skyblocker ForgeWidget.java; OBSERVED */
     static final TextPattern FORGE = TextPattern.of("tab.mining.forge",
             "(?:Slot\\s*)?#?(?<slot>\\d{1,3})[).:]?\\s+(?<item>.+?)(?::\\s*|\\s+)(?<time>Ready!?|READY|COMPLETED?|(?:\\d+[dhms]\\s*)+)",
-            "Slot 2: Refined Mithril Ready!", "1) Refined Diamond: 2h 5m", "2) Refined Mithril: Ready!");
+            "Slot 2: Refined Mithril Ready!", "1) Refined Diamond: 2h 5m", "2) Refined Mithril: Ready!",
+            "1) Refined Diamond: Ready!", "3) Gemstone Mixture: 3h 59m 12s");
 
     /** Source: Skyblocker ForgeWidget.java; OBSERVED */
     static final TextPattern FREE = TextPattern.of("tab.mining.forge_free",
             "(?:Slot\\s*)?#?(?<slot>\\d{1,3})[).:]?\\s+(?:EMPTY|Empty|LOCKED|Locked|Unused)\\.?",
-            "1) EMPTY", "2) LOCKED");
+            "1) EMPTY", "2) LOCKED", "3) LOCKED");
 
     /** Source: SkyHanni HotmData.kt; OBSERVED */
     static final TextPattern NUMBER = TextPattern.of("mining.number",
@@ -71,7 +80,7 @@ final class MiningPatterns {
     /** Source: SkyHanni HotxPatterns.kt; OBSERVED */
     static final TextPattern BULLET = TextPattern.of("menu.mining.sky_mall_bullet",
             "\\s*(?:[■•●▪◆▸▶➜»*]\\s*|-\\s+)?(?<text>.+)",
-            "■ Gain +100⸕ Mining Speed.", "■ Gain +50☘ Mining Fortune.", "■ Gain +15% more Powder while mining.",
+            "■ Gain +100⸕ Mining Speed.", "■ Gain +100 Mining Speed.", "■ Gain +50☘ Mining Fortune.", "■ Gain +15% more Powder while mining.",
             " ■ -20% Pickaxe Ability cooldowns.", "■ 10x chance to find Golden and", "■ Gain 5x Titanium drops.");
 
     /** Source: no reference; UNVERIFIED */

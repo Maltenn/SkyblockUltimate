@@ -27,18 +27,20 @@ final class VisitorStay {
             for (String raw : button.lore()) {
                 String line = raw.strip();
                 if (!paying) {
-                    paying = line.equalsIgnoreCase("Rewards:") || line.equalsIgnoreCase("Rewards");
+                    paying = VisitorOffer.REWARDS.compiled().matcher(line).matches();
                     continue;
                 }
                 if (line.isEmpty()) continue;
-                // Plain item rewards can precede the bonuses. VisitorOffer already
-                // excluded footer text from its list of item rewards.
-                if (!line.startsWith("+")) {
-                    if (offer.rewards().stream().anyMatch(item -> line.contains(item.name()))) continue;
+                var match = VisitorLogPatterns.BONUS.compiled().matcher(line);
+                if (!match.matches()) {
+                    // Copper and item rewards sit between the bonuses. VisitorOffer already
+                    // excluded footer text from its list of item rewards; anything else ends the list.
+                    String plain = VisitorOffer.uncharm(line);
+                    if (VisitorOffer.BRASS.compiled().matcher(plain).matches()
+                            || VisitorOffer.BONUS.compiled().matcher(plain).matches()
+                            || offer.rewards().stream().anyMatch(item -> line.contains(item.name()))) continue;
                     break;
                 }
-                var match = VisitorLogPatterns.BONUS.compiled().matcher(line);
-                if (!match.matches()) continue;
                 String key = switch (match.group("kind").toLowerCase(Locale.ROOT)) {
                     case "garden experience" -> "garden_xp";
                     case "farming xp", "farming experience" -> "farming_xp";

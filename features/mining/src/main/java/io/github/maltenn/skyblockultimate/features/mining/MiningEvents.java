@@ -46,16 +46,19 @@ public final class MiningEvents implements Feature {
             "\u2691 The 2X Powder event starts in 20 seconds!", "\u2691 The Goblin Raid event starts in 20 seconds!");
     /** Source: SkyHanni MiningEventsApi.kt; OBSERVED */
     static final TextPattern STARTED = TextPattern.anchored("chat.mining.event_started", " STARTED!",
-            "[^\\p{L}\\d:]*(?<event>" + EVENTS + ") STARTED!.*", "2X POWDER STARTED!", "      GONE WITH THE WIND STARTED!");
+            "[^\\p{L}\\d:]*(?<event>" + EVENTS + ") STARTED!.*", "2X POWDER STARTED!", "      GONE WITH THE WIND STARTED!",
+            "                    BETTER TOGETHER STARTED!");
     /** Source: SkyHanni MiningEventsApi.kt; OBSERVED */
     static final TextPattern ENDED = TextPattern.anchored("chat.mining.event_ended", " ENDED!",
-            "[^\\p{L}\\d:]*(?<event>" + EVENTS + ") ENDED!.*", "2X POWDER ENDED!", "   GOBLIN RAID ENDED!");
+            "[^\\p{L}\\d:]*(?<event>" + EVENTS + ") ENDED!.*", "2X POWDER ENDED!", "   GOBLIN RAID ENDED!",
+            "                      BETTER TOGETHER ENDED!");
 
     /** A rare moment worth a title: its pattern and the title (with {@code {where}} for the place). */
     record Rare(TextPattern pattern, String title, Alerts.Sound sound) {
     }
 
-    /** Source: SkyHanni MiningNotifications.kt; OBSERVED */
+    /** Source: SkyHanni MiningNotifications.kt (mineshaft.spawn); OBSERVED. The "MINESHAFT!" form has no
+     * reference: it is ours and needs a playtest. */
     static final TextPattern MINESHAFT_PORTAL = TextPattern.of("chat.mining.mineshaft",
             "\\s*(?:WOW! You found a Glacite Mineshaft portal!|MINESHAFT! A mineshaft portal spawned nearby!)\\s*",
             "WOW! You found a Glacite Mineshaft portal!", "MINESHAFT! A mineshaft portal spawned nearby!");

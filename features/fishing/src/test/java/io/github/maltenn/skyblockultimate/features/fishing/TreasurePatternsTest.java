@@ -36,6 +36,13 @@ class TreasurePatternsTest {
         assertEquals("Orb", reward("GOOD CATCH! You caught an Orb!").group("item"));
         assertEquals("Deep Sea Orb", reward("GREAT CATCH! Deep Sea Orb!").group("item"));
         assertEquals("Fish Bait", reward("GOOD CATCH! You found a Fish Bait.").group("item"));
+        // Feesh ShardsCaughtPublisher.kt and FishingProfitTracker.kt lines: the U+26C3 glyph is not private-use.
+        assertEquals("Shinyfish Shard", reward("\u26C3 GOOD CATCH! You caught a Shinyfish Shard!").group("item"));
+        var essence = reward("\uE025 GREAT CATCH! You caught an Ice Essence x56!");
+        assertEquals("Ice Essence", essence.group("item"));
+        assertEquals("56", essence.group("suffix"));
+        assertEquals("47,385", reward("\uE025 GOOD CATCH! You caught a 47,385 Coins!").group("count"));
+        assertEquals("1,204", reward("GREAT CATCH! You caught an Ice Essence x1,204!").group("suffix"));
     }
 
     @Test

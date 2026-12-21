@@ -25,7 +25,7 @@ final class DistancePlan {
         if (!distances.active() && tags == 0) return Limits.NONE;
         List<String> names = List.of();
         if (tags > 0) {
-            names = new ArrayList<>(List.of("✯", "☠", "spawned by"));
+            names = new ArrayList<>(List.of("✯", "\uE01A", "☠", "spawned by"));
             names.addAll(Exceptions.entries(options.keepNames()));
         }
         return new Limits(false, tags, 0, names, 0, 0, false, Set.of(), 100, false, false, false,

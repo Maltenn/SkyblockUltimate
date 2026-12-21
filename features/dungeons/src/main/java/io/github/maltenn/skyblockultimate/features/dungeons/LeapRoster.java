@@ -24,9 +24,9 @@ final class LeapRoster {
                   int witherKeys, boolean bloodKey, OptionalLong deadSeconds, boolean last) {}
 
     static final String DEFAULT_ORDER = "healer,tank,mage,archer,berserk";
-    /** Source: no reference; UNVERIFIED */
+    /** Formatting-code strip for head names, not game text. Source: no reference; UNVERIFIED */
     static final TextPattern COLOR = TextPattern.of("menu.dungeon.leap_format", "§.", "§a");
-    /** Source: Skyblocker LeapOverlay.java; OBSERVED */
+    /** Last word of the head name, after an optional rank. Source: Odin LeapMenu.kt, Skyblocker LeapOverlay.java; OBSERVED */
     static final TextPattern TOKEN = TextPattern.of("menu.dungeon.leap_name", "\\w{1,16}", "Player2");
     private final Map<String, Member> history = new HashMap<>();
     private final Map<String, Member> current = new LinkedHashMap<>();

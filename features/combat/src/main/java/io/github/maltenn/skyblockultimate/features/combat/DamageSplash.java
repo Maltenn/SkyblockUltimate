@@ -5,10 +5,14 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 final class DamageSplash {
-    /** Source: SBO LootshareDisplay.kt, Skyblocker CompactDamage.java, SkyHanni DamageIndicatorManager.kt; OBSERVED */
+    // Name tag of an invisible armor stand, read as plain text (crit digits are coloured one by one).
+    // Uncommaed digits: SkyHanni REGEX-TEST; commas and suffixes: Skyblocker CompactDamageTest.java inputs;
+    // k/M/B: SBO LootshareDisplay.kt and Skysoft DamageSplashText.kt accept compacted splashes.
+    /** Source: SkyHanni DamageIndicatorManager.kt (damage), Skyblocker CompactDamage.java, SBO LootshareDisplay.kt; OBSERVED */
     static final TextPattern PATTERN = TextPattern.of("combat.damage_splash",
             "(?<frame>[✧✯]?)(?<amount>(?:[0-9]{1,3}(?:,[0-9]{3})++|[0-9]++)(?:\\.[0-9]+)?[kKmMbB]?)"
                     + "(?<close>[✧✯]?)(?<suffix>[❤⚔☄♞+✷ﬗ✧✯]*)",
+            "86761", "✧3470472✧", "133,972⚔", "✧4,949✧☄", "✧7,214✧", "179,481,824,995",
             "✧1.25M✧✷", "3.5kﬗ+", "2B",
             "12,345", "987", "✧1,234,567✧", "✯98,765,432✯", "5,000❤", "✧45,210✧♞");
 

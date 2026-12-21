@@ -92,6 +92,13 @@ class LoreLayoutTest {
         assertTrue(read(List.of()).sections().isEmpty());
     }
 
+    /** SkyHanni's captured dungeon sword labels its gem slots. */
+    @Test
+    void labelledGemSlots() {
+        var layout = read(List.of("Gear Score: 615", "Damage: +260", "Gemstones: [✎] [⚔]", "", "LEGENDARY DUNGEON SWORD"));
+        assertEquals(List.of(Kind.STATS, Kind.GEMS, Kind.GAP), kinds(layout));
+    }
+
     @Test
     void starsInNames() {
         assertEquals(new LoreLayout.Name("Heroic Astraea", 5, 5), LoreLayout.name("Heroic Astraea ✪✪✪✪✪➎", TextPattern::compiled));

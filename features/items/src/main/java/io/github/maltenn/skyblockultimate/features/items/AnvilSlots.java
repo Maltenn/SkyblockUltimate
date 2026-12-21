@@ -44,7 +44,7 @@ final class AnvilSlots {
         for (String raw : lore) {
             String line = raw.strip();
             var match = AnvilPatterns.EXP_LEVELS.compiled().matcher(line);
-            if (!match.matches() || book && !line.startsWith("Apply Cost: ")) continue;
+            if (!match.matches() || book && match.group("apply") == null) continue;
             try {
                 return OptionalLong.of(Long.parseLong(match.group("levels").replace(",", "")));
             } catch (NumberFormatException ignored) {

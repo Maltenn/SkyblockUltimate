@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -30,7 +31,7 @@ import java.util.regex.Matcher;
 
 /**
  * Booster Cookie and Bits (roadmap M2, economy 6): a HUD line with the Bits on hand and the time
- * left on the Cookie Buff (from the tab list's Cookie Buff widget), and in the Bits shop a tooltip
+ * left on the Cookie Buff (from the tab list's Cookie Buff widget, else the tab footer), and in the Bits shop a tooltip
  * line with coins per Bit, so the best thing to buy with Bits is easy to see.
  *
  * <p>Whole months in tab text use a 30-day estimate.
@@ -45,10 +46,23 @@ public final class CookieAndBits implements Feature {
     public void activate(FeatureContext context) {
         Values values = context.service(Values.class);
         ValuePublisher<Long> cookie = context.own(values.publish(COOKIE_SECONDS));
+        SkyblockState sky = context.service(SkyblockState.class);
+        boolean[] widget = {false};
+        // Hypixel always shows the buff in the tab footer ("Cookie Buff" then "12 days, 10 hours", live recording
+        // 2026-12-14-menus.jsonl.gz; Skyblocker EffectWidget and SkyHanni TabListReader read it there); the widget
+        // only exists when the player adds it in /tab, so it wins when present.
+        Runnable footer = () -> {
+            if (widget[0]) return;
+            OptionalLong seconds = footerSeconds(sky.tabList().footer());
+            if (seconds.isPresent()) cookie.set(seconds.getAsLong());
+            else cookie.clear();
+        };
+        context.scheduler().every(20, footer);
         context.on(TabWidgetChanged.class, e -> {
             if (WIDGET.equals(e.name())) {
+                widget[0] = e.widget().isPresent();
                 if (e.widget().isEmpty()) {
-                    cookie.clear();
+                    footer.run();
                 } else {
                     OptionalLong seconds = cookieSeconds(e.widget().get().headerValue(), e.widget().get().lines());
                     if (seconds.isPresent()) {
@@ -118,6 +132,17 @@ public final class CookieAndBits implements Feature {
             if (any) {
                 return OptionalLong.of(seconds);
             }
+        }
+        return OptionalLong.empty();
+    }
+
+    /** The buff in the tab footer: the lines after "Cookie Buff" up to the next blank line. */
+    static OptionalLong footerSeconds(List<String> footer) {
+        for (int i = 0; i < footer.size(); i++) {
+            if (!WIDGET.equals(footer.get(i).strip())) continue;
+            int end = i + 1;
+            while (end < footer.size() && !footer.get(end).isBlank()) end++;
+            return end == i + 1 ? OptionalLong.empty() : cookieSeconds("", footer.subList(i + 1, end));
         }
         return OptionalLong.empty();
     }

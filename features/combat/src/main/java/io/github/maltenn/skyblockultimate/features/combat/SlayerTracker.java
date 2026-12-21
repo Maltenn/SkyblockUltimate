@@ -100,10 +100,15 @@ public final class SlayerTracker implements Feature {
             "SLAYER QUEST FAILED!", "\\s*SLAYER QUEST FAILED!\\s*", "  SLAYER QUEST FAILED!");
 
     static final String NUMBER = "(?:\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})(?:\\.\\d{1,6})?[kKmM]?";
-    /** Source: SkyHanni SlayerBossSpawnSoon.kt; OBSERVED */
+    /**
+     * The line under the boss. Live, the XP form reads {@code (1,777/10k) Combat} without "XP"
+     * (our 2026-12-14 recording, issue #507); SkyHanni's grind check accepts any "Combat" line.
+     * Source: SkyHanni SlayerBossSpawnSoon.kt, SlayerApi.kt; OBSERVED
+     */
     static final TextPattern SLAYER_PROGRESS = TextPattern.of("sidebar.combat.slayer_progress",
-            "(?=\\(.*\\)|[^()]+$)\\(?(?<current>" + NUMBER + ")\\s*/\\s*(?<total>" + NUMBER + ")\\)?\\s+(?<unit>Combat XP|Kills)",
-            "(1,200/2,400) Combat XP", "(4.2k/4.8k) Combat XP", "38/40 Kills", "(0/4.8k) Combat XP", "(1,000/10k) Combat XP");
+            "(?=\\(.*\\)|[^()]+$)\\(?(?<current>" + NUMBER + ")\\s*/\\s*(?<total>" + NUMBER + ")\\)?\\s+(?<unit>Combat(?: XP)?|Kills)",
+            "(1,777/10k) Combat", "(1,200/2,400) Combat XP", "(4.2k/4.8k) Combat XP", "38/40 Kills",
+            "722/1,048 Kills", "(0/4.8k) Combat XP", "(1,000/10k) Combat XP", "(1,000/10k) Combat");
     static final String SLAY = "Slay the boss!";
 
     static final String KILLS = "kills";

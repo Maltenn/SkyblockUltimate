@@ -44,7 +44,7 @@ public final class PerformanceLimits implements Feature {
     static final Set<String> BUSY = Set.of("hub", "dungeon_hub", "crimson_isle", "dwarven_mines");
 
     /** Names that stay visible under every preset: what players look for in a crowd. */
-    static final List<String> ALWAYS_KEEP = List.of("✯", "[lv", "slayer", "spawned by");
+    static final List<String> ALWAYS_KEEP = List.of("✯", "\uE01A", "[lv", "slayer", "spawned by");
 
     private static final List<Setting<?>> ALL = List.of(PRESET, DECORATIVE, NAME_TAG_DISTANCE, MAX_NAME_TAGS,
             KEEP_NAMES, MAX_DAMAGE, MAX_ITEMS, HIDE_PLAYERS, HIDDEN_PARTICLES, PARTICLE_PERCENT);

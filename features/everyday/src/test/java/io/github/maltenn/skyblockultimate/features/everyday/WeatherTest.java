@@ -99,6 +99,20 @@ class WeatherTest {
     }
 
     @Test
+    void feeshFormatLineInAnyWidget() {
+        // Feesh WeatherTimer: one "Event: in 7m <icon>" line, read from the whole tab list.
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Area: Spider's Den"), GameText.of(" Thunderstorm: in 7m ☂"))));
+        assertEquals("clear", value("type"));
+        assertEquals("thunderstorm", value("next_type"));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Area: Spider's Den"), GameText.of(" Thunderstorm: for 1m 0s ☂"))));
+        assertEquals("thunderstorm", value("type"));
+        assertEquals(60L, value("seconds_left"));
+        assertEquals(true, value("active"));
+    }
+
+    @Test
     void sidebarAndPriority() {
         sidebar("☂ Thunder: 3m 2s");
         assertEquals("thunderstorm", value("type"));

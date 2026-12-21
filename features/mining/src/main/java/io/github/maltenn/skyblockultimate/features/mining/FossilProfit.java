@@ -231,7 +231,7 @@ public final class FossilProfit implements Feature {
 
     private void visibility() {
         boolean hide = !settings.get(HUD) || settings.get(ONLY_CENTER)
-                && !values.get(SkyblockValues.AREA).orElse("").equals("Fossil Research Center");
+                && !MiningPatterns.FOSSIL_CENTER.compiled().matcher(values.get(SkyblockValues.AREA).orElse("").strip()).matches();
         hidden.set(hide);
         show.set(!hide && session("excavations") > 0);
     }

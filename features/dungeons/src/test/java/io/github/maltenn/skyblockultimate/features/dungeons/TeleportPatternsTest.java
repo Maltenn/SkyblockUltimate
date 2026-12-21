@@ -12,10 +12,10 @@ class TeleportPatternsTest {
     @Test
     void catalogueEvidence() {
         var catalog = new PatternCatalog();
-        catalog.unverified(TeleportPatterns.ALL.toArray(TextPattern[]::new));
+        catalog.observed("Odin DungeonEnums.kt", TeleportPatterns.ALL.toArray(TextPattern[]::new));
         var entry = catalog.entries().iterator().next();
-        assertEquals(Confidence.UNVERIFIED, entry.confidence());
-        assertEquals("no reference", entry.source());
+        assertEquals(Confidence.OBSERVED, entry.confidence());
+        assertEquals("Odin DungeonEnums.kt", entry.source());
         assertTrue(catalog.compiled(TeleportPatterns.PUZZLE).matcher("Teleport Maze ").matches());
     }
 

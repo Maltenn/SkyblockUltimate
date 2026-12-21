@@ -28,6 +28,13 @@ class ExceptionsTest {
     }
 
     @Test
+    void glyphStarKeepsDungeonMob() {
+        // Live tag since the stat icon update: the star is the Magic Find glyph (SBO DianaMobDetect.kt).
+        var mobs = List.of(mob(7, "Skeleton Master", false, false, null, "\uE01A Skeleton Master 120k\u2764"));
+        assertEquals(Set.of(7), Exceptions.keepIds(mobs, new Exceptions.Rules("")));
+    }
+
+    @Test
     void namesIgnoreCaseSpacingAndDuplicates() {
         assertEquals(Set.of("sam", "alex"), Exceptions.keepPlayers(" Sam, ,SAM, aLeX ,"));
         assertEquals(Set.of(), Exceptions.keepPlayers(""));

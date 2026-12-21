@@ -61,7 +61,7 @@ final class GreenhouseRead {
 
     private static OptionalLong time(MenuItem item) {
         for (String line : item.lore()) {
-            var match = GreenhousePatterns.NEXT_STAGE.compiled().matcher(line);
+            var match = GreenhousePatterns.NEXT_STAGE.compiled().matcher(line.strip());
             if (!match.matches() || match.group("time").isBlank()) continue;
             var seconds = GardenTab.seconds(match.group("time"));
             if (seconds.orElse(0) > 0) return seconds;
@@ -72,7 +72,7 @@ final class GreenhouseRead {
     private static Optional<String> status(MenuItem beacon) {
         String status = null;
         for (String line : beacon.lore()) {
-            var match = GreenhousePatterns.STATUS.compiled().matcher(line);
+            var match = GreenhousePatterns.STATUS.compiled().matcher(line.strip());
             if (match.matches()) {
                 status = match.group("status");
                 if (status.equals("Harvestable")) break;
@@ -82,7 +82,7 @@ final class GreenhouseRead {
     }
 
     private static boolean drops(MenuItem beacon) {
-        return beacon.lore().stream().anyMatch(line -> GreenhousePatterns.DROPS.compiled().matcher(line).matches());
+        return beacon.lore().stream().anyMatch(line -> GreenhousePatterns.DROPS.compiled().matcher(line.strip()).matches());
     }
 
     static Harvest harvest(MenuItem beacon) {
@@ -92,7 +92,7 @@ final class GreenhouseRead {
 
     static Optional<Water> water(MenuItem bucket) {
         if (!bucket.itemId().equals("minecraft:water_bucket")) return Optional.empty();
-        boolean ok = bucket.lore().stream().anyMatch(line -> GreenhousePatterns.WATER_OK.compiled().matcher(line).matches());
+        boolean ok = bucket.lore().stream().anyMatch(line -> GreenhousePatterns.WATER_OK.compiled().matcher(line.strip()).matches());
         return Optional.of(ok ? Water.OK : Water.LOW);
     }
 }

@@ -250,6 +250,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             quickNav(context, world, mod, false);
             huntrapGuard(context, world, mod);
             signPrice(context, mod);
+            new InputGameTest(context, world, mod, this::check, report::add).run();
             menus(context, world, mod);
             pauseMenu(context, mod);
             waypointTransfer(context, mod);
@@ -1561,7 +1562,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private static final String PANE = " ";
 
     /** A SkyBlock item: custom data with its id, a name and the rarity line as the last lore line. */
-    private static ItemStack skyblockItem(Item item, String id, String name, String... lore) {
+    static ItemStack skyblockItem(Item item, String id, String name, String... lore) {
         CompoundTag data = new CompoundTag();
         data.putString("id", id);
         ItemStack stack = new ItemStack(item);
@@ -1669,7 +1670,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /** The window position of a slot's centre, or null; {@code own} picks the player's slot of that index. */
-    private static double[] slotCentre(ClientGameTestContext context, int index, boolean own) {
+    static double[] slotCentre(ClientGameTestContext context, int index, boolean own) {
         return context.computeOnClient(client -> {
             if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
                 return null;

@@ -93,7 +93,7 @@ public final class FishShare implements Feature {
             String tier = match.group("tier");
             if (any() || tier.equals("GOLD") || tier.equals("DIAMOND"))
                 remember(new ShareCatch("trophy fish", match.group("fish"), tier.toLowerCase(Locale.ROOT),
-                        "", false, "", tier, 1, clock.millis()));
+                        "", false, "", tier, FishingTracker.trophyCount(match), clock.millis()));
         }));
         context.scheduler().every(20, this::refresh);
         context.own(context.service(TextInputs.class).add(owner, this::hint));

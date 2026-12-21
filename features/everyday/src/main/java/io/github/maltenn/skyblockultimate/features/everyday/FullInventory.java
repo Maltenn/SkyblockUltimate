@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -145,7 +146,7 @@ public final class FullInventory implements Feature {
         String island = values.get(SkyblockValues.ISLAND).orElse("");
         skipped = false;
         for (String id : settings.get(SKIP_ISLANDS).split(",")) {
-            if (!island.isBlank() && island.equalsIgnoreCase(id.strip())) {
+            if (!island.isBlank() && !id.isBlank() && Islands.id(island).equals(Islands.id(id))) {
                 skipped = true;
                 space.mutePending();
                 break;

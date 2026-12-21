@@ -18,7 +18,9 @@ final class SweepBlock {
             "Sweep Details: 451.65∮ Sweep",
             "Sweep Details: 430.65∮ Sweep",
             "Sweep Details: 34,442.2∮ Sweep",
-            "Sweep Details: 442\uE023 Sweep");
+            "Sweep Details: 442\uE023 Sweep",
+            // Live recording 2026-12-14 (Galatea), the private-use Sweep glyph U+E023.
+            "Sweep Details: 652.1\uE023 Sweep", "Sweep Details: 573.97\uE023 Sweep");
     /** Source: SkyHanni CompactSweepDetails.kt; OBSERVED */
     static final TextPattern TREE = TextPattern.anchored("chat.foraging.sweep_tree", "Toughness",
             "^\\s*(?<tree>[A-Za-z][A-Za-z0-9 _\u2019'-]*?) +Tree +Toughness:\\s*(?<hard>" + NUMBER

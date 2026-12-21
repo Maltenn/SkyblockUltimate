@@ -8,7 +8,7 @@ import java.util.List;
 class EnigmaPatternsTest {
     @Test
     void examplesAndCaptures() {
-        assertEquals(7, EnigmaPatterns.ALL.size());
+        assertEquals(6, EnigmaPatterns.ALL.size());
         for (var pattern : EnigmaPatterns.ALL) {
             assertTrue(pattern.examples().size() >= 2);
             for (String line : pattern.examples()) assertTrue(pattern.compiled().matcher(line).matches(), line);
@@ -22,8 +22,8 @@ class EnigmaPatternsTest {
             assertTrue(item.matches());
             assertEquals(line.contains("Woods Flower Pot") ? "Woods Flower Pot" : "Tough Bark", item.group("name"));
         }
-        for (String line : EnigmaPatterns.DONE.examples()) assertFalse(EnigmaPatterns.MISSING.compiled().matcher(line).matches());
-        for (String line : EnigmaPatterns.MISSING.examples()) assertFalse(EnigmaPatterns.DONE.compiled().matcher(line).matches());
+        for (String line : List.of("Go Back", "Close", "Tough Bark", "To Rift Guide ➜ Wyld Woods"))
+            assertFalse(EnigmaPatterns.ITEM.compiled().matcher(line).matches(), line);
     }
 
     @Test

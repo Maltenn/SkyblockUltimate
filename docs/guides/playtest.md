@@ -22,18 +22,20 @@ You can split it by area, over several days or between Marc and Lucas. Progress 
 
 | Area (`/sbu playtest start <id>`) | Where | Minutes (required, with optional) |
 | --- | --- | --- |
-| `hub`: everyday HUD values, skills and pickups, AH, Bazaar, protection, storage, menus, tooltips, search, cooldowns, chat tools, waypoints, settings | Hub | 28 to 30 |
+| `hub`: everyday HUD values, skills and pickups, AH, Bazaar, protection, storage, menus, tooltips, search, cooldowns, chat tools, waypoints, settings | Hub | 29 to 31 |
 | `combat`: mobs, slayer quest and boss, Zealots (Voidgloom and Blaze optional) | Hub, End | 15 to 30 |
 | `fishing`: bobber, bites, catches, crowd (rare and trophy optional) | any water | 10 to 20 |
 | `mining`: commissions, HotM, Forge (Hollows and Glacite optional) | Dwarven Mines | 15 to 25 |
 | `foraging`: trees, Heart of the Forest (beacon and hunting optional) | Galatea | 8 to 15 |
-| `garden`: overview, farming, visitors, composter (pests optional) | Garden | 16 to 20 |
+| `garden`: overview, farming, visitors, composter (pests optional) | Garden | 17 to 21 |
 | `dungeons`: Dungeon Hub, one run (puzzles and terminals optional) | Dungeon Hub | 18 to 35 |
 | `crimson`: miniboss timers (Kuudra optional) | Crimson Isle | 10 to 20 |
 | `rift`: Rift time, Rift Guide, Enigma Souls | The Rift | 15 |
 | `events`: Diana, Chocolate Factory, Hidden Jerry, Island Beacon, effects (all optional) | depends | 0 to 15 |
 
-That is about **2.25 hours** for the required steps (54 steps in all) and **3.75 hours** with every optional one.
+That is about **2.3 hours** for the required steps (38 of the 140 steps) and **3.8 hours** with every optional one.
+The 2026-12-21 pattern re-audit added its live checks to existing steps rather than new ones
+([audit summary](../audits/2026-12-21/README.md#what-still-needs-a-live-test)).
 `/sbu playtest` in game prints the same table with your progress. A good first session is `hub` (about 30 minutes).
 
 ## Before the first session (10 minutes, once)

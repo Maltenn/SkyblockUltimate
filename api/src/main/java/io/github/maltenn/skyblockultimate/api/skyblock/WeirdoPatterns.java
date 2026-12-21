@@ -33,14 +33,21 @@ public enum WeirdoPatterns {
     SELF_TRUTHFUL("self_truthful", "i(?: am|'m) (?:truthful|telling the truth)",
             "I am truthful", "I'm telling the truth");
 
+    /** Source: Skyblocker ThreeWeirdos.java (its six answer lines are examples); OBSERVED */
     public static final TextPattern NPC = TextPattern.anchored("chat.dungeon.weirdos.npc", "[NPC] ",
             "^\\[NPC\\] (?<npc>[A-Z][a-z]+): (?<text>.+)$",
             "[NPC] Baxter: My chest doesn't have the reward. We are all telling the truth.",
             "[NPC] Hope: The reward isn't in any of our chests.",
-            "[NPC] Mira: Evan lies!", "[NPC] Evan: I am truthful.");
+            "[NPC] Mira: Evan lies!", "[NPC] Evan: I am truthful.",
+            "[NPC] Baxter: The reward is not in my chest!",
+            "[NPC] Baxter: My chest has the reward and I'm telling the truth!",
+            "[NPC] Hope: At least one of them is lying, and the reward is not in Baxter's chest!",
+            "[NPC] Hope: Both of them are telling the truth. Also, Baxter has the reward in their chest!");
+    /** Source: SkyHanni DungeonChatFilter.kt; OBSERVED */
     public static final TextPattern SOLVED = TextPattern.anchored("chat.dungeon.weirdos.solved", "PUZZLE SOLVED!",
             "^PUZZLE SOLVED! (?<player>\\w+) wasn't fooled by (?<npc>[A-Z][a-z]+)!.*",
             "PUZZLE SOLVED! Player1 wasn't fooled by Mira!", "PUZZLE SOLVED! Alex wasn't fooled by Baxter! Good job!");
+    /** Source: Odin PuzzleSolvers.kt (proves the "PUZZLE FAIL! <name>" start only); OBSERVED */
     public static final TextPattern FAILED = TextPattern.anchored("chat.dungeon.weirdos.failed", "PUZZLE FAIL!",
             "^PUZZLE FAIL! (?<player>\\w+) was fooled by (?<npc>[A-Z][a-z]+)!.*",
             "PUZZLE FAIL! Player2 was fooled by Evan!");

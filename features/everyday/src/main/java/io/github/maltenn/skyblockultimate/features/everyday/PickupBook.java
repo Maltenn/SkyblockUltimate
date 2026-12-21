@@ -10,7 +10,11 @@ import java.util.Set;
 final class PickupBook {
     static final long WARMUP_MS = 3000, REBOUND_MS = 10_000, SACK_MS = 35_000;
     private static final int MAX_PENDING = 256, MAX_KEYS = 4096;
-    enum Source { INVENTORY, SACK, SHIFT }
+    /**
+     * {@code COMPACTED}: what a sack's own compaction removed (#506), counted in the totals but
+     * never shown as a row and never matched against inventory moves.
+     */
+    enum Source { INVENTORY, SACK, SHIFT, COMPACTED }
     record Change(String key, String id, String name, long delta, Source source, double price) {}
     record Result(long remaining, long gainedDelta, double valueDelta) {}
     record Row(String id, String name, long amount, double value, boolean sack, double perMinute) {}
@@ -93,6 +97,12 @@ final class PickupBook {
             return new Result(0, 0, 0);
         }
 
+        if (c.source() == Source.COMPACTED) {
+            double value = left * c.price();
+            stats(c.key()).add(left, left > 0, value);
+            return new Result(0, 0, value);
+        }
+
         long gained = 0;
         double coins = 0;
         var it = pending.iterator();
@@ -119,11 +129,7 @@ final class PickupBook {
             if (p.amount == 0) it.remove();
         }
         if (left != 0) {
-            if (!totals.containsKey(c.key()) && totals.size() >= MAX_KEYS) {
-                String oldest = totals.pollFirstEntry().getKey();
-                pending.removeIf(p -> p.change.key().equals(oldest));
-            }
-            Stats stats = totals.computeIfAbsent(c.key(), ignored -> new Stats());
+            Stats stats = stats(c.key());
             double value = left * c.price();
             stats.add(left, left > 0, value);
             Sign sign = new Sign(c.key(), left > 0);
@@ -141,6 +147,14 @@ final class PickupBook {
             coins += value;
         }
         return new Result(left, gained, coins);
+    }
+
+    private Stats stats(String key) {
+        if (!totals.containsKey(key) && totals.size() >= MAX_KEYS) {
+            String oldest = totals.pollFirstEntry().getKey();
+            pending.removeIf(p -> p.change.key().equals(oldest));
+        }
+        return totals.computeIfAbsent(key, ignored -> new Stats());
     }
 
     private void remember(Pending p) {

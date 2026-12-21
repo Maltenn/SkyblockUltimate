@@ -145,7 +145,7 @@ public final class NucleusProfit implements Feature {
         settings.get(POWDER_COINS);
         config();
         Runnable visibility = () -> hidden.set(settings.get(ONLY_NUCLEUS)
-                && !"Crystal Nucleus".equals(values.get(SkyblockValues.AREA).orElse("")));
+                && HollowsZone.of(values.get(SkyblockValues.AREA).orElse("").strip()) != HollowsZone.NUCLEUS);
         visibility.run();
         context.own(settings.onChange(ONLY_NUCLEUS, ignored -> visibility.run()));
         context.own(values.observe(SkyblockValues.AREA, ignored -> visibility.run()));

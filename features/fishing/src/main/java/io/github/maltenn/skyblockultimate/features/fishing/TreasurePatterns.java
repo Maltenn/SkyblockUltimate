@@ -8,11 +8,13 @@ public final class TreasurePatterns {
 
     /** Source: SkyHanni FishingProfitTracker.kt (fishing.tracker.chat.coins.colorless),
      * RareDropMessages.kt (fishedmessage, names OUTSTANDING), AttributeShardsData.kt
-     * (caught-multiple.shards), ChatFilter.kt; OBSERVED. The OUTSTANDING example is ours. */
+     * (caught-multiple.shards), ChatFilter.kt; Feesh TreasureCatchPublisher.kt, ShardsCaughtPublisher.kt,
+     * FishingProfitTracker.kt (the leading glyph is any one character, also the non-private ⛃, and the
+     * x-suffix may carry commas); OBSERVED. The squid OUTSTANDING example is ours. */
     public static final TextPattern TREASURE = TextPattern.anchored("chat.fishing.treasure", "CATCH!",
-            "^(?:\\p{Co} )?(?<grade>GOOD|GREAT|OUTSTANDING) CATCH! (?:You (?:caught|found) )?"
+            "^(?:\\S )?(?<grade>GOOD|GREAT|OUTSTANDING) CATCH! (?:You (?:caught|found) )?"
                     + "(?:an? )?(?:(?<count>\\d[\\d,]{0,12})x? )?(?:\\[Lvl 1] )?"
-                    + "(?<item>[^!.:()]{1,80}?)(?: x(?<suffix>\\d{1,9}))?[!.]?$",
+                    + "(?<item>[^!.:()]{1,80}?)(?: x(?<suffix>\\d[\\d,]{0,12}))?[!.]?$",
             "\uE025 GOOD CATCH! You caught 36,064 Coins!",
             "\uE025 GREAT CATCH! You caught 133,431 Coins!",
             "\uE025 GREAT CATCH! You caught a [Lvl 1] Squid!",
@@ -24,7 +26,14 @@ public final class TreasurePatterns {
             "GOOD CATCH! You found a Blessed Bait.", "GOOD CATCH! You found a Dark Bait.",
             "GOOD CATCH! You found a Light Bait.", "GOOD CATCH! You found a Hot Bait.",
             "GOOD CATCH! You found a Spooky Bait.", "GOOD CATCH! You caught 4x Enchanted Raw Fish!",
-            "GREAT CATCH! Deep Sea Orb!");
+            "GREAT CATCH! Deep Sea Orb!",
+            "\u26C3 GOOD CATCH! You caught a Shinyfish Shard!",
+            "\u26C3 GOOD CATCH! You caught an Abyssal Lanternfish Shard!",
+            "\uE025 GOOD CATCH! You caught Solar Shard!",
+            "\uE025 OUTSTANDING CATCH! You caught a Giant Water Bug Shard x7!",
+            "\uE025 GOOD CATCH! You caught an Ember Shard x2!",
+            "\uE025 GOOD CATCH! You caught a 47,385 Coins!",
+            "\uE025 GREAT CATCH! You caught an Ice Essence x56!");
 
     /** Source: Skyblocker DyeSpecialEffects.java, DyeSpecialEffectsTest.java; OBSERVED
      * (general dye pattern only, Treasure Dye examples are ours and need a playtest). */

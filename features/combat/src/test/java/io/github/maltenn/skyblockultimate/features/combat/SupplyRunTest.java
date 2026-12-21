@@ -109,13 +109,32 @@ class SupplyRunTest {
 
     @Test
     void ellesPhaseAnnouncements() {
-        for (var phase : List.of(KuudraPatterns.SUPPLIES, KuudraPatterns.READY, KuudraPatterns.LAIR, KuudraPatterns.END)) {
+        for (var phase : List.of(KuudraPatterns.SUPPLIES, KuudraPatterns.COLLECTED, KuudraPatterns.READY,
+                KuudraPatterns.LAIR, KuudraPatterns.END)) {
             var chat = KuudraPatterns.ELLE.compiled().matcher("[NPC] Elle: " + phase.examples().getFirst());
             assertTrue(chat.matches());
             run.elle(chat.group("text"));
             assertEquals(phase == KuudraPatterns.SUPPLIES ? SupplyRun.Phase.SUPPLIES
+                    : phase == KuudraPatterns.COLLECTED ? SupplyRun.Phase.BUILD
                     : phase == KuudraPatterns.READY ? SupplyRun.Phase.FUEL
                     : phase == KuudraPatterns.LAIR ? SupplyRun.Phase.BOSS : SupplyRun.Phase.DONE, run.snapshot().phase());
         }
+    }
+
+    @Test
+    void elleThanksForSuppliesEndsTheHaul() {
+        run.elle("ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!");
+        run.recovered("Alex", 2, 6, "Me");
+        run.elle("OMG! Great work collecting my supplies!");
+        var state = run.snapshot();
+        assertEquals(SupplyRun.Phase.BUILD, state.phase());
+        assertEquals(6, state.delivered());
+        assertTrue(state.open().isEmpty());
+        for (var pattern : List.of(KuudraPatterns.SUPPLIES, KuudraPatterns.READY, KuudraPatterns.LAIR,
+                KuudraPatterns.END, KuudraPatterns.COLLECTED)) {
+            for (String line : pattern.examples()) assertTrue(pattern.compiled().matcher(line).matches(), line);
+        }
+        assertFalse(KuudraPatterns.COLLECTED.compiled().matcher("Okay adventurers, I will go and fish up Kuudra!")
+                .matches());
     }
 }

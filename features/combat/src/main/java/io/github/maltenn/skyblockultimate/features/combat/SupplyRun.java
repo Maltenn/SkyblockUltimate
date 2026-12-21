@@ -82,7 +82,16 @@ final class SupplyRun {
         if (KuudraPatterns.LAIR.compiled().matcher(line).matches()) advance(Phase.BOSS);
         else if (KuudraPatterns.END.compiled().matcher(line).matches()) advance(Phase.DONE);
         else if (KuudraPatterns.READY.compiled().matcher(line).matches()) advance(Phase.FUEL);
+        else if (KuudraPatterns.COLLECTED.compiled().matcher(line).matches()) collected();
         else if (KuudraPatterns.SUPPLIES.compiled().matcher(line).matches()) advance(Phase.SUPPLIES);
+    }
+
+    /** Elle thanks the party once every supply is in, even if a recovered line was missed. */
+    private void collected() {
+        if (phase.ordinal() >= Phase.BUILD.ordinal()) return;
+        delivered = total;
+        arena.open.replaceAll((spot, open) -> false);
+        advance(Phase.BUILD);
     }
 
     void picked(Instant now) {

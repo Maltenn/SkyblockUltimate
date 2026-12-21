@@ -247,11 +247,13 @@ public final class TrophyCollectionFeature implements Feature {
         if (fish.isEmpty()) return Decision.KEEP;
         String key = fish.get().key();
         TrophyTier tier = TrophyTier.parse(match.group("tier"));
-        long after = book.count(key, tier) + pending.merge(tier.counter(key), 1L, Long::sum);
+        long count = match.group("count") == null ? 1 : Math.max(1, Long.parseLong(match.group("count")));
+        long after = book.count(key, tier) + pending.merge(tier.counter(key), count, Long::sum);
+        boolean fresh = after == count;
         String mode = settings.get(CATCH_LINE);
         if (mode.equals("off")) return Decision.KEEP;
-        if (mode.equals("compact") && after > 1 && tier == TrophyTier.BRONZE) return Decision.HIDE;
-        return Decision.replace(line + " (#" + after + (after == 1 ? " · new)" : " · dup)"));
+        if (mode.equals("compact") && !fresh && tier == TrophyTier.BRONZE) return Decision.HIDE;
+        return Decision.replace(line + " (#" + after + (fresh ? " · new)" : " · dup)"));
     }
 
     private void caught(TextMatch match) {
@@ -264,11 +266,16 @@ public final class TrophyCollectionFeature implements Feature {
         }
         Fish fish = found.get();
         TrophyTier tier = TrophyTier.parse(match.group("tier"));
-        pending.computeIfPresent(tier.counter(fish.key()), (key, n) -> n == 1 ? null : n - 1);
+        int count = FishingTracker.trophyCount(match);
+        pending.computeIfPresent(tier.counter(fish.key()), (key, n) -> n <= count ? null : n - count);
         Rank before = book.rank();
         var result = book.caught(fish.key(), tier);
-        tracker.add(tier.counter(fish.key()), 1);
-        tracker.add("total", 1);
+        for (int i = 1; i < count; i++) {
+            var more = book.caught(fish.key(), tier);
+            result = new TrophyCollection.Catch(result.newTier(), result.newFish(), more.countAfter());
+        }
+        tracker.add(tier.counter(fish.key()), count);
+        tracker.add("total", count);
         if (result.newTier()) {
             tracker.add("new_cells", 1);
             lastNew.set(fish.name() + " " + tier);

@@ -179,7 +179,7 @@ public final class RiftEffigies implements Feature {
     }
 
     private static boolean chateau(ValueReader reader) {
-        return reader.get(SkyblockValues.AREA).orElse("").regionMatches(true, 0, "stillgore", 0, 9);
+        return EffigyPatterns.AREA.compiled().matcher(reader.get(SkyblockValues.AREA).orElse("")).matches();
     }
 
     private void scan() {

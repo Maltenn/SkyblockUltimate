@@ -132,7 +132,7 @@ class EnigmaSoulsTest {
     void zoneFromGuideLinkAndTrailingYet() {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Wyld Woods"))));
         game.accept(new Facts.MenuOpened(1, GameText.of("Rift Guide ➜ Enigma Souls"), 54));
-        game.accept(new Facts.MenuContents(1, List.of(slot(1, "To Rift Guide ➜ Wyld Woods", ""),
+        game.accept(new Facts.MenuContents(1, List.of(slot(1, "Go Back", "To Rift Guide ➜ Wyld Woods"),
                 slot(2, "Enigma: Tough Bark", "✖ Not completed yet!"),
                 slot(3, "Enigma: Woods Flower Pot", "✖ Not completed yet!"))));
         assertEquals(2L, values.get(EnigmaSouls.ZONE_LEFT).orElseThrow());
@@ -143,8 +143,8 @@ class EnigmaSoulsTest {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Wyld Woods"))));
         assertEquals("Wyld Woods", values.get(SkyblockValues.AREA).orElse("empty"));
         game.accept(new Facts.MenuOpened(1, GameText.of("Wyld Woods ➜ Enigma Souls"), 54));
-        game.accept(new Facts.MenuContents(1, List.of(slot(1, "✔ Soul: Tough Bark", "Completed!"),
-                slot(2, "B", "Not Found"), slot(3, "D", "✖ Not completed"))));
+        game.accept(new Facts.MenuContents(1, List.of(slot(1, "✔ Enigma: Tough Bark", "Completed!"),
+                slot(2, "Enigma: B", "Not Found"), slot(3, "Enigma: D", "✖ Not completed"))));
         var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
         var title = EnigmaPatterns.TITLE.compiled().matcher(menu.title());
         assertTrue(title.matches());
@@ -170,11 +170,11 @@ class EnigmaSoulsTest {
         feet = new Vec3(-50.5, 70.5, .5);
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Wyld Woods"))));
         game.accept(new Facts.MenuOpened(1, GameText.of("Wyld Woods ➜ Enigma Souls"), 54));
-        game.accept(new Facts.MenuContents(1, List.of(slot(1, "D", "Not Found"))));
+        game.accept(new Facts.MenuContents(1, List.of(slot(1, "Enigma: D", "Not Found"))));
         game.accept(new Facts.MenuClosed(1));
         chat("SOUL! You unlocked an Enigma Soul!");
         game.accept(new Facts.MenuOpened(2, GameText.of("Wyld Woods ➜ Enigma Souls"), 54));
-        game.accept(new Facts.MenuContents(2, List.of(slot(1, "D", "Completed!"))));
+        game.accept(new Facts.MenuContents(2, List.of(slot(1, "Enigma: D", "Completed!"))));
         game.accept(new Facts.MenuClosed(2));
         assertEquals(0L, values.get(EnigmaSouls.ZONE_LEFT).orElse(-1L), settings.get(EnigmaSouls.LEARNED));
         assertTrue(settings.get(EnigmaSouls.LEARNED).contains("Wyld Woods|D|-51,70,0|LEARNED"));

@@ -14,9 +14,9 @@ final class BazaarMenus {
     record View(Page page, Optional<String> product) {}
     record InstantBuy(OptionalLong space, OptionalDouble price, int stack) {}
 
-    /** Source: no reference; UNVERIFIED */
+    /** Source: SkyHanni HarpFeatures.kt (captured title "Harpy ➜ Instant Buy"), Feesh GuiUtils.kt; OBSERVED */
     static final TextPattern INSTANT = TextPattern.of("menu.items.bazaar_instant_buy",
-            "(?<product>.+) ➜ Instant Buy", "Wheat ➜ Instant Buy");
+            "(?<product>.+) ➜ Instant Buy", "Harpy ➜ Instant Buy", "Wheat ➜ Instant Buy");
     /** Source: SkyHanni BazaarApi.kt; OBSERVED */
     static final TextPattern ORDER = TextPattern.of("menu.items.bazaar_order_amount",
             "How many do you want\\?", "How many do you want?");

@@ -9,9 +9,12 @@ import java.util.regex.Matcher;
 
 /** Decides from observed item data only. A missing mode never implies a successful flip. */
 final class DaggerAdvice {
-    /** Source: SkyHanni BlazeSlayerDaggerHelper.kt; OBSERVED */
+    /**
+     * Source: SkyHanni BlazeSlayerDaggerHelper.kt readFromInventory ("§7Attuned: " lore line); lore lines
+     * "§7Attuned: §8Ashen" and "§7Attuned: §fSpirit" in the Skysoft item list; OBSERVED
+     */
     static final TextPattern ATTUNED = TextPattern.of("item.combat.dagger_attuned",
-            "(?i).*\\bAttuned: (?<attunement>Ashen|Auric|Spirit|Crystal)\\b.*", "Attuned: Spirit");
+            "(?i).*\\bAttuned: (?<attunement>Ashen|Auric|Spirit|Crystal)\\b.*", "Attuned: Spirit", "Attuned: Ashen");
 
     enum Attunement {
         ASHEN(DaggerLine.FIREDUST), AURIC(DaggerLine.FIREDUST),

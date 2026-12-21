@@ -65,23 +65,27 @@ class SlotLabelsTest {
 
     @Test
     void capAndDistancePreferDataAndFallBackToLore() {
-        var boots = item("{\"id\":\"RANCHERS_BOOTS\",\"ranchers_speed\":410}", "Boots", "Speed Cap: 300");
+        var boots = item("{\"id\":\"RANCHERS_BOOTS\",\"ranchers_speed\":410}", "Boots", "Current Speed Cap: 300");
         check(RANCHERS_SPEED, boots, "410", RED);
-        check(RANCHERS_SPEED, stack("RANCHERS_BOOTS", "Speed Cap: 399"), "399", GREEN);
+        check(RANCHERS_SPEED, stack("RANCHERS_BOOTS", "Speed: +50", "Current Speed Cap: 399"), "399", GREEN);
         settings.set(RANCHERS_CAP, 410L);
         check(RANCHERS_SPEED, boots, "410", GREEN);
-        check(RANCHERS_SPEED, stack("RANCHERS_BOOTS", "Current Speed: 1000"), "1k", RED);
+        check(RANCHERS_SPEED, stack("RANCHERS_BOOTS", "Current Speed Cap: 1000"), "1k", RED);
         check(PREHISTORIC_EGG, item("{\"id\":\"PREHISTORIC_EGG\",\"blocks_walked\":4200}", "Egg"), "4.2k", WHITE);
         check(PREHISTORIC_EGG, stack("PREHISTORIC_EGG", "Blocks Walked: 12,000"), "12k", WHITE);
         empty(stack("RANCHERS_BOOTS"));
+        empty(stack("RANCHERS_BOOTS", "Speed: +50"));
         empty(stack("PREHISTORIC_EGG"));
     }
 
     @Test
     void bonusesHarvestsAndOwnedVacuums() {
-        check(EVOLVING, stack("NEW_ITEM", "Current Bonus: +12.5%"), "12.5", GREEN);
+        check(EVOLVING, stack("DISCRITE", "Current Bonus: +12.5\ue010 Health"), "12.5", GREEN);
+        check(EVOLVING, stack("DARK_CACAO_TRUFFLE", "Current Bonus: +14\ue051 Cocoa Beans Fortune"), "14", GREEN);
+        check(EVOLVING, stack("ROSEWATER_FLASK", "Current Bonus: +2 Growth Stages"), "2", GREEN);
+        empty(stack("NEW_ITEM", "Current Bonus: +12"));
         for (int n = 0; n <= 4; n++) {
-            check(LARVA_HOOK, stack("LARVA_HOOK", "Harvests Left: " + n), "" + n, n < 2 ? RED : n < 4 ? GOLD : GREEN);
+            check(LARVA_HOOK, stack("LARVA_HOOK", "You may harvest " + n + " larvas per hook."), "" + n, n < 2 ? RED : n < 4 ? GOLD : GREEN);
         }
         check(VACUUM_PESTS, stack("TURBO_VACUUM", "Pests in Bag: 39"), "39", WHITE);
         check(VACUUM_PESTS, stack("HOOVERIUS", "Pests Stored: 40"), "40+", GOLD);
@@ -95,17 +99,18 @@ class SlotLabelsTest {
         String huge = "9".repeat(5000);
         empty(stack("MASTER_SKULL_TIER_" + huge));
         empty(stack("MASTER_SKULL_TIER_X"));
-        empty(stack("OTHER", "Current Bonus: +..%", "Current Bonus: " + huge));
+        empty(stack("MOBY_DUCK", "Current Bonus: +..%", "Current Bonus: " + huge));
         empty(stack("VACUUM", "Pests: 1,,2"));
-        empty(stack("LARVA_HOOK", "Harvests Left: " + huge));
+        empty(stack("LARVA_HOOK", "You may harvest " + huge + " larvas per hook."));
         empty(item("{\"id\":\"PREHISTORIC_EGG\",\"blocks_walked\":-22}", "Egg"));
     }
 
     @Test
     void liveItemVariants() {
         check(RANCHERS_SPEED, stack("RANCHERS_BOOTS", "Current Speed Cap: 400 500"), "500", RED);
-        check(EVOLVING, stack("NEW_ITEM", "Strength Gain: +12"), "12", GREEN);
-        check(EVOLVING, stack("NEW_ITEM", "Intelligence Bonus: 7"), "7", GREEN);
+        check(EVOLVING, stack("TRAINING_WEIGHTS", "Time Held: 0 Minutes", "Strength Gain: +12\ue00d"), "12", GREEN);
+        check(EVOLVING, stack("BOTTLE_OF_JYRRE", "Intelligence Bonus: 7"), "7", GREEN);
+        check(EVOLVING, stack("MOBY_DUCK", "Current Bonus: +30\u262f Fishing Wisdom"), "30", GREEN);
         check(VACUUM_PESTS, stack("VACUUM", "Vacuum Bag: 1 Pest"), "1", WHITE);
         check(VACUUM_PESTS, stack("VACUUM", "Vacuum Bag: 444 Pests"), "40+", GOLD);
         empty(stack("VACUUM", "Click to trade!", "Vacuum Bag: 1,652 Pests"));

@@ -41,4 +41,12 @@ class BoxReadingTest {
         assertTrue(BoxReading.read(new Menu("unknown", "Bazaar", Optional.empty(), 54, items),
                 TextPattern::compiled).isEmpty());
     }
+
+    @Test void rarityFromSkyblockerAlignmentLine() {
+        // Skyblocker AttributesDebug.java: Hunting Box lore "RARITY FAMILY SHARD (ID code)".
+        var menu = new Menu("unknown", "Hunting Box", Optional.empty(), 54, List.of(
+                icon(10, "Water Snake Shard", "Owned: 4 Shards", "RARE WATER SHARD (ID R4)")));
+        var shard = BoxReading.read(menu, TextPattern::compiled).orElseThrow().shards().getFirst();
+        assertEquals(ShardLevels.Rarity.RARE, shard.rarity().orElseThrow());
+    }
 }

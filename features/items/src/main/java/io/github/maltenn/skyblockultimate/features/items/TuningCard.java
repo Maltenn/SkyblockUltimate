@@ -26,9 +26,16 @@ final class TuningCard {
                 + BigDecimal.valueOf(stat.bonus().getAsDouble()).stripTrailingZeros().toPlainString();
     }
 
+    /** Icon and name; a missing icon or a private-use glyph (only Hypixel's font draws it) shows the name alone. */
+    static String label(Stat stat) {
+        String icon = stat.icon();
+        if (icon.isEmpty() || Character.getType(icon.codePointAt(0)) == Character.PRIVATE_USE) return stat.name();
+        return icon + " " + stat.name();
+    }
+
     static String summary(TuningBook book, List<Stat> stats) {
         return stats.stream().filter(s -> s.bonus().isPresent())
-                .map(s -> bonus(book, s) + " " + s.icon() + " " + s.name()).collect(Collectors.joining(", "));
+                .map(s -> bonus(book, s) + " " + label(s)).collect(Collectors.joining(", "));
     }
 
     private static Element header(ValueReader values) {
@@ -47,7 +54,7 @@ final class TuningCard {
         }
         for (Stat stat : ranked(book)) {
             String points = stat.points().isPresent() ? stat.points().getAsLong() + " pts" : "? pts";
-            rows.add(Ui.row(stat.icon() + " " + stat.name(),
+            rows.add(Ui.row(label(stat),
                     points + (stat.bonus().isPresent() ? " · " + bonus(book, stat) : "")));
         }
         Long free = values.get(UNSPENT).orElse(null);

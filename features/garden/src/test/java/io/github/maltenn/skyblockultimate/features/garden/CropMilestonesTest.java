@@ -152,6 +152,14 @@ class CropMilestonesTest {
         Menu menu = new Menu("crop_milestones", "Crop Milestones", Optional.empty(), 54, List.of());
         assertEquals("31", CropMilestones.icon("Cocoa Beans 31", menu).orElseThrow().text().orElseThrow());
         assertTrue(CropMilestones.icon("Page 2", menu).isEmpty());
+        // Live names carry Roman tiers (2026-12-14 recording).
+        assertEquals("23", CropMilestones.icon("Wheat XXIII", menu).orElseThrow().text().orElseThrow());
+        assertEquals("45", CropMilestones.icon("Potato XLV", menu).orElseThrow().text().orElseThrow());
+        assertEquals("21", CropMilestones.icon("Melon Slice XXI", menu).orElseThrow().text().orElseThrow());
+        assertEquals("35", CropMilestones.icon("Moonflower XXXV", menu).orElseThrow().text().orElseThrow());
+        assertTrue(CropMilestones.icon("Go Back", menu).isEmpty());
+        assertEquals(46, CropMilestones.tier("XLVI"));
+        assertEquals(19, CropMilestones.tier("XIX"));
     }
 
     @Test

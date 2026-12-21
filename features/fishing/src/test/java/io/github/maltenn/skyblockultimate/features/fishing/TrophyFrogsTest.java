@@ -99,6 +99,16 @@ class TrophyFrogsTest {
     }
 
     @Test
+    void doubleCatchCountsTwice() {
+        // Feesh TrophyCatchPublisher.kt example.
+        String line = "TROPHY FROG! You caught Reality Hopper BRONZE x2!";
+        assertTrue(game.services().chatFilter().decide(line).replacement().orElseThrow().startsWith(line + " (#2"));
+        chat(line);
+        assertEquals(2L, values.get(TOTAL).orElseThrow());
+        assertEquals(1L, values.get(CELLS).orElseThrow());
+    }
+
+    @Test
     void alertsAndSignals() {
         var events = listen("new_tier");
         chat(LINE);

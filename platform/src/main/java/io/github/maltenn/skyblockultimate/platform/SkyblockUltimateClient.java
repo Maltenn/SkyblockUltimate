@@ -619,6 +619,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         return commandKeys;
     }
 
+    MenuExtras menuExtras() {
+        return menuExtras;
+    }
+
     Kernel kernel() {
         return kernel;
     }

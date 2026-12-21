@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.command;
 
 import io.github.maltenn.skyblockultimate.api.command.Completion;
 import io.github.maltenn.skyblockultimate.api.command.CompletionQuery;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.core.data.GameData;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -212,7 +213,8 @@ public final class SkyblockCompletions {
             if (unlocked != null) hint += open ? " · Unlocked" : " · Locked";
             if (epic) hint += " · Epic scroll (MVP+)";
             if (!open && !warp.requirement().isEmpty()) hint += " · " + warp.requirement();
-            int boost = warp.island().equals(island) ? -10 : open ? 2 : unlocked != null || epic ? -1 : 0;
+            // The island value is Hypixel's mode (mining_3); the catalogue uses our ids (dwarven_mines).
+            int boost = warp.island().equals(Islands.id(island)) ? -10 : open ? 2 : unlocked != null || epic ? -1 : 0;
             results.add(new Candidate(warp.warp(), hint, boost, epic));
             for (String alias : warp.aliases()) results.add(new Candidate(alias, hint, boost, epic));
         }

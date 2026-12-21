@@ -23,6 +23,16 @@ class NavContextTest {
         assertEquals(1, defaults.buttons(home, Optional.empty(), "hub", matcher).size());
     }
 
+    @Test void customIslandListsAcceptModeOrId() {
+        var only = new NavButton("x", "X", "minecraft:stone", "x", false, java.util.Set.of(), java.util.Set.of(), "",
+                java.util.Set.of("private_island"), java.util.Set.of("dwarven_mines"));
+        assertEquals(1, defaults.buttons(List.of(only), Optional.empty(), "dynamic", matcher).size());
+        assertTrue(defaults.buttons(List.of(only), Optional.empty(), "hub", matcher).isEmpty());
+        var hide = new NavButton("y", "Y", "minecraft:stone", "y", false, java.util.Set.of(), java.util.Set.of(), "",
+                java.util.Set.of(), java.util.Set.of("dwarven_mines"));
+        assertTrue(defaults.buttons(List.of(hide), Optional.empty(), "mining_3", matcher).isEmpty());
+    }
+
     @Test void wholeTitlesAndTypes() {
         assertEquals("pets", current("pets", "Pets (1/3)"));
         for (String title : List.of("Rift Storage (1/2)", "Ender Chest (2/9)", "Jumbo Backpack (Slot #2)"))
