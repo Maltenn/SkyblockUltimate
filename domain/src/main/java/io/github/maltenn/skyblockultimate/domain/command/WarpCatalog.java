@@ -4,7 +4,11 @@ import io.github.maltenn.skyblockultimate.core.data.IslandInfo;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Extra destinations from docs/game/islands-events-mayors.md, section 6. */
+/**
+ * Extra destinations from docs/game/islands-events-mayors.md, section 6. Not game text: the words are the
+ * warp names players type, checked on 2026-12-21 against the warp words in skysoft WarpAliases.kt, Skyblocker
+ * Shortcuts.java and feesh ("warp springs" for Torrhus Springs). Island ids are ours (data/datasets/islands).
+ */
 record WarpCatalog(String warp, List<String> aliases, String island, String name, String requirement, boolean epic) {
     private static final String TRAVEL = """
             private_island|Private Island|home island|Always
@@ -19,13 +23,13 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             hub|Hub|carnival|During Carnival
             hub|Hub|stonks|Free
             dungeon_hub|Dungeon Hub|dungeon_hub dungeons dhub dh|Use the portal once
-            farming_islands|The Farming Islands|barn|Potato 6
+            farming_islands|The Farming Islands|barn farming|Potato 6
             farming_islands|The Farming Islands|desert|Cocoa 5
             farming_islands|The Farming Islands|trapper trap|Talbot, 100 pelts
-            farming_islands|The Farming Islands|glowing|Moby, 64 Full Chum Bucket and 32 Glowing Mushroom
+            farming_islands|The Farming Islands|glowing moby|Moby, 64 Full Chum Bucket and 32 Glowing Mushroom
             the_park|The Park|park|Charlie quest
             the_park|The Park|jungle|!Melancholic Viking, 70,000 coins
-            the_park|The Park|howl|!Soul of the Alpha or Howling Spirit
+            the_park|The Park|howl howling_cave|!Soul of the Alpha or Howling Spirit
             galatea|Galatea|galatea|Visit once
             galatea|Galatea|murkwater murk loch|Mangrove Log 1
             gold_mine|Gold Mine|gold|Coal 6
@@ -34,23 +38,26 @@ record WarpCatalog(String warp, List<String> aliases, String island, String name
             dwarven_mines|Dwarven Mines|forge|Forge
             dwarven_mines|Dwarven Mines|basecamp base camp glacite tunnel tunnels gt|Base Camp
             crystal_hollows|Crystal Hollows|crystals hollows ch|Visit once
-            crystal_hollows|Crystal Hollows|nucleus cn|Commission VI or Rusty
-            spiders_den|Spider's Den|spider|Spider's Den
+            crystal_hollows|Crystal Hollows|nucleus cn nuc|Commission VI or Rusty
+            spiders_den|Spider's Den|spider spiders|Spider's Den
             spiders_den|Spider's Den|top nest|!Broodmother
             spiders_den|Spider's Den|arachne|!Spider Tamer, 5,000 Spider Essence
             the_end|The End|end|The End
-            the_end|The End|drag|Unstable Dragon, 250 Dragon Weight
+            the_end|The End|drag dragons|Unstable Dragon, 250 Dragon Weight
             the_end|The End|void|Enderman Slayer 4
-            crimson_isle|Crimson Isle|isle crimson nether|Glowstone Dust 4
-            crimson_isle|Crimson Isle|smold|Blaze Slayer 4
+            crimson_isle|Crimson Isle|isle crimson nether ci|Glowstone Dust 4
+            crimson_isle|Crimson Isle|smold smoldering smoldering_tomb|Blaze Slayer 4
             crimson_isle|Crimson Isle|kuudra skull|Kuudra scroll
             crimson_isle|Crimson Isle|wasteland|Unavailable outside Bingo
             crimson_isle|Crimson Isle|scarleton|Unavailable outside Bingo
             crimson_isle|Crimson Isle|dragontail|Unavailable outside Bingo
             garden|The Garden|garden|SkyBlock Level 5
-            jerrys_workshop|Jerry's Workshop|jerry|Winter only
-            the_rift|The Rift|rift|The Rift
-            backwater_bayou|Backwater Bayou|bayou|Backwater Bayou
+            jerrys_workshop|Jerry's Workshop|jerry winter workshop|Winter only
+            the_rift|The Rift|rift the_rift|The Rift
+            backwater_bayou|Backwater Bayou|bayou backwater|Backwater Bayou
+            torrhus_canyon|Torrhus Canyon|torrhus|Torrhus Canyon
+            torrhus_canyon|Torrhus Canyon|springs|Torrhus Canyon
+            lotus_atoll|Lotus Atoll|lotus atoll|Lotus Atoll
             """;
 
     static List<WarpCatalog> merge(List<IslandInfo> islands) {

@@ -46,7 +46,7 @@ class PatternCatalogTest {
             var pattern = entry.declared();
             switch (entry.confidence()) {
                 case UNVERIFIED -> assertEquals("no reference", entry.source());
-                case OBSERVED -> assertTrue(entry.source().matches("(SkyHanni|Skyblocker|SBO) .+[.](kt|java).*"), entry.source());
+                case OBSERVED -> assertTrue(entry.source().matches("(SkyHanni|Skyblocker|SBO|Odin|Skysoft|Feesh|feesh|Coleweight) .+[.](kt|java|js).*"), entry.source());
                 case VERIFIED -> assertTrue(entry.source().contains("live recording"));
             }
             var cases = new ArrayList<>(pattern.examples());

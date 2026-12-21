@@ -194,11 +194,12 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `item.lore.pet_progress` | observed | SkyHanni PetStoragePatterns.kt · `Progress to Level 52: 29.7%` |
 | `item.lore.pet_max` | observed | SkyHanni PetStoragePatterns.kt · `MAX LEVEL` |
 | `item.lore.pet_xp` | observed | SkyHanni PetStoragePatterns.kt · `2,877.5/9.7k` |
+| `item.lore.not_rarity` | observed | SkyHanni UtilsPatterns.kt · `RARE CROP` |
 | `item.lore.separator` | observed | Skyblocker ItemUtilsTest.java · `-----------------` |
 | `item.name_stars` | observed | Skyblocker ItemUtilsTest.java · `Withered Dark Claymore ✪✪✪✪✪➎` |
 | `mob.keeper` | observed | Skyblocker MetalDetector.java · `Keeper of Lapis` |
 | `sidebar.plain_title` | observed | SBO World.kt · `SKYBLOCK` |
-| `tab.pet.header` | observed | SkyHanni TabWidget.kt · `Pet` |
+| `tab.pet.header` | verified | testkit recordings/live; SkyHanni TabWidget.kt · `Pet` |
 | `sidebar.server` | verified | testkit recordings/live · `12/14/26 m1A` |
 | `sidebar.date` | verified | testkit recordings/live · `Late Winter 14th` |
 | `sidebar.time` | verified | testkit recordings/live · `8:50am` |
@@ -422,19 +423,19 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.dungeon.party_bonus` | observed | Skyblocker DungeonScore.java · `Party > [MVP+] Player1: Mimic dead!`, `Party > Player2: Bat Killed!`. Capture ranked and unranked senders and Prince calls. |
 | `chat.dungeon.weirdos.npc` | observed | Skyblocker ThreeWeirdos.java · Capture all three speakers and complete sentences, including punctuation. |
 | `chat.dungeon.weirdos.solved` | observed | SkyHanni DungeonChatFilter.kt · Player and NPC in the “wasn't fooled” message. · Confirm player and NPC in the “wasn't fooled” message. |
-| `chat.dungeon.weirdos.failed` | unverified | no reference · Confirm “was fooled” and whether the NPC identifies the opened chest. |
-| `chat.dungeon.weirdos.clause.self_holds` | observed | Skyblocker ThreeWeirdos.java · `My chest has it` |
-| `chat.dungeon.weirdos.clause.self_not` | observed | Skyblocker ThreeWeirdos.java · `It isn't in my chest` |
-| `chat.dungeon.weirdos.clause.other_holds` | observed | Skyblocker ThreeWeirdos.java · `Mira has it in her chest` |
-| `chat.dungeon.weirdos.clause.other_not` | observed | Skyblocker ThreeWeirdos.java · `It is not in Mira's chest` |
-| `chat.dungeon.weirdos.clause.none_hold` | observed | Skyblocker ThreeWeirdos.java · `None of our chests have it` |
+| `chat.dungeon.weirdos.failed` | observed | Odin PuzzleSolvers.kt (any puzzle fail) · Confirm “was fooled” and whether the NPC identifies the opened chest. |
+| `chat.dungeon.weirdos.clause.self_holds` | unverified | no reference (clauses; Skyblocker and Odin read whole sentences) · `My chest has it` |
+| `chat.dungeon.weirdos.clause.self_not` | unverified | no reference (clauses; Skyblocker and Odin read whole sentences) · `It isn't in my chest` |
+| `chat.dungeon.weirdos.clause.other_holds` | unverified | no reference (clauses; Skyblocker and Odin read whole sentences) · `Mira has it in her chest` |
+| `chat.dungeon.weirdos.clause.other_not` | unverified | no reference (clauses; Skyblocker and Odin read whole sentences) · `It is not in Mira's chest` |
+| `chat.dungeon.weirdos.clause.none_hold` | unverified | no reference (clauses; Skyblocker and Odin read whole sentences) · `None of our chests have it` |
 | `chat.dungeon.weirdos.clause.other_truthful` | unverified | no reference · `Mira is truthful` |
 | `chat.dungeon.weirdos.clause.other_lying` | unverified | no reference · `Mira lies` |
-| `chat.dungeon.weirdos.clause.both_truthful` | observed | Skyblocker ThreeWeirdos.java · `Both of them tell the truth` |
-| `chat.dungeon.weirdos.clause.all_truthful` | observed | Skyblocker ThreeWeirdos.java · `All of us are truthful` |
-| `chat.dungeon.weirdos.clause.some_liar` | observed | Skyblocker ThreeWeirdos.java · `At least one of them lies` |
+| `chat.dungeon.weirdos.clause.both_truthful` | unverified | no reference (clauses; Skyblocker and Odin read whole sentences) · `Both of them tell the truth` |
+| `chat.dungeon.weirdos.clause.all_truthful` | unverified | no reference (clauses; Skyblocker and Odin read whole sentences) · `All of us are truthful` |
+| `chat.dungeon.weirdos.clause.some_liar` | unverified | no reference (clauses; Skyblocker and Odin read whole sentences) · `At least one of them lies` |
 | `chat.dungeon.weirdos.clause.one_truthful` | unverified | no reference · `One of us is truthful` |
-| `chat.dungeon.weirdos.clause.self_truthful` | observed | Skyblocker ThreeWeirdos.java · `I am truthful` |
+| `chat.dungeon.weirdos.clause.self_truthful` | unverified | no reference (clauses; Skyblocker and Odin read whole sentences) · `I am truthful` |
 | `mob.dungeon.puzzle_blaze` | observed | Skyblocker DungeonBlaze.java · Stripped name `Blaze`. Check the level, health and glyph on the original tag. · Synthetic stripped name `Blaze`. Check the level, health and glyph on the original tag. |
 | `tab.dungeon.blaze_puzzle` | unverified | Synthetic puzzle names `Higher Or Lower`, `Higher or Lower` and the alternate guess `Blaze`. Confirm spelling in tab. |
 | `mob.dungeon.mimic` | unverified | Record the dying mob's name tag on F6/F7/M6/M7 to check for the exact name `Mimic`. |
@@ -475,22 +476,22 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.channel.npc` | observed | SkyHanni CrystalNucleusChatFilter.kt · `[NPC] Jacob: Welcome to the Garden!`, `[NPC] Bazaar Agent: Hello!` (its own kind for the NPC dialogue box, #179; shown under System) |
 | `chat.keep.party_invite` | observed | SkyHanni AcceptLastPartyInvite.kt · `[MVP+] Name has invited you to join their party!` |
 | `chat.keep.trade_request` | unverified | no reference · `[VIP] Name has sent you a trade request. Click here to accept!` |
-| `chat.keep.friend_request` | unverified | no reference · `Friend request from [VIP] Name` |
-| `chat.keep.guild_invite` | unverified | no reference · `Name has invited you to join their guild!` |
+| `chat.keep.friend_request` | observed | Skysoft ChatTabMessageRouter.kt (wording only) · `Friend request from [VIP] Name` |
+| `chat.keep.guild_invite` | observed | Skysoft ChatTabMessageRouter.kt (wording only) · `Name has invited you to join their guild!` |
 | `chat.keep.rare_drop` | observed | SkyHanni RareDropMessages.kt · `RARE DROP! Enchanted Bone`, `PET DROP! Enderman` |
 | `chat.keep.warning` | unverified | no reference · `☠ You died!`, `WARNING: Your inventory is full!`, `[Important] This server will restart soon: Scheduled Reboot` |
-| `chat.fold.separators` | observed | SkyHanni ChatFilter.kt · a line of 8 or more `-`, `▬`, `=` (Hypixel's struck-through rule), or an empty line |
-| `chat.fold.lobby` | observed | SkyHanni ChatFilter.kt · `[MVP+] Name joined the lobby!`, `Sending to server mini123A...`, `[WATCHDOG ANNOUNCEMENT]` |
+| `chat.fold.separators` | verified | testkit recordings/live; SkyHanni ChatFilter.kt · a line of 8 or more `-`, `▬`, `=` (Hypixel's struck-through rule), or an empty line |
+| `chat.fold.lobby` | verified | testkit recordings/live; SkyHanni ChatFilter.kt · `[MVP+] Name joined the lobby!`, `Sending to server mini123A...`, `[WATCHDOG ANNOUNCEMENT]` |
 | `chat.fold.ability` | observed | Skyblocker AbilityFilterTest.java / SkyHanni ChatFilter.kt · `This ability is on cooldown for 3s.`, `+5 Kill Combo +3% ✯ Magic Find` |
-| `chat.fold.ads` | observed | Skyblocker AdFilter.java · in public chat only: `visit me`, `/visit Name`, `lowballing`, `selling` |
-| `chat.fold.sky_mall` | observed | Skyblocker SkyMallFilterTest.java · `New day! Your Sky Mall buff changed!`, `New day! Your Lottery buff changed!` (live) |
+| `chat.fold.ads` | verified | testkit recordings/live; Skyblocker AdFilter.java · in public chat only: `visit me`, `/visit Name`, `lowballing`, `selling` |
+| `chat.fold.sky_mall` | verified | testkit recordings/live; Skyblocker SkyMallFilterTest.java · `New day! Your Sky Mall buff changed!`, `New day! Your Lottery buff changed!` (live) |
 | `chat.fold.sacks` | verified | testkit recordings/live · `[Sacks] +1 item. (Last 20s.)` (live), `[Sacks] +12 items, -3 items. (Last 30s.)` |
 | `chat.sacks.summary` | observed | SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt · `[Sacks] +12 items, -3 items. (Last 30s.)` with added and removed counts · matched · Retained and tested |
 | `chat.sacks.hover_header` | observed | Skyblocker SackMessagePrice.java · `Added items:`, `Removed items:` |
 | `chat.sacks.hover_row` | observed | SkyHanni SackApi.kt · ` +1,200 Enchanted Diamond (Mining Sack)` · fixed · Keep parenthesized item names separate from the last sack field |
 | `chat.sacks.hover_more` | observed | SkyHanni SackApi.kt · `and 2 other items` |
-| `chat.fold.travel` | observed | SkyHanni ChatFilter.kt · `Warping you to the Garden...`, `This menu has been throttled! Please slow down...` (seen live), spawn-point and visit notes |
-| `chat.fold.presence` | observed | SkyHanni ChatFilter.kt · `Friend > Name joined.`, `Guild > Name left.`, `You earned 12 GEXP + 6 Event EXP from playing SkyBlock!` (seen live) |
+| `chat.fold.travel` | verified | testkit recordings/live; SkyHanni ChatFilter.kt · `Warping you to the Garden...`, `This menu has been throttled! Please slow down...` (seen live), spawn-point and visit notes |
+| `chat.fold.presence` | verified | testkit recordings/live; SkyHanni ChatFilter.kt · `Friend > Name joined.`, `Guild > Name left.`, `You earned 12 GEXP + 6 Event EXP from playing SkyBlock!` (seen live) |
 | `chat.fishing.loot` | observed | SkyHanni FishingProfitTracker.kt, ChatFilter.kt, RareDropMessages.kt, AttributeShardsData.kt · `GOOD CATCH! You found a Fish Bait.`, U+E025 coin, pet and shard catches · `You caught a Raw Fish!`, `GOOD CATCH! You caught 4x Enchanted Raw Fish!`, `GREAT CATCH! You caught 133,431 Coins!` |
 | `actionbar.health` | verified | testkit recordings/live · `5,580/5,205\ue010` (health and maximum, with Hypixel's glyph) |
 | `actionbar.defense` | verified | testkit recordings/live · `924\ue008` |
@@ -498,6 +499,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.rift.collapsing` | unverified | no reference — `THE RIFT IS COLLAPSING` (check wording and punctuation near ten seconds) |
 | `actionbar.mana` | verified | testkit recordings/live · `747/747\ue003 400\ue017` (mana, maximum, overflow) |
 | `actionbar.armor_stack` | observed | SkyHanni ArmorStackDisplay.kt · `10ᝐ` |
+| `actionbar.ragnarock` | observed | SkyHanni ItemAbilityCooldown.kt · `CASTING IN 3s`, `CASTING`, `CANCELLED` (posts `RagnarockCast` on change) |
 | `actionbar.treasure_distance` | observed | SkyHanni MetalDetectorSolver.kt · `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
 | `actionbar.ability_used` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
 | `cooldowns.lore_ability` | observed | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` · Skyblocker ItemAbility.java |
@@ -1759,7 +1761,7 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `actionbar.skyblock_xp` | observed | SkyHanni ActionBarStatsData.kt / Skyblocker SkyblockXpMessages.java · `+5 SkyBlock XP (Fairy Souls) (45/100)` with optional reason and fraction. The domain posts a gain on change or after a gap. |
+| `actionbar.skyblock_xp` | verified | testkit recordings/live; SkyHanni ActionBarStatsData.kt / Skyblocker SkyblockXpMessages.java · `+5 SkyBlock XP (Fairy Souls) (45/100)` with optional reason and fraction. The domain posts a gain on change or after a gap. |
 | `tab.skyblock_level_progress` | observed | SkyHanni TabWidget.kt · `SB Level: [302] 45/100 XP` under Profile or as a header. Feature-local, outside the domain catalogue. |
 | `menu.skyblock_level_bar.level` | observed | SkyHanni SkyBlockXPApi.kt · Level in SkyBlock Menu or SkyBlock Leveling lore, e.g. `Your SkyBlock Level: [287]` or `Level 302`. |
 | `menu.skyblock_level_bar.xp` | observed | SkyHanni SkyBlockXPApi.kt · Bar filler followed by `24/100 XP` on the same item as the level. |
@@ -2632,7 +2634,7 @@ The larva head texture is unverified. It is learned or configured outside the te
 | Key or read | Confidence | Source and check |
 | --- | --- | --- |
 | `tab.everyday.speed` | observed | Skyblocker DungeonsTabPlaceholder.java shows ` Speed: ✦319`. SkyHanni SkyblockStat.kt supplies the U+E022 shape. Check the current Stats widget against the menu. |
-| `actionbar.vitality` | unverified | no reference example. Skyblocker StatusBarTracker.java VITALITY_STATUS suggests current/max followed by U+E028. Record a debuff. |
+| `actionbar.vitality` | verified | testkit recordings/live · `138/138\ue028` (Skyblocker StatusBarTracker.java VITALITY_STATUS) |
 | `PlayerPosition.vitals()` | unverified | Vanilla health, max health, absorption hearts, air supply, max air and eyes underwater. Compare with gold health and bubbles during a dive. |
 
 ## Compactor and Deletor (#642)

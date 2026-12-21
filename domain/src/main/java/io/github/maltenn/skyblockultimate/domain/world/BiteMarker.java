@@ -13,8 +13,13 @@ import java.util.regex.Pattern;
 
 /** Select the nearest marker that belongs unambiguously to our hook. */
 public final class BiteMarker {
+    /**
+     * The countdown stand over the bobber ("1.2", yellow) and the bite alert ("!!!", red). The name arrives without
+     * colours, so a two-digit whole number (SkyHanni's REGEX-FAIL "§736", "§772": grey stands near the hook) is
+     * refused; only a single digit may come without decimals. Source: SkyHanni FishingHookDisplay.kt; OBSERVED
+     */
     public static final TextPattern MARKER = TextPattern.of("world.fishing.bite_marker",
-            "(?<alert>!!!)|(?<seconds>\\d{1,2}(?:\\.\\d+)?)", "!!!", "1.2", "0.5", "1", "0.55");
+            "(?<alert>!!!)|(?<seconds>\\d{1,2}\\.\\d+|\\d)", "!!!", "1.2", "0.5", "1", "0.55", "12.5");
 
     public record Candidate(int id, double x, double y, double z, String name) {}
     public record Match(int id, long tenths) {}

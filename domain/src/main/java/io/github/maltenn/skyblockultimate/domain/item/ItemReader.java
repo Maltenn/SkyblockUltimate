@@ -30,7 +30,10 @@ import java.util.regex.Matcher;
  * {@link SkyblockItem#attributes()}.
  */
 public final class ItemReader {
-    /** A quick-craft prompt can follow the rarity line on both real and id-less menu stacks. */
+    /**
+     * A quick-craft prompt can follow the rarity line on both real and id-less menu stacks.
+     * Source: SkyHanni QuickCraftFeatures.kt; OBSERVED
+     */
     public static final TextPattern CRAFT_CLICK = TextPattern.of("menu.quick_craft_click",
             "(?i)(?:(?:Ctrl|Cmd) ?\\+ ?)?Click to craft!?", "Click to craft!");
     private static final Gson GSON = new Gson();
@@ -39,13 +42,19 @@ public final class ItemReader {
     /**
      * The rarity line: an optional obfuscated character on each side when recombobulated
      * ({@code a LEGENDARY DUNGEON SWORD a}), the rarity, then the item type.
+     * Source: SkyHanni UtilsPatterns.kt; OBSERVED
      */
     public static final TextPattern RARITY_LINE = TextPattern.of("item.rarity_line",
             "^(?:Rarity: )?(?:\\S )?(?:SHINY )?(?<rarity>VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)"
                     + "(?: (?<type>[A-Z][A-Z ]*?))?(?: \\S)?(?: \\(ID \\w\\d+\\))?$",
-            "a SHINY MYTHIC DUNGEON CHESTPLATE a", "Rarity: RARE", "COMMON COMBAT SHARD (ID C9)");
+            "a SHINY MYTHIC DUNGEON CHESTPLATE a", "Rarity: RARE", "COMMON COMBAT SHARD (ID C9)", "a MYTHIC DRILL a",
+            "RARE COSMETIC", "SPECIAL HATCESSORY", "EPIC FARMING TOOL");
+    /** The level in a pet's name. Source: SkyHanni PetStoragePatterns.kt; OBSERVED */
     public static final TextPattern PET_LEVEL = TextPattern.of("item.pet_level",
-            "^\\[Lvl (?<level>\\d{1,3}(?:,\\d{3}){0,2})].*", "[Lvl 200] [122✦] Golden Dragon");
+            "^\\[Lvl (?<level>\\d{1,3}(?:,\\d{3}){0,2})].*", "[Lvl 200] [122✦] Golden Dragon", "[Lvl 100] Wither Skeleton",
+            "[Lvl 67] T-Rex", "[Lvl 100] Chicken ✦");
+    /** The rarity line is one of the last lines; only the menu's own lines (seller, price, clicks) follow it. */
+    static final int RARITY_SEARCH = 14;
 
     private ItemReader() {
     }
@@ -68,19 +77,19 @@ public final class ItemReader {
         }
         Optional<Rarity> rarity = Optional.empty();
         String type = "";
-        for (int i = lore.size() - 1; i >= 0; i--) {
+        // Menus add lines under the rarity (an auction's seller and price, a shop's cost and clicks).
+        for (int i = lore.size() - 1, seen = 0; i >= 0 && seen < RARITY_SEARCH; i--) {
             String line = lore.get(i).strip();
             if (line.isEmpty()) {
                 continue;
             }
+            seen++;
             Matcher matcher = RARITY_LINE.compiled().matcher(line);
-            if (matcher.matches()) {
+            if (matcher.matches() && !LorePatterns.NOT_RARITY.compiled().matcher(line).matches()) {
                 rarity = Rarity.parse(matcher.group("rarity"));
                 type = matcher.group("type") == null ? "" : matcher.group("type").strip();
-            } else if (CRAFT_CLICK.compiled().matcher(line).matches()) {
-                continue;
+                break;
             }
-            break;
         }
         int stars = integer(data.get("upgrade_level"));
         if (stars == 0) {
