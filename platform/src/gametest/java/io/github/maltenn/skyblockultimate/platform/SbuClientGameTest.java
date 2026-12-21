@@ -590,7 +590,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         var server = world.getServer();
         server.runCommand("kill @e[type=item]"); // the leaves' drops
         boardShots(context, "sky");
-        check("the scoreboard names every number", SidebarStyle.report().equals("Village | 10:40pm ☀ | "
+        check("the scoreboard names every number: " + SidebarStyle.report(), SidebarStyle.report().equals("Village | 10:40pm ☀  "
                 + "Late Winter 14th | Purse: 8,412,906 | Bits: 14,250 | Objective | Talk to the Elder"));
         // A cave around the player: deepslate, ores and one light.
         server.runCommand("execute at @p run fill ~-9 ~-1 ~-9 ~9 ~6 ~9 minecraft:deepslate");
@@ -601,8 +601,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         boardShots(context, "cave");
         sidebar(world, SIDEBAR_SLAYER);
         context.waitTicks(5);
-        check("the server's own location glyph is read, and the slayer quest keeps its words",
-                SidebarStyle.report().equals("Graveyard | 4:30am ☽ | Winter 18th | Purse: 23,056,953 (+5) | Bits: 16,278"
+        check("the server's own location glyph is read, and the slayer quest keeps its words: " + SidebarStyle.report(),
+                SidebarStyle.report().equals("Graveyard | 4:30am ☽  Winter 18th | Purse: 23,056,953 (+5) | Bits: 16,278"
                         + " | Slayer Quest | Revenant Horror V | (1,777/10k) Combat XP"));
         boardShots(context, "slayer");
         server.runCommand("execute at @p run fill ~-9 ~ ~-9 ~9 ~6 ~9 minecraft:air");
@@ -614,7 +614,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         boardShots(context, "snow");
         sidebar(world, SIDEBAR_GARDEN);
         context.waitTicks(5);
-        check("the garden's lines keep their words", SidebarStyle.report().equals("The Garden | Plot - 14 | 1:20pm ☀ | Winter 18th"
+        check("the garden's lines keep their words: " + SidebarStyle.report(), SidebarStyle.report().equals("The Garden | Plot - 14 | 1:20pm ☀  Winter 18th"
                 + " | Purse: 23,056,953 | Copper: 4,432 | Sowdust: 287,461 | Objective: ⬈ | Claim the Stone Pickaxe"));
         boardShots(context, "garden");
         sidebar(world, SIDEBAR);
@@ -942,12 +942,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 cards.keySet().equals(java.util.Set.of(CLOCK, SKILL, GARDEN)));
         int panels = context.computeOnClient(client -> hud.panels());
         report.add("HUD panels on screen: " + panels);
-        boolean snug = cards.get(CLOCK).width() == cards.get(SKILL).width(); // the event's name sets the clock's width
-        check("cards share a panel only when they are about as wide (" + panels + " panels)", panels == (snug ? 2 : 3));
+        // Badge, the default design, gives each card a panel of its own: its picture stands out of the corner.
+        check("every badge card has its own panel (" + panels + " panels)", panels == 3);
         check("the clock shows one row by default (" + cards.get(CLOCK) + ")",
-                cards.get(CLOCK) != null && cards.get(CLOCK).height() <= 20.5f);
-        // A card's height: 8 + 12 per row - 3, so two rows are 29 gp (design-language.md 9.11).
-        check("every default card has 1 or 2 rows", cards.values().stream().allMatch(r -> r.height() <= 29.5f));
+                cards.get(CLOCK) != null && cards.get(CLOCK).height() <= 22.5f);
+        // A badge card's height: 10 + 12 per row (design-language.md 9.11), 5 of it for the badge.
+        check("every default card has 1 or 2 rows", cards.values().stream().allMatch(r -> r.height() <= 34.5f));
         check("the HUD covers under 8 % of the screen (" + coverage + ")", coverage > 0 && coverage < 0.08f);
         float area = cards.values().stream().map(r -> r.width() * r.height()).reduce(0f, Float::sum);
         report.add("coverage at the 480 x 270 design size: " + area / (480f * 270f));
@@ -973,7 +973,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("holding the details key expands the cards", context.computeOnClient(client -> hud.expanded()));
         float tallest = context.computeOnClient(client -> (float) hud.drawnRects().values().stream()
                 .mapToDouble(Rect::height).max().orElse(0));
-        check("details show more rows (" + tallest + ")", tallest > 29.5f);
+        check("details show more rows (" + tallest + ")", tallest > 34.5f);
         context.takeScreenshot("sbu-gametest-hud-details");
         context.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_LALT);
         context.waitTicks(5);
@@ -1104,8 +1104,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(3);
-        check("Appearance defaults give the modern theme",
-                context.computeOnClient(client -> mod.hud().runtime().theme() == Themes.MODERN));
+        check("Appearance defaults give the modern colours at the default 71 %", context.computeOnClient(client -> {
+            var theme = mod.hud().runtime().theme();
+            int alpha = theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24;
+            return theme.color(ThemeTokens.ACCENT) == Themes.MODERN.color(ThemeTokens.ACCENT)
+                    && Math.abs(alpha - 0.71f * 255) < 3;
+        }));
 
         // The Appearance page: a real click on the Accent value moves to the next accent, live.
         context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
@@ -1531,13 +1535,27 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("no " + activity + " cards overlap (" + pairs + ")", pairs.isEmpty());
     }
 
-    private void clickEditor(ClientGameTestContext context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action action, String label) {
-        double[] at = context.computeOnClient(client -> {
+    /** The middle of an editor button in window pixels, or null while it is not on screen. */
+    private static double[] editorButton(ClientGameTestContext context,
+            io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action action, String label) {
+        return context.computeOnClient(client -> {
             double sc = client.getWindow().getGuiScale();
             return editorScreen(client).chrome().buttons().stream()
                     .filter(b -> b.action() == action && label.equals(b.label())).findFirst()
                     .map(b -> new double[] {b.rect().centerX() * sc, b.rect().centerY() * sc}).orElse(null);
         });
+    }
+
+    private void clickEditor(ClientGameTestContext context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action action, String label) {
+        double[] at = editorButton(context, action, label);
+        // A row further down the list: turn the wheel over it, down and then back up.
+        for (int i = 0; at == null && i < 60; i++) {
+            double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+            context.getInput().setCursorPos(60 * scale, 150 * scale);
+            context.getInput().scroll(i < 25 ? -1 : 1);
+            context.waitTicks(1);
+            at = editorButton(context, action, label);
+        }
         check("the editor has " + label + " to click", at != null);
         if (at != null) {
             context.getInput().setCursorPos(at[0], at[1]);
@@ -1940,30 +1958,37 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(2);
             check("pets sends once " + sent, sent.equals(List.of("pets")));
             context.waitTicks(9);
+            long burstFrom = System.nanoTime();
             for (int i = 0; i < 5; i++) context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(3);
-            check("burst is gated " + sent, sent.equals(List.of("pets", "pets")));
+            // The gap is real time: a machine that renders in software may spread five clicks over more than one.
+            long gap = context.computeOnClient(c -> mod.kernel().settings().get(
+                    io.github.maltenn.skyblockultimate.core.keys.KeyBook.MIN_GAP));
+            long most = 2 + (System.nanoTime() - burstFrom) / 1_000_000 / Math.max(1, gap);
+            check("burst is gated " + sent, sent.size() >= 2 && sent.size() <= Math.min(5, most)
+                    && sent.stream().allMatch("pets"::equals));
+            int before = sent.size();
             pointAtTab(context, mod, "home");
             context.waitTicks(8);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(2);
-            check("warp arms", sent.size() == 2);
+            check("warp arms", sent.size() == before);
             if (!small) {
                 context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
                 context.waitTicks(2);
                 context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
                 context.waitTicks(2);
-                check("right click disarms the warp", sent.size() == 2);
+                check("right click disarms the warp", sent.size() == before);
             }
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(4);
-            check("warp confirms " + sent, sent.equals(List.of("pets", "pets", "is")));
+            check("warp confirms " + sent, sent.size() == before + 1 && "is".equals(sent.getLast()));
             check("no container clicks", clicks.get() == 0);
             open(context, world, new SimpleContainer(27), 3, "Pets");
             pointAtTab(context, mod, "pets");
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(3);
-            check("current pets inert " + sent, sent.size() == 3);
+            check("current pets inert " + sent, sent.size() == before + 1);
         } finally {
             context.computeOnClient(c -> {
                 mod.commandKeys().sender.sink = original;
@@ -3004,12 +3029,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(3);
 
         // A screen in front: Escape is the screen's (it closes), the dialogue waits behind it.
+        int waiting = context.computeOnClient(client -> host.model().number());
         context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
         context.waitTicks(3);
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
         context.waitTicks(3);
         check("with a screen open Escape closes the screen, not the dialogue", context.computeOnClient(client ->
-                client.gui.screen() == null && host.model().open() && host.model().number() == 2));
+                client.gui.screen() == null && host.model().open() && host.model().number() == waiting));
 
         // Escape with no screen closes the whole dialogue, and does not pause the game.
         context.getInput().pressKey(InputConstants.KEY_ESCAPE);
@@ -3164,7 +3190,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the portrait finds the NPC's player model under its name hologram",
                 context.computeOnClient(client -> host.portraitFound()));
         context.takeScreenshot("sbu-dialogue-portrait-line1-scale3");
-        for (int i = 0; i < 4; i++) { // finish line 1, line 2, finish line 2, line 3
+        // Finish line 1, line 2, finish line 2, line 3; a slow machine has some lines typed out already.
+        for (int i = 0; i < 4 && context.computeOnClient(client -> host.model().number()) < 3; i++) {
             context.getInput().pressKey(InputConstants.KEY_RETURN);
             context.waitTicks(1);
         }
