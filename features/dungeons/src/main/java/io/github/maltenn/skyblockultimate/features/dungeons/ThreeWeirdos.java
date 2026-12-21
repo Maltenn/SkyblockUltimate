@@ -50,6 +50,7 @@ public final class ThreeWeirdos implements Feature {
     private static final System.Logger LOG = System.getLogger(ThreeWeirdos.class.getName());
     private final RunClock clock = new RunClock();
     private final LinkedHashMap<String, Optional<WeirdoLines.Line>> lines = new LinkedHashMap<>();
+    private final Map<String, String> said = new HashMap<>();
     private final Set<String> logged = new HashSet<>();
     private final Set<String> row = new LinkedHashSet<>();
     private Set<String> names = Set.of();
@@ -183,13 +184,14 @@ public final class ThreeWeirdos implements Feature {
             return;
         }
         var parsed = parser.parse(text);
-        if (row.isEmpty() && parsed.isPresent()) {
+        boolean known = known(text);
+        if (row.isEmpty() && (parsed.isPresent() || known)) {
             discoverRow(Set.of(npc));
         }
         if (!listed && !row.contains(npc)) {
             return;
         }
-        if (parsed.isEmpty()) {
+        if (parsed.isEmpty() && !known) {
             if (!names.contains(npc) && !row.contains(npc)
                     && !CluePatterns.CLUE.compiled().matcher(text).matches()) {
                 return;
@@ -200,12 +202,47 @@ public final class ThreeWeirdos implements Feature {
         }
         lines.remove(npc);
         lines.put(npc, parsed);
+        said.put(npc, text.strip());
         if (lines.size() > 3) {
             LOG.log(System.Logger.Level.DEBUG, "Fourth Three Weirdos speaker, dropping " + lines.firstEntry().getKey());
-            lines.pollFirstEntry();
+            said.remove(lines.pollFirstEntry().getKey());
             row.clear();
         }
         solve();
+    }
+
+    private static boolean known(String text) {
+        String line = text.strip();
+        return CluePatterns.ANSWER.compiled().matcher(line).matches() || CluePatterns.WRONG.compiled().matcher(line).matches();
+    }
+
+    /**
+     * Hypixel's fixed lines decide the puzzle without logic: whoever says one of the six answer lines
+     * holds the reward, whoever says one of the twelve others does not (as Skyblocker and Odin read it).
+     */
+    private Optional<WeirdoSolver.Result> reference() {
+        Set<String> wrong = new LinkedHashSet<>();
+        for (var entry : said.entrySet()) {
+            if (!lines.containsKey(entry.getKey())) continue;
+            if (CluePatterns.ANSWER.compiled().matcher(entry.getValue()).matches()) {
+                String holder = entry.getKey();
+                Set<String> others = new LinkedHashSet<>(names);
+                others.remove(holder);
+                return Optional.of(new WeirdoSolver.Result(SOLVED, Optional.of(holder), Set.of(holder),
+                        Set.copyOf(others), Set.of()));
+            }
+            if (CluePatterns.WRONG.compiled().matcher(entry.getValue()).matches()) wrong.add(entry.getKey());
+        }
+        if (wrong.isEmpty()) return Optional.empty();
+        Set<String> possible = new LinkedHashSet<>(names);
+        possible.removeAll(wrong);
+        if (names.size() == 3 && possible.size() == 1) {
+            String holder = possible.iterator().next();
+            return Optional.of(new WeirdoSolver.Result(SOLVED, Optional.of(holder), Set.of(holder),
+                    Set.copyOf(wrong), Set.of()));
+        }
+        return Optional.of(new WeirdoSolver.Result(NARROWED, Optional.empty(), Set.copyOf(possible),
+                Set.copyOf(wrong), Set.of()));
     }
 
     private boolean discoverRow(Set<String> known) {
@@ -230,19 +267,21 @@ public final class ThreeWeirdos implements Feature {
         lines.forEach((speaker, line) -> line.filter(l -> l.others().allMatch(names::contains))
                 .ifPresent(l -> clues.put(speaker, l.expand(speaker, names))));
         result = WeirdoSolver.solve(clues, names);
-        boolean unknown = clues.size() < lines.size() && result.holder().isEmpty();
+        long table = lines.keySet().stream().filter(n -> known(said.getOrDefault(n, ""))).count();
+        result = reference().orElse(result);
+        boolean unknown = clues.size() + table < lines.size() && result.holder().isEmpty();
         state.set(unknown ? "unknown_line" : result.state().name().toLowerCase(Locale.ROOT));
         result.holder().ifPresentOrElse(chest::set, chest::clear);
         candidates.set(result.possible().stream().sorted().map(n -> n.startsWith("?") ? "?" : n)
                 .distinct().collect(Collectors.joining(" or ")));
-        heard.set((long) clues.size());
+        heard.set(Math.max((long) clues.size(), table));
         show.set(settings.get(HUD));
         draw();
         if (!solvedSent && result.holder().isPresent()) {
             solvedSent = true;
             String npc = result.holder().get();
             boolean loose = result.state() == SOLVED_LOOSE;
-            triggers.fire(Id.of("dungeon.weirdos_solved"), Map.of("npc", npc, "heard", (long) clues.size(),
+            triggers.fire(Id.of("dungeon.weirdos_solved"), Map.of("npc", npc, "heard", Math.max((long) clues.size(), table),
                     "loose", Boolean.toString(loose)));
             if (settings.get(CHAT)) {
                 alerts.chat("Three Weirdos: open " + npc + "'s chest" + (loose ? " ? (rules did not fit, best guess)" : ""));
@@ -268,6 +307,7 @@ public final class ThreeWeirdos implements Feature {
     private void reset() {
         stopWatching();
         lines.clear();
+        said.clear();
         row.clear();
         names = Set.of();
         logged.clear();
