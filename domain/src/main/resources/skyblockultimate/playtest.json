@@ -2432,6 +2432,31 @@
           "optional": true
         },
         {
+          "id": "mine-precision",
+          "title": "Precision Mining target",
+          "where": "Dwarven Mines, Mithril or an ore",
+          "todo": [
+            "Enable Precision Mining in /hotm",
+            "Mine a block and look away from the spot",
+            "Aim at the spot until it turns green",
+            "Hide particles in performance, mine again"
+          ],
+          "judge": [
+            "Box sits on the particle spot",
+            "Colour changes only when aimed",
+            "No flicker between particles",
+            "Nothing shows while mining mobs or air"
+          ],
+          "features": [
+            "mine-precision"
+          ],
+          "enable": [
+            "mining.precision_target",
+            "mining.hotm"
+          ],
+          "optional": true
+        },
+        {
           "id": "flowstate",
           "title": "Flowstate streak",
           "where": "Dwarven Mines",
