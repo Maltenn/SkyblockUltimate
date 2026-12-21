@@ -71,6 +71,7 @@ public final class HudEditor {
     private float guiHeight = 1;
     private float guiScale = 1;
     private Map<VanillaElement, Rect> vanillaGui = Map.of();
+    private Set<VanillaElement> keepClear = Set.of();
     private ScreenProfile preview;
     private boolean snapping = true;
     private float grid;
@@ -282,6 +283,14 @@ public final class HudEditor {
                 (i, size) -> new Size(CardFlow.width(size.width(), widest.get(root)), size.height())));
     }
 
+    /** The game elements cards at their default spot keep clear of, the same as on the HUD. */
+    public void setKeepClear(Set<VanillaElement> elements) {
+        if (!keepClear.equals(elements)) {
+            keepClear = Set.copyOf(elements);
+            screenChanged = true;
+        }
+    }
+
     /** Cards at their default spot make room, as on the HUD (round 8). */
     private void flow(List<Id> ids) {
         Set<Id> free = new HashSet<>();
@@ -293,7 +302,8 @@ public final class HudEditor {
                 free.add(id);
             }
         }
-        CardFlow.settle(rects, ids, id -> entry(id).placement(), free, loose, screen());
+        CardFlow.settle(rects, ids, id -> entry(id).placement(), free, loose,
+                keepClear.stream().map(vanillaLayout()::get).filter(java.util.Objects::nonNull).toList(), screen());
     }
 
     /**

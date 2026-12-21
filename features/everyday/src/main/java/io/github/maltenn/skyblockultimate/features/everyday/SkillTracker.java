@@ -51,7 +51,7 @@ public final class SkillTracker implements Feature {
         ValuePublisher<Long> session = context.own(values.publish(SESSION));
         ValuePublisher<Long> nextLevel = context.own(values.publish(NEXT_LEVEL));
         String[] skill = {null};
-        double[] remaining = {Double.NaN};
+        double[] remaining = {0};
 
         Runnable publish = () -> {
             if (skill[0] == null) {
@@ -60,7 +60,7 @@ public final class SkillTracker implements Feature {
             double rate = tracker.perHour(skill[0]);
             perHour.set(Math.round(rate));
             session.set(Math.round(tracker.session(skill[0])));
-            if (!Double.isNaN(remaining[0]) && rate > 0) {
+            if (remaining[0] > 0 && rate > 0) { // a maxed skill shows "/0": there is no next level
                 nextLevel.set(Math.round(remaining[0] / rate * 3_600));
             } else {
                 nextLevel.clear();
@@ -71,7 +71,7 @@ public final class SkillTracker implements Feature {
                 skill[0] = e.skill();
                 last.set(e.skill());
             }
-            remaining[0] = e.remaining().orElse(Double.NaN);
+            remaining[0] = e.remaining().orElse(0);
             tracker.add(e.skill(), e.gained());
             publish.run();
             triggers.fire(XP_GAINED, Map.of("skill", e.skill(), "gained", e.gained()));
@@ -105,6 +105,10 @@ public final class SkillTracker implements Feature {
             return Element.EMPTY;
         }
         long rate = reader.get(PER_HOUR).orElse(0L);
+        String gained = "+" + Format.shortNumber(reader.get(SESSION).orElse(0L));
+        if (rate == 0) { // too early for a rate: show what is known
+            return Ui.card(Element.EMPTY, List.of(Ui.row(reader.get(LAST).get() + " XP", gained, Tone.SUCCESS)));
+        }
         // No title: the skill names the rate row (density first). The session gain waits for the details key.
         Element next = reader.get(NEXT_LEVEL)
                 .map(s -> Ui.row("Next level in", SkyblockCalendar.countdown(Duration.ofSeconds(s))))
@@ -113,6 +117,6 @@ public final class SkillTracker implements Feature {
                 Ui.itemRow(ICONS.getOrDefault(reader.get(LAST).get(), "minecraft:experience_bottle"),
                         reader.get(LAST).get() + " XP/h", new Span(Format.shortNumber(rate), ThemeTokens.TEXT, true)),
                 next,
-                Ui.row("Session XP", "+" + Format.shortNumber(reader.get(SESSION).orElse(0L)), Tone.SUCCESS)));
+                Ui.row("Session XP", gained, Tone.SUCCESS)));
     }
 }

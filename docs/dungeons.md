@@ -1819,6 +1819,56 @@ name. A mismatch prevents a time.
 Party messages, teammate times, locations, missing terminals, practice, device timing,
 in-menu timing and changes to solvers or dungeon splits.
 
+## Goldor tasks (`dungeons.terminal_hud`, #758)
+
+On F7 and M7, Storm's defeat or Goldor's greeting starts section 1. The card shows
+the team counter, terminals, levers, device and gate. Expand for each player's
+contribution, yours first. The card counts nearby open tasks from the game's own
+floating names. The nearest row shows the closest one and its distance, even if
+that kind's marks are off. A missing name within 40 blocks drops immediately.
+Farther away it expires after 30 seconds without a sighting.
+
+Joining late shows `?` until a total of eight identifies section 2. A full
+counter waits for the gate, unless it broke early or this is section 4.
+A falling counter or a repeated non-device count suggests a missed boundary.
+A device at an unchanged count goes into the player's early tally. A later
+section with a gap can credit it. Other missing tasks stay unknown, so the
+server counter gives the reliable total left. The last task gets one local
+line. At the Core, marks disappear and the tally stays for eight seconds.
+
+### Values and rules
+
+Under `dungeon.p3_`, use `section` (absent if unknown), `done`, `total`, `left`,
+`terminals_left`, `levers_left`, `device_done`, `gate` (closed, destroyed, none),
+`state` (working, waiting_gate, done), and optional `nearest` and `nearest_distance`.
+All withdraw at the Core. Triggers use the same prefix and section zero means unknown.
+
+- `task_done` carries kind, player, by_you, early, section, done and total.
+- `last_task` carries section and kind (possibly unknown).
+- `gate_destroyed` carries section and early.
+- `section_done` carries section, terminals, levers, device, unassigned and mine.
+- `phase_done` carries tasks and mine for the whole phase.
+
+### Settings
+
+Enabled by default. Under `dungeons.terminal_hud`, `hud`, `tally`, `nearest`, `marks`,
+`mark_terminals`, `mark_levers`, `mark_devices` and `alert_last` start on.
+`compact` and `sound` start off. `max_marks` defaults to 6 (1–16).
+
+### Not verified yet
+
+Record the three open names, their finished text, range and whether later names
+exist from the start. Check both gate lines (automatic and player break), the
+wiki's five-second delay, early-device and next-section counters, totals of
+7, 8, 7, 7 and the local name when nicked.
+
+### Not in this run
+
+No through-wall marks, beams, fixed places, numbered terminals, player positions,
+Melody tracking, party messages, hidden names, changed titles or sounds, gate
+countdown or API changes. Times and the separate early-device issue in
+`TermSections` stay with `dungeons.term_times`.
+
 ## Kuudra splits (`dungeons.kuudra_splits`)
 
 The timer lives in dungeons to share its split records, HUD calculations and server clock.

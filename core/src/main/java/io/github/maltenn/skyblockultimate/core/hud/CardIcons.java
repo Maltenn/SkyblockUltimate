@@ -81,6 +81,7 @@ public final class CardIcons {
             Map.entry("dungeons.teammates", new Icon("minecraft:shield", 0x7AA7FF)),
             Map.entry("dungeons.teleport_maze", new Icon("minecraft:end_portal_frame", 0x5FD58A)),
             Map.entry("dungeons.term_times", new Icon("minecraft:command_block", 0xFFB547)),
+            Map.entry("dungeons.terminal_hud", new Icon("minecraft:lever", 0xE0AF68)),
             Map.entry("dungeons.terracotta", new Icon("minecraft:terracotta", 0xDE865D)),
             Map.entry("dungeons.tick_timers", new Icon("minecraft:repeater", 0xFF7A7A)),
             Map.entry("everyday.auctions", new Icon("minecraft:golden_horse_armor", 0xF0C541)),

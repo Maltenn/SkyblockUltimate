@@ -415,13 +415,17 @@ final class SbuCommands {
                     return 1;
                 })
                 .then(ClientCommands.literal("start")
-                        .executes(ctx -> reply(ctx, mod.playtest().start("")))
+                        .executes(ctx -> reply(ctx, mod.playtest().start("", false)))
+                        .then(ClientCommands.literal("full")
+                                .executes(ctx -> reply(ctx, mod.playtest().start("", true))))
                         .then(ClientCommands.argument("area", StringArgumentType.word())
                                 .suggests((ctx, builder) -> {
                                     mod.playtest().playtest().script().areas().forEach(a -> builder.suggest(a.id()));
                                     return builder.buildFuture();
                                 })
-                                .executes(ctx -> reply(ctx, mod.playtest().start(StringArgumentType.getString(ctx, "area"))))))
+                                .executes(ctx -> reply(ctx, mod.playtest().start(StringArgumentType.getString(ctx, "area"), false)))
+                                .then(ClientCommands.literal("full").executes(ctx -> reply(ctx,
+                                        mod.playtest().start(StringArgumentType.getString(ctx, "area"), true))))))
                 .then(ClientCommands.literal("stop").executes(ctx -> reply(ctx, mod.playtest().stop("player"))))
                 .then(ClientCommands.literal("next").executes(ctx -> step(ctx, mod, () -> mod.playtest().next(true))))
                 .then(ClientCommands.literal("skip").executes(ctx -> step(ctx, mod, () -> mod.playtest().next(false))))
@@ -441,7 +445,7 @@ final class SbuCommands {
 
     private static int step(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, Runnable action) {
         if (!mod.playtest().running()) {
-            return reply(ctx, "No playtest running. /sbu playtest start [area]");
+            return reply(ctx, "No playtest running. /sbu playtest start [area] [full]");
         }
         action.run();
         return 1;

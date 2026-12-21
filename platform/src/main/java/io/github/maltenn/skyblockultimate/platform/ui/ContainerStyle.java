@@ -523,10 +523,7 @@ public final class ContainerStyle {
      * scaled pixel font would grow downwards into the slots.
      */
     private static TextStyle titleStyle(int screenWidth) {
-        if (!UiFonts.smooth()) {
-            return TextStyle.MEDIUM;
-        }
-        return screenWidth >= 640 ? TextStyle.TITLE_LARGE : TextStyle.TITLE;
+        return UiFonts.smooth() && screenWidth >= 640 ? TextStyle.TITLE : TextStyle.MEDIUM;
     }
 
     /** The text cut with an ellipsis to fit {@code room}, so a long title never runs under the page indicator. */

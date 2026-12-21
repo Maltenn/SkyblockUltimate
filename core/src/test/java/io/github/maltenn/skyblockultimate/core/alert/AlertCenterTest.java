@@ -55,6 +55,25 @@ class AlertCenterTest {
     }
 
     @Test
+    void aFeaturesNoticeIsACardAndNotTheBanner() {
+        alerts.forFeature(Id.of("everyday.full_inventory")).notice("minecraft:chest", "Inventory full", 3);
+        assertEquals("Inventory full", values.get(AlertCenter.SLOTS.getFirst()).orElseThrow().title());
+        assertEquals(Optional.empty(), values.get(AlertCenter.TITLE));
+    }
+
+    @Test
+    void aFeaturesAlertsPassEveryKindOn() {
+        Class<?> view = alerts.forFeature(Id.of("test")).getClass();
+        for (var method : Alerts.class.getMethods()) {
+            try {
+                view.getDeclaredMethod(method.getName(), method.getParameterTypes());
+            } catch (NoSuchMethodException e) {
+                throw new AssertionError("a feature's alerts fall back to the default for " + method, e);
+            }
+        }
+    }
+
+    @Test
     void widgetsPreviewAndShareOneTimer() {
         List<HudWidget> widgets = new ArrayList<>();
         var handle = alerts.register(widget -> {

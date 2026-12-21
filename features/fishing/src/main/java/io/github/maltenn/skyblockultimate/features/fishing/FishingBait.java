@@ -219,11 +219,11 @@ public final class FishingBait implements Feature {
             rate.clear();
             minutes.clear();
         }
-        warn(stock, name, count, eta);
+        warn(stock, name, count, eta, cast || out);
         if (cast && values.get(SkyblockValues.BOBBER_LIQUID).isPresent()) checkPlace();
     }
 
-    private void warn(Stock stock, String name, long count, double eta) {
+    private void warn(Stock stock, String name, long count, double eta, boolean fishing) {
         long threshold = settings.get(WARN_AT);
         long time = settings.get(WARN_MINUTES);
         if (count > stock.lastLeft && count > threshold * 1.5 && (eta < 0 || eta > time * 1.5)) {
@@ -232,15 +232,17 @@ public final class FishingBait implements Feature {
         stock.lastLeft = count;
         boolean shortSupply = count <= threshold || (eta >= 0 && eta <= time);
         low.set(shortSupply);
-        if (count == 0 && !profile.empty) {
+        // Only while the bobber is out: holding a rod in passing is not fishing.
+        if (count == 0 && fishing && !profile.empty) {
+            profile.empty = true;
             triggers.fire(Id.of("fishing.bait_empty"), Map.of());
             if (settings.get(EMPTY)) alerts.notice("minecraft:cod", "No Bait", 2);
-        } else if (count > 0 && shortSupply && !stock.warned) {
+        } else if (count > 0 && shortSupply && fishing && !stock.warned) {
             stock.warned = true;
             triggers.fire(Id.of("fishing.bait_low"), Map.of("type", name, "left", count, "minutes", eta));
             alerts.notice("minecraft:cod", name + " " + count, 2);
         }
-        profile.empty = count == 0;
+        if (count > 0) profile.empty = false;
     }
 
     // Unverified suitability rules. Unknown baits and mixed islands stay silent.

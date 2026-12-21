@@ -67,10 +67,7 @@
         "appearance.chat.width": 320,
         "appearance.chat.lines": 10,
         "appearance.tooltip.effect": "none",
-        "appearance.tooltip.enchants": "all",
-        "appearance.sounds.menus": false,
-        "appearance.sounds.items": false,
-        "appearance.sounds.moments": false
+        "appearance.tooltip.enchants": "all"
       }
     }
   }

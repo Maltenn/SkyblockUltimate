@@ -40,7 +40,7 @@ public final class SlayerWrong implements Feature {
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> CHAT = Setting.toggle(PREFIX + "chat", true);
-    public static final Setting<Boolean> ARRIVAL = Setting.toggle(PREFIX + "arrival", true);
+    public static final Setting<Boolean> ARRIVAL = Setting.toggle(PREFIX + "arrival", false);
     public static final Setting<Boolean> ROW = Setting.toggle(PREFIX + "row", true);
     public static final Setting<Boolean> WRONG_TARGET = Setting.toggle(PREFIX + "wrong_target", true);
     public static final Setting<Boolean> UNCOUNTED = Setting.toggle(PREFIX + "uncounted", true);
@@ -75,6 +75,7 @@ public final class SlayerWrong implements Feature {
     private MobLines mobs;
     private KillCheck check;
     private String island = "", boss = "", active, destination;
+    private String profile;
     private SlayerLevels quest;
     private long lastAlert = Long.MIN_VALUE, reminder = Long.MIN_VALUE;
 
@@ -104,7 +105,11 @@ public final class SlayerWrong implements Feature {
         context.own(settings.onChange(MENU_MARKS, enabled -> renewMarks()));
         renewMarks();
 
+        profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            // Hypixel repeats the id on every world change; only another profile starts over.
+            if (id.isEmpty() || id.get().equals(profile)) return;
+            profile = id.get();
             arrivals.clear();
             lastAlert = reminder = Long.MIN_VALUE;
             reset();

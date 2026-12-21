@@ -86,8 +86,8 @@ were added to the steps that already visit the place. The ones the reports call 
 | Auction House slot labels readable (#505) | `hub` / `auction` |
 | Pickup log sack compaction (#506) | `hub` / `earn` |
 | SkyBlock clock card against the sidebar (#508) | `hub` / `hud` |
-| Server restart line against the sidebar `Server closing` time; Watchdog block; full inventory warning | `hub` / `audit-hub` |
-| Weather lines on Spider's Den, the Park or Galatea | `hub` / `audit-events` |
+| Server restart line against the sidebar `Server closing` time; Watchdog block; full inventory warning | no step: read from any recording |
+| Weather lines on Spider's Den, the Park or Galatea | no step: read from any recording |
 | Ragnarock and Fire Freeze action bar text (`-X Mana (Ragnarok)`, `CASTING`), full Ragnarock lore | `hub` / `abilities` |
 | Wardrobe empty and locked slots, renamed loadouts, Abiphone menu title | `hub` / `menus` |
 | Bazaar order `Expires in` line | `hub` / `bazaar` |

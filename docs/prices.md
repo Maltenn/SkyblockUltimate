@@ -295,7 +295,7 @@ set valuation remain separate work. Equipment beside the inventory now has
 ## Equipment beside the inventory (#445, `items.equipment`)
 
 Press E on any SkyBlock island to see the last known necklace, cloak, belt and gloves
-or bracelet. Open Stats & Equipment once to fill the card. SkyBlock equipment has no
+or bracelet. The card stays hidden until you open Stats & Equipment once. SkyBlock equipment has no
 vanilla inventory slots, so the card shows remembered readings. The chip ages from
 the oldest known slot. A new cloak alone cannot make an old belt look fresh.
 `Empty` means a known empty slot and `?` means no reading yet.

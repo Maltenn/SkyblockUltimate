@@ -166,6 +166,7 @@ public final class HudHost {
             HudSpace space = HudSpace.of(graphics.guiWidth(), graphics.guiHeight(), client.getWindow().getGuiScale(), layout);
             lastSpace = space;
             hover(client, space);
+            runtime.setKeepClear(vanilla.showing());
             runtime.frame(painter.begin(graphics).withEdge(edge), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
             frames++;
         } catch (RuntimeException e) {

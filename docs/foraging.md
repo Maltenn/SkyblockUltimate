@@ -772,7 +772,7 @@ confirmed picks if any. It disappears with the last mark.
 Under `foraging.plants.`, `lushlilac`, `sea_lumies`, `veilshroom` and `card` start on.
 Changing a kind or `sea_lumies_min` (3, range 1–4) updates marks immediately.
 `range` (32, 12–32) sets horizontal scan reach. `memory_range` (64, 16–128)
-limits retained spots. `labels` (3, 0–10) names the nearest marks. `beam` (off)
+limits retained spots. `labels` (3, 0–10) names the nearest marks, except Lushlilacs. `beam` (off)
 adds one narrow depth-tested column at the nearest mark.
 `lushlilac_color`, `sea_lumies_color` and `veilshroom_color` accept RGB or ARGB hex.
 Blank or invalid input restores FF55FF, 55FFFF and AA00AA respectively.

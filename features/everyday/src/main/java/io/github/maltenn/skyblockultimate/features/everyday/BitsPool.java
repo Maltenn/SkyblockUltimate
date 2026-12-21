@@ -13,6 +13,9 @@ final class BitsPool {
     boolean empty;
     boolean drained;
     boolean waiting;
+    /** Loaded from the last session: what it says was already told, so only a change may alert. */
+    boolean restored;
+    private long drainTold = -1;
     private long exactAt = -1;
     private long anchor = -1;
     private long earned;
@@ -41,8 +44,20 @@ final class BitsPool {
             exactAt = tracker.label("exact_at").map(Long::parseLong).orElse(-1L);
             if (exactAt >= 0 || tracker.total("available") > 0 || tracker.label("pool_known").isPresent()) {
                 available = (long) tracker.total("available");
+                restored = true;
             }
         }
+    }
+
+    /** The drain warning comes at most once a day, also across islands and restarts. */
+    boolean tellDrain(long now) {
+        if (drainTold < 0 && tracker != null) {
+            drainTold = tracker.label("drain_told").map(Long::parseLong).orElse(-1L);
+        }
+        if (drainTold >= 0 && now - drainTold < 86_400_000L) return false;
+        drainTold = now;
+        if (tracker != null) tracker.setLabel("drain_told", Long.toString(now));
+        return true;
     }
 
     void save() {

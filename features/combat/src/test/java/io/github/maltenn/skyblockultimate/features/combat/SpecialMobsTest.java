@@ -50,6 +50,7 @@ class SpecialMobsTest {
                 new ModuleDescriptor(combat.id(), combat.dependsOn(), features));
         values = game.kernel().services().get(Values.class);
         settings = game.kernel().services().get(Settings.class);
+        settings.set(SpecialMobs.ALERT_RUNIC, true); // off by default since the 2026-12-21 playtest
         tracker = game.services().trackers().tracker(SpecialMobs.TRACKER);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("hub");

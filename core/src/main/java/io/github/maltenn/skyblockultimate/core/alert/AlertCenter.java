@@ -172,6 +172,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         thread.check("Alerts.notice");
         startExpiry();
         String shown = limit(text);
+        output.notice(shown);
         int split = shown.indexOf(" · ");
         stack.offer(tick, itemId, split < 0 ? shown : shown.substring(0, split),
                 split < 0 ? "" : shown.substring(split + 3), Math.max(duration(seconds), NOTICE_TICKS));
@@ -395,6 +396,7 @@ public final class AlertCenter implements Alerts, SoundLibrary {
             public void chat(String text, String hover) { AlertCenter.this.chat(text, hover); }
             public void line(String text, double seconds) { AlertCenter.this.line(text, seconds); }
             public void toast(String title, String text, double seconds) { AlertCenter.this.toast(title, text, seconds); }
+            public void notice(String itemId, String text, double seconds) { AlertCenter.this.notice(itemId, text, seconds); }
             public void sound(Sound sound) { play(SoundChoice.of(sound)); }
             public void play(SoundChoice choice) { AlertCenter.this.play(id.value(), choice); }
         };

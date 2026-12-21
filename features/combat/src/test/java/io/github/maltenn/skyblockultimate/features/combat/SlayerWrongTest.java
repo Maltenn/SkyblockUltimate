@@ -106,6 +106,7 @@ class SlayerWrongTest {
 
     @Test
     void arrivalAndCard() {
+        settings.set(SlayerWrong.ARRIVAL, true);
         quest(100);
         assertTrue(values.get(SlayerWrong.STATE).isEmpty());
         assertEquals(Optional.of(true), values.get(SlayerWrong.AREA_OK));
@@ -121,8 +122,7 @@ class SlayerWrongTest {
     }
 
     @Test
-    void silentArrivalStillFires() {
-        settings.set(SlayerWrong.ARRIVAL, false);
+    void arrivalIsSilentByDefaultButStillFires() {
         island("combat_1");
         quest(100);
         assertTrue(arrivals.isEmpty());

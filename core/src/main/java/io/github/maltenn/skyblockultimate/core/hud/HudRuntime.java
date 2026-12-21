@@ -106,6 +106,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private CardLook cardLook = CardLook.PLAIN;
 
     private boolean placementsDirty = true;
+    private Set<VanillaElement> keepClear = Set.of();
     private int layoutRevision = -1;
     private HudSpace lastSpace;
     private Id lastContext;
@@ -260,6 +261,14 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     public boolean expanded() {
         return expanded;
+    }
+
+    /** Game elements showing right now that cards at their default spot move out of the way of. */
+    public void setKeepClear(Set<VanillaElement> elements) {
+        if (!keepClear.equals(elements)) {
+            keepClear = Set.copyOf(elements);
+            placementsDirty = true;
+        }
     }
 
     /**
@@ -752,7 +761,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     free.add(id);
                 }
             });
-            CardFlow.settle(rects, List.copyOf(sizes.keySet()), id -> entries.get(id).placement(), free, loose, screen);
+            CardFlow.settle(rects, List.copyOf(sizes.keySet()), id -> entries.get(id).placement(), free, loose,
+                    keepClear.stream().map(vanilla::get).filter(Objects::nonNull).toList(), screen);
         }
         if (focus != null) {
             // Columns from the top left, in focus order: a card that would run off the bottom starts

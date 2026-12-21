@@ -70,8 +70,8 @@ class FullInventoryTest {
     }
 
     private List<String> alerts() {
-        return game.alerts().stream().filter(line -> line.startsWith("title Inventory")
-                || line.equals("sound PING") || line.equals("sound WARNING")).toList();
+        return game.alerts().stream()
+                .filter(line -> line.startsWith("title Inventory") || line.equals("sound PING")).toList();
     }
 
     private void unknown() {
@@ -97,7 +97,7 @@ class FullInventoryTest {
         occupied(36);
         assertEquals(true, value("full"));
         advance(10);
-        assertEquals(List.of("title Inventory: 3 free", "sound PING", "title Inventory full", "sound WARNING"), alerts());
+        assertEquals(List.of("title Inventory: 3 free", "sound PING", "title Inventory full", "sound PING"), alerts());
         assertEquals(List.of(Map.of("empty", 0L)), full);
         occupied(32);
         assertTrue(cleared.isEmpty());

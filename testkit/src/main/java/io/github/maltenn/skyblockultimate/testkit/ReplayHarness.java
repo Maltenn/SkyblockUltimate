@@ -100,6 +100,11 @@ public final class ReplayHarness {
                 public void sound(Alerts.Sound sound) {
                     alerts.add("sound " + sound);
                 }
+
+                @Override
+                public void notice(String text) {
+                    alerts.add("title " + text);
+                }
             });
             session.values().observe(AlertCenter.TITLE, title -> title.ifPresent(t -> alerts.add("title " + t)));
             kernel.services().register(Prices.class, prices);
@@ -170,7 +175,10 @@ public final class ReplayHarness {
         return prices;
     }
 
-    /** Alerts shown so far, as {@code title ...}, {@code chat ...} and {@code sound ...}. */
+    /**
+     * Alerts shown so far, as {@code title ...}, {@code chat ...} and {@code sound ...}. A title is the
+     * headline the player reads, whether it is the banner or a notice card at the edge of the screen.
+     */
     public List<String> alerts() {
         return List.copyOf(alerts);
     }

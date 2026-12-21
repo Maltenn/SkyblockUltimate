@@ -53,6 +53,8 @@ final class GuideHost {
     private boolean visible;
     private java.util.function.Consumer<RecordingGuide.Item> onCaptured = item -> { };
 
+    private java.util.function.BooleanSupplier quiet = () -> false;
+
     GuideHost(PatternCatalog patterns, Values values, Path configDir, Executor io) {
         this.file = configDir.resolve("recording_guide.json");
         this.io = io;
@@ -131,12 +133,17 @@ final class GuideHost {
         if (guide.accept(fact, ticked::add)) {
             int left = guide.remaining().size();
             for (RecordingGuide.Item item : ticked) {
-                say("§a✔ Captured: §f" + item.hint() + " §7(" + left + " left)");
+                if (!quiet.getAsBoolean()) say("§a✔ Captured: §f" + item.hint() + " §7(" + left + " left)");
                 onCaptured.accept(item);
             }
             save();
             refresh();
         }
+    }
+
+    /** No chat line per capture while this holds: during a playtest they bury the game's own chat. */
+    void quietWhile(java.util.function.BooleanSupplier condition) {
+        this.quiet = condition;
     }
 
     /** Also told about every item ticked off (the playtest keeps them with the step). */

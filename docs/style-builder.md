@@ -46,7 +46,7 @@ pages), `TourPanel` (the controls), `TourStage` (the sample screen), `Looks` (th
 | Item tooltips | Overhaul box, embers, best enchantments | Lite box, no effect, best enchantments | the game's box, no effect, all enchantments |
 | Menus | Overhaul blocks, inventory too, NPC box | Lite blocks, inventory the game's, NPC box | the game's |
 | Pause menu | Ours, ten blocks | Ours, ten blocks | the game's |
-| Sounds | Ours; typing off | Ours; typing off | the game's; typing off |
+| Sounds | Ours; typing off | the same | the same (Marc: only typing is off) |
 
 **Adding an option:** give it a real setting, add the setting to `Looks.known()` (when a look sets it)
 or `tourKnown()`, add the control to `presets/style-builder.json`, and draw it in `TourStage`. A

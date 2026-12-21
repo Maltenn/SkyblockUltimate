@@ -244,7 +244,8 @@ drag). Icons come from `core.hud.editor.Glyphs` (10 × 10, 1 px stroke), so they
 it moves only cards nobody placed, and nothing is stored. The client game test drives the editor with
 the real mouse (`sbu-gametest-editor*.png`); `./gradlew :platform:runClientGameTest -PsbuCards` runs only
 the card sheets and the editor in all three looks (`sbu-cards-*.png`) and checks that no two cards
-overlap and the strip covers none.
+overlap and the strip covers none. While a boss bar shows, a default card that reaches it moves below it too
+(`setKeepClear`, 2026-12-21); a card the player placed stays.
 
 **Cards that take turns** (round 12, Marc: things that cannot be on screen together are one card that
 changes). `HudWidget.builder("dungeons.quiz").takesTurns("dungeons.score", 50)` shares the place of

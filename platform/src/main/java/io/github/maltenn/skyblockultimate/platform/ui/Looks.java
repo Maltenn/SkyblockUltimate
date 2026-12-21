@@ -95,7 +95,7 @@ public final class Looks {
                 VanillaStyle.SCOREBOARD_STYLE, VanillaStyle.SCOREBOARD_ICONS, VanillaStyle.BOSS_BAR,
                 VanillaStyle.ORIGINAL_COLORS, ChatStyle.SMOOTH, ChatStyle.ROOMY, ChatStyle.TABS, ChatStyle.SIZE,
                 ChatStyle.WIDTH, ChatStyle.LINES, ChatStyle.PANEL_OPACITY, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS,
-                ChatStyle.BAR_NUMBERS, MenuSounds.MENUS, MenuSounds.ITEMS, MenuSounds.MOMENTS)) {
+                ChatStyle.BAR_NUMBERS)) {
             known.put(setting.id().value(), setting);
         }
         return known;
@@ -120,8 +120,8 @@ public final class Looks {
     /** Every setting the setup tour may change: the looks' own, and a few that no look touches. */
     public static Map<String, Setting<?>> tourKnown() {
         Map<String, Setting<?>> known = known();
-        for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.REDUCE_MOTION, CHEST_BUTTONS, MenuSounds.TYPING,
-                MenuSounds.VOLUME)) {
+        for (Setting<?> setting : List.of(Appearance.ACCENT, Appearance.REDUCE_MOTION, CHEST_BUTTONS, MenuSounds.MENUS,
+                MenuSounds.ITEMS, MenuSounds.MOMENTS, MenuSounds.TYPING, MenuSounds.VOLUME)) {
             known.put(setting.id().value(), setting);
         }
         return known;

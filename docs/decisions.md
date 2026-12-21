@@ -323,7 +323,8 @@ From Marc's answers to round 15 ([feedback-round16.md](design/overhaul/feedback-
 - **Title screen:** build it, with the name Huge in block letters.
 - **Dungeon card:** settled as in round 15 (Ring, tick timer on its own card).
 - **Sounds:** Switch is Click and note, Open and close is Air and a note. Clicks go in more places:
-  typing, picking up items, buttons and sliders. Rewards become quick.
+  typing, picking up items, buttons and sliders. Rewards become quick. Round 16 settled the set;
+  only the typing sound starts off, in every look (Marc, 2026-12-21).
 
 ## 2026-12-21: round 15 of the visual overhaul (#160)
 

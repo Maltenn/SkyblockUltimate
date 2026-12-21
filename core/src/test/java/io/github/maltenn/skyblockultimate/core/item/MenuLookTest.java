@@ -70,6 +70,7 @@ class MenuLookTest {
     @Test
     void aTrailingPageCountBecomesThePageIndicator() {
         assertEquals(new MenuLook.Title("Pets", Optional.of("2/5")), MenuLook.title("Pets (2/5)"));
+        assertEquals(new MenuLook.Title("Pets", Optional.empty()), MenuLook.title("(1/3) Pets"));
         assertEquals(new MenuLook.Title("SkyBlock Menu", Optional.empty()), MenuLook.title("SkyBlock Menu"));
         assertEquals(new MenuLook.Title("(1/2)", Optional.empty()), MenuLook.title("(1/2)"));
     }

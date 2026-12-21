@@ -50,7 +50,7 @@ public final class SpecialMobs implements Feature {
     private static final String PREFIX = "combat.special_mobs.";
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", false);
-    public static final Setting<Boolean> ALERT_RUNIC = Setting.toggle(PREFIX + "alert_runic", true);
+    public static final Setting<Boolean> ALERT_RUNIC = Setting.toggle(PREFIX + "alert_runic", false);
     public static final Setting<Boolean> ALERT_CORRUPTED = Setting.toggle(PREFIX + "alert_corrupted", false);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 4, 64);
     public static final Setting<String> RUNIC_COLOR = Setting.text(PREFIX + "runic_color", "FFFF55FF");

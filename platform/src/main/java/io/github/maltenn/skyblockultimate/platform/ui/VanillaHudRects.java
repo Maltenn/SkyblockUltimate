@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
 import io.github.maltenn.skyblockultimate.platform.mixin.BossHealthOverlayAccessor;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -93,6 +94,11 @@ public final class VanillaHudRects {
     /** What is measured now, for the game test and {@code /sbu status}. */
     public VanillaLayout.State state() {
         return state;
+    }
+
+    /** What the game draws at the top right now and no default card may cover: the boss bars with their names. */
+    public Set<VanillaElement> showing() {
+        return state.bossBars() > 0 ? Set.of(VanillaElement.BOSS_BAR) : Set.of();
     }
 
     /** Call once per client tick. */

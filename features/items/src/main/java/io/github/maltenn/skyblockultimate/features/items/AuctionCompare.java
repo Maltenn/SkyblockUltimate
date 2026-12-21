@@ -367,6 +367,7 @@ public final class AuctionCompare implements Feature {
     }
 
     private Element summary(long low, long high, Quote deal) {
+        if (low == 0 && high == 0 && deal == null) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         if (deal != null) {
             var l = deal.listing();
