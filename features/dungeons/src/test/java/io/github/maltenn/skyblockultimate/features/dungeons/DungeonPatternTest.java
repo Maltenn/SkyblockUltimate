@@ -45,6 +45,7 @@ class DungeonPatternTest {
         for (var clause : WeirdoPatterns.values()) patterns.add(clause.pattern());
         patterns.addAll(QuizData.ALL);
         patterns.addAll(ChestProfitPatterns.ALL);
+        patterns.addAll(GoldorPatterns.ALL);
         return patterns.stream().map(p -> DynamicTest.dynamicTest(p.key().value(), () -> {
             for (String example : p.examples()) {
                 assertTrue(p.compiled().matcher(example).matches(), example);

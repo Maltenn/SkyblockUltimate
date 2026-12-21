@@ -1,0 +1,209 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.GoldorTasks.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class GoldorTasksTest {
+    private static final String START = "[BOSS] Goldor: Who dares trespass into my domain?";
+    private static final String END = " ☠ Defeated Necron in 6m 23s";
+    private static final String CORE = "The Core entrance is opening!";
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+    private final Map<String, List<Map<String, Object>>> events = new HashMap<>();
+    private long now;
+
+    private void setup(Path dir, boolean times) {
+        var module = new GeneratedModule().modules().getFirst();
+        var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
+                .filter(f -> f.id().equals(Id.of("dungeons.terminal_hud"))
+                        || times && f.id().equals(Id.of("dungeons.term_times"))).toList());
+        game = ReplayHarness.withServices(dir, () -> Instant.ofEpochMilli(now), only);
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().services().get(Settings.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        mode("dungeon");
+        floor("F7", "1m");
+        for (String key : List.of("task_done", "last_task", "gate_destroyed", "section_done", "phase_done", "split")) {
+            events.put(key, new ArrayList<>());
+            game.services().triggers().listen(Id.of(key.equals("split") ? "dungeon.term_section_done" :
+                    "dungeon.p3_" + key), events.get(key)::add);
+        }
+    }
+
+    private void mode(String mode) {
+        game.accept(new Facts.Location("m77CK", "SKYBLOCK", null, mode, null));
+    }
+
+    private void floor(String floor, String elapsed) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("The Catacombs (" + floor + ")"), GameText.of("Time Elapsed: " + elapsed))));
+    }
+
+    private void chat(String text) { game.accept(new Facts.Chat(GameText.of(text), false)); }
+    private String card() { return content(values).toString(); }
+
+    private void tags(boolean open) {
+        game.accept(new Facts.Entities("Me", 0, 64, 0, open ? List.of(new Facts.SeenEntity(
+                7, Facts.SeenEntity.NAME_TAG, "Inactive Terminal", 14, 64, 0, .5, 1)) : List.of()));
+    }
+
+    private void clear() {
+        assertFalse(game.session().mobs().wanted());
+        assertTrue(values.get(DONE).isEmpty());
+        assertTrue(values.get(NEAREST).isEmpty());
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+    }
+
+    @Test
+    void overview(@TempDir Path dir) {
+        setup(dir, false);
+        chat(START);
+        assertTrue(game.session().mobs().wanted());
+        tags(true);
+        assertTrue(card().contains("Section 1/4"));
+        assertTrue(card().contains("Terminal 14m"));
+        assertEquals("terminal", values.get(NEAREST).orElseThrow());
+        assertEquals(14.0, values.get(NEAREST_DISTANCE).orElseThrow());
+        var shapes = game.services().worldShapes().shapes();
+        assertEquals(2, shapes.size());
+        assertFalse(((Shape.Outline) shapes.getFirst()).throughWalls());
+        assertFalse(((Shape.Label) shapes.getLast()).throughWalls());
+        settings.set(MARK_TERMINALS, false);
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        settings.set(MARK_TERMINALS, true);
+        assertEquals(2, game.services().worldShapes().shapes().size());
+        tags(false);
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        tags(true);
+        settings.set(SHOW_NEAREST, false);
+        assertFalse(card().contains("Nearest"));
+        settings.set(COMPACT, true);
+        assertTrue(card().contains("T 0/4"));
+        settings.set(HUD, false);
+        assertSame(Element.EMPTY, content(values));
+        chat("mE activated a terminal! (1/7)");
+        settings.set(HUD, true);
+        values.publish(HudWidget.EXPANDED).set(true);
+        assertTrue(card().contains("(you)"));
+        settings.set(TALLY, false);
+        assertFalse(card().contains("(you)"));
+        settings.set(TALLY, true);
+        assertEquals(true, events.get("task_done").getFirst().get("by_you"));
+        for (int i = 2; i <= 4; i++) chat("Bob activated a terminal! (" + i + "/7)");
+        chat("Bob activated a lever! (5/7)");
+        chat("Bob completed a device! (6/7)");
+        chat("Bob completed a device! (6/7)");
+        assertEquals(1, events.get("last_task").size());
+        assertEquals("lever", events.get("last_task").getFirst().get("kind"));
+        assertEquals(true, events.get("task_done").getLast().get("early"));
+        var line = ValueKey.of("sbu.alert.line", String.class);
+        assertEquals("Last: lever", values.get(line).orElseThrow());
+        assertEquals(1L, values.get(ValueKey.of("sbu.alert.line_count", Long.class)).orElseThrow());
+        assertEquals(1L, values.get(LEFT).orElseThrow());
+        assertEquals(0L, values.get(TERMINALS_LEFT).orElseThrow());
+        assertEquals(1L, values.get(LEVERS_LEFT).orElseThrow());
+        assertTrue(values.get(DEVICE_DONE).orElseThrow());
+        chat("Bob activated a lever! (7/7)");
+        assertEquals("waiting_gate", values.get(STATE).orElseThrow());
+        assertEquals("closed", values.get(GATE).orElseThrow());
+        chat("The gate has been destroyed!");
+        assertEquals(false, events.get("gate_destroyed").getFirst().get("early"));
+        assertEquals(Map.of("section", 1L, "terminals", 4L, "levers", 2L, "device", true,
+                "unassigned", 0L, "mine", 1L), events.get("section_done").getFirst());
+        assertEquals(2L, values.get(SECTION).orElseThrow());
+        assertEquals(8L, values.get(TOTAL).orElseThrow());
+        settings.set(ALERT_LAST, false);
+        game.ticks(41);
+        chat("Bob activated a terminal! (7/8)");
+        assertEquals(2, events.get("last_task").size());
+        assertTrue(values.get(line).isEmpty());
+        chat(CORE);
+        clear();
+        assertEquals(Map.of("tasks", 9L, "mine", 1L), events.get("phase_done").getFirst());
+        assertTrue(card().contains("Terminals done"));
+        game.ticks(159);
+        assertTrue(card().contains("1D early"));
+        game.ticks(1);
+        assertSame(Element.EMPTY, content(values));
+    }
+
+    @Test
+    void scopeAndResets(@TempDir Path dir) {
+        setup(dir, false);
+        chat("Bob activated a lever! (3/7)");
+        assertTrue(card().contains("Section ?"));
+        assertTrue(values.get(SECTION).isEmpty());
+        assertEquals(false, events.get("task_done").getFirst().get("by_you"));
+        tags(true);
+        chat(END);
+        clear();
+        floor("F6", "1m");
+        chat(START);
+        clear();
+        floor("M7", "1m");
+        chat(START);
+        assertTrue(game.session().mobs().wanted());
+        tags(true);
+        floor("M7", "1s");
+        clear();
+        chat("[BOSS] Storm: I should have known that I stood no chance.");
+        chat("Bob activated a lever! (1/7)");
+        chat(START);
+        assertEquals(1L, values.get(DONE).orElseThrow());
+        tags(true);
+        mode("hub");
+        clear();
+        chat(START);
+        clear();
+    }
+
+    @Test
+    void disable(@TempDir Path dir) {
+        setup(dir, false);
+        chat(START);
+        tags(true);
+        settings.set(Setting.toggle("dungeons.terminal_hud.enabled", true), false);
+        game.kernel().features().refresh();
+        clear();
+        assertSame(Element.EMPTY, content(values));
+    }
+
+    @Test
+    void alongsideTimes(@TempDir Path dir) {
+        setup(dir, true);
+        chat(START);
+        tags(false);
+        now = 1000;
+        chat("Me activated a terminal! (1/7)");
+        now = 5000;
+        chat("Bob activated a lever! (7/7)");
+        assertEquals(1L, values.get(TermTimes.MINE).orElseThrow());
+        assertEquals(5.0, events.get("split").getFirst().get("seconds"));
+        assertEquals("waiting_gate", values.get(STATE).orElseThrow());
+        chat(CORE);
+        clear();
+    }
+}
