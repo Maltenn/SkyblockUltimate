@@ -3013,6 +3013,31 @@
           "optional": true
         },
         {
+          "id": "kuudra_keys",
+          "title": "Kuudra keys",
+          "where": "Crimson Isle, your faction's Emissary",
+          "todo": [
+            "Turn on the Reputation widget in /tab",
+            "Open your Emissary and hover every Kuudra key",
+            "Hover a key you cannot buy yet",
+            "Enter Kuudra without a key for that tier"
+          ],
+          "judge": [
+            "Prices and amounts match the key lore",
+            "Faction and reputation match Tab",
+            "Missing list matches inventory and sacks",
+            "Warning names the right tier, once",
+            "Note the lore of a locked key"
+          ],
+          "features": [
+            "crimson-keys"
+          ],
+          "enable": [
+            "combat.kuudra_keys"
+          ],
+          "optional": true
+        },
+        {
           "id": "kuudra",
           "title": "Kuudra run",
           "todo": [

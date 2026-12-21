@@ -2845,3 +2845,15 @@ Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment
 `combat.kuudra_spots` adds no patterns. It reads `sidebar.combat.kuudra_tier`,
 `mob.combat.kuudra_drop_open` (unverified), `mob.combat.kuudra_drop_done` and the existing
 `chat.combat.kuudra_` keys `elle`, `lava`, `collected`, `ready`, `lair`, `end` and `supply_recovered`.
+
+## Kuudra keys (#768)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.combat.emissary_shop` | observed | `Mage Shop` or `Barbarian Shop` · Skyblocker Kuudra.java |
+| `menu.combat.key_cost_coins` | observed | `500,000 Coins` · Skyblocker Kuudra.java and ChestValue.java, SkyHanni InstanceChestProfit.kt |
+| `menu.combat.key_cost_item` | observed | `Gold medal x2`, `8x Enchanted Pork`, `Enchanted Pork` · SkyHanni LoreCostUtils.kt and UtilsPatterns.kt, generic form only |
+| `tab.combat.reputation_header` | observed | `Barbarian Reputation:` or `Mage Reputation:` · SkyHanni TabWidget.kt |
+| `tab.combat.reputation_count` | observed | `19,130` or `635` · SkyHanni CrimsonIsleReputationApi.kt |
+
+Reuses `items.essence_cost_label` and `sidebar.combat.kuudra_tier`.

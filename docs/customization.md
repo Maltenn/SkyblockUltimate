@@ -45,6 +45,7 @@ value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-v
 | [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) | Alignment meter, caster timers and players aligned | `combat.cells_alignment` with `hud`, `casters`, `only_kuudra`, `duration_seconds`, `cooldown_seconds`, `warn`, `warn_seconds`, `title`, `sound` |
 | [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile and stun countdown | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
 | [Kuudra pearl](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) | Pile distance, pitch, turn, flight time, landing countdown and miss | `combat.kuudra_spots` with `hud`, `arc`, `target`, `min_distance`, `supplies_only`, `pitch_offset`, `tolerance_degrees`, `tolerance` |
+| [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) | Held keys, short resources, reputation and cost to buy the rest | `combat.kuudra_keys` with `hud`, `panel`, `tier`, `keep`, `count_sacks`, `cost`, `run_warning`, `sound` |
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
 | [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
@@ -443,6 +444,14 @@ with `version`, `running`, `channel`, `important`, `minecraft` and `same_minecra
 `combat.kuudra_pearl_aligned` (boolean), `combat.kuudra_pearl_landing_tenths` and
 `combat.kuudra_spots_known`. Rules can use `combat.kuudra_pearl_thrown` (distance, flight_seconds,
 miss, on_target) and `combat.kuudra_spot_learned` (known). Triggers omit names.
+
+[Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) publishes `combat.kuudra_keys_faction`,
+`combat.kuudra_keys_reputation`, `combat.kuudra_keys_tier`, `combat.kuudra_keys_held`,
+`combat.kuudra_keys_held_total`, `combat.kuudra_keys_affordable`, `combat.kuudra_keys_best_tier`
+(0 for none), `combat.kuudra_keys_missing`, `combat.kuudra_keys_missing_cost`,
+`combat.kuudra_keys_key_cost` and `combat.kuudra_keys_rep_short`. Rules can use
+`combat.kuudra_keys_ready` (tier, count), `combat.kuudra_key_missing` (tier, tier_name)
+and `combat.kuudra_key_price` (tier, coins, previous, with -1 on first reading).
 
 [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) publishes `combat.ragnarock_phase`,
 `combat.ragnarock_strength`, `combat.ragnarock_seconds_left`, `combat.ragnarock_ready_seconds`,
