@@ -27,6 +27,7 @@ value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-v
 | [Shopping list](garden.md#visitor-stock-gardenvisitor_stock) | Missing visitor items and Bazaar cost | `garden.visitor_stock` with `enabled`, `panel`, `hud`, `where`, `rows`, `cost`, `count_inventory`, `stale_hours`, `skip`, `covered_alert`, `sound` |
 | [Visitor log](garden.md#visitor-log-gardenvisitor_log) | Confirmed profit, visitor history and logbook totals | `garden.visitor_log` with `enabled`, `panel`, `hover`, `mark_never`, `scope` |
 | [Composter upgrades](garden.md#composter-upgrades-gardencomposter_upgrade) | Next tier by payback, optional HUD and purchase trigger | `garden.composter_upgrade` with `enabled`, `refill_hours`, `count_brass`, `panel`, `hover`, `tooltip`, `slot_text`, `tint` |
+| [Garden shops](garden.md#garden-shops-gardenshops) | Best trades per currency and wallet worth, optional HUD | `garden.shops` with `enabled`, `panel`, `rows`, `others`, `price`, `stale_days` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
 | [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check` |
 | [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`. Shares `garden.farming.price_source` |
@@ -44,6 +45,7 @@ value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-v
 | [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) | Alignment meter, caster timers and players aligned | `combat.cells_alignment` with `hud`, `casters`, `only_kuudra`, `duration_seconds`, `cooldown_seconds`, `warn`, `warn_seconds`, `title`, `sound` |
 | [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile and stun countdown | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
 | [Kuudra pearl](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) | Pile distance, pitch, turn, flight time, landing countdown and miss | `combat.kuudra_spots` with `hud`, `arc`, `target`, `min_distance`, `supplies_only`, `pitch_offset`, `tolerance_degrees`, `tolerance` |
+| [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) | Held keys, short resources, reputation and cost to buy the rest | `combat.kuudra_keys` with `hud`, `panel`, `tier`, `keep`, `count_sacks`, `cost`, `run_warning`, `sound` |
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
 | [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
@@ -139,6 +141,7 @@ value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-v
 | [Fill](prices.md#bazaar-order-fill-estimate-498-itemsbazaar_fill) | Bazaar fill ranges, price and reading ages and time left per order | `items.bazaar_fill` with `.hud`, `.rows`, `.fresh_seconds`, `.rate_low_percent`, `.rate_high_percent` and `.depth_max_hours` |
 | [Cancelled Bazaar orders](prices.md#cancelled-bazaar-orders-itemsbazaar_reorder) | Search and restore the amount and unit price on Tab | `items.bazaar_reorder` with `panel`, `button`, `sign_amount`, `sign_price` and `keep_minutes` |
 | [Daily Bazaar limit](prices.md#daily-bazaar-limit-itemsbazaar_limit) | Seen today, coins left and reset time. Hold details for buys, sales and excess | `items.bazaar_limit` with `panel`, `panel_from`, `hud`, `limit_billions`, `warn_percent` and `sound` |
+| [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) | Invested coins and session profit. Hold details for the split. The Bazaar panel adds total profit, offers, tax, hourly rate and top items | `items.bazaar_flip` with `hud`, `panel`, `rows`, `instant_sales`, `instant_buys`, `stock_days`, `sale_line`, `sound`, `reset_session` and `reset_all` |
 | [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | [Superpairs memory](prices.md#superpairs-memory-559-itemssuperpairs) | Remembered cards and pair letters in Superpairs | `items.superpairs.enabled`, `.marks`, `.letters`, `.match_hint`, `.dim_collected`, `.panel`, `.hover`, `.advice` |
 | [Chronomatron](prices.md#chronomatron-itemschronomatron) | Colour sequence, progress and bonus goal | `items.chronomatron.enabled`, `.panel`, `.mark_next`, `.look_ahead`, `.follow`, `.goal_line` |
@@ -227,6 +230,8 @@ Times count active play only: a gap of more than three minutes between gains pau
 a break does not lower your rate.
 
 ### Your own widgets
+
+Garden shops exposes rates, best items, balance values and affordability under `garden.shop_`, medal counts under `garden.medals_` and the triggers `garden.shop_read` and `garden.shop_best_changed`.
 
 For the Shopping list, `garden.visitor_stock_missing` counts kinds, `garden.visitor_stock_items` counts units
 and `garden.visitor_stock_cost` appears only for complete totals. `garden.visitors_covered`
@@ -317,6 +322,13 @@ even during cooldown or with alerts off. Threshold events are `items.sack_watch_
 `items.bazaar_fill_likely_filled`, `items.bazaar_fill_filling`, `items.bazaar_fill_queued`,
 `items.bazaar_fill_price_age_minutes`, `items.bazaar_fill_next_eta_minutes` and `items.bazaar_fill_text`.
 Rules receive `items.bazaar_fill_likely_filled` and `items.bazaar_fill_status` on state changes.
+
+[Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) publishes `items.bazaar_flip_invested`,
+`items.bazaar_flip_locked`, `items.bazaar_flip_stock`, `items.bazaar_flip_expected`, `items.bazaar_flip_stock_now`,
+`items.bazaar_flip_profit_session`, `items.bazaar_flip_profit_total`, `items.bazaar_flip_tax_session`,
+`items.bazaar_flip_tax_total`, `items.bazaar_flip_per_hour`, `items.bazaar_flip_return_percent`,
+`items.bazaar_flip_tax_percent`, `items.bazaar_flip_sales` and `items.bazaar_flip_best_item`.
+Rules receive `items.bazaar_flip_bought` and `items.bazaar_flip_sold`.
 
 [Equipment beside the inventory](prices.md#equipment-beside-the-inventory-445-itemsequipment)
 publishes `items.equipment_necklace`, `items.equipment_cloak`, `items.equipment_belt`,
@@ -432,6 +444,14 @@ with `version`, `running`, `channel`, `important`, `minecraft` and `same_minecra
 `combat.kuudra_pearl_aligned` (boolean), `combat.kuudra_pearl_landing_tenths` and
 `combat.kuudra_spots_known`. Rules can use `combat.kuudra_pearl_thrown` (distance, flight_seconds,
 miss, on_target) and `combat.kuudra_spot_learned` (known). Triggers omit names.
+
+[Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) publishes `combat.kuudra_keys_faction`,
+`combat.kuudra_keys_reputation`, `combat.kuudra_keys_tier`, `combat.kuudra_keys_held`,
+`combat.kuudra_keys_held_total`, `combat.kuudra_keys_affordable`, `combat.kuudra_keys_best_tier`
+(0 for none), `combat.kuudra_keys_missing`, `combat.kuudra_keys_missing_cost`,
+`combat.kuudra_keys_key_cost` and `combat.kuudra_keys_rep_short`. Rules can use
+`combat.kuudra_keys_ready` (tier, count), `combat.kuudra_key_missing` (tier, tier_name)
+and `combat.kuudra_key_price` (tier, coins, previous, with -1 on first reading).
 
 [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) publishes `combat.ragnarock_phase`,
 `combat.ragnarock_strength`, `combat.ragnarock_seconds_left`, `combat.ragnarock_ready_seconds`,

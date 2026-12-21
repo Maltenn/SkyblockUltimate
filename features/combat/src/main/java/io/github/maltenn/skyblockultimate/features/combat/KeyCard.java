@@ -1,0 +1,84 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
+
+final class KeyCard {
+    private KeyCard() {}
+
+    static String compact(double value) {
+        int scale = value >= 1_000_000 ? 6 : value >= 1_000 ? 3 : 0;
+        return BigDecimal.valueOf(value).movePointLeft(scale).setScale(2, RoundingMode.CEILING)
+                .stripTrailingZeros().toPlainString() + (scale == 6 ? "M" : scale == 3 ? "k" : "");
+    }
+
+    private static String rep(KeyBook.Plan p) {
+        return String.format(Locale.US, "%,d / %,d", p.tier().gate - p.repShort(), p.tier().gate);
+    }
+
+    private static String material(KeyBook.Plan p) {
+        return p.faction() == KeyFaction.MAGE ? "Mycelium" : "Red Sand";
+    }
+
+    private static String estimate(KeyBook.Plan p) {
+        if (p.material().approximate() || p.stars().approximate()) return "~";
+        return "";
+    }
+
+    private static Element rest(KeyBook.Plan p) {
+        boolean unknown = p.missingMaterial() > 0 && p.material().sacksUnknown()
+                || p.missingStars() > 0 && p.stars().sacksUnknown();
+        return Ui.row("Buy rest", estimate(p) + compact(p.buyCost()) + (unknown ? " ?" : p.mark()));
+    }
+
+    static Element hud(KeyBook.Plan p, boolean hollow, boolean cost) {
+        var rows = new ArrayList<Element>();
+        var header = Ui.header("Keys", Ui.value(p.tier().label + " ×" + p.held(),
+                hollow && p.held() == 0 ? Tone.WARNING : Tone.ACCENT));
+        if (p.affordable() > 0 && p.eligible()) {
+            rows.add(Ui.row("Can buy", estimate(p) + p.affordable() + p.mark(), Tone.SUCCESS));
+        } else {
+            if (p.missingCoins() == null) rows.add(Ui.row("Coins", "?", Tone.WARNING));
+            else if (p.missingCoins() > 0) rows.add(Ui.row("Coins", "-" + compact(p.missingCoins()) + p.mark(), Tone.WARNING));
+            if (p.faction() != null && p.missingMaterial() > 0)
+                rows.add(Ui.row(material(p), p.material().mark() + " / " + p.offer().material() + p.mark(), Tone.WARNING));
+            if (p.missingStars() > 0)
+                rows.add(Ui.row("Stars", p.stars().mark() + " / " + p.offer().stars() + p.mark(), Tone.WARNING));
+            if (cost && p.buyCost() != null && p.buyCost() > 0) rows.add(rest(p));
+        }
+        if (p.repShort() != null && p.repShort() > 0) rows.add(Ui.row("Rep", rep(p), Tone.WARNING));
+        if (p.faction() == null) rows.add(Ui.row("Faction", "open your Emissary"));
+        else if (!p.offer().materialsRead()) rows.add(Ui.hint("Open your Emissary for your prices"));
+        else if (p.repShort() == null) rows.add(Ui.row("Rep", "turn on the Reputation tab widget"));
+        return Ui.card(header, rows);
+    }
+
+    static Element panel(List<KeyBook.Plan> plans, KeyBook.Plan target, int best, boolean cost) {
+        var rows = new ArrayList<Element>();
+        for (var p : plans) {
+            String status;
+            if (p.repShort() != null && p.repShort() > 0) status = "rep " + rep(p);
+            else if (p.missingMaterial() > 0) status = "needs " + estimate(p) + p.missingMaterial()
+                    + (p.material().sacksUnknown() ? "? " : " ") + material(p);
+            else if (p.missingStars() > 0) status = "needs " + estimate(p) + p.missingStars()
+                    + (p.stars().sacksUnknown() ? "? stars" : " stars");
+            else if (p.missingCoins() == null) status = "coins ?";
+            else if (p.missingCoins() > 0) status = "-" + compact(p.missingCoins()) + " coins";
+            else if (!p.eligible()) status = "rep ?";
+            else status = "buy " + estimate(p) + p.affordable();
+            Tone tone = p.tier().number == best ? Tone.SUCCESS
+                    : p.affordable() > 0 && p.eligible() ? Tone.NEUTRAL : Tone.WARNING;
+            rows.add(Ui.row(p.tier().label, p.held() + " held · " + status + p.mark(), tone));
+        }
+        if (cost && target.buyCost() != null && target.buyCost() > 0) rows.add(rest(target));
+        return Ui.card(Ui.header("Kuudra keys"), rows);
+    }
+
+    static Element preview() {
+        return hud(new KeyBook.Plan(KeyTier.BURNING, KeyFaction.BARBARIAN, 0,
+                new KeyShop.Offer(750000, 16, 2, true), new KeyBook.Stock(8, false, false),
+                new KeyBook.Stock(2, false, false), 0L, 8, 0, 0, 0L, 96000d, null), false, true);
+    }
+}
