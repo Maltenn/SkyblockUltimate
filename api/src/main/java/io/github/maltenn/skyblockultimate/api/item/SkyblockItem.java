@@ -59,6 +59,14 @@ public record SkyblockItem(String id, Optional<String> uuid, String name, List<S
         return attribute(key).filter(Number.class::isInstance).map(Number.class::cast);
     }
 
+    /**
+     * The id to draw the item with ({@code Ui.itemRow}, {@code Element.ItemIcon}). Every pet shares the id
+     * {@code PET}, so a pet's is its type and applied skin: {@code PET:GUARDIAN} or {@code PET:GUARDIAN:WATCHER}.
+     */
+    public String iconId() {
+        return pet.map(p -> "PET:" + p.type() + p.skin().map(s -> ":" + s).orElse("")).orElse(id);
+    }
+
     /** Whether the item is a dungeon item (its lore type line says {@code DUNGEON}). */
     public boolean isDungeonItem() {
         return type.startsWith("DUNGEON");

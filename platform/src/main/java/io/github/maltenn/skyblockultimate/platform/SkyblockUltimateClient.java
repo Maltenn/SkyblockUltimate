@@ -393,6 +393,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock(),
                 session.patterns()::compiled);
         itemHooks.register();
+        hud.painter().setSeenSkins(itemHooks.bridge().skins());
         services.setInventory(match -> {
             var player = Minecraft.getInstance().player;
             if (player == null) return false;

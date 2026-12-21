@@ -23,7 +23,9 @@ final class WeatherPatterns {
             EVENT + ": +(?:(?<prefix>in|for) +)?" + TIME + "(?: +left)?(?:\\s*[^\\p{L}\\d\\s].*)?",
             "Thunderstorm: in 7m", "Tropical Rain: in 2m 30s", "Tropical Rain: for 1m 0s", "Tropical Rain: for 5s",
             "Rain: 1m 24s", "Thunder: in 38m", "Thunder: in 2m 30s", "Thunder: 2m 30s left", "Blizzard: 10m 50s",
-            "Blizzard: 0s", "Tropical Rain: for 1m 0s \u2602");
+            "Blizzard: 0s", "Tropical Rain: for 1m 0s \u2602", "Rain: in 37m \ue09a");
+    /** The Park while it is dry. Source: Feesh WeatherTimer.kt and a 2026-12-21 recording; OBSERVED */
+    static final TextPattern NONE = TextPattern.of("tab.weather.none", "Rain: +No rain!", "Rain: No rain!");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern WIDGET = TextPattern.of("tab.weather.widget", "(?i)Weather(?: Forecast)?",
             "Weather", "Weather Forecast");
@@ -86,6 +88,7 @@ final class WeatherPatterns {
         String current = null;
         Optional<Integer> level = Optional.empty();
         Long left = null;
+        boolean none = false;
         List<Next> next = new ArrayList<>();
         for (String raw : lines) {
             if (raw == null || raw.length() > 160) continue;
@@ -101,6 +104,10 @@ final class WeatherPatterns {
                     current = type(match);
                     left = seconds(match);
                 }
+                continue;
+            }
+            if (NONE.compiled().matcher(line).matches()) {
+                none = true;
                 continue;
             }
             match = CURRENT.compiled().matcher(line);
@@ -119,7 +126,7 @@ final class WeatherPatterns {
             }
         }
         // Only upcoming events listed: the sky is clear until the first one starts.
-        if (current == null && !next.isEmpty()) current = "clear";
+        if (current == null && (none || !next.isEmpty())) current = "clear";
         if (current == null) return Optional.empty();
         next.sort(java.util.Comparator.comparingLong(Next::seconds));
         if (left == null && !next.isEmpty()) left = next.getFirst().seconds();

@@ -350,7 +350,7 @@ the keycap letter spacing. HUD widgets anchored to the sidebar still measure the
 | `row(label, value[, tone])` | `text_secondary` label left, Medium value right-aligned, at least 8 px apart | `Copper    12,480` |
 | `value(text[, tone])` | A Medium value, for a header's right side | `61%` |
 | `row(label, Span…)` | Value made of spans, for muted units | `38` + `/h` |
-| `itemRow(itemId, label, value[, tone])` | 9 px icon, label, right-aligned value. The icon never stands alone (round 8; it replaced round 5's icon-only `symbolRow`) | `Pests  4`, `Wheat/h  77k` |
+| `itemRow(itemId, label, value[, tone])` | 9 px icon, label, right-aligned value. The icon never stands alone (round 8; it replaced round 5's icon-only `symbolRow`). Pass `item.iconId()` for an item, so a pet shows its own picture | `Pests  4`, `Wheat/h  77k` |
 | `itemRow(itemId, label, Span…)` | The same with a value of spans | coin + `Profit/h` + `462k` |
 | `choices(options, chosen)` | Round 5: a strip of short options, the chosen one on `accent_soft` in `accent_text` Medium, the rest quiet labels | `Insta · Order · NPC` |
 | `meter(progress[, tone])` | 3 px pill across the card, 4 px under the last row, the signature gradient (drifting) for the accent, a 0.5 px top shade | skill, RNG, contest |

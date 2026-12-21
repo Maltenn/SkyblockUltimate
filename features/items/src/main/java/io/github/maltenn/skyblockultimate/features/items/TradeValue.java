@@ -209,7 +209,7 @@ public final class TradeValue implements Feature {
             });
             if (side.coins() > 0) rows.add(Ui.row("Coins", Format.coins(side.coins())));
             int shown = Math.min(settings.get(ROWS).intValue(), side.entries().size());
-            for (var item : side.entries().subList(0, shown)) rows.add(Ui.itemRow(item.id(), item.label(), price(item)));
+            for (var item : side.entries().subList(0, shown)) rows.add(Ui.itemRow(item.icon(), item.label(), price(item)));
             if (shown > 0 && shown < side.entries().size()) {
                 var rest = side.entries().subList(shown, side.entries().size());
                 rows.add(Ui.row("+" + Format.shortNumber(rest.size()) + " more",

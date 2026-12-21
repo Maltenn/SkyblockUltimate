@@ -279,6 +279,26 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 shapes.close();
                 return null;
             });
+            // A label one block away, and a pet's own picture instead of the plain pet head (#763).
+            WorldShapes.Handle near = context.computeOnClient(client -> {
+                var look = client.player.getLookAngle();
+                var eye = client.player.getEyePosition().add(look.x * 1.5, look.y * 1.5, look.z * 1.5);
+                return mod.services().worldShapes().add(List.of(new Shape.Label(
+                        new io.github.maltenn.skyblockultimate.api.world.Vec3(eye.x, eye.y, eye.z), "Hideonleaf",
+                        0xFF55FF55, true, true)));
+            });
+            check("a pet's picture is learned from the pet", context.computeOnClient(client -> {
+                boolean learned = SelfTest.learnsPetSkin(mod);
+                mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.alert.Alerts.class)
+                        .notice("PET:GUARDIAN", "Guardian", 5);
+                return learned;
+            }));
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-gametest-near-label-and-pet");
+            context.computeOnClient(client -> {
+                near.close();
+                return null;
+            });
             WorldShapeRenderer.drawAnywhere = false;
 
             context.computeOnClient(client -> {

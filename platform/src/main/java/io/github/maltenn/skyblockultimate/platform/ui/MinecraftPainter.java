@@ -7,6 +7,7 @@ import com.mojang.authlib.properties.PropertyMap;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
+import io.github.maltenn.skyblockultimate.core.item.SeenSkins;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.RoundedRect;
@@ -18,6 +19,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -56,6 +58,7 @@ import org.joml.Matrix3x2fStack;
 public final class MinecraftPainter implements Painter {
     private static final int OUTLINE_COLOR = 0xFF000000;
     private static final int PLACEHOLDER = 0x80808080;
+    private static final String PET = "PET:";
 
     private static final Identifier GRAIN = Identifier.fromNamespaceAndPath("skyblockultimate", "grain");
     private static final Identifier SHADOW = Identifier.fromNamespaceAndPath("skyblockultimate", "shadow");
@@ -89,6 +92,8 @@ public final class MinecraftPainter implements Painter {
     private boolean lightBroken;
     private ItemCatalogService catalog;
     private int catalogRevision = -1;
+    private SeenSkins skins = new SeenSkins();
+    private int skinsRevision;
     private int sinkColor;
     private GuiGraphicsExtractor graphics;
     private Font font;
@@ -320,8 +325,19 @@ public final class MinecraftPainter implements Painter {
         }
     }
 
+    /** Where the pictures of pets come from ({@code SkyblockItem.iconId}); without it they draw as a plain head. */
+    public void setSeenSkins(SeenSkins value) {
+        skins = value;
+        skinsRevision = value.revision();
+        items.clear();
+    }
+
     @Override
     public void item(String itemId, float x, float y, float size) {
+        if (skins.revision() != skinsRevision) {
+            skinsRevision = skins.revision();
+            items.keySet().removeIf(id -> id.startsWith(PET));
+        }
         if (catalog != null && catalog.revision() != catalogRevision) {
             // A new item list arrived: stacks built from the old one (or placeholders) are stale.
             catalogRevision = catalog.revision();
@@ -348,6 +364,12 @@ public final class MinecraftPainter implements Painter {
 
     /** A SkyBlock id ({@code ASPECT_OF_THE_END}) from the item list, else a vanilla id ({@code diamond}). */
     private ItemStack lookup(String itemId) {
+        if (itemId.startsWith(PET)) {
+            Optional<String> skin = skins.skin(itemId);
+            return skin.isPresent()
+                    ? build(new ItemAppearance("minecraft:player_head", skin, OptionalInt.empty(), false))
+                    : lookup("PET");
+        }
         Optional<ItemAppearance> appearance = catalog == null ? Optional.empty() : catalog.catalog().appearance(itemId);
         if (appearance.isPresent()) {
             ItemStack stack = build(appearance.get());
@@ -376,7 +398,7 @@ public final class MinecraftPainter implements Painter {
     }
 
     /** The vanilla item with the SkyBlock item's head skin, leather dye and glint. */
-    static ItemStack build(ItemAppearance appearance) {
+    public static ItemStack build(ItemAppearance appearance) {
         Item item = item(appearance.item());
         if (item == null) {
             return ItemStack.EMPTY;

@@ -82,7 +82,8 @@ public final class Weather implements Feature {
     private String shown = "";
     private Observation live, sidebar;
     private long missingSince, savedAt;
-    private boolean ending, dirty, saving;
+    private boolean ending, dirty, saving, greeted;
+    private long greetUntil;
     private Subscription hint;
     private ValuePublisher<Boolean> known, active;
     private ValuePublisher<String> type, name, nextType, forecastSource;
@@ -135,7 +136,7 @@ public final class Weather implements Feature {
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar().lines()));
         initial();
         context.scheduler().every(20, this::tick);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Weather")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Weather")
                 .placement(Placement.below(Id.of("everyday.event_timers"), 4)).rows(2).show(Show.WHEN_ACTIVE)
                 .happening(reader -> reader.get(CARD).map(Card::happening).orElse(false))
                 .content(Weather::content).onClick(this::cycle)
@@ -176,11 +177,13 @@ public final class Weather implements Feature {
 
     private void arrive(String id) {
         island = Islands.id(id);
-        shown = id;
+        shown = island; // our id, as the book keys it: the live mode (combat_1) never matched
         book.forgetCurrent(island);
         sidebar = null;
         live = null;
         lastTab = null;
+        greeted = false;
+        greetUntil = 0;
         missingSince = clock.millis();
         refresh(false);
     }
@@ -206,7 +209,8 @@ public final class Weather implements Feature {
             own.add(w.header());
             own.addAll(w.lines());
             for (String line : own) {
-                if (WeatherPatterns.LINE.compiled().matcher(line.strip()).matches()) lines.add(line);
+                if (WeatherPatterns.LINE.compiled().matcher(line.strip()).matches()
+                        || WeatherPatterns.NONE.compiled().matcher(line.strip()).matches()) lines.add(line);
             }
         }
         // One tab update posts an event per changed widget; read each distinct weather state once.
@@ -245,6 +249,11 @@ public final class Weather implements Feature {
         book.observe(island, reading, live.source(), live.at(), first);
         dirty = true;
         track(reading.type());
+        // Arriving somewhere with weather to know about shows the card once, then it steps back.
+        if (!greeted && (!reading.type().equals("clear") || !reading.forecasts().isEmpty())) {
+            greetUntil = live.at() + HudWidget.IDLE_SECONDS * 1000L;
+        }
+        greeted = true;
         refresh(false);
         if (changed) {
             event("ended", island, before.reading(), before.source(), 0, ENDED_ALERT);
@@ -256,6 +265,12 @@ public final class Weather implements Feature {
     private void tick() {
         long now = clock.millis();
         if (live != null && !live.fresh(now) && sidebar != null && sidebar.fresh(now)) fallback();
+        // "Rain: No rain!" has no countdown, so the tab list never changes while it stays true.
+        if (live != null && live.source().equals("tab") && live.reading().secondsLeft().isEmpty()
+                && now - live.at() >= 30_000) {
+            live = new Observation(live.reading(), now, "tab");
+            book.observe(island, live.reading(), live.source(), now, false);
+        }
         refresh(true);
         if (dirty && now - savedAt >= 60_000) {
             String encoded = book.encode();
@@ -376,7 +391,10 @@ public final class Weather implements Feature {
     }
 
     private void render(long now, Optional<Reading> local) {
-        boolean happening = local.filter(r -> wanted.contains(r.type())).isPresent();
+        // Any weather where you are; elsewhere only the weather you want.
+        boolean happening = now < greetUntil || local.filter(r -> !r.type().equals("clear")).isPresent()
+                || forecasts.getOrDefault(island, List.of()).stream().anyMatch(f -> !f.type().equals("clear")
+                        && f.seconds(now) <= settings.get(START_MINUTES) * 60);
         Forecast other = null;
         String elsewhere = "";
         for (String id : forecasts.keySet()) {

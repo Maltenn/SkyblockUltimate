@@ -44,7 +44,7 @@ public final class MenuValue implements Feature {
     static final int NAME_LIMIT = 22;
 
     /** One line of the panel: an item with its merged count and total value. */
-    record Line(String id, String name, long count, double value, boolean unknown) {
+    record Line(String icon, String name, long count, double value, boolean unknown) {
     }
 
     private Subscription registration;
@@ -78,7 +78,7 @@ public final class MenuValue implements Feature {
         for (Line line : lines.subList(0, shown)) {
             String name = line.name().length() > NAME_LIMIT ? line.name().substring(0, NAME_LIMIT - 1) + "\u2026" : line.name();
             String label = line.count() > 1 ? name + " \u00D7" + Format.shortNumber(line.count()) : name;
-            rows.add(Ui.itemRow(line.id(), label, Format.coins(line.value()) + (line.unknown() ? "+" : "")));
+            rows.add(Ui.itemRow(line.icon(), label, Format.coins(line.value()) + (line.unknown() ? "+" : "")));
         }
         if (lines.size() > shown && shown > 0) {
             var hidden = lines.subList(shown, lines.size());
@@ -115,8 +115,8 @@ public final class MenuValue implements Feature {
             String key = prices.priceKey(item);
             Line before = merged.get(key);
             double value = each.getAsDouble() * count;
-            merged.put(key, before == null ? new Line(item.id(), item.name(), count, value, unknown)
-                    : new Line(before.id(), before.name(), before.count() + count, before.value() + value, before.unknown() || unknown));
+            merged.put(key, before == null ? new Line(item.iconId(), item.name(), count, value, unknown)
+                    : new Line(before.icon(), before.name(), before.count() + count, before.value() + value, before.unknown() || unknown));
         }
         List<Line> lines = new ArrayList<>(merged.values());
         lines.sort(Comparator.comparingDouble(Line::value).reversed());
