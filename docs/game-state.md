@@ -332,6 +332,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.powder_ghast` | unverified | `Find the Powder Ghast near the Forge Basin!` (no reference) |
 | `chat.mining.worm` | observed | `You hear the sound of something approaching...` (SBO PartyEventHints.kt) |
 | `chat.mining.ability_used` | observed | `You used your Pickobulus Pickaxe Ability!` (SkyHanni ChatFilter.kt) |
+| `chat.mining.pickobulus_none` | observed | `Your Pickobulus didn't destroy any blocks!` (SkyHanni data/MiningApi.kt, pickobulus.fail) |
+| `item.mining.ability_header` | observed | `Ability: Mining Speed Boost  RIGHT CLICK` (Skyblocker ItemAbility.java and ItemUtilsTest.java, Pickobulus tool lore pending recording) |
 | `chat.mining.pickobulus_result` | observed | `Your Pickobulus destroyed 140 blocks!` (SkyHanni data/MiningApi.kt, singular added locally) |
 | `chat.mining.ability_ready` | observed | `Mining Speed Boost is now available!` (SkyHanni ChatFilter.kt) |
 | `tab.players_header` | verified | testkit recordings/live · `Players (24)` |

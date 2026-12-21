@@ -1,6 +1,9 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.api.world.BlockCube;
+import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.Optional;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlock;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import java.util.IdentityHashMap;
@@ -19,6 +22,56 @@ final class ClientVisibleBlocks implements VisibleBlocks {
     private boolean failed;
 
     @Override public boolean available() { return !failed; }
+
+    @Override
+    public Optional<TargetBlock> aimed(double raise, int reach) {
+        if (failed) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            var level = client.level;
+            var player = client.player;
+            if (level == null || player == null || !Double.isFinite(raise)) return Optional.empty();
+            var start = player.getEyePosition().add(0, Math.clamp(raise, 0, 1), 0);
+            var end = start.add(player.getLookAngle().scale(Math.clamp(reach, 1, 24)));
+            var hit = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+            if (hit.getType() != HitResult.Type.BLOCK) return Optional.empty();
+            var p = hit.getBlockPos();
+            String id = BuiltInRegistries.BLOCK.getKey(level.getBlockState(p).getBlock()).toString();
+            return Optional.of(new TargetBlock(id, new Vec3(p.getX(), p.getY(), p.getZ())));
+        } catch (RuntimeException | LinkageError failure) {
+            disable(failure);
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public Optional<BlockCube> cube(Vec3 corner, int low, int high) {
+        if (failed) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            var level = client.level;
+            var player = client.player;
+            if (level == null || player == null) return Optional.empty();
+            var eye = player.getEyePosition();
+            var cursor = new BlockPos.MutableBlockPos();
+            var states = new IdentityHashMap<BlockState, VisibleCube.Cell>();
+            return VisibleCube.cube(new Vec3(eye.x(), eye.y(), eye.z()), corner, low, high, (x, y, z) -> {
+                if (!level.getChunkSource().hasChunk(x >> 4, z >> 4)) return null;
+                return states.computeIfAbsent(level.getBlockState(cursor.set(x, y, z)), state ->
+                        new VisibleCube.Cell(state.isAir() ? null
+                                : BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString(), !state.isSolidRender()));
+            }, end -> level.clip(new ClipContext(eye, new net.minecraft.world.phys.Vec3(end.x(), end.y(), end.z()),
+                    ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS);
+        } catch (RuntimeException | LinkageError failure) {
+            disable(failure);
+            return Optional.empty();
+        }
+    }
+
+    private void disable(Throwable failure) {
+        failed = true;
+        LoggerFactory.getLogger("skyblockultimate").warn("Visible block read disabled", failure);
+    }
 
     @Override
     public List<VisibleBlock> near(Set<String> ids, int radius) {
@@ -41,8 +94,7 @@ final class ClientVisibleBlocks implements VisibleBlocks {
             }, end -> level.clip(new ClipContext(eye, new net.minecraft.world.phys.Vec3(end.x(), end.y(), end.z()),
                     ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS);
         } catch (RuntimeException | LinkageError failure) {
-            failed = true;
-            LoggerFactory.getLogger("skyblockultimate").warn("Visible block read disabled", failure);
+            disable(failure);
             return List.of();
         }
     }

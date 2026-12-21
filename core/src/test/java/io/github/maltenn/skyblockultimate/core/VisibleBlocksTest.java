@@ -2,13 +2,17 @@ package io.github.maltenn.skyblockultimate.core;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.world.BlockCube;
+import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlock;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import java.nio.file.Path;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -23,8 +27,28 @@ class VisibleBlocksTest {
         var ids = Set.of("minecraft:clay");
         assertFalse(view.available());
         assertTrue(view.near(ids, 6).isEmpty());
+        var corner = new Vec3(1, 2, 3);
+        assertTrue(view.aimed(.5, 20).isEmpty());
+        assertTrue(view.cube(corner, 3, 2).isEmpty());
+        var target = new TargetBlock("minecraft:clay", corner);
+        var visible = new ArrayList<>(List.of(target));
+        var cube = new BlockCube(corner, visible);
+        visible.clear();
+        assertThrows(UnsupportedOperationException.class, () -> cube.visible().clear());
+        assertEquals(List.of(target), cube.visible());
         var blocks = List.of(new VisibleBlock("minecraft:clay", new Vec3(1, 2, 3), 1, 2));
         services.setVisibleBlocks(new VisibleBlocks() {
+            public Optional<TargetBlock> aimed(double raise, int reach) {
+                assertEquals(.5, raise);
+                assertEquals(20, reach);
+                return Optional.of(target);
+            }
+            public Optional<BlockCube> cube(Vec3 p, int low, int high) {
+                assertEquals(corner, p);
+                assertEquals(3, low);
+                assertEquals(2, high);
+                return Optional.of(cube);
+            }
             public boolean available() { return true; }
             public List<VisibleBlock> near(Set<String> requested, int radius) {
                 assertEquals(ids, requested);
@@ -33,6 +57,8 @@ class VisibleBlocksTest {
             }
         });
         assertTrue(view.available());
+        assertSame(target, view.aimed(.5, 20).orElseThrow());
+        assertSame(cube, view.cube(corner, 3, 2).orElseThrow());
         assertEquals(blocks, view.near(ids, 6));
     }
 }

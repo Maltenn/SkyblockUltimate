@@ -260,7 +260,7 @@ public final class SpreadMap implements Feature {
     }
 
     // World shapes take packed RGB, unlike HUD theme tokens.
-    private static int rgb(Tone tone) {
+    static int rgb(Tone tone) {
         return switch (tone) {
             case SUCCESS -> 0x49ecad;
             case ACCENT -> 0x739dff;

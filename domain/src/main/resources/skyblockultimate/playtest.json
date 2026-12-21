@@ -1975,15 +1975,22 @@
             "Hold a tool with Flowstate and mine 250 blocks",
             "Stop for 8 s, mine one block, then stop for 12 s",
             "Use Pickobulus and swap tools during a streak",
+            "Aim Pickobulus at ore near and far, then throw",
+            "Record tool lore, hit height, reach and blast edges",
             "Note any streak text in chat, action bar or Tab"
           ],
           "judge": [
             "Count rises with each block",
             "Mining Speed in Tab rises by the bonus shown",
-            "Streak ends when the speed drops"
+            "Streak ends when the speed drops",
+            "Outlined blocks break; Last row is close to chat"
           ],
-          "features": ["mine-flowstate"],
-          "enable": ["mining.flowstate"],
+          "features": ["mine-flowstate", "mine-pickobulus"],
+          "enable": [
+            "mining.flowstate",
+            "mining.pickobulus",
+            "mining.ability"
+          ],
           "optional": true
         },
         {
