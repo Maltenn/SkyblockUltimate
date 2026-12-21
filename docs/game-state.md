@@ -811,6 +811,7 @@ The separate `CLICK` stand sits below the name (SkyHanni VisitorListener.kt).
 | `chat.garden.fever_start` | OBSERVED | SkyHanni CropFeverTracker.kt (60 seconds, generalized here) |
 | `chat.garden.fever_end` | OBSERVED | SkyHanni CropFeverTracker.kt |
 | `chat.garden.fever_drop` | OBSERVED | SkyHanni CropFeverTracker.kt (Rare, Uncommon) and RngDropEnum.kt (Crazy Rare and Pray to RNGesus names only) |
+| `chat.garden.rare_crop` | OBSERVED | SkyHanni RareCropTracker.kt and GardenBurrowingSporesNotifier.kt, Skyblocker RareCropFilter.java and SkyBlockIcons.java, Skysoft ProfitDropMessages.kt |
 | `menu.garden.feast` | OBSERVED | SkyHanni HarvestFeastManager.kt (Harvest and Grand) |
 | `menu.garden.feast_all` | OBSERVED | SkyHanni HarvestFeastManager.kt |
 | `menu.garden.feast_out` | OBSERVED | SkyHanni HarvestFeastManager.kt |

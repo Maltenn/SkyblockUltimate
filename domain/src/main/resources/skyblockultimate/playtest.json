@@ -2702,6 +2702,23 @@
           ],
           "features": ["farm-events"],
           "enable": ["garden.crop_fever", "garden.harvest_feast"]
+        },
+        {
+          "id": "rare_crops",
+          "title": "Rare crop drops",
+          "todo": [
+            "Farm in farming armor until a RARE CROP line",
+            "Relog and look at the card again"
+          ],
+          "judge": [
+            "Each RARE CROP line adds one to its crop",
+            "Time and breaks since last look right",
+            "Totals survive the relog",
+            "Tier drops count under Bonus drops"
+          ],
+          "features": ["farm-dicer"],
+          "enable": ["garden.rare_crops", "garden.crop_fever"],
+          "optional": true
         }
       ]
     },
@@ -2869,6 +2886,32 @@
             "dungeons.terminal_same_color",
             "dungeons.arrow_align",
             "dungeons.term_times"
+          ],
+          "optional": true
+        },
+        {
+          "id": "sadan",
+          "title": "Sadan's Terracottas",
+          "where": "Floor 6 or Master 6 boss room",
+          "todo": [
+            "Enter the boss room and kill a few Terracottas",
+            "Stay until Sadan shouts ENOUGH!",
+            "Record pot IDs and phase length on both floors"
+          ],
+          "judge": [
+            "Card starts when Sadan speaks",
+            "A countdown stands where each one died",
+            "It comes back as the countdown hits 0",
+            "Card and countdowns go at ENOUGH!",
+            "Only the final time stays for three seconds",
+            "Check 15s on F6, 12s on M6 and any unrelated pot changes",
+            "Compare phase lengths across runs"
+          ],
+          "features": [
+            "dungeon-terracotta"
+          ],
+          "enable": [
+            "dungeons.terracotta"
           ],
           "optional": true
         }
