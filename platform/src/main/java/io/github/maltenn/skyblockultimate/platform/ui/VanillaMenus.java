@@ -397,6 +397,9 @@ public final class VanillaMenus {
         for (AbstractWidget w : List.copyOf(extra)) {
             MenuIcon icon = MenuIcon.of(w instanceof net.minecraft.client.gui.components.FriendsButton ? "gui.friends.open" : key(w));
             if (icon != null) {
+                if (w instanceof SpriteIconButton sprite) {
+                    sprite.setDisplayState(SpriteIconButton.DisplayState.TEXT_ONLY); // our picture, not its own
+                }
                 VanillaSkin.setIcon(w, icon);
                 icons.add(w);
                 extra.remove(w);
