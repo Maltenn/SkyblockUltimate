@@ -23,7 +23,7 @@ class CompactorReadingTest {
                 "personal_compact_99999999999":"BAD","personal_deletor_4":"BAD","PERSONAL_DELETOR_ACTIVE":1
                 """)).orElseThrow();
         assertEquals(new Device(Kind.COMPACTOR, 4000, List.of(new Entry(0, "ICE"), new Entry(2, "COAL"),
-                new Entry(11, "RARE_DROP")), Status.UNKNOWN, OptionalInt.of(1)), device);
+                new Entry(11, "RARE_DROP")), Status.ON, OptionalInt.of(1)), device);
         assertEquals("Rare Drop", words(device.entries().getLast().skyblockId()));
     }
 
@@ -48,6 +48,13 @@ class CompactorReadingTest {
         data.put("PERSONAL_COMPACTOR_ACTIVE", (byte) 1);
         var stack = ItemReader.read(data, "Compactor", List.of(), 1).orElseThrow();
         assertEquals(Status.ON, read(stack).orElseThrow().status());
+    }
+
+    @Test
+    void compactorFallsBackToTheDeletorByte() {
+        // SkyHanni SkyBlockItemModifierUtils.getPersonalCompactorActive reads PERSONAL_DELETOR_ACTIVE for compactors.
+        assertEquals(Status.OFF, read(item("PERSONAL_COMPACTOR_6000", "\"PERSONAL_DELETOR_ACTIVE\":0"))
+                .orElseThrow().status());
     }
 
     @Test

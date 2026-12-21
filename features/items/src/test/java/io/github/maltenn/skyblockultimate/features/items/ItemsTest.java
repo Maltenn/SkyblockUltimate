@@ -218,6 +218,12 @@ class ItemsTest {
         assertEquals(2 * 3_600 + 5 * 60, CookieAndBits.cookieSeconds("2h 5m", List.of()).getAsLong());
         assertEquals(0, CookieAndBits.cookieSeconds("", List.of("Not active! Obtain booster cookies")).getAsLong());
         assertTrue(CookieAndBits.cookieSeconds("", List.of("something else")).isEmpty());
+        // Tab footer, live recording 2026-12-14-menus.jsonl.gz and SkyHanni TabListReader (inactive).
+        assertEquals(12L * 86_400 + 10 * 3_600, CookieAndBits.footerSeconds(List.of("", "Active Effects",
+                "Celestial Mason Jar I 8h", "", "Cookie Buff", "12 days, 10 hours", "", "Upgrades")).getAsLong());
+        assertEquals(0, CookieAndBits.footerSeconds(List.of("Cookie Buff",
+                "Not active! Obtain booster cookies from the community", "shop in the hub.")).getAsLong());
+        assertTrue(CookieAndBits.footerSeconds(List.of("Active Effects", "No effects active.")).isEmpty());
         assertEquals("3d 4h", CookieAndBits.duration(3L * 86_400 + 4 * 3_600 + 59));
 
         SkyblockItem shopItem = item("{\"id\":\"GOD_POTION_2\"}", "God Potion", 1, "Cost", "1,500 Bits", "", "Click to trade!");

@@ -28,7 +28,7 @@ class ConsumeHintsTest {
     @Test
     void ignoresOtherActionsAndIncidentalMentions() {
         assertFalse(matches());
-        for (String line : List.of("Left-click to consume!", "Consumes on Catch",
+        for (String line : List.of("Left-click to consume!", "Click to consume!", "Right-click to consumes", "Consumes on Catch",
                 "Instantly sell all Consumables", "Gain speed by consuming 5 Vitality.", "Consumables")) {
             assertFalse(matches(line), line);
         }
