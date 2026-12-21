@@ -2941,6 +2941,7 @@
             "Record pile progress and completion",
             "Look at the Dropship during its attack",
             "Finish the run and stay 20 s after KUUDRA DOWN",
+            "Open the Paid Chest before you leave",
             "Note Elle's lines for supplies done and the stun"
           ],
           "judge": [
@@ -2953,14 +2954,16 @@
             "Check Dropship name and warning",
             "Each split ends when the phase ends in the video",
             "Note the order of Elle's POW and lair lines",
-            "Run time is close to Hypixel's own time"
+            "Run time is close to Hypixel's own time",
+            "Kuudra history shows the run and the chest value"
           ],
           "features": [
             "kuudra-supplies",
             "kuudra-health",
             "kuudra-poison",
             "kuudra-alignment",
-            "kuudra-splits"
+            "kuudra-splits",
+            "kuudra-records"
           ],
           "enable": [
             "combat.kuudra_supplies",
@@ -2969,7 +2972,8 @@
             "combat.kuudra_build",
             "combat.cells_alignment",
             "combat.kuudra_danger",
-            "dungeons.kuudra_splits"
+            "dungeons.kuudra_splits",
+            "dungeons.kuudra_records"
           ],
           "optional": true
         }

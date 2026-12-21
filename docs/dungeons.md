@@ -1815,3 +1815,44 @@ ever needs a stun, when Time Elapsed starts and what a wipe prints.
 Fuel, eaten, individual supplies and Fresh Tools splits, party messages, a history
 screen, rewards, runs per hour (`kuudra-records`, `kuudra-profit`), body health splits,
 a SupplyRun fix or changes to DungeonSplits, SplitHud or SplitRecords.
+
+## Kuudra history (`dungeons.kuudra_records`)
+
+Each profile keeps the newest 100 finishes per tier plus lifetime counts, timed count,
+total time, best time and date, and unfinished count. A standalone `KUUDRA DOWN!` counts
+once in ten seconds if the sidebar gives a tier at completion or during this attempt.
+Only a same-tick, same-tier Kuudra splits result supplies time and lag. Joining late
+still counts. A dash means unknown and those measurements stay out of the statistics.
+Results wait in memory until the profile ID arrives.
+
+After Elle starts a run, another start, a new server, a fresh connection or 30 minutes
+without completion adds one **Not finished** for a known tier. Switching profiles drops
+the attempt. The percentage uses finished and unfinished attempts together.
+
+**Kuudra history** shows the current or last tier, runs, last time, best and typical
+time (median of up to 20 recent timed runs). Expand for today's local count, the median
+of up to 20 known paid offers, unfinished attempts, and the last five times and offers.
+Trend compares the median of the last five times with the previous five. Green means faster.
+
+The first Paid Chest opened on the fight server supplies the offer from the first item
+with readable contents and cost. Missing prices leave it unknown. The amount subtracts
+the listed coin cost, excludes key cost and says nothing about whether you claimed it.
+
+The feature, `hud` and `chest` start on. Turning off `chest` keeps past offers.
+`result_seconds` defaults to 30 (0–300). Turn on `on_isle` to keep the card visible
+on the Crimson Isle once you have a finish.
+
+Values under `kuudra.records_` are `tier`, `runs`, `today`, `unfinished`, `chest` (coins),
+`best`, `typical` and `last` (seconds). Unknown values are absent.
+`kuudra.run_recorded` carries tier, seconds, runs, today and typical (unknown times use -1).
+`kuudra.run_unfinished` carries tier and count. `kuudra.paid_chest` carries tier and coins.
+
+### Not verified yet
+
+Record which Paid Chest item carries contents and cost, whether it opens on the fight
+server, what a failed run prints and whether `KUUDRA DOWN!` can appear twice.
+
+### Not in this run
+
+Key costs and profit, Vesuvius, free chests, rerolls, a history screen, party statistics
+or messages, and changes to KuudraSplits, SplitRecords or Croesus.
