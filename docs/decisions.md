@@ -292,6 +292,19 @@ Newest first. One entry per decision: date, what was decided, why.
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
 
+## 2026-12-21: round 13 of the visual overhaul (#160)
+
+From Marc's answers to round 12 ([feedback-round13.md](design/overhaul/feedback-round13.md)):
+
+- **Scoreboard:** Receipt is the default in every look; every other design is offered except Solid
+  block, and Cleaned Hypixel stays.
+- **Tooltips:** his combo is the default (many diamond embers, more on rarer items); Burning frame,
+  Aurora and Forge light are offered.
+- **HUD cards:** Ring is the default in every look; One line, Big number, Tiles, No panel and Badge are
+  offered. Icons follow Hypixel's own menus and pack art.
+- **Sounds:** calm, quick and short; nothing loud like a gong or a bell. Every moment gets a sound.
+- **Dungeon card:** only what is needed at that moment; score and secrets always, Blood once started.
+
 ## 2026-12-19: round 12 of the visual overhaul (#160)
 
 From Marc's answers to round 11 ([feedback-round12.md](design/overhaul/feedback-round12.md)):
