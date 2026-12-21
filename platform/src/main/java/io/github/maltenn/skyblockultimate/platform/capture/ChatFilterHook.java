@@ -142,7 +142,7 @@ public final class ChatFilterHook {
             return lastDecision;
         }
         try {
-            lastPlain = GameTexts.of(message).plain();
+            lastPlain = GameTexts.plain(message);
             lastDecision = filter.decide(lastPlain, capture.gameHover());
         } catch (RuntimeException | LinkageError e) {
             if (!failed) {

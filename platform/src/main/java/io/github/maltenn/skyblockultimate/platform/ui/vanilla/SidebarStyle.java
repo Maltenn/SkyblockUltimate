@@ -31,7 +31,7 @@ import net.minecraft.world.scores.Scoreboard;
  * vanilla. The website line, the date and lobby id line, blank spacer lines and the red score numbers
  * are left out by default, and the SkyBlock date and time lines while our clock card is on the HUD.
  *
- * <p>The lines are read once per frame into a {@link Board} and drawn in one of the {@link BoardLook}s
+ * <p>The lines are read once a game tick into a {@link Board}, not every frame, and drawn in one of the {@link BoardLook}s
  * (rounds 12 and 13, Marc's picks; Receipt is the default in every look).
  */
 public final class SidebarStyle {
@@ -55,7 +55,25 @@ public final class SidebarStyle {
     private static final float MARGIN = 5;
     private static final String BITS = "minecraft:diamond";
 
+    /** A game tick: the server's lines cannot change more often. */
+    private static final long READ_NANOS = 50_000_000L;
+
     private static Board last;
+    private static Objective readFrom;
+    private static BoardLook readFor;
+    private static long readAt;
+    private static Laid laid;
+    /** Whether a value drawn last was still rising into its place, so the next frame draws it anew. */
+    private static boolean rising;
+
+    /** The player's board laid out, kept while nothing about it changes. */
+    private record Laid(Board board, BoardLook look, Theme theme, boolean crisp, int scale, float want, float width,
+            BoardLook.Drawn drawn) {
+        boolean fits(Board board, BoardLook look, Theme theme, boolean crisp, int scale) {
+            return this.board == board && this.look == look && this.theme == theme && this.crisp == crisp
+                    && this.scale == scale;
+        }
+    }
 
     private SidebarStyle() {
     }
@@ -94,7 +112,14 @@ public final class SidebarStyle {
         }
         try {
             BoardLook look = BoardLook.of(VanillaStyle.choice(VanillaStyle.SCOREBOARD_STYLE));
-            last = read(objective, look);
+            long now = System.nanoTime();
+            if (last == null || readFrom != objective || readFor != look || now - readAt >= READ_NANOS) {
+                Board board = read(objective, look);
+                last = board.equals(last) ? last : board;
+                readFrom = objective;
+                readFor = look;
+                readAt = now;
+            }
             if (last.rows().isEmpty() && last.place() == null && last.title() == null) {
                 return true;
             }
@@ -129,8 +154,7 @@ public final class SidebarStyle {
             Theme theme = VanillaStyle.theme();
             BoardLook.Pen pen = new BoardLook.Pen(MEASURE, theme, !UiFonts.smooth(), TextShadow.NONE,
                     (theme.color(ThemeTokens.HUD_BACKGROUND) >>> 24) / 255f, live ? SidebarStyle::risen : BoardLook.Rise.STILL);
-            float want = look.width(board, pen);
-            BoardLook.Drawn drawn = look.draw(board, pen, live ? settled(want, look) : want);
+            BoardLook.Drawn drawn = live ? laid(board, look, pen) : look.draw(board, pen, look.width(board, pen));
             float top = Math.round(height / 2f - drawn.height() * 2 / 3f);
             painter.withEdge(VanillaStyle.edge());
             painter.pushTransform(Math.round(right - drawn.width()), Math.max(MARGIN, top), 1);
@@ -141,6 +165,18 @@ public final class SidebarStyle {
                 UiFonts.setGameFont(gameFont);
             }
         }
+    }
+
+    private static BoardLook.Drawn laid(Board board, BoardLook look, BoardLook.Pen pen) {
+        int scale = UiFonts.guiScale();
+        boolean same = laid != null && laid.fits(board, look, pen.theme(), pen.crisp(), scale);
+        float want = same ? laid.want() : look.width(board, pen);
+        float width = settled(want, look);
+        if (!same || rising || laid.width() != width) {
+            rising = false;
+            laid = new Laid(board, look, pen.theme(), pen.crisp(), scale, want, width, look.draw(board, pen, width));
+        }
+        return laid.drawn();
     }
 
     /**
@@ -317,6 +353,7 @@ public final class SidebarStyle {
             CHANGED.put(label, before);
         }
         float t = Math.clamp((float) ((now - before.at()) / RISE_MS), 0f, 1f);
+        rising |= t < 1;
         return 1 - (1 - t) * (1 - t) * (1 - t);
     }
 

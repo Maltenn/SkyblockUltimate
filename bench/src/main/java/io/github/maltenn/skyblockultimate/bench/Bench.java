@@ -1,16 +1,23 @@
 package io.github.maltenn.skyblockultimate.bench;
 
 import com.sun.management.ThreadMXBean;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
+import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.Recording;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.io.IOException;
@@ -20,9 +27,11 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.ServiceLoader;
 import java.util.TreeMap;
 import java.util.logging.Level;
@@ -141,6 +150,8 @@ public final class Bench {
                     Facts.Entities crowd = crowd(tick);
                     measure(costs, "fact entities", () -> harness.accept(crowd));
                 }
+                harness.kernel().services().get(SkyblockState.class).menu()
+                        .ifPresent(menu -> menuFrames(harness, menu, costs));
                 for (int f = 0; f < FRAMES_PER_TICK; f++) {
                     measure(costs, f == 0 ? "frame after tick" : "frame unchanged",
                             () -> harness.hud().frame(painter, space, Map.of(), null));
@@ -153,6 +164,51 @@ public final class Bench {
     private static String name(Fact fact) {
         return fact instanceof Facts.Chat chat && chat.actionBar() ? "action bar"
                 : fact.getClass().getSimpleName().replaceAll("(?<=[a-z])(?=[A-Z])", " ").toLowerCase(Locale.ROOT);
+    }
+
+    /** The items of the open menu, made once per menu as the game's item reader does. */
+    private static final Map<MenuItem, Optional<SkyblockItem>> ITEMS = new IdentityHashMap<>();
+    private static Menu itemsOf;
+
+    /** What an open menu asks for: every slot's marks each frame, and the tooltip of one item. */
+    private static void menuFrames(ReplayHarness harness, Menu menu, Map<String, Cost> costs) {
+        if (itemsOf != menu) {
+            itemsOf = menu;
+            ITEMS.clear();
+            menu.items().forEach(slot -> ITEMS.put(slot, item(slot)));
+        }
+        SlotOverlayRegistry overlays = harness.services().slotOverlays();
+        for (int f = 0; f < FRAMES_PER_TICK; f++) {
+            measure(costs, f == 0 ? "slots after tick" : "slots unchanged", () -> slots(overlays, menu));
+        }
+        ITEMS.values().stream().flatMap(Optional::stream).findFirst().ifPresent(item -> measure(costs, "tooltip",
+                () -> {
+                    TooltipRegistry tooltips = harness.services().tooltips();
+                    tooltips.ownedEdits(item, false);
+                    tooltips.priceCard(item);
+                    tooltips.ownedLinesBesideCard(item, false);
+                }));
+    }
+
+    /** The calls {@code ItemHooks.drawSlots} makes for a menu's own slots. */
+    private static void slots(SlotOverlayRegistry overlays, Menu menu) {
+        Optional<Menu> open = Optional.of(menu);
+        for (int i = 0; i < menu.slots(); i++) {
+            Optional<MenuItem> slot = menu.item(i);
+            if (slot.isEmpty() || overlays.menuSlotDecoration(slot.get(), menu).isPresent()) {
+                continue;
+            }
+            Optional<SkyblockItem> item = ITEMS.get(slot.get());
+            if (item.isPresent()) {
+                overlays.decoration(item.get(), open);
+            } else {
+                overlays.iconDecoration(slot.get().name(), slot.get().lore(), open);
+            }
+        }
+    }
+
+    private static Optional<SkyblockItem> item(MenuItem slot) {
+        return slot.skyblockId().flatMap(id -> ItemReader.read(Map.of("id", id), slot.name(), slot.lore(), slot.count()));
     }
 
     private static Facts.Entities crowd(long tick) {

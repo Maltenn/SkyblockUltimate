@@ -281,7 +281,7 @@ public final class ItemHooks {
             boolean styled = VanillaStyle.on(VanillaStyle.Area.TOOLTIPS);
             PriceCard price = styled ? item.flatMap(tooltips::priceCard).orElse(null) : null;
             if (styled) TooltipStyle.describe(stack, item.orElse(null), price, shift, patterns);
-            var additions = item.isEmpty() ? tooltips.ownedIconLines(ItemBridge.plain(stack).lore(), shift)
+            var additions = item.isEmpty() ? tooltips.ownedIconLines(bridge.plainOf(stack).lore(), shift)
                     : styled ? tooltips.ownedLinesBesideCard(item.get(), shift) : tooltips.ownedLines(item.get(), shift);
             for (var owned : additions) {
                 var line = owned.line();
@@ -376,7 +376,7 @@ public final class ItemHooks {
                 }
                 if (item.isEmpty()) {
                     if (!stack.isEmpty() && menu.isPresent() && overlays.hasIconProviders()) {
-                        ItemBridge.Plain plain = ItemBridge.plain(stack);
+                        ItemBridge.Plain plain = bridge.plainOf(stack);
                         overlays.iconDecoration(plain.name(), plain.lore(), menu)
                                 .ifPresent(d -> draw(graphics, font, widget, stack.getCount(), d));
                     }
