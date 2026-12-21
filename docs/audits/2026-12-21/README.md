@@ -63,11 +63,13 @@ Each of these passed its unit tests but would have failed (or did fail) on the l
 - **Island ids.** `context.island()` is the raw Mod API mode (`dynamic`, `mining_3`, `foraging_1`); our readable ids (`private_island`, `the_park`) only match through `Islands.id`. Fixed in SkyblockCompletions, NavContext, Todos, FullInventory, SlayerAreas, SpecialMobs, MobTypes, Deployables, Equipment, FishingBait (`park` was never a mode) and Weather. Every `@RegisterFeature` scope was right. `mineshaft` as a mode is still unconfirmed.
 - **Recordings are thin.** The committed live recordings hold no tab list, no menu contents and no ordinary chat, so those channels are proven by reference mods only.
 
-## Not fixed here (known, with a playtest check)
+## Playtest bugs fixed in the same batch (live check still needed)
 
-- **#505** Auction House slot labels run into each other: platform draws slot text at full size with no width limit. Fix belongs in `platform/item/ItemHooks.draw` and `AuctionMarks`.
-- **#506** pickup log shows sack compaction as `-160` and `+1` lines: `PickupBook` never nets sack changes. Fix: pair same-message base/enchanted rows.
-- **#508** clock card 10 minutes behind the sidebar: prefer the sidebar `SkyblockValues.TIME` when present.
+- **#505** Auction House slot labels ran into each other: platform drew slot text at full size with no width limit. `platform/item/SlotTextFit` now shrinks a label to fit 16 px (down to half size), then trims it.
+- **#506** pickup log showed sack compaction as two opposite lines: each `[Sacks]` message is now netted per item, and the leftover base-item removal of a compaction counts in totals without its own row.
+- **#507** slayer spawn estimate vanished on Combat XP quests: the live sidebar says `(1,777/10k) Combat` without "XP"; the pattern now takes both.
+- **#508** clock card 10 minutes behind the sidebar: the card now uses the sidebar time while it is live and falls back to the calculation.
+- **#510** Zealot Bruisers not counted: `combat.zealots.count_bruisers` now defaults to on.
 
 ## What still needs a live test
 

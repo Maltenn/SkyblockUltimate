@@ -47,7 +47,7 @@ public enum WeirdoPatterns {
     public static final TextPattern SOLVED = TextPattern.anchored("chat.dungeon.weirdos.solved", "PUZZLE SOLVED!",
             "^PUZZLE SOLVED! (?<player>\\w+) wasn't fooled by (?<npc>[A-Z][a-z]+)!.*",
             "PUZZLE SOLVED! Player1 wasn't fooled by Mira!", "PUZZLE SOLVED! Alex wasn't fooled by Baxter! Good job!");
-    /** Odin PuzzleSolvers.kt reads only the "PUZZLE FAIL! name" start. Source: no reference; UNVERIFIED */
+    /** Source: Odin PuzzleSolvers.kt (proves the "PUZZLE FAIL! <name>" start only); OBSERVED */
     public static final TextPattern FAILED = TextPattern.anchored("chat.dungeon.weirdos.failed", "PUZZLE FAIL!",
             "^PUZZLE FAIL! (?<player>\\w+) was fooled by (?<npc>[A-Z][a-z]+)!.*",
             "PUZZLE FAIL! Player2 was fooled by Evan!");
