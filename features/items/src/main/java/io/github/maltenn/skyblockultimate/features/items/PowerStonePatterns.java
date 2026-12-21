@@ -42,10 +42,14 @@ final class PowerStonePatterns {
             "Click to select power!",
             "Click to select power!");
 
-    /** Source: no reference; UNVERIFIED */
+    /**
+     * Source: SkyHanni MaxwellApi.kt gui.thaumaturgy.magicalpower ("Total: 419 Accessory Power"); OBSERVED for
+     * that form. The "You have:" forms were never seen and stay as a fallback.
+     */
     static final TextPattern READ_MP = TextPattern.of(
             "menu.power_stones.read_mp",
-            "You have: (?<mp>\\d{1,3}(?:,\\d{3})*|\\d+) (?:Magical|Accessory) Power",
+            "(?:Total|You have): (?<mp>\\d{1,3}(?:,\\d{3})*|\\d+) (?:Magical|Accessory) Power",
+            "Total: 419 Accessory Power", "Total: 1,263 Accessory Power",
             "You have: 0 Magical Power", "You have: 1,263 Magical Power", "You have: 419 Accessory Power");
 
     /** Source: no reference; UNVERIFIED */

@@ -36,11 +36,14 @@ final class TuningPatterns {
             "You are loading:",
             "You are loading:");
 
-    /** Source: SkyHanni StatsTuning.kt reads the name before ":" but no reference gives an example string; UNVERIFIED */
+    /**
+     * Source: SkyHanni StatsTuning.kt reads the name before ":" but no reference gives an example string;
+     * UNVERIFIED. A leading stat icon is allowed, since the stat names in this menu carry one.
+     */
     static final TextPattern TEMPLATE_LINE = TextPattern.of(
             "menu.tuning.template_line",
-            "(?<name>[A-Z][A-Za-z ]{1,30}): (?<rest>.+)",
-            "Strength: 34", "Crit Damage: 20", "Health: +12 points");
+            "(?:[^A-Za-z0-9\\s] ?)?(?<name>[A-Z][A-Za-z ]{1,30}): (?<rest>.+)",
+            "Strength: 34", "Crit Damage: 20", "Health: +12 points", "\u2741 Strength: 34");
 
     /** Source: SkyHanni StatsTuning.kt (Selected Template); OBSERVED */
     static final TextPattern TEMPLATE_SELECTED = TextPattern.of(
