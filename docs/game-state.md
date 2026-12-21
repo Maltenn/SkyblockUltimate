@@ -2173,7 +2173,19 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `menu.croesus.essence` | observed | Skyblocker ChestValue.java |
 | `menu.croesus.expiry` | unverified | no reference |
 | `menu.croesus.floor` | observed | SkyHanni CroesusChestTracker.kt |
-| `menu.croesus.free` | unverified | no reference |
+| `menu.croesus.free` | observed | SkyHanni InstanceChestProfit.kt croesuscost |
+| `menu.chest_profit.chest_name` | observed | Skyblocker CroesusProfit.java |
+| `menu.chest_profit.chest_title` | observed | Skyblocker ChestValue.java |
+| `menu.chest_profit.cost_header` | observed | SkyOcean CroesusImpl.kt |
+| `menu.chest_profit.key` | observed | SkyHanni InstanceChestProfit.kt |
+| `menu.chest_profit.needs_key` | observed | SkyHanni InstanceChestProfit.kt |
+| `menu.chest_profit.opened` | observed | SkyHanni InstanceChestProfit.kt |
+| `menu.chest_profit.book` | observed | Skyblocker CroesusProfit.java |
+| `menu.chest_profit.shard` | observed | Skyblocker ChestValue.java |
+| `menu.chest_profit.pet` | observed | Skyblocker CroesusProfit.java |
+| `menu.chest_profit.open_button` | observed | Skyblocker ChestValue.java |
+| `menu.chest_profit.reroll_button` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.chest_profit.rerolled` | observed | SkyHanni CroesusChestTracker.kt |
 | `menu.croesus.master` | observed | SkyHanni CroesusChestTracker.kt |
 | `menu.croesus.opened` | observed | SkyHanni CroesusChestTracker.kt |
 | `menu.croesus.page` | observed | Skyblocker CroesusHelper.java |

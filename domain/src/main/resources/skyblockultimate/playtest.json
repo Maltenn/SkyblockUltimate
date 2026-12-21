@@ -2689,18 +2689,24 @@
           "todo": [
             "Warp to the Dungeon Hub",
             "Open Croesus (by the spawn)",
+            "Open an unclaimed run, hover each chest",
+            "Open one chest, then go back to the run",
             "Hover timed and free chests for expiry units and cost",
             "Press Tab and note the Essence widget lines"
           ],
           "judge": [
-            "Unopened chests counted right"
+            "Unopened chests counted right",
+            "Best chest and profit look right",
+            "Key and Kismet show as costs"
           ],
           "features": [
             "dungeon-croesus",
+            "dungeon-profit",
             "dungeon-records"
           ],
           "enable": [
             "dungeons.croesus",
+            "dungeons.chest_profit",
             "dungeons.stats"
           ]
         },
@@ -2717,7 +2723,8 @@
             "Capture a Watcher loss and wrong Livid dialogue on F5",
             "Record Phoenix or mask name, cooldown and save chat",
             "Find a blessing, compare the card with the Tab footer",
-            "F4+: give the Wizard his crystal ball, record his line"
+            "F4+: give the Wizard his crystal ball, record his line",
+            "Open a reward chest, check the profit card"
           ],
           "judge": [
             "Score card = end screen score",
