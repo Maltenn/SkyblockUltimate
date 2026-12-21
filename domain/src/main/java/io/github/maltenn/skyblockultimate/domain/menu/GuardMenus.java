@@ -13,23 +13,39 @@ import java.util.Set;
 
 /** Match live container slots only. An item in the player's inventory cannot identify a shop. */
 public final class GuardMenus {
-    static final TextPattern SALVAGE = TextPattern.of("menu.salvage", "Salvage Items?", "Salvage Items");
+    /** Source: SkyHanni HideNotClickableItemsFeature.kt, Skyblocker SalvageHelper.java; OBSERVED */
+    static final TextPattern SALVAGE = TextPattern.of("menu.salvage", "Salvage Items?", "Salvage Items", "Salvage Item");
+    /**
+     * The trade menu title is both names padded with spaces ("You       Player"). Source: SkyHanni TradeValue.kt
+     * (and HideNotClickableItemsFeature.kt); OBSERVED. The "Trading with" form has no reference.
+     */
     static final TextPattern TRADE = TextPattern.of("menu.player_trade",
-            "(?:You\\s{2,}|Trad(?:e|ing) with ).+", "You       Player", "Trading with Player");
+            "(?:You\\s{2,}|Trad(?:e|ing) with ).+", "You       Player", "You     1", "Trading with Player");
+    /** Source: SkyHanni QuickCraftFeatures.kt, CraftableItemList.kt; OBSERVED */
     static final TextPattern CRAFT_ITEM = TextPattern.of("menu.craft_item", "Craft Item", "Craft Item");
+    /** Source: SkyHanni QuickCraftFeatures.kt; OBSERVED */
     static final TextPattern QUICK_CRAFTING = TextPattern.of("menu.quick_crafting", "Quick Crafting", "Quick Crafting");
     private static final Set<Integer> CRAFT_ITEM_SLOTS = Set.of(16, 25, 34);
+    /** Item name of an empty suggestion slot. Source: SkyHanni QuickCraftFeatures.kt; OBSERVED */
     private static final TextPattern CRAFT_EMPTY = TextPattern.of("menu.quick_craft_empty",
             "Quick Crafting Slot", "Quick Crafting Slot");
+    /**
+     * An NPC shop: the sell slot's name, or a lore line of the sell slot ("Click to buyback!" once something was
+     * sold, "...them to this Shop!" before). Source: Skyblocker ItemProtection.java, SkyHanni ShiftClickNpcSell.kt; OBSERVED
+     */
     private static final TextPattern SHOP = TextPattern.of("menu.npc_shop",
-            "(?i)(?:Sell Items?|Sell (?:All(?: Items)?|Inventory)|.*\\bbuy ?back\\b.*)",
-            "Sell Item", "Sell Inventory", "Click to buyback!");
+            "(?i)(?:Sell Items?|Sell (?:All(?: Items)?|Inventory)|.*\\bbuy ?back\\b.*|.*\\bthem to this Shop!)",
+            "Sell Item", "Sell Inventory", "Click to buyback!", "them to this Shop!");
+    /** Source: Skyblocker ItemProtection.java ("Sell Inventory"; "Sell All" has no reference); OBSERVED */
     private static final TextPattern ALL = TextPattern.of("menu.sell_all",
             "(?i)Sell (?:Inventory|All(?: Items)?)", "Sell Inventory", "Sell All");
+    /** The salvage button's item name. Source: no reference; UNVERIFIED */
     private static final TextPattern SALVAGE_BUTTON = TextPattern.of("menu.salvage_button",
             "(?i)(?:Confirm )?Salvage(?: (?:All |\\d+ )?Items?)?!?", "Salvage Items", "Salvage Item!");
+    /** Our own exclusion of Rift and visitor menus by title word. Source: no reference; UNVERIFIED */
     private static final TextPattern EXCLUDED = TextPattern.of("menu.protection_excluded",
             "(?i).*\\b(?:Rift|Visitors?)\\b.*", "Rift Shop", "Garden Visitor");
+    /** Garden visitor buttons. Source: SkyHanni VisitorRewardWarning.kt, VisitorListener.kt; OBSERVED ("Decline" has no reference) */
     private static final TextPattern OFFER = TextPattern.of("menu.visitor_offer_button",
             "(?i)(?:Accept|Refuse|Decline) Offer",
             "Accept Offer", "Refuse Offer");
@@ -41,7 +57,8 @@ public final class GuardMenus {
     }
 
     static void registerButtons(PatternCatalog catalog) {
-        catalog.observed("Skyblocker ItemProtection.java", SHOP, ALL);
+        catalog.observed("Skyblocker ItemProtection.java / SkyHanni ShiftClickNpcSell.kt", SHOP);
+        catalog.observed("Skyblocker ItemProtection.java", ALL);
         catalog.observed("SkyHanni VisitorRewardWarning.kt, VisitorListener.kt", OFFER);
         catalog.observed("SkyHanni QuickCraftFeatures.kt", ItemReader.CRAFT_CLICK, CRAFT_EMPTY);
         catalog.observed("SkyHanni UtilsPatterns.kt", ItemReader.RARITY_LINE);

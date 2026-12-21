@@ -29,7 +29,7 @@ class BiteMarkerTest {
         assertEquals(OptionalLong.of(5), BiteMarker.parse("§e§l0.5"));
         assertEquals(OptionalLong.of(10), BiteMarker.parse("1"));
         assertEquals(OptionalLong.of(6), BiteMarker.parse("0.55"));
-        for (String invalid : List.of("Hello!!!", "100.1", "0x5", "1.", ".55", "0.5.5")) {
+        for (String invalid : List.of("Hello!!!", "100.1", "0x5", "1.", ".55", "0.5.5", "36", "§772")) {
             assertTrue(BiteMarker.parse(invalid).isEmpty());
         }
         catalog.setRemote(Map.of(), BiteMarker.MARKER.key()::equals);

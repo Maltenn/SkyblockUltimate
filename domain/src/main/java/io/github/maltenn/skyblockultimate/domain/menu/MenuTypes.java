@@ -29,79 +29,153 @@ public final class MenuTypes {
 
     /** Every built-in type, in matching order. */
     public static final List<Type> ALL = List.of(
+            /* Source: Skyblocker StartsWithTerminal.java; OBSERVED */
             observed("terminal_starts_with", "Skyblocker StartsWithTerminal.java", "What starts with: '(?<detail>[A-Za-z])'\\?",
                     "What starts with: 'A'?", "What starts with: 'S'?"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("skyblock_menu", "SkyBlock Menu", "SkyBlock Menu"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("your_skills", "Your Skills", "Your Skills"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("skill", "(?<detail>\\w+) Skill", "Hunting Skill", "Farming Skill"),
+            /* Source: Skyblocker ChocolateFactorySolver.java / SkyHanni HoppityApi.kt; OBSERVED */
             observed("chocolate_factory", "Skyblocker ChocolateFactorySolver.java / SkyHanni HoppityApi.kt", "Chocolate Factory", "Chocolate Factory"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("collections", "Collections", "Collections"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("collection_category", "(?<detail>[^➜]+) Collections", "Farming Collections", "Boss Collections"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("collection", "(?<detail>[^➜]+?) Collection(?: (?<tier>[IVXL]+))?",
                     "Carrot Collection", "Chili Pepper Collection IX"),
-            verified("bestiary", "(?:\\(\\d+/\\d+\\) )?Bestiary(?: ➜ (?<detail>.+))?",
-                    "Bestiary", "Bestiary ➜ Fishing", "(1/2) Bestiary ➜ Critter Safari"),
+            /* Source: live recording 2026-12-14; VERIFIED. Fishing sub-pages ("Fishing ➜ Lava") from
+               Skyblocker BestiaryLevelAdder.java; other examples from SkyHanni REGEX-TESTs. Before bazaar_item. */
+            verified("bestiary", "(?:\\(\\d+/\\d+\\) )?(?:Bestiary(?: ➜ |$)|(?=Fishing ➜ ))(?<detail>.+)?",
+                    "Bestiary", "Bestiary ➜ Fishing", "(1/2) Bestiary ➜ Critter Safari", "(1/2) Bestiary ➜ The Catacombs",
+                    "Bestiary ➜ Dwarven Mines", "Bestiary ➜ Spider's Den", "Fishing ➜ Lava"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("crafted_minions", paged("Crafted Minions"), "Crafted Minions"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("minion", "(?<detail>[\\w ]+ Minion) (?<tier>[IVX]+|[0-9]+)",
                     "Cobblestone Minion I", "Snow Minion XI", "Inferno Minion 1", "Inferno Minion II",
                     "Inferno Minion IX", "Inferno Minion VIII", "Inferno Minion I", "Chicken Minion XI", "Redstone Minion IV"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("bazaar_category", "Bazaar ➜ (?<detail>.+)", "Bazaar ➜ Farming"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("bazaar_item", "(?<category>[^➜]+) ➜ (?<detail>.+)", "Farming ➜ Wheat"),
+            /* Source: SkyHanni AuctionHouseCopyUnderbidPrice.kt, HideNotClickableItemsFeature.kt; OBSERVED */
             observed("create_bin_auction", "SkyHanni AuctionHouseCopyUnderbidPrice.kt, HideNotClickableItemsFeature.kt", "Create BIN Auction", "Create BIN Auction"),
+            /* Source: SkyHanni HideNotClickableItemsFeature.kt; OBSERVED */
             observed("create_auction", "SkyHanni HideNotClickableItemsFeature.kt", "Create Auction", "Create Auction"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("auction_house", "(?:Co-op )?Auction House", "Auction House", "Co-op Auction House"),
-            verified("auctions_browser", "Auctions Browser", "Auctions Browser"),
+            /* Source: live recording 2026-12-14; VERIFIED */
+            // Search results ("Auctions: \"term\"", cut off when long) from SkyHanni AuctionHouseCopyUnderbidPrice.kt, CakeTracker.kt.
+            verified("auctions_browser", "Auctions Browser|Auctions: \"(?<detail>.*?)\"?", "Auctions Browser",
+                    "Auctions: \"aaa\"", "Auctions: \"hyperion\"", "Auctions: \"New Year C", "Auctions: \"\"sugoma\"\""),
+            /* Source: SkyHanni OwnInventoryData.kt; OBSERVED */
             observed("your_bids", "SkyHanni OwnInventoryData.kt", paged("Your Bids"), "Your Bids", "(1/2) Your Bids"),
+            /* Source: SkyHanni AuctionsHighlighter.kt; OBSERVED */
             observed("manage_auctions", "SkyHanni AuctionsHighlighter.kt", paged("Manage Auctions"), "Manage Auctions", "Manage Auctions (1/2)"),
+            /* Source: SkyHanni OwnInventoryData.kt; OBSERVED */
             observed("auction_view", "SkyHanni OwnInventoryData.kt", "(?:BIN )?Auction View", "Auction View", "BIN Auction View"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("bank", "(?:Personal|Co-op) Bank Account", "Personal Bank Account"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("bank_deposit", "Bank Deposit", "Bank Deposit"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("bank_withdrawal", "Bank Withdrawal", "Bank Withdrawal"),
+            /* Source: SkyHanni EffectApi.kt; OBSERVED */
             observed("effects", "SkyHanni EffectApi.kt", paged("Active Effects"), "Active Effects", "(1/2) Active Effects"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("booster_cookie", "Booster Cookie", "Booster Cookie"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("community_shop", "Community Shop", "Community Shop"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("calendar", "Calendar and Events", "Calendar and Events"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("fast_travel", "Fast Travel", "Fast Travel"),
-            observed("sack", "SkyHanni SackApi.kt / SBO DianaState.kt", "(?:.+ Sack|Sack of Sacks)", "Large Mining Sack", "Sack of Sacks"),
+            /* Source: SkyHanni SackApi.kt / SBO DianaState.kt; OBSERVED */
+            observed("sack", "SkyHanni SackApi.kt / SBO DianaState.kt", "(?:.+ Sack|Sack of Sacks)", "Large Mining Sack", "Sack of Sacks",
+                    "Fishing Sack", "Enchanted Agronomy Sack", "Runes Sack", "Gemstones Sack", "Trophy Fishing Sack"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("hub_selector", "SkyBlock Hub Selector", "SkyBlock Hub Selector"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("slayer_rng", "(?<detail>Slayer|[\\w ]+) RNG Meter", "Slayer RNG Meter", "Revenant Horror RNG Meter"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("slayer", "Slayer", "Slayer"),
+            /* Source: SkyHanni QuiverApi.kt; OBSERVED */
             observed("quiver", "SkyHanni QuiverApi.kt", paged("Quiver"), "Quiver", "(1/2) Quiver", "Quiver (2/2)"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("pets", paged("Pets(?:: \"[^\"]*\")?"), "Pets", "Pets (1/3)", "Pets: \"e\" (1/2)"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("wardrobe", paged("(?:Wardrobe|Armor Sets)"), "Wardrobe (1/2)"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("accessory_bag", paged("Accessory Bag"), "Accessory Bag", "Accessory Bag (2/3)"),
+            /* Source: SkyHanni MaxwellApi.kt; OBSERVED */
             observed("your_bags", "SkyHanni MaxwellApi.kt", "Your Bags", "Your Bags"),
+            /* Source: SkyHanni MaxwellApi.kt; OBSERVED */
             observed("thaumaturgy", "SkyHanni MaxwellApi.kt", paged("Accessory Bag Thaumaturgy"), "Accessory Bag Thaumaturgy", "(1/2) Accessory Bag Thaumaturgy"),
+            /* Source: SkyHanni MaxwellApi.kt; OBSERVED */
             observed("stats_tuning", "SkyHanni MaxwellApi.kt", "Stats Tuning", "Stats Tuning"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("equipment_and_stats", paged("(?:Equipment Sets|Your Equipment(?: and Stats)?|Stats & Equipment)"),
                     "Your Equipment and Stats", "Your Equipment", "Stats & Equipment", "(1/2) Equipment Sets"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("profile_management", "Profile Management", "Profile Management"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("skyblock_leveling", "SkyBlock Leveling", "SkyBlock Leveling"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("museum", "Your Museum", "Your Museum"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("fairy_souls", "Fairy Souls Guide", "Fairy Souls Guide"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("enchant_item", "Enchant Item", "Enchant Item"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("anvil", "Anvil", "Anvil"),
+            /* Source: SkyHanni HideNotClickableItemsFeature.kt / Skyblocker SalvageHelper.java; OBSERVED (pattern in GuardMenus) */
             new Type("salvage", GuardMenus.SALVAGE, Confidence.OBSERVED, "SkyHanni HideNotClickableItemsFeature.kt / Skyblocker SalvageHelper.java"),
+            /* Source: SkyHanni TradeValue.kt; OBSERVED (pattern in GuardMenus) */
             new Type("player_trade", GuardMenus.TRADE, Confidence.OBSERVED, "SkyHanni TradeValue.kt"),
+            /* Source: SkyHanni QuickCraftFeatures.kt; OBSERVED (pattern in GuardMenus) */
             new Type("craft_item", GuardMenus.CRAFT_ITEM, Confidence.OBSERVED, "SkyHanni QuickCraftFeatures.kt"),
+            /* Source: SkyHanni QuickCraftFeatures.kt; OBSERVED (pattern in GuardMenus) */
             new Type("quick_crafting", GuardMenus.QUICK_CRAFTING, Confidence.OBSERVED, "SkyHanni QuickCraftFeatures.kt"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("croesus", "(?:\\((?<page>\\d+/\\d+)\\) )?Croesus", "Croesus", "(1/3) Croesus"),
+            /* Source: Skyblocker CroesusHelper.java; OBSERVED */
             observed("vesuvius", "Skyblocker CroesusHelper.java", "(?:\\((?<page>\\d+/\\d+)\\) )?Vesuvius", "Vesuvius", "(2/2) Vesuvius"),
+            /* Source: SkyHanni InstanceChestAPI.kt; OBSERVED */
             observed("dungeon_rewards", "SkyHanni InstanceChestAPI.kt", "(?:Master )?Catacombs - Flo(?:or (?<detail>[IV]+)|.*)",
                     "Catacombs - Floor VII", "Master Catacombs - Floor VII", "Master Catacombs - Flo",
                     "Master Catacombs - Floor II", "Catacombs - Floor V"),
+            /* Source: SkyHanni InstanceChestAPI.kt; OBSERVED */
             observed("kuudra_rewards", "SkyHanni InstanceChestAPI.kt", "Kuudra - (?<detail>.+)", "Kuudra - Infernal Tier", "Kuudra - Infernal"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("party_finder", "Party Finder", "Party Finder"),
-            verified("contacts", paged("(?:Contacts Directory|Abiphone(?: Flip[+])?(?:: [A-Za-z0-9 -]+)?)"), "Contacts Directory"),
+            /* Source: live recording 2026-12-14; VERIFIED */
+            // Abiphone model names ("Abiphone X Plus") from SkyHanni MagicalPowerDisplay.kt, which reads them as item names:
+            // a title equal to the model name is not proven (playtest: open an Abiphone, note its title).
+            verified("contacts", paged("(?:Contacts Directory|Abiphone(?!.*\\b(?:Repair|Shop)\\b)(?: [A-Za-z0-9+ ]+?)?(?:: [A-Za-z0-9 -]+)?)"), "Contacts Directory",
+                    "Abiphone Flip+", "Abiphone X Plus", "Abiphone XII Mega Color", "Abiphone X Plus Special Edition"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("composter", "Composter", "Composter"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("composter_upgrades", "Composter Upgrades", "Composter Upgrades"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("garden_upgrades", "Garden Upgrades", "Garden Upgrades"),
+            /* Source: SkyHanni GardenCropMilestoneInventory.kt; OBSERVED */
             observed("crop_milestones", "SkyHanni GardenCropMilestoneInventory.kt", paged("Crop Milestones"), "Crop Milestones"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("heart_of_the_forest", "Heart of the Forest", "Heart of the Forest"),
+            /* Source: SkyHanni HotmData.kt; OBSERVED */
             observed("heart_of_the_mountain", "SkyHanni HotmData.kt", "Heart of the Mountain", "Heart of the Mountain"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("melody", "Melody(?: ♫)?", "Melody", "Melody ♫"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("harp", "Harp - (?<detail>.+)", "Harp - Hymn to the Joy"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("loadouts", paged("Loadouts?"), "(1/3) Loadouts", "(2/3) Loadouts", "(1/3) Loadout"),
+            /* Source: live recording 2026-12-14; VERIFIED */
             verified("confirm", "Confirm", "Confirm"));
 
     // Current pages precede the title. Older screens placed them after it.
