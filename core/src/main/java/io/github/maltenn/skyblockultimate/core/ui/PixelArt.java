@@ -1,12 +1,9 @@
-package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
-
-import io.github.maltenn.skyblockultimate.core.ui.Colors;
-import io.github.maltenn.skyblockultimate.core.ui.Painter;
+package io.github.maltenn.skyblockultimate.core.ui;
 
 /** Small symbols of the item card, drawn in whole GUI pixels so they sit with the game's textures. */
-final class PixelArt {
-    static final int STAR = 7;
-    static final int COIN = 9;
+public final class PixelArt {
+    public static final int STAR = 7;
+    public static final int COIN = 9;
     private static final String[] STAR_ROWS = {"...#...", "...#...", "#######", ".#####.", "..###..", ".##.##.", ".#...#."};
     /** 1 outline, 2 rim light, 3 face, 4 face light, 5 stamp, 6 rim shade. */
     private static final String[] COIN_ROWS = {
@@ -25,7 +22,7 @@ final class PixelArt {
     }
 
     /** A star lit from above, {@link #STAR} pixels square. */
-    static void star(Painter out, float x, float y, int rgb) {
+    public static void star(Painter out, float x, float y, int rgb) {
         int light = Colors.mix(0xFF000000 | rgb, 0xFFFFFFFF, 0.35f);
         int dark = Colors.mix(0xFF000000 | rgb, 0xFF2A0A20, 0.28f);
         for (int row = 0; row < STAR_ROWS.length; row++) {
@@ -34,7 +31,7 @@ final class PixelArt {
         }
     }
 
-    static void coin(Painter out, float x, float y) {
+    public static void coin(Painter out, float x, float y) {
         for (int row = 0; row < COIN_ROWS.length; row++) {
             for (char c = '1'; c <= '6'; c++) {
                 runs(out, COIN_ROWS[row], x, y + row, c, COIN_COLORS[c - '0']);
@@ -43,7 +40,7 @@ final class PixelArt {
     }
 
     /** A diamond of five pixels centred on {@code x}. */
-    static void gem(Painter out, float x, float y, int argb) {
+    public static void gem(Painter out, float x, float y, int argb) {
         int light = Colors.mix(argb, 0xFFFFFFFF, 0.45f);
         out.fillRect(x - 0.5f, y - 2.5f, 1, 1, 0, light);
         out.fillRect(x - 1.5f, y - 1.5f, 3, 1, 0, light);

@@ -135,16 +135,68 @@ class HudRuntimeTest {
 
     /** Round 12: never the same picture twice on a card. */
     @Test
-    void theIconBlockTakesTheOnlyPictureOfACardAndStaysAwayFromMore() {
+    void aCardsIconTakesItsOnlyPictureAndStaysAwayFromMore() {
         var wheat = io.github.maltenn.skyblockultimate.api.ui.Ui.itemRow("minecraft:wheat", "Wheat/h", "1");
         var coins = io.github.maltenn.skyblockultimate.api.ui.Ui.itemRow("minecraft:gold_nugget", "Profit/h", "2");
         var plain = io.github.maltenn.skyblockultimate.api.ui.Ui.row("Pests", "3");
         Id garden = Id.of("garden.hud");
-        assertEquals(List.of("minecraft:wheat"), pictures(CardLook.ICON.apply(panel(wheat, plain), garden)));
-        assertEquals(List.of("minecraft:wheat", "minecraft:gold_nugget"),
-                pictures(CardLook.ICON.apply(panel(wheat, coins), garden)), "no block");
-        assertEquals(2, pictures(CardLook.ICON.apply(panel(plain, coins), garden)).size(), "a block and the coin");
-        assertEquals(1, pictures(CardLook.ICON.apply(panel(plain), garden)).size());
+        for (CardLook look : List.of(CardLook.LINE, CardLook.RING, CardLook.NUMBER, CardLook.TILES, CardLook.BARE,
+                CardLook.BADGE)) {
+            assertEquals(List.of("minecraft:wheat"), pictures(look.apply(panel(wheat, plain), garden, true)), look.name());
+            assertEquals(List.of("minecraft:wheat", "minecraft:gold_nugget"),
+                    pictures(look.apply(panel(wheat, coins), garden, true)), look + " adds no picture");
+            assertEquals(2, pictures(look.apply(panel(plain, coins), garden, true)).size(), look + ": its own and the coin");
+            assertEquals(List.of("minecraft:sunflower"), pictures(look.apply(panel(plain), garden, true)), look.name());
+        }
+    }
+
+    /** Round 13: one slim line by default, everything while the card is open. */
+    @Test
+    void theDefaultLookShowsOneLineUntilTheCardIsOpen() {
+        hud.setCardLook(CardLook.LINE);
+        hud.add(HudWidget.builder("test.line").placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
+                .content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("First", "1"),
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("Second", "2"),
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.meter(0.5f))).build());
+        String closed = frame(null).toString();
+        assertTrue(closed.contains("First") && !closed.contains("Second"), closed);
+        hud.setExpanded(true);
+        assertTrue(frame(null).toString().contains("Second"));
+    }
+
+    @Test
+    void theRingShowsTheCardsProgress() {
+        var card = panel(io.github.maltenn.skyblockultimate.api.ui.Ui.row("Farming", "61%"),
+                io.github.maltenn.skyblockultimate.api.ui.Ui.meter(0.61f));
+        String ring = CardLook.RING.apply(card, Id.of("everyday.skill_tracker"), false).toString();
+        assertTrue(ring.contains("Ring[progress=0.61") && !ring.contains("Bar["), ring);
+        var measurer = new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer();
+        var layout = new io.github.maltenn.skyblockultimate.core.ui.ElementLayout(measurer);
+        var half = new Element.Ring(0.5f, 24, io.github.maltenn.skyblockultimate.api.ui.ColorRef.argb(0xFFFF0000),
+                io.github.maltenn.skyblockultimate.api.ui.ColorRef.argb(0xFF0000FF));
+        var out = new io.github.maltenn.skyblockultimate.core.ui.DrawList();
+        var node = layout.layout(half, io.github.maltenn.skyblockultimate.core.ui.Constraints.UNBOUNDED);
+        assertEquals(24, node.width());
+        layout.paint(node, 0, 0, io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN, out);
+        var painter = new io.github.maltenn.skyblockultimate.core.ui.RecordingPainter();
+        out.replay(painter);
+        int filled = 0;
+        int left = 0;
+        for (String call : painter.calls) {
+            String[] parts = call.split("[ ,x]"); // fill x,y wxh #color
+            float x = Float.parseFloat(parts[1]);
+            float w = Float.parseFloat(parts[3]);
+            if (call.endsWith("#FFFF0000")) {
+                assertTrue(x >= 12, "clockwise from the top: " + call);
+                filled += (int) w;
+            } else {
+                assertTrue(x + w <= 12, call);
+                left += (int) w;
+            }
+        }
+        assertEquals(filled, left, "half filled");
+        assertTrue(filled > 60, "" + filled);
     }
 
     private static Element.Box panel(Element... rows) {
@@ -159,6 +211,7 @@ class HudRuntimeTest {
             case Element.Box b -> pictures(b.child());
             case Element.Flex f -> pictures(f.child());
             case Element.Flow f -> f.children().stream().flatMap(c -> pictures(c).stream()).toList();
+            case Element.Stack s -> s.children().stream().flatMap(c -> pictures(c).stream()).toList();
             default -> List.of();
         };
     }

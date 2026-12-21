@@ -1203,7 +1203,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
 
         ElementLayout previewCards() {
-            return compactLayouts[Math.clamp(widget.rows(), 1, Ui.DEFAULT_ROWS)];
+            return compactLayouts[cardLook.single() ? 1 : Math.clamp(widget.rows(), 1, Ui.DEFAULT_ROWS)];
         }
 
         /** Records the content again at the stack's width, without rebuilding it. */
@@ -1217,7 +1217,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             // Hovered in the open chat (round 5): open like the details key, up to four lines.
             ElementLayout cards = widget.system() || focused(this) ? fullLayout
                     : expanded || widget.id().equals(hovered) ? detailLayout
-                    : compactLayouts[widget.rows()];
+                    : compactLayouts[cardLook.single() ? 1 : widget.rows()];
             Element card = dressed(content, cards);
             LayoutNode node = cards.layout(card, Constraints.UNBOUNDED);
             Size before = natural;
@@ -1244,12 +1244,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             }
             // The player's own colour or padding is a box around the card.
             return box.child() instanceof Element.Box inner ? new Element.Box(dressed(inner, cards), box.style())
-                    : cardLook.apply(cards.folded(box), widget.id());
+                    : cardLook.apply(cards.folded(box), widget.id(), cards == fullLayout || cards == detailLayout);
         }
 
         /** A plain HUD card (the theme's panel, no player style), which can share a joined stack's panel. */
         boolean joinable() {
-            return style.isEmpty() && content instanceof Element.Box box && BoxStyle.HUD_PANEL.equals(box.style());
+            return cardLook.joins() && style.isEmpty() && content instanceof Element.Box box && BoxStyle.HUD_PANEL.equals(box.style());
         }
 
         private void updateDependencies(Set<Id> ids) {
