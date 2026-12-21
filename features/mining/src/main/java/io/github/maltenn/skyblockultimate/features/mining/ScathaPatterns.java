@@ -12,7 +12,7 @@ final class ScathaPatterns {
             "PET DROP! Baby Yeti (+168% ✯ Magic Find)", "PET DROP! Baby Yeti (+168 ✯ Magic Find)",
             "PET DROP! Scatha (+124✯ Magic Find)",
             "PET DROP! Slug (+1300☘)", "PET DROP! Rat", "PET DROP! Scatha (+124% ✯ Magic Find)",
-            "PET DROP! Scatha");
+            "PET DROP! Scatha", "PET DROP! Scatha (+124\uE01A Magic Find)");
 
     /** Source: no reference for the name tag (SkyHanni MobDetection.kt lists Worm and Scatha as unsupported,
      * SkyOcean Scathas.kt tells them apart by head texture); UNVERIFIED. The mob names are from Skysoft

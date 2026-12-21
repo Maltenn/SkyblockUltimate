@@ -29,7 +29,7 @@ final class BeaconPatterns {
     private static final TextPattern STAT = TextPattern.of(PREFIX + "stat",
             "(?i)(?:Current(?: Boosted)?|Boosted|Selected|Active|Profile|Current Profile) Stat: *(?<stat>\\S.*)",
             "Boosted Stat: +5 ✯ Magic Find", "Current Stat: +3 ❁ Strength",
-            "Current Stat: +5✯ Magic Find");
+            "Current Stat: +5✯ Magic Find", "Current Stat: +5 Magic Find");
     /** Source: SkyHanni ActiveBeaconEffect.kt; OBSERVED */
     private static final TextPattern MENU = TextPattern.of(PREFIX + "stat_menu",
             "(?:Beacon )?Profile Stat Upgrades", "Profile Stat Upgrades", "Beacon Profile Stat Upgrades");

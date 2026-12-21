@@ -24,7 +24,7 @@ final class SpecialPatterns {
                     + "(?: \\(\\+[\\d,]+%? ?[✯\uE01A] Magic Find\\))? *",
             "VERY RARE DROP!  (◆ Pestilence Rune I)", "VERY RARE DROP!  (◆ Bite Rune I)",
             "VERY RARE DROP!  (◆ Endersnake Rune I)", "VERY RARE DROP!  (◆ End Rune I)",
-            "VERY RARE DROP!  (◆ End Rune I) (+124% ✯ Magic Find)");
+            "VERY RARE DROP!  (◆ End Rune I) (+124% ✯ Magic Find)", "VERY RARE DROP!  (◆ End Rune I) (+124%\uE01A Magic Find)");
 
     static final List<TextPattern> ALL = List.of(CORRUPTED, RUNE_DROP);
 }

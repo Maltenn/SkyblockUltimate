@@ -71,7 +71,8 @@ public final class GemProfit implements Feature {
     static final TextPattern PROC = TextPattern.anchored("chat.mining.gem_pristine", "PRISTINE!",
             "^PRISTINE! You found " + Gem.GLYPH + "Flawed " + Gem.NAME + " x(?<count>\\d[\\d,]{0,12})!",
             "PRISTINE! You found ☘ Flawed Jade Gemstone x20!", "PRISTINE! You found ❈ Flawed Amethyst Gemstone x16!",
-            "PRISTINE! You found ❈ Flawed Amethyst Gemstone x12!", "PRISTINE! You found Flawed Topaz Gemstone x3!");
+            "PRISTINE! You found ❈ Flawed Amethyst Gemstone x12!",
+            "PRISTINE! You found \uE053 Flawed Jade Gemstone x20!", "PRISTINE! You found \uE01C Flawed Topaz Gemstone x3!", "PRISTINE! You found Flawed Topaz Gemstone x3!");
 
     public static final ValueKey<Long> PROFIT = ValueKey.of("mining.gem_profit", Long.class);
     public static final ValueKey<Long> PROFIT_PER_HOUR = ValueKey.of("mining.gem_profit_per_hour", Long.class);

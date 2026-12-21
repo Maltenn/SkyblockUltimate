@@ -8,13 +8,13 @@ import org.junit.jupiter.api.Test;
 class ScathaPatternsTest {
     @Test
     void pets() {
-        var names = List.of("Baby Yeti", "Baby Yeti", "Scatha", "Slug", "Rat", "Scatha", "Scatha");
+        var names = List.of("Baby Yeti", "Baby Yeti", "Scatha", "Slug", "Rat", "Scatha", "Scatha", "Scatha");
         int i = 0;
         for (String example : ScathaPatterns.PET_DROP.examples()) {
             var match = ScathaPatterns.PET_DROP.compiled().matcher(example);
             assertTrue(match.matches());
             assertEquals(names.get(i), match.group("pet"));
-            assertEquals(i < 2 ? "168" : i == 2 || i == 5 ? "124" : null, match.group("mf"));
+            assertEquals(i < 2 ? "168" : i == 2 || i == 5 || i == 7 ? "124" : null, match.group("mf"));
             i++;
         }
         for (String line : List.of("RARE DROP! Scatha", "PET DROP!", "GREAT CATCH! You caught a [Lvl 1] Squid!")) {

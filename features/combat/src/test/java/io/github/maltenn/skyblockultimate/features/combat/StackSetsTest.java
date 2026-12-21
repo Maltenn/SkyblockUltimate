@@ -23,6 +23,17 @@ class StackSetsTest {
     }
 
     @Test
+    void currentWrappedLore() {
+        // Ancient Burning Crimson Helmet lore from Marc's recording 2026-12-17 (glyphs as sent in tooltips).
+        var piece = List.of("Tiered Bonus: Dominus (4/4)", "Every 0.5s, melee attacks grant 1 stack of",
+                "ᝐ Dominus. Lose 1 stack after 10s of not", "gaining a stack.", "",
+                "Each stack grants +0.1\uE024 Swing Range", "and +1\uE00B Ferocity.", "",
+                "At 10 stacks swipe in a random direction", "dealing 2.25x Swipe Damage to mobs in its", "path.");
+        assertEquals(new StackSets.SetInfo("Dominus", "ᝐ", 10, 10, 4, true),
+                StackSets.fromLore(List.of(piece), "ᝐ").orElseThrow());
+    }
+
+    @Test
     void fallbackAndMismatchedHeader() {
         for (String glyph : List.of("?", "⚶", "҉")) {
             assertFalse(StackSets.fromLore(List.of(), glyph).orElseGet(() -> StackSets.fallback(glyph)).fromLore());

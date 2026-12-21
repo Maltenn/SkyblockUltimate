@@ -39,7 +39,8 @@ final class Exceptions {
 
     private static boolean starred(List<String> lines) {
         for (String line : lines) {
-            if (line.contains("✯")) return true;
+            // Starred dungeon mobs carry the Magic Find glyph U+E01A since the stat icon update (SBO DianaMobDetect.kt).
+            if (line.contains("✯") || line.indexOf('\uE01A') >= 0) return true;
         }
         return false;
     }

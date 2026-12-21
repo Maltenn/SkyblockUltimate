@@ -10,7 +10,8 @@ class TuningPatternsTest {
         for (String name : STAT_NAME.examples()) {
             var m = STAT_NAME.compiled().matcher(name);
             assertTrue(m.matches());
-            assertEquals(name, m.group("icon") + " " + m.group("name"));
+            // Since the stat icon update the glyph is removed by menu cleaning: no icon then.
+            assertEquals(name, (m.group("icon") == null ? "" : m.group("icon") + " ") + m.group("name"));
         }
         for (String name : new String[]{"Stats Tuning", "Load", "Go Back"})
             assertFalse(STAT_NAME.compiled().matcher(name).matches());
@@ -40,7 +41,10 @@ class TuningPatternsTest {
         assertEquals("Strength", m.group("name"));
         assertFalse(m.reset("Your tuning:").matches());
         assertFalse(m.reset("").matches());
-        assertFalse(m.reset("+5 Health").matches());
+        // Live lines lost their icon to menu cleaning ("+50.1 Attack Speed", 2026-12-17 recording).
+        assertTrue(m.reset("+50.1 Attack Speed").matches());
+        assertNull(m.group("icon"));
+        assertFalse(m.reset("+5").matches());
         var line = TEMPLATE_LINE.compiled().matcher("Health: +12 points");
         assertTrue(line.matches());
         assertEquals("Health", line.group("name"));

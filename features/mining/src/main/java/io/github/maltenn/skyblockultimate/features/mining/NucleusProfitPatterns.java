@@ -16,7 +16,8 @@ final class NucleusProfitPatterns {
             "    ⸕ Fine Amber Gemstone", "    ❈ Flawed Amethyst Gemstone x4", "    FTX 3070", "    Pickonimbus 2000",
             "    10x Glacite Jewel", "    8x Enchanted Pork", "    Enchanted Book (Lapidary I)",
             "    Enchanted Book (Fortune IV)", "    Enchanted Book", "    Gemstone Powder x2,500",
-            "    Mithril Powder x2,500", "    +800 HOTM Experience", "    Wishing Compass x3", "    Treasurite");
+            "    Mithril Powder x2,500", "    +800 HOTM Experience", "    Wishing Compass x3", "    Treasurite",
+            "    \uE015 Fine Amber Gemstone");
 
     /** Source: SkyHanni CrystalNucleusChatFilter.kt (filter.crystalnucleus.precursor.submitted); OBSERVED */
     static final TextPattern PROFESSOR = TextPattern.anchored("chat.mining.professor_part", "Professor Robot",

@@ -35,6 +35,7 @@ final class MiningPatterns {
     static final TextPattern BUFF_KIND = TextPattern.of("mining.sky_mall_kind",
             "(?i).*(?<kind>goblin|titanium|cooldown|powder|mining fortune|mining speed).*",
             "Gain +100⸕ Mining Speed.", "Gain +50☘ Mining Fortune.", "Gain +15% more Powder while mining.",
+            "Gain +100\uE015 Mining Speed.", "Gain +100 Mining Speed.",
             "-20% Pickaxe Ability cooldowns.", "10x chance to find Golden and Diamond Goblins.", "Gain 5x Titanium drops.");
 
     /** Source: Skyblocker CommsWidget.java; OBSERVED */
@@ -79,7 +80,7 @@ final class MiningPatterns {
     /** Source: SkyHanni HotxPatterns.kt; OBSERVED */
     static final TextPattern BULLET = TextPattern.of("menu.mining.sky_mall_bullet",
             "\\s*(?:[■•●▪◆▸▶➜»*]\\s*|-\\s+)?(?<text>.+)",
-            "■ Gain +100⸕ Mining Speed.", "■ Gain +50☘ Mining Fortune.", "■ Gain +15% more Powder while mining.",
+            "■ Gain +100⸕ Mining Speed.", "■ Gain +100 Mining Speed.", "■ Gain +50☘ Mining Fortune.", "■ Gain +15% more Powder while mining.",
             " ■ -20% Pickaxe Ability cooldowns.", "■ 10x chance to find Golden and", "■ Gain 5x Titanium drops.");
 
     /** Source: no reference; UNVERIFIED */
