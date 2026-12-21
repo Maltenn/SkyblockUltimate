@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -60,6 +61,8 @@ public final class MobTypes implements Feature {
 
     private final LinkedHashMap<String, Optional<Edit>> cache = new LinkedHashMap<>();
     private final TreeSet<Integer> unknown = new TreeSet<>();
+    /** Reading a line also notes its unknown glyphs, so forget the lines when those are forgotten. */
+    private final TextMemo<Optional<List<MobType>>> lines = new TextMemo<>(line -> TypeTag.read(line, unknown));
     private Settings settings;
     private Values values;
     private Mobs mobs;
@@ -92,6 +95,7 @@ public final class MobTypes implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
             clear();
             unknown.clear();
+            lines.clear();
             glyphs.clear();
             refresh();
         }));
@@ -199,6 +203,7 @@ public final class MobTypes implements Feature {
             clear();
             return;
         }
+        lines.begin(MobTypePatterns.TAG.compiled());
         int before = unknown.size();
         Mob selected = null;
         List<MobType> selectedTypes = List.of();
@@ -207,7 +212,7 @@ public final class MobTypes implements Feature {
         // Mobs.nearby() is nearest first. Keep reading after a match for unknown glyphs.
         for (Mob mob : nearby) {
             String line = mob.lines().isEmpty() ? "" : mob.lines().getFirst();
-            var found = TypeTag.read(line, unknown);
+            var found = lines.get(line);
             if (matched) continue;
             boolean exact = mob.name().equals(name.orElse(null))
                     && (level.isEmpty() || mob.level().orElse(-1) == level.get());

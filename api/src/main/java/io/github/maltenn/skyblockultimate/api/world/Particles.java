@@ -15,4 +15,13 @@ public interface Particles {
     }
 
     boolean available();
+
+    /** One ParticleSent per server packet of a watched vanilla type. Client-made effects are
+     * excluded. Close the watch to release its types. */
+    @Experimental
+    default Subscription watchSent(Set<String> types) { return () -> {}; }
+
+    /** Whether particle packets are observed. False for an unavailable or failed hook. */
+    @Experimental
+    default boolean sentAvailable() { return false; }
 }

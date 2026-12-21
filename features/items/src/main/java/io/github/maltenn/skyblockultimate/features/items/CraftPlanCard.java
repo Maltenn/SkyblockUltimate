@@ -1,0 +1,111 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static io.github.maltenn.skyblockultimate.features.items.CraftPlanner.*;
+
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+record CraftPlanCard(List<Row> rows) {
+    record Row(String name, String value, Tone tone) {
+        Element draw() {
+            return name.isEmpty() ? Ui.hint(value) : Ui.row(name, value, tone);
+        }
+    }
+
+    static CraftPlanCard preview() {
+        return new CraftPlanCard(List.of(
+                new Row("Enchanted Cookie", "short 2 items", Tone.DANGER),
+                new Row("Enchanted Hay Bale", "ready x14", Tone.SUCCESS),
+                new Row("Frozen Scythe", "locked · Ice X 70.8%", Tone.WARNING),
+                new Row("Missing", "2.1k Enchanted Cocoa Beans", Tone.DANGER),
+                new Row("Cost", "1.4M", Tone.NEUTRAL)));
+    }
+
+    Element draw() {
+        return Ui.card(Ui.header("Craft plan"), rows.stream().map(Row::draw).toList());
+    }
+
+    private static String cut(String name) {
+        return name.length() <= MenuValue.NAME_LIMIT ? name : name.substring(0, MenuValue.NAME_LIMIT - 1) + "…";
+    }
+
+    static long units(List<Missing> leaves) {
+        return leaves.stream().map(Missing::units).reduce(0L, CraftPlanner::add);
+    }
+
+    private static Row summary(Target t) {
+        String name = cut(t.name());
+        if (!t.resolved()) return new Row(name, t.hint(), Tone.NEUTRAL);
+        if (t.done()) return new Row(name, "done", Tone.SUCCESS);
+        if (!t.locks().isEmpty()) return new Row(name, "locked · " + t.locks().getFirst(), Tone.WARNING);
+        var stock = t.weakest();
+        if (t.ready()) {
+            String first = t.first().isEmpty() ? "" : " · craft first " + t.first().size();
+            return new Row(name, stock.mark() + "ready x" + t.crafts() + first + stock.suffix(), Tone.SUCCESS);
+        }
+        String status = t.missing().isEmpty() ? "check stock" : "short " + Format.shortNumber(units(t.missing())) + " items";
+        return new Row(name, stock.mark() + status + stock.suffix(), stock.uncertain() ? Tone.WARNING : Tone.DANGER);
+    }
+
+    private static void cost(List<Row> rows, Quote quote) {
+        quote.coins().ifPresent(n -> rows.add(new Row("Cost", Format.coins(n), Tone.NEUTRAL)));
+        if (!quote.hint().isEmpty()) rows.add(new Row("", quote.hint(), Tone.WARNING));
+    }
+
+    private static Row errors(int n) {
+        return new Row("", n + " entries not read", Tone.WARNING);
+    }
+
+    static CraftPlanCard hud(Plan plan, int limit) {
+        var rows = new ArrayList<Row>();
+        plan.targets().forEach(t -> rows.add(summary(t)));
+        if (plan.errors() > 0) rows.add(errors(plan.errors()));
+        plan.missing().stream().max(Comparator.comparingLong(Missing::units)).ifPresent(m ->
+                rows.add(new Row("Missing", m.stock().mark() + Format.shortNumber(m.units()) + " " + cut(m.item().name())
+                        + m.stock().suffix(), m.stock().uncertain() ? Tone.WARNING : Tone.DANGER)));
+        cost(rows, plan.cost());
+        return new CraftPlanCard(rows.stream().limit(limit).toList());
+    }
+
+    static Element panel(Target target, Presets presets, String unlock, int errors) {
+        var rows = new ArrayList<Row>();
+        Element heading = Ui.header("Presets");
+        if (target != null) {
+            heading = Ui.header("Plan", Ui.value(Format.shortNumber(target.goal()) + " · x" + target.crafts() + " crafts"));
+            if (!target.locks().isEmpty()) {
+                rows.add(new Row(unlock.isEmpty() ? "Locked" : "Unlock", target.locks().getFirst(), Tone.WARNING));
+            }
+            if (target.ready() || target.done()) {
+                String label = target.done() ? "Done" : target.weakest().mark() + "Ready";
+                rows.add(new Row(label, target.weakest().age().isEmpty() ? "" : target.weakest().age() + " old", Tone.SUCCESS));
+            } else if (target.missing().isEmpty() && target.locks().isEmpty()) {
+                rows.add(summary(target));
+            }
+            if (!target.first().isEmpty()) {
+                var first = target.first().entrySet().iterator().next();
+                rows.add(new Row("Craft first", cut(first.getKey()) + " x" + first.getValue(), Tone.NEUTRAL));
+            }
+            for (var m : target.missing().stream().limit(3).toList()) {
+                rows.add(new Row(cut(m.item().name()), m.stock().mark() + "short " + Format.shortNumber(m.units())
+                        + m.stock().suffix(), m.stock().uncertain() ? Tone.WARNING : Tone.DANGER));
+            }
+            cost(rows, target.cost());
+        } else if (!unlock.isEmpty()) {
+            rows.add(new Row("Unlock", unlock, Tone.WARNING));
+        }
+        // Leave a line for every preset, even on a long plan. The heading takes the seventh line.
+        var body = new ArrayList<Element>();
+        rows.stream().limit(6 - presets.rows().size()).map(Row::draw).forEach(body::add);
+        for (var p : presets.rows()) {
+            body.add(Ui.row("x" + p.crafts(), p.status(),
+                    p.ready() ? Tone.SUCCESS : p.status().contains("?") ? Tone.WARNING : Tone.DANGER));
+        }
+        int invalid = errors + presets.errors();
+        if (invalid > 0 && body.size() < 6) body.add(errors(invalid).draw());
+        return body.isEmpty() ? Element.EMPTY : Ui.card(heading, body);
+    }
+}

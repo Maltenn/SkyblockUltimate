@@ -12,16 +12,19 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 
 /**
  * Holds setting values in two layers: what the user chose, and temporary overrides on top (the
  * remote kill switch, later also per-island and conditional overrides). Overrides are never saved.
+ * Session-only user values also stay in memory and never schedule a save.
  *
  * <p>User values are kept as raw JSON by id. An id that no code declares (a removed feature, an
  * uninstalled add-on, a newer mod version) is preserved untouched when saving, so nothing a user
@@ -33,6 +36,7 @@ public final class SettingsStore implements Settings {
     public static final int CURRENT_VERSION = 1;
 
     private final ClientThread clientThread;
+    private final Set<Id> sessionOnly = new HashSet<>();
     private final Map<Id, JsonElement> userValues = new TreeMap<>();
     private final Map<Id, Object> overrides = new HashMap<>();
     private final Map<Id, List<Listener<?>>> listeners = new HashMap<>();
@@ -40,6 +44,12 @@ public final class SettingsStore implements Settings {
 
     public SettingsStore(ClientThread clientThread) {
         this.clientThread = Objects.requireNonNull(clientThread);
+    }
+
+    /** Mark before loading so even a hand-edited file cannot supply this setting. */
+    public void sessionOnly(Setting<?> setting) {
+        clientThread.check("SettingsStore.sessionOnly");
+        sessionOnly.add(setting.id());
     }
 
     /** Sets what happens after a user value changed, normally "schedule a save". */
@@ -68,14 +78,14 @@ public final class SettingsStore implements Settings {
             throw new IllegalArgumentException(value + " is not valid for " + setting);
         }
         change(setting, () -> userValues.put(setting.id(), encode(value)));
-        onUserChange.run();
+        if (!sessionOnly.contains(setting.id())) onUserChange.run();
     }
 
     @Override
     public void reset(Setting<?> setting) {
         clientThread.check("Settings.reset");
         change(setting, () -> userValues.remove(setting.id()));
-        onUserChange.run();
+        if (!sessionOnly.contains(setting.id())) onUserChange.run();
     }
 
     @Override
@@ -113,7 +123,9 @@ public final class SettingsStore implements Settings {
     public String toJson() {
         JsonObject root = new JsonObject();
         root.addProperty(VERSION_KEY, CURRENT_VERSION);
-        userValues.forEach((id, value) -> root.add(id.value(), value));
+        userValues.forEach((id, value) -> {
+            if (!sessionOnly.contains(id)) root.add(id.value(), value);
+        });
         return root.toString();
     }
 
@@ -127,6 +139,7 @@ public final class SettingsStore implements Settings {
         clientThread.check("SettingsStore.loadJson");
         Map<Id, JsonElement> loaded = parse(json);
         userValues.clear();
+        loaded.keySet().removeAll(sessionOnly);
         userValues.putAll(loaded);
     }
 

@@ -19,6 +19,7 @@ class WorldPatternExamplesTest {
                 EnigmaPatterns.ALL.stream(), InfoPatterns.ALL.stream(), MotesPatterns.ALL.stream(),
                 RarePatterns.ALL.stream(), RiftGuidePatterns.ALL.stream(), WarpPatterns.ALL.stream(),
                 VerminPatterns.ALL.stream(), DianaSharePatterns.ALL.stream(), PadPatterns.ALL.stream(),
+                SphinxPatterns.ALL.stream(),
                 TimePatterns.ALL.stream(),
                 Stream.of(EffigyPatterns.TIME, EffigyPatterns.RESPAWN, EffigyPatterns.STANDING, EffigyPatterns.SIDEBAR,
                         EffigyPatterns.AREA,

@@ -154,6 +154,7 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   for every launcher (all QoL features), and our own client (launcher plus closed add-on modules:
   full progression, ghost guide, shared cosmetics, leaderboards, party finder) built in parallel;
   the client carries the monetization. Decisions from the Marc and Lucas call in its §11.
+- **Ghost guide (#69, proposal, 2026-12-21):** design and mockup in [docs/design/ghost-guide/](docs/design/ghost-guide/README.md); not built, waits for Marc's and Lucas's answers. The free mod still needs soul markers and a route line (#103).
 - **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
   platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.
@@ -203,6 +204,7 @@ Mojang's servers; without those, the pure-Java modules still build with
 | `domain/` | SkyBlock state from captured game facts: fact types and their recording format, the fact queue, the game session (context, chat dispatch, latest sidebar/tab/menu), the chat dispatcher, and the typed readers (sidebar, tab list, menus, profile) with their pattern catalogue | No |
 | `processor/` | Annotation processor for compile-time feature registration | No |
 | `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
+| `bench/` | `./gradlew :bench:run`: what the mod costs on the client thread, over the live recordings. Rules for fast code: **[docs/own-cost.md](docs/own-cost.md)** | No |
 | `platform/` | The only code that touches Minecraft, Fabric and mixins: entrypoint, capture, `/sbu` command, recorder, self-test. Builds the mod jar for now | Yes |
 | `launcher/` | The client's launcher (Rust, Tauri 2; not Gradle): `core` crate with all logic and tests, `app` Tauri shell, `ui` plain HTML. Profile mode into the official launcher or Prism until Microsoft sign-in is approved. **[docs/launcher.md](docs/launcher.md)**; build with `cargo test --workspace` in `launcher/` | No (installs it) |
 | `website/` | skyblockultimate.com: static landing page, privacy and terms, for Cloudflare Pages (no build step; [README](website/README.md)) | No |

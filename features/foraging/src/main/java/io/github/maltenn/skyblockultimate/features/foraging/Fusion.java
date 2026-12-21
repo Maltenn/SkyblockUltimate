@@ -1,0 +1,297 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.track.*;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.InstantSource;
+import java.util.*;
+
+@RegisterFeature(id = "foraging.fusion")
+public final class Fusion implements Feature {
+    private static final String PREFIX = "foraging.fusion.";
+    public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
+    public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
+    public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(PREFIX + "require_shift", false);
+    public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
+    public static final Setting<Boolean> LOG = Setting.toggle(PREFIX + "log", true);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
+    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "insta_sell",
+            "insta_sell", "sell_order", "none");
+
+    static final ValueKey<String> OPEN = ValueKey.of("foraging.fusion_open", String.class);
+    static final ValueKey<String> OUTPUT = ValueKey.of("foraging.fusion_output", String.class);
+    static final ValueKey<Boolean> NEW = ValueKey.of("foraging.fusion_new", Boolean.class);
+    static final ValueKey<Long> PROFIT = ValueKey.of("foraging.fusion_profit", Long.class);
+    static final ValueKey<Long> REPEATS = ValueKey.of("foraging.fusion_repeats", Long.class);
+    static final ValueKey<Boolean> READY_TO_LEVEL = ValueKey.of("foraging.fusion_ready_to_level", Boolean.class);
+    static final ValueKey<Long> FUSIONS_SESSION = ValueKey.of("foraging.fusions_session", Long.class);
+    static final ValueKey<Long> FUSIONS_TOTAL = ValueKey.of("foraging.fusions_total", Long.class);
+    static final ValueKey<Long> SHARDS_SESSION = ValueKey.of("foraging.fusion_shards_session", Long.class);
+    static final ValueKey<Long> PROFIT_SESSION = ValueKey.of("foraging.fusion_profit_session", Long.class);
+    static final ValueKey<Long> UNPRICED_SESSION = ValueKey.of("foraging.fusion_unpriced_session", Long.class);
+    static final ValueKey<Long> REPTILES_SESSION = ValueKey.of("foraging.fusion_reptiles_session", Long.class);
+    static final ValueKey<Long> LEARNED = ValueKey.of("foraging.fusion_learned", Long.class);
+    private final Map<ValueKey<Long>, ValuePublisher<Long>> numbers = new HashMap<>();
+    private ValuePublisher<String> open, output;
+    private ValuePublisher<Boolean> fresh, ready;
+    private final List<Subscription> views = new ArrayList<>();
+    private final FusionRead reader = new FusionRead(TextPattern::compiled);
+    private Tracker tracker, boxTracker;
+    private Id owner;
+    private Settings settings;
+    private Triggers triggers;
+    private Prices prices;
+    private MenuPanels panels;
+    private SlotOverlays overlays;
+    private InstantSource clock;
+    private final Map<String, FusionBook.Log> sessions = new HashMap<>();
+    private String profile;
+    private FusionBook book;
+    private BoxBook box;
+    private Menu menu;
+    private FusionRead.Kind kind;
+    private List<FusionRead.Icon> icons = List.of();
+    private FusionRead.Plan current, last;
+    private long closedAt, confirmedAt, fusedAt;
+    private String pending;
+
+    @Override
+    public void activate(FeatureContext context) {
+        owner = context.featureId();
+        tracker = context.service(Trackers.class).tracker(owner);
+        boxTracker = context.service(Trackers.class).tracker(Id.of("foraging.hunting_box"));
+        settings = context.service(Settings.class);
+        triggers = context.service(Triggers.class);
+        prices = context.service(Prices.class);
+        panels = context.service(MenuPanels.class);
+        overlays = context.service(SlotOverlays.class);
+        clock = context.service(InstantSource.class);
+        var values = context.service(Values.class);
+        open = context.own(values.publish(OPEN));
+        output = context.own(values.publish(OUTPUT));
+        fresh = context.own(values.publish(NEW));
+        ready = context.own(values.publish(READY_TO_LEVEL));
+        for (var key : List.of(PROFIT, REPEATS, FUSIONS_SESSION, FUSIONS_TOTAL, SHARDS_SESSION,
+                PROFIT_SESSION, UNPRICED_SESSION, REPTILES_SESSION, LEARNED)) {
+            numbers.put(key, context.own(values.publish(key)));
+        }
+        context.own(this::closeViews);
+        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, LOG, ROWS, PRICE_SOURCE,
+                HuntingBox.STALE_HOURS)) {
+            settings.get(setting);
+            context.own(settings.onChange(setting, ignored -> {
+                if (!settings.get(LOG)) pending = null;
+                publish();
+            }));
+        }
+        context.own(triggers.listen(Id.of("foraging.box_read"), ignored -> {
+            if (profile == null) return;
+            box = BoxBook.decode(boxTracker::label);
+            book.boxRead();
+            save();
+        }));
+        context.own(triggers.listen(Id.of("foraging.fusion_reset"), ignored -> {
+            if (profile == null) return;
+            pending = null;
+            book.reset();
+            publish();
+        }));
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isPresent()) reset();
+        });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::load, this::reset)));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
+        context.on(PricesUpdated.class, ignored -> {
+            if (menu != null) publish();
+        });
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(owner, ShardLines.FUSION, match ->
+                ShardLines.read(ShardLines.Source.FUSION, match).ifPresent(this::fused)));
+        context.own(chat.on(owner, FusionPatterns.PURE, ignored -> reptile()));
+        context.on(MenuChanged.class, event -> {
+            if (!event.menu().equals(event.previous())) read(event.menu().orElse(null));
+        });
+        context.service(SkyblockState.class).menu().ifPresent(this::read);
+    }
+
+    private void reset() {
+        if (profile != null) sessions.put(profile, book.session());
+        profile = null;
+        menu = null;
+        last = current = null;
+        pending = null;
+        closedAt = Long.MIN_VALUE;
+        closeViews();
+        clearPreview();
+        open.clear();
+        numbers.values().forEach(ValuePublisher::clear);
+    }
+
+    private void load(String id) {
+        if (id.equals(profile)) return;
+        reset();
+        profile = id;
+        book = FusionBook.decode(tracker::label);
+        if (sessions.containsKey(id)) book.resume(sessions.get(id));
+        box = BoxBook.decode(boxTracker::label);
+        publish();
+    }
+
+    private void save() {
+        book.encode().forEach(tracker::setLabel);
+        publish();
+    }
+
+    private void read(Menu next) {
+        if (profile == null || Objects.equals(menu, next)) return;
+        var page = next == null ? Optional.<FusionRead.Page>empty() : reader.kind(next.title());
+        kind = page.map(FusionRead.Page::kind).orElse(null);
+        current = kind == FusionRead.Kind.CONFIRM ? reader.confirm(next).orElse(null) : null;
+        icons = kind == FusionRead.Kind.PICK || kind == FusionRead.Kind.BOX ? reader.shards(next) : List.of();
+        if (current == null && icons.isEmpty()) {
+            if (menu != null) {
+                closedAt = clock.millis();
+                menu = null;
+                closeViews();
+                open.clear();
+                clearPreview();
+            }
+            return;
+        }
+        if (current != null) {
+            last = current;
+            confirmedAt = clock.millis();
+            book.learn(current);
+            book.encode().forEach(tracker::setLabel);
+        } else clearPreview();
+        menu = next;
+        open.set(kind.name().toLowerCase(Locale.ROOT));
+        publish();
+        if (current != null && current.output().isPresent()) {
+            var p = model().preview(current);
+            var s = p.output().orElseThrow();
+            triggers.fire(Id.of("foraging.fusion_read"), Map.of("output", s.icon().name(),
+                    "new", s.fresh().orElse(false), "ready", s.ready().orElse(false),
+                    "profit", p.value().profit().orElse(-1), "repeats", p.repeats().orElse(-1)));
+        }
+    }
+
+    private boolean recent(long now) {
+        return profile != null && settings.get(LOG) && (menu != null || closedAt >= now - 10000);
+    }
+
+    private void fused(ShardLines.Gain gain) {
+        long now = clock.millis();
+        if (!recent(now)) return;
+        boolean known = last != null && confirmedAt <= now
+                && last.output().filter(o -> o.name().equalsIgnoreCase(gain.name())).isPresent();
+        var inputs = known ? last.inputs() : List.<FusionRead.Input>of();
+        var value = model().value(inputs, Optional.of(gain.name()), gain.count());
+        book.log(inputs, gain.name(), gain.count(), value);
+        pending = gain.name();
+        fusedAt = now;
+        save();
+        triggers.fire(Id.of("foraging.fusion_done"), Map.of("output", gain.name(), "count", (long) gain.count(),
+                "inputs_known", known, "profit", value.profit().orElse(-1), "session", book.session().fusions));
+    }
+
+    private void reptile() {
+        long now = clock.millis();
+        if (pending == null || !recent(now) || now < fusedAt || now - fusedAt > 10000) return;
+        String name = pending;
+        pending = null;
+        book.doubleDrop();
+        save();
+        triggers.fire(Id.of("foraging.fusion_pure_reptile"), Map.of("output", name));
+    }
+
+    private FusionPlan model() {
+        return new FusionPlan(book, box, clock.millis(), settings.get(HuntingBox.STALE_HOURS),
+                prices, settings.get(PRICE_SOURCE));
+    }
+
+    private void closeViews() {
+        views.forEach(Subscription::close);
+        views.clear();
+    }
+
+    private void clearPreview() {
+        output.clear();
+        fresh.clear();
+        ready.clear();
+        numbers.get(PROFIT).clear();
+        numbers.get(REPEATS).clear();
+    }
+
+    private void publish() {
+        if (profile == null) return;
+        var session = book.session();
+        numbers.get(FUSIONS_SESSION).set(session.fusions);
+        numbers.get(FUSIONS_TOTAL).set(book.total().fusions);
+        numbers.get(SHARDS_SESSION).set(session.shards);
+        numbers.get(UNPRICED_SESSION).set(session.unpriced);
+        numbers.get(REPTILES_SESSION).set(session.reptiles);
+        numbers.get(LEARNED).set(book.size());
+        if (prices.valuation() == Valuation.NPC || settings.get(PRICE_SOURCE).equals("none")) {
+            numbers.get(PROFIT_SESSION).clear();
+        } else numbers.get(PROFIT_SESSION).set(session.made - session.used);
+        if (menu == null) return;
+        closeViews();
+        var plan = model();
+        Element view;
+        if (current != null) {
+            var p = plan.preview(current);
+            p.output().ifPresentOrElse(s -> {
+                output.set(s.icon().name());
+                s.fresh().ifPresentOrElse(fresh::set, fresh::clear);
+                s.ready().ifPresentOrElse(ready::set, ready::clear);
+            }, () -> {
+                output.clear();
+                fresh.clear();
+                ready.clear();
+            });
+            var profit = numbers.get(PROFIT);
+            var repeats = numbers.get(REPEATS);
+            p.value().profit().ifPresentOrElse(profit::set, profit::clear);
+            p.repeats().ifPresentOrElse(repeats::set, repeats::clear);
+            view = FusionCard.confirm(plan, p);
+        } else {
+            boolean first = kind == FusionRead.Kind.BOX;
+            var rows = icons.stream().map(plan::ingredient).toList();
+            view = FusionCard.page(plan, rows, first, settings.get(ROWS));
+            decorate(plan, rows, first);
+        }
+        if (settings.get(PANEL) && view != Element.EMPTY) {
+            views.add(panels.add(owner, contents -> contents.menu().filter(menu::equals).isPresent() ? view : Element.EMPTY));
+        }
+    }
+
+    private void decorate(FusionPlan plan, List<FusionPlan.Ingredient> rows, boolean first) {
+        if (first && settings.get(SLOT_TEXT)) {
+            var marks = new HashMap<Integer, SlotDecoration>();
+            for (var i : rows) i.repeats().ifPresent(n -> marks.put(i.stock().icon().slot(),
+                    SlotDecoration.text(n > 999 ? "999+" : Long.toString(n), n > 0 ? 0xFFFFFF : 0xAAAAAA)));
+            views.add(overlays.addMenuSlots(owner, (item, shown) -> shown.equals(menu)
+                    ? Optional.ofNullable(marks.get(item.slot())) : Optional.empty()));
+        } else if (!first && settings.get(HOVER)) {
+            var cards = new HashMap<Integer, Element>();
+            for (var i : rows) cards.put(i.stock().icon().slot(), FusionCard.hover(plan, i.stock()));
+            boolean shift = settings.get(REQUIRE_SHIFT);
+            views.add(panels.addHover(owner, (shown, item, held) -> shown.equals(menu) && (!shift || held)
+                    ? cards.getOrDefault(item.slot(), Element.EMPTY) : Element.EMPTY));
+        }
+    }
+}

@@ -183,6 +183,16 @@ public final class StandardServices {
             public Subscription watch(Set<String> types) {
                 return particles == null ? () -> {} : particles.watch(types);
             }
+
+            @Override
+            public Subscription watchSent(Set<String> types) {
+                return particles == null ? () -> {} : particles.watchSent(types);
+            }
+
+            @Override
+            public boolean sentAvailable() {
+                return particles != null && particles.sentAvailable();
+            }
         });
         services.register(Sounds.class, new Sounds() {
             @Override
@@ -274,6 +284,8 @@ public final class StandardServices {
                 configDir.resolve("custom.json"), io, problems);
         custom.load();
         custom.start(kernel.events(), triggers, hud, chatFilter);
+        custom.setPaused(kernel.pause().paused());
+        kernel.settings().onChange(PauseGate.SWITCH, custom::setPaused);
     }
 
     /** Where alert chat lines and sounds go; set by the platform. */

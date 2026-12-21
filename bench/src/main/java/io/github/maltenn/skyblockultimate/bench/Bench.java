@@ -1,0 +1,233 @@
+package io.github.maltenn.skyblockultimate.bench;
+
+import com.sun.management.ThreadMXBean;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.domain.fact.Fact;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
+import io.github.maltenn.skyblockultimate.testkit.Recording;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.io.IOException;
+import java.lang.management.ManagementFactory;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.ServiceLoader;
+import java.util.TreeMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import java.util.stream.Stream;
+
+/**
+ * Replays the live recordings through every feature, wired as in the game, and prints what each
+ * kind of work costs on the client thread: time and allocated bytes. Every feature is on.
+ *
+ * <p>The recordings hold few chat lines and no entities, so both are made up: a busy lobby's chat,
+ * and {@value #MOBS} mobs with name tags that walk, sent five times a second as the game does.
+ */
+public final class Bench {
+    private static final int WARMUP = 5;
+    private static final int MEASURED = 3;
+    private static final int FRAMES_PER_TICK = 3;
+    private static final int MOBS = 60;
+    private static final ThreadMXBean THREAD = (ThreadMXBean) ManagementFactory.getThreadMXBean();
+
+    /** Lines most features do not care about, which is what most chat is. */
+    private static final List<Fact> CHAT = Stream.of(
+            "[MVP+] SomePlayer: selling hyperion, visit me",
+            "[245] ♫ [VIP] Another_One: lf party f7 need tank",
+            "Party > [MVP++] Leader: ready in a minute",
+            "Guild > [VIP+] Member [Off]: gg on the drop",
+            "Co-op > [MVP] Friend: put the logs in the chest",
+            "From [MVP+] SomePlayer: hey are you free later",
+            "You have 3 unclaimed auctions",
+            "There are blocks in the way!",
+            "This ability is on cooldown for 3s.",
+            "Your Implosion hit 4 enemies for 1,234,567.8 damage.",
+            "RARE DROP! Enchanted Diamond (+212% ✯ Magic Find)",
+            "[Bazaar] Bought 64x Enchanted Coal for 12,345 coins!",
+            "[NPC] Jerry: Your Skyblock Profile is not looking so good.",
+            "-----------------------------------------------------",
+            "Warping...",
+            "").<Fact>map(t -> new Facts.Chat(new GameText(t, t), false)).toList();
+    private static final Logger ROOT = Logger.getLogger("");
+
+    private Bench() {
+    }
+
+    public static void main(String[] args) throws IOException {
+        ROOT.setLevel(Level.WARNING);
+        long start = System.nanoTime();
+        List<ModuleDescriptor> loaded = modules();
+        long descriptors = System.nanoTime();
+        List<Recording> recordings;
+        try (Stream<Path> files = Files.list(Path.of(args[0]))) {
+            recordings = files.sorted().map(Recording::read).toList();
+        }
+        Path folder = Files.createTempDirectory("sbu-bench");
+        try {
+            long before = System.nanoTime();
+            ReplayHarness cold = harness(folder, 0);
+            long built = System.nanoTime();
+            cold.play(recordings.getLast());
+            System.out.printf(Locale.ROOT, "Startup, cold: module list %.0f ms, kernel and services %.0f ms (%d features)%n",
+                    (descriptors - start) / 1e6, (built - before) / 1e6,
+                    loaded.stream().mapToInt(m -> m.features().size()).sum());
+            run(recordings, folder);
+        } finally {
+            try (Stream<Path> files = Files.walk(folder)) {
+                files.sorted(Comparator.reverseOrder()).forEach(f -> f.toFile().delete());
+            }
+        }
+    }
+
+    private static List<ModuleDescriptor> modules() {
+        List<ModuleDescriptor> modules = new ArrayList<>();
+        ServiceLoader.load(ModuleProvider.class).forEach(p -> modules.addAll(p.modules()));
+        return modules;
+    }
+
+    private static ReplayHarness harness(Path folder, int run) {
+        long[] millis = {Instant.parse("2026-12-14T18:00:00Z").toEpochMilli()};
+        return ReplayHarness.withServices(folder.resolve("run-" + run),
+                () -> Instant.ofEpochMilli(millis[0] += 1), f -> true,
+                modules().toArray(ModuleDescriptor[]::new));
+    }
+
+    private static void run(List<Recording> recordings, Path folder) {
+        Map<String, Cost> costs = new TreeMap<>();
+        Counter painter = new Counter();
+        for (int i = 0; i < WARMUP + MEASURED; i++) {
+            if (i == WARMUP) {
+                costs.clear();
+            }
+            ReplayHarness harness = harness(folder, i + 1);
+            for (Recording recording : recordings) {
+                replay(harness, recording, painter, costs);
+            }
+            if (!harness.errors().isEmpty()) {
+                System.out.println("ERRORS " + harness.errors().size() + ": " + harness.errors().getFirst());
+            }
+        }
+        System.out.printf(Locale.ROOT, "%n%-18s %8s %10s %10s %10s%n", "work", "count", "mean us", "worst us", "bytes");
+        costs.forEach((name, cost) -> System.out.printf(Locale.ROOT, "%-18s %8d %10.2f %10.0f %10d%n", name,
+                cost.count / MEASURED, cost.nanos / 1e3 / cost.count, cost.worst / 1e3, cost.bytes / cost.count));
+    }
+
+    private static void replay(ReplayHarness harness, Recording recording, Painter painter, Map<String, Cost> costs) {
+        long tick = 0;
+        HudSpace space = HudSpace.of(960, 540, 2, harness.hud().layout());
+        for (TimedFact timed : recording.facts()) {
+            // Long idle stretches add nothing: cap them so the table shows play, not waiting.
+            tick = Math.max(tick, timed.tick() - 40);
+            for (; tick < timed.tick(); tick++) {
+                measure(costs, "tick", () -> harness.ticks(1));
+                if (tick % 20 == 0) {
+                    Fact line = CHAT.get((int) (tick / 20 % CHAT.size()));
+                    measure(costs, "fact chat, busy", () -> harness.accept(line));
+                }
+                if (tick % 4 == 0 && harness.session().context().onSkyblock()) {
+                    Facts.Entities crowd = crowd(tick);
+                    measure(costs, "fact entities", () -> harness.accept(crowd));
+                }
+                for (int f = 0; f < FRAMES_PER_TICK; f++) {
+                    measure(costs, f == 0 ? "frame after tick" : "frame unchanged",
+                            () -> harness.hud().frame(painter, space, Map.of(), null));
+                }
+            }
+            measure(costs, "fact " + name(timed.fact()), () -> harness.accept(timed.fact()));
+        }
+    }
+
+    private static String name(Fact fact) {
+        return fact instanceof Facts.Chat chat && chat.actionBar() ? "action bar"
+                : fact.getClass().getSimpleName().replaceAll("(?<=[a-z])(?=[A-Z])", " ").toLowerCase(Locale.ROOT);
+    }
+
+    private static Facts.Entities crowd(long tick) {
+        List<Facts.SeenEntity> seen = new ArrayList<>();
+        for (int i = 0; i < MOBS; i++) {
+            double x = i % 10 * 3 + Math.sin((tick + i) / 20.0);
+            double z = i / 10 * 3.0;
+            seen.add(new Facts.SeenEntity(1000 + i, "mob", "Zombie", x, 70, z, 0.6, 1.95));
+            seen.add(new Facts.SeenEntity(2000 + i, "name_tag",
+                    "[Lv15] Zombie " + (100 + (tick / 20 + i) % 100) + "/200❤", x, 72, z, 0, 0));
+        }
+        return new Facts.Entities("Player", 10, 70, 10, seen);
+    }
+
+    private static void measure(Map<String, Cost> costs, String name, Runnable work) {
+        Cost cost = costs.computeIfAbsent(name, n -> new Cost());
+        long bytes = THREAD.getCurrentThreadAllocatedBytes();
+        long start = System.nanoTime();
+        work.run();
+        long nanos = System.nanoTime() - start;
+        cost.bytes += THREAD.getCurrentThreadAllocatedBytes() - bytes;
+        cost.nanos += nanos;
+        cost.worst = Math.max(cost.worst, nanos);
+        cost.count++;
+    }
+
+    private static final class Cost {
+        private long count;
+        private long nanos;
+        private long worst;
+        private long bytes;
+    }
+
+    /** Takes the drawing calls and draws nothing. */
+    private static final class Counter implements Painter {
+        private long calls;
+
+        @Override
+        public void fillRect(float x, float y, float width, float height, float radius, int argb) {
+            calls++;
+        }
+
+        @Override
+        public void strokeRect(float x, float y, float width, float height, float lineWidth, float radius, int argb) {
+            calls++;
+        }
+
+        @Override
+        public void text(String text, float x, float y, TextStyle style, int argb, TextShadow shadow) {
+            calls++;
+        }
+
+        @Override
+        public void item(String itemId, float x, float y, float size) {
+            calls++;
+        }
+
+        @Override
+        public void pushClip(float x, float y, float width, float height) {
+            calls++;
+        }
+
+        @Override
+        public void popClip() {
+            calls++;
+        }
+
+        @Override
+        public void pushTransform(float translateX, float translateY, float scale) {
+            calls++;
+        }
+
+        @Override
+        public void popTransform() {
+            calls++;
+        }
+    }
+}
