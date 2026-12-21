@@ -15,7 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The three looks, Overhaul, Lite and Classic (docs/themes.md): each is the Appearance preset in
+ * The three looks, Overhaul, Lite and Vanilla (stored as {@code classic}; docs/themes.md): each is the Appearance preset in
  * {@code assets/skyblockultimate/presets/appearance.json}, applied over the existing appearance
  * settings as one change. A look decides how every surface is drawn, never which features run.
  * Client thread only.
@@ -39,7 +39,7 @@ public final class Looks {
     public static String name(String look) {
         return switch (look) {
             case "lite" -> "Lite";
-            case "classic" -> "Classic";
+            case "classic" -> "Vanilla";
             default -> "Overhaul";
         };
     }
@@ -47,9 +47,9 @@ public final class Looks {
     /** One line on what a look is, for the tour and the settings row. */
     public static String line(String look) {
         return switch (look) {
-            case "lite" -> "Our UI, pixel-crisp like Minecraft's own.";
-            case "classic" -> "SkyBlock as it is, every feature kept.";
-            default -> "Everything restyled, smooth and lit.";
+            case "lite" -> "Minecraft's own look, cleaned up.";
+            case "classic" -> "SkyBlock as you know it, with every feature.";
+            default -> "Every screen restyled.";
         };
     }
 
@@ -76,12 +76,17 @@ public final class Looks {
     /** Every setting a look may change, by id. */
     public static Map<String, Setting<?>> known() {
         Map<String, Setting<?>> known = new LinkedHashMap<>();
-        for (Setting<?> setting : List.of(Appearance.THEME, Appearance.FONT, Appearance.AMBIENT_MOTION,
-                Appearance.VANILLA_MENUS, Appearance.SURFACE_PAUSE, Appearance.MENU_LOOK, Appearance.FILLER_PANES, Appearance.RARITY_TINT,
+        for (Setting<?> setting : List.of(Appearance.THEME, Appearance.FONT, Appearance.TEXT_EDGE,
+                Appearance.AMBIENT_MOTION, Appearance.VANILLA_MENUS, Appearance.SURFACE_PAUSE, Appearance.MENU_LOOK,
+                Appearance.MENU_SKIN, Appearance.FILLER_PANES, Appearance.RARITY_TINT, Appearance.CARD_LOOK,
                 Appearance.CARD_OPACITY, Appearance.TEXT_ONLY, Appearance.SURFACE_CONTAINERS,
-                Appearance.SURFACE_NPC_DIALOGUE, VanillaStyle.TOOLTIPS, VanillaStyle.CHAT, VanillaStyle.TAB_LIST,
-                VanillaStyle.SCOREBOARD, VanillaStyle.BOSS_BAR, VanillaStyle.ORIGINAL_COLORS, ChatStyle.SMOOTH,
-                ChatStyle.ROOMY, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS)) {
+                Appearance.SURFACE_NPC_DIALOGUE, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, VanillaStyle.TOOLTIPS,
+                VanillaStyle.TOOLTIP_SKIN, VanillaStyle.TOOLTIP_EFFECT, VanillaStyle.TOOLTIP_HEADER,
+                VanillaStyle.TOOLTIP_ENCHANTS, VanillaStyle.CHAT, VanillaStyle.TAB_LIST, VanillaStyle.SCOREBOARD,
+                VanillaStyle.SCOREBOARD_STYLE, VanillaStyle.SCOREBOARD_ICONS, VanillaStyle.BOSS_BAR,
+                VanillaStyle.ORIGINAL_COLORS, ChatStyle.SMOOTH, ChatStyle.ROOMY, ChatStyle.TABS, ChatStyle.SIZE,
+                ChatStyle.WIDTH, ChatStyle.LINES, ChatStyle.PANEL_OPACITY, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS,
+                ChatStyle.BAR_NUMBERS)) {
             known.put(setting.id().value(), setting);
         }
         return known;

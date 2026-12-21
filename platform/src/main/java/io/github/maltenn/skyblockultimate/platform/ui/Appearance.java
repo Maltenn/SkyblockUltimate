@@ -10,9 +10,12 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.hud.CardLook;
+import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,15 +44,21 @@ public final class Appearance {
     public static final Setting<String> ACCENT = Setting.choice("appearance.style.accent", Themes.DEFAULT_ACCENT.name(),
             Themes.ACCENTS.stream().map(Themes.Accent::name).toArray(String[]::new));
     /**
-     * HUD card opacity in percent, the border included; 92 is the default. The contrast test measures
-     * at 80 (hud_opacity_min); a player may go lower on purpose (round 11, Marc picked 45).
+     * HUD card and scoreboard opacity in percent, the border included. The contrast test measures at 80
+     * (hud_opacity_min); the text edge carries the text below that.
      */
-    public static final Setting<Long> CARD_OPACITY = Setting.wholeNumber("appearance.style.card_opacity", 92, 30, 100);
+    public static final Setting<Long> CARD_OPACITY = Setting.wholeNumber("appearance.style.card_opacity", 71, 0, 100);
     /** HUD text straight over the world with the game's shadow and no card. Hard to read over snow. */
     public static final Setting<Boolean> TEXT_ONLY = Setting.toggle("appearance.style.text_only", false);
-    /** How a HUD card is arranged (round 10): its icon on a block, the rows alone, or the main number large. */
-    public static final Setting<String> CARD_LOOK = Setting.choice("appearance.style.card_look", "icon", "icon", "plain",
-            "number");
+    /** How a HUD card is arranged ({@link CardLook}). */
+    public static final Setting<String> CARD_LOOK = Setting.choice("appearance.style.card_look", "badge", "badge", "line",
+            "ring", "number", "tiles", "bare");
+    /** The edge on text over the world: HUD cards, the scoreboard and chat. */
+    public static final Setting<String> TEXT_EDGE = Setting.choice("appearance.style.text_edge", TextEdge.BOTH.id(),
+            Arrays.stream(TextEdge.values()).map(TextEdge::id).toArray(String[]::new));
+    /** The blocks menus are drawn in where Menu look is on: the look's own, Overhaul's or Lite's. */
+    public static final Setting<String> MENU_SKIN = Setting.choice("appearance.style.menu_skin", "look", "look", "modern",
+            "lite");
     /** {@code smooth}: Oxanium at the exact screen size (the default); {@code game}: the game's pixel font. */
     public static final Setting<String> FONT = Setting.choice("appearance.style.font", "smooth", "smooth", "game");
     /** The slow colour loops of section 7.1 (the drifting signature gradient). Reduce motion stops them too. */
@@ -90,7 +99,7 @@ public final class Appearance {
 
     static final Id FEATURE = Id.of("appearance.style");
     private static final List<Setting<?>> SETTINGS = List.of(LOOK, THEME, ACCENT, CARD_LOOK, CARD_OPACITY,
-            TEXT_ONLY, FONT,
+            TEXT_ONLY, FONT, TEXT_EDGE, MENU_SKIN,
             AMBIENT_MOTION, REDUCE_MOTION, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, SURFACE_PAUSE, TITLE_SPLASH,
             TITLE_REALMS, LevelPlate.DISPLAY, HudEditorScreen.ACTIVITIES, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE);
 
@@ -117,6 +126,7 @@ public final class Appearance {
                         settings.get(TEXT_ONLY));
                 UiFonts.setPixelShadow(Surfaces.pixel(chosen));
                 hud.runtime().setCardLook(CardLook.of(settings.get(CARD_LOOK)));
+                hud.setTextEdge(TextEdge.of(settings.get(TEXT_EDGE)));
                 hud.runtime().setTheme(chosen);
             };
             apply.run();
@@ -134,6 +144,7 @@ public final class Appearance {
                 UiFonts.setPixelShadow(false);
                 hud.clock().setReducedMotion(false);
                 hud.ambient().setEnabled(true);
+                hud.setTextEdge(null);
                 hud.runtime().setCardLook(CardLook.PLAIN);
                 hud.runtime().setTheme(Themes.MODERN);
             });
@@ -163,10 +174,21 @@ public final class Appearance {
     }
 
     /**
-     * The theme for these choices; the defaults give {@link Themes#MODERN} (or {@link Themes#LITE})
-     * itself. The accent applies to {@code modern} and {@code lite} ({@code vanilla} keeps the
+     * The theme for these choices; {@link #OWN_OPACITY} keeps the theme's own card opacity. The accent applies to {@code modern} and {@code lite} ({@code vanilla} keeps the
      * game's aqua); Lite draws it flat.
      */
+    static final long OWN_OPACITY = -1;
+
+    /** {@code setting}'s own theme, or {@code look} where it follows the look. */
+    public static Theme skin(Settings settings, Setting<String> setting, Theme look) {
+        String base = settings.get(setting);
+        String accent = settings.get(ACCENT);
+        return "look".equals(base) ? look
+                : SKINS.computeIfAbsent(base + accent, key -> theme(base, accent, OWN_OPACITY, false));
+    }
+
+    private static final Map<String, Theme> SKINS = new HashMap<>();
+
     static Theme theme(String base, String accent, long opacityPercent, boolean textOnly) {
         Theme parent = switch (base) {
             case "vanilla" -> Themes.VANILLA;
@@ -174,10 +196,8 @@ public final class Appearance {
             default -> Themes.MODERN;
         };
         Themes.Accent choice = Themes.accent(accent);
-        // Lite's cards are 85 % by design; the default 92 there means "the theme's own".
-        boolean ownOpacity = parent == Themes.LITE && opacityPercent == 92;
         if (parent != Themes.VANILLA && choice == Themes.DEFAULT_ACCENT && !textOnly
-                && opacityPercent == 92) {
+                && opacityPercent == OWN_OPACITY) {
             return parent;
         }
         Map<Id, Integer> colors = new HashMap<>();
@@ -190,9 +210,12 @@ public final class Appearance {
         if (textOnly) {
             colors.put(Id.of("hud_background"), 0);
             colors.put(Id.of("hud_border"), 0);
-        } else if (!ownOpacity) {
-            int alpha = (int) Math.round(Math.clamp(opacityPercent, 30, 100) * 255 / 100.0);
+        } else if (opacityPercent != OWN_OPACITY) {
+            int alpha = (int) Math.round(Math.clamp(opacityPercent, 0, 100) * 255 / 100.0);
             colors.put(Id.of("hud_background"), alpha << 24 | background & 0xFFFFFF);
+            // The border fades with the card (round 10), from three quarters down.
+            colors.put(Id.of("hud_border"), Colors.scaleAlpha(parent.color(ThemeTokens.HUD_BORDER),
+                    Math.min(1, opacityPercent / 75f)));
         }
         return parent.derive(Id.of("custom_" + parent.id().value()), colors, Map.of());
     }

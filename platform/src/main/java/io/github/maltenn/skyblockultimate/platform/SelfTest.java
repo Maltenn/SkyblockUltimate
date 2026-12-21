@@ -187,7 +187,9 @@ final class SelfTest {
                 .color(io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.ACCENT) == 0xFF6E8BFF;
         settings.reset(io.github.maltenn.skyblockultimate.platform.ui.Appearance.ACCENT);
         check("appearance settings change the HUD theme live", accentLive
-                && mod.hud().runtime().theme() == io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN);
+                && mod.hud().runtime().theme().color(io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.ACCENT)
+                        == io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN.color(
+                                io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.ACCENT));
         check("recording guide lists what is still unverified", mod.guide().guide().total() > 0);
         check("recording guide panel on the HUD",
                 mod.hud().runtime().widgets().contains(Id.of("sbu.recording_guide")));

@@ -66,7 +66,7 @@ public final class TooltipStyle {
             Function<TextPattern, Pattern> patterns) {
     }
 
-    private record Key(long content, boolean shift, PriceCard price, int theme, int scale, int room, boolean smooth) {
+    private record Key(long content, boolean shift, PriceCard price, int theme, boolean all, int scale, int room, boolean smooth) {
     }
 
     private static Details details;
@@ -174,9 +174,10 @@ public final class TooltipStyle {
             boolean pointer = positioner == null || positioner instanceof DefaultTooltipPositioner;
             SlotWidget slot = pointer ? hoveredItemSlot() : null;
             boolean item = slot != null || Minecraft.getInstance().gui.screen() instanceof ItemPreview;
-            Theme theme = Themes.blocky(VanillaStyle.theme());
+            boolean game = game();
+            Theme theme = Themes.blocky(VanillaStyle.tooltipTheme());
             ItemCard found = item && !texts.contains(null) ? card(theme, font, texts, slot, graphics.guiHeight()) : null;
-            if (found == null && VanillaStyle.classic()) {
+            if (found == null && game) {
                 return false;
             }
             if (found != null) {
@@ -203,7 +204,7 @@ public final class TooltipStyle {
         PriceCard price = known == null ? null : known.price();
         ItemStack stack = slot != null ? slot.slot().getItem() : known != null ? known.stack() : ItemStack.EMPTY;
         int room = screenH - 2 * SCREEN_MARGIN;
-        Key key = new Key(fingerprint(texts, stack) * 2 + (ctrl ? 1 : 0), shift, price, theme.revision(), UiFonts.guiScale(), room, UiFonts.smooth());
+        Key key = new Key(fingerprint(texts, stack) * 2 + (ctrl ? 1 : 0), shift, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
         if (key.equals(cardKey)) {
             return card;
         }
@@ -220,6 +221,11 @@ public final class TooltipStyle {
                 lore, context, shift, ctrl), known == null ? TextPattern::compiled : known.patterns(), room);
         cardKey = key;
         return card;
+    }
+
+    /** Whether every enchantment shows without Ctrl. */
+    static boolean allEnchants() {
+        return "all".equals(VanillaStyle.choice(VanillaStyle.TOOLTIP_ENCHANTS));
     }
 
     private static long fingerprint(List<FormattedCharSequence> texts, ItemStack stack) {
@@ -271,6 +277,7 @@ public final class TooltipStyle {
         try {
             ItemCard.Brush brush = new ItemCard.Brush(graphics, font, painter, theme,
                     VanillaStyle.host().ambient().running() ? (float) VanillaStyle.host().ambient().time() : 0);
+            item.drawAround(brush, x, y, height);
             frame(painter, theme, x, y, width, height, item.rarityColor());
             item.drawHeader(brush, x, y);
             int bodyY = y + item.headerHeight;
@@ -397,7 +404,7 @@ public final class TooltipStyle {
 
     /** The blocky box: shadow, dark outline, lit fill with its bevel; Lite keeps its own pixel frame. */
     private static void frame(MinecraftPainter painter, Theme theme, int x, int y, int width, int height, int rarity) {
-        if (VanillaStyle.classic()) {
+        if (game()) {
             gameFrame(painter, x, y, width, height);
             return;
         }
@@ -478,7 +485,7 @@ public final class TooltipStyle {
      * wrapped here, in the font they are drawn in, so a line of lore must arrive whole.
      */
     public static int splitWidth() {
-        return VanillaStyle.on(VanillaStyle.Area.TOOLTIPS) && (!VanillaStyle.classic() || hoveredItemSlot() != null)
+        return VanillaStyle.on(VanillaStyle.Area.TOOLTIPS) && (!game() || hoveredItemSlot() != null)
                 ? 2000 : 0;
     }
 
@@ -502,6 +509,11 @@ public final class TooltipStyle {
             }
         }
         return lines;
+    }
+
+    /** Whether tooltips are drawn in the game's own box. */
+    static boolean game() {
+        return VanillaStyle.tooltipTheme().id().value().contains("vanilla");
     }
 
     private static boolean is(FormattedCharSequence text, String mark) {

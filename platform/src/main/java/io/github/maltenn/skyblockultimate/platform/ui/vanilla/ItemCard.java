@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.CardEffect;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.PixelArt;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
@@ -92,6 +93,8 @@ final class ItemCard {
     private final boolean compact;
     private final int line;
     private final int rarity;
+    /** The rarity's place among all rarities, 0 for common or none. */
+    private final int tier;
 
     private final List<Placed> header = new ArrayList<>();
     private final List<Placed> body = new ArrayList<>();
@@ -108,13 +111,14 @@ final class ItemCard {
         this.patterns = patterns;
         this.compact = compact;
         smooth = UiFonts.smooth();
-        classic = VanillaStyle.classic();
+        classic = TooltipStyle.game();
         pixel = classic || Surfaces.pixel(theme);
         maxInner = smooth ? MAX_SMOOTH : MAX_PIXEL;
         line = smooth && !compact ? 11 : 10;
         List<String> plain = input.lore().stream().map(StyledText::plain).toList();
         LoreLayout layout = LoreLayout.of(plain, i -> TextEffects.marked(input.lore().get(i)), patterns);
         rarity = rarityColor(layout);
+        tier = tier(layout);
         build(layout, plain);
     }
 
@@ -137,6 +141,11 @@ final class ItemCard {
 
     int rarityColor() {
         return rarity;
+    }
+
+    private int tier(LoreLayout layout) {
+        return layout.rarity().or(() -> input.item() == null ? java.util.Optional.empty()
+                : input.item().pet().map(pet -> pet.tier())).map(Enum::ordinal).orElse(0);
     }
 
     private int rarityColor(LoreLayout layout) {
@@ -575,7 +584,7 @@ final class ItemCard {
                 read(text);
                 single += ultimates.size() + grid.size() + counted.size() - before <= 1 ? 1 : 0;
             }
-            int hidden = input.ctrl() ? 0 : keepBest();
+            int hidden = input.ctrl() || TooltipStyle.allEnchants() ? 0 : keepBest();
             more = hidden == 0 ? null : text("+" + hidden + " more with Ctrl", TextStyle.CAPTION,
                     theme.color(ThemeTokens.TEXT_MUTED));
             int widest = grid.stream().mapToInt(Entry::width).max().orElse(0);
@@ -1098,11 +1107,26 @@ final class ItemCard {
 
     // ---- drawing ----
 
+    private static CardEffect effect() {
+        return CardEffect.of(VanillaStyle.choice(VanillaStyle.TOOLTIP_EFFECT));
+    }
+
+    /** What an effect draws around the card, before its box. */
+    void drawAround(Brush brush, int x, int y, int height) {
+        if (!pixel && rarity != 0) {
+            effect().around(brush.painter(), x, y, width(), height, rarity, tier, brush.timeMs());
+        }
+    }
+
     void drawHeader(Brush brush, int x, int y) {
         if (pixel && !classic && rarity != 0) {
             steps(brush.painter(), x + 2, y + 2, width() - 4, headerHeight - 3);
         } else if (!pixel && rarity != 0) {
             band(brush.painter(), x + 1, y + 1, width() - 2, headerHeight - 2);
+        }
+        if (!pixel && rarity != 0) {
+            effect().header(brush.painter(), x + 1, y + 1, width() - 2, headerHeight - 2, compact ? 20 : 36, rarity, tier,
+                    brush.timeMs());
         }
         draw(brush, header, x + PAD, y, 1);
         if (pixel || bodyHeight == 0) {
@@ -1149,7 +1173,9 @@ final class ItemCard {
 
     private void band(MinecraftPainter painter, int x, int y, int w, int h) {
         int rgb = rarity & 0xFFFFFF;
-        painter.fillHorizontalGradient(x, y, w, h, 0, 0x70000000 | rgb, 0x2A000000 | rgb, 0.42f, rgb);
+        float share = VanillaStyle.choice(VanillaStyle.TOOLTIP_HEADER) / 100f;
+        painter.fillHorizontalGradient(x, y, w, h, 0, Math.round(255 * share) << 24 | rgb,
+                Math.round(255 * share * 0.38f) << 24 | rgb, 0.42f, rgb);
         painter.fillGradient(x, y, w, h, 0, 0x0CFFFFFF, 0x04FFFFFF, 0.4f, 0x2E000000);
     }
 
@@ -1240,7 +1266,7 @@ final class ItemCard {
 
     private static int server(int rgb) {
         // Lite keeps the game's own colours, as its lore does.
-        return VanillaStyle.lite() ? rgb : VanillaStyle.color(rgb, ServerColors.Where.TOOLTIP);
+        return Surfaces.pixel(VanillaStyle.tooltipTheme()) ? rgb : VanillaStyle.color(rgb, ServerColors.Where.TOOLTIP);
     }
 
     private int widest(List<FormattedCharSequence> lines) {

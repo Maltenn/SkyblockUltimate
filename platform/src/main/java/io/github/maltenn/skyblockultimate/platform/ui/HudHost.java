@@ -56,6 +56,9 @@ public final class HudHost {
     /** The space of the last HUD frame, for pointer hits in the open chat. */
     private HudSpace lastSpace;
     private static HudHost current;
+    private io.github.maltenn.skyblockultimate.core.ui.TextEdge edge;
+    /** A screen of ours shows sample cards instead of the player's own. */
+    private boolean staged;
 
     public HudHost(Kernel kernel, Values values, Path configDir, Executor io, Supplier<GameContext> context) {
         this.kernel = kernel;
@@ -68,6 +71,25 @@ public final class HudHost {
                 kernel.clientThread(), clock);
         kernel.services().register(Hud.class, runtime);
         painter.setAmbient(ambient);
+    }
+
+    /** The player's edge for text on cards, or null for each card's own. */
+    void setTextEdge(io.github.maltenn.skyblockultimate.core.ui.TextEdge value) {
+        edge = value;
+    }
+
+    io.github.maltenn.skyblockultimate.core.ui.TextEdge textEdge() {
+        return edge;
+    }
+
+    /** Hides the real HUD, the scoreboard and chat included, while a screen of ours stands in for them. */
+    void setStaged(boolean value) {
+        staged = value;
+    }
+
+    /** Whether the setup tour is showing its samples in place of the player's own screen. */
+    public static boolean staged() {
+        return current != null && current.staged;
     }
 
     /** The ambient colour clock, advanced every HUD frame; shared with our screens. */
@@ -132,7 +154,7 @@ public final class HudHost {
 
     private void draw(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
-        if (client.gui.screen() instanceof HudEditorScreen) {
+        if (staged || client.gui.screen() instanceof HudEditorScreen) {
             return; // the editor draws every widget itself
         }
         try {
@@ -140,7 +162,7 @@ public final class HudHost {
             HudSpace space = HudSpace.of(graphics.guiWidth(), graphics.guiHeight(), client.getWindow().getGuiScale(), layout);
             lastSpace = space;
             hover(client, space);
-            runtime.frame(painter.begin(graphics), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
+            runtime.frame(painter.begin(graphics).withEdge(edge), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
             frames++;
         } catch (RuntimeException e) {
             if (drawFailures++ < 3) {
@@ -178,6 +200,12 @@ public final class HudHost {
         }
         Optional<Id> card = host.runtime.cardAt(host.lastSpace.toLayout((float) x), host.lastSpace.toLayout((float) y));
         return card.isPresent() && host.runtime.click(card.get());
+    }
+
+    /** The current island as Hypixel names it, or null off SkyBlock. */
+    public String island() {
+        GameContext where = context.get();
+        return where == null ? null : where.island().orElse(null);
     }
 
     /** The layout context for the current island ({@code island.<id>}), or {@code null} off SkyBlock. */

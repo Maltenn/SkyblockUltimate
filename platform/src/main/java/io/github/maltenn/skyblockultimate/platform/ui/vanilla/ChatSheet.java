@@ -2,7 +2,9 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
+import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
@@ -65,12 +67,12 @@ public final class ChatSheet {
             Theme theme = VanillaStyle.theme();
             Minecraft minecraft = Minecraft.getInstance();
             ChatComponent chat = minecraft.gui.hud.getChat();
-            float scale = minecraft.options.chatScale().get().floatValue();
+            float scale = ChatStyle.scale();
             int lines = chat instanceof ChatStyle.View view ? view.sbu$visibleLines() : 0;
             double spacing = ChatStyle.spacing(minecraft.options.chatLineSpacing().get());
             int entry = (int) (9 * (spacing + 1.0));
             int chatBottom = Mth.floor((screenHeight - 40) / scale);
-            int maxWidth = Mth.ceil(ChatComponent.getWidth(minecraft.options.chatWidth().get()) / scale);
+            int maxWidth = Mth.ceil(ChatStyle.width() / scale);
 
             boolean tabs = ChatStyle.tabsOn();
             float sheetX = 2;
@@ -82,12 +84,13 @@ public final class ChatSheet {
                     : (tabs ? screenHeight - TABS_FROM_BOTTOM - 4 : bottom);
             float radius = theme.number(ThemeTokens.RADIUS, 3);
             if (bottom - top > 2) {
-                int flat = theme.color(ThemeTokens.SURFACE);
-                flat = Colors.withAlpha(flat, Math.round(255 * ChatStyle.sheetOpacity()));
-                Surfaces.floating(painter, theme, Surfaces.Kind.SURFACE, sheetX, top, sheetRight - sheetX, bottom - top,
+                // The border fades with the panel (round 10).
+                Painter seen = new AlphaPainter().wrap(painter, ChatStyle.sheetOpacity());
+                int flat = theme.color(ThemeTokens.SURFACE) | 0xFF000000;
+                Surfaces.floating(seen, theme, Surfaces.Kind.SURFACE, sheetX, top, sheetRight - sheetX, bottom - top,
                         radius, flat);
-                painter.grain(sheetX, top, sheetRight - sheetX, bottom - top, radius, 0.03f);
-                Surfaces.signatureHighlight(painter, theme, sheetX, top, sheetRight - sheetX, radius);
+                seen.grain(sheetX, top, sheetRight - sheetX, bottom - top, radius, 0.03f);
+                Surfaces.signatureHighlight(seen, theme, sheetX, top, sheetRight - sheetX, radius);
                 ChatBacking.sheetDrawn();
                 sheets++;
                 lastSheet = "x " + sheetX + " y " + top + " w " + (sheetRight - sheetX) + " h " + (bottom - top);

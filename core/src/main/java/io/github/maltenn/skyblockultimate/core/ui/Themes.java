@@ -409,9 +409,13 @@ public final class Themes {
     /** Every built-in theme. */
     public static final List<Theme> ALL = List.of(VANILLA, MODERN, LITE);
 
-    private static Theme ownSource;
-    private static int ownRevision = -1;
-    private static Theme ownResult;
+    /** The latest {@link #blocky} results: several looks can be on screen at once in the setup tour. */
+    private static final Map<Integer, Theme> BLOCKY = new java.util.LinkedHashMap<>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Integer, Theme> eldest) {
+            return size() > 8;
+        }
+    };
 
     /**
      * The theme of our own screens (settings, HUD editor, tour). Overhaul and Lite are blocky
@@ -423,16 +427,10 @@ public final class Themes {
         if (Surfaces.blocky(theme)) {
             return theme;
         }
-        if (theme == ownSource && theme.revision() == ownRevision) {
-            return ownResult;
-        }
-        ownSource = theme;
-        ownRevision = theme.revision();
-        ownResult = theme.derive(Id.of(theme.id().value() + "_blocky"),
+        return BLOCKY.computeIfAbsent(theme.revision(), revision -> theme.derive(Id.of(theme.id().value() + "_blocky"),
                 Map.of(Id.of("bevel_light"), 0x40FFFFFF, Id.of("bevel_dark"), 0x80000000,
                         Id.of("pixel_outline"), 0xFF000000),
                 Map.of("blocky", 1f, "pixel", 1f, "radius", 0f, "radius_small", 0f, "radius_hud", 0f,
-                        "radius_large", 0f, "radius_toggle", 0f, "duration_expand", 180f));
-        return ownResult;
+                        "radius_large", 0f, "radius_toggle", 0f, "duration_expand", 180f)));
     }
 }

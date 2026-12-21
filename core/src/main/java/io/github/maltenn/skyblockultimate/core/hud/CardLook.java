@@ -16,13 +16,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * How the HUD draws a plain card (rounds 12 and 13, Marc's picks). Features describe the same rows in
+ * How the HUD draws a plain card (rounds 12 to 14, Marc's picks). Features describe the same rows in
  * every look; this rearranges them after the card is folded to the lines it may show.
  */
 public enum CardLook {
     /** The rows alone, for a HUD without our Appearance module. */
     PLAIN,
-    /** The default: the card's icon, one word and its value. Every row while the card is open. */
+    /** The card's icon, one word and its value. Every row while the card is open. */
     LINE,
     /** The card's progress as a ring around its icon, the rows beside it. */
     RING,
@@ -32,7 +32,7 @@ public enum CardLook {
     TILES,
     /** Outlined text over a very light box. */
     BARE,
-    /** The rows on a card, with the icon on a block over its corner. */
+    /** The default (round 14): the rows on a card, with the icon on a block over its corner. */
     BADGE;
 
     private static final float LINE_ICON = 11;
@@ -55,8 +55,8 @@ public enum CardLook {
             case "number" -> NUMBER;
             case "tiles" -> TILES;
             case "bare" -> BARE;
-            case "badge" -> BADGE;
-            default -> LINE;
+            case "line" -> LINE;
+            default -> BADGE;
         };
     }
 

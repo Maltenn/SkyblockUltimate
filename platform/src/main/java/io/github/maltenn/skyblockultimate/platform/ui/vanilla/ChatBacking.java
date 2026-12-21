@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.TextEdge;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -48,8 +49,6 @@ public final class ChatBacking {
     /** The open chat's sheet was drawn this frame by {@link ChatSheet}: no backing of our own then. */
     private static boolean sheetDrawn;
     private static float backgroundOpacity = 0.5f;
-    /** With Oxanium and no shadow the backing must carry the contrast: at least this opacity. */
-    private static final float SMOOTH_MIN_OPACITY = 0.62f;
     private static long chips;
 
     private ChatBacking() {
@@ -126,6 +125,7 @@ public final class ChatBacking {
             return;
         }
         try {
+            StyledText.edge(graphics, message, 0, textTop, Math.round(255 * opacity), VanillaStyle.edge());
             drawChip(textTop, opacity, message);
         } catch (RuntimeException e) {
             VanillaStyle.fail(VanillaStyle.Area.CHAT, e);
@@ -135,6 +135,9 @@ public final class ChatBacking {
     /** A chat line is about to be drawn: our backing goes first, then the line with its colours restyled. */
     public static FormattedCharSequence text(FormattedCharSequence message) {
         ensureBacking();
+        if (collecting && (ChatStyle.smooth() || VanillaStyle.edge() != TextEdge.SHADOW)) {
+            message = StyledText.unshadowed(message);
+        }
         if (!VanillaStyle.remapColors() || VanillaStyle.broken(VanillaStyle.Area.CHAT)) {
             return message;
         }
@@ -211,17 +214,13 @@ public final class ChatBacking {
             return;
         }
         if (!ChatStyle.backed()) {
-            VanillaStyle.drawn(VanillaStyle.Area.CHAT); // the lines carry their own shadow instead
+            VanillaStyle.drawn(VanillaStyle.Area.CHAT); // the lines carry their edge alone
             return;
         }
         try {
             Theme theme = VanillaStyle.theme();
-            int shown = alpha;
-            if (ChatStyle.smooth() && backgroundOpacity > 0.01f && backgroundOpacity < SMOOTH_MIN_OPACITY) {
-                // The lines fade by scaling the opacity; keep that fade but on a readable floor.
-                float fade = Math.min(1f, alpha / (backgroundOpacity * 255f));
-                shown = Math.round(fade * SMOOTH_MIN_OPACITY * 255f);
-            }
+            // The lines fade by scaling the game's own opacity: keep that fade on the player's opacity.
+            int shown = Math.round(Math.min(1f, alpha / (backgroundOpacity * 255f)) * ChatStyle.panelOpacity() * 255f);
             int flat = Colors.withAlpha(theme.color(ThemeTokens.HUD_BACKGROUND), shown);
             int topStop = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_TOP), flat);
             int bottomStop = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_BOTTOM), flat);

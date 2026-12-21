@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.HashMap;
@@ -52,7 +53,7 @@ public final class StyledText {
         int oversample = look.inter() == null ? 0 : UiFonts.guiScale();
         boolean tooltip = look.where() == ServerColors.Where.TOOLTIP;
         // Lite's tooltips keep the game's own colours (round 7: "the plain Minecraft style").
-        boolean remap = VanillaStyle.remapColors() && !(tooltip && VanillaStyle.lite());
+        boolean remap = VanillaStyle.remapColors() && !(tooltip && Surfaces.pixel(VanillaStyle.tooltipTheme()));
         if (!remap && look.inter() == null && look.defaultRgb() < 0 && !look.noShadow() && !tooltip) {
             return text;
         }
@@ -249,5 +250,47 @@ public final class StyledText {
                 return sink.accept(i - from, style, codepoint);
             });
         };
+    }
+
+    /** {@code text} without the game's own shadow. */
+    static FormattedCharSequence unshadowed(FormattedCharSequence text) {
+        return sink -> text.accept((index, style, codepoint) -> sink.accept(index, style.withoutShadow(), codepoint));
+    }
+
+    /**
+     * The player's edge under a line the game lays out itself: copies in one dark colour. A shadow in
+     * the game font is left to the game.
+     */
+    static void edge(net.minecraft.client.gui.GuiGraphicsExtractor graphics, FormattedCharSequence text, int x, int y,
+            int alpha, io.github.maltenn.skyblockultimate.core.ui.TextEdge edge) {
+        boolean smooth = UiFonts.smooth();
+        // The game draws text with a very low alpha as opaque.
+        if (alpha < 16) {
+            return;
+        }
+        float px = smooth ? 1f / UiFonts.guiScale() : 1;
+        if (edge.shadow() && (smooth || edge.outline())) {
+            float drop = smooth ? Math.max(px, 0.5f) + (edge.outline() ? px : 0) : 1;
+            copy(graphics, text, x + drop, y + drop, Math.round(alpha * 0.6f) << 24);
+        }
+        if (edge.outline()) {
+            int dark = alpha << 24 | EDGE_RGB;
+            for (float[] step : RING) {
+                copy(graphics, text, x + step[0] * px, y + step[1] * px, dark);
+            }
+        }
+    }
+
+    private static final int EDGE_RGB = 0x07061A;
+    private static final float[][] RING = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
+    private static void copy(net.minecraft.client.gui.GuiGraphicsExtractor graphics, FormattedCharSequence text, float x,
+            float y, int argb) {
+        FormattedCharSequence dark = sink -> text.accept((index, style, codepoint) ->
+                sink.accept(index, style.withColor(argb & 0xFFFFFF).withoutShadow(), codepoint));
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(x, y);
+        graphics.text(net.minecraft.client.Minecraft.getInstance().font, dark, 0, 0, argb, false);
+        graphics.pose().popMatrix();
     }
 }
