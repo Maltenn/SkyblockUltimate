@@ -201,8 +201,49 @@ disappear and try matching `name_tags` to `mobs`. Add FPS results here only afte
 Outside this run are an FPS measurement or built-in A/B trial, automatic party detection
 outside Dungeons and Kuudra (needs a party-members value), pairing tags with hidden bodies
 in the render plan, mob exceptions beyond 48 blocks, island profiles from the data repository,
-dead entities (`perf-dead`), armour layers (`perf-armor`), stale entities (`perf-ghost`),
+armour layers (`perf-armor`), stale entities (`perf-ghost`),
 distance changes to the existing presets and a HUD card.
+
+## Dying mobs (performance.dead)
+
+Off by default. Skip the death animation as soon as a living body reports zero health or
+less. This only affects drawing. Entities stay in the world and nothing goes to the server.
+Your own player, Withers and Ender Dragons always keep their animation. Armor stands never
+count as bodies.
+
+### Settings
+
+| Under `performance.dead.` | Default | Effect |
+| --- | --- | --- |
+| `where` | everywhere | Follow the distance rules for mobs. Even everywhere leaves Dungeons, Kuudra, the Garden and unknown areas alone. Busy limits this to the Hub, Dungeon Hub, Crimson Isle and Dwarven Mines. |
+| `tags` | on | Hide a linked floating name with its body. |
+| `players` | off | Also skip other players’ death animations. |
+| `keep_bosses` | on | Keep nearby bosses identified by the mob reader so you can see the kill. |
+| `keep_mobs` | empty | Keep names containing any comma-separated fragment, ignoring case, as for distance limits. |
+
+The nearby reader runs for this feature only where active and while either exception is
+wanted. Its shared exceptions also spare owned, player-spawned and starred mobs.
+The renderer checks health each frame, independently of the five-tick plan. With no
+recorded deaths it skips tag matching. Otherwise an invisible stand showing a custom name
+must be 1–4 IDs above a hidden body, within 1.5 blocks horizontally and 4 vertically.
+This leaves unrelated holograms and damage numbers alone unless they meet both tests.
+Links expire after 40 ticks without a sighting and clear on world change or disable.
+Render failures restore normal drawing.
+
+### Values
+
+- `performance.dead_active` (Boolean) shows whether the area rule applies.
+- `performance.dead_hidden` (Long) counts hidden deaths since startup, once per death.
+- `performance.dead_kept` (Long) counts currently protected nearby IDs.
+- `performance.dead_available` (Boolean) reports render hook availability.
+
+### Not verified yet
+
+Use the slayer fight playtest and turn the feature back on for the boss. Check slayer,
+area boss and dragon deaths, damage numbers and the ID gap on each island. Some mobs
+may disappear before reaching zero. Look for living mobs reporting zero in the Rift
+and check the Dungeons and Kuudra exclusions. Measure FPS on and off in the same dense
+fight before claiming a gain.
 
 ## Particle filter (#457, `performance.particles`)
 

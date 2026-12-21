@@ -24,11 +24,18 @@ public interface RenderLimits {
     /** The limits in force now, merged over every open handle. */
     Limits current();
 
-    /** Most recent client plan, with cumulative particle and sound counters since startup. */
+    /** Most recent client plan, with cumulative particle, sound and hidden death counters since startup. */
     @Experimental
     record Stats(int otherHooksNear, int otherHooksHidden, int entitiesHidden, long fishingParticlesDropped,
             long soundsThinned, int fps, boolean available, long particlesSeen, long particlesDropped,
-            long blockEffectsDropped, boolean blockHook) {
+            long blockEffectsDropped, boolean blockHook, long dyingHidden) {
+        public Stats(int otherHooksNear, int otherHooksHidden, int entitiesHidden, long fishingParticlesDropped,
+                long soundsThinned, int fps, boolean available, long particlesSeen, long particlesDropped,
+                long blockEffectsDropped, boolean blockHook) {
+            this(otherHooksNear, otherHooksHidden, entitiesHidden, fishingParticlesDropped, soundsThinned,
+                    fps, available, particlesSeen, particlesDropped, blockEffectsDropped, blockHook, 0);
+        }
+
         public Stats(int otherHooksNear, int otherHooksHidden, int entitiesHidden, long fishingParticlesDropped,
                 long soundsThinned, int fps, boolean available) {
             this(otherHooksNear, otherHooksHidden, entitiesHidden, fishingParticlesDropped, soundsThinned,
@@ -84,6 +91,20 @@ public interface RenderLimits {
 
         public boolean active() {
             return players > 0 || mobs > 0 || stands > 0 || frames > 0 || items > 0;
+        }
+    }
+
+    /** Mobs that are not drawn while they die. */
+    @Experimental
+    record Dying(boolean bodies, boolean tags, boolean players, Set<Integer> keepIds) {
+        public static final Dying NONE = new Dying(false, false, false, Set.of());
+
+        public Dying {
+            keepIds = Set.copyOf(keepIds);
+        }
+
+        public boolean active() {
+            return bodies || tags;
         }
     }
 
@@ -168,11 +189,12 @@ public interface RenderLimits {
      * @param otherHooks crowd monitoring and hook-specific rules
      * @param distances drawing distances and exceptions by entity category
      * @param particles general particle and block effect rules
+     * @param dying death animation and linked name tag rules
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
-            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles) {
+            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying) {
         /** Draws everything. */
         public static final Limits NONE = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false);
 
@@ -217,7 +239,17 @@ public interface RenderLimits {
                     fishingFocus, otherHooks, distances, ParticleRules.NONE);
         }
 
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+                int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+                int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+                FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, particles, Dying.NONE);
+        }
+
         public Limits {
+            Objects.requireNonNull(dying, "dying");
             Objects.requireNonNull(particles, "particles");
             Objects.requireNonNull(distances, "distances");
             Objects.requireNonNull(otherHooks, "otherHooks");

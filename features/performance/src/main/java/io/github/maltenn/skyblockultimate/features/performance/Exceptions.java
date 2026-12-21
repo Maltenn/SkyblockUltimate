@@ -27,9 +27,13 @@ final class Exceptions {
     }
 
     static Set<Integer> keepIds(List<Mob> mobs, Rules rules) {
+        return keepIds(mobs, rules, true);
+    }
+
+    static Set<Integer> keepIds(List<Mob> mobs, Rules rules, boolean keepBosses) {
         Set<Integer> ids = new HashSet<>();
         for (Mob mob : mobs) {
-            if (mob.boss() || mob.ownedByPlayer() || mob.spawnedBy().isPresent()
+            if ((keepBosses && mob.boss()) || mob.ownedByPlayer() || mob.spawnedBy().isPresent()
                     || starred(mob.lines()) || named(mob.name(), rules.names())) {
                 ids.add(mob.id());
             }

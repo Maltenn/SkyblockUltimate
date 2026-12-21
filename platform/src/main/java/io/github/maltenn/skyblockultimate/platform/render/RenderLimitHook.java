@@ -3,9 +3,11 @@ package io.github.maltenn.skyblockultimate.platform.render;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.BlockBursts;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stats;
+import io.github.maltenn.skyblockultimate.core.render.DyingLinks;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -40,8 +42,8 @@ import org.slf4j.LoggerFactory;
 /**
  * The bridge between the render mixins and {@link RenderLimitRegistry} (architecture §18.2).
  * Rendering only: the mixins skip drawing an entity or creating a particle, nothing else. A few
- * times a second {@link #tick} plans which entity ids to skip; a frame then pays one set lookup
- * per entity. Off the SkyBlock server, before {@link #install}, and after any failure, everything
+ * times a second {@link #tick} plans which entity ids to skip; death checks run each frame
+ * so they can catch the start of a short animation. Off the SkyBlock server, before {@link #install}, and after any failure, everything
  * is drawn.
  */
 public final class RenderLimitHook {
@@ -58,7 +60,11 @@ public final class RenderLimitHook {
     private static volatile Set<Integer> hidden = Set.of();
     private static volatile Limits limits = Limits.NONE;
     private static final Map<String, Long> LAST_PLAY = new HashMap<>();
-    private static int ticks;
+    private static long ticks;
+    private static final DyingLinks DYING = new DyingLinks();
+    private static WeakReference<ClientLevel> deathWorld = new WeakReference<>(null);
+    private static boolean hideDeaths;
+    private static long dyingHidden;
     private static boolean failed;
     private static long planned;
     private static final Vec3[] EMPTY = new Vec3[0];
@@ -85,7 +91,7 @@ public final class RenderLimitHook {
         boolean available = !failed && entityHookApplied() && particleHookApplied() && soundHookApplied();
         registry.report(new Stats(near, hooks, hidden.size(), inGame ? dropped : 0, inGame ? thinned : 0,
                 inGame ? client.getFps() : 0, available, inGame ? particlesSeen : 0, inGame ? particlesDropped : 0,
-                inGame ? blockEffectsDropped : 0, blockEffectsHookApplied()));
+                inGame ? blockEffectsDropped : 0, blockEffectsHookApplied(), dyingHidden));
     }
 
     private RenderLimitHook() {
@@ -119,10 +125,22 @@ public final class RenderLimitHook {
 
     /** Called once per client tick. */
     public static void tick(Minecraft client) {
-        if (registry == null || ++ticks % EVERY != 0) {
+        if (registry == null) {
             return;
         }
         try {
+            ticks++;
+            hideDeaths = !failed && registry.current().dying().bodies() && client.level != null
+                    && client.player != null && onSkyblock.getAsBoolean();
+            if (deathWorld.get() != client.level) {
+                DYING.clear();
+                deathWorld = new WeakReference<>(client.level);
+            }
+            if (!DYING.isEmpty()) {
+                if (hideDeaths) DYING.prune(ticks);
+                else DYING.clear();
+            }
+            if (ticks % EVERY != 0) return;
             if (failed) {
                 registry.report(Stats.NONE);
                 return;
@@ -244,6 +262,12 @@ public final class RenderLimitHook {
 
     /** False when the entity should not be drawn this frame. */
     public static boolean mayRender(Entity entity) {
+        try {
+            if (hideDeaths && hideDying(entity)) return false;
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return true;
+        }
         // Read the live selection each frame, even between five-tick render plans.
         if (!failed && registry != null && entity instanceof ArmorStand && registry.current().hideBiteMarker()) {
             int marker = FishingWatch.markerId();
@@ -253,6 +277,20 @@ public final class RenderLimitHook {
         }
         Set<Integer> now = hidden;
         return now.isEmpty() || !now.contains(entity.getId());
+    }
+
+    private static boolean hideDying(Entity entity) {
+        var rule = registry.current().dying();
+        if (!rule.bodies() || !(entity instanceof LivingEntity living)) return false;
+        if (entity instanceof ArmorStand stand) {
+            return rule.tags() && !DYING.isEmpty() && stand.isInvisible() && stand.isCustomNameVisible()
+                    && stand.hasCustomName() && DYING.labels(stand.getId(), stand.getX(), stand.getY(), stand.getZ());
+        }
+        if (!(living.getHealth() <= 0) || entity instanceof LocalPlayer || entity instanceof WitherBoss
+                || entity instanceof EnderDragon || (entity instanceof Player && !rule.players())
+                || (!rule.keepIds().isEmpty() && rule.keepIds().contains(entity.getId()))) return false;
+        if (DYING.dying(entity.getId(), entity.getX(), entity.getY(), entity.getZ(), ticks)) dyingHidden++;
+        return true;
     }
 
     /** False when the particle should not be created. */
@@ -371,6 +409,8 @@ public final class RenderLimitHook {
 
     public static void fail(Throwable e) {
         failed = true;
+        hideDeaths = false;
+        DYING.clear();
         hiddenHooks = EMPTY;
         hidden = Set.of();
         limits = Limits.NONE;

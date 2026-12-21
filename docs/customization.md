@@ -600,6 +600,11 @@ placed scan support and `plant_counts_available` reports count support, false wi
 Sea Lumies counts. `plant_seen` fires once per position per island visit (kind, x, y, z,
 count when known). `plant_picked` carries kind and amount when the count drop is known.
 
+[Dying mobs](performance.md#dying-mobs-performancedead) publishes `performance.dead_active`
+(area rule applies) and `performance.dead_available` (render hooks available) as Booleans.
+`performance.dead_hidden` counts deaths skipped since startup and `performance.dead_kept`
+counts nearby protected IDs. Both counts are Long values.
+
 ### Rules
 
 ```

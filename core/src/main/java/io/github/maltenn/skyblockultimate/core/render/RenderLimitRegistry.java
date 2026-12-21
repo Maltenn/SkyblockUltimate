@@ -78,7 +78,16 @@ public final class RenderLimitRegistry implements RenderLimits {
                 Math.min(a.particlePercent(), b.particlePercent()), a.hideBiteMarker() || b.hideBiteMarker(),
                 a.hideOtherBobbers() || b.hideOtherBobbers(), a.hideChum() || b.hideChum(),
                 merge(a.fishingFocus(), b.fishingFocus()), merge(a.otherHooks(), b.otherHooks()),
-                merge(a.distances(), b.distances()), merge(a.particles(), b.particles()));
+                merge(a.distances(), b.distances()), merge(a.particles(), b.particles()),
+                merge(a.dying(), b.dying()));
+    }
+
+    private static Dying merge(Dying a, Dying b) {
+        if (a.equals(Dying.NONE)) return b;
+        if (b.equals(Dying.NONE)) return a;
+        var ids = new HashSet<>(a.keepIds());
+        ids.addAll(b.keepIds());
+        return new Dying(a.bodies() || b.bodies(), a.tags() || b.tags(), a.players() || b.players(), ids);
     }
 
     private static ParticleRules merge(ParticleRules a, ParticleRules b) {
