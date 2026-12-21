@@ -100,7 +100,7 @@ rest. Cost formulas use the level being bought, n: `floor((n+1)^e)` powder.
 | 3 | Efficient Miner (100) | Mining Spread +3 to +303 | 2.6 | Mithril and chest miners |
 | 3 | Quick Forge (20) | forge time -10.5% to -30%, also on running forges | 3.2 | anyone who forges |
 | 4 | Sky Mall (1) | a random buff each SkyBlock day | token | everyone |
-| 4 | Front Loaded | first 2,500 gemstones each day: x3 Gemstone Powder (plus fortune and speed per the 2024 notes) | token? | gemstone miners (disputed, see open questions) |
+| 4 | Front Loaded | first 2,500 gemstones each day: x3 Gemstone Powder (plus fortune and speed per the 2024 notes) | token? | gemstone miners (in the tree per the 2024-08-20 notes) |
 | 4 | Old School (20) | Ore Fortune +5 per level | 4 | ore miners |
 | 4 | Professional (140) | +55 to +755 Mining Speed on gemstones | 2.3 | gemstone miners |
 | 4 | Mole (200) | Mining Spread on Hard Stone | 2.18 | Crystal Hollows chest miners |
@@ -217,10 +217,12 @@ billion of each.
 
 ## Open questions
 
-1. **Front Loaded:** the area file says it was removed from the tree in the rework, but the 2024-08-20
-   notes rework it (2,500 gemstones a day, x3 powder), the Gemstone Powder page lists it as a boost
-   and SkyKings (2026-12-15) recommends it. Probably still in tier 4; the area file's tier 4 list
-   misses it. Needs a `/hotm` capture.
+1. **Front Loaded (settled by the organizer, 2026-12-21):** the 2024-08-20 patch notes
+   ([Changelog/2024/August_20](https://hypixelskyblock.minecraft.wiki/w/Changelog/2024/August_20))
+   keep it in tier IV (moved to the 7th slot) and give it x3 Gemstone Powder, +150 Gemstone Fortune
+   and +250 Mining Speed on the first 2,500 gemstones a day; no later patch removes it, and SkyKings
+   (2026-12-15) still recommends it. The area file's "removed" note is wrong. A `/hotm` capture
+   would still confirm it live.
 2. **Reset cost:** the area file says resets are free since 2025-07-08; the undated HotM 10 guide
    says the first reset is free and later ones cost 100,000 coins. The 2025-07-08 date may also be
    the 2026-07-08 0.26 forced reset misdated.
@@ -230,8 +232,9 @@ billion of each.
 4. **Golden Goblin powder:** 500 per the wiki and SkyKings (since 0.27.3 as a listed drop); the area
    file says 200 in one place and 500 in another. Use 500.
 5. **Maniac Miner cooldown:** 120 s per the wiki, 60 s per the area file.
-6. **Warm Hearted vs Cold-Hearted:** the 2024 notes renamed Warm-Hearted to Cold-Hearted; the area
-   file still uses Warm Hearted.
+6. **Warm Hearted vs Cold-Hearted (settled, 2026-12-21):** the 2024-08-20 notes rename
+   Warm-Hearted to **Cold-Hearted** (tier VIII, 6th slot, +0.2 to +0.4 Cold Resistance per level).
+   The area file now carries a note.
 7. **Powder rates:** no measured per-hour rate after the 2024 rework was found for any powder; the
    50-100k Gemstone figure is from an undated old guide.
 8. **Wiki Core section, reset rules and HotM History** sit past the 120k fetch cut; a Fandom or

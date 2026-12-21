@@ -43,7 +43,8 @@ Written so far: [Abiphone contacts](guides/abiphone-contacts.md), [SkyBlock Leve
 [first day](guides/first-day.md), [fairy souls](guides/fairy-souls.md),
 [islands and travel scrolls](guides/islands-and-travel-scrolls.md), [skills](guides/skills.md), [slayers](guides/slayers.md),
 [dungeons](guides/dungeons.md), [mining chapters](guides/mining-chapters.md), [the Garden](guides/garden.md),
-[accessories](guides/accessories.md), [making money](guides/making-money.md) and [collections](guides/collections.md). Sources there include the second community wiki,
+[accessories](guides/accessories.md), [making money](guides/making-money.md), [collections](guides/collections.md),
+[Heart of the Mountain](guides/heart-of-the-mountain.md), [commissions](guides/commissions.md) and [Crystal Hollows](guides/crystal-hollows.md). Sources there include the second community wiki,
 <https://hypixelskyblock.minecraft.wiki/>.
 
 ## Cross-cutting findings for the mod
