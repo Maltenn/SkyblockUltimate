@@ -149,6 +149,7 @@ public final class CardIcons {
             Map.entry("garden.visitor_stock", new Icon("minecraft:hay_block", 0xE8BB53)),
             Map.entry("garden.visitor_log", new Icon("minecraft:emerald", 0x5FD58A)),
             Map.entry("items.bazaar_fill", new Icon("minecraft:emerald", 0x5FD58A)),
+            Map.entry("items.bazaar_limit", new Icon("minecraft:emerald_block", 0x5FD58A)),
             Map.entry("items.bazaar_watch", new Icon("minecraft:paper", 0x5FD58A)),
             Map.entry("items.compactor", new Icon("minecraft:piston", 0xC98D4E)),
             Map.entry("items.cookie_bits", new Icon("minecraft:cookie", 0xFFB547)),

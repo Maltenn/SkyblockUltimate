@@ -2515,3 +2515,39 @@ Confirm which round actually grants the last bonus.
 
 No pane colour prediction or server confirmation. Rewards and profit stay in
 `items.experiment_profit`. Click blocking and item replacement are deliberately excluded.
+
+## Daily Bazaar limit (items.bazaar_limit)
+
+**Seen today** adds the pre-tax coins in your instant buys, instant sales, buy order setups
+and sell offer setups since 00:00 UTC. Each trade counts up to 2,147,483,647 coins. Details
+show any excess as **Not counted**. Flips, claims and cancellations leave the total alone.
+Trades made elsewhere or while tracking was off are missing. The tracker saves each profile
+separately and holds trades in memory until the profile ID arrives.
+
+Tracking and the Bazaar panel are on by default. Under `items.bazaar_limit`, `panel` controls
+the panel and `panel_from` sets its minimum share (10%, range 0–100). **For the Bazaar playtest,
+set `panel_from` to 0** to see cheap trades. Turn on `hud` (off by default) for a minute
+countdown after the first trade. Hold the details key for the breakdown.
+
+`limit_billions` defaults to 15 (1–1000). `warn_percent` defaults to 80 (0 disables the early
+warning, maximum 100). `sound` defaults on. Each threshold alerts once per profile per UTC day.
+A trade crossing both gives only the limit alert. Raising the limit can rearm thresholds.
+
+After the first trade, `items.bazaar_limit_used` and `items.bazaar_limit_left` give whole coins,
+`items.bazaar_limit_percent` gives the share and `items.bazaar_limit_resets` gives seconds until
+midnight at the last refresh. The minute refresh runs only with an active HUD.
+
+- `items.bazaar_traded` gives `side` (buy/sell), `kind` (instant/order), `item`, `amount`, `coins` and `counted`.
+- `items.bazaar_limit_near` gives `percent` and `left`.
+- `items.bazaar_limit_reached` gives `used` and `resets_seconds`.
+
+### Not verified yet
+
+Record the current cap, Hypixel's message at the limit and the instant Bought and Sold lines.
+Check whether cancelling restores coins and whether profiles share the allowance.
+
+### Not done yet
+
+The cap is a setting. There is no repository update or account-wide total. No reference reads
+the confirmation total, so there is no advance check for a proposed order. This display never
+blocks trades or reads a server limit message. The separate NPC sell limit is outside its scope.
