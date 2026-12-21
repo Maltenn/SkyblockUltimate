@@ -84,8 +84,9 @@ class ChargeBottleTest {
         assertEquals(Optional.of(SlotDecoration.text("MAX", TooltipLine.GREEN)), slots.decoration(charged, Optional.empty()));
         assertEquals(new ItemBar(1, TooltipLine.GREEN), slots.bar(charged).orElseThrow());
         var fallback = item(HURRICANE_EMPTY, null, 18500L);
-        assertEquals(Optional.of(SlotDecoration.text("18.5k", TooltipLine.AQUA)), slots.decoration(fallback, Optional.empty()));
-        assertTrue(slots.bar(fallback).isEmpty());
+        // Custom data only: thunder_charge against the 5M Hurricane charge (Feesh).
+        assertEquals(Optional.of(SlotDecoration.text("0.3%", TooltipLine.AQUA)), slots.decoration(fallback, Optional.empty()));
+        assertTrue(slots.bar(fallback).isPresent());
         for (var other : List.of(item("OTHER", null, 10L), item(STORM_EMPTY, null, null))) {
             assertTrue(slots.playerSlotDecoration(0, Optional.of(other), SlotSurface.HOTBAR).isEmpty());
             assertTrue(slots.decoration(other, Optional.empty()).isEmpty());
@@ -168,9 +169,10 @@ class ChargeBottleTest {
         assertEquals("storm", values.get(KIND).orElseThrow());
         assertEquals(1L, values.get(FULL).orElseThrow());
         assertEquals(2L, values.get(CHARGING).orElseThrow());
+        // Custom data alone now gives a percent against the 500k Storm charge (Feesh).
         carry(item(STORM_EMPTY, null, 100L));
-        assertTrue(values.get(PERCENT).isEmpty());
-        assertTrue(values.get(KIND).isEmpty());
+        assertEquals(0.02, values.get(PERCENT).orElseThrow(), 1e-9);
+        assertEquals("storm", values.get(KIND).orElseThrow());
         assertEquals(0L, values.get(FULL).orElseThrow());
         carry();
         assertTrue(values.get(PERCENT).isEmpty());

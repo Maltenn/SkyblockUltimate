@@ -73,4 +73,18 @@ class BeaconBoardTest {
         assertNull(partial.speed());
         assertNull(partial.pitch());
     }
+
+    @Test
+    void redClayPauseControlMeansPaused() {
+        // SkyHanni ForagingBeaconSolver.kt reads the pause slot as a clay block, red while paused.
+        var items = new ArrayList<>(layout(0, false, "Red"));
+        items.set(7, item(21, "red_terracotta", "Unpause", false));
+        var paused = BeaconBoard.read(menu("Tune Frequency", items)).orElseThrow().beats().getFirst();
+        assertTrue(paused.paused());
+        assertEquals(21, paused.pauseSlot());
+        items.set(7, item(21, "lime_terracotta", "Unpause", false));
+        var running = BeaconBoard.read(menu("Tune Frequency", items)).orElseThrow().beats().getFirst();
+        assertFalse(running.paused());
+        assertEquals(21, running.pauseSlot());
+    }
 }

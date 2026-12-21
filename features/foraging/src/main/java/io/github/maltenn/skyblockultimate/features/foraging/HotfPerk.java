@@ -19,7 +19,7 @@ record HotfPerk(String name, int level, int max, State state, boolean selected, 
     static final TextPattern ENABLED = TextPattern.of("menu.foraging.hotf_enabled", "ENABLED", "ENABLED");
     /** Source: SkyHanni HotfData.kt; OBSERVED */
     static final TextPattern SELECTED = TextPattern.of("menu.foraging.hotf_selected", "SELECTED!?", "SELECTED");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no HotF reference (SkyHanni HotmData.kt perk.disabled reads the same line in HotM); UNVERIFIED */
     static final TextPattern DISABLED = TextPattern.of("menu.foraging.hotf_disabled",
             "DISABLED|Click to select!", "DISABLED", "Click to select!");
     /** Source: SkyHanni HotfData.kt; OBSERVED */
@@ -28,10 +28,10 @@ record HotfPerk(String name, int level, int max, State state, boolean selected, 
             "Forest!",
             "Requires Strength Boost",
             "Requires Damage Boost");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no HotF reference (SkyHanni HotmData.kt perk.cost.new reads a bare "Cost" line in HotM); UNVERIFIED */
     static final TextPattern COST = TextPattern.of("menu.foraging.hotf_cost",
             "Cost:?\\s*(?<price>.*)", "Cost", "Cost: 1,331 Forest Whispers");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference (no mod reads the HotF price line); UNVERIFIED */
     static final TextPattern PRICE = TextPattern.of("menu.foraging.hotf_price",
             "(?<amount>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3}) (?<currency>Forest Whispers|Tokens? of the Forest)",
             "1,331 Forest Whispers", "1 Token of the Forest");

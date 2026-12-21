@@ -65,6 +65,18 @@ class FishingBaitTest {
     }
 
     @Test
+    void renamedBaitsKeepTheirOldIds() {
+        // Feesh BaitUtils.kt: live names Basic/Epic/Legendary Bait, ids MINNOW/DARK/LIGHT_BAIT.
+        assertEquals("DARK_BAIT", BaitReadings.id("Epic Bait"));
+        assertEquals("MINNOW_BAIT", BaitReadings.id("Basic Bait"));
+        assertEquals("LIGHT_BAIT", BaitReadings.id("Legendary Bait"));
+        assertEquals("OBFUSCATED_FISH_1_SILVER", BaitReadings.id("Obfuscated-1 SILVER"));
+        assertEquals("SPOOKY_BAIT", BaitReadings.id("Spooky Bait"));
+        assertEquals("Epic Bait", BaitReadings.name("DARK_BAIT"));
+        assertEquals("Whale Bait", BaitReadings.name("WHALE_BAIT"));
+    }
+
+    @Test
     void selectionAndStacks() {
         var slots = Map.of(0, stack("PEST_BAIT", 1), 1, stack("FISH_BAIT", 24),
                 8, stack("HOT_BAIT", 12), 22, stack("FISH_BAIT", 40));
@@ -164,6 +176,32 @@ class FishingBaitTest {
         hook.set(1L);
         assertEquals(List.of(Map.of("type", "Shark Bait", "place", "Outside Fishing Festival"),
                 Map.of("type", "Hot Bait", "place", "water")), fired);
+    }
+
+    private void tab(String... lines) {
+        List<GameText> entries = new ArrayList<>();
+        entries.add(GameText.of("Info"));
+        for (String line : lines) entries.add(GameText.of(line));
+        replay.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries));
+    }
+
+    @Test
+    void festivalFromTheTabEventWidgetOnlyWhileItEnds() {
+        var fired = listen("mismatch");
+        // Live recording 2026-12-14: the upcoming festival in the tab Event widget.
+        tab("Event: Fishing Festival", " Starts In: 4h", "", "Minions: 31/31");
+        replay.kernel().events().post(new InventorySnapshot(Map.of(8, stack("SHARK_BAIT", 21))));
+        rod();
+        var hook = values.publish(SkyblockValues.BOBBER_TENTHS);
+        hook.set(1L);
+        assertEquals(List.of(Map.of("type", "Shark Bait", "place", "Outside Fishing Festival")), fired);
+        hook.clear();
+        fired.clear();
+        replay.kernel().events().post(new InventorySnapshot(Map.of(8, stack("FISH_BAIT", 21))));
+        tab("Event: Fishing Festival", " Ends In: 59m", "", "Minions: 31/31");
+        replay.kernel().events().post(new InventorySnapshot(Map.of(8, stack("SHARK_BAIT", 21))));
+        hook.set(1L);
+        assertEquals(List.of(), fired);
     }
 
     @Test

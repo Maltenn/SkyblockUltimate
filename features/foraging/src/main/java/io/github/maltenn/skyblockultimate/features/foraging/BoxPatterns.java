@@ -46,17 +46,22 @@ public final class BoxPatterns {
             "(?i)(?:[✖❌⚠] )?(?:(?:Requires? |You need )(?:a )?Hunting(?: (?:Skill )?Level)?"
                     + "(?: (?:of )?(?<level>[0-9]{1,2}|[IVX]{1,5}))?(?: [^.!]{1,64})?[.!]?|(?<other>Requires .+))",
             "Requires Hunting Level 15!", "✖ Requires Hunting X to syphon!");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference (no reference mod reads a maxed line in the Hunting Box); UNVERIFIED */
     public static final TextPattern MAXED = TextPattern.of(PREFIX + "maxed",
             "(?i)(?:Attribute )?Max(?:imum|ed)?(?: out)?(?: level)?(?: reached)?[.!]?",
             "MAX LEVEL", "Attribute maxed out!");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference (Skyblocker reads the code inside the RARITY line instead); UNVERIFIED */
     public static final TextPattern CODE = TextPattern.of(PREFIX + "code",
             "(?i)(?:Shard (?:ID|Code): )?#?(?<letter>[CUREL])\\d{1,4}", "C12", "Shard ID: L4");
-    /** Source: no reference; UNVERIFIED */
+    /**
+     * Source: Skyblocker AttributesDebug.java (Hunting Box line "RARITY FAMILY SHARD (ID code)" and Attribute Menu
+     * line "Rarity: word"; examples built from its two regexes); OBSERVED
+     */
     public static final TextPattern RARITY = TextPattern.of(PREFIX + "rarity",
-            "(?i)(?:Rarity: )?(?<rarity>common|uncommon|rare|epic|legendary)(?: (?:attribute )?shard)?",
-            "UNCOMMON SHARD", "LEGENDARY");
+            "(?i)(?:Rarity: )?(?<rarity>common|uncommon|rare|epic|legendary)"
+                    + "(?: (?:[\\p{L} ]{1,30} )?(?:attribute )?shard(?: \\(ID [A-Z0-9]{1,6}\\))?)?",
+            "UNCOMMON SHARD", "LEGENDARY", "Rarity: Legendary", "RARE WATER SHARD (ID R4)",
+            "UNCOMMON FOREST SHARD (ID U12)");
     /** Source: SkyHanni AttributeShardsData.kt; OBSERVED */
     public static final TextPattern SEARCH = TextPattern.of(PREFIX + "search",
             "(?i)Query: .+|(?:Current (?:search|query|filter)|Search(?:ing for)?): +(?!(?:none|off|all|empty|\"\"|''|\\(none\\))$).{1,80}",

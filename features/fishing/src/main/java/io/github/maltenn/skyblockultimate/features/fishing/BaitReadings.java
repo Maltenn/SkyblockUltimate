@@ -12,7 +12,8 @@ import java.util.Set;
 final class BaitReadings {
     private static final Set<String> EXCLUDED = Set.of("PEST_BAIT", "PEST_TRAP_BAIT", "GARDEN_BAIT",
             "MOUSE_BAIT", "RAT_BAIT");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference (Feesh BaitUtils.kt and SkyHanni FishingApi.kt read the bait preview in
+     * hotbar slot 9 instead, which selected() falls back to); UNVERIFIED */
     static final TextPattern SELECTED = TextPattern.of("item.fishing.selected_bait",
             "(?i)(?:(?:Selected|Active) )?Bait: (?<name>[a-z0-9' -]+ Bait|None|No Bait)",
             "Selected Bait: Fish Bait", "Bait: None");
@@ -29,9 +30,19 @@ final class BaitReadings {
             "(?:(?:Stored|Amount|Bait Remaining|I{1,3}): *|(?=[^/]+/))(?<n>" + FishingCounts.NUMBER + ")(?: */ *" + FishingCounts.NUMBER + ")?",
             "Stored: 28,183/60.5k", "Stored: 0/60.5k", "Stored: 200/20,160", "Amount: 45");
 
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference for the Fishing Festival line itself; shape follows the SkyHanni
+     * ScoreboardPattern.kt event countdowns ("Spooky Festival 50:54"), and the "Bonus" name comes
+     * from SkyHanni CalendarApi.kt ("All day: Bonus Fishing Festival (40h)"); UNVERIFIED */
     static final TextPattern FESTIVAL = TextPattern.of("sidebar.fishing.festival",
-            "(?:Event: )?Fishing Festival(?: .*)?", "Fishing Festival", "Event: Fishing Festival 12m");
+            "(?:Event: )?(?:Bonus )?Fishing Festival(?: .*)?", "Fishing Festival", "Event: Fishing Festival 12m",
+            "Fishing Festival 50:54", "Bonus Fishing Festival 39:12", "Event: Fishing Festival");
+
+    /** Source: SkyHanni ScoreboardPattern.kt tablist-no-color eventtime (WRAPPED-REGEX-TEST " Ends In: 27h"),
+     * read under the tab EVENT widget as ScoreboardEventActiveTablist.kt does; OBSERVED. Live recording
+     * 2026-12-14 shows the widget as "Event: Fishing Festival" with " Starts In: 4h" when it is only
+     * upcoming, so only an "Ends In" line means the festival is on. */
+    static final TextPattern EVENT_ENDS = TextPattern.of("tab.fishing.event_ends",
+            "\\s*Ends In: (?<time>.+)", "Ends In: 27h", " Ends In: 27h", "Ends In: 59m");
 
     /** Source: SBO PartyEventHints.kt; OBSERVED */
     static final TextPattern ROD = TextPattern.of("item.fishing.rod_type",
@@ -67,7 +78,7 @@ final class BaitReadings {
                 for (var item : slots.values()) {
                     if (bait(item) && item.name().equalsIgnoreCase(name)) return item.id();
                 }
-                String id = name.toUpperCase(Locale.ROOT).replace(' ', '_');
+                String id = id(name);
                 if (bait(id)) return id;
             }
         }
@@ -78,8 +89,23 @@ final class BaitReadings {
         return "";
     }
 
+    // Hypixel renamed three baits; their ids kept the old names. Source: Feesh BaitUtils.kt; OBSERVED.
+    private static final Map<String, String> RENAMED = Map.of(
+            "MINNOW_BAIT", "Basic Bait", "DARK_BAIT", "Epic Bait", "LIGHT_BAIT", "Legendary Bait");
+
+    /** The bait id for a live item name, such as Epic Bait or Obfuscated-1 SILVER (Feesh BaitUtils.kt). */
+    static String id(String name) {
+        String clean = name.strip();
+        for (var entry : RENAMED.entrySet()) {
+            if (entry.getValue().equalsIgnoreCase(clean)) return entry.getKey();
+        }
+        if (clean.regionMatches(true, 0, "Obfuscated-", 0, 11)) clean = "OBFUSCATED_FISH_" + clean.substring(11);
+        return clean.toUpperCase(Locale.ROOT).replaceAll("\\s+", "_");
+    }
+
     static String name(String id) {
         if (id.isEmpty()) return "No Bait";
+        if (RENAMED.containsKey(id)) return RENAMED.get(id);
         StringBuilder name = new StringBuilder();
         for (String word : id.toLowerCase(Locale.ROOT).split("_")) {
             if (!word.isEmpty()) name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1)).append(' ');

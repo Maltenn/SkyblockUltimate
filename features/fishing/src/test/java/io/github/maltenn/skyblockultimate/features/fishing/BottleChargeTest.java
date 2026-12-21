@@ -55,7 +55,12 @@ class BottleChargeTest {
     void unknownCapacity() {
         assertTrue(lore("Charge: 50").percent().isEmpty());
         assertTrue(lore("Charge: 1/0").percent().isEmpty());
-        assertEquals("18.5k", label(read(item(STORM_EMPTY, null, 18500L)).orElseThrow()));
+        // Feesh ThunderBottleProgress.kt: thunder_charge against 50k / 500k / 5M.
+        var storm = read(item(STORM_EMPTY, null, 18500L)).orElseThrow();
+        assertEquals(500_000, storm.max().orElseThrow());
+        assertEquals("3.7%", label(storm));
+        assertEquals("50%", label(read(item(THUNDER_EMPTY, null, 25_000L)).orElseThrow()));
+        assertEquals("0.1%", label(read(item(HURRICANE_EMPTY, null, 5_000L)).orElseThrow()));
         assertEquals("", label(read(item(STORM_EMPTY, null, null)).orElseThrow()));
     }
 

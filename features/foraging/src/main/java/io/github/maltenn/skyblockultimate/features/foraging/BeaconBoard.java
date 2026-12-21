@@ -21,7 +21,9 @@ record BeaconBoard(boolean upgrade, List<Beat> beats) {
     /** Source: SkyHanni ForagingBeaconSolver.kt; OBSERVED */
     static final TextPattern PITCH = TextPattern.of("menu.foraging.beacon_pitch",
             "Current pitch: (?<pitch>(?i:Low|Normal|High))", "Current pitch: Low", "Current pitch: Normal");
-    /** Source: no reference; UNVERIFIED */
+    /** Item SkyHanni ForagingBeaconSolver.kt (isPaused) reads at the pause slot while the beacon is paused. */
+    static final String PAUSED_BLOCK = "minecraft:red_terracotta";
+    /** Source: no reference (SkyHanni ForagingBeaconSolver.kt reads the item, not its name); UNVERIFIED */
     static final TextPattern PAUSE = TextPattern.of("menu.foraging.beacon_pause",
             "Pause|(?<paused>Paused|Resume)", "Pause", "Paused", "Resume");
 
@@ -51,9 +53,12 @@ record BeaconBoard(boolean upgrade, List<Beat> beats) {
                 int slot = item.slot();
                 if (!valid(item, menu) || slot / 9 <= own.slot() / 9) continue;
                 var pause = PAUSE.compiled().matcher(item.name());
-                if (pause.matches() && (pauseSlot < 0 || item.glint() == glint)) {
+                boolean named = pause.matches();
+                // SkyHanni reads the pause control as a clay block: red terracotta while paused.
+                boolean clay = item.itemId().endsWith("_terracotta");
+                if ((named || clay) && (pauseSlot < 0 || item.glint() == glint)) {
                     pauseSlot = slot;
-                    paused = pause.group("paused") != null || item.itemId().equals("minecraft:lime_dye")
+                    paused = (named && pause.group("paused") != null) || item.itemId().equals(PAUSED_BLOCK)
                             || item.lore().stream().anyMatch(line -> {
                                 var state = PAUSE.compiled().matcher(line.trim());
                                 return state.matches() && state.group("paused") != null;

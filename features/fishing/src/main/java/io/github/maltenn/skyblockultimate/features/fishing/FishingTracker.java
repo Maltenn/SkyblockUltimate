@@ -116,18 +116,30 @@ public final class FishingTracker implements Feature {
                     .flatMap(s -> s.messages().stream()).filter(message -> !ORIGINAL.contains(message))).toList();
 
     /**
-     * Source: Skyblocker SeaCreature.java; OBSERVED
-     * Sea Guardian and Night Squid — Source: no reference; UNVERIFIED
+     * Source: Feesh SeaCreatures.kt (exact unformatted line), Skyblocker SeaCreature.java, SkyHanni-REPO
+     * SeaCreatures (copied in Skysoft sea_creature_catches.json); OBSERVED for one line of every species but
+     * Sea Emperor. The alternates in data/fishing/sea_creatures.csv that no reference has (a second Night Squid,
+     * Frozen Steve, Frosty, Werewolf, Trash Gobbler and Banshee line, case and full-stop variants, both Sea
+     * Emperor lines) are no reference; UNVERIFIED (playtest step fishing.compact_catch)
      */
     static final List<TextPattern> COMMON_CATCHES = commonPatterns();
     static final int GROUP = 8;
 
-    /** Source: SkyHanni TrophyFishMessages.kt; OBSERVED */
+    /** Source: SkyHanni TrophyFishMessages.kt, Feesh TrophyCatchPublisher.kt (any icon before the title, the
+     * " x2" suffix of a double catch); OBSERVED. The examples without an icon are ours. */
     static final TextPattern TROPHY = TextPattern.anchored("chat.fishing.trophy_fish", "TROPHY FISH!",
-            "(?:\uE02A )?TROPHY FISH! You caught (?:an? )?(?<fish>[A-Za-z0-9_'-][A-Za-z0-9_' -]*?) "
-                    + "(?<tier>BRONZE|SILVER|GOLD|DIAMOND)[!.]",
+            "(?:\\S )?TROPHY FISH! You caught (?:an? )?(?<fish>[A-Za-z0-9_'-][A-Za-z0-9_' -]*?) "
+                    + "(?<tier>BRONZE|SILVER|GOLD|DIAMOND)(?: x(?<count>\\d{1,3}))?[!.]",
             "\uE02A TROPHY FISH! You caught Blobfish BRONZE!", "\uE02A TROPHY FISH! You caught Lavahorse SILVER!",
+            "\uE02A TROPHY FISH! You caught a Lavahorse BRONZE!",
+            "\uE02A TROPHY FISH! You caught Steaming-Hot Flounder GOLD!",
+            "\uE02A TROPHY FISH! You caught Mana Ray BRONZE x2!",
             "TROPHY FISH! You caught a Moldfin SILVER.", "TROPHY FISH! You caught an Obfuscated 1 DIAMOND.");
+
+    static int trophyCount(TextMatch match) {
+        String count = match.group("count");
+        return count == null ? 1 : Math.max(1, Integer.parseInt(count));
+    }
 
     private Instant lastCatch;
 
@@ -206,8 +218,9 @@ public final class FishingTracker implements Feature {
             String key = TrophyCatalog.byName(fish).map(TrophyCatalog.Fish::key)
                     .orElseGet(() -> fish.toLowerCase(Locale.ROOT).replace(' ', '_')) + "." + tier.toLowerCase(Locale.ROOT);
             boolean first = trophies.total(key) == 0;
-            trophies.add(key, 1);
-            trophies.add("total", 1);
+            int count = trophyCount(m);
+            trophies.add(key, count);
+            trophies.add("total", count);
             trophyLast.set(fish + " " + tier);
             lastCatch = clock.instant();
             triggers.fire(Id.of("fishing.trophy"), Map.of("fish", fish, "tier", tier, "first", first));
