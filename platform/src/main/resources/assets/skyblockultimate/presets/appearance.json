@@ -1,7 +1,23 @@
 {
   "area": "appearance",
   "levels": {
-    "overhaul": {},
+    "overhaul": {
+      "settings": {
+        "appearance.game_ui.scoreboard_style": "receipt",
+        "appearance.game_ui.scoreboard_icons": true,
+        "appearance.game_ui.scoreboard": true,
+        "appearance.game_ui.tooltips": true,
+        "appearance.game_ui.chat": true,
+        "appearance.style.card_look": "badge",
+        "appearance.style.text_only": false,
+        "appearance.style.menu_skin": "look",
+        "appearance.tooltip.skin": "look",
+        "appearance.tooltip.header": 46,
+        "appearance.style.level_display": "blocks",
+        "appearance.chat.tabs": true,
+        "appearance.chat.bar_numbers": true
+      }
+    },
     "lite": {
       "settings": {
         "appearance.style.theme": "lite",

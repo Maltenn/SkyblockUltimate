@@ -1,0 +1,585 @@
+{
+  "parts": [
+    {
+      "id": "text",
+      "name": "Text",
+      "controls": [
+        {
+          "name": "Font",
+          "picture": "font",
+          "options": [
+            {
+              "name": "Oxanium",
+              "set": {
+                "appearance.style.font": "smooth",
+                "appearance.chat.smooth_font": true
+              }
+            },
+            {
+              "name": "Minecraft",
+              "set": {
+                "appearance.style.font": "game",
+                "appearance.chat.smooth_font": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edge",
+          "picture": "edge",
+          "options": [
+            {
+              "name": "None",
+              "set": {
+                "appearance.style.text_edge": "none"
+              }
+            },
+            {
+              "name": "Shadow",
+              "set": {
+                "appearance.style.text_edge": "shadow"
+              }
+            },
+            {
+              "name": "Outline",
+              "set": {
+                "appearance.style.text_edge": "outline"
+              }
+            },
+            {
+              "name": "Both",
+              "set": {
+                "appearance.style.text_edge": "both"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Colour",
+          "picture": "accent",
+          "options": [
+            {
+              "name": "Indigo",
+              "set": {
+                "appearance.style.accent": "indigo"
+              }
+            },
+            {
+              "name": "Blue",
+              "set": {
+                "appearance.style.accent": "blue"
+              }
+            },
+            {
+              "name": "Violet",
+              "set": {
+                "appearance.style.accent": "violet"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chat",
+      "name": "Chat",
+      "controls": [
+        {
+          "name": "Show me",
+          "view": [
+            "Playing",
+            "Typing"
+          ]
+        },
+        {
+          "name": "Panel",
+          "setting": "appearance.chat.panel_opacity",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "only": {
+            "setting": "appearance.game_ui.chat",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Size",
+          "setting": "appearance.chat.size",
+          "min": 70,
+          "max": 130,
+          "step": 5,
+          "unit": "%",
+          "only": {
+            "setting": "appearance.game_ui.chat",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Width",
+          "setting": "appearance.chat.width",
+          "min": 160,
+          "max": 400,
+          "step": 4,
+          "only": {
+            "setting": "appearance.game_ui.chat",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Lines",
+          "setting": "appearance.chat.lines",
+          "min": 3,
+          "max": 12,
+          "step": 1,
+          "only": {
+            "setting": "appearance.game_ui.chat",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Roomy lines",
+          "setting": "appearance.chat.roomy",
+          "only": {
+            "setting": "appearance.game_ui.chat",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Tabs",
+          "setting": "appearance.chat.tabs",
+          "only": {
+            "setting": "appearance.game_ui.chat",
+            "is": [
+              true
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "scoreboard",
+      "name": "Scoreboard",
+      "controls": [
+        {
+          "name": "Style",
+          "picture": "board",
+          "only": {
+            "setting": "appearance.game_ui.scoreboard",
+            "is": [
+              true
+            ]
+          },
+          "options": [
+            {
+              "name": "Receipt",
+              "set": {
+                "appearance.game_ui.scoreboard_style": "receipt"
+              }
+            },
+            {
+              "name": "Cleaned Hypixel",
+              "set": {
+                "appearance.game_ui.scoreboard_style": "hypixel"
+              }
+            },
+            {
+              "name": "Ledger",
+              "set": {
+                "appearance.game_ui.scoreboard_style": "ledger"
+              }
+            },
+            {
+              "name": "Place header",
+              "set": {
+                "appearance.game_ui.scoreboard_style": "header"
+              }
+            },
+            {
+              "name": "Tiles",
+              "set": {
+                "appearance.game_ui.scoreboard_style": "tiles"
+              }
+            },
+            {
+              "name": "Header + receipt",
+              "set": {
+                "appearance.game_ui.scoreboard_style": "header_receipt"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pictures",
+          "setting": "appearance.game_ui.scoreboard_icons",
+          "only": {
+            "setting": "appearance.game_ui.scoreboard",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Our scoreboard",
+          "setting": "appearance.game_ui.scoreboard"
+        }
+      ]
+    },
+    {
+      "id": "cards",
+      "name": "HUD cards",
+      "controls": [
+        {
+          "name": "Style",
+          "picture": "card",
+          "options": [
+            {
+              "name": "Badge",
+              "set": {
+                "appearance.style.card_look": "badge"
+              }
+            },
+            {
+              "name": "One line",
+              "set": {
+                "appearance.style.card_look": "line"
+              }
+            },
+            {
+              "name": "Ring",
+              "set": {
+                "appearance.style.card_look": "ring"
+              }
+            },
+            {
+              "name": "Big number",
+              "set": {
+                "appearance.style.card_look": "number"
+              }
+            },
+            {
+              "name": "Tiles",
+              "set": {
+                "appearance.style.card_look": "tiles"
+              }
+            },
+            {
+              "name": "No panel",
+              "set": {
+                "appearance.style.card_look": "bare"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Solid",
+          "setting": "appearance.style.card_opacity",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "id": "bars",
+      "name": "Health and mana",
+      "controls": [
+        {
+          "name": "Style",
+          "picture": "bars",
+          "options": [
+            {
+              "name": "Bars",
+              "set": {
+                "appearance.chat.stat_bars": true,
+                "appearance.chat.action_bar": true
+              }
+            },
+            {
+              "name": "Hearts",
+              "set": {
+                "appearance.chat.stat_bars": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Numbers",
+          "setting": "appearance.chat.bar_numbers",
+          "only": {
+            "setting": "appearance.chat.stat_bars",
+            "is": [
+              true
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tooltips",
+      "name": "Item tooltips",
+      "controls": [
+        {
+          "name": "Box",
+          "only": {
+            "setting": "appearance.game_ui.tooltips",
+            "is": [
+              true
+            ]
+          },
+          "options": [
+            {
+              "name": "Your look",
+              "set": {
+                "appearance.tooltip.skin": "look"
+              }
+            },
+            {
+              "name": "Overhaul",
+              "set": {
+                "appearance.tooltip.skin": "modern"
+              }
+            },
+            {
+              "name": "Lite",
+              "set": {
+                "appearance.tooltip.skin": "lite"
+              }
+            },
+            {
+              "name": "Minecraft",
+              "set": {
+                "appearance.tooltip.skin": "vanilla"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Effect",
+          "picture": "effect",
+          "only": {
+            "setting": "appearance.game_ui.tooltips",
+            "is": [
+              true
+            ]
+          },
+          "options": [
+            {
+              "name": "Embers",
+              "set": {
+                "appearance.tooltip.effect": "embers"
+              }
+            },
+            {
+              "name": "Burning frame",
+              "set": {
+                "appearance.tooltip.effect": "burning"
+              }
+            },
+            {
+              "name": "Aurora",
+              "set": {
+                "appearance.tooltip.effect": "aurora"
+              }
+            },
+            {
+              "name": "Forge light",
+              "set": {
+                "appearance.tooltip.effect": "forge"
+              }
+            },
+            {
+              "name": "None",
+              "set": {
+                "appearance.tooltip.effect": "none"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Header colour",
+          "setting": "appearance.tooltip.header",
+          "min": 0,
+          "max": 100,
+          "step": 2,
+          "unit": "%",
+          "only": {
+            "setting": "appearance.game_ui.tooltips",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Enchantments",
+          "only": {
+            "setting": "appearance.game_ui.tooltips",
+            "is": [
+              true
+            ]
+          },
+          "options": [
+            {
+              "name": "Best few",
+              "set": {
+                "appearance.tooltip.enchants": "best"
+              }
+            },
+            {
+              "name": "All",
+              "set": {
+                "appearance.tooltip.enchants": "all"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "menus",
+      "name": "Menus",
+      "controls": [
+        {
+          "name": "Blocks",
+          "picture": "menu",
+          "options": [
+            {
+              "name": "Overhaul",
+              "set": {
+                "appearance.style.menu_look": true,
+                "appearance.style.menu_skin": "modern"
+              }
+            },
+            {
+              "name": "Lite",
+              "set": {
+                "appearance.style.menu_look": true,
+                "appearance.style.menu_skin": "lite"
+              }
+            },
+            {
+              "name": "Minecraft",
+              "set": {
+                "appearance.style.menu_look": false
+              }
+            }
+          ]
+        },
+        {
+          "name": "Chest buttons",
+          "options": [
+            {
+              "name": "On top",
+              "set": {
+                "everyday.quicknav.layout": "top"
+              }
+            },
+            {
+              "name": "At the side",
+              "set": {
+                "everyday.quicknav.layout": "side"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inventory too",
+          "setting": "appearance.surface.containers",
+          "only": {
+            "setting": "appearance.style.menu_look",
+            "is": [
+              true
+            ]
+          }
+        },
+        {
+          "name": "Our pause menu",
+          "setting": "appearance.surface.pause"
+        },
+        {
+          "name": "NPC dialogue box",
+          "setting": "appearance.surface.npc_dialogue"
+        }
+      ]
+    },
+    {
+      "id": "level",
+      "name": "SkyBlock level",
+      "controls": [
+        {
+          "name": "Style",
+          "picture": "level",
+          "options": [
+            {
+              "name": "Ten blocks",
+              "set": {
+                "appearance.style.level_display": "blocks"
+              }
+            },
+            {
+              "name": "Level bar",
+              "set": {
+                "appearance.style.level_display": "bar"
+              }
+            },
+            {
+              "name": "Banner",
+              "set": {
+                "appearance.style.level_display": "banner"
+              }
+            },
+            {
+              "name": "Filling number",
+              "set": {
+                "appearance.style.level_display": "number"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "motion",
+      "name": "Motion",
+      "controls": [
+        {
+          "name": "Movement",
+          "options": [
+            {
+              "name": "Full",
+              "set": {
+                "appearance.style.reduce_motion": false,
+                "appearance.style.ambient_motion": true
+              }
+            },
+            {
+              "name": "Calm",
+              "set": {
+                "appearance.style.reduce_motion": false,
+                "appearance.style.ambient_motion": false
+              }
+            },
+            {
+              "name": "None",
+              "set": {
+                "appearance.style.reduce_motion": true,
+                "appearance.style.ambient_motion": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
