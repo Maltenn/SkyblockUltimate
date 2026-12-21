@@ -13,6 +13,27 @@ import java.util.OptionalDouble;
  */
 @Experimental
 public interface Prices {
+    @Experimental
+    default Valuation valuation() {
+        return Valuation.MARKET;
+    }
+
+    /** Display worth per item. Loss guards must use value instead. */
+    @Experimental
+    default OptionalDouble worth(SkyblockItem item) {
+        return valuation() == Valuation.NPC ? npcWorth(item.id()) : value(item);
+    }
+
+    @Experimental
+    default OptionalDouble worthOf(String priceKey) {
+        return valuation() == Valuation.NPC ? npcWorth(priceKey) : valueOf(priceKey);
+    }
+
+    private OptionalDouble npcWorth(String id) {
+        var price = npcSell(id);
+        return price.orElse(0) > 0 ? price : OptionalDouble.empty();
+    }
+
     /** Bazaar instant-buy price (what buying one right now costs). */
     OptionalDouble bazaarBuy(String productId);
 

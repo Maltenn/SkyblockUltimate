@@ -25,29 +25,55 @@ public final class PetReader {
     private static final String LEVEL = "\\[Lvl (?<level>[1-9]\\d{0,2}(?:,\\d{3}){0,2})] ";
     private static final String NAME = "(?:\\[\\d+✦] )?(?<name>[\\p{L}0-9.'’ &-]{1,64}?)(?: ✦)?";
     private static final String PET = "(?:" + LEVEL + ")?" + NAME + "!";
+    /**
+     * A repeated line can carry a count after the button. Source: Skyblocker AutopetFilterTest.java,
+     * SkyHanni PetStoragePatterns.kt; OBSERVED
+     */
     private static final TextPattern AUTO = TextPattern.anchored("chat.pet.autopet", "Autopet equipped your ",
-            "Autopet equipped your " + PET + "(?: VIEW RULE)?", "Autopet equipped your [Lvl 42] Rabbit! VIEW RULE");
+            "Autopet equipped your " + PET + "(?: VIEW RULE(?: \\(\\d+\\))?)?", "Autopet equipped your [Lvl 85] Tiger! VIEW RULE",
+            "Autopet equipped your [Lvl 100] Rabbit ✦! VIEW RULE", "Autopet equipped your [Lvl 200] [335✦] Golden Dragon! VIEW RULE");
+    /** Source: SkyHanni CurrentPetApi.kt; OBSERVED */
     private static final TextPattern SUMMON = TextPattern.anchored("chat.pet.summon", "You summoned your ",
-            "You summoned your " + PET, "You summoned your Rabbit ✦!");
+            "You summoned your " + PET, "You summoned your Rabbit ✦!", "You summoned your Golden Dragon!");
+    /** Source: SBO PetReader.kt; OBSERVED */
     private static final TextPattern DESPAWN = TextPattern.anchored("chat.pet.despawn", "You despawned your ",
             "You despawned your " + PET, "You despawned your Rabbit!");
+    /** A pet's name in the tab widget and on a Pets menu stack. Source: SkyHanni PetStoragePatterns.kt; OBSERVED */
     private static final TextPattern LABEL = TextPattern.of("pet.label", LEVEL + NAME,
-            "[Lvl 100] Ghoul", "[Lvl 200] [122✦] Golden Dragon", "[Lvl 9] T-Rex ✦");
+            "[Lvl 8] Squid", "[Lvl 200] [122✦] Golden Dragon", "[Lvl 67] T-Rex", "[Lvl 100] Chicken ✦",
+            "[Lvl 100] Wither Skeleton");
+    /** The pet widget's header, {@code Pet:}, without its colon. Source: SkyHanni TabWidget.kt; live recording 2026-12-14; VERIFIED */
     private static final TextPattern HEADER = TextPattern.of("tab.pet.header", "(?i)Pet", "Pet");
+    /**
+     * The widget line without a pet. Only "No pet selected" is captured (SBO, Skysoft); the other forms are kept
+     * as harmless guesses. Source: SBO PetReader.kt; OBSERVED
+     */
     private static final TextPattern NONE = TextPattern.of("tab.pet.none",
             "(?:None|No (?:active )?[Pp]et(?: equipped| summoned| selected)?[.!]?)", "None", "No pet selected", "No pet summoned!");
+    /** The summoned pet's lore in the Pets menu. Source: SBO PetReader.kt, Skyblocker PetCache.java; OBSERVED */
     private static final TextPattern ACTIVE = TextPattern.of("menu.pet.active", "Click to despawn!?", "Click to despawn!", "Click to despawn");
-    private static final TextPattern ITEM = TextPattern.of("pet.item", "(?:Equip: .+ )?Held Item: (?<item>.+)", "Held Item: Exp Share", "Equip: [Lvl 200] Rose Dragon Held Item: Poignant Lucky Clover");
+    /** Source: SkyHanni PetStoragePatterns.kt, Skyblocker ItemUtilsTest.java; OBSERVED */
+    private static final TextPattern ITEM = TextPattern.of("pet.item", "(?:Equip: .+ )?Held Item: (?<item>.+)",
+            "Held Item: Poignant Lucky Clover", "Equip: [Lvl 200] Rose Dragon Held Item: Poignant Lucky Clover",
+            "Held Item: Dwarf Turtle Shelmet");
+    /**
+     * A rarity line on a pet; no reference mod reads one (they take the rarity from petInfo or the name colour).
+     * Source: no reference; UNVERIFIED
+     */
     private static final TextPattern TIER = TextPattern.of("pet.rarity",
             "(?<tier>[A-Z ]+) PET", "LEGENDARY PET");
+    /** Source: SkyHanni PetStoragePatterns.kt, Skyblocker ItemUtilsTest.java; OBSERVED */
     private static final TextPattern MAX = TextPattern.of("pet.max", "MAX LEVEL", "MAX LEVEL");
     private static final String NUMBER = "[0-9][0-9,]{0,15}(?:\\.\\d{1,6})?[kKmMbB]?";
     private static final String PERCENT = "(?<percent>\\d{1,3}(?:\\.\\d+)?)%";
+    /** The tab widget's and the menu's experience line. Source: SkyHanni PetStoragePatterns.kt; OBSERVED */
     private static final TextPattern XP = TextPattern.of("pet.xp",
             "[▸ ]*\\+?(?<xp>" + NUMBER + ")(?:/(?<need>" + NUMBER + ")(?: XP)?| XP)(?: \\(" + PERCENT + "\\))?",
-            "2,877.5/9.7k XP (29.7%)", "303.5/670", "+163,119,730.2 XP", "▸▸ 0/660", "931,886.2/1.4M XP (67.2%)");
+            "2,877.5/9.7k XP (29.7%)", "+163,119,730.2 XP", "0/660", "931,886.2/1.4M XP (67.2%)", "33,915/179.7k",
+            "▸ 25,353,248 XP", "▸ 29,079,797 XP");
+    /** Source: SkyHanni PetStoragePatterns.kt; OBSERVED */
     private static final TextPattern PROGRESS = TextPattern.of("pet.progress",
-            "(?:Progress to Level \\d+: )?" + PERCENT, "Progress to Level 8: 45.3%", "45.3%");
+            "(?:Progress to Level \\d+: )?" + PERCENT, "Progress to Level 52: 29.7%", "Progress to Level 2: 0%");
 
     private final PatternCatalog patterns;
     private final SimpleEventBus events;

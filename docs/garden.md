@@ -787,6 +787,39 @@ Record both Feast titles including Grand Feast, the four current icons and their
 All Crops names, both lore lines and durations over a day. Verify saved labels and
 counters after a game restart. Feast requirements, progress and rewards remain UNVERIFIED.
 
+## Rare crop drops (garden.rare_crops)
+
+Enabled by default in the Garden. Each RARE CROP line counts once, including donated
+items and new names. The old Dicer drop lines no longer exist. We count each tiered
+“You dropped” line and its item quantity even outside Crop Fever. Chat stays visible.
+
+The card shows session and profile counts for 60 seconds after a drop. Crops rank by
+session count, then total, then name. The latest crop shows elapsed minutes and crop
+breaks when listed. Avg gap divides all tracked crop breaks by the top crop's drop count.
+Each profile keeps the last time, break count and longest completed gap for each crop
+and tier. Until a profile is known only session counts appear.
+
+Under `garden.rare_crops`, `alert` chooses a title and ping for `very` (default),
+`all` rare crops or `off`. Turn on `always` to keep the card visible. Set `rows` to
+1–8 crops (default 4) and toggle `tiers` for bonus rows (on by default).
+
+- Values under `garden.` include `rare_crop_last`, `rare_crop_session`, `rare_crop_total`,
+  `rare_crop_breaks_since`, `rare_crop_minutes_since`, `bonus_drop_session` and
+  `bonus_drop_total`. The two since values follow the latest rare crop of any kind.
+- `garden.rare_crop` gives item, very, donated, bonus (zero if absent), session, total,
+  breaks_since and seconds_since. `garden.bonus_drop` gives tier, item, amount, session,
+  total and breaks_since. Counts and gaps refer to that crop or tier. Gaps start at −1.
+  With no profile the trigger uses the session count for total.
+- Fire `garden.rare_crops_reset` to clear session counts and keep profile history.
+
+### Not verified yet
+
+Record raw colors and spacing with and without the glyph, the donated suffix and
+VERY RARE CROP for items besides Burrowing Spores. Confirm whether the bracket number
+means Overbloom or Farming Fortune. Check which tools still give tier lines outside
+fever, CRAZY RARE and PRAY TO RNGESUS, and saved labels after restarting the game.
+There is no current reference for “Dicer dropped” and no pattern for it.
+
 ## Visitor log (garden.visitor_log)
 
 Enabled by default in the Garden. Each server confirmation counts one acceptance, even
@@ -843,6 +876,44 @@ If so, guest visits must be excluded.
 Shopping lists, sack counts and crafting hints belong to other rows. No refusal warning
 or block, ItemGuard listener, chat changes, forecasts, reset command (features cannot
 register commands) or SkyHanni statistics import.
+
+## Visitor stock (garden.visitor_stock)
+
+Open your sacks and then each offer. **Stock** shows available/requested after earlier
+visitors reserve their share in tab order. If two visitors want four and three of an
+item and you have five, the second has one left and **Shopping** lists two. It prices
+only missing units using the instant buy or order setting from Visitor value. The list
+follows you to the Hub. It sends nothing and has no click or sign actions.
+
+A missing sack entry means unknown. The estimate then uses inventory alone. A tilde
+marks uncertain counts. Old or estimated sacks cannot trigger a covered alert unless
+inventory alone suffices. Reopen a partly delivered offer to replace the old request.
+Unread visitors and missing prices make the total incomplete (`~`). A visitor disappears
+when their name leaves the queue. Losing the widget on island change preserves the
+last queue. A profile change clears the list.
+
+### Settings
+
+Under `garden.visitor_stock.`, `panel`, `hud`, `cost`, `count_inventory` and
+`covered_alert` start on. `sound` starts off. Set `where` to `garden`, `garden_hub`
+(default) or `everywhere`. `rows` defaults to 6 (1–12), `stale_hours` to 24 (1–720).
+Use `skip` for comma-separated visitor names to exclude from stock and cost.
+
+### Values and triggers
+
+`garden.visitor_stock_missing` counts kinds, `garden.visitor_stock_items` counts units
+and `garden.visitor_stock_cost` appears only for complete totals. `garden.visitors_covered`
+and `garden.visitor_stock_unread` count visitors. `garden.visitor_stock_text` lists
+purchases and `garden.visitor_stock_next` names the first item.
+
+Triggers include `garden.visitor_covered` (`name`), `garden.visitors_all_covered` (no fields)
+and `garden.visitor_stock_changed` (`missing`, `items`, `cost` or -1).
+
+### Not verified yet
+
+Record a single unit without an amount, remaining lore after partial delivery, any
+refusal chat and the delay before accepted visitors leave tab. Compare offer and sack
+ids against Bazaar names for Enchanted Hay Bale, Mutant Nether Wart and compacted crops.
 
 ## Vacuum bag (garden.vacuum)
 

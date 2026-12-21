@@ -14,7 +14,7 @@ final class BeaconPatterns {
             "Beacon(?: (?:" + ROMAN + "))?", "Beacon", "Beacon V");
     /** Source: SkyHanni BeaconPower.kt; OBSERVED */
     private static final TextPattern LEFT = TextPattern.of(PREFIX + "power_left",
-            "(?i)(?:(?:Beacon )?Power(?: Left| Remaining)?|Remaining Power|Time (?:Left|Remaining)|Duration): *(?=\\d)"
+            "(?i)(?:(?:Beacon )?Power(?: Left| Remaining)?|Remaining Power|Time (?:Left|Remaining)): *(?=\\d)"
                     + "(?:(?<d>\\d{1,6})d *)?(?:(?<h>\\d{1,6})h *)?(?:(?<m>\\d{1,6})m *)?(?:(?<s>\\d{1,6})s)?",
             "Power Remaining: 1d 4h 20m 2s", "Power: 42s",
             "Power Remaining: 0d 5h 53m 12s");
@@ -29,7 +29,7 @@ final class BeaconPatterns {
     private static final TextPattern STAT = TextPattern.of(PREFIX + "stat",
             "(?i)(?:Current(?: Boosted)?|Boosted|Selected|Active|Profile|Current Profile) Stat: *(?<stat>\\S.*)",
             "Boosted Stat: +5 ✯ Magic Find", "Current Stat: +3 ❁ Strength",
-            "Current Stat: +5✯ Magic Find");
+            "Current Stat: +5✯ Magic Find", "Current Stat: +5 Magic Find");
     /** Source: SkyHanni ActiveBeaconEffect.kt; OBSERVED */
     private static final TextPattern MENU = TextPattern.of(PREFIX + "stat_menu",
             "(?:Beacon )?Profile Stat Upgrades", "Profile Stat Upgrades", "Beacon Profile Stat Upgrades");

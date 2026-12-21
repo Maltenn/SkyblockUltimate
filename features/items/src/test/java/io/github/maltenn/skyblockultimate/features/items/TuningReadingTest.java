@@ -38,6 +38,17 @@ class TuningReadingTest {
         assertEquals("crit_damage", key("☠ Crit Damage"));
     }
 
+    @Test void glyphIconsRemovedByMenuCleaning() {
+        // Live since the stat icon update: the icon is a private-use glyph that menu cleaning removes.
+        var r = read(stats(item(10, "Strength", "Stat has: 34 points", "You have: 1,347 + 68"), summary(3)))
+                .orElseThrow();
+        assertEquals(68, r.stats().get("strength").bonus().orElseThrow());
+        assertEquals("", r.stats().get("strength").icon());
+        var m = read(maxwell(item(12, "Icon", "Your tuning:", "+34 Strength", "+20\uE001 Attack Speed"))).orElseThrow();
+        assertEquals(Map.of("strength", 34.0, "attack_speed", 20.0), m.current());
+        assertEquals("Attack Speed", TuningCard.label(m.rounded().get("attack_speed")));
+    }
+
     @Test void loadStopsAtBlankAndSelectionCanBeSeparate() {
         var r = read(stats(item(13, "Load", "You are loading:", "Strength: 34", "Crit Damage: 20", "",
                 "Click to load!", "Health: 4", "Currently selected!"))).orElseThrow();

@@ -27,6 +27,10 @@ public final class RiftGuidePatterns {
             "(?i)\\s*(?:status:\\s*)?[✗✘✖❌]?\\s*(?:objective )?(?:incomplete|unfinished|"
                     + "not (?:yet )?(?:completed?|done|finished)(?: yet)?)[.!]?\\s*",
             "✖ Not completed yet!", "Status: Incomplete", "✗ Not yet complete");
+    // The guide marks a finished entry with a tick in front of its name; seen on its Enigma Souls page.
+    /** Source: SkyHanni EnigmaSoulWaypoints.kt ("✔ Enigma: Woods Flower Pot"); OBSERVED */
+    public static final TextPattern TICK = TextPattern.of("menu.rift.guide_tick",
+            "\\s*[✔✓]\\s*\\S.*", "✔ Enigma: Woods Flower Pot", "✔ Visit the Wizard");
     /** Source: no reference; UNVERIFIED */
     public static final TextPattern PROGRESS = TextPattern.of("menu.rift.guide_progress",
             "(?i)\\s*(?:(?:chapter )?(?:progress|objectives(?: completed)?|completed):?\\s*)?"
@@ -45,5 +49,5 @@ public final class RiftGuidePatterns {
     /** Source: no reference; UNVERIFIED */
     static final TextPattern ZONE = TextPattern.of("menu.rift.guide_zone",
             String.join("|", GuideBook.FOLDED_ZONES), GuideBook.FOLDED_ZONES.toArray(String[]::new));
-    public static final List<TextPattern> ALL = List.of(TITLE, NAV, DONE, MISSING, PROGRESS, LABEL);
+    public static final List<TextPattern> ALL = List.of(TITLE, NAV, DONE, MISSING, TICK, PROGRESS, LABEL);
 }

@@ -21,9 +21,58 @@ public final class RenderLimitRegistry implements RenderLimits {
     private long version;
     private Stats stats = Stats.NONE;
 
+    private boolean flashAvailable;
+    private boolean fireAvailable;
+    private boolean burning;
+    private boolean iconsAvailable;
+    private int iconsShown;
+    private int iconsHidden;
+
+    @Override
+    public boolean statusIconsAvailable() { return iconsAvailable; }
+
+    @Override
+    public int statusIconsShown() { return iconsShown; }
+
+    @Override
+    public int statusIconsHidden() { return iconsHidden; }
+
+    public void reportStatusIcons(boolean available, int shown, int hidden) {
+        thread.check("RenderLimits.reportStatusIcons");
+        iconsAvailable = available;
+        iconsShown = shown;
+        iconsHidden = hidden;
+    }
+
+    @Override
+    public boolean fireAvailable() {
+        return fireAvailable;
+    }
+
+    @Override
+    public boolean burning() {
+        return burning;
+    }
+
+    @Override
+    public boolean flashAvailable() {
+        return flashAvailable;
+    }
+
     public void report(Stats report) {
+        report(report, false);
+    }
+
+    public void report(Stats report, boolean flashAvailable) {
+        report(report, flashAvailable, false, false);
+    }
+
+    public void report(Stats report, boolean flashAvailable, boolean fireAvailable, boolean burning) {
         thread.check("RenderLimits.report");
         stats = Objects.requireNonNull(report);
+        this.flashAvailable = flashAvailable;
+        this.fireAvailable = fireAvailable;
+        this.burning = burning;
     }
 
     @Override
@@ -78,7 +127,41 @@ public final class RenderLimitRegistry implements RenderLimits {
                 Math.min(a.particlePercent(), b.particlePercent()), a.hideBiteMarker() || b.hideBiteMarker(),
                 a.hideOtherBobbers() || b.hideOtherBobbers(), a.hideChum() || b.hideChum(),
                 merge(a.fishingFocus(), b.fishingFocus()), merge(a.otherHooks(), b.otherHooks()),
-                merge(a.distances(), b.distances()), merge(a.particles(), b.particles()));
+                merge(a.distances(), b.distances()), merge(a.particles(), b.particles()),
+                merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()), merge(a.fire(), b.fire()),
+                merge(a.statusIcons(), b.statusIcons()));
+    }
+
+    private static StatusIcons merge(StatusIcons a, StatusIcons b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        var hide = new HashSet<>(a.hide());
+        hide.addAll(b.hide());
+        var keep = new HashSet<>(a.keep());
+        keep.addAll(b.keep());
+        return new StatusIcons(min(a.lastingSeconds(), b.lastingSeconds()), a.keepHarmful() || b.keepHarmful(),
+                hide, keep, a.inventory() || b.inventory());
+    }
+
+    private static Fire merge(Fire a, Fire b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        return new Fire(a.hide() || b.hide(), Math.max(a.lower(), b.lower()), Math.min(a.opacity(), b.opacity()));
+    }
+
+    private static Clutter merge(Clutter a, Clutter b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        return new Clutter(a.fallingBlocks() || b.fallingBlocks(), a.lightning() || b.lightning(),
+                a.skyFlash() || b.skyFlash(), a.orbs() || b.orbs());
+    }
+
+    private static Dying merge(Dying a, Dying b) {
+        if (a.equals(Dying.NONE)) return b;
+        if (b.equals(Dying.NONE)) return a;
+        var ids = new HashSet<>(a.keepIds());
+        ids.addAll(b.keepIds());
+        return new Dying(a.bodies() || b.bodies(), a.tags() || b.tags(), a.players() || b.players(), ids);
     }
 
     private static ParticleRules merge(ParticleRules a, ParticleRules b) {

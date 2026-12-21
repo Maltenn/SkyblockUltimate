@@ -98,9 +98,16 @@ public final class Croesus implements Feature {
         return menu.type().equals("croesus") || menu.type().equals("vesuvius");
     }
 
+    static SlotDecoration decorate(ChestProfitLedger.Result row, ChestProfitLedger.Ranking ranking, boolean tint) {
+        var highlight = java.util.OptionalInt.empty();
+        if (tint && ranking.best() == row) highlight = java.util.OptionalInt.of(0x403adf86);
+        else if (tint && ranking.second() == row) highlight = java.util.OptionalInt.of(0x28ffcf55);
+        return new SlotDecoration(Optional.of(ChestProfitCard.profit(row)), 0xffffff, highlight);
+    }
+
     static Optional<SlotDecoration> decorate(String name, List<String> lore, Menu menu, Prices prices) {
         if (storage(menu)) return CroesusLore.run(name, lore).map(CroesusLore.Run::decoration);
-        if (!menu.type().equals("dungeon_rewards") && !menu.type().equals("kuudra_rewards")) return Optional.empty();
+        if (!menu.type().equals("kuudra_rewards")) return Optional.empty();
         return CroesusLore.profit(lore, prices).map(profit -> {
             boolean best = profit.complete() && menu.items().stream()
                     .flatMap(item -> CroesusLore.profit(item.lore(), prices).stream())

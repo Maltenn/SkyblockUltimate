@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
@@ -90,9 +91,12 @@ public final class PickupLog implements Feature {
         SkyblockState state = context.service(SkyblockState.class);
         context.on(ChatReceived.class, chat -> {
             if (!settings.get(SACKS)) return;
-            for (var row : SackRows.parse(chat, state::compiled).rows()) {
+            // One change per item and message (#506): compaction removes and adds in one update.
+            List<SackRows.Row> rows = SackRows.parse(chat, state::compiled).netted();
+            for (var row : rows) {
                 var id = prices.idForName(row.name());
-                change(id.orElse(row.name()), id.orElse(""), row.name(), row.delta(), PickupBook.Source.SACK);
+                change(id.orElse(row.name()), id.orElse(""), row.name(), row.delta(),
+                        SackRows.compacted(row, rows) ? PickupBook.Source.COMPACTED : PickupBook.Source.SACK);
             }
         });
         context.scheduler().every(20, this::refresh);
@@ -129,7 +133,7 @@ public final class PickupLog implements Feature {
         double price = 0;
         if (!id.isEmpty() && source != PickupBook.Source.SHIFT) {
             price = settings.get(PRICE).equals("npc") ? prices.npcSell(id).orElse(0)
-                    : prices.valueOf(key).orElseGet(() -> prices.npcSell(id).orElse(0));
+                    : prices.worthOf(key).orElseGet(() -> key.equals(id) ? 0 : prices.npcSell(id).orElse(0));
         }
         var result = book.accept(clock.millis(), new PickupBook.Change(key, id, name, delta, source, price),
                 lifetime(), ignored);
@@ -145,7 +149,8 @@ public final class PickupLog implements Feature {
         lastItem.set(name);
         lastId.set(id);
         lastCount.set(count);
-        lastValue.set(value);
+        if (price > 0) lastValue.set(value);
+        else lastValue.clear();
         refresh();
         if (count < 0 && !settings.get(REMOVED)) return;
         Map<String, Object> fields = Map.of("item_id", id, "item", name, "count", count, "value", value,
@@ -159,7 +164,8 @@ public final class PickupLog implements Feature {
         if (!active) return;
         var rows = book.rows(clock.millis(), lifetime(), settings.get(ROWS).intValue(),
                 settings.get(REMOVED), settings.get(MIN_VALUE));
-        var view = new PickupDisplay.Panel(rows, settings.get(SESSION), tracker.session("net"), tracker.perHour("net"));
+        var view = new PickupDisplay.Panel(rows, settings.get(SESSION), tracker.session("net"), tracker.perHour("net"),
+                settings.get(PRICE).equals("npc") || prices.valuation() == Valuation.NPC);
         items.set(Math.round(tracker.session("items")));
         total.set(view.total());
         rate.set(view.hourly());

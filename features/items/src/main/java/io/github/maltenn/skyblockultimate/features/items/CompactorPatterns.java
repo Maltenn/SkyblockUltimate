@@ -17,8 +17,9 @@ final class CompactorPatterns {
             "personal_(?<kind>compact|deletor)_(?<slot>[0-9]+)",
             "personal_compact_0", "personal_compact_11", "personal_deletor_3");
 
-    /** Source: SkyHanni SkyBlockItemModifierUtils.kt and Skyblocker CompactorDeletorPreview.java
-     * (deletor OBSERVED). Compactor: no reference; UNVERIFIED */
+    /** Source: SkyHanni SkyBlockItemModifierUtils.kt (getPersonalCompactorActive) and Skyblocker
+     * CompactorDeletorPreview.java read PERSONAL_DELETOR_ACTIVE on both kinds (OBSERVED); CompactorReading falls back
+     * to it. PERSONAL_COMPACTOR_ACTIVE: no reference; UNVERIFIED */
     static final TextPattern ACTIVE_FIELD = TextPattern.of("item.compactor.active_field",
             "PERSONAL_(?<kind>DELETOR|COMPACTOR)_ACTIVE",
             "PERSONAL_DELETOR_ACTIVE", "PERSONAL_COMPACTOR_ACTIVE");

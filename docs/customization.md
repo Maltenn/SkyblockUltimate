@@ -8,6 +8,12 @@ Code: `core/custom`, `core/track`, `core/alert`, `core/trigger`, `core/StandardS
 
 Everything here prints only to your own screen; nothing is sent to the server.
 
+### Item values
+
+`prices.valuation` is a string with the effective value `market` or `npc`, even in Automatic mode.
+`prices.valuation_changed` fires once when that value changes. Its fields are `valuation` (the new
+value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-values-pricesvaluation).
+
 ### Built-in widgets (move them with `/sbu hud`)
 
 | Widget | Shows | Settings |
@@ -18,6 +24,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Reforge advice](prices.md#reforge-advice-631-itemsreforge) | Ranked tooltip, menu prices, targets, roll count and overwrite warning | `items.reforge.enabled` with tooltip, panel, highlight, focus, target, rows, stones_at_blacksmith, warn_stone_overwrite |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
 | [Visitor markers](garden.md#visitor-markers-635-gardenvisitor_world) | Visitor status and rare reward warnings | `garden.visitor_world` with `enabled`, `labels`, `outline`, `hide_click`, `rewards`, `use_value`, `alert`, `refuse_tint`, `panel`, `first_offer` |
+| [Shopping list](garden.md#visitor-stock-gardenvisitor_stock) | Missing visitor items and Bazaar cost | `garden.visitor_stock` with `enabled`, `panel`, `hud`, `where`, `rows`, `cost`, `count_inventory`, `stale_hours`, `skip`, `covered_alert`, `sound` |
 | [Visitor log](garden.md#visitor-log-gardenvisitor_log) | Confirmed profit, visitor history and logbook totals | `garden.visitor_log` with `enabled`, `panel`, `hover`, `mark_never`, `scope` |
 | [Composter upgrades](garden.md#composter-upgrades-gardencomposter_upgrade) | Next tier by payback, optional HUD and purchase trigger | `garden.composter_upgrade` with `enabled`, `refill_hours`, `count_brass`, `panel`, `hover`, `tooltip`, `slot_text`, `tint` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
@@ -25,6 +32,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`. Shares `garden.farming.price_source` |
 | [Vacuum bag](garden.md#vacuum-bag-gardenvacuum) | Bag progress, Phillip’s bonus and hand-in notice | `garden.vacuum` with `enabled`, `hud`, `goal`, `alert`, `sound` |
 | [Crop Fever](garden.md#crop-fever-and-harvest-feast-farm-events) | Countdown, breaks, tiers and profit | `garden.crop_fever` with `enabled`, `alert`, `end_alert`, `always`. Shares `garden.farming.price_source` |
+| [Rare crop drops](garden.md#rare-crop-drops-gardenrare_crops) | Session and profile counts, dry spells and bonus tiers | `garden.rare_crops` with `enabled`, `alert`, `always`, `rows`, `tiers` |
 | [Harvest Feast](garden.md#crop-fever-and-harvest-feast-farm-events) | Current and upcoming crops from Ted | `garden.harvest_feast` with `enabled`, `anywhere`, `rows` |
 | [Farm guide](garden.md#farming-speed-and-angles-360-gardenfarm_guide) | Compare live speed and angles with lane targets and tune speed from measured breaks | `garden.farm_guide` with `enabled`, `layout_<crop>`, `speed_tolerance`, `yaw_tolerance`, `pitch_tolerance`, `speed_title`, `look_title`, `save_look`, `reset_look`, `sign_suggest` |
 | [Look](garden.md#yaw-and-pitch-624-gardenlook) | Live yaw, pitch, facing and axis offset | `garden.look` (hidden by default) with `enabled`, `decimals`, `idle_seconds`, `tool_only`, `outside_garden` |
@@ -33,10 +41,13 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Kuudra supplies](combat-fishing.md#kuudra-supplies-373-combatkuudra_supplies) | Phase, supply progress or fuel count, carrying and nearest target | `combat.kuudra_supplies` with `markers`, `show`, `drop_spots`, `fuel`, `line`, `hud`, `alert_done`, `color_pile`, `color_target`, `color_drop` |
 | [Kuudra health](combat-fishing.md#kuudra-health-448-combatkuudra_health) | Health meter, DPS, time left, phase and tier | `combat.kuudra_health` with `box`, `label`, `hud`, `style`, `alert_percent`, `color` |
 | [Kuudra danger](combat-fishing.md#kuudra-danger-468-combatkuudra_danger) | Floor level, overhead Dropship distance and Kuudra gap | `combat.kuudra_danger` with `floor`, `min_level`, `tiles`, `tile_range`, `floor_scan`, `dropship`, `dropship_range`, `title_dropship`, `kuudra_close`, `kuudra_range`, `sound`, `hud`, `color_low`, `color_high`, `color_dropship` |
+| [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) | Alignment meter, caster timers and players aligned | `combat.cells_alignment` with `hud`, `casters`, `only_kuudra`, `duration_seconds`, `cooldown_seconds`, `warn`, `warn_seconds`, `title`, `sound` |
 | [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile and stun countdown | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
+| [Kuudra pearl](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) | Pile distance, pitch, turn, flight time, landing countdown and miss | `combat.kuudra_spots` with `hud`, `arc`, `target`, `min_distance`, `supplies_only`, `pitch_offset`, `tolerance_degrees`, `tolerance` |
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
 | [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
+| [Healing Melon](combat-fishing.md#healing-melon-combatmelon) | Low hearts, best heal and total melons | `combat.melon` with `enabled`, `hearts`, `where`, `title`, `sound`, `without_melon`, `repeat_seconds` |
 | [Atoned Horror explosion](combat-fishing.md#atoned-horror-explosion-combatrevenant) | Charge countdown, blast ring and back-off warning | `combat.revenant` with `enabled`, `title`, `sound`, `back_off`, `label`, `ring`, `radius`, `boom_tenths`, `learn`, `color_danger`, `color_safe` |
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
@@ -81,6 +92,8 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) | Raid panel and alerts, Superprotectrons and personal goblin tracking | `mining.goblins.enabled`, `.alerts`, `.summary`, `.goal_kills`, `.ending_seconds`, `.superprotectron`, `.superprotectron_color`, `.own_goblin`, `.goblin_color`, `.diamond_color`, `.line`, `.despawn_seconds`, `.hud` |
 | [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
 | [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) | Distance and direction to learned tunnel veins, collector gems first | `mining.tunnel_gems.hud` |
+| [Pickobulus](mining.md#pickobulus-preview-miningpickobulus) | Visible blocks, materials, tunnel pity and last throw | `mining.pickobulus.hud` |
+| [Spread map](mining.md#spread-map-miningspread_map) | Target and best neighbour counts, measured extra blocks per break | `mining.spread_map.hud` |
 | [Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) | Nearest Crystal Hollows zone, distance and direction, highlighted for open commissions | `mining.area_walls.hud` |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
@@ -94,6 +107,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) | Mark Floor Drops on Galatea, Torrhus Canyon and the Critter Safari, visible blocks only | `foraging.floor_drops.enabled` with range, linger_seconds, min_particles, label, color |
 | [Plants](foraging.md#plants-638-foragingplants) | Mark Lushlilac, Sea Lumies and Ruby Veilshroom | `foraging.plants.enabled` with lushlilac, sea_lumies, sea_lumies_min, veilshroom, range, memory_range, labels, beam, card, lushlilac_color, sea_lumies_color, veilshroom_color |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
+| [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
@@ -124,6 +138,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Orders](prices.md#bazaar-order-watch-403-itemsbazaar_watch) | Claimable and beaten Bazaar orders, fill progress, locked coins and offer value per profile | `items.bazaar_watch` with `.hud`, `.rows`, `.stale_hours` and `.expire_warn_hours` |
 | [Fill](prices.md#bazaar-order-fill-estimate-498-itemsbazaar_fill) | Bazaar fill ranges, price and reading ages and time left per order | `items.bazaar_fill` with `.hud`, `.rows`, `.fresh_seconds`, `.rate_low_percent`, `.rate_high_percent` and `.depth_max_hours` |
 | [Cancelled Bazaar orders](prices.md#cancelled-bazaar-orders-itemsbazaar_reorder) | Search and restore the amount and unit price on Tab | `items.bazaar_reorder` with `panel`, `button`, `sign_amount`, `sign_price` and `keep_minutes` |
+| [Daily Bazaar limit](prices.md#daily-bazaar-limit-itemsbazaar_limit) | Seen today, coins left and reset time. Hold details for buys, sales and excess | `items.bazaar_limit` with `panel`, `panel_from`, `hud`, `limit_billions`, `warn_percent` and `sound` |
 | [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | [Superpairs memory](prices.md#superpairs-memory-559-itemssuperpairs) | Remembered cards and pair letters in Superpairs | `items.superpairs.enabled`, `.marks`, `.letters`, `.match_hint`, `.dim_collected`, `.panel`, `.hover`, `.advice` |
 | [Chronomatron](prices.md#chronomatron-itemschronomatron) | Colour sequence, progress and bonus goal | `items.chronomatron.enabled`, `.panel`, `.mark_next`, `.look_ahead`, `.follow`, `.goal_line` |
@@ -141,6 +156,8 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other` and `.alert_end` |
 | [Diana creature counts](combat-fishing.md#diana-creature-counts-429) | Creatures by species, shares, session rate and eligible rare streaks | `world.diana_mobs` with `.hud`, `.hud_always`, `.scope`, `.rows`, `.percent`, `.since_time`, `.warn_factor` and `.gate_by_griffin` |
 | [Rare mob timer](combat-fishing.md#diana-fight-timers-653) | Fight time against best, average and kill count | `world.diana_times` with `.hud`, `.line`, `.record_alert`, `.others`, `.scope` |
+| [Diana Magic Find](combat-fishing.md#diana-magic-find) | Last, best, average, trend and drop counts by reward | `world.diana_magic_find` with `.hud`, `.scope`, `.rows`, `.show_missing`, `.record_line` and `.sound` |
+| [Diana lobby](combat-fishing.md#diana-lobby) | Players, party members present and recent strangers | `world.diana_lobby` with `.hud` (off), `.strangers`, `.window_seconds`, `.cooldown_seconds`, `.title`, `.sound`, `.names`, `.always` |
 | [Diana mob info](combat-fishing.md#diana-mob-info-440) | Nearest rare or common fight, health or hit progress, phase and warnings | `world.diana_info` with `.hud`, `.labels`, `.range`, `.phases`, `.shuriken`, `.low_percent`, `.low_health` and `.freeze` |
 | [Diana sharing](combat-fishing.md#diana-sharing-542) | Your rare mob to share, received shares with sender, distance and time left | `world.diana_share` with `.hud`, `.share`, `.token`, `.receive`, `.title`, `.seconds` |
 | [Sharing coordinates](combat-fishing.md#sharing-coordinates-556) | Send your block or a saved waypoint to chat yourself; keep shares you receive | `world.coord_share.enabled`, `.here_token`, `.waypoint_token`, `.area_note`, `.card`, `.rows`, `.keep`, `.refused_line` |
@@ -159,6 +176,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Invincibility](dungeons.md#invincibility-dungeonsinvincibility-488) | Save window, mask and Phoenix cooldowns, inferred worn mask and swap hint | `dungeons.invincibility.enabled`, `.hud`, `.title`, `.sound`, `.ready_alert`, `.swap_hint`, `.item_bar`, `.item_text`, `.tooltip`, `.bonzo_cooldown`, `.spirit_cooldown`, `.phoenix_cooldown`, `.bonzo_invincible`, `.spirit_invincible`, `.phoenix_invincible`, `.mage_reduction`, `.learn`, `.phoenix` |
 | [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) | F7 and M7 Storm pads, Goldor ticks, start countdowns and phase and run lag | `dungeons.tick_timers.enabled`, `.hud`, `.storm`, `.goldor`, `.necron`, `.unit`, `.start_alert`, `.title`, `.sound`, `.cycle_sound`, `.goldor_warn_sound`, `.warn_ticks`, `.storm_cycle_ticks`, `.goldor_start_ticks`, `.goldor_cycle_ticks`, `.necron_start_ticks` |
 | [Kuudra splits](dungeons.md#kuudra-splits-dungeonskuudra_splits) | Phase and run times against your bests per tier, pace, server ticks and lag | `dungeons.kuudra_splits` with `enabled`, `hud`, `lines`, `summary`, `ticks`, `best_sound`, `result_seconds` |
+| [Kuudra history](dungeons.md#kuudra-history-dungeonskuudra_records) | Runs, times, trend, unfinished attempts and paid chest offers per tier | `dungeons.kuudra_records` with `enabled`, `hud`, `on_isle`, `result_seconds`, `chest` |
 | [Terminal times](dungeons.md#terminal-times-dungeonsterm_times) | F7/M7 personal times, median and section bests | `dungeons.term_times.enabled`, `.hud`, `.line`, `.sections`, `.ticks`, `.best_sound` |
 | [Totem of Corruption](combat-fishing.md#totem-of-corruption-fishingtotem-424) | Remaining time and meter, owner, distance, range, catches and nearby count | `fishing.totem` with `.hud`, `.own_only`, `.range`, `.ring`, `.label`, `.ring_color`, `.warn_seconds`, `.warn_sound` and `.range_warning` |
 | [Maddox](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards) | Unclaimed Slayer levels by line, seconds without a quest and phone cooldown | `combat.slayer_rewards` with `.hud`, `.menu_marks`, `.color`, `.claim_reminder`, `.quest_reminder`, `.on_kill`, `.on_fail`, `.delay_seconds` and `.sound` |
@@ -208,6 +226,14 @@ Times count active play only: a gap of more than three minutes between gains pau
 a break does not lower your rate.
 
 ### Your own widgets
+
+For the Shopping list, `garden.visitor_stock_missing` counts kinds, `garden.visitor_stock_items` counts units
+and `garden.visitor_stock_cost` appears only for complete totals. `garden.visitors_covered`
+and `garden.visitor_stock_unread` count visitors. `garden.visitor_stock_text` lists
+purchases and `garden.visitor_stock_next` names the first item.
+
+Triggers include `garden.visitor_covered` (`name`), `garden.visitors_all_covered` (no fields)
+and `garden.visitor_stock_changed` (`missing`, `items`, `cost` or -1).
 
 Visitor markers expose counts `garden.visitors_new`, `garden.visitors_ready` and
 `garden.visitor_unmarked`, plus `garden.visitor_rare` as a list of visitors and rewards.
@@ -394,6 +420,18 @@ and `during` (the operation that failed).
 updates only). `sbu.update_found` fires once per version per session even with chat off,
 with `version`, `running`, `channel`, `important`, `minecraft` and `same_minecraft`.
 
+[Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) publishes
+`combat.alignment_active` (boolean), `combat.alignment_tenths`, `combat.alignment_by` (name),
+`combat.alignment_casters` and `combat.alignment_aligned_others`. Rules can use
+`combat.alignment_started` (self, seconds), `combat.alignment_ending` (seconds) and
+`combat.alignment_ended` (no fields). Triggers omit names.
+
+[Kuudra spots and pearls](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) publishes
+`combat.kuudra_pearl_distance`, `combat.kuudra_pearl_pitch`, `combat.kuudra_pearl_flight_tenths`,
+`combat.kuudra_pearl_aligned` (boolean), `combat.kuudra_pearl_landing_tenths` and
+`combat.kuudra_spots_known`. Rules can use `combat.kuudra_pearl_thrown` (distance, flight_seconds,
+miss, on_target) and `combat.kuudra_spot_learned` (known). Triggers omit names.
+
 [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) publishes `combat.ragnarock_phase`,
 `combat.ragnarock_strength`, `combat.ragnarock_seconds_left`, `combat.ragnarock_ready_seconds`,
 `combat.ragnarock_casts` and `combat.ragnarock_cancels`. Rules can use `combat.ragnarock_cast`,
@@ -492,6 +530,10 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 
 [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) publishes `mining.tunnel_gems_known`, `mining.tunnel_gems_next`, `mining.tunnel_gems_next_distance`, `mining.tunnel_gems_wanted` and `mining.tunnel_gems_missing`. Listen for `mining.tunnel_gem_learned` and `mining.tunnel_gem_arrived`.
 
+[Pickobulus](mining.md#pickobulus-preview-miningpickobulus) publishes `mining.pickobulus_blocks` (visible count), `mining.pickobulus_ready` (boolean) and `mining.pickobulus_top` (material) while shown. `mining.pickobulus_last_predicted` and `mining.pickobulus_last_actual` keep the last matched counts on this server.
+
+[Spread map](mining.md#spread-map-miningspread_map) publishes `mining.spread_metal` (text), `mining.spread_target` and `mining.spread_best` (counts) and `mining.spread_average_hundredths` (extra blocks per break × 100 after five samples) while active.
+
 [Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) publishes `mining.hollows_zone`, `mining.hollows_next`, `mining.hollows_next_distance`, `mining.hollows_next_side` and `mining.hollows_wanted`. Listen for `mining.hollows_zone_entered` and `mining.hollows_border_near`.
 
 [Puzzler](mining.md#puzzler-607-miningpuzzler) publishes `mining.puzzler_x`, `mining.puzzler_y`, `mining.puzzler_z`, `mining.puzzler_offset`, `mining.puzzler_arrows`, `mining.puzzler_distance` and `mining.puzzler_active`. Listen for `mining.puzzler_clue`, `mining.puzzler_mined` and `mining.puzzler_expired`. Fire `mining.puzzler_reset` to clear the marker.
@@ -514,6 +556,14 @@ for B and C. Rules can use `timers.started`, `timers.paused`, `timers.finished`,
 `dungeon.nearest_door` and `dungeon.nearest_door_distance`. Rules can use
 `dungeon.door_opened` (`door`, `player`) and `dungeon.door_near` (`door`, `has_key`).
 
+[Chest profit](dungeons.md#chest-profit-dungeonschest_profit) publishes `dungeon.chest_best`
+and `dungeon.chest_best_profit` for a positive winner, `dungeon.chest_second` for a recommended
+second tier, `dungeon.chest_open_profit` while the open cost is known, and the flags
+`dungeon.chest_incomplete` and `dungeon.chest_rerolled`. A minimum can include partial loot.
+`dungeon.chest_profit_ready` fires once when the run icons are read (`best`, `profit`, `chests`,
+`floor`). Without a winner the name is empty and profit is zero. `dungeon.chest_valuable`
+fires once per qualifying drop per run (`name`, `value`) when the alert threshold is positive.
+
 [Spirit Leap](dungeons.md#spirit-leap-dungeonsleap-380) supplies `dungeon.leap_targets`
 (ready count while open) and `dungeon.last_leap` (last target this run). Rules can use
 `dungeon.leap_menu_opened` (`ready`, `dead`, `offline`) and `dungeon.leaped` (`player`,
@@ -531,10 +581,21 @@ for B and C. Rules can use `timers.started`, `timers.paused`, `timers.finished`,
 `kuudra.run_seconds`, `kuudra.run_pace`, `kuudra.run_lag`, `kuudra.run_best`, `kuudra.sum_of_best` and
 `kuudra.last_run_seconds`, and fires `kuudra.split` and `kuudra.run_done`.
 
+[Kuudra history](dungeons.md#kuudra-history-dungeonskuudra_records) publishes `kuudra.records_tier`,
+`kuudra.records_runs`, `kuudra.records_today`, `kuudra.records_best`, `kuudra.records_typical`,
+`kuudra.records_last`, `kuudra.records_unfinished` and `kuudra.records_chest`. It fires
+`kuudra.run_recorded`, `kuudra.run_unfinished` and `kuudra.paid_chest`.
+
 [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) supplies `dungeon.tick_phase`,
 `dungeon.tick_next`, `dungeon.tick_count`, `dungeon.tick_cycles`, `dungeon.tick_lag`,
 `dungeon.tick_lag_run` and `dungeon.tick_source`. Rules can use `dungeon.tick_phase_start`,
 `dungeon.tick_countdown_done`, `dungeon.tick_cycle` and `dungeon.tick_phase_end`.
+
+[Terracotta timer](dungeons.md#terracotta-timer) supplies `dungeon.terracotta_seconds`,
+`dungeon.terracotta_left` (estimated), `dungeon.terracotta_waiting` and `dungeon.terracotta_next`
+(seconds until the next return). Rules can use `dungeon.terracotta_start` (`floor`),
+`dungeon.terracotta_respawn` (`waiting`) and `dungeon.terracotta_end`
+(`floor`, `seconds`, `ticks`, `respawns`, `source`).
 
 Terminal times supplies `dungeon.term_last`, `dungeon.term_seconds`, `dungeon.term_ticks`, `dungeon.term_best`, `dungeon.term_delta`, `dungeon.term_mine`, `dungeon.term_section` and `dungeon.term_section_seconds`. Rules can use `dungeon.term_done` and `dungeon.term_section_done`.
 
@@ -570,6 +631,30 @@ distance when known) and `floor_drop_found` (shard).
 placed scan support and `plant_counts_available` reports count support, false with unknown
 Sea Lumies counts. `plant_seen` fires once per position per island visit (kind, x, y, z,
 count when known). `plant_picked` carries kind and amount when the count drop is known.
+
+[Dying mobs](performance.md#dying-mobs-performancedead) publishes `performance.dead_active`
+(area rule applies) and `performance.dead_available` (render hooks available) as Booleans.
+`performance.dead_hidden` counts deaths skipped since startup and `performance.dead_kept`
+counts nearby protected IDs. Both counts are Long values.
+
+[World clutter](performance.md#world-clutter-performanceclutter) publishes three Booleans.
+`performance.clutter_active` means a switch applies here, `performance.clutter_available`
+reports the shared render hooks and `performance.clutter_flash_available` reports the
+sky flash hook. `performance.clutter_hidden` (Long) counts skipped entities and flashes
+since startup.
+
+[Fire overlay](performance.md#fire-overlay-performancefire) publishes three Booleans.
+`performance.fire_active` means the settings apply here, `performance.fire_available`
+reports the overlay hook and `performance.fire_burning` tracks whether you are on fire.
+To keep a warning when hiding the flames, use
+`/sbu widget add Burning {performance.fire_burning}`.
+
+[Status icons](performance.md#status-icons-performancestatus_icons) publishes
+`performance.status_icons_active` and `performance.status_icons_available` (Boolean)
+for the configured filter and HUD hook. `performance.status_icons_shown` and
+`performance.status_icons_hidden` (Long) count HUD icons kept and filtered.
+Both read zero with Game UI → Potion effects off.
+Try `/sbu widget add Icons {performance.status_icons_shown}`.
 
 ### Rules
 
@@ -832,6 +917,9 @@ Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `
 Diana creature counts supplies `diana.creature_dug` for each dig and `diana.rare_streak` for each rare, with the same `kind` as `diana.rare_dug`.
 Diana sharing supplies `diana.share_ready` (`kind`, `own`, `approximate`), `diana.share_filled` (`kind`, `channel`), `diana.share_sent` (`kind`, `channel`), `diana.share_received` (`kind`, `sender`, `channel`, `distance`) and `diana.share_cleared` (`kind`, `sender`, `reason`).
 Diana fight timers supply `diana.time_started` (kind and owner) and `diana.time_ended` (also fight and alive tenths, quality flags, cocoon, outcome, record, best, average and kills).
+Diana Magic Find publishes `diana.magic_find_last`, `diana.magic_find_last_reward` (key), `diana.magic_find_best` and `diana.magic_find_average` (one decimal) across all own readings in the chosen scope. All four are absent until a reading exists.
+`diana.magic_find_drop` fires once per matching line with `reward` (key), `name`, `magic_find` (line reading), `best`, `average`, `drops` (own quantity for this reward in scope), `lootshare` and `record` (improved an existing profile best). Missing readings, bests and averages use -1.
+Diana lobby publishes `diana.lobby_players` (present), `diana.lobby_strangers` (present outside your party, excluding you) and `diana.lobby_new` (strangers arriving within the window) while active. Its `diana.lobby_filling` trigger supplies `new`, `seconds` (actual arrival span), `players` and `strangers`, without names.
 Diana mob info supplies `diana.phase_started` (`kind`, `name`, `phase`, `hits`, `number`), `diana.phase_ended` (`kind`, `phase`, `seconds`), `diana.low_health` (`kind`, `health`, `max`, `percent`), `diana.no_shuriken` (`kind`, `distance`) and `diana.freeze_ending` (`kind`, `seconds_left`).
 
 Auction triggers work even with individual notices muted. They are `auction.outbid`
@@ -881,6 +969,16 @@ with commas. Leave both lists empty to allow guesses.
 | `effect` | First appearance in a group, with nearest `kind` (`spring`, `ichor` or `effect`), total `count` and `guessed` |
 
 Under `slayer.revenant_`, read `state`, `booms`, `boom_seconds`, `boom_length`, `boom_learned`, `boom_distance`, `boom_inside`, `boom_last` and `boom_gap`. Triggers are `boom` (`seconds`, `distance`, `inside`, `index`) and `boom_end` (`lasted`, `measured`, `inside`).
+
+### Healing Melon rules
+
+In scope, read `rift.hearts`, `rift.max_hearts` and `rift.hearts_low`. The first dip
+populates `rift.melons` (total) and `rift.melon_heal` (best heal, absent with none).
+These keep the last count and heal between dips and refresh once a second while low.
+
+`rift.hearts_low` fires once per dip with `hearts`, `max`, `melons`, `heal` (0 with none)
+and `where`. Above the threshold plus half a heart, `rift.hearts_safe` fires with `hearts`.
+Alert settings and repeats don’t change these events.
 
 ## For developers
 

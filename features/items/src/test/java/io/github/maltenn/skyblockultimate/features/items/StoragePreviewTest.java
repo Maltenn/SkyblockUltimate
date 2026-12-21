@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -184,5 +185,16 @@ class StoragePreviewTest {
         game.kernel().features().refresh();
         assertTrue(game.services().menuPanels().hasHoverProviders());
         assertEquals(24.0, values.get(StoragePreview.BASE).orElseThrow());
+    }
+
+    @Test
+    void npcValuation() {
+        start();
+        profile("Apple", 1);
+        game.prices().valuation(Valuation.NPC).lowestBin("DIAMOND", 900);
+        open("Ender Chest (2/9)", 54, diamonds(2));
+        assertEquals(16, values.get(StoragePreview.BASE).orElseThrow());
+        open("Storage", 54, icon(10, "ender_chest"), icon(11, "ender_chest"));
+        assertTrue(hover(10, false).contains("NPC"));
     }
 }

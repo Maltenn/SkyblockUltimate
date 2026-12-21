@@ -21,6 +21,7 @@ final class ExperimentCard {
     }
 
     static String value(RewardPricer.Priced line) {
+        if (line.each() == 0) return "?";
         String amount = number(line.value());
         return switch (line.note()) {
             case "" -> amount;
@@ -29,12 +30,18 @@ final class ExperimentCard {
         };
     }
 
+    static String total(RewardPricer.Quote quote) {
+        if (!quote.npc()) return number(quote.loot());
+        if (quote.unpriced() && quote.loot() == 0) return "?";
+        return number(quote.loot()) + (quote.unpriced() ? "+" : "") + " NPC";
+    }
+
     private static void rewards(List<Element> rows, RewardPricer.Quote quote) {
         for (var line : quote.lines()) rows.add(Ui.row(label(line), value(line)));
         for (var xp : quote.experience()) {
             rows.add(Ui.row((xp.source().isEmpty() ? "Enchanting" : xp.source()) + " XP", number(xp.amount())));
         }
-        rows.add(Ui.row("Total value", number(quote.loot()), Tone.ACCENT));
+        rows.add(Ui.row("Total value", total(quote), Tone.ACCENT));
     }
 
     static Element hover(RewardPricer.Quote quote, DryStreak dry, SuperpairsTier tier, long unclaimed, Optional<String> pet) {
@@ -59,10 +66,11 @@ final class ExperimentCard {
             rewards(rows, quote);
         }
         long profit = v.get(PROFIT_SESSION).orElse(0L);
-        rows.add(Ui.row("Session profit", number(profit), profit >= 0 ? Tone.SUCCESS : Tone.DANGER));
+        String source = v.get(NPC).orElse(false) ? " NPC" : "";
+        rows.add(Ui.row("Session profit", number(profit) + source, profit >= 0 ? Tone.SUCCESS : Tone.DANGER));
         rows.add(Ui.row("All time profit", number(v.get(PROFIT_TOTAL).orElse(0L)), Tone.NEUTRAL));
         rows.add(Ui.row("Profit per attempt", number(v.get(PER_ATTEMPT).orElse(0L))));
-        rows.add(Ui.row("Loot value", number(v.get(LOOT_TOTAL).orElse(0L))));
+        rows.add(Ui.row("Loot value", number(v.get(LOOT_TOTAL).orElse(0L)) + source));
         rows.add(Ui.row("Cost", number(v.get(COSTS_TOTAL).orElse(0L)) + " coins · " + v.get(BITS_TOTAL).orElse(0L) + " Bits"));
         rows.add(Ui.row("Enchanting XP", number(v.get(XP_TOTAL).orElse(0L))));
         rows.add(Ui.row("Attempts", v.get(ATTEMPTS_TOTAL).orElse(0L) + v.get(STAKE).orElse("")));

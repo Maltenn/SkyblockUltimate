@@ -14,7 +14,7 @@ final class WormRead {
     static Optional<WormKind> kind(String text) {
         var match = ScathaPatterns.WORM.compiled().matcher(text);
         if (!match.matches()) return Optional.empty();
-        return Optional.of(match.group("kind").equals("Worm") ? WormKind.WORM : WormKind.SCATHA);
+        return Optional.of(match.group("kind").equals("Scatha") ? WormKind.SCATHA : WormKind.WORM);
     }
 
     static Optional<WormKind> nearest(List<Mob> mobs, List<NameTag> tags, Vec3 player, double range,

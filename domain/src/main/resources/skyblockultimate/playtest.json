@@ -5,7 +5,7 @@
       "id": "hub",
       "name": "Hub and everyday",
       "where": "The Hub",
-      "minutes": 30,
+      "minutes": 33,
       "steps": [
         {
           "id": "hud",
@@ -18,6 +18,7 @@
           ],
           "judge": [
             "Clock and next event match tab",
+            "Clock card time = sidebar time, not 10 min behind",
             "Pet card matches your pet",
             "Cookie and Bits match tab",
             "Mayor matches the election"
@@ -43,16 +44,34 @@
           ]
         },
         {
+          "id": "keep-cursor",
+          "title": "Cursor between menus",
+          "todo": [
+            "Open /ec and point at Next Page",
+            "Click it 3 times without moving the mouse",
+            "Do the same in /storage and the SkyBlock menu"
+          ],
+          "judge": [
+            "Cursor stays on Next Page after each click",
+            "Esc, then a menu a few seconds later: cursor starts centred"
+          ],
+          "features": [
+            "qol-cursor"
+          ]
+        },
+        {
           "id": "audit-hub",
           "title": "Everyday chat and auctions",
           "todo": [
             "Open Your Bids and hover a timed auction",
             "Record a bid confirmation if bidding normally",
             "Switch to your current channel again",
-            "Capture friend and guild joins and a restart notice"
+            "Capture friend and guild joins and a restart notice",
+            "Fill your inventory; copy a Watchdog block if one comes"
           ],
           "judge": [
-            "Check bidder, time left and the channel reminder"
+            "Check bidder, time left and the channel reminder",
+            "Restart line vs sidebar Server closing time"
           ],
           "optional": true
         },
@@ -61,7 +80,7 @@
           "title": "Election, weather and timers",
           "todo": [
             "Record the Election tab and Jerry calendar lore",
-            "Capture weather, forecast and sidebar timers",
+            "Capture weather on Spider's Den, the Park or Galatea",
             "Watch a Time Tower boost end",
             "Hover the beacon tier and Stats Tuning items"
           ],
@@ -69,6 +88,23 @@
             "Check vote shares, borrowed mayor and weather times"
           ],
           "optional": true
+        },
+        {
+          "id": "spooky",
+          "title": "Spooky Festival chests",
+          "todo": [
+            "During a Spooky Festival, kill mobs until a chest appears",
+            "Open the tab list once and stay until the festival ends"
+          ],
+          "judge": [
+            "Title and sound when the chest line arrives",
+            "Card shows time left, chests and candy",
+            "Note how long the chest stays and where it is",
+            "Final candy and position after the end"
+          ],
+          "optional": true,
+          "features": ["event-spooky"],
+          "enable": ["everyday.spooky"]
         },
         {
           "id": "audit-effects",
@@ -90,13 +126,15 @@
           "todo": [
             "Go to the Hub forest or mine",
             "Break blocks for two minutes",
-            "Pick up what drops"
+            "Pick up what drops",
+            "Let a sack compact a stack, e.g. 160 into 1 enchanted"
           ],
           "judge": [
             "Skill card: XP gain = action bar",
             "Coin card goes up when you sell",
             "Pickup log lists your drops",
-            "Sack message is short and right"
+            "Sack message is short and right",
+            "Pickup log: compaction is one line, not -160 and +1"
           ],
           "features": [
             "hud-coin-rate",
@@ -127,7 +165,8 @@
           ],
           "judge": [
             "Each tooltip shows lowest BIN",
-            "Over- or underpriced is marked"
+            "Over- or underpriced is marked",
+            "Slot labels in the Browser stay readable, no overlap"
           ],
           "features": [
             "price-bin",
@@ -178,14 +217,17 @@
             "Place a cheap buy order, then cancel it",
             "Click Reorder, press Tab in both signs",
             "Do the same with a sell offer",
-            "Capture a fill notice or sell claim if one arrives"
+            "Capture a fill notice or sell claim if one arrives",
+            "Buy and sell one cheap item instantly"
           ],
           "judge": [
             "Quick amounts and Max work",
             "Best way to sell is shown",
             "Item, amount and price match the cancelled order",
             "Tab offers the old price in the price sign",
-            "Your orders show filled/outbid"
+            "Your orders show filled/outbid",
+            "Note an order's Expires in line",
+            "Today's traded coins match your own trades"
           ],
           "features": [
             "price-bazaar",
@@ -193,7 +235,8 @@
             "bz-sell-method",
             "bz-orders",
             "bz-reorder",
-            "bz-order-history"
+            "bz-order-history",
+            "bz-limit"
           ],
           "enable": [
             "items.bazaar_quantity",
@@ -201,7 +244,8 @@
             "items.bazaar_orders",
             "items.bazaar_watch",
             "items.bazaar_reorder",
-            "items.price_tooltips"
+            "items.price_tooltips",
+            "items.bazaar_limit"
           ]
         },
         {
@@ -247,7 +291,8 @@
           ],
           "judge": [
             "Preview shows the real contents",
-            "Sack counts and value are right"
+            "Sack counts and value are right",
+            "On Ironman: values say NPC"
           ],
           "features": [
             "item-storage-preview",
@@ -287,16 +332,18 @@
           "title": "Wardrobe, pets, accessories",
           "where": "Anywhere",
           "todo": [
-            "Check contacts and locked and unlocked warp lore",
-            "Type /wardrobe and hover a set",
+            "Right-click your Abiphone: note title and contacts",
+            "Type /wardrobe, hover a set, an empty and a locked slot",
             "Type /pets and hover your pet",
             "In the Hub, offer George a pet; do not accept",
             "Type /accessories",
             "Hover a loadout, its edit hint, helmet and pet",
+            "If you can, rename a loadout and reopen Loadouts",
             "Check worn equipment in /stats"
           ],
           "judge": [
             "Loadouts card lists your sets",
+            "A renamed loadout keeps its number",
             "Pet XP and level match the menu",
             "George offer matches the tooltip",
             "Magical Power matches the bag"
@@ -330,17 +377,20 @@
           ],
           "judge": [
             "Enchants are grouped and coloured",
+            "Edited lines end in a small mark; Shift names the feature",
             "Stars and essence costs show",
             "Slot numbers match the items"
           ],
           "features": [
             "item-enchant",
+            "item-modified-mark",
             "item-slot-basic",
             "item-rarity",
             "price-essence"
           ],
           "enable": [
             "items.enchant_lore",
+            "items.modified_mark",
             "items.essence",
             "items.slot_text",
             "items.rarity_background",
@@ -381,13 +431,15 @@
             "(not the AOTV: it has none)",
             "Use its ability three times",
             "If you have a bow, shoot it",
-            "If owned, cast Fire Freeze and Ragnarock"
+            "If owned, cast Fire Freeze and Ragnarock",
+            "Hover the Ragnarock Axe for its full lore"
           ],
           "judge": [
             "Cooldown shows on the slot",
             "Cooldown card matches the timer",
             "Quiver card counts arrows",
-            "Check freeze timer and axe Strength gain"
+            "Check freeze timer and axe Strength gain",
+            "Note the action bar text of each cast (Mana, CASTING)"
           ],
           "features": [
             "hud-cooldowns",
@@ -937,14 +989,14 @@
             "Go to Maddox (Hub tavern)",
             "Click Maddox, open RNG Meter",
             "Inspect locked tiers and level rewards",
-            "Check RNG lore with no item selected",
-            "Try a Maddox call with poor reception",
+            "Check RNG lore with and without a drop selected",
+            "Call Maddox: answered, unanswered, poor reception",
             "Back, start any slayer quest"
           ],
           "judge": [
             "Slayer level/XP = Maddox menu",
             "RNG card = RNG Meter %",
-            "Slayer card shows kills left",
+            "Slayer card shows kills left on a Combat XP quest",
             "Check XP, tier cost and reward hints",
             "Check answer, failed call and reception text"
           ],
@@ -967,18 +1019,28 @@
           "todo": [
             "Record the boss owner tag",
             "Kill the quest's mobs",
+            "Kill mobs with performance.dead on, then off",
+            "Turn on performance.clutter in a thunderstorm",
+            "Stand in fire with performance.fire on, then off",
             "Keep going until the boss spawns",
             "Record mob names, skulls and boss timer",
             "Kill the boss, pick up the loot"
           ],
           "judge": [
             "A warning came just before spawn",
+            "Dying mobs and their name vanish at once",
+            "No bolt, no white sky, no XP orbs; sounds stay",
+            "Flames sit low and faint; hide removes them",
+            "Boss death and damage numbers still show",
             "Your boss is highlighted, HP shown",
             "Kill time and profit are logged",
             "XP per kill ignores nearby player names"
           ],
           "features": [
             "slayer-spawn-soon",
+            "perf-dead",
+            "perf-world-clutter",
+            "qol-fire",
             "slayer-spawn",
             "slayer-boss",
             "slayer-health",
@@ -992,6 +1054,9 @@
           "enable": [
             "combat.slayer",
             "combat.boss_highlight",
+            "performance.dead",
+            "performance.clutter",
+            "performance.fire",
             "combat.slayer_minibosses",
             "combat.slayer_profit",
             "combat.slayer_best"
@@ -1026,12 +1091,12 @@
             "Take the Hub portal to The End",
             "Go to the Dragon's Nest (not the Hideout)",
             "Kill five Zealots",
-            "If available, kill a Bruiser and get an eye"
+            "In the Bruiser Hideout, kill one Bruiser"
           ],
           "judge": [
             "Zealot card counts each kill",
             "Special Zealot chance shown",
-            "Verify Bruiser toggle and eye drop count"
+            "Bruisers count by default; eye drop line counted"
           ],
           "features": [
             "combat-zealots"
@@ -1083,7 +1148,7 @@
           "id": "deployables",
           "title": "Deployables",
           "todo": [
-            "Look for the owner above the timer",
+            "Stand next to another player",
             "Place a flare, orb or Power Orb",
             "Wait until it runs out",
             "Look for the owner above the timer"
@@ -1182,7 +1247,8 @@
           ],
           "judge": [
             "Dagger advice matches attunement",
-            "Fire pillars warned in time"
+            "Fire pillars warned in time",
+            "Pillar hit count runs below 8, down to 1 hit"
           ],
           "features": [
             "slayer-blaze-attune",
@@ -1201,17 +1267,20 @@
           "todo": [
             "Start a tier III+ Vampire quest and /sbu record start",
             "Fight through one Mania, one Twinclaws and a Killer Spring",
-            "Steak the boss when the title shows"
+            "Steak the boss when the title shows",
+            "Carry a Healing Melon; drop to 4 hearts once"
           ],
           "judge": [
             "Twinclaws countdown matches the tag and the hit",
             "Mania hits 0 at landing and ring status matches your feet",
             "Steak! shows exactly when the stake works",
             "Spring row and label match the spring",
-            "Note /sbu values slayer.vampire_last_head_texture"
+            "Note /sbu values slayer.vampire_last_head_texture",
+            "Heal title shows once at 4 hearts with the melon's ❤",
+            "Hearts card matches your heart bar"
           ],
-          "features": ["slayer-vampire"],
-          "enable": ["combat.vampire", "combat.slayer"],
+          "features": ["slayer-vampire", "rift-melon"],
+          "enable": ["combat.vampire", "combat.slayer", "combat.melon"],
           "optional": true
         },
         {
@@ -1483,7 +1552,8 @@
           "title": "Rare sea creature",
           "todo": [
             "Keep fishing until a rare spawns",
-            "Record Sea Guardian, Night Squid and Sea Emperor chat/tags"
+            "Record Sea Guardian, Night Squid and Sea Emperor chat/tags",
+            "Record catches in Winter, Spooky, Bayou and Hub pools"
           ],
           "judge": [
             "Alert fires once",
@@ -1541,8 +1611,8 @@
           "id": "festival",
           "title": "Festival, cap and lootshare",
           "todo": [
-            "Use Shark Bait at Fishing Festival and record the sidebar",
-            "Fish up to the personal cap and capture any limit message",
+            "At a Fishing Festival use Shark Bait; record sidebar and Tab",
+            "Fish at the Barn up to the cap; capture the limit line",
             "Record a party LS call and assistance after the kill"
           ],
           "judge": [
@@ -1720,6 +1790,7 @@
           "id": "commissions",
           "title": "Commissions and powder",
           "todo": [
+            "Potion effects on, performance.status_icons on, then off",
             "Press Tab: read your commissions",
             "Go to one commission's area",
             "Mine for a minute, use ability",
@@ -1727,11 +1798,14 @@
             "Record event warnings, Fallen Star and Powder Ghast if seen"
           ],
           "judge": [
+            "Mining Fatigue icon gone; debuffs still show",
             "Commission card = tab list",
             "Targets are marked in the world",
-            "Powder rate, cooldown, fuel right"
+            "Powder rate, cooldown, fuel right",
+            "Event card time = Tab Mining Event and Ends in"
           ],
           "features": [
+            "qol-status-icons",
             "mine-commissions",
             "mine-commission-target",
             "mine-commission-route",
@@ -1741,6 +1815,7 @@
             "item-fuel"
           ],
           "enable": [
+            "performance.status_icons",
             "mining.hud",
             "mining.commissions",
             "mining.commission_target",
@@ -1808,7 +1883,8 @@
           "judge": [
             "Nucleus card tracks crystals",
             "Compass line points right",
-            "Gem profit card moves"
+            "Gem profit card moves",
+            "Name-coords and x:, y:, z: shares both mark"
           ],
           "features": [
             "mine-nucleus",
@@ -1920,15 +1996,22 @@
             "Hold a tool with Flowstate and mine 250 blocks",
             "Stop for 8 s, mine one block, then stop for 12 s",
             "Use Pickobulus and swap tools during a streak",
+            "Aim Pickobulus at ore near and far, then throw",
+            "Record tool lore, hit height, reach and blast edges",
             "Note any streak text in chat, action bar or Tab"
           ],
           "judge": [
             "Count rises with each block",
             "Mining Speed in Tab rises by the bonus shown",
-            "Streak ends when the speed drops"
+            "Streak ends when the speed drops",
+            "Outlined blocks break; Last row is close to chat"
           ],
-          "features": ["mine-flowstate"],
-          "enable": ["mining.flowstate"],
+          "features": ["mine-flowstate", "mine-pickobulus"],
+          "enable": [
+            "mining.flowstate",
+            "mining.pickobulus",
+            "mining.ability"
+          ],
           "optional": true
         },
         {
@@ -1937,6 +2020,7 @@
           "where": "Glacite Tunnels",
           "todo": [
             "Go into the Glacite Tunnels",
+            "Mine Umber and Tungsten for a minute each",
             "Stay until Cold climbs",
             "Check Pity in Tab and any Pity menu lore",
             "Enter a mineshaft if one opens",
@@ -1946,21 +2030,25 @@
           "judge": [
             "Cold card = sidebar, warns early",
             "Pity and corpse loot right",
+            "Note the mineshaft portal chat line wording",
             "Gem name matches the glass and the item you get",
             "Vein marks sit on the veins and stop at walls",
+            "Best tint clears more blocks; none shows through walls",
             "After a server switch the same veins are still there"
           ],
           "features": [
             "mine-cold",
             "mine-pity",
             "mine-corpse-profit",
-            "mine-tunnel-gems"
+            "mine-tunnel-gems",
+            "mine-efficient-miner"
           ],
           "enable": [
             "mining.cold",
             "mining.mineshaft",
             "mining.corpse_profit",
-            "mining.tunnel_gems"
+            "mining.tunnel_gems",
+            "mining.spread_map"
           ],
           "optional": true
         },
@@ -1997,7 +2085,7 @@
             "Worm or Scatha changes to Worm or Scatha! to match the mob",
             "Panel Worm row counts 30s down to Ready",
             "Scatha row counts the worm you killed",
-            "Check [Lv5] Worm or [Lv10] Scatha tag (mob.mining.worm)"
+            "Note the worm tag: [Lv5] Stoneworm 5/5❤ or other"
           ],
           "features": ["mine-scatha"],
           "enable": ["mining.scatha", "mining.events", "mining.hud"],
@@ -2009,6 +2097,7 @@
           "where": "Glacite Mineshaft",
           "todo": [
             "Enter a Glacite Mineshaft",
+            "Inside, run /sbu status and note the island mode",
             "Mine ores, metal and gems until a Suspicious Scrap drops",
             "Keep mining a little, then leave the shaft"
           ],
@@ -2103,7 +2192,8 @@
             "Record a shared tree and its cutter count",
             "Go to Galatea",
             "Cut down one big tree",
-            "Hover the sack summary to show log names"
+            "Hover the sack summary to show log names",
+            "If you can, cut Fig and Mangrove and hover the sack rows"
           ],
           "judge": [
             "Tree card tracks progress to 100%",
@@ -2331,7 +2421,7 @@
       "id": "garden",
       "name": "Garden",
       "where": "The Garden (/warp garden)",
-      "minutes": 20,
+      "minutes": 21,
       "steps": [
         {
           "id": "arrive",
@@ -2371,11 +2461,13 @@
             "Go to a plot with a crop",
             "Farm it for two minutes",
             "Then hold a wrong tool a moment",
-            "Open Crop Milestones"
+            "Open Crop Milestones",
+            "Add Crop Milestones to /tab, farm, read the widget"
           ],
           "judge": [
             "BPS and crop rate are believable",
             "Milestone card = Crop Milestones",
+            "Slot tiers show for Roman item names (Wheat XXIII)",
             "Wrong tool warning fires"
           ],
           "features": [
@@ -2403,12 +2495,16 @@
             "Walk to a visitor in the barn",
             "Right-click to see the offer",
             "Check missing item markers",
+            "Open your sacks, then two visitor offers",
+            "Open the Bazaar: compare the shopping list",
             "Accept one offer, refuse another, wait 20 seconds",
             "Give only part of the items once if an offer allows it",
             "Open the Visitor's Logbook and turn every page"
           ],
           "judge": [
             "Offer shows cost and profit",
+            "Stock panel have/need = sacks + inventory",
+            "Shopping list shows only what is missing",
             "Visitor log counts one accepted and one refused",
             "Logbook panel says when pages are missing",
             "Any chat line after refusing (text unknown)"
@@ -2416,11 +2512,14 @@
           "features": [
             "farm-visitor-value",
             "farm-visitor-alert",
+            "farm-visitor-stock",
             "farm-visitor-log"
           ],
           "enable": [
             "garden.visitors",
             "garden.visitor_value",
+            "garden.visitor_stock",
+            "items.sack_contents",
             "garden.visitor_log"
           ]
         },
@@ -2626,10 +2725,28 @@
             "Countdown ends with the real fever",
             "Drop lines are counted with their tier",
             "In-season crops match the menu",
+            "Melon Slice and mushrooms count as their crop",
             "Next-season times match the All Crops lore"
           ],
           "features": ["farm-events"],
           "enable": ["garden.crop_fever", "garden.harvest_feast"]
+        },
+        {
+          "id": "rare_crops",
+          "title": "Rare crop drops",
+          "todo": [
+            "Farm in farming armor until a RARE CROP line",
+            "Relog and look at the card again"
+          ],
+          "judge": [
+            "Each RARE CROP line adds one to its crop",
+            "Time and breaks since last look right",
+            "Totals survive the relog",
+            "Tier drops count under Bonus drops"
+          ],
+          "features": ["farm-dicer"],
+          "enable": ["garden.rare_crops", "garden.crop_fever"],
+          "optional": true
         }
       ]
     },
@@ -2645,17 +2762,24 @@
           "todo": [
             "Warp to the Dungeon Hub",
             "Open Croesus (by the spawn)",
-            "Hover timed and free chests for expiry units and cost"
+            "Open an unclaimed run, hover each chest",
+            "Open one chest, then go back to the run",
+            "Hover timed and free chests for expiry units and cost",
+            "Press Tab and note the Essence widget lines"
           ],
           "judge": [
-            "Unopened chests counted right"
+            "Unopened chests counted right",
+            "Best chest and profit look right",
+            "Key and Kismet show as costs"
           ],
           "features": [
             "dungeon-croesus",
+            "dungeon-profit",
             "dungeon-records"
           ],
           "enable": [
             "dungeons.croesus",
+            "dungeons.chest_profit",
             "dungeons.stats"
           ]
         },
@@ -2672,14 +2796,18 @@
             "Capture a Watcher loss and wrong Livid dialogue on F5",
             "Record Phoenix or mask name, cooldown and save chat",
             "Find a blessing, compare the card with the Tab footer",
-            "F4+: give the Wizard his crystal ball, record his line"
+            "F4+: give the Wizard his crystal ball, record his line",
+            "Open a reward chest, check the profit card"
           ],
           "judge": [
             "Score card = end screen score",
             "Secrets, crypts, deaths right",
             "Splits and door/key help right",
             "Blessing levels match Tab and add up on a second find",
-            "Check chat.dungeon.blessing_granted (Wizard)"
+            "Check chat.dungeon.blessing_granted (Wizard)",
+            "Blood summon count follows the Watcher lines",
+            "Team card Ult ready = Tab Ultimate: line",
+            "Note Redstone Warrior or King Midas tags if met"
           ],
           "features": [
             "dungeon-score",
@@ -2788,6 +2916,32 @@
             "dungeons.term_times"
           ],
           "optional": true
+        },
+        {
+          "id": "sadan",
+          "title": "Sadan's Terracottas",
+          "where": "Floor 6 or Master 6 boss room",
+          "todo": [
+            "Enter the boss room and kill a few Terracottas",
+            "Stay until Sadan shouts ENOUGH!",
+            "Record pot IDs and phase length on both floors"
+          ],
+          "judge": [
+            "Card starts when Sadan speaks",
+            "A countdown stands where each one died",
+            "It comes back as the countdown hits 0",
+            "Card and countdowns go at ENOUGH!",
+            "Only the final time stays for three seconds",
+            "Check 15s on F6, 12s on M6 and any unrelated pot changes",
+            "Compare phase lengths across runs"
+          ],
+          "features": [
+            "dungeon-terracotta"
+          ],
+          "enable": [
+            "dungeons.terracotta"
+          ],
+          "optional": true
         }
       ]
     },
@@ -2846,7 +3000,7 @@
             "Drink a Ferocity potion or use a Ferocity buff"
           ],
           "judge": [
-            "Count, max and set name match the bar",
+            "Count, max, set name match (Crimson: Dominus 10)",
             "Decay countdown matches the real losses",
             "Full and dropping alerts fire once",
             "Ferocity bonus shows the buff only",
@@ -2865,36 +3019,51 @@
           "title": "Kuudra run",
           "todo": [
             "Play a Kuudra run",
-            "Pick up supplies and deliver a chest",
+            "Hold a pearl, aim at a supply pile with the marker",
+            "Throw from three distances",
+            "Stand on each safe spot and switch on Add here",
+            "If someone has a Gyro wand, get Cells Alignment",
+            "Pick up supplies, look at an empty spot, deliver one",
             "Record pile progress and completion",
             "Look at the Dropship during its attack",
             "Finish the run and stay 20 s after KUUDRA DOWN",
+            "Open the Paid Chest before you leave",
             "Note Elle's lines for supplies done and the stun"
           ],
           "judge": [
             "Supply spots are marked",
+            "Pearl lands where the card said",
+            "Learned piles are marked in the next run",
             "Kuudra health and outline are right",
             "Poison warning fires if low",
             "Pickup and delivery counts match",
             "Check build percent and helper count",
+            "Alignment ends when the card says so",
             "Check Dropship name and warning",
             "Each split ends when the phase ends in the video",
             "Note the order of Elle's POW and lair lines",
-            "Run time is close to Hypixel's own time"
+            "Run time is close to Hypixel's own time",
+            "Kuudra history shows the run and the chest value"
           ],
           "features": [
             "kuudra-supplies",
+            "kuudra-safe",
             "kuudra-health",
             "kuudra-poison",
-            "kuudra-splits"
+            "kuudra-alignment",
+            "kuudra-splits",
+            "kuudra-records"
           ],
           "enable": [
             "combat.kuudra_supplies",
+            "combat.kuudra_spots",
             "combat.kuudra_health",
             "combat.kuudra_poison",
             "combat.kuudra_build",
+            "combat.cells_alignment",
             "combat.kuudra_danger",
-            "dungeons.kuudra_splits"
+            "dungeons.kuudra_splits",
+            "dungeons.kuudra_records"
           ],
           "optional": true
         }
@@ -3044,14 +3213,19 @@
             "Warns with the wrong pet",
             "Timer starts at the first hit and stops at death",
             "King Minos hit phases do not reset the timer",
+            "Magic Find card matches the drop line in chat",
             "Cocooned rare: note the exact CAUGHT line",
-            "Shared rare mobs show a label"
+            "Shared rare mobs show a label",
+            "Dug-up mob health shows, glyph heart too",
+            "No lobby alert when your own party joins"
           ],
           "features": [
             "diana-markers",
             "diana-griffin",
             "diana-kill-time",
-            "diana-share"
+            "diana-magic-find",
+            "diana-share",
+            "diana-lobby"
           ],
           "enable": [
             "world.diana_burrows",
@@ -3059,6 +3233,9 @@
             "world.diana_mobs",
             "world.diana_rare",
             "world.diana_times",
+            "world.diana_magic_find",
+            "everyday.chat_alerts",
+            "world.diana_lobby",
             "world.diana_share",
             "world.chat_coords",
             "everyday.griffin_check"

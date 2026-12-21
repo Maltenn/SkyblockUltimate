@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
@@ -108,6 +109,41 @@ class EverydayTest {
         String widget = plain(EventTimers.content(values, 3));
         assertTrue(widget.contains("Dark Auction Now"), widget);
         assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
+    void theClockFollowsTheSidebarWhileItIsLive() {
+        start();
+        harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/14/26 m1A"), GameText.of(" Late Winter 31st"), GameText.of(" 2:00pm"),
+                        GameText.of("Purse: 1"))));
+        seconds(1);
+        assertEquals(Optional.of("2:00pm"), values.get(EventTimers.TIME), "the sidebar wins (#508)");
+        assertTrue(values.get(EventTimers.DATE).orElseThrow().startsWith("Late Winter 31st, Year "),
+                values.get(EventTimers.DATE).toString());
+        String widget = plain(EventTimers.content(values, 1));
+        assertTrue(widget.endsWith("Late Winter 31st 2:00pm"), widget);
+
+        seconds(30); // the sidebar stopped moving: left SkyBlock or no time line
+        assertEquals(Optional.of(SkyblockCalendar.at(now).clock()), values.get(EventTimers.TIME));
+        assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
+    void theSidebarDateTakesTheYearAcrossNewYear() {
+        SkyblockCalendar.Time lastDay = SkyblockCalendar.at(SkyblockCalendar.startOf(531,
+                new SkyblockDate(
+                        SkyblockDate.Season.LATE_WINTER, 31)));
+        assertEquals("Early Spring 1st, Year 532", EventTimers.dateText(lastDay, Optional.of(
+                new SkyblockDate(
+                        SkyblockDate.Season.EARLY_SPRING, 1))));
+        SkyblockCalendar.Time firstDay = SkyblockCalendar.at(SkyblockCalendar.startOf(532,
+                new SkyblockDate(
+                        SkyblockDate.Season.EARLY_SPRING, 1)));
+        assertEquals("Late Winter 31st, Year 531", EventTimers.dateText(firstDay, Optional.of(
+                new SkyblockDate(
+                        SkyblockDate.Season.LATE_WINTER, 31))));
+        assertEquals(firstDay.dateText(), EventTimers.dateText(firstDay, Optional.empty()));
     }
 
     @Test

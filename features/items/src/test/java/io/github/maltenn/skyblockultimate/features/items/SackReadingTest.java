@@ -41,4 +41,14 @@ class SackReadingTest {
         assertEquals(2560000, lines.getFirst().capacity().orElseThrow());
         assertTrue(lines.getLast().capacity().isEmpty());
     }
+
+    @Test
+    void roundedGemCounts() {
+        // SkyHanni SackApi.kt gemstone.count.colorless also accepts k/M counts; they read as approximate.
+        var menu = new Menu("sack", "Gemstone Sack", Optional.empty(), 54, List.of(
+                new MenuItem(1, "red", Optional.of("ICON"), 1, "Ruby Gemstones", List.of(" Rough: 1.2k (1.2k)", " Fine: 35 (224,000)"))));
+        var lines = SackReading.read(menu, n -> Optional.empty()).orElseThrow().lines();
+        assertEquals(List.of(1200L, 35L), lines.stream().map(SackReading.Line::amount).toList());
+        assertEquals(List.of(true, false), lines.stream().map(SackReading.Line::approx).toList());
+    }
 }

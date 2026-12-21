@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -8,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -44,13 +47,21 @@ public final class MenuValue implements Feature {
     record Line(String id, String name, long count, double value, boolean unknown) {
     }
 
+    private Subscription registration;
+
     @Override
     public void activate(FeatureContext context) {
         Settings settings = context.service(Settings.class);
         Prices prices = context.service(Prices.class);
         ItemUpgrades upgrades = ItemValue.upgrades(context);
-        context.own(context.service(MenuPanels.class).add(context.featureId(),
-                contents -> panel(contents, prices, settings, settings.get(ItemValue.STARS) ? upgrades : null)));
+        var panels = context.service(MenuPanels.class);
+        MenuPanels.Provider provider = contents -> panel(contents, prices, settings, settings.get(ItemValue.STARS) ? upgrades : null);
+        registration = panels.add(context.featureId(), provider);
+        context.own(() -> registration.close());
+        context.on(PricesUpdated.class, event -> {
+            registration.close();
+            registration = panels.add(context.featureId(), provider);
+        });
     }
 
     static Element panel(MenuContents contents, Prices prices, Settings settings, ItemUpgrades upgrades) {
@@ -76,7 +87,7 @@ public final class MenuValue implements Feature {
                     + (hidden.stream().anyMatch(Line::unknown) ? "+" : ""), ThemeTokens.TEXT_MUTED)));
         }
         String label = Format.coins(total) + (lines.stream().anyMatch(Line::unknown) ? "+" : "");
-        return Ui.card(Ui.header(null, "Value", Ui.flat(Span.of(label, ThemeTokens.TEXT))), rows);
+        return Ui.card(Ui.header(null, prices.valuation() == Valuation.NPC ? "Value NPC" : "Value", Ui.flat(Span.of(label, ThemeTokens.TEXT))), rows);
     }
 
     static boolean isStorage(Optional<Menu> menu) {
@@ -94,8 +105,9 @@ public final class MenuValue implements Feature {
     static List<Line> lines(List<SkyblockItem> items, Prices prices, ItemUpgrades upgrades) {
         Map<String, Line> merged = new LinkedHashMap<>();
         for (SkyblockItem item : items) {
-            var stars = EssenceCosts.invested(item, upgrades, prices);
-            OptionalDouble each = ItemValue.estimate(item, prices, upgrades);
+            boolean npc = prices.valuation() == Valuation.NPC;
+            boolean unknown = !npc && EssenceCosts.invested(item, upgrades, prices).unknown();
+            OptionalDouble each = npc ? prices.worth(item) : ItemValue.estimate(item, prices, upgrades);
             if (each.isEmpty() || each.getAsDouble() <= 0) {
                 continue;
             }
@@ -103,8 +115,8 @@ public final class MenuValue implements Feature {
             String key = prices.priceKey(item);
             Line before = merged.get(key);
             double value = each.getAsDouble() * count;
-            merged.put(key, before == null ? new Line(item.id(), item.name(), count, value, stars.unknown())
-                    : new Line(before.id(), before.name(), before.count() + count, before.value() + value, before.unknown() || stars.unknown()));
+            merged.put(key, before == null ? new Line(item.id(), item.name(), count, value, unknown)
+                    : new Line(before.id(), before.name(), before.count() + count, before.value() + value, before.unknown() || unknown));
         }
         List<Line> lines = new ArrayList<>(merged.values());
         lines.sort(Comparator.comparingDouble(Line::value).reversed());

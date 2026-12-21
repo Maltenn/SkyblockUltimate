@@ -134,7 +134,8 @@ class PuzzleStatusTest {
         game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines));
         game.ticks(10);
         assertTrue(card().contains("2 of 3 read"));
-        game.accept(DungeonsTest.chat(PuzzlePatterns.LOST.examples().getLast()));
+        // The Blaze wording has no reference yet (chat.dungeon.blaze_loss is UNVERIFIED).
+        game.accept(DungeonsTest.chat("PUZZLE FAIL! Player1 killed a Blaze in the wrong order! Yikes!"));
         game.accept(DungeonsTest.chat("PUZZLE SOLVED! Alex wasn't fooled by Baxter! Good job!"));
         assertEquals("Higher Or Lower", losses.getFirst().get("puzzle"));
         assertEquals("Alex", solves.getFirst().get("player"));

@@ -8,9 +8,11 @@ import io.github.maltenn.skyblockultimate.api.command.CommandCompletions;
 import io.github.maltenn.skyblockultimate.api.command.CompletionQuery;
 import io.github.maltenn.skyblockultimate.api.command.CompletionSource;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -127,10 +129,13 @@ class SackContentsTest {
         assertEquals(1L, values.get(NEAR_FULL).orElseThrow());
         hub();
         game.kernel().settings().set(FULL_SOUND, true);
+        var before = values.get(SackStock.STOCK).orElseThrow();
         String add = "[Sacks] +4 items. (Last 30s.)";
         String detail = "+4 Coal (Large Mining Sack)";
         chat(add, detail);
         assertEquals(16.0, values.get(SackChanges.LAST_NET).orElseThrow());
+        assertEquals(List.of(20156L, 20160L), List.of(before, values.get(SackStock.STOCK).orElseThrow())
+                .stream().map(s -> s.forItem("COAL").orElseThrow().amount()).toList());
         assertEquals(20160L, values.get(ITEMS).orElseThrow());
         assertEquals(1L, values.get(FULL).orElseThrow());
         assertEquals(List.of(Map.of("item", "Coal", "item_id", "COAL", "sack", "Mining Sack",
@@ -254,5 +259,20 @@ class SackContentsTest {
         assertEquals(500.0, values.get(FILTERED).orElseThrow());
         assertEquals(1.0, values.get(OLDEST).orElseThrow());
         assertEquals(1, reads.size());
+    }
+
+    @Test
+    void npcValuation() {
+        game.prices().valuation(Valuation.NPC);
+        mining(100);
+        assertEquals(200, values.get(VALUE).orElseThrow());
+        assertTrue(values.get(SackCard.KEY).orElseThrow().coins().contains("NPC"));
+        game.prices().npc("COAL", 0);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.NPC));
+        assertTrue(values.get(VALUE).isEmpty());
+        assertEquals("? NPC", values.get(SackCard.KEY).orElseThrow().coins());
+        game.kernel().settings().set(PRICE, "sell_order");
+        assertEquals(600, values.get(VALUE).orElseThrow());
+        assertFalse(values.get(SackCard.KEY).orElseThrow().coins().contains("NPC"));
     }
 }

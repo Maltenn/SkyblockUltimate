@@ -41,7 +41,7 @@ class DistancePlanTest {
             var plan = DistancePlan.build(options, IslandRules.forIsland("hub", "busy"), Set.of(), Set.of());
             assertEquals(new Distances(8, 8, 8, 8, 8, Set.of(), Set.of()), plan.distances());
             assertEquals(8, plan.nameTagDistance());
-            assertEquals(List.of("✯", "☠", "spawned by", "shop"), plan.keepNames());
+            assertEquals(List.of("✯", "\uE01A", "☠", "spawned by", "shop"), plan.keepNames());
             assertEquals(Limits.NONE, DistancePlan.build(options, IslandRules.OFF, Set.of(), Set.of()));
         }
         var tags = DistancePlan.build(new Options(0, 0, 0, 0, 0, 25, ""), IslandRules.forIsland("hub", "busy"),

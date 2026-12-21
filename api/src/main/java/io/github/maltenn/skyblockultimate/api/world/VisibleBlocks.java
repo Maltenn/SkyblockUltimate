@@ -1,0 +1,27 @@
+package io.github.maltenn.skyblockultimate.api.world;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import java.util.List;
+import java.util.Set;
+import java.util.Optional;
+
+/** Blocks the player can see right now. Client thread only. */
+@Experimental
+public interface VisibleBlocks {
+    /** Matching blocks within 1..8 blocks (clamped) of the eyes with a clear ray to an open
+     * face, nearest first, at most 200. Counts include unseen neighbours of any requested id.
+     * Empty without a player or when unavailable. */
+    default List<VisibleBlock> near(Set<String> blockIds, int radius) { return List.of(); }
+
+    /** First collision along the look from the eyes raised by 0..1 blocks, reach clamped
+     * to 1..24. Ignores fluids. Empty on a miss or without a player or service. */
+    default Optional<TargetBlock> aimed(double raise, int reach) { return Optional.empty(); }
+
+    /** Integer corner minus low through corner plus high on each axis (both clamped to
+     * 0..4). Only blocks with a clear line from the eyes to an open face are reported,
+     * nearest first, with no counts or other information about unseen blocks. The scan
+     * stops after 400 rays and may omit farther blocks. Empty for unloaded chunks or without a player or service. */
+    default Optional<BlockCube> cube(Vec3 corner, int low, int high) { return Optional.empty(); }
+
+    default boolean available() { return false; }
+}

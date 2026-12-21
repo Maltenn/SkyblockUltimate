@@ -4,9 +4,11 @@ import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatInserts;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
@@ -69,14 +71,15 @@ public final class ChatFilterHook {
     static Component decorate(Component message, String plain, ChatFilter.Decision decision) {
         var texts = new ArrayList<String>();
         var styles = new ArrayList<Style>();
-        var legacy = message.<Boolean>visitUnbounded((style, text) -> {
-            // With legacy codes rejected, segment offsets already match GameTexts plain text.
-            if (text.indexOf('§') >= 0) return Optional.of(true);
-            texts.add(text);
-            styles.add(style);
+        // Hypixel puts legacy codes inside literal text (live action bar and sidebar recordings,
+        // 2026-12-14). Each code becomes a style here, as the game's font renderer reads it, so
+        // segment offsets match GameTexts plain text (which drops every "§x") and the rebuilt
+        // line draws the same.
+        message.<Boolean>visitUnbounded((style, text) -> {
+            splitLegacy(style, text, texts, styles);
             return Optional.empty();
         }, Style.EMPTY);
-        if (legacy.isPresent() || !String.join("", texts).equals(plain)) return message;
+        if (!String.join("", texts).equals(plain)) return message;
         var pieces = ChatInserts.plan(texts, decision.inserts(), plain.length());
         if (pieces.isEmpty()) return message;
         var result = Component.empty();
@@ -96,6 +99,36 @@ public final class ChatFilterHook {
             }
         }
         return result;
+    }
+
+    /**
+     * Splits one styled run at its legacy codes: a colour code replaces the colour and clears
+     * bold, italic and the rest, {@code §r} goes back to the run's own style, an unknown code is
+     * dropped (GameTexts drops it too). Click and hover events stay on every piece.
+     */
+    static void splitLegacy(Style base, String text, List<String> texts, List<Style> styles) {
+        Style current = base;
+        StringBuilder piece = new StringBuilder();
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c != '§' || i + 1 >= text.length()) {
+                piece.append(c);
+                continue;
+            }
+            ChatFormatting format = ChatFormatting.getByCode(text.charAt(++i));
+            Style next = format == null ? current
+                    : format == ChatFormatting.RESET ? base : current.applyLegacyFormat(format);
+            if (!next.equals(current) && !piece.isEmpty()) {
+                texts.add(piece.toString());
+                styles.add(current);
+                piece.setLength(0);
+            }
+            current = next;
+        }
+        if (!piece.isEmpty()) {
+            texts.add(piece.toString());
+            styles.add(current);
+        }
     }
 
     /** One decision per message: the allow and modify listeners ask for the same line in a row. */

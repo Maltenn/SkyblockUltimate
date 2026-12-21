@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -178,7 +179,10 @@ public final class Todos implements Feature {
     }
 
     private boolean visible(TodoTask task) {
-        return task.islands().isEmpty() || task.islands().contains(values.get(SkyblockValues.ISLAND).orElse(""));
+        // Live modes are Hypixel's (dynamic, mining_3); players may type either spelling.
+        if (task.islands().isEmpty()) return true;
+        String here = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
+        return task.islands().stream().anyMatch(island -> Islands.id(island).equals(here));
     }
 
     private void refresh(Instant now, boolean announce) {

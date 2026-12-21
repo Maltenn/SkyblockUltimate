@@ -149,6 +149,24 @@ class ActiveEffectsTest {
     }
 
     @Test
+    void repellentFromTheGardenPestsWidgetOnly() {
+        island("garden");
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Pests:"), GameText.of(" Alive: 2"), GameText.of(" Cooldown: 1m 30s"),
+                GameText.of(" Repellent: MAX (58m)"))));
+        advance(1);
+        assertEquals(3479L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+    }
+
+    @Test
+    void mixinExtensionMessageStartsAHiddenMixinTimer() {
+        chat("God Potion grants you powers for 2d!");
+        chat("SCHLURP! The effects of the Hot Chocolate Mixin have been extended by 75s! They will pause if your God Potion expires.");
+        advance(20);
+        assertEquals(List.of("title Hot Chocolate Mixin 55s", "sound WARNING"), game.alerts());
+    }
+
+    @Test
     void suppressedIslands() {
         chat("God Potion grants you powers for 70s!");
         for (String island : List.of("rift", "dungeon")) {

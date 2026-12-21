@@ -126,6 +126,7 @@ class CombatPatternsTest {
                 KuudraPatterns.READY,
                 KuudraPatterns.LAIR,
                 KuudraPatterns.END,
+                KuudraPatterns.COLLECTED,
                 KuudraPatterns.ELLE,
                 KuudraPatterns.RECOVERED,
                 KuudraPatterns.PICKED,

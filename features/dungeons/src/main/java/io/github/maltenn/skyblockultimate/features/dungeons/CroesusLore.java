@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 import java.util.Locale;
@@ -28,10 +29,11 @@ final class CroesusLore {
     /** Source: no reference; UNVERIFIED */
     static final TextPattern UNIT = pattern("unit", "(\\d{1,4})([dhms])", "10m");
     /** Source: Skyblocker CroesusProfit.java; OBSERVED */
-    static final TextPattern CONTENTS = pattern("contents", ".*\\bContents\\b.*", "Contents:");
+    static final TextPattern CONTENTS = pattern("contents", ".*\\bContents\\b.*", "Contents:", "Contents");
     /** Source: Skyblocker CroesusProfit.java; OBSERVED */
-    static final TextPattern COST = pattern("cost", "[^\\d]*(\\d[\\d,]*(?:\\.\\d+)?) Coins?", "100,000 Coins");
-    /** Source: no reference; UNVERIFIED */
+    static final TextPattern COST = pattern("cost", "[^\\d]*(\\d[\\d,]*(?:\\.\\d+)?) Coins?",
+            "100,000 Coins", "250,000 Coins", "500,000 Coins", "1,000,000 Coins");
+    /** Source: SkyHanni InstanceChestProfit.kt croesuscost; OBSERVED */
     static final TextPattern FREE = pattern("free", "(?i)(?:Cost: )?FREE!?", "FREE");
     /** Source: Skyblocker ChestValue.java; OBSERVED */
     static final TextPattern DROP = pattern("drop", "(?:([\\d,]+)x )?(.+?)(?: x([\\d,]+))?", "Wither Essence x20");
@@ -89,12 +91,16 @@ final class CroesusLore {
         return status == null ? Optional.empty() : Optional.of(new Run(status, label, seconds));
     }
 
-    record Profit(long coins, boolean complete) {
+    record Profit(long coins, boolean complete, boolean npc) {
+        Profit(long coins, boolean complete) {
+            this(coins, complete, false);
+        }
+
         SlotDecoration decoration(boolean best) {
             long amount = Math.abs(coins);
             long scale = amount >= 1_000_000 ? 1_000_000 : amount >= 1000 ? 1000 : 1;
             String text = coins / scale + (scale == 1 ? "" : scale == 1000 ? "k" : "m");
-            return new SlotDecoration(Optional.of(complete ? text : "?"), 0xffffff,
+            return new SlotDecoration(Optional.of(complete ? text + (npc ? " NPC" : "") : "?"), 0xffffff,
                     best && complete ? OptionalInt.of(0x403adf86) : OptionalInt.empty());
         }
     }
@@ -129,12 +135,12 @@ final class CroesusLore {
                 var essence = ESSENCE.compiled().matcher(name);
                 String id = essence.matches() ? "ESSENCE_" + essence.group(1).toUpperCase(Locale.ROOT)
                         : prices.idForName(name).orElse(null);
-                var price = id == null ? java.util.OptionalDouble.empty() : prices.valueOf(id);
+                var price = id == null ? java.util.OptionalDouble.empty() : prices.worthOf(id);
                 if (price.isEmpty() || count <= 0) complete = false;
                 else total += count * price.getAsDouble();
             }
         }
-        return contents ? Optional.of(new Profit(Math.round(total - Math.max(cost, 0)), hasDrop && complete && cost >= 0))
+        return contents ? Optional.of(new Profit(Math.round(total - Math.max(cost, 0)), hasDrop && complete && cost >= 0, prices.valuation() == Valuation.NPC))
                 : Optional.empty();
     }
 

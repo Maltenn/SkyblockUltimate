@@ -8,19 +8,26 @@ final class FrogPatterns {
 
     private static final String TIER = "(?<tier>BRONZE|SILVER|GOLD|DIAMOND)";
 
-    /** Source: no reference; shape follows chat.fishing.trophy_fish (SkyHanni TrophyFishMessages.kt), synthetic examples; UNVERIFIED */
+    /** Source: Feesh TrophyCatchPublisher.kt (TROPHY_FROG_CATCH_PATTERN and its three examples); OBSERVED.
+     * Feesh's leading glyph is optional here to allow stripped lines. */
     static final TextPattern CATCH = TextPattern.anchored("chat.fishing.trophy_frog", "TROPHY FROG!",
-            "(?:[\\p{Co}] )?TROPHY FROG! You caught (?:an? )?(?<frog>[A-Za-z0-9_'-][A-Za-z0-9_' -]*?) " + TIER + "[!.]",
-            "TROPHY FROG! You caught a Common Frog BRONZE.",
-            "\uE02A TROPHY FROG! You caught Puddle Jumper SILVER!",
-            "TROPHY FROG! You caught an Exploding Frog DIAMOND.");
+            "(?:\\S )?TROPHY FROG! You caught (?:an? )?(?<frog>[A-Za-z0-9_'-][A-Za-z0-9_' -]*?) " + TIER
+                    + "(?: x(?<count>\\d{1,3}))?[!.]",
+            "TROPHY FROG! You caught a Bullfrog BRONZE!",
+            "TROPHY FROG! You caught Common Frog GOLD!",
+            "TROPHY FROG! You caught Reality Hopper BRONZE x2!",
+            "\uE02A TROPHY FROG! You caught a Bullfrog BRONZE!",
+            "TROPHY FROG! You caught a Common Frog BRONZE.");
 
-    /** Source: no reference example; shape follows Skyblocker special/TrophySpecialEffects.java DIAMOND_PATTERN (Diamond only), other tiers guessed; UNVERIFIED */
+    /** Source: Feesh TrophyCatchPublisher.kt (NEW_FROG_DISCOVERY_PATTERN; frogs and fish share the line),
+     * Skyblocker special/TrophySpecialEffects.java DIAMOND_PATTERN; OBSERVED */
     static final TextPattern DISCOVERY = TextPattern.anchored("chat.fishing.trophy_discovery", "NEW DISCOVERY:",
             "NEW DISCOVERY:\\s+(?<name>.+?)\\s+" + TIER,
-            "NEW DISCOVERY: Cave Frog DIAMOND", "NEW DISCOVERY: Bullfrog GOLD", "NEW DISCOVERY: Blobfish DIAMOND");
+            "NEW DISCOVERY: Blessed Frog BRONZE", "NEW DISCOVERY: Mana Ray BRONZE",
+            "NEW DISCOVERY: Cave Frog DIAMOND", "NEW DISCOVERY: Blobfish DIAMOND");
 
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Feesh InventoryItemPickupPublisher.kt (a chest title containing "Trophy Frogs"); OBSERVED.
+     * The singular form is ours. */
     static final TextPattern TITLE = TextPattern.of("menu.fishing.trophy_frogs", "Trophy Frogs?", "Trophy Frogs", "Trophy Frog");
 
     static final List<TextPattern> ALL = List.of(CATCH, DISCOVERY, TITLE);

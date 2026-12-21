@@ -248,6 +248,92 @@ hints. This excludes stunner roles and perks, stomach pods and stun detection, f
 (`kuudra-fresh`), crate priority (`kuudra-crate-priority`), safe spots and pearls (`kuudra-safe`)
 and party sharing of build progress.
 
+### Cells Alignment (combat.cells_alignment)
+
+The **Alignment** meter follows the latest expiry of casts that affected you. Times never stack.
+Up to five of ten tracked casters appear, with cooling casters first in readiness order.
+Each active row counts down independently. A tilde marks an estimated cooldown. Your own
+Gyrokinetic Wand timer takes precedence only for Cells Alignment. **You aligned** counts
+other players. That message alone starts your cooldown. A self message within 500 ms in either
+order belongs to the same cast. Server, island and profile changes clear the card.
+
+#### Settings
+
+SAFE and enabled throughout SkyBlock. Under `combat.cells_alignment.`, `only_kuudra` defaults
+off. Set `duration_seconds` (6, range 1–15) and `cooldown_seconds` (10, range 1–60).
+Both `hud` and `casters` default on. With `warn` on, crossing `warn_seconds` (1.5, range 0.5–5)
+shows a local line and plays a `sound` by default. Turn on `title` for a title instead.
+An extension can rearm the warning. Nothing is sent to chat or party.
+
+#### Values and triggers
+
+Under `combat.alignment_`, `active`, `tenths`, `by` (current source or empty), `casters`
+and `aligned_others` (zero without a count) clear when the last timer ends.
+Triggers are `started` (self, seconds), `ending` (seconds) and `ended` (no fields).
+
+#### Not verified yet
+
+Coleweight's archived gyroGui.js read 1.8.9 chat. Record all three lines with `/sbu record`,
+including the inferred subject **You**, singular **1 other player**, and the spacing between
+the two outgoing messages. Check the six-second effect, ten-second cooldown and whether
+a second cast extends the first.
+
+### Kuudra spots and pearls (`combat.kuudra_spots`)
+
+Hold an Ender Pearl during supplies. Face a pile and line up your crosshair with the small box
+in the air. The Pearl card shows the distance, required pitch, how far to turn and estimated
+flight time. Green means both angles are within tolerance. Without a look reading it gives
+absolute angles for the nearest pile. A local throw attempt replaces the rows with a countdown
+and predicted miss for that throw. Switching items hides the guide while the prediction remains
+until one second after landing. Nothing turns the camera, throws or sends anything.
+
+Walk near piles once so their visible tags can be learned within the 48-block scan. The guide
+remembers up to 12 places per profile and separates known tiers. It prefers open piles and
+falls back to all when every pile looks filled. Each run reopens them. Three runs within
+40 blocks without confirmation retire a stale spot. Safe markers work without holding a pearl
+within 60 blocks. The target and aim take priority in the 16-shape budget.
+
+#### Values and rules
+
+Under `combat.kuudra_pearl_`, read `distance` (blocks to one decimal), `pitch` (degrees),
+`flight_tenths`, `aligned` and `landing_tenths` (only in flight). The `thrown` trigger carries
+`distance`, `flight_seconds`, `miss` (horizontal blocks) and `on_target`. Use
+`combat.kuudra_spots_known` for the count or `combat.kuudra_spot_learned` for each new pile
+(`known`). All readings clear outside Kuudra.
+
+#### Settings
+
+Enabled by default, rated SAFE. Under `combat.kuudra_spots.` use the following controls.
+
+- `markers`, `aim`, `hud`, `safe_spots` and `supplies_only` start on. Turn off the last one
+  to keep markers and guidance after supplies. Set `color_target`, `color_aim` and `color_safe`
+  as AARRGGBB.
+- `target` defaults to `look` or choose `nearest`. `min_distance` skips close piles (8 blocks,
+  range 0–40). `arc` defaults to `high`. Choose `low` for a flatter throw or `both` for a dim
+  second low marker. `pitch_offset` adds −5 to 5 degrees to the guide (default 0).
+- `tolerance_degrees` defaults to 1 (0.2–5). `aligned_sound` can ping on entering that range
+  (off by default). `landing_line` starts on and reports misses beyond `tolerance` (2 blocks,
+  range 0.5–6).
+- In Kuudra, stand on a safe spot and switch on `add_here` to append your block as “Spot n”.
+  `clear_own` empties the personal list. Both reset themselves. Edit `own_spots` as up to 16
+  semicolon-separated `x y z label` entries with optional labels up to 16 characters.
+  A question mark marks an unverified bundled row.
+
+#### Not verified yet
+
+Record throws from 30, 60 and 90 blocks. Compare the predicted miss with your actual landing
+and note any “Out of reach” result. Legacy vanilla motion gives about 53 blocks on level
+ground. The estimate ignores spread, obstacles and server rejection. Check the pearl item ID,
+`mob.combat.kuudra_drop_open`, the height of received tags relative to piles, teleport offset,
+and whether learned places match across tiers and persist next run. Stand on each safe spot,
+use Add here and send the list with the recording.
+
+#### Not in this run
+
+Bundled safe and fixed standing places need our own recording. Pile names and party missing-pile
+calls belong to `kuudra-crate-priority`. A throw-before-pickup hint needs recorded pickup timing.
+There is no flight path, guidance outside Kuudra, party sharing or remote motion tuning.
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
@@ -676,7 +762,7 @@ nearby Zealot kills since the last Summoning Eye, expected eyes at 1 per 420 kil
 eyes per active hour, profile eyes and average kills per eye. The expectation is a baseline,
 not a prediction of the next drop. The average stays blank until the first eye.
 
-- Turn on `combat.zealots.count_bruisers` to include Zealot Bruisers. Special Zealots count as kills.
+- Zealot Bruisers count by default (#510); turn off `combat.zealots.count_bruisers` to skip them. Special Zealots count as kills.
 - A special spawn gets a title and rare bell by default (`combat.zealots.spawn_alert`).
   Only a Summoning Eye rare drop in chat increments eyes and resets the streak.
 - The `zealots` tracker keeps session and profile counts for `kills`, `eyes`, `since_eye` and
@@ -1290,9 +1376,35 @@ Twinclaws timing, Steak glyph and `HOLY_ICE` item ID. Compare the vehicle type a
 ride estimate with landing and the reported 22 seconds of immunity. Check safe and unsafe
 floor blocks, both head hashes and false positives from nearby heads.
 
-**Not done yet.** Impel, Clotgoyles, Healing Melon, ring-coloured titles and built-in
+**Not done yet.** Impel, Clotgoyles, ring-coloured titles and built-in
 head hashes remain open. MobReader still needs to flag skull-less Bloodfiends as bosses
 for the shared highlight and timer.
+
+#### Healing Melon (`combat.melon`)
+
+In the Rift (live mode `rift`, island ID `the_rift`), the Hearts card shows current and
+maximum hearts, a red meter and the best heal you carry while low. The count includes
+all three kinds across hotbar and backpack. Skysoft’s item list gives `HEALING_MELON`
+7❤, `JUICY_HEALING_MELON` 9❤ and `LUSCIOUS_HEALING_MELON` 12❤. No melon shows as
+“None”. The reminder never selects, moves or uses an item.
+
+Enabled by default. Set `where` to `chateau` (Stillgore Château and Oubliette, default),
+`quest` (active Vampire quest) or `rift` (anywhere). Leaving that scope clears the card
+and values. Every two ticks we halve vanilla health and maximum health, ignoring absorption.
+At or below `hearts` (4 by default, range 0.5–20), one warning sounds and a title appears
+for 1.5 seconds. Full health never warns. Recover more than half a heart above the threshold
+to re-arm. Set `repeat_seconds` to 1–30 for reminders while low (0 disables repeats).
+Turn off `title` for a three-second line, `sound` to mute it or `without_melon` to skip
+warnings when carrying none. See [Healing Melon rules](customization.md#healing-melon-rules)
+for heart and inventory values and low and safe triggers.
+
+**Not verified yet.** Record the heart bar against vanilla health, including extra Rift gear
+hearts and the Oubliette. Capture both sidebar area lines, all three item IDs, lore and
+actual heals, whether a bite consumes the melon or has a cooldown, and any chat or action
+bar feedback when healing.
+
+**Not done yet.** Inventory reads give no slot for a hotbar check or highlight. The reminder
+doesn’t check the 50 mana cost, Slayer requirements or cooldown.
 
 #### Atoned Horror explosion (`combat.revenant`)
 
@@ -3358,6 +3470,71 @@ tier word, whether death fires on capture, hatch delay and whether the hatch get
 **Not in this run.** Sending times, filling chat (Diana sharing), damage or lootshare,
 DPS, time left, common mobs, history screens or charts, phase splits and reading other
 mods' kill messages.
+
+## Diana Magic Find
+
+`world.diana_magic_find` (#731) is on by default in the Hub while the ritual is active
+or unknown. The card works without a spade. It listens to `drop.rare` from Rare drops
+(`everyday.chat_alerts`). Turning Rare drops off pauses collection and shows a hint.
+The ten rewards are Chimera, Looting 7, Daedalus Stick, Minos Relic, Shimmering Wool,
+Manti-core, Fateful Stinger, Brain Food, Crown of Greed and Hilt of Revelations.
+
+Each line counts once as a sample if it gives your own Magic Find from 1 to 100,000.
+A stack adds its whole quantity to drops. Two lines in the same second both count.
+Missing readings still count as drops. Loot shares have their own count and never
+change your readings. Each reward saves totals and the latest ten timed samples for
+both this election term and the profile. A new term clears only the term figures.
+`/sbu tracker reset` clears session counters and leaves this saved history intact.
+
+Use `scope` to switch from `term` to `profile`. The `hud` shows the most recent rewards
+first, up to `rows` (5 by default, 1–10). Enable `show_missing` to include unseen rewards.
+Hold HUD details for the average, own and shared counts and, after six readings,
+the difference between the newest three readings' mean and the previous three's.
+A profile improvement highlights the row for ten seconds. After three earlier readings
+for that reward, `record_line` shows the old and new best locally for four seconds.
+Enable `sound` to add a ping. No chat or party messages are sent.
+
+[Custom rules](customization.md) can use the latest reading and reward, overall best
+and average, and the `diana.magic_find_drop` trigger.
+
+### Not verified yet
+
+Record the Diana playtest step to check the exact Magic Find suffix with or without
+the percent sign and icon, which rewards print it, whether shares include a reading
+and whether the loot share notice arrives before or after the drop line.
+
+## Diana lobby
+
+`world.diana_lobby` is on by default in the Hub during a confirmed Mythological Ritual.
+Turn on `always` to watch the Hub even when the ritual is inactive or unknown.
+Four strangers arriving within 60 seconds give one local alert. The line shows the
+time between the first and last arrival. Hover for the ten newest names and a count
+of any others. Turn off `names`, `title` or `sound` independently. Nothing is sent
+to chat, and the feature never changes lobbies.
+
+The first five seconds of a populated tab list establish who was already there.
+The watch checks once a second, ignores empty lists and waits a second read before
+accepting a drop of more than half. It remembers up to 200 names, including people
+who leave, so returning players count only once. Changing lobby or profile, leaving
+the Hub or stopping the watch clears that history.
+
+With a roster, the watch gives new names three seconds to resolve and removes anyone
+later identified as a party member. Without one it requests a refresh once per lobby,
+counts everyone except you as a stranger and shows `party unknown` on the optional
+`hud` card below the fight timer.
+
+Set `strangers` (2–15) and `window_seconds` (15–300) to tune the alert. Another
+burst can alert once the count has fallen below half the threshold and
+`cooldown_seconds` (30–900, default 180) have passed since the last alert.
+Rules can read `diana.lobby_players`, `diana.lobby_strangers` and `diana.lobby_new`
+while active. The `diana.lobby_filling` trigger carries only counts and elapsed seconds.
+There is no list of trusted players outside your party.
+
+### Not verified yet
+
+Record a busy Hub during Diana. Check whether every player appears in tab, how long
+the list takes to fill after joining, whether four arrivals in 60 seconds stands out
+from normal traffic, and whether `Party.uuid` resolves newcomers within three seconds.
 
 ## Diana sharing (#542)
 

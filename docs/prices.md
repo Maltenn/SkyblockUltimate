@@ -36,6 +36,8 @@ read once.
 
 ## Prices (`Prices` service)
 
+Use `worth` or `worthOf` for player-facing values. Use `value` or `valueOf` for market comparisons and loss protection.
+
 | Price | Source | Refresh |
 | --- | --- | --- |
 | Bazaar instant buy and sell | Hypixel's keyless `api.hypixel.net/v2/skyblock/bazaar` (`quick_status`) | every 5 min, only while on SkyBlock |
@@ -66,6 +68,27 @@ pets `<TYPE>;<tier index>` (COMMON 0 to MYTHIC 5); runes `<NAME>_RUNE;<level>`; 
 `POTION_<NAME>;<level>`. `Prices.value(item)` is the Bazaar sell price, else lowest BIN, else NPC.
 Pet leveling asks for `<TYPE>;<tier>+100` and `<TYPE>;<tier>+200` (NEU convention) and shows no profit until the data repository publishes those keys in its prices release.
 
+## Item values (prices.valuation)
+
+Search settings for **Ironman** or open Items > Item values. **Automatic** (`auto`) uses NPC
+sell prices on Ironman, Stranded and Bingo, and market prices elsewhere. It remembers the last
+mode across a transfer until the sidebar returns or the profile ID changes. **Market** (`market`)
+and **NPC only** (`npc`) override profile detection. Explicit feature choices such as instant sell,
+sell order, NPC and experiment buy prices still win.
+
+The preference covers pickups, rare drops, Ghosts, Slayer drops and RNG, sack messages, contents
+and pins, storage previews, item and menu values, experiment rewards, Croesus lore estimates and
+visitor rewards including Brass exchange proceeds. NPC values use the sell price times quantity
+without upgrade parts. Missing prices show as unknown or are omitted from totals. Recorded drops
+retain their value at the time of pickup. Changing the setting does not rewrite tracker history.
+
+Loss protection, use, quick craft and salvage checks keep market prices so a valuable item without
+an NPC quote stays protected. Auctions, Bazaar, trades, resale comparisons, named price lines,
+visitor requests and upgrade or purchase costs keep their own prices.
+
+**Not done yet** - GemPrices, FarmingRate, WoodRate, HuntingBox, ShardTracker, MinionStorage,
+CorpseLedger, FishingProfit and PestProfit still use their own sources.
+
 ## Tooltips and slot overlays
 
 `Tooltips.rewriteLore(owner, rewriter)` runs on the client thread during drawing. Return an
@@ -95,6 +118,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
 | [Enchantment lore](#enchantment-lore-345) | Level colours, compact lines, stacking progress and Shift upgrade cost | `enchant_lore.*` |
+| [Changed-line marks](#changed-line-marks) | A small star after rewritten lines and feature names on Shift | `modified_mark.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
@@ -128,6 +152,18 @@ Reference readers cover the Cookie Buff tab widget lines, the `Cost` /
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
 `Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
 product's SkyBlock id.
+
+## Changed-line marks
+
+`items.modified_mark` is on by default. A muted `*` follows new wording in the edited
+range. Blank lines and untouched originals stay unmarked, even when moved. Turn on
+`recoloured` to include replacement lines whose words match a line in that range.
+Classic tooltips also mark appended lines. Styled tooltips separate them in the tray.
+
+Hold Shift for the last tray row. It names up to three features in display order,
+then shows how many more contributed. Hold Ctrl too when an estimated price breakdown
+hides the tray. Turn off `added` to omit features that only appended lines, or
+`note` to hide the whole row. Both settings default to on.
 
 ## Enchantment lore (#345)
 
@@ -2502,3 +2538,39 @@ Confirm which round actually grants the last bonus.
 
 No pane colour prediction or server confirmation. Rewards and profit stay in
 `items.experiment_profit`. Click blocking and item replacement are deliberately excluded.
+
+## Daily Bazaar limit (items.bazaar_limit)
+
+**Seen today** adds the pre-tax coins in your instant buys, instant sales, buy order setups
+and sell offer setups since 00:00 UTC. Each trade counts up to 2,147,483,647 coins. Details
+show any excess as **Not counted**. Flips, claims and cancellations leave the total alone.
+Trades made elsewhere or while tracking was off are missing. The tracker saves each profile
+separately and holds trades in memory until the profile ID arrives.
+
+Tracking and the Bazaar panel are on by default. Under `items.bazaar_limit`, `panel` controls
+the panel and `panel_from` sets its minimum share (10%, range 0–100). **For the Bazaar playtest,
+set `panel_from` to 0** to see cheap trades. Turn on `hud` (off by default) for a minute
+countdown after the first trade. Hold the details key for the breakdown.
+
+`limit_billions` defaults to 15 (1–1000). `warn_percent` defaults to 80 (0 disables the early
+warning, maximum 100). `sound` defaults on. Each threshold alerts once per profile per UTC day.
+A trade crossing both gives only the limit alert. Raising the limit can rearm thresholds.
+
+After the first trade, `items.bazaar_limit_used` and `items.bazaar_limit_left` give whole coins,
+`items.bazaar_limit_percent` gives the share and `items.bazaar_limit_resets` gives seconds until
+midnight at the last refresh. The minute refresh runs only with an active HUD.
+
+- `items.bazaar_traded` gives `side` (buy/sell), `kind` (instant/order), `item`, `amount`, `coins` and `counted`.
+- `items.bazaar_limit_near` gives `percent` and `left`.
+- `items.bazaar_limit_reached` gives `used` and `resets_seconds`.
+
+### Not verified yet
+
+Record the current cap, Hypixel's message at the limit and the instant Bought and Sold lines.
+Check whether cancelling restores coins and whether profiles share the allowance.
+
+### Not done yet
+
+The cap is a setting. There is no repository update or account-wide total. No reference reads
+the confirmation total, so there is no advance check for a proposed order. This display never
+blocks trades or reads a server limit message. The separate NPC sell limit is outside its scope.

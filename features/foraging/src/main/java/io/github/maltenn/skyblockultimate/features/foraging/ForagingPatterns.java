@@ -14,11 +14,11 @@ final class ForagingPatterns {
             "Reset(?: .*)?", "Reset Heart of the Forest");
     /** Source: SkyHanni HotfData.kt; OBSERVED */
     static final TextPattern SWEEP = TextPattern.of("menu.foraging.sweep_perk", "Sweep", "Sweep");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference (HotF menu buttons); UNVERIFIED */
     static final TextPattern FILLER = TextPattern.of("menu.foraging.hotf_filler",
             ".*Heart of the Forest.*|Tier .*|HotF Locked|Go Back|Back|Close|(?:Next|Previous)(?: Page)?",
             "Tier 2", "HotF Locked", "Next Page", "Go Back");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference (item name; the item id HUNTING_TOOLKIT is checked first); UNVERIFIED */
     static final TextPattern TOOLKIT = TextPattern.of("item.foraging.hunting_toolkit",
             ".*Hunting Toolkit.*", "Hunting Toolkit");
     /** Source: SkyHanni HuntrapMisclickPrevention.kt, Skyblocker HuntingMenu.java; OBSERVED */
@@ -30,11 +30,17 @@ final class ForagingPatterns {
     /** Source: SkyHanni ShulkerFinder.kt, SkyHanni BirriesHighlighter.kt; OBSERVED */
     static final TextPattern CRITTER = TextPattern.of("foraging.critter.name",
             "(?i)(?<kind>Birries|Hideonleaf|Hideonsun)(?: Shards?)?", "Birries", "Hideonleaf", "Hideonsun Shards");
-    /** Source: no reference; UNVERIFIED */
+    /**
+     * Source: no reference reads sack rows by wood name (names seen in SkyHanni BingoNextStepHelper.kt and
+     * ReplaceRomanNumerals.kt). The live recording of 2026-12-14 shows Oak Log and Enchanted Oak Log
+     * sack rows; the Galatea woods (Fig, Mangrove) are not captured yet; UNVERIFIED
+     */
     static final TextPattern WOOD = TextPattern.of("foraging.wood.name",
             "(?i)(?<enchanted>Enchanted )?(?<wood>" + Woods.ALL.stream().map(Woods.Wood::name)
                     .collect(java.util.stream.Collectors.joining("|")) + ") (?:Log|Wood)",
-            "Oak Wood", "Enchanted Dark Oak Log", "Fig Log", "Mangrove Log", "Helix Log");
+            "Oak Wood", "Enchanted Dark Oak Log", "Fig Log", "Mangrove Log", "Helix Log",
+            // Live recording 2026-12-14: sack hover rows "+610 Oak Log (Foraging Sack, Foraging Sack)".
+            "Oak Log", "Enchanted Oak Log");
     /** Source: Skyblocker LassoHud.java; OBSERVED */
     static final TextPattern STAMINA = TextPattern.of("foraging.lasso.stamina",
             " {8,64}", " ".repeat(20));

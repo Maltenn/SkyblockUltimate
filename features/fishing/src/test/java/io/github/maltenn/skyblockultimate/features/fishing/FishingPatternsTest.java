@@ -24,7 +24,7 @@ class FishingPatternsTest {
         var patterns = new ArrayList<>(List.of(FishingPatterns.CATCH, FishingTracker.TROPHY,
                 SeaCreatureSpecies.DOUBLE_HOOK_ALT,
                 SeaCreatureSpecies.DOUBLE_HOOK, BarnPatterns.CAP, BaitReadings.SELECTED, BaitReadings.REMAINING,
-                BaitReadings.STORAGE, BaitReadings.STORED, BaitReadings.FESTIVAL, BaitReadings.ROD,
+                BaitReadings.STORAGE, BaitReadings.STORED, BaitReadings.FESTIVAL, BaitReadings.EVENT_ENDS, BaitReadings.ROD,
                 TrophyMenus.TITLE, TrophyMenus.TIER, TrophyMenus.RANK, TrophyMenus.CAUGHT, TrophyMenus.FILLET));
         patterns.addAll(SeaCreatureSpecies.PATTERNS.values());
         patterns.addAll(FishingTracker.COMMON_CATCHES);
@@ -74,6 +74,25 @@ class FishingPatternsTest {
             assertTrue(TrophyCatalog.byName(name).isPresent());
         }
         assertFalse(trophy.compiled().matcher("NEW DISCOVERY: Blobfish DIAMOND").matches());
+        // Feesh TrophyCatchPublisher.kt: a double catch ends in " x2".
+        var twice = match(trophy, "\uE02A TROPHY FISH! You caught Mana Ray BRONZE x2!");
+        assertEquals("Mana Ray", twice.group("fish"));
+        assertEquals("BRONZE", twice.group("tier"));
+        assertEquals("2", twice.group("count"));
+        assertNull(match(trophy, "\uE02A TROPHY FISH! You caught a Lavahorse BRONZE!").group("count"));
+    }
+
+    @Test
+    void seaCreatureLinesFromFeeshAndSkyHanniRepo() {
+        for (String line : List.of("Pitch darkness reveals a Night Squid.",
+                "A massive Titanoboa surfaces. Its body stretches as far as the eye can see.",
+                "You've discovered a Hub Guardian of the sea.",
+                "You have awoken the Outpost Protector, prepare for a battle!",
+                "A majestic creature rises from the water. It's a Manta Ray.")) {
+            assertFalse(SeaCreatureCatalog.catchName(line).isEmpty(), line);
+            assertTrue(SeaCreatureSpecies.PATTERNS.values().stream()
+                    .anyMatch(p -> p.compiled().matcher(line).matches()), line);
+        }
     }
 
     @Test

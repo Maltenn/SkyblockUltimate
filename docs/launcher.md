@@ -237,10 +237,13 @@ after sign-in.
     parallax planes to `ui/img/world/*.png` (our own art), panning end to end every 2.5 minutes with
     a lighter blur. It pauses while the game runs and can be turned off (Settings, "Moving
     background"; reduced-motion also stops it).
-  - **Title:** big island (no bounce; a slow glow and a few twinkles instead) and a blocky, extruded
-    word mark with a light sweep. The word mark sits on the window's centre line.
-  - **Menu:** centred and low: Play, then Mods (how many are on) and Settings side by side. The
-    player's card (head, name, play time, sign out) hangs to its right.
+  - **Title:** a blocky, extruded word mark with a light sweep, centred over the panel. No logo on
+    the page (Marc, 2026-12-19); the island stays the app icon in the taskbar and shortcuts.
+  - **Menu (Marc picked layout D of four, 2026-12-19):** one panel, centred and low: the player on
+    top (head, name, today's play time with the total on hover, a small sign-out button), then
+    Play, then Mods (how many are on) and Settings side by side. Signed out, the top row says "Not
+    signed in" and the big button reads "Sign in to play". The other three options (a strip under the
+    menu, a corner chip, a bottom-left panel) are in the thread's mocks only.
   - **Settings:** memory (2 to 16 GB, `-Xmx`), game window (Auto, 720p, 1080p, Full: `--width`/`--height`
     or `--fullscreen`), what the launcher does when the game starts (stay, minimize and come back
     when it closes, or close), moving background, Java arguments (checked by `launch::parse_jvm_args`:
@@ -260,8 +263,9 @@ after sign-in.
   `textures.minecraft.net`, upgraded to https). `player_skin` fetches it once and caches it by
   texture id in `<app data>/skins/`; the page draws the 8 x 8 face plus the hat layer. Offline
   accounts and failures show our own pixel face.
-- **Sign-in page:** `app/src/callback.html`, served by `loopback.rs`: logo, word mark, result, next
-  step. It never echoes anything from the request. Other paths get a 404.
+- **Sign-in page:** `app/src/callback.html`, served by `loopback.rs`: word mark, result, next step.
+  The island logo is used only as an icon (app, taskbar, shortcuts, installer, tab icon), never on a
+  page (Marc, 2026-12-21). It never echoes anything from the request. Other paths get a 404.
 - **Icons:** `app/icons/` are rendered from the mark (`mark-16.svg` for 16 and 24 px); `icon.ico`
   holds 16 to 256 px. Window, taskbar, Start menu, desktop shortcut and installer use them.
 - **Installer:** Tauri's NSIS bundle, per-user install (no admin prompt), WebView2 bootstrapper if

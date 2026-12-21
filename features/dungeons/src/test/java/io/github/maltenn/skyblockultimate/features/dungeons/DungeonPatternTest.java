@@ -44,12 +44,35 @@ class DungeonPatternTest {
                 WeirdoPatterns.NPC, WeirdoPatterns.SOLVED, WeirdoPatterns.FAILED));
         for (var clause : WeirdoPatterns.values()) patterns.add(clause.pattern());
         patterns.addAll(QuizData.ALL);
+        patterns.addAll(ChestProfitPatterns.ALL);
         return patterns.stream().map(p -> DynamicTest.dynamicTest(p.key().value(), () -> {
             for (String example : p.examples()) {
                 assertTrue(p.compiled().matcher(example).matches(), example);
                 p.anchor().ifPresent(anchor -> assertTrue(example.contains(anchor)));
             }
         }));
+    }
+
+    /** Full server lines from Skyblocker DungeonSplitsWidget.java and Odin ExtraStats.kt (rule 14). */
+    @Test
+    void referenceSplitAndSummaryLines() {
+        record Case(TextPattern pattern, String line) {}
+        for (var entry : List.of(
+                new Case(SplitCues.OPEN, "[BOSS] The Watcher: Congratulations, you made it through the Entrance."),
+                new Case(SplitCues.OPEN, "[BOSS] The Watcher: So you made it this far... interesting."),
+                new Case(SplitCues.OPEN, "[BOSS] The Watcher: You've managed to scratch and claw your way here, eh?"),
+                new Case(SplitCues.OPEN, "[BOSS] The Watcher: I'm starting to get tired of seeing you around here..."),
+                new Case(SplitCues.OPEN, "[BOSS] The Watcher: Oh.. hello?"),
+                new Case(SplitCues.OPEN, "[BOSS] The Watcher: Things feel a little more roomy now, eh?"),
+                new Case(SplitCues.ENTRY, "[BOSS] Bonzo: Gratz for making it this far, but I'm basically unbeatable."),
+                new Case(SplitCues.ENTRY, "[BOSS] Thorn: Welcome Adventurers! I am Thorn, the Spirit! And host of the Vegan Trials!"),
+                new Case(SplitCues.ENTRY, "[BOSS] Livid: Welcome, you've arrived right on time. I am Livid, the Master of Shadows."),
+                new Case(SplitCues.ENTRY, "[BOSS] Sadan: So you made it all the way here... Now you wish to defy me? Sadan?!"),
+                new Case(SplitCues.END, "                        ☠ Defeated Maxor, Storm, Goldor, and Necron in 05m 41s"),
+                new Case(DungeonStats.TEAM_SCORE, "                         Team Score: 305 (S+) (NEW RECORD!)"),
+                new Case(PersonalSecrets.SUMMARY, "                         Secrets Found: 21"))) {
+            assertTrue(entry.pattern().compiled().matcher(entry.line()).matches(), entry.line());
+        }
     }
 
     @Test

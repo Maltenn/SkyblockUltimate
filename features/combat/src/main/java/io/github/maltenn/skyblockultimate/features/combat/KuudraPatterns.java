@@ -5,14 +5,15 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 final class KuudraPatterns {
     private KuudraPatterns() {}
 
-    /** Source: SkyHanni KuudraApi.kt; OBSERVED */
+    /** Source: SkyHanni KuudraApi.kt (scoreboard.tier), Odin KuudraUtils.kt (tierRegex); OBSERVED */
     static final TextPattern TIER = TextPattern.of("sidebar.combat.kuudra_tier",
             ".*\\(T(?<tier>[1-5])\\).*", "Kuudra's Hollow (T5)", " ⏣ Kuudra's Hollow (T5)", " ⏣ Kuudra's Hollow (T2)");
+    // The phase lines below are matched against the text after "[NPC] Elle: " (see ELLE).
     /** Source: Skyblocker Kuudra.java; OBSERVED */
     static final TextPattern SUPPLIES = TextPattern.of("chat.combat.kuudra_lava",
             "(?i)(?=.*\\bsupplies\\b).*\\blava\\b.*",
             "ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!");
-    /** Source: Skyblocker Kuudra.java; OBSERVED */
+    /** Source: Skyblocker Kuudra.java, Odin KuudraUtils.kt (phase 3); OBSERVED */
     static final TextPattern READY = TextPattern.of("chat.combat.kuudra_ready",
             "(?i)(?!.*\\b(?:not|isn't|almost|nearly|when|until)\\b)(?=.*\\bballista\\b)"
                     + ".*\\b(?:ready|finished|completed?)\\b.*",
@@ -20,21 +21,27 @@ final class KuudraPatterns {
     /** Source: Skyblocker Kuudra.java; OBSERVED */
     static final TextPattern LAIR = TextPattern.of("chat.combat.kuudra_lair", "(?i).*\\blair\\b.*",
             "What just happened!? Is this Kuudra's real lair?");
-    /** Source: Skyblocker Kuudra.java; OBSERVED */
+    /** Source: Skyblocker Kuudra.java, Odin KuudraUtils.kt (phase 4) and Misc.kt (endRunRegex); OBSERVED */
     static final TextPattern END = TextPattern.of("chat.combat.kuudra_end",
-            "(?i).*(?:defeated kuudra|kuudra is dead|kuudra has fallen|POW! SURELY THAT'S IT!).*",
-            "POW! SURELY THAT'S IT! I don't think he has any more in him!");
+            "(?i).*(?:defeated kuudra|kuudra is dead|kuudra has fallen|POW! SURELY THAT'S IT!"
+                    + "|a hard fought battle come to an end).*",
+            "POW! SURELY THAT'S IT! I don't think he has any more in him!",
+            "Good job everyone. A hard fought battle come to an end. "
+                    + "Let's get out of here before we run into any more trouble!");
+    /** Source: Odin KuudraUtils.kt (phase 2); OBSERVED */
+    static final TextPattern COLLECTED = TextPattern.of("chat.combat.kuudra_collected",
+            "(?i).*\\bgreat work collecting my supplies\\b.*", "OMG! Great work collecting my supplies!");
 
     private static final String PREFIX = "\\s*(?:\\p{S}\\s*)?";
     private static final String PLAYER = "(?:\\[[^\\]]{1,16}] )*(?<player>\\w{1,16})";
     /** Source: Skyblocker Kuudra.java; OBSERVED */
     static final TextPattern ELLE = TextPattern.anchored("chat.combat.kuudra_elle", "[NPC] Elle:",
             "\\s*\\[NPC] Elle: (?<text>.+)", "[NPC] Elle: My supplies fell into the lava!");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Odin SupplyHelper.kt (supplyPickUpRegex); OBSERVED */
     static final TextPattern RECOVERED = TextPattern.anchored("chat.combat.kuudra_supply_recovered",
             "recovered one of", PREFIX + PLAYER + " recovered one of Elle's supplies! "
                     + "\\((?<count>\\d{1,2})/(?<total>[1-9]\\d?)\\)\\s*",
-            "[MVP+] Alex recovered one of Elle's supplies! (3/6)");
+            "[MVP+] Alex recovered one of Elle's supplies! (3/6)", "Alex recovered one of Elle's supplies! (1/6)");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern PICKED = TextPattern.anchored("chat.combat.kuudra_supply_picked", "You ",
             PREFIX + "You (?:have )?(?:picked up|retrieved|grabbed) [^:]*?(?i:supplies|supply chest|fuel cell)[.!]?\\s*",
@@ -42,10 +49,10 @@ final class KuudraPatterns {
     /** Source: no reference; UNVERIFIED */
     static final TextPattern OPEN = TextPattern.of("mob.combat.kuudra_drop_open",
             "(?i)(?=.*\\bsuppl(?:y|ies)\\b).*\\bhere\\b.*", "Place a supply chest here!");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Odin KuudraUtils.kt (drop spot name tag); OBSERVED */
     static final TextPattern DONE = TextPattern.of("mob.combat.kuudra_drop_done",
-            "(?i).*(?:[✓✔]|\\breceived\\b).*", "Supply received!", "✔");
-    /** Source: Skyblocker KuudraWaypoints.java; OBSERVED */
+            "(?i).*(?:[✓✔]|\\breceived\\b).*", "✓ SUPPLIES RECEIVED ✓", "Supply received!", "✔");
+    /** Source: Skyblocker KuudraWaypoints.java (armor stand name contains "SNEAK + PUNCH"); OBSERVED */
     static final TextPattern BUILD = TextPattern.of("mob.combat.kuudra_build_spot",
             "(?i)(?=.*sneak).*punch.*", "SNEAK + PUNCH", "Sneak and punch to build!");
 }

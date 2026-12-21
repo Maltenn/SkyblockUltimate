@@ -5,7 +5,11 @@ import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.util.*;
 
-record DropCard(List<DropBook.Recent> rows, long seconds, long count, double value) {
+record DropCard(List<DropBook.Recent> rows, long seconds, long count, double value, boolean npc) {
+    DropCard(List<DropBook.Recent> rows, long seconds, long count, double value) {
+        this(rows, seconds, count, value, false);
+    }
+
     static final ValueKey<DropCard> VIEW = ValueKey.of("everyday.drops.view", DropCard.class);
 
     Element content() {
@@ -16,7 +20,7 @@ record DropCard(List<DropBook.Recent> rows, long seconds, long count, double val
             var row = Ui.row(r.item() + " ×" + r.count(), coins + age + " ago", Tone.NEUTRAL);
             lines.add(r.lootshare() ? Element.row(4, Ui.chip("LS", Tone.SUCCESS), Element.flex(row)) : row);
         }
-        lines.add(Ui.row("Session · " + count + (count == 1 ? " drop" : " drops"), Format.shortNumber(value) + " coins", Tone.SUCCESS));
+        lines.add(Ui.row("Session · " + count + (count == 1 ? " drop" : " drops"), npc && value == 0 ? "?" : Format.shortNumber(value) + (npc ? " NPC" : " coins"), Tone.SUCCESS));
         return Ui.card(Ui.header("Rare drops"), lines);
     }
 
@@ -25,6 +29,6 @@ record DropCard(List<DropBook.Recent> rows, long seconds, long count, double val
         return HudWidget.builder("everyday.drops").name("Rare drops").settings("everyday.chat_alerts").hiddenByDefault().rows(2)
                 .activity(VIEW).happening(v -> v.get(VIEW).isPresent())
                 .content(v -> v.get(VIEW).map(DropCard::content).orElse(Element.EMPTY))
-                .preview(VIEW, new DropCard(List.of(example), 12, 1, 50000)).build();
+                .preview(VIEW, new DropCard(List.of(example), 12, 1, 50000, false)).build();
     }
 }

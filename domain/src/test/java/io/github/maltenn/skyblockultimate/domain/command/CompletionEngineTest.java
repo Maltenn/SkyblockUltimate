@@ -88,6 +88,24 @@ class CompletionEngineTest {
     }
 
     @Test
+    void currentIslandComesFromTheModApiMode() {
+        sources.context("profile", "mining_3", "Self", learner);
+        assertTrue(rows("/warp ").getLast().tooltip().orElseThrow().startsWith("Dwarven Mines"));
+        sources.context("profile", "rift", "Self", learner);
+        assertTrue(rows("/warp ").getLast().tooltip().orElseThrow().startsWith("The Rift"));
+        assertTrue(names("/warp ").containsAll(List.of("springs", "nuc", "the_rift", "workshop")));
+    }
+
+    @Test
+    void sackCountsFromSkyHanniExamples() {
+        menu("sack", "Coal", "Stored: 28,183/60.5k");
+        menu("sack", "Ruby Gemstones", " Amount: 5,968");
+        assertTrue(names("/gfs ").containsAll(List.of("Coal", "Ruby Gemstones")));
+        menu("sack", "Coal", "Stored: 0/60.5k");
+        assertFalse(names("/gfs ").contains("Coal"));
+    }
+
+    @Test
     void itemsAndSacks() {
         assertEquals(List.of("Enchanted Diamond", "Enchanted Diamond Block"), names("/bz ench dia"));
         assertEquals("Buy 1.2k · Sell 1.1k", rows("/bazaar ench").getFirst().tooltip().orElseThrow());

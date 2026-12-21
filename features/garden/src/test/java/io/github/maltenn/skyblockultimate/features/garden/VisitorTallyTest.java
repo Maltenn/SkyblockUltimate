@@ -13,6 +13,35 @@ class VisitorTallyTest implements VisitorTally.Store {
     public Optional<String> label(String key) { return Optional.ofNullable(labels.get(key)); }
     public void setLabel(String key, String value) { labels.put(key, value); }
 
+    // SkyHanni VisitorToolTipParserTest.kt and GardenVisitorTooltipTest.kt lore, colour codes removed.
+    @Test void referenceLoreKeepsBonusesAfterCopper() {
+        var stay = new VisitorStay("Spaceman");
+        var button = new MenuItem(29, "button", Optional.empty(), 1, "Accept Offer",
+                List.of("Items Required:", " Enchanted Hay Bale x28", "", "Rewards:", " +7.2k Farming XP",
+                        " +15 Garden Experience", " +23 Copper", " +10 Bits", " Jacob's Ticket", " Flowering Bouquet",
+                        "", "Click to give!"));
+        var menu = new Menu("", "Spaceman", Optional.empty(), 54, List.of(button));
+        var offer = VisitorOffer.read(menu, "").orElseThrow();
+        assertEquals(23, offer.brass());
+        assertEquals(List.of("Jacob's Ticket", "Flowering Bouquet"),
+                offer.rewards().stream().map(VisitorOffer.Item::name).toList());
+        stay.observe(offer, menu, 0);
+        assertEquals(Map.of("farming_xp", 7200L, "garden_xp", 15L, "bits", 10L), stay.bonuses());
+
+        var hearts = new MenuItem(29, "button", Optional.empty(), 1, "Accept Offer",
+                List.of("Items Required:", " Enchanted Sugar Cane x9,639", "", "Rewards:", " +100k Farming XP",
+                        " +75 Garden Experience", " +150 Copper ❤", " Space Helmet", " Visitors' Gratitude ❤",
+                        " Astronaut Minion Skin ❤", "", "Missing items!", "",
+                        "This visitor accepts any quantity of", "the required items until you've given",
+                        "the full amount!"));
+        var charmed = new Menu("", "Spaceman", Optional.empty(), 54, List.of(hearts));
+        var spaceman = VisitorOffer.read(charmed, "").orElseThrow();
+        assertEquals(150, spaceman.brass());
+        assertEquals(9639, spaceman.requests().getFirst().count());
+        assertEquals(List.of("Space Helmet", "Visitors' Gratitude", "Astronaut Minion Skin"),
+                spaceman.rewards().stream().map(VisitorOffer.Item::name).toList());
+    }
+
     @Test void rewardsAndPartialDelivery() {
         var tally = new VisitorTally(this);
         var stay = new VisitorStay("Duke");

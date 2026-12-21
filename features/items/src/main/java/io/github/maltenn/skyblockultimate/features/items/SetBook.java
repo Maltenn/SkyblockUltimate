@@ -8,6 +8,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -20,6 +21,7 @@ import java.util.stream.Collectors;
 final class SetBook {
     enum Kind { ARMOR, EQUIPMENT, LOADOUTS }
     enum State { EQUIPPED, READY, EMPTY, LOCKED, UNUSED }
+    private static final List<Integer> ICON_SLOTS = List.of(14, 15, 16, 23, 24, 25, 32, 33, 34, 41, 42, 43);
     record SetInfo(int number, State state, String label, Optional<String> iconId, int page) {
         SetInfo {
             label = shorten(label);
@@ -149,31 +151,52 @@ final class SetBook {
 
     static SetInfo parse(Kind kind, Menu menu, MenuItem item, int page) {
         if (kind == Kind.LOADOUTS) {
-            var match = LoadoutPatterns.ICON.compiled().matcher(item.name());
+            String name = item.name().strip();
+            var match = LoadoutPatterns.LOCKED.compiled().matcher(name);
             State state;
+            int number;
             if (match.matches()) {
-                if (has(item, LoadoutPatterns.UNUSED)) state = State.UNUSED;
-                else if (has(item, LoadoutPatterns.EDIT) && !has(item, LoadoutPatterns.EQUIP)) state = State.EQUIPPED;
-                else state = State.READY;
-            } else {
-                match = LoadoutPatterns.LOCKED.compiled().matcher(item.name());
-                if (!match.matches()) return null;
                 state = State.LOCKED;
+                number = positive(match.group("number"));
+            } else {
+                match = LoadoutPatterns.ICON.compiled().matcher(name);
+                boolean hinted = has(item, LoadoutPatterns.EQUIP) || has(item, LoadoutPatterns.EDIT)
+                        || has(item, LoadoutPatterns.UNUSED);
+                if (match.matches()) {
+                    number = positive(match.group("number"));
+                } else {
+                    // A renamed loadout shows its own name ("Rename Loadout" in the edit menu). SkyHanni, Skyblocker
+                    // and Odin locate icons by slot (14-16, 23-25, 32-34, 41-43, twelve a page), so do the same.
+                    int index = ICON_SLOTS.indexOf(item.slot());
+                    if (index < 0 || !hinted) return null;
+                    number = (page - 1) * ICON_SLOTS.size() + index + 1;
+                }
+                // SkyHanni LoadoutApi: the equipped loadout lacks both "Left-click to equip!" and the customize hint.
+                if (has(item, LoadoutPatterns.UNUSED)) state = State.UNUSED;
+                else if (!has(item, LoadoutPatterns.EQUIP) && hinted) state = State.EQUIPPED;
+                else state = State.READY;
             }
             String helmet = field(item, "Helmet");
             String pet = petName(item);
             String label = helmet.isEmpty() ? pet : pet.isEmpty() ? helmet : helmet + " · " + pet;
-            return new SetInfo(positive(match.group("number")), state, label, item.skyblockId(), page);
+            return new SetInfo(number, state, label, item.skyblockId(), page);
         }
 
-        var match = LoadoutPatterns.SELECTOR.compiled().matcher(item.name());
+        var match = LoadoutPatterns.SELECTOR.compiled().matcher(item.name().strip());
         if (!match.matches()) return null;
-        State state = switch (match.group("state")) {
+        State state = switch (match.group("state").strip()) {
             case "Equipped" -> State.EQUIPPED;
             case "Ready" -> State.READY;
             case "Empty" -> State.EMPTY;
             case "Locked" -> State.LOCKED;
-            default -> pane(item) ? State.EMPTY : State.READY;
+            // Only "Equipped" is seen in a reference; the others follow the button dye like SkyHanni and
+            // Skyblocker (lime equipped, gray ready, red locked).
+            default -> switch (item.itemId()) {
+                case "minecraft:lime_dye" -> State.EQUIPPED;
+                case "minecraft:red_dye" -> State.LOCKED;
+                case "minecraft:gray_dye" -> State.READY;
+                default -> pane(item) ? State.EMPTY : State.READY;
+            };
         };
         int number = positive(match.group("number"));
         if (state == State.READY || state == State.EQUIPPED) {

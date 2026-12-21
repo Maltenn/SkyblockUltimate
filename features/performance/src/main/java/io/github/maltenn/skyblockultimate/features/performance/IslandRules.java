@@ -18,6 +18,10 @@ final class IslandRules {
 
     private IslandRules() {}
 
+    static boolean protectBossEffects(String island) {
+        return "dungeon".equals(island) || "kuudra".equals(island) || "kuudras_hollow".equals(island);
+    }
+
     static Rule forIsland(String island, String where) {
         if (island == null) return OFF;
         if (island.equals("mining_3")) island = "dwarven_mines";

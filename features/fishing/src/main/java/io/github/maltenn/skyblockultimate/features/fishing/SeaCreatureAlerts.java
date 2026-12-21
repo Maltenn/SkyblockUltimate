@@ -36,8 +36,9 @@ public final class SeaCreatureAlerts implements Feature {
     }
 
     /**
-     * Source: Skyblocker SeaCreature.java; OBSERVED
-     * Sea Emperor — Source: no reference; UNVERIFIED
+     * Source: Feesh SeaCreatures.kt, Skyblocker SeaCreature.java, SkyHanni-REPO SeaCreatures (in Skysoft
+     * sea_creature_catches.json); OBSERVED. Sea Emperor and the alternate lines no reference has: no reference;
+     * UNVERIFIED (Feesh RareCatchAlert.kt maps "The Sea Emperor" to The Loch Emperor, so it may be gone)
      */
     public static final List<Creature> CREATURES = SeaCreatureCatalog.all().stream()
             .filter(SeaCreatureCatalog.Species::rare)

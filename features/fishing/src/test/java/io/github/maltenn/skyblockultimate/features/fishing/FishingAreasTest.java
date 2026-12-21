@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -79,6 +80,18 @@ class FishingAreasTest {
         assertEquals(1L, values.get(FishingAreas.CATCHES).orElseThrow());
         move("crimson_isle");
         assertEquals(3L, values.get(FishingAreas.CATCHES).orElseThrow());
+    }
+
+    @Test
+    void dyeCountsFromTheItemBecauseItHasNoDropLine() {
+        chat(SLUG);
+        chat("WOW! [MVP+] Finch found a Carmine Dye #7!");
+        assertTrue(drops.isEmpty());
+        replay.kernel().events().post(new ItemGained("DYE_CARMINE", "DYE_CARMINE", "Carmine Dye", 1));
+        assertEquals(1, drops.size());
+        assertEquals("Carmine Dye", drops.getFirst().get("item"));
+        replay.kernel().events().post(new ItemGained("RADIOACTIVE_VIAL", "RADIOACTIVE_VIAL", "Radioactive Vial", 1));
+        assertEquals(1, drops.size());
     }
 
     @Test

@@ -54,14 +54,14 @@ public final class PersonalSecrets implements Feature {
     public static final ValueKey<Double> AVG = ValueKey.of("dungeon.my_secrets_avg", Double.class);
     public static final ValueKey<Long> SESSION = ValueKey.of("dungeon.my_secrets_session", Long.class);
 
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Odin ExtraStats.kt; OBSERVED */
     static final TextPattern SUMMARY = TextPattern.anchored("chat.dungeon.summary_secrets", "Secrets Found:",
             "^\\s*Secrets Found: (?<count>\\d+|\\d{1,3}(?:,\\d{3})+)(?: \\(NEW RECORD!\\))?\\s*$",
             "                         Secrets Found: 14", "Secrets Found: 3 (NEW RECORD!)");
-    /** Source: SkyHanni DungeonChatFilter.kt; OBSERVED */
+    /** Source: SkyHanni DungeonChatFilter.kt, Skyblocker Room.java; OBSERVED */
     static final TextPattern SEARCHED = TextPattern.anchored("chat.dungeon.chest_searched", "This chest",
             "^This chest has already been searched!$", "This chest has already been searched!");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference (Skyblocker and Odin count bats by entity, not by name); UNVERIFIED */
     static final TextPattern BAT = TextPattern.of("mob.dungeon.secret_bat", "^(?:Secret )?Bat$", "Bat", "Secret Bat");
 
     private final RunClock clock = new RunClock();

@@ -116,10 +116,12 @@ public final class ActiveEffects implements Feature {
         context.on(TabWidgetChanged.class, event -> {
             if (event.name().equals("Active Effects")) event.widget().ifPresent(this::widget);
             if (event.name().equals("Salts")) event.widget().ifPresent(this::salts);
+            if (event.name().equals("Pests")) event.widget().ifPresent(this::pests);
         });
         context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
         sky.tabList().widget("Active Effects").ifPresent(this::widget);
         sky.tabList().widget("Salts").ifPresent(this::salts);
+        sky.tabList().widget("Pests").ifPresent(this::pests);
         sky.menu().ifPresent(this::menu);
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(owner, EffectPatterns.MOBY_DUCK_CONSUMED,
@@ -138,6 +140,7 @@ public final class ActiveEffects implements Feature {
         context.own(chat.on(owner, EffectPatterns.SALT_EXPIRED, m -> saltExpired(m.group("name"))));
         context.own(chat.on(owner, EffectPatterns.GOD, m -> drink(EffectBook.GOD, m.group("time"))));
         context.own(chat.on(owner, EffectPatterns.GAINED, m -> drink(EffectPatterns.name(m.group("name")), m.group("time"))));
+        context.own(chat.on(owner, EffectPatterns.MIXIN, m -> drink(EffectPatterns.name(m.group("name")), m.group("time"))));
         context.own(chat.on(owner, EffectPatterns.EXPIRED, m -> {
             if (quiet()) return;
             book.remove(EffectPatterns.name(m.group("name")));
@@ -204,6 +207,12 @@ public final class ActiveEffects implements Feature {
         book.salts(times, clock.millis());
         known |= !times.isEmpty();
         refresh();
+    }
+
+    private void pests(TabWidget widget) {
+        if (quiet()) return;
+        var reading = EffectPatterns.readRepellent(widget.lines());
+        if (!reading.times().isEmpty()) observe(reading, "tab");
     }
 
     private void saltExpired(String name) {

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -149,10 +150,25 @@ class CroesusTest {
         var menu = new Menu("dungeon_rewards", "Catacombs - Floor VII", Optional.of("VII"), 54,
                 List.of(new MenuItem(10, "chest", Optional.empty(), 1, "Gold", good),
                         new MenuItem(11, "chest", Optional.empty(), 1, "Wood", partial)));
-        assertTrue(Croesus.decorate("Gold", good, menu, prices).orElseThrow().highlight().isPresent());
-        assertFalse(Croesus.decorate("Stone", loss, menu, prices).orElseThrow().highlight().isPresent());
-        var unknown = Croesus.decorate("Wood", partial, menu, prices).orElseThrow();
-        assertEquals(Optional.of("?"), unknown.text());
+        var options = ChestProfitLedger.Options.DEFAULT;
+        var ranking = ChestProfitLedger.rank(menu.items().stream().flatMap(i -> ChestProfitReader.icon(i).stream()).toList(),
+                ChestProfitLedger.market(prices, options), options);
+        assertTrue(Croesus.decorate(ranking.rows().getFirst(), ranking, true).highlight().isPresent());
+        assertTrue(Croesus.decorate("Stone", loss, menu, prices).isEmpty());
+        var unknown = Croesus.decorate(ranking.rows().getLast(), ranking, true);
+        assertEquals(Optional.of("500+"), unknown.text());
         assertFalse(unknown.highlight().isPresent());
+    }
+
+    @Test
+    void npcValuation() {
+        harness.prices().valuation(Valuation.NPC);
+        var prices = harness.prices().name("REWARD", "Reward").lowestBin("REWARD", 500);
+        var lore = List.of("Contents", "Reward x2", "", "50 Coins");
+        assertFalse(CroesusLore.profit(lore, prices).orElseThrow().complete());
+        prices.npc("REWARD", 100);
+        var profit = CroesusLore.profit(lore, prices).orElseThrow();
+        assertEquals(150, profit.coins());
+        assertTrue(profit.decoration(false).toString().contains("150 NPC"));
     }
 }

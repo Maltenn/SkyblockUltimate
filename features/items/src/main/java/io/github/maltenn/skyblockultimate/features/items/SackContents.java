@@ -11,10 +11,12 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
@@ -96,6 +98,8 @@ public final class SackContents implements Feature {
     private SackBook.Totals total;
     private List<SackBook.Entry> sorted = List.of();
 
+    private ValuePublisher<SackStock> stock;
+    private SackStock previousStock;
     private ValuePublisher<Double> value;
     private ValuePublisher<Long> items;
     private ValuePublisher<Long> kinds;
@@ -122,6 +126,7 @@ public final class SackContents implements Feature {
         panels = context.service(MenuPanels.class);
         prices = context.service(Prices.class);
         Values values = context.service(Values.class);
+        stock = context.own(values.publish(SackStock.STOCK));
         value = context.own(values.publish(VALUE));
         items = context.own(values.publish(ITEMS));
         kinds = context.own(values.publish(KINDS));
@@ -170,6 +175,8 @@ public final class SackContents implements Feature {
     private void reset() {
         profile = null;
         summary = null;
+        stock.clear();
+        previousStock = null;
         book = new SackBook();
         alerted.clear();
         tips.clear();
@@ -243,12 +250,17 @@ public final class SackContents implements Feature {
                 .orElse(List.of());
     }
 
+    private String sourceLabel() {
+        String mode = settings.get(PRICE);
+        return mode.equals("npc") || (mode.equals("market") && prices.valuation() == Valuation.NPC) ? " NPC" : "";
+    }
+
     private OptionalDouble price(String id) {
         return switch (settings.get(PRICE)) {
             case "insta_sell" -> prices.bazaarSell(id);
             case "sell_order" -> prices.bazaarBuy(id);
             case "npc" -> prices.npcSell(id);
-            default -> prices.valueOf(id);
+            default -> prices.worthOf(id);
         };
     }
 
@@ -259,11 +271,22 @@ public final class SackContents implements Feature {
         groups = book.sacks(stacks, near, clock.millis());
         total = book.totals(stacks, near);
         sorted = book.entries("", settings.get(SORT), stacks);
+        var index = book.index();
+        var snapshot = new SackStock(sorted.stream().map(e -> new SackStock.Entry(
+                e.name(), e.id(), e.amount(), !e.approx() && !book.inDoubt(e)
+                && e.certainty() != SackBook.Certainty.LOWER_BOUND, index.get(e.slug()).readMillis()))
+                .sorted(java.util.Comparator.comparing(SackStock.Entry::name)).toList());
+        if (!snapshot.equals(previousStock)) {
+            previousStock = snapshot;
+            if (snapshot.entries().isEmpty()) stock.clear();
+            else stock.set(snapshot);
+        }
         refreshPanels();
         if (groups.isEmpty() && book.unaccounted == 0) return;
         var read = groups.stream().filter(g -> g.sack().read()).toList();
         long age = read.stream().mapToLong(SackBook.Group::ageMillis).max().orElse(0);
-        value.set(total.value());
+        if (total.unpriced() > 0 && total.value() == 0) value.clear();
+        else value.set(total.value());
         items.set(total.count());
         kinds.set(total.kinds());
         unpriced.set(total.unpriced());
@@ -278,7 +301,7 @@ public final class SackContents implements Feature {
         var matches = sorted.stream().filter(e -> e.amount() > 0)
                 .filter(e -> query.matches(e, stacks.getOrDefault(e.key(), Double.NaN))).toList();
         filtered.set(matches.stream().mapToDouble(e -> stacks.getOrDefault(e.key(), 0.0)).sum());
-        card.set(SackCard.hud(total, SackCard.rows(book, matches, stacks, settings.get(ROWS)), age, read.size()));
+        card.set(SackCard.hud(total, SackCard.rows(book, matches, stacks, settings.get(ROWS)), age, read.size(), sourceLabel()));
     }
 
     private void menu(Menu menu) {
@@ -321,7 +344,7 @@ public final class SackContents implements Feature {
                 var g = group(book.slugFor(name));
                 return g == null || !g.sack().read();
             }).distinct().sorted().toList();
-            Element overview = SackCard.panel(total, groups, unread, book.unaccounted);
+            Element overview = SackCard.panel(total, groups, unread, book.unaccounted, sourceLabel());
             panel = panels.add(owner, contents -> contents.menu().filter(hub::equals).isPresent()
                     ? overview : Element.EMPTY);
         }
@@ -335,7 +358,7 @@ public final class SackContents implements Feature {
             var g = group(slug);
             if (g != null) g = new SackBook.Group(slug, g.sack(), g.totals(), book.ageMillis(slug, clock.millis()));
             return SackCard.hover(name, g, rows, entries.size() - rows.size(), entries.stream().anyMatch(book::inDoubt),
-                    settings.get(NEAR_FULL_PERCENT), settings.get(STALE_HOURS));
+                    settings.get(NEAR_FULL_PERCENT), settings.get(STALE_HOURS), sourceLabel());
         });
     }
 

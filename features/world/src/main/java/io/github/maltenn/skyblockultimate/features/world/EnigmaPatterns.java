@@ -23,18 +23,15 @@ public final class EnigmaPatterns {
     public static final TextPattern TITLE = TextPattern.of("menu.rift.enigma_souls",
             "(?i)\\s*(?:(?<zone>.+?)\\s*(?:[-:➜»›>]|\\s)\\s*)?Enigma Souls\\s*",
             "Rift Guide ➜ Enigma Souls", "Wyld Woods ➜ Enigma Souls", "Enigma Souls");
+    // Only "Enigma: <name>" items are souls; the tick in front marks a found one (SkyHanni).
     /** Source: SkyHanni EnigmaSoulWaypoints.kt; OBSERVED */
     public static final TextPattern ITEM = TextPattern.of("menu.rift.soul_item",
-            "\\s*[✔✓✖✗]?\\s*(?:[^:]{1,32}:\\s*)?(?<name>\\S(?:.*?\\S)?)\\s*",
-            "Enigma: Tough Bark", "✔ Enigma: Woods Flower Pot", "✔ Enigma Soul: Tough Bark", "Tough Bark");
-    /** Source: no reference; UNVERIFIED */
-    public static final TextPattern DONE = TextPattern.of("menu.rift.soul_done",
-            "(?i)\\s*(?:Status:\\s*)?[✔✓]?\\s*(?:completed?|found|unlocked|done)[!.]?\\s*",
-            "✔ Completed!", "Status: Found");
+            "\\s*(?<done>[✔✓]\\s*)?Enigma(?: Soul)?:\\s*(?<name>\\S(?:.*?\\S)?)\\s*",
+            "Enigma: Tough Bark", "✔ Enigma: Woods Flower Pot");
     /** Source: SkyHanni EnigmaSoulWaypoints.kt; OBSERVED */
     public static final TextPattern MISSING = TextPattern.of("menu.rift.soul_missing",
             "(?i)\\s*(?:Status:\\s*)?[✖✗✘]?\\s*(?:incomplete|not (?:yet )?(?:completed?|found|unlocked|done)(?: yet)?|missing)[!.]?\\s*",
             "✖ Not completed yet!", "✖ Not completed", "Status: Not Found");
 
-    public static final List<TextPattern> ALL = List.of(FOUND, COUNT, ALREADY, TITLE, ITEM, DONE, MISSING);
+    public static final List<TextPattern> ALL = List.of(FOUND, COUNT, ALREADY, TITLE, ITEM, MISSING);
 }

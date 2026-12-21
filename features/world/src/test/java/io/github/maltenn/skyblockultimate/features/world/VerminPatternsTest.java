@@ -36,5 +36,12 @@ class VerminPatternsTest {
             assertTrue(progress.matches());
             assertEquals("" + n * 20, progress.group("percent"));
         }
+        // SkyHanni's form allows a prefix and a trailing clause around the count.
+        var framed = VerminPatterns.STACKS.compiled().matcher("McGrubber: You have 4 Grubber Stacks, giving bonus Motes!");
+        assertTrue(framed.matches());
+        assertEquals("4", framed.group("stacks"));
+        assertFalse(VerminPatterns.STACKS.compiled().matcher("You have 12 Grubber Stacks").matches());
+        assertTrue(VerminPatterns.AREA.compiled().matcher("Infested House").matches());
+        assertFalse(VerminPatterns.AREA.compiled().matcher("Village Plaza").matches());
     }
 }

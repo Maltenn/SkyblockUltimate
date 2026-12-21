@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
@@ -31,6 +32,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @RegisterFeature(id = "items.equipment")
 public final class Equipment implements Feature {
@@ -112,12 +114,14 @@ public final class Equipment implements Feature {
     }
 
     private void islands(String input) {
-        separate = Set.copyOf(Arrays.asList(input.toLowerCase(Locale.ROOT).split("[,\\s]+")));
+        // Islands.id so both the Mod API mode ("rift") and our id ("the_rift") work.
+        separate = Arrays.stream(input.toLowerCase(Locale.ROOT).split("[,\\s]+")).filter(word -> !word.isEmpty())
+                .map(Islands::id).collect(Collectors.toUnmodifiableSet());
         selectContext();
     }
 
     private void selectContext() {
-        String next = !island.isEmpty() && separate.contains(island) ? island : "main";
+        String next = !island.isEmpty() && separate.contains(Islands.id(island)) ? island : "main";
         if (next.equals(active)) return;
         active = next;
         inventory = new EquipCatch();

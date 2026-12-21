@@ -12,10 +12,10 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 final class ElectionReadings {
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Skyblocker ElectionWidget.java (Election tab widget); OBSERVED */
     private static final TextPattern VOTE = TextPattern.anchored("tab.election.vote", "%",
             "(?<name>[A-Za-z]+):?\\s+(?:\\|+\\s*)?\\(?(?<percent>\\d{1,3}(?:\\.\\d+)?)%\\)?",
-            "Cole: ||||| (52%)", "Marina: 32.5%", "Paul 10%");
+            "Cole: ||||| (52%)", "Marina: 32.5%", "Paul 10%", "Diaz: ||| (31%)");
     /** Source: SkyHanni ElectionApi.kt; OBSERVED */
     private static final TextPattern HEAD = TextPattern.of("menu.calendar.jerry_head",
             "(?:Mayor )?Jerry", "Mayor Jerry", "Jerry");
@@ -26,12 +26,15 @@ final class ElectionReadings {
     /** Source: SkyHanni ElectionApi.kt; OBSERVED */
     private static final TextPattern SECTION = TextPattern.of("menu.calendar.jerry_perks",
             "Perkpocalypse Perks:", "Perkpocalypse Perks:");
-    // Calendar lore can identify the borrowed mayor by a perk instead of naming them.
+    // Calendar lore can identify the borrowed mayor by a perk instead of naming them. Perk names: SkyHanni MayorData.kt.
     static final Map<String, List<String>> BORROWED = Map.of(
             "Aatrox", List.of("SLASHED Pricing", "Slayer XP Buff", "Pathfinder"),
             "Cole", List.of("Prospection", "Mining XP Buff", "Mining Fiesta", "Molten Forge"),
             "Diana", List.of("Huntress' Intuition", "Mythological Ritual", "Pet XP Buff", "Sharing is Caring"),
+            "Diaz", List.of("Volume Trading", "Shopping Spree", "Stock Exchange", "Long Term Investment"),
             "Finnegan", List.of("Grand Feast", "GOATed", "Blooming Business", "Pest Eradicator"),
+            "Foxy", List.of("Sweet Benevolence", "A Time for Giving", "Chivalrous Carnival",
+                    "Extra Event (Mining)", "Extra Event (Fishing)", "Extra Event (Spooky)"),
             "Marina", List.of("Fishing XP Buff", "Luck of the Sea 2.0", "Fishing Festival", "Double Trouble"),
             "Paul", List.of("Marauder", "EZPZ", "Benediction"));
 

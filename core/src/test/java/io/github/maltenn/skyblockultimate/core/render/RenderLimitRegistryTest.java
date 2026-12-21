@@ -4,14 +4,117 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Clutter;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Distances;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Dying;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Fire;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.FishingFocus;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.OtherHooks;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ParticleRules;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitRegistryTest {
+    private static Limits icons(StatusIcons rule) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,
+                OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, Clutter.NONE, Fire.NONE, rule);
+    }
+
+    @Test
+    void mergesActiveIconRulesInEitherOrder() {
+        var a = icons(new StatusIcons(30, true, Set.of("speed"), Set.of("haste"), false));
+        var inactive = icons(new StatusIcons(0, false, Set.of(), Set.of("speed"), true));
+        assertEquals(a, RenderLimitRegistry.strictest(a, inactive));
+        assertEquals(a, RenderLimitRegistry.strictest(inactive, a));
+        for (int seconds : List.of(0, 15)) {
+            var b = icons(new StatusIcons(seconds, false, Set.of("jump"), Set.of("speed"), true));
+            var expected = icons(new StatusIcons(seconds == 0 ? 30 : 15, true,
+                    Set.of("speed", "jump"), Set.of("haste", "speed"), true));
+            assertEquals(expected, RenderLimitRegistry.strictest(a, b));
+            assertEquals(expected, RenderLimitRegistry.strictest(b, a));
+        }
+    }
+
+    @Test
+    void reportsIconsIndependently() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new RenderLimitRegistry(thread);
+        var stats = registry.stats();
+        registry.reportStatusIcons(true, 2, 3);
+        assertTrue(registry.statusIconsAvailable());
+        assertEquals(2, registry.statusIconsShown());
+        assertEquals(3, registry.statusIconsHidden());
+        assertEquals(stats, registry.stats());
+    }
+
+    private static Limits fire(Fire rule) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,
+                OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, Clutter.NONE, rule);
+    }
+
+    @Test
+    void combinesFireAdjustmentsIndependently() {
+        var a = fire(new Fire(true, 10, 20));
+        var b = fire(new Fire(false, 80, 90));
+        var expected = new Fire(true, 80, 20);
+        assertEquals(expected, RenderLimitRegistry.strictest(a, b).fire());
+        assertEquals(expected, RenderLimitRegistry.strictest(b, a).fire());
+    }
+
+    @Test
+    void olderReportsClearFireState() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new RenderLimitRegistry(thread);
+        var stats = registry.stats();
+        registry.report(stats, false, true, true);
+        assertTrue(registry.fireAvailable());
+        assertTrue(registry.burning());
+        assertFalse(registry.stats().available());
+        registry.report(stats, true);
+        assertTrue(registry.flashAvailable());
+        assertFalse(registry.fireAvailable());
+        assertFalse(registry.burning());
+        registry.report(stats, false, true, true);
+        registry.report(stats);
+        assertFalse(registry.fireAvailable());
+        assertFalse(registry.burning());
+    }
+
+    private static Limits clutter(Clutter rule) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,
+                OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, rule);
+    }
+
+    @Test
+    void combinesEachClutterFlagIndependently() {
+        var a = clutter(new Clutter(true, false, true, false));
+        var b = clutter(new Clutter(false, true, false, true));
+        assertEquals(a, RenderLimitRegistry.strictest(a, Limits.NONE));
+        assertEquals(b, RenderLimitRegistry.strictest(Limits.NONE, b));
+        assertEquals(new Clutter(true, true, true, true), RenderLimitRegistry.strictest(a, b).clutter());
+        assertEquals(a, RenderLimitRegistry.strictest(a, a));
+    }
+
+    private static Limits deaths(Dying rule) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,
+                OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, rule);
+    }
+
+    @Test
+    void combinesDeathFlagsAndProtectsBothExceptionLists() {
+        var a = deaths(new Dying(true, false, false, Set.of(1, 2)));
+        var b = deaths(new Dying(false, true, true, Set.of(2, 3)));
+        assertEquals(a, RenderLimitRegistry.strictest(a, Limits.NONE));
+        assertEquals(b, RenderLimitRegistry.strictest(Limits.NONE, b));
+        assertEquals(new Dying(true, true, true, Set.of(1, 2, 3)), RenderLimitRegistry.strictest(a, b).dying());
+    }
+
     @Test
     void independentHandlesRestoreEachOther() {
         ClientThread thread = new ClientThread();

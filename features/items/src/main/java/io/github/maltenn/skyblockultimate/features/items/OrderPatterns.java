@@ -43,10 +43,10 @@ public final class OrderPatterns {
                     + ")(?<unit>x(?: .+?)?| items?| coins?)(?: (?:to claim|ready to claim)[!.]?)?",
             "You have 1 item to claim!", "You have 6 items to claim!", "You have 20 items to claim!",
             "To claim: 12x Wheat", "1,234.5 coins to claim!", "Claimable: 6 items");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: SkyHanni BazaarOrderApi.kt (ownerPattern); OBSERVED */
     static final TextPattern OWNER = TextPattern.of("items.bazaar_order_owner",
-            "(?:Owner|Placed by|Order by|Offer by): (?:\\[[^]]+] )?(?<owner>\\w{1,16})",
-            "Owner: BlueJay", "Placed by: [VIP] Cloud9");
+            "(?:By|Owner|Placed by|Order by|Offer by): (?:\\[[^]]+] )?(?<owner>\\w{1,16})",
+            "By: [MVP+] hannibal2", "By: hannibal2", "Owner: BlueJay", "Placed by: [VIP] Cloud9");
     /** Source: Skyblocker BazaarHelper.java; OBSERVED */
     static final TextPattern EXPIRY = TextPattern.of("items.bazaar_order_expiry",
             "(?i)(?:(?:Order |Offer )?(?<expired>expired)|Expires(?: in)?:? "
@@ -58,15 +58,18 @@ public final class OrderPatterns {
     static final TextPattern SETUP = chat("setup", SIDE + " Setup! " + GOODS + " for " + COST + "[!.]?",
             "Buy Order Setup! 1x Coal for 4.4 coins.", "Buy Order Setup! 50x Enchanted Iron Ingot for 26,085 coins.",
             "Sell Offer Setup! 447,199x Spider Essence for 486,999,711 coins.",
+            "Sell Offer Setup! 5x Enchanted Melon Block for 250,303 coins.",
             "Buy Order Setup! 64x Wheat for 320 coins!", "Sell Offer Setup! 8x Red Sand for 1,012.8 coins.");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern NOTICE = chat("filled", "(?:Your )?" + SIDE + " for " + GOODS
                     + " (?:was|has been) filled[!.]?",
             "Your Buy Order for 64x Wheat was filled!", "Your Sell Offer for 8x Red Sand has been filled!");
-    /** Source: SkyHanni BazaarOrderApi.kt; OBSERVED */
+    /** Source: SkyHanni BazaarOrderApi.kt, Feesh InventoryItemPickupPublisher.kt; OBSERVED */
     static final TextPattern BUY_CLAIM = chat("claimed_buy", "Claimed " + GOODS
                     + " worth " + COST + " (?:bought (?:at|for) |at |\\()" + UNIT + "\\)?[!.]?",
             "Claimed 24x Nessie Shard worth 4.8M coins bought for 202k each!",
+            "Claimed 640x Raw Cod worth 193,088 coins bought for 301.7 each!",
+            "Claimed 64x Carrot worth 38.4 coins bought for 0.6 each!",
             "Claimed 64x Wheat worth 320 coins bought at 5 coins each!",
             "Claimed 3x Coal worth 33.6 coins (11.2 coins per unit).");
     /** Source: no reference; UNVERIFIED */
@@ -80,10 +83,12 @@ public final class OrderPatterns {
                     + "(?: from cancelling Buy Order)?[!.]?",
             "Cancelled! Refunded 12,345 coins from cancelling Buy Order!",
             "Buy Order Cancelled! Refunded 320 coins!", "Buy Order Cancelled! Refunded 1,230.8 coins.");
-    /** Source: SkyHanni ChatFilter.kt; OBSERVED */
+    /** Source: SkyHanni ChatFilter.kt, Feesh InventoryItemPickupPublisher.kt; OBSERVED */
     static final TextPattern SELL_CANCEL = chat("cancelled_sell",
             "(?=Sell Offer |.* from cancelling Sell Offer[!.]?$)(?:Sell Offer )?Cancelled! Refunded " + GOODS
                     + "(?: from cancelling Sell Offer)?[!.]?",
+            "Cancelled! Refunded 26x Titanoboa Shard from cancelling Sell Offer!",
+            "Cancelled! Refunded 1x Prosperity I from cancelling Sell Offer!",
             "Cancelled! Refunded 12x Wheat from cancelling sell offer!",
             "Sell Offer Cancelled! Refunded 6x Wheat!", "Sell Offer Cancelled! Refunded 21x Enchanted Sand.");
     /** Source: SkyHanni BazaarApi.kt; OBSERVED */

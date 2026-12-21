@@ -21,8 +21,8 @@ final class GoblinPatterns {
 
     /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED. The example with a tail is ours. */
     static final TextPattern RAID_KILLS = TextPattern.of("sidebar.mining.raid_kills",
-            "Your kills: (?<kills>[\\d,]+) ☠(?: \\(\\+(?<gained>[\\d,]+)\\))?",
-            "Your kills: 85 ☠", "Your kills: 85 ☠ (+1)");
+            "Your kills: (?<kills>[\\d,]+)(?: ☠)?(?: \\(\\+(?<gained>[\\d,]+)\\))?",
+            "Your kills: 85", "Your kills: 85 ☠", "Your kills: 85 ☠ (+1)");
 
     /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED */
     static final TextPattern RAID_HINT = TextPattern.of("sidebar.mining.raid_hint",
@@ -32,7 +32,8 @@ final class GoblinPatterns {
     /** Source: SkyHanni MiningEventsApi.kt; OBSERVED */
     static final TextPattern EVENT_WIDGET = TextPattern.of("tab.mining.event_widget",
             "Mining Event: (?<event>.+)",
-            "Mining Event: Goblin Raid", "Mining Event: Mithril Gourmand", "Mining Event: 2x Powder");
+            "Mining Event: Goblin Raid", "Mining Event: Mithril Gourmand", "Mining Event: 2x Powder",
+            "Mining Event: Raffle", "Mining Event: Better Together", "Mining Event: Gone with the Wind");
 
     /** Source: SkyHanni MiningEventsApi.kt; OBSERVED */
     static final TextPattern EVENT_NONE = TextPattern.of("tab.mining.event_none",

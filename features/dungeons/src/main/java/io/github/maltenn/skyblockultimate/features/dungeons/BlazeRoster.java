@@ -17,7 +17,10 @@ import java.util.regex.Pattern;
 
 /** One column. Losing sight of a member hides its marks without advancing the order. */
 final class BlazeRoster {
-    /** Source: Skyblocker DungeonBlaze.java; OBSERVED */
+    /**
+     * The mob name the domain reads from the tag "[Lv15]  Blaze 1,234/5,678❤".
+     * Source: Skyblocker DungeonBlaze.java, Odin BlazeSolver.kt; OBSERVED
+     */
     static final TextPattern NAME = TextPattern.of("mob.dungeon.puzzle_blaze", "^Blaze$", "Blaze");
     record Entry(int id, long key, Vec3 lastSeen, Optional<Box> box, boolean visible) {}
 

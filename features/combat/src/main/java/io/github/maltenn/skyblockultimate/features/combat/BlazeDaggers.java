@@ -45,9 +45,12 @@ public final class BlazeDaggers implements Feature {
     public static final ValueKey<Long> WRONG_HITS = ValueKey.of("slayer.blaze_wrong_hits", Long.class);
 
     private static final String MODE = "(?<attunement>ASHEN|AURIC|SPIRIT|CRYSTAL)";
-    /** Source: Skyblocker AttunementColors.java, SkyHanni DamageIndicatorManager.kt; OBSERVED */
+    /**
+     * Source: Skyblocker AttunementColors.java (word anywhere in the tag), SkyHanni DamageIndicatorManager.kt
+     * checkBlazeSlayer (hits after " ♨"); OBSERVED. Spaces around ♨ are optional in case a colour reset moves them.
+     */
     static final TextPattern SHIELD = TextPattern.of("mob.combat.hellion_shield",
-            "\\b" + MODE + "\\b(?: ♨(?<hits>\\d+))?", "ASHEN ♨8", "SPIRIT ♨3", "CRYSTAL");
+            "\\b" + MODE + "\\b(?: *♨ *(?<hits>\\d+))?", "ASHEN ♨8", "SPIRIT ♨3", "CRYSTAL");
     /** Source: Skyblocker AttunementColors.java; OBSERVED */
     static final TextPattern IMMUNE = TextPattern.of("mob.combat.hellion_immune", "\\bIMMUNE\\b", "IMMUNE");
     /** Source: SkyHanni BlazeSlayerDaggerHelper.kt; OBSERVED */

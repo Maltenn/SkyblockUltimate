@@ -26,6 +26,15 @@ class SlayerAreasTest {
         assertEquals(WRONG_AREA, check(BLAZE, "crimson_isle", "Burning Desert"));
         assertEquals(NO_SLAYER_AREA, check(ENDERMAN, "mining_3", ""));
         assertEquals(IGNORED, check(ZOMBIE, "dungeon", ""));
+        // Our island ids work as well as Hypixel's modes.
+        assertEquals(Set.of(SPIDER), island("spiders_den"));
+        assertEquals(Set.of(WOLF), island("the_park"));
+        assertEquals(Set.of(ENDERMAN), island("the_end"));
+        assertEquals(Set.of(VAMPIRE), island("the_rift"));
+        assertEquals(IGNORED, check(ZOMBIE, "kuudra", ""));
+        assertEquals(IGNORED, check(ZOMBIE, "kuudras_hollow", ""));
+        assertEquals("Spider's Den", islandName("combat_1"));
+        assertEquals("The Rift", islandName("the_rift"));
         assertEquals("Hub · Graveyard, Crypts", where(ZOMBIE));
         assertEquals("Spider's Den · Burning Desert", where(SPIDER));
         assertEquals("Hub Ruins · The Park", where(WOLF));

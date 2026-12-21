@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
@@ -137,5 +138,24 @@ class ValueBreakdownTest {
         assertEquals("Est. value: 950M+", lines(item, true).getFirst());
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
         assertEquals("Est. value: 952.6M", lines(item, true).getFirst());
+    }
+
+    @Test
+    void npcValuation() {
+        game.prices().valuation(Valuation.NPC);
+        var blade = blade("\"rarity_upgrades\":1");
+        var display = new ValueBreakdown(prices, game.kernel().settings(), null);
+        assertTrue(display.card(blade).isEmpty());
+        assertEquals("NPC value: ?", display.lines(blade, true).getFirst().text());
+        prices.npc("HYPERION", 300);
+        display.refresh();
+        var card = display.card(blade).orElseThrow();
+        assertEquals("NPC", card.tag());
+        assertEquals(300, card.coins());
+        assertEquals(1, card.rows().size());
+        assertEquals(card, game.services().tooltips().priceCard(blade).orElseThrow());
+        var stack = ItemReader.read(ItemReader.parseJson("{\"id\":\"HYPERION\"}"), "Hyperion", List.of(), 3)
+                .orElseThrow();
+        assertEquals(900, game.services().tooltips().priceCard(stack).orElseThrow().coins());
     }
 }

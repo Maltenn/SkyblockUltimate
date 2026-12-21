@@ -26,6 +26,12 @@ class BestiaryPageTest {
         assertEquals(9, root.areas().getFirst().found().orElseThrow());
         assertEquals(6, root.areas().getFirst().completed().orElseThrow());
         assertEquals(10, root.areas().getFirst().total());
+        // SkyHanni reads the count from the bar line under a bare "Families Found" line, by its last word.
+        var bare = page("Bestiary", item(11, "Fishing", "Families Found", "                    9/10",
+                "Families Completed", "━━━━━━━━━━━━━━━━━━━━ 6/10")).orElseThrow();
+        assertEquals(9, bare.areas().getFirst().found().orElseThrow());
+        assertEquals(6, bare.areas().getFirst().completed().orElseThrow());
+        assertEquals(10, bare.areas().getFirst().total());
         assertTrue(page("Farming ➜ Wheat", item(1, "Wheat", "9/10")).isEmpty());
         assertTrue(page("Search Results", item(1, "Book", "Overall Progress: 55.2%")).isEmpty());
         assertTrue(page("Search Results", item(1, "Squid", "Kills: 3")).isPresent());

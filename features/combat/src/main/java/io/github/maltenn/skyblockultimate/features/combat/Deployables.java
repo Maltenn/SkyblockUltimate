@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -121,14 +122,14 @@ public final class Deployables implements Feature {
         context.on(MobsUpdated.class, this::read);
         context.on(GameContextChanged.class, event -> {
             reset();
-            if (event.current().island().orElse("").equals("mineshaft")) {
+            if (Islands.id(event.current().island().orElse("")).equals("glacite_mineshafts")) {
                 schedule("mineshaft");
             }
         });
         trophies = values.get(TROPHY).map(v -> ((Number) v).longValue()).orElse(-1L);
         context.own(values.observe(TROPHY, value -> {
             long total = value.map(v -> ((Number) v).longValue()).orElse(-1L);
-            if (trophies >= 0 && total > trophies && values.get(SkyblockValues.ISLAND).orElse("").equals("crimson_isle")) {
+            if (trophies >= 0 && total > trophies && Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("crimson_isle")) {
                 schedule("trophy_fishing");
             }
             trophies = total;

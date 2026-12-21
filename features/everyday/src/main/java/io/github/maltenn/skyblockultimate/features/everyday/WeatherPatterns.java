@@ -7,11 +7,23 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Matcher;
 
-/** Provisional tab and sidebar grammar until we have recordings. */
+/** Tab and sidebar weather lines. Only {@link #LINE} has a reference; the rest is provisional until we have recordings. */
 final class WeatherPatterns {
     private static final String TIME = "(?<time>\\d{1,5}:[0-5]\\d|\\d{1,5}[hms](?: *\\d{1,5}[ms]){0,2})";
     private static final String WEATHER = "(?<name>Rain|Thunderstorm|Tropical Rain|Blizzard|Clear|Thunder)"
             + "(?: \\(?(?<intensity>IV|I{1,3}|V|[1-5]|Light|Moderate|Heavy|Severe)\\)?)?";
+    // Every event name Feesh knows (WeatherEventTypes.kt), longest first so "Thunderstorm" wins over "Thunder".
+    private static final String EVENT = "(?<name>Thunderstorm|Tropical Rain|Acid Rain|Blossoming|Hellstorm|Snowstorm"
+            + "|Voidstorm|Wispfall|Blizzard|Blooming|Moonfall|Rockfall|Ashfall|Thunder|Breeze|Mist|Rain|Smog)";
+    /**
+     * One tab list line per weather event, anywhere in the tab list: "in" marks an upcoming event, "for" or no
+     * prefix a running one; Hypixel appends an icon. Source: Feesh WeatherTimer.kt; OBSERVED
+     */
+    static final TextPattern LINE = TextPattern.of("tab.weather.line",
+            EVENT + ": +(?:(?<prefix>in|for) +)?" + TIME + "(?: +left)?(?:\\s*[^\\p{L}\\d\\s].*)?",
+            "Thunderstorm: in 7m", "Tropical Rain: in 2m 30s", "Tropical Rain: for 1m 0s", "Tropical Rain: for 5s",
+            "Rain: 1m 24s", "Thunder: in 38m", "Thunder: in 2m 30s", "Thunder: 2m 30s left", "Blizzard: 10m 50s",
+            "Blizzard: 0s", "Tropical Rain: for 1m 0s \u2602");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern WIDGET = TextPattern.of("tab.weather.widget", "(?i)Weather(?: Forecast)?",
             "Weather", "Weather Forecast");
@@ -78,7 +90,20 @@ final class WeatherPatterns {
         for (String raw : lines) {
             if (raw == null || raw.length() > 160) continue;
             String line = raw.strip();
-            Matcher match = CURRENT.compiled().matcher(line);
+            Matcher match = LINE.compiled().matcher(line);
+            if (match.matches()) {
+                if ("in".equals(match.group("prefix"))) {
+                    if (next.size() < 3) {
+                        String id = type(match);
+                        next.add(new Next(id, display(id), Optional.empty(), seconds(match)));
+                    }
+                } else if (current == null) {
+                    current = type(match);
+                    left = seconds(match);
+                }
+                continue;
+            }
+            match = CURRENT.compiled().matcher(line);
             if (current == null && match.matches()) {
                 current = type(match);
                 level = intensity(match);
@@ -93,6 +118,8 @@ final class WeatherPatterns {
                 left = seconds(match);
             }
         }
+        // Only upcoming events listed: the sky is clear until the first one starts.
+        if (current == null && !next.isEmpty()) current = "clear";
         if (current == null) return Optional.empty();
         next.sort(java.util.Comparator.comparingLong(Next::seconds));
         if (left == null && !next.isEmpty()) left = next.getFirst().seconds();

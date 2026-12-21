@@ -48,6 +48,12 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      come with a client game test, and the batch gate then also runs
      `.\gradlew.bat :platform:runClientGameTest --no-daemon` (it opens a game window; run it in
      the background and wait). A panel beside a menu must not cover the item tooltip.
+     **No game test while Marc plays (Marc, 2026-12-21):** the game test opens a Minecraft window
+     over his game. Skip it, and say so in the run log and the PR, when `G:\sbu-manager\no-game-test`
+     exists (delete it only when Marc says testing may resume) or when any Minecraft client that
+     is not ours is running (a `javaw`/`java` process whose command line has `minecraft` or
+     `net.fabricmc` and does not contain `G:\sbu-manager`). Never stop or touch his game. A
+     skipped game test holds back only the features that need it; the rest of the batch merges.
    - Build in the worktree: `.\gradlew.bat build -PskipPlatform` (JDK: G:\sbu-manager\jdk25; add --no-daemon),
      plus `:platform:build` when platform changed.
    - Small problems: fix them yourself in the worktree. Bigger ones: relaunch the worker with a

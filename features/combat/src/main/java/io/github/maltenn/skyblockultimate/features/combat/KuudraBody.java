@@ -7,7 +7,8 @@ import java.util.OptionalInt;
 
 final class KuudraBody {
     static final String TYPE = "minecraft:magma_cube";
-    /** Unverified, set from a recording. */
+    // Kuudra is a size 30 magma cube (Skyblocker Kuudra.java, Odin KuudraUtils.kt), about 15.6 blocks
+    // wide; the cut-off leaves room for a smaller hitbox report and skips the arena's normal cubes.
     static final double MIN_WIDTH = 8;
 
     private KuudraBody() {}

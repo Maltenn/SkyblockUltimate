@@ -78,6 +78,18 @@ class ItemReaderTest {
                 .orElseThrow().rarity().orElseThrow());
     }
 
+    /** Skyblocker's captured auction of an Attribute Shard: the auction adds its lines under the rarity. */
+    @Test
+    void rarityAboveAnAuctionsLines() {
+        var shard = ItemReader.read(Map.of("id", "ATTRIBUTE_SHARD"), "Attribute Shard", List.of("Trophy Hunter I", "",
+                "Combine with items in the Attribute", "Fusion menu to apply attributes.", "", "COMMON", "-----------------",
+                "Seller: [MVP+] FakeReal", "Buy it now: 14,500,000 coins", "", "Ends in: 06h 26m 28s", "", "Click to inspect!"),
+                1).orElseThrow();
+        assertEquals(Rarity.COMMON, shard.rarity().orElseThrow());
+        // SkyHanni's known look-alike is not a rarity line.
+        assertTrue(ItemReader.read(Map.of("id", "X"), "X", List.of("RARE CROP"), 1).orElseThrow().rarity().isEmpty());
+    }
+
     @Test
     void notASkyblockItem() {
         assertTrue(ItemReader.read(Map.of(), "Glass Pane", List.of(), 1).isEmpty());

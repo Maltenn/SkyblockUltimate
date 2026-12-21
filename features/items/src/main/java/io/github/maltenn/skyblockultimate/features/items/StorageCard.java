@@ -22,6 +22,11 @@ final class StorageCard {
 
     static Element build(PageId id, String icon, Optional<StoragePage> cached, long now, long staleHours,
                          boolean showValue, Function<String, OptionalDouble> prices) {
+        return build(id, icon, cached, now, staleHours, showValue, prices, false);
+    }
+
+    static Element build(PageId id, String icon, Optional<StoragePage> cached, long now, long staleHours,
+                         boolean showValue, Function<String, OptionalDouble> prices, boolean npc) {
         if (cached.isEmpty()) {
             return Ui.card(Ui.header(icon, id.label(), Element.EMPTY), List.of(Ui.hint("Not seen yet: open it once")));
         }
@@ -34,7 +39,8 @@ final class StorageCard {
         body.add(Ui.row("Free", page.free() + "/" + page.size()));
         if (showValue) {
             var value = page.value(prices);
-            body.add(Ui.row("Base value", Format.coins(value.coins()) + (value.partial() ? "+" : "")));
+            body.add(Ui.row(npc ? "NPC value" : "Base value",
+                    value.partial() && value.coins() == 0 ? "?" : Format.coins(value.coins()) + (value.partial() ? "+" : "")));
         }
         return Ui.card(header, body);
     }

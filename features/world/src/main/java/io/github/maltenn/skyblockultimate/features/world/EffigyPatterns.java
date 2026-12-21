@@ -18,6 +18,10 @@ final class EffigyPatterns {
             "(?i)Effigies:\\s*(?<glyphs>[^\\p{L}\\p{N}\\s]+)",
             "Effigies: ⧯⧯⧯⧯⧯⧯", "Effigies: ❤❤❤❤❤❤");
 
+    /** Source: SkyHanni RiftApi.kt (inStillgoreChateau, scoreboard area); OBSERVED */
+    static final TextPattern AREA = TextPattern.of("sidebar.rift.stillgore",
+            "(?i)\\s*(?:Stillgore Ch[âa]teau|Oubliette)\\s*", "Stillgore Château", "Oubliette", "Stillgore Chateau");
+
     private EffigyPatterns() {}
 
     static int glyphs(String line) {

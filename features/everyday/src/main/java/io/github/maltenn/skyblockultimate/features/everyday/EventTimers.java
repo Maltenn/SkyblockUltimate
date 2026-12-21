@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -30,11 +32,15 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
  * The SkyBlock clock and countdowns to scheduled events (roadmap A2), computed from real time, so
- * they need no game text at all. Publishes {@code clock.date}, {@code clock.time} and, per event,
+ * they need no game text at all. The clock prefers the sidebar's own date and time while the
+ * sidebar keeps them current (#508: Hypixel's mark can run a little ahead of the arithmetic, so a
+ * computed {@code 1:50pm} stood beside the sidebar's {@code 2:00pm}); without a sidebar it falls
+ * back to the calculation. Publishes {@code clock.date}, {@code clock.time} and, per event,
  * {@code event.<id>.seconds} (until it starts; 0 while it runs) and {@code event.<id>.active}, so
  * custom widgets and rules can use them. Reminds the player shortly before chosen events start and
  * fires the triggers {@code event.starting_soon} and {@code event.started}.
@@ -75,6 +81,16 @@ public final class EventTimers implements Feature {
     private final Map<SkyblockEvent, Instant> remindedFor = new EnumMap<>(SkyblockEvent.class);
     private final Map<SkyblockEvent, Instant> startedFor = new EnumMap<>(SkyblockEvent.class);
     private boolean primed;
+    /** The sidebar time last seen and when it last changed, to tell a live sidebar from a stale value. */
+    private String sidebarTime;
+    private Instant sidebarTimeSince = Instant.MIN;
+
+    /**
+     * How long a sidebar time may stay unchanged and still count as live. The sidebar moves every
+     * ten SkyBlock minutes (about 8.3 real seconds); three missed marks means it is gone (left
+     * SkyBlock, or a sidebar without the time line).
+     */
+    static final Duration SIDEBAR_FRESH = Duration.ofSeconds(25);
 
     /** Countdown for one event, as {@link #describe} shows it. */
     public static ValueKey<Long> secondsKey(SkyblockEvent event) {
@@ -88,6 +104,8 @@ public final class EventTimers implements Feature {
     @Override
     public void activate(FeatureContext context) {
         primed = false;
+        sidebarTime = null;
+        sidebarTimeSince = Instant.MIN;
         remindedFor.clear();
         startedFor.clear();
         InstantSource clock = context.service(InstantSource.class);
@@ -108,8 +126,15 @@ public final class EventTimers implements Feature {
         Runnable update = () -> {
             Instant now = clock.instant();
             SkyblockCalendar.Time sb = SkyblockCalendar.at(now);
-            date.set(sb.dateText());
-            time.set(sb.clock());
+            Optional<String> shownTime = values.get(SkyblockValues.TIME);
+            if (shownTime.isPresent() && !shownTime.get().equals(sidebarTime)) {
+                sidebarTime = shownTime.get();
+                sidebarTimeSince = now;
+            }
+            boolean live = shownTime.isPresent()
+                    && Duration.between(sidebarTimeSince, now).compareTo(SIDEBAR_FRESH) <= 0;
+            date.set(live ? dateText(sb, values.get(SkyblockValues.DATE)) : sb.dateText());
+            time.set(live ? shownTime.get() : sb.clock());
             for (SkyblockEvent event : SkyblockEvent.values()) {
                 SkyblockEvent.Window window = event.current(now);
                 boolean running = window.isActive(now);
@@ -214,6 +239,25 @@ public final class EventTimers implements Feature {
             return Element.EMPTY;
         }
         return Ui.card(lines.toArray(Element[]::new));
+    }
+
+    /**
+     * The date text with the sidebar's day when it has one. The sidebar shows no year, so the year
+     * comes from the calculation, moved by one when the two straddle New Year.
+     */
+    static String dateText(SkyblockCalendar.Time computed, Optional<SkyblockDate> sidebar) {
+        if (sidebar.isEmpty()) {
+            return computed.dateText();
+        }
+        SkyblockDate shown = sidebar.get();
+        int year = computed.year();
+        int gap = shown.dayOfYear() - computed.date().dayOfYear();
+        if (gap > SkyblockCalendar.DAYS_PER_YEAR / 2) {
+            year -= 1;
+        } else if (gap < -SkyblockCalendar.DAYS_PER_YEAR / 2) {
+            year += 1;
+        }
+        return new SkyblockCalendar.Time(Math.max(1, year), shown, 0, 0).dateText();
     }
 
     /** {@code Late Winter 14th, Year 531} as {@code Late Winter 14th}: the year never matters at a glance. */

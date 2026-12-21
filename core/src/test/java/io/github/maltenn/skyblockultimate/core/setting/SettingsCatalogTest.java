@@ -66,4 +66,14 @@ class SettingsCatalogTest {
         assertEquals(List.of("S Dungeons", "F Live score", "O S alert"), labels(CATALOG.rows("live alert")));
         assertEquals(List.of(), labels(CATALOG.rows("nothing like this")));
     }
+
+    @Test
+    void npcValuation() {
+        var catalog = new SettingsCatalog(List.of(new ModuleDescriptor(Id.of("items"), Set.of(),
+                List.of(feature("items.value")))), (key, fallback) -> fallback);
+        var row = catalog.rows("ironman").getLast();
+        assertEquals("prices.valuation", row.setting().id().value());
+        assertEquals("Item values", row.label());
+        assertEquals("auto", row.setting().defaultValue());
+    }
 }

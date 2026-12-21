@@ -15,11 +15,11 @@ final class ComposterLevels {
     private static final List<String> ROMAN = List.of("", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX",
             "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX",
             "XXI", "XXII", "XXIII", "XXIV", "XXV");
-    /** Source: SkyHanni ComposterUpgradesData.kt; OBSERVED */
+    /** Source: SkyHanni ComposterUpgradesData.kt (level read as Roman or Arabic); OBSERVED */
     static final TextPattern UPGRADE = TextPattern.of("menu.garden.composter_upgrade",
-            "(?<name>" + String.join("|", NAMES) + ")(?: (?<tier>[IVX]+))?",
+            "(?<name>" + String.join("|", NAMES) + ")(?: (?<tier>[IVX]+|[0-9]{1,2}))?",
             "Composter Speed XII", "Multi Drop", "Fuel Cap XXV", "Organic Matter Cap IV", "Cost Reduction IX",
-            "Composter Speed II", "Multi Drop III", "Fuel Cap I", "Cost Reduction V");
+            "Composter Speed II", "Multi Drop III", "Fuel Cap I", "Cost Reduction V", "Composter Speed 12");
 
     private final Map<String, Integer> levels = new HashMap<>();
     private Tracker tracker;
@@ -52,7 +52,8 @@ final class ComposterLevels {
     }
 
     static int roman(String tier) {
-        return tier == null ? 0 : ROMAN.indexOf(tier);
+        if (tier == null) return 0;
+        return tier.chars().allMatch(Character::isDigit) ? Integer.parseInt(tier) : ROMAN.indexOf(tier);
     }
 
     void read(Menu menu) {

@@ -7,7 +7,7 @@ final class ProfileIconPatterns {
     private ProfileIconPatterns() {}
 
     private static final String NAME = "(?<name>[A-Za-z0-9_]{1,16})";
-    private static final String EMBLEM = "(?:[\\p{S}\\p{Co}ᛝ] )?";
+    private static final String EMBLEM = "(?:[^\\s\\[\\]A-Za-z0-9_] )?";
     private static final String RANK = "(?:(?!\\[(?:NPC|BOSS)])\\[[^\\[\\]:]+] )";
 
     /** Source: no reference; UNVERIFIED (☀ after a tab name). */
@@ -26,7 +26,7 @@ final class ProfileIconPatterns {
             "(?:\\[\\d+] )?" + EMBLEM + RANK + "{0,3}" + NAME + ": .*",
             "[58] nea89o: haiiiii", "[266] ♫ [MVP+] lrg89: a", "[302] ♫ [MVP+] lrg89: problematic",
             "[233] ✿ [VIP] dawnbound: thats not mine too",
-            "[323] [MVP+] xatarna: can somebody get these beggars out of here");
+            "[323] [MVP+] xatarna: can somebody get these beggars out of here", "[300] α [MVP+] lrg89: a");
 
     /** Source: SkyHanni PlayerChatManager.kt; OBSERVED */
     static final TextPattern CHANNEL = TextPattern.anchored("chat.profile_icons.channel", " > ",

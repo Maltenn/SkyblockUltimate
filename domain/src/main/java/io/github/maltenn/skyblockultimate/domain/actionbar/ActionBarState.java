@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.actionbar;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.AbilityUsed;
+import io.github.maltenn.skyblockultimate.api.skyblock.RagnarockCast;
 import io.github.maltenn.skyblockultimate.api.skyblock.RiftTimeRepeated;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -33,24 +34,28 @@ public final class ActionBarState {
     private static final String LIVE = "live recording 2026-12-14 (testkit recordings/live)";
     private static final Pattern SEGMENTS = Pattern.compile(" {2,}");
 
+    /** Source: SkyHanni MetalDetectorSolver.kt; OBSERVED */
     public static final TextPattern TREASURE = TextPattern.of(
             "actionbar.treasure_distance", "TREASURE: (?<distance>\\d+(?:\\.\\d?)?)m",
             "TREASURE: 79.2m", "TREASURE: 5.m", "TREASURE: 0.0m", "TREASURE: 5m");
+    /** Source: live recording 2026-12-14 (U+E010 glyph); Skyblocker StatusBarTrackerTest.java (❤ form); VERIFIED */
     public static final TextPattern HEALTH = TextPattern.of(
             "actionbar.health",
             "(?<current>[\\d,]+)/(?<max>[\\d,]+)[❤\\x{e010}](?:\\+[\\d,]+[▁-█])?",
             "2484/2484❤+120▄", "934/1086❤", "5,580/5,205", "395/3,143");
+    /** Source: live recording 2026-12-14 (U+E008 glyph); Skyblocker StatusBarTrackerTest.java (❈ form); VERIFIED */
     public static final TextPattern DEFENSE = TextPattern.of(
             "actionbar.defense",
             "(?<defense>[\\d,]+)[❈\\x{e008}](?: Defense)?",
             "159❈ Defense", "924", "173");
     /**
-     * Source: no reference; UNVERIFIED. Shape follows Skyblocker StatusBarTracker.java VITALITY_STATUS,
-     * current/max then U+E028 (hypixel-pack font/default.json maps it to gui/stats.png).
-     * Examples are synthetic because neither its test nor another reference supplies one.
+     * Current/max then U+E028, as Skyblocker StatusBarTracker.java VITALITY_STATUS reads it; the live
+     * recording of 2026-12-14 shows {@code 138/138} with the glyph in every bar.
+     * Source: live recording 2026-12-14; Skyblocker StatusBarTracker.java; VERIFIED
      */
     public static final TextPattern VITALITY = TextPattern.of("actionbar.vitality",
-            "(?<current>[\\d,]+)/(?<max>[\\d,]+)\\x{e028}", "85/100\uE028", "1,250/2,500\uE028", "0/100\uE028");
+            "(?<current>[\\d,]+)/(?<max>[\\d,]+)\\x{e028}", "85/100\uE028", "1,250/2,500\uE028", "0/100\uE028", "138/138\uE028");
+    /** Source: live recording 2026-12-14 (U+E003 and U+E017 glyphs); Skyblocker StatusBarTrackerTest.java; VERIFIED */
     public static final TextPattern MANA = TextPattern.of(
             "actionbar.mana",
             "(?<current>[\\d,]+)/(?<max>[\\d,]+)[✎\\x{e003}](?: ?Mana| ?(?<overflow>[\\d,]+)[ʬ\\x{e017}])?",
@@ -58,28 +63,43 @@ public final class ActionBarState {
     /** Source: SkyHanni ArmorStackDisplay.kt; OBSERVED */
     public static final TextPattern ARMOR_STACK = TextPattern.of("actionbar.armor_stack",
             "(?<count>[0-9]{1,3})(?<symbol>[ᝐ⁑҉Ѫ⚶])", "10ᝐ", "5ᝐ", "3⁑", "7Ѫ", "1҉", "2⚶");
-    // Pending a glyph-bar recording: the mana icon may follow or replace the word.
+    /**
+     * Pending a glyph-bar recording: the mana icon may follow or replace the word.
+     * Source: Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java; OBSERVED
+     */
     public static final TextPattern ABILITY_USED = TextPattern.of("actionbar.ability_used",
             "-(?<mana>[\\d,]+)(?: Mana(?: ?\\x{e003})?| ?\\x{e003}) \\((?<ability>[^)]{1,40})\\)",
             "-20 Mana (Instant Transmission)", "-48 Mana (Rapid-fire)", "-56 Mana (Instant Heal)",
             "-24 Mana (Instant Transmission)", "-300 Mana (Wither Impact)", "-24\uE003 (Instant Transmission)");
+    /** Source: SkyHanni ActionBarStatsData.kt, Skyblocker SkyblockXpMessages.java; live recording 2026-12-14 (Pet Score); VERIFIED */
     public static final TextPattern SKYBLOCK_XP = TextPattern.of(
             "actionbar.skyblock_xp",
             "\\+(?<gained>\\d{1,3}(?:,\\d{3}){1,2}|\\d{1,9}) SkyBlock XP"
                     + "(?: \\((?<reason>(?!\\d+/\\d+\\))[^()]{1,128})\\))?"
                     + "(?: \\((?<progress>\\d{1,9})/(?<needed>\\d{1,9})\\))?",
             "+3 SkyBlock XP (Collections) (100/100)", "+5 SkyBlock XP (Fairy Souls) (45/100)", "+1,000 SkyBlock XP (Collections) (0/100)",
-            "+2 SkyBlock XP (Pet Score)", "+1 SkyBlock XP (9/100)");
+            "+2 SkyBlock XP (Pet Score)", "+1 SkyBlock XP (9/100)", "+6 SkyBlock XP (Pet Score) (20/100)");
+    /** Source: live recording 2026-12-14; SkyHanni SkillApi.kt, Skyblocker StatusBarTrackerTest.java; VERIFIED */
     public static final TextPattern SKILL_XP = TextPattern.of(
             "actionbar.skill_xp",
             "\\+(?<gained>[\\d,.]+) (?<skill>Farming|Mining|Combat|Foraging|Fishing|Enchanting|Alchemy|Taming"
                     + "|Carpentry|Runecrafting|Social|Hunting|Catacombs) \\((?:(?<progress>[\\d,.]+)/(?<needed>[\\d,.]+[kKmMbB]?)"
                     + "|(?<percent>[\\d.]+)%)\\)",
-            "+1.1 Mining (48.39%)", "+10 Combat (123/1.5M)", "+12.5 Farming (1,234.5/50,000)", "+3 Mining (45.2%)", "+1,024 Combat (12,345/200,000)");
+            "+1.1 Mining (48.39%)", "+10 Combat (123/1.5M)", "+12.5 Farming (1,234.5/50,000)", "+3 Mining (45.2%)", "+1,024 Combat (12,345/200,000)",
+            "+6.3 Foraging (24/750)", "+207.2 Hunting (5,183,244/0)", "+14.9 Combat (720,909,385/0)", "+7.4 Farming (390,447,412/0)");
 
+    /** Source: Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java; SkyHanni ActionBarStatsData.kt; OBSERVED */
     public static final TextPattern RIFT_TIME = TextPattern.of("actionbar.rift_time",
             "(?:(?<minutes>[\\d,]+)m ?)?(?<seconds>\\d+(?:,\\d{3})*)s[ф\\x{e020}](?: Left)?",
             "7m32s\uE020 Left", "45s\uE020 Left", "7m 32sф Left", "12m 0sф", "71m31sф Left", "1,000sф Left", "1,200sф Left");
+
+    /**
+     * The Ragnarock cast state; SkyHanni looks for these bold words anywhere in the bar.
+     * Source: SkyHanni ItemAbilityCooldown.kt (CASTING IN, CASTING, CANCELLED); OBSERVED
+     */
+    public static final TextPattern RAGNAROCK = TextPattern.of("actionbar.ragnarock",
+            "(?:.{0,32} )?(?<state>CASTING IN|CASTING|CANCELLED)(?:[ !:].{0,32})?",
+            "CASTING IN 3s", "CASTING IN 1", "CASTING", "CANCELLED", "CANCELLED!");
 
     private final PublishedValues values;
     private long lastRift = -1;
@@ -91,6 +111,7 @@ public final class ActionBarState {
     private String lastSkillSegment = "";
     private String lastSkyblockSegment = "";
     private String lastAbilitySegment = "";
+    private String lastRagnarock = "";
 
     public ActionBarState(PatternCatalog patterns, PublishedValues values, SimpleEventBus events) {
         this.patterns = Objects.requireNonNull(patterns);
@@ -99,7 +120,8 @@ public final class ActionBarState {
     }
 
     public static void register(PatternCatalog catalog) {
-        catalog.unverified(VITALITY);
+        catalog.add(VITALITY, Confidence.VERIFIED, LIVE);
+        catalog.observed("SkyHanni ItemAbilityCooldown.kt", RAGNAROCK);
         catalog.observed("SkyHanni ArmorStackDisplay.kt", ARMOR_STACK);
         catalog.observed("SkyHanni ActionBarStatsData.kt / Skyblocker SkyblockXpMessages.java", SKYBLOCK_XP);
         catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", ABILITY_USED);
@@ -117,6 +139,7 @@ public final class ActionBarState {
         boolean sawSkill = false;
         boolean sawSkyblock = false;
         boolean sawAbility = false;
+        String ragnarock = "";
         long rift = -1;
         for (String segment : segments(plain)) {
             Matcher m;
@@ -146,6 +169,8 @@ public final class ActionBarState {
                 if (minutes >= 0 && seconds >= 0 && minutes <= (Long.MAX_VALUE - seconds) / 60) {
                     rift = minutes * 60 + seconds;
                 }
+            } else if ((m = match(RAGNAROCK, segment)) != null) {
+                ragnarock = m.group("state");
             } else if ((m = match(ABILITY_USED, segment)) != null) {
                 sawAbility = true;
                 if (!segment.equals(lastAbilitySegment)) {
@@ -196,6 +221,10 @@ public final class ActionBarState {
             values.withdraw(SkyblockValues.RIFT_SECONDS);
         }
         if (!sawAbility) lastAbilitySegment = "";
+        if (!ragnarock.equals(lastRagnarock)) {
+            lastRagnarock = ragnarock;
+            if (!ragnarock.isEmpty()) events.post(new RagnarockCast(ragnarock));
+        }
         if (!sawSkyblock) lastSkyblockSegment = "";
         if (!sawSkill) {
             lastSkillSegment = "";
@@ -206,6 +235,7 @@ public final class ActionBarState {
     public void leaveSkyblock() {
         lastSkyblockSegment = "";
         lastAbilitySegment = "";
+        lastRagnarock = "";
         values.withdrawAll();
         missingVitality = 3;
         missingStacks = 3;

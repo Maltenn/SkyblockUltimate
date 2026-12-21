@@ -88,7 +88,7 @@ pets, accessories and collections) come from content added between April and Oct
 | Fast Travels Unlocked | 360 | about 405 | 3 new scrolls (two Park caves, one Moonglade Marsh cave) at 15 each |
 | Fairy Souls | 570 | 590 (Minecraft Wiki count) | The Minecraft Wiki now counts 295 souls (6 added in 0.28: 3 Golemforge, 1 Deep Caverns, 1 Hub, 1 Moonglade Marsh), so 59 full groups of 5 = 590. The 0.28 patch note says 4 Deep Caverns souls, which would make 298 and still 590 (59 groups, 3 left over). See [fairy-souls.md](fairy-souls.md) |
 | Slayer bosses: Sven Packmaster | 150 (tiers I-IV) | likely 225 | Tier V added; first-kill XP for a fifth tier is 75 for the other slayers that have one (Fandom), not confirmed for Sven |
-| Collections | 3,172 | unknown, probably lower | Iron Ingot, Gold Ingot, Lapis Lazuli, Cobblestone and Coal cut to 9 tiers (-4 per tier removed); Sand raised to 9; new Copper Ingot collection with at least 9 tiers (+36). The old tier counts and whether players keep XP for removed tiers are not in the notes |
+| Collections | 3,172 | 3,168 (game data, not yet seen in game) | Iron Ingot, Gold Ingot, Lapis Lazuli, Cobblestone and Coal cut to 9 tiers; Sand raised to 9; new Copper Ingot collection with 9 tiers (+36). Hypixel's game data 0.28.0.13 has 792 item-collection tiers, so 3,168 at 4 each (organizer 2026-12-20, from [collections.md](collections.md)). Whether players keep XP for removed tiers is not in the notes |
 | Accessory Bag | 2,184 | unchanged rule | 0.27.3 stopped giving XP for Jacobus slot purchases; 1 XP per Accessory Power still stands on the task page |
 
 **Wolf Slayer Tier V (Packmaster Soul)**, from the boss page: needs a Tier IV kill, **Combat 25** and
@@ -230,8 +230,8 @@ Our reading of the table: cost is a rough guess of effort, not measured.
   Skill related, Miscellaneous, Story). Read the Fandom task page through the built-in browser.
 - **0.28 maximums:** the task page was re-read on 2026-12-16 and still shows 0.27.2 figures. Check the
   "0.28 maximums" table against the wiki once it is updated, or in game (Ways to Level Up shows each
-  task's max). Open there: the old tier counts of the five cut mining collections, whether XP for removed
-  tiers is kept, Copper Ingot's tier count and Sven Tier V first-kill XP. (Fairy souls: 590 either way, organizer 2026-12-17.)
+  task's max). Open there: whether XP for removed
+  tiers is kept and Sven Tier V first-kill XP. (Collections: 3,168 from the 0.28.0.13 game data, Copper Ingot 9 tiers, organizer 2026-12-20.) (Fairy souls: 590 either way, organizer 2026-12-17.)
 - **Accessory Power vs Magical Power:** the MCW task page now says "Accessory Power" while still
   labelled 0.27.2; the 0.27.3 alpha notes speak of enrichments giving Accessory Power. Likely a rename
   in 0.27.3; confirm in game.

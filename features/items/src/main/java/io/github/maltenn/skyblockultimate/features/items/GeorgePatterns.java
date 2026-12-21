@@ -7,7 +7,7 @@ final class GeorgePatterns {
     /** Source: SkyHanni GeorgeHelper.kt; OBSERVED */
     static final TextPattern TITLE = TextPattern.of("menu.george.title", "Offer Pets", "Offer Pets");
 
-    /** Source: no reference; UNVERIFIED */
+    /** Source: no reference (George's offer lore; SkyHanni GeorgeHelper.kt reads only the title); UNVERIFIED */
     static final TextPattern OFFER = TextPattern.of("menu.george.offer",
             "(?i)[^0-9]*?(?<![\\w.,+-])(?<coins>(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)"
                     + "(?:\\.[0-9]+)?[km]?)\\s+coins\\b[^0-9]*",

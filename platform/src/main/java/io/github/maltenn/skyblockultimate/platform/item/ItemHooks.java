@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -21,6 +22,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TextEffects;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -38,6 +40,7 @@ import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -60,6 +63,18 @@ public final class ItemHooks {
     private final BooleanSupplier onSkyblock;
     private final Function<TextPattern, Pattern> patterns;
     private boolean tooltipFailed;
+    private boolean markingFailed;
+    private boolean markLines;
+    private boolean showNote;
+    private boolean includeAdded;
+    private boolean recoloured;
+    private Language language;
+    private final HashMap<Id, String> names = new HashMap<>();
+    private static final String MARK = "items.modified_mark.";
+    private static final Setting<Boolean> ENABLED = Setting.toggle(MARK + "enabled", true);
+    private static final Setting<Boolean> NOTE = Setting.toggle(MARK + "note", true);
+    private static final Setting<Boolean> ADDED = Setting.toggle(MARK + "added", true);
+    private static final Setting<Boolean> RECOLOURED = Setting.toggle(MARK + "recoloured", false);
     private boolean loreMissing;
     private boolean overlayFailed;
     private boolean barFailed;
@@ -108,6 +123,14 @@ public final class ItemHooks {
         // Same lifetime as the Fabric callbacks. Avoid decoding settings per visible slot.
         rarityTint = settings.get(Appearance.RARITY_TINT);
         overMenuLook = settings.get(OVER_MENU_LOOK);
+        markLines = settings.get(ENABLED);
+        showNote = settings.get(NOTE);
+        includeAdded = settings.get(ADDED);
+        recoloured = settings.get(RECOLOURED);
+        settings.onChange(ENABLED, value -> markLines = value);
+        settings.onChange(NOTE, value -> showNote = value);
+        settings.onChange(ADDED, value -> includeAdded = value);
+        settings.onChange(RECOLOURED, value -> recoloured = value);
         settings.onChange(Appearance.RARITY_TINT, value -> rarityTint = value);
         settings.onChange(OVER_MENU_LOOK, value -> overMenuLook = value);
         this.tooltips = tooltips;
@@ -222,19 +245,30 @@ public final class ItemHooks {
         try {
             Optional<SkyblockItem> item = bridge.read(stack);
             boolean shift = Minecraft.getInstance().hasShiftDown();
+            LoreMarks marks = markLines && !markingFailed ? new LoreMarks(recoloured, includeAdded) : null;
             if (item.isPresent()) {
                 var lore = item.get().lore();
-                var edits = tooltips.loreEdits(item.get(), shift);
+                var edits = tooltips.ownedEdits(item.get(), shift);
                 if (!edits.isEmpty()) {
                     int start = LoreSplice.locate(lines, lore, Component::getString);
                     if (start >= 0) {
                         var originals = List.copyOf(lines.subList(start, start + lore.size()));
-                        LoreSplice.apply(lines, start, edits, originals::get, line -> {
+                        LoreSplice.apply(lines, start, edits, originals::get, (owned, line) -> {
                             var result = Component.empty();
                             for (var span : line.spans()) {
                                 result.append(Component.literal(span.text()).withStyle(style -> style
                                         .withColor(span.rgb()).withBold(span.bold()).withItalic(false)
                                         .withInsertion(TextEffects.mark(span.role()))));
+                            }
+                            if (marks != null && !markingFailed) {
+                                try {
+                                    // Keep the final run's role so the enchantment grid retains the suffix.
+                                    if (marks.rewrite(owned, line, lore)) {
+                                        result.append(suffix(TextEffects.mark(line.spans().getLast().role())));
+                                    }
+                                } catch (RuntimeException | LinkageError | AssertionError e) {
+                                    disableMarks(e);
+                                }
                             }
                             return result;
                         });
@@ -244,21 +278,31 @@ public final class ItemHooks {
                     }
                 }
             }
-            if (!VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)) {
-                // The game's own tooltip (Classic): everything as plain lines.
-                for (TooltipLine line : item.isPresent() ? tooltips.lines(item.get(), shift)
-                        : tooltips.iconLines(ItemBridge.plain(stack).lore(), shift)) {
-                    lines.add(line(line, null));
+            boolean styled = VanillaStyle.on(VanillaStyle.Area.TOOLTIPS);
+            PriceCard price = styled ? item.flatMap(tooltips::priceCard).orElse(null) : null;
+            if (styled) TooltipStyle.describe(stack, item.orElse(null), price, shift, patterns);
+            var additions = item.isEmpty() ? tooltips.ownedIconLines(ItemBridge.plain(stack).lore(), shift)
+                    : styled ? tooltips.ownedLinesBesideCard(item.get(), shift) : tooltips.ownedLines(item.get(), shift);
+            for (var owned : additions) {
+                var line = owned.line();
+                if (styled && !shift && line.detail()) continue;
+                var component = line(line, styled ? TooltipStyle.TRAY : null);
+                lines.add(component);
+                if (marks != null && !markingFailed) {
+                    try {
+                        if (marks.append(owned.owner(), line.text(), styled)) component.append(suffix(null));
+                    } catch (RuntimeException | LinkageError | AssertionError e) {
+                        disableMarks(e);
+                    }
                 }
-                return;
             }
-            PriceCard price = item.flatMap(tooltips::priceCard).orElse(null);
-            TooltipStyle.describe(stack, item.orElse(null), price, shift, patterns);
-            for (TooltipLine line : item.isPresent() ? tooltips.linesBesideCard(item.get(), shift)
-                    : tooltips.iconLines(ItemBridge.plain(stack).lore(), shift)) {
-                if (shift || !line.detail()) {
-                    // Marked, so the card groups them above the price (design-language.md 9.6).
-                    lines.add(line(line, TooltipStyle.TRAY));
+            if (marks != null && !markingFailed && shift && showNote) {
+                try {
+                    boolean hidden = price != null && price.estimate() && !Minecraft.getInstance().hasControlDown();
+                    String note = marks.note(shift, showNote, hidden, this::featureName);
+                    if (!note.isEmpty()) lines.add(line(new TooltipLine(note, TooltipLine.GRAY), TooltipStyle.TRAY));
+                } catch (RuntimeException | LinkageError | AssertionError e) {
+                    disableMarks(e);
                 }
             }
             if (price != null) {
@@ -274,7 +318,26 @@ public final class ItemHooks {
         }
     }
 
-    private static Component line(TooltipLine line, String mark) {
+    private void disableMarks(Throwable error) {
+        markingFailed = true;
+        LOG.warn("Tooltip change marks are off for this session", error);
+    }
+
+    private String featureName(Id owner) {
+        if (language != Language.getInstance()) {
+            language = Language.getInstance();
+            names.clear();
+        }
+        return names.computeIfAbsent(owner, id ->
+                language.getOrDefault("skyblockultimate.feature." + id.value(), id.value()));
+    }
+
+    private static Component suffix(String insertion) {
+        return Component.literal(LoreMarks.SUFFIX).withStyle(style ->
+                style.withColor(LoreMarks.COLOR).withInsertion(insertion).withItalic(false));
+    }
+
+    private static net.minecraft.network.chat.MutableComponent line(TooltipLine line, String mark) {
         return Component.literal(line.text()).withStyle(style -> style.withColor(line.rgb()).withInsertion(mark));
     }
 
@@ -349,10 +412,18 @@ public final class ItemHooks {
             String text = decoration.text().get();
             int color = 0xFF000000 | decoration.textRgb();
             // Bottom right like the stack count; stacks keep their count there, so ours goes top left.
-            if (count > 1) {
-                graphics.text(font, text, x, y, color, true);
+            // Never wider than the slot (#505): wide labels shrink, and past half size they are cut.
+            SlotTextFit fit = SlotTextFit.of(text, font::width);
+            float left = count > 1 ? x : x + 17 - fit.width(font::width);
+            float top = count > 1 ? y : y + 18 - font.lineHeight * fit.scale();
+            if (fit.scale() == 1f) {
+                graphics.text(font, fit.text(), Math.round(left), Math.round(top), color, true);
             } else {
-                graphics.text(font, text, x + 17 - font.width(text), y + 9, color, true);
+                graphics.pose().pushMatrix();
+                graphics.pose().translate(left, top);
+                graphics.pose().scale(fit.scale(), fit.scale());
+                graphics.text(font, fit.text(), 0, 0, color, true);
+                graphics.pose().popMatrix();
             }
         }
     }

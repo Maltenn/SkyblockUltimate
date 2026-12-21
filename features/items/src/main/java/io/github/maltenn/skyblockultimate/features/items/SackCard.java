@@ -46,6 +46,7 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
     }
 
     static String coins(SackBook.Totals totals) {
+        if (totals.value() == 0 && totals.unpriced() > 0) return "?";
         return Format.coins(totals.value()) + (totals.unpriced() > 0 ? "+" : "");
     }
 
@@ -95,13 +96,13 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         }).toList();
     }
 
-    static SackCard hud(SackBook.Totals total, List<Element> rows, long oldest, long known) {
-        return new SackCard(coins(total), Format.shortNumber(total.count()) + " items · " + total.kinds() + " kinds",
+    static SackCard hud(SackBook.Totals total, List<Element> rows, long oldest, long known, String source) {
+        return new SackCard(coins(total) + source, Format.shortNumber(total.count()) + " items · " + total.kinds() + " kinds",
                 rows, total.full() + " full · " + (known == 0 ? "unread" : "oldest " + age(oldest)));
     }
 
     static Element hover(String name, SackBook.Group group, List<Element> rows, int more,
-                         boolean doubt, long near, long stale) {
+                         boolean doubt, long near, long stale, String source) {
         if (group == null || !group.sack().read()) return Ui.card(name, Ui.hint(OPEN));
         var total = group.totals();
         List<Element> body = new ArrayList<>();
@@ -111,10 +112,10 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         if (more > 0) body.add(Ui.hint("+" + more + " more"));
         String hint = "read " + age(group.ageMillis()) + " ago" + (doubt ? " · ~ in doubt" : "");
         body.add(group.ageMillis() >= stale * 3600000 ? Ui.chip(hint, Tone.WARNING) : Ui.hint(hint));
-        return Ui.card(Ui.header(group.sack().name(), Ui.value(coins(total), Tone.SUCCESS)), body);
+        return Ui.card(Ui.header(group.sack().name(), Ui.value(coins(total) + source, Tone.SUCCESS)), body);
     }
 
-    static Element panel(SackBook.Totals total, List<SackBook.Group> groups, List<String> unread, long missing) {
+    static Element panel(SackBook.Totals total, List<SackBook.Group> groups, List<String> unread, long missing, String source) {
         List<Element> body = new ArrayList<>();
         for (var group : groups) {
             var t = group.totals();
@@ -124,6 +125,6 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
         for (String name : unread) body.add(Ui.hint(name + " · unread"));
         if (missing > 0) body.add(Ui.hint(missing + " changes unknown · reopen sacks"));
         if (body.isEmpty()) body.add(Ui.hint("Open a sack to remember it"));
-        return Ui.card(Ui.header("Sacks", Ui.value(coins(total), Tone.SUCCESS)), body);
+        return Ui.card(Ui.header("Sacks", Ui.value(coins(total) + source, Tone.SUCCESS)), body);
     }
 }

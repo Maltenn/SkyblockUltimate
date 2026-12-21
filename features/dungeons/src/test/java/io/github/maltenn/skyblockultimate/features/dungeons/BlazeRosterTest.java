@@ -62,4 +62,14 @@ class BlazeRosterTest {
         assertFalse(BlazeRoster.NAME.compiled().matcher("blaze").matches());
         assertTrue(BlazeOrder.PUZZLE.compiled().matcher("BLAZE").matches());
     }
+
+    @Test
+    void referenceNameTagGivesBlaze() {
+        // Odin BlazeSolver.kt reads "[Lv15]  Blaze 1,234/5,678❤"; the domain name group feeds BlazeRoster.NAME.
+        var tag = io.github.maltenn.skyblockultimate.domain.world.MobReader.NAME.compiled()
+                .matcher("[Lv15]  Blaze 1,234/5,678❤");
+        assertTrue(tag.matches());
+        assertTrue(BlazeRoster.NAME.compiled().matcher(tag.group("name")).matches());
+        assertTrue(BlazeOrder.PUZZLE.compiled().matcher("Higher Or Lower").matches());
+    }
 }

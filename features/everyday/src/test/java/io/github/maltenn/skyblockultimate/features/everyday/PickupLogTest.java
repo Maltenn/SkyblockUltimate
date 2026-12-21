@@ -1,9 +1,11 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 import io.github.maltenn.skyblockultimate.api.event.Event;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
@@ -106,6 +108,26 @@ class PickupLogTest {
         assertEquals(40, values.get(PickupLog.WINDOW).orElseThrow());
     }
 
+    @Test void sackCompactionReadsAsOneChange() {
+        replay.prices().name("OAK_LOG", "Oak Log").npc("OAK_LOG", 2)
+                .name("ENCHANTED_OAK_LOG", "Enchanted Oak Log").npc("ENCHANTED_OAK_LOG", 320);
+        // #506: the sack fills and compacts inside one update.
+        post(new ChatReceived("[Sacks] +2,092 items, -2,080 items. (Last 30s.)", List.of(
+                "Added items:\n +2,079 Oak Log (Foraging Sack)\n +13 Enchanted Oak Log (Foraging Sack)",
+                "Removed items:\n -2,080 Oak Log (Foraging Sack)")));
+        var rows = values.get(PickupLog.PANEL).orElseThrow().rows();
+        assertEquals(List.of("Enchanted Oak Log 13"), rows.stream().map(r -> r.name() + " " + r.amount()).toList());
+        assertEquals(List.of("pickup.item"), fired);
+        assertEquals(13 * 320 - 2, values.get(PickupLog.TOTAL).orElseThrow(), "the log it used still counts");
+
+        // Same item both ways without its enchanted form: one netted row, never two opposite ones.
+        post(new ChatReceived("[Sacks] +10 items, -4 items. (Last 30s.)", List.of(
+                "Added items:\n +10 Coal (Mining Sack)", "Removed items:\n -4 Coal (Mining Sack)")));
+        var coal = values.get(PickupLog.PANEL).orElseThrow().rows().stream()
+                .filter(r -> r.id().equals("COAL")).map(PickupBook.Row::amount).toList();
+        assertEquals(List.of(6L), coal);
+    }
+
     @Test void travelAndProfile() {
         sack("+2");
         replay.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "garden", null));
@@ -120,5 +142,17 @@ class PickupLogTest {
         assertTrue(values.get(PickupLog.PANEL).isEmpty());
         assertTrue(values.get(PickupLog.LAST_ITEM).isEmpty());
         assertTrue(values.get(PickupLog.TOTAL).isEmpty());
+    }
+
+    @Test
+    void npcValuation() {
+        replay.prices().valuation(Valuation.NPC);
+        replay.prices().bazaar("COAL", 30, 20).lowestBin("DIRT", 100);
+        post(new ItemGained("COAL", "COAL", "Coal", 3));
+        assertEquals(30, values.get(PickupLog.TOTAL).orElseThrow());
+        assertTrue(PickupDisplay.content(values).toString().contains("NPC"));
+        post(new ItemGained("DIRT", "DIRT", "Dirt", 1));
+        assertTrue(values.get(PickupLog.LAST_VALUE).isEmpty());
+        assertEquals(30, values.get(PickupLog.TOTAL).orElseThrow());
     }
 }

@@ -29,7 +29,7 @@ class ForagingPatternsTest {
                 HotfPerk.LEVEL, HotfPerk.ENABLED, HotfPerk.SELECTED, HotfPerk.DISABLED,
                 HotfPerk.LOCKED, HotfPerk.COST, HotfPerk.PRICE,
                 BeaconBoard.TITLE, BeaconBoard.COLOR, BeaconBoard.SPEED, BeaconBoard.PITCH,
-                BeaconBoard.PAUSE,
+                BeaconBoard.PAUSE, BeaconTuner.WIDGET,
                 BeaconCooldown.LINE,
                 HivePatterns.LOOT, HivePatterns.QUEEN, HivePatterns.BUFF, HivePatterns.REFILL, HivePatterns.DAY,
                 LassoHunt.REEL, LassoHunt.CAUGHT,

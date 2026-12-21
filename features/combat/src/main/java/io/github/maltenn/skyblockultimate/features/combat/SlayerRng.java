@@ -4,6 +4,8 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -43,7 +45,8 @@ final class SlayerRng {
     private static final String NUMBER = SlayerTracker.NUMBER;
     /** Source: SkyHanni SlayerRngMeterDisplay.kt; OBSERVED */
     static final TextPattern UPDATE = TextPattern.anchored("chat.combat.slayer_rng", "RNG Meter",
-            "\\s*RNG Meter - (?<xp>" + NUMBER + ") Stored XP\\s*", "   RNG Meter - 12,500 Stored XP");
+            "\\s*RNG Meter - (?<xp>" + NUMBER + ") Stored XP\\s*", "   RNG Meter - 12,500 Stored XP",
+            "   RNG Meter - 728,269 Stored XP");
     /** Source: SkyHanni SlayerRngMeterDisplay.kt; OBSERVED */
     static final TextPattern TITLE = TextPattern.of("menu.combat.slayer_rng",
             "(?<boss>[A-Za-z ]+) RNG Meter", "Revenant Horror RNG Meter");
@@ -54,9 +57,13 @@ final class SlayerRng {
     static final TextPattern PROGRESS = TextPattern.of("menu.combat.slayer_rng_progress",
             "(?:Stored )?(?:Slayer )?XP: (?<xp>" + NUMBER + ")\\s*/\\s*(?<goal>" + NUMBER + ")(?: XP)?",
             "Slayer XP: 1,000/7,977", "Slayer XP: 20,625/7,917", "Slayer XP: 1.5k/2M");
-    /** Source: no reference; UNVERIFIED */
+    /**
+     * SkyHanni reads this lore line by its start only (in the Catacombs RNG Meter), so the ending
+     * is left open. Source: SkyHanni RngMeterInventory.kt; OBSERVED
+     */
     static final TextPattern NONE = TextPattern.of("menu.combat.slayer_rng_none",
-            "You don't have an RNG drop selected\\..*", "You don't have an RNG drop selected.");
+            ".*You don't have an RNG drop\\b.*", "You don't have an RNG drop selected.",
+            "You don't have an RNG drop selected!");
 
     private final Values values;
     private final Trackers trackers;
@@ -103,6 +110,9 @@ final class SlayerRng {
                 update(quest, previous.afterBoss(number(match.group("xp")), observed.contains(quest)));
             }
         }));
+        context.on(PricesUpdated.class, ignored -> {
+            if (displayed != null) publish(meter(displayed));
+        });
         context.scheduler().every(100, () -> {
             if (displayed != null) {
                 publish(meter(displayed));
@@ -231,11 +241,12 @@ final class SlayerRng {
             left.set(meter.bossesLeft());
         }
         xp.set(String.format(Locale.ROOT, "%,d/%,d XP", meter.xp(), meter.goal()));
-        OptionalDouble price = meter.itemId().isEmpty() ? OptionalDouble.empty() : prices.valueOf(meter.itemId());
+        OptionalDouble price = meter.itemId().isEmpty() ? OptionalDouble.empty() : prices.worthOf(meter.itemId());
         if (price.isEmpty()) {
-            price = prices.idForName(meter.drop()).map(prices::valueOf).orElse(OptionalDouble.empty());
+            price = prices.idForName(meter.drop()).map(prices::worthOf).orElse(OptionalDouble.empty());
         }
-        drop.set(new SlayerProfit.Drop(meter.drop(), 1, price).label());
+        drop.set(new SlayerProfit.Drop(meter.drop(), 1, price).label()
+                + (price.isPresent() && prices.valuation() == Valuation.NPC ? " NPC" : ""));
     }
 
     static String estimate(long bosses, long rate) {

@@ -1201,6 +1201,90 @@ mineshafts, Crystal Hollows (`mine-hollows-spots`), sharing learned spots with
 `mining.commission_route`, regrowth timers, hotkeys, commands, individual
 deletion and imports from other mods are outside this feature.
 
+## Spread map (`mining.spread_map`)
+
+Look at or break Umber or Tungsten in a Glacite area or mineshaft. The map
+tints visible blocks of that metal. Green marks at least 90% of the highest
+neighbour count, blue at least 60%, grey the rest. A uniform view is blue
+with no pick. The outline favours the most useful neighbours for the saved
+Efficient Miner level, then the densest cluster. At level L we estimate
+`ceil((3 + 3L) / 100)` possible extras, zero at level zero. With no saved
+level we use the full count. Ties favour the crosshair, then the nearest
+block. A visible pick in the top set stays until beaten by two.
+
+Only a clear ray to an open face qualifies. Neighbour totals include unseen
+blocks. Their positions stay private. Movement checks use whole blocks and
+five-degree steps every ten ticks. Metal changes request a scan next tick,
+with at least four ticks between scans. Standing still costs no repeat scan.
+The map never aims, clicks or mines.
+
+Settings under `mining.spread_map.` apply immediately.
+
+- `show` defaults to `umber_tungsten`, with `umber` and `tungsten` filters.
+  `count` defaults to `touching` (26 neighbours). Choose `faces` for six.
+- `radius` defaults to 6 blocks (3–8), `max` to 40 blocks (5–120) and
+  `opacity` to 30% (10–80%). `show_rest` starts off. `pick` and `hud` start on.
+- `linger_seconds` keeps the last metal active for 10 seconds (2–60).
+
+The card compares your target with the highest score. After five samples it
+shows average extra blocks over up to 50 breaks of this metal on this server.
+Each direct break opens a 250 ms window for distinct other blocks of the same
+metal cleared within two blocks. A clear beyond two and within five spoils
+the sample unless another overlapping break can account for it. Each extra
+goes to the closest eligible break, newest on ties. The meter also counts
+samples where all extras shared a face, including breaks with no extras.
+
+Values `mining.spread_target`, `mining.spread_best`, `mining.spread_metal` and
+`mining.spread_average_hundredths` clear when inactive. No trigger.
+
+### Not verified yet
+
+Record both metals. Check block ids, face versus diagonal spread, chains,
+spread across variants such as clay and cobblestone, and interference from
+nearby miners. Check that inset tints show on opaque surfaces, disappear
+behind walls and keep frame times steady with 120 boxes.
+
+## Pickobulus preview (`mining.pickobulus`)
+
+Hold a tool with Pickobulus and aim at a block. The card predicts the number
+of visible blocks the throw could break. Counts and outlines require a clear
+line from your eyes to an open face. Buried blocks and ore behind walls
+never contribute. The actual blast can break more than you can see.
+Hold HUD details for the three most common materials and the last comparison.
+`Last 38 of 41` means chat reported 38 against a prediction of 41. We keep
+up to 20 pairs in memory per server, matching a previewed throw with its
+result within five seconds, including a miss. The preview never aims or throws.
+
+Gold Mine, Deep Caverns and Dwarven Mines count known mining materials with
+air on a face. In the Glacite Tunnels and Great Glacite Lake we also accept
+infested cobblestone as Tungsten and infested stone or light grey carpet as
+Hard Stone. Pity uses `mining.mineshaft.weights` across all visible materials.
+Crystal Hollows and Mineshafts count visible unknown blocks as Other.
+Air and bedrock never count.
+
+Settings under `mining.pickobulus.` apply immediately. `outline`, `hud` and
+`materials` start on. `opacity` defaults to 80% (20–100), `max_boxes` to 120
+(20–216), nearest first. `on_cooldown` defaults to `dim` with grey outlines at
+half opacity and seconds left. Choose `hide` or `show` to change this.
+Without a matching ability timer the preview assumes ready.
+
+Values under `mining.pickobulus_` are `blocks`, `ready` and `top` while
+shown, plus `last_predicted` and `last_actual` for the last pair. No trigger.
+
+One aim ray per tick while holding the tool. Only a changed target triggers
+a scan, at least two ticks apart. The 6³ cube plus border costs 512 lookups
+(the API allows 1,331) and at most 400 visibility rays. The scan checks
+nearer blocks first and may miss farther ones at that limit. Moving around or
+mining nearby with the same target may leave totals and visibility stale.
+
+### Not verified yet
+
+Skyblocker assumes a straight 20-block throw from 0.53625 blocks above the
+eyes and a cube spanning −3 to +2 on each axis. Record near and far throws
+to check origin, reach, blast shape, centring, buried blocks and survivors
+per area. Check pickaxe, drill and gauntlet lore, tunnel block ids and
+frame time with 120 outlines. No powder or coin estimate.
+
 ## Crystal Hollows zone borders (`mining.area_walls`)
 
 In the Crystal Hollows, approach a border to see a small grid in the colour of the

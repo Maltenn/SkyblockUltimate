@@ -231,14 +231,39 @@ Reordering can change this estimate. Expired entries leave both counts.
   `unclaimed` and posts a chat warning once at or above `dungeons.croesus.threshold`
   (default 50). Falling below the threshold re-arms it.
 
-Catacombs and Kuudra reward icons show estimated net coins. The reader looks up names between
-`Contents` and the next blank line through the live item index, includes priced essence and
-quantities, and subtracts the coin cost. A missing price or unknown cost shows `?` and excludes
-the chest from ranking. The highest complete profits share a tint. Key costs and Kismet detection
-are outside this estimate. Kismet needs styled lore.
+Kuudra icons retain the coin-only estimate using live item names and essence. Missing
+prices or costs show `?`. Catacombs labels and tints use Chest profit below.
 
 Record paged menus, all three states, expiry, Master floors, Kuudra tiers, free and paid
 rewards to verify the new patterns. Tests currently use synthetic examples.
+
+### Chest profit (`dungeons.chest_profit`)
+
+Enabled by default across SkyBlock. In a Catacombs run menu, hover a chest for all drops.
+After a run, inspect each reward chest to add it to the comparison. The newest reading
+replaces that tier. The list resets at Croesus, on another run title, server or profile,
+or when leaving the dungeon and Dungeon Hub. Identical titles alone cannot distinguish runs.
+
+The panel reads `Contents` up to the blank line and checks cost and claim state below it.
+An open chest needs both reward and reroll buttons. Its stacks use item price keys.
+Books, shards and essence have dedicated keys. Spirit uses the cheaper of Epic and
+Legendary because colour is unavailable. Missing quotes on known unsold drops show
+`no market`. Other unknown drops give a minimum (+), unknown costs give `?`.
+Only complete positive profits can win. Cheaper openings win ties. The second tint
+requires enough profit to cover a Dungeon Chest Key plus the chosen margin. Once a
+chest is claimed, all remaining costs include one key. No clicks or chat are sent.
+
+Under `dungeons.chest_profit.`, `panel`, `breakdown`, `hover`, `slot_marks`, `essence`,
+`steady_prices`, `key_advice` and `kismet_cost` default on. Steady prices cap lowest BIN
+at the three-day average when available. Bazaar `price` defaults to `sell` and accepts
+`buy`. Set `key_margin` in coins (default 0). Positive `reroll_below` suggests a feather
+for the highest tier seen. Positive `alert_value` enables valuable-drop rules. Both default
+to 0. See [customization](customization.md) for `dungeon.chest_*` values and triggers.
+
+Record all six tiers, both title forms, button slots, key and coin order, opened and
+rerolled lore, single essence and shard quantities, books, starred and shiny drops and
+Spirit. Iron is supported only by Odin and excluded here. A used feather is charged
+only from the open reroll button. Croesus overview strikethrough needs styled lore.
 
 ## Three Weirdos (`dungeons.weirdos`, #263)
 
@@ -1591,6 +1616,54 @@ and the Goldor cycle against health drops in a forbidden spot. Confirm the Necro
 and delay to the platform break. Compare M7 and replace the defaults with measured
 durations in a follow-up.
 
+<a id="terracotta-timer"></a>
+
+## Terracotta timer (`dungeons.terracotta`, #749)
+
+In `dungeon` (both live mode and island id), Sadan's greeting starts the F6 or M6 clock.
+The card shows elapsed time, how many Terracottas are waiting and when the next returns.
+Each new flower pot gets a countdown above it, visible only in line of sight. Green turns
+amber at five seconds and red at two. A removed pot clears early. A `~` marks projected
+or client-clock countdowns. If block updates are unavailable, the phase clock still runs.
+
+The timer shares the observed boss entry, Terracottas and run-end cues with Dungeon Splits.
+At “ENOUGH!” the labels disappear and the final time stays for three seconds. Run end,
+leaving, a fresh connection or a server or profile change clears everything silently.
+The feature is display only and sends nothing.
+
+### Settings
+
+Under `dungeons.terracotta.`, `hud`, `labels` and `estimate` default on. `max_labels` defaults
+to 12 (1–40), soonest first. `next_sound` optionally pings at two seconds and defaults off.
+`f6_ticks` and `m6_ticks` default to 300 and 240 (20–1200). Changes apply immediately,
+including to pending timers. An unknown floor uses the F6 delay and skips learning.
+
+Each profile keeps five completed lengths per floor. The largest group of at least two
+within 60 ticks supplies the median for `~m:ss left`. Ties favour the most recent group.
+Once the estimate runs out the card shows elapsed time again.
+
+### Values and triggers
+
+During the phase, `dungeon.terracotta_seconds`, `dungeon.terracotta_left` (only with an
+estimate) and `dungeon.terracotta_waiting` are whole numbers. `dungeon.terracotta_next`
+gives fractional seconds when a pot is pending. Time uses 20 ticks per second.
+
+- `dungeon.terracotta_start` gives `floor` (empty if unknown).
+- `dungeon.terracotta_respawn` gives `waiting` after each deadline reached.
+- `dungeon.terracotta_end` gives `floor`, `seconds`, `ticks`, `respawns` (including early
+  removals) and `source` (`server`, `projected` or `client`).
+
+### Not verified yet
+
+Record the optional Sadan step on F6 and M6. Check both chat lines on each difficulty,
+which of the 26.4 plain or potted flower pot IDs appears and whether decorative pots also
+change. Compare returns with Odin's assumed 15 s and 12 s. Repeat fights to check whether
+phase length is fixed. No fixed phase duration is assumed.
+
+### Not done yet
+
+Particle and damage splash hiding, Giant health and Sadan health are outside this timer.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.
@@ -1790,3 +1863,44 @@ ever needs a stun, when Time Elapsed starts and what a wipe prints.
 Fuel, eaten, individual supplies and Fresh Tools splits, party messages, a history
 screen, rewards, runs per hour (`kuudra-records`, `kuudra-profit`), body health splits,
 a SupplyRun fix or changes to DungeonSplits, SplitHud or SplitRecords.
+
+## Kuudra history (`dungeons.kuudra_records`)
+
+Each profile keeps the newest 100 finishes per tier plus lifetime counts, timed count,
+total time, best time and date, and unfinished count. A standalone `KUUDRA DOWN!` counts
+once in ten seconds if the sidebar gives a tier at completion or during this attempt.
+Only a same-tick, same-tier Kuudra splits result supplies time and lag. Joining late
+still counts. A dash means unknown and those measurements stay out of the statistics.
+Results wait in memory until the profile ID arrives.
+
+After Elle starts a run, another start, a new server, a fresh connection or 30 minutes
+without completion adds one **Not finished** for a known tier. Switching profiles drops
+the attempt. The percentage uses finished and unfinished attempts together.
+
+**Kuudra history** shows the current or last tier, runs, last time, best and typical
+time (median of up to 20 recent timed runs). Expand for today's local count, the median
+of up to 20 known paid offers, unfinished attempts, and the last five times and offers.
+Trend compares the median of the last five times with the previous five. Green means faster.
+
+The first Paid Chest opened on the fight server supplies the offer from the first item
+with readable contents and cost. Missing prices leave it unknown. The amount subtracts
+the listed coin cost, excludes key cost and says nothing about whether you claimed it.
+
+The feature, `hud` and `chest` start on. Turning off `chest` keeps past offers.
+`result_seconds` defaults to 30 (0–300). Turn on `on_isle` to keep the card visible
+on the Crimson Isle once you have a finish.
+
+Values under `kuudra.records_` are `tier`, `runs`, `today`, `unfinished`, `chest` (coins),
+`best`, `typical` and `last` (seconds). Unknown values are absent.
+`kuudra.run_recorded` carries tier, seconds, runs, today and typical (unknown times use -1).
+`kuudra.run_unfinished` carries tier and count. `kuudra.paid_chest` carries tier and coins.
+
+### Not verified yet
+
+Record which Paid Chest item carries contents and cost, whether it opens on the fight
+server, what a failed run prints and whether `KUUDRA DOWN!` can appear twice.
+
+### Not in this run
+
+Key costs and profit, Vesuvius, free chests, rerolls, a history screen, party statistics
+or messages, and changes to KuudraSplits, SplitRecords or Croesus.

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
@@ -243,5 +244,17 @@ class SackChangesTest {
         for (var pattern : List.of(SackPatterns.SUMMARY, SackPatterns.ROW, SackPatterns.MORE, SackPatterns.HEADER)) {
             for (var example : pattern.examples()) assertTrue(pattern.compiled().matcher(example).matches());
         }
+    }
+
+    @Test
+    void npcValuation() {
+        harness.prices().valuation(Valuation.NPC);
+        chat(COAL, DETAIL);
+        assertEquals(8, tracker.total("net_value"));
+        assertTrue(harness.hovers().getFirst().endsWith("NPC"));
+        assertTrue(SackDisplay.content(harness.session().values()).toString().contains("NPC"));
+        chat(BOTH, IN, OUT);
+        assertEquals(1L, changes.getLast().get("unpriced"));
+        assertEquals(-22, tracker.total("net_value"));
     }
 }

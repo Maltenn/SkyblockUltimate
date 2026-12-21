@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.TitleShown;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.PickobulusPatterns;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
@@ -129,21 +130,26 @@ public final class GameSession {
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
-        patterns.observed("Skyblocker Area.java", DancePatterns.AREA);
-        patterns.unverified(DancePatterns.STEP, DancePatterns.START, DancePatterns.CHEER);
+        patterns.observed("Skyblocker Area.java, SkyHanni RiftApi.kt", DancePatterns.AREA);
+        patterns.observed("SkyHanni DanceRoomHelperConfig.kt (title wording)", DancePatterns.START, DancePatterns.CHEER);
+        patterns.unverified(DancePatterns.STEP);
         io.github.maltenn.skyblockultimate.domain.command.CompletionLearner.register(patterns);
         patterns.observed("SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt", SackPatterns.SUMMARY);
         patterns.observed("SkyHanni SackApi.kt", SackPatterns.ROW, SackPatterns.MORE);
         patterns.observed("Skyblocker SackMessagePrice.java", SackPatterns.HEADER);
-        patterns.observed("SkyHanni CorpseLoot.kt", CorpsePatterns.ALL.toArray(TextPattern[]::new));
+        patterns.observed("SkyHanni CorpseLoot.kt, Skyblocker CorpseProfitTracker.java", CorpsePatterns.ALL.toArray(TextPattern[]::new));
         patterns.observed("SkyHanni CrystalNucleusChatFilter.kt", NucleusPatterns.HEADER, NucleusPatterns.NAME,
                 NucleusPatterns.PLACED, NucleusPatterns.KEEPER, NucleusPatterns.NPC);
-        patterns.observed("SkyHanni MetalDetectorSolver.kt", MetalPatterns.FOUND);
+        patterns.observed("SkyHanni MetalDetectorSolver.kt, CrystalNucleusChatFilter.kt, Skyblocker MetalDetector.java",
+                MetalPatterns.FOUND);
         patterns.observed("SkyHanni CrystalNucleusApi.kt", NucleusPatterns.BUNDLE);
+        patterns.observed("SkyHanni data/MiningApi.kt pickobulus.fail", PickobulusPatterns.NONE);
+        patterns.observed("Skyblocker utils/ItemAbility.java and ItemUtilsTest.java", PickobulusPatterns.HEADER);
         patterns.observed("Skyblocker WishingCompassSolver.java", NucleusPatterns.STATUS);
         patterns.unverified(NucleusPatterns.SHARE);
         patterns.observed("SkyHanni EssenceShopHelper.kt", EssencePatterns.TITLE, EssencePatterns.HEADER);
-        patterns.observed("Skyblocker EssenceShopPrice.java", EssencePatterns.COST, EssencePatterns.LABEL);
+        patterns.observed("Skyblocker EssenceShopPrice.java", EssencePatterns.COST);
+        patterns.observed("SkyHanni LoreCostUtils.kt", EssencePatterns.LABEL);
         patterns.observed("Skyblocker EssenceShopAdder.java / SkyHanni EssenceShopHelper.kt", EssencePatterns.DONE);
         patterns.unverified(EssencePatterns.TAB);
         this.profile = new ProfileState(new PublishedValues(values), kernel.events());
@@ -375,7 +381,9 @@ public final class GameSession {
      * Applies what the data repository says about patterns, for chat and for the sidebar, tab-list
      * and menu readers alike (docs/data-repo.md): replacement expressions, each with examples of the
      * new wording, and the kill switch's test for patterns that must match nothing. An override that
-     * fails validation is ignored and the built-in expression stays in force.
+     * fails validation is ignored and the built-in expression stays in force. The corrections are
+     * also applied process-wide through {@link TextPattern#applyRemote}, so they reach feature
+     * patterns that are not in the catalogue.
      *
      * @param isDisabled true for pattern keys the kill switch turns off
      * @return the rejected overrides with the reason, for the debug report
@@ -384,6 +392,8 @@ public final class GameSession {
         kernel.clientThread().check("GameSession.setPatternOverrides");
         Map<Id, String> rejected = new LinkedHashMap<>(chat.setRemote(overrides, isDisabled));
         rejected.putAll(patterns.setRemote(overrides, isDisabled));
+        // Features that match with a pattern constant directly (pattern.compiled()) see the same.
+        rejected.putAll(TextPattern.applyRemote(overrides, isDisabled));
         return rejected;
     }
 

@@ -22,10 +22,13 @@ public final class ProfileState {
     /** Owner id for chat registrations and error reports. */
     public static final Id OWNER = Id.of("domain.profile");
 
+    /** Source: live recording 2026-12-14; SkyHanni HypixelData.kt; VERIFIED */
     public static final TextPattern JOINED = TextPattern.anchored(
             "chat.profile.joined", "You are playing on profile: ",
             "You are playing on profile: (?<profile>\\w+)(?: \\((?<kind>Co-op|Island|Ironman|Stranded|Bingo)\\))?",
-            "You are playing on profile: Banana", "You are playing on profile: Apple (Co-op)");
+            "You are playing on profile: Banana", "You are playing on profile: Apple (Co-op)",
+            "You are playing on profile: Blueberry (Co-op)");
+    /** Source: live recording 2026-12-14; SkyHanni HypixelData.kt, ChatFilter.kt; VERIFIED */
     public static final TextPattern PROFILE_ID = TextPattern.anchored(
             "chat.profile.id", "Profile ID: ",
             "Profile ID: (?<id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",

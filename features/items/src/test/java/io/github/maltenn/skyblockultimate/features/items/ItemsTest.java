@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -218,6 +219,12 @@ class ItemsTest {
         assertEquals(2 * 3_600 + 5 * 60, CookieAndBits.cookieSeconds("2h 5m", List.of()).getAsLong());
         assertEquals(0, CookieAndBits.cookieSeconds("", List.of("Not active! Obtain booster cookies")).getAsLong());
         assertTrue(CookieAndBits.cookieSeconds("", List.of("something else")).isEmpty());
+        // Tab footer, live recording 2026-12-14-menus.jsonl.gz and SkyHanni TabListReader (inactive).
+        assertEquals(12L * 86_400 + 10 * 3_600, CookieAndBits.footerSeconds(List.of("", "Active Effects",
+                "Celestial Mason Jar I 8h", "", "Cookie Buff", "12 days, 10 hours", "", "Upgrades")).getAsLong());
+        assertEquals(0, CookieAndBits.footerSeconds(List.of("Cookie Buff",
+                "Not active! Obtain booster cookies from the community", "shop in the hub.")).getAsLong());
+        assertTrue(CookieAndBits.footerSeconds(List.of("Active Effects", "No effects active.")).isEmpty());
         assertEquals("3d 4h", CookieAndBits.duration(3L * 86_400 + 4 * 3_600 + 59));
 
         SkyblockItem shopItem = item("{\"id\":\"GOD_POTION_2\"}", "God Potion", 1, "Cost", "1,500 Bits", "", "Click to trade!");
@@ -377,5 +384,14 @@ class ItemsTest {
         assertEquals(Optional.of("6%"), overlays.iconDecoration("Wheat", List.of("Stored: 1,234/20.1k"), sack)
                 .flatMap(SlotDecoration::text));
         assertEquals(Optional.of("3"), slotText(item("{\"id\":\"RUNE\",\"runes\":{\"MUSIC\":3}}", "Music Rune III", 1)));
+    }
+
+    @Test
+    void npcValuation() {
+        harness.prices().valuation(Valuation.NPC);
+        var guard = harness.services().itemGuard();
+        var drop = io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action.DROP;
+        assertEquals(Optional.of("worth about 950M coins"),
+                guard.check(item("{\"id\":\"HYPERION\",\"uuid\":\"u1\"}", "Hyperion", 1, "MYTHIC DUNGEON SWORD"), drop));
     }
 }

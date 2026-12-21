@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
@@ -65,6 +66,7 @@ public final class Ghosts implements Feature {
     public static final ValueKey<String> DROPS = ValueKey.of("ghosts.drops", String.class);
     public static final ValueKey<Long> COINS = ValueKey.of("ghosts.coins", Long.class);
     public static final ValueKey<Long> CPH = ValueKey.of("ghosts.coins_per_hour", Long.class);
+    private static final ValueKey<Boolean> NPC = ValueKey.of("ghosts.npc", Boolean.class);
     public static final ValueKey<Long> PROFIT_SESSION = ValueKey.of("ghosts.profit", Long.class);
     public static final ValueKey<Long> PPH = ValueKey.of("ghosts.profit_per_hour", Long.class);
     public static final ValueKey<Boolean> UNPRICED = ValueKey.of("ghosts.profit_unpriced", Boolean.class);
@@ -147,6 +149,7 @@ public final class Ghosts implements Feature {
         var drops = context.own(values.publish(DROPS));
         var coins = context.own(values.publish(COINS));
         var coinsPerHour = context.own(values.publish(CPH));
+        var npc = context.own(values.publish(NPC));
         var profit = context.own(values.publish(PROFIT_SESSION));
         var profitPerHour = context.own(values.publish(PPH));
         var profitUnpriced = context.own(values.publish(UNPRICED));
@@ -170,6 +173,7 @@ public final class Ghosts implements Feature {
             else drops.set(summary);
             coins.set(session("coins"));
             coinsPerHour.set(Math.round(tracker.perHour("coins")));
+            npc.set(prices.valuation() == Valuation.NPC);
             profit.set(session("profit"));
             profitPerHour.set(Math.round(tracker.perHour("profit")));
             profitUnpriced.set(session("unpriced") > 0);
@@ -245,7 +249,7 @@ public final class Ghosts implements Feature {
 
     private OptionalDouble loot(String key, String item, long count) {
         tracker.add(key, count);
-        var each = prices.idForName(item).map(prices::valueOf).orElse(OptionalDouble.empty());
+        var each = prices.idForName(item).map(prices::worthOf).orElse(OptionalDouble.empty());
         if (each.isPresent()) tracker.add("profit", each.getAsDouble() * count);
         else tracker.add("unpriced", 1);
         return each;
@@ -274,7 +278,8 @@ public final class Ghosts implements Feature {
         refresh.run();
         triggers.fire(Id.of("ghosts.drop"), Map.copyOf(fields));
         if (each.orElse(0) >= settings.get(ALERT_VALUE)) {
-            String price = each.isPresent() ? SlayerProfit.compact(Math.round(each.getAsDouble())) : "unpriced";
+            String price = each.isPresent() ? SlayerProfit.compact(Math.round(each.getAsDouble()))
+                    + (prices.valuation() == Valuation.NPC ? " NPC" : "") : "unpriced";
             alerts.title(item + " " + price + (sorrow ? " · after " + streak : ""), 3);
             alerts.sound(Alerts.Sound.RARE);
         }
@@ -355,6 +360,6 @@ public final class Ghosts implements Feature {
         } else if (xp) {
             rows.add(Ui.value("Kills are estimated · add Bestiary to /widget", Tone.INFO));
         }
-        return Ui.card("Ghosts", rows.toArray(Element[]::new));
+        return Ui.card(values.get(NPC).orElse(false) ? "Ghosts NPC" : "Ghosts", rows.toArray(Element[]::new));
     }
 }

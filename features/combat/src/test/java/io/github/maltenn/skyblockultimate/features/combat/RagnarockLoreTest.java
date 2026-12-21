@@ -39,4 +39,11 @@ class RagnarockLoreTest {
         assertTrue(RagnarockLore.read(axe, 0).isEmpty());
         assertTrue(RagnarockLore.read(item("RAGNAROCK_AXE", "Ability: Test", "+90 Strength"), 150).isEmpty());
     }
+
+    @Test
+    void activationSuffixStaysOutOfTheBlock() {
+        var axe = item("RAGNAROCK_AXE", "Strength: +200", "Ability: Ragnarok  RIGHT CLICK",
+                "After 3s gain 50% of this weapon's", "Strength.", "Ability: Wither Impact  RIGHT CLICK", "+99 Strength");
+        assertEquals(new Gain(100, Source.LORE_PERCENT), RagnarockLore.read(axe, 150).orElseThrow());
+    }
 }

@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -152,7 +153,7 @@ public final class MobTypes implements Feature {
     }
 
     private boolean quietIsland() {
-        return !settings.get(DUNGEONS) && values.get(SkyblockValues.ISLAND).orElse("").equals("dungeon");
+        return !settings.get(DUNGEONS) && Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("dungeon");
     }
 
     private void refresh() {

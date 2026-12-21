@@ -167,3 +167,99 @@ mob.name	[Lv52] Armadillo
 mob.name	[Lv12] Skeleton Horse
 mob.name	[Lv49] Pig
 mob.name	[Lv64] Rat
+chat.pet.autopet	Autopet equipped your [Lvl 85] Tiger! VIEW RULE
+item.lore.gem_slots	Gemstones: [✎] [⚔]
+item.lore.gem_slots	[☤] [⚔]
+item.lore.gem_slots	Gemstones: [] [] []
+item.lore.pet_xp	▸ 29,079,797 XP
+item.lore.stat	Mining Speed: +1,810 [+50] (+60) (+100)
+item.lore.stat	Farming Fortune: +88.5 (+8)
+item.lore.stat	Wheat Fortune: +4
+item.lore.stat	Strength: +104.6 (+35) (+12)
+item.lore.stat	Crit Damage: +62.4% (+24%)
+item.lore.set_bonus	Tiered Bonus: Hydra Strike (0/4)
+item.lore.set_bonus	Full Set Bonus: Bite Proof (0/4)
+item.lore.ability	Ability: Pickobulus RIGHT CLICK
+item.lore.mana_cost	Mana Cost: 20
+item.name_stars	Ancient Terror Leggings ✪✪✪✪✪
+item.name_stars	Withered Hyperion ✪✪✪✪✪
+item.name_stars	Ancient Burning Crimson Helmet ✪✪✪✪✪
+item.rarity_line	a MYTHIC DRILL a
+item.rarity_line	RARE COSMETIC
+item.rarity_line	SPECIAL HATCESSORY
+item.rarity_line	EPIC FARMING TOOL
+item.pet_level	[Lvl 100] Wither Skeleton
+pet.item	Held Item: Dwarf Turtle Shelmet
+pet.xp	▸ 29,079,797 XP
+pet.label	[Lvl 100] Wither Skeleton
+chat.pet.summon	You summoned your Golden Dragon!
+menu.auctions_browser	Auctions: "aaa"
+menu.auctions_browser	Auctions: "hyperion"
+menu.auctions_browser	Auctions: "New Year C
+menu.bestiary	(1/2) Bestiary ➜ The Catacombs
+menu.bestiary	Bestiary ➜ Dwarven Mines
+menu.bestiary	Fishing ➜ Lava
+menu.sack	Fishing Sack
+menu.sack	Enchanted Agronomy Sack
+menu.sack	Runes Sack
+menu.sack	Gemstones Sack
+menu.contacts	Abiphone X Plus
+menu.player_trade	You     1
+menu.salvage	Salvage Item
+menu.npc_shop	them to this Shop!
+mob.name	[Lv1]  Graveyard Zombie 100/100❤
+mob.name	[Lv30]  Crypt Ghoul 2,000/2,000❤
+mob.name	[Lv183] ☠ Voidling Fanatic 750k/750k❤
+mob.name	[Lv90] Zombie 2,000/2,000
+autocomplete.player	[290] Skirtwearer ꀾ♲
+autocomplete.player	[281] [YOUTUBE] Remittal
+autocomplete.stored	Stored: 28,183/60.5k
+autocomplete.stored	 Amount: 5,968
+world.fishing.bite_marker	12.5
+actionbar.health	5,470/5,095
+actionbar.health	8,540/7,140
+actionbar.defense	926
+actionbar.mana	663/663 400
+actionbar.mana	747/747 400
+actionbar.vitality	122/122
+actionbar.armor_stack	7ᝐ
+actionbar.skill_xp	+12.4 Combat (81.18%)
+actionbar.skill_xp	+12.4 Foraging (313,198,818/0)
+actionbar.skill_xp	+51 Fishing (34.93%)
+actionbar.skyblock_xp	+6 SkyBlock XP (Pet Score) (20/100)
+actionbar.rift_time	71m31sф Left
+sidebar.server	12/17/26 m189AV
+sidebar.server	12/14/26 m115BD
+sidebar.date	Early Autumn 1st
+sidebar.date	Late Summer 31st
+sidebar.time	3:30am
+sidebar.time	12:20pm ☽
+sidebar.area_after_time	None
+sidebar.area_after_time	Zealot Bruiser Hideout
+sidebar.area_after_time	Arachne's Burrow
+sidebar.purse	Purse: 23,056,953 (+5)
+sidebar.copper	Brass: 4,432
+tab.bank	Bank: ... / 43.3M
+tab.bank	Bank: 999.5M / 43.3M
+tab.skyblock_level	SB Level: [399] 20/100 XP
+tab.profile	Profile: Blueberry
+tab.area	Area: Crimson Isle
+tab.players_header	Coop (3)
+tab.players_header	Guests (0)
+chat.channel.public	[VIP+] Name: graveyard
+chat.channel.public	[MVP] Name: better than crypt
+chat.channel.guild	Guild > [MVP+] Name [purr]: choco
+chat.fold.ability	+5 Kill Combo +1☯ Combat Wisdom
+chat.fold.ability	+10 Kill Combo +2 coins per kill
+chat.fold.ability	Your Kill Combo has expired! You reached a 9 Kill Combo!
+chat.fold.ability	Autopet equipped your [Lvl 100] Ghoul! VIEW RULE
+chat.fold.sacks	[Sacks] +291 items, -160 items. (Last 5s.)
+chat.fold.sacks	[Sacks] +1 item, -1 item. (Last 7s.)
+chat.fold.sacks	[Sacks] -64 items. (Last 5s.)
+chat.fold.sky_mall	New buff: Gain +10 Sweep.
+chat.fold.lobby	Profile ID: 00000000-0000-0000-0000-000000000000
+chat.fold.lobby	You are playing on profile: Blueberry (Co-op)
+chat.fold.travel	This menu has been throttled! Please slow down...
+chat.keep.rare_drop	RARE DROP! Enchanted Ender Pearl (+184 Magic Find)
+chat.keep.warning	☠ Name was killed by Wiki Tiki.
+chat.keep.warning	☠ Name was killed by Revenant Horror V.

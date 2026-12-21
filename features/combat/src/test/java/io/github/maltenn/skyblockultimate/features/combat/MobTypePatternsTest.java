@@ -24,6 +24,19 @@ class MobTypePatternsTest {
     }
 
     @Test
+    void legacyGlyphsFromFeesh() {
+        var tag = MobTypePatterns.TAG.compiled();
+        var squid = tag.matcher("[Lv1] ⚓☮ Squid 100/100❤");
+        assertTrue(squid.matches());
+        assertEquals("⚓☮", squid.group("icons"));
+        var jawbus = tag.matcher("[Lv600] ♆⚙♣ Lord Jawbus 6.3M/100M❤ ✯✯Ж");
+        assertTrue(jawbus.matches());
+        assertEquals("♆⚙♣", jawbus.group("icons"));
+        assertTrue(jawbus.group("rest").startsWith("Lord Jawbus"));
+        assertTrue(TypeTag.types("[Lv600] ♆⚙♣ Lord Jawbus 69M/100M❤").isEmpty());
+    }
+
+    @Test
     void ignoresOtherSymbols() {
         for (String text : List.of("[Lv90] Zombie 2,000/2,000❤", "[Lv655] ☠ Voidgloom Seraph IV 94 Hits",
                 "✯ Zombie Commander 2M❤", "1,234,567", "\uE01A", "Spawned by: Player", "\uE090 Weather")) {

@@ -17,13 +17,21 @@ final class TeamPatterns {
             "\\s{0,12}❣?\\s{0,8}(?<player>\\w{1,16}) (?:was|were|has been) revived"
                     + "(?: by (?<by>\\w{1,16})\\b)?(?: [^\\r\\n]{1,120})?[.!]?",
             " ❣ Frost_9 was revived by Juniper!", "You were revived!", "Dusk has been revived.");
-    /** Source: Skyblocker DungeonPlayerWidget.java; OBSERVED */
+    /**
+     * Source: Skyblocker DungeonsTabPlaceholder.java (captured " Ultimate: N/A" line), DungeonPlayerWidget.java
+     * (reads the text after the colon); OBSERVED for the label. "Ult Cooldown:" is the old guess, kept as
+     * a fallback. READY and seconds: no reference.
+     */
     static final TextPattern ULT = TextPattern.of("tab.dungeon.ult_cooldown",
-            "(?i)\\s{0,12}Ult Cooldown:\\s{0,6}(?<value>READY|\\d{1,4}s)",
-            " Ult Cooldown: READY", "Ult Cooldown: 17s");
-    /** Source: Skyblocker DungeonPlayerWidget.java; OBSERVED */
+            "(?i)\\s{0,12}(?:Ultimate|Ult Cooldown):\\s{0,6}(?:[A-Za-z' ]{1,32}? )?(?<value>READY|N/A|\\d{1,4}s)",
+            " Ultimate: N/A", " Ultimate: READY", "Ultimate: 17s", " Ult Cooldown: READY");
+    /**
+     * Source: Skyblocker DungeonsTabPlaceholder.java (captured " Revive Stones: 0" line); OBSERVED.
+     * "Revives:" is the old guess, kept as a fallback.
+     */
     static final TextPattern STONES = TextPattern.of("tab.dungeon.revive_stones",
-            "\\s{0,12}Revives:\\s{0,6}(?<count>\\d{1,3})", " Revives: 1", "Revives: 0");
+            "\\s{0,12}(?:Revive Stones|Revives):\\s{0,6}(?<count>\\d{1,3})", " Revive Stones: 0", "Revive Stones: 2",
+            " Revives: 1");
     static final List<TextPattern> ALL = List.of(TEAMMATE, REVIVED, ULT, STONES);
 
     private TeamPatterns() {}

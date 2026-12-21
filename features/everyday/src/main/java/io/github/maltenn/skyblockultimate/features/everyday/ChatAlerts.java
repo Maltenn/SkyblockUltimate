@@ -1,27 +1,28 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
-import io.github.maltenn.skyblockultimate.api.setting.Setting;
-import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
-import io.github.maltenn.skyblockultimate.api.text.TextPattern;
-import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
-import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.*;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.time.*;
-import java.util.Locale;
-import java.util.OptionalDouble;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.OptionalDouble;
 
 /**
  * Built-in chat alerts (roadmap A5): a title and a sound for rare drops and for a server about to
@@ -71,7 +72,9 @@ public final class ChatAlerts implements Feature {
             "INSANE DROP! Judgement Core",
             "CRAZY RARE DROP! [Brimstone Handle] (+140% ✯ Magic Find)",
             "RARE DROP! Foul Flesh (+208%\uE01A Magic Find)",
-            "\uE01A RARE DROP! Foul Flesh");
+            "\uE01A RARE DROP! Foul Flesh",
+            "RARE DROP! Sorrow (+210%  Magic Find)", "RARE DROP! Sorrow (+210  Magic Find)",
+            "RARE DROP! Plasma (+183 Magic Find)", "PET DROP! Slug (+78)", "PET DROP! Slug (+140)");
     /** Source: no reference; UNVERIFIED */
     public static final TextPattern SERVER_RESTART = TextPattern.anchored(
             "chat.everyday.server_restart", "This server will restart soon",
@@ -194,7 +197,7 @@ public final class ChatAlerts implements Feature {
         last.set(recent.getFirst().item());
         recent.getFirst().value().ifPresentOrElse(lastValue::set, lastValue::clear);
         int limit = Math.min(recent.size(), settings.get(CARD_ROWS).intValue());
-        card.set(new DropCard(recent.subList(0, limit), clock.millis() / 1000, drops, coins));
+        card.set(new DropCard(recent.subList(0, limit), clock.millis() / 1000, drops, coins, prices.valuation() == Valuation.NPC));
     }
 
     private void drop(DropLine line) {
@@ -203,7 +206,7 @@ public final class ChatAlerts implements Feature {
         long now = clock.millis();
         boolean shared = sharedAt != null && now >= sharedAt && now - sharedAt <= 3000;
         var id = prices.idForName(item);
-        var price = id.map(prices::valueOf).orElse(OptionalDouble.empty());
+        var price = id.map(prices::worthOf).orElse(OptionalDouble.empty());
         var seen = book.record(line, price, shared, now);
         tracker.setLabel("book", book.save());
         tracker.add("drops", 1);
@@ -239,7 +242,7 @@ public final class ChatAlerts implements Feature {
         fields.put("count_text", line.count() > 1 ? " ×" + line.count() : "");
         fields.put("mf_text", line.magicFind().isPresent() ? " +" + fields.get("magic_find") + "% MF" : "");
         fields.put("ls_text", shared ? " LS" : "");
-        fields.put("value_text", price.isPresent() ? " · " + Format.shortNumber(price.getAsDouble() * line.count()) + " coins" : "");
+        fields.put("value_text", price.isPresent() ? " · " + Format.shortNumber(price.getAsDouble() * line.count()) + (prices.valuation() == Valuation.NPC ? " NPC" : " coins") : "");
         fields.put("gap_text", seen.first() ? "first on this profile"
                 : "after " + DropTemplate.time(seen.sinceMs().orElseThrow() / 1000)
                         + ", " + seen.dropsSince().orElseThrow() + " drops between");

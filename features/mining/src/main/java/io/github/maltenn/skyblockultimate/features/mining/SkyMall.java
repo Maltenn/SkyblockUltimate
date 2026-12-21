@@ -56,7 +56,7 @@ public final class SkyMall implements Feature {
     /** Source: Skyblocker SkyMallFilter.java; OBSERVED */
     static final TextPattern ROLL = TextPattern.anchored("chat.mining.sky_mall_buff", "New buff: ",
             "\\s*New buff: (?<text>.+)", "New buff: Gain +100 ⸕ Mining Speed.",
-            "New buff: Gain +100⸕ Mining Speed.", "New buff: Gain +50☘ Mining Fortune.", "New buff: Gain +15% more Powder while mining.",
+            "New buff: Gain +100⸕ Mining Speed.", "New buff: Gain +100\uE015 Mining Speed.", "New buff: Gain +50☘ Mining Fortune.", "New buff: Gain +15% more Powder while mining.",
             "New buff: -20% Pickaxe Ability cooldowns.", "New buff: 10x chance to find Golden and Diamond Goblins.",
             "New buff: Gain 5x Titanium drops.", "New buff: Gain 5x Titanium drops");
     /** Source: SkyHanni HotxPatterns.kt; OBSERVED */

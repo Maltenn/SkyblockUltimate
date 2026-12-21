@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
+/** Mineshaft corpse loot. Source: SkyHanni CorpseLoot.kt, Skyblocker CorpseProfitTracker.java; OBSERVED */
 @Experimental
 public final class CorpsePatterns {
     public static final TextPattern HEADER = TextPattern.anchored("chat.mining.corpse_loot", "CORPSE LOOT!",
@@ -17,7 +18,7 @@ public final class CorpsePatterns {
     // The dispatcher visits every matching pattern, including for indented control lines.
     public static final TextPattern REWARD = TextPattern.of("chat.mining.corpse_reward",
             "\\s{2,}+(?![A-Z]+ CORPSE LOOT!|▬{20,}|LUCKY! Your Resourceful)(?<item>.+?)(?: x(?<count>[\\d,]+))?\\s*",
-            "    ☠ Fine Onyx Gemstone x2", "    Enchanted Book (Ice Cold I)", "    Glacite Powder x5,000",
+            "    ☠ Fine Onyx Gemstone x2", "    \uE007 Fine Onyx Gemstone x2", "    Enchanted Book (Ice Cold I)", "    Glacite Powder x5,000",
             "    +1,000 HOTM Experience", "    Umber Plate x4");
     public static final List<TextPattern> ALL = List.of(HEADER, END, SAVED, REWARD);
 

@@ -97,7 +97,7 @@ class AuctionCompareTest {
         for (String title : List.of("Auctions Browser", "Auctions: \"test")) {
             assertTrue(open(title, null, item("Low", "Buy it now: 800 coins"), item("Mid", "Buy it now: 1,000 coins"),
                     item("High", "Buy it now: 1,300 coins")).width() > 0);
-            assertEquals(title.contains(":") ? "unknown" : "auctions_browser", menu.type());
+            assertEquals("auctions_browser", menu.type()); // search titles too (domain audit 2026-12-21)
             assertEquals("-20%", mark(17).orElseThrow().text().orElseThrow());
             assertTrue(mark(18).isEmpty());
             assertEquals("+30%", mark(19).orElseThrow().text().orElseThrow());

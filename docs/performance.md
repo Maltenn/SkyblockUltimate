@@ -201,8 +201,174 @@ disappear and try matching `name_tags` to `mobs`. Add FPS results here only afte
 Outside this run are an FPS measurement or built-in A/B trial, automatic party detection
 outside Dungeons and Kuudra (needs a party-members value), pairing tags with hidden bodies
 in the render plan, mob exceptions beyond 48 blocks, island profiles from the data repository,
-dead entities (`perf-dead`), armour layers (`perf-armor`), stale entities (`perf-ghost`),
+armour layers (`perf-armor`), stale entities (`perf-ghost`),
 distance changes to the existing presets and a HUD card.
+
+## Dying mobs (performance.dead)
+
+Off by default. Skip the death animation as soon as a living body reports zero health or
+less. This only affects drawing. Entities stay in the world and nothing goes to the server.
+Your own player, Withers and Ender Dragons always keep their animation. Armor stands never
+count as bodies.
+
+### Settings
+
+| Under `performance.dead.` | Default | Effect |
+| --- | --- | --- |
+| `where` | everywhere | Follow the distance rules for mobs. Even everywhere leaves Dungeons, Kuudra, the Garden and unknown areas alone. Busy limits this to the Hub, Dungeon Hub, Crimson Isle and Dwarven Mines. |
+| `tags` | on | Hide a linked floating name with its body. |
+| `players` | off | Also skip other players’ death animations. |
+| `keep_bosses` | on | Keep nearby bosses identified by the mob reader so you can see the kill. |
+| `keep_mobs` | empty | Keep names containing any comma-separated fragment, ignoring case, as for distance limits. |
+
+The nearby reader runs for this feature only where active and while either exception is
+wanted. Its shared exceptions also spare owned, player-spawned and starred mobs.
+The renderer checks health each frame, independently of the five-tick plan. With no
+recorded deaths it skips tag matching. Otherwise an invisible stand showing a custom name
+must be 1–4 IDs above a hidden body, within 1.5 blocks horizontally and 4 vertically.
+This leaves unrelated holograms and damage numbers alone unless they meet both tests.
+Links expire after 40 ticks without a sighting and clear on world change or disable.
+Render failures restore normal drawing.
+
+### Values
+
+- `performance.dead_active` (Boolean) shows whether the area rule applies.
+- `performance.dead_hidden` (Long) counts hidden deaths since startup, once per death.
+- `performance.dead_kept` (Long) counts currently protected nearby IDs.
+- `performance.dead_available` (Boolean) reports render hook availability.
+
+### Not verified yet
+
+Use the slayer fight playtest and turn the feature back on for the boss. Check slayer,
+area boss and dragon deaths, damage numbers and the ID gap on each island. Some mobs
+may disappear before reaching zero. Look for living mobs reporting zero in the Rift
+and check the Dungeons and Kuudra exclusions. Measure FPS on and off in the same dense
+fight before claiming a gain.
+
+## World clutter (performance.clutter)
+
+Off by default. Choose which effects to hide on SkyBlock. Switches affect entities
+already in view. Falling blocks still land, orbs can still be collected and sounds
+still play. The client keeps all entities and sends nothing to the server.
+
+### Settings
+
+| Under `performance.clutter.` | Default | Effect |
+| --- | --- | --- |
+| `falling_blocks` | off | Hide falling blocks. Hypixel also uses them for visible effects. |
+| `lightning` | on | Hide the bolt independently of the sky flash. |
+| `sky_flash` | on | Prevent new white sky flashes. A flash already underway finishes normally. |
+| `xp_orbs` | on | Hide vanilla experience orbs. |
+| `where` | everywhere | All known islands. Choose `busy` for the Hub, Dungeon Hub, Crimson Isle and Dwarven Mines only. |
+| `dungeons` | off | Allow the falling block and bolt settings in Dungeons and Kuudra. By default both stay visible as boss cues. Flash and orb settings still apply. |
+
+### Values
+
+- `performance.clutter_active` (Boolean) means at least one switch applies here.
+- `performance.clutter_hidden` (Long) counts skipped entities and flashes since startup.
+- `performance.clutter_available` (Boolean) reports the shared render hooks.
+- `performance.clutter_flash_available` (Boolean) reports the optional flash hook separately.
+
+### Cost
+
+The existing entity hook checks one flag when off and tests entity classes when on.
+No extra world scan or per-frame allocation. A set counts each entity ID once until
+the world changes, the limits turn off or the set exceeds 4,096 entries. Each skipped
+flash adds one. Settings and island changes apply immediately. Values refresh every
+20 ticks and publish only changes. A missing flash hook leaves the other switches
+working. Render failures restore normal drawing.
+
+### Not verified yet
+
+Try the slayer fight playtest in a thunderstorm with the release jar. Check the flash
+hook, bolt and sounds separately. Record where vanilla XP orbs appear and whether
+falling blocks or bolts signal attacks in Dungeons, Kuudra, Thunder, Lord Jawbus,
+slayer fights, Spooky events or Diana hunts. Review exceptions after recording.
+Compare FPS in the same scene with the feature on and off.
+
+## Fire overlay (performance.fire)
+
+Off by default because the flames warn you when you burn. Lower, fade or hide both
+first-person flames on SkyBlock. Burning mobs, other players, fire blocks and
+particles stay visible. Nothing changes on the server.
+
+### Settings
+
+| Under `performance.fire.` | Default | Effect |
+| --- | --- | --- |
+| `hide` | off | Skip both flames regardless of the sliders. |
+| `lower` | 60 | Move down by 0 to 100% of the available travel (half a quad at 100). |
+| `opacity` | 50 | Keep 0 to 100% of vanilla opacity. Zero makes both flames invisible. |
+| `where` | everywhere | Choose `fiery` for the Crimson Isle and Kuudra only, keeping the warning elsewhere. |
+
+### Values
+
+- `performance.fire_active` (Boolean) means the current settings request a change here.
+- `performance.fire_available` (Boolean) reports the optional overlay hook independently.
+- `performance.fire_burning` (Boolean) tracks the player's fire state even with hidden flames.
+
+### Cost
+
+Settings and island changes update the selection immediately. Each tick caches
+three numbers or flags. Drawing uses only primitive arithmetic. Status is checked
+every 20 ticks and only changes are published. A missing hook or render failure
+leaves vanilla flames in place.
+
+### Not verified yet
+
+Check the release jar in first person with default and custom fire textures. Watch
+both flames for flicker, try hiding them and check for a strip at maximum lowering.
+Tune the defaults and compare the burning value with visible flames during Blaze
+slayer, lava exposure and Kuudra.
+
+## Status icons (performance.status_icons)
+
+Off by default. Turn on **Game UI → Potion effects** first. With that switch
+off, both surfaces stay empty and both counts read zero. Enable this filter
+on SkyBlock to hide long buffs until their final 30 seconds, including vanilla's
+expiry blink. Short buffs and debuffs stay visible by default except Mining
+Fatigue, which can persist throughout custom mining. Only drawing changes.
+Player effects and the `everyday.effects` potion card are untouched.
+
+### Settings
+
+| Under `performance.status_icons.` | Default | Effect |
+| --- | --- | --- |
+| `lasting` | 30 | Hide infinite effects and timers above this many seconds (0–3600). Zero disables the timer rule. |
+| `keep_harmful` | on | Exempt all non-beneficial effects from the timer rule. |
+| `hide` | `mining_fatigue` | Always hide these IDs, even for debuffs or during the final seconds. |
+| `keep` | empty | Keep these IDs even if also listed in `hide`. |
+| `inventory` | on | Filter the inventory boxes too. Turn off for the complete list. |
+
+Separate IDs with commas. Spaces and hyphens become underscores. The default
+namespace is `minecraft:`. The filter never restores icons vanilla hides.
+
+### Values
+
+- `performance.status_icons_active` (Boolean) means a timer or hide list is configured.
+- `performance.status_icons_available` (Boolean) reports the HUD hook. Diagnostics lists the inventory hook separately.
+- `performance.status_icons_shown` and `performance.status_icons_hidden` (Long) count HUD-eligible icons kept and filtered while active.
+
+### Cost
+
+Settings update immediately. The tick hook resolves IDs only when the rule
+changes. HUD drawing uses cached effect identities. The inventory gets a new
+list only when something is hidden. Counts refresh every 20 ticks. A missing
+hook leaves its surface alone and failures restore unfiltered drawing.
+
+### Not verified yet
+
+Record the release jar with both hooks, packed HUD rows and inventory spacing
+above five effects. Check Mining Fatigue across mining islands, God Potion,
+single potions, Haste and mob or boss debuffs. Record infinite and refreshed
+timers, verify blindness or poison stays visible and watch a buff return at the
+threshold before tuning defaults. HUD layout may reserve more space than the
+filtered icons need.
+
+Should the UI overhaul offer **Off / Important / All**, or ever show warnings
+while off? That decision stays with Marc. Custom icons, duration bars, effect
+names as values or triggers, island rules and night vision brightness are
+outside this feature.
 
 ## Particle filter (#457, `performance.particles`)
 

@@ -34,5 +34,12 @@ class TeamPatternsTest {
         assertFalse(line.reset("Party > [MVP+] Name: I got revived").matches());
         assertTrue(TeamPatterns.ULT.compiled().matcher("  Ult Cooldown: 23s").matches());
         assertTrue(TeamPatterns.STONES.compiled().matcher(" Revives: 2").matches());
+        // The tab lines Skyblocker captured (DungeonsTabPlaceholder).
+        var ult = TeamPatterns.ULT.compiled().matcher(" Ultimate: N/A");
+        assertTrue(ult.matches());
+        assertEquals("N/A", ult.group("value"));
+        var stones = TeamPatterns.STONES.compiled().matcher(" Revive Stones: 0");
+        assertTrue(stones.matches());
+        assertEquals("0", stones.group("count"));
     }
 }

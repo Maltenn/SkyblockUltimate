@@ -16,19 +16,26 @@ import java.util.Set;
 import java.util.TreeMap;
 
 public final class CompletionLearner {
+    /** The "/warp <name>" lore line of a Fast Travel item. Source: no reference; UNVERIFIED */
     private static final TextPattern WARP = TextPattern.of("autocomplete.warp",
             "(?i).*?/warp +(?<warp>[a-z_]+)\\b.*", "Command: /warp garden", "/warp hub");
+    /** Whether a Fast Travel item is unlocked, from its lore. Source: no reference; UNVERIFIED */
     private static final TextPattern LOCK = TextPattern.of("autocomplete.lock",
             "(?i).*?\\b(?:(?<locked>locked|not unlocked|haven't unlocked|requires? .+scroll)|unlocked|click to (?:warp|travel))\\b.*",
             "Locked!", "Click to warp!", "Unlocked", "You haven't unlocked this scroll!");
+    /** A Players column line of the tab list: level, rank, name, emblems. Source: SkyHanni AdvancedPlayerList.kt; OBSERVED */
     private static final TextPattern PLAYER = TextPattern.of("autocomplete.player",
             "\\s*(?:\\[[^]]+\\]\\s*|\\p{S}\\s*)*(?<player>[a-zA-Z0-9_]{1,16})(?:\\s+.*)?",
-            "[123] [MVP+] Name", "[VIP] Name", "Name");
+            "[123] [MVP+] Name", "[VIP] Name", "Name", "[290] Skirtwearer ꀾ♲", "[14] ColombianoGood Ⓑ",
+            "[218] nightdives", "[281] [YOUTUBE] Remittal");
+    /** A sack item's lore count; the gemstone sack indents it. Source: SkyHanni SackApi.kt; OBSERVED */
     private static final TextPattern STORED = TextPattern.of("autocomplete.stored",
-            "(?i)(?:Stored|Amount): +(?<amount>[0-9,]+(?:\\.\\d+)?[kKmMbB]?).*", "Stored: 1,024/20,160", "Amount: 0", "Stored: 1.5M/2B");
+            "(?i)\\s*(?:Stored|Amount): +(?<amount>[0-9,]+(?:\\.\\d+)?[kKmMbB]?).*", "Stored: 1,024/20,160", "Amount: 0",
+            "Stored: 1.5M/2B", "Stored: 28,183/60.5k", "Stored: 0/60.5k", " Amount: 5,968");
+    /** Abiphone menu controls that are not contacts. Source: SkyHanni SnakeGame.kt ("Snake" only); UNVERIFIED */
     private static final TextPattern CONTROL = TextPattern.of("autocomplete.control",
             "(?i)(?:Close|Go Back|Next Page|Previous Page|Sort.*|Filter.*|Search.*|Contacts Directory|Settings|Do Not Disturb|Speed Dial|Snake|Tic Tac Toe|Not Added.*|.*not in your contacts.*)",
-            "Close", "Go Back", "Not Added", "Sort by Name");
+            "Close", "Go Back", "Not Added", "Sort by Name", "Snake");
     private static final List<TextPattern> CHANNELS = List.of(ChatPatterns.PRIVATE_FROM, ChatPatterns.PRIVATE_TO,
             ChatPatterns.PARTY, ChatPatterns.COOP, ChatPatterns.GUILD, ChatPatterns.OFFICER);
 

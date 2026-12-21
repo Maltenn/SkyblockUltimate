@@ -1,0 +1,241 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.ChestProfitLedger.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+
+@RegisterFeature(id = "dungeons.chest_profit")
+public final class ChestProfit implements Feature {
+    private static final String PREFIX = "dungeons.chest_profit.";
+    public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
+    public static final Setting<Boolean> BREAKDOWN = Setting.toggle(PREFIX + "breakdown", true);
+    public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
+    public static final Setting<Boolean> SLOT_MARKS = Setting.toggle(PREFIX + "slot_marks", true);
+    public static final Setting<Boolean> ESSENCE = Setting.toggle(PREFIX + "essence", true);
+    public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "sell", "sell", "buy");
+    public static final Setting<Boolean> STEADY_PRICES = Setting.toggle(PREFIX + "steady_prices", true);
+    public static final Setting<Boolean> KEY_ADVICE = Setting.toggle(PREFIX + "key_advice", true);
+    public static final Setting<Long> KEY_MARGIN = Setting.wholeNumber(PREFIX + "key_margin", 0, 0, 100_000_000);
+    public static final Setting<Boolean> KISMET_COST = Setting.toggle(PREFIX + "kismet_cost", true);
+    public static final Setting<Long> REROLL_BELOW = Setting.wholeNumber(PREFIX + "reroll_below", 0, 0, 1_000_000_000);
+    public static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(PREFIX + "alert_value", 0, 0, 10_000_000_000L);
+
+    public static final ValueKey<String> BEST = ValueKey.of("dungeon.chest_best", String.class);
+    public static final ValueKey<Long> BEST_PROFIT = ValueKey.of("dungeon.chest_best_profit", Long.class);
+    public static final ValueKey<String> SECOND = ValueKey.of("dungeon.chest_second", String.class);
+    public static final ValueKey<Long> OPEN_PROFIT = ValueKey.of("dungeon.chest_open_profit", Long.class);
+    public static final ValueKey<Boolean> INCOMPLETE = ValueKey.of("dungeon.chest_incomplete", Boolean.class);
+    public static final ValueKey<Boolean> REROLLED = ValueKey.of("dungeon.chest_rerolled", Boolean.class);
+
+    private final Map<String, ChestProfitReader.Chest> tally = new LinkedHashMap<>();
+    private final Set<String> alerted = new HashSet<>();
+    private final Map<Integer, String> icons = new HashMap<>();
+    private final Map<Integer, SlotDecoration> marks = new HashMap<>();
+    private final Map<Integer, Element> hover = new HashMap<>();
+    private final Map<ValueKey<?>, ValuePublisher<?>> publishers = new HashMap<>();
+    private Values values;
+    private Prices prices;
+    private Triggers triggers;
+    private Settings settings;
+    private Menu menu;
+    private Subscription views;
+    private MenuContents snapshot;
+    private Element panel;
+    private String title;
+    private String floor;
+    private String current;
+    private boolean ready;
+
+    @Override
+    public void activate(FeatureContext context) {
+        values = context.service(Values.class);
+        prices = context.service(Prices.class);
+        settings = context.service(Settings.class);
+        triggers = context.service(Triggers.class);
+        for (var key : List.of(BEST, BEST_PROFIT, SECOND, OPEN_PROFIT, INCOMPLETE, REROLLED)) {
+            publishers.put(key, context.own(values.publish(key)));
+        }
+        reset();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
+        context.own(values.observe(SkyblockValues.ISLAND, mode -> {
+            String island = Islands.id(mode.orElse(""));
+            if (!island.equals("dungeon") && !island.equals("dungeon_hub")) reset();
+        }));
+        bind(context);
+        context.own((Subscription) () -> views.close());
+        context.on(MenuChanged.class, event -> change(event.menu().orElse(null)));
+        context.on(PricesUpdated.class, ignored -> invalidate(context));
+        for (var setting : List.of(PANEL, BREAKDOWN, HOVER, SLOT_MARKS, ESSENCE, PRICE, STEADY_PRICES,
+                KEY_ADVICE, KEY_MARGIN, KISMET_COST, REROLL_BELOW, ALERT_VALUE)) {
+            context.own(settings.onChange(setting, ignored -> invalidate(context)));
+        }
+        change(context.service(SkyblockState.class).menu().orElse(null));
+    }
+
+    // All three registries cache by menu, independently of prices and settings.
+    private void invalidate(FeatureContext context) {
+        if (menu == null) return;
+        refresh();
+        views.close();
+        bind(context);
+    }
+
+    private void bind(FeatureContext context) {
+        var panels = context.service(MenuPanels.class);
+        var card = panels.add(context.featureId(), this::panel);
+        var detail = panels.addHover(context.featureId(), (m, item, shift) ->
+                m.equals(menu) ? hover.getOrDefault(item.slot(), Element.EMPTY) : Element.EMPTY);
+        var slots = context.service(SlotOverlays.class).addMenuSlots(context.featureId(), (item, m) ->
+                m.equals(menu) ? Optional.ofNullable(marks.get(item.slot())) : Optional.empty());
+        views = () -> {
+            card.close();
+            detail.close();
+            slots.close();
+        };
+    }
+
+    private void clearView() {
+        menu = null;
+        snapshot = null;
+        panel = Element.EMPTY;
+        current = null;
+        icons.clear();
+        hover.clear();
+        marks.clear();
+        set(OPEN_PROFIT, null);
+    }
+
+    private void reset() {
+        clearView();
+        title = null;
+        floor = "";
+        ready = false;
+        alerted.clear();
+        tally.clear();
+        publishers.values().forEach(ValuePublisher::clear);
+    }
+
+    private void change(Menu next) {
+        clearView();
+        if (next == null) return;
+        if (next.type().equals("croesus")) {
+            reset();
+        } else if (next.type().equals("dungeon_rewards")) {
+            if (title != null && !title.equals(next.title())) reset();
+            title = next.title();
+            var match = CroesusLore.FLOOR.compiled().matcher(title.strip());
+            if (match.matches()) floor = (ChestProfitReader.matches(CroesusLore.MASTER, title) ? "M" : "F")
+                    + Roman.parse(match.group(1)).orElse(0);
+            for (var item : next.items()) {
+                ChestProfitReader.icon(item).ifPresent(chest -> {
+                    icons.put(item.slot(), chest.tier());
+                    tally.put(chest.tier(), chest);
+                });
+            }
+            if (icons.isEmpty()) return;
+            menu = next;
+            refresh();
+        } else if (ChestProfitReader.matches(ChestProfitPatterns.CHEST_TITLE, next.title())) {
+            menu = next;
+        }
+    }
+
+    // Full stack attributes are supplied only here. Each changed snapshot is consumed once.
+    private Element panel(MenuContents contents) {
+        if (menu == null || !menu.equals(contents.menu().orElse(null))) return Element.EMPTY;
+        if (!menu.type().equals("dungeon_rewards") && !contents.equals(snapshot)) {
+            snapshot = contents;
+            ChestProfitReader.open(contents).ifPresent(chest -> {
+                current = chest.tier();
+                tally.put(current, chest);
+                refresh();
+            });
+        }
+        return panel;
+    }
+
+    private void refresh() {
+        if (menu == null || (current == null && !menu.type().equals("dungeon_rewards"))) return;
+        var options = new Options(settings.get(ESSENCE), settings.get(PRICE).equals("buy"),
+                settings.get(STEADY_PRICES), settings.get(KISMET_COST), settings.get(KEY_ADVICE), settings.get(KEY_MARGIN));
+        var ranking = rank(tally.values(), market(prices, options), options);
+        var open = ranking.rows().stream().filter(r -> r.tier().equals(current)).findFirst().orElse(null);
+        var tiers = ChestProfitPatterns.TIERS;
+        boolean hint = open != null && ranking.hint(open, settings.get(REROLL_BELOW),
+                tally.keySet().stream().noneMatch(t -> tiers.indexOf(t) > tiers.indexOf(current)));
+        panel = settings.get(PANEL) ? ChestProfitCard.panel(ranking, floor, open, settings.get(BREAKDOWN), hint)
+                : Element.EMPTY;
+        marks.clear();
+        hover.clear();
+        icons.forEach((slot, tier) -> {
+            var row = ranking.rows().stream().filter(r -> r.tier().equals(tier)).findFirst().orElseThrow();
+            marks.put(slot, Croesus.decorate(row, ranking, settings.get(SLOT_MARKS)));
+            if (settings.get(HOVER)) hover.put(slot, ChestProfitCard.hover(row));
+        });
+        var best = ranking.best();
+        set(BEST, best == null ? null : best.tier());
+        set(BEST_PROFIT, best == null ? null : best.profit());
+        set(SECOND, ranking.second() == null ? null : ranking.second().tier());
+        set(OPEN_PROFIT, open == null || !open.knownCost() ? null : open.profit());
+        set(INCOMPLETE, ranking.rows().stream().anyMatch(r -> !r.complete()));
+        set(REROLLED, tally.values().stream().anyMatch(ChestProfitReader.Chest::rerolled));
+        if (!ready && open == null && marks.size() == menu.items().stream()
+                .filter(i -> ChestProfitReader.matches(ChestProfitPatterns.CHEST_NAME, i.name())).count()) {
+            ready = true;
+            triggers.fire(Id.of("dungeon.chest_profit_ready"), Map.of("best", best == null ? "" : best.tier(),
+                    "profit", best == null ? 0L : best.profit(), "chests", marks.size(), "floor", floor));
+        }
+        long threshold = settings.get(ALERT_VALUE);
+        if (threshold == 0) return;
+        for (var r : ranking.rows()) {
+            // Display-only drops and real stacks can arrive in different orders.
+            var occurrences = new HashMap<String, Integer>();
+            for (var line : r.lines()) {
+                int copy = occurrences.merge(line.name(), 1, Integer::sum);
+                if (line.value() >= threshold && alerted.add(r.tier() + "/" + copy + "/" + line.name())) {
+                    triggers.fire(Id.of("dungeon.chest_valuable"),
+                            Map.of("name", line.name(), "value", Math.round(line.value())));
+                }
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private <T> void set(ValueKey<T> key, T next) {
+        if (Objects.equals(values.get(key).orElse(null), next)) return;
+        var publisher = (ValuePublisher<T>) publishers.get(key);
+        if (next == null) publisher.clear();
+        else publisher.set(next);
+    }
+}

@@ -189,7 +189,8 @@ class DeskPestsTest {
         assertTrue(events.isEmpty());
         tab("5");
         assertEquals(List.of(Map.of("pests", 0L, "plots", 0L, "top", "", "mismatch", true)), events);
-        plot(List.of(GameText.of("This plot has 5  Pests!")));
+        // As captured live on 2026-12-14: private-use pest icons around the count.
+        plot(List.of(GameText.of("\uE07F This plot has 5 \uE07F Pests!")));
         assertEquals(0xA0F7768E, mark(12).orElseThrow().highlight().orElseThrow());
         assertFalse(values.get(MISMATCH).orElseThrow());
         assertEquals(1, events.size());
