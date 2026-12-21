@@ -25,7 +25,7 @@ final class StartsWith {
             if (item.itemId().endsWith("glass_pane")) {
                 continue;
             }
-            if (item.glint()) {
+            if (TerminalMenu.clicked(item)) {
                 done.add(item.slot());
             } else if (TerminalMenu.clean(item.name()).toUpperCase(Locale.ROOT).startsWith(letter)) {
                 targets.add(item.slot());
