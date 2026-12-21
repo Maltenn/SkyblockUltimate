@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StyledText;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -41,7 +42,7 @@ abstract class HudMixin implements ItemHooks.HotbarApplied {
 
     @Inject(method = "displayScoreboardSidebar", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$sidebar(GuiGraphicsExtractor graphics, Objective objective, CallbackInfo ci) {
-        if (SidebarStyle.draw(graphics, objective)) {
+        if (TabListStyle.open() || SidebarStyle.draw(graphics, objective)) {
             ci.cancel();
         }
     }

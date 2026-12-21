@@ -55,8 +55,18 @@ public final class TabListStyle {
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
     private static TabSheet sheet;
+    private static final long SHOWN_NANOS = 250_000_000L;
+    private static long halvesAt = System.nanoTime() - SHOWN_NANOS;
 
     private TabListStyle() {
+    }
+
+    /**
+     * Whether our two halves are on screen. They are see-through, so the HUD cards, the boss bars and
+     * the scoreboard step aside while the key is held: numbers under numbers cannot be read.
+     */
+    public static boolean open() {
+        return System.nanoTime() - halvesAt < SHOWN_NANOS && Minecraft.getInstance().options.keyPlayerList.isDown();
     }
 
     /** Where the tab list's patterns live; set once the session is up. */
@@ -106,6 +116,7 @@ public final class TabListStyle {
                 theme.color(ThemeTokens.TEXT) & 0xFFFFFF);
 
         if (halves(graphics, overlay, screenWidth, theme, infos, font, look)) {
+            halvesAt = System.nanoTime();
             VanillaStyle.drawn(VanillaStyle.Area.TAB_LIST);
             return true;
         }
@@ -341,6 +352,10 @@ public final class TabListStyle {
         if (labelled.matches()) {
             String label = labelled.group(1).strip();
             String value = labelled.group(2);
+            if (value.startsWith("|")) {
+                // Hypixel draws a vote as a row of strokes before its share: the share says it.
+                value = value.replace("|", "").replace("(", "").replace(")", "").strip();
+            }
             float width = MEASURE.width(label, TextStyle.BODY) + LABEL_GAP + MEASURE.width(value, TextStyle.MEDIUM);
             return new Row(Kind.LABELLED, label, value, null, null, width);
         }

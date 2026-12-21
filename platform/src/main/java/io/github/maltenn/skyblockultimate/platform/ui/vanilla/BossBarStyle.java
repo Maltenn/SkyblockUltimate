@@ -46,6 +46,9 @@ public final class BossBarStyle {
 
     /** Draws one bar and returns {@code true}, or {@code false} for the game to draw it. */
     public static boolean bar(GuiGraphicsExtractor graphics, int x, int y, BossEvent event) {
+        if (TabListStyle.open()) {
+            return true;
+        }
         if (!VanillaStyle.on(VanillaStyle.Area.BOSS_BAR)) {
             return false;
         }
@@ -91,6 +94,9 @@ public final class BossBarStyle {
 
     /** Draws a bar's name and value over the bar centred on {@code centerX} and returns {@code true}, or {@code false} for the game. */
     public static boolean name(GuiGraphicsExtractor graphics, Component name, float centerX, int y) {
+        if (TabListStyle.open()) {
+            return true;
+        }
         if (!VanillaStyle.on(VanillaStyle.Area.BOSS_BAR)) {
             return false;
         }
