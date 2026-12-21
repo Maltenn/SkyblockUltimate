@@ -235,6 +235,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Crimson errands](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs) | Newest requested item, readiness, sack count or buy price, other requests in details |
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
 | [End Stone Protector](combat-fishing.md#end-stone-protector-562-combatend_protector) | End Stone Protector stage, location and contribution | `combat.end_protector.enabled`, `.rise_alert`, `.waypoint`, `.result`, `.location` |
+| [Ender Nodes](combat-fishing.md#ender-nodes-786-combatender_nodes) | Visible node outlines and profile loot | `combat.ender_nodes.enabled`, `.outline`, `.filled`, `.color`, `.range`, `.hold`, `.tracker`, `.hud` |
 | [Broodmother](combat-fishing.md#broodmother-567-combatbroodmother) | Broodmother measured spawn window, lobby memory and history | `combat.broodmother.enabled`, `.arrival`, `.slain_line`, `.nest_quiet`, `.learn`, `.forget_minutes`, `.mob` |
 | [Arachne](combat-fishing.md#arachne-639-combatarachne) | Altar timer, fight, Keepers and venom | `combat.arachne.enabled`, `.hud`, `.altar_label`, `.particle_refine`, `.dust_threshold`, `.learn`, `.recap`, `.phase_alert`, `.venom_alert`, `.compact_venom`, `.keepers`, `.outline_arachne`, `.outline_brood`, `.outline_keepers`, `.arachne_color`, `.brood_color`, `.keeper_color`, `.range`, `.tracer`, `.through_walls` |
 | [Lootshare range](combat-fishing.md#lootshare-range-465-fishinglootshare) | Target distance, blocks to spare or over, health percent, nearby count, session shares, misses and farthest share beyond range | `fishing.lootshare.hud`, `.radius`, `.min_rarity`, `.helper`, `.ring`, `.rings`, `.edge_label` and `/sbu tracker reset fishing_lootshare` |
@@ -532,6 +533,12 @@ even when local alerts are off.
 [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) publishes `combat.target_types`,
 `combat.target_type_ids` and `combat.target_enchant` for the current target. Use
 `combat.mob_types_unknown` to check unmapped glyphs and `combat.mob_types_bad_colors` to count invalid overrides.
+
+[Ender Nodes](combat-fishing.md#ender-nodes-786-combatender_nodes) publishes `ender_nodes.near`,
+`ender_nodes.nearest`, `ender_nodes.mined`, `ender_nodes.mined_total`, `ender_nodes.per_hour`,
+`ender_nodes.nests`, `ender_nodes.drops`, `ender_nodes.profit`, `ender_nodes.profit_per_hour`,
+`ender_nodes.unpriced` and `ender_nodes.npc`. Rules receive `ender_nodes.found` (`x`, `y`, `z`, `distance`),
+`ender_nodes.mined` (`item`, `amount`, `value` or −1 if unknown, `session`) and `ender_nodes.nest` (`session`).
 
 [Ghosts](combat-fishing.md#ghosts-619-combatghosts) publishes `ghosts.in_mist`, `ghosts.kill_source`,
 `ghosts.bestiary_kills`, `ghosts.bestiary_level`, `ghosts.kills`, `ghosts.kills_total`, `ghosts.since_sorrow`,

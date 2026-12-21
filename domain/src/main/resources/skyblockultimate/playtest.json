@@ -1376,6 +1376,31 @@
           ]
         },
         {
+          "id": "ender_nodes",
+          "title": "Ender Nodes",
+          "where": "The End, Zealot area",
+          "todo": [
+            "Find purple node particles on a block",
+            "Walk round it, then behind a wall",
+            "Mine three nodes",
+            "Set particles to Minimal, find one more"
+          ],
+          "judge": [
+            "Outline sits on the node block",
+            "Outline goes once the node is mined",
+            "No outline through walls or past 32 blocks",
+            "Card counts nodes, Nests and drops",
+            "Note any ENDER NODE line not counted"
+          ],
+          "features": [
+            "combat-nodes"
+          ],
+          "enable": [
+            "combat.ender_nodes"
+          ],
+          "optional": true
+        },
+        {
           "id": "dragon",
           "title": "Dragon summon",
           "where": "The End, Dragon's Nest",

@@ -183,6 +183,16 @@ public final class StandardServices {
             public Subscription watch(Set<String> types) {
                 return particles == null ? () -> {} : particles.watch(types);
             }
+
+            @Override
+            public Subscription watchSent(Set<String> types) {
+                return particles == null ? () -> {} : particles.watchSent(types);
+            }
+
+            @Override
+            public boolean sentAvailable() {
+                return particles != null && particles.sentAvailable();
+            }
         });
         services.register(Sounds.class, new Sounds() {
             @Override

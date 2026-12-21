@@ -1,0 +1,60 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import java.util.ArrayList;
+import java.util.List;
+
+final class NodeCard {
+    record Row(String name, long count, double coins, boolean missing) {}
+    record View(List<Row> drops, long unpriced) {}
+    static final ValueKey<View> CARD = ValueKey.of("ender_nodes.card", View.class);
+
+    private NodeCard() {}
+
+    static HudWidget widget() {
+        return HudWidget.builder("combat.ender_nodes").name("hud.combat.ender_nodes")
+                .placement(Placement.below(Id.of("combat.zealots"), 4)).show(Show.WHEN_ACTIVE)
+                .activity(EnderNodes.MINED).content(NodeCard::content)
+                .preview(EnderNodes.MINED, 38L).preview(EnderNodes.PER_HOUR, 112.0)
+                .preview(EnderNodes.NESTS, 3L).preview(EnderNodes.PROFIT, 42000L)
+                .preview(EnderNodes.PROFIT_PER_HOUR, 124000L)
+                .preview(EnderNodes.NEAR, 2L).preview(EnderNodes.NEAREST, 8.0)
+                .preview(CARD, new View(List.of(new Row("Enchanted Obsidian", 12, 32000, false),
+                        new Row("Enchanted Ender Pearl", 40, 10000, false)), 0)).build();
+    }
+
+    private static String number(long n) { return CompactNumber.format(n, 3); }
+
+    static Element content(ValueReader values) {
+        View view = values.get(CARD).orElse(null);
+        long mined = values.get(EnderNodes.MINED).orElse(0L);
+        if (view == null || mined == 0) return Element.EMPTY;
+        var rows = new ArrayList<Element>();
+        rows.add(Ui.row("Mined", number(mined) + " · "
+                + number(Math.round(values.get(EnderNodes.PER_HOUR).orElse(0.0))) + "/h"));
+        long nests = values.get(EnderNodes.NESTS).orElse(0L);
+        if (nests > 0) rows.add(Ui.row("Nests", number(nests)));
+        String hint = values.get(EnderNodes.NPC).orElse(false) ? "NPC prices" : "";
+        if (view.unpriced > 0) hint += (hint.isEmpty() ? "" : " · ") + number(view.unpriced) + " unpriced";
+        long near = values.get(EnderNodes.NEAR).orElse(0L);
+        int space = 7 - rows.size() - 1 - (near > 0 ? 1 : 0) - (hint.isEmpty() ? 0 : 1);
+        for (Row row : view.drops.stream().limit(space).toList()) {
+            String price = row.coins > 0 ? number(Math.round(row.coins)) + (row.missing ? "+" : "") : "unpriced";
+            rows.add(Ui.row(row.name, "x" + number(row.count) + " · " + price));
+        }
+        rows.add(Ui.row("Profit", number(values.get(EnderNodes.PROFIT).orElse(0L)) + " · "
+                + number(values.get(EnderNodes.PROFIT_PER_HOUR).orElse(0L)) + "/h", Tone.ACCENT));
+        if (near > 0) rows.add(Ui.row("Near", near + " · "
+                + Math.round(values.get(EnderNodes.NEAREST).orElse(0.0)) + " blocks"));
+        if (!hint.isEmpty()) rows.add(Ui.value(hint, Tone.INFO));
+        return Ui.card("Ender Nodes", rows.toArray(Element[]::new));
+    }
+}

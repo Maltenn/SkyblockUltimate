@@ -2541,6 +2541,12 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `sidebar.combat.end_boss_hp` | observed | SkyHanni ScoreboardPattern.kt (bosshp) · `Protector HP: 4,600,000 ❤` |
 | `sidebar.combat.end_damage` | observed | SkyHanni ScoreboardPattern.kt (bossdamage) · `Your Damage: 0` |
 
+## Ender Nodes (#786)
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.combat.ender_node` | observed | SkyHanni EnderNodeTracker.kt (one, multi) · `ENDER NODE! You found Enchanted Obsidian!` · `ENDER NODE! You found 5x Enchanted Ender Pearl!` · `ENDER NODE! You found Endermite Nest!` |
+
 ## Broodmother (#567)
 
 | Key | Confidence | Source and example |
