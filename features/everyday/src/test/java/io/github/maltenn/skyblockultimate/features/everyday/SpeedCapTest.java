@@ -18,6 +18,7 @@ class SpeedCapTest {
         assertEquals(400, SpeedCap.of(0, none, set.subList(0, 3), none, "hub", "", 100));
         assertEquals(400, SpeedCap.of(0, none, List.of(), knife, "hub", "", 100));
         assertEquals(500, SpeedCap.of(0, none, List.of(), knife, "garden", "", 100));
+        assertEquals(500, SpeedCap.of(0, none, List.of(), Optional.of("CACTUS_KNIFE_3"), "garden", "", 100));
     }
 
     @Test
