@@ -12,7 +12,7 @@ final class TopOrdersReader {
     static Optional<Depth> read(Menu menu, String productId, boolean buySide, long now) {
         var levels = new ArrayList<Level>();
         for (var item : menu.items()) {
-            if (item.slot() >= menu.slots() || !item.name().contains(buySide ? "Buy Order" : "Sell Offer")) continue;
+            if (item.slot() >= menu.slots() || !(buySide ? ItemPatterns.CREATE_BUY : ItemPatterns.CREATE_SELL).compiled().matcher(item.name().strip()).matches()) continue;
             for (String line : item.lore()) {
                 var match = FillPatterns.TOP.compiled().matcher(line.strip());
                 if (!match.matches()) continue;
