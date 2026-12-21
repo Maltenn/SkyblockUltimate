@@ -163,6 +163,8 @@ public final class RiftGuide implements Feature {
                     if (d <= t && t > 0) count = new Progress(d, t);
                 }
             }
+            if (status == null && RiftGuidePatterns.TICK.compiled().matcher(item.name().replaceAll("§.", "")).matches())
+                status = true;
             if (navigation || name.isBlank() || EnigmaPatterns.TITLE.compiled().matcher(name).matches()) continue;
             if (count != null) {
                 overview.put(name, count);

@@ -30,12 +30,16 @@ public final class DianaSharePatterns {
             "[SBO] King Minos killed in 20s (cocoon hatch: 3s)",
             "[SBO] Took 9s to kill the Manticore! (cocoon hatch time unavailable)");
 
-    /** Source: SBO WaypointManager.kt (deathRegex), SkyHanni DungeonDeathCounter.kt (form); OBSERVED */
+    // SBO and SkyHanni accept any reason after the name; the verb list keeps boss and name-tag lines out.
+    /** Source: SBO WaypointManager.kt (deathRegex), SkyHanni PlayerDeathManager.kt, SkyHanni DungeonDeathCounter.kt, SkyHanni MiningApi.kt; OBSERVED */
     public static final TextPattern PLAYER_DEATH = TextPattern.anchored("chat.diana.player_death", "☠",
-            "\\s*☠ (?<player>[A-Za-z0-9_]{1,16}) (?:(?:was|were) (?:killed|crushed)|died|fell|burnt|"
-                    + "suffocated|disconnected)\\b.*",
+            "\\s*☠ (?<player>[A-Za-z0-9_]{1,16}) (?:(?:was|were) (?:killed|crushed|slain)|died|fell|burnt|burned|"
+                    + "froze|drowned|suffocated|disconnected)\\b.*",
             "☠ Alice was killed by Minos Inquisitor.", " ☠ Alice died.", "☠ You were killed by Minos Inquisitor.",
-            " ☠ Someone fell to their death with help from Someone and became a ghost.");
+            " ☠ Someone fell to their death with help from Someone and became a ghost.",
+            " ☠ ZeroHazel was killed by Ashfang.", " ☠ You fell into the void.", " ☠ You burned to death.",
+            " ☠ You were killed by Bladesoul.", " ☠ You froze to death.", " ☠ You burnt to death and became a ghost.",
+            " ☠ You died to a trap and became a ghost.", " ☠ You suffocated and became a ghost.");
 
     public static final List<TextPattern> ALL = List.of(NOTE, DEAD, PLAYER_DEATH);
 

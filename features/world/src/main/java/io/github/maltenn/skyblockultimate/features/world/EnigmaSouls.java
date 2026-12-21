@@ -215,17 +215,25 @@ public final class EnigmaSouls implements Feature {
             return Optional.empty();
         }
         if (name.isEmpty()) return Optional.empty();
+        // SkyHanni: a soul is missing only while its lore says so; every other soul item is found.
         for (String line : item.lore()) {
             if (EnigmaPatterns.MISSING.compiled().matcher(line).matches()) return Optional.of(new Item(name, false));
-            if (EnigmaPatterns.DONE.compiled().matcher(line).matches()) return Optional.of(new Item(name, true));
         }
-        return Optional.empty();
+        return Optional.of(new Item(name, true));
     }
 
     private static String navigationZone(Menu menu) {
+        // The back arrow carries "To Rift Guide ➜ <zone>" in its lore (SkyHanni reads slot 39's first lore line).
         for (MenuItem item : menu.items()) {
-            var nav = RiftGuidePatterns.NAV.compiled().matcher(item.name());
-            if (nav.matches() && nav.group("category") != null) return nav.group("category");
+            var texts = new ArrayList<String>(item.lore());
+            texts.add(0, item.name());
+            for (String text : texts) {
+                var nav = RiftGuidePatterns.NAV.compiled().matcher(text);
+                if (nav.matches() && nav.group("category") != null) return nav.group("category");
+            }
+        }
+        for (MenuItem item : menu.items()) {
+            if (EnigmaPatterns.ITEM.compiled().matcher(item.name()).matches()) continue;
             var zone = GuideBook.zone(item.name(), true);
             if (zone.isPresent()) return zone.get();
         }

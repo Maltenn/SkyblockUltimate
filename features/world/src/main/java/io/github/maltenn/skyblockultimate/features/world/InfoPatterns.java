@@ -21,7 +21,8 @@ public final class InfoPatterns {
                     + SUFFIX,
             "[Lv250] ✿ Empyrean King Minos 42M/100M❤ ★", "Siamese Lynxes 250k/1M❤",
             "[Lv1250] \uE07E\uE07B\uE077 Empyrean King Minos 100M/100M❤ \uE01A",
-            "[Lv95] ❀ Sphinx", "Manticore 1.5M❤");
+            "[Lv95] ❀ Sphinx", "Manticore 1.5M❤", "Manticore 0/100❤", "Manticore 0.0M / 100M ❤",
+            "Manticore 1,000/10,000❤", "Empyrean Sphinx 20M/125M❤", "Sphinx 10 / 9,500,000 ❤");
 
     /** Source: SBO DianaMobDetect.kt; OBSERVED */
     public static final TextPattern HITS = TextPattern.of("mob.diana.hits",

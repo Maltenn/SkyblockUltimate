@@ -26,9 +26,10 @@ public final class ChatCoordPatterns {
             "Party > UserName: A MINOS INQUISITOR has spawned near [Foraging Island ] at Coords 1 2 -3",
             "Party > [MVP+] Alice: 12 70 -30", "Co-op > Bob: boss at 120 72 -45",
             "Guild > [VIP] Carol [Officer]: x: 12, y: 70, z: -30", "Officer > Dan: [12 70 -30]");
+    // "From stash: Pufferfish" is a stash pickup line, not a whisper (SkyHanni REGEX-FAIL).
     /** Source: SkyHanni PlayerChatManager.kt; OBSERVED */
     public static final TextPattern PRIVATE = TextPattern.anchored("chat.world.private_message", "From ",
-            "From " + PLAYER + BODY, "From nea89o: hiii", "From [MVP+] Eisengolem: Boop!",
+            "From (?!stash: )" + PLAYER + BODY, "From nea89o: hiii", "From [MVP+] Eisengolem: Boop!",
             "From [MVP+] Alice: 12 70 -30", "From Bob: (12, 70, -30)");
     /** Source: SkyHanni PlayerChatManager.kt, SkyHanni VanquisherWaypointShare.kt, SBO WaypointManager.kt; OBSERVED */
     public static final TextPattern PUBLIC = TextPattern.anchored("chat.world.public_message", ": ",

@@ -181,8 +181,17 @@ class RiftGuideTest {
     }
 
     @Test
+    void tickInTheNameMarksAnEntryDone() {
+        open("Rift Guide", slot(1, "Story", "0/2"));
+        var page = open("Story ➜ Rift Guide", slot(1, "✔ Visit Dreadfarm", "Reward"),
+                slot(2, "Explore", "✖ Not completed yet!"));
+        assertTrue(mark(page, 1).isEmpty());
+        assertEquals("!", mark(page, 2).orElseThrow().text().orElseThrow());
+    }
+
+    @Test
     void enigmaOwnsItsPages() {
-        var souls = open("Rift Guide ➜ Enigma Souls", slot(1, "Hidden", "Incomplete"),
+        var souls = open("Rift Guide ➜ Enigma Souls", slot(1, "Enigma: Hidden", "Incomplete"),
                 slot(9, "Back to Rift Guide"));
         assertEquals("?", mark(souls, 1).orElseThrow().text().orElseThrow());
         settings.set(EnigmaSouls.MENU_MARKS, false);

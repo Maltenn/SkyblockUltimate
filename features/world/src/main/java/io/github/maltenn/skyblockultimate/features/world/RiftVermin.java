@@ -202,7 +202,7 @@ public final class RiftVermin implements Feature {
         else rate.clear();
         String area = values.get(SkyblockValues.AREA).orElse("");
         boolean visible = settings.get(HUD) && (holding || recent.kills() > 0
-                || settings.get(EVERYWHERE) || area.equals("West Village") || area.equals("Infested House"));
+                || settings.get(EVERYWHERE) || VerminPatterns.AREA.compiled().matcher(area).matches());
         if (visible) {
             List<Count> counts = new ArrayList<>();
             for (Kind kind : Kind.values()) counts.add(new Count(book.lifetime(kind), book.session(kind)));
