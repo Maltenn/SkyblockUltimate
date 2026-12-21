@@ -215,6 +215,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ChatStyle.setCatalog(session.patterns());
         ChatStyle.setContext(session::context);
         ChatCopy.watchHook();
+        io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper.register();
         ChatHistory.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io, session.patterns(), session.values());
         StatBars.setSource(session.patterns(), session::context);
         dialogue.setCatalog(session.patterns());
@@ -434,6 +435,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         List<ModuleDescriptor> modules = new ArrayList<>();
         modules.add(Appearance.module(() -> hud, dialogue.feature()));
         modules.add(ChatCopy.module());
+        modules.add(io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper.module());
         FabricLoader loader = FabricLoader.getInstance();
         var environment = new UpdateNotifier.Environment(
                 loader.getModContainer(MOD_ID).orElseThrow().getMetadata().getVersion().getFriendlyString(),

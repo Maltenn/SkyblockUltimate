@@ -33,6 +33,7 @@
     "InventoryScreenMixin",
     "ItemStackMixin",
     "KeyboardHandlerMixin",
+    "MouseHandlerMixin",
     "MultiPlayerGameModeMixin",
     "ParticleEngineMixin",
     "PlayerTabOverlayAccessor",

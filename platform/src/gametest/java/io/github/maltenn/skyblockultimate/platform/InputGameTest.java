@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
@@ -71,6 +72,7 @@ final class InputGameTest {
             chatCalculator();
             signCalculator();
             chatCopy();
+            keepCursor();
         } finally {
             context.setScreen(() -> null);
             world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().getInventory().clearContent());
@@ -332,5 +334,49 @@ final class InputGameTest {
             context.setScreen(() -> null);
             context.waitTicks(2);
         }
+    }
+
+    /**
+     * A menu closed and reopened at once (how Hypixel turns a page) keeps the cursor; a menu opened
+     * after the reopen window starts centred as in vanilla. Needs a focused window: without one the
+     * game never grabs the mouse, so there is nothing to keep and the step only reports.
+     */
+    private void keepCursor() {
+        context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+        context.waitTicks(4);
+        double[] size = context.computeOnClient(c ->
+                new double[] {c.getWindow().getScreenWidth(), c.getWindow().getScreenHeight()});
+        double x = Math.round(size[0] * 0.71);
+        double y = Math.round(size[1] * 0.37);
+        context.getInput().setCursorPos(x, y);
+        context.waitTicks(2);
+        double[] after = context.computeOnClient(c -> {
+            boolean grabbed;
+            c.gui.setScreen(null);
+            grabbed = c.mouseHandler.isMouseGrabbed();
+            c.gui.setScreen(new InventoryScreen(c.player));
+            var window = c.getWindow();
+            return new double[] {grabbed ? 1 : 0, c.mouseHandler.getScaledXPos(window), c.mouseHandler.getScaledYPos(window),
+                    MouseHandler.getScaledXPos(window, x), MouseHandler.getScaledYPos(window, y)};
+        });
+        context.waitTicks(2);
+        if (after[0] == 0) {
+            report.accept("keep cursor: window not focused, the mouse was never grabbed (inconclusive)");
+            context.setScreen(() -> null);
+            return;
+        }
+        check.accept("a menu reopened at once keeps the cursor (" + Math.round(after[1]) + "," + Math.round(after[2])
+                + " want " + Math.round(after[3]) + "," + Math.round(after[4]) + ")",
+                Math.abs(after[1] - after[3]) < 1.5 && Math.abs(after[2] - after[4]) < 1.5);
+        context.setScreen(() -> null);
+        context.waitTicks(20);
+        context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+        context.waitTicks(2);
+        boolean centred = context.computeOnClient(c -> {
+            var window = c.getWindow();
+            return Math.abs(c.mouseHandler.getScaledXPos(window) - MouseHandler.getScaledXPos(window, window.getScreenWidth() / 2.0)) < 1.5;
+        });
+        check.accept("a menu opened after the reopen window starts centred", centred);
+        context.setScreen(() -> null);
     }
 }
