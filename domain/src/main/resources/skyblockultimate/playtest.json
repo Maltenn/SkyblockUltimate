@@ -866,6 +866,34 @@
           "optional": true
         },
         {
+          "id": "supercraft_plan",
+          "title": "Craft plan",
+          "where": "Anywhere, /viewrecipe and /collections",
+          "todo": [
+            "Set two targets and 64, 1k in /sbu settings craft",
+            "Open both targets' recipes once",
+            "Open a collection whose next tier gives a recipe",
+            "Supercraft one target once"
+          ],
+          "judge": [
+            "Missing amounts match the Supercraft lore",
+            "Presets say ready or short correctly",
+            "Unlock tier and percent match the menu",
+            "Target turns done after the craft",
+            "Note any requirement line in a locked recipe",
+            "Cards do not cover the tooltip"
+          ],
+          "features": [
+            "item-supercraft"
+          ],
+          "enable": [
+            "items.supercraft_presets",
+            "items.supercraft_max",
+            "items.sack_contents"
+          ],
+          "optional": true
+        },
+        {
           "id": "quicknav",
           "title": "Quick navigation",
           "where": "Anywhere on SkyBlock",
@@ -1346,6 +1374,31 @@
           "enable": [
             "combat.zealots"
           ]
+        },
+        {
+          "id": "ender_nodes",
+          "title": "Ender Nodes",
+          "where": "The End, Zealot area",
+          "todo": [
+            "Find purple node particles on a block",
+            "Walk round it, then behind a wall",
+            "Mine three nodes",
+            "Set particles to Minimal, find one more"
+          ],
+          "judge": [
+            "Outline sits on the node block",
+            "Outline goes once the node is mined",
+            "No outline through walls or past 32 blocks",
+            "Card counts nodes, Nests and drops",
+            "Note any ENDER NODE line not counted"
+          ],
+          "features": [
+            "combat-nodes"
+          ],
+          "enable": [
+            "combat.ender_nodes"
+          ],
+          "optional": true
         },
         {
           "id": "dragon",
@@ -3231,6 +3284,33 @@
           "optional": true
         },
         {
+          "id": "farm_start",
+          "title": "Farm start and last stop",
+          "where": "Your Garden, a plot with a farm",
+          "todo": [
+            "Farm one lane for 30 seconds, then stop",
+            "Walk 20 blocks away holding the tool",
+            "Teleport with /plottp, then /warp garden",
+            "Walk back and farm on from the marker",
+            "Farm a second plot of the same crop"
+          ],
+          "judge": [
+            "Last stop marker sits where you stopped",
+            "Start marker sits where the lane begins",
+            "Distances match the card",
+            "Markers hide while farming and at the spot",
+            "Two plots keep their own start"
+          ],
+          "features": [
+            "farm-start"
+          ],
+          "enable": [
+            "garden.farm_start",
+            "garden.bps"
+          ],
+          "optional": true
+        },
+        {
           "id": "farm_events",
           "title": "Crop Fever and Feast",
           "todo": [
@@ -3406,6 +3486,28 @@
             "dungeons.blood",
             "dungeons.blessings"
           ]
+        },
+        {
+          "id": "class_milestone",
+          "title": "Class milestones",
+          "where": "Any floor F1 or higher",
+          "todo": [
+            "Record with /sbu record for the whole run",
+            "Play your class; note each Milestone chat line",
+            "Open Tab after a milestone; click EXTRA STATS at the end"
+          ],
+          "judge": [
+            "Card step = the chat line's step",
+            "Next target matches the wiki table",
+            "Healer thresholds from the wiki table, check live",
+            "Boss warning only below ❸",
+            "Note the Tab 'Your Milestone:' value",
+            "Note Archer, Berserk, Healer wording",
+            "Team share is plausible"
+          ],
+          "features": ["dungeon-milestone"],
+          "enable": ["dungeons.class_milestone"],
+          "optional": true
         },
         {
           "id": "puzzles",

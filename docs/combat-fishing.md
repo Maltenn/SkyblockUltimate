@@ -897,6 +897,35 @@ also count, and a mob that dies between reads can be missed. Record a crowded En
 normal and Bruiser tags, spawn and drop chat (including Magic Find), and the Bestiary summary
 to verify attribution limits, wording, slot 4 and whether chat precedes the death read.
 
+### Ender Nodes (#786, `combat.ender_nodes`)
+
+In The End, purple outlines mark up to 16 nearby nodes, nearest first. A server particle
+packet counts once at its base position, before spread, Minimal or local filters. Endermen's
+client effects never count. A quarter or three quarters along an axis points to the block
+on the lower or higher side respectively (check Y, X, Z in order). Five portal and five witch
+packets across the block's faces in three seconds confirm it. Outlines respect depth and
+the 32-block range limit even for long-distance packets. Range and expiry refresh every ten ticks.
+
+- A block change removes the outline. Mining chat removes the targeted node or the nearest
+  within six blocks. A first hit alone leaves it up. Server, island and profile changes clear it.
+- The first `ENDER NODE!` with a known profile starts the card. Earlier lines are discarded.
+  Each line counts one node and either a Nest or the named quantity. The first 64 names get
+  separate counters per profile, then extras share Other. The card ranks up to three by session
+  value then quantity. Profit uses prices at discovery (NPC on Ironman, Stranded and Bingo).
+  Unpriced drops, including Enderman pets of unknown rarity, add no estimate.
+  `/sbu tracker reset ender_nodes` clears session counts and active-hour rates, keeping totals.
+- Under `combat.ender_nodes.`, `enabled`, `outline`, `tracker` and `hud` start on. `filled` starts
+  off, `color` is ARGB `FFC77DFF`, `range` defaults to 32 blocks (8–32) and `hold` to five
+  seconds (2–15) after confirmation. Tracking works without the packet hook or outlines.
+- Under `ender_nodes.`, widgets read `near`, `nearest`, `mined`, `mined_total`, `per_hour`, `nests`,
+  `drops`, `profit`, `profit_per_hour`, `unpriced` and `npc`. Rules receive `found` (x, y, z, distance),
+  `mined` (item, amount, value or −1, session) and `nest` (session).
+
+**Not verified yet.** Record single, 5x, rune, Enderman pet and Nest lines with glyphs and hover
+to verify wording and pet rarity. Record portal and witch packet coordinates, fractions, counts,
+spread, rate per face and always-show flags. Check confirmation delay and false positives at
+5 + 5 in three seconds, block changes on mining, the next spawn and frame time with several outlines.
+
 ### Ghosts (#619, `combat.ghosts`)
 
 In The Mist in the Dwarven Mines, the Ghosts card shows session kills, drops, coins and
