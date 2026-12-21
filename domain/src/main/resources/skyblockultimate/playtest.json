@@ -2702,6 +2702,23 @@
           ],
           "features": ["farm-events"],
           "enable": ["garden.crop_fever", "garden.harvest_feast"]
+        },
+        {
+          "id": "rare_crops",
+          "title": "Rare crop drops",
+          "todo": [
+            "Farm in farming armor until a RARE CROP line",
+            "Relog and look at the card again"
+          ],
+          "judge": [
+            "Each RARE CROP line adds one to its crop",
+            "Time and breaks since last look right",
+            "Totals survive the relog",
+            "Tier drops count under Bonus drops"
+          ],
+          "features": ["farm-dicer"],
+          "enable": ["garden.rare_crops", "garden.crop_fever"],
+          "optional": true
         }
       ]
     },

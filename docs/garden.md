@@ -787,6 +787,39 @@ Record both Feast titles including Grand Feast, the four current icons and their
 All Crops names, both lore lines and durations over a day. Verify saved labels and
 counters after a game restart. Feast requirements, progress and rewards remain UNVERIFIED.
 
+## Rare crop drops (garden.rare_crops)
+
+Enabled by default in the Garden. Each RARE CROP line counts once, including donated
+items and new names. The old Dicer drop lines no longer exist. We count each tiered
+“You dropped” line and its item quantity even outside Crop Fever. Chat stays visible.
+
+The card shows session and profile counts for 60 seconds after a drop. Crops rank by
+session count, then total, then name. The latest crop shows elapsed minutes and crop
+breaks when listed. Avg gap divides all tracked crop breaks by the top crop's drop count.
+Each profile keeps the last time, break count and longest completed gap for each crop
+and tier. Until a profile is known only session counts appear.
+
+Under `garden.rare_crops`, `alert` chooses a title and ping for `very` (default),
+`all` rare crops or `off`. Turn on `always` to keep the card visible. Set `rows` to
+1–8 crops (default 4) and toggle `tiers` for bonus rows (on by default).
+
+- Values under `garden.` include `rare_crop_last`, `rare_crop_session`, `rare_crop_total`,
+  `rare_crop_breaks_since`, `rare_crop_minutes_since`, `bonus_drop_session` and
+  `bonus_drop_total`. The two since values follow the latest rare crop of any kind.
+- `garden.rare_crop` gives item, very, donated, bonus (zero if absent), session, total,
+  breaks_since and seconds_since. `garden.bonus_drop` gives tier, item, amount, session,
+  total and breaks_since. Counts and gaps refer to that crop or tier. Gaps start at −1.
+  With no profile the trigger uses the session count for total.
+- Fire `garden.rare_crops_reset` to clear session counts and keep profile history.
+
+### Not verified yet
+
+Record raw colors and spacing with and without the glyph, the donated suffix and
+VERY RARE CROP for items besides Burrowing Spores. Confirm whether the bracket number
+means Overbloom or Farming Fortune. Check which tools still give tier lines outside
+fever, CRAZY RARE and PRAY TO RNGESUS, and saved labels after restarting the game.
+There is no current reference for “Dicer dropped” and no pattern for it.
+
 ## Visitor log (garden.visitor_log)
 
 Enabled by default in the Garden. Each server confirmation counts one acceptance, even

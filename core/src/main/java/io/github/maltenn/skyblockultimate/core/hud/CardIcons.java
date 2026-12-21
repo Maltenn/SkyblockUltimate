@@ -148,6 +148,7 @@ public final class CardIcons {
             Map.entry("garden.hud", new Icon("minecraft:wheat", 0xF0C541)),
             Map.entry("garden.look", new Icon("minecraft:compass", 0xFF7A7A)),
             Map.entry("garden.pest_profit", new Icon("minecraft:silverfish_spawn_egg", 0xC9CDEA)),
+            Map.entry("garden.rare_crops", new Icon("minecraft:wheat_seeds", 0x7BE87B)),
             Map.entry("garden.vacuum", new Icon("minecraft:hopper", 0xC9CDEA)),
             Map.entry("garden.visitor_stock", new Icon("minecraft:hay_block", 0xE8BB53)),
             Map.entry("garden.visitor_log", new Icon("minecraft:emerald", 0x5FD58A)),
