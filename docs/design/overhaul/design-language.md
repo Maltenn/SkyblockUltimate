@@ -1244,7 +1244,9 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
 
 **Content:**
 - Hypixel's columns and grouping are kept (no invented categories).
-- Columns size to their content; the sheet never exceeds the 480 gp design width.
+- Columns size to their content; the sheet may use the screen's width minus 8 gp on each side, and
+  columns close up from 16 to 8 gp before the game's own list is used. A column holding only a
+  heading is left out.
 - Rows align on fixed columns: 8 gp head, name, value right-aligned. **8 gp between a label and
   its value, 16 gp (`gap_xl`) between Hypixel's columns**, so a right-aligned value never runs
   into the next column's label.

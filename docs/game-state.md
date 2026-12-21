@@ -332,6 +332,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.powder_ghast` | unverified | `Find the Powder Ghast near the Forge Basin!` (no reference) |
 | `chat.mining.worm` | observed | `You hear the sound of something approaching...` (SBO PartyEventHints.kt) |
 | `chat.mining.ability_used` | observed | `You used your Pickobulus Pickaxe Ability!` (SkyHanni ChatFilter.kt) |
+| `chat.mining.pickobulus_none` | observed | `Your Pickobulus didn't destroy any blocks!` (SkyHanni data/MiningApi.kt, pickobulus.fail) |
+| `item.mining.ability_header` | observed | `Ability: Mining Speed Boost  RIGHT CLICK` (Skyblocker ItemAbility.java and ItemUtilsTest.java, Pickobulus tool lore pending recording) |
 | `chat.mining.pickobulus_result` | observed | `Your Pickobulus destroyed 140 blocks!` (SkyHanni data/MiningApi.kt, singular added locally) |
 | `chat.mining.ability_ready` | observed | `Mining Speed Boost is now available!` (SkyHanni ChatFilter.kt) |
 | `tab.players_header` | verified | testkit recordings/live · `Players (24)` |
@@ -811,6 +813,7 @@ The separate `CLICK` stand sits below the name (SkyHanni VisitorListener.kt).
 | `chat.garden.fever_start` | OBSERVED | SkyHanni CropFeverTracker.kt (60 seconds, generalized here) |
 | `chat.garden.fever_end` | OBSERVED | SkyHanni CropFeverTracker.kt |
 | `chat.garden.fever_drop` | OBSERVED | SkyHanni CropFeverTracker.kt (Rare, Uncommon) and RngDropEnum.kt (Crazy Rare and Pray to RNGesus names only) |
+| `chat.garden.rare_crop` | OBSERVED | SkyHanni RareCropTracker.kt and GardenBurrowingSporesNotifier.kt, Skyblocker RareCropFilter.java and SkyBlockIcons.java, Skysoft ProfitDropMessages.kt |
 | `menu.garden.feast` | OBSERVED | SkyHanni HarvestFeastManager.kt (Harvest and Grand) |
 | `menu.garden.feast_all` | OBSERVED | SkyHanni HarvestFeastManager.kt |
 | `menu.garden.feast_out` | OBSERVED | SkyHanni HarvestFeastManager.kt |
@@ -935,6 +938,15 @@ bite disappearance and hook removal tick by tick (roughly 50 ms resolution).
 The [Hidden Jerry timer](everyday.md#hidden-jerries-332) requires the initial smiley and space
 and captures `colour` before the whole word Jerry. No hover or formatting is required.
 Record a Jerry term to check the examples and the five-second duplicate window.
+
+## Spooky Festival (#754)
+
+| Key | Plain example | Confidence |
+| --- | --- | --- |
+| `chat.spooky.chest` | `SPOOKY! A Trick or Treat Chest has appeared!`, `PARTY! A Party Chest has appeared!` | OBSERVED · SkyHanni SpookyChestAlert.kt, event.spooky.chat.chest |
+| `sidebar.spooky.festival` | `Spooky Festival 50:54` | OBSERVED · SkyHanni ScoreboardPattern.kt, spooky |
+| `tab.spooky.candy` | `Your Candy: 1 Green, 0 Purple (1 pts.)` | OBSERVED prefix · SkyHanni ScoreboardEventSpooky.kt, counts from its display sample only |
+| `chat.spooky.result` | `                   Your Candy: 4,036 (Position #342)` | OBSERVED · SkyHanni SpookyAchievement.kt, spooky-candy |
 
 ## Mayor and election (#218)
 
@@ -2800,3 +2812,9 @@ Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment
 | `menu.dungeon.kuudra_chest` | OBSERVED | SkyHanni KuudraApi.kt (kuudrachest), Skyblocker ChestValue.java · `Paid Chest`, `Paid Chest Chest`, `Free Chest`, `Free Chest Chest` |
 | `chat.dungeon.kuudra_supplies_done` | observed | Odin SplitsManager.kt, KuudraUtils.kt (audit 2026-12-21) · `[NPC] Elle: OMG! Great work collecting my supplies!` |
 | `chat.dungeon.kuudra_stunned` | unverified | no reference · `[NPC] Elle: That looks like it hurt! Quickly, while Kuudra is distracted shoot him with the Ballista!` |
+
+## Kuudra spots
+
+`combat.kuudra_spots` adds no patterns. It reads `sidebar.combat.kuudra_tier`,
+`mob.combat.kuudra_drop_open` (unverified), `mob.combat.kuudra_drop_done` and the existing
+`chat.combat.kuudra_` keys `elle`, `lava`, `collected`, `ready`, `lair`, `end` and `supply_recovered`.

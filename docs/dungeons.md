@@ -1616,6 +1616,54 @@ and the Goldor cycle against health drops in a forbidden spot. Confirm the Necro
 and delay to the platform break. Compare M7 and replace the defaults with measured
 durations in a follow-up.
 
+<a id="terracotta-timer"></a>
+
+## Terracotta timer (`dungeons.terracotta`, #749)
+
+In `dungeon` (both live mode and island id), Sadan's greeting starts the F6 or M6 clock.
+The card shows elapsed time, how many Terracottas are waiting and when the next returns.
+Each new flower pot gets a countdown above it, visible only in line of sight. Green turns
+amber at five seconds and red at two. A removed pot clears early. A `~` marks projected
+or client-clock countdowns. If block updates are unavailable, the phase clock still runs.
+
+The timer shares the observed boss entry, Terracottas and run-end cues with Dungeon Splits.
+At “ENOUGH!” the labels disappear and the final time stays for three seconds. Run end,
+leaving, a fresh connection or a server or profile change clears everything silently.
+The feature is display only and sends nothing.
+
+### Settings
+
+Under `dungeons.terracotta.`, `hud`, `labels` and `estimate` default on. `max_labels` defaults
+to 12 (1–40), soonest first. `next_sound` optionally pings at two seconds and defaults off.
+`f6_ticks` and `m6_ticks` default to 300 and 240 (20–1200). Changes apply immediately,
+including to pending timers. An unknown floor uses the F6 delay and skips learning.
+
+Each profile keeps five completed lengths per floor. The largest group of at least two
+within 60 ticks supplies the median for `~m:ss left`. Ties favour the most recent group.
+Once the estimate runs out the card shows elapsed time again.
+
+### Values and triggers
+
+During the phase, `dungeon.terracotta_seconds`, `dungeon.terracotta_left` (only with an
+estimate) and `dungeon.terracotta_waiting` are whole numbers. `dungeon.terracotta_next`
+gives fractional seconds when a pot is pending. Time uses 20 ticks per second.
+
+- `dungeon.terracotta_start` gives `floor` (empty if unknown).
+- `dungeon.terracotta_respawn` gives `waiting` after each deadline reached.
+- `dungeon.terracotta_end` gives `floor`, `seconds`, `ticks`, `respawns` (including early
+  removals) and `source` (`server`, `projected` or `client`).
+
+### Not verified yet
+
+Record the optional Sadan step on F6 and M6. Check both chat lines on each difficulty,
+which of the 26.4 plain or potted flower pot IDs appears and whether decorative pots also
+change. Compare returns with Odin's assumed 15 s and 12 s. Repeat fights to check whether
+phase length is fixed. No fixed phase duration is assumed.
+
+### Not done yet
+
+Particle and damage splash hiding, Giant health and Sadan health are outside this timer.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.

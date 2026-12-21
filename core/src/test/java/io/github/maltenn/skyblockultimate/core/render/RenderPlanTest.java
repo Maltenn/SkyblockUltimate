@@ -9,11 +9,29 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan.Kind;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan.Role;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan.Seen;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderPlanTest {
+    @Test
+    void statusIconsRespectExplicitListsBeforeExemptionsAndExpiry() {
+        var rule = new StatusIcons(30, true, Set.of("speed"), Set.of("speed"), true);
+        assertTrue(RenderPlan.showIcon(true, false, true, true, -1, StatusIcons.NONE));
+        assertTrue(RenderPlan.showIcon(true, true, true, true, -1, rule));
+        assertFalse(RenderPlan.showIcon(true, false, false, false, 1, rule));
+        assertTrue(RenderPlan.showIcon(false, false, false, true, -1, rule));
+        assertFalse(RenderPlan.showIcon(false, false, false, true, -1,
+                new StatusIcons(30, false, Set.of(), Set.of(), false)));
+        assertTrue(RenderPlan.showIcon(false, false, true, false, 600, rule));
+        assertFalse(RenderPlan.showIcon(false, false, true, false, 601, rule));
+        assertFalse(RenderPlan.showIcon(false, false, true, true, -1, rule));
+        var listed = new StatusIcons(0, false, Set.of("speed"), Set.of(), false);
+        assertTrue(RenderPlan.showIcon(false, false, true, true, -1, listed));
+        assertFalse(RenderPlan.showIcon(true, false, true, false, 1, listed));
+    }
+
     private static Limits clutter(int radius, int gap) {
         return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, true, true,
                 new FishingFocus(Set.of("splash"), radius, Set.of("throw"), gap));
