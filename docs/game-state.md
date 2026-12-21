@@ -1573,8 +1573,8 @@ requires registration in the domain catalogue.
 | --- | --- | --- |
 | `sidebar.rift.mirrorverse` | observed | Skyblocker Area.java · `Mirrorverse` |
 | `title.rift.dance_step` | unverified | no reference · `Move!`, `Don't jump!`, `Sneak + Jump!` or actions joined by comma, ampersand or “and” |
-| `title.rift.dance_start` | unverified | no reference · `It's happening!` |
-| `title.rift.dance_cheer` | unverified | no reference · `Keep it up!` |
+| `title.rift.dance_start` | observed | SkyHanni DanceRoomHelperConfig.kt (title wording) · `It's happening!` |
+| `title.rift.dance_cheer` | observed | SkyHanni DanceRoomHelperConfig.kt (title wording) · `Keep it up!` |
 
 ## Mirrorverse parkour (#561)
 
