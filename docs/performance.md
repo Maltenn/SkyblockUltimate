@@ -484,4 +484,5 @@ the Minecraft hooks, distance calculation, actual particle creation and renderin
 
 Outside #457 are kill, named boss or item timing rules, proximity to a known head or mob,
 fireworks (`createFireworks` bypasses the hook), data-repository profiles, a built-in FPS
-A/B trial, changes to the existing light or strong limits, `slayer-cleanup` and other area hiders.
+A/B trial, changes to the existing light or strong limits and other area hiders.
+Combat handles [Slayer fight cleanup](combat-fishing.md#slayer-fight-cleanup-combatslayer_cleanup).

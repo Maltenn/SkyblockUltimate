@@ -1650,6 +1650,36 @@
           "optional": true
         },
         {
+          "id": "slayer_cleanup",
+          "title": "Slayer fight cleanup",
+          "where": "Spider's Den or Crimson Isle, slayer quest",
+          "todo": [
+            "Choose mute for your line and start recording",
+            "Fight your boss with other players near",
+            "Listen before, during and after the fight",
+            "Look at other bosses and full-health mobs",
+            "Move in and out of range of your Demonlord"
+          ],
+          "judge": [
+            "Line sounds go quiet only in your fight",
+            "Your boss tags and timers stay",
+            "Other bosses lose labels, not bodies",
+            "Full-health mob names stay",
+            "Demonlord smoke returns outside the radius",
+            "Our alerts still play",
+            "Note slayer.cleanup_sounds"
+          ],
+          "features": [
+            "slayer-cleanup"
+          ],
+          "enable": [
+            "combat.slayer_cleanup",
+            "combat.slayer",
+            "combat.boss_highlight"
+          ],
+          "optional": true
+        },
+        {
           "id": "special_mobs",
           "title": "Runic and corrupted mobs",
           "where": "Any combat island with Corrupt Soil or a Totem of Corruption",
