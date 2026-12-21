@@ -42,22 +42,29 @@ public final class DungeonSpecial implements Feature {
     public static final ValueKey<Long> BONUS_POINTS = ValueKey.of("dungeon.bonus_points", Long.class);
     static final ValueKey<Boolean> MISSING = ValueKey.of("dungeon.mimic_missing", Boolean.class);
 
-    /** Source: Skyblocker DungeonScore.java; OBSERVED */
+    /** Source: Skyblocker DungeonScore.java, Odin Mimic.kt; OBSERVED */
     static final TextPattern PRINCE_LINE = TextPattern.anchored("chat.dungeon.prince_killed", "Prince",
             "^A Prince falls\\. \\+1 Bonus Score$", "A Prince falls. +1 Bonus Score");
-    /** Source: Skyblocker DungeonScore.java; OBSERVED */
+    /** Source: Skyblocker DungeonScore.java, Odin Mimic.kt; OBSERVED */
     static final TextPattern BAT_LINE = TextPattern.anchored("chat.dungeon.bat_killed", "Bat",
             "^A Bat has been slain\\. \\+1 Bonus Score$", "A Bat has been slain. +1 Bonus Score");
-    /** Source: no reference; UNVERIFIED */
+    /**
+     * Source: no reference; UNVERIFIED. No reference mod reads a server line for the Mimic: Skyblocker and
+     * Odin detect its death (baby zombie, no armour) and send "Mimic dead!" / "Mimic Killed!" to party chat.
+     */
     static final TextPattern MIMIC_LINE = TextPattern.anchored("chat.dungeon.mimic_hypixel", "Mimic",
             "^Mimic Killed!$", "Mimic Killed!");
-    /** Source: Skyblocker DungeonScore.java; OBSERVED */
+    /** Source: Skyblocker DungeonScore.java and MimicFilter.java, Odin Mimic.kt; OBSERVED */
     static final TextPattern PARTY = TextPattern.anchored("chat.dungeon.party_bonus", "Party > ",
             "^Party > (?:\\[[^\\]]+\\] )?(?<player>\\w{1,16}): (?i:(?:(?<what>Mimic|Prince|Bat) (?:dead|killed)!?|"
                     + "\\$SKYTILS-DUNGEON-SCORE-MIMIC\\$))$",
             "Party > [MVP+] Player1: Mimic dead!", "Party > Player2: Prince Killed!", "Party > Player3: Bat dead",
-            "Party > Alex: $SKYTILS-DUNGEON-SCORE-MIMIC$");
-    /** Source: no reference; UNVERIFIED */
+            "Party > Alex: $SKYTILS-DUNGEON-SCORE-MIMIC$", "Party > [MVP++] Player4: Mimic Killed!",
+            "Party > Player5: Bat Killed!");
+    /**
+     * Source: no reference; UNVERIFIED. The references never read a Mimic name tag; they test the entity
+     * (Skyblocker DungeonScore.isEntityMimic, Odin Mimic.kt), which our api does not expose yet.
+     */
     static final TextPattern NAME = TextPattern.of("mob.dungeon.mimic", "^Mimic$", "Mimic");
 
     private final RunClock clock = new RunClock();

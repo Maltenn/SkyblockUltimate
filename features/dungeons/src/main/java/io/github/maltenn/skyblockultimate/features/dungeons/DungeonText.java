@@ -14,23 +14,24 @@ import java.util.regex.Matcher;
 
 /** Reads the sidebar and all tab lines, including widget headers. */
 final class DungeonText {
-    /** Source: SkyHanni DungeonApi.kt; OBSERVED */
+    /** Source: SkyHanni DungeonApi.kt, Odin DungeonListener.kt; OBSERVED */
     static final TextPattern FLOOR = TextPattern.of("sidebar.dungeon.floor",
             "[ ⏣\uE067]*The Catacombs \\((?<floor>E|F[1-7]|M[1-7])\\)",
-            " ⏣ The Catacombs (F7)", " \uE067 The Catacombs (F7)", "The Catacombs (E)");
+            " ⏣ The Catacombs (F7)", " \uE067 The Catacombs (F7)", "The Catacombs (E)",
+            " ⏣ The Catacombs (M7)");
     /** Source: SkyHanni DungeonApi.kt; OBSERVED */
     static final TextPattern TIME = TextPattern.of("sidebar.dungeon.time",
             "Time Elapsed: ?(?:(?<d>\\d+)d ?)?(?:(?<h>\\d+)h ?)?(?:(?<m>\\d+)m ?)?(?:(?<s>\\d+)s)?",
             "Time Elapsed: 01m 17s", "Time Elapsed: 14s", "Time Elapsed: 48s");
-    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED */
+    /** Source: SkyHanni ScoreboardPattern.kt, Odin DungeonListener.kt; OBSERVED */
     static final TextPattern CLEARED = TextPattern.of("sidebar.dungeon.cleared",
             "Cleared: ?(?<pct>\\d+(?:[.,]\\d+)?)%(?: ?\\((?<score>\\d[\\d,.]*)\\))?",
             "Cleared: 90% (275)", "Cleared: 99.5%");
-    /** Source: Skyblocker DungeonScore.java; OBSERVED */
+    /** Source: Skyblocker DungeonScore.java, Odin DungeonListener.kt; OBSERVED */
     static final TextPattern SECRETS_PCT = TextPattern.of("tab.dungeon.secrets_pct",
             "Secrets Found: ?(?<pct>\\d+(?:[.,]\\d+)?)%",
             "Secrets Found: 0%", "Secrets Found: 12.5%");
-    /** Source: Skyblocker DungeonsTabPlaceholder.java; OBSERVED */
+    /** Source: Skyblocker DungeonsTabPlaceholder.java, Odin DungeonListener.kt; OBSERVED */
     static final TextPattern SECRETS = TextPattern.of("tab.dungeon.secrets",
             "Secrets Found: ?(?<n>\\d+)$",
             "Secrets Found: 0");
@@ -38,18 +39,19 @@ final class DungeonText {
     static final TextPattern CRYPTS = TextPattern.of("tab.dungeon.crypts",
             "Crypts: ?(?<n>\\d+)",
             "Crypts: 0");
-    /** Source: Skyblocker DungeonDeathWidget.java; OBSERVED */
+    /** Source: Skyblocker DungeonDeathWidget.java and DungeonsTabPlaceholder.java, Odin DungeonListener.kt; OBSERVED */
     static final TextPattern DEATHS = TextPattern.of("tab.dungeon.deaths",
             "(?:Team )?Deaths: ?\\(?(?<n>\\d+)\\)?",
-            "Team Deaths: 0", "Deaths: (2)");
+            "Team Deaths: 0", "Team Deaths: 2");
     /** Source: Skyblocker DungeonScore.java; OBSERVED */
     static final TextPattern ROOMS = TextPattern.of("tab.dungeon.rooms",
             "Completed Rooms: ?(?<n>\\d+)",
             "Completed Rooms: 0");
-    /** Source: Skyblocker DungeonScore.java; OBSERVED */
+    /** Source: Skyblocker DungeonScore.java, Odin DungeonListener.kt and DungeonEnums.kt; OBSERVED */
     static final TextPattern PUZZLE = TextPattern.of("tab.dungeon.puzzle",
             "^(?<name>[A-Za-z?][A-Za-z ?'-]*?): ?\\[(?<state>[✔✖✦])\\](?: \\(\\w*\\))?",
-            "Tic-Tac-Toe: [✦]", "Water Board: [✔] (Alex)", "???: [✖]");
+            "Tic Tac Toe: [✦]", "Water Board: [✔] (Alex)", "???: [✖]", "???: [✦]",
+            "Higher Or Lower: [✔] (Player_1)", "Ice Path: [✖]");
 
     private DungeonText() {
     }

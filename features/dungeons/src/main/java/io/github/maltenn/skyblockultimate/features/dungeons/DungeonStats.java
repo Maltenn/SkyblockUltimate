@@ -36,10 +36,10 @@ public final class DungeonStats implements Feature {
     public static final Id TRACKER = Id.of("dungeons");
     public static final Setting<Boolean> PB_ALERT = Setting.toggle("dungeons.stats.pb_alert", true);
 
-    /** Source: Skyblocker DungeonManager.java; OBSERVED */
+    /** Source: Skyblocker DungeonManager.java, Odin ExtraStats.kt; OBSERVED */
     public static final TextPattern TEAM_SCORE = TextPattern.anchored("chat.dungeon.team_score", "Team Score:",
-            "^\\s*Team Score: (?<score>\\d+) \\((?<rank>S\\+|S|A|B|C|D)\\)",
-            "                         Team Score: 287 (S)", "Team Score: 300 (S+)");
+            "^\\s*Team Score: (?<score>\\d+) \\((?<rank>S\\+|S|A|B|C|D)\\)\\s?(?:\\(NEW RECORD!\\))?\\s*$",
+            "                         Team Score: 287 (S)", "Team Score: 300 (S+)", "  Team Score: 317 (S+) (NEW RECORD!)");
 
     /** The personal best setting for a floor such as {@code F7}. */
     static Setting<Long> best(String floor) {
