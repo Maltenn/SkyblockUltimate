@@ -2859,3 +2859,12 @@ Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment
 | `tab.combat.reputation_count` | observed | `19,130` or `635` · SkyHanni CrimsonIsleReputationApi.kt |
 
 Reuses `items.essence_cost_label` and `sidebar.combat.kuudra_tier`.
+## Guardians
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `mob.dungeon.f3_guardian` | observed | Skyblocker GuardianHealth.java and SkyHanni ScoreboardPattern.kt (floor3guardians) · `Healthy Guardian 1.2M❤`, `Reinforced Guardian 900k❤`, `Laser Guardian 1M❤`, `Chaos Guardian 120M❤` |
+| `mob.dungeon.f3_professor` | observed | Skyblocker GuardianHealth.java · `﴾ The Professor 3M❤ ﴿`, `﴾ The Professor 600M❤ ﴿` |
+| `sidebar.dungeon.f3_guardian` | observed | SkyHanni ScoreboardPattern.kt (floor3guardians) · `- Chaos 1`, `- Healthy 1.2M❤`, `- Laser 850k`, `- Reinforced` |
+
+Reuses `chat.dungeon.boss_entry`, `chat.dungeon.phase.guardians` and `chat.dungeon.run_end`.

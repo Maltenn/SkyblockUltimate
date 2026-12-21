@@ -3446,6 +3446,33 @@
             "dungeons.terracotta"
           ],
           "optional": true
+        },
+        {
+          "id": "professor",
+          "title": "The Professor's Guardians",
+          "where": "Floor 3 or Master 3 boss room",
+          "todo": [
+            "Fight the four Guardians, look at tags and sidebar",
+            "Kill one early and watch it come back",
+            "Stand far from one Guardian for a while",
+            "Stay for The Professor's own health"
+          ],
+          "judge": [
+            "Card shows all four and the total",
+            "Numbers match the tags and the sidebar",
+            "Lowest and Hold name the right Guardian",
+            "Window time matches the revive",
+            "A revive is noticed",
+            "No label shows through a wall",
+            "Card goes when the fight ends"
+          ],
+          "features": [
+            "dungeon-guardian"
+          ],
+          "enable": [
+            "dungeons.guardians"
+          ],
+          "optional": true
         }
       ]
     },

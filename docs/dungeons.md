@@ -1679,6 +1679,78 @@ phase length is fixed. No fixed phase duration is assumed.
 
 Particle and damage splash hiding, Giant health and Sadan health are outside this timer.
 
+## Guardians (`dungeons.guardians`, #770)
+
+The Professor's greeting starts the card on F3, M3 or an unknown floor. Two Guardian
+sidebar lines on F3 or M3 also start it if you join late. It reads the game's own
+floating names and sidebar lines. The nearest matching tag wins for each kind in the
+latest entity read, with the sidebar covering Guardians across the room.
+
+The first line shows the combined health of known Guardians and the current call.
+Because HUD cards hold two lines, the four Guardians share one row in Healthy,
+Reinforced, Laser, Chaos order (`H 68 · R 71 · L 12 · C 70`). Zero means down and
+`—` means unknown. Details add the percentage spread and revive count, then the
+sidebar contribution or, with all four tags and `both`, individual health.
+The maximum is the highest seen in this fight, including any explicit tag maximum.
+Seeing a damaged Guardian first can make its percentage look too high.
+
+Zero health counts as down. So does losing a tag last seen within 40 blocks with
+no sidebar number, or losing a numbered sidebar line while another Guardian line
+remains and there is no current tag. The first death with others alive starts a
+countdown. At zero the card says `Late`. Only positive health after a death counts
+as a revival. It clears the window and re-arms the calls.
+
+`Hold Laser`, for example, means Laser is low and another Guardian is more than
+the configured gap above it. `Kill now` means all four are known and every survivor
+is low. Hold alerts fire once per kind and ready once per phase, then again after
+a revive. The chip prioritises a revival for three seconds, then the countdown,
+Late, Hold and Kill now. Labels above living tags stay in sight only.
+
+The “one weakness” line or three seconds with all four down ends the phase. The
+Professor's own health and percentage follow on one line with a meter, hiding
+after ten seconds without a reading. With `professor` off, a three-second final
+time and revive count take its place. Run end, a new run, leaving, and server or
+profile changes clear the display.
+
+### Values and rules
+
+Under `dungeon.guardians_`, widgets get `health`, `max`, `percent`, `known`, `alive`,
+`lowest`, `highest` (kind ids when two or more live), `spread`, `ready`,
+`window_tenths` (open window only) and `revives`. Use `dungeon.guardian_healthy_health`
+and `dungeon.guardian_healthy_percent` or substitute `reinforced`, `laser` or `chaos`.
+Unknown readings are absent. Percentages have one decimal place. After the phase
+use `dungeon.professor_health` and `dungeon.professor_percent`.
+
+- `dungeon.guardians_start` gives `floor` (empty if unknown).
+- `dungeon.guardian_down` gives `kind`, `alive`, `window_seconds`.
+- `dungeon.guardian_revived` gives `kind`, `revives`.
+- `dungeon.guardian_ahead` gives `kind`, `percent`, `highest`, `highest_percent`.
+- `dungeon.guardians_ready` gives the highest living `percent`.
+- `dungeon.guardians_done` gives `seconds` and `revives`.
+
+### Settings
+
+Under `dungeons.guardians.`, `hud`, `labels`, `professor`, `alert_ready` and
+`alert_ahead` default on. `sound` defaults off. `numbers` defaults to `both` and
+also accepts `health` or `percent`. `ready_percent` defaults to 15 (1–50) and
+`ahead_gap` to 30 points (5–90). `window_seconds` and `window_seconds_master`
+accept 1–30 seconds. Changes apply immediately. Display switches keep tracking active.
+
+### Not verified yet
+
+Record both floors with the optional Professor step. The 10 s F3 and 7 s M3
+defaults are wiki estimates only. Check whether and when Guardians revive and at
+what health. Capture both health texts, number formats below 1,000, suffixes,
+hearts (❤ or U+E010), and whether death removes a line, shows zero or uses a word.
+Check sidebar persistence, both later Professor forms, whether all four tags are
+within 48 blocks of the centre, and the names of Rogue and Elder adds.
+
+### Not in this run
+
+No through-wall or distance-scaled labels, outlines, beams, name changes, damage
+rates, time-to-kill, ability calls, Rogue counts, party messages or API additions.
+`combat.fire_freeze` owns the cast cue and `dungeons.splits` owns phase times.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.
