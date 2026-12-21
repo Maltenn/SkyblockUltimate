@@ -116,7 +116,7 @@ public final class EndProtector implements Feature {
         publish(BEST_PLACE, () -> book.bestPlace());
         publish(BEST_WEIGHT, () -> book.bestWeight());
         publish(CARD, this::card);
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.end_protector")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.end_protector").takesTurns("combat.area_bosses", 30)
                 .name("hud.combat.end_protector").placement(Placement.below(Id.of("combat.area_bosses"), 4))
                 .content(EndProtector::content).activity(CARD)
                 .preview(CARD, new Card(4_600_000L, 5_000_000, 439753.6, 27, null)).build()));

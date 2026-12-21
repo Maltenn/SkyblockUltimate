@@ -37,6 +37,21 @@ final class FakeCatalog implements WidgetCatalog {
         return key;
     }
 
+    /** Cards that share another card's place. */
+    final Map<Id, Id> places = new HashMap<>();
+
+    @Override
+    public Id place(Id widget) {
+        return places.getOrDefault(widget, widget);
+    }
+
+    @Override
+    public List<Id> turns(Id place) {
+        List<Id> out = new ArrayList<>(ids.stream().filter(id -> !id.equals(place) && place(id).equals(place)).toList());
+        out.add(place);
+        return out;
+    }
+
     @Override
     public List<Id> widgets() {
         return ids;

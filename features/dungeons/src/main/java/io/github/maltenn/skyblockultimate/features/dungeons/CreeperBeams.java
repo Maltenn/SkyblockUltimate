@@ -88,7 +88,7 @@ public final class CreeperBeams implements Feature {
         high = context.own(values.publish(HIGH));
         exact = context.own(values.publish(EXACT));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.creeper").name("Creeper Beams")
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.creeper").takesTurns("dungeons.score", 50).name("Creeper Beams")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
                 .content(CreeperBeams::content)
                 .preview(CARD, new Card(1, 4, "Next: beam 2", "plan", Tone.ACCENT)).build()));

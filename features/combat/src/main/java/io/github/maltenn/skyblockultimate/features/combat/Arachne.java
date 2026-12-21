@@ -429,7 +429,7 @@ public final class Arachne implements Feature {
             return settings.get(HUD) && (near || fight.state != IDLE)
                     ? new Display(fight.startKnown, timer.exact(), newBest, near) : null;
         });
-        context.own(context.service(Hud.class).add(HudWidget.builder("combat.arachne")
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.arachne").takesTurns("combat.area_bosses", 30)
                 .name("hud.combat.arachne")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))

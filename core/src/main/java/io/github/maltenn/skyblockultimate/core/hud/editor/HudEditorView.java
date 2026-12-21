@@ -112,12 +112,12 @@ public final class HudEditorView {
                 Surfaces.dragShadow(out, theme, drawn.x(), drawn.y(), drawn.width(), drawn.height(), r);
             }
             preview.clear();
-            editor.catalog().paintPreview(id, placed.width() / entry.placement().scale(), preview);
+            editor.catalog().paintPreview(editor.face(id), placed.width() / entry.placement().scale(), preview);
             out.pushTransform(drawn.x(), drawn.y(), entry.placement().scale());
             preview.replay(editor.background(id) ? new io.github.maltenn.skyblockultimate.core.ui.AlphaPainter()
                     .wrap(out, BACKGROUND) : out);
             out.popTransform();
-            if (entry.hidden()) {
+            if (editor.off(id)) {
                 dashed(drawn, px, theme.color(ThemeTokens.TEXT_SECONDARY), out);
             } else if (!selected && id.equals(hovered)) {
                 // Hover: four thin corner marks saying "this moves and resizes".

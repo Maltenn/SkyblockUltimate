@@ -77,7 +77,7 @@ public final class TermTimes implements Feature {
         section = context.own(values.publish(SECTION));
         sectionSeconds = context.own(values.publish(SECTION_SECONDS));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Terminal times")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.score", 60).hiddenByDefault().name("Terminal times")
                 .placement(Placement.below(Id.of("dungeons.tick_timers"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(TermTimes::content)
                 .preview(CARD, new Card(new Terminal("Order 4.21s · −0.32s, new best", true, 83.0, 4500),

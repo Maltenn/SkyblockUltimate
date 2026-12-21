@@ -90,7 +90,7 @@ public final class LividFinder implements Feature {
         kills = context.own(values.publish(WRONG_KILLS));
         count = context.own(values.publish(SIGNAL_CHANGES));
         card = context.own(values.publish(CARD));
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Livid")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.score", 90).name("Livid")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 270)).show(Show.ALWAYS)
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, new Card("Red", "Found", Tone.SUCCESS, 12L, 1, 2)).build()));
