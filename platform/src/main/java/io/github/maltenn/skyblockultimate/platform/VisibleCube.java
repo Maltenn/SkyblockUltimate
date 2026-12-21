@@ -1,6 +1,9 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.api.world.BlockCube;
+import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.Optional;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlock;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -63,6 +66,60 @@ final class VisibleCube {
             }
         }
         return List.copyOf(result);
+    }
+
+    /** Tests open faces nearest first. After 400 rays the pass ends, so farther blocks
+     * may be omitted. A null cell means unloaded and only air has a null id. */
+    static Optional<BlockCube> cube(Vec3 eye, Vec3 corner, int low, int high, Lookup lookup, Predicate<Vec3> clear) {
+        int pad = Math.clamp(low, 0, 4) + 1;
+        int width = pad + Math.clamp(high, 0, 4) + 2;
+        int plane = width * width;
+        int x0 = (int) Math.floor(corner.x()) - pad;
+        int y0 = (int) Math.floor(corner.y()) - pad;
+        int z0 = (int) Math.floor(corner.z()) - pad;
+        Cell[] cells = new Cell[width * plane];
+        for (int i = 0; i < cells.length; i++) {
+            cells[i] = lookup.at(x0 + i / plane, y0 + i % width, z0 + i / width % width);
+            if (cells[i] == null) return Optional.empty();
+        }
+        var candidates = new ArrayList<Candidate>();
+        int[] offsets = {plane, -plane, 1, -1, width, -width};
+        for (int i = 0; i < cells.length; i++) {
+            String id = cells[i].match();
+            if (id == null) continue;
+            int x = i / plane, y = i % width, z = i / width % width;
+            int edge = width - 1;
+            if (x == 0 || y == 0 || z == 0 || x == edge || y == edge || z == edge) continue;
+            Vec3 center = new Vec3(x0 + x + .5, y0 + y + .5, z0 + z + .5);
+            boolean air = false;
+            int faces = 0;
+            for (int f = 0; f < SIDES.length; f++) {
+                Cell neighbour = cells[i + offsets[f]];
+                air |= neighbour.match() == null;
+                int[] d = SIDES[f];
+                double toward = (eye.x() - center.x()) * d[0] + (eye.y() - center.y()) * d[1]
+                        + (eye.z() - center.z()) * d[2];
+                if (neighbour.open() && toward > .5) faces |= 1 << f;
+            }
+            if (!air) continue;
+            if (faces != 0) candidates.add(new Candidate(i, center, center.distanceTo(eye), faces));
+        }
+        candidates.sort(Comparator.comparingDouble(Candidate::distance));
+        var visible = new ArrayList<TargetBlock>();
+        int rays = 0;
+        for (var candidate : candidates) {
+            for (int f = 0; f < SIDES.length && rays < 400; f++) {
+                if ((candidate.faces() & (1 << f)) == 0) continue;
+                int[] d = SIDES[f];
+                rays++;
+                if (clear.test(candidate.center().add(.51 * d[0], .51 * d[1], .51 * d[2]))) {
+                    visible.add(new TargetBlock(cells[candidate.index()].match(), candidate.center().add(-.5, -.5, -.5)));
+                    break;
+                }
+            }
+            if (rays == 400) break;
+        }
+        return Optional.of(new BlockCube(corner, visible));
     }
 
     private static VisibleBlock count(Cell[] cells, Candidate candidate, int width) {

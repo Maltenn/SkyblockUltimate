@@ -174,6 +174,7 @@ public final class CardIcons {
             Map.entry("mining.gem_profit", new Icon("minecraft:amethyst_shard", 0xB58CFF)),
             Map.entry("mining.hud", new Icon("minecraft:iron_pickaxe", 0xDFE4FF)),
             Map.entry("mining.nucleus_profit", new Icon("minecraft:end_crystal", 0xFF8EE0)),
+            Map.entry("mining.pickobulus", new Icon("minecraft:tnt", 0x8FE6FF)),
             Map.entry("mining.spread_map", new Icon("minecraft:target", 0x8FE6FF)),
             Map.entry("mining.tunnel_gems", new Icon("minecraft:amethyst_cluster", 0xB58CFF)),
             Map.entry("performance.fishing", new Icon("minecraft:spyglass", 0xFFB547)),

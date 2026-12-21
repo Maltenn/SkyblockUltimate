@@ -1244,6 +1244,47 @@ spread across variants such as clay and cobblestone, and interference from
 nearby miners. Check that inset tints show on opaque surfaces, disappear
 behind walls and keep frame times steady with 120 boxes.
 
+## Pickobulus preview (`mining.pickobulus`)
+
+Hold a tool with Pickobulus and aim at a block. The card predicts the number
+of visible blocks the throw could break. Counts and outlines require a clear
+line from your eyes to an open face. Buried blocks and ore behind walls
+never contribute. The actual blast can break more than you can see.
+Hold HUD details for the three most common materials and the last comparison.
+`Last 38 of 41` means chat reported 38 against a prediction of 41. We keep
+up to 20 pairs in memory per server, matching a previewed throw with its
+result within five seconds, including a miss. The preview never aims or throws.
+
+Gold Mine, Deep Caverns and Dwarven Mines count known mining materials with
+air on a face. In the Glacite Tunnels and Great Glacite Lake we also accept
+infested cobblestone as Tungsten and infested stone or light grey carpet as
+Hard Stone. Pity uses `mining.mineshaft.weights` across all visible materials.
+Crystal Hollows and Mineshafts count visible unknown blocks as Other.
+Air and bedrock never count.
+
+Settings under `mining.pickobulus.` apply immediately. `outline`, `hud` and
+`materials` start on. `opacity` defaults to 80% (20–100), `max_boxes` to 120
+(20–216), nearest first. `on_cooldown` defaults to `dim` with grey outlines at
+half opacity and seconds left. Choose `hide` or `show` to change this.
+Without a matching ability timer the preview assumes ready.
+
+Values under `mining.pickobulus_` are `blocks`, `ready` and `top` while
+shown, plus `last_predicted` and `last_actual` for the last pair. No trigger.
+
+One aim ray per tick while holding the tool. Only a changed target triggers
+a scan, at least two ticks apart. The 6³ cube plus border costs 512 lookups
+(the API allows 1,331) and at most 400 visibility rays. The scan checks
+nearer blocks first and may miss farther ones at that limit. Moving around or
+mining nearby with the same target may leave totals and visibility stale.
+
+### Not verified yet
+
+Skyblocker assumes a straight 20-block throw from 0.53625 blocks above the
+eyes and a cube spanning −3 to +2 on each axis. Record near and far throws
+to check origin, reach, blast shape, centring, buried blocks and survivors
+per area. Check pickaxe, drill and gauntlet lore, tunnel block ids and
+frame time with 120 outlines. No powder or coin estimate.
+
 ## Crystal Hollows zone borders (`mining.area_walls`)
 
 In the Crystal Hollows, approach a border to see a small grid in the colour of the

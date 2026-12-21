@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.TitleShown;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.PickobulusPatterns;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
@@ -142,6 +143,8 @@ public final class GameSession {
         patterns.observed("SkyHanni MetalDetectorSolver.kt, CrystalNucleusChatFilter.kt, Skyblocker MetalDetector.java",
                 MetalPatterns.FOUND);
         patterns.observed("SkyHanni CrystalNucleusApi.kt", NucleusPatterns.BUNDLE);
+        patterns.observed("SkyHanni data/MiningApi.kt pickobulus.fail", PickobulusPatterns.NONE);
+        patterns.observed("Skyblocker utils/ItemAbility.java and ItemUtilsTest.java", PickobulusPatterns.HEADER);
         patterns.observed("Skyblocker WishingCompassSolver.java", NucleusPatterns.STATUS);
         patterns.unverified(NucleusPatterns.SHARE);
         patterns.observed("SkyHanni EssenceShopHelper.kt", EssencePatterns.TITLE, EssencePatterns.HEADER);
