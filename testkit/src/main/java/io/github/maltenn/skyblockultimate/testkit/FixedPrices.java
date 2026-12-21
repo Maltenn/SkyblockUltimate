@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.testkit;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.core.price.PriceService;
 import java.time.Instant;
 import java.util.HashMap;
@@ -12,6 +13,18 @@ import java.util.OptionalDouble;
 
 /** {@link Prices} with prices set by the test, keyed the same way as the real service. */
 public final class FixedPrices implements Prices {
+    private Valuation valuation = Valuation.MARKET;
+
+    public FixedPrices valuation(Valuation next) {
+        valuation = next;
+        return this;
+    }
+
+    @Override
+    public Valuation valuation() {
+        return valuation;
+    }
+
     private final Map<String, double[]> bazaar = new HashMap<>();
     private final Map<String, Double> lowestBin = new HashMap<>();
     private final Map<String, Double> npc = new HashMap<>();

@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -383,5 +384,14 @@ class ItemsTest {
         assertEquals(Optional.of("6%"), overlays.iconDecoration("Wheat", List.of("Stored: 1,234/20.1k"), sack)
                 .flatMap(SlotDecoration::text));
         assertEquals(Optional.of("3"), slotText(item("{\"id\":\"RUNE\",\"runes\":{\"MUSIC\":3}}", "Music Rune III", 1)));
+    }
+
+    @Test
+    void npcValuation() {
+        harness.prices().valuation(Valuation.NPC);
+        var guard = harness.services().itemGuard();
+        var drop = io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action.DROP;
+        assertEquals(Optional.of("worth about 950M coins"),
+                guard.check(item("{\"id\":\"HYPERION\",\"uuid\":\"u1\"}", "Hyperion", 1, "MYTHIC DUNGEON SWORD"), drop));
     }
 }

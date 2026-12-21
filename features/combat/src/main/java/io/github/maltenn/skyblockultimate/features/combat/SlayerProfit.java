@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
@@ -44,6 +46,7 @@ import java.util.stream.Collectors;
 /** Net income and delayed settlement for the shared slayer tracker. */
 @RegisterFeature(id = "combat.slayer_profit")
 public final class SlayerProfit implements Feature {
+    private static final ValueKey<Boolean> NPC = ValueKey.of("slayer.npc", Boolean.class);
     public static final ValueKey<Long> PROFIT_SESSION = ValueKey.of("slayer.profit_session", Long.class);
     public static final ValueKey<Long> PROFIT_PER_HOUR = ValueKey.of("slayer.profit_per_hour", Long.class);
     public static final ValueKey<String> LAST_DROP = ValueKey.of("slayer.last_drop", String.class);
@@ -132,6 +135,7 @@ public final class SlayerProfit implements Feature {
     private ValuePublisher<String> tier;
     private ValuePublisher<Long> tierSession;
     private ValuePublisher<String> bestTier;
+    private ValuePublisher<Boolean> npc;
     private ValuePublisher<Boolean> unpriced;
     private ValuePublisher<Long> tokens;
     private ValuePublisher<String> byTier;
@@ -162,6 +166,9 @@ public final class SlayerProfit implements Feature {
         tierSession = context.own(values.publish(PROFIT_TIER_SESSION));
         bestTier = context.own(values.publish(PROFIT_BEST_TIER));
         unpriced = context.own(values.publish(PROFIT_UNPRICED));
+        npc = context.own(values.publish(NPC));
+        context.on(PricesUpdated.class,
+                ignored -> npc.set(prices.valuation() == Valuation.NPC));
         tokens = context.own(values.publish(PROFIT_TOKENS));
         byTier = context.own(values.publish(PROFIT_BY_TIER));
         breakdown = context.own(values.publish(PROFIT_BREAKDOWN));
@@ -311,11 +318,12 @@ public final class SlayerProfit implements Feature {
             return;
         }
         loot("profit_drops", entry, drop.item(), drop.value().isPresent());
-        lastDrop.set(drop.label());
+        String label = drop.label() + (drop.value().isPresent() && prices.valuation() == Valuation.NPC ? " NPC" : "");
+        lastDrop.set(label);
         triggers.fire(Id.of("slayer.drop"), Map.of("item", drop.item(), "count", entry.count(),
                 "value", Math.round(entry.amount())));
         if (drop.value().isPresent() && entry.amount() >= settings.get(ALERT_VALUE)) {
-            alerts.title(drop.label(), 3);
+            alerts.title(label, 3);
             alerts.sound(Alerts.Sound.BELL);
         }
         publish();
@@ -338,7 +346,7 @@ public final class SlayerProfit implements Feature {
                 }
                 String item = row.group("item").strip();
                 long count = Long.parseLong(row.group("delta").replace(",", ""));
-                var each = prices.idForName(item).map(prices::valueOf).orElse(OptionalDouble.empty());
+                var each = prices.idForName(item).map(prices::worthOf).orElse(OptionalDouble.empty());
                 var entry = book.sackRow(item, count, each.orElse(0), clock.millis(),
                         !key.isEmpty(), settings.get(SACK_ITEMS).equals("all"));
                 if (entry != null && entry.count() > 0) {
@@ -362,6 +370,7 @@ public final class SlayerProfit implements Feature {
     }
 
     private void publish() {
+        npc.set(prices.valuation() == Valuation.NPC);
         double net = tracker.session(PROFIT);
         session.set(Math.round(net));
         total.set(Math.round(tracker.total(PROFIT)));
@@ -448,7 +457,7 @@ public final class SlayerProfit implements Feature {
                 n < 0 ? Tone.DANGER : Tone.SUCCESS)));
         values.get(PROFIT_PER_HOUR_FIGHT).ifPresent(n -> rows.add(Ui.row("Profit/h in fights", prefix + signed(n),
                 n < 0 ? Tone.DANGER : Tone.SUCCESS)));
-        return Ui.card("Slayer profit", rows.toArray(Element[]::new));
+        return Ui.card(values.get(NPC).orElse(false) ? "Slayer profit NPC" : "Slayer profit", rows.toArray(Element[]::new));
     }
 
     /** A priced drop: its label reads {@code Scythe Blade 18.2M} or {@code 2x Foul Flesh 31k}. */
@@ -462,7 +471,7 @@ public final class SlayerProfit implements Feature {
     static Drop drop(TextMatch m, Prices prices) {
         String item = m.group("item").strip();
         long count = m.group("count") == null ? 1 : Long.parseLong(m.group("count").replace(",", ""));
-        OptionalDouble each = prices.idForName(item).map(prices::valueOf).orElse(OptionalDouble.empty());
+        OptionalDouble each = prices.idForName(item).map(prices::worthOf).orElse(OptionalDouble.empty());
         return new Drop(item, count, each.isPresent() ? OptionalDouble.of(each.getAsDouble() * count) : OptionalDouble.empty());
     }
 

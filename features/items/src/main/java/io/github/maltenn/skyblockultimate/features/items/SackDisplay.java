@@ -16,19 +16,20 @@ final class SackDisplay {
 
     private SackDisplay() {}
 
-    record Panel(long minutes, List<SackLedger.Item> items, boolean incomplete) {}
+    record Panel(long minutes, List<SackLedger.Item> items, boolean incomplete, boolean npc) {}
 
     static Element content(ValueReader values) {
         var panel = values.get(SackChanges.PANEL);
         if (panel.isEmpty()) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         double net = values.get(SackChanges.WINDOW_NET).orElse(0.0);
-        rows.add(Ui.row("Value, last " + panel.get().minutes() + " min", signed(net),
+        boolean unknown = panel.get().incomplete() && panel.get().items().stream().noneMatch(SackLedger.Item::priced);
+        rows.add(Ui.row("Value, last " + panel.get().minutes() + " min", unknown ? "?" : signed(net) + (panel.get().npc() ? " NPC" : ""),
                 net > 0 ? Tone.SUCCESS : net < 0 ? Tone.WARNING : Tone.NEUTRAL));
-        rows.add(Ui.row("Value/h", signed(values.get(SackChanges.RATE).orElse(0.0))));
+        rows.add(Ui.row("Value/h", unknown ? "?" : signed(values.get(SackChanges.RATE).orElse(0.0))));
         for (var item : panel.get().items()) {
             rows.add(Ui.row(item.name() + " " + count(item.delta()),
-                    item.priced() ? value(item) + " coins" : "No price"));
+                    item.priced() ? value(item) + " coins" : panel.get().npc() ? "?" : "No price"));
         }
         if (panel.get().incomplete()) rows.add(Ui.hint("~ some items unpriced"));
         return Ui.card(Ui.header("Sacks"), rows);

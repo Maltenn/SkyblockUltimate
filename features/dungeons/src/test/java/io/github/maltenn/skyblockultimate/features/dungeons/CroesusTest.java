@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
@@ -157,5 +158,17 @@ class CroesusTest {
         var unknown = Croesus.decorate(ranking.rows().getLast(), ranking, true);
         assertEquals(Optional.of("500+"), unknown.text());
         assertFalse(unknown.highlight().isPresent());
+    }
+
+    @Test
+    void npcValuation() {
+        harness.prices().valuation(Valuation.NPC);
+        var prices = harness.prices().name("REWARD", "Reward").lowestBin("REWARD", 500);
+        var lore = List.of("Contents", "Reward x2", "", "50 Coins");
+        assertFalse(CroesusLore.profit(lore, prices).orElseThrow().complete());
+        prices.npc("REWARD", 100);
+        var profit = CroesusLore.profit(lore, prices).orElseThrow();
+        assertEquals(150, profit.coins());
+        assertTrue(profit.decoration(false).toString().contains("150 NPC"));
     }
 }

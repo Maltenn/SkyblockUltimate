@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -113,5 +114,11 @@ class UseGuardTest {
         assertTrue(use(potion).isEmpty());
         assertFalse(harness.services().tooltips().lines(potion).contains(hint));
         assertTrue(harness.session().values().get(UseGuard.BLOCKED).isEmpty());
+    }
+
+    @Test
+    void npcValuation() {
+        harness.prices().valuation(Valuation.NPC);
+        assertEquals(Optional.of("worth about 5M coins"), use(potion));
     }
 }

@@ -1,11 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static io.github.maltenn.skyblockultimate.features.items.RewardPricer.PriceMode.*;
 
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.util.*;
 import org.junit.jupiter.api.Test;
-import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
-import static io.github.maltenn.skyblockultimate.features.items.RewardPricer.PriceMode.*;
 
 class RewardPricerTest {
     private final FixedPrices prices = new FixedPrices();
@@ -32,5 +33,18 @@ class RewardPricerTest {
                 q.lines().stream().map(RewardPricer.Priced::note).toList());
         assertEquals(0, q.lines().get(2).value());
         assertEquals(160, pricer.quote(read, SELL, Map.of("GUARDIAN;4", 1, "GRAND_EXP_BOTTLE", 12)).loot());
+    }
+
+    @Test
+    void npcValuation() {
+        prices.valuation(Valuation.NPC);
+        prices.name("STONE", "Rock").lowestBin("STONE", 50).npc("STONE", 8)
+                .bazaar("ENCHANTMENT_BLAST_PROTECTION_6", 100, 90).lowestBin("GUARDIAN;4", 300);
+        var read = RewardScreen.fromChat(ExperimentTask.SUPERPAIRS, List.of("Blast Protection VI", "Rock"));
+        var quote = pricer.quote(read, SELL, Map.of());
+        assertEquals(8, quote.loot());
+        assertEquals("?", ExperimentCard.value(quote.lines().getFirst()));
+        assertEquals("8+ NPC", ExperimentCard.total(quote));
+        assertEquals(150, pricer.quote(read, BUY, Map.of()).loot());
     }
 }

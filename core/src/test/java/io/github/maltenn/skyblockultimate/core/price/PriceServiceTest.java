@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.core.data.DataFetcher;
 import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
@@ -138,5 +139,34 @@ class PriceServiceTest {
         prices.tick(true); // not due again for five minutes
         assertEquals(4, asked.size());
         assertTrue(folder.resolve("bazaar.json").toFile().exists());
+    }
+
+    @Test
+    void npcValuation() throws DataFormatException {
+        var mode = new java.util.concurrent.atomic.AtomicReference<>(Valuation.MARKET);
+        var events = new ArrayList<PricesUpdated>();
+        var catalog = ItemCatalog.parse(ITEMS.getBytes(StandardCharsets.UTF_8));
+        DataFetcher fetcher = (uri, etag, max) ->
+                new DataFetcher.Response(200, BAZAAR.getBytes(StandardCharsets.UTF_8), Optional.empty());
+        var prices = new PriceService(fetcher, Optional.empty(), folder, Runnable::run, Clock.systemUTC(),
+                () -> catalog, events::add, mode::get);
+        prices.tick(true);
+        prices.tick(true);
+        String id = "ENCHANTED_DIAMOND";
+        var diamond = item(id, Map.of(), Optional.empty(), Map.of(), 64);
+        assertEquals(160.2, prices.worth(diamond).orElseThrow());
+        assertEquals(prices.valueOf(id), prices.worthOf(id));
+        mode.set(Valuation.NPC);
+        prices.tick(false);
+        prices.tick(false);
+        assertEquals(128, prices.worth(diamond).orElseThrow());
+        assertEquals(128, prices.worthOf(id).orElseThrow());
+        assertTrue(prices.worthOf("HYPERION").isEmpty());
+        assertTrue(prices.worth(item("HYPERION", Map.of(), Optional.empty(), Map.of(), 1)).isEmpty());
+        assertEquals(160.2, prices.value(diamond).orElseThrow());
+        assertEquals(160.2, prices.valueOf(id).orElseThrow());
+        mode.set(Valuation.MARKET);
+        prices.tick(false);
+        assertEquals(2, events.stream().filter(e -> e.source() == PricesUpdated.Source.VALUATION).count());
     }
 }

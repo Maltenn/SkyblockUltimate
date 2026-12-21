@@ -36,6 +36,8 @@ read once.
 
 ## Prices (`Prices` service)
 
+Use `worth` or `worthOf` for player-facing values. Use `value` or `valueOf` for market comparisons and loss protection.
+
 | Price | Source | Refresh |
 | --- | --- | --- |
 | Bazaar instant buy and sell | Hypixel's keyless `api.hypixel.net/v2/skyblock/bazaar` (`quick_status`) | every 5 min, only while on SkyBlock |
@@ -65,6 +67,27 @@ enchanted books with one enchantment `ENCHANTMENT_<NAME>_<LEVEL>` (also the Baza
 pets `<TYPE>;<tier index>` (COMMON 0 to MYTHIC 5); runes `<NAME>_RUNE;<level>`; potions
 `POTION_<NAME>;<level>`. `Prices.value(item)` is the Bazaar sell price, else lowest BIN, else NPC.
 Pet leveling asks for `<TYPE>;<tier>+100` and `<TYPE>;<tier>+200` (NEU convention) and shows no profit until the data repository publishes those keys in its prices release.
+
+## Item values (prices.valuation)
+
+Search settings for **Ironman** or open Items > Item values. **Automatic** (`auto`) uses NPC
+sell prices on Ironman, Stranded and Bingo, and market prices elsewhere. It remembers the last
+mode across a transfer until the sidebar returns or the profile ID changes. **Market** (`market`)
+and **NPC only** (`npc`) override profile detection. Explicit feature choices such as instant sell,
+sell order, NPC and experiment buy prices still win.
+
+The preference covers pickups, rare drops, Ghosts, Slayer drops and RNG, sack messages, contents
+and pins, storage previews, item and menu values, experiment rewards, Croesus lore estimates and
+visitor rewards including Brass exchange proceeds. NPC values use the sell price times quantity
+without upgrade parts. Missing prices show as unknown or are omitted from totals. Recorded drops
+retain their value at the time of pickup. Changing the setting does not rewrite tracker history.
+
+Loss protection, use, quick craft and salvage checks keep market prices so a valuable item without
+an NPC quote stays protected. Auctions, Bazaar, trades, resale comparisons, named price lines,
+visitor requests and upgrade or purchase costs keep their own prices.
+
+**Not done yet** - GemPrices, FarmingRate, WoodRate, HuntingBox, ShardTracker, MinionStorage,
+CorpseLedger, FishingProfit and PestProfit still use their own sources.
 
 ## Tooltips and slot overlays
 

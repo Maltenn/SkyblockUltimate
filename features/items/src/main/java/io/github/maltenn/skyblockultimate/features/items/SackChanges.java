@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
@@ -111,7 +112,7 @@ public final class SackChanges implements Feature {
                 .preview(WINDOW_NET, 2310000.0).preview(RATE, 13860000.0)
                 .preview(PANEL, new SackDisplay.Panel(10, List.of(
                         new SackLedger.Item("Enchanted Diamond", 1200, 2290000, true),
-                        new SackLedger.Item("Coal", 4000, 20000, true)), false))
+                        new SackLedger.Item("Coal", 4000, 20000, true)), false, false))
                 .build()));
     }
 
@@ -147,8 +148,8 @@ public final class SackChanges implements Feature {
         TextMatch match = summary;
         summary = null;
         if (match == null || !match.text().equals(event.text())) return;
-        String mode = settings.get(PRICE);
-        SackMessage message = SackMessage.parse(match, event.hover(), context.service(Prices.class), mode);
+        String mode = npc() ? "npc" : "market";
+        SackMessage message = SackMessage.parse(match, event.hover(), context.service(Prices.class), settings.get(PRICE));
         hoverSeen |= !message.rows().isEmpty();
         tracker.add("messages", 1);
         tracker.add("added_value", message.addedValue());
@@ -187,6 +188,10 @@ public final class SackChanges implements Feature {
         }
     }
 
+    private boolean npc() {
+        return settings.get(PRICE).equals("npc") || context.service(Prices.class).valuation() == Valuation.NPC;
+    }
+
     private void refresh() {
         if (ledger == null) return;
         long minutes = settings.get(WINDOW_MINUTES);
@@ -196,6 +201,6 @@ public final class SackChanges implements Feature {
         rate.set(tracker.perHour("net_value"));
         var items = window.top(settings.get(HUD_ROWS).intValue());
         top.set(SackDisplay.top(items));
-        panel.set(new SackDisplay.Panel(minutes, items, window.incomplete));
+        panel.set(new SackDisplay.Panel(minutes, items, window.incomplete, npc()));
     }
 }

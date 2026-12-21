@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.core.data.DataFetcher;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import java.net.URI;
@@ -49,7 +50,14 @@ public final class PriceService implements Prices {
     private final PriceFeed<Map<String, double[]>> averages;
     private final PriceFeed<Map<String, CleanBin>> cleanBin;
     private final Supplier<ItemCatalog> catalog;
+    private final Supplier<Valuation> preference;
     private final Consumer<PricesUpdated> events;
+    private Valuation last;
+
+    @Override
+    public Valuation valuation() {
+        return preference.get();
+    }
 
     /**
      * @param hypixel fetcher allowed to reach {@link #HYPIXEL_HOSTS}
@@ -60,6 +68,14 @@ public final class PriceService implements Prices {
      */
     public PriceService(DataFetcher hypixel, Optional<Source> lowestBinSource, Path cacheDir, Executor background,
                         Clock clock, Supplier<ItemCatalog> catalog, Consumer<PricesUpdated> events) {
+        this(hypixel, lowestBinSource, cacheDir, background, clock, catalog, events, () -> Valuation.MARKET);
+    }
+
+    public PriceService(DataFetcher hypixel, Optional<Source> lowestBinSource, Path cacheDir, Executor background,
+                        Clock clock, Supplier<ItemCatalog> catalog, Consumer<PricesUpdated> events,
+                        Supplier<Valuation> preference) {
+        this.preference = Objects.requireNonNull(preference);
+        last = valuation();
         bazaar = new PriceFeed<>("Bazaar", BAZAAR, hypixel, PriceTables::bazaar, Map.of(),
                 cacheDir.resolve("bazaar.json"), background, clock, BAZAAR_INTERVAL, RETRY_AFTER_FAILURE, MAX_BYTES);
         lowestBin = lowestBinSource
@@ -87,6 +103,11 @@ public final class PriceService implements Prices {
 
     /** Call every client tick, on the client thread. */
     public void tick(boolean onSkyblock) {
+        Valuation current = valuation();
+        if (current != last) {
+            last = current;
+            events.accept(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        }
         bazaar.tick(onSkyblock);
         if (bazaar.takeChanged()) {
             events.accept(new PricesUpdated(PricesUpdated.Source.BAZAAR));

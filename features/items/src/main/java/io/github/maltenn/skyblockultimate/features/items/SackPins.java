@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
@@ -193,12 +194,17 @@ public final class SackPins implements Feature {
         refresh(deltas);
     }
 
+    private String sourceLabel() {
+        String mode = settings.get(PRICE);
+        return mode.equals("npc") || (mode.equals("market") && prices.valuation() == Valuation.NPC) ? " NPC" : "";
+    }
+
     private OptionalDouble price(String id) {
         return switch (settings.get(PRICE)) {
             case "insta_sell" -> prices.bazaarSell(id);
             case "sell_order" -> prices.bazaarBuy(id);
             case "npc" -> prices.npcSell(id);
-            default -> prices.valueOf(id);
+            default -> prices.worthOf(id);
         };
     }
 
@@ -226,14 +232,14 @@ public final class SackPins implements Feature {
             }
             names.add(e.name() + " " + amount(e));
         }
-        if (off) value.clear();
+        if (off || (partial && total == 0)) value.clear();
         else value.set(total);
         count.set(resolved);
         unresolved.set(pins.pins().size() - resolved);
         low.set(under);
         done.set(reached);
         text.set(names.toString());
-        render(rows, off ? "" : Format.coins(total) + (partial ? "+" : ""));
+        render(rows, off ? "" : (partial && total == 0 ? "?" : Format.coins(total) + (partial ? "+" : "")) + sourceLabel());
         if (deltas.isEmpty()) return;
         for (var row : rows) {
             if (row.filled() || row.entry().isEmpty()) continue;

@@ -56,6 +56,7 @@ public final class ExperimentProfit implements Feature {
     public static final ValueKey<String> LAST_RARE = ValueKey.of("items.experiment_last_rare", String.class);
     public static final ValueKey<Long> LAST_RARE_DAYS = ValueKey.of("items.experiment_last_rare_days", Long.class);
     public static final ValueKey<String> STAKE = ValueKey.of("items.experiment_stake", String.class);
+    static final ValueKey<Boolean> NPC = ValueKey.of("items.experiment_npc", Boolean.class);
     static final ValueKey<Boolean> VISIBLE = ValueKey.of("items.experiment_visible", Boolean.class);
     private static final ValueKey<String> PET = ValueKey.of("pet.name", String.class);
 
@@ -109,6 +110,7 @@ public final class ExperimentProfit implements Feature {
         book = new ExperimentBook(store, () -> settings.get(BITS_AS_COINS));
         dry = new DryStreak(store);
         bind(context, SESSION_OPEN, this::session);
+        bind(context, NPC, () -> pricer.npc(mode()));
         bind(context, VISIBLE, () -> active);
         bind(context, PENDING_VALUE, () -> preview == null ? 0L : preview.loot());
         bind(context, PENDING_UNPRICED, () -> preview != null && preview.unpriced());
@@ -159,7 +161,7 @@ public final class ExperimentProfit implements Feature {
             triggers.fire(Id.of("items.experiment_bonus_charge"), Map.of("charge", charge, "bits", bits));
         }));
         context.on(MenuChanged.class, this::changed);
-        context.on(PricesUpdated.class, e -> { if (menu != null) sync(); });
+        context.on(PricesUpdated.class, e -> { if (menu != null || e.source() == PricesUpdated.Source.VALUATION) sync(); });
         context.on(PurseChanged.class, e -> {
             if (menu != null && BOTTLES.compiled().matcher(menu.title()).matches()
                     && settings.get(COUNT_BOTTLES_BOUGHT) && e.difference() < 0) {
@@ -169,9 +171,9 @@ public final class ExperimentProfit implements Feature {
         context.on(ItemLost.class, e -> {
             if (!session()) return;
             if (RewardPricer.BOTTLES.containsKey(e.id()) && settings.get(COUNT_BOTTLES_USED)) {
-                cost("bottles_used", pricer.price(e.id(), mode()) * e.count());
+                cost("bottles_used", pricer.marketPrice(e.id(), mode()) * e.count());
             } else if ("METAPHYSICAL_SERUM".equals(e.id()) && settings.get(COUNT_SERUM)) {
-                cost("serum_used", pricer.price(e.id(), mode()) * e.count());
+                cost("serum_used", pricer.marketPrice(e.id(), mode()) * e.count());
             }
         });
         // SlotNetting pauses in menus. Its first unobstructed diff is InventoryShifted,
@@ -427,7 +429,7 @@ public final class ExperimentProfit implements Feature {
     private void summary(RewardScreen.Reading reading, RewardPricer.Quote quote, boolean ended) {
         String title = reading.task().label()
                 + (reading.tier() == SuperpairsTier.UNKNOWN ? "" : " " + reading.tier().label());
-        var text = new StringJoiner(" · ").add(title).add("+" + number(quote.loot()));
+        var text = new StringJoiner(" · ").add(title).add(quote.npc() ? total(quote) : "+" + number(quote.loot()));
         var hoverText = new StringJoiner("\n");
         var lines = quote.lines().stream().sorted(Comparator.comparingLong(RewardPricer.Priced::value).reversed()).toList();
         for (int i = 0; i < lines.size(); i++) {

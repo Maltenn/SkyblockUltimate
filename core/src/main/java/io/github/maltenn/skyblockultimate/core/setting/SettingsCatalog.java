@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.setting;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.core.price.ValuationPolicy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -71,6 +72,14 @@ public final class SettingsCatalog {
                 String featureLabel = labels.label("feature." + f, humanize(after(f, m)));
                 Setting<Boolean> toggle = Setting.toggle(f + ".enabled", feature.enabledByDefault());
                 List<Item> options = new ArrayList<>();
+                if (f.equals("items.value")) {
+                    // Global preference, available even when the tooltip feature is off.
+                    var choice = ValuationPolicy.SETTING;
+                    String label = labels.label("setting.prices.valuation", "Item values");
+                    options.add(new Item(new Row(Kind.OPTION, m, feature, choice, label,
+                            labels.label("setting.prices.valuation.desc", "")),
+                            fold(label + " prices.valuation ironman stranded bingo")));
+                }
                 for (Setting<?> setting : feature.settings().get()) {
                     String s = setting.id().value();
                     String rest = s.startsWith(f + ".") ? after(s, f) : after(s, m);
