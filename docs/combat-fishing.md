@@ -278,6 +278,62 @@ including the inferred subject **You**, singular **1 other player**, and the spa
 the two outgoing messages. Check the six-second effect, ten-second cooldown and whether
 a second cast extends the first.
 
+### Kuudra spots and pearls (`combat.kuudra_spots`)
+
+Hold an Ender Pearl during supplies. Face a pile and line up your crosshair with the small box
+in the air. The Pearl card shows the distance, required pitch, how far to turn and estimated
+flight time. Green means both angles are within tolerance. Without a look reading it gives
+absolute angles for the nearest pile. A local throw attempt replaces the rows with a countdown
+and predicted miss for that throw. Switching items hides the guide while the prediction remains
+until one second after landing. Nothing turns the camera, throws or sends anything.
+
+Walk near piles once so their visible tags can be learned within the 48-block scan. The guide
+remembers up to 12 places per profile and separates known tiers. It prefers open piles and
+falls back to all when every pile looks filled. Each run reopens them. Three runs within
+40 blocks without confirmation retire a stale spot. Safe markers work without holding a pearl
+within 60 blocks. The target and aim take priority in the 16-shape budget.
+
+#### Values and rules
+
+Under `combat.kuudra_pearl_`, read `distance` (blocks to one decimal), `pitch` (degrees),
+`flight_tenths`, `aligned` and `landing_tenths` (only in flight). The `thrown` trigger carries
+`distance`, `flight_seconds`, `miss` (horizontal blocks) and `on_target`. Use
+`combat.kuudra_spots_known` for the count or `combat.kuudra_spot_learned` for each new pile
+(`known`). All readings clear outside Kuudra.
+
+#### Settings
+
+Enabled by default, rated SAFE. Under `combat.kuudra_spots.` use the following controls.
+
+- `markers`, `aim`, `hud`, `safe_spots` and `supplies_only` start on. Turn off the last one
+  to keep markers and guidance after supplies. Set `color_target`, `color_aim` and `color_safe`
+  as AARRGGBB.
+- `target` defaults to `look` or choose `nearest`. `min_distance` skips close piles (8 blocks,
+  range 0–40). `arc` defaults to `high`. Choose `low` for a flatter throw or `both` for a dim
+  second low marker. `pitch_offset` adds −5 to 5 degrees to the guide (default 0).
+- `tolerance_degrees` defaults to 1 (0.2–5). `aligned_sound` can ping on entering that range
+  (off by default). `landing_line` starts on and reports misses beyond `tolerance` (2 blocks,
+  range 0.5–6).
+- In Kuudra, stand on a safe spot and switch on `add_here` to append your block as “Spot n”.
+  `clear_own` empties the personal list. Both reset themselves. Edit `own_spots` as up to 16
+  semicolon-separated `x y z label` entries with optional labels up to 16 characters.
+  A question mark marks an unverified bundled row.
+
+#### Not verified yet
+
+Record throws from 30, 60 and 90 blocks. Compare the predicted miss with your actual landing
+and note any “Out of reach” result. Legacy vanilla motion gives about 53 blocks on level
+ground. The estimate ignores spread, obstacles and server rejection. Check the pearl item ID,
+`mob.combat.kuudra_drop_open`, the height of received tags relative to piles, teleport offset,
+and whether learned places match across tiers and persist next run. Stand on each safe spot,
+use Add here and send the list with the recording.
+
+#### Not in this run
+
+Bundled safe and fixed standing places need our own recording. Pile names and party missing-pile
+calls belong to `kuudra-crate-priority`. A throw-before-pickup hint needs recorded pickup timing.
+There is no flight path, guidance outside Kuudra, party sharing or remote motion tuning.
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes

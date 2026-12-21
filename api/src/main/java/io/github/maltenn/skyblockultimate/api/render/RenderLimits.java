@@ -62,6 +62,15 @@ public interface RenderLimits {
         return false;
     }
 
+    /** Whether the HUD icon hook applied independently of other render hooks. */
+    default boolean statusIconsAvailable() { return false; }
+
+    /** HUD icons retained at the last sample. */
+    default int statusIconsShown() { return 0; }
+
+    /** HUD icons suppressed by this filter at the last sample. */
+    default int statusIconsHidden() { return 0; }
+
     /** Whether the first-person fire hook applied, independent of other hooks. */
     default boolean fireAvailable() {
         return false;
@@ -239,13 +248,14 @@ public interface RenderLimits {
      * @param particles general particle and block effect rules
      * @param dying death animation and linked name tag rules
      * @param clutter vanilla effects to skip
+     * @param statusIcons filter for HUD icons and optionally inventory effects
      * @param fire first-person flame adjustments
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
             FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
-            Clutter clutter, Fire fire) {
+            Clutter clutter, Fire fire, StatusIcons statusIcons) {
         /** Draws everything. */
         public static final Limits NONE = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false);
 
@@ -318,7 +328,18 @@ public interface RenderLimits {
                     fishingFocus, otherHooks, distances, particles, dying, clutter, Fire.NONE);
         }
 
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+                int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+                int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+                FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
+                Clutter clutter, Fire fire) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, particles, dying, clutter, fire, StatusIcons.NONE);
+        }
+
         public Limits {
+            Objects.requireNonNull(statusIcons, "statusIcons");
             Objects.requireNonNull(fire, "fire");
             Objects.requireNonNull(clutter, "clutter");
             Objects.requireNonNull(dying, "dying");
@@ -339,6 +360,31 @@ public interface RenderLimits {
         /** True when nothing is limited. */
         public boolean none() {
             return equals(NONE);
+        }
+    }
+    /** A zero duration disables the timer rule. Explicit keeps take priority over hides. */
+    @Experimental
+    record StatusIcons(int lastingSeconds, boolean keepHarmful, Set<String> hide, Set<String> keep, boolean inventory) {
+        public static final StatusIcons NONE = new StatusIcons(0, false, Set.of(), Set.of(), false);
+
+        public StatusIcons {
+            if (lastingSeconds < 0) throw new IllegalArgumentException("Negative status icon duration");
+            hide = ids(hide);
+            keep = ids(keep);
+        }
+
+        private static Set<String> ids(Set<String> names) {
+            var ids = new HashSet<String>();
+            for (String name : names) {
+                if (name == null || name.isBlank()) throw new IllegalArgumentException("Missing effect id");
+                String id = name.strip().toLowerCase(Locale.ROOT);
+                ids.add(id.contains(":") ? id : "minecraft:" + id);
+            }
+            return Set.copyOf(ids);
+        }
+
+        public boolean active() {
+            return lastingSeconds > 0 || !hide.isEmpty();
         }
     }
 }

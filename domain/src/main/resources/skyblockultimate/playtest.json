@@ -90,6 +90,23 @@
           "optional": true
         },
         {
+          "id": "spooky",
+          "title": "Spooky Festival chests",
+          "todo": [
+            "During a Spooky Festival, kill mobs until a chest appears",
+            "Open the tab list once and stay until the festival ends"
+          ],
+          "judge": [
+            "Title and sound when the chest line arrives",
+            "Card shows time left, chests and candy",
+            "Note how long the chest stays and where it is",
+            "Final candy and position after the end"
+          ],
+          "optional": true,
+          "features": ["event-spooky"],
+          "enable": ["everyday.spooky"]
+        },
+        {
           "id": "audit-effects",
           "title": "Potions, spades and prompts",
           "todo": [
@@ -1773,6 +1790,7 @@
           "id": "commissions",
           "title": "Commissions and powder",
           "todo": [
+            "Potion effects on, performance.status_icons on, then off",
             "Press Tab: read your commissions",
             "Go to one commission's area",
             "Mine for a minute, use ability",
@@ -1780,12 +1798,14 @@
             "Record event warnings, Fallen Star and Powder Ghast if seen"
           ],
           "judge": [
+            "Mining Fatigue icon gone; debuffs still show",
             "Commission card = tab list",
             "Targets are marked in the world",
             "Powder rate, cooldown, fuel right",
             "Event card time = Tab Mining Event and Ends in"
           ],
           "features": [
+            "qol-status-icons",
             "mine-commissions",
             "mine-commission-target",
             "mine-commission-route",
@@ -1795,6 +1815,7 @@
             "item-fuel"
           ],
           "enable": [
+            "performance.status_icons",
             "mining.hud",
             "mining.commissions",
             "mining.commission_target",
@@ -2998,6 +3019,9 @@
           "title": "Kuudra run",
           "todo": [
             "Play a Kuudra run",
+            "Hold a pearl, aim at a supply pile with the marker",
+            "Throw from three distances",
+            "Stand on each safe spot and switch on Add here",
             "If someone has a Gyro wand, get Cells Alignment",
             "Pick up supplies, look at an empty spot, deliver one",
             "Record pile progress and completion",
@@ -3008,6 +3032,8 @@
           ],
           "judge": [
             "Supply spots are marked",
+            "Pearl lands where the card said",
+            "Learned piles are marked in the next run",
             "Kuudra health and outline are right",
             "Poison warning fires if low",
             "Pickup and delivery counts match",
@@ -3021,6 +3047,7 @@
           ],
           "features": [
             "kuudra-supplies",
+            "kuudra-safe",
             "kuudra-health",
             "kuudra-poison",
             "kuudra-alignment",
@@ -3029,6 +3056,7 @@
           ],
           "enable": [
             "combat.kuudra_supplies",
+            "combat.kuudra_spots",
             "combat.kuudra_health",
             "combat.kuudra_poison",
             "combat.kuudra_build",

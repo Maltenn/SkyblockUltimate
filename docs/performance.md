@@ -321,6 +321,55 @@ both flames for flicker, try hiding them and check for a strip at maximum loweri
 Tune the defaults and compare the burning value with visible flames during Blaze
 slayer, lava exposure and Kuudra.
 
+## Status icons (performance.status_icons)
+
+Off by default. Turn on **Game UI → Potion effects** first. With that switch
+off, both surfaces stay empty and both counts read zero. Enable this filter
+on SkyBlock to hide long buffs until their final 30 seconds, including vanilla's
+expiry blink. Short buffs and debuffs stay visible by default except Mining
+Fatigue, which can persist throughout custom mining. Only drawing changes.
+Player effects and the `everyday.effects` potion card are untouched.
+
+### Settings
+
+| Under `performance.status_icons.` | Default | Effect |
+| --- | --- | --- |
+| `lasting` | 30 | Hide infinite effects and timers above this many seconds (0–3600). Zero disables the timer rule. |
+| `keep_harmful` | on | Exempt all non-beneficial effects from the timer rule. |
+| `hide` | `mining_fatigue` | Always hide these IDs, even for debuffs or during the final seconds. |
+| `keep` | empty | Keep these IDs even if also listed in `hide`. |
+| `inventory` | on | Filter the inventory boxes too. Turn off for the complete list. |
+
+Separate IDs with commas. Spaces and hyphens become underscores. The default
+namespace is `minecraft:`. The filter never restores icons vanilla hides.
+
+### Values
+
+- `performance.status_icons_active` (Boolean) means a timer or hide list is configured.
+- `performance.status_icons_available` (Boolean) reports the HUD hook. Diagnostics lists the inventory hook separately.
+- `performance.status_icons_shown` and `performance.status_icons_hidden` (Long) count HUD-eligible icons kept and filtered while active.
+
+### Cost
+
+Settings update immediately. The tick hook resolves IDs only when the rule
+changes. HUD drawing uses cached effect identities. The inventory gets a new
+list only when something is hidden. Counts refresh every 20 ticks. A missing
+hook leaves its surface alone and failures restore unfiltered drawing.
+
+### Not verified yet
+
+Record the release jar with both hooks, packed HUD rows and inventory spacing
+above five effects. Check Mining Fatigue across mining islands, God Potion,
+single potions, Haste and mob or boss debuffs. Record infinite and refreshed
+timers, verify blindness or poison stays visible and watch a buff return at the
+threshold before tuning defaults. HUD layout may reserve more space than the
+filtered icons need.
+
+Should the UI overhaul offer **Off / Important / All**, or ever show warnings
+while off? That decision stays with Marc. Custom icons, duration bars, effect
+names as values or triggers, island rules and night vision brightness are
+outside this feature.
+
 ## Particle filter (#457, `performance.particles`)
 
 **SAFE, off by default** on all SkyBlock islands until measured in game. Filtering skips
