@@ -1680,9 +1680,10 @@ Hives are `minecraft:bee_nest` blocks without a `minecraft:birch_fence` above (S
 | `items.bazaar_order_expiry` | observed | Skyblocker BazaarHelper.java · `Expires in 6h 15m` or `Order expired!`. |
 | `chat.bazaar.setup` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Buy Order Setup! 64x Wheat for 320 coins!` or Sell Offer with total. |
 | `chat.bazaar.instant` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Bought 1x Small Storage for 3,999.5 coins!` or `[Bazaar] Sold 1x Coal for 4.2 coins!` |
-| `chat.bazaar.filled` | unverified | no reference · `[Bazaar] Your Sell Offer for 8x Red Sand has been filled!` or Buy Order. |
+| `chat.bazaar.filled` | observed | Skysoft BazaarTrackerChat.kt · `[Bazaar] Your Buy Order for 64x Wheat was filled!` |
 | `chat.bazaar.claimed_buy` | observed | SkyHanni BazaarOrderApi.kt · `[Bazaar] Claimed 64x Wheat worth 320 coins bought at 5 coins each!` |
-| `chat.bazaar.claimed_sell` | unverified | no reference · `[Bazaar] Claimed 150 coins from selling 5x Clay at 30 coins each!` |
+| `chat.bazaar.claimed_sell` | observed | Skysoft BazaarTrackerChat.kt · `[Bazaar] Claimed 150 coins from selling 5x Clay at 30 each!` |
+| `items.bazaar_tax` | observed | SkyHanni BazaarApi.kt and Skysoft BazaarTrackerParsing.kt · `Current tax: 1%` |
 | `chat.bazaar.cancelled_buy` | observed | SkyHanni BazaarOrderApi.kt · `[Bazaar] Buy Order Cancelled! Refunded 320 coins!` |
 | `chat.bazaar.cancelled_sell` | observed | SkyHanni ChatFilter.kt · `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
 | `chat.bazaar.flipped` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Flipped 64x Wheat for an expected profit of 12.8 coins!` |

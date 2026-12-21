@@ -172,7 +172,9 @@
             "Place a cheap buy order, then cancel it",
             "Click Reorder, press Tab in both signs",
             "Do the same with a sell offer",
-            "Buy and sell one cheap item instantly"
+            "Buy and sell one cheap item instantly",
+            "Fill a small buy order, claim it, sell it by offer",
+            "Claim the coins and compare with your purse"
           ],
           "judge": [
             "Quick amounts and Max work",
@@ -181,7 +183,9 @@
             "Tab offers the old price in the price sign",
             "Your orders show filled/outbid",
             "Note an order's Expires in line",
-            "Today's traded coins match your own trades"
+            "Today's traded coins match your own trades",
+            "Flips card: cost, profit and tax match your own sum",
+            "Sell claim coins are after tax; note the tax line"
           ],
           "features": [
             "price-bazaar",
@@ -190,7 +194,8 @@
             "bz-orders",
             "bz-reorder",
             "bz-order-history",
-            "bz-limit"
+            "bz-limit",
+            "bz-flip"
           ],
           "enable": [
             "items.bazaar_quantity",
@@ -199,7 +204,8 @@
             "items.bazaar_watch",
             "items.bazaar_reorder",
             "items.price_tooltips",
-            "items.bazaar_limit"
+            "items.bazaar_limit",
+            "items.bazaar_flip"
           ]
         },
         {

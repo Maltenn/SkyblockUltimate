@@ -2574,3 +2574,64 @@ Check whether cancelling restores coins and whether profiles share the allowance
 The cap is a setting. There is no repository update or account-wide total. No reference reads
 the confirmation total, so there is no advance check for a proposed order. This display never
 blocks trades or reads a server limit message. The separate NPC sell limit is outside its scope.
+
+## Bazaar flips (items.bazaar_flip)
+
+Flips follows your Bazaar chat on every island. It only displays information. Invested coins
+include open buys (from Orders when available, otherwise from chat) and unsold stock at cost.
+Listing or cancelling a sell offer leaves that stock in place. Claiming a purchase adds stock,
+as does flipping a known order directly. Exact claim totals take priority over unit prices.
+For a rounded total we use a matching order price, then the claim price. A rounded fallback
+price marks the session profit with ≈ once that stock sells.
+
+Each sale uses the oldest matching purchases first. Profit is the proceeds for matched units
+less their cost. Unmatched units contribute only to No cost, counted by sale and coins.
+We treat offer claims as received and estimate tax from the difference between the listed
+price times quantity and the receipt. Only exact figures with a positive gap up to 6% qualify.
+An unknown tax displays as ?. Instant sales deduct the current rate. The last Bazaar menu
+reading for this profile takes priority over `items.sell_method.tax_percent` (default 1.25%).
+A rate change affects future sales only.
+
+Expected shows profit on the stock covering open offers, after estimated tax. For direct flips
+we prorate the game's estimate. Neither enters booked profit. Stock now uses instant-sell prices
+after tax and compares only priced lots with their cost. Missing prices are counted separately.
+Kept shows cost retired from investment after the age limit, with no effect on profit.
+Equal item and price lots share the oldest date. Check orders flags uncertain cancellations,
+unknown flip costs or overflow beyond 40 orders or 200 lots. The ledger retains 40 item totals,
+combining smaller absolute results in Other.
+
+### Settings
+
+The feature, `hud`, `panel`, `instant_sales` and `sale_line` start on. The HUD appears while
+invested or for ten minutes after a booked sale. Hold details for the order and stock split.
+The shared HUD folds longer cards. The Bazaar panel shows the full breakdown, including up to
+`rows` items by absolute session profit (default 3, range 0–8).
+`sound` adds a ping and `instant_buys` includes purchases often made for use. Both start off.
+`stock_days` defaults to 3 (0–30, zero keeps stock indefinitely). `reset_session` clears session
+results. `reset_all` also clears profile totals, stock and tracked orders, retaining the tax
+reading. Both switches turn themselves off. Orders can still report locked coins independently.
+
+### Values and triggers
+
+Under `items.bazaar_flip_`, whole coins are `invested`, `locked`, `stock`, `expected`, `stock_now`,
+`profit_session`, `profit_total`, `tax_session`, `tax_total` and `per_hour`. Tax counters sum known
+tax only. Each tax value is absent if any booked sale in its period has unknown tax.
+`return_percent` is session profit divided by sold cost as a percentage, absent until
+there is cost. `tax_percent` is the current rate. `sales` and `best_item` cover this session.
+
+- `items.bazaar_flip_bought` gives item, amount, cost and kind (order, flip or instant).
+- `items.bazaar_flip_sold` gives item, matched amount, revenue, cost, profit, percent, tax,
+  `tax_known`, kind (offer or instant) and `exact` for the purchase cost.
+
+### Not verified yet
+
+Record a full flip and compare sell claims with the purse to check whether they are after tax.
+Check whether Sold quotes gross proceeds, whether the flip estimate includes tax, which screens
+and items show Current tax and how Flipper I rounds. Capture partial claims and short numbers
+on both sides, especially sell claims. Check whether co-op trades reach your chat and what
+expired orders, insufficient funds and trade limits print. Those messages have no new routes.
+
+### Not done yet
+
+Ingredient cost does not follow crafts. Co-op accounting, Auction House flips, price advice,
+a clickable session switch and trade warnings are outside this feature.
