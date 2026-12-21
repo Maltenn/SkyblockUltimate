@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Matcher;
 
 /** Read only this stack or this menu snapshot. No selection or player state survives a call. */
@@ -39,8 +40,13 @@ final class SlotLabels {
         if (settings.get(SlotText.VACUUM_PESTS) && (id.contains("VACUUM") || id.equals("HOOVERIUS"))) {
             return pests(item);
         }
-        return settings.get(SlotText.EVOLVING) ? evolving(item) : Optional.empty();
+        return settings.get(SlotText.EVOLVING) && EVOLVING_IDS.contains(id) ? evolving(item) : Optional.empty();
     }
+
+    // The items Skyblocker EvolvingItemAdder.java labels; other items may carry a "Current Bonus:" line too.
+    private static final Set<String> EVOLVING_IDS = Set.of("NEW_BOTTLE_OF_JYRRE",
+            "DARK_CACAO_TRUFFLE", "DISCRITE", "MOBY_DUCK", "ROSEWATER_FLASK", "NOT_VERY_MOLDY_BREAD",
+            "TRAINING_WEIGHTS", "BOTTLE_OF_JYRRE");
 
     private static Optional<SlotDecoration> star(String id) {
         int tier = switch (id) {
@@ -155,7 +161,9 @@ final class SlotLabels {
     }
 
     private static Optional<SlotDecoration> family(MenuItem slot) {
-        if (slot.itemId().equals("minecraft:gray_dye")) return Optional.empty();
+        if (slot.itemId().equals("minecraft:gray_dye") || lore(BESTIARY_KILLS, slot.lore()) == null) {
+            return Optional.empty();
+        }
         Matcher name = match(LEVEL_SUFFIX, slot.name());
         if (name == null) return Optional.empty();
         int tier = SlotText.level(name.group("level"));
@@ -192,6 +200,8 @@ final class SlotLabels {
     }
 
     private static Optional<SlotDecoration> community(MenuItem slot, Menu menu) {
+        // Skyblocker CommunityShopAdder.java: upgrades sit in slots 18 to 44, below the tab rows.
+        if (slot.slot() < 18 || slot.slot() > 44) return Optional.empty();
         Matcher name = match(LEVEL_SUFFIX, slot.name());
         if (name == null || Character.isDigit(name.group("level").charAt(0)) || !selected(menu)) {
             return Optional.empty();
@@ -202,21 +212,18 @@ final class SlotLabels {
         return state.start("upgrading") >= 0 ? text("...", AQUA) : mark(true);
     }
 
-    // Hypothesis to verify: the selected button has a lime pane directly below it.
+    // Skyblocker CommunityShopAdder.java: the tab marks are panes in slots 10 to 14, lime under the open tab;
+    // slot 11 is the second tab, Account and Profile Upgrades.
     private static boolean selected(Menu menu) {
-        for (MenuItem tab : menu.items()) {
-            if (match(UPGRADES_TAB, tab.name()) != null) {
-                MenuItem marker = menu.item(tab.slot() + 9).orElse(null);
-                return marker != null && marker.itemId().equals("minecraft:lime_stained_glass_pane");
-            }
-        }
-        return false;
+        MenuItem marker = menu.item(UPGRADES_MARK).orElse(null);
+        return marker != null && marker.itemId().equals("minecraft:lime_stained_glass_pane");
     }
+
+    private static final int UPGRADES_MARK = 11;
 
     private static Optional<SlotDecoration> dungeon(MenuItem slot) {
         Matcher level = match(CLASS_LEVEL, slot.name());
         if (level == null) level = match(CATACOMBS, slot.name());
-        if (level == null) level = lore(CATACOMBS, slot.lore());
         return level == null ? Optional.empty() : number(SlotText.level(level.group("level")), WHITE);
     }
 
@@ -235,7 +242,6 @@ final class SlotLabels {
     }
 
     private static Matcher match(TextPattern pattern, String input) {
-        if (pattern.anchor().isPresent() && !input.contains(pattern.anchor().get())) return null;
         if (pattern.anchor().isPresent() && !input.contains(pattern.anchor().get())) return null;
         Matcher matcher = pattern.compiled().matcher(input.strip());
         return matcher.matches() ? matcher : null;

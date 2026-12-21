@@ -15,7 +15,9 @@ final class WornReader {
         if (sets) {
             for (var item : menu.items()) {
                 var match = LoadoutPatterns.SELECTOR.compiled().matcher(item.name().strip());
-                if (match.matches() && match.group("state").equals("Equipped")) {
+                // "Slot N: Equipped" (SkyHanni, Odin); the lime dye marks the worn set as in SkyHanni and Skyblocker.
+                if (match.matches() && (match.group("state").strip().equals("Equipped")
+                        || item.itemId().equals("minecraft:lime_dye"))) {
                     if (selector >= 0) return Optional.empty();
                     selector = item.slot();
                 }

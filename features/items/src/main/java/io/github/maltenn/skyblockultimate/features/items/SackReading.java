@@ -69,7 +69,9 @@ final class SackReading {
                 if (quality == null) continue;
                 String base = quality + " " + gem.group("gem");
                 String id = base.toUpperCase(Locale.ROOT).replace(' ', '_') + "_GEM";
-                lines.add(new Line(id, base + " Gemstone", Optional.of(id), number(row.group("have")), capacity, approx));
+                String have = row.group("have");
+                boolean rounded = Character.isLetter(have.charAt(have.length() - 1));
+                lines.add(new Line(id, base + " Gemstone", Optional.of(id), scaled(have).longValue(), capacity, approx || rounded));
             }
             if (before != lines.size()) return;
         }
@@ -110,10 +112,6 @@ final class SackReading {
         };
         String digits = power == 0 ? text : text.substring(0, text.length() - 1);
         return new BigDecimal(digits.replace(",", "")).movePointRight(power);
-    }
-
-    private static long number(String text) {
-        return Long.parseLong(text.replace(",", ""));
     }
 
     private static long snap(long cap) {

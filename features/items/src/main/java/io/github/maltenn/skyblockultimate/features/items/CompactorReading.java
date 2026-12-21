@@ -29,10 +29,14 @@ final class CompactorReading {
         String prefix = kind == Kind.COMPACTOR ? "compact" : "deletor";
         var entries = new TreeMap<Integer, Entry>();
         Status status = Status.UNKNOWN;
+        // SkyHanni (getPersonalCompactorActive) and Skyblocker read PERSONAL_DELETOR_ACTIVE for both kinds; an own
+        // PERSONAL_COMPACTOR_ACTIVE byte, if Hypixel sends one, wins.
+        Status shared = Status.UNKNOWN;
         for (var field : item.attributes().entrySet()) {
             var active = CompactorPatterns.ACTIVE_FIELD.compiled().matcher(field.getKey());
-            if (active.matches() && active.group("kind").equals(kind.name())) {
-                status = status(field.getValue());
+            if (active.matches()) {
+                if (active.group("kind").equals(kind.name())) status = status(field.getValue());
+                else if (active.group("kind").equals("DELETOR")) shared = status(field.getValue());
                 continue;
             }
             if (!(field.getValue() instanceof String value) || value.isBlank()) continue;
@@ -41,6 +45,7 @@ final class CompactorReading {
             int n = index(slot.group("slot"));
             if (n >= 0) entries.put(n, new Entry(n, value.strip()));
         }
+        if (status == Status.UNKNOWN) status = shared;
         return Optional.of(new Device(kind, tier, List.copyOf(entries.values()), status, capacity(tier)));
     }
 

@@ -22,27 +22,39 @@ final class SlotLabelPatterns {
             "item.slot_label.dungeon_potion", "Dungeon ",
             "Dungeon (?<level>I{1,3}|IV|VI{0,2}) Potion(?: x1)?",
             "Dungeon VII Potion x1", "Dungeon III Potion", "Dungeon VII Potion");
-    /** Source: Skyblocker RancherBootsSpeedAdder.java; OBSERVED */
+    /**
+     * Source: Skyblocker RancherBootsSpeedAdder.java (lore line, two numbers when the cap is set above the
+     * player's real cap: the second wins); line also in the Skysoft item list; OBSERVED. Only this line: the
+     * boots also carry a "Speed: +50" stat line, which must not be read as the cap.
+     */
     static final TextPattern RANCHER_SPEED = TextPattern.anchored(
-            "item.slot_label.rancher_speed", "Speed",
-            "(?:Current )?(?:Speed Cap|Speed Limit|Max Speed|Speed): (?:[0-9]{1,4} )?[+]?(?<speed>[0-9]{1,4})",
-            "Current Speed Cap: 400 500", "Speed Cap: 400", "Current Speed: 327");
-    /** Source: Skyblocker EvolvingItemAdder.java; OBSERVED */
+            "item.slot_label.rancher_speed", "Current Speed Cap: ",
+            "Current Speed Cap: (?:[0-9]{1,4} )?(?<speed>[0-9]{1,4})",
+            "Current Speed Cap: 400 500", "Current Speed Cap: 400", "Current Speed Cap: 327");
+    /**
+     * Source: Skyblocker EvolvingItemAdder.java (the three labels, the number first and the stat after it);
+     * full lines from the Skysoft item list (Dark Cacao Truffle, Moby-Duck, Rosewater Flask, Training
+     * Weights, Lost Bottle of Jyrre); OBSERVED. The stat icon is a font glyph (U+E0xx) or a symbol.
+     */
     static final TextPattern EVOLVING_BONUS = TextPattern.anchored(
             "item.slot_label.evolving_bonus", ": ",
-            "(?:Strength Gain|Intelligence Bonus|Current (?:Bonus|(?:Intelligence|Strength|Health|Ferocity|Magic Find)(?: Bonus)?)): "
-                    + "[+]?(?<bonus>[0-9]{1,9}(?:[.][0-9]{1,4})?)%?",
-            "Strength Gain: +12", "Intelligence Bonus: 7", "Current Intelligence Bonus: +12.5%", "Current Bonus: 23");
-    /** Source: no reference; UNVERIFIED */
+            "(?:Current Bonus|Strength Gain|Intelligence Bonus): [+]?(?<bonus>[0-9]{1,9}(?:[.][0-9]{1,4})?)(?:[^0-9.,].*)?",
+            "Current Bonus: +0\ue051 Cocoa Beans Fortune", "Current Bonus: +0\u262f Fishing Wisdom",
+            "Current Bonus: +0 Growth Stages", "Current Bonus: +0\ue003 Intelligence", "Strength Gain: +1\ue00d",
+            "Intelligence Bonus: 0", "Current Bonus: +12.5\ue010 Health");
+    /**
+     * Source: no reference; UNVERIFIED. Only a fallback: the label reads the item's blocks_walked data first,
+     * as Skyblocker PrehistoricEggAdder.java does; the lore line was never seen.
+     */
     static final TextPattern EGG_DISTANCE = TextPattern.anchored(
             "item.slot_label.egg_distance", "Blocks Walked",
             "Blocks Walked: (?<blocks>" + COUNT + ")",
             "Blocks Walked: 950", "Blocks Walked: 4,200");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: SkyHanni ItemDisplayOverlayFeatures.kt (harvest); line from the Skysoft item list; OBSERVED */
     static final TextPattern LARVA_HARVESTS = TextPattern.anchored(
-            "item.slot_label.larva_harvests", "Harvests",
-            "(?:Harvests (?:Left|Remaining): |Remaining Harvests: )(?<left>[0-9]{1,6})",
-            "Harvests Left: 1", "Remaining Harvests: 4");
+            "item.slot_label.larva_harvests", "You may harvest ",
+            "You may harvest (?<left>[0-9]{1,6}) .+",
+            "You may harvest 8 larvas per hook.", "You may harvest 3 larvas per hook.");
     /** Source: SkyHanni ItemDisplayOverlayFeatures.kt and SkyHanni CurrencyApi.kt; OBSERVED */
     static final TextPattern VACUUM_PESTS = TextPattern.anchored(
             "item.slot_label.vacuum_pests", "Pest",
@@ -67,6 +79,14 @@ final class SlotLabelPatterns {
             "(1/2) Bestiary ➜ The Catacombs", "Bestiary ➜ Dwarven Mines", "Fishing ➜ Spooky",
             "Bestiary ➜ Spider's Den", "Bestiary ➜ Fishing", "Bestiary ➜ Critter Safari",
             "Bestiary ➜ Hub", "(1/2) Fishing Bestiary ➜ Sea Creatures");
+    /**
+     * Source: SkyHanni BestiaryApi.kt (kills.line) and ItemDisplayOverlayFeatures.kt (a family icon has a
+     * "Deaths: " line); OBSERVED. Tells a mob family from the category and navigation icons.
+     */
+    static final TextPattern BESTIARY_KILLS = TextPattern.of(
+            "menu.slot_label.bestiary_kills",
+            "(?:Kills|Deaths): [0-9][0-9,.]*",
+            "Kills: 1,234", "Kills: 9,876,543", "Deaths: 3");
     /** Source: SkyHanni BestiaryApi.kt; OBSERVED */
     static final TextPattern BESTIARY_COMPLETE = TextPattern.anchored(
             "menu.slot_label.bestiary_complete", "100",
@@ -107,11 +127,6 @@ final class SlotLabelPatterns {
             "menu.slot_label.stone_learned", "Learned:",
             "Learned: (?:(?<yes>Yes)|Not Yet)(?: [✔✖])?",
             "Learned: Yes ✔", "Learned: Not Yet ✖", "Learned: Yes", "Learned: Not Yet");
-    /** Source: no reference; UNVERIFIED */
-    static final TextPattern UPGRADES_TAB = TextPattern.anchored(
-            "menu.slot_label.upgrades_tab", "Account",
-            "Account (?:&|and) Profile Upgrades",
-            "Account & Profile Upgrades", "Account and Profile Upgrades");
     /** Source: Skyblocker CommunityShopAdder.java; OBSERVED */
     static final TextPattern UPGRADE_STATE = TextPattern.of(
             "menu.slot_label.upgrade_state",
@@ -119,12 +134,12 @@ final class SlotLabelPatterns {
                     + "|(?<upgrading>currently upgrading|click to instantly upgrade|upgrading(?:[.]{3}|: .+)?|in progress)"
                     + "|(?<claimable>claimable|click to claim(?: upgrade)?))!?",
             "Currently upgrading!", "Click to instantly upgrade!", "Maxed out!", "MAXED!", "Upgrading...", "Click to claim!");
-    /** Source: Skyblocker CatacombsLevelAdder.java; OBSERVED */
+    /** Source: Skyblocker CatacombsLevelAdder.java (Dungeoneering, Dungeon Classes); OBSERVED */
     static final TextPattern DUNGEON_MENU = TextPattern.of(
             "menu.slot_label.dungeon_menu",
-            "(?:Dungeon Classes|(?:The )?Catacombs)",
-            "Dungeon Classes", "The Catacombs");
-    /** Source: no reference; UNVERIFIED */
+            "(?:Dungeoneering|Dungeon Classes|(?:The )?Catacombs)",
+            "Dungeoneering", "Dungeon Classes", "The Catacombs");
+    /** Source: Skyblocker CatacombsLevelAdder.java (getBracketedLevelFromName, Dungeon Classes); OBSERVED */
     static final TextPattern CLASS_LEVEL = TextPattern.anchored(
             "menu.slot_label.class_level", "[Lvl ",
             "\\[Lvl (?<level>[0-9]{1,3})\\] (?:Mage|Healer|Berserk(?:er)?|Archer|Tank|(?:The )?Catacombs)",
@@ -139,7 +154,7 @@ final class SlotLabelPatterns {
             "menu.slot_label.level_suffix", " ",
             ".+ (?<level>" + LEVEL + ")",
             "Cave Spider IV", "Cave Spider 5", "Blobfish XIV", "Zombie IX", "Sea Walker 12");
-    /** Source: no reference; UNVERIFIED */
+    /** Source: Skyblocker EnchantmentLevelAdder.java (Bazaar books carry the level as the last word); OBSERVED */
     static final TextPattern BAZAAR_BOOK = TextPattern.anchored(
             "menu.slot_label.bazaar_book", " ",
             "(?!(?:BUY|SELL) ).+ (?<level>" + ROMAN + ")",
@@ -147,8 +162,8 @@ final class SlotLabelPatterns {
 
     static final List<TextPattern> ALL = List.of(
             KUUDRA_KEY, DUNGEON_POTION, RANCHER_SPEED, EVOLVING_BONUS, EGG_DISTANCE, LARVA_HARVESTS,
-            VACUUM_PESTS, LISTED, SKYBLOCK_LEVEL, BESTIARY_FAMILY, BESTIARY_COMPLETE, UPGRADE_MENU,
-            UPGRADE_TIER, TUNING_STAT, TUNING_UNASSIGNED, GUIDE, GUIDE_MARK, STONE_LEARNED, UPGRADES_TAB,
+            VACUUM_PESTS, LISTED, SKYBLOCK_LEVEL, BESTIARY_FAMILY, BESTIARY_KILLS, BESTIARY_COMPLETE, UPGRADE_MENU,
+            UPGRADE_TIER, TUNING_STAT, TUNING_UNASSIGNED, GUIDE, GUIDE_MARK, STONE_LEARNED,
             UPGRADE_STATE, DUNGEON_MENU, CLASS_LEVEL, CATACOMBS, LEVEL_SUFFIX,
             BAZAAR_BOOK);
 }

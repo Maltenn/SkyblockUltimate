@@ -45,7 +45,7 @@ class SlotLabelsReplayTest {
         var star = item("{\"id\":\"FIRST_MASTER_STAR\"}", "First Master Star");
         label(star, "1", RED);
         label(item("{\"id\":\"KEY\"}", "Burning Kuudra Key"), "3", GREEN);
-        label(item("{\"id\":\"RANCHERS_BOOTS\"}", "Boots", "Speed Cap: 450"), "450", RED);
+        label(item("{\"id\":\"RANCHERS_BOOTS\"}", "Boots", "Current Speed Cap: 450"), "450", RED);
         label(item("{\"id\":\"FIRST_MASTER_STAR\",\"upgrade_level\":4}", "Star"), "4", GOLD);
         label(item("{\"id\":\"PET\",\"petInfo\":{\"type\":\"RABBIT\",\"tier\":\"COMMON\"}}",
                 "[Lvl 99] Rabbit", "Current Bonus: 3"), "99", WHITE);
@@ -80,10 +80,11 @@ class SlotLabelsReplayTest {
     @Test
     void levelFamiliesAndUpgrades() {
         check(SKYBLOCK_LEVEL, "skyblock_menu", "SkyBlock Menu", icon("Leveling", "SkyBlock Level: 202"), "202", AQUA);
-        check(BESTIARY_TIER, "unknown", "(1/2) Bestiary ➜ Hub", icon("Zombie IX"), "9", WHITE);
-        check(BESTIARY_TIER, "bestiary", "Bestiary ➜ Hub", icon("Zombie 12", "Overall Progress: 100%"), "12", GOLD);
-        absent("unknown", "Bestiary ➜ Hub", new MenuItem(22, "minecraft:gray_dye", Optional.empty(), 1, "Wolf V", List.of()));
-        absent("unknown", "Bestiary ➜ Hub", icon("Wolf"));
+        check(BESTIARY_TIER, "unknown", "(1/2) Bestiary ➜ Hub", icon("Zombie IX", "Kills: 1,234", "Deaths: 3"), "9", WHITE);
+        check(BESTIARY_TIER, "bestiary", "Bestiary ➜ Hub", icon("Zombie 12", "Kills: 9,876,543", "Overall Progress: 100%"), "12", GOLD);
+        absent("unknown", "Bestiary ➜ Hub", new MenuItem(22, "minecraft:gray_dye", Optional.empty(), 1, "Wolf V", List.of("Kills: 4")));
+        absent("unknown", "Bestiary ➜ Hub", icon("Wolf V"));
+        absent("unknown", "Bestiary ➜ Hub", icon("Wolf", "Kills: 4"));
         check(UPGRADE_TIER, "unknown", "Crop Upgrades", icon("Wheat", "Current Tier: 9/9"), "9", GOLD);
         check(UPGRADE_TIER, "garden_upgrades", "Garden Upgrades", icon("Plots", "Current Tier: 3/5"), "3", WHITE);
         absent("unknown", "Composter Upgrades", icon("Speed", "Current Tier: 3/5"));
@@ -106,6 +107,8 @@ class SlotLabelsReplayTest {
     void classesAndBooks() {
         check(DUNGEON_LEVELS, "unknown", "Dungeon Classes", icon("[Lvl 32] Tank"), "32", WHITE);
         check(DUNGEON_LEVELS, "unknown", "The Catacombs", icon("Catacombs XXV"), "25", WHITE);
+        check(DUNGEON_LEVELS, "unknown", "Dungeoneering", icon("Healer XX ✯"), "20", WHITE);
+        absent("unknown", "Dungeoneering", icon("Boss Collections", "Catacombs Level: 24"));
         absent("unknown", "Dungeon Classes", icon("[Lvl 33] Rabbit"));
         for (String type : List.of("bazaar_category", "bazaar_item")) {
             check(BOOK_LEVEL, type, "Bazaar", book("Ultimate Wise V"), "V", AQUA);
@@ -141,12 +144,17 @@ class SlotLabelsReplayTest {
             game.kernel().settings().reset(COMMUNITY_UPGRADES);
             assertTrue(overlays.menuSlotDecoration(upgrade, shop).isEmpty());
         }
+        // Tabs and the info row are not upgrades, even with a level in the name.
+        game.kernel().settings().set(COMMUNITY_UPGRADES, true);
+        var top = new MenuItem(4, "minecraft:player_head", Optional.empty(), 1, "Island Size III", List.of("Available"));
+        assertTrue(overlays.menuSlotDecoration(top, menu("community_shop", "Community Shop", tab, marker, top)).isEmpty());
+        game.kernel().settings().reset(COMMUNITY_UPGRADES);
     }
 
     @Test
     void referenceMenuVariants() {
         check(BESTIARY_TIER, "bazaar_item", "Fishing ➜ Spooky",
-                icon("Blobfish XIV", "Overall Progress: 100% (MAX!)"), "14", GOLD);
+                icon("Blobfish XIV", "Kills: 1,234", "Overall Progress: 100% (MAX!)"), "14", GOLD);
         check(GUIDE_MARKS, "bazaar_item", "Guide ➜ Hub", icon("✔Meet the Villagers"), "✔", GREEN);
         check(GUIDE_MARKS, "unknown", "Power Stones Guide", icon("Stone", "Learned: Not Yet ✖"), "✖", RED);
         check(STATS_TUNING, "stats_tuning", "Stats Tuning", icon("Speed", "Stat has: 1 point"), "1", WHITE);

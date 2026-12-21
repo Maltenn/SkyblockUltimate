@@ -20,14 +20,24 @@ final class MinionPatterns {
     /** Source: no reference; UNVERIFIED */
     static final TextPattern MAX_STORAGE = TextPattern.of("menu.minion.max_storage",
             "\\s*Max Storage: *(?<storage>" + NUMBER + ")\\s*", "Max Storage: 64", "Max Storage: 1,024");
-    /** Source: no reference; UNVERIFIED */
+    /**
+     * Source: Skyblocker profileviewer2/widgets/MinionWidget.java (rebuilds the Crafted Minions
+     * lore line "✔ Tier I" / "✖ Tier II"), SkyOcean MinionStorage.kt (counts the ✔ lines of each
+     * Crafted Minions head); OBSERVED
+     */
     static final TextPattern TIER = TextPattern.of("menu.crafted_minions.tier",
-            "\\s*(?<mark>[✔✓✖✗✘])\\s*Tier +" + ROMAN + "\\s*", "✔ Tier I", "✖ Tier XI");
-    /** Source: no reference; UNVERIFIED */
+            "\\s*(?<mark>[✔✓✖✗✘])\\s*Tier +" + ROMAN + "\\s*", "✔ Tier I", "✖ Tier XI", "✖ Tier II", "✔ Tier XII");
+    /**
+     * Tab list "Minions" widget rows. Live rows name the minion without the word "Minion"
+     * ("1x Cobblestone XI [ACTIVE]"); the reader adds it back. A row without the "Nx" count must
+     * still say "Minion", so stray lines such as "Tier III" never count. Source: Skyblocker
+     * tabhud/widget/MinionWidget.java (MINION_PATTERN, icons keyed by the bare name); OBSERVED
+     */
     static final TextPattern ENTRY = TextPattern.of("tab.minions.entry",
-            "\\s*(?:(?<count>\\d+)x +)?(?<name>[\\w' -]+? Minion) +" + ROMAN
+            "\\s*(?:(?<count>\\d+)x +|(?=[\\w' -]+? Minion +[IVX]))(?<name>[\\w' -]+?(?: Minion)?) +" + ROMAN
                     + "(?: +\\[(?<status>[^\\]]+)\\])?\\s*",
-            "Cobblestone Minion XI", "Cobblestone Minion XI [ACTIVE]", "2x Snow Minion XI [BLOCKED]");
+            "1x Cobblestone XI [ACTIVE]", "2x Snow XI [BLOCKED]", "1x Dark Oak IX [SLOW]",
+            "1x Cave Spider XI [ACTIVE]", "Cobblestone Minion XI", "2x Snow Minion XI [BLOCKED]");
 
     static int tier(String text) {
         for (int i = 1; i <= 12; i++) if (Format.roman(i).equals(text) || Integer.toString(i).equals(text)) return i;

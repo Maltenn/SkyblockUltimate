@@ -121,4 +121,28 @@ class SetBookTest {
             assertEquals(new SetBook().save(), SetBook.load(bad).save());
         }
     }
+    @Test
+    void renamedLoadoutsUseTheirSlot() {
+        // A loadout renamed through "Rename Loadout" keeps its icon slot; page 2 starts at number 13.
+        book.read(LOADOUTS, menu("loadouts", 2,
+                item(15, "Mining", "Helmet: Jaded Helmet of Divan", "Pet: [Lvl 100] Scatha ✦", "Right-click to edit"),
+                item(16, "Fishing", "Left-click to equip!", "Right-click to edit"),
+                item(23, "Decoration"), item(49, "Close", "Right-click to edit")));
+        assertEquals(2, book.known(LOADOUTS).size());
+        assertEquals(EQUIPPED, book.known(LOADOUTS).get(14).state());
+        assertEquals("Jaded Helmet of Divan · Scatha", book.known(LOADOUTS).get(14).label());
+        assertEquals(READY, book.known(LOADOUTS).get(15).state());
+    }
+
+    @Test
+    void wardrobeStatesFallBackToTheButtonDye() {
+        // SkyHanni AbstractWardrobeApi / Skyblocker WardrobeKeybinds: lime equipped, gray ready, red locked.
+        book.read(ARMOR, menu("wardrobe", 1,
+                new MenuItem(36, "minecraft:lime_dye", Optional.empty(), 1, "Slot 1: Worn", List.of()),
+                new MenuItem(37, "minecraft:gray_dye", Optional.empty(), 1, "Slot 2: Swap", List.of()),
+                new MenuItem(38, "minecraft:red_dye", Optional.empty(), 1, "Slot 3: Not Unlocked", List.of())));
+        assertEquals(EQUIPPED, book.known(ARMOR).get(1).state());
+        assertEquals(READY, book.known(ARMOR).get(2).state());
+        assertEquals(LOCKED, book.known(ARMOR).get(3).state());
+    }
 }
