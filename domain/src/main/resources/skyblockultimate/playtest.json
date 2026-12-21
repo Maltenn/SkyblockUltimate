@@ -274,7 +274,8 @@
           ],
           "judge": [
             "Preview shows the real contents",
-            "Sack counts and value are right"
+            "Sack counts and value are right",
+            "On Ironman: values say NPC"
           ],
           "features": [
             "item-storage-preview",

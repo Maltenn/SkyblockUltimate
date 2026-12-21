@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +22,7 @@ final class ValueBreakdown implements Tooltips.ShiftProvider, Tooltips.PriceProv
     private final ItemUpgrades upgrades;
     private boolean stale = true;
     private SkyblockItem last;
+    private boolean npc;
     private boolean stars;
     private boolean cosmetics;
     private Optional<ItemEstimate> estimate = Optional.empty();
@@ -60,12 +62,30 @@ final class ValueBreakdown implements Tooltips.ShiftProvider, Tooltips.PriceProv
     private void update(SkyblockItem item) {
         boolean includeStars = settings.get(ItemValue.STARS);
         boolean showCosmetics = settings.get(ItemValue.COSMETICS);
-        if (!stale && stars == includeStars && cosmetics == showCosmetics && item.equals(last)) return;
+        boolean npcOnly = prices.valuation() == Valuation.NPC;
+        if (!stale && npc == npcOnly && stars == includeStars && cosmetics == showCosmetics && item.equals(last)) return;
         stale = false;
         stars = includeStars;
         cosmetics = showCosmetics;
         last = item;
         expanded = null;
+        npc = npcOnly;
+        if (npc) {
+            estimate = Optional.empty();
+            var each = prices.worth(item);
+            // The estimate slot wins over the general price card. Show only the NPC stack on Shift.
+            int count = Math.max(1, item.count());
+            if (each.isPresent()) {
+                double total = each.getAsDouble() * count;
+                var row = new PriceCard.Row("NPC sell", count > 1 ? "x" + count : "", total, false);
+                card = Optional.of(new PriceCard("Value", total, "NPC", true, List.of(row), List.of(), List.of()));
+            } else {
+                card = Optional.empty();
+            }
+            summary = List.of(new TooltipLine("NPC value: " + card.map(c -> Format.coins(c.coins())).orElse("?"),
+                    TooltipLine.GOLD));
+            return;
+        }
         estimate = ItemEstimate.of(item, prices, includeStars ? upgrades : null);
         card = estimate.flatMap(e -> e.card(showCosmetics));
         summary = estimate.map(ItemValue::lines).orElse(List.of());

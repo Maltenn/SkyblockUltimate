@@ -8,9 +8,11 @@ import io.github.maltenn.skyblockultimate.api.command.CommandCompletions;
 import io.github.maltenn.skyblockultimate.api.command.CompletionQuery;
 import io.github.maltenn.skyblockultimate.api.command.CompletionSource;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -24,7 +26,6 @@ import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
-import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -258,5 +259,20 @@ class SackContentsTest {
         assertEquals(500.0, values.get(FILTERED).orElseThrow());
         assertEquals(1.0, values.get(OLDEST).orElseThrow());
         assertEquals(1, reads.size());
+    }
+
+    @Test
+    void npcValuation() {
+        game.prices().valuation(Valuation.NPC);
+        mining(100);
+        assertEquals(200, values.get(VALUE).orElseThrow());
+        assertTrue(values.get(SackCard.KEY).orElseThrow().coins().contains("NPC"));
+        game.prices().npc("COAL", 0);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.NPC));
+        assertTrue(values.get(VALUE).isEmpty());
+        assertEquals("? NPC", values.get(SackCard.KEY).orElseThrow().coins());
+        game.kernel().settings().set(PRICE, "sell_order");
+        assertEquals(600, values.get(VALUE).orElseThrow());
+        assertFalse(values.get(SackCard.KEY).orElseThrow().coins().contains("NPC"));
     }
 }

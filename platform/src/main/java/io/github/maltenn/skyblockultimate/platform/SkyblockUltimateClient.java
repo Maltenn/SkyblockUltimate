@@ -33,6 +33,8 @@ import io.github.maltenn.skyblockultimate.core.item.CatalogItemUpgrades;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.price.PriceService;
+import io.github.maltenn.skyblockultimate.core.price.ValuationPolicy;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
@@ -163,6 +165,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private UpdateNotifier notifier;
     private ItemCatalogService items;
     private PriceService prices;
+    private final ValuationPolicy valuation = new ValuationPolicy();
+    private ValuePublisher<String> valuationValue;
     private ElectionService election;
     private ItemHooks itemHooks;
     private MenuExtras menuExtras;
@@ -368,7 +372,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 Optional.of(new PriceService.Source(URI.create(LOWEST_BIN),
                         new HttpDataFetcher(HttpDataFetcher.GITHUB_HOSTS, "SkyblockUltimate/" + version))),
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("prices"), io, Clock.systemUTC(),
-                items::catalog, kernel.events()::post);
+                items::catalog, kernel.events()::post, valuation::current);
+        valuationValue = session.values().publish(ValueKey.of("prices.valuation", String.class));
+        valuationValue.set("market");
         kernel.services().register(Prices.class, prices);
         new CommandCompletion(kernel, session, items, prices, () -> data == null ? GameData.EMPTY : data.data(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
@@ -518,6 +524,14 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             data.tick();
         }
         items.tick();
+        valuation.update(kernel.settings().get(ValuationPolicy.SETTING),
+                session.values().get(SkyblockValues.PROFILE_ID), session.values().get(SkyblockValues.PROFILE_MODE),
+                !kernel.services().get(SkyblockState.class).sidebar().title().isBlank()).ifPresent(reason -> {
+            String name = valuation.current().name().toLowerCase(java.util.Locale.ROOT);
+            valuationValue.set(name);
+            services.triggers().fire(Id.of("prices.valuation_changed"),
+                    java.util.Map.of("valuation", name, "reason", reason));
+        });
         prices.tick(session.context().onSkyblock());
         election.tick(session.context().onSkyblock());
         hud.tick(client);

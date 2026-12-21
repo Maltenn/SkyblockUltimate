@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
@@ -119,5 +120,16 @@ class MenuValueTest {
         assertEquals("100%", SlotText.sackFill(List.of(full)).orElseThrow().text().orElseThrow());
         assertEquals(60500, MenuValue.count(item("COAL", "Coal", 1, "Stored: 60,500/60.5k")));
         assertEquals(1, MenuValue.count(item("COAL", "Coal", 1, "Stored: 999999999999999B/20k")));
+    }
+
+    @Test
+    void npcValuation() {
+        harness.prices().valuation(Valuation.NPC);
+        var items = List.of(item("ENCHANTED_DIAMOND", "Diamond", 3), item("HYPERION", "Hyperion", 1));
+        var lines = MenuValue.lines(items, prices);
+        assertEquals(1, lines.size());
+        assertEquals(384, lines.getFirst().value());
+        assertTrue(MenuValue.panel(new MenuContents(menu("Large Chest"), items), prices,
+                harness.kernel().settings(), null).toString().contains("NPC"));
     }
 }

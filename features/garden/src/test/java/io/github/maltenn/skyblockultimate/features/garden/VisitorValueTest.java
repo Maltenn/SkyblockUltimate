@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
@@ -23,6 +24,7 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -191,5 +193,18 @@ class VisitorValueTest {
         show("Desk", "Items Required:", "Fine Flour");
         assertTrue(offers.isEmpty());
         assertTrue(values.get(VisitorValue.COST).isEmpty());
+    }
+
+    @Test
+    void npcValuation() {
+        harness.prices().valuation(Valuation.NPC);
+        show("Jacob", "Items Required", "Enchanted Hay Bale", "Rewards", "+Fine Flour x2");
+        assertTrue(values.get(VisitorValue.REWARD).isEmpty());
+        harness.prices().npc("FLOUR", 20);
+        var offer = VisitorOffer.read(state.menu().orElseThrow(), "").orElseThrow();
+        var quote = VisitorQuote.price(offer, harness.prices(), false, Optional.empty());
+        assertEquals(40, quote.rewardValue().orElseThrow());
+        assertEquals(10, quote.cost().orElseThrow());
+        assertTrue(quote.panel(offer, Optional.empty(), false, 0).toString().contains("NPC"));
     }
 }

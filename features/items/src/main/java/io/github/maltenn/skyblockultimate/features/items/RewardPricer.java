@@ -1,14 +1,15 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.*;
 
 final class RewardPricer {
     enum PriceMode { SELL, BUY }
     record Priced(String label, int count, long each, long value, String note) {}
-    record Quote(List<Priced> lines, long loot, long xp, boolean unpriced, List<RewardLine.Xp> experience) {
+    record Quote(List<Priced> lines, long loot, long xp, boolean unpriced, List<RewardLine.Xp> experience, boolean npc) {
         Quote(List<Priced> lines, long loot, long xp, boolean unpriced) {
-            this(lines, loot, xp, unpriced, List.of());
+            this(lines, loot, xp, unpriced, List.of(), false);
         }
     }
     // Hypixel item list. Which of these come from Superpairs is unverified.
@@ -20,7 +21,16 @@ final class RewardPricer {
 
     RewardPricer(Prices prices) { this.prices = prices; }
 
+    boolean npc(PriceMode mode) {
+        return mode == PriceMode.SELL && prices.valuation() == Valuation.NPC;
+    }
+
     long price(String id, PriceMode mode) {
+        if (npc(mode)) return Math.round(prices.worthOf(id).orElse(0));
+        return marketPrice(id, mode);
+    }
+
+    long marketPrice(String id, PriceMode mode) {
         var price = mode == PriceMode.SELL ? prices.bazaarSell(id) : prices.bazaarBuy(id);
         if (price.isEmpty()) price = prices.averageBin(id, 1);
         if (price.isEmpty()) price = prices.averageBin(id, 3);
@@ -64,6 +74,7 @@ final class RewardPricer {
                     String prefix = pet.type().toUpperCase(Locale.ROOT) + ";";
                     var key = gained.keySet().stream().filter(k -> k.startsWith(prefix)).findFirst();
                     long each = key.map(k -> price(k, mode)).orElseGet(() -> {
+                        if (npc(mode)) return 0L;
                         long cheapest = Long.MAX_VALUE;
                         for (int i = 0; i <= 5; i++) {
                             var bin = prices.lowestBin(prefix + i);
@@ -77,7 +88,7 @@ final class RewardPricer {
         }
         return new Quote(List.copyOf(lines), lines.stream().mapToLong(Priced::value).sum(),
                 experience.stream().mapToLong(RewardLine.Xp::amount).sum(),
-                lines.stream().anyMatch(l -> l.each() == 0), List.copyOf(experience));
+                lines.stream().anyMatch(l -> l.each() == 0), List.copyOf(experience), npc(mode));
     }
 
     private static Priced line(String name, int count, long each, String note) {

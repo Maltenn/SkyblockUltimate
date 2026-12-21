@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -16,7 +17,12 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 
 record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost, OptionalDouble rewardValue,
-        OptionalDouble profit) {
+        OptionalDouble profit, boolean npc) {
+    VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost, OptionalDouble rewardValue,
+                 OptionalDouble profit) {
+        this(requests, rewards, cost, rewardValue, profit, false);
+    }
+
     record Line(VisitorOffer.Item item, OptionalDouble value) {
         boolean rare(long minimum) {
             return value.isPresent() && value.getAsDouble() >= minimum;
@@ -50,13 +56,13 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
     static Optional<Exchange> best(Prices prices) {
         Exchange best = null;
         for (Purchase purchase : SHOP) {
-            var value = prices.valueOf(purchase.key());
+            var value = prices.worthOf(purchase.key());
             if (value.isEmpty()) {
                 var id = prices.idForName(purchase.name());
                 if (id.isEmpty()) {
                     continue;
                 }
-                value = prices.valueOf(id.get());
+                value = prices.worthOf(id.get());
             }
             double rate = value.orElse(0) / purchase.cost();
             if (rate > 0 && (best == null || rate > best.rate())) {
@@ -81,7 +87,7 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         var income = sum(rewards);
         var net = income.isPresent() && cost.isPresent()
                 ? OptionalDouble.of(income.getAsDouble() - cost.getAsDouble()) : OptionalDouble.empty();
-        return new VisitorQuote(requests, List.copyOf(rewards), cost, income, net);
+        return new VisitorQuote(requests, List.copyOf(rewards), cost, income, net, prices.valuation() == Valuation.NPC);
     }
 
     private static Line line(VisitorOffer.Item item, Prices prices, boolean request, boolean order) {
@@ -89,7 +95,7 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         OptionalDouble price = OptionalDouble.empty();
         if (id.isPresent()) {
             String key = id.get();
-            price = !request ? prices.valueOf(key) : order ? prices.bazaarSell(key) : prices.bazaarBuy(key);
+            price = !request ? prices.worthOf(key) : order ? prices.bazaarSell(key) : prices.bazaarBuy(key);
         }
         return new Line(item, price.orElse(0) > 0
                 ? OptionalDouble.of(price.getAsDouble() * item.count()) : OptionalDouble.empty());
@@ -112,7 +118,7 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
         for (Line line : requests) {
             rows.add(row(line, false));
         }
-        rows.add(Ui.row("Rewards", coins(rewardValue), Tone.ACCENT));
+        rows.add(Ui.row("Rewards", coins(rewardValue) + (npc ? " NPC" : ""), Tone.ACCENT));
         for (Line line : rewards) {
             rows.add(row(line, line.rare(minimum)));
         }
@@ -124,7 +130,7 @@ record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost
             rows.add(Ui.row("Profit", "? · incomplete", Tone.WARNING));
         } else {
             double net = profit.getAsDouble();
-            rows.add(Ui.row("Profit", String.format(Locale.US, "%+,.0f", net),
+            rows.add(Ui.row(npc ? "Profit NPC" : "Profit", String.format(Locale.US, "%+,.0f", net),
                     net < 0 ? Tone.DANGER : Tone.SUCCESS));
         }
         return Ui.card(Ui.header(offer.name()), rows);

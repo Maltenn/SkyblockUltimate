@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -477,5 +478,25 @@ class CombatTest {
         assertEquals(Optional.of("Tarantula Broodfather V"), values.get(SlayerTracker.BOSS));
         harness.accept(sidebar("Slayer Quest", "Bloodfiend IV"));
         assertEquals(Optional.of("Riftstalker Bloodfiend IV"), values.get(SlayerTracker.BOSS));
+    }
+
+    @Test
+    void npcSlayerDrop() {
+        harness.prices().valuation(Valuation.NPC).npc("FOUL_FLESH", 20);
+        harness.accept(sidebar("Slayer Quest", "Voidgloom Seraph IV", "Slay the boss!"));
+        harness.accept(chat("  NICE! SLAYER BOSS SLAIN!"));
+        harness.accept(chat("VERY RARE DROP! (2x Foul Flesh) (+150% ✯ Magic Find)"));
+        assertEquals(Optional.of("2x Foul Flesh 40 NPC"), values.get(SlayerProfit.LAST_DROP));
+    }
+
+    @Test
+    void npcValuation() {
+        harness.prices().valuation(Valuation.NPC);
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV"));
+        meterMenu("Revenant Horror RNG Meter", "Slayer XP: 8,500/10,000");
+        assertEquals(Optional.of("Scythe Blade"), values.get(SlayerRng.DROP));
+        harness.prices().npc("SCYTHE_BLADE", 50);
+        meterMenu("Revenant Horror RNG Meter", "Slayer XP: 8,600/10,000");
+        assertEquals(Optional.of("Scythe Blade 50 NPC"), values.get(SlayerRng.DROP));
     }
 }

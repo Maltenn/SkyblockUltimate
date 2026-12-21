@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -75,7 +76,11 @@ public final class StoragePreview implements Feature {
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::identify, this::reset)));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
-        context.on(PricesUpdated.class, event -> publish());
+        context.on(PricesUpdated.class, event -> {
+            hover.close();
+            hover = panels.addHover(owner, this::hover);
+            publish();
+        });
         context.on(MenuChanged.class, event -> event.menu().ifPresent(this::read));
         context.service(SkyblockState.class).menu().ifPresent(this::read);
     }
@@ -110,7 +115,7 @@ public final class StoragePreview implements Feature {
         var totals = cache.totals();
         known.set(totals.known());
         free.set(totals.free());
-        base.set(cache.pages().stream().mapToDouble(page -> page.value(prices::valueOf).coins()).sum());
+        base.set(cache.pages().stream().mapToDouble(page -> page.value(prices::worthOf).coins()).sum());
     }
 
     private void read(Menu menu) {
@@ -160,6 +165,6 @@ public final class StoragePreview implements Feature {
                 || !StoragePatterns.OVERVIEW.compiled().matcher(menu.title()).matches()) return Element.EMPTY;
         return StorageLayout.pageAt(item.slot()).map(id -> StorageCard.build(id,
                 item.skyblockId().orElse("minecraft:ender_chest"), cache.get(id), clock.millis(),
-                settings.get(STALE_HOURS), settings.get(VALUE), prices::valueOf)).orElse(Element.EMPTY);
+                settings.get(STALE_HOURS), settings.get(VALUE), prices::worthOf, prices.valuation() == Valuation.NPC)).orElse(Element.EMPTY);
     }
 }

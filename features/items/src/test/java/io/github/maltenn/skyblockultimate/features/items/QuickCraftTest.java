@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -116,5 +117,11 @@ class QuickCraftTest {
         harness.kernel().features().refresh();
         assertTrue(craft(expensive).isEmpty());
         assertTrue(harness.session().values().get(QuickCraftGuard.BLOCKED).isEmpty());
+    }
+
+    @Test
+    void npcValuation() {
+        harness.prices().valuation(Valuation.NPC);
+        assertEquals(Optional.of("worth about 950M coins"), craft(expensive));
     }
 }

@@ -8,6 +8,12 @@ Code: `core/custom`, `core/track`, `core/alert`, `core/trigger`, `core/StandardS
 
 Everything here prints only to your own screen; nothing is sent to the server.
 
+### Item values
+
+`prices.valuation` is a string with the effective value `market` or `npc`, even in Automatic mode.
+`prices.valuation_changed` fires once when that value changes. Its fields are `valuation` (the new
+value) and `reason` (`profile` or `setting`). See [Item values](prices.md#item-values-pricesvaluation).
+
 ### Built-in widgets (move them with `/sbu hud`)
 
 | Widget | Shows | Settings |

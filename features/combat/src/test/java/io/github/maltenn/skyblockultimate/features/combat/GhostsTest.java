@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
@@ -239,5 +240,14 @@ class GhostsTest {
         assertSame(Element.EMPTY, content(values));
         assertEquals(0, tracker.total("profit"));
         assertEquals(1, tracker.total("kills"));
+    }
+
+    @Test
+    void npcValuation() {
+        game.prices().valuation(Valuation.NPC).npc("SORROW", 90);
+        tab("Ghost 21: 29,614/40,000");
+        chat("RARE DROP! Sorrow");
+        assertEquals(90L, values.get(PROFIT_SESSION).orElseThrow());
+        assertTrue(Ghosts.content(values).toString().contains("NPC"));
     }
 }

@@ -54,7 +54,7 @@ record SackMessage(long added, long removed, List<Row> rows, long moreAdded, lon
                 String name = match.group("item").strip();
                 String id = prices.idForName(name).orElse("");
                 double each = id.isEmpty() ? Double.NaN
-                        : (priceMode.equals("npc") ? prices.npcSell(id) : prices.valueOf(id)).orElse(Double.NaN);
+                        : (priceMode.equals("npc") ? prices.npcSell(id) : prices.worthOf(id)).orElse(Double.NaN);
                 Row row = new Row(name, id, delta, match.group("sacks"), each);
                 rows.add(row);
                 if (!row.priced()) unpriced++;

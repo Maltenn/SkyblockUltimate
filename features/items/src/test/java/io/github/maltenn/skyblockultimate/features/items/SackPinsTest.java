@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -222,5 +223,19 @@ class SackPinsTest {
             assertTrue(game.hud().click(ID));
             assertEquals(mode, settings.get(DETAIL));
         }
+    }
+
+    @Test
+    void npcValuation() {
+        game.prices().valuation(Valuation.NPC);
+        move("+4");
+        assertEquals(8, values.get(VALUE).orElseThrow());
+        assertTrue(SackPins.content(values).toString().contains("NPC"));
+        game.prices().npc("COAL", 0);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.NPC));
+        assertTrue(values.get(VALUE).isEmpty());
+        assertTrue(SackPins.content(values).toString().contains("?"));
+        settings.set(PRICE, "insta_sell");
+        assertEquals(16, values.get(VALUE).orElseThrow());
     }
 }

@@ -1,9 +1,11 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 import io.github.maltenn.skyblockultimate.api.event.Event;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
@@ -140,5 +142,17 @@ class PickupLogTest {
         assertTrue(values.get(PickupLog.PANEL).isEmpty());
         assertTrue(values.get(PickupLog.LAST_ITEM).isEmpty());
         assertTrue(values.get(PickupLog.TOTAL).isEmpty());
+    }
+
+    @Test
+    void npcValuation() {
+        replay.prices().valuation(Valuation.NPC);
+        replay.prices().bazaar("COAL", 30, 20).lowestBin("DIRT", 100);
+        post(new ItemGained("COAL", "COAL", "Coal", 3));
+        assertEquals(30, values.get(PickupLog.TOTAL).orElseThrow());
+        assertTrue(PickupDisplay.content(values).toString().contains("NPC"));
+        post(new ItemGained("DIRT", "DIRT", "Dirt", 1));
+        assertTrue(values.get(PickupLog.LAST_VALUE).isEmpty());
+        assertEquals(30, values.get(PickupLog.TOTAL).orElseThrow());
     }
 }

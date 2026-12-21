@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -151,5 +152,13 @@ class RareDropsTest {
         assertEquals(offer.replacement(), again.replacement());
         settings.set(SHARE, false);
         assertTrue(hint("!drop").isEmpty());
+    }
+
+    @Test
+    void npcValuation() {
+        game.prices().valuation(Valuation.NPC).name("COAL", "Coal").npc("COAL", 10).lowestBin("COAL", 900);
+        chat("RARE DROP! (2x Coal)");
+        assertEquals(20, values.get(VALUE).orElseThrow());
+        assertTrue(values.get(DropCard.VIEW).orElseThrow().content().toString().contains("NPC"));
     }
 }

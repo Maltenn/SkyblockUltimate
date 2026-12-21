@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -59,6 +60,8 @@ public final class VisitorValue implements Feature {
     private ValuePublisher<Double> rate;
     private ValuePublisher<Double> total;
 
+    private Subscription registration;
+
     @Override
     public void activate(FeatureContext context) {
         values = context.service(Values.class);
@@ -71,14 +74,20 @@ public final class VisitorValue implements Feature {
         brass = context.own(values.publish(BRASS));
         rate = context.own(values.publish(RATE));
         total = context.own(values.publish(TOTAL));
-        context.own(context.service(MenuPanels.class).add(context.featureId(),
-                contents -> contents.menu().equals(menu) ? panel : Element.EMPTY));
+        var panels = context.service(MenuPanels.class);
+        MenuPanels.Provider provider = contents -> contents.menu().equals(menu) ? panel : Element.EMPTY;
+        registration = panels.add(context.featureId(), provider);
+        context.own(() -> registration.close());
+        context.on(PricesUpdated.class, event -> {
+            registration.close();
+            registration = panels.add(context.featureId(), provider);
+            refresh();
+        });
         context.own(context.service(SlotOverlays.class).addIcons(context.featureId(), (name, lore, open) ->
                 tint.isPresent() && settings.get(HIGHLIGHT) && menu.filter(open::equals).isPresent()
                         && VisitorOffer.ACCEPT.compiled().matcher(name).matches()
                         ? tint : Optional.empty()));
         context.on(MenuChanged.class, event -> update(event.menu()));
-        context.on(PricesUpdated.class, event -> refresh());
         context.own(settings.onChange(PRICE_SOURCE, ignored -> refresh()));
         context.own(settings.onChange(RARE_MIN, ignored -> refresh()));
         update(context.service(SkyblockState.class).menu());

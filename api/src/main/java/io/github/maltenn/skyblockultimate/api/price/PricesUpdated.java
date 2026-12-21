@@ -7,5 +7,5 @@ import io.github.maltenn.skyblockultimate.api.event.Event;
 @Experimental
 public record PricesUpdated(Source source) implements Event {
     @Experimental
-    public enum Source { BAZAAR, LOWEST_BIN, NPC }
+    public enum Source { BAZAAR, LOWEST_BIN, NPC, VALUATION }
 }
