@@ -708,6 +708,35 @@
           ]
         },
         {
+          "id": "item_details",
+          "title": "Item details",
+          "where": "Anywhere, Auction House for samples",
+          "todo": [
+            "Record with /sbu record before you start",
+            "Hover a drill with parts, then hold Shift",
+            "Hover an old item and hold Shift",
+            "Hover a Midas weapon with added coins",
+            "Hover a level 100 pet that ate candy",
+            "Hover a Prehistoric Egg, walk, hover it again"
+          ],
+          "judge": [
+            "Drill parts take one line each, Shift shows all text",
+            "Obtained date and age look right",
+            "Midas bid plus added equals the price paid",
+            "Pet candy line appears once, never twice",
+            "Egg count grows and the next step is right"
+          ],
+          "features": [
+            "item-obtained",
+            "item-lore-drill",
+            "item-midas",
+            "item-pet-candy",
+            "item-egg-walk"
+          ],
+          "enable": ["items.details"],
+          "optional": true
+        },
+        {
           "id": "tooltips",
           "title": "Tooltips and slot labels",
           "where": "Anywhere",

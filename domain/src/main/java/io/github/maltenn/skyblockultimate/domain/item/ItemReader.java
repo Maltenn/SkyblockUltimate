@@ -183,7 +183,8 @@ public final class ItemReader {
                 level.matches() ? OptionalInt.of(Integer.parseInt(level.group("level").replace(",", ""))) : OptionalInt.empty(),
                 info.get("exp") instanceof Number exp ? exp.doubleValue() : 0,
                 nonBlank(info.get("heldItem")),
-                nonBlank(info.get("skin"))));
+                nonBlank(info.get("skin")),
+                integer(info.get("candyUsed"))));
     }
 
     private static Optional<String> nonBlank(Object value) {

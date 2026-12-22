@@ -1393,6 +1393,25 @@ Neither `Bronze Hunter Helmet` nor `Caught 3 / 18` is a tier line.
 Reuses `menu.fishing.trophy_tier` (OBSERVED for Odger in SkyHanni TrophyFishManager.kt).
 Its application to frog lore such as `Bronze ✔ (12)` and `Diamond ✖` is unverified.
 
+## Item details
+
+`ItemDetailPatterns` reads plain lore. Live examples come from the 2026-12-14 and
+2026-12-17 recordings. Installed modules are identified by position and custom data.
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `item.details.tank` | observed | live and SkyOcean DrillLoreModifier.kt | `Fuel Tank: Not Installed`, `Mithril-Infused Fuel Tank`, `Gemstone Fuel Tank`, `Perfectly-Cut Fuel Tank` |
+| `item.details.tank_size` | observed | live | `10,000 Max Fuel Capacity`, `100,000 Max Fuel Capacity` |
+| `item.details.tank_cooldown` | observed | live | `-2% Pickaxe Ability Cooldown`, `-10% Pickaxe Ability Cooldown` |
+| `item.details.engine` | observed | live and SkyOcean DrillLoreModifier.kt | `Drill Engine: Not Installed`, `Titanium Drill Engine`, `Amber-Polished Drill Engine` |
+| `item.details.engine_stat` | observed | live | `+600 Mining Speed`, `+100 Mining Fortune` |
+| `item.details.module_none` | observed | live | `Upgrade Module: Not Installed` |
+| `item.details.part_hint` | observed | live | `Apply Drill Parts to this Drill by` |
+| `item.details.pet_candy` | observed | live and SkyOcean PetCandy.kt | `(6/10) Pet Candy Used`, `(10/10) Pet Candy Used` |
+| `item.details.pet_max` | observed | live and SkyOcean PetCandy.kt | `MAX LEVEL` |
+| `item.details.egg_step` | observed | Skysoft data/item_list/items.json PREHISTORIC_EGG | `4,000: 50% for a Common Armadillo!`, `10,000: 50% for an Uncommon Armadillo!`, `100,000: 100% for a Legendary Armadillo!` |
+| `item.details.midas_paid` | observed | SkyOcean MidasPaidBreakdownModifier.kt (label only, amount unverified) | `Price paid: ` |
+
 ## Enchantment lore (#345)
 
 Synthetic examples matched against plain item lore and checked against custom data.
