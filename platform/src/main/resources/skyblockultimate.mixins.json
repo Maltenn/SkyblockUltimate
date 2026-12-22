@@ -61,6 +61,8 @@
     "StatusIconListMixin",
     "StatusIconsMixin",
     "TooltipMixin",
+    "ZoomFovMixin",
+    "ZoomMouseMixin",
     "skin.AbstractButtonSkinMixin",
     "skin.AbstractScrollAreaSkinMixin",
     "skin.AbstractSelectionListSkinMixin",

@@ -4,9 +4,11 @@ import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
+import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
+import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
@@ -109,6 +111,7 @@ public final class StandardServices {
     private final WorldShapeRegistry worldShapes;
     private final RenderLimitRegistry renderLimits;
     private final CameraLockRegistry cameraInput;
+    private final ZoomRegistry cameraZoom;
     private final WaypointStore waypoints;
 
     /**
@@ -312,9 +315,11 @@ public final class StandardServices {
         worldShapes = new WorldShapeRegistry(kernel.clientThread());
         services.register(WorldShapes.class, worldShapes);
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
+        cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         services.register(RenderLimits.class, renderLimits);
         cameraInput = new CameraLockRegistry(kernel.clientThread(), kernel.events()::post);
         services.register(CameraInput.class, cameraInput);
+        services.register(CameraZoom.class, cameraZoom);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
         services.register(Waypoints.class, waypoints);
@@ -437,6 +442,10 @@ public final class StandardServices {
 
     public CameraLockRegistry cameraInput() {
         return cameraInput;
+    }
+
+    public ZoomRegistry cameraZoom() {
+        return cameraZoom;
     }
 
     public WorldShapeRegistry worldShapes() {

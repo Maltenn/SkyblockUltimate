@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
+import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.custom.Expression;
 import io.github.maltenn.skyblockultimate.core.custom.RuleSpec;
@@ -85,6 +86,18 @@ final class SbuCommands {
                     if (!CameraLock.toggle("command")) {
                         say(ctx, "Mouse lock works on the Garden with garden.mouse_lock on.");
                     }
+                    return 1;
+                }))
+                .then(ClientCommands.literal("zoom").executes(ctx -> {
+                    if (!mod.session().context().onSkyblock()
+                            || mod.kernel().features().state(Id.of("everyday.zoom")) != FeatureState.ACTIVE) {
+                        return reply(ctx, "Zoom works on SkyBlock with everyday.zoom on.");
+                    }
+                    var zoom = mod.services().cameraZoom();
+                    if (!zoom.available()) {
+                        return reply(ctx, "Zoom is unavailable (hook missing). See /sbu diagnostics.");
+                    }
+                    zoom.command();
                     return 1;
                 }))
                 .then(ClientCommands.literal("chat").then(ClientCommands.literal("history")

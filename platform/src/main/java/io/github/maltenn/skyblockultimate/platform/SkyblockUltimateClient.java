@@ -111,6 +111,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
@@ -273,6 +274,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
                 new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost());
         KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
+        ZoomHook.register(keyCategory);
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
                 InputConstants.UNKNOWN.getValue(), keyCategory));
         hudDetailsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_details",
@@ -458,6 +460,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         NameTagTextHook.install(services.nameTagText(), () -> session.context().onSkyblock());
         RenderLimitHook.install(services.renderLimits(),
                 () -> session.context().onSkyblock());
+        ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
     }
 
     /** Applies the kill switch and pattern overrides; only ever switches things off or corrects them. */
@@ -550,6 +553,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             network.tick(client);
             entities.tick(client);
             RenderLimitHook.tick(client);
+            ZoomHook.tick(client);
             dialogue.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             // Reading the game must never take the game down, whatever another mod did to it.
