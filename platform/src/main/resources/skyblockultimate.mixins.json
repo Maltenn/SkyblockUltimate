@@ -95,6 +95,8 @@
     "ZoomFovMixin",
     "ZoomMouseMixin",
     "ShulkerLookMixin",
+    "DropSizeMixin",
+    "DropSizeStateMixin",
     "skin.AbstractButtonSkinMixin",
     "skin.AbstractScrollAreaSkinMixin",
     "skin.AbstractSelectionListSkinMixin",

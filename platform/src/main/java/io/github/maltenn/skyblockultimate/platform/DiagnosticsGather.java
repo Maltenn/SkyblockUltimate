@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
+import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -157,6 +158,7 @@ final class DiagnosticsGather {
         flag(result, "Zoom mouse", ZoomHook::mouseHookApplied);
         flag(result, "Chat peek", ChatPeekHook::available);
         flag(result, "Shulker colours", ShulkerLookHook::available);
+        flag(result, "Dropped item size", DropSizeHook::available);
         flag(result, "Shortcut wheel key", mod::radialRegistered);
         flag(result, "Share key", mod::shareRegistered);
         flag(result, "Yes and No keys", mod::promptKeysRegistered);

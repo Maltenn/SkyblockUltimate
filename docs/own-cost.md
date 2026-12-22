@@ -349,6 +349,10 @@ The last row is a separate one-hour simulation at two samples per second, altern
 | Diana spade guess | No trail in recordings | 30 fits under 20 ms in a unit micro-check | Three-second packet watch per cast. Filter before fitting, then validate a settled block without scanning again unless contradicted. No per-frame work. |
 | Fishing FPS trial, retained hook counts | 3,240 entries | 1 frequency | Store the number of occurrences of each accepted count for the median. |
 
+Dropped item size reuses the model bounds and one scratch pose. A known drop
+needs a primitive entity-ID lookup and a stack identity check. Unknown rarities
+are cached too. The cache clears above 2,048 entries. Frame cost is unmeasured.
+
 ### Rendering results
 
 What one frame asks of the game, 1920 x 1080 with software rendering (`-PsbuCost`, 2026-12-21).

@@ -2133,6 +2133,27 @@
           "optional": true,
           "features": ["item-gui-scale"],
           "enable": ["items.gui_scale"]
+        },
+        {
+          "id": "drop_size",
+          "title": "Dropped item size",
+          "where": "Private island, then any dungeon or slayer",
+          "todo": [
+            "Turn on performance.drop_size",
+            "Drop a common, an epic and a legendary item",
+            "Set legendary to 300 and look from near and far",
+            "Look at item displays in shops and on islands",
+            "Look at a rare drop from a boss or a chest"
+          ],
+          "judge": [
+            "Rarer items are larger and rest on the ground",
+            "Name tags and pickup are unchanged",
+            "Shop displays do not look broken",
+            "Note items that kept the normal size"
+          ],
+          "optional": true,
+          "features": ["qol-dropped-scale"],
+          "enable": ["performance.drop_size"]
         }
       ]
     },
