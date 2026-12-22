@@ -1807,3 +1807,18 @@ Unknown values are absent. The panel and baseline switches affect display only.
 
 `foraging.coupon_shop_read` fires once per opening when a reward first has a rate. Fields are
 `shop`, `best`, `rate`, `sell_rate` (−1 if unknown) and `affordable` (0 before inventory arrives).
+
+### Diana gear
+
+| Value | Meaning |
+| --- | --- |
+| `diana.gear_next` | First available upgrade name (String) |
+| `diana.gear_next_gain` | Estimated relative gain in percent (Double), absent for the Griffin unlock |
+| `diana.gear_next_cost` | Quoted coins (Long), absent without a market quote or in NPC mode |
+| `diana.gear_missing`, `diana.gear_unknown` | Known upgrade rows after filters and unread parts (Long) |
+| `diana.gear_mythos` | Worn Mythos count (Long) only after reading all eight slots |
+| `diana.gear_card` | Optional first upgrade for the Hub HUD |
+| `foraging.attr_table` | API `AttributeLevels` snapshot by shard product ID, completeness and read time in milliseconds |
+
+`diana.gear_upgraded` supplies `slot` and `item` for an observed improvement
+within a session. The first reading after a warp or profile switch stays silent.

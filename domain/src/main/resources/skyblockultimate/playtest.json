@@ -6602,6 +6602,28 @@
           "optional": true
         },
         {
+          "id": "diana_gear",
+          "title": "Diana gear",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Turn every page of /attributemenu",
+            "Open Pets, then Stats & Equipment",
+            "Open Magic Find, then Flat Bonuses there",
+            "Hover Golden Fleece, crown and blade",
+            "Swap one equipment piece and open the menu again"
+          ],
+          "judge": [
+            "Worn pieces and Griffin are right",
+            "Nothing you own is listed as an upgrade",
+            "Prices look like the Auction House or craft cost",
+            "Panel does not cover the tooltip",
+            "No card or message on arrival"
+          ],
+          "features": ["diana-gear"],
+          "enable": ["world.diana_gear", "foraging.attributes", "world.diana_rates"],
+          "optional": true
+        },
+        {
           "id": "diana_lootshare",
           "title": "Diana loot share",
           "where": "Hub, while Diana is mayor, with a friend",

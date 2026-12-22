@@ -245,6 +245,7 @@ public final class CardIcons {
             Map.entry("world.diana_share", new Icon("minecraft:goat_horn", 0xFFB547)),
             Map.entry("world.diana_times", new Icon("minecraft:golden_shovel", 0xF0C541)),
             Map.entry("world.diana_magic_find", new Icon("minecraft:nautilus_shell", 0x63B5FF)),
+            Map.entry("world.diana_gear", new Icon("minecraft:golden_chestplate", 0xF0C541)),
             Map.entry("world.diana_rates", new Icon("minecraft:spyglass", 0x63B5FF)),
             Map.entry("world.diana_crown", new Icon("minecraft:golden_helmet", 0xF0C541)),
             Map.entry("world.diana_loot", new Icon("minecraft:chest", 0xF0C541)),
