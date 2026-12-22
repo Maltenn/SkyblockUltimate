@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static io.github.maltenn.skyblockultimate.features.items.WornKind.*;
 import java.util.Map;
@@ -43,5 +44,19 @@ class WornBookTest {
             assertEquals("v1;", WornBook.load(bad).save());
         }
         assertEquals("😀".repeat(39) + "…", WornSlot.worn("X", "😀".repeat(41), "BELT").name());
+    }
+
+    @Test
+    void tooltipsRoundTripAndNeverCountAsAChange() {
+        var lines = List.of("§6David's Cloak", "", "§7Health: §a+50, ✦; 100%", "§6§lLEGENDARY CLOAK");
+        book.apply("main", new WornReading("menu", Map.of(CLOAK, cloak.withTip(lines))), 10);
+        assertEquals(lines, WornBook.load(book.save()).slot("main", CLOAK).tip());
+        assertTrue(book.apply("main", new WornReading("menu", Map.of(CLOAK, cloak.withTip(List.of("Kills: 2")))), 20).isEmpty());
+        assertEquals(List.of("Kills: 2"), book.slot("main", CLOAK).tip());
+        // A book saved before tooltips were kept has seven fields.
+        var old = WornBook.load("v1;main,CLOAK,WORN,CAPE,Cape,CLOAK,5");
+        assertEquals("Cape", old.slot("main", CLOAK).name());
+        assertTrue(old.slot("main", CLOAK).tip().isEmpty());
+        assertEquals(80, cloak.withTip(java.util.Collections.nCopies(200, "x".repeat(900))).tip().size());
     }
 }

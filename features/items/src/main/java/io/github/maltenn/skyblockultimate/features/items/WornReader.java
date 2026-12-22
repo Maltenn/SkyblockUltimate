@@ -4,10 +4,17 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.IntFunction;
 
 final class WornReader {
     Optional<WornReading> read(Menu menu) {
+        return read(menu, slot -> List.of());
+    }
+
+    /** @param tooltip the name and lore of a slot as the game wrote them */
+    Optional<WornReading> read(Menu menu, IntFunction<List<String>> tooltip) {
         if (menu.items().isEmpty()) return Optional.empty();
         boolean equipment = menu.type().equals("equipment_and_stats");
         boolean sets = equipment && ItemPatterns.EQUIPMENT_SETS.compiled().matcher(menu.title()).matches();
@@ -42,7 +49,8 @@ final class WornReader {
                 if (type.isEmpty()) continue;
                 String word = type.get();
                 WornKind kind = WornKind.ofType(word).orElseThrow();
-                var piece = WornSlot.worn(item.skyblockId().get(), item.name(), word);
+                var piece = WornSlot.worn(item.skyblockId().get(), item.name(), word)
+                        .withTip(tooltip.apply(item.slot()));
                 if (slots.put(kind, piece) != null) ambiguous.add(kind);
                 break;
             }

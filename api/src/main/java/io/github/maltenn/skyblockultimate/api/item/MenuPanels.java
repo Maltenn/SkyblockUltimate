@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import java.util.Optional;
 
 /**
  * Small panels drawn beside an open menu, in the HUD's theme: a chest's value, a list of what a
@@ -16,6 +17,23 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 @Experimental
 public interface MenuPanels {
     Subscription add(Id owner, Provider provider);
+
+    /** A panel whose parts answer to the pointer, also beside the player's own inventory. */
+    @Experimental
+    default Subscription add(Id owner, Provider provider, PartProvider parts) {
+        return add(owner, provider);
+    }
+
+    @Experimental
+    @FunctionalInterface
+    interface PartProvider {
+        /**
+         * Asked once after each rebuild for the elements of the provider's own panel, a card before
+         * its rows; an answer covers everything inside that element. Compare by identity with the
+         * elements you built.
+         */
+        Optional<PanelPart> part(Element element);
+    }
 
     /** A card beside the menu for its own hovered slots. The first non-empty answer wins. */
     @Experimental

@@ -78,6 +78,9 @@ public final class TooltipStyle {
     private static Key sampleKey;
     private static ItemCard sample;
 
+    private static ItemStack remembered;
+    private static double rememberedAt = -1e9;
+
     private static String shownName = "";
     private static boolean shownShift;
     private static double shownAt;
@@ -112,6 +115,21 @@ public final class TooltipStyle {
         }
         scrollTarget = Math.clamp(scrollTarget - (float) amount * SCROLL_STEP, 0, overflow);
         return true;
+    }
+
+    /** Left, top, width and height of the last tooltip, or {@code null} when it went longer ago than this. */
+    public static int[] lastShown(double withinMs) {
+        return VanillaStyle.host() == null || VanillaStyle.host().clock().now() - lastDraw > withinMs ? null : shown.clone();
+    }
+
+    /** The next tooltip shows this stack although no slot holds it, such as a remembered piece of equipment. */
+    public static void remembered(ItemStack stack) {
+        remembered = stack;
+        rememberedAt = VanillaStyle.host() == null ? -1e9 : VanillaStyle.host().clock().now();
+    }
+
+    private static ItemStack rememberedNow() {
+        return VanillaStyle.host() != null && VanillaStyle.host().clock().now() == rememberedAt ? remembered : null;
     }
 
     /** Whether this frame's tooltip lies over that part of the screen, so nothing may be drawn there after it. */
@@ -181,10 +199,11 @@ public final class TooltipStyle {
             // positioned tooltip keeps its positioner.
             boolean pointer = positioner == null || positioner instanceof DefaultTooltipPositioner;
             SlotWidget slot = pointer ? hoveredItemSlot() : null;
-            boolean item = slot != null;
+            ItemStack kept = pointer && slot == null ? rememberedNow() : null;
+            boolean item = slot != null || kept != null;
             boolean game = game();
             Theme theme = Themes.blocky(VanillaStyle.tooltipTheme());
-            ItemCard found = item && !texts.contains(null) ? card(theme, font, texts, slot, graphics.guiHeight()) : null;
+            ItemCard found = item && !texts.contains(null) ? card(theme, font, texts, slot, kept, graphics.guiHeight()) : null;
             if (found == null && game) {
                 return false;
             }
@@ -204,13 +223,14 @@ public final class TooltipStyle {
     // ---- SkyBlock items ----
 
     /** The card for these lines, laid out only when they, the price, the theme or the screen changed. */
-    private static ItemCard card(Theme theme, Font font, List<FormattedCharSequence> texts, SlotWidget slot, int screenH) {
+    private static ItemCard card(Theme theme, Font font, List<FormattedCharSequence> texts, SlotWidget slot,
+            ItemStack kept, int screenH) {
         String name = StyledText.plain(texts.getFirst());
         Details known = details != null && details.name().equals(name) ? details : null;
         boolean shift = known == null ? Minecraft.getInstance().hasShiftDown() : known.shift();
         boolean ctrl = Minecraft.getInstance().hasControlDown();
         PriceCard price = known == null ? null : known.price();
-        ItemStack stack = slot != null ? slot.slot().getItem() : known != null ? known.stack() : ItemStack.EMPTY;
+        ItemStack stack = slot != null ? slot.slot().getItem() : kept != null ? kept : known != null ? known.stack() : ItemStack.EMPTY;
         int room = screenH - 2 * SCREEN_MARGIN;
         Key key = new Key(fingerprint(texts, stack) * 2 + (ctrl ? 1 : 0), shift, price, theme.revision(), allEnchants(), UiFonts.guiScale(), room, UiFonts.smooth());
         if (key.equals(cardKey)) {

@@ -32,7 +32,7 @@ final class WornBook {
             var before = slots.getOrDefault(kind, WornSlot.UNKNOWN);
             var after = piece.at(now);
             slots.put(kind, after);
-            if (!before.at(now).equals(after)) changes.add(new Change(kind, before, after));
+            if (!before.same(after)) changes.add(new Change(kind, before, after));
         }
         return changes;
     }
@@ -45,7 +45,8 @@ final class WornBook {
         var rows = new StringJoiner(";", "v1;", "");
         contexts.forEach((context, slots) -> slots.forEach((kind, slot) -> rows.add(String.join(",",
                 encode(context), kind.name(), slot.state().name(), encode(slot.skyblockId().orElse("")),
-                encode(slot.name()), encode(slot.typeWord()), Long.toString(slot.seenMillis())))));
+                encode(slot.name()), encode(slot.typeWord()), Long.toString(slot.seenMillis()),
+                encode(String.join("\n", slot.tip()))))));
         return rows.toString();
     }
 
@@ -65,7 +66,7 @@ final class WornBook {
         try {
             for (String row : text.substring(3).split(";", -1)) {
                 String[] fields = row.split(",", -1);
-                if (fields.length != 7) return new WornBook();
+                if (fields.length != 7 && fields.length != 8) return new WornBook(); // 7: saved before tooltips
                 String context = decode(fields[0]);
                 var kind = WornKind.valueOf(fields[1]);
                 String id = decode(fields[3]);
@@ -78,7 +79,8 @@ final class WornBook {
                     slot = WornSlot.EMPTY;
                 } else if (fields[2].equals("WORN") && !id.isBlank() && !name.isBlank()
                         && word.equals(WornKind.word(word)) && WornKind.ofType(word).orElse(null) == kind) {
-                    slot = WornSlot.worn(id, name, word);
+                    String tip = fields.length == 8 ? decode(fields[7]) : "";
+                    slot = WornSlot.worn(id, name, word).withTip(tip.isEmpty() ? List.of() : List.of(tip.split("\n", -1)));
                 } else return new WornBook();
                 if (book.entries(context).put(kind, slot.at(millis)) != null) return new WornBook();
             }

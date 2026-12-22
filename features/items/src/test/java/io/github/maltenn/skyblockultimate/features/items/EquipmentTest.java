@@ -196,4 +196,30 @@ class EquipmentTest {
         assertEquals("Cape", value("cloak"));
         assertTrue(swaps.isEmpty());
     }
+
+    @Test
+    void rowsAnswerWithTheSavedTooltipAndOneCommand() {
+        start();
+        profile("Apple", 1);
+        open(with(List.of(item(18, "CAPE", "Cape", "EPIC CLOAK"))));
+        var size = panelSize();
+        var parts = new java.util.LinkedHashSet<io.github.maltenn.skyblockultimate.api.item.PanelPart>();
+        for (int y = 0; y < size.height(); y++) {
+            game.services().menuPanels().partAt(size.width() / 2, y).ifPresent(parts::add);
+        }
+        var tips = parts.stream().flatMap(p -> p.tip().stream()).toList();
+        assertEquals(1, tips.size());
+        assertEquals("CAPE", tips.getFirst().itemId());
+        assertEquals("Cape", tips.getFirst().name());
+        assertTrue(tips.getFirst().lore().contains("EPIC CLOAK"));
+        assertTrue(parts.stream().allMatch(p -> p.click().orElseThrow().command().equals("equipment")));
+        assertTrue(game.services().menuPanels().partAt(size.width() / 2, 1).isEmpty());
+        game.kernel().settings().set(Equipment.TOOLTIP, false);
+        game.kernel().settings().set(Equipment.CLICK, false);
+        for (int i = 0; i < 20; i++) game.services().menuPanels().tick();
+        panelSize();
+        for (int y = 0; y < size.height(); y++) {
+            assertTrue(game.services().menuPanels().partAt(size.width() / 2, y).isEmpty());
+        }
+    }
 }

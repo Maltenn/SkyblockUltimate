@@ -1,16 +1,25 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.JsonOps;
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import java.util.List;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -68,6 +77,13 @@ final class SlotMarksGameTest {
                 context.setScreen(() -> null);
                 context.waitTicks(4);
             }
+            context.runOnClient(c -> {
+                c.options.guiScale().set(3);
+                c.resizeGui();
+            });
+            superpairs();
+            equipment();
+            previews();
             commands();
         } finally {
             context.runOnClient(c -> {
@@ -97,6 +113,185 @@ final class SlotMarksGameTest {
         context.runOnClient(c -> c.getConnection().sendCommand("sbu timer reset b"));
         context.waitTicks(3);
         check.accept("/sbu timer reset b clears it", state().equals("idle"));
+    }
+
+    /** A card turned face down keeps its picture, and its preview stays clear of the tooltip. */
+    private void superpairs() {
+        var chest = new SimpleContainer(54);
+        for (int row = 1; row < 5; row++) {
+            for (int column = 1; column < 8; column++) chest.setItem(row * 9 + column, pane());
+        }
+        chest.setItem(4, plain(Items.CLOCK, "§aRemaining Clicks: 14"));
+        openMenu(chest, "Superpairs (Supreme)");
+        var book = plain(Items.ENCHANTED_BOOK, "§aEnchanted Book", "", "§9Growth VI", "§7Grants §a+90 Health§7.");
+        var bottle = plain(Items.EXPERIENCE_BOTTLE, "§aTitanic Experience Bottle", "", "§7Smash it to receive XP.");
+        turn(chest, 20, book);
+        turn(chest, 24, bottle);
+        turn(chest, 29, book);
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(4);
+        context.takeScreenshot("sbu-superpairs-items");
+        check.accept("the face-down slots still hold their panes", context.computeOnClient(c ->
+                ((net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) c.gui.screen()).getMenu()
+                        .getSlot(20).getItem().is(Items.STAINED_GLASS_PANE.cyan())));
+        check.accept("remembered slot pictures have a provider and did not fail", context.computeOnClient(c ->
+                mod.services().slotOverlays().hasMenuPictures() && ItemHooks.picturesDrawn() > 0));
+        hover(20, false);
+        apart("superpairs preview");
+        context.takeScreenshot("sbu-superpairs-hover");
+        close();
+    }
+
+    private void turn(SimpleContainer chest, int slot, ItemStack card) {
+        server(() -> chest.setItem(slot, card.copy()));
+        server(() -> chest.setItem(slot, pane()));
+    }
+
+    /** The four remembered pieces beside the inventory answer to the pointer with their own tooltip. */
+    private void equipment() {
+        var chest = new SimpleContainer(54);
+        chest.setItem(10, piece(Items.LEATHER, "MOLTEN_NECKLACE", "§5Molten Necklace", "NECKLACE"));
+        chest.setItem(19, piece(Items.LEATHER, "MOLTEN_CLOAK", "§6Molten Cloak", "CLOAK"));
+        chest.setItem(28, piece(Items.LEATHER, "MOLTEN_BELT", "§5Molten Belt", "BELT"));
+        chest.setItem(37, piece(Items.LEATHER, "MOLTEN_BRACELET", "§dMolten Bracelet", "BRACELET"));
+        chest.setItem(49, plain(Items.BARRIER, "§cClose"));
+        openMenu(chest, "Your Equipment and Stats");
+        close();
+        world.getServer().runCommand("gamemode survival @a");
+        context.waitTicks(5);
+        var sent = new java.util.ArrayList<String>();
+        var sink = context.computeOnClient(c -> {
+            var before = mod.commandKeys().sender.sink;
+            mod.commandKeys().sender.sink = sent::add;
+            return before;
+        });
+        try {
+            for (int gui : List.of(2, 3, 4)) {
+                context.runOnClient(c -> {
+                    c.options.guiScale().set(gui);
+                    c.resizeGui();
+                });
+                context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+                context.waitTicks(6);
+                Rect card = context.computeOnClient(c -> mod.menuExtras().panelBounds().orElse(null));
+                check.accept("equipment stands beside the inventory at GUI scale " + gui, card != null);
+                if (card == null) continue;
+                // Rows are 12 px or so apart; the second one holds the cloak.
+                context.getInput().setCursorPos((card.x() + 24) * gui, (card.y() + card.height() * 0.55) * gui);
+                context.waitTicks(6);
+                context.takeScreenshot("sbu-equipment-hover-" + gui);
+                check.accept("a remembered piece shows its tooltip at GUI scale " + gui,
+                        context.computeOnClient(c -> TooltipStyle.lastShown(100) != null));
+                check.accept("the card stays under its own pointer at GUI scale " + gui, context.computeOnClient(c ->
+                        mod.menuExtras().panelBounds().filter(card::equals).isPresent()));
+                if (gui == 3) {
+                    context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                    context.waitTicks(4);
+                    check.accept("one click on the card sends one command " + sent, sent.equals(List.of("equipment")));
+                }
+                context.setScreen(() -> null);
+            }
+        } finally {
+            context.runOnClient(c -> mod.commandKeys().sender.sink = sink);
+            world.getServer().runCommand("gamemode creative @a");
+            context.waitTicks(5);
+        }
+    }
+
+    /** A tall preview, a standing panel and a wide tooltip share the screen at every GUI scale. */
+    private void previews() {
+        var owner = Id.of("items.gametest");
+        var rows = new java.util.ArrayList<Element>();
+        for (int i = 1; i <= 9; i++) rows.add(Ui.itemRow("DIAMOND", "Enchanted Diamond", i + ",240"));
+        var preview = Ui.card(Ui.header(null, "Mining Sack", null), rows);
+        var panel = Ui.card(Ui.header(null, "Value", null), List.of(Ui.row("Base", "12.4M"), Ui.row("Total", "18.9M")));
+        var subs = context.computeOnClient(c -> List.of(
+                mod.services().menuPanels().addHover(owner, (menu, item, shift) -> preview),
+                mod.services().menuPanels().add(owner, contents -> contents.menu().isPresent() ? panel : Element.EMPTY)));
+        try {
+            for (int gui : List.of(2, 3, 4)) {
+                context.runOnClient(c -> {
+                    c.options.guiScale().set(gui);
+                    c.resizeGui();
+                });
+                var chest = new SimpleContainer(54);
+                for (int slot : new int[] {0, 4, 8, 22, 45, 49, 53}) chest.setItem(slot, sack());
+                openMenu(chest, "Sack of Sacks");
+                for (int slot : new int[] {0, 4, 8, 22, 45, 53}) {
+                    hover(slot, false);
+                    apart("preview for slot " + slot + " at GUI scale " + gui);
+                    if (slot == 0 || slot == 8 || slot == 22) context.takeScreenshot("sbu-preview-" + gui + "-" + slot);
+                }
+                close();
+            }
+        } finally {
+            context.runOnClient(c -> subs.forEach(io.github.maltenn.skyblockultimate.api.event.Subscription::close));
+        }
+    }
+
+    private void apart(String what) {
+        String clash = context.computeOnClient(c -> {
+            Rect card = mod.menuExtras().hoverBounds().orElse(null);
+            int[] tip = TooltipStyle.lastShown(200);
+            if (card == null || tip == null) return "card " + card + ", tooltip " + java.util.Arrays.toString(tip);
+            boolean inside = card.x() >= 0 && card.y() >= 0 && card.right() <= c.getWindow().getGuiScaledWidth()
+                    && card.bottom() <= c.getWindow().getGuiScaledHeight();
+            return inside && !card.intersects(new Rect(tip[0], tip[1], tip[2], tip[3])) ? ""
+                    : card + " and " + java.util.Arrays.toString(tip);
+        });
+        check.accept(what + " and the tooltip can both be read " + clash, clash.isEmpty());
+    }
+
+    private void hover(int slot, boolean own) {
+        double[] at = SbuClientGameTest.slotCentre(context, slot, own);
+        check.accept("slot " + slot + " is on screen", at != null);
+        if (at == null) return;
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(6);
+    }
+
+    private void server(Runnable change) {
+        world.getServer().runOnServer(server -> change.run());
+        context.waitTicks(8);
+    }
+
+    private void openMenu(SimpleContainer chest, String title) {
+        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().openMenu(
+                new SimpleMenuProvider((id, inventory, player) -> ChestMenu.sixRows(id, inventory, chest),
+                        Component.literal(title))));
+        context.waitTicks(20);
+    }
+
+    private void close() {
+        context.runOnClient(c -> c.player.closeContainer());
+        context.waitTicks(4);
+    }
+
+    private static ItemStack pane() {
+        return plain(Items.STAINED_GLASS_PANE.cyan(), "§aClick any button!");
+    }
+
+    private static ItemStack plain(Item type, String name, String... lore) {
+        var stack = new ItemStack(type);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        stack.set(DataComponents.LORE, new ItemLore(java.util.Arrays.stream(lore)
+                .map(line -> (Component) Component.literal(line)).toList()));
+        return stack;
+    }
+
+    private static ItemStack piece(Item type, String id, String name, String kind) {
+        String colour = name.substring(0, 2);
+        return SbuClientGameTest.skyblockItem(type, id, name, "§7Health: §a+55", "§7Defense: §a+35", "",
+                "§9Mana Regeneration V, Blazing Resistance V", "",
+                "§7Grants §c+5 Strength§7 while on the §cCrimson Isle§7.", "",
+                colour + "§l" + (colour.equals("§6") ? "LEGENDARY " : colour.equals("§d") ? "MYTHIC " : "EPIC ") + kind);
+    }
+
+    private static ItemStack sack() {
+        return SbuClientGameTest.skyblockItem(Items.PLAYER_HEAD, "LARGE_MINING_SACK", "§5Large Mining Sack",
+                "§7Item pickups go directly into your", "§7sacks.", "", "§7Items: §aCobblestone, Coal, Iron Ingot,",
+                "§aGold Ingot, Diamond, Emerald, Redstone,", "§aLapis Lazuli, Quartz, Obsidian", "",
+                "§7Capacity: §e20,160 per item", "", "§eClick to open sack!", "", "§5§lEPIC");
     }
 
     private String state() {

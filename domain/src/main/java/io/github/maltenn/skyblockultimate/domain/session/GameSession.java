@@ -245,6 +245,11 @@ public final class GameSession {
             public Optional<Menu> menu() {
                 return menus.menu();
             }
+
+            @Override
+            public List<String> menuTooltip(int slot) {
+                return menus.tooltip(slot);
+            }
         });
     }
 

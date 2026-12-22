@@ -66,6 +66,23 @@ public interface SlotOverlays {
         Optional<SlotDecoration> decorate(MenuItem item, Menu menu);
     }
 
+    /**
+     * Draws an earlier content of a menu slot in place of its picture, such as a card that was turned
+     * face down again. Pictures only: the real stack, its tooltip and every click stay as they are.
+     */
+    @Experimental
+    default Subscription addMenuPictures(Id owner, MenuPictureProvider provider) {
+        return () -> { };
+    }
+
+    /** Asked for every slot of the open menu in every frame, uncached: answer in constant time. */
+    @Experimental
+    @FunctionalInterface
+    interface MenuPictureProvider {
+        /** What this slot held earlier while this menu was open, or empty for its real picture. */
+        Optional<MenuItem> picture(MenuItem now, Menu menu);
+    }
+
     /** Safety indicators take precedence over ordinary slot text. */
     default Subscription addFirst(Id owner, Provider provider) {
         return add(owner, provider);
