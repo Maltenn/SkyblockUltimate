@@ -3310,6 +3310,17 @@ Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment
 | `tab.combat.reputation_count` | observed | `19,130` or `635` · SkyHanni CrimsonIsleReputationApi.kt |
 
 Reuses `items.essence_cost_label` and `sidebar.combat.kuudra_tier`.
+
+## Faction quests
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `tab.combat.faction_quest` | observed | SkyHanni CrimsonIsleReputationHelper.kt · `✖ Rescue Mission`, `✔ Digested Mushrooms x20`, `✖ Slugfish x1` |
+| `tab.combat.faction_quest_kuudra` | observed | SkyHanni KuudraTier.kt · `Kill Kuudra Basic Tier`, `Kill Kuudra Fiery Tier` |
+| `menu.combat.faction_quest_page` | observed | SkyHanni QuestLoader.kt and QuestCategory.kt · Fishing, Rescue, Miniboss, Fetch, Dojo, Kuudra |
+| `menu.combat.faction_quest_complete` | observed | SkyHanni DailyQuestHelper.kt · `COMPLETE` |
+| `menu.combat.faction_quest_miniboss` | observed | SkyHanni DailyQuestHelper.kt · `Kill the Ashfang miniboss 2 times!`, `miniboss 1 time!` |
+
 ## Guardians
 
 | Key | Confidence | Source and examples |

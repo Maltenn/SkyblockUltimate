@@ -1256,6 +1256,51 @@ abort lines, and Finnegan Pelt-pocalypse species.
 No blindness check, Trevor colouring or stand hiding. No commands, automatic
 acceptance, clickable prompts or between-hunt card.
 
+### Faction reputation and quests (`combat.crimson_quests`)
+
+SAFE, display only, on by default. Turn on Reputation and Faction Quests in /tab.
+The HUD editor shows the faction, reputation, gap to the next title and two sample
+quests below Ashfang. The live card keeps the full quest list and optional daily rows.
+It wakes on the Crimson Isle after a live reputation change,
+quest progress or a recognized Town Board page. It stays while quests are outstanding.
+On arrival or a profile switch, the first readings set a silent baseline.
+Only positive live changes count towards Rep today. The current faction determines
+the title, while the higher of the two saved counts determines Kuudra access.
+Friendly, Trusted, Honored and Hero share the Hot through Infernal gates.
+
+Tab supplies the list and checkmarks. Fetch adds inventory and known sack stock.
+Fishing uses rises in `fishing.trophy_total` and the fish in `fishing.trophy_last`.
+Dojo and Rescue can turn ready from completion chat. A miniboss kill counts
+once for daily reputation but can advance a quest twice across two kills.
+When Tab omits the amount, the first kill provisionally sets a target of two.
+Slot 22 on the Miniboss page can correct it. A category page with COMPLETE there
+marks a claim only in Community Center or Dragontail. Kuudra completion comes
+from `combat.kuudra_phase` and `combat.kuudra_tier` in the Hollow.
+
+A per-profile tracker label remembers counts, quests and daily marks.
+A nonempty replacement list sharing no quest names resets daily progress.
+The reset time, both board area names, Dojo and Kuudra wording, miniboss
+quantity and Hero widget still need recordings.
+
+All five switches under `combat.crimson_quests.` default on. Use `hud` for the card,
+`hide_claimed` to omit collected quests, `daily_rows` for remaining reputation
+sources, and `ready_line` and `title_line` for the two short alerts.
+
+| Values cleared off the Isle | Meaning |
+| --- | --- |
+| `combat.crimson_faction`, `combat.crimson_reputation`, `combat.crimson_title` | mage or barbarian, current count and title |
+| `combat.crimson_rep_to_next`, `combat.crimson_rep_today` | Remaining to next title (zero at Hero) and observed gains |
+| `combat.crimson_next_kuudra_tier`, `combat.crimson_rep_to_kuudra` | Next locked tier and remaining reputation, absent at Infernal |
+| `combat.crimson_quests_open`, `combat.crimson_quests_ready`, `combat.crimson_quests_claimed` | Counts by state |
+| `combat.crimson_daily_kuudra_left`, `combat.crimson_daily_minibosses_left` | Eligible tiers and bosses still worth reputation |
+| `combat.crimson_quests_card`, `combat.crimson_quests_recent` | Card content and 20-second activity signal |
+
+| Trigger | Fields |
+| --- | --- |
+| `combat.crimson_quest_ready`, `combat.crimson_quest_claimed` | `category`, `name`, `faction` |
+| `combat.crimson_title` | `faction`, `title`, `reputation` |
+| `combat.crimson_quests_new_day` | None |
+
 ### Rescue missions (`combat.rescue`)
 
 Talk to the Rescue Recruiter to show the card and a distance beam at the Undercover Agent.

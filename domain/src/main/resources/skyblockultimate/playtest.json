@@ -5108,6 +5108,24 @@
           "optional": true
         },
         {
+          "id": "crimson-quests",
+          "title": "Faction reputation and quests",
+          "todo": [
+            "Turn on Reputation and Faction Quests in /tab",
+            "Finish one quest and claim it at the Town Board",
+            "Hover the Miniboss page"
+          ],
+          "judge": [
+            "Faction, title and reputation match Tab",
+            "Quest rows and progress match the board",
+            "Ready line once, not after a warp",
+            "Note Town Board area name and Dojo and Kuudra quest lines"
+          ],
+          "features": ["crimson-reputation"],
+          "enable": ["combat.crimson_quests"],
+          "optional": true
+        },
+        {
           "id": "armor_stacks",
           "title": "Armor stacks and Ferocity",
           "where": "Crimson Isle, any mobs",
