@@ -23,7 +23,7 @@ final class ChestBook {
         }
 
         double distance(Vec3 player) {
-            return block.map(player::distanceTo).orElse(-1.0);
+            return block.isPresent() ? player.distanceTo(block.get()) : -1.0;
         }
     }
     record Change(Chest chest, boolean measured) {}
@@ -32,6 +32,9 @@ final class ChestBook {
     private final ArrayDeque<Broken> breaks = new ArrayDeque<>();
     private final ArrayDeque<Long> durations = new ArrayDeque<>();
     private final List<Chest> entries = new ArrayList<>();
+    // Immutable snapshot shared by settling, drawing, alerts and HUD publication.
+    // Removing an already ended entry cannot affect it.
+    private List<Chest> active;
     private final Set<Integer> pending = new HashSet<>();
     private final Map<Integer, Long> missing = new HashMap<>();
     private final Set<Integer> inferred = new HashSet<>();
@@ -49,6 +52,7 @@ final class ChestBook {
     }
 
     void found(long now) {
+        active = null;
         entries.add(new Chest(++serial, Optional.empty(), now, true, State.LOCKED, 0));
         pending.add(serial);
     }
@@ -62,7 +66,8 @@ final class ChestBook {
                 free.add(seen.position());
             }
         }
-        for (var chest : List.copyOf(entries)) {
+        // Transitions replace an entry in place and never resize this list.
+        for (var chest : entries) {
             if (chest.block.isEmpty()) continue;
             Vec3 position = chest.block.get();
             boolean seen = free.remove(position);
@@ -109,6 +114,7 @@ final class ChestBook {
     }
 
     private Chest resolve(Chest chest, Optional<Vec3> block, boolean guessed) {
+        active = null;
         pending.remove(chest.id);
         var resolved = new Chest(chest.id, block, chest.foundAt, guessed, State.LOCKED, 0);
         entries.set(entries.indexOf(chest), resolved);
@@ -117,6 +123,7 @@ final class ChestBook {
     }
 
     private Chest transition(Chest chest, State state, long at, boolean measured) {
+        active = null;
         missing.remove(chest.id);
         var next = new Chest(chest.id, chest.block, chest.foundAt, chest.guessed, state, at);
         entries.set(entries.indexOf(chest), next);
@@ -126,6 +133,7 @@ final class ChestBook {
 
     // A failed read is not evidence of a disappearance.
     void unavailable() {
+        active = null;
         missing.clear();
         entries.replaceAll(c -> c.active()
                 ? new Chest(c.id, Optional.empty(), c.foundAt, true, State.LOCKED, 0) : c);
@@ -190,16 +198,30 @@ final class ChestBook {
     }
 
     List<Chest> locked() {
-        return entries.stream().filter(Chest::active).toList();
+        if (active == null) active = entries.stream().filter(Chest::active).toList();
+        return active;
     }
 
     Optional<Chest> nearest(Vec3 player) {
-        return entries.stream().filter(Chest::active).filter(c -> c.block.isPresent())
-                .min(Comparator.comparingDouble(c -> c.distance(player)));
+        Chest nearest = null;
+        double distance = Double.POSITIVE_INFINITY;
+        for (var chest : locked()) {
+            if (chest.block.isEmpty()) continue;
+            double candidate = chest.distance(player);
+            if (nearest == null || Double.compare(candidate, distance) < 0) {
+                nearest = chest;
+                distance = candidate;
+            }
+        }
+        return Optional.ofNullable(nearest);
     }
 
     Optional<Chest> soonest(long now) {
-        return entries.stream().filter(Chest::active).min(Comparator.comparingLong(Chest::foundAt));
+        Chest first = null;
+        for (var chest : locked()) {
+            if (first == null || chest.foundAt < first.foundAt) first = chest;
+        }
+        return Optional.ofNullable(first);
     }
 
     static long left(Chest c, long now, long lifetime) {
@@ -239,6 +261,7 @@ final class ChestBook {
     }
 
     void clear() {
+        active = null;
         breaks.clear();
         pending.clear();
         entries.clear();

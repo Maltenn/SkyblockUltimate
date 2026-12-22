@@ -78,6 +78,18 @@ class CollectionLogTest {
     }
 
     @Test
+    void emptySlotsStayEmptyInOldViewsAndOtherProfiles() {
+        var empty = item("revenant", "Scythe Blade");
+        chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)");
+        assertEquals(1, item("revenant", "Scythe Blade").count());
+        assertEquals(0, empty.count());
+        profile("Banana", 2);
+        assertEquals(empty, item("revenant", "Scythe Blade"));
+        profile("Apple", 1);
+        assertEquals(1, item("revenant", "Scythe Blade").count());
+    }
+
+    @Test
     void catalogueIsBuiltAndEverySourceIsNamedOnce() {
         var catalog = CollectionCatalog.bundled();
         assertTrue(catalog.size() > 400, "catalogue size " + catalog.size());

@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -25,6 +26,7 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /** Name the next commission target and mark visible bodies for all open kill commissions. */
@@ -54,6 +56,8 @@ public final class CommissionTarget implements Feature {
     private ValuePublisher<String> target, kind, targets;
     private ValuePublisher<Long> near, unknown;
     private List<Target> open = List.of();
+    private final TextMemo<Optional<Target>> matches = new TextMemo<>(
+            name -> CommissionTargets.match(open, name, false));
     private List<Mob> lastRead = List.of();
     private Subscription need;
     private int count;
@@ -148,11 +152,14 @@ public final class CommissionTarget implements Feature {
         int previous = count;
         count = 0;
         String nearest = "";
+        matches.begin(open);
         for (Mob mob : lastRead) { // MobsUpdated guarantees nearest first.
-            if (mob.box().isEmpty()) {
+            if (mob.box().isEmpty() || mob.ownedByPlayer()) {
                 continue;
             }
-            var match = CommissionTargets.match(open, mob);
+            // Corleone can use the same tag as a member. Health belongs to the body.
+            var match = mob.maxHealth().orElse(0) == 1_000_000
+                    ? CommissionTargets.match(open, mob) : matches.get(mob.name());
             if (match.isEmpty()) {
                 continue;
             }

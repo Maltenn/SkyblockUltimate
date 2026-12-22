@@ -113,6 +113,7 @@ final class EffectBook {
     }
 
     List<Effect> active(long now) {
+        if (timers.isEmpty()) return List.of();
         return timers.entrySet().stream().filter(e -> !e.getValue().paused)
                 .map(e -> new Effect(e.getKey(), remaining(e.getValue(), now), group(e.getKey())))
                 .sorted(Comparator.comparingLong(Effect::seconds)).toList();
@@ -147,6 +148,7 @@ final class EffectBook {
     }
 
     String save() {
+        if (timers.isEmpty()) return "";
         StringBuilder out = new StringBuilder();
         timers.forEach((name, t) -> out.append(t.deadline).append(',').append(t.source).append(',')
                 .append(t.observed).append(',').append(t.warned).append(',').append(t.paused)

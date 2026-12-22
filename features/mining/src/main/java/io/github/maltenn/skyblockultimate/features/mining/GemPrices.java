@@ -6,7 +6,16 @@ import io.github.maltenn.skyblockultimate.features.mining.Gem.Type;
 import java.util.Locale;
 import java.util.Optional;
 
-record GemPrices(Prices prices) {
+final class GemPrices {
+    private static final Tier[] TIERS = Tier.values();
+    private final Prices prices;
+    private final java.text.DecimalFormat format = new java.text.DecimalFormat("#,##0.####",
+            java.text.DecimalFormatSymbols.getInstance(Locale.US));
+
+    GemPrices(Prices prices) {
+        this.prices = prices;
+    }
+
     record Choice(Tier tier, double perRough, String id) {}
 
     Optional<Choice> perRough(Type type, String source, Tier tier) {
@@ -30,7 +39,7 @@ record GemPrices(Prices prices) {
     Optional<Choice> choose(Type type, String source, String target) {
         boolean auto = target.equals("auto");
         Choice selected = null;
-        for (Tier tier : Tier.values()) {
+        for (Tier tier : TIERS) {
             var quote = perRough(type, source, tier);
             if (quote.isPresent() && (!auto || selected == null || quote.get().perRough() > selected.perRough()))
                 selected = quote.get();
@@ -44,7 +53,6 @@ record GemPrices(Prices prices) {
     }
 
     String advice(Type type, Choice choice) {
-        var format = new java.text.DecimalFormat("#,##0.####", java.text.DecimalFormatSymbols.getInstance(Locale.US));
         return type.label() + " → " + choice.tier().label() + " · " + format.format(choice.perRough()) + "/rough";
     }
 }

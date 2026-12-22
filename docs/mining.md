@@ -3,6 +3,21 @@
 Written 2026-12-14. Code: `features/mining` (module `mining`). Game knowledge: [game/mining.md](game/mining.md).
 Issue #151 (part 1), roadmap area 7 (#32).
 
+## Client cost (2026-12-21)
+
+See the [measurements](own-cost.md#mining-results-windows-jdk-25-2026-12-21).
+Cold, Goblin Raid, personal goblins and Mithril Gourmand reuse text readings across
+updates. A remote pattern change invalidates the relevant readings. Commission matches
+depend on the open jobs including progress, with ownership and Corleone health checked
+on the live body. Positions, alert deadlines and counts still follow each update.
+
+An empty Forge publishes its cleared values immediately and waits for the next widget
+change. Chest timers share one active list until discovery, a change of state or location,
+an unavailable block read or a reset. The HUD skips the chest count while the row is hidden.
+Mineshaft block estimates depend on remaining pity and the ordered weights. Rate, staleness
+and perk bonuses update independently. Gemstone pricing reuses labels and a formatter
+while looking up fresh prices.
+
 ## Text audit (2026-12-17)
 
 The [pattern table](game-state.md) records the source of each reader. Observed means a

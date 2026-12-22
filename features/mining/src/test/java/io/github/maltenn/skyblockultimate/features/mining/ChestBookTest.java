@@ -24,6 +24,21 @@ class ChestBookTest {
     }
 
     @Test
+    void snapshotFollowsDiscoveryLostReadsAndWorldReset() {
+        discover(0);
+        var original = book.locked();
+        book.unavailable();
+        assertTrue(book.nearest(HERE).isEmpty());
+        assertTrue(original.getFirst().block().isPresent());
+        book.clear();
+        assertTrue(book.soonest(100).isEmpty());
+        discover(200);
+        assertEquals(200, book.nearest(HERE).orElseThrow().foundAt());
+        book.opened(HERE, 300);
+        assertTrue(book.locked().isEmpty());
+    }
+
+    @Test
     void prefersExactThenNewestAndRequiresDiscovery() {
         book.broke(HERE, 0);
         book.broke(HERE.add(4, 0, 0), 10);

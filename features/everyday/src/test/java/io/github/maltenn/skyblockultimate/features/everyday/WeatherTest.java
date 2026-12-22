@@ -158,6 +158,24 @@ class WeatherTest {
     }
 
     @Test
+    void repeatedSidebarLinesRespectPatternChanges() {
+        sidebar("Thunderstorm II: 4m 12s", "Purse: 1");
+        assertEquals("thunderstorm", value("type"));
+        var key = WeatherPatterns.CURRENT.key();
+        try {
+            io.github.maltenn.skyblockultimate.api.text.TextPattern.applyRemote(java.util.Map.of(), key::equals);
+            sidebar("Thunderstorm II: 4m 12s", "Purse: 2");
+            island("hub");
+            sidebar("Thunderstorm II: 4m 12s", "Purse: 3");
+            assertNotEquals("thunderstorm", value("type"));
+        } finally {
+            io.github.maltenn.skyblockultimate.api.text.TextPattern.applyRemote(java.util.Map.of(), ignored -> false);
+        }
+        sidebar("Thunderstorm II: 4m 12s", "Purse: 4");
+        assertEquals("thunderstorm", value("type"));
+    }
+
+    @Test
     void sidebarAndPriority() {
         sidebar("☂ Thunder: 3m 2s");
         assertEquals("thunderstorm", value("type"));

@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -79,6 +80,9 @@ public final class Weather implements Feature {
     private WeatherBook book;
     private String island = "";
     private List<String> lastTab;
+    private List<TabWidget> lastWidgets;
+    private final TextMemo<Boolean> tabLines = new TextMemo<>(WeatherPatterns::inline);
+    private final TextMemo<Boolean> sidebarLines = new TextMemo<>(WeatherPatterns::candidate);
     private String shown = "";
     private Observation live, sidebar;
     private long missingSince, savedAt;
@@ -132,9 +136,11 @@ public final class Weather implements Feature {
         context.own(settings.onChange(WARP_HINT, this::enableHint));
         enableHint(settings.get(WARP_HINT));
         // Hypixel lists weather as one "Event: in 7m" line inside whichever widget holds it (Feesh WeatherTimer).
-        context.on(TabWidgetChanged.class, event -> tab(context.service(SkyblockState.class).tabList().widgets()));
+        var sky = context.service(SkyblockState.class);
+        context.on(TabWidgetChanged.class, event -> tab(sky.tabList().widgets()));
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar().lines()));
-        initial();
+        tab(sky.tabList().widgets());
+        sidebar(sky.sidebar().lines());
         context.scheduler().every(20, this::tick);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Weather")
                 .placement(Placement.below(Id.of("everyday.event_timers"), 4)).rows(2).show(Show.WHEN_ACTIVE)
@@ -182,35 +188,30 @@ public final class Weather implements Feature {
         sidebar = null;
         live = null;
         lastTab = null;
+        lastWidgets = null;
         greeted = false;
         greetUntil = 0;
         missingSince = clock.millis();
         refresh(false);
     }
 
-    private boolean widget(String name) {
-        return WeatherPatterns.WIDGET.compiled().matcher(name).matches();
-    }
-
-    private void initial() {
-        var sky = context.service(SkyblockState.class);
-        tab(sky.tabList().widgets());
-        sidebar(sky.sidebar().lines());
-    }
-
     private void tab(List<TabWidget> widgets) {
+        // TabList is immutable. All widget events from this packet share the same snapshot.
+        if (widgets == lastWidgets) return;
+        lastWidgets = widgets;
+        tabLines.begin(WeatherPatterns.LINE.compiled(), WeatherPatterns.NONE.compiled());
         var lines = new ArrayList<String>();
-        widgets.stream().filter(w -> widget(w.name())).findFirst().ifPresent(w -> {
+        var widget = WeatherPatterns.WIDGET.compiled();
+        for (var w : widgets) {
+            if (!widget.matcher(w.name()).matches()) continue;
             lines.add(w.headerValue());
             lines.addAll(w.lines());
-        });
-        for (TabWidget w : widgets) {
-            var own = new ArrayList<String>();
-            own.add(w.header());
-            own.addAll(w.lines());
-            for (String line : own) {
-                if (WeatherPatterns.LINE.compiled().matcher(line.strip()).matches()
-                        || WeatherPatterns.NONE.compiled().matcher(line.strip()).matches()) lines.add(line);
+            break;
+        }
+        for (var w : widgets) {
+            if (tabLines.get(w.header())) lines.add(w.header());
+            for (String line : w.lines()) {
+                if (tabLines.get(line)) lines.add(line);
             }
         }
         // One tab update posts an event per changed widget; read each distinct weather state once.
@@ -223,7 +224,18 @@ public final class Weather implements Feature {
 
     private void sidebar(List<String> lines) {
         long now = clock.millis();
-        sidebar = WeatherPatterns.read(lines).map(r -> new Observation(r, now, "sidebar")).orElse(null);
+        sidebarLines.begin(WeatherPatterns.LINE.compiled(), WeatherPatterns.NONE.compiled(),
+                WeatherPatterns.CURRENT.compiled(), WeatherPatterns.ENDS.compiled(),
+                WeatherPatterns.NEXT.compiled(), WeatherPatterns.CYCLE.compiled());
+        List<String> candidates = null;
+        for (String line : lines) {
+            if (!sidebarLines.get(line)) continue;
+            if (candidates == null) candidates = new ArrayList<>();
+            candidates.add(line);
+        }
+        // Keep ordering, forecast limits and freshness in the existing whole-reading logic.
+        sidebar = candidates == null ? null : WeatherPatterns.read(candidates)
+                .map(r -> new Observation(r, now, "sidebar")).orElse(null);
         if (live == null || !live.source().equals("tab") || !live.fresh(now)) fallback();
     }
 

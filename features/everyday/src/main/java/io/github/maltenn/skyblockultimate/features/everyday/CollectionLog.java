@@ -231,11 +231,13 @@ public final class CollectionLog implements Feature {
     void drop(String name, String id, long count, Optional<String> forcedRun) {
         if (betweenProfiles || name.isBlank() || name.equalsIgnoreCase("coins")) return;
         long now = clock.millis();
-        String dedupe = String.join(" ", CollectionCatalog.keys(name));
+        var keys = CollectionCatalog.keys(name);
+        String dedupe = String.join(" ", keys);
         recent.values().removeIf(t -> now - t > SAME_DROP_MS);
         if (recent.containsKey(dedupe)) return;
         recent.put(dedupe, now);
-        var slots = catalog.find(name, id);
+        var slots = catalog.findById(id);
+        if (slots.isEmpty()) slots = catalog.findByName(keys);
         if (slots.isEmpty() && name.equalsIgnoreCase("Enchanted Book") && forcedRun.isEmpty()) {
             bookPendingUntil = now + 3000;
             bookPendingCount += count;
@@ -243,7 +245,7 @@ public final class CollectionLog implements Feature {
             return;
         }
         if (slots.isEmpty()) {
-            discover(name, count, now);
+            discover(name, count, now, dedupe);
             return;
         }
         var slot = choose(slots, context(forcedRun, now), book);
@@ -252,7 +254,10 @@ public final class CollectionLog implements Feature {
         var result = book.record(slot.key(), count, now, kc);
         save();
         var tab = catalog.tabs().stream().filter(t -> t.name().equals(source.tab())).findFirst().orElseThrow();
-        int sourceFilled = (int) source.items().stream().filter(i -> book.slot(source.key(i)).isPresent()).count();
+        int sourceFilled = 0;
+        for (var candidate : catalog.slots(source)) {
+            if (book.slot(candidate.key()).isPresent()) sourceFilled++;
+        }
         var fields = new HashMap<String, Object>();
         fields.put("item", slot.item().name());
         fields.put("item_id", slot.item().id());
@@ -287,9 +292,9 @@ public final class CollectionLog implements Feature {
         }
     }
 
-    private void discover(String name, long count, long now) {
+    private void discover(String name, long count, long now, String key) {
         String where = values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("");
-        book.discover(name, count, now, where);
+        book.discover(name, count, now, where, key);
         save();
         triggers.fire(LOGGED, Map.of("item", name, "count", count, "source", "", "first", false, "discovered", true));
     }
@@ -362,7 +367,7 @@ public final class CollectionLog implements Feature {
             // No book arrived (a full inventory sends it to the stash): keep it as a plain discovery.
             long count = bookPendingCount;
             bookPendingCount = 0;
-            discover("Enchanted Book", count, now);
+            discover("Enchanted Book", count, now, String.join(" ", CollectionCatalog.keys("Enchanted Book")));
         }
     }
 

@@ -123,7 +123,7 @@ public final class ExtraStats implements Feature {
     private void islandChanged() {
         if (values.get(ISLAND).isPresent()) {
             tabSpeed = tab(state.tabList().widget("Stats"));
-            poll();
+            poll(true);
             return;
         }
         for (var publisher : List.of(speed, cap, tenths, airPercent, vitalityPercent, absorption, card)) {
@@ -154,10 +154,18 @@ public final class ExtraStats implements Feature {
     }
 
     private void poll() {
+        poll(false);
+    }
+
+    private void poll(boolean islandChanged) {
         if (values.get(ISLAND).isEmpty()) return;
         double reading = position.walkSpeed().orElse(-1);
-        live = reading >= 0 && Double.isFinite(reading) ? OptionalLong.of(Math.round(reading)) : OptionalLong.empty();
-        vitals = position.vitals();
+        long rounded = reading >= 0 && Double.isFinite(reading) ? Math.round(reading) : -1;
+        var nextVitals = position.vitals();
+        // Equipment, pet, settings and sidebar values already call update through their observers.
+        if (!islandChanged && rounded == live.orElse(-1) && nextVitals.equals(vitals)) return;
+        live = rounded < 0 ? OptionalLong.empty() : OptionalLong.of(rounded);
+        vitals = nextVitals;
         update();
     }
 

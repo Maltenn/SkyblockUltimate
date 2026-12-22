@@ -1,5 +1,21 @@
 # Everyday HUD
 
+## Client-thread costs (2026-12-21)
+
+The [replay results](own-cost.md) cover all 43 Everyday features. The following work now depends
+on what changed.
+
+- Quick navigation prepares the visible buttons once per island and settings combination. Each
+  menu still checks its type and title against live patterns. No menu or item stack is retained.
+- Weather scans each immutable tab snapshot once. Two-read text memos skip repeated checks on
+  tab and sidebar lines and player badges. Observation times and profile-icon recall still refresh
+  when the same text returns. Spooky reuses its matcher until the catalogue pattern changes.
+- Extra stats skips unchanged speed and vitals polls. Island changes force a fresh reading, and
+  equipment, pet, stat and setting changes update independently. Active effects picks the first
+  visible timer and the limited card rows in one pass.
+- Rare drops keep the same history format. The [collection log](collection-log.md) shares empty
+  slots across updates. Party range warnings discard expired cooldowns when adding a new warning.
+
 ## Text audit (2026-12-17)
 
 The [source table](game-state.md#everyday-pattern-sources) identifies the reference reader

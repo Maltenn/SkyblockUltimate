@@ -159,6 +159,17 @@ class MineshaftsTest {
     }
 
     @Test
+    void blockEstimatesRefreshWhenOnlyWeightOrderChanges() {
+        var settings = harness.kernel().services().get(Settings.class);
+        settings.set(Mineshafts.WEIGHTS, "ore=2, gem=4");
+        tab(640);
+        assertEquals("Ore: 680\nGem: 340", values.get(Mineshafts.BLOCKS).orElseThrow());
+        settings.set(Mineshafts.WEIGHTS, "gem=4, ore=2");
+        later(1);
+        assertEquals("Gem: 340\nOre: 680", values.get(Mineshafts.BLOCKS).orElseThrow());
+    }
+
+    @Test
     void perksAndDebugBreaksDoNotChangeProgress() {
         harness.kernel().services().get(Settings.class).set(Mineshafts.COUNT_BREAKS, true);
         harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Glacite Tunnels"))));

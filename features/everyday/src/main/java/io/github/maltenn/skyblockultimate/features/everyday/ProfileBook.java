@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import java.util.TreeMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -11,6 +12,9 @@ import java.util.function.LongSupplier;
 final class ProfileBook {
     private record Seen(ProfileMode mode, long seenAt) {}
 
+    private record Player(String name, String key, ProfileMode mode) {}
+
+    private final TextMemo<Player> names = new TextMemo<>(ProfileBook::parse);
     private final LongSupplier minutes;
     private final Map<String, ProfileMode> lobby = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     private final LinkedHashMap<String, Seen> remembered = new LinkedHashMap<>();
@@ -19,25 +23,33 @@ final class ProfileBook {
         this.minutes = minutes;
     }
 
+    private static Player parse(String player) {
+        var match = ProfileIconPatterns.PLAYER.compiled().matcher(player);
+        if (!match.matches()) return null;
+        String name = match.group("name");
+        String key = name.toLowerCase(Locale.ROOT);
+        String icon = match.group("icon");
+        if (icon == null) return new Player(name, key, null);
+        for (var mode : ProfileMode.values()) {
+            if (mode.icon.equals(icon)) return new Player(name, key, mode);
+        }
+        return null;
+    }
+
     void update(List<String> players, long now) {
         lobby.clear();
-        for (String player : players) {
-            var match = ProfileIconPatterns.PLAYER.compiled().matcher(player);
-            if (!match.matches()) continue;
-            String name = match.group("name");
-            String key = name.toLowerCase(Locale.ROOT);
-            String icon = match.group("icon");
-            if (icon == null) {
-                remembered.remove(key);
+        names.begin(ProfileIconPatterns.PLAYER.compiled());
+        for (String line : players) {
+            var player = names.get(line);
+            if (player == null) continue;
+            if (player.mode == null) {
+                remembered.remove(player.key);
                 continue;
             }
-            for (var mode : ProfileMode.values()) {
-                if (mode.icon.equals(icon)) {
-                    lobby.put(name, mode);
-                    remembered.putLast(key, new Seen(mode, now));
-                    if (remembered.size() > 1000) remembered.pollFirstEntry();
-                }
-            }
+            // Even a repeated row refreshes the last-seen time.
+            lobby.put(player.name, player.mode);
+            remembered.putLast(player.key, new Seen(player.mode, now));
+            if (remembered.size() > 1000) remembered.pollFirstEntry();
         }
     }
 
@@ -46,7 +58,9 @@ final class ProfileBook {
     }
 
     long count(ProfileMode mode) {
-        return lobby.values().stream().filter(mode::equals).count();
+        long total = 0;
+        for (var value : lobby.values()) if (mode == value) total++;
+        return total;
     }
 
     ProfileMode mode(String name, long now) {
@@ -61,5 +75,6 @@ final class ProfileBook {
     void clear() {
         lobby.clear();
         remembered.clear();
+        names.clear();
     }
 }

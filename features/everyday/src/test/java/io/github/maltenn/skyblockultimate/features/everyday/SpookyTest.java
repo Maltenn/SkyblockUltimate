@@ -127,6 +127,16 @@ class SpookyTest {
     }
 
     @Test
+    void repeatedFestivalLineUsesTheNewObservationTime() {
+        var line = GameText.of("Spooky Festival 50:54");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(line)));
+        advance(5);
+        assertEquals(3049L, values.get(Spooky.SECONDS_LEFT).orElseThrow());
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(line, GameText.of("Purse: 1"))));
+        assertEquals(3054L, values.get(Spooky.SECONDS_LEFT).orElseThrow());
+    }
+
+    @Test
     void liveCountdownAndCandy() {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Spooky Festival 50:54"))));
         assertEquals(3054L, values.get(Spooky.SECONDS_LEFT).orElseThrow());

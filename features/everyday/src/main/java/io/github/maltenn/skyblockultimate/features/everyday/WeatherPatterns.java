@@ -84,6 +84,18 @@ final class WeatherPatterns {
         return EffectPatterns.seconds(match.group("time").toLowerCase(Locale.ROOT));
     }
 
+    static boolean inline(String raw) {
+        String line = raw.strip();
+        return LINE.compiled().matcher(line).matches() || NONE.compiled().matcher(line).matches();
+    }
+
+    static boolean candidate(String raw) {
+        if (raw.length() > 160) return false;
+        String line = raw.strip();
+        return inline(line) || CURRENT.compiled().matcher(line).matches() || ENDS.compiled().matcher(line).matches()
+                || NEXT.compiled().matcher(line).matches() || CYCLE.compiled().matcher(line).matches();
+    }
+
     static Optional<Reading> read(List<String> lines) {
         String current = null;
         Optional<Integer> level = Optional.empty();

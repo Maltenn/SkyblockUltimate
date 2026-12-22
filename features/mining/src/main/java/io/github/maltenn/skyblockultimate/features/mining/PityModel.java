@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.features.mining.PityLine.Reading;
 import java.util.ArrayDeque;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.OptionalLong;
@@ -19,6 +20,8 @@ final class PityModel {
 
     private final ArrayDeque<Sample> samples = new ArrayDeque<>();
     private Map<String, Integer> weights = parseWeights(DEFAULTS);
+    private Map<String, Long> estimates;
+    private long estimatedLeft;
     private String learned = "unknown";
     private String mode = "auto";
     private int surveyor = -1;
@@ -35,7 +38,10 @@ final class PityModel {
     void surveyor(int level) { surveyor = level; }
     void core(int level) { core = level; }
     void tunnelVision(boolean active) { boost = active; }
-    void weights(Map<String, Integer> next) { weights = next; }
+    void weights(Map<String, Integer> next) {
+        weights = next;
+        estimates = null;
+    }
     void staleMinutes(long minutes) { staleMinutes = minutes; }
     String learned() { return learned; }
     long readAt() { return readAt; }
@@ -135,12 +141,16 @@ final class PityModel {
         boolean stale = !fresh || now - readAt > staleMinutes * 60_000;
         OptionalLong eta = !stale && active >= 60_000 && pace > 0
                 ? OptionalLong.of(Math.round(left * 60 / pace)) : OptionalLong.empty();
-        Map<String, Long> blocks = new LinkedHashMap<>();
-        weights.forEach((name, weight) -> blocks.put(name, Math.ceilDiv(left, weight)));
+        if (estimates == null || estimatedLeft != left) {
+            Map<String, Long> blocks = new LinkedHashMap<>();
+            weights.forEach((name, weight) -> blocks.put(name, Math.ceilDiv(left, weight)));
+            estimates = Collections.unmodifiableMap(blocks);
+            estimatedLeft = left;
+        }
         double multiplier = 1 + Math.max(0, surveyor) * SURVEYOR + (core >= 9 ? CORE : 0);
         double denominator = Math.max(1, Math.round(left * 10.0 / multiplier) / 10.0);
         return new Snapshot(max - left, max, left, max == 0 ? 0 : Math.round((max - left) * 1000.0 / max) / 10.0,
-                denominator, blocks, pace, eta, stale, mode.equals("auto") ? learned : down() ? "down" : "up",
+                denominator, estimates, pace, eta, stale, mode.equals("auto") ? learned : down() ? "down" : "up",
                 surveyor < 0 || core < 0, boost);
     }
 }

@@ -22,6 +22,7 @@ import java.time.InstantSource;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /** Server-reported Glacite progress and the two windows for reaching a shaft. */
@@ -99,6 +100,10 @@ public final class Mineshafts implements Feature {
     private Values values;
     private Settings settings;
     private final PityModel model = new PityModel();
+    private Map<String, Long> displayedBlocks;
+    private String lastArea;
+    private Pattern glacitePattern, campPattern;
+    private boolean glacite, camp;
     private CaveIn cave;
     private String island = "";
     private String server = "";
@@ -186,7 +191,10 @@ public final class Mineshafts implements Feature {
             update();
         }));
         context.on(BlockBroken.class, ignored -> {
-            if (settings.get(COUNT_BREAKS) && tunnels() && MiningPatterns.GLACITE.compiled().matcher(area()).matches()) breaks.set(++seen);
+            if (settings.get(COUNT_BREAKS) && MiningTab.DWARVEN_MINES.equals(island)) {
+                readArea();
+                if (glacite) breaks.set(++seen);
+            }
         });
         MiningTab.watch(context, "Pity", tab -> {
             widget = tab.isPresent();
@@ -301,14 +309,16 @@ public final class Mineshafts implements Feature {
                 "total", Math.round(tracker.total("mineshafts"))));
     }
 
-    private String area() {
-        return values.get(SkyblockValues.AREA).orElse("");
-    }
-
-    private boolean tunnels() {
-        return MiningTab.DWARVEN_MINES.equals(island)
-                && (MiningPatterns.GLACITE.compiled().matcher(area()).matches()
-                || MiningPatterns.CAMP.compiled().matcher(area()).matches());
+    private void readArea() {
+        String area = values.get(SkyblockValues.AREA).orElse("");
+        var tunnels = MiningPatterns.GLACITE.compiled();
+        var base = MiningPatterns.CAMP.compiled();
+        if (area.equals(lastArea) && tunnels == glacitePattern && base == campPattern) return;
+        lastArea = area;
+        glacitePattern = tunnels;
+        campPattern = base;
+        glacite = tunnels.matcher(area).matches();
+        camp = base.matcher(area).matches();
     }
 
     private int rank(String name) {
@@ -339,9 +349,11 @@ public final class Mineshafts implements Feature {
             elapsed.clear();
             timeLeft.clear();
         }
-        show.set(settings.get(ENABLE_PITY) && (tunnels() || area().isEmpty()
-                && MiningTab.DWARVEN_MINES.equals(island)));
-        if (!tunnels() || widget) missingSince = -1;
+        readArea();
+        boolean mines = MiningTab.DWARVEN_MINES.equals(island);
+        boolean tunnels = mines && (glacite || camp);
+        show.set(settings.get(ENABLE_PITY) && mines && (tunnels || lastArea.isEmpty()));
+        if (!tunnels || widget) missingSince = -1;
         else if (missingSince < 0) missingSince = now;
 
         model.staleMinutes(settings.get(STALE_MINUTES));
@@ -364,6 +376,7 @@ public final class Mineshafts implements Feature {
             eta.clear();
             age.clear();
             blocks.clear();
+            displayedBlocks = null;
             return;
         }
         pity.set(s.progress());
@@ -375,8 +388,12 @@ public final class Mineshafts implements Feature {
         s.etaSeconds().ifPresentOrElse(eta::set, eta::clear);
         if (s.stale()) age.set(Math.max(0, now - model.readAt()) / 1000);
         else age.clear();
-        blocks.set(s.blocksLeft().entrySet().stream().map(e -> e.getKey() + ": " + e.getValue())
-                .collect(Collectors.joining("\n")));
+        // PityModel publishes a new ordered map only when the estimates can change.
+        if (displayedBlocks != s.blocksLeft()) {
+            displayedBlocks = s.blocksLeft();
+            blocks.set(displayedBlocks.entrySet().stream().map(e -> e.getKey() + ": " + e.getValue())
+                    .collect(Collectors.joining("\n")));
+        }
     }
 
     private void entrance(long now) {

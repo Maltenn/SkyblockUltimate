@@ -27,6 +27,7 @@ import java.time.InstantSource;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Matcher;
 
 @RegisterFeature(id = "everyday.spooky")
 public final class Spooky implements Feature {
@@ -177,15 +178,19 @@ public final class Spooky implements Feature {
         refresh();
     }
 
+    private Matcher festival;
+
     private void sidebar(List<String> lines) {
+        var pattern = SpookyPatterns.FESTIVAL.compiled();
+        if (festival == null || festival.pattern() != pattern) festival = pattern.matcher("");
         long left = 0;
         for (String line : lines) {
-            var match = SpookyPatterns.FESTIVAL.compiled().matcher(line);
-            if (match.matches()) {
-                left = SpookyPatterns.seconds(match.group("time"));
+            if (festival.reset(line).matches()) {
+                left = SpookyPatterns.seconds(festival.group("time"));
                 break;
             }
         }
+        festival.reset("");
         book.sidebar(left, clock.millis());
         refresh();
     }

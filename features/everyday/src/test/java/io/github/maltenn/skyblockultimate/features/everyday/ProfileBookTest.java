@@ -8,6 +8,20 @@ import org.junit.jupiter.api.Test;
 
 class ProfileBookTest {
     @Test
+    void repeatedRowRefreshesRecallAndClearForgetsIt() {
+        var book = new ProfileBook(() -> 1);
+        var rows = List.of("[12] Alice ♲");
+        book.update(rows, 0);
+        book.update(rows, 55_000);
+        book.update(List.of(), 56_000);
+        assertEquals(ProfileMode.IRONMAN, book.mode("alice", 60_000));
+        assertNull(book.mode("alice", 115_000));
+        book.clear();
+        book.update(rows, 120_000);
+        assertEquals(1, book.count(ProfileMode.IRONMAN));
+    }
+
+    @Test
     void currentLobbyWinsAndReplacesStaleModes() {
         var book = new ProfileBook(() -> 1);
         book.update(List.of("[12] Alice ♲"), 0);

@@ -41,6 +41,7 @@ public final class QuickNav implements Feature, MenuButtons.Provider {
     private Settings settings;
     private Values values;
     private NavBook book;
+    private NavContext.Prepared prepared;
     private ValuePublisher<Long> count;
     private ValuePublisher<String> current;
 
@@ -64,14 +65,19 @@ public final class QuickNav implements Feature, MenuButtons.Provider {
                 Map.of("id", b.id(), "command", b.command()))));
         context.own(settings.onChange(BUTTONS, text -> {
             book = new NavBook(text);
-            refresh(registry, state.menu());
+            rebuild(registry, state.menu());
         }));
         for (Setting<?> option : List.of(CONFIRM, HIDE, MARK, INVENTORY, MAX, LAYOUT)) {
-            context.own(settings.onChange(option, ignored -> refresh(registry, state.menu())));
+            context.own(settings.onChange(option, ignored -> rebuild(registry, state.menu())));
         }
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh(registry, state.menu())));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> rebuild(registry, state.menu())));
         context.on(MenuChanged.class, change -> refresh(registry, change.menu()));
-        refresh(registry, state.menu());
+        rebuild(registry, state.menu());
+    }
+
+    private void rebuild(MenuButtons registry, Optional<Menu> menu) {
+        prepared = null;
+        refresh(registry, menu);
     }
 
     private void refresh(MenuButtons registry, Optional<Menu> menu) {
@@ -93,12 +99,20 @@ public final class QuickNav implements Feature, MenuButtons.Provider {
     }
 
     @Override public List<MenuButton> buttons(Optional<Menu> menu) {
-        var context = new NavContext(settings.get(HIDE), settings.get(MARK), settings.get(CONFIRM), settings.get(MAX));
+        if (prepared == null) {
+            var context = new NavContext(settings.get(HIDE), settings.get(MARK), settings.get(CONFIRM), settings.get(MAX));
+            prepared = context.prepare(shown(), values.get(SkyblockValues.ISLAND).orElse(""));
+        }
         List<MenuButton> result = menu.isEmpty() && !settings.get(INVENTORY) ? List.of()
-                : context.buttons(shown(), menu, values.get(SkyblockValues.ISLAND).orElse(""), patterns);
+                : prepared.buttons(menu, patterns);
         count.set((long) result.size());
-        result.stream().filter(b -> b.state() != State.NORMAL).findFirst()
-                .ifPresentOrElse(b -> current.set(b.id()), current::clear);
+        for (var button : result) {
+            if (button.state() != State.NORMAL) {
+                current.set(button.id());
+                return result;
+            }
+        }
+        current.clear();
         return result;
     }
 }

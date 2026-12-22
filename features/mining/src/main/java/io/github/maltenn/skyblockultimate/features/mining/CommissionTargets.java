@@ -125,10 +125,15 @@ final class CommissionTargets {
         if (mob.ownedByPlayer()) {
             return Optional.empty();
         }
-        String name = mob.name().toLowerCase(Locale.ROOT);
+        return match(targets, mob.name(), mob.maxHealth().orElse(0) == 1_000_000);
+    }
+
+    static Optional<Target> match(List<Target> targets, String raw, boolean millionHealth) {
+        String name = raw.toLowerCase(Locale.ROOT);
+        boolean corleone = millionHealth && name.strip().equals("team treasurite");
         for (Target target : targets) {
             // The boss can share a plain Team Treasurite tag with members.
-            if (name.strip().equals("team treasurite") && mob.maxHealth().orElse(0) == 1_000_000) {
+            if (corleone) {
                 if (target.rule() == TABLE.get("corleone slayer")) return Optional.of(target);
                 continue;
             }

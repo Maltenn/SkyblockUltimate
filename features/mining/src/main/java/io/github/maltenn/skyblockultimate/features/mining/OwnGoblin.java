@@ -1,15 +1,20 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
-import java.util.HashSet;
+import java.util.Arrays;
 import java.util.List;
 import java.util.OptionalInt;
-import java.util.Set;
 
 /** Match a personal spawn to a new body, retaining one missed scan for tag flicker. */
 final class OwnGoblin {
-    private final Set<Integer> previous = new HashSet<>();
+    private final TextMemo<String> kinds = new TextMemo<>(name -> {
+        var match = GoblinPatterns.GOLDEN_GOBLIN.compiled().matcher(name);
+        return match.matches() ? match.group("kind") : null;
+    });
+    private int[] previous = new int[0];
+    private int size;
     private String kind;
     private long spawn;
     private long lifetime = 30;
@@ -49,16 +54,17 @@ final class OwnGoblin {
         }
         if (picked != null) misses++;
         fallback = null;
+        kinds.begin(GoblinPatterns.GOLDEN_GOBLIN.compiled());
+        // Only a search needs membership checks. Idle scans just copy primitive ids.
+        if (searching) Arrays.sort(previous, 0, size);
         for (Mob mob : mobs) {
-            var match = GoblinPatterns.GOLDEN_GOBLIN.compiled().matcher(mob.name());
-            if (!match.matches() || !match.group("kind").equals(kind)) continue;
+            if (picked != null && picked.id() != mob.id()) continue;
+            if (!kind.equals(kinds.get(mob.name()))) continue;
             if (picked != null) {
-                if (picked.id() == mob.id()) {
-                    picked = mob;
-                    misses = 0;
-                    break;
-                }
-            } else if (now - spawn < 10_000 && !previous.contains(mob.id()) && secondsLeft(now) > 0) {
+                picked = mob;
+                misses = 0;
+                break;
+            } else if (now - spawn < 10_000 && Arrays.binarySearch(previous, 0, size, mob.id()) < 0 && secondsLeft(now) > 0) {
                 picked = mob;
                 break;
             } else if (fallback == null) {
@@ -70,9 +76,10 @@ final class OwnGoblin {
         return timeout(player, now);
     }
 
-    private void remember(List<Mob> mobs) {
-        previous.clear();
-        for (Mob mob : mobs) previous.add(mob.id());
+    void remember(List<Mob> mobs) {
+        if (previous.length < mobs.size()) previous = new int[mobs.size()];
+        size = 0;
+        for (Mob mob : mobs) previous[size++] = mob.id();
     }
 
     OptionalInt timeout(Vec3 player, long now) {

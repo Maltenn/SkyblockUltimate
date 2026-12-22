@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -96,6 +97,8 @@ public final class Goblins implements Feature {
     private RaidState raid;
     private OwnGoblin own;
     private List<Mob> nearby = List.of();
+    private final TextMemo<Boolean> protectrons = new TextMemo<>(
+            name -> GoblinPatterns.SUPERPROTECTRON.compiled().matcher(name).matches());
     private long completed;
     private String server;
 
@@ -175,10 +178,14 @@ public final class Goblins implements Feature {
             }
         });
         context.on(MobsUpdated.class, event -> {
-            Vec3 player = position.feet().orElse(null);
             if (settings.get(OWN_GOBLIN)) {
-                boolean picked = own.read(event.mobs(), player, now()).isPresent();
-                outcome(player, picked);
+                if (own.watching()) {
+                    Vec3 player = position.feet().orElse(null);
+                    boolean picked = own.read(event.mobs(), player, now()).isPresent();
+                    outcome(player, picked);
+                } else {
+                    own.remember(event.mobs());
+                }
             }
             if (need != null) {
                 nearby = event.mobs();
@@ -209,6 +216,7 @@ public final class Goblins implements Feature {
         raid = new RaidState();
         own = new OwnGoblin();
         nearby = List.of();
+        protectrons.clear();
         configure();
     }
 
@@ -331,8 +339,9 @@ public final class Goblins implements Feature {
         long count = 0;
         if (highlight) {
             int color = argb(settings.get(SUPERPROTECTRON_COLOR), SUPERPROTECTRON_COLOR.defaultValue());
+            protectrons.begin(GoblinPatterns.SUPERPROTECTRON.compiled());
             for (Mob mob : nearby) {
-                if (mob.box().isEmpty() || !GoblinPatterns.SUPERPROTECTRON.compiled().matcher(mob.name()).matches()) continue;
+                if (mob.box().isEmpty() || !protectrons.get(mob.name())) continue;
                 count++;
                 if (count <= 20) mark(next, mob, color, count <= 5 ? "Superprotectron · 10 kills" : "");
             }
