@@ -1753,6 +1753,16 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | `dungeons.copilot_card` | HUD element while visible |
 | `dungeons.copilot_step` | New action trigger with `step`, `text` and `previous`. Silent on distance updates and a restored action. |
 
+## Time away
+
+[Time away](everyday.md#time-away) publishes `away.kind` (`limbo` or `kicked`) and
+`away.seconds` while away. A kick takes priority. `away.last_seconds` keeps the last
+completed duration across warps. With a profile, `away.limbo_count`, `away.limbo_seconds`,
+`away.kick_count`, `away.kick_seconds` and `away.longest_limbo` (seconds) show saved totals.
+
+Each confirmed stay fires `everyday.away_started` with `kind` and `everyday.away_ended`
+with `kind`, `seconds` and `count` (this session for that kind). A warp never repeats them.
+
 ## Rabbit collection
 
 | Value | Type | Meaning |

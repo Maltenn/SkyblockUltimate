@@ -3725,6 +3725,17 @@ Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 cha
 | `menu.everyday.hoppity_rarity` | UNVERIFIED | no reference · `COMMON RABBIT` |
 | `menu.everyday.hoppity_milestones` | OBSERVED | SkyHanni HoppityApi.kt inventory.misc · `Chocolate Factory Milestones` |
 
+### Time away
+
+`hypixel.limbo` is true only while the Mod API server name equals `limbo` ignoring case.
+Other locations and connection changes withdraw it. SkyHanni HypixelLocationApi.kt
+and LimboTimeTracker.kt use the server name. No Limbo chat is inferred. Needs recording.
+
+| Key | Plain chat examples | Confidence · source |
+| --- | --- | --- |
+| `chat.everyday.kicked` | `You were kicked while joining that server!`, `A kick occurred in your connection, so you were put in the SkyBlock lobby!`, `An exception occurred in your connection, so you were put in the SkyBlock Lobby!` | OBSERVED · SkyHanni SkyBlockKickDuration.kt `misc.kickduration.kicked`, Odin DungeonQueue.kt `kickedJoiningRegex` (first line) |
+| `chat.everyday.join_problem` | `There was a problem joining SkyBlock, try again in a moment!` | OBSERVED · SkyHanni SkyBlockKickDuration.kt `misc.kickduration.problemjoining` |
+
 ### Profile net worth
 
 | Pattern | Confidence | Source and examples |
