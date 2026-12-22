@@ -164,11 +164,13 @@ public final class Zealots implements Feature {
 
     static Element content(ValueReader values) {
         long streak = values.get(SINCE).orElse(0L);
+        long hourly = Math.round(values.get(KPH).orElse(0.0));
+        double eyes = values.get(EPH).orElse(0.0);
         return Ui.card(
                 Ui.row("Since last eye", String.format(Locale.ROOT, "%d kills · %.2f eyes expected", streak, streak / 420.0), Tone.ACCENT),
-                Ui.row("Zealots/h", Long.toString(Math.round(values.get(KPH).orElse(0.0)))),
-                Ui.row("Eyes found", String.format(Locale.ROOT, "%d · %.1f/h", values.get(EYES).orElse(0L),
-                        values.get(EPH).orElse(0.0))),
+                hourly > 0 ? Ui.row("Zealots/h", Long.toString(hourly)) : Element.EMPTY,
+                Ui.row("Eyes found", values.get(EYES).orElse(0L)
+                        + Ui.perHour(eyes, String.format(Locale.ROOT, "%.1f", eyes))),
                 Ui.row("Kills/eye", values.get(AVERAGE).map(n -> String.format(Locale.ROOT, "%.1f", n)).orElse("—")));
     }
 }

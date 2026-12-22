@@ -91,6 +91,10 @@ public final class CoinTracker implements Feature {
         }
         long gained = reader.get(SESSION).orElse(0L);
         long rate = reader.get(PER_HOUR).orElse(0L);
+        if (rate == 0) { // still measuring: only what is known
+            return Ui.card(Element.EMPTY, List.of(Ui.itemRow(COIN_ICON, "Session coins",
+                    new Span(signed(gained), (gained < 0 ? Tone.DANGER : Tone.SUCCESS).text(), true))));
+        }
         return Ui.card(Element.EMPTY, List.of(
                 Ui.itemRow(COIN_ICON, "Coins/h", new Span(Format.shortNumber(rate), ThemeTokens.TEXT, true)),
                 Ui.row("Session coins", signed(gained), gained < 0 ? Tone.DANGER : Tone.SUCCESS)));

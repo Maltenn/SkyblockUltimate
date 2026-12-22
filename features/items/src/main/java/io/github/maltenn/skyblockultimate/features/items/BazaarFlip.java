@@ -64,6 +64,9 @@ public final class BazaarFlip implements Feature {
     public static final ValueKey<Double> TAX_PERCENT = ValueKey.of(ID + "_tax_percent", Double.class);
     public static final ValueKey<String> BEST_ITEM = ValueKey.of(ID + "_best_item", String.class);
     static final ValueKey<FlipCard> CARD = ValueKey.of(ID + ".card", FlipCard.class);
+    /** True for a while after a trade; the rest of the time the card waits for the details key. */
+    static final ValueKey<Boolean> RECENT = ValueKey.of(ID + ".recent", Boolean.class);
+    private static final long RECENT_MS = 600_000;
 
     private record Pending(TextMatch match, long at) {}
     private final List<Pending> pending = new ArrayList<>();
@@ -73,6 +76,7 @@ public final class BazaarFlip implements Feature {
     private Output<Double> returnPercent, taxPercent;
     private Output<String> bestItem;
     private Output<FlipCard> card;
+    private Output<Boolean> recent;
     private FlipCard view;
     private InstantSource clock;
     private Settings settings;
@@ -135,12 +139,13 @@ public final class BazaarFlip implements Feature {
         taxPercent = output(context, TAX_PERCENT);
         bestItem = output(context, BEST_ITEM);
         card = output(context, CARD);
+        recent = output(context, RECENT);
 
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Flips")
                 .placement(Placement.below(Id.of("items.bazaar_limit"), 4))
-                .show(Show.WHEN_ACTIVE).happening(r -> r.get(CARD).isPresent())
+                .show(Show.WHEN_ACTIVE).happening(r -> r.get(RECENT).orElse(false))
                 .content(r -> r.get(CARD).map(FlipCard::draw).orElse(Element.EMPTY))
-                .preview(CARD, FlipCard.preview()).build()));
+                .preview(CARD, FlipCard.preview()).preview(RECENT, true).build()));
         context.own(context.service(MenuPanels.class).add(owner, contents ->
                 settings.get(PANEL) && view != null && contents.menu().filter(BazaarFlip::bazaar).isPresent()
                         ? view.draw() : Element.EMPTY));
@@ -230,6 +235,7 @@ public final class BazaarFlip implements Feature {
     private void book(TextMatch match, long now) {
         tracker.add("kept", ledger.expire(now, settings.get(STOCK_DAYS)));
         var trade = ledger.apply(match, now, rate(), settings.get(INSTANT_BUYS), settings.get(INSTANT_SALES));
+        tracker.setLabel("last_trade", Long.toString(now));
         if (trade instanceof FlipLedger.Purchase purchase) {
             var lot = purchase.lot();
             triggers.fire(Id.of(ID + "_bought"), Map.of("item", lot.item(), "amount", lot.amount(),
@@ -305,7 +311,12 @@ public final class BazaarFlip implements Feature {
         boolean visible = settings.get(HUD) && (orders + basis > 0
                 || ledger.lastSale >= 0 && now - ledger.lastSale < 600000);
         card.set(visible ? view : null);
+        recent.set(visible && now - lastTrade() < RECENT_MS ? true : null);
         schedule(visible || panelOpen && settings.get(PANEL));
+    }
+
+    private long lastTrade() {
+        return tracker.label("last_trade").map(Long::parseLong).orElse(0L);
     }
 
     private void schedule(boolean active) {

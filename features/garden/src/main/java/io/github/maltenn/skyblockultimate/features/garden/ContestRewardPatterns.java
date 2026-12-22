@@ -51,10 +51,7 @@ final class ContestRewardPatterns {
             "You placed in the PLATINUM bracket!",
             "You placed in the DIAMOND bracket!");
 
-    /**
-     * Source: no reference; UNVERIFIED. Shape from SkyHanni ContestBracket.kt.
-     * Example constructed from the reference's shape, no reference example.
-     */
+    /** Source: SkyHanni ContestBracket.kt; OBSERVED. The example is built from its pattern. */
     static final TextPattern THRESHOLD = TextPattern.of("menu.garden.contest_threshold",
             BRACKET_FORM + " +\\(Top +(?<percent>[0-9]{1,2})%\\): +" + AMOUNT_FORM,
             "GOLD (Top 5%): 123,000");

@@ -116,7 +116,7 @@ class RareHighlightTest {
         assertEquals(List.of("title Thunder nearby", "sound MOB"), game.alerts());
         assertEquals(1, seen.size());
         assertEquals(false, seen.getFirst().get("own"));
-        assertEquals(0x7FFF55FF, ((Shape.Outline) shapes().getFirst()).argb());
+        assertEquals(0x7FFFAA00, ((Shape.Outline) shapes().getFirst()).argb());
         assertTrue(((Shape.Label) shapes().getLast()).text().endsWith("· other"));
         assertTrue(values.get(RareHighlight.DESPAWN_SECONDS).isEmpty());
         game.kernel().settings().set(RareHighlight.OTHERS, false);

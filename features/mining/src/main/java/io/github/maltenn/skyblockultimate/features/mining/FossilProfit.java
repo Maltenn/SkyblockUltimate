@@ -319,8 +319,9 @@ public final class FossilProfit implements Feature {
         long net = values.get(PROFIT).orElse(0L);
         Tone tone = net > 0 ? Tone.SUCCESS : net < 0 ? Tone.DANGER : Tone.NEUTRAL;
         String missing = values.get(UNPRICED).orElse("");
+        long hourly = values.get(PROFIT_PER_HOUR).orElse(0L);
         rows.add(Ui.row("Profit", Span.of(signed(net) + (missing.isBlank() ? "" : " +?"), tone.text()),
-                Span.of("  " + compact(values.get(PROFIT_PER_HOUR).orElse(0L)) + "/h", ThemeTokens.HUD_LABEL)));
+                Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
         rows.add(Ui.row("Digs", count + " · " + values.get(EMPTY_DIGS).orElse(0L)
                 + " empty · avg " + signed(values.get(PROFIT_PER_DIG).orElse(0L))));
         rows.add(Ui.row("Charges", values.get(CHARGES_LEFT)

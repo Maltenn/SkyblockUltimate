@@ -394,8 +394,8 @@ public final class TreeProgress implements Feature {
             }
         }
         if (!view.compact()) {
-            rows.add(Ui.row("Trees cut", reader.get(SESSION).orElse(0L) + " · "
-                    + Math.round(reader.get(RATE).orElse(0.0)) + "/h"));
+            long hourly = Math.round(reader.get(RATE).orElse(0.0));
+            rows.add(Ui.row("Trees cut", reader.get(SESSION).orElse(0L) + Ui.perHour(hourly, Long.toString(hourly))));
             if (view.best() != null) rows.add(Ui.hint("Best time " + view.best() + "s"));
             reader.get(CUTTERS).filter(n -> n > 1).ifPresent(n -> rows.add(Ui.chip(n + " players", Tone.NEUTRAL)));
         }

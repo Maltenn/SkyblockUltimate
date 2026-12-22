@@ -75,7 +75,7 @@ class FishShareTest {
     void rareAndChannel() {
         chat(THUNDER);
         chat("A Squid appeared.");
-        assertTrue(line("!CATCH").startsWith("/pc Thunder (mythic) at "));
+        assertTrue(line("!CATCH").startsWith("/pc Thunder (legendary) at "));
         assertTrue(line("/gc !catch").startsWith("/gc Thunder"));
         assertTrue(line("/cc !catch").startsWith("/cc Thunder"));
         assertTrue(hint("/msg someone !catch").isEmpty());
@@ -122,7 +122,7 @@ class FishShareTest {
         chat(THUNDER);
         now = 12000;
         game.ticks(20);
-        assertEquals("Thunder · mythic · 12s ago", values.get(LAST).orElseThrow());
+        assertEquals("Thunder · legendary · 12s ago", values.get(LAST).orElseThrow());
         now = 300001;
         game.ticks(20);
         assertTrue(values.get(LAST).isEmpty());

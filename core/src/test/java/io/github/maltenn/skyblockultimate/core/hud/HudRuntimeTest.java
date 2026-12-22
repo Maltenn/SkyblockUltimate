@@ -613,4 +613,33 @@ class HudRuntimeTest {
         assertTrue(all.contains("Water Hydra!"), all);
         assertFalse(all.contains("Other"), all);
     }
+
+    @Test
+    void aCardComingBackAfterAnIslandChangeWaitsForSomethingNew() {
+        var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        HudRuntime moving = withClock(clock);
+        HudWidget tracker = HudWidget.builder("test.tracker").activity(PURSE)
+                .content(v -> v.get(PURSE).<Element>map(p -> Element.text("Nodes " + p)).orElse(Element.EMPTY))
+                .build();
+        Subscription card = moving.add(tracker);
+        ValuePublisher<Long> purse = values.publish(PURSE);
+        purse.set(3L);
+        run(moving, clock, space, 300);
+        assertTrue(moving.onScreen(tracker.id()), "its first gain shows at once");
+        // The island changes: the feature starts again and publishes the session it already had.
+        card.close();
+        purse.close();
+        run(moving, clock, space, 300);
+        moving.add(tracker);
+        purse = values.publish(PURSE);
+        run(moving, clock, space, 1000);
+        purse.set(3L);
+        run(moving, clock, space, 300);
+        assertFalse(moving.onScreen(tracker.id()), "old numbers are not news");
+        run(moving, clock, space, HudRuntime.SETTLE_SECONDS * 1000);
+        assertFalse(moving.onScreen(tracker.id()));
+        purse.set(4L);
+        run(moving, clock, space, 300);
+        assertTrue(moving.onScreen(tracker.id()), "a real gain wakes it");
+    }
 }

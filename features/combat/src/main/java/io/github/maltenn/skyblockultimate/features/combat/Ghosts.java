@@ -338,20 +338,26 @@ public final class Ghosts implements Feature {
         return String.format(Locale.ROOT, "%,d", n);
     }
 
+    private static String hourly(double rate, boolean coins) {
+        long rounded = Math.round(rate);
+        return Ui.perHour(rounded, coins ? SlayerProfit.compact(rounded) : number(rounded));
+    }
+
     static Element content(ValueReader values) {
         if (!values.get(IN_MIST).orElse(false)) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         boolean xp = values.get(SOURCE).orElse("").equals("xp");
         rows.add(Ui.row("Kills", (xp ? "~" : "") + number(values.get(KILLS).orElse(0L))
-                + " · " + number(Math.round(values.get(KPH).orElse(0.0))) + "/h"));
+                + hourly(values.get(KPH).orElse(0.0), false)));
         rows.add(Ui.row("Since last Sorrow", number(values.get(SINCE).orElse(0L)) + " kills", Tone.ACCENT));
         values.get(DROPS).ifPresent(d -> rows.add(Ui.row("Drops", d)));
-        rows.add(Ui.row("Kill coins", SlayerProfit.compact(values.get(COINS).orElse(0L)) + " · "
-                + SlayerProfit.compact(values.get(CPH).orElse(0L)) + "/h"));
+        rows.add(Ui.row("Kill coins", SlayerProfit.compact(values.get(COINS).orElse(0L))
+                + hourly(values.get(CPH).orElse(0L), true)));
         String prefix = values.get(UNPRICED).orElse(false) ? "~" : "";
         rows.add(Ui.row("Profit", prefix + SlayerProfit.signed(values.get(PROFIT_SESSION).orElse(0L))
-                + " · " + SlayerProfit.compact(values.get(PPH).orElse(0L)) + "/h", Tone.SUCCESS));
-        rows.add(Ui.row("Combat XP/h", SlayerProfit.compact(Math.round(values.get(XPH).orElse(0.0)))));
+                + hourly(values.get(PPH).orElse(0L), true), Tone.SUCCESS));
+        values.get(XPH).filter(rate -> rate > 0).ifPresent(rate ->
+                rows.add(Ui.row("Combat XP/h", SlayerProfit.compact(Math.round(rate)))));
         values.get(MF).ifPresent(mf -> rows.add(Ui.row("Avg Magic Find", String.format(Locale.ROOT, "%.1f", mf))));
         values.get(BEST).ifPresent(best -> rows.add(Ui.row("Best combo", number(best))));
         var level = values.get(LEVEL);

@@ -246,8 +246,9 @@ public final class TreasureTracker implements Feature {
         long reels = amount("reels", profile);
         String percent = reels < 20 ? "—" : String.format(Locale.ROOT, "%.1f%% of reels",
                 100.0 * amount("matched", profile) / reels);
+        long hourly = Math.round(tracker.perHour("value"));
         String money = settings.get(SHOW_VALUE) ? FishingProfit.compact(amount("value", profile))
-                + " · " + FishingProfit.compact(Math.round(tracker.perHour("value"))) + "/h" : null;
+                + Ui.perHour(hourly, FishingProfit.compact(hourly)) : null;
         card.set(new Card(percent, amount("good", profile) + " good · " + amount("great", profile)
                 + " great · " + amount("outstanding", profile) + " outstanding", money,
                 log.streak() + " in a row · best " + (profile ? log.bestProfile() : log.bestSession()),

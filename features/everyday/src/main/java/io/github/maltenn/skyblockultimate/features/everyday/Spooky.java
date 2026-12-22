@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.List;
@@ -145,11 +146,17 @@ public final class Spooky implements Feature {
         context.scheduler().every(20, this::refresh);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Spooky Festival")
                 .placement(Placement.below(Id.of("everyday.jerry"), 4)).rows(2).show(Show.WHEN_ACTIVE)
-                .activity(ACTIVE, FINAL_CANDY).happening(v -> v.get(ACTIVE).orElse(false) || v.get(FINAL_CANDY).isPresent())
+                .activity(ACTIVE, FINAL_CANDY).happening(Spooky::takingPart)
                 .content(SpookyCard::content).preview(ACTIVE, true).preview(SECONDS_LEFT, 2530L)
                 .preview(CHEST_UP, true).preview(SINCE_CHEST, 12L).preview(LAST_CHEST, "trick")
                 .preview(CHESTS, 3L).preview(GAP, 360L).preview(CANDY_GREEN, 12L)
                 .preview(CANDY_PURPLE, 3L).preview(CANDY_POINTS, 27L).preview(GAIN, 15L).build()));
+    }
+
+    /** The festival comes round every few hours for everyone; the card is for who hunts it. */
+    static boolean takingPart(ValueReader values) {
+        return values.get(FINAL_CANDY).isPresent() || values.get(CHEST_UP).orElse(false)
+                || values.get(CHESTS).orElse(0L) > 0 || values.get(CANDY_POINTS).orElse(0L) > 0;
     }
 
     private void reset() {
