@@ -181,4 +181,27 @@ class TimeTowerTest {
         profile("Banana", 2);
         row("4/4 charges · full", Tone.WARNING);
     }
+
+    /** Hypixel opens a new connection on every island change. */
+    private void warp() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "mining_3", null));
+        profile("Apple", 1);
+    }
+
+
+    @Test
+    void warpDoesNotRepeatFull() {
+        menu("Charges: 3/3", "Status: INACTIVE");
+        close();
+        long before = events.stream().filter("everyday.time_tower_full3"::equals).count();
+        assertEquals(1, before);
+        warp();
+        advance(60);
+        assertEquals(3L, values.get(TimeTower.CHARGES).orElseThrow());
+        assertEquals(1, events.stream().filter("everyday.time_tower_full3"::equals).count());
+        advance(1800);
+        assertEquals(2, events.stream().filter("everyday.time_tower_full3"::equals).count());
+    }
 }
