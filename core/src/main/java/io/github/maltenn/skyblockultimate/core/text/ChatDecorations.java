@@ -9,6 +9,15 @@ import java.util.Optional;
 /** Shared validation and stable merge in source offsets. Created only on the first edit. */
 final class ChatDecorations {
     private final List<Insert> inserts = new ArrayList<>();
+    private final List<Inline> inline = new ArrayList<>();
+
+    void inline(List<Inline> runs, int length) {
+        for (Inline run : runs) {
+            if (run.end() > length) throw new IllegalArgumentException("Inline outside line");
+        }
+        inline.addAll(runs);
+    }
+
     private List<Range> layout = List.of();
 
     boolean layout(List<Range> ranges, int length) {
@@ -29,9 +38,9 @@ final class ChatDecorations {
     }
 
     Decision result() {
-        if (inserts.isEmpty() && layout.isEmpty()) return Decision.KEEP;
+        if (inserts.isEmpty() && layout.isEmpty() && inline.isEmpty()) return Decision.KEEP;
         inserts.sort(Comparator.comparingInt(Insert::at));
-        return new Decision(false, Optional.empty(), List.of(), Optional.empty(), inserts, layout);
+        return new Decision(false, Optional.empty(), List.of(), Optional.empty(), inserts, layout, inline);
     }
 
     private static boolean valid(List<Range> ranges, int length) {

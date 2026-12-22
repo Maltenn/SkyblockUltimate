@@ -13,6 +13,43 @@ import org.junit.jupiter.api.Test;
 
 class ChatFilterHookTest {
     @Test
+    void inlineCombinesWithLegacyColourAndEventsButSkipsClickableDelimiters() {
+        var action = Style.EMPTY.withClickEvent(new ClickEvent.SuggestCommand("/party "))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal("details")));
+        var message = Component.literal("**a ").append(Component.literal("*"))
+                .append(Component.literal("§bx").setStyle(action)).append("***");
+        var decision = Decision.inline(List.of(new Inline(4, 7, 1, Effect.ITALIC), new Inline(0, 9, 2, Effect.BOLD)));
+        var drawn = ChatFilterHook.decorate(message, "**a *x***", decision);
+        assertEquals("a x", drawn.getString());
+        var x = drawn.getSiblings().getLast().getStyle();
+        assertTrue(x.isBold() && x.isItalic());
+        assertEquals(0x55FFFF, x.getColor().getValue());
+        assertEquals(action.getHoverEvent(), x.getHoverEvent());
+        assertEquals(action.getClickEvent(), x.getClickEvent());
+        var bold = Decision.inline(List.of(new Inline(0, 5, 2, Effect.BOLD)));
+        var clickable = Component.literal("**x**").setStyle(action);
+        assertEquals("**x**", ChatFilterHook.decorate(clickable, "**x**", bold).getString());
+        var url = new ClickEvent.OpenUrl(java.net.URI.create("https://example.org"));
+        var link = Component.literal("**").append(Component.literal("x").withStyle(s -> s.withClickEvent(url))).append("**");
+        var unchanged = ChatFilterHook.decorate(link, "**x**", bold);
+        assertEquals("**x**", unchanged.getString());
+        assertEquals(url, unchanged.getSiblings().get(1).getStyle().getClickEvent());
+    }
+
+    @Test
+    void sourceTravelsWithChangedSenderAndRepeatChip() {
+        String original = "[58] nea89o: **hi**";
+        var stored = ChatFilterHook.arriving(Component.literal(original), original,
+                Decision.layout(List.of(Range.keep(5, original.length()))));
+        assertEquals("nea89o: **hi**", stored.getString());
+        assertEquals(original, ChatFilterHook.beforeLayout(stored, stored.getString()));
+        var repeated = Component.empty().append(stored).append("  ×2");
+        assertEquals(original + "  ×2", ChatFilterHook.beforeLayout(repeated, repeated.getString()));
+        var unrelated = Component.literal(stored.getString());
+        assertEquals(stored.getString(), ChatFilterHook.beforeLayout(unrelated, unrelated.getString()));
+    }
+
+    @Test
     void movesProfileEventsAndBorrowsOnlyColour() {
         var name = Style.EMPTY.withColor(123).withClickEvent(new ClickEvent.RunCommand("/profile"))
                 .withHoverEvent(new HoverEvent.ShowText(Component.literal("player")));

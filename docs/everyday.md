@@ -1332,6 +1332,21 @@ once per name per session with `name` and lowercase `mode`.
 **Not verified yet.** Record tab suffixes (especially Stranded and Bingo rank colours),
 each chat channel, existing icons and the name’s click and hover on a live 26.x client.
 
+## Chat Markdown (`everyday.chat_markdown`)
+
+Off by default. In public, party, guild, officer, co-op and private player messages,
+`**bold**`, `*italic*` and `~~strike~~` style just the words between the marks.
+Nest them as in `**bring *two* rods**`. Keep marks against the words and start
+at a word boundary. Maths, links, clickable delimiters, NPCs and server lines stay literal.
+Use `\**literal**` to show the stars.
+
+Turn on `underline` for `__text__`, `spoilers` for `||text||` (hover the blocks to read)
+or `underscore` for `_text_` italics. All three start off. With underscore italics on,
+lowercase handles in the message can look like emphasis. Sender names are always excluded.
+The display updates on setting changes. Sending, repeat matching and ordinary right-click
+copy keep the marks. Ctrl copies the visible row. Chat format still controls sender order,
+channel icons and time. Spoiler hover uses the text after streamer masking.
+
 ## Chat format (`everyday.chat_format`)
 
 Off by default. Enabling it alone leaves chat untouched. Edit `order` to move or hide

@@ -84,7 +84,8 @@ public final class DisplayMaskHook {
                 long stamp = ChatHistory.stamp(message);
                 int start = stamp < 0 ? -1 : firstRow(line);
                 if (start >= 0) {
-                    var decision = display.decorate(new ChatDisplay.Line(line, start, stamp));
+                    var decision = display.decorate(new ChatDisplay.Line(line, start, stamp,
+                            ChatFilterHook.beforeLayout(original, line)));
                     if (decision.decorates()) {
                         String visible = masked == original ? line : GameTexts.plain(masked);
                         masked = ChatFilterHook.decorate(masked, visible, decision);

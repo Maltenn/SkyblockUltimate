@@ -320,6 +320,7 @@ final class InputGameTest {
     }
 
     private void chatMarks() {
+        var markdown = Setting.toggle("everyday.chat_markdown.enabled", false);
         var enabled = Setting.toggle("everyday.chat_format.enabled", false);
         var settings = mod.kernel().settings();
         var presence = ChatStyle.foldSetting(ChatFold.PRESENCE);
@@ -327,6 +328,7 @@ final class InputGameTest {
         String previous = context.computeOnClient(c -> c.keyboardHandler.getClipboard());
         try {
             context.runOnClient(c -> {
+                settings.override(markdown, true);
                 settings.override(ChatFormat.PREVIEW, false);
                 settings.override(ChatFormat.PREFIX, "icon");
                 settings.override(ChatFormat.TIME, "24h");
@@ -372,6 +374,22 @@ final class InputGameTest {
                 check.accept("Shift copies original colours", ("§9" + probe).equals(rightClick(c, y, InputConstants.MOD_SHIFT)));
                 ChatStyle.select(ChatStyle.Tab.ALL);
                 chat.clearMessages(false);
+                var hover = new net.minecraft.network.chat.HoverEvent.ShowText(Component.literal("details"));
+                var click = new net.minecraft.network.chat.ClickEvent.SuggestCommand("/party ");
+                chat.addClientSystemMessage(Component.literal("Party > Name: **")
+                        .append(Component.literal("x").withStyle(style -> style.withHoverEvent(hover).withClickEvent(click)))
+                        .append("**"));
+                var row = view.sbu$lines().getFirst();
+                boolean[] styled = {false};
+                row.content().accept((index, style, code) -> {
+                    if (code == 'x') styled[0] = style.isBold() && hover.equals(style.getHoverEvent())
+                            && click.equals(style.getClickEvent());
+                    return true;
+                });
+                check.accept("party Markdown keeps hover, click and original marks for copy",
+                        styled[0] && ChatStyle.plain(row.content()).endsWith("☻ Name: x")
+                                && row.parent().content().getString().equals("Party > Name: **x**"));
+                chat.clearMessages(false);
                 chat.addClientSystemMessage(Component.literal("--------\nExample\n--------"));
                 check.accept("decorated separator rows still fold", view.sbu$lines().size() == 1
                         && ChatStyle.plain(view.sbu$lines().getFirst().content()).endsWith("Example"));
@@ -399,6 +417,7 @@ final class InputGameTest {
                 c.keyboardHandler.setClipboard(previous);
                 ChatStyle.select(ChatStyle.Tab.ALL);
                 c.gui.hud.getChat().clearMessages(false);
+                settings.clearOverride(markdown);
                 for (var key : List.of(enabled, ChatFormat.PREFIX, ChatFormat.TIME, ChatFormat.PREVIEW, presence,
                         ChatStyle.SMOOTH, ChatStyle.TAB_SENDS, ChatStyle.TABS, ChatStyle.MERGE)) settings.clearOverride(key);
                 mod.kernel().features().refresh();

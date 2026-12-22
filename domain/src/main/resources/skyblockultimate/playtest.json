@@ -1848,6 +1848,24 @@
           "optional": true
         },
         {
+          "id": "chat_markdown",
+          "title": "Markdown in player chat",
+          "where": "Hub, with a party",
+          "todo": [
+            "Read **bold**, *italic*, ~~strike~~ and 2 * 3 * 4 in party",
+            "Right-click the line and paste it without sending",
+            "Enable spoilers and hover ||secret|| in a player message"
+          ],
+          "judge": [
+            "Only marked words change and the maths stays literal",
+            "The pasted message keeps all the marks",
+            "Hover reveals the words and sender actions still work"
+          ],
+          "features": ["chat-markdown"],
+          "enable": ["everyday.chat_markdown"],
+          "optional": true
+        },
+        {
           "id": "chat_marks",
           "title": "Channel icons and chat times",
           "where": "Hub, with a party or guild",
