@@ -4840,7 +4840,8 @@ saves tags and chat but omits attacks.
 The nearest displayed open encounter supplies `diana.rare_kind` (`minos_inquisitor`,
 `sphinx`, `manticore`, `king_minos` or `other_rare`), `diana.rare_owner` (`own`,
 `maybe` or `other`), `diana.rare_health` when known and `diana.rare_distance` in
-rounded blocks. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`.
+rounded blocks. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`. They survive
+warps and start over with another profile or when the feature is turned off.
 
 Rules can use `diana.rare_dug` (kind), `diana.rare_seen` (kind, owner, distance and
 optional health), `diana.rare_owner` (kind and owner on decision or change) and
@@ -5523,7 +5524,8 @@ to re-sync in either direction. A quick pass won't pull you off course.
 Islands without routes schedule no work.
 
 The clock starts at the first reach. After wrapping, reaching the first stop
-completes a lap. Turn looping off to finish at the end. A jump, restart or
+completes a lap. Turn looping off to finish at the end. Starting over from the first stop
+after that starts a new clock. A jump, restart or
 re-sync can resume a finished route. Reversing targets the neighbour of the last
 stop reached. The session remembers up to 16 island, lobby and route combinations
 using the sidebar server id. Returning restores the target, counters and timing.

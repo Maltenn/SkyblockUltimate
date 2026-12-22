@@ -83,6 +83,34 @@ class RouteWalkerTest {
     }
 
     @Test
+    void aSecondRunWithoutLoopHasItsOwnClock() {
+        walk.configure(new Rules(3, false, 0, true, false, false));
+        for (int i = 1; i <= 5; i++) walk.sample(at(i), i * 1000L);
+        assertTrue(walk.finished());
+        assertEquals(4000, walk.elapsed(5000));
+        walk.resync(at(1), 60_000);
+        assertEquals(Outcome.RESYNCED, walk.resync(at(1), 60_500));
+        for (int i = 2; i <= 5; i++) walk.sample(at(i), 60_500 + i * 1000L);
+        assertTrue(walk.finished());
+        assertEquals(5000, walk.elapsed(65_500));
+    }
+
+    @Test
+    void steppingBackFromTheEndGoesAsFarAsAsked() {
+        walk.configure(new Rules(3, false, 0, true, false, false));
+        walk.start(at(5), true);
+        walk.sample(at(5), 0);
+        assertFalse(walk.move(-6));
+        assertTrue(walk.finished());
+        assertTrue(walk.move(-2));
+        assertEquals(3, walk.target());
+        walk.sample(at(4), 1);
+        walk.sample(at(5), 2);
+        assertTrue(walk.move(-1));
+        assertEquals(4, walk.target());
+    }
+
+    @Test
     void directionRetainsLast() {
         walk.configure(new Rules(3, false, 2, true, true, true));
         walk.start(at(1), false);

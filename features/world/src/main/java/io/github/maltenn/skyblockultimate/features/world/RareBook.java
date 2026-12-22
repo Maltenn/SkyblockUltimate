@@ -59,14 +59,23 @@ final class RareBook {
     private final Map<Integer, Encounter> open = new LinkedHashMap<>();
     private final List<Result> recent = new ArrayList<>();
     private boolean first = true;
-    private long ownSpawns, kills, seenOthers;
+    private long seenOthers;
+
+    /** Session totals, which can outlive the book. */
+    static final class Counts {
+        private long ownSpawns, kills;
+    }
+
+    private Counts counts = new Counts();
 
     RareBook(Function<Mob, RareKind> classify) {
         this.classify = classify;
     }
 
-    long ownSpawns() { return ownSpawns; }
-    long kills() { return kills; }
+    void count(Counts next) { counts = next; }
+
+    long ownSpawns() { return counts.ownSpawns; }
+    long kills() { return counts.kills; }
     long seenOthers() { return seenOthers; }
     boolean busy() { return !open.isEmpty() || !digs.isEmpty(); }
     RareKind pending() { return digs.isEmpty() ? null : digs.getLast().kind; }
@@ -80,7 +89,7 @@ final class RareBook {
     List<Result> recent() { return recent; }
 
     void dug(RareKind kind, Vec3 where, long now) {
-        ownSpawns++;
+        counts.ownSpawns++;
         digs.add(new Dig(kind, where, now));
     }
 
@@ -185,7 +194,7 @@ final class RareBook {
     List<Transition> died(int id, long now) {
         Encounter e = open.remove(id);
         if (e == null) return List.of();
-        if (e.owner != Owner.OTHER) kills++;
+        if (e.owner != Owner.OTHER) counts.kills++;
         return List.of(end(e, Outcome.KILLED, now));
     }
 

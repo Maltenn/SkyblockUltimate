@@ -195,6 +195,7 @@ class InvincibilityTest {
         assertEquals(0L, values.get(PHOENIX_SECONDS).orElseThrow());
         game.accept(chat(REKINDLE));
         assertEquals(60L, values.get(PHOENIX_SECONDS).orElseThrow());
+        assertEquals(40L, values.get(INVINCIBLE_TENTHS).orElseThrow());
         settings.set(TRACK_PHOENIX, false);
         int alerts = game.alerts().size();
         game.accept(chat(REKINDLE));
