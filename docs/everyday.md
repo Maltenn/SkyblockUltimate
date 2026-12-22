@@ -2711,6 +2711,28 @@ The camera advances once per frame and only uses logarithms and exponentials whi
 
 - Hide hand, overlay or vignette, and special handling for a spyglass.
 
+## Chat peek (`everyday.chat_peek`)
+
+Bind **Peek at chat (hold)** in Controls under Skyblock Ultimate. The feature starts on with
+no key assigned. Hold the key to read faded lines at the open chat height while walking or
+fighting. The compact chat returns on release. Set `everyday.chat_peek.mode` to `toggle` for
+one tap to open and another to close. The default is `hold`.
+
+With `everyday.chat_peek.scroll` on (default), the wheel moves seven lines at a time through
+the available history, including restored lines. Hold Shift for one line. New messages leave
+the line you are reading in place. Zoom gets the wheel first. Turn scrolling off to keep
+selecting hotbar slots. Opening chat during a peek keeps your place. Otherwise closing a
+peek returns to the newest line.
+
+Peek uses the existing chat backing without input, tabs or mouse hovers. Hiding the HUD,
+leaving SkyBlock, warping or opening any screen ends a peek. SkyHanni permits some menus.
+We block all of them to protect search fields. A key held from a screen needs a release
+and a fresh press. Only preferences persist.
+
+Rules can read `everyday.chat_peek_open` and `everyday.chat_peek_available`. The latter tracks
+hook health in `/sbu diagnostics`. Check readability under left-side HUD cards in a busy Hub
+and in the vanilla theme during the live playtest.
+
 ## Share key (`everyday.share`)
 
 SkyHanni sends a prepared line with one key. So do we, and you see it first. Bind **Share** in

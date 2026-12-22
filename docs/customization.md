@@ -182,6 +182,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | Alpha notice | Small line once per launch on the Alpha Network | `everyday.alpha_notice.enabled`, `everyday.alpha_notice.line` |
 | [Held HUD layer](everyday.md#held-hud-layer-everydayhud_layer) | Bind Held HUD layer in Controls. Hold or toggle a second layout | `everyday.hud_layer` · `enabled`, `key`, `mode` |
 | [Camera zoom](everyday.md#camera-zoom-everydayzoom) | Bind Zoom in Controls or toggle with `/sbu zoom`. Wheel adjusts magnification | `everyday.zoom` · `enabled`, `mode`, `level`, `scroll`, `step`, `transition_ms`, `mouse`, `remember` |
+| [Chat peek](everyday.md#chat-peek-everydaychat_peek) | Bind Peek at chat in Controls. Hold or toggle to read history while moving | `everyday.chat_peek` · `enabled`, `mode`, `scroll` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Mayor and election](everyday.md#mayor-and-election) | Perks, vote leaders, special elections and Jerry's rotation | `everyday.mayor.enabled` |
@@ -441,6 +442,8 @@ try `/sbu rule add held trigger everyday.hud_layer if shown == true do sound bel
 
 Camera zoom publishes `everyday.zoomed` and `everyday.zoom_available`. While zoomed,
 `everyday.zoom_level` gives the target rounded to tenths. Try `/sbu widget add Zoom {everyday.zoom_level}x`.
+
+Chat peek publishes `everyday.chat_peek_open` and `everyday.chat_peek_available` for rules and widgets.
 
 [Guide line](combat-fishing.md#guide-line-worldguide_line) exposes `world.guide_line_active`,
 `world.guide_line_target` (coordinates), optional `world.guide_line_name`,

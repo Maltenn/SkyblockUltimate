@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
 import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.core.data.GameData;
@@ -148,6 +149,7 @@ final class DiagnosticsGather {
         flag(result, "Mouse lock", CameraLock::hookApplied);
         flag(result, "Zoom FOV", ZoomHook::fovHookApplied);
         flag(result, "Zoom mouse", ZoomHook::mouseHookApplied);
+        flag(result, "Chat peek", ChatPeekHook::available);
         flag(result, "Shortcut wheel key", mod::radialRegistered);
         flag(result, "Share key", mod::shareRegistered);
         flag(result, "Yes and No keys", mod::promptKeysRegistered);

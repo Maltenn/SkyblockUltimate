@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
@@ -26,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * part of the game's chat simply runs unchanged.
  */
 @Mixin(ChatComponent.class)
-abstract class ChatComponentMixin implements ChatStyle.View {
+abstract class ChatComponentMixin implements ChatStyle.View, ChatPeekHook.ChatApplied {
     private static final String DRAW = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;"
             + "IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V";
     private static final String ADD = "addMessage(Lnet/minecraft/network/chat/Component;"
@@ -47,6 +49,24 @@ abstract class ChatComponentMixin implements ChatStyle.View {
 
     @Shadow
     private int chatScrollbarPos;
+
+    @Override
+    public int sbu$peekScroll() {
+        return chatScrollbarPos;
+    }
+
+    // Only the private draw sees foreground opacity. Keep the background graphics (no hover).
+    @ModifyVariable(method = DRAW, at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
+    private ChatComponent.DisplayMode sbu$peekMode(ChatComponent.DisplayMode mode) {
+        return ChatPeekHook.draw() && mode == ChatComponent.DisplayMode.BACKGROUND
+                ? ChatComponent.DisplayMode.FOREGROUND : mode;
+    }
+
+    @ModifyExpressionValue(method = "addMessageToDisplayQueue", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/components/ChatComponent;isChatFocused()Z"), require = 0)
+    private boolean sbu$keepPeekPosition(boolean focused) {
+        return ChatPeekHook.open() || focused;
+    }
 
     @Shadow
     public abstract int getLinesPerPage();
@@ -118,6 +138,14 @@ abstract class ChatComponentMixin implements ChatStyle.View {
     /** The open chat ends at about the crosshair by default (round 9). */
     @Inject(method = "getHeight()I", at = @At("RETURN"), cancellable = true, require = 0)
     private void sbu$height(CallbackInfoReturnable<Integer> cir) {
+        if (ChatPeekHook.height()) {
+            try {
+                cir.setReturnValue(ChatStyle.openHeight(ChatComponent.getHeight(minecraft.options.chatHeightFocused().get())));
+                return;
+            } catch (RuntimeException | LinkageError | AssertionError error) {
+                ChatPeekHook.fail(error);
+            }
+        }
         cir.setReturnValue(isChatFocused() ? ChatStyle.openHeight(cir.getReturnValue())
                 : ChatStyle.closedHeight(cir.getReturnValue(), getLineHeight()));
     }

@@ -21,11 +21,13 @@ import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
+import io.github.maltenn.skyblockultimate.api.text.ChatPeek;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
+import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -156,6 +158,7 @@ public final class StandardServices {
     private final PresenceRegistry richPresence;
     private final CameraLockRegistry cameraInput;
     private final ZoomRegistry cameraZoom;
+    private final ChatPeekRegistry chatPeek;
     private final WaypointStore waypoints;
 
     /**
@@ -400,12 +403,14 @@ public final class StandardServices {
         services.register(HudLayer.class, hudLayer);
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
+        chatPeek = new ChatPeekRegistry(kernel.clientThread());
         services.register(RenderLimits.class, renderLimits);
         richPresence = new PresenceRegistry(kernel.clientThread(), values, kernel.settings(), clock, errors);
         services.register(RichPresence.class, richPresence);
         cameraInput = new CameraLockRegistry(kernel.clientThread(), kernel.events()::post);
         services.register(CameraInput.class, cameraInput);
         services.register(CameraZoom.class, cameraZoom);
+        services.register(ChatPeek.class, chatPeek);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
         services.register(Waypoints.class, waypoints);
@@ -564,6 +569,8 @@ public final class StandardServices {
     public CameraLockRegistry cameraInput() {
         return cameraInput;
     }
+
+    public ChatPeekRegistry chatPeek() { return chatPeek; }
 
     public ZoomRegistry cameraZoom() {
         return cameraZoom;
