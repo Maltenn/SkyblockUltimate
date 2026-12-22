@@ -102,6 +102,7 @@ import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlock;
 import io.github.maltenn.skyblockultimate.api.world.BlockLine;
+import io.github.maltenn.skyblockultimate.api.world.ClickFaces;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
 import io.github.maltenn.skyblockultimate.api.world.MapPicture;
@@ -203,6 +204,9 @@ public final class StandardServices {
             @Override public boolean available() { return visible.available(); }
             @Override public Optional<TargetBlock> aimed(double raise, int reach) {
                 return available() ? visible.aimed(raise, reach) : Optional.empty();
+            }
+            @Override public Optional<ClickFaces> clickFaces(Vec3 corner) {
+                return available() ? visible.clickFaces(corner) : Optional.empty();
             }
             @Override public Optional<BlockLine> line(int max) {
                 return available() ? visible.line(max) : Optional.empty();

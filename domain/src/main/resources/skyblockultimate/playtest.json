@@ -7389,6 +7389,27 @@
           "optional": true
         },
         {
+          "id": "diana_faces",
+          "title": "Burrow behind a dying mob",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Kill a Diana mob on top of the next burrow",
+            "Look at the burrow while the mob falls over",
+            "Dig on the marked part at once",
+            "Stand inside the dying mob and look down"
+          ],
+          "judge": [
+            "Only reachable parts are filled",
+            "Digging a marked part works",
+            "Label says step aside when nothing is left",
+            "Marks go away with the mob",
+            "Nothing shows through the ground"
+          ],
+          "features": ["diana-faces"],
+          "enable": ["world.diana_burrows"],
+          "optional": true
+        },
+        {
           "id": "diana_spade_sound",
           "title": "Spade music",
           "where": "Hub, while Diana is mayor",

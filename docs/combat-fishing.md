@@ -5030,7 +5030,26 @@ Rules get `diana.chains_active` above zero and `diana.chain_next_step`,
 `diana.chain_dug`, `diana.chain_finished` and `diana.chain_failed` report progress.
 `diana.burrow_found` includes `step` when known.
 
+### Behind a dying mob
+
+Hold a spade near a burrow as a mob falls. The normal outline stays and the
+fill switches to the parts you can still aim at. If none remain, the label
+adds **step aside**. The patches respect walls even with through-walls markers.
+You still aim and dig yourself. No clicks change.
+
+`world.diana_burrows.open_faces` starts on. It checks the three nearest
+finds or exact guesses within seven blocks, then applies your block reach.
+It samples an 8 by 8 grid per exposed face. Edges are approximate, buried
+sides stay unmarked and invisible bodies are ignored. While covered, the
+nearest affected burrow supplies `diana.burrow_covered` (true) and
+`diana.burrow_open_percent` (whole percent of visible cells still open).
+Both disappear with the cover. There is no trigger.
+
 ### Not verified yet
+
+Use **Burrow behind a dying mob** (`diana_faces`) to check whether Hypixel
+keeps bodies for all 20 ticks, whether player-type mobs reach zero health
+on the client and whether the server accepts a dig past the body.
 
 Record **Burrow chains** (`diana_chains`) to check counter colours and spacing,
 (n/8), lowercase “burrow” on completion, each mob's death wording, whether positions
@@ -5056,7 +5075,7 @@ and chain completion messages, whether combat crits or the spade trail reach
 clusters, and how vanilla particle settings affect detection.
 
 Spade trails (`diana-spade`, #952) now supplement nearby detection. Outside
-#405 are triangulation and echo lines, open faces around dying mobs (`diana-faces`),
+#405 are triangulation and echo lines,
 rare mob alerts and sharing (`diana-rare`, `diana-share`), marker persistence
 across lobbies and any key to dig. See [Spade music](#spade-music-worlddiana_spade_sound)
 for sound filtering.
