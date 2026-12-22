@@ -30,6 +30,11 @@ public final class PublishedValues {
         publisher(key).set(value);
     }
 
+    /** Whether this reader has published the value since the last withdrawal. */
+    public boolean isPublished(ValueKey<?> key) {
+        return publishers.containsKey(key);
+    }
+
     /** Marks the value unknown, keeping it published. */
     public void clear(ValueKey<?> key) {
         ValuePublisher<?> publisher = publishers.get(key);

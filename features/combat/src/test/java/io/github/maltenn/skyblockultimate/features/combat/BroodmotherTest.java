@@ -75,6 +75,19 @@ class BroodmotherTest {
     void healthy() { assertTrue(game.errors().isEmpty(), game.errors().toString()); }
 
     @Test
+    void aTabBeforeTheNewSidebarBelongsToTheNewServer() {
+        tab("Dormant");
+        game.accept(new Facts.Location("mini13DV", "SKYBLOCK", null, "combat_1", null));
+        tab("Alive");
+        board("m13DV", "Spider's Den");
+        assertEquals("alive", values.get(STAGE).orElseThrow());
+        assertEquals(1L, values.get(SPAWNS_TOTAL).orElseThrow());
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "combat_1", null));
+        board("m1A", "Spider's Den");
+        assertEquals("dormant", values.get(STAGE).orElseThrow());
+    }
+
+    @Test
     void arrivalAndUnknown() {
         var stages = listen("broodmother.stage");
         tab("Dormant");

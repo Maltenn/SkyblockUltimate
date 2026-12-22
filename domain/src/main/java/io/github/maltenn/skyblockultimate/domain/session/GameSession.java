@@ -305,8 +305,12 @@ public final class GameSession {
                     guard(TAB, "tab list", () -> tab.forgetWidget("Crystals"));
                     guard(TAB, "tab list", () -> tab.forgetWidget("Frozen Corpses"));
                 }
+                boolean moved = location != null && !location.serverName().equals(newLocation.serverName());
                 location = newLocation;
                 updateContext();
+                if (moved) {
+                    guard(SIDEBAR, "sidebar", () -> sidebar.changeServer(newLocation.serverName()));
+                }
             }
             case Facts.Title title -> {
                 if (onHypixel && !title.text().plain().isBlank() && kernel.events().hasSubscribers(TitleShown.class)) {
