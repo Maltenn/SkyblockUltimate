@@ -49,23 +49,30 @@ public record NoteDraft(long atMillis, Map<String, String> where, Map<String, St
 
     /**
      * The cards and alerts the player may mean, for one click in the note box: what is on screen
-     * first, then what was there a moment ago.
+     * first, then what was there a moment ago. When there are more than {@link #TOPICS}, alerts
+     * keep up to half the places: a banner the player just saw is what a note is most often about,
+     * and a busy HUD must not push it out.
      *
      * @param names the card's name as the HUD editor shows it
      */
     public List<Topic> topics(java.util.function.UnaryOperator<String> names) {
-        Map<String, Topic> out = new LinkedHashMap<>();
+        Map<String, Topic> fromCards = new LinkedHashMap<>();
         for (var card : cards) {
             if (!card.card().startsWith("sbu.")) { // the mod's own panels; alerts come by feature below
-                out.putIfAbsent(card.card(), new Topic(card.card(), names.apply(card.card())));
+                fromCards.putIfAbsent(card.card(), new Topic(card.card(), names.apply(card.card())));
             }
         }
+        Map<String, Topic> fromAlerts = new LinkedHashMap<>();
         for (var alert : alerts) {
-            if (!alert.feature().isEmpty() && !alert.kind().equals("sound")) {
-                out.putIfAbsent(alert.feature(), new Topic(alert.feature(), alert.text()));
+            if (!alert.feature().isEmpty() && !alert.kind().equals("sound") && !fromCards.containsKey(alert.feature())) {
+                fromAlerts.putIfAbsent(alert.feature(), new Topic(alert.feature(), alert.text()));
             }
         }
-        return out.values().stream().limit(TOPICS).toList();
+        int alertPlaces = Math.max(Math.min(fromAlerts.size(), TOPICS / 2), TOPICS - fromCards.size());
+        int cardPlaces = Math.min(fromCards.size(), TOPICS - Math.min(alertPlaces, fromAlerts.size()));
+        java.util.ArrayList<Topic> out = new java.util.ArrayList<>(fromCards.values().stream().limit(cardPlaces).toList());
+        fromAlerts.values().stream().limit(TOPICS - out.size()).forEach(out::add);
+        return List.copyOf(out);
     }
 
     /**
