@@ -4244,6 +4244,8 @@ Under `world.rift_dance`, `enabled`, `hud`, `countdown`, `sounds`, `learn`, `hid
 alert. Turning off the HUD keeps rule values active. Turning off learning hides predictions
 and stops saving. The `learned` text holds pipe-separated labels by profile.
 
+The card has the move in its header, so it stays readable with the card folded.
+
 ### Clean-up
 
 `hide_title` leaves out the big title while the card is on screen, and only when every line of the

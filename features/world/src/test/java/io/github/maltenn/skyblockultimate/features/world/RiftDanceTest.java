@@ -93,15 +93,18 @@ class RiftDanceTest {
 
     private RenderLimits.Local local() { return game.services().renderLimits().current().local(); }
 
-    private void frame() {
-        game.hud().frame(new TextCanvas(200, 100), new HudSpace(1200, 900, 1, 1), Map.of(), null);
+    private String frame() {
+        var canvas = new TextCanvas(200, 100);
+        game.hud().frame(canvas, new HudSpace(1200, 900, 1, 1), Map.of(), null);
+        return canvas.toString();
     }
 
     @Test void titlesGoOnlyWhileTheCardShowsThem() {
         assertTrue(local().titles().isEmpty());
         title("Stand!");
         assertTrue(local().titles().isEmpty(), "the card has not been drawn yet");
-        frame();
+        String folded = frame();
+        assertTrue(folded.contains("Stand"), "a folded card must show the move the title would: " + folded);
         var shown = local().titles().stream().map(Pattern::compile).toList();
         for (String text : List.of("Stand!", "Sneak + Jump!", "It's happening!", "Keep it up!"))
             assertTrue(RenderPlan.hidesTitle(shown, text, ""), text);

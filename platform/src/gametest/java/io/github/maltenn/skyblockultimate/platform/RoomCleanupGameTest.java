@@ -44,7 +44,11 @@ final class RoomCleanupGameTest {
 
     void run() {
         var previous = context.computeOnClient(c -> mod.session().location());
+        boolean anywhere = WorldShapeRenderer.drawAnywhere;
+        float pitch = context.computeOnClient(c -> c.player.getXRot());
+        WorldShapeRenderer.drawAnywhere = true;
         context.runOnClient(c -> {
+            c.player.setXRot(10);
             mod.session().accept(new Facts.HypixelHello("PRODUCTION"));
             mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "rift", "The Rift"));
             area("Mirrorverse");
@@ -57,7 +61,9 @@ final class RoomCleanupGameTest {
             particles();
             slide();
         } finally {
+            WorldShapeRenderer.drawAnywhere = anywhere;
             context.runOnClient(c -> {
+                c.player.setXRot(pitch);
                 area("Wyld Woods");
                 mod.session().accept(previous.orElse(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub")));
                 mod.kernel().features().refresh();
@@ -82,7 +88,10 @@ final class RoomCleanupGameTest {
         context.waitTicks(10);
         check.accept("any other title stays", !hides("The server restarts soon"));
         context.takeScreenshot("sbu-dance-other-title");
-        context.runOnClient(c -> area("Wyld Woods"));
+        context.runOnClient(c -> {
+            area("Wyld Woods");
+            c.gui.hud.clearTitles();
+        });
         context.waitTicks(10);
         check.accept("outside the Mirrorverse every title stays", !hides("Sneak + Jump!"));
     }
@@ -154,7 +163,7 @@ final class RoomCleanupGameTest {
     }
 
     private void slide() {
-        long failures = WorldShapeRenderer.failures();
+        long failures = WorldShapeRenderer.failures(), frames = WorldShapeRenderer.frames();
         var handle = context.computeOnClient(c -> {
             var me = c.player;
             var ahead = me.position().add(me.getLookAngle().multiply(1, 0, 1).normalize().scale(4));
@@ -166,8 +175,9 @@ final class RoomCleanupGameTest {
                     new Shape.Slide(from, to, System.currentTimeMillis(), 20_000, 0xC055D8F0, true)));
         });
         context.waitTicks(20);
-        context.takeScreenshot("sbu-slide-moving");
-        check.accept("a sliding mark draws", WorldShapeRenderer.failures() == failures);
+        SbuClientGameTest.frameShot(context, "sbu-slide-moving");
+        check.accept("a sliding mark draws", WorldShapeRenderer.failures() == failures
+                && WorldShapeRenderer.frames() > frames);
         context.runOnClient(c -> handle.close());
     }
 }

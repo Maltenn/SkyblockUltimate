@@ -76,11 +76,11 @@ public final class RiftDance implements Feature {
     record Card(String count, String prompt, float remaining, List<String> ahead, String status, Tone tone) {
         Element render() {
             List<Element> rows = new ArrayList<>();
-            rows.add(Ui.value(prompt, Tone.NEUTRAL));
             if (remaining >= 0) rows.add(Ui.meter(remaining));
             for (String label : ahead) rows.add(Ui.hint(label));
             rows.add(Ui.chip(status, tone));
-            return Ui.card(Ui.header("Dance", Ui.value("Move " + count, Tone.NEUTRAL)), rows);
+            // The move sits in the header: a folded card drops rows, and the game's own title is hidden for it.
+            return Ui.card(Ui.header("Dance " + count, Ui.value(prompt, Tone.ACCENT)), rows);
         }
     }
     static final ValueKey<Card> CARD = ValueKey.of("world.dance_card", Card.class);
