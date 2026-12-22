@@ -334,8 +334,9 @@ the tab and spawn, Skyblocker for the catch, and SkyHanni for defense and season
 ranked and unranked spawns, catch versus WOAH order, all six defense lines and locks
 on other islands.
 
-**Not done yet** — Island open status, Yeti and Reindrake catch counters, New Year Cake
-reminders, Refined Jyrre timer and Frozen Treasure highlighting. Warp stays key-only.
+**Not done yet** — Island open status, Yeti and Reindrake catch counters, Refined Jyrre timer
+and Frozen Treasure highlighting. Warp stays key-only. For the Baker reminder see
+[New Year Cakes](#new-year-cakes-everydaycakes).
 
 ## Active pet
 
@@ -2276,3 +2277,62 @@ Check whether revealing a prize refreshes the menu contents.
 No reference reads progress, ticket totals, ticket rewards or losing entries. Unrecognized
 slots stay plain. The feature never clicks or claims and adds no HUD or sidebar countdown.
 Century Cakes, Party Invitations and the Dwarven Mines raffle are separate.
+
+## New Year Cakes (`everyday.cakes`)
+
+Open the Cake Bag to see known years, up to four missing ranges and how many unique
+years you could move into the bag for Health. The panel hides when there is nothing
+to collect or move. The newest year becomes collectible on Late Winter 29.
+
+Each profile remembers the last read of the bag, each Ender Chest page, each backpack
+slot and the player inventory. A new snapshot replaces the old one so sold cakes can
+drop out. A year counts once across all places. After moving a cake, read both places
+to bring the count up to date. Private island chests have no identity, so their years
+only accumulate and may still count after a sale. A completely blank menu is ignored
+while it loads. If emptying a container leaves no SkyBlock items, its previous snapshot
+remains until a nonblank read.
+
+The bag item's Current Bonus gives the unique count. If the bag hasn't been opened or
+that count disagrees with the saved bag, cake auctions suggest opening it to update.
+With at least one known year, green marks missing years and the page counts distinct
+missing years. Auction View identifies the missing year. Tinted slots keep the year
+in white. Untinted slots remain available to Slot Text.
+
+Collectors (a known cake or an opened bag) get one line per profile per year during
+the New Year Celebration and an optional last call. The calendar works on any island.
+Claim chat, a Baker menu or a newly seen current-year cake during the window stops
+reminders. A purchase or trade can therefore also silence them. No commands or clicks.
+
+| Setting under `everyday.cakes.` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | on | Track cakes |
+| `ah_missing` | on | Mark missing years green |
+| `owned` | off | Mark owned years pink |
+| `ah_panel` | on | Show auction counts and the bag check |
+| `bag_panel` | on | Show collection beside the bag |
+| `reminder` | on | Remind once to visit the Baker |
+| `last_call` | on | Remind once in the final ten minutes if unclaimed |
+
+Under `everyday.`, Long values are `cakes_owned` (absent at zero), `cakes_missing`,
+`cakes_newest` and `cakes_in_bag` (last lore bonus). Boolean `cake_claimed` exists only
+during the celebration. The first read of each place is silent for `cake_added`
+(`year`, `place`). Later reads fire it for newly owned years. `cake_claimed` (`year`)
+fires once when the claim is first detected.
+
+**Cost.** Changed storage contents and inventory snapshots use item IDs and
+`new_years_cake` data. Only bag items need a lore check. Auction names are read on
+page changes and marks use a cached slot lookup. The timer sleeps until the last
+minute before the event, then checks once a second until it ends.
+
+### Not verified yet
+
+Record Late Winter 29–31 (one real hour every 5.2 days). Capture the start lines,
+claim chat, claimed item's year and the response after claiming. Check that the year
+is the current one and that opening `Baker` means already claimed. Record AH names,
+Auction View contents, a BIN purchase, Current Bonus after adding a cake and private
+island `Chest` and `Large Chest` titles. The December 14 recording confirms +51 Health.
+
+### Not done yet
+
+Year-specific prices need `NEW_YEAR_CAKE+<year>` in the prices release. Reading all
+years without opening the bag needs support for compressed `new_year_cake_bag_data`.

@@ -3237,3 +3237,19 @@ Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
 | `minecraft:purple_stained_glass_pane` (Obsolite) | UNVERIFIED | no reference, check in Timite mining |
 | Highlite from 32 Youngite, 32 Timite and 16 Obsolite | UNVERIFIED | no reference in code, check recipe |
 | Holds 2000 and 1800 ms, expiry 31000 ms | OBSERVED defaults, learned locally | SkyHanni TimiteHelper.kt |
+## New Year Cakes
+
+Recording evidence uses the observed registration path. The bag bonus was read in
+slot 28 of `(2/6) Accessory Bag`. The Health glyph may disappear during cleaning.
+
+| Key | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `item.everyday.cake_name` | OBSERVED | SkyHanni CakeTracker.kt cake.name, Skyblocker NewYearCakesHelper.java | `New Year Cake (Year 360)` |
+| `chat.everyday.cake_purchased` | OBSERVED | SkyHanni CakeTracker.kt cake.purchased, Skyblocker NewYearCakesHelper.java | `You purchased New Year Cake (Year 143) for 2,000,000 coins!` |
+| `chat.everyday.cake_claimed` | OBSERVED | SkyHanni CakeTracker.kt cake.baker.claimed, NewYearCakeReminder.kt | `You claimed a New Year Cake!` |
+| `menu.everyday.cake_bag_title` | OBSERVED | Skyblocker NewYearCakeBagHelper.java, SkyHanni CakeTracker.kt cake.container | `New Year Cake Bag` |
+| `menu.everyday.cake_ender_page` | VERIFIED | SBU 2026-12-14-menus, SkyHanni StorageApi.kt, CakeTracker.kt cake.container | `Ender Chest (5/5)` |
+| `menu.everyday.cake_backpack` | VERIFIED | SBU 2026-12-14-menus, SkyHanni StorageApi.kt, CakeTracker.kt cake.container | `Jumbo Backpack (Slot #3)` |
+| `menu.everyday.cake_chest` | OBSERVED | SkyHanni CakeTracker.kt cake.container | `Chest` |
+| `menu.everyday.baker_title` | OBSERVED | SkyHanni NewYearCakeReminder.kt | `Baker` |
+| `lore.everyday.cake_bag_bonus` | VERIFIED | SBU 2026-12-14-menus tick 12019 NEW_YEAR_CAKE_BAG | `Current Bonus: +51 Health` |

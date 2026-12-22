@@ -5049,6 +5049,32 @@
             "everyday.raffle"
           ],
           "optional": true
+        },
+        {
+          "id": "cakes",
+          "title": "New Year Cakes",
+          "where": "Cake Bag, Ender Chest, AH; Baker at New Year",
+          "todo": [
+            "Open your New Year Cake Bag",
+            "Open an Ender Chest page and a backpack",
+            "Search the AH for New Year Cake",
+            "At New Year, talk to the Baker"
+          ],
+          "judge": [
+            "Bag panel count matches the bag",
+            "Only missing years are tinted in the AH",
+            "Tinted slots still show the year",
+            "One reminder line at New Year, no repeats",
+            "Note the Baker chat line word for word",
+            "Note the line when already claimed"
+          ],
+          "features": [
+            "event-anniversary"
+          ],
+          "enable": [
+            "everyday.cakes"
+          ],
+          "optional": true
         }
       ]
     }

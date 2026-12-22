@@ -161,6 +161,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Jerry marker](everyday.md#jerry-marker-everydayjerry_marker) | Your nearest Jerry's direction, distance and hits | `everyday.jerry_marker` with `.enabled`, `.outline`, `.line`, `.label`, `.golden_beam`, `.hud` and `.others` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
 | [Century Raffle](everyday.md#century-raffle-everydayraffle) | Tint unfinished tasks and unrevealed prizes, with an optional count | `everyday.raffle.enabled` |
+| [New Year Cakes](everyday.md#new-year-cakes-everydaycakes) | Track years, mark missing auctions and remind collectors about the Baker | `everyday.cakes.enabled` |
 | [Gifts](everyday.md#gifts-812-everydaygifts) | Automatic gift costs, rewards, net and unique players | `everyday.gifts.enabled` |
 | [Jerry's Workshop](everyday.md#jerrys-workshop-856-everydaywinter) | Closing warning, Reindrake titles, defense and locked-season countdown | `everyday.winter.enabled`, `everyday.season_locked.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
@@ -1201,6 +1202,12 @@ Century Raffle publishes positive counts in `everyday.raffle_tasks_left`,
 `everyday.raffle_tasks_done` and `everyday.raffle_prizes_waiting`. Use
 `everyday.raffle_task_done` (`task`) and `everyday.raffle_prize_revealed` (`raffle`)
 for changes seen between reads of the same menu without travel or a profile switch.
+
+New Year Cakes publishes Long values `everyday.cakes_owned` (positive only),
+`everyday.cakes_missing`, `everyday.cakes_newest` and `everyday.cakes_in_bag` (lore bonus).
+Boolean `everyday.cake_claimed` is available during the celebration. Rules can use
+`everyday.cake_added` (`year`, `place`) after each place's initial read and
+`everyday.cake_claimed` (`year`) on the first claim that year.
 
 Jerry's Workshop fires `winter.closing` (`seconds`) with the warning,
 `winter.reindrake` (`player`, `double`, `own`) even for muted catches and
