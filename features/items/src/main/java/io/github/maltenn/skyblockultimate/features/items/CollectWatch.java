@@ -8,6 +8,9 @@ import java.util.Optional;
 final class CollectWatch {
     record Sample(String id, String skill, long removed, double xp) {}
 
+    /** Collect All empties every slot at once. Stacks taken by hand go one click at a time. */
+    private static final long AT_ONCE = 150;
+
     private final XpRates rates;
     private final Map<String, Long> removed = new HashMap<>();
     private final Map<String, Double> gains = new HashMap<>();
@@ -40,6 +43,9 @@ final class CollectWatch {
      */
     boolean onReading(MinionStorageReading next, long now, Map<String, Long> chest, boolean sure) {
         boolean all = sameMinion(next) && previous.storedTotal() > 0 && next.storedTotal() == 0;
+        // The last stack taken by hand looks the same, but leaves the chest alone. Then nothing can be learned.
+        boolean byHand = all && !chest.isEmpty() && (!removed.isEmpty() && now - lastDecrease > AT_ONCE
+                || previous.stored().size() == 1 && previous.storedTotal() <= 64);
         if (!sameMinion(next)) {
             clear();
         } else {
@@ -52,8 +58,8 @@ final class CollectWatch {
             });
         }
         if (all) {
-            if (sure) chest.forEach((id, count) -> removed.merge(id, count, Long::sum));
-            else clear(); // The XP would also be for items nobody counted.
+            if (sure && !byHand) chest.forEach((id, count) -> removed.merge(id, count, Long::sum));
+            else clear(); // The XP may be for items nobody counted.
         }
         previous = next;
         return all;
