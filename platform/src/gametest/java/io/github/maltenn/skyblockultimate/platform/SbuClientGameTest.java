@@ -146,6 +146,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             notesOnly(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.crowd")) {
+            crowdOnly(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.setup")) {
             setupOnly(context, mod);
             return;
@@ -555,6 +559,18 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new NotesGameTest(context, world, mod, this::check).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuCrowd}: only the armor stand crowd and what it costs (docs/performance.md). */
+    private void crowdOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            new CrowdGameTest(context, world, mod, this::check, report::add).run();
         }
         write();
         if (!failures.isEmpty()) {

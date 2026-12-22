@@ -3577,6 +3577,30 @@
           "optional": true
         },
         {
+          "id": "smart_skip",
+          "title": "Smart skip",
+          "where": "Hub, a busy spot",
+          "todo": [
+            "Stand still in the busiest spot, press F3",
+            "Note the FPS for ten seconds",
+            "Turn off performance.smart_skip in /sbu settings",
+            "Same spot and view, note the FPS again",
+            "Turn it back on and run /sbu status"
+          ],
+          "judge": [
+            "Nothing appears or disappears when switching",
+            "Write down both FPS numbers",
+            "Status line says on, with a number of skipped entities"
+          ],
+          "features": [
+            "perf-smart-skip"
+          ],
+          "enable": [
+            "performance.smart_skip"
+          ],
+          "optional": true
+        },
+        {
           "id": "night_vision",
           "title": "Night Vision strength",
           "where": "Hub, then Crystal Hollows or a Mineshaft",

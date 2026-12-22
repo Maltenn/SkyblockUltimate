@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.render;
 
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
@@ -20,6 +21,33 @@ public final class RenderLimitRegistry implements RenderLimits {
     private Limits merged = Limits.NONE;
     private long version;
     private Stats stats = Stats.NONE;
+
+    private final Set<Object> unseen = new HashSet<>();
+    private boolean unseenAvailable;
+    private int unseenEntities;
+
+    @Override
+    public Subscription skipUnseenWork() {
+        thread.check("RenderLimits.skipUnseenWork");
+        Object holder = new Object();
+        unseen.add(holder);
+        return () -> unseen.remove(holder);
+    }
+
+    /** True while a feature asks to skip work that draws nothing. */
+    public boolean skipsUnseenWork() { return !unseen.isEmpty(); }
+
+    @Override
+    public boolean unseenWorkAvailable() { return unseenAvailable; }
+
+    @Override
+    public int unseenEntities() { return unseenEntities; }
+
+    public void reportUnseen(boolean available, int entities) {
+        thread.check("RenderLimits.reportUnseen");
+        unseenAvailable = available;
+        unseenEntities = entities;
+    }
 
     private boolean staleAvailable;
     private long staleHidden;
