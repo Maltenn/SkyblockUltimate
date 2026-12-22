@@ -134,6 +134,10 @@ Read the last one before picking up anything the other side started.
   (`/sbu timer`, `/sbu route`); do not add new feature words to `SbuCommands`. `/sbu pause [minutes|off]` is built in. Slot marks and
   these commands have a one-minute game test: `:platform:runClientGameTest -PsbuSlots`.
 
+- **Share key (#995, 2026-12-22):** a feature offers one chat line through the experimental `api.command.ShareOffers`; the player sees it on
+  the Share card (`everyday.share`) and one press sends it through `CommandSend`. Features can never send. Used by Vanquisher, Diana
+  sharing, Diana kill times and fishing catches: [docs/everyday.md](docs/everyday.md#share-key-everydayshare). Checked by `-PsbuSlots`.
+
 - **In-game notes (#794, 2026-12-21):** `/sbu note <text>` or the `\` key saves a remark with a picture, the cards and alerts of
   the last minute (and which feature they came from) and a replayable minute of facts, on the player's PC only. When Marc has
   been playing, collect them there with `python tools/playtest/notes.py` and fix from that: [docs/guides/notes.md](docs/guides/notes.md).
