@@ -17,15 +17,20 @@ final class WandPreviewView {
 
     private WandPreviewView() {}
 
-    /** @param collect the cells are blocks to be taken, so the marks go around them instead of inside */
-    static List<Shape> draw(FacePlane plane, boolean collect, boolean boxes, boolean count, long opacity) {
+    /**
+     * @param collect the cells are blocks to be taken, so the marks go around them instead of inside
+     * @param texture how solid the block's own texture looks in percent, 0 for boxes
+     */
+    static List<Shape> draw(FacePlane plane, boolean collect, boolean boxes, long texture, boolean count, long opacity) {
         if (plane.cells().isEmpty()) return List.of();
         var marks = new ArrayList<Shape>();
         if (boxes && !plane.partial()) {
             int argb = (int) Math.round(opacity * 255.0 / 100) << 24 | (collect ? REMOVE : ACCENT);
             var parts = plane.shape().isEmpty() ? List.of(CUBE) : plane.shape();
             if (parts.size() * plane.cells().size() > MAX_BOXES) parts = List.of(around(parts));
-            for (var cell : plane.cells()) {
+            if (texture > 0 && !collect && !plane.state().isEmpty()) {
+                marks.add(new Shape.Ghost(plane.state(), plane.cells(), texture / 100.0, parts, argb));
+            } else for (var cell : plane.cells()) {
                 for (var part : parts) {
                     var min = part.min();
                     var max = part.max();

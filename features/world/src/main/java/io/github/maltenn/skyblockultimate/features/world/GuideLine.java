@@ -64,7 +64,8 @@ public final class GuideLine implements Feature {
     private WorldShapes.Handle shapes;
     private GuideLineShapes style;
     private GuideLineTrack track;
-    private Vec3 lastFeet, lastStart;
+    private Vec3 lastFeet;
+    private double drawnHeight = Double.NaN;
     private String direction;
     private long metres = -1;
     private long seconds = -1;
@@ -126,7 +127,7 @@ public final class GuideLine implements Feature {
         if (!hex.matches("[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) hex = COLOR.defaultValue();
         int color = Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
         style = new GuideLineShapes(color, settings.get(WALLS), settings.get(BEAM));
-        lastStart = null;
+        drawnHeight = Double.NaN;
         if (track != null) player.feet().ifPresent(this::draw);
     }
 
@@ -216,7 +217,7 @@ public final class GuideLine implements Feature {
         if (sample) track.sample(d, clock.millis());
         publishEta(track.eta(d));
         if (Math.round(d) != metres) distance.set(metres = Math.round(d));
-        if (!feet.equals(lastFeet) || lastStart == null) {
+        if (!feet.equals(lastFeet) || Double.isNaN(drawnHeight)) {
             lastFeet = feet;
             String next = IncomingShares.compass(target.x() + .5 - feet.x(), target.z() + .5 - feet.z());
             if (!next.equals(direction)) bearing.set(direction = next);
@@ -243,10 +244,11 @@ public final class GuideLine implements Feature {
     }
 
     private void draw(Vec3 feet) {
-        Vec3 start = GuideLineShapes.start(track.target, feet);
-        if (lastStart != null && start.distanceTo(lastStart) < .05) return;
-        lastStart = start;
-        var drawing = style.draw(track.target, start);
+        // The renderer moves the near end. The rest stays put unless the target has no height of its own.
+        double height = track.target.y().isPresent() ? 0 : feet.y() + 1;
+        if (Math.abs(height - drawnHeight) < .05) return;
+        drawnHeight = height;
+        var drawing = style.draw(track.target, height);
         if (shapes == null) {
             shapes = context.service(WorldShapes.class).add(drawing);
             shapes.category(MarkerLook.SHARED);
@@ -260,7 +262,8 @@ public final class GuideLine implements Feature {
         timer = null;
         if (shapes != null) shapes.close();
         shapes = null;
-        lastFeet = lastStart = null;
+        lastFeet = null;
+        drawnHeight = Double.NaN;
         direction = null;
         metres = seconds = -1;
         track = null;

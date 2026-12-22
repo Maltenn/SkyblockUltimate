@@ -29,9 +29,11 @@ public final class WandPreview implements Feature {
     static final int PLOT = 96;
     private static final String ID = "items.wand_preview";
     public static final Setting<Boolean> BOXES = Setting.toggle(ID + ".boxes", true);
+    public static final Setting<Boolean> TEXTURE = Setting.toggle(ID + ".texture", true);
     public static final Setting<Boolean> COUNT = Setting.toggle(ID + ".count", true);
     public static final Setting<Boolean> RULER = Setting.toggle(ID + ".ruler", true);
     public static final Setting<Long> OPACITY = Setting.wholeNumber(ID + ".opacity", 35, 10, 80);
+    public static final Setting<Long> TEXTURE_OPACITY = Setting.wholeNumber(ID + ".texture_opacity", 60, 10, 100);
     public static final ValueKey<Long> BLOCKS = ValueKey.of(ID + "_blocks", Long.class);
     public static final ValueKey<String> BLOCK = ValueKey.of(ID + "_block", String.class);
     public static final ValueKey<Boolean> PARTIAL = ValueKey.of(ID + "_partial", Boolean.class);
@@ -71,7 +73,7 @@ public final class WandPreview implements Feature {
             checkHand();
         }));
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> checkHand()));
-        for (Setting<?> setting : List.of(BOXES, COUNT, OPACITY)) {
+        for (Setting<?> setting : List.of(BOXES, TEXTURE, COUNT, OPACITY, TEXTURE_OPACITY)) {
             context.own(settings.onChange(setting, ignored -> draw()));
         }
         context.own(settings.onChange(RULER, ignored -> checkHand()));
@@ -154,7 +156,7 @@ public final class WandPreview implements Feature {
 
     private void draw() {
         var marks = plane == null ? List.<Shape>of() : WandPreviewView.draw(plane, collect,
-                settings.get(BOXES), settings.get(COUNT), settings.get(OPACITY));
+                settings.get(BOXES), settings.get(TEXTURE) ? settings.get(TEXTURE_OPACITY) : 0, settings.get(COUNT), settings.get(OPACITY));
         if (!marks.equals(drawn)) {
             drawn = marks;
             shapes.set(marks);

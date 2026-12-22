@@ -22,6 +22,7 @@ import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -232,7 +233,8 @@ final class ClientVisibleBlocks implements VisibleBlocks {
                 var state = level.getBlockState(cursor.set(x, (int) p.y(), z));
                 if (state == start) return FaceWalk.Cell.SAME;
                 return state.isAir() ? FaceWalk.Cell.AIR : FaceWalk.Cell.OTHER;
-            }, end -> blocker(level, player, eye, end), shape(start.getShape(level, pos)));
+            }, end -> blocker(level, player, eye, end), shape(start.getShape(level, pos)))
+                    .map(plane -> plane.withState(BlockStateParser.serialize(start)));
         } catch (RuntimeException | LinkageError failure) {
             disable(failure);
             return Optional.empty();

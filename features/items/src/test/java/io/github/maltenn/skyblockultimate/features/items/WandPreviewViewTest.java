@@ -18,7 +18,7 @@ class WandPreviewViewTest {
 
     @Test
     void filledInsetDepthTestedBoxesAndLabel() {
-        var shapes = WandPreviewView.draw(TWO, false, true, true, 35);
+        var shapes = WandPreviewView.draw(TWO, false, true, 50L, true, 35);
         assertEquals(3, shapes.size());
         for (int i = 0; i < 2; i++) {
             var p = TWO.cells().get(i);
@@ -31,18 +31,18 @@ class WandPreviewViewTest {
     @Test
     void independentSwitchesAndOpacity() {
         var one = new FacePlane("stone", TARGET, "up", List.of(CELL), false);
-        assertEquals(List.of(label("1 block")), WandPreviewView.draw(one, false, false, true, 35));
-        var boxes = WandPreviewView.draw(one, false, true, false, 80);
+        assertEquals(List.of(label("1 block")), WandPreviewView.draw(one, false, false, 50L, true, 35));
+        var boxes = WandPreviewView.draw(one, false, true, 50L, false, 80);
         assertEquals(1, boxes.size());
         assertEquals(0xCC739DFF, assertInstanceOf(Shape.Outline.class, boxes.getFirst()).argb());
-        assertTrue(WandPreviewView.draw(one, false, false, false, 35).isEmpty());
+        assertTrue(WandPreviewView.draw(one, false, false, 50L, false, 35).isEmpty());
     }
 
     @Test
     void partialOnlyShowsLimit() {
         var partial = new FacePlane("stone", TARGET, "up", TWO.cells(), true);
-        assertEquals(List.of(label("241+ blocks")), WandPreviewView.draw(partial, false, true, true, 35));
-        assertTrue(WandPreviewView.draw(partial, false, true, false, 35).isEmpty());
+        assertEquals(List.of(label("241+ blocks")), WandPreviewView.draw(partial, false, true, 50L, true, 35));
+        assertTrue(WandPreviewView.draw(partial, false, true, 50L, false, 35).isEmpty());
     }
 
     private static Box part(double y0, double y1) {
@@ -50,7 +50,7 @@ class WandPreviewViewTest {
     }
 
     private static List<Shape.Outline> outlines(FacePlane plane, boolean collect) {
-        return WandPreviewView.draw(plane, collect, true, false, 35).stream().map(Shape.Outline.class::cast).toList();
+        return WandPreviewView.draw(plane, collect, true, 50L, false, 35).stream().map(Shape.Outline.class::cast).toList();
     }
 
     @Test
@@ -77,13 +77,28 @@ class WandPreviewViewTest {
     @Test
     void coveredSaysThereMayBeMore() {
         var plane = new FacePlane("stone", TARGET, "up", List.of(CELL), false, true, List.of());
-        assertEquals(List.of(label("1+ blocks")), WandPreviewView.draw(plane, false, false, true, 35));
+        assertEquals(List.of(label("1+ blocks")), WandPreviewView.draw(plane, false, false, 50L, true, 35));
     }
 
     @Test
     void collectingMarksAroundTheBlocks() {
-        var marks = WandPreviewView.draw(new FacePlane("stone", TARGET, "south", List.of(CELL), false), true, true, true, 35);
+        var marks = WandPreviewView.draw(new FacePlane("stone", TARGET, "south", List.of(CELL), false), true, true, 50L, true, 35);
         assertEquals(new Shape.Outline(new Box(CELL, CELL.add(1, 1, 1)).grow(.01), 0x59FF5555, true, false), marks.getFirst());
         assertEquals(1.3, ((Shape.Label) marks.getLast()).position().z() - CELL.z(), 1e-9);
+    }
+
+    @Test
+    void aKnownStateBecomesOneTexturedGhost() {
+        var known = TWO.withState("minecraft:oak_slab[type=top]");
+        var marks = WandPreviewView.draw(known, false, true, 50L, false, 50);
+        var ghost = assertInstanceOf(Shape.Ghost.class, marks.getFirst());
+        assertEquals(1, marks.size());
+        assertEquals("minecraft:oak_slab[type=top]", ghost.state());
+        assertEquals(TWO.cells(), ghost.corners());
+        assertEquals(.5, ghost.opacity());
+        assertEquals(1, ghost.boxes().size());
+        assertEquals(0x739DFF, ghost.argb() & 0xFFFFFF);
+        assertInstanceOf(Shape.Outline.class, WandPreviewView.draw(known, false, true, 0L, false, 50).getFirst());
+        assertInstanceOf(Shape.Outline.class, WandPreviewView.draw(known, true, true, 50L, false, 50).getFirst());
     }
 }
