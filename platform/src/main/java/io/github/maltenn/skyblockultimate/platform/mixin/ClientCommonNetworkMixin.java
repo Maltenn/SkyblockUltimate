@@ -1,8 +1,10 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import io.github.maltenn.skyblockultimate.platform.capture.NetworkHooks;
+import io.github.maltenn.skyblockultimate.platform.capture.PromptHook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ClientboundPingPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,5 +19,10 @@ abstract class ClientCommonNetworkMixin implements NetworkHooks.CommonApplied {
         // thread in order with chat.
         if (Minecraft.getInstance().isSameThread()) NetworkHooks.heartbeat(packet.getId());
         else NetworkHooks.serverTick(packet.getId());
+    }
+
+    @Inject(method = "send(Lnet/minecraft/network/protocol/Packet;)V", at = @At("HEAD"), require = 0)
+    private void sbu$sent(Packet<?> packet, CallbackInfo ci) {
+        PromptHook.sent(packet);
     }
 }

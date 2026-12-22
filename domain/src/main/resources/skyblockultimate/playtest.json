@@ -1044,12 +1044,13 @@
           "optional": true,
           "todo": [
             "Put a short .ogg file in config/skyblockultimate/sounds",
-            "Run /sbu sound list, then /sbu sound play file:<name>",
-            "Route bell to it in /sbu settings, search sounds",
+            "Run /sbu sound, click some game sounds, then your file",
+            "Choose Bell on the left and press Use",
             "Trigger any bell alert, then set mode off"
           ],
           "judge": [
             "The file plays at the game's volume",
+            "Each click stops the sound before it",
             "Mode off silences every mod sound"
           ],
           "features": [
@@ -2592,13 +2593,15 @@
           "title": "Trevor hunt",
           "where": "Farming Islands, Trapper's Den",
           "todo": [
-            "Take a hunt from Trevor",
+            "Bind Answer Yes and Answer No in Controls",
+            "Take a hunt from Trevor, press Yes when he offers it",
             "Walk to the zone he names",
             "Use Talbot's Theodolite twice if you have it",
             "Find and kill the animal",
             "Wait by Trevor until he is ready again"
           ],
           "judge": [
+            "Confirm card shows both keys, one Yes takes the hunt",
             "Card shows rarity and zone",
             "Outline only on your animal, not through walls",
             "Likely spot near the animal",
@@ -2610,7 +2613,8 @@
             "nav-trevor"
           ],
           "enable": [
-            "combat.trevor"
+            "combat.trevor",
+            "everyday.chat_confirm"
           ],
           "optional": true
         },

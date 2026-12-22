@@ -57,7 +57,30 @@ final class FilePlayer {
 
     boolean available() { return !disabled.get(); }
 
+    /** The picker's clip. A newer preview or a stop makes older numbers stale, also while they decode. */
+    private Clip previewClip;
+    private int previews;
+
+    boolean preview(Path file, double volume, double pitch, Runnable failed) {
+        int number;
+        synchronized (this) {
+            number = ++previews;
+        }
+        return play(file, volume, pitch, number, () -> { }, failed);
+    }
+
+    synchronized void stopPreview() {
+        previews++;
+        if (previewClip != null) previewClip.stop();
+        previewClip = null;
+    }
+
     boolean play(Path file, double volume, double pitch, Runnable started, Runnable failed) {
+        return play(file, volume, pitch, 0, started, failed);
+    }
+
+    /** @param preview the preview's number, or 0 for an alert */
+    private boolean play(Path file, double volume, double pitch, int preview, Runnable started, Runnable failed) {
         if (!available() || file == null || !root.equals(file.toAbsolutePath().normalize().getParent())) return false;
         if (volume == 0) return true;
         workers.execute(() -> {
@@ -67,7 +90,18 @@ final class FilePlayer {
             }
             if (!slots.tryAcquire()) return;
             try {
-                start(load(file.toAbsolutePath().normalize()), volume, pitch);
+                Pcm pcm = load(file.toAbsolutePath().normalize());
+                if (preview == 0) {
+                    start(pcm, volume, pitch);
+                } else {
+                    synchronized (this) {
+                        if (preview != previews) {
+                            slots.release();
+                            return;
+                        }
+                        previewClip = start(pcm, volume, pitch);
+                    }
+                }
                 client.execute(started);
             } catch (IOException | UnsupportedAudioFileException badFile) {
                 slots.release();
@@ -139,7 +173,7 @@ final class FilePlayer {
         }
     }
 
-    private void start(Pcm pcm, double volume, double pitch) throws IOException, LineUnavailableException {
+    private Clip start(Pcm pcm, double volume, double pitch) throws IOException, LineUnavailableException {
         AudioFormat format = pcm.format;
         AudioFormat pitched = new AudioFormat((float) (format.getSampleRate() * pitch), 16,
                 format.getChannels(), true, format.isBigEndian());
@@ -157,6 +191,7 @@ final class FilePlayer {
                 }
             });
             clip.start();
+            return clip;
         } catch (LineUnavailableException | RuntimeException refused) {
             // There is a device, but not for this file's format, such as a sample rate of 0. Other files still play.
             clip.close();

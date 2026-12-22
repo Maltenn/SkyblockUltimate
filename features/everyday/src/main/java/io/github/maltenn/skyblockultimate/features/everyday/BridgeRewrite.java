@@ -9,7 +9,12 @@ import java.util.StringTokenizer;
 final class BridgeRewrite {
     private BridgeRewrite() {}
 
-    record Bridged(String channel, String bot, String name, String message, String text) {}
+    /**
+     * @param labelAt where the label starts in {@code text}
+     * @param nameAt where the author starts in {@code text}
+     */
+    record Bridged(String channel, String bot, String name, String message, String text, String label,
+                   int labelAt, int nameAt) {}
 
     record Rules(Set<String> botsLower, boolean officer, String style, String label) {
         static Rules parse(String bots, boolean officer, String style, String label) {
@@ -44,9 +49,13 @@ final class BridgeRewrite {
         String name = split.group("name").strip();
         String message = split.group("message");
         if (name.isEmpty() || message.isBlank()) return Optional.empty();
-        String text = rules.style().equals("short")
+        boolean brief = rules.style().equals("short");
+        int labelAt = brief ? 0 : channel.length() + 3;
+        int nameAt = labelAt + label.length() + (brief ? 3 : 2);
+        String text = brief
                 ? label + " > " + name + ": " + message
                 : channel + " > " + label + " [" + name.replace(']', ')') + "]: " + message;
-        return Optional.of(new Bridged(channel.toLowerCase(Locale.ROOT), bot, name, message, text));
+        return Optional.of(new Bridged(channel.toLowerCase(Locale.ROOT), bot, name, message, text,
+                label, labelAt, nameAt));
     }
 }

@@ -397,6 +397,28 @@ public final class AlertCenter implements Alerts, SoundLibrary {
         }
     }
 
+    /**
+     * Plays exactly this sound at the volume alerts have, whatever the routes and the mode say, and
+     * stops the one before. For the sound picker only: an alert goes through {@link #play}.
+     *
+     * @param failed told on the client thread when the sound cannot be played
+     */
+    public void preview(SoundChoice choice, Runnable failed) {
+        thread.check("Alerts.preview");
+        output.stopPreview();
+        if (choice.kind() == SoundChoice.Kind.NONE) return;
+        boolean file = choice.kind() == SoundChoice.Kind.FILE;
+        if (file && (!filesAvailable() || !files().contains(choice.name()))
+                || !output.preview(choice, choice.volume() * setup.volume(),
+                        file ? folder.directory.resolve(choice.name()) : null, failed)) {
+            failed.run();
+        }
+    }
+
+    public void stopPreview() {
+        output.stopPreview();
+    }
+
     private void played(SoundChoice choice) {
         // Publishing sounds.last can itself cause a user rule to play a sound.
         if (notifying) return;

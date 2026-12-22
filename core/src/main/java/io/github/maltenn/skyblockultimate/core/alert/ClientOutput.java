@@ -26,6 +26,14 @@ public interface ClientOutput {
         return accepted;
     }
 
+    /** Plays one sound of the sound picker, instead of the one it played before. */
+    default boolean preview(SoundChoice choice, double volume, java.nio.file.Path file, Runnable failed) {
+        return play(choice, volume, file, () -> { }, failed);
+    }
+
+    default void stopPreview() {
+    }
+
     default boolean filesAvailable() { return true; }
 
     /** Output that goes nowhere, for tests and before the game is ready. */

@@ -12,6 +12,8 @@
   "key.skyblockultimate.zoom": "Zoom",
   "key.skyblockultimate.radial": "Shortcut wheel",
   "key.skyblockultimate.share": "Share (sends the line on the Share card)",
+  "key.skyblockultimate.prompt_yes": "Answer Yes (to the Confirm card)",
+  "key.skyblockultimate.prompt_no": "Answer No (to the Confirm card)",
   "key.skyblockultimate.share_catch": "Share last catch (opens chat)",
   "key.skyblockultimate.share_spot": "Share fishing spot (opens chat)",
   "key.skyblockultimate.share_hollows": "Share Hollows location (opens chat)",

@@ -12,7 +12,7 @@ class BridgePatternsTest {
     void examplesMatchTheirCatalogueEntries() {
         var catalog = new PatternCatalog();
         catalog.observed("SkyHanni PlayerChatManager.kt", BridgePatterns.GUILD_LINE);
-        catalog.unverified(BridgePatterns.BODY);
+        catalog.unverified(BridgePatterns.BODY, BridgePatterns.LINK);
         for (var pattern : BridgePatterns.ALL) {
             for (String example : pattern.examples()) {
                 assertTrue(catalog.compiled(pattern).matcher(example).matches(), example);
