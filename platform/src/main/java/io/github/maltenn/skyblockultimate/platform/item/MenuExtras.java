@@ -2,7 +2,10 @@ package io.github.maltenn.skyblockultimate.platform.item;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.ItemTip;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -24,6 +27,8 @@ import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.KeyText;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
+import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -43,6 +48,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
@@ -62,7 +68,8 @@ public final class MenuExtras {
     private static final int SLOT = 16;
     private static final int BOX_HEIGHT = 14;
     private static final int BOX_GAP = 4;
-    private static final int PANEL_GAP = 6;
+    private static final int PANEL_GAP = PanelSpot.FRAME_GAP;
+    private static final double TOOLTIP_HOLD_MS = 400;
 
     private final ItemBridge bridge;
     private final MenuPanelRegistry panels;
@@ -79,6 +86,17 @@ public final class MenuExtras {
     private int boxWidth;
     private boolean boxShown;
     private boolean failed;
+    /** Where the cards were drawn this frame, so slot marks do not show through them. */
+    private List<Rect> covered = List.of();
+    /** The standing panels' place this frame, and the last one while the same menu is open. */
+    private Rect panel;
+    private Rect lastPanel;
+    private Rect lastHover;
+    private Screen lastScreen;
+    private int lastGui;
+    private Rect tooltip = Rect.EMPTY;
+    private ItemTip shownTip;
+    private ItemStack tipStack = ItemStack.EMPTY;
 
     private final MenuButtonsHost buttons;
 
@@ -106,6 +124,7 @@ public final class MenuExtras {
                 ScreenKeyboardEvents.allowKeyPress(screen).register(this::allowKey);
                 ScreenKeyboardEvents.allowCharType(screen).register(this::allowChar);
                 ScreenMouseEvents.allowMouseClick(screen).register(this::allowClick);
+                ScreenMouseEvents.allowMouseClick(screen).register(this::allowPanelClick);
             }
         });
     }
@@ -209,6 +228,8 @@ public final class MenuExtras {
 
     private void drawMeasured(Screen screen, GuiGraphicsExtractor graphics) {
         boxShown = false;
+        covered = List.of();
+        panel = null;
         if (!onSkyblock.getAsBoolean()) {
             return;
         }
@@ -246,10 +267,26 @@ public final class MenuExtras {
                 buttons.draw(graphics, painter, theme);
                 if (rail.side().equals("right")) maxX += (int) rail.occupied().width() + PANEL_GAP;
                 if (rail.side().equals("left")) minX -= (int) rail.occupied().width() + PANEL_GAP;
-                boolean usingRight = wantHover && drawHover(screen, graphics, painter, theme, minX, maxX);
-                if (wantPanels && !usingRight) {
-                    drawPanels(screen, graphics, painter, theme, slots, minY, maxX, minX);
+                if (screen != lastScreen || UiFonts.guiScale() != lastGui) {
+                    lastScreen = screen;
+                    lastGui = UiFonts.guiScale();
+                    panels.refresh(); // text is a little wider or narrower at another GUI scale
+                    lastPanel = null;
+                    TooltipStyle.forget(); // the last screen's tooltip moves nothing here
                 }
+                tooltip = tooltip();
+                List<Rect> taken = new ArrayList<>();
+                if (rail.occupied().width() > 0) taken.add(rail.occupied());
+                if (boxShown) taken.add(new Rect(boxX, boxY, boxWidth, BOX_HEIGHT));
+                Rect hover = wantHover ? drawHover(screen, graphics, painter, theme, frame, taken, minX, maxX) : null;
+                lastHover = hover;
+                if (hover != null) taken.add(hover);
+                if (wantPanels) {
+                    drawPanels(screen, graphics, painter, theme, slots, frame, taken, minX, minY, maxX);
+                }
+                if (panel == null) lastPanel = null;
+                covered = panel == null ? hover == null ? List.of() : List.of(hover)
+                        : hover == null ? List.of(panel) : List.of(panel, hover);
             } finally {
                 painter.end();
             }
@@ -261,31 +298,68 @@ public final class MenuExtras {
         }
     }
 
-    /** Returns true when the hover card occupies the ordinary panels' side. */
-    private boolean drawHover(Screen screen, GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
-                              int minX, int maxX) {
-        if (!(screen instanceof AbstractContainerScreenInvoker invoker)) return false;
+    /** Whether a card of ours lies over that part of the menu this frame. */
+    boolean covers(int x, int y, int width, int height) {
+        for (Rect rect : covered) {
+            if (x < rect.right() && x + width > rect.x() && y < rect.bottom() && y + height > rect.y()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Where the standing panels were drawn, for the client game test. */
+    public Optional<Rect> panelBounds() {
+        return Optional.ofNullable(panel);
+    }
+
+    /** Where the hovered slot's card was drawn, for the client game test. */
+    public Optional<Rect> hoverBounds() {
+        return Optional.ofNullable(lastHover);
+    }
+
+    /**
+     * Where the tooltip lies, in this menu's pixels. It is drawn after us, so this is the last frame's
+     * place; it holds a moment after the tooltip went, so panels wait while the pointer crosses an
+     * empty slot.
+     */
+    private static Rect tooltip() {
+        int[] at = TooltipStyle.lastShown(TOOLTIP_HOLD_MS);
+        if (at == null || at[2] <= 0) {
+            return Rect.EMPTY;
+        }
+        float ratio = (float) (MenuScaleHook.frame() / MenuScaleHook.lastTooltipFactor());
+        return new Rect(at[0] / ratio, at[1] / ratio, at[2] / ratio, at[3] / ratio);
+    }
+
+    /** Draws the hovered slot's card on the free side of its tooltip and returns its place, if there is one. */
+    private Rect drawHover(Screen screen, GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
+                           Rect frame, List<Rect> taken, int minX, int maxX) {
+        if (!(screen instanceof AbstractContainerScreenInvoker invoker)) return null;
         SlotWidget slot = invoker.sbu$hoveredSlot();
-        if (slot == null || slot.slot().container instanceof Inventory || slot.slot().getItem().isEmpty()) return false;
+        if (slot == null || slot.slot().container instanceof Inventory || slot.slot().getItem().isEmpty()) return null;
         Menu menu = state.menu().orElse(null);
-        if (menu == null) return false;
+        if (menu == null) return null;
         var item = menu.item(slot.slot().index);
-        if (item.isEmpty()) return false;
+        if (item.isEmpty()) return null;
         Size size = panels.hover(menu, item.get(), Minecraft.getInstance().hasShiftDown(), theme, layout);
-        if (size.width() <= 0) return false;
+        if (size.width() <= 0) return null;
         float x = minX - 8 - PANEL_GAP - size.width();
-        boolean right = x < 2;
-        if (right) x = Math.max(2, Math.min(maxX + 8 + PANEL_GAP, graphics.guiWidth() - size.width() - 2));
-        float y = Math.max(2, Math.min(slot.getY() + 1, graphics.guiHeight() - size.height() - 2));
-        if (buttons.lastLayout().occupied().intersects(new Rect(x, y, size.width(), size.height()))) return false;
-        painter.pushTransform(x, y, 1);
+        if (x < 2) x = Math.max(2, Math.min(maxX + 8 + PANEL_GAP, graphics.guiWidth() - size.width() - 2));
+        List<Rect> keepOff = new ArrayList<>(taken);
+        keepOff.add(new Rect(slot.getX(), slot.getY(), slot.getWidth(), slot.getHeight()));
+        Rect at = new PanelSpot(new Rect(x, slot.getY() + 1, size.width(), size.height()), frame, tooltip, keepOff, true,
+                graphics.guiWidth(), graphics.guiHeight()).place(null);
+        if (buttons.lastLayout().occupied().intersects(at)) return null;
+        graphics.nextStratum(); // it may lie over the menu's items
+        painter.pushTransform(at.x(), at.y(), 1);
         panels.hoverDrawList().replay(painter);
         painter.popTransform();
-        return right;
+        return at;
     }
 
     private void drawPanels(Screen screen, GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
-                            List<SlotWidget> slots, int minY, int maxX, int minX) {
+                            List<SlotWidget> slots, Rect frame, List<Rect> taken, int minX, int minY, int maxX) {
         Optional<Menu> menu = screen instanceof InventoryScreen ? Optional.empty() : state.menu();
         List<SkyblockItem> items = new ArrayList<>();
         for (SlotWidget slot : slots) {
@@ -303,11 +377,57 @@ public final class MenuExtras {
         if (x + size.width() > graphics.guiWidth() - 2) {
             x = Math.max(2, minX - 8 - PANEL_GAP - size.width());
         }
-        float y = Math.max(2, minY - 18);
-        if (buttons.lastLayout().occupied().intersects(new Rect(x, y, size.width(), size.height()))) return;
-        painter.pushTransform(x, y, 1);
+        Rect home = new Rect(x, Math.max(2, minY - 18), size.width(), size.height());
+        // The pointer on the panel wants the panel: it stays, whatever its own tooltip covers.
+        boolean held = lastPanel != null && lastPanel.contains(graphics.mouseX(), graphics.mouseY())
+                && lastPanel.width() == home.width() && lastPanel.height() == home.height()
+                && taken.stream().noneMatch(lastPanel::intersects);
+        Rect at = held ? lastPanel : new PanelSpot(home, frame, tooltip, taken, false,
+                graphics.guiWidth(), graphics.guiHeight()).place(lastPanel);
+        if (taken.stream().anyMatch(at::intersects)) return;
+        painter.pushTransform(at.x(), at.y(), 1);
         panels.drawList().replay(painter);
         painter.popTransform();
+        panel = lastPanel = at;
+        if (at.contains(graphics.mouseX(), graphics.mouseY())) {
+            panels.partAt(graphics.mouseX() - at.x(), graphics.mouseY() - at.y()).ifPresent(part ->
+                    part.tip().ifPresent(tip -> showTip(graphics, tip, part.click(), at)));
+        }
+    }
+
+    /** The tooltip a remembered item gets: a stand-in stack goes the way of every other tooltip. */
+    private void showTip(GuiGraphicsExtractor graphics, ItemTip tip, Optional<MenuButton> click, Rect card) {
+        var client = Minecraft.getInstance();
+        if (!client.player.containerMenu.getCarried().isEmpty()) return;
+        if (!tip.equals(shownTip)) {
+            shownTip = tip;
+            tipStack = TipStack.of(tip, hud.painter().stack(tip.itemId()));
+        }
+        List<Component> lines = new ArrayList<>(Screen.getTooltipFromItem(client, tipStack));
+        click.ifPresent(button -> lines.add(Component.literal("Click · " + button.label())
+                .withStyle(style -> style.withColor(0xAAAAAA).withItalic(false).withInsertion(TooltipStyle.TRAY))));
+        float ratio = (float) (MenuScaleHook.frame() / MenuScaleHook.lastTooltipFactor());
+        TooltipStyle.remembered(tipStack, new Rect(card.x() * ratio, card.y() * ratio,
+                card.width() * ratio, card.height() * ratio));
+        graphics.setTooltipForNextFrame(client.font, lines, tipStack.getTooltipImage(), graphics.mouseX(), graphics.mouseY());
+    }
+
+    private boolean allowPanelClick(Screen screen, MouseButtonEvent event) {
+        if (panel == null || screen != lastScreen || !onSkyblock.getAsBoolean()
+                || !panel.contains((float) event.x(), (float) event.y())) {
+            return true;
+        }
+        var player = Minecraft.getInstance().player;
+        if (player == null || !player.containerMenu.getCarried().isEmpty()) {
+            return true; // a carried stack is dropped outside the menu, card or not
+        }
+        var click = panels.partAt((float) event.x() - panel.x(), (float) event.y() - panel.y())
+                .flatMap(PanelPart::click);
+        if (click.isEmpty()) {
+            return true;
+        }
+        buttons.press(click.get(), event);
+        return false;
     }
 
     private void drawSearch(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,

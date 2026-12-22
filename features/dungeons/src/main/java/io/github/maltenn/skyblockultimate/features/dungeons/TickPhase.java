@@ -3,7 +3,10 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Tick offsets stay relative to the original dialogue even across Goldor's countdown. */
+/**
+ * Tick offsets stay relative to the original dialogue even across Goldor's countdown. His cycle
+ * runs from his greeting, and from the end of the countdown only until that greeting is seen.
+ */
 final class TickPhase {
     enum Kind { IDLE, STORM, GOLDOR_START, GOLDOR, NECRON_START, DONE }
     enum Edge { CYCLE, WARN, COUNTDOWN_DONE }
@@ -11,9 +14,9 @@ final class TickPhase {
     record Summary(Kind kind, long ticks, long realMillis, long lagMillis) {}
 
     private Kind kind = Kind.IDLE;
-    private long storm = 20, delay = 100, goldor = 60, necron = 60, warn;
+    private long storm = 20, delay = 64, goldor = 60, necron = 60, warn;
     private long anchor, offset, realOffset, real, cycles, warned;
-    private double ticks;
+    private double ticks, cycle, origin, greeted;
     private boolean estimated;
     private Summary countdown;
 
@@ -30,8 +33,18 @@ final class TickPhase {
         anchor = anchorMillis;
         estimated = fallback;
         offset = realOffset = real = cycles = warned = 0;
-        ticks = 0;
+        ticks = cycle = origin = 0;
+        greeted = -1;
         countdown = null;
+    }
+
+    /** Goldor's greeting arrived this many ticks after the anchor. Only the first one counts. */
+    void greet(double elapsed) {
+        if (kind == Kind.GOLDOR_START && greeted < 0) greeted = elapsed;
+        if (kind != Kind.GOLDOR || !estimated) return;
+        estimated = false;
+        origin = elapsed;
+        cycle = cycles = warned = 0;
     }
 
     List<Change> update(double elapsed) {
@@ -58,11 +71,14 @@ final class TickPhase {
                 return changes;
             }
             kind = Kind.GOLDOR;
+            estimated = greeted < 0;
+            origin = estimated ? offset : greeted;
             ticks -= offset;
             real -= realOffset;
         }
         // A delayed sample may rewind the meter. Never replay an edge already delivered.
-        long index = (long) (ticks / length());
+        cycle = Math.max(0, elapsed - origin);
+        long index = (long) (cycle / length());
         if (index > cycles) {
             cycles = index;
             changes.add(new Change(Edge.CYCLE, index));
@@ -87,7 +103,7 @@ final class TickPhase {
 
     private double position() {
         return switch (kind) {
-            case STORM, GOLDOR -> ticks % length();
+            case STORM, GOLDOR -> cycle % length();
             default -> ticks;
         };
     }

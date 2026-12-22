@@ -53,7 +53,8 @@ public interface SlotOverlays {
 
     /**
      * Slot-aware decorations for the menu's own slots only, excluding player inventory.
-     * Asked before add and addIcons for each slot. First answer wins.
+     * Asked before add and addIcons for each slot. First answer wins, except that a
+     * {@link SlotDecoration#cornerOnly() corner alone} is added to another feature's answer whichever came first.
      */
     @Experimental
     default Subscription addMenuSlots(Id owner, MenuSlotProvider provider) {
@@ -64,6 +65,23 @@ public interface SlotOverlays {
     @FunctionalInterface
     interface MenuSlotProvider {
         Optional<SlotDecoration> decorate(MenuItem item, Menu menu);
+    }
+
+    /**
+     * Draws an earlier content of a menu slot in place of its picture, such as a card that was turned
+     * face down again. Pictures only: the real stack, its tooltip and every click stay as they are.
+     */
+    @Experimental
+    default Subscription addMenuPictures(Id owner, MenuPictureProvider provider) {
+        return () -> { };
+    }
+
+    /** Asked for every slot of the open menu in every frame, uncached: answer in constant time. */
+    @Experimental
+    @FunctionalInterface
+    interface MenuPictureProvider {
+        /** What this slot held earlier while this menu was open, or empty for its real picture. */
+        Optional<MenuItem> picture(MenuItem now, Menu menu);
     }
 
     /** Safety indicators take precedence over ordinary slot text. */

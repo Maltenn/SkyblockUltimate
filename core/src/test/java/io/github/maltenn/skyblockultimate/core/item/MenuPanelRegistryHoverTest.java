@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.core.item;
 
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -67,5 +70,24 @@ class MenuPanelRegistryHoverTest {
         good.close();
         assertFalse(panels.hasHoverProviders());
         assertEquals(Size.ZERO, hover(10));
+    }
+
+    @Test
+    void partsCoverTheirElementsInEveryStackedPanel() {
+        var button = new MenuButtons.MenuButton("open", "Open", "STONE", "equipment", MenuButtons.State.NORMAL, false);
+        var part = new PanelPart(Optional.empty(), Optional.of(button));
+        var row = new Element.Spacer(30, 10);
+        panels.add(owner, contents -> new Element.Spacer(16, 16), element -> { throw new IllegalStateException(); });
+        panels.add(owner, contents -> Element.column(2, new Element.Spacer(30, 10), row),
+                element -> element == row ? Optional.of(part) : Optional.empty());
+        panels.add(owner, contents -> new Element.Spacer(8, 8));
+        panels.update(new MenuContents(Optional.empty(), List.of()), Themes.MODERN, layout);
+        assertEquals(List.of("menu panel parts"), errors);
+        // 16 high, 4 between the panels, the first row and its gap of 2.
+        assertTrue(panels.partAt(5, 16 + 4 + 9).isEmpty());
+        assertEquals(Optional.of(part), panels.partAt(5, 16 + 4 + 12));
+        assertEquals(Optional.of(part), panels.partAt(29, 16 + 4 + 21));
+        assertTrue(panels.partAt(31, 16 + 4 + 12).isEmpty());
+        assertTrue(panels.partAt(5, 16 + 4 + 23).isEmpty());
     }
 }

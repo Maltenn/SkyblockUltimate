@@ -17,6 +17,7 @@ class MirrorShapesTest {
             case Shape.Line line -> line.throughWalls();
             case Shape.Outline outline -> outline.throughWalls();
             case Shape.Beam ignored -> true;
+            case Shape.Round ignored -> false;
         });
         assertEquals(2, MirrorShapes.start(route, style).size());
         assertEquals(2, MirrorShapes.active(route, walker, new MirrorShapes.Style(1, 2, 0, true)).size());

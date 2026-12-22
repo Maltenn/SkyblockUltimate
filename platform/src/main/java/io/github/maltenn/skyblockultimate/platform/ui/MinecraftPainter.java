@@ -374,6 +374,11 @@ public final class MinecraftPainter implements Painter {
         pose.popMatrix();
     }
 
+    /** The picture's stack, to copy; never empty while a world is open and the id is known. */
+    public ItemStack stack(String itemId) {
+        return lookup(itemId);
+    }
+
     /** A SkyBlock id ({@code ASPECT_OF_THE_END}) from the item list, else a vanilla id ({@code diamond}). */
     private ItemStack lookup(String itemId) {
         if (itemId.startsWith(PET)) {

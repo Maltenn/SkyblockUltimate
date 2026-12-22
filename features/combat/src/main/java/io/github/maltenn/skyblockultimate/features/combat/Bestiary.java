@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -10,7 +11,12 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -28,6 +34,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 @RegisterFeature(id = "combat.bestiary")
@@ -40,6 +47,8 @@ public final class Bestiary implements Feature {
     public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(PREFIX + "hide_locked", true);
     public static final Setting<Long> NEAR = Setting.wholeNumber(PREFIX + "near", 0, 0, 1000);
     public static final Setting<Boolean> TIER_LINE = Setting.toggle(PREFIX + "tier_line", false);
+    public static final Setting<Boolean> BUTTON = Setting.toggle(PREFIX + "highlight_button", true);
+    public static final Setting<Boolean> MARKS = Setting.toggle(PREFIX + "highlight_marks", true);
     private static final Setting<Boolean> GHOSTS = Setting.toggle("combat.ghosts.enabled", true);
 
     public static final ValueKey<String> FAMILY = ValueKey.of("bestiary.family", String.class);
@@ -55,6 +64,8 @@ public final class Bestiary implements Feature {
     public static final ValueKey<Long> CLOSEST_LEFT = ValueKey.of("bestiary.closest_left", Long.class);
     public static final ValueKey<Long> KNOWN_FAMILIES = ValueKey.of("bestiary.known_families", Long.class);
     public static final ValueKey<Long> COMPLETE_FAMILIES = ValueKey.of("bestiary.complete_families", Long.class);
+
+    private static final Optional<SlotDecoration> MARK = Optional.of(SlotDecoration.corner("✓", TooltipLine.GREEN));
 
     private final Map<String, Family> session = new HashMap<>();
     private final Set<String> tiers = new HashSet<>();
@@ -77,6 +88,10 @@ public final class Bestiary implements Feature {
     private boolean panelHasPace;
     private long maxUntil;
     private String maxKey;
+    private BestiaryPicks picks;
+    private MenuButtons buttons;
+    private SlotOverlays overlays;
+    private Subscription marks;
 
     @Override
     public void activate(FeatureContext context) {
@@ -86,6 +101,9 @@ public final class Bestiary implements Feature {
         triggers = context.service(Triggers.class);
         memory = new BestiaryMemory(context.service(Trackers.class).tracker(Id.of("bestiary")));
         Values values = context.service(Values.class);
+        picks = new BestiaryPicks(settings);
+        buttons = context.service(MenuButtons.class);
+        overlays = context.service(SlotOverlays.class);
         publish = publishers(context, values);
         resetSession();
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
@@ -93,6 +111,25 @@ public final class Bestiary implements Feature {
         for (var setting : List.of(HUD, PANEL, ROWS, SORT, HIDE_LOCKED, NEAR, TIER_LINE, GHOSTS)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
+        context.own(settings.onChange(MobHighlight.NAMES, ignored -> picked(context)));
+        context.own(settings.onChange(MARKS, ignored -> picked(context)));
+        context.own(settings.onChange(BUTTON, ignored -> buttons.invalidate()));
+        context.own(buttons.add(context.featureId(), this::button));
+        context.own((Subscription) () -> {
+            if (marks != null) marks.close();
+        });
+        context.own(context.service(ModCommands.class).add(context.featureId(), "bestiary", new ModCommands.Command() {
+            @Override
+            public String run(String input) {
+                return picks.run(input, memory.all(), page);
+            }
+
+            @Override
+            public List<String> suggest(String typed) {
+                return picks.suggest(memory.all());
+            }
+        }));
+        picked(context);
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.bestiary").hiddenByDefault().name("Bestiary")
                 .placement(Placement.below(Id.of("combat.stacks"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(BestiaryCard.CARD).happening(v -> v.get(BestiaryCard.CARD).isPresent())
@@ -140,8 +177,32 @@ public final class Bestiary implements Feature {
             if (merged.readAt() == now) changed(merged, false, now);
         }
         page = new BestiaryPage(page.kind(), List.copyOf(currentFamilies), page.areas(), page.milestone(),
-                page.progressHidden());
+                page.progressHidden(), page.variants(), page.slots());
+        picks.learn(page);
+        if (page.kind() == BestiaryPage.Kind.VARIANTS) buttons.invalidate();
         refresh();
+    }
+
+    /** The names to highlight changed, here or through {@code /sbu highlight}. */
+    private void picked(FeatureContext context) {
+        picks.reload();
+        if (marks != null) marks.close();
+        // Registering again drops the cached marks, so a click shows at once.
+        marks = picks.isEmpty() || !settings.get(MARKS) ? null
+                : overlays.addMenuSlots(context.featureId(), (item, shown) -> page != null && shown.equals(menu)
+                        && picks.has(page.slots().get(item.slot())) ? MARK : Optional.empty());
+        buttons.invalidate();
+        preparePanel(clock.millis());
+    }
+
+    /** One mob's own page, where a click can only mean that mob. The command runs here and is never sent. */
+    private List<MenuButton> button(Optional<Menu> shown) {
+        if (page == null || page.kind() != BestiaryPage.Kind.VARIANTS || page.families().isEmpty()
+                || !settings.get(BUTTON) || !shown.equals(Optional.ofNullable(menu))) return List.of();
+        Family family = page.families().getFirst();
+        if (!HighlightNames.safe(family.name())) return List.of();
+        return List.of(new MenuButton("bestiary_highlight", picks.has(family.key()) ? "Stop highlight" : "Highlight mob",
+                "minecraft:spyglass", "sbu bestiary " + family.name(), MenuButtons.State.NORMAL, false));
     }
 
     private void tab(List<String> lines) {
@@ -206,7 +267,7 @@ public final class Bestiary implements Feature {
         for (var f : memory.all()) pace.perHour(f.key(), now).ifPresent(r -> rates.put(f.key(), r));
         var ranked = BestiaryRank.sorted(memory.all(), settings.get(SORT), rates, settings.get(HIDE_LOCKED));
         panel = new BestiaryPanel(page, ranked.stream().limit(settings.get(ROWS)).toList(), Map.copyOf(rates),
-                memory.milestone(), memory.all().isEmpty(), widgetSeen, now).render();
+                memory.milestone(), memory.all().isEmpty(), widgetSeen, now, picks.names()).render();
         panelSecond = now / 1000;
         panelHasPace = !rates.isEmpty() || pace.focus(now).isPresent();
     }

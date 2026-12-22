@@ -633,6 +633,7 @@
           ],
           "judge": [
             "Loadouts card lists your sets",
+            "Hovering worn equipment beside the inventory shows its lore",
             "A renamed loadout keeps its number",
             "Pet XP and level match the menu",
             "George offer matches the tooltip",
@@ -1159,6 +1160,7 @@
           ],
           "judge": [
             "Remembered cards carry the same letter as their twin",
+            "Remembered cards keep showing their item",
             "The partner of the card you turned is marked",
             "Clicks left and counts match the menu",
             "Nothing is learned from the end reveal"
@@ -2531,7 +2533,8 @@
           "todo": [
             "Add Bestiary in /widget and kill one mob type for 3 min",
             "Open /bestiary, two areas, one mob and Fishing",
-            "Hide and show Overall Progress in the menu"
+            "Hide and show Overall Progress in the menu",
+            "On a mob's page press Highlight mob, then find one"
           ],
           "judge": [
             "Card kills and tier match the tab line",
@@ -2539,7 +2542,8 @@
             "Panel kills left match the menu",
             "Milestone matches the menu item",
             "Note reward lines and any claim text",
-            "Ghost shows one card in The Mist, not two"
+            "Ghost shows one card in The Mist, not two",
+            "Only that mob is boxed, with a ✓ in the menu"
           ],
           "features": [
             "combat-bestiary"
@@ -2810,13 +2814,14 @@
           "title": "Share catch and spot",
           "where": "Any fishing spot, in a party",
           "todo": [
-            "Bind Share last catch and Share fishing spot",
+            "Bind Share, Share last catch and Share fishing spot",
             "Catch a rare creature or a GREAT treasure",
+            "Read the Share card, then press Share once",
             "Press Share last catch, Enter, read, Enter",
             "Press Share fishing spot, Enter, read, Enter"
           ],
           "judge": [
-            "The key only opens chat; nothing is sent by itself",
+            "Share sends its card once; the other keys only open chat",
             "Filled line names the catch, rarity and area",
             "Party mods turn the spot line into a waypoint",
             "Pressing twice fast shows the wait hint"
