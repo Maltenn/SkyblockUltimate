@@ -11,6 +11,11 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -19,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
@@ -276,7 +282,93 @@ public final class FeatureManager implements ErrorSink {
         public <S> S service(Class<S> type) {
             S service = services.get(type);
             if (type == Alerts.class && service instanceof AlertCenter center) return type.cast(center.forFeature(id));
+            if (type == Values.class) return type.cast(new GuardedValues((Values) service));
+            if (type == Settings.class) return type.cast(new GuardedSettings((Settings) service));
             return service;
+        }
+
+        /**
+         * A feature's own callback: its error counts against this feature and stops nothing else.
+         * Unguarded it would skip the other observers and break off whatever changed the value.
+         */
+        private <T> Consumer<T> guarded(String during, Consumer<? super T> callback) {
+            Objects.requireNonNull(callback);
+            return value -> {
+                if (closed) {
+                    return; // switched off by an earlier observer of the same change
+                }
+                try {
+                    callback.accept(value);
+                } catch (RuntimeException | LinkageError | AssertionError e) {
+                    report(id, during, e);
+                }
+            };
+        }
+
+        private final class GuardedValues implements Values {
+            private final Values values;
+
+            GuardedValues(Values values) {
+                this.values = values;
+            }
+
+            @Override
+            public <T> ValuePublisher<T> publish(ValueKey<T> key) {
+                return values.publish(key);
+            }
+
+            @Override
+            public <T> Optional<T> get(ValueKey<T> key) {
+                return values.get(key);
+            }
+
+            @Override
+            public Optional<Object> get(Id valueId) {
+                return values.get(valueId);
+            }
+
+            @Override
+            public <T> Subscription observe(ValueKey<T> key, Consumer<Optional<T>> observer) {
+                return values.observe(key, guarded("observing " + key.id(), observer));
+            }
+
+            @Override
+            public Subscription observe(Id valueId, Consumer<Optional<Object>> observer) {
+                return values.observe(valueId, guarded("observing " + valueId, observer));
+            }
+
+            @Override
+            public Set<Id> published() {
+                return values.published();
+            }
+        }
+
+        private final class GuardedSettings implements Settings {
+            private final Settings settings;
+
+            GuardedSettings(Settings settings) {
+                this.settings = settings;
+            }
+
+            @Override
+            public <T> T get(Setting<T> setting) {
+                return settings.get(setting);
+            }
+
+            @Override
+            public <T> void set(Setting<T> setting, T value) {
+                settings.set(setting, value);
+            }
+
+            @Override
+            public void reset(Setting<?> setting) {
+                settings.reset(setting);
+            }
+
+            @Override
+            public <T> Subscription onChange(Setting<T> setting, Consumer<? super T> listener) {
+                return settings.onChange(setting, ActiveContext.this.<T>guarded("setting " + setting.id(), listener));
+            }
         }
 
         @Override
