@@ -129,8 +129,8 @@ final class CrowdGameTest {
     }
 
     /**
-     * Everything held still, with and without: not one pixel may differ. Only see-through model parts may, by a few
-     * single pixels: along such a part's edge the game now and then draws a dot of the skin's neighbouring area.
+     * Everything held still, with and without: not one pixel may differ. Only models may, by a few single pixels:
+     * along an edge the game now and then draws a dot of the skin's neighbouring area or of the side behind.
      */
     private void samePictures(List<String> views) {
         var server = world.getServer();
@@ -159,7 +159,7 @@ final class CrowdGameTest {
             int changed = differing(on, off);
             report.accept("CROWD picture from " + view + ": " + changed + " pixels differ, " + skipped);
             check.accept("smart skip changes no pixel from " + view, differing(parts, off) == 0 && left > 0);
-            check.accept("see-through parts change stray dots at most from " + view, strayDots(on, off));
+            check.accept("smaller models change stray dots at most from " + view, strayDots(on, off));
         }
         server.runCommand("tick unfreeze");
         smartSkip(true);
@@ -205,17 +205,31 @@ final class CrowdGameTest {
         }
     }
 
-    /** At most ten pixels differ, and no two of them touch. */
+    /** At most twenty pixels differ, and no two of them touch. */
     private static boolean strayDots(BufferedImage a, BufferedImage b) {
-        for (int y = 1; y < a.getHeight() - 1; y++) {
-            for (int x = 1; x < a.getWidth() - 1; x++) {
-                if (a.getRGB(x, y) != b.getRGB(x, y)
-                        && differing(a.getSubimage(x - 1, y - 1, 3, 3), b.getSubimage(x - 1, y - 1, 3, 3)) > 1) {
+        int dots = 0;
+        for (int y = 0; y < a.getHeight(); y++) {
+            for (int x = 0; x < a.getWidth(); x++) {
+                if (!otherColour(a, b, x, y)) continue;
+                dots++;
+                if (otherColour(a, b, x + 1, y) || otherColour(a, b, x - 1, y + 1) || otherColour(a, b, x, y + 1)
+                        || otherColour(a, b, x + 1, y + 1)) {
                     return false;
                 }
             }
         }
-        return differing(a, b) <= 10;
+        return dots <= 20;
+    }
+
+    /** More than one step of 255: particles still change by one between two shots, whatever is skipped. */
+    private static boolean otherColour(BufferedImage a, BufferedImage b, int x, int y) {
+        if (x < 0 || x >= a.getWidth() || y >= a.getHeight()) return false;
+        int one = a.getRGB(x, y);
+        int two = b.getRGB(x, y);
+        for (int shift = 0; shift < 24; shift += 8) {
+            if (Math.abs((one >> shift & 255) - (two >> shift & 255)) > 1) return true;
+        }
+        return false;
     }
 
     private static int differing(BufferedImage a, BufferedImage b) {

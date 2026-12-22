@@ -1,19 +1,21 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
-import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.platform.mixin.RenderSetupAccessor;
 import io.github.maltenn.skyblockultimate.platform.mixin.RenderTypeAccessor;
 import io.github.maltenn.skyblockultimate.platform.mixin.TextureBindingAccessor;
 import java.lang.ref.WeakReference;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
@@ -34,6 +36,7 @@ import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
@@ -51,6 +54,8 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.phys.AABB;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -90,11 +95,16 @@ public final class UnseenWork {
     private static final TagWidths<Component> TAGS = new TagWidths<>(UnseenWork::looksSame);
     private static final BackFaces FACES = new BackFaces();
     /** See-through places by texture. Filled whether on or not, as a texture is only read once. */
-    private static final Map<GpuTexture, ClearParts> CLEAR = new WeakHashMap<>();
+    private static final Map<GpuTexture, ModelTexture> LOOKS = new WeakHashMap<>();
     /** The one plain texture a kind of model is drawn with; {@code NO_TEXTURE} when it is not that simple. */
     private static final Map<RenderType, Identifier> TEXTURES = new IdentityHashMap<>();
     private static final Identifier NO_TEXTURE = Identifier.fromNamespaceAndPath("skyblockultimate", "none");
-    private static ClearParts clear;
+    /** Kinds of model that hide whatever is behind them. */
+    private static final Set<RenderType> COVERING = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final Matrix4f INVERSE = new Matrix4f();
+    private static final Vector3f EYE = new Vector3f();
+    private static ModelTexture model;
+    private static boolean covering;
     private static boolean levelFaces;
     private static Frustum view;
     private static int ticks;
@@ -129,13 +139,14 @@ public final class UnseenWork {
                 && SignApplied.class.isAssignableFrom(AbstractSignRenderer.class)
                 && AlphaApplied.class.isAssignableFrom(TextureResources.class)
                 && ModelApplied.class.isAssignableFrom(ModelFeatureRenderer.class)
-                && PartsApplied.class.isAssignableFrom(ModelPart.class);
+                && PartsApplied.class.isAssignableFrom(ModelPart.class)
+                && SolidBox.Made.class.isAssignableFrom(ModelPart.Cube.class);
     }
 
     public static String status() {
         return (failed ? "failed, off" : !available() ? "partly applied" : on ? "on" : "off") + ", "
                 + (registry == null ? 0 : registry.unseenEntities()) + " entities, " + blocksPerFrame
-                + " heads and signs, " + facesPerFrame + " item faces and " + partsPerFrame
+                + " heads and signs, " + facesPerFrame + " item and model faces and " + partsPerFrame
                 + " empty model parts skipped per frame";
     }
 
@@ -144,7 +155,7 @@ public final class UnseenWork {
         return blocksPerFrame;
     }
 
-    /** Faces of items left out per frame, over the last second. */
+    /** Faces of items and models left out per frame, over the last second. */
     public static int facesPerFrame() {
         return facesPerFrame;
     }
@@ -154,7 +165,7 @@ public final class UnseenWork {
         return partsPerFrame;
     }
 
-    /** For the game test: builds see-through boxes too, so that everything else can be compared by itself. */
+    /** For the game test: builds models whole, so that everything else can be compared by itself. */
     public static void buildAllParts(boolean all) {
         buildsAllParts = all;
     }
@@ -167,12 +178,13 @@ public final class UnseenWork {
         if (!world.refersTo(client.level)) {
             world = new WeakReference<>(client.level);
             TAGS.clear();
-            TEXTURES.clear();
         }
         if (++ticks < 20) return;
         ticks = 0;
-        // Fonts can be reloaded and entities leave, so nothing measured is kept for long.
+        // Fonts can be reloaded, options change and entities leave, so nothing measured is kept for long.
         TAGS.clear();
+        TEXTURES.clear();
+        COVERING.clear();
         registry.reportUnseen(available(), on && frames > 0 ? (int) (skipped / frames) : 0);
         partsPerFrame = on && frames > 0 ? (int) (parts / frames) : 0;
         parts = 0;
@@ -343,8 +355,8 @@ public final class UnseenWork {
         try {
             String name = label.get();
             if (!name.startsWith("minecraft:textures/entity/") && !name.startsWith("minecraft:skins/")) return;
-            ClearParts places = ClearParts.of(image);
-            if (places != null) CLEAR.put(texture.texture(), places);
+            ModelTexture look = ModelTexture.of(image);
+            if (look != null) LOOKS.put(texture.texture(), look);
         } catch (RuntimeException | LinkageError e) {
             fail(e);
         }
@@ -352,26 +364,40 @@ public final class UnseenWork {
 
     /** Before a model is turned into vertices. */
     public static void beforeModel(ModelFeatureRenderer.Submit<?> submit) {
-        clear = null;
+        model = null;
         if (!on || buildsAllParts || submit.uvMapping() != null || submit.sheetedDecalPose() != null) return;
         try {
             Identifier texture = TEXTURES.computeIfAbsent(submit.renderType(), UnseenWork::plainTexture);
             if (texture == NO_TEXTURE) return;
-            clear = CLEAR.get(Minecraft.getInstance().getTextureManager().getTexture(texture).textureView().texture());
+            model = LOOKS.get(Minecraft.getInstance().getTextureManager().getTexture(texture).textureView().texture());
+            covering = model != null && levelFaces && submit.tintedColor() >>> 24 == 255
+                    && COVERING.contains(submit.renderType());
         } catch (RuntimeException | LinkageError e) {
             fail(e);
         }
     }
 
     public static void afterModel() {
-        clear = null;
+        model = null;
     }
 
-    /** True for a box of the model being built of which its texture shows nothing. */
-    public static boolean clear(ModelPart.Cube cube) {
-        if (clear == null || !clear.clear(cube)) return false;
-        parts++;
-        return true;
+    /** What to build of a box of the model being built; null when nothing of it can be seen. */
+    public static ModelPart.Cube seen(ModelPart.Cube cube, PoseStack.Pose pose) {
+        if (model == null) return cube;
+        try {
+            if (model.clear(cube)) {
+                parts++;
+                return null;
+            }
+            SolidBox box = covering ? model.solid(cube) : null;
+            if (box == null) return cube;
+            ModelPart.Cube seen = box.seen(pose.pose(), cube, INVERSE, EYE);
+            faces += cube.polygons.length - seen.polygons.length;
+            return seen;
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return cube;
+        }
     }
 
     /** Only where the game drops see-through pixels and does not slide the texture along. */
@@ -383,7 +409,18 @@ public final class UnseenWork {
                 || !(setup.sbu$textures().get("Sampler0") instanceof TextureBindingAccessor texture)) {
             return NO_TEXTURE;
         }
-        return texture.sbu$location();
+        Identifier location = texture.sbu$location();
+        // Improved transparency blends every layer, so there the far side of a player might show through.
+        if (type == RenderTypes.entityCutout(location) || type == RenderTypes.entityCutout(location, false)
+                || type == RenderTypes.entityCutoutZOffset(location)
+                || type == RenderTypes.entityCutoutZOffset(location, false)
+                || type == RenderTypes.armorCutoutNoCull(location)
+                || !Minecraft.getInstance().gameRenderer.useImprovedTransparency()
+                && (type == RenderTypes.entityTranslucent(location)
+                || type == RenderTypes.entityTranslucent(location, false))) {
+            COVERING.add(type);
+        }
+        return location;
     }
 
     /** Most signs have empty lines, and an empty line is still laid out and handed on. */
@@ -396,7 +433,7 @@ public final class UnseenWork {
         failed = true;
         on = false;
         noMinecarts = false;
-        clear = null;
+        model = null;
         LoggerFactory.getLogger("skyblockultimate").error("Smart skip failed, doing the game's usual work", error);
     }
 }
