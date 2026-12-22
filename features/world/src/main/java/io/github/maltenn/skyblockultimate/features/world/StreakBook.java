@@ -49,13 +49,36 @@ final class StreakBook {
         return store.label(label).flatMap(SavedNumbers::whole).map(time -> Math.max(0, now - time) / 1000).orElse(-1L);
     }
 
+    /**
+     * Another of the species you just dug, hatched from your cocoon. It is a creature to fight, so it
+     * joins the counts, but nothing was dug for it: every streak and average keeps its value.
+     */
+    void hatched(Species species, long now) {
+        count(species, term(now));
+        store.add("cocoon." + species.key(), 1);
+        store.add("cocoons", 1);
+        store.add(term(now) + "cocoons", 1);
+    }
+
+    long cocoons(String scope, long now) {
+        return switch (scope) {
+            case "session" -> store.session("cocoons");
+            case "term" -> store.total(term(now) + "cocoons");
+            default -> store.total("cocoons");
+        };
+    }
+
+    private void count(Species species, String term) {
+        store.add("all", 1);
+        store.add("creature." + species.key(), 1);
+        store.add(term + "all", 1);
+        store.add(term + species.key(), 1);
+    }
+
     Dug dug(Species species, Optional<String> griffin, long now) {
         String key = species.key();
         String term = term(now);
-        store.add("all", 1);
-        store.add("creature." + key, 1);
-        store.add(term + "all", 1);
-        store.add(term + key, 1);
+        count(species, term);
         for (Species rare : catalog.rares()) {
             String start = "start." + rare.key();
             if (store.label(start).isEmpty()) store.setLabel(start, Long.toString(now));
