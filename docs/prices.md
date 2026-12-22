@@ -132,6 +132,10 @@ uncached, and it wins over `addBar`. Keep it registered only while something mov
 `SlotOverlays.refreshMarks()` asks the `add` providers again in the next frame; call it when a shown
 text changes, not every tick.
 
+Experimental `SlotOverlays.addMenuPictures` draws an earlier content of a menu slot in place of its
+picture. The real stack, its tooltip and clicks never change. If the slot hook is missing, the
+feature's tints and letters still show.
+
 `SlotOverlays.addPlayerSlotTints` draws over player slots after their mark, so the mark stays visible.
 
 `SlotOverlays.addBackground(owner, (item, surface) -> background)` draws under the item independently
@@ -365,14 +369,21 @@ equip message can refresh one piece by matching its exact name against recent in
 snapshots and losses within five seconds. Each reading saves to the profile, including
 its time. Readings before profile identification merge into the saved set.
 
+Hover a piece to read its item tooltip, built from the name and lore in the last reading and
+drawn like every other item tooltip, without current prices. A piece saved before lore was kept has
+no tooltip until the next reading. Click a piece to open Stats & Equipment:
+one click sends one `/equipment` through the shared command limit, and nothing else sends anything.
+
 Enabled by default, rated SAFE. The card leaves the inventory screen, textures, buttons
-and vanilla slots alone. It sends nothing to the server.
+and vanilla slots alone.
 
 ### Settings
 
 | Under `items.equipment.` | Default | Effect |
 | --- | --- | --- |
 | `panel` | true | Show the card beside your own inventory |
+| `tooltip` | true | Show the piece's item tooltip on hover |
+| `click` | true | Open Stats & Equipment with a click on a piece |
 | `from_chat` | true | Match right-click equip messages to inventory items |
 | `stale_hours` | 24 | Warn when the oldest reading exceeds this many hours (1–720) |
 | `separate_islands` | `rift` | Comma- or space-separated island ids with their own sets. Other islands share `main` |
@@ -387,9 +398,7 @@ and vanilla slots alone. It sends nothing to the server.
 Only changes between observed states in the same context fire. First readings, profile
 loads and context switches are silent.
 
-**Outside this run.** Full hover tooltips and real slots inside the frame need platform
-support for panel hover or extra slots. No click to open a menu or command sending,
-coin valuation, built-in HUD widget, equipped Loadout reading, armour display (vanilla
+**Outside this run.** Real slots inside the frame, coin valuation, built-in HUD widget, equipped Loadout reading, armour display (vanilla
 already shows it) or per-piece stats. Players can build a widget from the values.
 
 ### Not verified yet
@@ -1738,10 +1747,21 @@ the keyboard only while focused, so typing "e" never closes the menu; the query 
 `core.item.ItemSearch` and `MenuSearchState`.
 
 Experimental `MenuPanels.addHover(owner, (menu, hovered, shiftDown) -> element)` asks providers
-about occupied menu slots. The first non-empty card appears on the left beside the hovered row,
-or takes the ordinary panels' place on the right when space is tight. Its separate draw list
+about occupied menu slots. The first non-empty card appears on the left beside the hovered row. Its separate draw list
 refreshes on title, slot, item, Shift or theme changes and once a second. Providers read cached
 state on the client thread and return `Element.EMPTY` to pass.
+
+**Tooltips stay readable.** `platform.item.PanelSpot` places every card. It keeps its home spot
+while that is free, and otherwise takes the nearest place on the screen that hides least of the
+tooltip, the menu, the search box and the other cards. A hover card may lie on the menu when there
+is no room beside it; a standing panel never moves onto the menu for a tooltip that fits elsewhere.
+The tooltip's place comes from the last frame, so a card settles one frame after the tooltip.
+`PanelSpotTest` checks every chest slot at GUI scales 2, 3 and 4 in a 1920 x 1080 window.
+
+Experimental `MenuPanels.add(owner, provider, parts)` makes a panel answer to the pointer, also
+beside the player's own inventory: `parts` names a `PanelPart` for an element, with an `ItemTip`
+(a stored item's name and lore, drawn as the real tooltip) and a `MenuButton` for a click.
+`SkyblockState.menuTooltip(slot)` gives a menu item's name and lore with their colours to store.
 
 ## Sign suggestions (`SignSuggestions` service)
 
@@ -2400,7 +2420,9 @@ income overview, which would need readings from every minion.
 
 During a round, equal letters mark the same reward. Green marks known pairs, amber marks single
 cards and blue marks powerups. Brighter green points to the hidden partner of the card just
-turned. With letters off, an exclamation mark identifies that partner. Hover a remembered card
+turned. With letters off, an exclamation mark identifies that partner. A remembered card keeps
+showing its item while it is face down. That is a picture only: the real stack, its tooltip and
+every click stay as the server sent them. Hover a remembered card
 to see its icon, name, age in menu updates and partner position, counting rows and columns
 from the top left of the menu.
 
@@ -2420,7 +2442,7 @@ and best pairs by tier on the current profile.
 ### Settings
 
 Under `items.superpairs.`, `enabled`, `marks` (tints), `letters`, `match_hint` (partner mark),
-`panel`, `hover` and `advice` default on. Turn on `dim_collected` to darken completed pairs.
+`items` (the remembered item in its slot), `panel`, `hover` and `advice` default on. Turn on `dim_collected` to darken completed pairs.
 
 ### Values and triggers
 

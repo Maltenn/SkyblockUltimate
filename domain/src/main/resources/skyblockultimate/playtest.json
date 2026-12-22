@@ -535,6 +535,7 @@
           ],
           "judge": [
             "Loadouts card lists your sets",
+            "Hovering worn equipment beside the inventory shows its lore",
             "A renamed loadout keeps its number",
             "Pet XP and level match the menu",
             "George offer matches the tooltip",
@@ -1033,6 +1034,7 @@
           ],
           "judge": [
             "Remembered cards carry the same letter as their twin",
+            "Remembered cards keep showing their item",
             "The partner of the card you turned is marked",
             "Clicks left and counts match the menu",
             "Nothing is learned from the end reveal"
