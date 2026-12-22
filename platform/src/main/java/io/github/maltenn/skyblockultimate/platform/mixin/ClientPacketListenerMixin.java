@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import io.github.maltenn.skyblockultimate.platform.WorldSignals;
+import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.PromptHook;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -28,9 +29,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ClientPacketListener.class)
 abstract class ClientPacketListenerMixin implements CaptureHooks.Applied {
     // Multiple returns. WorldSignals ignores the first invocation on the network thread.
-    @Inject(method = "handleParticleEvent", at = @At("HEAD"), require = 0)
+    @Inject(method = "handleParticleEvent", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$particles(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
         WorldSignals.particleSent(packet);
+        if (RenderLimitHook.axeTrail(packet)) ci.cancel();
     }
 
     // After the packet moved to the client thread, and only for chat lines, not the action bar.

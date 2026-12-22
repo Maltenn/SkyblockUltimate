@@ -4599,6 +4599,27 @@
           "optional": true
         },
         {
+          "id": "axe_clean",
+          "title": "Throwing Axe clean-up",
+          "where": "Galatea, then Torrhus Canyon",
+          "todo": [
+            "Record with /sbu record",
+            "Throw the axe at a tree ten times",
+            "Turn off foraging.clean_trees and throw again",
+            "Stand near a player who throws an axe",
+            "Look at a rune effect on a tree if you see one"
+          ],
+          "judge": [
+            "No sparks along the throw with it on",
+            "No logs hang in the air after a cut",
+            "Thrown logs still turn violet",
+            "Real trees and rune effects stay"
+          ],
+          "features": ["forage-axe-clean"],
+          "enable": ["foraging.clean_trees", "foraging.throwing_axe"],
+          "optional": true
+        },
+        {
           "id": "park_quests",
           "title": "Park access quests",
           "where": "Hub Foraging Camp, then The Park (a new profile)",

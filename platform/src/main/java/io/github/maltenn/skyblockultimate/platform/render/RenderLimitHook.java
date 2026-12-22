@@ -35,6 +35,12 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stats;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.TreeDebris;
 import io.github.maltenn.skyblockultimate.core.render.TreeDebrisShape;
+import io.github.maltenn.skyblockultimate.core.render.AxeTrail;
+import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.world.phys.AABB;
 import it.unimi.dsi.fastutil.ints.Int2ByteOpenHashMap;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Display;
@@ -133,6 +139,11 @@ public final class RenderLimitHook {
     private static final byte BREAK = 1;
     private static final byte RUNE = 2;
     private static final byte SEEN_HIDDEN = 4;
+    private static final byte GHOST = 8;
+    private static final AxeTrail TRAIL = new AxeTrail();
+    private static ItemStack lastHand;
+    private static boolean heldAxe;
+    private static long axeTrailHidden;
     private static final Set<Block> TREE_BLOCKS = Collections.newSetFromMap(new IdentityHashMap<>());
     private static TreeDebris trees = TreeDebris.NONE;
     private static boolean hideTrees;
@@ -366,7 +377,7 @@ public final class RenderLimitHook {
                 clearCleanup();
                 items = null;
                 COUNTED.clear();
-                TREE_SHAPES.clear();
+                clearTrees();
                 DYING.clear();
                 clearStale();
                 renderWorld = new WeakReference<>(client.level);
@@ -388,7 +399,7 @@ public final class RenderLimitHook {
             if ((rule.tags() || rule.models()) && staleAvailable()) scanStale(client, rule);
             registry.reportStale(staleAvailable(), staleHidden, staleNow);
             registry.reportProps(propsAvailable(), propsHidden, sceneHidden);
-            registry.reportTreeDebris(treeDebrisAvailable(), treeDebrisHidden);
+            registry.reportTreeDebris(treeDebrisAvailable(), treeDebrisHidden, axeTrailHidden);
             if (failed) {
                 registry.report(Stats.NONE);
                 return;
@@ -698,10 +709,76 @@ public final class RenderLimitHook {
         return !failed && entityHookApplied();
     }
 
+    public static String axeTrailStatus() {
+        boolean applied = CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);
+        return (failed ? "failed" : applied ? "applied" : "missing") + ", " + axeTrailHidden + " packets hidden";
+    }
+
+    private static void clearTrees() {
+        TREE_SHAPES.clear();
+        TRAIL.clear();
+        lastHand = null;
+        heldAxe = false;
+    }
+
+    /** Runs after WorldSignals so hidden sparks still confirm throws. */
+    public static boolean axeTrail(ClientboundLevelParticlesPacket packet) {
+        try {
+            Minecraft client = Minecraft.getInstance();
+            if (!client.isSameThread() || failed || (!trees.trail() && !trees.ghosts())) return false;
+            if (!AxeTrail.matches(packet.particle().getType() == ParticleTypes.WAX_ON ? "minecraft:wax_on" : "",
+                    packet.count(), packet.xMaxSpeed(), packet.yMaxSpeed(), packet.zMaxSpeed(),
+                    packet.xDist(), packet.yDist(), packet.zDist(), packet.overrideLimiter())) return false;
+            if (client.player == null || client.level == null || client.level != renderWorld.get()
+                    || !onSkyblock.getAsBoolean() || trees.axes().isEmpty()) return false;
+            ItemStack hand = client.player.getMainHandItem();
+            if (hand != lastHand) {
+                heldAxe = isAxe(hand);
+                lastHand = hand;
+            }
+            double x = packet.x(), y = packet.y(), z = packet.z();
+            if (!heldAxe && !nearAxe(client.level, x, y, z)) return false;
+            if (trees.ghosts()) TRAIL.add(x, y, z, ticks);
+            if (!trees.trail()) return false;
+            axeTrailHidden++;
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return false;
+        }
+    }
+
+    private static boolean isAxe(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        if (items == null) items = new ItemBridge();
+        var item = items.read(stack);
+        return item.isPresent() && trees.axes().contains(item.get().id());
+    }
+
+    private static boolean nearAxe(ClientLevel level, double x, double y, double z) {
+        // Include marker stands with zero-sized boxes exactly on the boundary.
+        var box = new AABB(x - 4, y - 4, z - 4, x + 4, y + 4, z + 4).inflate(1e-6);
+        for (ArmorStand stand : level.getEntitiesOfClass(ArmorStand.class, box)) {
+            if (stand.isInvisible() && stand.distanceToSqr(x, y, z) <= 16 && isAxe(stand.getMainHandItem())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private static void cacheTrees(TreeDebris next) {
         if (trees == next) return;
-        hideTrees = next.active();
+        hideTrees = !next.blocks().isEmpty() && (next.breaking() || next.runes()
+                || next.ghosts() && !next.axes().isEmpty());
         if (!hideTrees) TREE_SHAPES.clear();
+        if (!next.axes().equals(trees.axes()) || (!next.ghosts() && !next.trail())) {
+            TRAIL.clear();
+            lastHand = null;
+            // Keep the original first sighting and counted bit when debris is still enabled.
+            for (var entry : TREE_SHAPES.int2ByteEntrySet()) {
+                entry.setValue((byte) (entry.getByteValue() & ~GHOST));
+            }
+        }
         if (!trees.blocks().equals(next.blocks())) {
             TREE_BLOCKS.clear();
             for (String name : next.blocks()) {
@@ -713,7 +790,8 @@ public final class RenderLimitHook {
     }
 
     private static boolean skipTree(Display.BlockDisplay display) {
-        if (!TREE_BLOCKS.contains(display.getBlockState().getBlock())) return false;
+        Block block = display.getBlockState().getBlock();
+        if (!TREE_BLOCKS.contains(block)) return false;
         int id = display.getId();
         // Keep the counted bit beside the shape so a warm frame needs just one lookup.
         byte cached = TREE_SHAPES.get(id);
@@ -728,9 +806,15 @@ public final class RenderLimitHook {
                 case UNKNOWN -> 0;
             };
             if (shape == 0) return false;
+            if (shape == RUNE && trees.ghosts()) {
+                String path = BuiltInRegistries.BLOCK.getKey(block).getPath();
+                if ((path.endsWith("_log") || path.endsWith("_wood"))
+                        && TRAIL.near(display.getX(), display.getY(), display.getZ(), ticks)) shape |= GHOST;
+            }
             if (TREE_SHAPES.size() >= TREE_CAP) TREE_SHAPES.clear();
         }
-        boolean hide = (shape & BREAK) != 0 ? trees.breaking() : trees.runes();
+        boolean hide = (shape & BREAK) != 0 ? trees.breaking()
+                : trees.runes() || trees.ghosts() && (shape & GHOST) != 0;
         if (hide && (shape & SEEN_HIDDEN) == 0) {
             treeDebrisHidden++;
             shape |= SEEN_HIDDEN;
@@ -1109,7 +1193,7 @@ public final class RenderLimitHook {
         clearCleanup();
         hideTrees = false;
         trees = TreeDebris.NONE;
-        TREE_SHAPES.clear();
+        clearTrees();
         TREE_BLOCKS.clear();
         cacheLava(Lava.NONE); // Next client tick also rebuilds after failure.
         cacheFire(Fire.NONE);

@@ -18,9 +18,12 @@ final class CleanTreesPlan {
 
     private CleanTreesPlan() {}
 
-    static TreeDebris plan(String island, boolean debris, boolean runes) {
+    static TreeDebris plan(String island, boolean debris, boolean runes, boolean ghosts, boolean trail) {
         return switch (Islands.id(island)) {
-            case "galatea", "torrhus_canyon" -> new TreeDebris(debris, runes, TREE_BLOCKS);
+            case "galatea", "torrhus_canyon" -> new TreeDebris(debris, runes, TREE_BLOCKS,
+                    ghosts, trail, AxeTrees.AXES);
+            case "the_park" -> trail
+                    ? new TreeDebris(false, false, Set.of(), false, true, AxeTrees.AXES) : TreeDebris.NONE;
             default -> TreeDebris.NONE;
         };
     }

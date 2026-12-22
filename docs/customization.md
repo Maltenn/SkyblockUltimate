@@ -1092,7 +1092,9 @@ distance when known) and `floor_drop_found` (shard).
 
 [Clean tree view](foraging.md#clean-tree-view-foragingclean_trees) publishes
 `foraging.clean_trees_active` (Boolean, a switch applies here), `foraging.clean_trees_hidden`
-(Long, displays hidden since startup) and `foraging.clean_trees_available` (Boolean, entity hook working).
+(Long, displays hidden since startup, including ghosts), `foraging.clean_trees_trail_hidden`
+(Long, spark packets hidden since startup) and `foraging.clean_trees_available` (Boolean, entity hook working).
+The independent `ghost_logs` and `axe_trail` switches default on. Only `axe_trail` applies in The Park.
 
 [Plants](foraging.md#plants-638-foragingplants) publishes `plants_nearby`, `lushlilacs_nearby`,
 `sea_lumies_nearby` and `veilshrooms_nearby` under `foraging.` for the marks shown.

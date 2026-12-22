@@ -226,7 +226,12 @@ public interface RenderLimits {
 
     /** Floating tree block displays, filtered by shape. */
     @Experimental
-    record TreeDebris(boolean breaking, boolean runes, Set<String> blocks) {
+    record TreeDebris(boolean breaking, boolean runes, Set<String> blocks,
+            boolean ghosts, boolean trail, Set<String> axes) {
+        public TreeDebris(boolean breaking, boolean runes, Set<String> blocks) {
+            this(breaking, runes, blocks, false, false, Set.of());
+        }
+
         public static final TreeDebris NONE = new TreeDebris(false, false, Set.of());
 
         public TreeDebris {
@@ -237,16 +242,25 @@ public interface RenderLimits {
                 ids.add(id.contains(":") ? id : "minecraft:" + id);
             }
             blocks = Set.copyOf(ids);
+            ids.clear();
+            for (String axe : axes) {
+                if (axe == null || axe.isBlank()) throw new IllegalArgumentException("Missing axe id");
+                ids.add(axe.strip().toUpperCase(Locale.ROOT));
+            }
+            axes = Set.copyOf(ids);
         }
 
         public boolean active() {
-            return (breaking || runes) && !blocks.isEmpty();
+            return (breaking || runes) && !blocks.isEmpty() || (ghosts || trail) && !axes.isEmpty();
         }
     }
 
     default boolean treeDebrisAvailable() { return false; }
 
     default long treeDebrisHidden() { return 0; }
+
+    /** Throwing Axe trail packets suppressed since startup. */
+    default long axeTrailHidden() { return 0; }
 
     /** Explicit ids, invisible stand head textures and dropped item ids.
      * @param damageNumbers hide floating damage numbers

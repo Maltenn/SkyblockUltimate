@@ -279,6 +279,7 @@ A nearby wax trail within one second, a predicted log changing or thrown
 Sweep Details within three seconds confirms a throw. Violet marks last until
 each log changes or the timer ends. Red fill means the next throw overlaps a
 recent one. Putting the axe away or changing worlds clears pending throws.
+[Clean tree view](#clean-tree-view-foragingclean_trees) can hide the sparks while keeping these marks.
 
 The estimate starts with [Sweep](#sweep-349)'s per-profile clean count,
 falling back to documented curves (35 extra logs maximum in The Park).
@@ -1352,42 +1353,61 @@ they do and whether to separate them. Dedicated Tree Gift loot tracking remains 
 On Galatea (`foraging_2`) and Torrhus Canyon (`foraging_3`), floating wood and leaves can
 cover the next cut. This SAFE feature defaults on because it targets short-lived block
 displays. Real blocks, mobs, name tags and sounds stay intact. Nothing is clicked or sent.
-Rune cosmetics stay visible by default.
+The Park (`foraging_1`) gets only the spark filter. Rune filtering is off by default.
 
 | Setting under `foraging.clean_trees.` | Default | Effect |
 | --- | --- | --- |
-| `enabled` | On | Enable the filter on the two islands |
+| `enabled` | On | Enable the filters that apply here |
 | `debris` | On | Hide floating blocks from cuts |
+| `ghost_logs` | On | Hide newly seen log or wood displays near a recent axe trail |
+| `axe_trail` | On | Hide Throwing Axe wax sparks on all three islands |
 | `runes` | Off | Hide rune-shaped tree blocks, including suspected Barkshatter effects |
 
 The filter covers log and wood variants for Fig, Mangrove and both Helix trees, plus
 mangrove, azalea and oak leaves. Break debris must be level (absolute pitch at most
 0.000001), with all three scales in 0.4–1.0 inclusive and at most 0.0001 apart.
 Other finite shapes count as runes. Missing render state or nonfinite geometry stays
-visible and is retried, even with both switches on.
+visible and is retried, even with every switch on.
+
+The client sends the particle event to throw tracking before hiding sparks. It checks
+for two wax-on particles, speed one on all axes, no spread and no distance override.
+Only a matching packet needs a hand check (cached by stack identity) or, if needed,
+a search within four blocks for an invisible armor stand holding a throwing axe.
+This also catches nearby players' throws. Keeping sparks visible still lets the
+ghost filter remember the last 128 matching points.
+
+Ordinary break shapes follow `debris`. On first seeing any other known shape, the
+ghost filter checks log and wood displays within 12 blocks of a trail point up to
+120 ticks old. It skips leaves. The decision stays with the display, so a later
+throw leaves previously classified decorations alone. A new rune in range can
+still look like a ghost log.
 
 The feature updates its plan on island or setting changes. The client tick picks it up
 for the next frame without rebuilding chunks or scanning the world. Block IDs resolve
 when the set changes. After a type and block identity check, a single primitive lookup
-reuses the shape and counted flag. The cache clears on disable, world change or before
-exceeding 4,096 IDs. A surviving display could be counted again after a reset.
+reuses the shape, ghost decision and counted flag. The cache clears on disable, world
+change or before exceeding 4,096 IDs. A surviving display could be counted again after a reset.
 
 `foraging.clean_trees_active` says a switch applies here. Every 20 ticks the feature checks
-`foraging.clean_trees_hidden` (displays hidden since startup) and `foraging.clean_trees_available`
+`foraging.clean_trees_hidden` (displays hidden since startup, including ghosts),
+`foraging.clean_trees_trail_hidden` (packets hidden since startup) and `foraging.clean_trees_available`
 (entity hook health), publishing only changes. A missing hook leaves vanilla drawing in
-place silently. Check `/sbu status` or `/sbu diagnostics`. Stopping clears all three values.
+place silently. Check `/sbu status` or `/sbu diagnostics`. The Axe trail line shows hook
+health and packet count. Stopping clears all four values.
 
 ### Not verified yet
 
 Check the level and scale rule on Fig, Mangrove and both Helix trees, whether log variants
 appear, and whether Barkshatter and other runes classify correctly. Watch for Throwing Axe
 flight logs and Moonglade or Galatea decorations using these same displays. Measure FPS
-at a busy tree.
+at a busy tree. No recording confirms the ghost shapes yet. They may all be ordinary
+break debris. Check the estimated 12-block radius on large cuts, whether falling logs
+should stay visible, the packet signature across axes and whether The Park has ghosts.
 
 ### Not in this run
 
-Throwing Axe ghost logs (`forage-axe-clean`), fading, thinning real leaves (requires a
-chunk rebuild), muting tree breaks and The Park (`foraging_1`) are outside this feature.
+Fading, thinning real leaves (requires a chunk rebuild), muting tree breaks and
+filtering displays in The Park are outside this feature.
 
 ## Starlyn coupon shops
 

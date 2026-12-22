@@ -7,6 +7,13 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
+import io.github.maltenn.skyblockultimate.api.world.Particles;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.world.InteractionHand;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
@@ -380,6 +387,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             tabWidgets(context, mod);
             carpets(context, mod);
             islandSky(context, mod);
+            axeTrail(context, mod);
             context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
                     mod.hud().kernel(), mod.hud(), ""));
             context.waitTicks(10);
@@ -1517,6 +1525,59 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         long start = System.nanoTime();
         while (System.nanoTime() - start < 2_100_000_000L) context.waitTicks(2);
         context.waitTicks(10);
+    }
+
+    private void axeTrail(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var previous = context.computeOnClient(client -> mod.session().location().orElseThrow());
+        var settings = mod.kernel().settings();
+        var enabled = Setting.toggle("foraging.clean_trees.enabled", true);
+        var trail = Setting.toggle("foraging.clean_trees.axe_trail", true);
+        try {
+            context.runOnClient(client -> {
+                mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "foraging_2", null));
+                settings.override(enabled, true);
+                settings.override(trail, true);
+                mod.kernel().features().refresh();
+            });
+            context.waitTicks(10);
+            long before = context.computeOnClient(client -> {
+                var services = mod.kernel().services();
+                var limits = services.get(RenderLimits.class);
+                check("Galatea trail rule active", limits.current().treeDebris().trail());
+                long count = limits.axeTrailHidden();
+                var player = client.player;
+                var hand = player.getMainHandItem();
+                var received = new java.util.ArrayList<Integer>();
+                var watch = services.get(Particles.class).watchSent(Set.of("minecraft:wax_on"));
+                var listener = mod.kernel().events().subscribe(Id.of("test.axe"), ParticleSent.class,
+                        EventPriority.NORMAL, event -> received.add(event.count()));
+                try {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, skyblockItem(Items.DIAMOND_AXE,
+                            "TREECAPITATOR_AXE", "Treecapitator"));
+                    for (int amount : new int[] {2, 3}) {
+                        player.connection.handleParticleEvent(new ClientboundLevelParticlesPacket(
+                                ParticleTypes.WAX_ON, false, false, player.getX(), player.getY(), player.getZ(),
+                                0f, 0f, 0f, 1f, amount));
+                    }
+                    check("both wax packets reached throw tracking", received.equals(java.util.List.of(2, 3)));
+                } finally {
+                    player.setItemInHand(InteractionHand.MAIN_HAND, hand);
+                    listener.close();
+                    watch.close();
+                }
+                return count;
+            });
+            context.waitTicks(6);
+            context.runOnClient(client -> check("only the axe trail was suppressed",
+                    mod.kernel().services().get(RenderLimits.class).axeTrailHidden() == before + 1));
+        } finally {
+            context.runOnClient(client -> {
+                mod.session().accept(previous);
+                settings.clearOverride(trail);
+                settings.clearOverride(enabled);
+                mod.kernel().features().refresh();
+            });
+        }
     }
 
     private void islandSky(ClientGameTestContext context, SkyblockUltimateClient mod) {
