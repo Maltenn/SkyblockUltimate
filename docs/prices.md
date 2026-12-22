@@ -1545,7 +1545,7 @@ first salvage attempt and a deliberate repeat goes through.
 
 ### Not done yet
 
-Museum donation status needs a Museum reader. Essence returns, salvage profit and hotbar
+Salvage does not yet consult the Museum book. Essence returns, salvage profit and hotbar
 marks are out of scope. There is no automatic salvage-all action. Only the player clicks.
 
 ## Rarity backgrounds (#292)
@@ -3335,3 +3335,43 @@ even if buying wins, and `direct` supplies the comparison. `rawMaterials` follow
 acquisition and rounds intermediate batches up. Consumers can cache against `version()`.
 The viewer's kind filter has no effect on prices. Live Hub recordings are still needed to
 compare NEU keys with pet, enchanted book, rune and shard price keys.
+
+## Museum (`items.museum`)
+
+Open Your Museum and visit category pages to learn missing entries on this profile.
+Gray dye names identify missing items or sets. Real item IDs and the `donated_museum`
+flag confirm donations. Confirm Donation slots 0–17 are pending for ten minutes.
+The daily item catalogue supplies `museum_data` and Special items through experimental
+`ItemUpgrades.museum(id)` and `museumEntries()`. No account key, sharing setting,
+proxy or additional download is needed.
+
+Mapped IDs resolve to the base. Higher donations cover lower tiers through `parent`.
+A set costs the sum of its pieces and grants XP once. Shared pieces alone cannot
+identify a set. Owned means all required pieces appear in inventory or saved Storage.
+The panel shows known missing entries in the open category, or across pages at home.
+Prices follow `prices.valuation`, with a craft estimate for missing market quotes,
+`?` for unknown prices and a Soulbound label. The footer combines profile counts
+and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
+
+| Setting under `items.museum` | Default | Effect |
+| --- | --- | --- |
+| `tooltip` | on | Show missing status and XP on every island |
+| `tooltip_special` | off | Label Special items |
+| `panel` | on | Show Missing alongside the menu |
+| `panel_rows` | 8 | Limit to 3–20 entries |
+| `sort` | `xp_per_coin` | Lowest coins per XP, `cheapest` or highest `xp` |
+| `owned_first` | on | Prioritize complete holdings |
+| `hide_soulbound` | off | Omit soulbound rows |
+
+Values under `items.museum_` include `donated`, `total`, `special`, `milestone`,
+`xp`, `xp_total`, task `percent` (profile fraction until known), observed `missing`,
+`cheapest` and positive `value` of directly observed donations. The rule triggers
+`items.museum_donated` and `items.museum_category_complete` require an observed
+transition since the last warp. The first reading stays quiet.
+
+**Not verified yet.** Record page titles and counts, gray set names, donated lore,
+confirmation slots, donation chat and remaining category lore. No donated-lore
+pattern is active pending evidence. Check panel placement against long tooltips.
+
+**Not done yet.** Buying, wiki and price keys, dye recolouring, search, salvage
+and NPC sale protection, armor display slots, Appraisal and other players' Museums.

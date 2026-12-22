@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.item;
 
 import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
+import io.github.maltenn.skyblockultimate.api.item.MuseumEntry;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
@@ -29,5 +30,15 @@ public record CatalogItemUpgrades(Supplier<ItemCatalog> catalog) implements Item
     @Override
     public Optional<CatalogFacts> facts(String id) {
         return Optional.ofNullable(catalog.get().facts.get(id.toUpperCase(Locale.ROOT)));
+    }
+
+    @Override
+    public Optional<MuseumEntry> museum(String id) {
+        return Optional.ofNullable(catalog.get().museum.get(id.toUpperCase(Locale.ROOT)));
+    }
+
+    @Override
+    public List<MuseumEntry> museumEntries() {
+        return catalog.get().memberships;
     }
 }

@@ -8,6 +8,36 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "museum",
+          "title": "Museum donations",
+          "where": "Hub Museum (talk to the Curator)",
+          "todo": [
+            "Record with /sbu record",
+            "Open Your Museum, hover each category",
+            "Open two category pages",
+            "Hover Museum Rewards",
+            "Open SkyBlock Leveling, Tasks, Core",
+            "Hover an undonated item in your inventory",
+            "Warp away and open the same page again"
+          ],
+          "judge": [
+            "Missing panel lists gray dye items only",
+            "Cheapest XP first, prices look right",
+            "Panel never covers the item tooltip",
+            "Footer matches the Museum Donations task",
+            "Tooltip line only on undonated items",
+            "No trigger after the warp",
+            "Note page titles and donated entry lore"
+          ],
+          "features": [
+            "item-museum"
+          ],
+          "enable": [
+            "items.museum"
+          ],
+          "optional": true
+        },
+        {
           "id": "hud",
           "title": "Everyday HUD values",
           "todo": [
