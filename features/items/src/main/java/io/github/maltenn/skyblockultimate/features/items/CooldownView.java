@@ -42,6 +42,20 @@ record CooldownView(AbilityCooldowns state, Entry next, long now, String readyNa
         return EMPTY;
     }
 
+    /** When a time shown on a slot changes next, or {@link Long#MAX_VALUE} with nothing recovering. */
+    static long nextText(AbilityCooldowns state, long now, Options options) {
+        long next = Long.MAX_VALUE;
+        var entries = state.entries();
+        for (int i = 0; i < entries.size(); i++) {
+            Entry entry = entries.get(i);
+            long left = entry.readyMillis() - now;
+            if (left <= 0 || !options.accepts(entry)) continue;
+            // Above a minute the text counts minutes, and the once-a-second refresh of all marks is enough.
+            next = Math.min(next, now + (left > 60_000 ? left - 60_000 : (left - 1) % 1000 + 1));
+        }
+        return next;
+    }
+
     Optional<ItemBar> bar() {
         if (this == EMPTY || !options.bar) return Optional.empty();
         if (next == null) return Optional.of(new ItemBar(1, options.ready));

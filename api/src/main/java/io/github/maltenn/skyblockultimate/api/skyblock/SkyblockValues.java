@@ -113,7 +113,10 @@ public final class SkyblockValues {
      */
     public static final ValueKey<SkyblockItem> HELD_ITEM = ValueKey.of("skyblock.held_item", SkyblockItem.class);
 
-    /** Worn SkyBlock item in the helmet slot, absent for empty or vanilla stacks. */
+    /**
+     * Worn SkyBlock item in the helmet slot, set when the item changes; absent for empty or vanilla
+     * stacks and when the slot cannot be read. The other three armor slots work the same.
+     */
     public static final ValueKey<SkyblockItem> ARMOR_HELMET =
             ValueKey.of("skyblock.armor_helmet", SkyblockItem.class);
 

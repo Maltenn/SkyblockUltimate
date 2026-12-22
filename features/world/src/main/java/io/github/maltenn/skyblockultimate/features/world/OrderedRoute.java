@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
@@ -181,6 +182,103 @@ public final class OrderedRoute implements Feature {
         context.own(settings.onChange(JUMP, this::jump));
         relocate();
         jump(settings.get(JUMP));
+        context.own(context.service(ModCommands.class).add(context.featureId(), "route", new ModCommands.Command() {
+            @Override public String run(String input) { return command(input); }
+            @Override public List<String> suggest(String typed) { return suggestions(); }
+        }));
+    }
+
+    private List<String> suggestions() {
+        List<String> lines = new ArrayList<>(List.of("next", "back", "jump ", "restart", "reverse", "loop", "auto"));
+        for (Route route : book) lines.add("use " + route.name());
+        return lines;
+    }
+
+    private String command(String input) {
+        String[] words = input.split("\\s+", 2);
+        String value = words.length == 1 ? "" : words[1].strip();
+        switch (words[0].toLowerCase(Locale.ROOT)) {
+            case "" -> { return status(); }
+            case "next", "skip" -> { return step(steps(value)); }
+            case "back" -> { return step(-steps(value)); }
+            case "jump" -> {
+                int number = number(value, "Use /sbu route jump <stop>");
+                walking();
+                if (!walker.jump(number)) throw new IllegalArgumentException("No stop " + number + " or later");
+                return moved();
+            }
+            case "restart" -> {
+                walking();
+                walker = null;
+                memory.remove(visit());
+                refresh();
+                return status();
+            }
+            case "reverse" -> {
+                boolean on = !settings.get(REVERSE);
+                settings.set(REVERSE, on);
+                return on ? "Routes run backwards" : "Routes run forwards";
+            }
+            case "loop" -> {
+                boolean on = !settings.get(LOOP);
+                settings.set(LOOP, on);
+                return on ? "Routes loop" : "Routes end at the last stop";
+            }
+            case "auto" -> {
+                settings.set(ROUTE, "");
+                return "The nearest route starts by itself";
+            }
+            case "use", "load" -> { return use(value); }
+            default -> { return use(input); }
+        }
+    }
+
+    private String use(String name) {
+        if (name.isEmpty()) throw new IllegalArgumentException("Use /sbu route use <name>");
+        // Hidden groups such as races can be named too, so look at everything saved here.
+        var here = island.isEmpty() ? List.<Route>of() : RouteBook.from(waypoints.savedOn(island));
+        var route = RouteBook.find(here, name).orElseThrow(() -> new IllegalArgumentException(
+                "No route \"" + name + "\" here" + (book.isEmpty() ? "" : ". Here: " + names())));
+        settings.set(ROUTE, route.key().isEmpty() ? "route" : route.name());
+        return status();
+    }
+
+    private String names() {
+        return String.join(", ", book.stream().map(Route::name).toList());
+    }
+
+    private String status() {
+        if (walker == null) {
+            return book.isEmpty() ? "No route here. Save places with /sbu waypoint add <name> 1, <name> 2"
+                    : "Routes here: " + names();
+        }
+        return active.name() + (walker.finished() ? ": done"
+                : ": stop " + active.stops().get(walker.target()).number() + " of " + active.stops().size());
+    }
+
+    private void walking() {
+        if (walker == null) throw new IllegalArgumentException("No route is active. /sbu route use <name>");
+    }
+
+    private static int steps(String text) {
+        return text.isEmpty() ? 1 : number(text, "Use /sbu route next [stops]");
+    }
+
+    private static int number(String text, String use) {
+        if (!text.matches("[0-9]{1,3}") || Integer.parseInt(text) == 0) throw new IllegalArgumentException(use);
+        return Integer.parseInt(text);
+    }
+
+    private String step(int steps) {
+        walking();
+        if (!walker.move(steps)) throw new IllegalArgumentException("The route ends there");
+        return moved();
+    }
+
+    private String moved() {
+        refresh();
+        fire(walker.target(), 0, "jump");
+        return status();
     }
 
     private Vec3 feet() {

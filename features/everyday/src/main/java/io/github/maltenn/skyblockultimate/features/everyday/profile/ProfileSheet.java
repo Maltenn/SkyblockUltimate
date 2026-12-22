@@ -6,7 +6,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.profile.SkillReaders
 
 record ProfileSheet(int v, String key, String name, String mode, long seen, Map<String, Row> rows,
                     Map<String, Skill> skills, long worth, long sackTotal) {
-    enum Page { OVERVIEW, SKILLS, COMBAT, GEAR, WARDROBE, INVENTORY, SACKS, PROFILES }
+    enum Page { OVERVIEW, SKILLS, COMBAT, GEAR, WARDROBE, INVENTORY, SACKS, PROFILES, NETWORTH }
 
     record Row(Page page, String name, String icon, int count, List<String> lore, long worth,
                long seen, String source) {

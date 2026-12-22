@@ -1,6 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
-import io.github.maltenn.skyblockultimate.features.combat.DamageSplash.Splash;
+import io.github.maltenn.skyblockultimate.api.world.DamageSplash.Splash;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;

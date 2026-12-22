@@ -1,0 +1,42 @@
+package io.github.maltenn.skyblockultimate.api.command;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import java.util.List;
+
+/**
+ * Lets a feature answer {@code /sbu <word> ...}. The command runs locally, sends nothing to the server
+ * and can sit on a command key. It exists while the feature is on: hand the subscription to
+ * {@code context.own(...)}, and the player is told where to switch it on when it is not.
+ */
+@Experimental
+public interface ModCommands {
+    /**
+     * Client thread only. The mod's own words always win over a feature's.
+     *
+     * @param word 2 to 16 lowercase letters or digits, not used by another running feature
+     */
+    Subscription add(Id owner, String word, Command command);
+
+    @Experimental
+    @FunctionalInterface
+    interface Command {
+        /**
+         * Does what was typed and returns one short line for the player, or an empty text for none.
+         * Throw {@link IllegalArgumentException} with a message for the player when the input is wrong.
+         *
+         * @param input everything after the word, without surrounding spaces
+         */
+        String run(String input);
+
+        /**
+         * Whole inputs to offer, such as {@code start a}. They are filtered by what is typed.
+         *
+         * @param typed what is typed after the word so far
+         */
+        default List<String> suggest(String typed) {
+            return List.of();
+        }
+    }
+}

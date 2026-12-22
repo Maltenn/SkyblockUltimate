@@ -150,6 +150,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             notesOnly(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.slots")) {
+            slotsOnly(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.crowd")) {
             crowdOnly(context, mod);
             return;
@@ -299,6 +303,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new HudLayerGameTest(context, world, mod, this::check, report::add).run();
             new RadialGameTest(context, world, mod, this::check, report::add).run();
             new NotesGameTest(context, world, mod, this::check).run();
+            new SlotMarksGameTest(context, world, mod, this::check).run();
             menus(context, world, mod);
             pauseMenu(context, mod);
             waypointTransfer(context, mod);
@@ -586,6 +591,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         write();
         if (!failures.isEmpty()) {
             throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** {@code -PsbuSlots}: only the marks on slots and the commands features add. */
+    private void slotsOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            new SlotMarksGameTest(context, world, mod, this::check).run();
         }
     }
 

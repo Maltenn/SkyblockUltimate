@@ -81,7 +81,7 @@ public final class TickTimers implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Tick timers")
                 .placement(Placement.below(Id.of("dungeons.splits"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(TickTimers::content)
-                .preview(CARD, new Card(Kind.GOLDOR, 14, "both", false, 46f / 60, 10, .4, false, null, Source.SERVER))
+                .preview(CARD, new Card(Kind.GOLDOR, 14, "both", false, 46f / 60, 10, .4, false, null, Source.EXACT))
                 .build()));
 
         var chat = context.service(ChatPatterns.class);
@@ -98,6 +98,7 @@ public final class TickTimers implements Feature {
             if (sample.fresh()) reset();
             clock.accept(sample, time.millis());
         });
+        context.on(ServerHeartbeat.class, beat -> clock.accept(beat, time.millis()));
         context.own(values.observe(SkyblockValues.ISLAND, v -> reset()));
         context.own(values.observe(SkyblockValues.SERVER, v -> reset()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, v -> reset()));
@@ -274,7 +275,7 @@ public final class TickTimers implements Feature {
             case "seconds" -> seconds;
             default -> ticks + " · " + seconds;
         };
-        if (card.estimated || card.source == Source.CLIENT) text = "~" + text;
+        if (card.estimated || card.source != Source.EXACT) text = "~" + text;
         Tone tone = card.next <= card.warn ? Tone.WARNING : Tone.ACCENT;
         var body = new ArrayList<Element>();
         body.add(Ui.meter(card.progress, tone));

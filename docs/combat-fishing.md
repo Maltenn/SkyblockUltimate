@@ -2763,7 +2763,7 @@ party call wording, whether `MobDied` fires, the actual radius, flat versus 3D m
 feet versus centre, which rare species share and which lower rarities qualify.
 
 Separate work covers a deliberate key to post a call (`fish-share-key` / `nav-share`),
-immunity timers (`fish-health`), Diana damage (`diana-lootshare`), roster marks (`hud-party`)
+immunity timers (`fish-health`), roster marks (`hud-party`)
 and hiding share lines (`chat-hide`). There is no per-species picker. RareHighlight,
 SeaCreatureFights and RareCreatures remain unchanged.
 
@@ -4805,6 +4805,36 @@ outlines respect walls. A tag without a body gets only a label. Add comma-separa
 exact names in `extra_names` for future creatures, ignoring case and an optional
 tier word. They share the kind `other_rare`.
 
+### Loot share damage
+
+On a nearby or uncertain Inquisitor, King Minos, Manticore or Sphinx, the Rare mob
+card and label estimate your melee progress toward a share. At the default target,
+`~64%` means damage worth 0.64% of maximum health. The target is **1% of maximum
+health (SBO and Skysoft, unverified)**. Change `lootshare_percent` from 0.1 to 10.
+`~Secured` and the label suffix `share ~ok` are estimates. Only a newly counted hit
+can cause the quiet line. Turn off `lootshare_alert` to silence it or `lootshare` to
+stop counting. Neither a party nor an outgoing message is needed.
+
+Each local attack can claim one new damage number within five blocks of the body
+or click, for 900 ms plus one 200 ms read. Existing stands are excluded. A click
+can precede the first sighting by one second. An unknown id can match a single
+rare within 1.5 horizontal blocks. Known neighbours cannot. The nearer pending
+fight gets the number. Excess numbers make the estimate contested and only the
+smallest count. This undercounts Ferocity and multi-hits. A missed swing can
+still pick up another player's splash. Ability and arrow hits are not tracked.
+Skip the King hit phase without current health. Without maximum health only
+damage and contention are known. Damage is capped at maximum health. A new id
+of the same kind within three seconds and eight blocks can inherit a missing
+body's total unless killed. A confirmed own spawn loses its estimate.
+
+With fishing loot share enabled, a LOOT SHARE message and a qualifying kill
+pair oldest first within five seconds in either order. Unrelated shares can
+coincide. The result trigger compares the estimate with that observation.
+Record both strong and weak assists with a friend. Check the threshold, Hub
+message, Griffin requirement, ability and arrow eligibility, King hit phase,
+Sphinx body id and click delay. Capture video as well because `/sbu record`
+saves tags and chat but omits attacks.
+
 ### Values and triggers
 
 The nearest displayed open encounter supplies `diana.rare_kind` (`minos_inquisitor`,
@@ -4825,11 +4855,11 @@ health and any “Spawned by” line. Confirm Manticore and King Minos. Measure 
 and distance from dig to tag and check the 15-block radius, 3-block lead and
 8-second window. A Sphinx question tag without level, health or skull may be
 invisible to the mob read before combat. Check the 90-second allowance, whether
-`MobDied` fires at death and how a despawn differs. Hit attribution is unavailable.
+`MobDied` fires at death and how a despawn differs. The server does not identify the attacker on a splash.
 
 Outside #417 are sending or receiving coordinates and party ownership
 (`diana-share`), boss phases, King hit counts and low-health alerts
-(`diana-mob-info`), loot-share damage (`diana-lootshare`), fight timers
+(`diana-mob-info`), fight timers
 (`diana-kill-time`), Sphinx answers (`diana-sphinx`), creature counts and dry
 streaks (`diana-mobs`), cocoon tracking and any line or beam to a mob.
 
@@ -4888,7 +4918,7 @@ Use `/sbu record` through a ritual with a Legendary or better Griffin. Check eve
 tier word, whether another player's dig reaches you, whether other sources such as cocoons print
 the same line, the Manticore and King Minos requirements and the Late Spring 27 boundary.
 
-Separate work covers loot share (`diana-lootshare`), cocoon re-spawns (`combat-cocoon`), drops
+Separate work covers cocoon re-spawns (`combat-cocoon`), drops
 and profit (`diana-loot`), Magic Find (`diana-magic-find`), past-term charts and archives
 (`diana-history`) and [spawn chances](#diana-odds-worlddiana_rates). This feature excludes rewriting or hiding
 chat, party commands and achievements. `world.diana_burrows` already counts burrows.
@@ -4958,7 +4988,7 @@ remains. Check the Sphinx question tag and the shuriken glyph with and without a
 pack. Measure Fire Freeze timing, radius and affected kinds. Compare label height with
 the vanilla tag and `world.diana_rare`.
 
-Separate work covers loot-share damage and status (`diana-lootshare`), fight timers
+Separate work covers fight timers
 (`diana-kill-time`), Sphinx answers (`diana-sphinx`) and coordinates (`diana-share`).
 Warnings include other players' mobs until `RareBook` exposes ownership. This feature
 excludes other players' casts, outlines, glow, beams and lines to mobs. A domain change
@@ -5182,7 +5212,7 @@ Hub death wording, actual despawn time and the duplicate-message refusal text.
 One-key or one-click sharing needs a reviewed outbound API in api and platform.
 Automatic spawn, death, cocoon and kill-time messages are excluded permanently.
 Generic chat markers keep their own style and lifetime. No new `/sbu` command or
-per-mob toggles are included. Loot sharing (`diana-lootshare`) and fight timers
+per-mob toggles are included. Fight timers
 (`diana-kill-time`) are separate work.
 
 ## Diana Sphinx questions (#779, `world.diana_sphinx`)
@@ -5502,6 +5532,19 @@ The card shows the target number, stop count, progress, distance and last lap.
 Hold the HUD details key for best lap, skipped stops and stops per minute over
 the latest ten reaches, available after three.
 
+### Commands
+
+| Command | Does |
+| --- | --- |
+| `/sbu route` | The stop you are on, or the routes on this island |
+| `/sbu route use <name>` | Follow that route. `/sbu route <name>` works too, `use` is for names like `next` |
+| `/sbu route next [n]`, `back [n]`, `jump <stop>` | Move the target without counting stops as skipped |
+| `/sbu route restart` | Forget this walk and begin again |
+| `/sbu route reverse`, `loop` | Switch the settings of the same name |
+| `/sbu route auto` | Back to the nearest route |
+
+`/sbu key set 1 sbu route next` makes a skip key. A name that is not on this island changes nothing.
+
 ### Settings
 
 Open `/sbu settings ordered_route`. All keys start with `world.ordered_route.`.
@@ -5543,8 +5586,7 @@ a 300-stop route with `/sbu perf`.
 
 ### Not in this run
 
-`/sbu route load|skip|back` awaits the feature command API (#502). A skip key
-needs a feature key API because command keys can only send commands. Renumber
+Renumber
 by hand for inserts. Mineshaft coordinates change per shaft, so there is no
 per-type auto-load. Route optimisation (`nav-route-tools`), sharing (`nav-share`)
 and progress across restarts are separate work. Segment lines cover the path

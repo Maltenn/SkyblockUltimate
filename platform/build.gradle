@@ -221,6 +221,10 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuSetup')) {
         vmArg '-Dsbu.gametest.setup=true'
     }
+    // `-PsbuSlots`: only the marks on slots and the commands features add to /sbu.
+    if (project.hasProperty('sbuSlots')) {
+        vmArg '-Dsbu.gametest.slots=true'
+    }
     // `-PsbuNotes`: only the in-game notes (docs/guides/notes.md).
     if (project.hasProperty('sbuNotes')) {
         vmArg '-Dsbu.gametest.notes=true'

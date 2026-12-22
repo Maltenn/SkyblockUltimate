@@ -34,6 +34,7 @@ Frozen Treasure is in `features/everyday`, so it was not audited here.
 - Some saved labels were parsed without a guard. Fixed for sea creature fights, lootshare range, trophy fish
   and frog sync times, bait sack, Diana streaks, Magic Find and Crown (`api.track.SavedNumbers`). The same is
   left in `ProtectorBook` and `DragonBook` (combat), and in the Nucleus and Fossil bests (mining).
+  The combat and mining bests (Protector, Dragon, Nucleus, Fossil) were guarded the same way afterwards.
 
 ## Second pass: warps
 

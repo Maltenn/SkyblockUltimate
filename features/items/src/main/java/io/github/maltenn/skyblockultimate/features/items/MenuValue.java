@@ -55,7 +55,7 @@ public final class MenuValue implements Feature {
         Prices prices = context.service(Prices.class);
         ItemUpgrades upgrades = ItemValue.upgrades(context);
         var panels = context.service(MenuPanels.class);
-        MenuPanels.Provider provider = contents -> panel(contents, prices, settings, settings.get(ItemValue.STARS) ? upgrades : null);
+        MenuPanels.Provider provider = contents -> panel(contents, prices, settings, ItemValue.counted(upgrades, settings.get(ItemValue.STARS)));
         registration = panels.add(context.featureId(), provider);
         context.own(() -> registration.close());
         context.on(PricesUpdated.class, event -> {

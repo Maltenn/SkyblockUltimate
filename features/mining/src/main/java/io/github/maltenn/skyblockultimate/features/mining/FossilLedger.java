@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import static io.github.maltenn.skyblockultimate.features.mining.CorpseLedger.signed;
 import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compact;
 
@@ -74,7 +75,7 @@ record FossilLedger(FossilLoot.Dig dig, Optional<ChargeTrace.Usage> usage, List<
             if (r.priced()) tracker.add("item." + r.name(), r.value());
             else tracker.add("unpriced." + r.name(), r.count());
         }
-        if (profit() > tracker.label("best").map(Long::parseLong).orElse(Long.MIN_VALUE)) {
+        if (profit() > tracker.label("best").flatMap(SavedNumbers::whole).orElse(Long.MIN_VALUE)) {
             tracker.setLabel("best", Long.toString(profit()));
         }
     }

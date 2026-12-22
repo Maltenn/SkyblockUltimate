@@ -12,6 +12,8 @@ import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.domain.fact.*;
 import io.github.maltenn.skyblockultimate.features.everyday.GeneratedModule;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import java.nio.file.Path;
 import java.time.Instant;
 import org.junit.jupiter.api.*;
@@ -45,6 +47,95 @@ class ProfileViewerTest {
     }
 
     @AfterEach void healthy() { assertTrue(game.errors().isEmpty(), game.errors().toString()); }
+
+    private void inventory(int n) {
+        var items = new HashMap<Integer, io.github.maltenn.skyblockultimate.api.item.SkyblockItem>();
+        for (int i = 0; i < n; i++) items.put(i, NetWorthTest.item("A", null, List.of(), Map.of()));
+        game.kernel().events().post(new InventorySnapshot(items));
+    }
+
+    @Test void netWorthTabsAndProfileIsolation() {
+        var level = values.publish(ValueKey.of("slayer.level.zombie", Long.class));
+        level.set(7L);
+        show("");
+        assertFalse(model.items().stream().anyMatch(i -> i.slot() == 8));
+        game.prices().lowestBin("A", 100);
+        inventory(1);
+        assertTrue(model.items().stream().anyMatch(i -> i.slot() == 8 && i.name().equals("Net worth")));
+        assertTrue(model.items().stream().anyMatch(i -> i.slot() == 7 && i.name().equals("Profiles")));
+        model.click(8, 0);
+        assertTrue(model.items().stream().anyMatch(i -> i.lore().contains("Seen 0 s ago · Inventory")));
+        join("Pear");
+        assertTrue(values.get(NetWorthTracker.TOTAL).isEmpty());
+        inventory(2);
+        assertEquals(200, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        join("Apple");
+        assertEquals(100, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        game.kernel().settings().set(ProfileViewer.NETWORTH, false);
+        assertTrue(values.get(NetWorthTracker.TOTAL).isEmpty());
+        level.close();
+    }
+
+    @Test void silentBaselineAndPriceUpdates() {
+        game.kernel().settings().set(ProfileViewer.STEP, 100L);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(NetWorthTracker.CROSSED, events::add);
+        game.prices().lowestBin("A", 100);
+        inventory(1);
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        join("Apple");
+        inventory(1);
+        assertTrue(events.isEmpty());
+        join("Pear");
+        inventory(2);
+        game.prices().lowestBin("A", 200);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertEquals(400, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        assertTrue(events.isEmpty());
+        inventory(3);
+        assertEquals(List.of(Map.of("threshold", 600L, "total", 600L)), events);
+    }
+
+    @Test void menuEstimatesStayOutOfLegacyTabsAndSettingsAreSilent() {
+        var storage = values.publish(ValueKey.of("items.storage_base_value", Double.class));
+        var museum = values.publish(ValueKey.of("items.museum_value", Double.class));
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(NetWorthTracker.CROSSED, events::add);
+        game.kernel().settings().set(ProfileViewer.STEP, 100L);
+        storage.set(100.0);
+        museum.set(200.0);
+        show("");
+        assertEquals("Apple · Net worth", model.title());
+        assertFalse(model.items().stream().anyMatch(i -> i.name().equals("Combat")));
+        assertEquals(100L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        assertTrue(values.get(ProfileViewer.WORTH).isEmpty());
+        game.kernel().settings().set(ProfileViewer.MUSEUM, true);
+        assertEquals(300L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        game.kernel().settings().set(ProfileViewer.SOULBOUND, false);
+        assertEquals(100L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        assertEquals(200L, values.get(NetWorthTracker.BOUND).orElseThrow());
+        assertTrue(events.isEmpty());
+        storage.close();
+        museum.close();
+    }
+
+    @Test void alphaDoesNotInheritProduction() {
+        game.prices().lowestBin("A", 100);
+        inventory(1);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("alpha.hypixel.net"))));
+        assertTrue(values.get(NetWorthTracker.TOTAL).isEmpty());
+        inventory(2);
+        assertEquals(200, values.get(NetWorthTracker.TOTAL).orElseThrow());
+    }
+
+    @Test void riftInventoryIsSeparate() {
+        game.prices().lowestBin("A", 100);
+        inventory(1);
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "rift", null));
+        join("Apple");
+        inventory(3);
+        assertEquals(100, values.get(NetWorthTracker.TOTAL).orElseThrow());
+    }
 
     @Test void nothingAndUnknownStayInChat() {
         show("");
@@ -93,9 +184,13 @@ class ProfileViewerTest {
         game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
         var level = values.publish(ValueKey.of("skyblock.gems", Long.class));
         level.set(30L);
+        var bank = values.publish(ValueKey.of("skyblock.bank", String.class));
+        bank.set("5M");
         join("Apple");
         assertTrue(shows(0, "Gems 30"));
+        assertEquals(5_000_000L, values.get(NetWorthTracker.COINS).orElseThrow());
         level.close();
+        bank.close();
     }
 
     /** Readings kept under the bare name from an earlier join must not replace newer ones at each warp. */

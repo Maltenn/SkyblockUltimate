@@ -209,7 +209,7 @@ public final class Wardrobe implements Feature, MenuButtons.Provider {
 
     private OptionalDouble estimate(SkyblockItem item) {
         var price = prices.valuation() == Valuation.NPC ? prices.worth(item)
-                : ItemValue.estimate(item, prices, settings.get(ItemValue.STARS) ? upgrades : null);
+                : ItemValue.estimate(item, prices, ItemValue.counted(upgrades, settings.get(ItemValue.STARS)));
         return price.orElse(0) > 0 ? price : OptionalDouble.empty();
     }
 

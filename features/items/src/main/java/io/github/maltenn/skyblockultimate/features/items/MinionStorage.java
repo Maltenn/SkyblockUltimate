@@ -195,7 +195,8 @@ public final class MinionStorage implements Feature {
             return;
         }
         boolean turbo = values.get(TURBO).orElse(false);
-        var output = ProductionEstimate.of(reading, settings.get(ITEMS_PER_ACTION), turbo, this::unitPrice);
+        var output = ProductionEstimate.of(reading, settings.get(ITEMS_PER_ACTION), turbo,
+                reading.name().equals("Inferno Minion") ? ignored -> OptionalDouble.empty() : this::unitPrice);
         var estimate = rates.estimate(reading.stored());
         var mainRate = reading.mainItem().flatMap(rates::rate);
         known.set(!reading.stored().isEmpty() && estimate.unknown().isEmpty());

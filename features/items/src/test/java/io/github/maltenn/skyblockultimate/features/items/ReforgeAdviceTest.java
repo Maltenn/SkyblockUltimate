@@ -30,7 +30,7 @@ class ReforgeAdviceTest {
         assertEquals("Withered", options.getFirst().reforge().name());
         assertEquals(120, options.getFirst().gain());
         var fabled = options.stream().filter(o -> o.reforge().name().equals("Fabled")).findFirst().orElseThrow();
-        assertEquals(2200000, fabled.cost().orElseThrow());
+        assertEquals(1300000, fabled.cost().orElseThrow());
         assertEquals(85, fabled.gain());
         assertTrue(ReforgeAdvice.expectedRolls(item, fabled.reforge()).isEmpty());
         var basic = ReforgeAdvice.rank(item, "auto", prices, false, true);
@@ -63,7 +63,7 @@ class ReforgeAdviceTest {
         var tie = ReforgeAdvice.rank(armor, "damage", prices, true, false).stream()
                 .filter(o -> o.score() == 20).toList();
         assertEquals("Renowned", tie.getFirst().reforge().name());
-        assertEquals(1000300, tie.getFirst().cost().orElseThrow());
+        assertEquals(250300, tie.getFirst().cost().orElseThrow());
         assertTrue(tie.getLast().cost().isEmpty());
         var divine = ReforgeAdvice.rank(item("X", "", "DIVINE SWORD"), "auto", prices, false, false);
         assertFalse(divine.getFirst().allowed());

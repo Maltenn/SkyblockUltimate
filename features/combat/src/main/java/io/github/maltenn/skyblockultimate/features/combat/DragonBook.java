@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +52,6 @@ final class DragonBook {
     }
 
     Optional<Instant> lastSuperior() {
-        return store.label("last_superior").map(seconds -> Instant.ofEpochSecond(Long.parseLong(seconds)));
+        return store.label("last_superior").flatMap(SavedNumbers::whole).map(Instant::ofEpochSecond);
     }
 }

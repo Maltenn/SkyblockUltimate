@@ -18,6 +18,10 @@ class MinionMenuReadingTest {
                 54, List.of(slots))).orElseThrow();
     }
 
+    @Test void thousandsSeparator() {
+        assertEquals(1013, read(slot(1, "Stats", "Time Between Actions: 1,013s")).current().time().orElseThrow());
+    }
+
     @Test
     void readsBothStatsEvenWhenUpgradeComesFirst() {
         for (int index : List.of(2, 38)) {

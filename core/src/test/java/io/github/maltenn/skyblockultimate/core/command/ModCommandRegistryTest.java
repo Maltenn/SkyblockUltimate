@@ -1,0 +1,68 @@
+package io.github.maltenn.skyblockultimate.core.command;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands.Command;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class ModCommandRegistryTest {
+    private static final Id OWNER = Id.of("test.owner");
+    private final List<Id> errors = new ArrayList<>();
+    private ModCommandRegistry registry;
+
+    @BeforeEach
+    void setup() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        registry = new ModCommandRegistry(thread, (id, where, error) -> errors.add(id));
+    }
+
+    @Test
+    void passesTheRestAndKeepsItsCase() {
+        registry.add(OWNER, "echo", input -> "[" + input + "]");
+        assertEquals("[]", registry.run("echo").text());
+        assertEquals("[Gem  Run]", registry.run(" ECHO  Gem  Run ").text());
+        assertTrue(registry.run("echo").done());
+    }
+
+    @Test
+    void wrongInputIsAReplyAndABugIsReported() {
+        registry.add(OWNER, "bad", input -> { throw new IllegalArgumentException("Use a number"); });
+        registry.add(OWNER, "broken", input -> { throw new IllegalStateException("secret"); });
+        assertEquals(new ModCommandRegistry.Reply(false, "Use a number"), registry.run("bad"));
+        assertTrue(errors.isEmpty());
+        assertEquals(new ModCommandRegistry.Reply(false, "/sbu broken failed"), registry.run("broken"));
+        assertEquals(List.of(OWNER), errors);
+    }
+
+    @Test
+    void wordsAreOwnedAndNamedAfterwards() {
+        var first = registry.add(OWNER, "echo", input -> "one");
+        assertThrows(IllegalArgumentException.class, () -> registry.add(Id.of("test.other"), "echo", input -> "two"));
+        assertThrows(IllegalArgumentException.class, () -> registry.add(OWNER, "Two words", input -> ""));
+        first.close();
+        assertEquals("/sbu echo is not on here. See /sbu settings test.owner", registry.run("echo x").text());
+        assertEquals("No command /sbu nope", registry.run("nope").text());
+        registry.add(OWNER, "echo", input -> "two");
+        first.close();
+        assertEquals("two", registry.run("echo").text());
+    }
+
+    @Test
+    void suggestsWordsThenTheCommandsOwnLines() {
+        registry.add(OWNER, "route", new Command() {
+            @Override public String run(String input) { return ""; }
+            @Override public List<String> suggest(String typed) { return List.of("next", "use Gem run"); }
+        });
+        registry.add(OWNER, "radio", input -> "");
+        assertEquals(List.of("radio", "route"), registry.suggest("r"));
+        assertEquals(List.of("route next", "route use Gem run"), registry.suggest("route "));
+        assertEquals(List.of("route use Gem run"), registry.suggest("route USE g"));
+        assertEquals(List.of(), registry.suggest("other "));
+    }
+}

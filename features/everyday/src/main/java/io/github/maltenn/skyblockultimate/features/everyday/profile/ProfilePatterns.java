@@ -27,5 +27,5 @@ public final class ProfilePatterns {
     /** OBSERVED SkyHanni SkillApi.kt skill.tab.nopercent.colorless. */
     static final TextPattern FRACTION = TextPattern.of("tab.profile.skill_nopercent", PREFIX + XP,
             " Mining 14: 22,922/75k", " Combat 49: 7,678/4M", " Hunting: 12/1.2B");
-    public static final List<TextPattern> ALL = List.of(MENU, COUNTER, MAX, TAB, TAB_MAX, FRACTION);
+    public static final List<TextPattern> ALL = List.of(MENU, COUNTER, MAX, TAB, TAB_MAX, FRACTION, NetWorthPatterns.SOULBOUND);
 }

@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
+import io.github.maltenn.skyblockultimate.core.PauseCommand;
 import io.github.maltenn.skyblockultimate.features.mining.HollowsCommand;
 import io.github.maltenn.skyblockultimate.features.mining.HollowsLocations;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
@@ -99,6 +100,7 @@ final class SbuCommands {
         for (var pattern : ProfilePatterns.ALL) {
             if (!catalog.contains(pattern.key())) {
                 String source = pattern.key().value().endsWith("_counter") ? "SkyHanni CollectionApi.kt counter.new"
+                        : pattern.key().value().equals("everyday.networth.soulbound") ? "SkyHanni ItemUtils.kt isSoulbound"
                         : "SkyHanni SkillApi.kt" + (pattern.key().value().startsWith("tab.") ? ", Skyblocker SkillsWidget.java" : "");
                 catalog.observed(source, pattern);
             }
@@ -332,7 +334,33 @@ final class SbuCommands {
                             mod.guide().reset();
                             say(ctx, "Recording guide: progress cleared");
                             return 1;
-                        })));
+                        })))
+                .then(ClientCommands.literal("pause").executes(ctx -> pause(ctx, mod, ""))
+                        .then(ClientCommands.argument("minutes", StringArgumentType.word())
+                                .suggests((ctx, builder) -> {
+                                    for (String word : List.of("5", "15", "30", "60", "off")) {
+                                        if (word.startsWith(builder.getRemainingLowerCase())) builder.suggest(word);
+                                    }
+                                    return builder.buildFuture();
+                                })
+                                .executes(ctx -> pause(ctx, mod, StringArgumentType.getString(ctx, "minutes")))))
+                // Last: Brigadier only comes here when no word above matches.
+                .then(ClientCommands.argument("command", StringArgumentType.greedyString())
+                        .suggests((ctx, builder) -> {
+                            mod.services().modCommands().suggest(builder.getRemaining()).forEach(builder::suggest);
+                            return builder.buildFuture();
+                        })
+                        .executes(ctx -> {
+                            var reply = mod.services().modCommands().run(StringArgumentType.getString(ctx, "command"));
+                            if (!reply.text().isEmpty()) say(ctx, reply.text());
+                            return reply.done() ? 1 : 0;
+                        }));
+    }
+
+    private static int pause(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String text) {
+        var result = PauseCommand.run(mod.kernel().settings(), text);
+        say(ctx, result);
+        return 1;
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> widgetCommands(SkyblockUltimateClient mod) {

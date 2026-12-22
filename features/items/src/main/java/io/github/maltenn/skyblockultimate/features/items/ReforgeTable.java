@@ -18,7 +18,7 @@ final class ReforgeTable {
     }
 
     private static Reforge parse(String line) {
-        String[] cells = Arrays.copyOf(line.split("\t", -1), 13);
+        String[] cells = Arrays.copyOf(line.split("\t", -1), 12);
         boolean specific = cells[2].startsWith("ids:");
         var types = Set.of(cells[2].substring(specific ? 4 : 0).split("\\|"));
         var stats = new EnumMap<Rarity, Map<String, Double>>(Rarity.class);
@@ -32,11 +32,9 @@ final class ReforgeTable {
             }
             stats.put(Rarity.values()[i - 5], Collections.unmodifiableMap(values));
         }
-        if (cells[12] != null && !cells[12].isEmpty()) {
-            for (String entry : cells[12].split(",")) {
-                String[] pair = entry.split("=");
-                costs.put(Rarity.valueOf(pair[0]), Long.valueOf(pair[1]));
-            }
+        if (!cells[3].isEmpty()) {
+            ReforgeFees.load().reforge(cells[1]).ifPresent(fee -> stats.keySet().forEach(rarity ->
+                    fee.of(rarity).ifPresent(coins -> costs.put(rarity, coins))));
         }
         return new Reforge(cells[0], cells[1], specific ? Set.of() : types, specific ? types : Set.of(),
                 Optional.of(cells[3]).filter(s -> !s.isEmpty()),

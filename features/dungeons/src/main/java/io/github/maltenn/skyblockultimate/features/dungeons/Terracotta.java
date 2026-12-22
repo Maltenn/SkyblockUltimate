@@ -84,6 +84,7 @@ public final class Terracotta implements Feature {
             if (sample.fresh()) reset();
             clock.accept(sample, time.millis());
         });
+        context.on(ServerHeartbeat.class, beat -> clock.accept(beat, time.millis()));
         context.on(BlockChanged.class, event -> {
             if (watch != null) update(event);
         });
@@ -149,7 +150,7 @@ public final class Terracotta implements Feature {
 
     private static String countdown(double seconds, Source source) {
         int tenths = (int) Math.round(seconds * 10);
-        return (source == Source.SERVER ? "" : "~") + tenths / 10 + "." + tenths % 10 + "s";
+        return (source == Source.EXACT || source == Source.SERVER ? "" : "~") + tenths / 10 + "." + tenths % 10 + "s";
     }
 
     private void draw(double now, Source source) {

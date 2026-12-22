@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import static io.github.maltenn.skyblockultimate.features.mining.CorpseLedger.signed;
 import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compact;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -300,7 +301,7 @@ public final class FossilProfit implements Feature {
         else chargesAvg.set(tracker.session("charges_used") / session("charged_digs"));
         total.set(Math.round(tracker.total("coins")));
         digsTotal.set(Math.round(tracker.total("excavations")));
-        tracker.label("best").map(Long::parseLong).ifPresentOrElse(best::set, best::clear);
+        tracker.label("best").flatMap(SavedNumbers::whole).ifPresentOrElse(best::set, best::clear);
         var counters = tracker.sessionCounters();
         names.set(counters.stream().filter(k -> k.startsWith("count.") && k.endsWith(" Fossil"))
                 .map(k -> k.substring(6, k.length() - 7)).sorted().collect(Collectors.joining(", ")));

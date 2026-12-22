@@ -42,6 +42,7 @@ public final class ItemCatalog {
     private final Map<String, Double> motesPrices;
     private final Map<String, String> names;
     final Map<String, List<List<UpgradeCost>>> stars;
+    final Map<String, Map<String, List<UpgradeCost>>> gemSlots;
     final Map<String, Prestige> prestiges;
     final Map<String, CatalogFacts> facts;
     final Map<String, String> previous;
@@ -61,6 +62,7 @@ public final class ItemCatalog {
         this.motesPrices = Map.copyOf(motesPrices);
         this.lastUpdated = lastUpdated;
         stars = Map.copyOf(upgrades.stars);
+        gemSlots = Map.copyOf(upgrades.gemSlots);
         prestiges = Map.copyOf(upgrades.prestiges);
         memberships = List.copyOf(upgrades.memberships);
         Map<String, MuseumEntry> index = new HashMap<>();
@@ -156,6 +158,7 @@ public final class ItemCatalog {
 
     private static final class Upgrades {
         final Map<String, List<List<UpgradeCost>>> stars = new HashMap<>();
+        final Map<String, Map<String, List<UpgradeCost>>> gemSlots = new HashMap<>();
         final Map<String, Prestige> prestiges = new HashMap<>();
         final Map<String, CatalogFacts> facts = new HashMap<>();
         final Map<String, String> previous = new HashMap<>();
@@ -212,6 +215,7 @@ public final class ItemCatalog {
             } else if (levels != null) {
                 skipped++;
             }
+            gemSlots(key, item.get("gemstone_slots"));
             JsonElement tier = item.get("prestige");
             if (tier != null) {
                 JsonObject obj = tier.isJsonObject() ? tier.getAsJsonObject() : new JsonObject();
@@ -225,6 +229,37 @@ public final class ItemCatalog {
             }
         }
 
+        /**
+         * {@code [{"slot_type":"SAPPHIRE","costs":[{"type":"COINS","coins":250000},{"type":"ITEM",
+         * "item_id":"FLAWLESS_SAPPHIRE_GEM","amount":4}]}]}. Item data numbers slots of one type in this order.
+         */
+        private void gemSlots(String key, JsonElement slots) {
+            if (slots == null) return;
+            if (!slots.isJsonArray()) {
+                skipped++;
+                return;
+            }
+            Map<String, Integer> seen = new HashMap<>();
+            Map<String, List<UpgradeCost>> result = new HashMap<>();
+            for (JsonElement entry : slots.getAsJsonArray()) {
+                String type = entry.isJsonObject() ? id(entry.getAsJsonObject(), "slot_type") : null;
+                if (type == null) {
+                    // Without its type the numbers of later slots are unknown too.
+                    skipped++;
+                    return;
+                }
+                JsonElement costs = entry.getAsJsonObject().get("costs");
+                boolean free = costs == null || costs.isJsonArray() && costs.getAsJsonArray().isEmpty();
+                List<UpgradeCost> paid = free ? List.of() : costs(costs);
+                String slot = type + "_" + (seen.merge(type, 1, Integer::sum) - 1);
+                // A cost read only in part would look cheap, so such a slot stays unknown.
+                if (free || costs.isJsonArray() && paid.size() == costs.getAsJsonArray().size()) {
+                    result.put(slot, paid);
+                }
+            }
+            this.gemSlots.put(key, Map.copyOf(result));
+        }
+
         private List<UpgradeCost> costs(JsonElement row) {
             if (!row.isJsonArray() || row.getAsJsonArray().isEmpty()) {
                 skipped++;
@@ -235,6 +270,11 @@ public final class ItemCatalog {
                 try {
                     JsonObject obj = entry.getAsJsonObject();
                     UpgradeCost.Kind kind = UpgradeCost.Kind.valueOf(string(obj, "type"));
+                    if (kind == UpgradeCost.Kind.COINS) {
+                        // Seen on gem slots only.
+                        result.add(new UpgradeCost(kind, UpgradeCost.COINS, coins(obj)));
+                        continue;
+                    }
                     boolean essence = kind == UpgradeCost.Kind.ESSENCE;
                     String product = id(obj, essence ? "essence_type" : "item_id");
                     var amount = obj.getAsJsonPrimitive("amount");
@@ -249,6 +289,12 @@ public final class ItemCatalog {
                 }
             }
             return List.copyOf(result);
+        }
+
+        private static int coins(JsonObject obj) {
+            int coins = obj.getAsJsonPrimitive("coins").getAsBigDecimal().intValueExact();
+            if (coins <= 0) throw new IllegalArgumentException("coins " + coins);
+            return coins;
         }
 
         private static String id(JsonObject obj, String field) {
