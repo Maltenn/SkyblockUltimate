@@ -2786,6 +2786,7 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `effects.prefix` | observed | SkyHanni EffectApi.kt |
 | `chat.diana.spade` | unverified | no reference |
 | `chat.diana.griffin` | observed | SBO PetReader.kt |
+| `pet.combat.extinguish_wisp` | observed | SkyHanni GeorgeHelper.kt needed-pet.loreline and Skysoft pets.json (Frost Wisp, Glacial Wisp, Subzero Wisp) |
 | `chat.prompt.invite` | unverified | no reference |
 | `chat.prompt.npc` | observed | SkyHanni GardenVisitorChat.kt |
 | `chat.prompt.player` | observed | SkyHanni PlayerChatManager.kt |

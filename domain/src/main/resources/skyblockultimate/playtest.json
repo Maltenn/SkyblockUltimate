@@ -5726,6 +5726,26 @@
           ]
         },
         {
+          "id": "healing_pool",
+          "title": "Wisp healing pool",
+          "where": "Crimson Isle",
+          "todo": [
+            "Summon a Frost, Glacial or Subzero Wisp",
+            "Fight mobs for a minute and watch the ground",
+            "Drop below 60% health, then step into a pool",
+            "Swap to another pet and fight on"
+          ],
+          "judge": [
+            "Ring sits on the edge of the pool",
+            "Heal label only when hurt, gone once inside",
+            "Ring goes when the pool goes",
+            "No ring with the other pet out"
+          ],
+          "features": ["combat-healing-pool"],
+          "enable": ["combat.ability_areas"],
+          "optional": true
+        },
+        {
           "id": "crimson_npcs",
           "title": "Pablo, Sirih and Avorius",
           "where": "Crimson Isle, both faction towns",

@@ -1805,6 +1805,16 @@ The card below Fire Freeze shows the remaining burn time and separate visible mo
 counts. Gyro appears on the card when at least one mob is in range. Counts use the
 nearest point of each body or its feet when only a name tag is available.
 
+On the Crimson Isle, the three nearest Wisp pools in range get ground rings
+that respect walls. The nearest turns green and says **Heal** at or below the
+health threshold. Unknown health leaves the rings cyan. Step inside any pool
+to hide the label and dim that ring. No card, sound or automatic alert.
+
+The pet check reads the summoned name (`pet.combat.extinguish_wisp`, SkyHanni
+`GeorgeHelper.kt` and Skysoft `pets.json`). Frost, Glacial and Subzero Wisps
+have Extinguish. Droplet does not. Until the pet is known, detection stays on.
+Switching pets, dismissing one or warping clears the rings and partial bursts.
+
 #### Settings
 
 All keys use `combat.ability_areas.` and apply immediately.
@@ -1812,6 +1822,9 @@ All keys use `combat.ability_areas.` and apply immediately.
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `veil`, `gyro` | on, on | Switch each preview independently |
+| `pool`, `pool_any_pet` | on, off | Show Wisp pools. The second switch allows another pet or no pet |
+| `pool_range`, `pool_low` | 24, 60 | Centre distance in blocks (8–48) and health percentage for **Heal** (0–100, zero disables it) |
+| `pool_color`, `pool_low_color` | FF55FFFF, FF55FF7F | Normal and highlighted ring colours, RGB or ARGB hex. Invalid colours fall back to defaults |
 | `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
 | `gyro_radius`, `gyro_reach` | 10, 24 | Radius (2–20 blocks) and aim range (4–48 blocks) |
 | `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
@@ -1829,12 +1842,27 @@ values disappear. Turning off counting also removes both counts.
 `combat.fire_veil_ended` carries `seconds` on expiry. Island, server and profile
 changes clear the preview silently.
 
+`combat.healing_pools` counts all pools in range (up to six), even when only
+three are drawn. `combat.healing_pool_distance` gives the nearest centre distance
+in blocks rounded to tenths. `combat.healing_pool_inside` is true within 1.5
+blocks horizontally and vertically of any centre. All three disappear when
+none are in range. `combat.healing_pool` carries `distance` once per new pool.
+`combat.healing_pool_entered` fires once per pool, even if you step back in.
+
 #### Not verified yet
 
 Record both radii, Fire Veil duration and the exact `Fire Veil` mana line
 (SkyHanni `ItemAbility.kt`, `FireVeilWandParticles.kt`). Check Gyro reach,
 whether it centres on a block or the surface hit, and whether a wall hit drops
 to the ground (Skyblocker `GyroOverlay.java`).
+
+**Wisp pools need a screen recording** of the optional Crimson Isle step.
+`/sbu record` omits particles. Skysoft `HealingPoolLine.kt` is the only packet
+reference. Check for 12 evenly spaced long-distance cloud packets at radius
+1.5, the actual healing edge, repeat interval and lifetime. We require ten
+distinct points in 150 ms and expire the ring one second after the last hit.
+Check whether this flickers, whether other effects match and whether another
+player's pool heals you before changing the any-pet default. No spawn countdown.
 
 #### Not in this run
 

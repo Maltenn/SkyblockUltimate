@@ -63,6 +63,12 @@ public final class AbilityAreas implements Feature {
     public static final Setting<String> VEIL_COLOR = Setting.text(PREFIX + "veil_color", "FFFFA340");
     public static final Setting<String> VEIL_ENDING_COLOR = Setting.text(PREFIX + "veil_ending_color", "FFFF4646");
     public static final Setting<String> GYRO_COLOR = Setting.text(PREFIX + "gyro_color", "FF62D6FF");
+    public static final Setting<Boolean> POOL = Setting.toggle(PREFIX + "pool", true);
+    public static final Setting<Long> POOL_RANGE = Setting.wholeNumber(PREFIX + "pool_range", 24, 8, 48);
+    public static final Setting<Long> POOL_LOW = Setting.wholeNumber(PREFIX + "pool_low", 60, 0, 100);
+    public static final Setting<Boolean> POOL_ANY_PET = Setting.toggle(PREFIX + "pool_any_pet", false);
+    public static final Setting<String> POOL_COLOR = Setting.text(PREFIX + "pool_color", "FF55FFFF");
+    public static final Setting<String> POOL_LOW_COLOR = Setting.text(PREFIX + "pool_low_color", "FF55FF7F");
 
     public static final ValueKey<Long> FIRE_VEIL_TENTHS = ValueKey.of("combat.fire_veil_tenths", Long.class);
     public static final ValueKey<Boolean> FIRE_VEIL_CONFIRMED = ValueKey.of("combat.fire_veil_confirmed", Boolean.class);
@@ -86,6 +92,7 @@ public final class AbilityAreas implements Feature {
     private RenderLimits.Handle flames;
     private AbilityAreaVeil veil = new AbilityAreaVeil();
     private Overlay fire, gyro;
+    private PoolRings pools;
     private Vec3 hit;
     private long duration, tenths;
     private int ticksSinceSample;
@@ -114,6 +121,7 @@ public final class AbilityAreas implements Feature {
         targets = context.own(values.publish(GYRO_MOBS));
         distance = context.own(values.publish(GYRO_DISTANCE));
         card = context.own(values.publish(ABILITY_AREAS_CARD));
+        pools = new PoolRings(context, () -> update(clock.millis(), false));
         context.own((Subscription) () -> {
             if (need != null) need.close();
             if (flames != null) flames.close();
@@ -145,6 +153,7 @@ public final class AbilityAreas implements Feature {
             if (task != null || aiming()) update(clock.millis(), false);
         }));
         for (var setting : List.of(VEIL, VEIL_STYLE, GYRO_STYLE, VEIL_RADIUS, VEIL_SECONDS, CONFIRM_MS, GYRO, GYRO_RADIUS,
+                POOL, POOL_RANGE, POOL_LOW, POOL_ANY_PET, POOL_COLOR, POOL_LOW_COLOR,
                 GYRO_REACH, HEIGHT, COUNT, CARD, HIDE_FLAMES, VEIL_COLOR, VEIL_ENDING_COLOR, GYRO_COLOR)) {
             context.own(settings.onChange(setting, v -> configure()));
         }
@@ -165,6 +174,7 @@ public final class AbilityAreas implements Feature {
     }
 
     private void reset() {
+        pools.reset();
         veil = new AbilityAreaVeil();
         hit = null;
         update(clock.millis(), true);
@@ -181,6 +191,7 @@ public final class AbilityAreas implements Feature {
         normal = color(VEIL_COLOR);
         ending = color(VEIL_ENDING_COLOR);
         ready = color(GYRO_COLOR);
+        pools.configure(color(POOL_COLOR), color(POOL_LOW_COLOR));
         fire.configure(settings.get(VEIL_RADIUS), settings.get(VEIL_STYLE));
         gyro.configure(settings.get(GYRO_RADIUS), settings.get(GYRO_STYLE));
         update(clock.millis(), true);
@@ -207,6 +218,9 @@ public final class AbilityAreas implements Feature {
         boolean active = left > 0;
         boolean aiming = aiming();
         if (!aiming) hit = null;
+        if (pools.update(now)) {
+            if (task == null) task = context.scheduler().every(1, this::tick);
+        } else
         if (active || aiming) {
             if (task == null) task = context.scheduler().every(1, this::tick);
         } else if (task != null) {
