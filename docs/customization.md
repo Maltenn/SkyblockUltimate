@@ -32,6 +32,9 @@ Switch it off or restart the game to resume. **Resume after (minutes)** remember
 timer from 0 to 240 minutes. Zero means no timer. Changing it during a pause restarts the
 countdown. The chip rounds remaining minutes up.
 
+`/sbu pause` switches it from chat or a command key, `/sbu pause 15` pauses for 15 minutes and
+`/sbu pause off` resumes. A typed number is remembered like the setting.
+
 Your switches stay as you set them. Edits you make while paused are saved and apply when
 you resume. Features start fresh for your current island. Saved data stays intact, but trackers
 miss events during the pause. Capture, game-state readers, `/sbu record`, notices, the kill
@@ -50,7 +53,6 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 
 ### Not in this run
 
-- A `/sbu pause [minutes|off]` command or key bind. Both could use `kernel.settings().set(PauseGate.SWITCH, ...)`.
 - A pause line in `/sbu status`, a warning at playtest start, dimmed or marked settings rows
   and an explanation in the empty HUD editor.
 - Per-area pauses. Add-ons can introduce new areas, and a free-text selector needs input tests.
@@ -1565,6 +1567,7 @@ Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback th
 
 
 - Experimental `SkyblockValues` keys `skyblock.armor_helmet`, `skyblock.armor_chestplate`, `skyblock.armor_leggings` and `skyblock.armor_boots` expose worn `SkyblockItem` values and are absent for empty or vanilla slots.
+- Experimental `ModCommands` gives a feature its own `/sbu <word>`: `add(featureId, "route", command)` returns the one line to show, throws `IllegalArgumentException` for wrong input and offers whole lines while typing. It lives as long as the feature, works on command keys and never sends anything. The words in `SbuCommands` win.
 - Experimental `Party` queues official requests and looks up lobby names, UUIDs and visible positions. `SkyblockState.party()` returns the latest `PartyInfo` with `PartyMember` and `PartyRole` entries. Listen for `PartyChanged` to receive answers.
 - **Services** (`core/StandardServices`, built by the platform and by
   `ReplayHarness.withServices`): `InstantSource` (real time; tests pass a fixed clock),

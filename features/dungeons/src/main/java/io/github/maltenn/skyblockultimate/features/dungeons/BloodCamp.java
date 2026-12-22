@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ConnectionSample;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
@@ -89,7 +90,7 @@ public final class BloodCamp implements Feature {
     private List<Shape> drawn = List.of();
     private Subscription demand, pending;
 
-    private final ServerClock server = new ServerClock();
+    private final TickClock ticks = new TickClock();
     private final BloodBook book = new BloodBook();
     private final Set<String> players = new HashSet<>();
     private BloodPhase room = new BloodPhase();
@@ -147,10 +148,10 @@ public final class BloodCamp implements Feature {
         context.own(chat.on(id, DungeonCallouts.BLOOD_DONE, m -> finish(true)));
         context.own(chat.on(id, BloodPatterns.FAILED, m -> finish(false)));
         context.on(ConnectionSample.class, s -> {
-            server.accept(s.atMillis(), s.gameTime(), s.gameTimeAtMillis(), s.serverTicks(),
-                    s.windowMillis(), clock.millis(), s.fresh());
+            ticks.accept(s, clock.millis());
             refresh();
         });
+        context.on(ServerHeartbeat.class, beat -> ticks.accept(beat, clock.millis()));
         context.on(MobsUpdated.class, e -> scan());
         context.on(ProfileChanged.class, e -> reset());
         context.on(SidebarChanged.class, e -> sidebar());
@@ -259,6 +260,7 @@ public final class BloodCamp implements Feature {
         if (greeting) room.greeting(now);
         else room.open(now);
         if (!room.active()) return;
+        ticks.since(room.start(), now);
         if (demand == null) {
             demand = mobs.need();
             anchor = mobs.player().orElse(null);
@@ -272,7 +274,7 @@ public final class BloodCamp implements Feature {
 
     private void move() {
         long now = clock.millis();
-        if (!room.move(now, server.ticksBetween(room.start(), now))) return;
+        if (!room.move(now, ticks.ticksBetween(room.start(), now))) return;
         var estimate = book.prediction(floor, room.delay() * 1000);
         double predicted = estimate.orElse(0) / 1000;
         if (estimate.isPresent()) {

@@ -134,11 +134,11 @@ final class SlotLabelPatterns {
                     + "|(?<upgrading>currently upgrading|click to instantly upgrade|upgrading(?:[.]{3}|: .+)?|in progress)"
                     + "|(?<claimable>claimable|click to claim(?: upgrade)?))!?",
             "Currently upgrading!", "Click to instantly upgrade!", "Maxed out!", "MAXED!", "Upgrading...", "Click to claim!");
-    /** Source: Skyblocker CatacombsLevelAdder.java (Dungeoneering, Dungeon Classes); OBSERVED */
+    /** Source: Skyblocker CatacombsLevelAdder.java (Dungeoneering, Dungeon Classes, Ready Up); OBSERVED */
     static final TextPattern DUNGEON_MENU = TextPattern.of(
             "menu.slot_label.dungeon_menu",
-            "(?:Dungeoneering|Dungeon Classes|(?:The )?Catacombs)",
-            "Dungeoneering", "Dungeon Classes", "The Catacombs");
+            "(?:Dungeoneering|Dungeon Classes|Ready Up|(?:The )?Catacombs)",
+            "Dungeoneering", "Dungeon Classes", "Ready Up", "The Catacombs");
     /** Source: Skyblocker CatacombsLevelAdder.java (getBracketedLevelFromName, Dungeon Classes); OBSERVED */
     static final TextPattern CLASS_LEVEL = TextPattern.anchored(
             "menu.slot_label.class_level", "[Lvl ",
@@ -159,11 +159,60 @@ final class SlotLabelPatterns {
             "menu.slot_label.bazaar_book", " ",
             "(?!(?:BUY|SELL) ).+ (?<level>" + ROMAN + ")",
             "Sharpness V", "Ultimate Wise IV");
+    /** Source: Skyblocker ChipLevelAdder.java (title); OBSERVED */
+    static final TextPattern CHIP_MENU = TextPattern.of(
+            "menu.slot_label.chip_menu", PAGE + "Manage Chips", "Manage Chips", "(1/2) Manage Chips");
+    /** Source: Skyblocker ChipLevelAdder.java (first lore line, the maximum is optional); OBSERVED */
+    static final TextPattern CHIP_LEVEL = TextPattern.anchored(
+            "menu.slot_label.chip_level", "Level ",
+            "Level (?<level>[0-9]{1,3})(?:/(?<max>[0-9]{1,3})?)?",
+            "Level 5/10", "Level 20/20", "Level 3");
+    /** Source: Skyblocker YourEssenceAdder.java (titles); OBSERVED */
+    static final TextPattern ESSENCE_MENU = TextPattern.anchored(
+            "menu.slot_label.essence_menu", "Essence",
+            "(?:Your Essence|Essence Guide)(?: .*)?",
+            "Your Essence", "Essence Guide");
+    /**
+     * Source: Skyblocker YourEssenceAdder.java ("You currently own", the amount may be followed by more text);
+     * OBSERVED. The amounts in the examples are made up. The guide's own line is EssencePatterns.HEADER.
+     */
+    static final TextPattern ESSENCE_OWNED = TextPattern.anchored(
+            "menu.slot_label.essence_owned", "You currently own ",
+            "You currently own (?<amount>" + COUNT + ")(?:[^0-9,].*)?",
+            "You currently own 2,275", "You currently own 0", "You currently own 1,204 Wither Essence");
+    /** Source: Skyblocker ChoosePetLevelAdder.java, SkyHanni ItemResolutionQuery.kt (title); OBSERVED */
+    static final TextPattern CHOOSE_PET = TextPattern.anchored(
+            "menu.slot_label.choose_pet", "Choose Pet",
+            PAGE + "Choose Pet", "Choose Pet", "(1/3) Choose Pet");
+    /** Source: Skyblocker ChoosePetLevelAdder.java (name, or the rule's "Equip: " line); OBSERVED */
+    static final TextPattern PET_LEVEL = TextPattern.anchored(
+            "menu.slot_label.pet_level", "[Lvl ",
+            "(?<rule>Equip: )?\u2B50? ?\\[Lvl (?<level>[0-9]{1,3})\\].*",
+            "[Lvl 87] Black Cat", "\u2B50 [Lvl 100] Bee", "Equip: [Lvl 42] Tiger", "Equip: \u2B50 [Lvl 200] Golden Dragon");
+    /** Source: Skyblocker ChoosePetLevelAdder.java (the "Equip: " line is then another pet's); OBSERVED */
+    static final TextPattern PET_EXCEPTION = TextPattern.of(
+            "menu.slot_label.pet_exception", "Except if:.*", "Except if:", "Except if: ");
+    /** Source: SkyHanni ItemDisplayOverlayFeatures.kt (chest name); OBSERVED */
+    static final TextPattern BINGO_CARD = TextPattern.of(
+            "menu.slot_label.bingo_card", PAGE + "Bingo Card", "Bingo Card", "(1/2) Bingo Card");
+    /** Source: SkyHanni ItemDisplayOverlayFeatures.kt (last lore line of a finished goal); OBSERVED */
+    static final TextPattern BINGO_DONE = TextPattern.of(
+            "menu.slot_label.bingo_done", "GOAL REACHED!?", "GOAL REACHED", "GOAL REACHED!");
+    /** Source: SkyHanni ItemDisplayOverlayFeatures.kt (bingoGoalRankPattern; the ranks here are made up); OBSERVED */
+    static final TextPattern BINGO_RANK = TextPattern.anchored(
+            "menu.slot_label.bingo_rank", "You were the ",
+            "You were the (?<rank>" + COUNT + ")(?:st|nd|rd|th) to(?: .*)?",
+            "You were the 3rd to", "You were the 1,421st to reach this goal!");
+    /** Source: Skyblocker HuntingToolkitIndicatorAdder.java (looks for the words anywhere in the lore); OBSERVED */
+    static final TextPattern TOOLKIT = TextPattern.anchored(
+            "item.slot_label.toolkit", "Part of a Toolkit!",
+            ".*Part of a Toolkit!.*", "Part of a Toolkit!", "Part of a Toolkit! ");
 
     static final List<TextPattern> ALL = List.of(
             KUUDRA_KEY, DUNGEON_POTION, RANCHER_SPEED, EVOLVING_BONUS, EGG_DISTANCE, LARVA_HARVESTS,
             VACUUM_PESTS, LISTED, SKYBLOCK_LEVEL, BESTIARY_FAMILY, BESTIARY_KILLS, BESTIARY_COMPLETE, UPGRADE_MENU,
             UPGRADE_TIER, TUNING_STAT, TUNING_UNASSIGNED, GUIDE, GUIDE_MARK, STONE_LEARNED,
             UPGRADE_STATE, DUNGEON_MENU, CLASS_LEVEL, CATACOMBS, LEVEL_SUFFIX,
-            BAZAAR_BOOK);
+            BAZAAR_BOOK, CHIP_MENU, CHIP_LEVEL, ESSENCE_MENU, ESSENCE_OWNED, CHOOSE_PET, PET_LEVEL,
+            PET_EXCEPTION, BINGO_CARD, BINGO_DONE, BINGO_RANK, TOOLKIT);
 }

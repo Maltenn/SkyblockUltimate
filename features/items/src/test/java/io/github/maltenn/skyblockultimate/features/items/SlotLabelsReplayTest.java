@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.features.items.SlotText.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -111,7 +112,12 @@ class SlotLabelsReplayTest {
         absent("unknown", "Dungeoneering", icon("Boss Collections", "Catacombs Level: 24"));
         absent("unknown", "Dungeon Classes", icon("[Lvl 33] Rabbit"));
         for (String type : List.of("bazaar_category", "bazaar_item")) {
-            check(BOOK_LEVEL, type, "Bazaar", book("Ultimate Wise V"), "V", AQUA);
+            var wise = book("Ultimate Wise V");
+            assertEquals(Optional.of(SlotDecoration.text("V", AQUA).withCorner("Wse", PINK)),
+                    overlays.menuSlotDecoration(wise, menu(type, "Bazaar", wise)));
+            game.kernel().settings().set(BOOK_NAME, false);
+            check(BOOK_LEVEL, type, "Bazaar", wise, "V", AQUA);
+            game.kernel().settings().reset(BOOK_NAME);
             absent(type, "Bazaar", book("BUY Ultimate Wise V"));
             absent(type, "Bazaar", book("SELL Ultimate Wise V"));
             absent(type, "Bazaar", book("Ultimate Wise 5"));
@@ -160,5 +166,70 @@ class SlotLabelsReplayTest {
         check(STATS_TUNING, "stats_tuning", "Stats Tuning", icon("Speed", "Stat has: 1 point"), "1", WHITE);
         check(STATS_TUNING, "stats_tuning", "Stats Tuning", icon("Summary", "Unassigned Points: 3!!!"), "3", GOLD);
         check(DUNGEON_LEVELS, "unknown", "Dungeon Classes", icon("Mage XX ✯"), "20", WHITE);
+    }
+
+    private static MenuItem at(int slot, String item, String name, String... lore) {
+        return new MenuItem(slot, item, Optional.empty(), 1, name, List.of(lore));
+    }
+
+    @Test
+    void chipsShowWhatIsLeft() {
+        check(CHIP_LEVELS, "unknown", "Manage Chips", icon("Vermin Vaporizer Chip", "Level 5/10"), "5", WHITE);
+        check(CHIP_LEVELS, "unknown", "Manage Chips", icon("Vermin Vaporizer Chip", "Level 10/10"), "10", AQUA);
+        check(CHIP_LEVELS, "unknown", "Manage Chips", icon("Vermin Vaporizer Chip", "Level 20/20"), "20", GOLD);
+        check(CHIP_LEVELS, "unknown", "Manage Chips", icon("Vermin Vaporizer Chip", "Level 3"), "3", WHITE);
+        absent("unknown", "Manage Chips", at(22, "minecraft:gray_dye", "Chip", "Level 0/10"));
+        absent("unknown", "Manage Chips", at(17, "minecraft:player_head", "Chip", "Level 5/10"));
+        absent("unknown", "Manage Chips", icon("Chip", "A chip", "Level 5/10"));
+        absent("unknown", "Manage Chips", icon("Chip"));
+    }
+
+    @Test
+    void essenceShopsAndAmounts() {
+        String shop = "Wither Essence Shop";
+        check(ESSENCE_PERKS, "unknown", shop, icon("Forbidden Strength IV", "Cost: 100 Wither Essence"), "3", WHITE);
+        check(ESSENCE_PERKS, "unknown", shop, icon("Forbidden Strength V", "UNLOCKED"), "5", GOLD);
+        absent("unknown", shop, icon("Forbidden Strength I", "Cost: 10 Wither Essence"));
+        absent("unknown", shop, icon("Close"));
+        check(ESSENCE_AMOUNT, "unknown", shop, icon("Wither Essence", "Your Wither Essence: 2,275"), "2.3k", AQUA);
+        check(ESSENCE_AMOUNT, "unknown", "Your Essence", icon("Wither Essence", "You currently own 950"), "950", AQUA);
+        check(ESSENCE_AMOUNT, "unknown", "Essence Guide",
+                icon("Undead Essence", "Info", "Your Undead Essence: 12,664", "", "Click to view!"), "13k", AQUA);
+        absent("unknown", "Essence Guide", icon("Go Back", "Your Undead Essence: 12,664"));
+        // A finished perk needs its own line; the switch for amounts does not bring perks back.
+        game.kernel().settings().set(ESSENCE_PERKS, false);
+        absent("unknown", shop, icon("Forbidden Strength V", "UNLOCKED"));
+    }
+
+    @Test
+    void choosePetReadsTheRuleFirst() {
+        for (String title : List.of("Choose Pet", "(1/3) Choose Pet")) {
+            check(AUTOPET_LEVEL, "unknown", title, icon("[Lvl 87] Black Cat"), "87", WHITE);
+            check(AUTOPET_LEVEL, "unknown", title, icon("\u2B50 [Lvl 100] Bee"), "100", GOLD);
+        }
+        check(AUTOPET_LEVEL, "unknown", "Choose Pet", icon("Rule 1", "Equip: \u2B50 [Lvl 42] Tiger"), "42", WHITE);
+        absent("unknown", "Choose Pet", icon("Rule 1", "Equip: [Lvl 42] Tiger", "Except if:"));
+        absent("unknown", "Choose Pet", icon("Go Back"));
+        absent("unknown", "Choose Pet", at(8, "minecraft:player_head", "[Lvl 87] Black Cat"));
+        absent("unknown", "Choose Pet", at(22, "minecraft:bone", "[Lvl 87] Black Cat"));
+    }
+
+    @Test
+    void bingoRanksOnlyForFinishedGoals() {
+        check(BINGO_PLACE, "unknown", "Bingo Card",
+                icon("Goal", "You were the 1,421st to reach this goal!", "", "GOAL REACHED"), "1421", GOLD);
+        absent("unknown", "Bingo Card", icon("Goal", "You were the 12,000th to reach this goal!", "GOAL REACHED"));
+        absent("unknown", "Bingo Card", icon("Goal", "You were the 3rd to"));
+        absent("unknown", "Bingo Card", icon("Goal", "GOAL REACHED"));
+        check(DUNGEON_LEVELS, "unknown", "Ready Up", icon("[Lvl 32] Tank"), "32", WHITE);
+    }
+
+    @Test
+    void aCornerLeavesRoomForOtherFeatures() {
+        var tool = item("{\"id\":\"AXE\"}", "Axe", "Part of a Toolkit!");
+        assertEquals(Optional.of(SlotDecoration.corner("\u2752", RED)), overlays.decoration(tool, Optional.empty()));
+        overlays.add(Id.of("test.other"), (item, menu) -> Optional.of(SlotDecoration.text("7", GREEN)));
+        assertEquals(Optional.of(SlotDecoration.text("7", GREEN).withCorner("\u2752", RED)),
+                overlays.decoration(tool, Optional.empty()));
     }
 }

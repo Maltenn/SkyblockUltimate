@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class CatalogItemUpgradesTest {
@@ -41,6 +42,59 @@ class CatalogItemUpgradesTest {
         assertTrue(upgrades.previousTier("Z").isEmpty());
         assertEquals(List.of(List.of(), List.of(new UpgradeCost(UpgradeCost.Kind.ITEM, "Y", 2))),
                 upgrades.starCosts("X"));
+    }
+
+    private static UpgradeCost gems(String id, int amount) {
+        return new UpgradeCost(UpgradeCost.Kind.ITEM, id, amount);
+    }
+
+    private static UpgradeCost coins(int amount) {
+        return new UpgradeCost(UpgradeCost.Kind.COINS, "COINS", amount);
+    }
+
+    /** Fields as SkyHanni EliteItemResourceJson.kt reads them; costs as in NEU gemstonecosts.json. */
+    @Test
+    void gemSlotsAreNumberedPerTypeInListOrder() throws Exception {
+        var catalog = ItemCatalog.parse("""
+                {"items":[
+                  {"id":"ATOMSPLIT_KATANA","material":"DIAMOND_SWORD","gemstone_slots":[
+                    {"slot_type":"JASPER","costs":[{"type":"COINS","coins":50000},
+                      {"type":"ITEM","item_id":"FINE_JASPER_GEM","amount":20}]},
+                    {"slot_type":"SAPPHIRE","costs":[{"type":"COINS","coins":100000},
+                      {"type":"ITEM","item_id":"FINE_SAPPHIRE_GEM","amount":40}]},
+                    {"slot_type":"SAPPHIRE","costs":[{"type":"COINS","coins":250000},
+                      {"type":"ITEM","item_id":"FLAWLESS_SAPPHIRE_GEM","amount":2}]}]},
+                  {"id":"TITANIUM_DRILL_4","material":"PRISMARINE_SHARD","gemstone_slots":[
+                    {"slot_type":"AMBER"},{"slot_type":"JADE","costs":[]}]},
+                  {"id":"STICK","material":"STICK"}]}
+                """.getBytes(StandardCharsets.UTF_8));
+        assertEquals(0, catalog.skipped());
+        var upgrades = new CatalogItemUpgrades(() -> catalog);
+        assertEquals(Map.of("JASPER_0", List.of(coins(50_000), gems("FINE_JASPER_GEM", 20)),
+                "SAPPHIRE_0", List.of(coins(100_000), gems("FINE_SAPPHIRE_GEM", 40)),
+                "SAPPHIRE_1", List.of(coins(250_000), gems("FLAWLESS_SAPPHIRE_GEM", 2))),
+                upgrades.gemSlotCosts("atomsplit_katana"));
+        assertEquals(Map.of("AMBER_0", List.of(), "JADE_0", List.of()), upgrades.gemSlotCosts("TITANIUM_DRILL_4"));
+        assertTrue(upgrades.gemSlotCosts("STICK").isEmpty());
+    }
+
+    @Test
+    void unreadableGemSlotsStayUnknownInsteadOfCheap() throws Exception {
+        var catalog = ItemCatalog.parse("""
+                {"items":[
+                  {"id":"A","material":"STONE","gemstone_slots":[
+                    {"slot_type":"RUBY","costs":[{"type":"COINS","coins":5},{"type":"DUST","amount":1}]},
+                    {"slot_type":"RUBY","costs":[{"type":"COINS","coins":7}]},
+                    {"slot_type":"JADE","costs":{}}]},
+                  {"id":"B","material":"STONE","gemstone_slots":[{"costs":[]}]},
+                  {"id":"C","material":"STONE","gemstone_slots":"none"}]}
+                """.getBytes(StandardCharsets.UTF_8));
+        assertEquals(3, catalog.size());
+        assertEquals(4, catalog.skipped());
+        var upgrades = new CatalogItemUpgrades(() -> catalog);
+        assertEquals(Map.of("RUBY_1", List.of(coins(7))), upgrades.gemSlotCosts("A"));
+        assertTrue(upgrades.gemSlotCosts("B").isEmpty());
+        assertTrue(upgrades.gemSlotCosts("C").isEmpty());
     }
 
     @Test

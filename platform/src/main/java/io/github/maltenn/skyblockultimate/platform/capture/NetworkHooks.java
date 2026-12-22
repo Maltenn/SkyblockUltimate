@@ -18,7 +18,24 @@ public final class NetworkHooks {
     private static int head, count;
     private static long dropped, generation;
 
+    /** Heartbeats between their arrival and their turn on the client thread. */
+    private static final int WAITING = 256;
+    private static final int[] beatIds = new int[WAITING];
+    private static final long[] beatStamps = new long[WAITING];
+    private static int beatHead, beatsWaiting, lastBeat;
+    private static boolean beatSeen;
+    private static long beats;
+    private static HeartbeatSink heartbeatSink;
+
+    interface HeartbeatSink {
+        void accept(long count, long atMillis);
+    }
+
     private NetworkHooks() {}
+
+    static synchronized void heartbeats(HeartbeatSink sink) {
+        heartbeatSink = sink;
+    }
 
     public static synchronized List<HookWatch> watches() {
         return WATCHES;
@@ -43,10 +60,56 @@ public final class NetworkHooks {
         generation++;
         head = count = 0;
         dropped = 0;
+        beatHead = beatsWaiting = 0;
+        beatSeen = false;
+        beats = 0;
     }
 
     public static synchronized void serverTick(int id) {
         add(TICK, id);
+        if (beatsWaiting == WAITING) {
+            beatHead = (beatHead + 1) % WAITING;
+            beatsWaiting--;
+        }
+        int i = (beatHead + beatsWaiting++) % WAITING;
+        beatIds[i] = id;
+        beatStamps[i] = System.nanoTime();
+    }
+
+    /** The same heartbeat on the client thread. Counts always, hands on only what is listened to. */
+    public static void heartbeat(int id) {
+        HeartbeatSink sink;
+        long count, stamp;
+        synchronized (NetworkHooks.class) {
+            stamp = arrival(id);
+            if (beatSeen && id == lastBeat) return;
+            beatSeen = true;
+            lastBeat = id;
+            count = ++beats;
+            sink = heartbeatSink;
+        }
+        if (sink == null) return;
+        try {
+            sink.accept(count, stamp / 1_000_000);
+        } catch (RuntimeException | LinkageError e) {
+            // Thrown out of a packet handler it would disconnect the player.
+            heartbeats(null);
+            System.getLogger(NetworkHooks.class.getName()).log(System.Logger.Level.WARNING,
+                    "Per-tick timing disabled", e);
+        }
+    }
+
+    /** Matched by id, so a reset while packets wait cannot shift every later stamp. */
+    private static long arrival(int id) {
+        for (int n = 0; n < beatsWaiting; n++) {
+            int i = (beatHead + n) % WAITING;
+            if (beatIds[i] == id) {
+                beatHead = (i + 1) % WAITING;
+                beatsWaiting -= n + 1;
+                return beatStamps[i];
+            }
+        }
+        return System.nanoTime();
     }
 
     public static synchronized void gameTime(long value) {

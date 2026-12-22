@@ -103,6 +103,16 @@ final class RouteWalker {
         return false;
     }
 
+    /** Moves the target without counting it as walked. False at the end of a route that does not loop. */
+    boolean move(int steps) {
+        int next = finished ? steps < 0 ? last : -1 : offset(target, steps);
+        if (next < 0) return false;
+        target = next;
+        candidate = -1;
+        finished = false;
+        return true;
+    }
+
     Outcome sample(Vec3 feet, long now) {
         for (int n = 0; n <= rules.catchUp(); n++) {
             int i = ahead(n);

@@ -116,6 +116,79 @@ class InvincibilityTest {
         assertEquals(30L, values.get(SPIRIT_SECONDS).orElseThrow());
     }
 
+    private static SkyblockItem item(String id, String... lore) {
+        return ItemReader.read(ItemReader.parseJson("{\"id\":\"" + id + "\"}"), id, List.of(lore), 1).orElseThrow();
+    }
+
+    @Test
+    void theReadHelmetSaysWhichMaskIsOn() {
+        var helmet = values.publish(SkyblockValues.ARMOR_HELMET);
+        helmet.set(item("STARRED_BONZO_MASK", "Cooldown: 42s"));
+        assertEquals("bonzo", values.get(WORN).orElseThrow());
+        assertEquals(0L, values.get(BONZO_SECONDS).orElseThrow(), "a worn mask counts, though no slot carries it");
+        assertEquals(1L, values.get(READY_COUNT).orElseThrow());
+        assertTrue(content(values).toString().contains("Worn"));
+        carry("SPIRIT_MASK");
+        assertEquals(2L, values.get(READY_COUNT).orElseThrow());
+        assertTrue(game.alerts().isEmpty(), "putting a mask on is not news");
+
+        game.accept(chat(SAVE));
+        assertEquals(42L, values.get(BONZO_SECONDS).orElseThrow(), "cooldown from the worn mask's lore");
+        assertEquals("Spirit Mask ready: swap helmets", values.get(LINE).orElseThrow());
+
+        helmet.set(item("SPIRIT_MASK"));
+        carry("STARRED_BONZO_MASK");
+        assertEquals("spirit", values.get(WORN).orElseThrow());
+        assertEquals(1L, values.get(READY_COUNT).orElseThrow());
+        assertEquals(42L, values.get(BONZO_SECONDS).orElseThrow());
+
+        helmet.set(item("WITHER_HELMET"));
+        assertTrue(values.get(WORN).isEmpty());
+        helmet.set(item("SPIRIT_MASK"));
+        helmet.clear();
+        assertTrue(values.get(WORN).isEmpty());
+    }
+
+    @Test
+    void neverSuggestsTheMaskThatIsAlreadyOn() {
+        values.publish(SkyblockValues.ARMOR_HELMET).set(item("SPIRIT_MASK"));
+        var lines = new ArrayList<String>();
+        values.observe(LINE, line -> line.ifPresent(lines::add));
+        carry("SPIRIT_MASK");
+        // Swapped in the moment the Bonzo's Mask saved: the read beats the message.
+        game.accept(chat(SAVE));
+        assertEquals("spirit", values.get(WORN).orElseThrow());
+        assertEquals(List.of(), lines);
+    }
+
+    @Test
+    void anUnreadableHelmetFallsBackToTheLastSave() {
+        var helmet = values.publish(SkyblockValues.ARMOR_HELMET);
+        helmet.set(item("SPIRIT_MASK"));
+        helmet.clear();
+        game.accept(chat(SAVE));
+        assertEquals("bonzo", values.get(WORN).orElseThrow());
+    }
+
+    @Test
+    void islandAndProfileChangesKeepTheReadMaskSilently() {
+        var helmet = values.publish(SkyblockValues.ARMOR_HELMET);
+        helmet.set(item("BONZO_MASK"));
+        var ready = listen("ready");
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "dungeon", null));
+        helmet.clear();
+        advance(1000);
+        helmet.set(item("BONZO_MASK"));
+        advance(1000);
+        assertEquals("bonzo", values.get(WORN).orElseThrow());
+        game.kernel().events().post(new ProfileChanged(Optional.of("A"), "B"));
+        assertEquals("bonzo", values.get(WORN).orElseThrow());
+        assertEquals(1L, values.get(READY_COUNT).orElseThrow());
+        assertEquals(List.of(), game.alerts());
+        assertEquals(List.of(), ready);
+        assertTrue(values.get(LINE).isEmpty());
+    }
+
     @Test
     void phoenixOnlyWhenEnabled() {
         game.kernel().events().post(PetReading.identity("Phoenix", 100, false));

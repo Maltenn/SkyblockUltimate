@@ -9,6 +9,7 @@ weight	stars	0.70
 weight	master	0.90
 weight	gems_high	0.90
 weight	gems_low	0.50
+weight	gem_slots	0.60
 weight	reforge	0.60
 weight	scrolls	1.00
 weight	power	0.60

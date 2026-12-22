@@ -86,7 +86,7 @@ final class ValueBreakdown implements Tooltips.ShiftProvider, Tooltips.PriceProv
                     TooltipLine.GOLD));
             return;
         }
-        estimate = ItemEstimate.of(item, prices, includeStars ? upgrades : null);
+        estimate = ItemEstimate.of(item, prices, ItemValue.counted(upgrades, includeStars));
         card = estimate.flatMap(e -> e.card(showCosmetics));
         summary = estimate.map(ItemValue::lines).orElse(List.of());
     }

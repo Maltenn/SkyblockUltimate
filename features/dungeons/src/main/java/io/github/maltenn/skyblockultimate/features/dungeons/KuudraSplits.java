@@ -99,6 +99,7 @@ public final class KuudraSplits implements Feature {
             if (sample.fresh()) reset();
             ticks.accept(sample, time.millis());
         });
+        context.on(ServerHeartbeat.class, beat -> ticks.accept(beat, time.millis()));
         server = values.get(SkyblockValues.SERVER).orElse(null);
         context.own(values.observe(SkyblockValues.SERVER, value -> value.ifPresent(id -> {
             if (server != null && !server.equals(id)) reset();
