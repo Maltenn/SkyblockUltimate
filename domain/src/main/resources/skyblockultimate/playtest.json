@@ -4069,6 +4069,31 @@
           "optional": true
         },
         {
+          "id": "shy",
+          "title": "Shy look-away warning",
+          "todo": [
+            "Find a Shy in the Wyld Woods",
+            "Look straight at it until its line shows",
+            "Then look away; then look back",
+            "Let one take time once, note the seconds"
+          ],
+          "judge": [
+            "Look away shows only while facing it",
+            "No title once you look away",
+            "Note the exact cue line and where it floats",
+            "Rift time lost matches world.shy_lost_session",
+            "Check mob.rift.shy_cue and mob.rift.shy"
+          ],
+          "features": [
+            "rift-shy"
+          ],
+          "enable": [
+            "world.rift_shy",
+            "world.rift_time"
+          ],
+          "optional": true
+        },
+        {
           "id": "guide",
           "title": "Rift Guide and souls",
           "todo": [

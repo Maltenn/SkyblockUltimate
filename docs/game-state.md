@@ -1584,6 +1584,8 @@ requires registration in the domain catalogue.
 | `lore.rift.crux_progress` | observed | SkyHanni CruxTalismanDisplay.kt — `IV Shadow : 17 / 90 kills` gives `tier`, `kind`, `current`, `needed`. Optional decimal, Roman I–X or dash tier, optional kills suffix and comma grouping. |
 | `lore.rift.crux_maxed` | observed | SkyHanni CruxTalismanDisplay.kt — `X Shy: MAXED!` gives `tier` and `kind`. Same optional tier, case insensitive with optional exclamation point. |
 | `lore.rift.crux_bonuses` | observed | SkyHanni CruxTalismanDisplay.kt — `Total Bonuses:` ends the progress rows. The colon is optional. |
+| `mob.rift.shy_cue` | observed | SkyHanni ShyCruxWarnings.kt — four whole speech lines in `shyNames`. We also accept changes in case, outer spaces, curly apostrophes and missing final punctuation. |
+| `mob.rift.shy` | unverified | no reference — the stripped body name may be `Shy`. Check the tag and body together in the Wyld Woods. |
 | `item.rift.crux` | unverified | no reference — Accessory display name fallback when the ID is unavailable. |
 | `mob.rift.volt` | unverified | no reference — Default Volt name. Custom names still use the configured list. |
 | `mob.rift.crux_word` | unverified | no reference — Look for the longest whole mob name learned from lore. |

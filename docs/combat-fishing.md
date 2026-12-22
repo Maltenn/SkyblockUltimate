@@ -3208,9 +3208,50 @@ then kill crux mobs in two zones with the accessory in inventory and open its me
 - Confirm an unnamed body, a separate tag, tag offsets and swaps on the same stand.
   Measure all three textures, strike radius and charge duration. Listen for thunder and impact.
 
-Separate work covers Shy look-away alerts (`rift-shy`), Larva, Odonata and Blobbercyst
+See [Shy look-away](#shy-look-away-worldrift_shy) for warnings. Separate work covers Larva, Odonata and Blobbercyst
 highlights (`rift-creatures`), an accessory tooltip, bonus stats on the card; Motes values are in
 [Rift Motes](#rift-motes-474). Default textures await our own recording and a data repository update.
+
+## Shy look-away (world.rift_shy)
+
+On by default, rated SAFE. Face a nearby Shy’s speech in the Rift and **Look away** appears
+for two seconds. Turning away stops new warnings immediately. Face it again after a second
+away to get another warning. All Shy share a 1.5-second gap between warnings. A cue already
+visible on arrival only warns if you face it. There is no card, chat message or result alert.
+
+The four nearest cues get outlines that walls hide. Red means you face the cue, amber means
+you face away. We use the body carrying the line or the nearest Shy within three horizontal
+blocks. Without a body box we mark below the speech. We measure the angle from standing eye
+height to the box centre or half a block below the tag. If view direction is unavailable,
+every cue in range counts as faced.
+
+### Settings
+
+Under `world.rift_shy.`, `range` defaults to 8 blocks (3–16) and `facing_degrees` to 40°
+from the centre of your view (10–90°). Turn off `facing_only` to count every cue in range
+as faced. `title`, `outline` and `track_loss` default on. `sound` defaults off.
+
+### Values and triggers
+
+- `world.shy_cues` counts cues in range, `world.shy_distance` gives the nearest in blocks
+  to one decimal and `world.shy_facing` reports whether you face any. Each title fires
+  `world.shy_warning` with `distance` to the warning cue and `cues` in range.
+- `world.shy_stolen_session` counts steals and `world.shy_lost_session` sums seconds lost.
+  A negative `world.rift_change` within three seconds of facing a cue fires `world.shy_stole`
+  with positive `seconds`. The most recently faced cue gets the loss, nearest wins a tie.
+  Other losses can coincide. Without `world.rift_time` no losses can be attributed.
+- A cue ends after 1.5 seconds absent. A faced cue with no attributed loss increments
+  `world.shy_dodged_session` and fires `world.shy_dodged` without fields once a late loss
+  can no longer arrive. These estimates can overcount dodges when Rift time is unavailable.
+  Changing servers or leaving clears encounters. Session counts restart on profile change.
+
+### Not verified yet
+
+Record the four lines’ punctuation, apostrophes, colours, duration and any other lines.
+Check whether speech floats separately or replaces the name, the body’s `[Lv..] Shy` tag
+and health, its box and how `Mobs` groups them. Check whether Hypixel requires the crosshair
+or just visibility on screen, then tune the cone. Measure seconds taken and the delay to
+`world.rift_change` to check the three-second window. We read no loss chat, title or sound.
 
 ## Rift Motes (#474)
 
