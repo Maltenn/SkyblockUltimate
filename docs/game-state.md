@@ -2543,6 +2543,7 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.saver.phoenix` | observed | Odin InvincibilityTimer.kt (audit 2026-12-21) · Your Phoenix Pet saved you from certain death! Optional Rekindle prefix |
 | `lore.saver.cooldown` | observed | Odin InvincibilityTimer.kt (mask lore line) (audit 2026-12-21) · `Cooldown: 360s` with whole seconds captured as `seconds` |
 | `chat.dungeon.f7.storm_defeated` | observed | Skyblocker GoldorWaypointsManager.java — Storm says he stood no chance or his son died by your hands |
+| `chat.dungeon.f7.storm_charge` | observed | Odin TickTimers.kt — Storm calls ENERGY or THUNDER, 55 ticks before the purple pillar crush |
 | `chat.dungeon.f7.necron_intro` | unverified | no reference — Necron opens with “Finally, I heard so much about you” |
 
 ## Golden Fish (#517)

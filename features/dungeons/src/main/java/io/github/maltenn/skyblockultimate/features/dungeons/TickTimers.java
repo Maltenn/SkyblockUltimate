@@ -21,6 +21,9 @@ public final class TickTimers implements Feature {
     private static final String ID = "dungeons.tick_timers";
     public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
     public static final Setting<Boolean> STORM = Setting.toggle(ID + ".storm", true);
+    public static final Setting<Boolean> LIGHTNING = Setting.toggle(ID + ".lightning", true);
+    public static final Setting<Boolean> PILLAR = Setting.toggle(ID + ".pillar", true);
+    public static final Setting<Boolean> PILLAR_ALERT = Setting.toggle(ID + ".pillar_alert", true);
     public static final Setting<Boolean> GOLDOR = Setting.toggle(ID + ".goldor", true);
     public static final Setting<Boolean> NECRON = Setting.toggle(ID + ".necron", true);
     public static final Setting<Boolean> START_ALERT = Setting.toggle(ID + ".start_alert", true);
@@ -31,12 +34,16 @@ public final class TickTimers implements Feature {
     public static final Setting<String> UNIT = Setting.choice(ID + ".unit", "both", "ticks", "seconds", "both");
     public static final Setting<Long> WARN_TICKS = Setting.wholeNumber(ID + ".warn_ticks", 0, 0, 40);
     public static final Setting<Long> STORM_CYCLE = Setting.wholeNumber(ID + ".storm_cycle_ticks", 20, 5, 100);
-    public static final Setting<Long> GOLDOR_START = Setting.wholeNumber(ID + ".goldor_start_ticks", 100, 0, 400);
+    public static final Setting<Long> LIGHTNING_TICKS = Setting.wholeNumber(ID + ".lightning_ticks", 520, 20, 1200);
+    public static final Setting<Long> PILLAR_TICKS = Setting.wholeNumber(ID + ".pillar_ticks", 55, 5, 200);
+    public static final Setting<Long> GOLDOR_START = Setting.wholeNumber(ID + ".goldor_start_ticks", 64, 0, 400);
     public static final Setting<Long> GOLDOR_CYCLE = Setting.wholeNumber(ID + ".goldor_cycle_ticks", 60, 5, 200);
     public static final Setting<Long> NECRON_START = Setting.wholeNumber(ID + ".necron_start_ticks", 60, 0, 400);
 
     public static final ValueKey<String> PHASE = ValueKey.of("dungeon.tick_phase", String.class);
     public static final ValueKey<Long> NEXT = ValueKey.of("dungeon.tick_next", Long.class);
+    public static final ValueKey<Long> LIGHTNING_LEFT = ValueKey.of("dungeon.tick_lightning", Long.class);
+    public static final ValueKey<Long> PILLAR_LEFT = ValueKey.of("dungeon.tick_pillar", Long.class);
     public static final ValueKey<Long> COUNT = ValueKey.of("dungeon.tick_count", Long.class);
     public static final ValueKey<Long> CYCLES = ValueKey.of("dungeon.tick_cycles", Long.class);
     public static final ValueKey<Double> LAG = ValueKey.of("dungeon.tick_lag", Double.class);
@@ -46,13 +53,14 @@ public final class TickTimers implements Feature {
 
     private final TickClock clock = new TickClock();
     private final TickPhase phase = new TickPhase();
+    private final StormTimers storm = new StormTimers();
     private FeatureContext context;
     private InstantSource time;
     private Settings settings;
     private Alerts alerts;
     private Triggers triggers;
     private ValuePublisher<String> name, source;
-    private ValuePublisher<Long> next, count, cycles;
+    private ValuePublisher<Long> next, count, cycles, lightning, pillar;
     private ValuePublisher<Double> lag, run;
     private ValuePublisher<Card> card;
     private Card last;
@@ -75,19 +83,22 @@ public final class TickTimers implements Feature {
         count = context.own(values.publish(COUNT));
         cycles = context.own(values.publish(CYCLES));
         next = context.own(values.publish(NEXT));
+        lightning = context.own(values.publish(LIGHTNING_LEFT));
+        pillar = context.own(values.publish(PILLAR_LEFT));
         lag = context.own(values.publish(LAG));
         run = context.own(values.publish(LAG_RUN));
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Tick timers")
                 .placement(Placement.below(Id.of("dungeons.splits"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(TickTimers::content)
-                .preview(CARD, new Card(Kind.GOLDOR, 14, "both", false, 46f / 60, 10, .4, false, null, Source.EXACT))
+                .preview(CARD, new Card(Kind.GOLDOR, 14, "both", false, 46f / 60, 10, .4, false, null, Source.EXACT, null, null))
                 .build()));
 
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SplitCues.MAXOR.cue(), m -> begin(Kind.STORM, false)));
         context.own(chat.on(context.featureId(), TickPatterns.STORM_DEFEATED, m -> begin(Kind.GOLDOR_START, false)));
-        context.own(chat.on(context.featureId(), SplitCues.STORM.cue(), m -> begin(Kind.GOLDOR, true)));
+        context.own(chat.on(context.featureId(), SplitCues.STORM.cue(), m -> goldor()));
+        context.own(chat.on(context.featureId(), TickPatterns.STORM_CHARGE, m -> charge()));
         context.own(chat.on(context.featureId(), SplitCues.TERMS.cue(), m -> {
             if (phase.kind() == Kind.GOLDOR || phase.kind() == Kind.GOLDOR_START) finish();
         }));
@@ -102,7 +113,8 @@ public final class TickTimers implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, v -> reset()));
         context.own(values.observe(SkyblockValues.SERVER, v -> reset()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, v -> reset()));
-        for (var setting : List.of(HUD, STORM, GOLDOR, NECRON, UNIT, WARN_TICKS, STORM_CYCLE,
+        for (var setting : List.of(HUD, STORM, LIGHTNING, PILLAR, GOLDOR, NECRON, UNIT, WARN_TICKS, STORM_CYCLE,
+                LIGHTNING_TICKS, PILLAR_TICKS,
                 GOLDOR_START, GOLDOR_CYCLE, NECRON_START)) {
             context.own(settings.onChange(setting, v -> configure()));
         }
@@ -121,6 +133,7 @@ public final class TickTimers implements Feature {
     private void configure() {
         phase.configure(settings.get(STORM_CYCLE), settings.get(GOLDOR_START), settings.get(GOLDOR_CYCLE),
                 settings.get(NECRON_START), settings.get(WARN_TICKS));
+        storm.configure(settings.get(LIGHTNING_TICKS), settings.get(PILLAR_TICKS));
         if (task == null) return;
         if (enabled(phase.kind())) tick();
         else stop();
@@ -132,13 +145,31 @@ public final class TickTimers implements Feature {
                 .or(() -> context.service(Values.class).get(DungeonRun.FLOOR)).orElse("");
         if (!floor.isEmpty() && !floor.equals("F7") && !floor.equals("M7")) return;
         // Ignore repeated dialogue, including the second death line and late fallback greetings.
-        if (phase.kind().ordinal() >= kind.ordinal()
-                || kind == Kind.GOLDOR && phase.kind() == Kind.GOLDOR_START) return;
+        if (phase.kind().ordinal() >= kind.ordinal()) return;
         if (task != null) finish();
         if (!enabled(kind)) return;
         phase.start(kind, time.millis(), estimated);
+        if (kind == Kind.STORM) storm.start();
         started();
         task = context.scheduler().every(1, this::tick);
+        tick();
+    }
+
+    /** Goldor's cycle runs from this line, whether or not Storm's death started the countdown. */
+    private void goldor() {
+        if (task == null || phase.kind() != Kind.GOLDOR_START && phase.kind() != Kind.GOLDOR) {
+            begin(Kind.GOLDOR, false);
+            return;
+        }
+        long now = time.millis();
+        advance(now);
+        phase.greet(clock.since(phase.anchorMillis(), now).ticks());
+        tick();
+    }
+
+    private void charge() {
+        if (task == null || phase.kind() != Kind.STORM) return;
+        storm.charge(clock.since(phase.anchorMillis(), time.millis()).ticks());
         tick();
     }
 
@@ -168,6 +199,8 @@ public final class TickTimers implements Feature {
         next.clear();
         count.clear();
         cycles.clear();
+        lightning.clear();
+        pillar.clear();
         lag.clear();
         show(null);
     }
@@ -194,15 +227,40 @@ public final class TickTimers implements Feature {
         Double delay = currentSource == Source.CLIENT ? null : seconds(summary.lagMillis());
         if (delay == null) lag.clear();
         else lag.set(delay);
+        boolean storming = phase.kind() == Kind.STORM;
+        Long bolt = publish(lightning, storming && settings.get(LIGHTNING) ? storm.lightning() : OptionalLong.empty());
+        Long crush = publish(pillar, storming && settings.get(PILLAR) ? storm.pillar() : OptionalLong.empty());
         long warn = settings.get(WARN_TICKS);
         show(settings.get(HUD) ? new Card(phase.kind(), phase.ticksToNext(), settings.get(UNIT),
                 phase.estimated(), phase.progress(), warn == 0 ? 10 : warn, delay,
-                summarized, measured ? seconds(runMillis) : null, currentSource) : null);
+                summarized, measured ? seconds(runMillis) : null, currentSource, bolt, crush) : null);
+    }
+
+    private static Long publish(ValuePublisher<Long> publisher, OptionalLong left) {
+        if (left.isEmpty()) {
+            publisher.clear();
+            return null;
+        }
+        publisher.set(left.getAsLong());
+        return left.getAsLong();
+    }
+
+    private void strike(StormTimers.Edge edge) {
+        if (!settings.get(edge == StormTimers.Edge.PILLAR ? PILLAR : LIGHTNING)) return;
+        triggers.fire(Id.of("dungeon.tick_storm"), Map.of("event", key(edge)));
+        if (edge == StormTimers.Edge.PILLAR && settings.get(PILLAR_ALERT)) announce("Crush Storm");
+    }
+
+    private void announce(String text) {
+        if (settings.get(TITLE)) alerts.title(text, 1);
+        else alerts.line(text, 2);
+        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 
     private void advance(long now) {
         var reading = clock.since(phase.anchorMillis(), now);
         currentSource = reading.source();
+        if (phase.kind() == Kind.STORM) storm.update(reading.ticks()).forEach(this::strike);
         for (var change : phase.update(reading.ticks(), now - phase.anchorMillis())) {
             switch (change.kind()) {
                 case COUNTDOWN_DONE -> {
@@ -213,12 +271,7 @@ public final class TickTimers implements Feature {
                     boolean goldor = done.kind() == Kind.GOLDOR_START;
                     if (goldor) started();
                     else hideAt = now + 3000;
-                    if (settings.get(START_ALERT)) {
-                        String text = goldor ? "Goldor ticking" : "Necron";
-                        if (settings.get(TITLE)) alerts.title(text, 1);
-                        else alerts.line(text, 2);
-                        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
-                    }
+                    if (settings.get(START_ALERT)) announce(goldor ? "Terminals open" : "Necron");
                 }
                 case CYCLE -> {
                     triggers.fire(Id.of("dungeon.tick_cycle"), Map.of("phase", key(phase.kind()),
@@ -254,7 +307,19 @@ public final class TickTimers implements Feature {
     }
 
     private record Card(Kind kind, long next, String unit, boolean estimated, float progress,
-                        long warn, Double lag, boolean summarized, Double run, Source source) {}
+                        long warn, Double lag, boolean summarized, Double run, Source source,
+                        Long lightning, Long pillar) {
+        String time(long left) {
+            String ticks = left + (left == 1 ? " tick" : " ticks");
+            String seconds = SplitTime.seconds(left * 50, true) + "s";
+            String text = switch (unit) {
+                case "ticks" -> ticks;
+                case "seconds" -> seconds;
+                default -> ticks + " · " + seconds;
+            };
+            return estimated || source != Source.EXACT ? "~" + text : text;
+        }
+    }
 
     static Element content(ValueReader values) {
         return values.get(CARD).map(TickTimers::render).orElse(Element.EMPTY);
@@ -263,22 +328,19 @@ public final class TickTimers implements Feature {
     private static Element render(Card card) {
         String label = switch (card.kind) {
             case STORM -> "Storm pads in";
-            case GOLDOR_START -> "Goldor in";
+            case GOLDOR_START -> "Terminals in";
             case GOLDOR -> "Goldor tick in";
             case NECRON_START -> "Necron in";
             default -> "";
         };
-        String ticks = card.next + (card.next == 1 ? " tick" : " ticks");
-        String seconds = SplitTime.seconds(card.next * 50, true) + "s";
-        String text = switch (card.unit) {
-            case "ticks" -> ticks;
-            case "seconds" -> seconds;
-            default -> ticks + " · " + seconds;
-        };
-        if (card.estimated || card.source != Source.EXACT) text = "~" + text;
+        String text = card.time(card.next);
         Tone tone = card.next <= card.warn ? Tone.WARNING : Tone.ACCENT;
         var body = new ArrayList<Element>();
         body.add(Ui.meter(card.progress, tone));
+        if (card.pillar != null) body.add(Ui.row("Purple pillar", card.time(card.pillar), Tone.WARNING));
+        if (card.lightning != null) {
+            body.add(Ui.row("Lightning", card.time(card.lightning), card.lightning <= 100 ? Tone.WARNING : Tone.NEUTRAL));
+        }
         body.add(lagRow("Server lag", card.lag));
         if (card.summarized) body.add(lagRow("Run lag", card.run));
         body.add(Ui.hint(key(card.source) + " time"));

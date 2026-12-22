@@ -70,6 +70,7 @@ public final class Invincibility implements Feature {
     /** The mask on the player's head: read, or the last one that proved it was on. */
     private Saver helmet;
     private boolean phoenixActive;
+    private int phoenixLevel;
     private String island;
     private int reduction;
 
@@ -131,8 +132,18 @@ public final class Invincibility implements Feature {
         clock.modifiers(island, reduction, settings.get(LEARN));
         clock.configure(BONZO, settings.get(BONZO_COOLDOWN), settings.get(BONZO_INVINCIBLE));
         clock.configure(SPIRIT, settings.get(SPIRIT_COOLDOWN), settings.get(SPIRIT_INVINCIBLE));
-        clock.configure(PHOENIX, settings.get(PHOENIX_COOLDOWN), settings.get(PHOENIX_INVINCIBLE));
+        clock.configure(PHOENIX, settings.get(PHOENIX_COOLDOWN), phoenixWindow());
         tick();
+    }
+
+    /**
+     * Rekindle lasts 2 seconds at level 1 and 4 at level 100 (NotEnoughUpdates-REPO petnums.json,
+     * Odin InvincibilityTimer.kt uses 4). A length the player set himself wins.
+     */
+    private double phoenixWindow() {
+        double set = settings.get(PHOENIX_INVINCIBLE);
+        if (phoenixLevel <= 0 || set != PHOENIX_INVINCIBLE.defaultValue()) return set;
+        return 2 + 2 * (Math.min(phoenixLevel, 100) - 1) / 99.0;
     }
 
     private void reset() {
@@ -141,7 +152,8 @@ public final class Invincibility implements Feature {
         carried.clear();
         wear(context.service(Values.class).get(SkyblockValues.ARMOR_HELMET));
         phoenixActive = false;
-        tick();
+        phoenixLevel = 0;
+        configure();
     }
 
     private void wear(Optional<SkyblockItem> item) {
@@ -167,7 +179,10 @@ public final class Invincibility implements Feature {
 
     private void pet(PetReading pet) {
         phoenixActive = !pet.dismissed() && CluePatterns.PET.compiled().matcher(pet.name()).matches();
-        tick();
+        if (phoenixActive && pet.level() > 0 && pet.level() != phoenixLevel) {
+            phoenixLevel = pet.level();
+            configure();
+        } else tick();
     }
 
     private void inventory(InventorySnapshot snapshot) {
