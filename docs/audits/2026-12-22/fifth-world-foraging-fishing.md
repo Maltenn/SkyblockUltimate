@@ -40,8 +40,7 @@ modules: one small method in `core` and one call in `platform`.
 
 - **Read whole:** the Bacte, kill zone, Glowing Mushroom, Ubik, Rift Time, Spade, streak and waypoint features; Diana history, archive,
   crown, creatures, loot and burrows; in foraging all named features; in fishing Creature Routes, Geyser, Nessie, Puddle, Sulphur and
-  trophy spots, FishMark and Golden Fish. Of `SpadeTrail` and `GuideLine` only the changes, and of `SweepStats` all but
-  the end of its card.
+  trophy spots, FishMark and Golden Fish. Of `SpadeTrail` and `GuideLine` only the changes.
 - **Also read, not in the task:** Sun Gecko, Living Metal suit, Blobbercysts, area guide, room players, snake and defense block
   helpers. No bug found.
 - **Not read:** changes in the platform's entity capture and world signals beyond the first part, the rest of the Rift changes (dance, metal, Berberis,
