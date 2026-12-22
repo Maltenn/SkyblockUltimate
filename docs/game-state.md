@@ -3622,3 +3622,24 @@ Garden bestiary. Numeric Farming and the Garden-specific bestiary layout need a 
 | `menu.garden.weight_minion_tier` | OBSERVED | Skyblocker MinionWidget.java, SkyOcean MinionStorage.kt · `✔ Tier XII` |
 | `menu.garden.weight_pest` | OBSERVED | SkyHanni BestiaryApi.kt, PestType.kt · `Beetle` |
 | `menu.garden.weight_kills` | OBSERVED | SkyHanni BestiaryApi.kt · `Kills: 1,234` |
+
+## Rabbit collection
+
+| Key | Confidence | Source and plain example |
+| --- | --- | --- |
+| `chat.everyday.hoppity_rabbit` | OBSERVED | SkyHanni HoppityEggsManager.kt rabbit.found · `HOPPITY'S HUNT You found Arnie (COMMON)!` |
+| `chat.everyday.hoppity_new` | OBSERVED | SkyHanni HoppityEggsManager.kt rabbit.found.new · `NEW RABBIT! +2 Chocolate and +0.003x Chocolate per second!` |
+| `chat.everyday.hoppity_duplicate` | OBSERVED | SkyHanni HoppityEggsManager.kt rabbit.duplicate · `DUPLICATE RABBIT! +6,759,912 Chocolate` |
+| `chat.everyday.hoppity_crushed` | OBSERVED | SkyHanni CFBarnManager.kt rabbit.crushed · `BARN FULL! Arnie got crushed! +1,234 Chocolate` |
+| `chat.everyday.hoppity_egg` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.found · `HOPPITY'S HUNT You found a Chocolate Lunch Egg near the Diamond Essence Shop!` |
+| `chat.everyday.hoppity_hitman` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.found.hitman · `HOPPITY'S HUNT You found a Hitman Egg!` |
+| `chat.everyday.hoppity_bought` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.bought · `You bought Casanova for 970,000 Coins!` |
+| `chat.everyday.hoppity_visitor` | OBSERVED | SkyHanni HoppityEggsManager.kt hoppity.visitor.accepted · `[NPC] Hoppity: Simply exquisite! I don't think I'll ever get tired of chocolate.` |
+| `menu.everyday.hoppity_collection_title` | OBSERVED | SkyHanni HoppityCollectionStats.kt page.current · `(1/17) Hoppity's Collection` |
+| `menu.everyday.hoppity_duplicates` | OBSERVED | SkyHanni HoppityCollectionStats.kt duplicates.found · `Duplicates Found: 9` |
+| `menu.everyday.hoppity_not_found` | OBSERVED | SkyHanni HoppityCollectionStats.kt rabbit.notfound · `You have not found this rabbit yet!` |
+| `menu.everyday.hoppity_progress` | VERIFIED | Recording 2026-12-14_09-51-05 · `386/577` |
+| `menu.everyday.hoppity_found_percent` | VERIFIED | Recording 2026-12-14_09-51-05 · `Rabbits Found: 66.9%` |
+| `menu.everyday.hoppity_boost` | VERIFIED | Recording 2026-12-14_09-51-05 · `+854 Chocolate per second` |
+| `menu.everyday.hoppity_rarity` | UNVERIFIED | no reference · `COMMON RABBIT` |
+| `menu.everyday.hoppity_milestones` | OBSERVED | SkyHanni HoppityApi.kt inventory.misc · `Chocolate Factory Milestones` |

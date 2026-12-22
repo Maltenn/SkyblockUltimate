@@ -381,6 +381,7 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 | --- | --- |
 | Carnival | Hub and perk gate. Anchored chat and prefix checks, area-only sidebar, matching game watches only. Guides at most every two ticks. Changed shapes only, max 60. Changed fruit board only, 4,000 attempts or 3 ms of sampling, off render. |
 | Hoppity eggs | Literal chat anchors before matching. One clock refresh per second plus relevant changes. Publish changed cards only. Capture heads for up to two seconds per collection. Cache shapes until island, spot, readiness, share, setting or eight-block movement changes. Maximum 15 shapes. |
+| Rabbit collection | Literal chat anchors. Check title or type before first contents, then only the named button or collection heads. Check calendar once a second and timeouts only for open finds. Rebuild on changes. Flush dirty profile labels once per minute and on profile exit or deactivation. |
 
 
 ## Rules that keep it fast
