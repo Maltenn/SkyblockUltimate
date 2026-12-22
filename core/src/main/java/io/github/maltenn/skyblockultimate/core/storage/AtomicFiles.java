@@ -1,8 +1,12 @@
 package io.github.maltenn.skyblockultimate.core.storage;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -63,6 +67,16 @@ public final class AtomicFiles {
             throw unreadable;
         }
         return main.isPresent() ? main : readIfValid(backupOf(file), isValid);
+    }
+
+    /** Whether the content is a JSON object or list, the check for {@link #read} when nothing stricter is needed. */
+    public static boolean isJson(byte[] content) {
+        try {
+            JsonElement root = JsonParser.parseString(new String(content, StandardCharsets.UTF_8));
+            return root.isJsonObject() || root.isJsonArray();
+        } catch (JsonParseException e) {
+            return false;
+        }
     }
 
     public static Path backupOf(Path file) {
