@@ -100,12 +100,13 @@ public final class HollowsLocations implements Feature {
         nearest = ctx.own(values.publish(NEAREST));
         distance = ctx.own(values.publish(DISTANCE));
         details = ctx.own(values.publish(DETAILS));
-        book = HollowsBook.of(values);
+        book = HollowsBook.of(values, settings, clock.millis());
         book.locationsActive = true;
         ctx.own((Subscription) () -> {
             book.locationsActive = false;
             closeMarkers();
             if (server.isEmpty()) book.forget(server);
+            book.flush(settings, clock.millis());
         });
         arrive(values.get(SkyblockValues.SERVER).orElse(""));
         ctx.own(values.observe(SkyblockValues.SERVER, id -> {
@@ -288,7 +289,7 @@ public final class HollowsLocations implements Feature {
             list.add(place.name);
             Vec3 p = spot.pos();
             String source = switch (spot.evidence()) {
-                case CHAT_SHARE -> "shared by " + spot.sender();
+                case CHAT_SHARE -> spot.sender().isEmpty() ? "shared in chat" : "shared by " + spot.sender();
                 case AREA_ENTRY -> "area";
                 case COMPASS -> "compass";
                 case NPC -> "seen";

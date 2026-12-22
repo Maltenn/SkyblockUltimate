@@ -13,7 +13,8 @@ final class HollowsMapCard {
         if (model == null) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
         var hint = model.search();
-        String here = model.here().label + " " + model.heading();
+        boolean turned = model.turn() != HollowsMapModel.NORTH_UP;
+        String here = model.here().label + (turned ? " N" + model.north() : " " + model.heading());
         rows.add(model.missing().isEmpty() ? Ui.row("Here", here) : Ui.row(here, model.missing() + " missing"));
         // A direct vertical flow is split into separate lines by several card looks.
         rows.add(Element.row(0, grid(model)));
@@ -34,6 +35,7 @@ final class HollowsMapCard {
     }
 
     static Element.Flow grid(HollowsMapModel model) {
+        if (model.turn() != HollowsMapModel.NORTH_UP) return TurnedGrid.render(model);
         return MapGrid.render(HollowsGrid.SIDE, HollowsGrid.SIDE, model.size(), model::color);
     }
 }
