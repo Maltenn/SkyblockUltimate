@@ -55,13 +55,30 @@ public final class PerformanceLimits implements Feature {
         Values values = context.service(Values.class);
         ValueKey<String> island = SkyblockValues.ISLAND;
         RenderLimits.Handle handle = context.own(context.service(RenderLimits.class).apply(Limits.NONE));
-        Runnable apply = () -> handle.set(limits(settings, values.get(island).orElse("")));
-        for (Setting<?> setting : ALL) {
-            context.own(settings.onChange(setting, v -> apply.run()));
+        // Keep the one-second island check. Setting changes always read the latest island immediately.
+        class Preset {
+            private String lastIsland;
+            private Limits applied = Limits.NONE;
+
+            void refresh() {
+                lastIsland = values.get(island).orElse("");
+                Limits next = limits(settings, lastIsland);
+                if (!next.equals(applied)) {
+                    handle.set(next);
+                    applied = next;
+                }
+            }
+
+            void checkIsland() {
+                if (!values.get(island).orElse("").equals(lastIsland)) refresh();
+            }
         }
-        // The island comes from the location; checking once a second is plenty for a preset.
-        context.scheduler().every(20, apply);
-        apply.run();
+        Preset preset = new Preset();
+        for (Setting<?> setting : ALL) {
+            context.own(settings.onChange(setting, v -> preset.refresh()));
+        }
+        context.scheduler().every(20, preset::checkIsland);
+        preset.refresh();
     }
 
     static Limits limits(Settings s, String island) {

@@ -47,6 +47,8 @@ public final class DeadMobs implements Feature {
     private Limits applied = Limits.NONE;
     private Exceptions.Rules exceptions;
     private boolean enabled;
+    private boolean keepBosses;
+    private Set<Integer> lastIds;
 
     @Override
     public void activate(FeatureContext context) {
@@ -72,12 +74,14 @@ public final class DeadMobs implements Feature {
 
     private void configure() {
         exceptions = new Exceptions.Rules(settings.get(KEEP_MOBS));
+        keepBosses = settings.get(KEEP_BOSSES);
+        lastIds = null;
         checkIsland();
     }
 
     private void checkIsland() {
         enabled = IslandRules.forIsland(values.get(SkyblockValues.ISLAND).orElse(""), settings.get(WHERE)).mobs();
-        if (enabled && (settings.get(KEEP_BOSSES) || !exceptions.names().isEmpty())) {
+        if (enabled && (keepBosses || !exceptions.names().isEmpty())) {
             if (demand == null) demand = mobs.need();
         } else {
             release();
@@ -97,7 +101,9 @@ public final class DeadMobs implements Feature {
 
     private void apply(List<Mob> nearby) {
         Set<Integer> ids = nearby.isEmpty() ? Set.of()
-                : Exceptions.keepIds(nearby, exceptions, settings.get(KEEP_BOSSES));
+                : Exceptions.keepIds(nearby, exceptions, keepBosses);
+        if (enabled == applied.dying().bodies() && ids.equals(lastIds)) return;
+        lastIds = ids;
         Dying dying = enabled ? new Dying(true, settings.get(TAGS), settings.get(PLAYERS), ids) : Dying.NONE;
         if (!dying.equals(applied.dying())) {
             applied = enabled ? new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
@@ -105,7 +111,7 @@ public final class DeadMobs implements Feature {
                     RenderLimits.ParticleRules.NONE, dying) : Limits.NONE;
             handle.set(applied);
         }
-        if (values.get(ACTIVE).orElse(!enabled) != enabled) active.set(enabled);
-        if (values.get(KEPT).orElse(-1L) != ids.size()) kept.set((long) ids.size());
+        active.set(enabled);
+        kept.set((long) ids.size());
     }
 }

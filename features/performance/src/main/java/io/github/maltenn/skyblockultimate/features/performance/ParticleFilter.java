@@ -163,8 +163,8 @@ public final class ParticleFilter implements Feature {
             watched = watching;
             boosted = sample.storm();
             rebuild();
+            profile.set(current.name().toLowerCase(Locale.ROOT));
         }
-        profile.set(current.name().toLowerCase(Locale.ROOT));
         storm.set(boosted);
         seenPerSecond.set(sample.rate());
         droppedPerSecond.set(sample.dropped());

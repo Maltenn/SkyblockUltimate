@@ -26,6 +26,23 @@ class SavingsMeterTest {
     }
 
     @Test
+    void repeatedCountsKeepTheirWeightAfterOnePhaseStalls() {
+        for (int second = 0; second <= 3600; second++) {
+            int hooks = (second - 1) / 30 % 2 == 0 ? 10 : 20;
+            assertNull(meter.measure(Instant.ofEpochSecond(second),
+                    new Stats(hooks, 0, 0, 0, 0, 80, true), true, 4));
+        }
+        SavingsMeter.Result result = null;
+        for (int second = 3601; second <= 3960 && result == null; second++) {
+            // 13 is just inside the original median window. 14 must still be rejected.
+            int hooks = second % 2 == 0 ? 13 : 14;
+            result = meter.measure(Instant.ofEpochSecond(second),
+                    new Stats(hooks, 0, 0, 0, 0, hooks == 13 ? 80 : 999, true), true, 4);
+        }
+        assertEquals(new SavingsMeter.Result(80, 80, 0), result);
+    }
+
+    @Test
     void settledTimeBothWaysAndOutlierDiscard() {
         for (int second = 0; second <= 160; second++) {
             boolean on = second > 0 && (second - 1) / 30 % 2 == 0;

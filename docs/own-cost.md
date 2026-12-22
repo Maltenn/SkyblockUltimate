@@ -319,6 +319,26 @@ These are repeated misses. The worst single call includes pauses and rose for Qu
 | Safari, mob update | 2.007 / 1852.0 / 10632 | 1.219 / 29.1 / 445 | Reuse label readings independently of entity IDs and expiry |
 | Sweep, idle tick | 0.317 / 10.2 / 56 | 0.142 / 5.1 / 0 | Compare the last published count directly and avoid boxing missing counters |
 
+### Performance pack results (Windows, JDK 25, 2026-12-22)
+
+Full replay with two warmups and temporary per-owner reporting in `Bench.shares`. Bytes are
+averages over all 35,460 ticks, 8,451 entity updates or 22 connection events, including time outside active islands.
+The last row is a separate one-hour simulation at two samples per second, alternating 10 and
+20 hooks every 30 seconds so that one phase never qualifies.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Render presets per tick | 946.9 B | 0.8 B | Skip the registry merge when the preset is unchanged, including off. |
+| Distance limits per entity update | 127.3 B | 0 B | Reuse the plan while protected IDs and inputs match. |
+| Distance limits per tick | 6.6 B | 0.8 B | The island check reuses the same plan. |
+| Dying mobs per entity update | 96.1 B | 0 B | Allocate a set only for exceptions and reuse unchanged rules. |
+| Dying mobs per tick | 7.0 B | 2.4 B | Skip unchanged rules and value updates during island checks. |
+| Distance limits per connection event | 379.6 B | 0 B | Skip rebuilding when the reset leaves the same protected IDs. |
+| Dying mobs per connection event | 45.8 B | 0 B | The same empty reset can reuse the existing rule. |
+| World clutter per tick | 4.6 B | 2.3 B | Poll status only. Island and setting changes already refresh the rule. |
+| Particles per tick | 14.8 B | 10.2 B | Publish the profile label when rebuilding rules. |
+| Fishing FPS trial, retained hook counts | 3,240 entries | 1 frequency | Store the number of occurrences of each accepted count for the median. |
+
 ### Rendering results
 
 What one frame asks of the game, 1920 x 1080 with software rendering (`-PsbuCost`, 2026-12-21).

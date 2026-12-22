@@ -117,6 +117,38 @@ class DistanceLimitsTest {
     }
 
     @Test
+    void presetTracksIslandAndImmediateSettingsWithDistanceEnabled() {
+        enable(true);
+        settings.set(PerformanceLimits.PRESET, "strong");
+        assertEquals(50, registry.current().particlePercent());
+        harness.ticks(40);
+        visit("garden");
+        assertEquals(75, registry.current().particlePercent());
+        settings.set(PerformanceLimits.PRESET, "custom");
+        settings.set(PerformanceLimits.PARTICLE_PERCENT, 35L);
+        assertEquals(35, registry.current().particlePercent());
+        visit("hub");
+        assertEquals(35, registry.current().particlePercent());
+        assertEquals(40, registry.current().distances().mobs());
+        settings.set(PerformanceLimits.PRESET, "off");
+        assertEquals(100, registry.current().particlePercent());
+    }
+
+    @Test
+    void identicalBodyIdsStillPickUpNewNameTagRules() {
+        enable(true);
+        settings.set(DistanceLimits.NAME_TAGS, 24L);
+        settings.set(DistanceLimits.KEEP_NAMES, "Wolf");
+        harness.ticks(20);
+        assertTrue(registry.current().keepNames().contains("wolf"));
+        settings.set(DistanceLimits.KEEP_NAMES, "Zombie");
+        assertFalse(registry.current().keepNames().contains("wolf"));
+        assertTrue(registry.current().keepNames().contains("zombie"));
+        visit("garden");
+        assertTrue(registry.current().none());
+    }
+
+    @Test
     void sharedLimitsSurviveDisable() {
         settings.set(PerformanceLimits.PRESET, "strong");
         var preset = registry.current();

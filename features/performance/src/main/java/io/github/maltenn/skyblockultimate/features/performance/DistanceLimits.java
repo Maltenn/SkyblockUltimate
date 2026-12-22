@@ -51,6 +51,7 @@ public final class DistanceLimits implements Feature {
     private IslandRules.Rule rule;
     private Exceptions.Rules exceptions;
     private Set<String> players;
+    private Set<Integer> lastIds;
 
     @Override
     public void activate(FeatureContext context) {
@@ -80,11 +81,14 @@ public final class DistanceLimits implements Feature {
                 settings.get(NAME_TAGS).intValue(), settings.get(KEEP_NAMES));
         players = Exceptions.keepPlayers(settings.get(KEEP_PLAYERS));
         exceptions = new Exceptions.Rules(settings.get(KEEP_MOBS));
+        lastIds = null;
         checkIsland();
     }
 
     private void checkIsland() {
-        rule = IslandRules.forIsland(values.get(SkyblockValues.ISLAND).orElse(""), settings.get(WHERE));
+        var next = IslandRules.forIsland(values.get(SkyblockValues.ISLAND).orElse(""), settings.get(WHERE));
+        if (!next.equals(rule)) lastIds = null;
+        rule = next;
         if (rule.mobs() && (options.mobs() > 0 || !exceptions.names().isEmpty())) {
             if (demand == null) demand = mobs.need();
         } else {
@@ -103,6 +107,9 @@ public final class DistanceLimits implements Feature {
 
     private void apply(List<Mob> nearby) {
         Set<Integer> ids = nearby.isEmpty() ? Set.of() : Exceptions.keepIds(nearby, exceptions);
+        // Settings and island rule changes invalidate this even when the same bodies remain.
+        if (ids.equals(lastIds)) return;
+        lastIds = ids;
         Limits next = DistancePlan.build(options, rule, ids, players);
         if (!next.equals(applied)) {
             handle.set(next);
