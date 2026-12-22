@@ -1151,7 +1151,8 @@ for two seconds. Entry, individual pickups and death stay quiet. There is no car
 
 Outside the Belly the only encounter inputs are the sidebar area and two chat lines.
 Own deaths count for three seconds after leaving and Cubs bonuses for ten.
-Clearing predicts the next 20:00 New York reset. Death predicts a ten-minute wait.
+Clearing predicts the next 20:00 New York reset. Death predicts a ten-minute wait,
+unless every pile was already taken. Then the daily reset still counts.
 The profile remembers both waits and the daily count. Re-entry cancels either wait.
 Walking into Matriarch's Lair early shows the wait at most once in five minutes.
 The first area after travel stays quiet. A ready line appears only if the wait ends
