@@ -60,7 +60,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 35 | event-gifts | Gift profit and unique gifting opportunities | #812 | done: PR #822 |
 | 36 | hoppity-rabbits | Stray rabbit and Hitman progress | #813 | done: PR #822 |
 | 37 | event-frozen | Frozen Treasure identification and statistics | #820 | done: PR #826 |
-| 38 | dungeon-rare-room | Rare room alerts |  |  |
+| 38 | dungeon-rare-room | Rare room alerts | #862 | done: PR #869 |
 | 39 | forage-temple | Desert Temple puzzle guidance | #825 | done: PR #830 |
 | 40 | slayer-spider | Tarantula egg sacs and invulnerability | #824 | done: PR #832 |
 | 41 | dungeon-relics | M7 relic cauldron guidance and placement time | #828 | done: PR #838 |
