@@ -84,14 +84,22 @@ public final class ComposterCost implements Feature {
     private ComposterQuote quote;
     /** The profile's tracker, once the profile is known. */
     private Tracker saved;
-    private boolean lossSent;
-    private boolean lowSent;
     private long lastMatter = -1;
     private long lastFuel = -1;
+
+    /** Alerts already given. A new visit to the Garden can read prices before the profile is known. */
+    private static final class Sent {
+        boolean loss;
+        boolean low;
+    }
+
+    private static final Kept<Sent> KEPT = new Kept<>(Sent::new);
+    private Sent sent;
 
     @Override
     public void activate(FeatureContext context) {
         values = context.service(Values.class);
+        sent = KEPT.open(context);
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
@@ -115,6 +123,8 @@ public final class ComposterCost implements Feature {
         }));
         context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> {
             detach();
+            KEPT.forget(values);
+            sent = KEPT.of(values);
             refresh();
         }));
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
@@ -144,15 +154,15 @@ public final class ComposterCost implements Feature {
     private void attach(Tracker tracker) {
         if (saved != null) detach();
         saved = tracker;
+        sent = KEPT.of(values);
         levels.attach(tracker);
-        lossSent(lossSent || flag("loss_sent"));
-        lowSent(lowSent || flag("low_sent"));
+        lossSent(sent.loss || flag("loss_sent"));
+        lowSent(sent.low || flag("low_sent"));
     }
 
     private void detach() {
         saved = null;
         levels.detach();
-        lossSent = lowSent = false;
     }
 
     private boolean flag(String key) {
@@ -160,12 +170,12 @@ public final class ComposterCost implements Feature {
     }
 
     private void lossSent(boolean sent) {
-        lossSent = sent;
+        this.sent.loss = sent;
         remember("loss_sent", sent);
     }
 
     private void lowSent(boolean sent) {
-        lowSent = sent;
+        this.sent.low = sent;
         remember("low_sent", sent);
     }
 
@@ -250,7 +260,7 @@ public final class ComposterCost implements Feature {
                 profitPerHour.set(hourly);
                 if (profit > cost * 0.05) {
                     lossSent(false);
-                } else if (profit < 0 && !lossSent) {
+                } else if (profit < 0 && !sent.loss) {
                     lossSent(true);
                     triggers.fire(Id.of("garden.composter_unprofitable"), Map.of("profit_per_hour", hourly,
                             "matter", organic.name(), "fuel", energy.name()));
@@ -290,7 +300,7 @@ public final class ComposterCost implements Feature {
         low.set(warning);
         if (refill && seconds > 2 * threshold) {
             lowSent(false);
-        } else if (warning && !lowSent) {
+        } else if (warning && !sent.low) {
             lowSent(true);
             triggers.fire(Id.of("garden.composter_running_low"), Map.of("minutes", seconds / 60, "limit", run.limit()));
             alert("Composter low on " + run.limit());

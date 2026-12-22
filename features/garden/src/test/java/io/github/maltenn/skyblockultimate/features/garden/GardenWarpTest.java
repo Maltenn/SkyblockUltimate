@@ -213,4 +213,12 @@ class GardenWarpTest {
         assertEquals(0L, values.get(CropFever.COUNT).orElseThrow());
     }
 
+    @Test void composterLowIsNotRepeatedByAnEarlyTabList() {
+        var low = listen("garden.composter_running_low");
+        String[] tab = {"Composter:", " Organic Matter: 2k", " Fuel: 2k", " Time Left: 5m", " Stored Compost: 60"};
+        tab(tab);
+        assertEquals(1, low.size());
+        hubAndBack(tab);
+        assertEquals(1, low.size());
+    }
 }
