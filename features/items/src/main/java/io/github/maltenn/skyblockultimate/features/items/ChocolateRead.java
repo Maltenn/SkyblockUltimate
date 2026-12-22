@@ -65,7 +65,7 @@ final class ChocolateRead {
         return NpcShopPatterns.CLICK.compiled().matcher(line.strip()).matches();
     }
 
-    private static List<String> block(List<String> lore) {
+    static List<String> block(List<String> lore) {
         for (int i = lore.size() - 1; i >= 0; i--) {
             if (!ItemMatches.matches(EssencePatterns.LABEL, lore.get(i).strip(), "Cost")) continue;
             int end = i + 1;

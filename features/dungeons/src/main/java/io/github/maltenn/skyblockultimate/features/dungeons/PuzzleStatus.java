@@ -42,6 +42,7 @@ public final class PuzzleStatus implements Feature {
     private Triggers triggers;
     private ValuePublisher<Long> total, open, solved, failed;
     private ValuePublisher<String> names, state;
+    private ValuePublisher<MapPuzzleLinks.Board> mapBoard;
     private ValuePublisher<Element> card;
 
     @Override
@@ -50,6 +51,7 @@ public final class PuzzleStatus implements Feature {
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         var values = context.service(Values.class);
+        mapBoard = context.own(values.publish(MapPuzzleLinks.BOARD));
         total = context.own(values.publish(TOTAL));
         open = context.own(values.publish(OPEN));
         solved = context.own(values.publish(SOLVED));
@@ -99,6 +101,7 @@ public final class PuzzleStatus implements Feature {
 
     private void reset() {
         ledger.reset();
+        mapBoard.clear();
         started = false;
         nextHide = Long.MAX_VALUE;
         // A previous run's tab can still be visible until the next server refresh.
@@ -117,6 +120,7 @@ public final class PuzzleStatus implements Feature {
         var count = PuzzleBoard.declared(lines);
         var rows = PuzzleBoard.read(lines);
         if (rows.isEmpty() && count.isEmpty() && ledger.read() == 0) return;
+        mapBoard.set(new MapPuzzleLinks.Board(List.copyOf(rows)));
         publish(ledger.board(rows, count, run.seconds()), "");
     }
 

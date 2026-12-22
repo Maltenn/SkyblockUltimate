@@ -1,0 +1,261 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.MapColors.*;
+
+import io.github.maltenn.skyblockultimate.api.world.*;
+import java.util.*;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.InstantSource;
+
+@RegisterFeature(id = "dungeons.map", islands = {"dungeon"})
+public final class DungeonMap implements Feature {
+    private static final String ID = "dungeons.map";
+    public static final Setting<Long> CELL = Setting.wholeNumber(ID + ".cell", 10, 6, 16);
+    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    public static final Setting<Boolean> LEGEND = Setting.toggle(ID + ".legend", true);
+    public static final Setting<Boolean> PLAYERS = Setting.toggle(ID + ".players", true);
+    public static final Setting<Boolean> OWN_ARROW = Setting.toggle(ID + ".own_arrow", true);
+    public static final Setting<Boolean> CHECKMARKS = Setting.toggle(ID + ".checkmarks", true);
+    public static final Setting<Boolean> UNOPENED = Setting.toggle(ID + ".unopened", true);
+    public static final Setting<Boolean> PUZZLE_NAMES = Setting.toggle(ID + ".puzzle_names", true);
+    public static final Setting<Boolean> HIDE_IN_BOSS = Setting.toggle(ID + ".hide_in_boss", true);
+    static final ValueKey<Element> CARD = ValueKey.of("dungeons.map_card", Element.class);
+    public static final ValueKey<Long> ROOMS = ValueKey.of("dungeon.map_rooms", Long.class);
+    public static final ValueKey<Long> CLEARED = ValueKey.of("dungeon.map_cleared", Long.class);
+    public static final ValueKey<Long> GREEN = ValueKey.of("dungeon.map_green", Long.class);
+    public static final ValueKey<Long> HIDDEN = ValueKey.of("dungeon.map_unopened", Long.class);
+    public static final ValueKey<Long> FAILED = ValueKey.of("dungeon.map_failed", Long.class);
+    public static final ValueKey<String> ROOM = ValueKey.of("dungeon.map_room", String.class);
+    public static final ValueKey<String> ROOM_STATE = ValueKey.of("dungeon.map_room_state", String.class);
+    public static final ValueKey<Boolean> MARKS_UNSURE = ValueKey.of("dungeon.map_marks_unsure", Boolean.class);
+    public static final ValueKey<Boolean> BLOOD_OPEN = ValueKey.of("dungeon.map_blood_open", Boolean.class);
+    private static final MapMarks.Roster EMPTY = new MapMarks.Roster(List.of());
+
+    private DungeonMaps maps;
+    private Subscription watch;
+    private PlayerPosition player;
+    private Settings settings;
+    private Values values;
+    private InstantSource clock;
+    private Triggers triggers;
+    private ValuePublisher<Element> card;
+    private ValuePublisher<Long> rooms, cleared, greens, unopened, failed;
+    private ValuePublisher<String> room, state;
+    private ValuePublisher<Boolean> unsure, blood;
+    private boolean boss, dirty;
+    private MapPicture picture;
+    private MapLayout layout;
+    private MapLayout runLayout;
+    private int runId;
+    private boolean bloodSeen;
+    private boolean awaitingFloor;
+    private MapDecoder grid, labelled;
+    private MapPuzzleLinks links;
+    private MapMarks.Roster roster;
+    private MapMarks marks;
+    private MapMarker frame;
+    private int own;
+    private String arrow;
+    int decodes;
+
+    @Override public void activate(FeatureContext context) {
+        maps = context.service(DungeonMaps.class);
+        player = context.service(PlayerPosition.class);
+        clock = context.service(InstantSource.class);
+        settings = context.service(Settings.class);
+        triggers = context.service(Triggers.class);
+        values = context.service(Values.class);
+        card = context.own(values.publish(CARD));
+        rooms = context.own(values.publish(ROOMS));
+        cleared = context.own(values.publish(CLEARED));
+        greens = context.own(values.publish(GREEN));
+        unopened = context.own(values.publish(HIDDEN));
+        failed = context.own(values.publish(FAILED));
+        room = context.own(values.publish(ROOM));
+        state = context.own(values.publish(ROOM_STATE));
+        unsure = context.own(values.publish(MARKS_UNSURE));
+        blood = context.own(values.publish(BLOOD_OPEN));
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Dungeon map")
+                .placement(Placement.screen(Anchor.TOP_LEFT, 8, 80)).show(Show.ALWAYS)
+                .content(v -> {
+                    var base = v.get(CARD).orElse(Element.EMPTY);
+                    if (base == Element.EMPTY || !v.get(HudWidget.EXPANDED).orElse(false)
+                            || !settings.get(PUZZLE_NAMES)) return base;
+                    return v.get(PuzzleStatus.NAMES).filter(n -> !n.isBlank())
+                            .<Element>map(n -> Element.column(2, base, Ui.card(Ui.line(n)))).orElse(base);
+                }).preview(CARD, MapCard.preview()).build()));
+        for (var key : List.of(HUD, LEGEND, PLAYERS, OWN_ARROW, CHECKMARKS, UNOPENED, PUZZLE_NAMES, HIDE_IN_BOSS))
+            context.own(settings.onChange(key, ignored -> dirty = true));
+        context.own(settings.onChange(CELL, ignored -> dirty = true));
+        context.own(this::stop);
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), SplitCues.START, ignored -> start()));
+        context.own(chat.on(context.featureId(), SplitCues.ENTRY, ignored -> {
+            boss = true;
+            if (settings.get(HIDE_IN_BOSS)) stop();
+        }));
+        start();
+        context.scheduler().every(1, this::tick);
+    }
+
+    private void start() {
+        stop();
+        boss = false;
+        runLayout = null;
+        bloodSeen = false;
+        links = new MapPuzzleLinks();
+        tick();
+    }
+
+    private void stop() {
+        if (watch != null) watch.close();
+        watch = null;
+        clear();
+    }
+
+    private void clear() {
+        if (picture == null) return;
+        picture = null;
+        grid = labelled = null;
+        layout = null;
+        roster = null;
+        for (var output : List.of(card, rooms, cleared, greens, unopened, failed, room, state, unsure, blood))
+            output.clear();
+    }
+
+    private void tick() {
+        if (!maps.available() || (boss && settings.get(HIDE_IN_BOSS))
+                || !"dungeon".equals(Islands.id(values.get(SkyblockValues.ISLAND).orElse("")))) {
+            if (watch != null) stop();
+            return;
+        }
+        if (watch == null) watch = maps.watch();
+        var next = maps.latest().orElse(null);
+        if (next == null) {
+            clear();
+            return;
+        }
+        boolean changed = !next.equals(picture) || (awaitingFloor && values.get(DungeonRun.FLOOR).isPresent());
+        long now = clock.millis();
+        if (changed) read(next, now);
+        if (grid == null) return;
+        links.tab(values.get(MapPuzzleLinks.BOARD).orElse(null), now);
+        if (links.resolve(now)) {
+            labelled = grid.labelled(links);
+            dirty = true;
+        }
+        var team = values.get(MapMarks.ROSTER).orElse(EMPTY);
+        if (changed || roster != team) {
+            roster = team;
+            var placed = MapMarks.place(picture, layout, grid, team);
+            dirty |= !placed.equals(marks);
+            marks = placed;
+            if (marks.unsure()) unsure.set(true);
+            else unsure.clear();
+        }
+        int tile = frame == null ? player.feet().map(MapMarks::feet).orElse(-1) : layout.tile(frame.x(), frame.y());
+        var here = grid.tiles().get(tile);
+        if (here == null || !here.discovered()) tile = -1;
+        var look = player.look().orElse(null);
+        String heading = tile < 0 || frame == null ? "" : MapMarks.arrow(look == null ? frame.rotation() * 22.5 : look.yaw());
+        if (!dirty && tile == own && heading.equals(arrow)) return;
+        own = tile;
+        arrow = heading;
+        dirty = false;
+        if (own < 0) {
+            room.clear();
+            state.clear();
+        } else {
+            room.set(key(here.kind()));
+            state.set(key(here.state()));
+        }
+        if (settings.get(HUD)) {
+            var options = new MapCard.Options(settings.get(CELL).intValue(), settings.get(LEGEND),
+                    settings.get(PLAYERS), settings.get(OWN_ARROW), settings.get(CHECKMARKS),
+                    settings.get(UNOPENED), settings.get(PUZZLE_NAMES));
+            card.set(MapCard.render(new MapCard(labelled, marks, own, arrow, options)));
+        } else card.clear();
+    }
+
+    private void read(MapPicture next, long now) {
+        String floor = values.get(DungeonRun.FLOOR).orElse("");
+        var found = MapLayout.find(next, floor);
+        awaitingFloor = found.isEmpty() && floor.isEmpty();
+        if (found.isEmpty()) {
+            clear();
+            picture = next;
+            return;
+        }
+        var geometry = found.get();
+        boolean baseline = picture == null || next.mapId() != picture.mapId() || !geometry.equals(layout);
+        if (runLayout != null && (runId != next.mapId() || !runLayout.equals(geometry))) {
+            links = new MapPuzzleLinks();
+            bloodSeen = false;
+            blood.clear();
+        }
+        runLayout = geometry;
+        runId = next.mapId();
+        picture = next;
+        layout = geometry;
+        frame = next.markers().stream().filter(m -> m.type().equals("frame")).findFirst().orElse(null);
+        decodes++;
+        var decoded = MapDecoder.decode(next, layout);
+        if (!baseline && decoded.equals(grid)) return;
+        var previous = baseline ? null : grid;
+        grid = decoded;
+        labelled = links.hasLabels() ? grid.labelled(links) : grid;
+        if (grid.rooms().stream().noneMatch(MapRoom::discovered)) {
+            clear();
+            picture = next;
+            return;
+        }
+        dirty = true;
+        long seen = 0, white = 0, green = 0, lost = 0;
+        for (var r : grid.rooms()) {
+            if (!r.discovered()) continue;
+            seen++;
+            if (r.kind() == Kind.BLOOD) bloodSeen = true;
+            if (r.state() == State.WHITE) white++;
+            if (r.state() == State.GREEN) green++;
+            if (r.state() == State.FAILED) lost++;
+            if (previous != null) transition(previous, r, now);
+        }
+        if (bloodSeen) blood.set(true);
+        count(rooms, seen);
+        count(cleared, white + green);
+        count(greens, green);
+        count(unopened, grid.rooms().size() - seen);
+        count(failed, lost);
+    }
+
+    private void transition(MapDecoder previous, MapRoom r, long now) {
+        var old = previous.tiles().get(r.first());
+        if (old == null || old.kind() != r.kind() || old.state() == r.state()) return;
+        links.changed(r, now);
+        var fields = new HashMap<String, Object>();
+        fields.put("type", key(r.kind()));
+        fields.put("state", key(r.state()));
+        fields.put("tile", r.first() % 6 + "," + r.first() / 6);
+        String puzzle = labelled.tiles().get(r.first()).puzzle();
+        if (!puzzle.isEmpty()) fields.put("puzzle", puzzle);
+        triggers.fire(Id.of("dungeons.map_room_state"), fields);
+    }
+
+    private static String key(Enum<?> value) { return value.name().toLowerCase(Locale.ROOT); }
+
+    private static void count(ValuePublisher<Long> output, long value) {
+        if (value > 0) output.set(value);
+        else output.clear();
+    }
+}

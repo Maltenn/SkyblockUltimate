@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.testkit;
 
+import io.github.maltenn.skyblockultimate.domain.text.FactoryCatalog;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -36,9 +37,12 @@ public final class PatternCoverage {
         Set<String> sidebar = new LinkedHashSet<>();
         Set<String> tab = new LinkedHashSet<>();
         Set<String> menus = new LinkedHashSet<>();
+        Set<String> factoryNames = new LinkedHashSet<>();
+        Set<String> factoryLore = new LinkedHashSet<>();
         Set<String> chat = new LinkedHashSet<>();
         Set<String> actionBar = new LinkedHashSet<>();
         for (Recording recording : recordings) {
+            int factory = -1;
             for (TimedFact timed : recording.facts()) {
                 switch (timed.fact()) {
                     case Facts.Scoreboard board -> {
@@ -53,7 +57,22 @@ public final class PatternCoverage {
                             tab.add(text.substring(0, colon).strip());
                         }
                     });
-                    case Facts.MenuOpened opened -> menus.add(clean(opened.title()));
+                    case Facts.MenuOpened opened -> {
+                        String title = clean(opened.title());
+                        menus.add(title);
+                        factory = FactoryCatalog.matches(catalog, title)
+                                ? opened.containerId() : -1;
+                    }
+                    case Facts.MenuClosed ignored -> factory = -1;
+                    case Facts.MenuContents contents -> {
+                        if (contents.containerId() != factory) continue;
+                        for (var item : contents.items()) {
+                            factoryNames.add(clean(item.name()));
+                            var lines = item.lore().stream().map(PatternCoverage::clean).filter(s -> !s.isBlank()).toList();
+                            factoryLore.addAll(lines);
+                            factoryLore.add(String.join(" ", lines));
+                        }
+                    }
                     case Facts.Chat line -> {
                         if (!line.actionBar()) {
                             chat.add(line.text().plain());
@@ -73,6 +92,8 @@ public final class PatternCoverage {
             Set<String> texts = key.equals("sidebar.profile_mode") ? titles
                     : key.startsWith("sidebar.") ? sidebar
                     : key.startsWith("tab.") ? tab
+                    : key.startsWith("menu.chocolate_factory.") ? factoryNames
+                    : key.startsWith("lore.chocolate_factory.") ? factoryLore
                     : key.startsWith("menu.") ? menus
                     : key.startsWith("chat.") ? chat
                     : key.startsWith("actionbar.") ? actionBar

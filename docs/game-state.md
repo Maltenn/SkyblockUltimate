@@ -3311,6 +3311,32 @@ The sidebar crop time comes from examples. The tab examples are constructed from
 | `menu.chocolate_milestones.shop` | OBSERVED | SkyHanni HoppityApi.kt milestone.shop · `Spend 150B Chocolate in the` |
 | `menu.chocolate_milestones.claimable` | OBSERVED | SkyHanni HoppityApi.kt milestone.claimable · `Click to claim!` |
 
+## Chocolate Factory
+
+Items reads the names and plain lore in `chocolate_factory`. Balance, rate and cost use
+the Chocolate Shop keys above. Descriptions and maxed messages span wrapped lines.
+The tower's temporary contribution uses the source in `part` plus Everyday's active timer.
+
+| Key | Confidence | Evidence and example |
+| --- | --- | --- |
+| `menu.chocolate_factory.employee` | verified | Recording 2026-12-14_09-51-05 and SkyHanni CFDataLoader.kt rabbit.amount, rabbit.unemployed and CFApi.kt item.name.employee · `Rabbit Bro - [230] Board Member` |
+| `menu.chocolate_factory.tier` | verified | Recording 2026-12-14_09-51-05 and Skyblocker ROMAN_LEVEL_PATTERN and SkyHanni upgradetier · `Chocolate Factory VI` |
+| `menu.chocolate_factory.production` | verified | Recording 2026-12-14_09-51-05 · `Chocolate Production` |
+| `lore.chocolate_factory.produces` | verified | Recording 2026-12-14_09-51-05 and Skyblocker CPS_INCREASE_PATTERN · `Rabbit Bro is a Board Member. They are on the Board of Rabbits and produce +230 Chocolate per second!` |
+| `lore.chocolate_factory.coach` | verified | Recording 2026-12-14_09-51-05 and Skyblocker MULTIPLIER_INCREASE_PATTERN · `by granting +0.2x Chocolate per second!` |
+| `lore.chocolate_factory.tower_boost` | verified | Recording 2026-12-14_09-51-05 and Skyblocker TIME_TOWER_MULTIPLIER_PATTERN · `When active, this ancient building increases the production of your Chocolate Factory by +2.2x for 1h.` |
+| `lore.chocolate_factory.upgrade` | verified | Recording 2026-12-14_09-51-05 and SkyHanni CFApi.kt item.lore.upgrade · `UPGRADE ➜ Rabbit Barn CXCI` |
+| `lore.chocolate_factory.next_rate` | unverified | Skyblocker ChocolateFactorySolver.java, no example strings · `+231 Chocolate per second` |
+| `lore.chocolate_factory.maxed` | verified | Recording 2026-12-14_09-51-05 · `Rabbit Bro has climbed as far as the corporate ladder will allow!` |
+| `lore.chocolate_factory.total_rate` | verified | Recording 2026-12-14_09-51-05 and Skyblocker CPS_PATTERN · `31,737.78 Chocolate per second` |
+| `lore.chocolate_factory.base` | verified | Recording 2026-12-14_09-51-05 · `Base Chocolate: 7,174 per second` |
+| `lore.chocolate_factory.multiplier` | verified | Recording 2026-12-14_09-51-05 and SkyHanni chocolate.multiplier and Skyblocker TOTAL_MULTIPLIER_PATTERN · `Total Multiplier: 4.424x` |
+| `lore.chocolate_factory.part` | verified | Recording 2026-12-14_09-51-05 · `+854 (Hoppity's Collection)` |
+| `lore.chocolate_factory.this_prestige` | verified | Recording 2026-12-14_09-51-05 and SkyHanni chocolate.thisprestige and Skyblocker PRESTIGE_REQUIREMENT_PATTERN · `Chocolate this Prestige: 318,538,727,732` |
+| `lore.chocolate_factory.prestige_needs` | observed | SkyHanni chocolate.forprestige and Skyblocker PRESTIGE_REQUIREMENT_PATTERN · `Requires 4B Chocolate this Prestige!` |
+| `lore.chocolate_factory.prestige_state` | verified | Recording 2026-12-14_09-51-05 and Skyblocker addPrestigeTimerToLore · `You have reached max prestige!` |
+| `lore.chocolate_factory.max_chocolate` | verified | Recording 2026-12-14_09-51-05 and SkyHanni chocolate.max · `Max Chocolate: 100B` |
+
 ## Ultrasequencer
 
 | Key | Confidence | Source · example |
@@ -3500,3 +3526,62 @@ and mob types. The goal reuses `tab.combat.faction_quest`. No reference reads a 
 | Chiseled stone bricks, walls ≥13 blocks and five high | Skyblocker StaminaTestHelper | Unverified |
 | Lime, yellow, red and orange wool | Skyblocker MasteryTestHelper, SwiftnessTestHelper and wiki | Unverified |
 | Wither skeleton and flame particle | Skyblocker ControlTestHelper and TenacityTestHelper | Unverified |
+## Carnival
+
+Feature TextPattern declarations use the following keys. Examples are plain text.
+The area comes through SkyblockValues.AREA. Catch a Fish's centred end, zero bombs,
+x30 tickets and time variants 1:05 and 45s have no reference example. The two wiki-only
+keys need recordings. The shared Time Left line is read only alongside a game title.
+
+| Key | Confidence | Reader | Example |
+| --- | --- | --- | --- |
+| `sidebar.everyday.carnival_area` | OBSERVED | Skyblocker Area.java Hub.CARNIVAL | `⏣ Carnival` |
+| `sidebar.everyday.carnival_game` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.tasks | `Fruit Digging` |
+| `sidebar.everyday.carnival_tokens` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.tokens | `Carnival Tokens: 129` |
+| `sidebar.everyday.carnival_score` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.score | `Score: 600` |
+| `sidebar.everyday.carnival_fruits` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.fruits | `Fruits: 2/10` |
+| `sidebar.everyday.carnival_streak` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.catchstreak | `Catch Streak: 0` |
+| `sidebar.everyday.carnival_accuracy` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.accuracy | `Accuracy: 81.82%` |
+| `sidebar.everyday.carnival_kills` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.kills | `Kills: 8` |
+| `sidebar.everyday.carnival_time_left` | OBSERVED | SkyHanni ScoreboardPattern.kt timeleft | `Time Left: 11` |
+| `chat.everyday.carnival_fruit_start` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.started | `[NPC] Carnival Pirateman: Good luck, matey!` |
+| `chat.everyday.carnival_shootout_start` | OBSERVED | SkyHanni CarnivalZombieShootout.kt shootout.start | `[NPC] Carnival Cowboy: Good luck, pal!` |
+| `chat.everyday.carnival_end` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.end and CarnivalZombieShootout.kt shootout.end | `                               Fruit Digging` |
+| `chat.everyday.carnival_game_complete` | UNVERIFIED | no reference | `Zombie Shootout game complete` |
+| `chat.everyday.carnival_fruit_treasure` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.treasure | `TREASURE! There is a Durian nearby.` |
+| `chat.everyday.carnival_fruit_none` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.nofruitsnearby | `TREASURE! There are no fruits nearby!` |
+| `chat.everyday.carnival_fruit_mines` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.mines | `MINES! There is 1 bomb hidden nearby.` |
+| `nametag.everyday.carnival_fruit` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.reveal | `Pomegranate (+300)` |
+| `chat.everyday.carnival_tickets_claimed` | OBSERVED | SkyHanni CarnivalReminder.kt carnival.tickets.claimed | `You claimed Carnival Ticket x25!` |
+| `chat.everyday.carnival_tickets_already` | OBSERVED | SkyHanni CarnivalReminder.kt carnival.tickets.already | `[NPC] Carnival Leader: You've already claimed your Carnival Tickets for today, but I'm happy to answer any questions you might have.` |
+| `menu.everyday.carnival_goals` | OBSERVED | SkyHanni CarnivalGoal.kt event.carnival.goals.inventory | `Carnival Goals` |
+| `menu.everyday.carnival_goal_lore` | OBSERVED | SkyHanni CarnivalGoal.kt lore | `Play 3 games of Fruit Digging.` |
+| `menu.everyday.carnival_goal_done` | OBSERVED | SkyHanni CarnivalGoal.kt complete | `COMPLETE` |
+| `chat.everyday.carnival_goal` | OBSERVED | SkyHanni CarnivalGoal.kt chat | `Play 3 games of Fruit Digging.` |
+| `chat.everyday.carnival_goals_complete` | UNVERIFIED | no reference | `CARNIVAL GOALS COMPLETE` |
+
+| Game data, all UNVERIFIED until playtest | Source |
+| --- | --- |
+| Fruit board x −112…−106, y 72, z 19…25. 15 digs, sandstone dug, stairs emptied | SkyHanni CarnivalFruitDigging |
+| Points × count. Bomb 0×10, Rum 0×5, Mango 300×10, Apple 100×8, Watermelon 100×4, Pomegranate 200×4, Coconut 200×3, Cherry 200×2, Durian 800×2, Dragonfruit 1200×1 | SkyHanni CarnivalFruitDigging |
+| Apple +100 and Cherry +300 per prior dig of that type. Next dig after Pomegranate ×1.5, Durian ×0.5, Coconut protected. Fruits fraction meaning unknown | SkyHanni CarnivalFruitDigging, ScoreboardPattern |
+| Fish box (−87,65,25)…(−69,84,52), yellow skin `360f4f99c78adddeab276ebdf6ab9a0fcffabd49f0b543e1981ac7bd3d55b18a` | Skyblocker CatchAFish, HeadTextures |
+| Shootout box (−102,70,43)…(−100,75,45) and 12 lamp coordinates in ShootoutMarks.LAMPS | Skyblocker ZombieShootout |
+| Leather 30/8s, iron 50/7s, gold 80/6s, diamond 120/5s. Lit lamp 6s. Helmet then chestplate | SkyHanni CarnivalZombieShootout, Skyblocker ZombieShootout |
+| 25 daily tickets, UTC date. Goal year from SkyblockCalendar | SkyHanni CarnivalReminder, CarnivalGoal |
+| 5 tickets per game, 1 token per 100 score | [Community wiki snapshot](game/islands-events-mayors.md) |
+## Dungeon map (#954)
+
+- OBSERVED in Skyblocker DungeonMapUtils, Room and DungeonManager and Odin RoomData, MapScan and
+  DungeonScan. The 128² picture has up to 6×6 tiles, width 16 or 18, pitch width + 4. Entrance 30,
+  normal 63, puzzle 66, trap 62, miniboss 74, fairy 82, Blood 18, unopened 85. Check white 34,
+  green 30, failed 18. Black 119 denotes a Wither door and red 18 a Blood door. Odin also uses
+  119 for a question mark. Decoration coordinate = signed byte / 2 + 64, rotation step 22.5°.
+- UNVERIFIED floor fallback from Odin DungeonScan.initClient. F0–3 width 18, higher 16.
+  Starts (x,y) are (22,22) on Entrance, (22,11) on 1, (11,11) on 2–3, (5,16) on 4 and
+  (5,5) above. Fairy door 82 is Odin DungeonDoor only, UNVERIFIED.
+- UNVERIFIED self-only fallback when the frame is absent. Origin (−200,−200), 32 blocks per
+  tile. Skyblocker snaps Mort with offset 8 and Odin WorldScan uses +201 and −185. The one-block
+  disagreement needs a live check. No block or entity scan.
+- Reuses `chat.dungeon.start`, `chat.dungeon.boss_entry`, `sidebar.dungeon.floor` and
+  `tab.dungeon.puzzle_status` through SplitCues, DungeonRun and PuzzleStatus. No new patterns.

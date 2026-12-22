@@ -2699,3 +2699,52 @@ heads including your own, Kuudra differences, exact Dungeon, Floor and Members l
 Empty slots, colours of lock lines and Catacombs Gate slot 45. Check the exact prefixes
 of Class Level Required and Dungeon Level Required against Skyblocker's trailing-number
 rule. `Floor: Entrance` is our variant of SkyHanni's line ending in Entrance.
+
+## Dungeon map (dungeons.map, #954)
+
+The blue HUD card redraws the Magical Map in hotbar slot 9. The editor controls placement and scale.
+The project rates this SAFE like `mining.hollows_map`. Hypixel names minimaps as disallowed. This
+rating covers only a redraw of the item the server gives you. Never scan the world, predict unopened
+rooms or draw a room, door or player absent from the item. No network calls, clicks, alerts or sounds.
+Switching off `dungeons.map.enabled` removes the card, values and watch completely.
+
+The client checks slot 9 every five ticks while watched. Changes in map ID, pixel checksum or
+decorations produce a new snapshot. Each snapshot recalibrates from the square green entrance
+(16 or 18 pixels, four pixels between cells, up to six rows and columns). If it is missing, the
+[Odin floor offsets](game-state.md#dungeon-map-954) are provisional. A frame marker outside a
+discovered room suppresses the card. Full-width gaps join adjoining parts, narrow connections
+draw short door stubs. Normal doors are blue-grey, Wither 119 near black, Blood 18 red, fairy 82 pink.
+
+| Room | Map byte | Card fill |
+| --- | ---: | --- |
+| Entrance | 30 | #28735F |
+| Normal | 63 | #795640 |
+| Puzzle | 66 | #774CAC |
+| Trap | 62 | #B65A29 |
+| Miniboss | 74 | #AC852C |
+| Fairy | 82 | #BB618D |
+| Blood | 18 | #A53648 |
+| Unopened | 85 | #35435A |
+
+A centre 119 also means unopened (?). A five-point cross votes on the check pixels.
+White 34 means cleared, green 30 means all secrets, red 18 means failed. Entrance and Blood
+ignore checks. Other visible rooms start discovered. The legend includes only visible kinds.
+A single purple room changing within three seconds either side of a matching tab result gets
+the first word of the puzzle name after the window closes. Hold details for open puzzle names.
+
+The frame arrow follows your view in eight directions, falling back to frame rotation.
+Without a frame, feet can identify your current discovered room for values only. Other markers
+get class letters in living non-self tab order from Teammates. A count mismatch gives dots and
+`dungeon.map_marks_unsure`. Equal counts cannot prove the order.
+
+Under `dungeons.map`, `cell` defaults to 10 (6–16). The switches `enabled`, `hud`, `legend`,
+`players`, `own_arrow`, `checkmarks`, `unopened`, `puzzle_names` and `hide_in_boss` default on.
+Turning off boss hiding still requires a live item. [Customization](customization.md#dungeon-map-954)
+lists the card, counts, current room, flags and `dungeons.map_room_state` trigger.
+The first picture on activation or recalibration sets a silent baseline.
+
+### Not verified yet
+
+Compare video with the vanilla item on low and high floors and Master Mode. Check slot and ID,
+frame versus player, marker order, floor offsets, 18 px checks, fairy doors, puzzle labels,
+crowded rooms and removal or replacement in the boss. Recordings currently omit map pixels.

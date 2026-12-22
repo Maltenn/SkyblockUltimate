@@ -2602,3 +2602,60 @@ Dedicated readers include `everyday.extra_stats`, `combat.stacks`, `foraging.swe
 Use the optional Hub playtest step `tab_widgets`. Record Hub, Dwarven Mines during a
 Mining Event, Garden with empty traps, a dungeon with masked party members and the Rift.
 Check indentation, timers, empty values, groups and quiet warps against the real tab.
+
+## Carnival (everyday.carnival)
+
+This SAFE feature starts enabled. Foxy's Chivalrous Carnival perk and Hub mode are required.
+The first area and sidebar after a warp are a quiet baseline. Walking into Carnival can show
+one small reminder about the 25 free tickets at the Carnival Leader. The tracker remembers
+both a reminder and a claim per profile and UTC day. There is no warp or repeat timer.
+
+The Pirateman or Cowboy greeting starts a fresh game. A game name on the sidebar takes
+precedence. Catch a Fish relies on that name. Centred results or a game-complete line end
+the round, as do three seconds without the title. Leaving the area, losing the perk or
+switching islands clears the run without scoring it. Only the running game holds world reads.
+
+The card hides in menus. It shows score, whole tokens at one per 100 points, time when
+available and the game's stats. Hold details for sidebar tokens, ticket status, personal
+bests, remaining yearly goals and unseen fruit counts. The result includes finished goals
+and a new personal best when applicable. Best scores survive year changes.
+
+Open Carnival Goals to establish the yearly baseline. The first lore line identifies the goal.
+Sand, cod and arrow distinguish the shared score sentence, with the next line as fallback.
+The last COMPLETE line and completion chat are authoritative. Up to three measured open goals
+for this game show progress. Green ticks indicate a measured target reached in the run.
+Game totals count locally observed endings and only appear after the menu baseline.
+A new chat completion in the current game gives one small line. The yearly set of 15 and
+game counts reset at the SkyBlock year boundary.
+
+- **Fruit Digging.** Sandstone counts a dig, stairs remove a cell. Reveal tags and nearby
+  clues constrain a seeded shuffle of remaining fruit. The solver stops at 256 accepted
+  samples, 4,000 attempts or 3 ms of sampling. Below 50 accepts it labels base rates
+  low confidence. Points include Apple and Cherry stacks and the next-dig effect.
+  The pick balances expected points, danger and hidden neighbors. Labels show the mode,
+  bomb odds, revealed contents, clues and guesses over 60%. The card compares the sidebar
+  fraction with observed unique fruit without changing the deck based on an unknown counter.
+- **Catch a Fish.** The card tracks streak and counts distinct Yellow Fish heads seen.
+  Only matching heads get outlines. Streak increases estimate catches. Sightings cannot
+  confirm Yellow Fish catches, so that goal waits for a completion or menu reading.
+- **Zombie Shootout.** Helmet then chestplate determines the color. Visible zombies get
+  a timer from first sight, and the twelve known lamps get a red outline and six-second
+  timer when lit. A single kill with a 120-point increase estimates diamond kills.
+  Early lamp shutoffs estimate hits. A tilde marks estimates and they never complete goals.
+
+All marks respect depth. No through-wall cues, target ranking, crosshair lines, input,
+NPC answers, auto-digs or claims. The API has no dropped anchor items. Only explicit
+no-fruit Anchor chat contributes. Fruit textures and a token shop planner are absent.
+
+Under `everyday.carnival`, `card`, `goals`, `goal_line`, `tickets`, `fruit_solver`,
+`fruit_labels`, `fish` and `shootout` default on. `sound` defaults off. `result_seconds`
+defaults to 8 (0–30). `solver_boards` defaults to 4,000 (500–20,000, hard sampling cap
+4,000). [Values and triggers](customization.md#carnival) include the live card, scores,
+tokens, best and remaining goals, start, end, goal and ticket events.
+
+### Not verified yet
+
+Use the optional Hub Carnival recording step. Check the Fisherman greeting, fish result
+title, Fruits fraction, yearly reset, armor slots, lamp transitions, head height, estimated
+counts, score conversion and Carnival result box. The two wiki-only messages and speculative
+variants are listed in [game state](game-state.md#carnival).

@@ -1,0 +1,192 @@
+[
+  {
+    "key": "menu.chocolate_factory.employee",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05, SkyHanni CFDataLoader.kt rabbit.amount, rabbit.unemployed and CFApi.kt item.name.employee",
+    "regex": "Rabbit (?<who>\\S+) - (?:Unemployed|\\[(?<level>[0-9]+)] (?<rank>.+))",
+    "examples": [
+      "Rabbit Bro - [230] Board Member",
+      "Rabbit Daddy - [220] Board Member",
+      "Rabbit Bro - [14] Employee",
+      "Rabbit Dog - [190] Director",
+      "Rabbit Daddy - [201] Executive",
+      "Rabbit Bro - Unemployed"
+    ]
+  },
+  {
+    "key": "menu.chocolate_factory.tier",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05, Skyblocker ROMAN_LEVEL_PATTERN and SkyHanni upgradetier",
+    "regex": "(?<upgrade>Chocolate Factory|Hand-Baked Chocolate|Time Tower|Rabbit Shrine|Coach Jackrabbit|Rabbit Barn)(?: (?<tier>[IVXLCDM]+))?",
+    "examples": [
+      "Chocolate Factory VI",
+      "Hand-Baked Chocolate X",
+      "Time Tower XV",
+      "Rabbit Shrine XX",
+      "Coach Jackrabbit XX",
+      "Rabbit Barn CXC",
+      "Time Tower I",
+      "Chocolate Factory III",
+      "Rabbit Shrine",
+      "Coach Jackrabbit",
+      "Chocolate Factory"
+    ]
+  },
+  {
+    "key": "menu.chocolate_factory.production",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05",
+    "regex": "Chocolate Production",
+    "examples": [
+      "Chocolate Production"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.produces",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05, Skyblocker CPS_INCREASE_PATTERN",
+    "regex": ".*?\\+(?<amount>(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]+)?) +(?:\\p{Co} *)?Chocolate per second!.*",
+    "examples": [
+      "Rabbit Bro is a Board Member. They are on the Board of Rabbits and produce +230 Chocolate per second!",
+      "and produce +460 Chocolate per second!",
+      "produce +1,100 Chocolate per second!",
+      "produce +1,540 Chocolate per second!"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.coach",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05, Skyblocker MULTIPLIER_INCREASE_PATTERN",
+    "regex": ".*?\\+(?<amount>(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]+)?)x +(?:\\p{Co} *)?Chocolate per second!.*",
+    "examples": [
+      "by granting +0.2x Chocolate per second!"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.tower_boost",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05, Skyblocker TIME_TOWER_MULTIPLIER_PATTERN",
+    "regex": ".*?by \\+(?<boost>(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]+)?)x for (?<hours>[0-9]+)h\\..*",
+    "examples": [
+      "When active, this ancient building increases the production of your Chocolate Factory by +2.2x for 1h.",
+      "by +2.2x for 2h."
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.upgrade",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05, SkyHanni CFApi.kt item.lore.upgrade",
+    "regex": "(?<verb>UPGRADE|PROMOTE) ➜ (?:\\[(?<level>[0-9]+)] )?(?<name>.+?)(?: (?<tier>[IVXLCDM]+))?",
+    "examples": [
+      "UPGRADE ➜ Rabbit Barn CXCI",
+      "PROMOTE ➜ [208] Executive",
+      "UPGRADE ➜ Rabbit Barn CCXXI"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.next_rate",
+    "confidence": "UNVERIFIED",
+    "source": "Skyblocker ChocolateFactorySolver.java, no example strings",
+    "regex": "\\+(?<amount>(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]+)?)(?<x>x)? +(?:\\p{Co} *)?Chocolate per second!?",
+    "examples": [
+      "+231 Chocolate per second",
+      "+0.21x Chocolate per second"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.maxed",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05",
+    "regex": ".*(?:has climbed as far as the corporate ladder will allow|You have reached the maximum amount of upgrades|The Time Tower is maxed out|Your Rabbit Shrine is at its maximum level|Coach Jackrabbit has already taught you all that he can teach)!.*",
+    "examples": [
+      "Rabbit Bro has climbed as far as the corporate ladder will allow!",
+      "You have reached the maximum amount of upgrades!",
+      "The Time Tower is maxed out!",
+      "Your Rabbit Shrine is at its maximum level!",
+      "Coach Jackrabbit has already taught you all that he can teach!"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.total_rate",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05, Skyblocker CPS_PATTERN",
+    "regex": "(?<amount>(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]+)?) +(?:\\p{Co} *)?Chocolate per second",
+    "examples": [
+      "31,737.78 Chocolate per second",
+      "20  Chocolate per second"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.base",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05",
+    "regex": "Base Chocolate: (?<amount>(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]+)?) per second",
+    "examples": [
+      "Base Chocolate: 7,174 per second"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.multiplier",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05, SkyHanni chocolate.multiplier and Skyblocker TOTAL_MULTIPLIER_PATTERN",
+    "regex": "Total Multiplier: (?<amount>(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]+)?)x",
+    "examples": [
+      "Total Multiplier: 4.424x",
+      "Total Multiplier: 1.399x"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.part",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05",
+    "regex": "\\+(?<amount>(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]+)?)(?<x>x)? \\((?<source>.+)\\)",
+    "examples": [
+      "+854 (Hoppity's Collection)",
+      "+6,220 (Rabbit Employees)",
+      "+1x (Base Multiplier)",
+      "+1.5x (Chocolate Factory VI)",
+      "+0.25x (Cookie Buff)",
+      "+0.025x (Chocolate Speed Attribute)"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.this_prestige",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05, SkyHanni chocolate.thisprestige and Skyblocker PRESTIGE_REQUIREMENT_PATTERN",
+    "regex": "Chocolate this Prestige: (?<amount>(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]+)?)",
+    "examples": [
+      "Chocolate this Prestige: 318,538,727,732",
+      "Chocolate this Prestige: 330,382,389"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.prestige_needs",
+    "confidence": "OBSERVED",
+    "source": "SkyHanni CFDataLoader.kt chocolate.forprestige and Skyblocker PRESTIGE_REQUIREMENT_PATTERN",
+    "regex": "Requires (?<amount>(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]+)?[kKmMbB]?) +(?:\\p{Co} *)?Chocolate this Prestige!",
+    "examples": [
+      "Requires 4B Chocolate this Prestige!",
+      "Requires 150M Chocolate this Prestige!"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.prestige_state",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05, Skyblocker addPrestigeTimerToLore",
+    "regex": "(?:(?<ready>Click to prestige)|You have reached max prestige)!",
+    "examples": [
+      "You have reached max prestige!",
+      "Click to prestige!"
+    ]
+  },
+  {
+    "key": "lore.chocolate_factory.max_chocolate",
+    "confidence": "VERIFIED",
+    "source": "live recording 2026-12-14_09-51-05, SkyHanni chocolate.max",
+    "regex": "Max Chocolate: (?<amount>(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\\.[0-9]+)?[kKmMbB]?)",
+    "examples": [
+      "Max Chocolate: 100B",
+      "Max Chocolate: 60B"
+    ]
+  }
+]

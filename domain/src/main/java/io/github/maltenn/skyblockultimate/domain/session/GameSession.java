@@ -50,6 +50,7 @@ import io.github.maltenn.skyblockultimate.domain.state.PublishedValues;
 import io.github.maltenn.skyblockultimate.domain.tab.TabListParser;
 import io.github.maltenn.skyblockultimate.domain.tab.TabPatterns;
 import io.github.maltenn.skyblockultimate.domain.tab.TabState;
+import io.github.maltenn.skyblockultimate.domain.text.FactoryCatalog;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.domain.text.UnparsedReport;
 import io.github.maltenn.skyblockultimate.domain.world.BiteMarker;
@@ -138,6 +139,7 @@ public final class GameSession {
         SidebarPatterns.register(patterns);
         TabPatterns.register(patterns);
         MenuTypes.register(patterns);
+        FactoryCatalog.register(patterns);
         ProfileState.register(patterns);
         ActionBarState.register(patterns);
         io.github.maltenn.skyblockultimate.domain.bossbar.BossBarText.register(patterns);

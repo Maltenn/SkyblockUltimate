@@ -271,6 +271,19 @@ public final class EntityCapture {
             seen.add(new Facts.SeenEntity(living.getId(), Facts.SeenEntity.BODY, type,
                     living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight(),
                     variant, (long) living.tickCount, (double) living.getHealth(), (double) living.getMaxHealth()));
+            if (mobs.bodyArmorAvailable()) {
+                try {
+                    String equipment = String.join(",", worn(living, EquipmentSlot.HEAD),
+                            worn(living, EquipmentSlot.CHEST), worn(living, EquipmentSlot.LEGS),
+                            worn(living, EquipmentSlot.FEET));
+                    seen.add(new Facts.SeenEntity(living.getId(), "armor", type, living.getX(),
+                            living.getY(), living.getZ(), 0, 0, equipment, null));
+                } catch (RuntimeException | LinkageError failure) {
+                    mobs.bodyArmorAvailable(false);
+                    System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                            "Body armor unavailable this session", failure);
+                }
+            }
             if ("real".equals(variant) && living instanceof Player player && player != Minecraft.getInstance().player) {
                 try {
                     seen.add(new Facts.SeenEntity(player.getId(), Facts.SeenEntity.PLAYER_PROFILE,
@@ -426,5 +439,10 @@ public final class EntityCapture {
         }
         queue.offer(new Facts.Entities(player.getName().getString(), player.getX(), player.getY(), player.getZ(),
                 seen));
+    }
+
+    private static String worn(LivingEntity entity, EquipmentSlot slot) {
+        var stack = entity.getItemBySlot(slot);
+        return stack.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 }
