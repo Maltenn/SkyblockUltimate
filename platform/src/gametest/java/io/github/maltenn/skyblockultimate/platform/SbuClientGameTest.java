@@ -594,12 +594,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** {@code -PsbuSlots}: only the marks on slots, the commands features add and the Share key. */
+    /** {@code -PsbuSlots}: only the marks on slots, the commands features add, the Share and prompt keys and the sound picker. */
     private void slotsOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new SlotMarksGameTest(context, world, mod, this::check).run();
             new ShareKeyGameTest(context, mod, this::check).run();
+            new PromptKeyGameTest(context, world, mod, this::check).run();
         }
     }
 

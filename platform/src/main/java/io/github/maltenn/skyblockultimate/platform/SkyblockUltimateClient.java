@@ -48,6 +48,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
+import io.github.maltenn.skyblockultimate.platform.chat.PromptAnswerKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareOfferKey;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
@@ -70,6 +71,7 @@ import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.capture.PartyClient;
+import io.github.maltenn.skyblockultimate.platform.capture.PromptHook;
 import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
 import io.github.maltenn.skyblockultimate.features.everyday.Cakes;
 import io.github.maltenn.skyblockultimate.features.everyday.Raffle;
@@ -86,6 +88,8 @@ import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.SoundPickerScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Styles;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
@@ -189,6 +193,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private int worldTicks;
     private String settingsQuery;
     private String collectionQuery;
+    private String soundQuery;
     private ChatDispatcher chat;
     private DataService data;
     private UpdateNotifier notifier;
@@ -204,6 +209,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ShareKeys shareKeys;
     private static final Id SHARE_FEATURE = Id.of("everyday.share");
     private ShareOfferKey shareOffer;
+    private PromptAnswerKeys promptAnswers;
     private FishingWatch fishingWatch;
     private final InventoryWatch inventoryWatch = new InventoryWatch();
     private ValuePublisher<SkyblockItem> heldItem;
@@ -296,6 +302,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         services.setOutput(new PlayerOutput());
         diagnostics = new DiagnosticsSession(this);
+        SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(
+                new SoundPickerScreen(hud, kernel.settings(), services.alerts(), "", back)));
         kernel.services().register(Links.class, new PlatformLinks());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
                 new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon));
@@ -356,6 +364,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         shareOffer = new ShareOfferKey(keyCategory, services.shareOffers(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock() && kernel.features().state(SHARE_FEATURE) == FeatureState.ACTIVE,
                 () -> hud.runtime().widgets().contains(SHARE_FEATURE) && hud.runtime().onScreen(SHARE_FEATURE));
+        promptAnswers = new PromptAnswerKeys(keyCategory, services.promptKeys(), commandKeys.sender, services.alerts(),
+                () -> session.context().onSkyblock(),
+                card -> hud.runtime().widgets().contains(card) && hud.runtime().onScreen(card));
+        PromptHook.install(services.promptKeys());
         services.setPlayerPosition(new ClientPosition());
         services.setVisibleBlocks(new ClientVisibleBlocks());
         services.setDungeonMaps(dungeonMaps);
@@ -689,6 +701,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("command wheel", () -> radial.tick(client));
         safely("share keys", () -> shareKeys.tick(client, kernel, session));
         safely("share offer", () -> shareOffer.tick(client));
+        safely("prompt answers", () -> promptAnswers.tick(client));
         safely("keys and screens", () -> tickKeysAndScreens(client));
     }
 
@@ -771,7 +784,12 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         if (settingsQuery != null && !(client.gui.screen() instanceof ChatScreen)) {
             String query = settingsQuery;
             settingsQuery = null;
-            client.gui.setScreen(new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(kernel, hud, query));
+            client.gui.setScreen(new SettingsScreen(kernel, hud, query));
+        }
+        if (soundQuery != null && !(client.gui.screen() instanceof ChatScreen)) {
+            String query = soundQuery;
+            soundQuery = null;
+            client.gui.setScreen(new SoundPickerScreen(hud, kernel.settings(), services.alerts(), query, () -> null));
         }
         if (collectionQuery != null && !(client.gui.screen() instanceof ChatScreen)) {
             String query = collectionQuery;
@@ -779,6 +797,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             client.gui.setScreen(new io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen(hud,
                     session.values(), query));
         }
+    }
+
+    /** Opens the sound picker on the next tick, searching for {@code query} (may be empty). */
+    void requestSounds(String query) {
+        soundQuery = query;
     }
 
     /** Opens the collection log on the next tick, searching for {@code query} (may be empty). */
@@ -845,6 +868,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     }
 
     boolean radialRegistered() { return radial.registered(); }
+    boolean promptKeysRegistered() { return promptAnswers != null && promptAnswers.registered(); }
     boolean shareRegistered() { return shareOffer != null && shareOffer.registered(); }
 
     CommandKeys commandKeys() {

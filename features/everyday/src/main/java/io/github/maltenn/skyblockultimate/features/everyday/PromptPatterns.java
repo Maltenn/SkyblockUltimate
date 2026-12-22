@@ -8,12 +8,12 @@ final class PromptPatterns {
     private static final String START = "(?i)^\\s*" + NPC;
     private static final String GAP = "(?:\\s*[-–—]\\s*|\\s+)";
     private static final String OPTION = "\\[[^\\[\\]]{1,80}]";
-    private static final String YES = "\\[\\s*(?:yes|accept|confirm)\\s*]";
-    private static final String NO = "\\[\\s*(?:no|decline|cancel)\\s*]";
+    private static final String YES_BRACKET = "\\[\\s*(?:yes|accept|confirm)\\s*]";
+    private static final String NO_BRACKET = "\\[\\s*(?:no|decline|cancel)\\s*]";
 
     /** Source: Skyblocker ConfirmationPromptHelper.java; OBSERVED */
     static final TextPattern YES_NO = TextPattern.anchored("chat.prompt.yes_no", "[",
-            START + "(?:(?<question>[^\\[]+?\\?)\\s*)?(?<choices>" + YES + GAP + NO + "|" + NO + GAP + YES + ")\\s*$",
+            START + "(?:(?<question>[^\\[]+?\\?)\\s*)?(?<choices>" + YES_BRACKET + GAP + NO_BRACKET + "|" + NO_BRACKET + GAP + YES_BRACKET + ")\\s*$",
             "[YES] - [NO]", "Take the hunt? [No] [Yes]");
     /** Source: SkyHanni TrevorFeatures.kt; OBSERVED */
     static final TextPattern OPTIONS = TextPattern.anchored("chat.prompt.options", "[",
@@ -51,6 +51,25 @@ final class PromptPatterns {
     static final TextPattern BRACKET = TextPattern.of("chat.prompt.bracket",
             "\\[([^\\[\\]]+)]", "[YES]", "[Yes]", "[No]",
             "[Aye sure do!]", "[You guessed it!]", "[Sure thing, partner!]");
+    /** Source: Skyblocker ConfirmationPromptHelper.java, SkyHanni AbiphoneFeatures.kt; OBSERVED */
+    static final TextPattern YES = TextPattern.of("chat.prompt.answer_yes",
+            "(?i)yes|aye sure do!|you guessed it!|sure thing, partner!|pick up",
+            "YES", "Yes", "Aye sure do!", "You guessed it!", "Sure thing, partner!", "PICK UP");
+    /** Source: Skyblocker ConfirmationPromptHelper.java, SkyHanni TrevorFeatures.kt; OBSERVED */
+    static final TextPattern NO = TextPattern.of("chat.prompt.answer_no", "(?i)no", "NO", "No");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern YES_GUESS = TextPattern.of("chat.prompt.answer_yes_guess",
+            "(?i)accept|confirm|answer|accept call|(?:click (?:here )?to )(?:answer|pick up|accept call)",
+            "Accept", "Confirm", "Answer", "Click to answer", "Click here to pick up");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern NO_GUESS = TextPattern.of("chat.prompt.answer_no_guess",
+            "(?i)decline|cancel", "Decline", "Cancel");
+    // Only ever asks for a second press, so it is wide on purpose.
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern COSTLY = TextPattern.of("chat.prompt.costly",
+            "(?i)\\b(?:coins?|trad(?:e|es|ing)|bits|gems|motes|copper|costs?|price|pay|paid|buy|purchase|sell|sold|spend|"
+                    + "donate|sacrifice|delete|destroy|reset|remove|lose|give|exchange|swap|fee)\\b|\\d[\\d,.]*\\s*[kmb]\\b",
+            "coins", "trade", "Trade", "bits", "buy", "sell", "500k", "1.5M", "2,000 k");
     static final List<TextPattern> ALL = List.of(YES_NO, OPTIONS, CALL, REQUEUE);
 
     private PromptPatterns() {}

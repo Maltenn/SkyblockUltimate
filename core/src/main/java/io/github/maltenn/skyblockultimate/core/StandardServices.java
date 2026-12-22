@@ -2,8 +2,10 @@ package io.github.maltenn.skyblockultimate.core;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
+import io.github.maltenn.skyblockultimate.api.command.PromptKeys;
 import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
 import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
+import io.github.maltenn.skyblockultimate.core.command.PromptRegistry;
 import io.github.maltenn.skyblockultimate.core.command.ShareRegistry;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
@@ -134,6 +136,7 @@ public final class StandardServices {
     private final MenuButtonRegistry menuButtons;
     private final RadialRegistry radialMenus;
     private final ShareRegistry shareOffers;
+    private final PromptRegistry promptKeys;
     private final ModCommandRegistry modCommands;
     private final RecipeRegistry recipes;
     private final MenuPanelRegistry menuPanels;
@@ -359,6 +362,9 @@ public final class StandardServices {
         services.register(ShareOffers.class, shareOffers);
         kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> shareOffers.worldChanged());
         kernel.events().subscribe(OWNER, PartyChanged.class, EventPriority.NORMAL, ignored -> shareOffers.refresh());
+        promptKeys = new PromptRegistry(kernel.clientThread(), errors, clock, values.publish(PromptKeys.READY));
+        services.register(PromptKeys.class, promptKeys);
+        kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> promptKeys.worldChanged());
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors);
         services.register(ModCommands.class, modCommands);
         recipes = new RecipeRegistry(io);
@@ -498,6 +504,7 @@ public final class StandardServices {
     public MenuButtonRegistry menuButtons() { return menuButtons; }
     public RadialRegistry radialMenus() { return radialMenus; }
     public ShareRegistry shareOffers() { return shareOffers; }
+    public PromptRegistry promptKeys() { return promptKeys; }
 
     public ModCommandRegistry modCommands() { return modCommands; }
     public void registerPrices(Kernel kernel, Prices prices) {

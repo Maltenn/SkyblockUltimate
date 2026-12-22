@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.PromptKeys;
+import io.github.maltenn.skyblockultimate.api.command.PromptKeys.Ready;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -54,7 +56,7 @@ public final class ChatConfirm implements Feature {
     public static final ValueKey<String> CHOICES = ValueKey.of("chat_prompt.choices", String.class);
     public static final ValueKey<Long> SECONDS_LEFT = ValueKey.of("chat_prompt.seconds_left", Long.class);
     public static final ValueKey<Long> SESSION = ValueKey.of("chat_prompt.session", Long.class);
-    private record Card(List<String> labels, long window, long remind) {}
+    private record Card(List<String> labels, long window, long remind, int yes, int no) {}
     private static final ValueKey<Card> CARD = ValueKey.of(ID + ".card", Card.class);
 
     private final PromptState state = new PromptState();
@@ -69,6 +71,8 @@ public final class ChatConfirm implements Feature {
     private ValuePublisher<String> kind, subject, choices;
     private ValuePublisher<Long> left, session;
     private ValuePublisher<Card> card;
+    private PromptKeys.Handle keys;
+    private PromptAnswer answer;
     private long count, lastSeconds;
     private boolean reminded;
 
@@ -109,7 +113,9 @@ public final class ChatConfirm implements Feature {
                 .activity(OPEN, SUBJECT).happening(reader -> reader.get(OPEN).orElse(false))
                 .content(ChatConfirm::content).onClick(() -> close("dismissed"))
                 .preview(OPEN, true).preview(SUBJECT, "Trevor: Take the hunt?").preview(SECONDS_LEFT, 22L)
-                .preview(CARD, new Card(List.of("YES", "NO"), 30, 10)).build()));
+                .preview(CARD, new Card(List.of("YES", "NO"), 30, 10, 0, 1))
+                .preview(PromptKeys.READY, new Ready("Y", "N", false, false)).build()));
+        keys = context.own(context.service(PromptKeys.class).open(context.featureId(), ignored -> close("answered")));
         context.own(() -> close("disabled"));
     }
 
@@ -130,7 +136,7 @@ public final class ChatConfirm implements Feature {
             }
             var prompt = PromptLine.read(match, chat.hover(), history);
             if (prompt.isPresent()) {
-                if (enabled(prompt.get())) show(prompt.get());
+                if (enabled(prompt.get())) show(prompt.get(), PromptAnswer.of(prompt.get(), chat.hover(), history));
                 return;
             }
         }
@@ -154,14 +160,21 @@ public final class ChatConfirm implements Feature {
         return true;
     }
 
-    private void show(Prompt prompt) {
+    private void show(Prompt prompt, PromptAnswer next) {
         long now = clock.millis();
         if (state.expired(now)) close("expired");
         Prompt previous = state.current();
         long age = state.openSeconds(now);
         var result = state.open(prompt, now, settings.get(WINDOW_SECONDS) * 1000);
-        if (result == PromptState.Result.REPEAT) return;
+        if (result == PromptState.Result.REPEAT) {
+            // The server may have put new commands on the same words.
+            answer = new PromptAnswer(answer.yes(), answer.no(), answer.careful() || next.careful());
+            ask();
+            return;
+        }
         if (previous != null) closed(previous, "replaced", age);
+        answer = next;
+        ask();
         reminded = false;
         String labels = String.join(" / ", prompt.choices());
         kind.set(prompt.kind().id());
@@ -178,6 +191,11 @@ public final class ChatConfirm implements Feature {
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 
+    private void ask() {
+        long left = settings.get(WINDOW_SECONDS) * 1000 - state.age(clock.millis());
+        answer.question(state.current(), left).ifPresentOrElse(keys::ask, keys::clear);
+    }
+
     private void refresh() {
         if (state.current() == null) return;
         if (!enabled(state.current())) {
@@ -191,7 +209,8 @@ public final class ChatConfirm implements Feature {
 
     private void updateCard() {
         if (settings.get(HUD)) {
-            card.set(new Card(state.current().choices(), settings.get(WINDOW_SECONDS), settings.get(REMIND_SECONDS)));
+            card.set(new Card(state.current().choices(), settings.get(WINDOW_SECONDS), settings.get(REMIND_SECONDS),
+                    answer.yes(), answer.no()));
         } else card.clear();
     }
 
@@ -223,6 +242,7 @@ public final class ChatConfirm implements Feature {
         choices.clear();
         left.clear();
         card.clear();
+        keys.clear();
         triggers.fire(Id.of("chat_prompt.closed"), Map.of("kind", prompt.kind().id(), "subject", prompt.subject(),
                 "reason", reason, "open_seconds", age));
     }
@@ -232,21 +252,21 @@ public final class ChatConfirm implements Feature {
         if (model == null || !reader.get(OPEN).orElse(false)) return Element.EMPTY;
         long seconds = reader.get(SECONDS_LEFT).orElse(0L);
         Tone tone = seconds <= model.remind() ? Tone.WARNING : Tone.NEUTRAL;
-        // The compact HUD keeps two lines plus the meter. Keep all chips on one line.
-        int affirmative = -1;
-        for (int i = 0; i < model.labels().size(); i++) {
-            String label = model.labels().get(i).toLowerCase(Locale.ROOT);
-            if (switch (label) {
-                case "yes", "accept", "confirm", "pick up", "answer", "accept call", "requeue", "queue again",
-                        "click here", "click to answer", "click to pick up" -> true;
-                default -> false;
-            }) {
-                affirmative = i;
-                break;
+        Ready keys = reader.get(PromptKeys.READY).orElse(null);
+        List<String> labels = new ArrayList<>(model.labels());
+        String title = "Confirm";
+        if (keys != null) {
+            if (!keys.yesKey().isEmpty()) labels.set(model.yes(), keys.yesKey() + " · " + labels.get(model.yes()));
+            if (!keys.noKey().isEmpty()) labels.set(model.no(), keys.noKey() + " · " + labels.get(model.no()));
+            if (keys.careful() && !keys.yesKey().isEmpty()) {
+                title = keys.armed() ? "Press " + keys.yesKey() + " again" : "Check first · " + keys.yesKey() + " twice";
+                tone = Tone.WARNING;
             }
         }
-        return Ui.card(Ui.header("Confirm", Ui.value(seconds + "s left", tone)),
-                Ui.header(reader.get(SUBJECT).orElse(""), Ui.choices(model.labels(), affirmative)),
+        // The compact HUD keeps two lines plus the meter. Keep all chips on one line.
+        return Ui.card(Ui.header(title, Ui.value(seconds + "s left", tone)),
+                Ui.header(reader.get(SUBJECT).orElse(""), Ui.choices(labels,
+                        labels.size() == 1 ? 0 : model.yes())),
                 Ui.meter((float) seconds / model.window(), tone));
     }
 }
