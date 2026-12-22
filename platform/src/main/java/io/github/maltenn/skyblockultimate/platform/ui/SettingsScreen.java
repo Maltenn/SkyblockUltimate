@@ -41,6 +41,13 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
     /** Where the player was when the screen last closed (9.12, memory). */
     private static SettingsPage.Memory memory;
 
+    private static java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> sounds;
+
+    /** What opens the sound picker; it gets the screen to go back to. */
+    public static void installSounds(java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> opener) {
+        sounds = opener;
+    }
+
     private final HudHost host;
     private final SettingsPage page;
     private final UiRoot root;
@@ -69,6 +76,11 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         page.setPreviews(host.runtime());
         page.onClose(this::onClose);
         page.setTour(() -> Minecraft.getInstance().gui.setScreen(new WelcomeScreen(host, this)));
+        if (sounds != null) page.setSounds(() -> {
+            memory = page.memory();
+            // Made again on the way back, so its fields show what was picked.
+            sounds.accept(() -> new SettingsScreen(kernel, host, "", extra));
+        });
         Clipboard clipboard = new Clipboard() {
             @Override
             public String get() {

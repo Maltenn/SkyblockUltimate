@@ -49,6 +49,31 @@ class AlertCenterSoundTest {
         assertEquals(2, problems.size());
     }
 
+    @Test void previewIgnoresRoutesAndModeAndStopsTheOneBefore() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var scheduler = new TickScheduler(thread, (id, action, error) -> fail(error));
+        var center = new AlertCenter(thread, new ValueRegistry(thread), scheduler.scopedTo(Id.of("test")));
+        var output = new ArrayList<String>();
+        center.setOutput(new ClientOutput() {
+            public void sound(Sound cue) { fail("No fallback in a preview"); }
+            public void chat(String text) {}
+            public void stopPreview() { output.add("stop"); }
+            public boolean preview(SoundChoice choice, double volume, Path file, Runnable failed) {
+                output.add(choice.name() + "@" + volume);
+                return !choice.name().contains("unknown");
+            }
+        });
+        center.configure(new SoundSetup(Mode.OFF, 0.5, Map.of("cue:bell", SoundChoice.of(Sound.RARE))));
+        var failed = new ArrayList<String>();
+        center.preview(SoundChoice.parse("bell 0.5").orElseThrow(), () -> failed.add("bell"));
+        center.preview(SoundChoice.parse("none").orElseThrow(), () -> failed.add("none"));
+        center.preview(SoundChoice.parse("game:unknown").orElseThrow(), () -> failed.add("game"));
+        center.preview(SoundChoice.parse("file:gone").orElseThrow(), () -> failed.add("file"));
+        assertEquals(List.of("stop", "bell@0.25", "stop", "stop", "minecraft:unknown@0.5", "stop"), output);
+        assertEquals(List.of("game", "file"), failed);
+    }
+
     @Test void asynchronousFailureAndDisabledDevice(@TempDir Path root) throws Exception {
         var thread = new ClientThread();
         thread.bindToCurrentThread();
