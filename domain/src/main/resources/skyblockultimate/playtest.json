@@ -3006,6 +3006,31 @@
           "optional": true
         },
         {
+          "id": "forest_temple",
+          "title": "Forest Temple terracotta",
+          "where": "Galatea, Forest Temple",
+          "todo": [
+            "Stand on the terracotta floor in the Forest Temple",
+            "Right click one labelled block once",
+            "Left click one L1 block once",
+            "Turn the rest until the floor matches the wall"
+          ],
+          "judge": [
+            "Labels only on blocks that are still wrong",
+            "R and L match the way the block turns",
+            "Each label goes when its block is right",
+            "Note the sidebar area name at the puzzle",
+            "Note what happens when the floor is solved"
+          ],
+          "features": [
+            "forage-terracotta"
+          ],
+          "enable": [
+            "foraging.terracotta"
+          ],
+          "optional": true
+        },
+        {
           "id": "phantoms",
           "title": "Phantom sounds",
           "where": "Galatea (Moonglade Marsh), then the Critter Safari",

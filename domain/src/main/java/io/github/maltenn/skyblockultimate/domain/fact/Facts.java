@@ -139,8 +139,7 @@ public final class Facts {
      * a name), player, mob, dead, head, map frame, button or watched block. Head names are item ids or {@code texture:<hash>}.
      * Keep the hash even for resolved items. Age counts client ticks, null in older recordings.
      * NAME_TAG rows may carry {@code color:<rrggbb>} in texture. Older recordings leave it null.
-     * Only BODY rows carry health and maxHealth as held by the client. Both are null in other
-     * rows and older recordings.
+     * BODY rows carry client health and maxHealth. See {@link SeenEntity#BLOCK} for reuse of health.
      */
     public record SeenEntity(int id, String kind, String name, double x, double y, double z, double width,
             double height, String texture, Long age, Double health, Double maxHealth) {
@@ -164,7 +163,9 @@ public final class Facts {
         public static final String ITEM_FRAME = "item_frame";
         /** Button near a map frame at its integer block position, name is null. */
         public static final String BUTTON = "button";
-        /** Vanilla block id in name, corner for placed blocks or feet for holders. */
+        /** Vanilla block id in name, corner for placed blocks or feet for holders.
+         * BLOCK rows reuse texture for the id above, age for count and health for the horizontal
+         * facing index (0 north, 1 east, 2 south, 3 west). Older recordings leave it null. */
         public static final String BLOCK = "block";
         public static final String WORN_BLOCK = "worn_block";
         public static final String CARRIED_BLOCK = "carried_block";

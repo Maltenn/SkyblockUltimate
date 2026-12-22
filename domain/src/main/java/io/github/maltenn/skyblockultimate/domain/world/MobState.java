@@ -44,6 +44,23 @@ public final class MobState implements Mobs {
     private boolean aboveAvailable = true;
     private final Map<Vec3, Integer> counts = new HashMap<>();
     private boolean countAvailable = true;
+    private static final List<String> DIRECTIONS = List.of("north", "east", "south", "west");
+    private final Map<Vec3, String> facings = new HashMap<>();
+    private boolean facingAvailable = true;
+
+    @Override
+    public Optional<String> blockFacing(Vec3 position) {
+        return blockFacingAvailable() ? Optional.ofNullable(facings.get(position)) : Optional.empty();
+    }
+
+    @Override
+    public boolean blockFacingAvailable() {
+        return facingAvailable && available;
+    }
+
+    public void blockFacingAvailable(boolean enabled) {
+        facingAvailable = enabled;
+    }
 
     @Override
     public OptionalInt blockCount(Vec3 position) {
@@ -90,6 +107,7 @@ public final class MobState implements Mobs {
                     if (block.holder() == BlockSeen.Holder.PLACED && !watches.containsKey(block.block())) {
                         above.remove(block.position());
                         counts.remove(block.position());
+                        facings.remove(block.position());
                     }
                 }
                 blocks = blocks.stream().filter(b -> watches.containsKey(b.block())).toList();
@@ -324,6 +342,7 @@ public final class MobState implements Mobs {
         colors.clear();
         above.clear();
         counts.clear();
+        facings.clear();
         bodies = List.of();
         rides.clear();
         blocks = List.of();
@@ -374,6 +393,7 @@ public final class MobState implements Mobs {
         var found = new ArrayList<BlockSeen>();
         above.clear();
         counts.clear();
+        facings.clear();
         var visible = new ArrayList<BodySeen>();
         var names = new ArrayList<NameTag>();
         var skulls = new ArrayList<HeadStand>();
@@ -393,6 +413,12 @@ public final class MobState implements Mobs {
             var holder = holder(e.kind());
             if (holder != null) {
                 var position = new Vec3(e.x(), e.y(), e.z());
+                if (holder == BlockSeen.Holder.PLACED && e.health() != null && watches.containsKey(e.name())) {
+                    int index = e.health().intValue();
+                    if (index >= 0 && index < DIRECTIONS.size() && index == e.health()) {
+                        facings.put(position, DIRECTIONS.get(index));
+                    }
+                }
                 // BLOCK rows reuse age for the block count. Older recordings leave it null.
                 if (holder == BlockSeen.Holder.PLACED && e.age() != null) {
                     counts.put(position, e.age().intValue());

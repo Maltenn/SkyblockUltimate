@@ -915,7 +915,9 @@ With a block watch, the same fact can include `block` (id 0, integer corner), `w
 (unnamed armor stand helmet) and `carried_block` (Enderman hand or the main or off hand of a Giant, up to 128 blocks away). The latter two use the holder's
 entity id and feet. All three store the vanilla block id in `name` and feed `Mobs.blocks()`,
 never mob matching. Older recordings simply lack these entries.
-`block` rows carry the block's count in `age` (sea pickles today). Older recordings leave it null.
+`block` rows carry the count in `age` for `Mobs.blockCount` (sea pickles today) and the
+horizontal facing in `health` for `Mobs.blockFacing` (0 north, 1 east, 2 south, 3 west).
+Older recordings leave missing fields null. Both reads are optional.
 
 ## Foraging plants (#638)
 

@@ -14,6 +14,7 @@
 | [Honeyhives](#honeyhives-589) (`foraging.honeyhive`) | Torrhus Canyon (`foraging_3`) and optional reminders anywhere | Learned hives, per-hive refill timers, ready reminders, Queen Bee and Beekeeper |
 | [Queen Ant](#queen-ant-611-foragingqueen_ant) (`foraging.queen_ant`) | Torrhus Canyon | Spawn alert, direction and session counts |
 | [Desert Temple](#desert-temple-foragingdesert_temple) (`foraging.desert_temple`) | Torrhus Canyon (`foraging_3`), Desert Temple and Torrhus Springs | Button order with the next button, statue directions |
+| [Forest Temple terracotta](#forest-temple-terracotta-foragingterracotta) (`foraging.terracotta`) | Galatea (`foraging_2`), Forest Temple | Turns remaining on each wrong floor block |
 | [Phantom sounds](#phantom-sounds-621-foragingphantoms) (`foraging.phantoms`) | Galatea and Critter Safari | Quiet flaps and repeated cries |
 | [Capsules](#critter-capsules-foragingcapsule) (`foraging.capsule`) | Critter Safari (`safari`) | Target, time to the result, reappear marker and catch record |
 | [Huntrap guard](#huntrap-guard-598) (`foraging.huntrap_guard`) | All SkyBlock islands | Chat warning before clicking an empty trap |
@@ -1042,6 +1043,48 @@ Check whether it resets per server or stays solved per profile.
 - Check wrong-press resets and capture any chat on correct presses, mistakes or opening.
 - Identify the statues, how they turn and whether solved statues can be detected.
   Arrows currently stay up in the room even after solving.
+
+## Forest Temple terracotta (`foraging.terracotta`)
+
+Turn the 16 orange glazed terracotta blocks on the floor to match the wall. Blue
+`R1` and `R2` mean right click once or twice. White `L1` means left click once.
+A label disappears as soon as the next scan sees the correct facing.
+
+Skyblocker's `TerracottaPuzzle.java` supplies the coordinates and direction mapping.
+Both grids span x = -633 to -640. Each column pairs by x. The wall at z = 85
+uses y = 66 and 65, paired respectively with z = 76 and 75 on the floor at y = 59.
+Wall north, east, south and west require floor west, south, east and north respectively.
+If either block is missing, different or lacks a facing, only that pair loses its label.
+
+Under `foraging.terracotta.`, `enabled` and `labels` default on. Turn off `labels`
+to keep just the values and trigger. Turn on `reverse` to swap the single clicks
+if right click turns anticlockwise. A half turn always uses two right clicks.
+
+On Galatea the feature checks position every 10 ticks. Within 16 blocks horizontally
+and 12 vertically of (-636.5, 62, 80), it requests the shared four-tick placed scan
+with reach 16 and vertical range 8. The sidebar area is irrelevant. Each update
+fills one of two reusable 32-entry arrays in a single pass. Unchanged facings skip
+board and label work. The feature makes no world reads of its own.
+
+`foraging.terracotta_available` says whether the scan and `Mobs.blockFacing` work
+in reach. If false, labels and progress disappear. Complete reads publish
+`foraging.terracotta_left` (wrong blocks), `foraging.terracotta_clicks` (minimum
+clicks) and `foraging.terracotta_solved`. A complete unsolved board starts the timer.
+The first subsequent complete match fires `foraging.terracotta_done` with elapsed
+`seconds`. Arriving at a match is silent. Leaving reach, changing island or server,
+or disabling the feature forgets the run.
+
+### Not verified yet
+
+Use the optional `forest_temple` step to record all 32 coordinates, row pairing,
+block IDs, direction mapping and click directions. Check wall coverage from every
+floor position at reach 16 and vertical range 8. Note the sidebar area, any completion
+chat and whether solving or opening the Temple resets or replaces blocks.
+
+### Not in this run
+
+The player handles all clicks and rotations. The feature sends no packets, reads
+no completion chat and adds no HUD card, route, donation guidance or Tilus hints.
 
 ## Critter Safari (`foraging.safari`)
 
