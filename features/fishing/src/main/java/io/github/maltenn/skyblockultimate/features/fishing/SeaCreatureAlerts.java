@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import java.util.List;
 import java.util.Map;
 
@@ -53,6 +54,8 @@ public final class SeaCreatureAlerts implements Feature {
         Triggers triggers = context.service(Triggers.class);
         Tracker tracker = context.service(Trackers.class).tracker(TRACKER);
         ValuePublisher<Long> count = context.own(context.service(Values.class).publish(RARE_CATCHES));
+        context.own(context.service(Values.class).observe(SkyblockValues.PROFILE_ID,
+                ignored -> count.set(Math.round(tracker.total("rare")))));
         count.set(Math.round(tracker.total("rare")));
         for (Creature creature : CREATURES) {
             context.own(chat.on(context.featureId(), creature.pattern(), m -> {

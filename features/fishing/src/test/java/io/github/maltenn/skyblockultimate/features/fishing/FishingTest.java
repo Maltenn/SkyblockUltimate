@@ -140,4 +140,19 @@ class FishingTest {
         assertEquals(List.of("title !!!", "sound PING"), harness.alerts());
         assertEquals("  !!!", FishingTracker.bobber(values::get));
     }
+
+    @Test
+    void profileSwitchDropsTheOtherProfilesRareCatches() {
+        Values values = harness.kernel().services().get(Values.class);
+        chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
+        chat("You hear a massive rumble as Thunder emerges.");
+        chat("TROPHY FISH! You caught a Moldfin SILVER.");
+        assertEquals(Optional.of(1L), values.get(SeaCreatureAlerts.RARE_CATCHES));
+        chat("Profile ID: 891d6a3b-23ea-4541-80b5-771facc73b17");
+        assertEquals(Optional.of(0L), values.get(SeaCreatureAlerts.RARE_CATCHES));
+        assertEquals(Optional.empty(), values.get(FishingTracker.LAST_RARE));
+        assertEquals(Optional.empty(), values.get(FishingTracker.TROPHY_LAST));
+        chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
+        assertEquals(Optional.of(1L), values.get(SeaCreatureAlerts.RARE_CATCHES));
+    }
 }
