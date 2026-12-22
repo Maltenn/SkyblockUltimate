@@ -3885,6 +3885,30 @@
           "optional": true
         },
         {
+          "id": "relics",
+          "title": "King relics",
+          "where": "Master Mode 7, Wither King phase",
+          "todo": [
+            "Pick up a relic after Necron dies",
+            "Walk it to its cauldron and place it",
+            "Pick up a second relic if one is free"
+          ],
+          "judge": [
+            "Beam and outline stand on the right cauldron",
+            "Label counts up from the pickup",
+            "Marks go the moment it is placed",
+            "One line with the time, nothing in party chat",
+            "Note the relic's slot and the cauldron block"
+          ],
+          "features": [
+            "dungeon-relics"
+          ],
+          "enable": [
+            "dungeons.relics"
+          ],
+          "optional": true
+        },
+        {
           "id": "sadan",
           "title": "Sadan's Terracottas",
           "where": "Floor 6 or Master 6 boss room",
@@ -4273,6 +4297,31 @@
           ],
           "enable": [
             "world.rift_creatures"
+          ]
+        },
+        {
+          "id": "metal",
+          "title": "Living Metal and defense blocks",
+          "where": "Living Cave, Rift",
+          "optional": true,
+          "todo": [
+            "Hit a Living Metal block in the Living Cave",
+            "Watch where it moves, hit it again",
+            "Fight an Autonull until it drops a defense block",
+            "Break the marked block"
+          ],
+          "judge": [
+            "Mark and line show the block's new spot",
+            "Defense block gets Break and a line to its mob",
+            "Mark goes when the block is broken",
+            "Check marks through walls: there must be none",
+            "Note the glass colour and what lapis turns into"
+          ],
+          "features": [
+            "rift-metal"
+          ],
+          "enable": [
+            "world.rift_metal"
           ]
         },
         {

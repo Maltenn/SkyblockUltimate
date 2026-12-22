@@ -2151,6 +2151,49 @@ Melody tracking, party messages, hidden names, changed titles or sounds, gate
 countdown or API changes. Times and the separate early-device issue in
 `TermSections` stay with `dungeons.term_times`.
 
+## King relics (`dungeons.relics`)
+
+In M7 P5 (Wither King), carrying a King relic marks its cauldron and starts a timer.
+The item identifies the phase even before the floor appears. Any inventory slot counts.
+There is no prompt while empty-handed and nothing goes to party chat.
+
+Cauldron corners from Odin `KingRelics.kt` (BSD-3-Clause), unverified.
+
+| Relic item ID | Corner (x, y, z) |
+| --- | --- |
+| `GREEN_KING_RELIC` | 49, 7, 44 |
+| `PURPLE_KING_RELIC` | 54, 7, 41 |
+| `BLUE_KING_RELIC` | 59, 7, 44 |
+| `ORANGE_KING_RELIC` | 57, 7, 42 |
+| `RED_KING_RELIC` | 51, 7, 42 |
+
+Right-click a cauldron (including filled variants) or an anvil within one block of the
+corner on each axis. The relic must leave inventory within two seconds to confirm placement.
+The time ends at the click. Losing a relic without a matching click clears the marks silently.
+Each pickup starts a new timer. A relic present on the first snapshot is partial.
+Only complete times from 0.20 to 60 seconds count toward the colour's best and last 20 times.
+
+### Settings
+
+Under `dungeons.relics`, `enabled`, `beam`, `outline`, `timer` and `line` (local placement
+message) default on. `guide_line` draws a line from your eye to the block and `best_sound`
+plays on an improvement. Both default off.
+
+### Values and triggers
+
+- `dungeon.relic_current` is the lowercase colour and `dungeon.relic_seconds` counts tenths in seconds.
+- `dungeon.relic_last`, `dungeon.relic_last_seconds` and `dungeon.relic_last_ticks` give the last
+  colour, real time and server ticks when measurable. `dungeon.relic_best` is that colour's best
+  in seconds. `dungeon.relic_delta` is last minus previous best, absent on the first.
+- `dungeon.relic_picked` and `dungeon.relic_lost` carry `relic`. `dungeon.relic_placed` adds
+  `seconds`, `ticks` (−1 if unavailable), `best`, `delta` (zero without a comparison) and `new_best`.
+
+### Not verified yet
+
+Record M7 P5 to check all five corners, the cauldron block ID, whether the click fires
+`BlockUsed`, the relic slot (expected hotbar index 8), display name and any pickup or placement
+chat. Check whether relics can be dropped or passed, which would count as lost.
+
 ## Kuudra splits (`dungeons.kuudra_splits`)
 
 The timer lives in dungeons to share its split records, HUD calculations and server clock.

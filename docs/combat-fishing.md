@@ -3450,6 +3450,47 @@ distance, centring and server timer resets against the local estimate. Capture a
 or bottling chat lines for review. None are read. For the Blobbercyst follow-up, verify
 the player name, any tag and the Colosseum and Bacte context.
 
+## Living Metal and defense blocks (world.rift_metal)
+
+In the Living Cave and Living Stillness, an outline shows where Living Metal went.
+A short line joins the old and new block centres. Up to six hops can show at once,
+including teammates' hits. There is no slide animation yet. The mark ends early
+if the destination stops being lapis.
+
+In the Living Cave, a new defense block gets a **Break** label and outline.
+The nearest outline is brighter. A line points from the nearest visibly hurt
+NPC player body within 15 blocks when client health and maximum are known.
+This estimates ownership because capture lacks profile names. We ignore the
+Living Metal title because its meaning is unclear.
+
+All shapes are depth-tested. There are no alerts or cards. Nothing appears
+until a nearby server block change, or if block changes are unavailable.
+
+### Settings
+
+Under `world.rift_metal`, `metal`, `defense` and `owner_line` start on.
+`range` covers both helpers (16 blocks, 6–32). `max_marks` limits defense
+outlines to the nearest 8 (1–16). `show_seconds` keeps hops visible for
+4 seconds (1–15).
+
+### Values and triggers
+
+* `world.metal_moves` counts hops this area visit. `world.metal_moved` supplies
+  `distance` to the new spot in blocks, rounded to one decimal.
+* `world.defense_blocks` counts marked blocks. `world.defense_distance` gives
+  the nearest distance to one decimal. `world.defense_block` supplies `count`
+  after a new mark. Values clear when empty or on leaving the area.
+
+### Not verified yet
+
+Record what replaces struck lapis, packet order, timing (`PAIR_MILLIS` 1500),
+hop distance (assumed at most two blocks), possible hops elsewhere such as the
+Mountaintop, and what the Living Metal title means. Check defense block IDs,
+glass colour, whether a block can replace anything besides air and its lifetime
+(`DEFENSE_MAX_SECONDS` 60 is a safety limit). Check whether hit Auto mobs appear
+as `npc` player bodies with health below maximum and how often several hurt
+mobs make ownership ambiguous.
+
 ## Blood Effigies (#483)
 
 `world.rift_effigies` is SAFE and on by default in the Rift. In Stillgore Château, the card
