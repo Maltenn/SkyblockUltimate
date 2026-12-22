@@ -13,6 +13,30 @@ import org.junit.jupiter.api.Test;
 
 class ChatFilterHookTest {
     @Test
+    void movesProfileEventsAndBorrowsOnlyColour() {
+        var name = Style.EMPTY.withColor(123).withClickEvent(new ClickEvent.RunCommand("/profile"))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal("player")));
+        var body = Style.EMPTY.withColor(789).withItalic(true);
+        var line = Component.empty().append(Component.literal("[12] ").setStyle(Style.EMPTY.withColor(456)))
+                .append(Component.literal("Name").setStyle(name)).append(Component.literal(": hi").setStyle(body));
+        var layout = Decision.layout(List.of(new Range(5, 9, "", 1, 1), Range.keep(1, 3, " "), Range.keep(9, 13)));
+        var result = ChatFilterHook.decorate(line, line.getString(), layout);
+        assertEquals("Name 12: hi", result.getString());
+        assertEquals(name.withColor(456), result.getSiblings().getFirst().getStyle());
+        assertEquals(body, result.getSiblings().getLast().getStyle());
+        assertSame(line, ChatFilterHook.decorate(line, "wrong", layout));
+
+        var legacy = Component.literal("[§a12§r] §bName§f: hi").setStyle(name);
+        var moved = ChatFilterHook.decorate(legacy, GameTexts.of(legacy).plain(), layout);
+        assertEquals("Name 12: hi", moved.getString());
+        var style = moved.getSiblings().getFirst().getStyle();
+        assertEquals(0x55FF55, style.getColor().getValue());
+        assertEquals(name.getClickEvent(), style.getClickEvent());
+        assertEquals(name.getHoverEvent(), style.getHoverEvent());
+        assertFalse(style.isBold());
+    }
+
+    @Test
     void preservesBothHalvesAndIsolatesTheIcon() {
         var name = Style.EMPTY.withColor(123).withClickEvent(new ClickEvent.RunCommand("/profile"))
                 .withHoverEvent(new HoverEvent.ShowText(Component.literal("player")));

@@ -1191,6 +1191,32 @@
           "optional": true
         },
         {
+          "id": "chat_format",
+          "title": "Chat format",
+          "where": "Hub (busy lobby), then your island",
+          "todo": [
+            "Turn on everyday.chat_format, change nothing",
+            "Remove rank from the order, set prefix short",
+            "Set name colour to level, level brackets off",
+            "Read all chat, party and guild lines",
+            "Hover and click a moved name",
+            "Have a guest talk on your private island"
+          ],
+          "judge": [
+            "Defaults look exactly like Hypixel",
+            "Hover and click on the name still work",
+            "Staff ranks still show",
+            "Note island ranks, emblems and no-level lines"
+          ],
+          "features": [
+            "chat-format"
+          ],
+          "enable": [
+            "everyday.chat_format"
+          ],
+          "optional": true
+        },
+        {
           "id": "server_history",
           "title": "Servers you were on before",
           "where": "Hub, then any public island",

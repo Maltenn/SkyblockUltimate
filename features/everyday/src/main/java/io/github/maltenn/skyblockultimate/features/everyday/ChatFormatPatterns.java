@@ -1,0 +1,63 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.List;
+
+final class ChatFormatPatterns {
+    private ChatFormatPatterns() {}
+
+    /** Source: SkyHanni PlayerChatManager.kt (privateislandrank, privatemessage); OBSERVED */
+    static final TextPattern HYPIXEL_RANK = TextPattern.of("chat.format.hypixel_rank",
+            "\\[(?:VIP\\+*|MVP\\+*|YOUTUBE|ADMIN|MOD|GM|ዞ)]",
+            "[VIP]", "[VIP+]", "[MVP]", "[MVP+]", "[MVP++]", "[YOUTUBE]", "[ADMIN]", "[MOD]", "[GM]", "[ዞ]");
+
+    /** Source: SkyHanni PlayerChatManager.kt (privateislandrank); OBSERVED */
+    static final TextPattern STAFF_RANK = TextPattern.of("chat.format.staff_rank",
+            "\\[(?:ADMIN|MOD|GM)]", "[ADMIN]", "[MOD]", "[GM]");
+
+    /** Source: SkyHanni PlayerChatManager.kt (privateislandguest); OBSERVED */
+    static final TextPattern GUEST = TextPattern.of("chat.format.guest", "\\[✌]", "[✌]");
+
+    // One Unicode code point, including non-ASCII letters and supplementary emblems.
+    private static final String EMBLEM = "(?:(?<emblem>[^\\s\\[\\]A-Za-z0-9_]) )?";
+    private static final String BRACKET = "(?!\\[(?:NPC|BOSS)])\\[[^\\[\\]:]+]";
+    private static final String RANK = "(?:(?<rank>(?<youtube>\\[YOUTUBE])|" + BRACKET + ") )?";
+    private static final String NAME = "(?<name>[A-Za-z0-9_]{1,16})";
+    private static final String BODY = ": (?<message>.+)";
+    private static final String LOCAL = "(?!" + HYPIXEL_RANK.regex() + ")" + BRACKET;
+
+    /** Source: SkyHanni PlayerChatManager.kt, Skyblocker AdFilterTest.java, Constants.java; OBSERVED */
+    static final TextPattern PUBLIC = TextPattern.anchored("chat.format.public", ": ",
+            "\\[(?<level>\\d+)] " + EMBLEM + "(?:(?<island>(?:(?<guest>" + GUEST.regex() + ")|"
+                    + LOCAL + ")(?: " + LOCAL + ")??) )??"
+                    + RANK + NAME + "(?: (?<badge>[♲Ⓑ☀]))?" + BODY,
+            "[58] nea89o: haiiiii", "[266] ♫ [MVP+] lrg89: a", "[302] ♫ [MVP+] lrg89: problematic",
+            "[233] ✿ [VIP] dawnbound: thats not mine too",
+            "[323] [MVP+] xatarna: can somebody get these beggars out of here",
+            "[280] [VIP] Advertiser: advertisement", "[256] ⚡ [MVP+] Advertiser: advertisement",
+            "[222] [MVP++] Advertiser: advertisement", "[70] [VIP] Tecnoisnoob: SELLING REJUVENATE 5 Book on ah!",
+            "[301] ♫ [MVP++] Name: hey", "[164] ᛝ Name: hi", "[233] ✿ [VIP] Name: thats not mine too",
+            "[12] ♫ [Buddy ツ] [MVP+] Name: hi", "[12] ♫ [✌] [Gamer] [MVP+] Name: hi",
+            "[12] ♫ [✌] [Buddy ツ] [MVP+] lrg89: hi", "[300] α [MVP+] lrg89: a",
+            "[12] ☢ [MVP+] hannibal2: hi", "[12] ☢ hannibal2: hi", "[12] 🐸 Name: hi",
+            "[12] ※ [MVP+] Alea1337: hi", "[302] ♫ [MVP+] Name: hello");
+
+    /** Source: SkyHanni PlayerChatManager.kt, VanquisherWaypointShare.kt, live guild tag 2026-12-22; OBSERVED */
+    static final TextPattern CHANNEL = TextPattern.anchored("chat.format.channel", " > ",
+            "(?<channel>Party|Guild|Officer|Co-op) > " + EMBLEM + RANK + NAME
+                    + "(?: (?<badge>\\p{S}))?(?: (?<guildRank>\\[[^\\[\\]]+]))?" + BODY,
+            "Party > [MVP+] lrg89: peee", "Party > nea89o: peee", "Co-op > nea89o: hallooooo",
+            "Guild > [MVP+] infave [Em]: CEMENT DRINKERS INCORPORATED",
+            "Guild > ⚔ [MVP++] RealBacklight: !warp", "Guild > [MVP+] lrg89 [Iron]: h",
+            "Guild > [MVP+] B2Square1 [IRON]: 700 to go", "Guild > [MVP++] Throwpo [IRON]: bat pet clueless",
+            "Officer > [MVP+] Name [Officer]: text", "Party > [MVP++] Name ✦: text",
+            "Guild > [MVP+] Name [purr]: choco");
+
+    /** Source: SkyHanni PlayerChatManager.kt; OBSERVED */
+    static final TextPattern PRIVATE = TextPattern.anchored("chat.format.private", ": ",
+            "(?!From stash: )(?<direction>From|To) " + RANK + NAME + BODY,
+            "To nea89o: lol", "From nea89o: hiii", "From [MVP+] Eisengolem: Boop!",
+            "To [MVP+] Eisengolem: Boop!", "To [MVP+] Eisengolem: danke", "From [ዞ] Name: hi");
+
+    static final List<TextPattern> ALL = List.of(CHANNEL, PRIVATE, PUBLIC, HYPIXEL_RANK, STAFF_RANK, GUEST);
+}

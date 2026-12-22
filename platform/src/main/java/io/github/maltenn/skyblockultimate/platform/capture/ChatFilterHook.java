@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.capture;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatInserts;
+import io.github.maltenn.skyblockultimate.core.text.ChatLayout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -80,6 +81,41 @@ public final class ChatFilterHook {
             return Optional.empty();
         }, Style.EMPTY);
         if (!String.join("", texts).equals(plain)) return message;
+        if (!decision.layout().isEmpty()) {
+            var plan = ChatLayout.plan(texts, decision.layout(), decision.inserts(), plain.length());
+            if (plan.isEmpty()) return message;
+            Style[] original = new Style[plain.length()];
+            int offset = 0;
+            for (int i = 0; i < texts.size(); i++) {
+                int end = offset + texts.get(i).length();
+                java.util.Arrays.fill(original, offset, end, styles.get(i));
+                offset = end;
+            }
+            var line = Component.empty();
+            for (var piece : plan) {
+                switch (piece) {
+                    case ChatLayout.Text(String before, int at) ->
+                            line.append(Component.literal(before).setStyle(original[at]));
+                    case ChatLayout.Slice(int index, int start, int end, int rgb, int colourOf) -> {
+                        Style style = styles.get(index);
+                        var colour = colourOf < 0 ? null : original[colourOf].getColor();
+                        if (colour != null) style = style.withColor(colour);
+                        else if (rgb >= 0) style = style.withColor(rgb);
+                        line.append(Component.literal(texts.get(index).substring(start, end)).setStyle(style));
+                    }
+                    case ChatLayout.Addition(var insert) -> {
+                        for (var span : insert.spans()) {
+                            Style style = Style.EMPTY.withColor(span.rgb()).withBold(span.bold());
+                            if (insert.hover().isPresent()) {
+                                style = style.withHoverEvent(new HoverEvent.ShowText(Component.literal(insert.hover().get())));
+                            }
+                            line.append(Component.literal(span.text()).setStyle(style));
+                        }
+                    }
+                }
+            }
+            return line;
+        }
         var pieces = ChatInserts.plan(texts, decision.inserts(), plain.length());
         if (pieces.isEmpty()) return message;
         var result = Component.empty();

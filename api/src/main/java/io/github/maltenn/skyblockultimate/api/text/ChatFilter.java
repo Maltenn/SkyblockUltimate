@@ -48,8 +48,41 @@ public interface ChatFilter {
         }
     }
 
+    /**
+     * Display-only slice of original plain offsets [start, end), preserving events and styles.
+     * Blank before text inherits the first character's style. A colour at colourOf takes
+     * precedence over rgb, then the original colour. Use -1 to omit either override.
+     */
+    @Experimental
+    record Range(int start, int end, String before, int rgb, int colourOf) {
+        /** Rejects empty slices, non-spacing prefixes and invalid colour requests. */
+        public Range {
+            if (start < 0 || end <= start || before == null || before.length() > 2 || !before.isBlank()
+                    || rgb < -1 || rgb > 0xFFFFFF || colourOf < -1) {
+                throw new IllegalArgumentException("Invalid chat range");
+            }
+        }
+
+        /** Keep the original styling. */
+        public static Range keep(int start, int end) {
+            return keep(start, end, "");
+        }
+
+        /** Keep the original styling with leading spacing. */
+        public static Range keep(int start, int end, String before) {
+            return new Range(start, end, before, -1, -1);
+        }
+    }
+
+    /** An empty layout leaves original order and visibility intact. */
     record Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
-                    List<Insert> inserts) {
+                    List<Insert> inserts, List<Range> layout) {
+        /** Original decision with no layout. */
+        public Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
+                        List<Insert> inserts) {
+            this(hide, replacement, spans, hover, inserts, List.of());
+        }
+
         public static final Decision KEEP = new Decision(false, Optional.empty());
         public static final Decision HIDE = new Decision(true, Optional.empty());
 
@@ -58,6 +91,7 @@ public interface ChatFilter {
         }
 
         public Decision {
+            layout = List.copyOf(layout);
             inserts = List.copyOf(inserts);
             Objects.requireNonNull(replacement, "replacement");
             spans = List.copyOf(spans);
@@ -84,12 +118,21 @@ public interface ChatFilter {
             return new Decision(false, Optional.empty(), List.of(), Optional.empty(), inserts);
         }
 
+        /**
+         * Display only. Non-overlapping ranges may appear in any order, omitting uncovered text.
+         * Inserts travel with the preceding character (at zero, the range starting at zero)
+         * and disappear if it is omitted. Unsupported platforms show the original line.
+         */
+        public static Decision layout(List<Range> ranges) {
+            return new Decision(false, Optional.empty(), List.of(), Optional.empty(), List.of(), ranges);
+        }
+
         public boolean decorates() {
-            return !hide && replacement.isEmpty() && !inserts.isEmpty();
+            return !hide && replacement.isEmpty() && (!inserts.isEmpty() || !layout.isEmpty());
         }
 
         public boolean keeps() {
-            return !hide && replacement.isEmpty() && inserts.isEmpty();
+            return !hide && replacement.isEmpty() && inserts.isEmpty() && layout.isEmpty();
         }
     }
 }

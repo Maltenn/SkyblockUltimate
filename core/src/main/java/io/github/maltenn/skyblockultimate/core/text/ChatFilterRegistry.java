@@ -28,6 +28,7 @@ public final class ChatFilterRegistry implements ChatFilter {
     private final ErrorSink errors;
     private final List<Entry> filters = new ArrayList<>();
     private final Set<Id> reported = new HashSet<>();
+    private final Set<Id> layoutErrors = new HashSet<>();
     private long decorated;
     private long hidden;
     private long replaced;
@@ -55,11 +56,20 @@ public final class ChatFilterRegistry implements ChatFilter {
             return Decision.KEEP;
         }
         List<Insert> merged = null;
+        List<Range> layout = List.of();
         for (Entry entry : List.copyOf(filters)) {
             try {
                 Decision decision = hover == null ? entry.filter().decide(line) : entry.filter().decide(line, hover);
                 if (decision == null || decision.keeps()) continue;
                 if (decision.decorates()) {
+                    if (!decision.layout().isEmpty()) {
+                        if (layout.isEmpty() && valid(decision.layout(), line.length())) {
+                            layout = decision.layout();
+                        } else if (layoutErrors.add(entry.owner())) {
+                            errors.report(entry.owner(), "chat filter", new IllegalArgumentException(
+                                    layout.isEmpty() ? "Invalid layout" : "Second layout"));
+                        }
+                    }
                     for (Insert insert : decision.inserts()) {
                         if (insert.at() < 0 || insert.at() > line.length()
                                 || insert.spans().stream().mapToLong(span -> span.text().length()).sum() > 32) {
@@ -83,10 +93,24 @@ public final class ChatFilterRegistry implements ChatFilter {
                 errors.report(entry.owner(), "chat filter", e);
             }
         }
-        if (merged == null) return Decision.KEEP;
-        merged.sort(Comparator.comparingInt(Insert::at));
+        if (merged == null && layout.isEmpty()) return Decision.KEEP;
+        if (merged != null) merged.sort(Comparator.comparingInt(Insert::at));
         decorated++;
-        return Decision.insert(merged);
+        return new Decision(false, java.util.Optional.empty(), List.of(), java.util.Optional.empty(),
+                merged == null ? List.of() : merged, layout);
+    }
+
+    private static boolean valid(List<Range> ranges, int length) {
+        if (ranges.size() > 24) return false;
+        for (int i = 0; i < ranges.size(); i++) {
+            Range range = ranges.get(i);
+            if (range.end() > length || range.colourOf() >= length) return false;
+            for (int j = 0; j < i; j++) {
+                Range other = ranges.get(j);
+                if (range.start() < other.end() && other.start() < range.end()) return false;
+            }
+        }
+        return true;
     }
 
     public boolean isEmpty() {

@@ -1212,6 +1212,40 @@ once per name per session with `name` and lowercase `mode`.
 **Not verified yet.** Record tab suffixes (especially Stranded and Bingo rank colours),
 each chat channel, existing icons and the name’s click and hover on a live 26.x client.
 
+## Chat format (`everyday.chat_format`)
+
+Off by default. Enabling it alone leaves chat untouched. Edit `order` to move or hide
+parts. It starts as `level, emblem, island, rank, name, badge, guild_rank`. Omit a word
+to hide that part. Blanks, duplicates and unknown words are ignored. The name returns
+if omitted, and the separator and message always come last. On your private island,
+`island` includes the guest mark and island rank. ADMIN, MOD and GM always stay.
+YouTube stays unless you turn off `keep_youtube` and omit `rank`.
+
+Use `level_brackets` to drop the brackets. Hiding a rank preserves the original name
+colour. Set `name_colour` to `hypixel`, `level` (public level digits), `white` or `gray`.
+Switch channels independently with `public`, `party`, `guild` (also Officer), `coop`
+and `private`. The shared `prefix` choice keeps the full channel, shortens it to
+`P >`, `G >`, `O >` or `C >`, or hides it. From and To always stay.
+
+Profile icons follow the name. Chat copy uses the displayed line. Readers, rules,
+the log and recordings still receive the original. The session count
+`chat.format_changed` includes layout requests superseded by later filters.
+`chat.format_preview` holds the plain public sample when its layout changes.
+With `preview` on, a local sample appears one second after the last edit.
+No trigger fires. Both values clear on disable.
+
+Defaults skip matching. Settings and island changes are cached. A separator check
+and precompiled plain-text patterns locate original ranges only on candidate lines.
+The platform preserves colours and events when moving them.
+
+**Not verified yet.** Check public lines without levels (left alone), your own lines,
+island ranks and guest marks at home and in the Garden, whether profile events cover
+the name or whole author, private-use and surrogate-pair emblems, and guild ranks
+with spaces or symbols.
+
+**Not in this run.** Show-item and system lines, blacklist greying, Crimson faction
+and Bingo level parts, name tags and drag-and-drop order.
+
 ## Guild bridge (#553, `everyday.chat_bridge`)
 
 Name your guild's Discord bot to see who wrote each message. For example,

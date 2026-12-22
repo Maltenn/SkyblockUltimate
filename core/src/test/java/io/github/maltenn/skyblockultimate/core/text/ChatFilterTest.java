@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Insert;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Range;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Span;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -13,6 +14,63 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class ChatFilterTest {
+    @Test
+    void rejectsInvalidRangeArgumentsAndSnapshotsLayouts() {
+        assertThrows(IllegalArgumentException.class, () -> Range.keep(-1, 1));
+        assertThrows(IllegalArgumentException.class, () -> Range.keep(1, 1));
+        assertThrows(IllegalArgumentException.class, () -> Range.keep(0, 1, null));
+        assertThrows(IllegalArgumentException.class, () -> Range.keep(0, 1, "x"));
+        assertThrows(IllegalArgumentException.class, () -> Range.keep(0, 1, "   "));
+        assertThrows(IllegalArgumentException.class, () -> new Range(0, 1, "", -2, -1));
+        assertThrows(IllegalArgumentException.class, () -> new Range(0, 1, "", 0x1000000, -1));
+        assertThrows(IllegalArgumentException.class, () -> new Range(0, 1, "", -1, -2));
+        var ranges = new ArrayList<>(List.of(Range.keep(0, 1)));
+        var decision = Decision.layout(ranges);
+        ranges.clear();
+        assertTrue(decision.decorates());
+        assertFalse(decision.keeps());
+        assertEquals(List.of(Range.keep(0, 1)), decision.layout());
+    }
+
+    @Test
+    void rejectsTooManyRangesAndMissingColourSource() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var errors = new ArrayList<Id>();
+        var filters = new ChatFilterRegistry(thread, (owner, where, error) -> errors.add(owner));
+        List<Range> ranges = new ArrayList<>();
+        for (int i = 0; i < 25; i++) ranges.add(Range.keep(i, i + 1));
+        filters.add(Id.of("size"), line -> Decision.layout(ranges));
+        filters.add(Id.of("colour"), line -> Decision.layout(List.of(new Range(0, 1, "", -1, 25))));
+        assertEquals(Decision.KEEP, filters.decide("x".repeat(25)));
+        assertEquals(List.of(Id.of("size"), Id.of("colour")), errors);
+    }
+
+    @Test
+    void firstValidLayoutWinsAndInsertsSurviveUntilHide() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var errors = new ArrayList<Id>();
+        var filters = new ChatFilterRegistry(thread, (owner, where, error) -> errors.add(owner));
+        var a = Id.of("a");
+        var b = Id.of("b");
+        var c = Id.of("c");
+        filters.add(a, line -> Decision.layout(List.of(Range.keep(0, 2), Range.keep(1, 3))));
+        filters.add(b, line -> Decision.layout(List.of(Range.keep(0, 4))));
+        assertEquals(Decision.KEEP, filters.decide("abc"));
+        var first = Decision.layout(List.of(Range.keep(1, 3)));
+        filters.add(c, line -> first);
+        assertEquals(first, filters.decide("abc"));
+        filters.add(c, line -> Decision.insert(List.of(insert(1, "x"))));
+        filters.add(c, line -> new Decision(false, Optional.empty(), List.of(), Optional.empty(),
+                List.of(insert(2, "y")), List.of(Range.keep(0, 1))));
+        assertEquals(first.layout(), filters.decide("abc").layout());
+        assertEquals(List.of(insert(1, "x"), insert(2, "y")), filters.decide("abc").inserts());
+        assertEquals(List.of(a, b, c), errors);
+        filters.add(c, line -> Decision.HIDE);
+        assertEquals(Decision.HIDE, filters.decide("abc"));
+    }
+
     @Test
     void styledRetainsPlainReplacementAndSnapshotsSpans() {
         var spans = new ArrayList<>(List.of(new Span("two ", 0, true), new Span("fish", 1, false)));
