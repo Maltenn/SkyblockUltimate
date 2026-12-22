@@ -390,6 +390,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Vermin](combat-fishing.md#rift-vermin-and-mcgrubber) | Lifetime and session counts by kind, bin, goal remaining and recent rate | `world.rift_vermin` with `.hud`, `.show_everywhere`, `.goal`, `.recent_minutes`, `.alert`, `.sound` |
 | [Larvas and Odonatas](combat-fishing.md#larvas-and-odonatas-worldrift_creatures) | Marks Larvas and Odonatas while you hold the hook or bottle, and times the bottle hold | `world.rift_creatures` with `.larva`, `.odonata`, `.range`, `.max_marks`, `.outline`, `.hold_timer`, `.bottle_range`, `.facing_degrees`, `.learn`, `.larva_textures` and `.odonata_textures` |
 | [Living Metal and defense blocks](combat-fishing.md#living-metal-and-defense-blocks-worldrift_metal) | Shows where a struck Living Metal block went and marks defense blocks to break | `world.rift_metal` with `.metal`, `.defense`, `.owner_line`, `.range`, `.max_marks` and `.show_seconds` |
+| [Bacte](combat-fishing.md#bacte) | Follow the fight and find your way back | `world.rift_bacte` with `.enabled`, `.card`, `.tentacles`, `.hits`, `.cysts`, `.kill_zone`, `.sound`, `.way_back` and `.kill_line` on, `.phase_line` off and `.max_marks` 6 (1–12) |
 | [Living Metal Snake](combat-fishing.md#living-metal-snake-worldrift_snake) | Aim at the head and break the calm tail | `world.rift_snake` with `.marks`, `.card`, `.solo`, `.range`, `.max_snakes`, `.cleared_line` and `.moving_line` |
 | [McGrubber](combat-fishing.md#rift-vermin-and-mcgrubber) | Burgers eaten, remaining Rift Time and Motes bonuses, source | `world.mcgrubber` with `.hud`, `.override`, `.alert` |
 
@@ -1531,6 +1532,8 @@ Crux and Volt supply `world.crux_tier_up` (`kind`, `tier`, `left_next`), `world.
 Shy supplies `world.shy_warning` (`distance`, `cues`), `world.shy_stole` (`seconds`) and `world.shy_dodged` (no fields).
 Larva and Odonata marks supply `world.creature_learned` (`kind`, `texture`) and `world.odonata_held` (`seconds`).
 Living Metal and defense blocks supply `world.metal_moved` (`distance`) and `world.defense_block` (`count`).
+Bacte publishes `world.bacte_phase`, `world.bacte_health`, `world.bacte_health_max`, `world.bacte_tentacles`, `world.bacte_tentacle_distance` (nearest in metres), `world.bacte_seconds`, `world.bacte_arena_seconds` (remaining), `world.bacte_kills` and `world.bacte_best_seconds`. Triggers are `world.bacte_phase_up` (phase), `world.bacte_tentacle` (count), `world.bacte_kill_zone` (seconds once per episode) and `world.bacte_killed` (seconds if timed).
+
 Living Metal Snake supplies values under `world.snake_` (`count`, `state`, `blocks`, `distance`, `calm_ms`, `body`, `card`) and triggers `world.snake_calmed` (blocks, distance), `world.snake_moving` (blocks, calm_ms) and `world.snake_cleared` (blocks, by_you).
 Rift Motes supplies `world.motes_visit_end` (`earned`, `spent`, `per_hour`, `minutes`, `orbs`, `sold`) and `world.motes_bonus_learned` (`percent`). Fire `world.motes_reset_learned` in the Rift to clear this profileâ€™s learned prices and bonus.
 Diana burrows supplies `diana.burrow_found` (`kind`, `x`, `y`, `z`, `distance`, optional `from` and `step`) and `diana.burrow_cleared` (`kind`, `x`, `y`, `z`, `reason`).

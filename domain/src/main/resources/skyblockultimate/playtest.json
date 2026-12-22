@@ -6354,6 +6354,28 @@
           ]
         },
         {
+          "id": "bacte",
+          "title": "Bacte fight",
+          "where": "Colosseum, Rift",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record before the fight",
+            "Start Bacte and hit every tentacle you see",
+            "Step outside the arena once, then go back in",
+            "Finish the fight, leave the Rift and come back"
+          ],
+          "judge": [
+            "Chip follows his name from B to Bacte",
+            "Marks sit on ground tentacles only, none through walls",
+            "Hits match what a tentacle takes in each phase",
+            "Countdown fits, and stops once you are back",
+            "Blobbercysts are outlined, other NPCs are not",
+            "Nothing repeats after you come back"
+          ],
+          "features": ["rift-bacte"],
+          "enable": ["world.rift_bacte"]
+        },
+        {
           "id": "snake",
           "title": "Living Metal Snake",
           "where": "Living Cave, Rift",

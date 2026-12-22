@@ -1834,6 +1834,9 @@ requires registration in the domain catalogue.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
+| `chat.rift.bacte_grow` | observed | SkyHanni BacteApi.kt, rift.colosseum.bacte.chat.name — `Bac is growing into Bact!` and `B is growing into Ba!` Only one letter at a time. |
+| `chat.rift.bacte_kill_zone` | observed | SkyHanni KillZoneWarning.kt, rift.colosseum.bacte.chat.kill-zone — `⚠ Get back in the arena or you will DIE! ⚠` The examples have 1, 3, 6 or 12 exclamation marks. |
+| `mob.rift.bacte` | observed | SkyHanni BacteApi.kt, rift.colosseum.bacte.name and IslandExceptions.kt — boss names B, Ba, Bac, Bact and Bacte after MobReader. |
 | `chat.rift.punchcard` | observed | SkyHanni PunchcardHighlight.kt — `PUNCHCARD! You punched [MVP+] ThorQOM and both regained +25 Rift Time!` Optional rank and optional ф, U+E020 or s after the amount. |
 | `chat.rift.punchcard_repeat` | observed | SkyHanni PunchcardHighlight.kt — `AWKWARD! This player has already been punched by you... somehow!` |
 | `chat.rift.punchcard_limit` | observed | SkyHanni PunchcardHighlight.kt — `UH OH! You reached the limit of 20 players you can punch in one session!` |

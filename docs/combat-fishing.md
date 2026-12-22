@@ -4094,6 +4094,38 @@ glass colour, whether a block can replace anything besides air and its lifetime
 as `npc` player bodies with health below maximum and how often several hurt
 mobs make ownership ambiguous.
 
+## Bacte
+
+`world.rift_bacte` is on by default. In Colosseum or Around Colosseum, approach within
+20 blocks or attack Bacte or a ground tentacle to join. The card shows phase, available
+health, ground tentacle count and nearest distance. A growth announcement can advance
+the phase immediately. After five seconds without a fresh reading the fight clears.
+Only a run that starts with B appearing after the initial scan gets a clock.
+A confirmed death of the final body counts once. Hold Details for profile kills and best
+time, stored in `world_rift_bacte` as `kills` and `best_ms`. Warping resets the fight.
+
+The nearest six ground tentacles get outlines, brightest first, hidden by walls.
+The lowest untagged slime in a stack must be 2 to 4.3 blocks wide and within three
+blocks of Bacte’s foot height, or yours if his body is missing. Labels use client
+health once it drops. Otherwise they count your attack attempts at most twice per
+second per body, against four hits, three in phase four and no target in phase five.
+A new NPC within six blocks of a tentacle lost in the last three seconds is a possible
+Blobbercyst. Other players’ attacks are unavailable.
+
+Anywhere in the Rift, the arena warning uses the remaining exclamation marks up to
+twelve and the median message gap (initially 250 ms, limited to 150–500 ms).
+Each line renews the title for 0.6 seconds. The first line and the last second can
+each sound once. The Arena outline uses a sample from one second before the warning
+when available. After 1.5 seconds of silence the episode ends.
+
+### Not verified yet
+
+Needs recording. Check both area names inside and outside, tag gaps, body changes,
+stacking, slime widths and heights, client health and hits per phase. Check the line
+rhythm and death at twelve marks, how Blobbercysts appear on the client and whether
+the final kill produces `BodyDeath`. Use the optional **Bacte fight** Rift playtest.
+
+
 ## Living Metal Snake (`world.rift_snake`)
 
 In Living Cave or Living Stillness, aim the Frozen Water Pungi at the marked head.

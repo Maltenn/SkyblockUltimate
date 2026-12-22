@@ -19,6 +19,18 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class MobReaderTest {
+    @Test
+    void bacteNamesWithRiftHeart() {
+        for (String name : List.of("B", "Ba", "Bacte")) {
+            var mob = reader.read(new Facts.Entities("Me", 0, 64, 0, List.of(
+                    tag(1, "﴾ [Lv10] " + name + " 800/1,000\uE010 ﴿", 1, 66, 0)))).getFirst();
+            assertEquals(name, mob.name());
+            assertEquals(OptionalLong.of(800), mob.health());
+            assertEquals(OptionalLong.of(1000), mob.maxHealth());
+            assertTrue(mob.boss());
+        }
+    }
+
     private final MobReader reader;
 
     @Test
