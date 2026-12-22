@@ -1,0 +1,246 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import static io.github.maltenn.skyblockultimate.features.world.DianaLoot.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class DianaLootTest {
+    private long now = 1750000000000L;
+    private ReplayHarness game;
+    private Values values;
+    private final List<Map<String, Object>> drops = new ArrayList<>(), coins = new ArrayList<>(), goals = new ArrayList<>();
+
+    @BeforeEach
+    void setup(@TempDir Path path) {
+        var module = new GeneratedModule().modules().getFirst();
+        var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
+                .filter(f -> f.id().equals(Id.of("world.diana_loot"))).toList());
+        game = ReplayHarness.withServices(path, () -> Instant.ofEpochMilli(now), only);
+        values = game.kernel().services().get(Values.class);
+        game.prices().lowestBin("GRIFFIN_FEATHER", 500).lowestBin("ANCIENT_CLAW", 10);
+        game.services().triggers().listen(Id.of("world.diana_loot_drop"), drops::add);
+        game.services().triggers().listen(Id.of("world.diana_loot_coins"), coins::add);
+        game.services().triggers().listen(Id.of("world.diana_loot_goal"), goals::add);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("hub");
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void location(String mode) {
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, mode, null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/17/26 mini1A"))));
+    }
+
+    private void chat(String line, String... hover) {
+        game.accept(new Facts.Chat(GameText.of(line), false, List.of(hover)));
+    }
+
+    private void dig() { chat("You dug out a Griffin Burrow! (1/4)"); }
+    private void kill() {
+        game.kernel().events().post(new MobDied(1, "Minos Hunter", OptionalLong.empty(), List.of(), true));
+    }
+    private void pickup() {
+        game.kernel().events().post(new ItemGained("GRIFFIN_FEATHER", "GRIFFIN_FEATHER", "Griffin Feather", 1));
+    }
+    private void sack() {
+        chat("[Sacks] +2 items. (Last 20s.)", "+2 Ancient Claw (Combat Sack)");
+    }
+    private long value(String key) {
+        return values.get(ValueKey.of("world.diana_loot_" + key, Long.class)).orElse(0L);
+    }
+
+    @Test
+    void digToProfit() {
+        assertTrue(values.get(CARD).isEmpty());
+        game.kernel().settings().set(GOAL, 1400L);
+        dig();
+        assertEquals(1, values.get(CARD).orElseThrow().burrows());
+        chat("Wow! You dug out 1,000 coins!");
+        game.kernel().events().post(new PurseChanged(0, 1000));
+        game.services().triggers().fire(Id.of("drop.rare"), Map.of("item", "Griffin Feather", "count", 1));
+        pickup();
+        assertEquals(1500, value("profit"));
+        assertEquals(1, drops.size());
+        assertEquals(1, coins.size());
+        assertEquals(1, goals.size());
+        now += 6000;
+        dig();
+        pickup();
+        game.kernel().events().post(new PurseChanged(1000, 3000));
+        now += 2000;
+        game.ticks(20);
+        kill();
+        sack();
+        game.kernel().events().post(new PurseChanged(3000, 53000));
+        assertEquals(54020, value("profit"));
+        assertEquals(27010, value("per_burrow"));
+        assertEquals(3, drops.size());
+        assertEquals("sack", drops.getLast().get("source"));
+        assertEquals(1, goals.size());
+        assertEquals("scavenger", coins.getLast().get("kind"));
+        assertEquals(2, values.get(CARD).orElseThrow().summary().rows().size());
+        now += 130000;
+        game.ticks(20);
+        long rate = value("per_hour");
+        assertTrue(rate > 0);
+        now += 600000;
+        game.ticks(20);
+        assertEquals(rate, value("per_hour"));
+        assertTrue(values.get(RECENT).isEmpty());
+    }
+
+    @Test
+    void baselineAndReset() {
+        dig();
+        kill();
+        pickup();
+        sack();
+        assertEquals(520, value("profit"));
+        location("mining_3");
+        location("hub");
+        pickup();
+        sack();
+        assertEquals(2, drops.size());
+        assertEquals(520, value("profit"));
+        game.kernel().settings().set(SCOPE, "session");
+        game.kernel().services().get(Trackers.class).tracker(Id.of("diana_loot")).resetSession();
+        game.ticks(20);
+        assertEquals(0, value("profit"));
+        assertEquals(520, value("term_profit"));
+        assertTrue(values.get(CARD).isEmpty());
+    }
+
+    @Test
+    void off() {
+        var ritual = values.publish(DianaCreatures.RITUAL);
+        ritual.set(false);
+        dig();
+        kill();
+        pickup();
+        sack();
+        chat("Wow! You dug out 750 coins!");
+        ritual.clear();
+        assertTrue(drops.isEmpty());
+        assertTrue(coins.isEmpty());
+        assertEquals(0, value("burrows"));
+        assertTrue(values.get(CARD).isEmpty());
+        ritual.close();
+    }
+
+    @Test
+    void sharedAndShards() {
+        game.services().triggers().fire(Id.of("fishing.lootshare_received"), Map.of());
+        pickup();
+        assertEquals(true, drops.getFirst().get("lootshare"));
+        assertTrue(values.get(CARD).isEmpty());
+        dig();
+        for (String id : List.of("SHARD_HARPY", "SHARD_OTHER"))
+            game.services().triggers().fire(Id.of("foraging.shard_gained"),
+                    Map.of("id", id, "count", 2, "source", "loot_share"));
+        assertEquals(2, drops.size());
+        assertEquals(2, values.get(CARD).orElseThrow().summary().unknown());
+        game.prices().lowestBin("SHARD_HARPY", 123);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(746, value("profit"));
+        game.kernel().settings().set(LOOT_SHARE, false);
+        pickup();
+        assertEquals(2, drops.size());
+    }
+
+    @Test
+    void delayedCoinLineAndCrown() {
+        dig();
+        game.kernel().events().post(new PurseChanged(0, 750));
+        now += 500;
+        chat("Wow! You dug out 750 coins!");
+        now += 2000;
+        game.ticks(20);
+        assertEquals(750, value("profit"));
+        assertEquals(1, coins.size());
+        var balance = values.publish(ValueKey.of("diana.crown_coins", Long.class));
+        var percent = values.publish(ValueKey.of("diana.crown_percent", Double.class));
+        balance.set(100L);
+        percent.set(1.0);
+        chat("Wow! You dug out 750 coins!");
+        assertEquals("crown", coins.getLast().get("kind"));
+        assertEquals(750, value("crown_coins"));
+        assertEquals(750, value("profit"));
+        game.kernel().settings().set(CROWN, true);
+        assertEquals(1500, value("profit"));
+        percent.close();
+        balance.close();
+    }
+
+    @Test
+    void sackReceiptsAndConversion() {
+        kill();
+        game.services().triggers().fire(Id.of("drop.rare"), Map.of("item", "Ancient Claw", "count", 2));
+        sack();
+        assertEquals(1, drops.size());
+        chat("[Sacks] +158 items. (Last 20s.)", "+158 Ancient Claw (Combat Sack)");
+        game.prices().lowestBin("ENCHANTED_ANCIENT_CLAW", 2000);
+        chat("[Sacks] +1 item, -160 items. (Last 7s.)",
+                "+1 Enchanted Ancient Claw (Combat Sack)", "-160 Ancient Claw (Combat Sack)");
+        assertEquals(2000, value("profit"));
+        assertEquals(2, drops.size());
+    }
+
+    @Test
+    void onlyOurDye() {
+        game.kernel().events().post(new MobsUpdated(List.of(), "Name"));
+        chat("WOW! [MVP+] AnotherName found a Mythological Dye!");
+        assertTrue(drops.isEmpty());
+        chat("WOW! [MVP+] Name found a Mythological Dye!");
+        chat("WOW! You just dug out Myth the Fish!");
+        assertEquals(2, drops.size());
+        assertEquals("MYTHOLOGICAL_DYE", drops.getFirst().get("id"));
+        assertEquals("MYTH_THE_FISH", drops.getLast().get("id"));
+    }
+
+    private void profile(String name, int id) {
+        chat("You are playing on profile: " + name);
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    @Test
+    void profilesAndTermLabels() {
+        profile("Apple", 1);
+        dig();
+        pickup();
+        profile("Banana", 2);
+        pickup();
+        assertEquals(0, value("profile_profit"));
+        assertTrue(values.get(CARD).isEmpty());
+        dig();
+        chat("Wow! You dug out 750 coins!");
+        profile("Apple", 1);
+        assertEquals(500, value("profile_profit"));
+        assertTrue(values.get(CARD).isEmpty());
+        String old = StreakBook.term(now);
+        now += 446400000L;
+        dig();
+        assertEquals(0, value("term_profit"));
+        assertEquals(500, value("profile_profit"));
+        var tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("diana_loot"));
+        assertTrue(tracker.label(old + "loot").isPresent());
+    }
+}

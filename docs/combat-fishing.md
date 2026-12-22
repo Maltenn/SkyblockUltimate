@@ -5059,6 +5059,49 @@ against the renormalised model.
 data-repo corrections are separate. The creature counter's Manticore and
 King Minos minimums still need a Mythic follow-up.
 
+## Diana loot (`world.diana_loot`)
+
+SAFE, display only, enabled by default in the Hub unless Mythological Ritual is known
+to be off. Dig once this session to see the card. It stays current for ten minutes
+after the latest dig or drop. Hold details for all drops and term and profile profit.
+Rare chat drops need Chat alerts (`everyday.chat_alerts`). The details hint appears
+if it is disabled. Loot share and shards use `fishing.lootshare_received` and
+`foraging.shard_gained`. The rare drop log and mob counts stay with their owners.
+
+**Counting.** The burrow marker line starts a three-second pickup window. A Diana
+death or loot share opens five seconds. Sack hover rows require a Diana death in
+the last 30 seconds. Island, server and profile changes clear those windows.
+Matching chat quantities cancel the next inventory or sack arrival within ten
+seconds. Paired sack changes convert 160 tracked claws per enchanted claw.
+SBO DianaItemsData and Skysoft MythologicalRitualDropMapping inform the item list.
+Add comma-separated IDs to `extra_items` for new drops. Prices follow the profile's
+valuation and refresh with the price service. Unpriced items stay visible and
+contribute no estimate. LS marks shared items.
+
+**Settings** under `world.diana_loot` include `hud` (on), `rows` (6, range 1–15),
+`scope` (term by default, session or profile), and `pause_after` (2 minutes since
+activity). The session resets on restart or tracker reset. Term labels change at
+Late Spring 27 and retain past years. `loot_share`, `burrow_coins` and `scavenger`
+start on. Purse increases up to 10k within 1.5 seconds of a dig without a coin line
+or 150k within four seconds of a kill are estimates based on timing. Unrelated
+income can overlap. SkyHanni DianaProfitTracker.kt supplies the coin example.
+While the Crown tracker reports a filling Crown of Avarice, dug coins show as
+“into crown”. Only `crown_coins_profit` includes them in profit (off by default).
+`drop_line` starts off and uses `line_min` (1M). Set `goal` above zero for a
+once-per-session profit trigger.
+
+**Rules.** Values under `world.diana_loot_` are `profit`, `per_hour`, `per_burrow`,
+`burrows`, `coins`, `crown_coins`, `term_profit`, `profile_profit`, `last_item`,
+`last_value`, `card` and `recent`. Zero and unknown values are absent. Triggers
+with the same prefix are `drop` (item, id, count, value when priced, lootshare,
+source chat/sack/pickup/shard), `coins` (coins, kind dug/burrow/scavenger/crown)
+and `goal` (goal, profit).
+
+**Not verified yet.** Record decimal coins, Four-Eyed Fish purse timing, treasure
+delivery with and without chat, paired claw compaction, shards and Hub loot share.
+SBO Tracker.kt checks Myth the Fish and Mythological Dye without examples.
+Both local variants are unverified. Record exact wording in the events playtest.
+
 ## Warp suggestions (`world.warp_suggest`, #464)
 
 Enabled by default, rated SAFE. The Warp card compares your distance to the newest fresh

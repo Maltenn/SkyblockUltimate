@@ -1,0 +1,414 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.*;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import java.time.InstantSource;
+import java.util.*;
+
+@RegisterFeature(id = "world.diana_loot", islands = {"hub"})
+public final class DianaLoot implements Feature {
+    private static final String PREFIX = "world.diana_loot.";
+    private static final String OUTPUT = "world.diana_loot_";
+    public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+    public static final Setting<String> SCOPE = Setting.choice(PREFIX + "scope", "term", "session", "term", "profile");
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 6, 1, 15);
+    public static final Setting<Boolean> LOOT_SHARE = Setting.toggle(PREFIX + "loot_share", true);
+    public static final Setting<Boolean> BURROW_COINS = Setting.toggle(PREFIX + "burrow_coins", true);
+    public static final Setting<Boolean> SCAVENGER = Setting.toggle(PREFIX + "scavenger", true);
+    public static final Setting<Boolean> CROWN = Setting.toggle(PREFIX + "crown_coins_profit", false);
+    public static final Setting<Long> PAUSE = Setting.wholeNumber(PREFIX + "pause_after", 2, 1, 60);
+    public static final Setting<String> EXTRA = Setting.text(PREFIX + "extra_items", "");
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "drop_line", false);
+    public static final Setting<Long> MIN = Setting.wholeNumber(PREFIX + "line_min", 1000000, 0, 100000000000L);
+    public static final Setting<Long> GOAL = Setting.wholeNumber(PREFIX + "goal", 0, 0, 100000000000L);
+    static final ValueKey<DianaLootCard> CARD = ValueKey.of(OUTPUT + "card", DianaLootCard.class);
+    static final ValueKey<Boolean> RECENT = ValueKey.of(OUTPUT + "recent", Boolean.class);
+    private static final ValueKey<Long> BALANCE = ValueKey.of("diana.crown_coins", Long.class);
+    private static final ValueKey<Double> PERCENT = ValueKey.of("diana.crown_percent", Double.class);
+
+    private final CreatureCatalog creatures = new CreatureCatalog(Set.of());
+    private final Map<String, OptionalDouble> cache = new HashMap<>();
+    private final Map<String, ValuePublisher<Long>> numbers = new HashMap<>();
+    private ValuePublisher<DianaLootCard> card;
+    private ValuePublisher<Boolean> recent;
+    private ValuePublisher<String> last;
+    private Settings settings;
+    private Values values;
+    private InstantSource clock;
+    private Tracker tracker;
+    private Triggers triggers;
+    private SkyblockState state;
+    private Alerts alerts;
+    private Prices prices;
+    private Mobs mobs;
+    private Subscription demand;
+    private DianaDrops drops;
+    private LootWindow window;
+    private DianaLootBook session, term, profile;
+    private String prefix, self = "", lastId = "";
+    private boolean sessionStarted;
+    private long pendingRise, settleAt;
+    private long checkpoint;
+    private long lastCount, recentUntil, activeUntil, measured;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        clock = context.service(InstantSource.class);
+        tracker = context.service(Trackers.class).tracker(Id.of("diana_loot"));
+        triggers = context.service(Triggers.class);
+        state = context.service(SkyblockState.class);
+        prices = context.service(Prices.class);
+        alerts = context.service(Alerts.class);
+        mobs = context.service(Mobs.class);
+        context.own((Subscription) this::releaseMobs);
+        drops = new DianaDrops(settings.get(EXTRA));
+        card = context.own(values.publish(CARD));
+        recent = context.own(values.publish(RECENT));
+        last = context.own(values.publish(ValueKey.of(OUTPUT + "last_item", String.class)));
+        for (String key : List.of("profit", "per_hour", "per_burrow", "burrows", "coins", "crown_coins",
+                "term_profit", "profile_profit", "last_value"))
+            numbers.put(key, context.own(values.publish(ValueKey.of(OUTPUT + key, Long.class))));
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_loot")
+                .name("Diana loot").placement(Placement.below(Id.of("world.diana_crown"), 4))
+                .happening(r -> r.get(RECENT).orElse(false))
+                .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))
+                        .orElse(Element.EMPTY))
+                .preview(CARD, DianaLootCard.preview()).preview(RECENT, true).build()));
+        load();
+        for (var key : List.of(SkyblockValues.PROFILE, SkyblockValues.PROFILE_ID))
+            context.own(values.observe(key, ignored -> load()));
+        for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.SERVER, DianaCreatures.RITUAL))
+            context.own(values.observe(key, ignored -> baseline()));
+        for (var setting : List.of(HUD, SCOPE, ROWS, CROWN, DianaMagicFind.RARE))
+            context.own(settings.onChange(setting, ignored -> refresh()));
+        context.own(settings.onChange(EXTRA, ignored -> drops = new DianaDrops(settings.get(EXTRA))));
+        context.on(PricesUpdated.class, ignored -> { cache.clear(); refresh(); });
+        context.on(MobsUpdated.class, e -> self = e.self());
+        listenForRewards(context);
+        context.scheduler().every(20, this::tick);
+    }
+
+    private void listenForRewards(FeatureContext context) {
+        context.on(MobDied.class, e -> {
+            if (active() && creatures.bundled(creatures.resolve(e.name()))) {
+                activity(false);
+                window.kill(clock.millis());
+            }
+        });
+        context.own(triggers.listen(Id.of("fishing.lootshare_received"), ignored -> {
+            if (active()) window.share(clock.millis());
+        }));
+        context.own(triggers.listen(Id.of("drop.rare"), fields -> {
+            if (!active() || !settings.get(DianaMagicFind.RARE)) return;
+            String id = drops.resolve(prices, fields.getOrDefault("item", "").toString(),
+                    fields.getOrDefault("item_id", "").toString());
+            drop(id, count(fields), Boolean.TRUE.equals(fields.get("lootshare")), "chat");
+        }));
+        context.own(triggers.listen(Id.of("foraging.shard_gained"), fields -> {
+            String id = fields.getOrDefault("id", "").toString();
+            if (DianaDrops.SHARDS.contains(id))
+                drop(id, count(fields), "loot_share".equals(fields.get("source")), "shard");
+        }));
+        listenForChat(context);
+        listenForChanges(context);
+    }
+
+    private void listenForChat(FeatureContext context) {
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), BurrowPatterns.DUG, m -> {
+            if (!active()) return;
+            settleRise();
+            activity(true);
+            settleAt = clock.millis() + 1500;
+            window.dig(clock.millis());
+            for (var book : books()) book.burrows++;
+            save();
+        }));
+        context.own(chat.on(context.featureId(), DianaLootPatterns.COINS, m -> {
+            if (!active()) return;
+            try {
+                long amount = Math.round(Double.parseDouble(m.group("coins").replace(",", "")));
+                window.coins();
+                pendingRise = 0;
+                long balance = values.get(BALANCE).orElse(-1L);
+                // Crown publishes a percentage only after its first gain, and omits rounded zero.
+                boolean diverted = balance >= 0 && values.get(PERCENT)
+                        .orElse(100.0 * balance / DianaCrownWatch.MAX) < 100;
+                coins(amount, diverted ? "crown" : "dug");
+            } catch (NumberFormatException ignored) {
+                // The reference accepts punctuation even in malformed amounts.
+            }
+        }));
+        context.own(chat.on(context.featureId(), DianaLootPatterns.DYE, m -> {
+            if (self.equalsIgnoreCase(m.group("player"))) drop("MYTHOLOGICAL_DYE", 1, false, "chat");
+        }));
+        context.own(chat.on(context.featureId(), DianaLootPatterns.FISH,
+                m -> drop("MYTH_THE_FISH", 1, false, "chat")));
+    }
+
+    private void listenForChanges(FeatureContext context) {
+        context.on(ItemGained.class, e -> {
+            String id = "ENCHANTED_BOOK".equals(e.id()) ? e.priceKey() : e.id();
+            if (drops.ids.contains(id) && active() && window.pickup(clock.millis()))
+                drop(id, e.count(), window.shared(clock.millis()), "pickup");
+        });
+        context.on(ChatReceived.class, this::sacks);
+        context.on(PurseChanged.class, e -> {
+            if (!active()) return;
+            String kind = window.purse(clock.millis(), e.difference());
+            // Sidebar and reward chat can arrive in either order.
+            if (kind.equals("burrow") && settings.get(BURROW_COINS)) pendingRise = e.difference();
+            if (kind.equals("scavenger") && settings.get(SCAVENGER)) coins(e.difference(), kind);
+        });
+    }
+
+    private static long count(Map<String, Object> fields) {
+        return fields.get("count") instanceof Number n ? n.longValue() : 1;
+    }
+
+    private boolean active() {
+        return Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("hub")
+                && values.get(DianaCreatures.RITUAL).orElse(true);
+    }
+
+    private void sacks(ChatReceived event) {
+        long now = clock.millis();
+        if (event.hover().isEmpty() || !window.sack(now) || !active()
+                || !state.compiled(SackPatterns.SUMMARY).matcher(event.text()).matches()) return;
+        var pattern = state.compiled(SackPatterns.ROW);
+        var added = new LinkedHashMap<String, Long>();
+        long removed = 0;
+        for (String part : event.hover()) {
+            for (String line : part.split("\\n")) {
+                var row = pattern.matcher(line);
+                if (!row.matches()) continue;
+                String id = drops.resolve(prices, row.group("item").strip(), "");
+                if (id.isEmpty()) continue;
+                long amount = Long.parseLong(row.group("delta").replace(",", ""));
+                if (amount > 0) added.merge(id, amount, Long::sum);
+                else if (id.equals(DianaDrops.CLAW)) removed -= amount;
+            }
+        }
+        long batches = Math.min(removed / 160, added.getOrDefault(DianaDrops.ENCHANTED, 0L));
+        if (batches > 0) {
+            prepare();
+            for (var book : books()) book.compact(batches);
+            added.merge(DianaDrops.ENCHANTED, -batches, Long::sum);
+            save();
+        }
+        added.forEach((id, amount) -> drop(id, amount, window.shared(now), "sack"));
+    }
+
+    private void settleRise() {
+        long amount = pendingRise;
+        pendingRise = 0;
+        if (amount > 0) coins(amount, "burrow");
+    }
+
+    private void coins(long amount, String kind) {
+        if (amount <= 0) return;
+        activity(true);
+        for (var book : books()) book.coins(amount, kind.equals("crown"));
+        save();
+        triggers.fire(Id.of(OUTPUT + "coins"), Map.of("coins", amount, "kind", kind));
+        goal();
+    }
+
+    private void drop(String id, long count, boolean shared, String source) {
+        if (!active() || id.isEmpty() || count <= 0) return;
+        long now = clock.millis();
+        if (source.equals("chat") || source.equals("shard")) window.chat(id, count, now);
+        else if (window.duplicate(id, count, now)) return;
+        if (shared && !settings.get(LOOT_SHARE)) return;
+        activity(true);
+        for (var book : books()) book.add(id, count, shared);
+        lastId = id;
+        lastCount = count;
+        save();
+        String item = DianaDrops.title(id);
+        var fields = new HashMap<String, Object>(Map.of("item", item, "id", id, "count", count,
+                "lootshare", shared, "source", source));
+        price(id).ifPresent(each -> {
+            long value = Math.round(each * count);
+            fields.put("value", value);
+            if (settings.get(LINE) && value >= settings.get(MIN))
+                alerts.line(item + " · " + DianaCrownCard.compact(value) + (prices.valuation() == Valuation.NPC ? " NPC" : ""), 3);
+        });
+        triggers.fire(Id.of(OUTPUT + "drop"), fields);
+        goal();
+    }
+
+    private void goal() {
+        long goal = settings.get(GOAL);
+        if (goal == 0 || tracker.session("goal") > 0) return;
+        long profit = summary(session).profit();
+        if (profit >= goal) {
+            tracker.add("goal", 1);
+            triggers.fire(Id.of(OUTPUT + "goal"), Map.of("goal", goal, "profit", profit));
+        }
+    }
+
+    private List<DianaLootBook> books() {
+        return List.of(session, term, profile);
+    }
+
+    private DianaLootBook read(String key) {
+        return DianaLootBook.decode(tracker.label(key).orElse(""));
+    }
+
+    private void load() {
+        cache.clear();
+        prefix = StreakBook.term(clock.millis());
+        term = read(prefix + "loot");
+        profile = read("profile");
+        sessionStarted = tracker.session("events") > 0;
+        session = sessionStarted ? read("session") : new DianaLootBook();
+        lastId = "";
+        recentUntil = 0;
+        baseline();
+    }
+
+    private void releaseMobs() {
+        if (demand != null) demand.close();
+        demand = null;
+    }
+
+    private void baseline() {
+        if (!active()) releaseMobs();
+        else if (demand == null) demand = mobs.need();
+        pendingRise = 0;
+        window = new LootWindow();
+        activeUntil = 0;
+        refresh();
+    }
+
+    private void prepare() {
+        if (sessionStarted && tracker.session("events") == 0) load();
+        String next = StreakBook.term(clock.millis());
+        if (!prefix.equals(next)) {
+            prefix = next;
+            term = read(prefix + "loot");
+        }
+    }
+
+    private void activity(boolean visible) {
+        prepare();
+        long now = clock.millis();
+        measure(now);
+        measured = now;
+        activeUntil = now + settings.get(PAUSE) * 60000;
+        if (visible) recentUntil = now + 600000;
+    }
+
+    private boolean measure(long now) {
+        long elapsed = Math.min(now, activeUntil) - measured;
+        if (elapsed <= 0) return false;
+        for (var book : books()) book.millis += elapsed;
+        measured += elapsed;
+        return true;
+    }
+
+    private void tick() {
+        if (!active()) return;
+        long now = clock.millis();
+        if (sessionStarted && tracker.session("events") == 0) {
+            load();
+            return;
+        }
+        if (pendingRise > 0 && now >= settleAt) settleRise();
+        String before = prefix;
+        prepare();
+        if (measure(now)) {
+            // Give the shared tracker store quiet time to flush between clock checkpoints.
+            if (now >= activeUntil || now >= checkpoint) save();
+            else refresh();
+        } else if (!before.equals(prefix) || recentUntil > 0 && now >= recentUntil) refresh();
+    }
+
+    private void save() {
+        if (!sessionStarted) {
+            tracker.add("events", 1);
+            sessionStarted = true;
+        }
+        checkpoint = clock.millis() + 15000;
+        tracker.setLabel("session", session.encode());
+        tracker.setLabel("profile", profile.encode());
+        tracker.setLabel(prefix + "loot", term.encode());
+        refresh();
+    }
+
+    private OptionalDouble price(String id) {
+        return cache.computeIfAbsent(id, prices::worthOf);
+    }
+
+    private DianaLootBook.Summary summary(DianaLootBook book) {
+        return book.summary(this::price, settings.get(CROWN));
+    }
+
+    private void number(String key, long value) {
+        if (value > 0) numbers.get(key).set(value);
+        else numbers.get(key).clear();
+    }
+
+    private void refresh() {
+        if (clock.millis() >= recentUntil) recentUntil = 0;
+        if (!active()) {
+            numbers.values().forEach(ValuePublisher::clear);
+            last.clear();
+            recent.clear();
+            card.clear();
+            return;
+        }
+        var book = switch (settings.get(SCOPE)) {
+            case "session" -> session;
+            case "profile" -> profile;
+            default -> term;
+        };
+        var selected = summary(book);
+        long mayor = book == term ? selected.profit() : summary(term).profit();
+        long total = book == profile ? selected.profit() : summary(profile).profit();
+        number("profit", selected.profit());
+        number("term_profit", mayor);
+        number("profile_profit", total);
+        number("per_hour", selected.rate());
+        number("per_burrow", selected.each());
+        number("burrows", book.burrows);
+        number("coins", book.coins);
+        number("crown_coins", book.crown);
+        if (lastId.isEmpty()) {
+            last.clear();
+            number("last_value", 0);
+        } else {
+            last.set(DianaDrops.title(lastId));
+            number("last_value", Math.round(price(lastId).orElse(0) * lastCount));
+        }
+        boolean content = book.burrows > 0 || selected.profit() > 0 || book.crown > 0 || !selected.rows().isEmpty();
+        if (settings.get(HUD) && session.burrows > 0 && content) {
+            var next = new DianaLootCard(selected, book.burrows, book.coins, book.crown, mayor, total,
+                    settings.get(ROWS), prices.valuation() == Valuation.NPC, settings.get(DianaMagicFind.RARE));
+            if (!next.equals(values.get(CARD).orElse(null))) card.set(next);
+            if (recentUntil > 0) recent.set(true);
+            else recent.clear();
+        } else {
+            card.clear();
+            recent.clear();
+        }
+    }
+}

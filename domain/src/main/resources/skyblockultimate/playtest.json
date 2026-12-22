@@ -5770,6 +5770,26 @@
           "optional": true
         },
         {
+          "id": "diana_loot",
+          "title": "Diana loot",
+          "where": "Hub, while Diana is mayor, spade in hand",
+          "todo": [
+            "Dig 20 burrows",
+            "Kill the mobs you dig up",
+            "Note a coin burrow and a treasure item"
+          ],
+          "judge": [
+            "No card before the first dig",
+            "Burrows and coins match chat",
+            "Claws from sacks counted once",
+            "Profit per hour grows only while digging",
+            "Note the Myth the Fish and Dye lines if seen"
+          ],
+          "features": ["diana-loot"],
+          "enable": ["world.diana_loot", "everyday.chat_alerts", "world.diana_mobs"],
+          "optional": true
+        },
+        {
           "id": "hoppity",
           "title": "Chocolate Factory",
           "todo": [
