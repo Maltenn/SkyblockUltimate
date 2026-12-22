@@ -25,6 +25,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import org.slf4j.Logger;
@@ -52,7 +53,7 @@ public final class VanillaSkin {
     /** Every hook, for {@code /sbu status}: whether it has drawn this session and whether it failed. */
     public enum Hook {
         BUTTON, LABEL, TEXT, LIST_TEXT, SLIDER, CHECKBOX, EDIT_BOX, LIST, SELECTION, SCROLLBAR, SEPARATOR, BACKDROP, TAB,
-        TITLE_SCREEN, PAUSE_SCREEN
+        TITLE_SCREEN, PAUSE_SCREEN, TOAST
     }
 
     /** What a button means on our title and pause layouts (section 6.2 button kinds). */
@@ -149,11 +150,8 @@ public final class VanillaSkin {
         if (screen == null || screen instanceof ChatScreen) {
             return false;
         }
-        String name = screen.getClass().getName();
-        return name.startsWith("net.minecraft.client.gui.screens.")
-                && !name.startsWith("net.minecraft.client.gui.screens.inventory.")
-                && !name.startsWith("net.minecraft.client.gui.screens.recipebook.")
-                && !name.startsWith("net.minecraft.client.gui.screens.advancements.");
+        return !(screen instanceof AbstractContainerScreen<?>)
+                && screen.getClass().getName().startsWith("net.minecraft.client.gui.screens.");
     }
 
     /** Whether the hook should draw now: switched on, not failed, on a screen we know. */

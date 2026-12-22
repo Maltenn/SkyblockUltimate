@@ -174,6 +174,17 @@ public final class UiFonts {
         return new int[] {bestSize, bestOver};
     }
 
+    private static final FontDescription[] MENU = new FontDescription[MAX_OVERSAMPLE];
+
+    /** The body font for the game's own menus: the same glyphs, a pixel lower ({@link MenuSkin}). */
+    static FontDescription menu() {
+        int o = Math.clamp(guiScale(), 1, MAX_OVERSAMPLE) - 1;
+        if (MENU[o] == null) {
+            MENU[o] = new FontDescription.Resource(Identifier.fromNamespaceAndPath("skyblockultimate", "ui_menu_x" + (o + 1)));
+        }
+        return MENU[o];
+    }
+
     /** The UI font for this style rasterised for {@code oversample} device pixels per GUI pixel. */
     public static FontDescription font(TextStyle style, int oversample) {
         int w = style.weight().ordinal();

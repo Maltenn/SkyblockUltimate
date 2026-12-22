@@ -56,17 +56,17 @@ public final class TabListStyle {
 
     private static TabSheet sheet;
     private static final long SHOWN_NANOS = 250_000_000L;
-    private static long halvesAt = System.nanoTime() - SHOWN_NANOS;
+    private static long shownAt = System.nanoTime() - SHOWN_NANOS;
 
     private TabListStyle() {
     }
 
     /**
-     * Whether our two halves are on screen. They are see-through, so the HUD cards, the boss bars and
-     * the scoreboard step aside while the key is held: numbers under numbers cannot be read.
+     * Whether the tab list is on screen, ours or the game's. Both are see-through, so the HUD cards, the
+     * boss bars and the scoreboard step aside while the key is held: numbers under numbers cannot be read.
      */
     public static boolean open() {
-        return System.nanoTime() - halvesAt < SHOWN_NANOS && Minecraft.getInstance().options.keyPlayerList.isDown();
+        return System.nanoTime() - shownAt < SHOWN_NANOS && Minecraft.getInstance().options.keyPlayerList.isDown();
     }
 
     /** Where the tab list's patterns live; set once the session is up. */
@@ -92,6 +92,7 @@ public final class TabListStyle {
     /** Draws the tab list as our sheet and returns {@code true}, or {@code false} for the game to draw it. */
     public static boolean draw(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth,
             boolean listObjective) {
+        shownAt = System.nanoTime();
         if (listObjective || !VanillaStyle.on(VanillaStyle.Area.TAB_LIST)) {
             return false;
         }
@@ -116,7 +117,6 @@ public final class TabListStyle {
                 theme.color(ThemeTokens.TEXT) & 0xFFFFFF);
 
         if (halves(graphics, overlay, screenWidth, theme, infos, font, look)) {
-            halvesAt = System.nanoTime();
             VanillaStyle.drawn(VanillaStyle.Area.TAB_LIST);
             return true;
         }

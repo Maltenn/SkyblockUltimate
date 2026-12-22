@@ -114,7 +114,7 @@ final class CritiqueSheets {
             var hud = mod.hud().runtime();
             SbuClientGameTest.resetLayout(mod);
             for (Id id : hud.widgets()) {
-                if (!SCENE.contains(id)) {
+                if (!SCENE.contains(id) && !id.value().startsWith("sbu.")) {
                     mod.hud().layout().put(null, id, hud.defaultLayout(id).withHidden(true));
                 }
             }
@@ -174,6 +174,7 @@ final class CritiqueSheets {
         context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
         context.waitTicks(6);
         pointAtSlot(0, true);
+        SbuClientGameTest.clearToasts(context);
         shot("inventory");
         context.setScreen(() -> null);
 
@@ -193,7 +194,9 @@ final class CritiqueSheets {
         SbuClientGameTest.open(context, world, new SimpleContainer(27), 3, "Chest");
         shot("chest");
         close(world);
-        for (String block : List.of("anvil", "crafting_table", "furnace", "enchanting_table", "brewing_stand", "hopper")) {
+        for (String block : List.of("anvil", "crafting_table", "furnace", "enchanting_table", "brewing_stand", "hopper", "smithing_table", "loom")) {
+            // An anvil falls: it stands on glass.
+            server.runCommand("execute as @p at @s run setblock ~ ~2 ~ minecraft:glass");
             server.runCommand("execute as @p at @s run setblock ~ ~3 ~ minecraft:" + block);
             context.waitTicks(3);
             server.runOnServer(s -> {
@@ -209,6 +212,7 @@ final class CritiqueSheets {
             close(world);
         }
         server.runCommand("execute as @p at @s run setblock ~ ~3 ~ minecraft:air");
+        server.runCommand("execute as @p at @s run setblock ~ ~2 ~ minecraft:air");
         screen("sign", () -> {
             var client = Minecraft.getInstance();
             var sign = new SignBlockEntity(client.player.blockPosition(), Blocks.OAK_SIGN.defaultBlockState());
@@ -236,8 +240,10 @@ final class CritiqueSheets {
         screen("social", SocialInteractionsScreen::new);
         screen("confirm", () -> new ConfirmScreen(yes -> { }, Component.literal("Open this link?"),
                 Component.literal("https://hypixel.net/threads/skyblock-patch-notes")));
-        screen("death", () -> new DeathScreen(Component.literal("You fell into the void"), false,
+        context.setScreen(() -> new DeathScreen(Component.literal("You fell into the void"), false,
                 Minecraft.getInstance().player));
+        context.waitTicks(30);
+        shot("death");
         context.setScreen(() -> null);
         context.waitTicks(3);
     }
@@ -308,6 +314,7 @@ final class CritiqueSheets {
                 client.getWindow().setGuiScale(scale);
             }
         });
+        context.runOnClient(client -> mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false));
         context.waitTicks(5);
     }
 

@@ -65,7 +65,7 @@ import net.minecraft.world.item.Items;
  */
 public final class TourStage {
     /** The narrowest screen the samples are laid out for; a smaller stage is scaled down from it. */
-    private static final float LEAST_WIDTH = 290;
+    private static final float LEAST_WIDTH = 312;
     private static final float LEAST_HEIGHT = 230;
     private static final int GOLD = 0xFFFFAA00;
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();

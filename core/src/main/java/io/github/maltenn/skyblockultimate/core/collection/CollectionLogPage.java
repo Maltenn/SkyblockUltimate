@@ -236,12 +236,22 @@ public final class CollectionLogPage extends Component {
         return Math.max(1, (int) ((gridRect().width() + GAP) / (CELL + GAP)));
     }
 
+    /** The room beside a tab's name: 7, or less where every tab would not fit. */
+    private float tabPad() {
+        int count = shown.tabs().size();
+        if (count == 0) return 7;
+        float names = 2 * (count - 1);
+        for (Tab t : shown.tabs()) names += textWidth(t.name(), TextStyle.MEDIUM);
+        return Math.clamp((float) Math.floor((tabsRect().width() - names) / (2 * count)), 2, 7);
+    }
+
     private List<Rect> tabRects() {
         var rects = new ArrayList<Rect>();
         Rect r = tabsRect();
         float x = r.x();
+        float pad = tabPad();
         for (Tab t : shown.tabs()) {
-            float w = textWidth(t.name(), TextStyle.MEDIUM) + 14;
+            float w = textWidth(t.name(), TextStyle.MEDIUM) + 2 * pad;
             rects.add(new Rect(x, r.y(), w, r.height()));
             x += w + 2;
         }
@@ -400,8 +410,9 @@ public final class CollectionLogPage extends Component {
             }
             if (selected) out.fillRect(r.x(), r.bottom() - 2, r.width(), 2, 0, theme.color(ThemeTokens.ACCENT));
             Tab t = shown.tabs().get(i);
+            float pad = (r.width() - textWidth(t.name(), TextStyle.MEDIUM)) / 2;
             boolean full = t.size() > 0 && t.filled() == t.size();
-            out.text(t.name(), r.x() + 7, r.y() + 5, TextStyle.MEDIUM,
+            out.text(t.name(), r.x() + pad, r.y() + 5, TextStyle.MEDIUM,
                     theme.color(full ? ThemeTokens.SUCCESS : selected ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
         }
     }

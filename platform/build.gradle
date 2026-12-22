@@ -78,12 +78,22 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
     def sizes = [8, 9, 10, 12, 14, 18, 20]
     def oversamples = 1..8
     def out = fontDefinitionsDir
-    inputs.property('fonts', "${family} ${weights} ${sizes} ${oversamples}")
+    inputs.property('fonts', "menu ${family} ${weights} ${sizes} ${oversamples}")
     outputs.dir(out)
     doLast {
         def dir = out.get().dir('assets/skyblockultimate/font').asFile
         dir.deleteDir()
         dir.mkdirs()
+        // The body font one pixel lower, where the game's own menus expect a line of text (MenuSkin).
+        oversamples.each { scale ->
+            new File(dir, "ui_menu_x${scale}.json").setText("""{
+  "providers": [
+    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${weights.r}.ttf", "size": 9, "oversample": ${scale}, "shift": [0, 1]},
+    {"type": "reference", "id": "minecraft:default"}
+  ]
+}
+""", 'UTF-8')
+        }
         weights.each { code, file ->
             sizes.each { size ->
                 oversamples.each { scale ->

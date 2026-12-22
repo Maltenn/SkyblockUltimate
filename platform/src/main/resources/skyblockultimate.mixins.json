@@ -30,6 +30,7 @@
     "EntityRenderDispatcherMixin",
     "EntityRendererNameMixin",
     "FireOverlayMixin",
+    "FontAccessor",
     "GuiGraphicsExtractorMixin",
     "GuiMessageMixin",
     "HudMixin",
@@ -57,13 +58,16 @@
     "skin.AbstractStringWidgetSkinMixin",
     "skin.CheckboxSkinMixin",
     "skin.EditBoxSkinMixin",
+    "skin.FriendsTabSkinMixin",
     "skin.KeyEntrySkinMixin",
     "skin.ListHeaderSkinMixin",
     "skin.MenuTabBarSkinMixin",
     "skin.MenuTabButtonSkinMixin",
     "skin.PlainTextButtonSkinMixin",
+    "skin.RecipeToastSkinMixin",
     "skin.ScreenSkinMixin",
-    "skin.TitleScreenSkinMixin"
+    "skin.TitleScreenSkinMixin",
+    "skin.ToastSkinMixin"
   ],
   "injectors": {
     "defaultRequire": 0
