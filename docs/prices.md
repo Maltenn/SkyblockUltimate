@@ -1107,10 +1107,12 @@ Missing or unknown modifiers start at zero. Pets and accessories are excluded.
 
 The bundled `data/items/reforges.tsv` was hand transcribed on 2026-12-18 from Fandom's
 [Reforging tables](https://hypixel-skyblock.fandom.com/wiki/Reforging),
-[stone stats and costs](https://hypixel-skyblock.fandom.com/wiki/Module:Reforge/Data),
+[stone stats](https://hypixel-skyblock.fandom.com/wiki/Module:Reforge/Data),
 [requirements](https://hypixel-skyblock.fandom.com/wiki/Reforge_Stones), individual stone
 pages and [Items and gear](game/items-gear.md). It covers the basic pools and selected
 stones including the existing valuation list. Fishing nets lack confirmed rows.
+Application fees come from [`reforge_fees.tsv`](#estimated-value-parts-itemsvalue-issue), since NEU's
+current data has one flat fee per stone where the wiki still listed older fees per rarity.
 Special and Very Special use Mythic stats. Divine needs an explicit cell.
 Unsupported rarities and known unmet Mining levels show warnings.
 Stone totals use Bazaar buy, falling back to lowest BIN, plus the application fee.
@@ -1415,11 +1417,18 @@ The two local tables under `data/items/` use Hypixel's item list for display-nam
 
 Stacking enchants cost one level-I book. Other enchants use the exact book first. Through V,
 an absent quote falls back to the nearest priced lower level, doubling the count per step.
+Unlocked gem slots cost what Hypixel's item list asks for them (`gemstone_slots`: coins and gems per
+slot). Only slots in the item's own `gems.unlocked_slots` count, never a slot guessed from its gem,
+and slots that are open from the start cost nothing. A slot the list does not know shows as unpriced.
+A reforge is its stone plus the fee to apply it, from `reforge_fees.tsv`: built with
+`python3 -I tools/recipes/build_reforge_fees.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice
+beside it). It also maps the reforge names item data really carries: `warped` is Hyper and
+`aote_stone` is Warped. Both count at 60 % in the estimate and in full in **Raw cost**.
 Efficiency contributes only through Silex on drills and pickaxes, one per level above V up to five.
 Each distinct blade scroll counts once, up to three. Etherwarp includes both Conduit and Merger.
 
 Hold Shift for normal stars with essence and materials, master stars, earlier prestige tiers,
-enchants and ultimates, books, gems, reforge, scrolls, mods, installed parts and enrichment.
+enchants and ultimates, books, gems, gem slots, reforge with its fee, scrolls, mods, installed parts and enrichment.
 Dyes, gear skins and runes are shown separately and never raise the estimate. Missing prices
 for counted upgrades or enchants mark the tooltip total with `+`. The red row names and counts
 unpriced parts. When rows overflow, the warning keeps a slot and `+N more` shows how many are hidden.
@@ -1427,7 +1436,7 @@ The last hover is reused until the item, star setting or price revision changes.
 
 ### Settings
 
-Under `items.value`, `stars` includes star and prestige investment, `breakdown` enables Shift rows
+Under `items.value`, `stars` includes star and prestige investment (gem slots always count), `breakdown` enables Shift rows
 and `cosmetics` shows cosmetic costs. All three default on. `breakdown_rows` defaults to 8 (1–20).
 Changes apply on the next hover. No values or triggers are added.
 
@@ -1436,10 +1445,13 @@ Changes apply on the next hover. No values or triggers are added.
 With `/sbu record` active, hover maxed gear, a fitted drill and rod, an AOTV with Etherwarp and
 tuners, an enriched accessory, a dyed or skinned helmet, a runed item and a Necron blade with
 scrolls. Check every field name and shape in `value_upgrades.tsv`, the modifier ids in
-`reforge_stones.tsv` and whether `enchantments` reports actual stacking levels.
+`reforge_fees.tsv` and whether `enchantments` reports actual stacking levels.
+Compare one unlock price at the Gemstone Grinder with the **Gem slots** row, and one fee in the Anvil
+or at the Blacksmith with the reforge row. The `gemstone_slots` field names come from SkyHanni's
+`EliteItemResourceJson.kt` and the amounts were compared with NEU's `gemstonecosts.json`; the live
+Hypixel list was out of reach when this was written.
 
-Outside #462 are gem slot unlocks (need slot costs in core and `ItemUpgrades`), reforge fees by
-rarity, craft cost as a base and comparable copies (need an auction job in the data repo),
+Outside #462 are craft cost as a base and comparable copies (need an auction job in the data repo),
 free built-in enchant exceptions (need an item list), boosters, attribute shards, pets and their
 items or skins, wardrobe and equipment set totals, moving the tables to the data repo and
 tooltip styling.

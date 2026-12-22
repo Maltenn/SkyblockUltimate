@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -24,6 +25,11 @@ public record CatalogItemUpgrades(Supplier<ItemCatalog> catalog) implements Item
     @Override
     public Optional<String> previousTier(String id) {
         return Optional.ofNullable(catalog.get().previous.get(id.toUpperCase(Locale.ROOT)));
+    }
+
+    @Override
+    public Map<String, List<UpgradeCost>> gemSlotCosts(String id) {
+        return catalog.get().gemSlots.getOrDefault(id.toUpperCase(Locale.ROOT), Map.of());
     }
 
     @Override

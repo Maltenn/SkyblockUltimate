@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -155,6 +156,7 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
             enchants();
             potatoBooks();
             gems();
+            gemSlots(costs);
             group(extra, "reforge", "reforge", "Reforge", "reforge");
             group(extra, "scrolls", "scrolls", "Scrolls", "scrolls");
             if (item.artOfWar()) {
@@ -236,6 +238,25 @@ record ItemEstimate(Base base, List<Line> lines, double total, double raw, List<
                 full += part.coins();
             }
             line("gems", "Gemstones", String.join(", ", names), coins, full);
+        }
+
+        /** What unlocking the item's gem slots cost: only slots its data lists as unlocked. */
+        private void gemSlots(ItemUpgrades costs) {
+            if (costs == null || item.unlockedGemSlots().isEmpty()) return;
+            var slots = costs.gemSlotCosts(item.id());
+            if (slots.isEmpty()) return;
+            List<List<UpgradeCost>> paid = new ArrayList<>();
+            for (String slot : new LinkedHashSet<>(item.unlockedGemSlots())) {
+                var cost = slots.get(slot.toUpperCase(Locale.ROOT));
+                if (cost == null) missing.add(Part.name(slot.replaceFirst("_\\d+$", "")) + " gem slot");
+                else if (!cost.isEmpty()) paid.add(cost);
+            }
+            if (paid.isEmpty()) return;
+            List<Part> parts = new ArrayList<>();
+            EssenceCosts.totals(paid).forEach((id, amount) -> parts.add(id.equals(UpgradeCost.COINS)
+                    ? new Part("slots", "Coins", id, Math.toIntExact(amount), OptionalDouble.of(1), "")
+                    : part(Part.name(id), id, Math.toIntExact(amount))));
+            add("gem_slots", "slots", "Gem slots", paid.size() + " unlocked", parts);
         }
 
         private void group(UpgradeParts.Result extra, String group, String key, String label, String weight) {

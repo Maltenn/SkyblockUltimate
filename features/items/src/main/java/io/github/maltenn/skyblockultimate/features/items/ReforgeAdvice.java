@@ -25,12 +25,13 @@ final class ReforgeAdvice {
     }
 
     static Optional<Reforge> current(SkyblockItem item) {
-        return item.reforge().flatMap(ReforgeTable::byModifier);
+        return item.reforge().flatMap(modifier -> ReforgeFees.load().modifier(modifier)
+                .flatMap(fee -> ReforgeTable.byModifier(fee.reforge())).or(() -> ReforgeTable.byModifier(modifier)));
     }
 
     static OptionalDouble price(Reforge row, Prices prices) {
-        var id = ReforgeStones.stoneId(row.modifier(), prices)
-                .or(() -> row.stone().flatMap(prices::idForName));
+        var id = row.stone().flatMap(prices::idForName)
+                .or(() -> ReforgeFees.load().reforge(row.name()).map(ReforgeFees.Fee::stoneId));
         if (id.isEmpty()) return OptionalDouble.empty();
         var buy = prices.bazaarBuy(id.get());
         return buy.isPresent() ? buy : prices.lowestBin(id.get());
