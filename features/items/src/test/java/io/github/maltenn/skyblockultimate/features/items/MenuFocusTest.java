@@ -35,7 +35,7 @@ class MenuFocusTest {
     private void start(boolean loaded) {
         var descriptor = new GeneratedModule().modules().stream().flatMap(m -> m.features().stream())
                 .filter(f -> f.id().equals(Id.of("items.menu_focus"))).findFirst().orElseThrow();
-        assertEquals(7, descriptor.settings().get().size());
+        assertEquals(14, descriptor.settings().get().size());
         // FixedPrices always has an empty bazaarUpdated(), even after adding products.
         var market = new MenuFocusRules.PriceFacts() {
             @Override public boolean loaded() { return true; }
@@ -167,7 +167,10 @@ class MenuFocusTest {
         var star = item("SKYBLOCK_MENU", "");
         Map<String, Setting<Boolean>> groups = Map.of("Auction House", MenuFocus.AUCTION,
                 "Bazaar ➜ Farming", MenuFocus.BAZAAR, "Trading with Player", MenuFocus.TRADE,
-                "Accessory Bag (2/3)", MenuFocus.ACCESSORY_BAG, "Sack of Sacks", MenuFocus.SACK_OF_SACKS);
+                "Accessory Bag (2/3)", MenuFocus.ACCESSORY_BAG, "Sack of Sacks", MenuFocus.SACK_OF_SACKS,
+                "Salvage Items", MenuFocus.SALVAGE, "Ender Chest (2/9)", MenuFocus.STORAGE,
+                "Potion Bag", MenuFocus.BAGS, "Stats & Equipment", MenuFocus.EQUIPMENT,
+                "Attribute Fusion", MenuFocus.STATIONS);
         groups.forEach((title, toggle) -> {
             var menu = open(title);
             assertTrue(tint(star, menu).isPresent(), title);
@@ -179,5 +182,25 @@ class MenuFocusTest {
         });
         assertTrue(tint(star, open("Anvil")).isEmpty());
         assertTrue(tint(star, open("Large Mining Sack")).isEmpty());
+    }
+
+    @Test
+    void shopsAndChestsNeedTheirContentsOrIsland() {
+        start(false);
+        var donated = new SkyblockItem("X", Optional.empty(), "X", List.of(), 1, Optional.empty(), "SWORD", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(),
+                Map.of("donated_museum", 1));
+        assertTrue(tint(donated, open("Weaponsmith")).isEmpty());
+        game.accept(new Facts.MenuContents(1, List.of(new io.github.maltenn.skyblockultimate.domain.fact.SlotItem(49,
+                "minecraft:hopper", null, 1, GameText.of("Sell Item"), List.of(GameText.of("them to this Shop!"))))));
+        var shop = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        assertTrue(tint(donated, shop).isPresent());
+        settings.set(MenuFocus.NPC_SHOP, false);
+        assertTrue(tint(donated, shop).isEmpty());
+
+        assertTrue(tint(bound, open("Large Chest")).isEmpty());
+        location("dynamic");
+        assertTrue(tint(bound, open("Large Chest")).isPresent());
+        assertTrue(tint(item("X", "SWORD", "* Co-op Soulbound *"), open("Large Chest")).isEmpty());
     }
 }

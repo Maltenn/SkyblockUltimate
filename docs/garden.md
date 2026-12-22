@@ -167,8 +167,16 @@ All keys start with `garden.plots.`. Colours accept `RRGGBB` or `AARRGGBB` and f
 | `neighbour_label` | on | Name the plot across the nearest wall, snapping the label every four blocks |
 | `labels` | `off` | Centre labels for `current`, `nearby` (including diagonal neighbours) or `all`. Other plots show distance. |
 | `label_details` | on | Add custom name, preset and locked or greenhouse state to the number |
+| `build_limit` | on | Red line 11 blocks above the Garden floor on a `current` or `all` outline of your plot |
 | `through_walls` | off | See other plots' fixed outlines and labels through blocks. Current plot and approach walls stay depth-tested. |
 | `color`, `edge_color`, `locked_color` | `FF5599FF`, `FFFFAA00`, `FF777777` | Plot, approach and locked colours |
+
+### Key
+
+Bind **Show or hide plot borders** in Controls (unbound by default). With `edge` or `off` a press
+outlines the whole plot you stand in, with `current` or `all` it hides everything. Press again to go
+back. The setting itself stays as it is, and the press lasts through warps until the game closes or
+you choose another `borders` value.
 
 ### Not verified yet
 
@@ -179,11 +187,33 @@ Capture Configure Plots with an unmet requirement and again immediately after bu
 Check the Greenhouse height and whether builds commonly exceed the default 12-block walls.
 
 For prices and Compost costs see [Plot costs](#plot-costs-437-gardenplot_cost) below.
-Out of scope for borders are a build-limit line (height unknown), Greenhouse tools,
-lane reminders (see [Lane-end reminders](#lane-end-reminders-gardenlane_alerts))
-and sharing one book with PestFinder. A key toggle needs an
-`@Experimental` feature key API and platform support. An inventory map needs a screen
-widget API, and click-to-teleport sends a command that needs Marc's decision.
+The build limit at Y 77 comes from SkyHanni (`GardenPlotApi.renderPlot`), so place a block at the
+line once. Out of scope for borders are Greenhouse tools, lane reminders (see
+[Lane-end reminders](#lane-end-reminders-gardenlane_alerts)) and sharing one book with PestFinder.
+
+## Plot map (#376, `garden.plot_map`)
+
+Open your inventory in the Garden to see all 24 plots and the Barn beside it, in the order of
+**Configure Plots**. Open that menu once per profile to learn names, icons and locks. Until then the
+map shows numbers and still works.
+
+- Each tile shows the icon you gave the plot, or its number. A blue edge marks your plot, red
+  marks pests and a thin green bar shows how much of a 30-minute spray is left. Locked plots are bare.
+- Hover for the name, pests (**or more** when the count is a minimum), spray and time left, preset
+  and Greenhouse. The title counts all pests while there are any.
+- Click a plot to send one `/tptoplot <name>` (`barn` for the middle) through the same gate as
+  command keys and menu buttons. A locked plot, or a name the command cannot carry, has no click.
+  Turn off `garden.plot_map.click` for a map that only shows.
+
+The map reads what other features know: names and icons from `garden.plots`, pest counts from
+`garden.pest_finder` (without it, the plots from the tab list) and sprays from `garden.sprays`.
+Switching one of those off only drops its part.
+
+Skysoft (`PestHelper.kt`) sends `/tptoplot` and `barn`, SkyHanni and Skyblocker send `/plottp` with
+the same names. The recorded menu offers the teleport on open plots only.
+
+**Not verified yet:** a click on a renamed plot, on a plot named like another plot's number, and
+whether the teleport closes the inventory.
 
 ## Plot costs (#437, `garden.plot_cost`)
 
@@ -353,6 +383,13 @@ Breaking the same position again within a second counts only as a ghost, even wi
 hits in between (last 64 positions). A local break is a prediction. The server can reject it.
 Baby crops count because the event carries no growth stage.
 
+The Cactus Knife breaks nothing on your side: the server swaps the cactus for air (Skyblocker
+`FarmingHud.java`). While you hold it, cactus that turns to air within eight blocks counts, and the
+pieces that fall from the same column within a second belong to that one hit. Lag can deliver such
+updates in bunches, so possible double counting is judged over three seconds (64 hits) here. If the
+block hook is missing the card says **Cactus breaks not seen yet**. Another player farming cactus
+within eight blocks would count too.
+
 Current speed uses the last five seconds, shortening the window at the start and showing
 the first reading after one second. It falls while you stand still. **Run** divides the
 intervals between hits by the time from first to last hit, starting at two seconds.
@@ -385,7 +422,7 @@ feature. Under `garden.bps`, set `window` (5 s, 2–15), `run_gap` (5 s, 2–30)
   survive the end of a run.
 - `garden.bps_state` is `idle`, `ok`, `suspect` or `no_signal`. Ten seconds of positive
   `garden.crops_per_second` without a break hides speed and fires `garden.bps_no_signal`
-  (`crop`) once per visit. Cactus can show the warning immediately. The tool rate can
+  (`crop`) once per visit. Cactus shows the warning immediately when the block hook is missing. The tool rate can
   linger after stopping, so this warning alone cannot prove a missing callback.
 - `garden.bps_run_end` reports `crop`, `blocks`, `seconds`, `bps` and that run's `peak`
   after at least ten seconds. `garden.bps_best` reports `crop`, `bps` and `previous`
@@ -403,10 +440,8 @@ Knife, one hit per cane or cactus column, normal ghost counts, the five-second g
 across a warp pad and counter update frequency and fortune gains. Compare blocks in
 a measured lane divided by stopwatch time with the displayed speed.
 
-If the Cactus Knife only removes blocks on the server, a future optional block-update
-hook could publish `BlockChanged(from, to, position, atMillis)` within eight blocks
-while subscribed, with a `HookWatch` fallback. This feature adds no such hook, growth
-stage check, milestone or best-crop estimate, speed or angle advice, or shared Garden row.
+This feature adds no growth stage check, milestone or best-crop estimate, speed or angle advice,
+or shared Garden row.
 
 ## Farming speed and angles (#360, `garden.farm_guide`)
 

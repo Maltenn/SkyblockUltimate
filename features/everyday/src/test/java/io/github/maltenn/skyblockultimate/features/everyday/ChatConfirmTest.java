@@ -5,12 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.PromptKeys.Answer;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.command.PromptClicks.Choice;
+import io.github.maltenn.skyblockultimate.core.command.PromptRegistry.Press;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -171,5 +174,86 @@ class ChatConfirmTest {
         settings.set(ChatConfirm.WINDOW_SECONDS, 5L);
         assertEquals("expired", fields.getLast().get("reason"));
         assertEquals(2, game.alerts().size());
+    }
+
+    private void heard(String line, String... choices) {
+        var list = new ArrayList<Choice>();
+        for (int i = 0; i < choices.length; i += 2) list.add(new Choice(choices[i], choices[i + 1]));
+        game.services().promptKeys().received(line, list);
+        chat(line);
+        see();
+    }
+
+    private void see() {
+        game.services().promptKeys().tick(true, "Y", "N");
+    }
+
+    private Press press(Answer answer, List<String> sent) {
+        now = now.plusMillis(500);
+        return game.services().promptKeys().press(answer, sent::add);
+    }
+
+    private String card() {
+        return ChatConfirm.content(values).toString();
+    }
+
+    @Test
+    void keysAnswerAndCloseTheCard() {
+        var sent = new ArrayList<String>();
+        chat("[NPC] Trevor: Hunt today?");
+        heard("Click an option: [YES] - [NO]", "YES", "/chatprompt a YES", "NO", "/chatprompt a NO");
+        assertTrue(card().contains("Y · YES") && card().contains("N · NO") && card().contains("Confirm"), card());
+        assertEquals(Press.SENT, press(Answer.YES, sent));
+        assertEquals(List.of("chatprompt a YES"), sent);
+        assertEquals("answered", fields.getLast().get("reason"));
+        assertFalse(values.get(ChatConfirm.OPEN).orElseThrow());
+        assertEquals(Press.NOTHING, press(Answer.YES, sent));
+        // Player chat is never a prompt, whatever the line runs.
+        heard("[VIP] Steve: Hunt? [YES] [NO]", "YES", "/chatprompt b YES", "NO", "/chatprompt b NO");
+        assertEquals(Press.NOTHING, press(Answer.YES, sent));
+        heard("✆ RING...  [PICK UP]", "PICK UP", "/cb 1-2");
+        assertTrue(card().contains("Y · PICK UP"), card());
+        // With a key to press, the title no longer sends the player to the chat.
+        assertEquals("title Confirm", game.alerts().get(game.alerts().size() - 2));
+        assertEquals(Press.NOTHING, press(Answer.NO, sent));
+        advance(21);
+        see();
+        assertEquals(Press.NOTHING, press(Answer.YES, sent));
+        assertTrue(values.get(ChatConfirm.OPEN).orElseThrow());
+        assertEquals(1, sent.size());
+    }
+
+    @Test
+    void costlyOrUnknownQuestionsTakeTwoPresses() {
+        var sent = new ArrayList<String>();
+        chat("[NPC] Merchant: This costs 500,000 coins. Deal?");
+        heard("Select an option: [YES] - [NO]", "YES", "/chatprompt a YES", "NO", "/chatprompt a NO");
+        assertTrue(card().contains("Check first · Y twice"), card());
+        assertEquals(Press.AGAIN, press(Answer.YES, sent));
+        assertTrue(card().contains("Press Y again"), card());
+        assertEquals(Press.SENT, press(Answer.YES, sent));
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "garden", null));
+        heard(OFFER, "YES", "/chatprompt b YES", "NO", "/chatprompt b NO");
+        assertTrue(card().contains("Check first"), card());
+        assertEquals(Press.SENT, press(Answer.NO, sent));
+        assertEquals(List.of("chatprompt a YES", "chatprompt b NO"), sent);
+    }
+
+    @Test
+    void choicesThatAreNotYesOrNoStayClicks() {
+        var sent = new ArrayList<String>();
+        heard("Click an option: [Forest] [Caves]", "Forest", "/chatprompt a 1", "Caves", "/chatprompt a 2");
+        assertEquals(Press.NOTHING, press(Answer.YES, sent));
+        assertFalse(card().contains("Y · "), card());
+        heard("Select an option: [Aye sure do!] [Tell me more]", "Aye sure do!", "/selectnpcoption p 1",
+                "Tell me more", "/selectnpcoption p 2");
+        assertTrue(card().contains("Y · Aye sure do!") && !card().contains("N · "), card());
+        // The same words after another question are a new question.
+        chat("[NPC] Pirate: Another round?");
+        heard("Select an option: [Aye sure do!] [Tell me more]", "Aye sure do!", "/selectnpcoption p 1",
+                "Tell me more", "/selectnpcoption p 2");
+        assertEquals("Pirate: Another round?", values.get(ChatConfirm.SUBJECT).orElseThrow());
+        assertEquals(Press.LOOK, game.services().promptKeys().press(Answer.YES, sent::add));
+        assertEquals(Press.SENT, press(Answer.YES, sent));
     }
 }

@@ -334,8 +334,11 @@ public final class BazaarQuantity implements Feature {
 
         private List<Suggestion> offers(List<String> lines) {
             var base = recovery.join(answers, lines);
-            var list = values.get(ShoppingListSign.OFFER).orElse(null);
-            return list == null ? base : list.append(base, lines);
+            for (var key : List.of(ShoppingListSign.OFFER, ShoppingListSign.ESSENCE)) {
+                var list = values.get(key).orElse(null);
+                if (list != null) base = list.append(base, lines);
+            }
+            return base;
         }
 
         @Override

@@ -254,6 +254,24 @@ public final class SettingsPage {
         onClose = Objects.requireNonNull(value);
     }
 
+    /** Opens the sound picker from the Everyday area, where the Sounds feature is, or from a search for sounds. */
+    private Runnable sounds;
+    private final QuietButton soundsButton = new QuietButton("Sounds", () -> {
+        if (sounds != null) {
+            sounds.run();
+        }
+    });
+
+    public void setSounds(Runnable value) {
+        sounds = value;
+        sheet.relayout();
+    }
+
+    /** The button that opens the sound picker, for tests. */
+    public Component soundsButton() {
+        return soundsButton;
+    }
+
     /** What the Appearance area's Tour button opens (the first-launch tour); without it there is no button. */
     public void setTour(Runnable value) {
         tour = value;
@@ -1160,6 +1178,7 @@ public final class SettingsPage {
             kids.add(adopt(undoButton));
             kids.add(adopt(close));
             kids.add(adopt(tourButton));
+            kids.add(adopt(soundsButton));
         }
 
         @Override
@@ -1179,6 +1198,9 @@ public final class SettingsPage {
             }
             if (c == tourButton) {
                 return showsTour();
+            }
+            if (c == soundsButton) {
+                return showsSounds();
             }
             return true;
         }
@@ -1208,6 +1230,11 @@ public final class SettingsPage {
             if (showsTour()) {
                 tourW = tourButton.measure(ctx, Constraints.UNBOUNDED).width();
                 tourButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW, top + 1, tourW, 18), ctx);
+                tourW += 4;
+            }
+            if (showsSounds()) {
+                tourW = soundsButton.measure(ctx, Constraints.UNBOUNDED).width();
+                soundsButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW, top + 1, tourW, 18), ctx);
                 tourW += 4;
             }
             float undoW = undoButton.measure(ctx, Constraints.UNBOUNDED).width();
@@ -1247,6 +1274,11 @@ public final class SettingsPage {
 
         private boolean showsTour() {
             return tour != null && "appearance".equals(area) && query.isEmpty();
+        }
+
+        private boolean showsSounds() {
+            return sounds != null && !showsTour()
+                    && (query.isEmpty() ? "everyday".equals(area) : query.toLowerCase(java.util.Locale.ROOT).contains("sound"));
         }
 
         /** What the hovered setting (else the focused one) says about itself; nothing for a feature. */

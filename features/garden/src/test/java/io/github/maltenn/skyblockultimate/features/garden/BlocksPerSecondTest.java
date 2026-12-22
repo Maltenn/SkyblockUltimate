@@ -2,9 +2,11 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import static io.github.maltenn.skyblockultimate.features.garden.BlocksPerSecond.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -12,6 +14,9 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
+import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -21,6 +26,8 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -221,5 +228,54 @@ class BlocksPerSecondTest {
         for (String label : List.of("Wheat", "19.4 blocks/s", "19.1/s · peak 19.8/s", "38 blocks in 40s", "3.12", "Best run", "19.6/s")) {
             assertTrue(preview.contains(label), label);
         }
+    }
+
+    private void gone(String from, String to, int x, int y) {
+        replay.kernel().events().post(new BlockChanged(from, to, new Vec3(x, y, 0), now.toEpochMilli()));
+    }
+
+    @Test
+    void cactusKnifeCountsWhatTheServerTakesAway() {
+        var watched = new ArrayList<Set<String>>();
+        replay.services().setBlockChanges(new BlockChanges() {
+            public Subscription watch(Set<String> ids) {
+                watched.add(ids);
+                return () -> watched.remove(ids);
+            }
+            public boolean available() { return true; }
+        });
+        replay.services().setPlayerPosition(new PlayerPosition() {
+            public boolean available() { return true; }
+            public Optional<Vec3> feet() { return Optional.of(new Vec3(x, 70, 0)); }
+        });
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(ToolCheckTest.tool("MELON_DICER", 1));
+        assertTrue(watched.isEmpty());
+        gone("minecraft:cactus", "minecraft:air", x, 71);
+        assertTrue(values.get(BLOCKS_RUN).isEmpty());
+        held.set(ToolCheckTest.tool("CACTUS_KNIFE_2", 1000));
+        held.set(ToolCheckTest.tool("CACTUS_KNIFE_2", 1100));
+        assertEquals(List.of(Set.of("minecraft:cactus")), watched);
+        idle(1);
+        held.set(ToolCheckTest.tool("CACTUS_KNIFE_2", 1200));
+        assertFalse(card().contains("not seen yet"));
+        assertTrue(missing.isEmpty());
+        for (int i = 0; i < 100; i++) {
+            now = now.plusMillis(100);
+            x++;
+            gone("minecraft:cactus", "minecraft:air", x, 71);
+            gone("minecraft:cactus", "minecraft:air", x, 72);
+        }
+        gone("minecraft:cactus", "minecraft:air", x + 20, 71); // someone else's
+        gone("minecraft:air", "minecraft:cactus", x, 71);
+        assertEquals("Cactus", values.get(CROP).orElseThrow());
+        assertEquals(100L, values.get(BLOCKS_RUN).orElseThrow());
+        assertEquals(10.0, values.get(RUN).orElseThrow());
+        assertEquals("ok", values.get(STATE).orElseThrow());
+        held.set(ToolCheckTest.tool("MELON_DICER", 1));
+        assertTrue(watched.isEmpty());
+        held.set(ToolCheckTest.tool("CACTUS_KNIFE", 1));
+        island("hub");
+        assertTrue(watched.isEmpty());
     }
 }

@@ -594,12 +594,17 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** {@code -PsbuSlots}: only the marks on slots, the commands features add and the Share key. */
+    /** {@code -PsbuSlots}: only the marks on slots, the commands features add, the Share and prompt keys and the sound picker. */
     private void slotsOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new SlotMarksGameTest(context, world, mod, this::check).run();
             new ShareKeyGameTest(context, mod, this::check).run();
+            new PromptKeyGameTest(context, world, mod, this::check).run();
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
         }
     }
 
@@ -2122,7 +2127,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * The last normally drawn frame. {@code takeScreenshot} draws its frame inside the game tick, where world
      * shapes go to the tick's collector and never reach the picture.
      */
-    private static void frameShot(ClientGameTestContext context, String name) {
+    static void frameShot(ClientGameTestContext context, String name) {
         context.computeOnClient(client -> {
             net.minecraft.client.Screenshot.grab(client.gameDirectory, name + ".png", client.gameRenderer.mainRenderTarget(), 1,
                     message -> { });

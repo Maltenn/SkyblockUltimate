@@ -23,19 +23,31 @@ final class BreakMeter {
     private String leader;
 
     boolean add(String crop, long x, long y, long z, long at) {
+        return add(crop, x, y, z, at, false);
+    }
+
+    /**
+     * @param fromServer the time is when the server's update arrived, so lag can bunch hits: the double
+     *     counting check then looks at three seconds instead of one
+     */
+    boolean add(String crop, long x, long y, long z, long at, boolean fromServer) {
         Position position = new Position(x, y, z);
+        // Breaking a cactus drops everything above it: a neighbour in the column gone within the ghost
+        // time, in whatever order the updates come, belongs to the same hit.
+        boolean falling = crop.equals("Cactus") && (recently(x, y - 1, z, at) || recently(x, y + 1, z, at));
         Long previous = recent.putLast(position, at);
         if (recent.size() > 64) recent.pollFirstEntry();
         if (previous != null && at - previous < GHOST_MS) {
             ghosts++;
             return false;
         }
+        if (falling) return false; // the rest of the same hit, not a ghost
         if (blocks == 0) first = at;
         last = at;
         long count = counts.merge(crop, 1L, Long::sum);
         if (leader == null || count > counts.get(leader)) leader = crop;
         times[index(blocks++)] = at;
-        if (blocks >= 22 && at - times[index(blocks - 22)] <= 1000) suspect = true;
+        if (fromServer ? tooMany(64, 3000, at) : tooMany(22, 1000, at)) suspect = true;
         // Retain the first full window even if no hit lands exactly on its right edge.
         tenStart = advance(tenStart, Math.max(first, at - 10_000));
         runPeak = Math.max(runPeak, blocks - tenStart);
@@ -43,6 +55,15 @@ final class BreakMeter {
             sessionPeak = Math.max(sessionPeak, runPeak);
         }
         return true;
+    }
+
+    private boolean tooMany(int hits, long within, long at) {
+        return blocks >= hits && at - times[index(blocks - hits)] <= within;
+    }
+
+    private boolean recently(long x, long y, long z, long at) {
+        Long seen = recent.get(new Position(x, y, z));
+        return seen != null && at - seen < GHOST_MS;
     }
 
     private int index(long i) {

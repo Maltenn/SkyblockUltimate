@@ -149,6 +149,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | [Changed-line marks](#changed-line-marks) | A small star after rewritten lines and feature names on Shift | `modified_mark.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
 | [Bazaar market panel](#bazaar-market-panel-itemsbazaar_graph) | Product prices, download age and refresh, history, depth, weekly volume and a Shift summary | `bazaar_graph.*` |
+| [`items.bazaar_key`](#bazaar-key-itemsbazaar_key) | F8 over an item opens its Bazaar page, or searches the auctions | `bazaar_key.auction` |
 | `items.price_history` | Hover shortcut (bind in Controls), `/sbu history` or `/sbu history <name>` | `price_history.open` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
@@ -165,7 +166,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
 | `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
-| `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. | `quick_craft.min_value`, `.unknown`, `.min_rarity`, `.allow` |
+| `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. Those results are darkened. | `quick_craft.dim`, `.min_value`, `.unknown`, `.min_rarity`, `.allow` |
 | `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
 | `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
@@ -1261,14 +1262,24 @@ or medals. The card highlights the best return when a majority of trades use tha
 
 Under `items.npc_shop.`, `enabled`, `tooltip`, `slot_text` and `panel` default on.
 `rows` defaults to 8 (1–20), `price_mode` to `instant` (also `offer`) and `min_profit`
-to 10,000 (0–100,000,000). Smaller gains and losses use neutral colours.
+to 10,000 (0–100,000,000). Smaller gains and losses use neutral colours. `stock` defaults to on.
+
+### Stock on hand
+
+A tick in the slot's corner marks a trade you can pay now, and the card adds how often (`buy 3`).
+The tooltip says **You can buy 3** or **Missing 20 Green Candy**. Shift adds what you hold to each cost.
+It counts the inventory, the sacks, the purse, Brass and essence, and follows the inventory while the shop is
+open. A rounded sack count shows `~`. With sacks not yet read, too few in the inventory proves nothing, so
+no shortage is claimed. A currency without a known balance leaves the trade unmarked.
+
+Ironman, Stranded and Bingo profiles value both sides at NPC prices, since nothing can be resold to players.
 
 ### Values and triggers
 
 While at least one trade has a profit figure, `items.npc_shop_name`, `items.npc_shop_best`,
 `items.npc_shop_best_profit` (possibly negative), `items.npc_shop_profitable` (at threshold
 or above), `items.npc_shop_priced` and `items.npc_shop_trades` describe the open shop.
-They clear on close. `items.npc_shop_profit` fires once per opening when the best reaches
+They clear on close, as does `items.npc_shop_affordable` (trades you can pay now). `items.npc_shop_profit` fires once per opening when the best reaches
 the threshold, with `shop`, `item`, `profit` and `profitable`.
 
 ### Not verified yet
@@ -1473,14 +1484,24 @@ last shop header on this profile. Switching profiles clears the cache.
 
 The shop panel totals one next tier per visible perk, skips unlocked and maxed perks and lists
 the cheapest first. It compares instant buy with the current top buy order for the shortfall.
-It leaves every slot intact. The panel does not project future perk tiers or open Bazaar searches.
+It leaves every slot intact.
+
+**All tiers** adds every tier still to buy, per perk on hover (`To max (3 tiers)`) and for the shop.
+Tier costs come from `data/items/essence_perks.tsv`, built with
+`python3 -I tools/recipes/build_essence_perks.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice
+beside it). The table counts only while the shop asks the price it lists. A perk with another price, one
+the table lacks, or one the shop does not show leaves the total at a lower limit, marked `+`.
+Hover **Instant buy** or **Buy order** for the amounts and click for the Bazaar search: one click sends one
+`/bz <type> Essence`. The Bazaar's amount sign then offers what is missing as **Missing**, for five minutes.
+Ironman, Stranded and Bingo profiles see essence only, without Bazaar prices.
 Lore costs work for any named essence, including menu icons without a SkyBlock id.
 
-Under `items.essence`, `next_star`, `to_max`, `owned`, `shop_panel` and `lore_cost` default on.
+Under `items.essence`, `next_star`, `to_max`, `owned`, `shop_panel`, `lore_cost`, `all_tiers` and `sign` default on.
 `shop_rows` defaults to six. `shift_only` defaults off and applies to essence tooltips.
 `items.essence_owned` maps uppercase types to counts. While a shop has priced tiers and a known
 balance, `items.essence_shop_short` gives the shortage and `items.essence_shop_cost` its instant-buy
-cost when known. `items.essence_shop_enough` fires once per opening when all visible next tiers
+cost when known. `items.essence_shop_all_short` and `items.essence_shop_all_cost` are the same for every
+tier left. `items.essence_shop_enough` fires once per opening when all visible next tiers
 are covered, with `type`, `owned` and `needed`.
 
 <a id="estimated-value-parts-itemsvalue-issue"></a>
@@ -2129,7 +2150,12 @@ Record `Craft Item` (suggestions 16, 25, 34) and `Quick Crafting` to check
 `Click to craft!`, the `Quick Crafting Slot` placeholder, whether icons have SkyBlock IDs and
 whether their counts equal the output quantity. Grid and result clicks stay untouched.
 
-TODO: Add slot dimming and tooltip hints when menu-aware icon overlays are available.
+### Darkened results
+
+With `dim` on (default), every suggestion the guard would stop is darkened, by the same price, rarity and
+allow list. The first click lights that one up while the second counts. Its tooltip says
+**Click twice to craft** with the worth. The grid, the grid's own result and empty suggestion slots stay
+untouched. SkyHanni darkens everything outside a curated list; ours leaves cheap results bright.
 
 ## Consumable use guard (#371)
 
@@ -3320,6 +3346,23 @@ Watch the Refresh row and check that the panel stays steady as seconds change.
 - Point hover, a clickable window switch and an any-item screen (`/sbu bazaar <item>`) need interactive panel or screen support.
 - Price-move alerts are a separate idea.
 
+## Bazaar key (items.bazaar_key)
+
+Hover an item in any menu or your inventory and press F8 (Controls, "Open hovered item at the Bazaar").
+A Bazaar product opens with `/bz <name>`. With `auction` on (default), an item the Bazaar does not sell but
+the auction house does opens with `/auctionsearch <name>`, the command Skyblocker `ItemPrice.java` uses.
+
+- Enchanted books use the enchantment line of their own lore, pets their plain name, shards their name.
+- Icons without an item id work when they name an item: sack rows, essence, Bazaar orders. Buttons do nothing.
+- On Ironman, Stranded and Bingo nothing is sent. The key opens the item's recipe instead, or says why not.
+- Not in dungeons or Kuudra, and not while the search box has the keyboard.
+
+One physical press sends at most one command, through the same gate as command keys. A held key sends nothing
+more, also when the next menu opens under the pointer. There are no menu clicks, values or triggers.
+
+What was there before: quick navigation opens `/bz` itself, F4 the wiki, and the price history key Coflnet.
+Not verified live: `/bz` with each kind of name (book, shard, essence) and `/auctionsearch`.
+
 ## Price history link (items.price_history)
 
 Bind **Look up hovered item price history** in Controls. It starts unbound because Minecraft
@@ -3348,7 +3391,8 @@ Coflnet keeps both addresses working.
 ## Builder's Wand preview (items.wand_preview)
 
 Hold a Builder's Wand on the Private Island or in the Garden and aim at a block with air
-in front. Translucent boxes mark possible placements and a count appears at the aimed face.
+in front. Translucent boxes in the block's own shape (slab, stairs, carpet) mark possible
+placements and a count appears at the aimed face.
 Both respect depth. Look away or switch items to clear them. There are no cards or alerts.
 The count estimates reach without checking inventory or wand storage.
 
@@ -3356,8 +3400,21 @@ Skysoft item data (`items.json` and `obtain_sources.json`) and Skyblocker identi
 as `BUILDERS_WAND`. We check only that SkyBlock ID. The reach model (from Skyblocker
 `BuildersWandPreview.java`, unverified, LGPL-3.0-or-later) follows the four sides in the
 vanilla crosshair face's plane. Each block must have the exact same state and air in front.
-We only follow faces with a clear view to their centre. Cover can cut off a whole section,
-so the game may place more blocks than we show.
+We only follow faces with a clear view to their centre. Where something hides the next face the
+count gets a plus (**12+ blocks**): the wand may place more there, and we never say what is behind.
+A block standing on the surface in plain sight simply ends it.
+
+Shapes are the outline the game draws around the aimed block. More than six parts, or more than 500
+boxes in all, become one box per block. Textures are not drawn.
+
+### Builder's Ruler
+
+Hold `BUILDERS_RULER` (NotEnoughUpdates-REPO) in the Garden. Standing, blue boxes mark the free
+cells in the direction you look, from the cell in front of the aimed face to the first block or the
+plot's border. Sneaking, red boxes mark the blocks of the same kind it would collect, away from the
+aimed side, or the way you look when you aim at a top or bottom. The line model is Skyblocker's
+(`BuildersWandPreview.java`). It also draws blocks buried in a wall. Ours stops at the first one you
+cannot see and shows a plus.
 
 The preview refreshes on a new target, every four ticks on the same block and on the tick
 after a block use. At 241 visible cells or 600 rays, only the label `241+ blocks` remains.
@@ -3366,6 +3423,7 @@ It signals an incomplete scan. A narrow strip can exhaust the rays before 241 ce
 ### Settings
 
 - `items.wand_preview.enabled` defaults on.
+- `items.wand_preview.ruler` defaults on.
 - `items.wand_preview.boxes` and `items.wand_preview.count` default on.
 - `items.wand_preview.opacity` controls box opacity from 10 to 80 percent (default 35).
 
@@ -3374,9 +3432,10 @@ It signals an incomplete scan. A narrow strip can exhaust the rays before 241 ce
 While marks are visible, `items.wand_preview_block` holds the aimed block ID.
 `items.wand_preview_blocks` holds the visible count for a complete scan.
 An incomplete scan publishes only `true` for `items.wand_preview_partial` in place of the count.
-All three disappear when the preview clears.
+`items.wand_preview_covered` is `true` while cover hides part of it, so the count is a minimum.
+All four disappear when the preview clears. The ruler uses the same values.
 
-`items.wand_used` means a right-click was seen on the previewed block. The server may refuse it.
+`items.wand_used` means a right-click with the wand or ruler was seen on the previewed block. The server may refuse it.
 Fields are `block` (registry ID) and `blocks` (visible count or -1 for a partial scan).
 
 ### Not verified yet
@@ -3384,6 +3443,8 @@ Fields are `block` (registry ID) and `blocks` (visible count or -1 for a partial
 Record the real cap and what happens above it, whether grass, water or snow count as free,
 and whether the state or just the block type must match. Check visited and co-op islands,
 Garden plot borders and whether vanilla crosshair reach matches the wand's reach.
+For the ruler, check side faces (its lore speaks of the top of a block), whether it needs the same
+state or only the same block to collect, and that both lines end at the plot's border.
 
 ## Menu focus (items.menu_focus)
 
@@ -3401,6 +3462,17 @@ In every group the SkyBlock Menu star (`SKYBLOCK_MENU`, SkyHanni `ItemUtils.kt`)
 | Bazaar categories and products | Items with neither a buy nor a sell price after Bazaar prices load | Verified `bazaar_category` and `bazaar_item` menus, `Prices.bazaarUpdated()` |
 | Player trade | Soulbound and co-op soulbound items and sacks | SkyHanni `TradeValue.kt` and `ItemUtils.kt` |
 | Accessory Bag | Known types ending in neither `ACCESSORY` nor `HATCESSORY` | Rarity line from `ItemReader`, SkyHanni `UtilsPatterns.kt` |
+| NPC shops (a sell slot: "them to this Shop!" or "Click to buyback!") | What the NPC does not buy, Museum donations, recombobulated items, and stacks that gain 10,000 coins and at least double at the Bazaar (not on Ironman, Stranded or Bingo) | SkyHanni `ShiftClickNpcSell.kt`, `HideNotClickableItemsFeature.kt`, Hypixel's item list |
+| Salvage Item(s) | Museum donations, recombobulated items and items that are not gear | SkyHanni `HideNotClickableItemsFeature.kt` |
+| Storage, Ender Chest, backpacks | Only the Menu star | SkyHanni `HideNotClickableItemsFeature.kt`. Its list of bags is not public in a form we can use. |
+| Chest and Large Chest on the private island | Soulbound items, not co-op soulbound | SkyHanni `InventoryUtils.kt`, `ItemUtils.kt` |
+| Potion Bag, Basket of Seeds, Nether Wart Pouch, Trick or Treat Bag | Anything but potions, seeds and crops, Nether Wart, and Spooky candy | SkyHanni `HideNotClickableItemsFeature.kt` |
+| Stats & Equipment, Equipment Sets | Known types that cannot be worn | SkyHanni `CurrentEquipmentApi.kt`, `HideNotClickableItemsFeature.kt` |
+| Attribute Fusion | Items without attributes | SkyHanni `HideNotClickableItemsFeature.kt` |
+| Composter | Weapons, tools, armor and accessories only. Which crops and fuels it takes has no proven list | Verified menu title |
+| Motes Grubber and shops in the Rift | Items without a Motes price in Hypixel's item list | SkyHanni `HideNotClickableItemsFeature.kt`, Skyblocker `McGrubberUpdater.java` |
+| Rift Transfer Chest | Items without a Rift-Transferable, Rift-Exportable or Rift-Exported line | SkyHanni `UtilsPatterns.kt` |
+| Fossil Excavator, Research Center, Birdfeeder | Anything but chisels and scrap, fossils, and bird food | SkyHanni `FossilExcavatorApi.kt`, `HideNotClickableItemsFeature.kt` |
 | Sack of Sacks | IDs without the `_SACK` suffix | SkyHanni `ItemUtils.kt` and `HideNotClickableItemsFeature.kt`. Only the exact title within menu type `sack` qualifies. |
 
 **Unknown never dims.** Items without a SkyBlock ID stay bright. Missing Bazaar data or a
@@ -3410,8 +3482,10 @@ prices or settings refresh.
 
 ### Settings
 
-`items.menu_focus.enabled` defaults to on. Under `items.menu_focus.`, the five switches
-`auction`, `bazaar`, `trade`, `accessory_bag` and `sack_of_sacks` default to on.
+`items.menu_focus.enabled` defaults to on. Under `items.menu_focus.`, the switches
+`auction`, `bazaar`, `trade`, `accessory_bag`, `sack_of_sacks`, `npc_shop`, `salvage`, `storage` (with island
+chests), `bags`, `equipment`, `rift` (Motes and the transfer chest) and `stations` (Attribute Fusion,
+Composter, excavator, Research Center and Birdfeeder) default to on.
 `reason` shows the hover line by default. `strength` sets opacity from 20 to 85 percent (default 55).
 
 ### Values and triggers
@@ -3420,7 +3494,7 @@ None. This is a display aid.
 
 ### Not verified yet
 
-Record the five menus, including Create Auction, Create BIN Auction and the exact Sack of Sacks
+Record each menu in the table, including Create Auction, Create BIN Auction and the exact Sack of Sacks
 title on page 2 if it exists. Check co-op soulbound items in a co-op trade, the type suffix on
 dungeon and enriched accessories, and whether the Bazaar accepts clicks on any non-product.
 

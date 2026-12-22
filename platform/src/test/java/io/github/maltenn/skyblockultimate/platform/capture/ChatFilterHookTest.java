@@ -97,4 +97,20 @@ class ChatFilterHookTest {
         assertEquals(List.of("AB§"), texts);
         assertEquals(0x55FF55, styles.getFirst().getColor().getValue());
     }
+
+    @Test
+    void aStyledLineKeepsOnlyTheServersOwnLinks() {
+        var url = new ClickEvent.OpenUrl(java.net.URI.create("https://a.b/c"));
+        var message = Component.literal("Guild > Bot: Alex: ").append(Component.literal("§nhttps://a.b/c ")
+                .withStyle(style -> style.withClickEvent(url)));
+        var result = ChatFilterHook.styled(message, Decision.styled(List.of(new Span("Alex: ", 0x55FFFF, false),
+                new Span("https://a.b/c", 0xFFFFFF, false), new Span("https://evil.example", 0xFFFFFF, false)), "original"));
+        assertEquals("Alex: https://a.b/chttps://evil.example", result.getString());
+        var parts = result.getSiblings();
+        assertEquals(0x55FFFF, parts.get(0).getStyle().getColor().getValue());
+        assertNull(parts.get(0).getStyle().getClickEvent());
+        assertEquals(url, parts.get(1).getStyle().getClickEvent());
+        assertNull(parts.get(2).getStyle().getClickEvent());
+        assertEquals(new HoverEvent.ShowText(Component.literal("original")), result.getStyle().getHoverEvent());
+    }
 }

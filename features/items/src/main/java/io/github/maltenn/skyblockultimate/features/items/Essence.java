@@ -7,12 +7,15 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
+import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -26,13 +29,16 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.stream.Collectors;
 
 @RegisterFeature(id = "items.essence")
@@ -44,9 +50,15 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
     public static final Setting<Long> ROWS = Setting.wholeNumber("items.essence.shop_rows", 6, 0, 20);
     public static final Setting<Boolean> LORE = Setting.toggle("items.essence.lore_cost", true);
     public static final Setting<Boolean> SHIFT = Setting.toggle("items.essence.shift_only", false);
+    public static final Setting<Boolean> ALL_TIERS = Setting.toggle("items.essence.all_tiers", true);
+    public static final Setting<Boolean> SIGN = Setting.toggle("items.essence.sign", true);
     static final Id ENOUGH = Id.of("items.essence_shop_enough");
     static final ValueKey<Long> SHORT = ValueKey.of("items.essence_shop_short", Long.class);
     static final ValueKey<Double> COST = ValueKey.of("items.essence_shop_cost", Double.class);
+    static final ValueKey<Long> ALL_SHORT = ValueKey.of("items.essence_shop_all_short", Long.class);
+    static final ValueKey<Double> ALL_COST = ValueKey.of("items.essence_shop_all_cost", Double.class);
+    /** How long after the shop the Bazaar's amount sign still offers what was missing. */
+    private static final long OFFER_MILLIS = 5 * 60_000;
     @SuppressWarnings("unchecked") // Map is immutable and published only by this feature.
     static final ValueKey<Map<String, Long>> BALANCES = ValueKey.of("items.essence_owned",
             (Class<Map<String, Long>>) (Class<?>) Map.class);
@@ -56,6 +68,15 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
     private ValuePublisher<Map<String, Long>> balances;
     private ValuePublisher<Long> shortage;
     private ValuePublisher<Double> cost;
+    private ValuePublisher<Long> allShortage;
+    private ValuePublisher<Double> allCost;
+    private ValuePublisher<ShoppingListSign> offer;
+    private ShoppingListSign sign;
+    private InstantSource clock;
+    private String wanted;
+    private long wantedUnits;
+    private long wantedUntil;
+    private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
     private Settings settings;
     private SkyblockState state;
     private ItemUpgrades upgrades;
@@ -78,7 +99,17 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
         balances = context.own(values.publish(BALANCES));
         shortage = context.own(values.publish(SHORT));
         cost = context.own(values.publish(COST));
+        allShortage = context.own(values.publish(ALL_SHORT));
+        allCost = context.own(values.publish(ALL_COST));
+        offer = context.own(values.publish(ShoppingListSign.ESSENCE));
+        clock = context.service(InstantSource.class);
+        sign = new ShoppingListSign(clock, "Missing");
+        sign.want(product -> product.equals(wanted) && clock.millis() < wantedUntil ? wantedUnits : 0, true);
+        context.own(context.service(SignSuggestions.class).add(context.featureId(), lines ->
+                settings.get(SIGN) ? sign.suggest(lines) : Optional.empty()));
+        context.own(settings.onChange(SIGN, on -> offer()));
         context.on(ProfileChanged.class, e -> {
+            wanted = null;
             cached.clear();
             tab.clear();
             menu(Optional.empty(), true);
@@ -93,7 +124,9 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
                 shop != null && settings.get(PANEL) && contents.menu().isPresent()
-                        ? shop.panel(owned(shop.type()), prices, settings.get(ROWS).intValue()) : Element.EMPTY));
+                        ? shop.panel(owned(shop.type()), prices, settings.get(ROWS).intValue(), market(),
+                                settings.get(ALL_TIERS), parts) : Element.EMPTY,
+                element -> Optional.ofNullable(parts.get(element))));
         widget(state.tabList().widget("Essence"));
         menu(state.menu(), true);
     }
@@ -111,6 +144,7 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
     }
 
     private void menu(Optional<Menu> menu, boolean opened) {
+        sign.menu(menu.orElse(null), prices);
         shop = menu.flatMap(m -> EssenceShop.read(state, m)).orElse(null);
         if (opened || shop == null) {
             fired = false;
@@ -132,20 +166,43 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
         if (shop == null || owned(shop.type()) == null || shop.perks().isEmpty()) {
             shortage.clear();
             cost.clear();
+            allShortage.clear();
+            allCost.clear();
             return;
         }
         long have = owned(shop.type());
         long missing = Math.max(0, shop.needed() - have);
         shortage.set(missing);
+        long rest = Math.max(0, shop.all() - have);
+        allShortage.set(rest);
+        cost(allCost, rest);
+        wanted = shop.product();
+        wantedUnits = settings.get(ALL_TIERS) && missing == 0 ? rest : missing;
+        wantedUntil = clock.millis() + OFFER_MILLIS;
+        offer();
         if (missing == 0) {
-            cost.set(0.0);
             if (!fired) {
                 fired = true;
                 triggers.fire(ENOUGH, Map.of("type", shop.type(), "owned", have, "needed", shop.needed()));
             }
-        } else {
-            prices.bazaarBuy(shop.product()).ifPresentOrElse(p -> cost.set(p * missing), cost::clear);
         }
+        cost(cost, missing);
+    }
+
+    private void cost(ValuePublisher<Double> value, long missing) {
+        if (missing == 0) value.set(0.0);
+        else if (!market()) value.clear();
+        else prices.bazaarBuy(shop.product()).ifPresentOrElse(p -> value.set(p * missing), value::clear);
+    }
+
+    private void offer() {
+        if (settings.get(SIGN) && wanted != null) offer.set(sign);
+        else offer.clear();
+    }
+
+    /** Profiles without the Bazaar have to farm their essence, so a price tag would only mislead. */
+    private boolean market() {
+        return prices.valuation() == Valuation.MARKET;
     }
 
     static String number(long count) {
@@ -195,9 +252,23 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
         List<TooltipLine> lines = new ArrayList<>();
         if (settings.get(LORE) && (shift || !settings.get(SHIFT))) {
             for (var amount : EssenceShop.costs(state, lore)) {
-                String price = EssenceShop.price(prices.bazaarBuy("ESSENCE_" + amount.type()), amount.count());
+                String price = market() ? " \u00b7 "
+                        + EssenceShop.price(prices.bazaarBuy("ESSENCE_" + amount.type()), amount.count()) : "";
                 lines.add(new TooltipLine("Essence cost: " + number(amount.count()) + " " + name(amount.type())
-                        + " \u00b7 " + price, TooltipLine.GOLD));
+                        + price, TooltipLine.GOLD));
+            }
+            if (shop != null && settings.get(ALL_TIERS)) {
+                for (var perk : shop.perks()) {
+                    if (perk.lore().equals(lore)) {
+                        EssenceShop.toMax(perk, settings.get(OWNED) ? owned(shop.type()) : null,
+                                market() ? prices.bazaarBuy(shop.product()) : OptionalDouble.empty(), market())
+                                .ifPresent(perkLines -> perkLines.forEach(line -> lines.add(line.startsWith("\u00a7c")
+                                        ? new TooltipLine(line.substring(2), TooltipLine.RED)
+                                        : line.startsWith("\u00a7a") ? new TooltipLine(line.substring(2), TooltipLine.GREEN)
+                                        : new TooltipLine(line, TooltipLine.GOLD))));
+                        break;
+                    }
+                }
             }
         }
         return lines;

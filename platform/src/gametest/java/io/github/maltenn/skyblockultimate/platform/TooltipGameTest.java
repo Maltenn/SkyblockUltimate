@@ -91,7 +91,7 @@ final class TooltipGameTest {
             mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub"));
             mod.kernel().settings().set(Appearance.LOOK, "lite");
             mod.kernel().settings().set(Appearance.LOOK, "overhaul");
-            prices();
+            prices(mod);
             return null;
         });
         context.waitTicks(5);
@@ -295,7 +295,7 @@ final class TooltipGameTest {
 
     // ---- prices ----
 
-    private void prices() {
+    static void prices(SkyblockUltimateClient mod) {
         Map<String, double[]> bazaar = new HashMap<>();
         bazaar.put("RECOMBOBULATOR_3000", new double[] {7_600_000, 7_480_000});
         bazaar.put("HOT_POTATO_BOOK", new double[] {120_000, 112_000});

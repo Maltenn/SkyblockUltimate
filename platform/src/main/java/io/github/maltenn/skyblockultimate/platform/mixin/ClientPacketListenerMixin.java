@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import io.github.maltenn.skyblockultimate.platform.WorldSignals;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
+import io.github.maltenn.skyblockultimate.platform.capture.PromptHook;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaHudRects;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
@@ -10,6 +11,7 @@ import net.minecraft.network.protocol.game.ClientboundSetBorderWarningDelayPacke
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ClientboundTabListPacket;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,6 +31,14 @@ abstract class ClientPacketListenerMixin implements CaptureHooks.Applied {
     @Inject(method = "handleParticleEvent", at = @At("HEAD"), require = 0)
     private void sbu$particles(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
         WorldSignals.particleSent(packet);
+    }
+
+    // After the packet moved to the client thread, and only for chat lines, not the action bar.
+    @Inject(method = "handleSystemChat", at = @At(value = "INVOKE", target =
+            "Lnet/minecraft/client/multiplayer/chat/ChatListener;handleSystemMessage(Lnet/minecraft/network/chat/Component;Z)V"),
+            require = 0)
+    private void sbu$serverLine(ClientboundSystemChatPacket packet, CallbackInfo ci) {
+        PromptHook.serverLine(packet.content());
     }
 
     @Inject(method = "handleInitializeBorder", at = @At("TAIL"), require = 0)

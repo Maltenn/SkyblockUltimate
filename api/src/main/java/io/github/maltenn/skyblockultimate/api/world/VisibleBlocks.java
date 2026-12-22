@@ -33,5 +33,14 @@ public interface VisibleBlocks {
     @Experimental
     default Optional<FacePlane> facePlane(int max) { return Optional.empty(); }
 
+    /**
+     * The level line the Builder's Ruler works on. Standing: free cells from the one in front of the
+     * aimed face, the way the player looks. Sneaking: blocks with the aimed block's id, away from the
+     * aimed side, or the way the player looks for a top or bottom. Ends at the first cell without a clear
+     * line from the eyes, whatever it holds. Clamps max to 1..96. Empty on a miss or with no cell to show.
+     */
+    @Experimental
+    default Optional<BlockLine> line(int max) { return Optional.empty(); }
+
     default boolean available() { return false; }
 }

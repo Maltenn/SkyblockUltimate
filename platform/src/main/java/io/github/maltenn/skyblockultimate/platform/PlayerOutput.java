@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -57,22 +58,52 @@ final class PlayerOutput implements ClientOutput {
     @Override
     public boolean play(SoundChoice choice, double volume, Path file, Runnable started, Runnable failed) {
         var client = Minecraft.getInstance();
+        if (choice.kind() == SoundChoice.Kind.NONE) return true;
+        if (choice.kind() == SoundChoice.Kind.FILE) {
+            return files.play(file, uiVolume(client, volume), choice.pitch(), started, failed);
+        }
+        var instance = instance(choice, volume);
+        if (instance == null) return false;
+        client.getSoundManager().play(instance);
+        started.run();
+        return true;
+    }
+
+    private SoundInstance preview;
+
+    @Override
+    public boolean preview(SoundChoice choice, double volume, Path file, Runnable failed) {
+        var client = Minecraft.getInstance();
+        if (choice.kind() == SoundChoice.Kind.FILE) {
+            return files.preview(file, uiVolume(client, volume), choice.pitch(), failed);
+        }
+        preview = instance(choice, volume);
+        if (preview == null) return false;
+        client.getSoundManager().play(preview);
+        return true;
+    }
+
+    @Override
+    public void stopPreview() {
+        if (preview != null) Minecraft.getInstance().getSoundManager().stop(preview);
+        preview = null;
+        files.stopPreview();
+    }
+
+    private static double uiVolume(Minecraft client, double volume) {
+        return volume * client.options.getFinalSoundSourceVolume(SoundSource.UI);
+    }
+
+    /** A game sound or one of our cues; null when the game has no such sound. */
+    private static SoundInstance instance(SoundChoice choice, double volume) {
         float pitch = (float) choice.pitch();
         float level = (float) volume;
-        var manager = client.getSoundManager();
-        switch (choice.kind()) {
-            case NONE -> { return true; }
-            case FILE -> {
-                return files.play(file, volume * client.options.getFinalSoundSourceVolume(SoundSource.UI), pitch, started, failed);
-            }
-            case GAME -> {
-                Identifier id = Identifier.tryParse(choice.name());
-                if (id == null) return false;
-                var event = BuiltInRegistries.SOUND_EVENT.get(id);
-                if (event.isEmpty()) return false;
-                manager.play(SimpleSoundInstance.forUI(event.get(), pitch, level));
-            }
-            case CUE -> manager.play(MenuSounds.moments() ? MenuSounds.cue(choice.cue().orElseThrow(), pitch, level)
+        if (choice.kind() == SoundChoice.Kind.GAME) {
+            Identifier id = Identifier.tryParse(choice.name());
+            if (id == null) return null;
+            return BuiltInRegistries.SOUND_EVENT.get(id).map(event -> SimpleSoundInstance.forUI(event, pitch, level)).orElse(null);
+        }
+        return MenuSounds.moments() ? MenuSounds.cue(choice.cue().orElseThrow(), pitch, level)
                     : switch (choice.cue().orElseThrow()) {
                 case PING -> SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 2 * pitch, level);
                 case LEVEL_UP -> SimpleSoundInstance.forUI(Holder.direct(SoundEvents.PLAYER_LEVELUP), pitch, level);
@@ -80,9 +111,6 @@ final class PlayerOutput implements ClientOutput {
                 case RARE, HUGE, MOB -> SimpleSoundInstance.forUI(Holder.direct(SoundEvents.BELL_BLOCK), 1.5f * pitch, level);
                 case COINS -> SimpleSoundInstance.forUI(Holder.direct(SoundEvents.EXPERIENCE_ORB_PICKUP), pitch, level);
                 case WARNING -> SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 0.6f * pitch, level);
-            });
-        }
-        started.run();
-        return true;
+            };
     }
 }

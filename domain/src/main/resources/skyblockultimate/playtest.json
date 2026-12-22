@@ -730,12 +730,17 @@
             "Hover an item and press F4",
             "In Controls, bind price history to F6 for this test",
             "Hover an item and press F6",
-            "Try wiki lookup on a name with a progress suffix"
+            "Try wiki lookup on a name with a progress suffix",
+            "Hover a Bazaar item, a book and a shard, press F8 on each",
+            "Hover an auction item and press F8",
+            "Open Craft Item with a dear quick craft result"
           ],
           "judge": [
             "Only matching slots stay lit",
             "F4 opens that item's wiki page",
-            "F6 asks, then opens that item's price history"
+            "F6 asks, then opens that item's price history",
+            "F8 opens that item's Bazaar page or auction search, once",
+            "Dear quick crafts are dark until the first click"
           ],
           "features": [
             "item-search",
@@ -747,6 +752,7 @@
             "items.search",
             "items.wiki",
             "items.price_history",
+            "items.bazaar_key",
             "items.quick_craft"
           ]
         },
@@ -761,6 +767,8 @@
             "Open your Accessory Bag and Sack of Sacks",
             "Open the Sack of Sacks with more than one page of sacks",
             "Note the exact title of page 2",
+            "Open an NPC shop, Salvage, a bag, Stats & Equipment",
+            "If you can: Attribute Fusion, Rift shops, Research Center",
             "Hover a dimmed item"
           ],
           "judge": [
@@ -1040,12 +1048,13 @@
           "optional": true,
           "todo": [
             "Put a short .ogg file in config/skyblockultimate/sounds",
-            "Run /sbu sound list, then /sbu sound play file:<name>",
-            "Route bell to it in /sbu settings, search sounds",
+            "Run /sbu sound, click some game sounds, then your file",
+            "Choose Bell on the left and press Use",
             "Trigger any bell alert, then set mode off"
           ],
           "judge": [
             "The file plays at the game's volume",
+            "Each click stops the sound before it",
             "Mode off silences every mod sound"
           ],
           "features": [
@@ -1486,12 +1495,15 @@
             "Open an NPC shop that trades for items, or any Hub shop",
             "Look at the Resale card and the numbers on the slots",
             "Hover a trade, then hold Shift",
-            "Hover a stacked entry if the shop has one"
+            "Hover a stacked entry if the shop has one",
+            "Open an Essence Shop, hover a perk, click Instant buy"
           ],
           "judge": [
             "Each trade shows a profit or a clear no price",
             "Costs in the Shift breakdown match the lore",
             "Stacked entries count the whole stack",
+            "A tick and the buy count match what you hold",
+            "All tiers adds up; the Bazaar opens on that essence",
             "Slot numbers do not cover anything else"
           ],
           "features": [
@@ -2609,13 +2621,15 @@
           "title": "Trevor hunt",
           "where": "Farming Islands, Trapper's Den",
           "todo": [
-            "Take a hunt from Trevor",
+            "Bind Answer Yes and Answer No in Controls",
+            "Take a hunt from Trevor, press Yes when he offers it",
             "Walk to the zone he names",
             "Use Talbot's Theodolite twice if you have it",
             "Find and kill the animal",
             "Wait by Trevor until he is ready again"
           ],
           "judge": [
+            "Confirm card shows both keys, one Yes takes the hunt",
             "Card shows rarity and zone",
             "Outline only on your animal, not through walls",
             "Likely spot near the animal",
@@ -2627,7 +2641,8 @@
             "nav-trevor"
           ],
           "enable": [
-            "combat.trevor"
+            "combat.trevor",
+            "everyday.chat_confirm"
           ],
           "optional": true
         },
@@ -4344,7 +4359,8 @@
           "judge": [
             "Garden card = tab visitors",
             "Next contest crops are right",
-            "Plot borders and numbers show"
+            "Plot borders and numbers show",
+            "Inventory plot map is right, a click teleports"
           ],
           "features": [
             "farm-visitors",
@@ -4358,6 +4374,7 @@
             "garden.contest",
             "garden.pests",
             "garden.plots",
+            "garden.plot_map",
             "garden.plot_cost"
           ]
         },
@@ -4917,11 +4934,13 @@
             "Hold a Builder's Wand, aim at a wall of one block type",
             "Compare the boxes, then right-click",
             "Try stairs facing two ways and a wall over 241",
-            "Put a block in front of part of the wall"
+            "Put a block in front of part of the wall",
+            "In the Garden, use a Builder's Ruler standing, then sneaking"
           ],
           "judge": [
             "Placed blocks match the boxes",
             "Label count matches what was placed",
+            "Ruler lines match what it places and collects",
             "No box behind a wall or another block",
             "Note what the game does above 241 blocks",
             "Note if grass or water in front still places"

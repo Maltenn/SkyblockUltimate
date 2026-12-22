@@ -18,18 +18,25 @@ import java.util.Objects;
  * Visible reach for BUILDERS_WAND (Skysoft items.json and Skyblocker BuildersWandPreview.java).
  * The same-state, air-only model and 241 block limit come from Skyblocker
  * BuildersWandPreview.java (LGPL-3.0-or-later) and await a live check.
+ * BUILDERS_RULER (NotEnoughUpdates-REPO items/BUILDERS_RULER.json) works on a line in one Garden plot,
+ * modelled on the same Skyblocker file. What the player cannot see is never marked, only said to be possible.
  */
 @RegisterFeature(id = "items.wand_preview", islands = {"dynamic", "private_island", "garden"})
 public final class WandPreview implements Feature {
     static final int MAX_BLOCKS = 241;
     static final int REREAD_TICKS = 4;
+    /** Garden plots are this wide, with the Barn's centred on 0 (Skyblocker BuildersWandPreview.java). */
+    static final int PLOT = 96;
     private static final String ID = "items.wand_preview";
     public static final Setting<Boolean> BOXES = Setting.toggle(ID + ".boxes", true);
     public static final Setting<Boolean> COUNT = Setting.toggle(ID + ".count", true);
+    public static final Setting<Boolean> RULER = Setting.toggle(ID + ".ruler", true);
     public static final Setting<Long> OPACITY = Setting.wholeNumber(ID + ".opacity", 35, 10, 80);
     public static final ValueKey<Long> BLOCKS = ValueKey.of(ID + "_blocks", Long.class);
     public static final ValueKey<String> BLOCK = ValueKey.of(ID + "_block", String.class);
     public static final ValueKey<Boolean> PARTIAL = ValueKey.of(ID + "_partial", Boolean.class);
+    /** True while cover hides part of it, so the count is the least there is. */
+    public static final ValueKey<Boolean> COVERED = ValueKey.of(ID + "_covered", Boolean.class);
     public static final Id USED = Id.of("items.wand_used");
 
     private Values values;
@@ -40,7 +47,8 @@ public final class WandPreview implements Feature {
     private ValuePublisher<Long> blocks;
     private ValuePublisher<String> block;
     private ValuePublisher<Boolean> partial;
-    private boolean held;
+    private ValuePublisher<Boolean> covered;
+    private boolean held, ruler, collect;
     private Vec3 target;
     private int remaining;
     private FacePlane plane;
@@ -56,12 +64,17 @@ public final class WandPreview implements Feature {
         blocks = context.own(values.publish(BLOCKS));
         block = context.own(values.publish(BLOCK));
         partial = context.own(values.publish(PARTIAL));
+        covered = context.own(values.publish(COVERED));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> clear()));
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> clear()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
+            clear();
+            checkHand();
+        }));
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> checkHand()));
         for (Setting<?> setting : List.of(BOXES, COUNT, OPACITY)) {
             context.own(settings.onChange(setting, ignored -> draw()));
         }
+        context.own(settings.onChange(RULER, ignored -> checkHand()));
         var triggers = context.service(Triggers.class);
         context.on(BlockUsed.class, use -> {
             if (!held) return;
@@ -78,8 +91,11 @@ public final class WandPreview implements Feature {
 
     private void checkHand() {
         var item = values.get(SkyblockValues.HELD_ITEM).orElse(null);
-        held = item != null && "BUILDERS_WAND".equals(item.id());
-        if (!held) clear();
+        boolean was = ruler;
+        ruler = item != null && "BUILDERS_RULER".equals(item.id()) && settings.get(RULER)
+                && "garden".equals(values.get(SkyblockValues.ISLAND).orElse(""));
+        held = ruler || item != null && "BUILDERS_WAND".equals(item.id());
+        if (!held || was != ruler) clear();
     }
 
     private void tick() {
@@ -92,13 +108,41 @@ public final class WandPreview implements Feature {
         if (hit.position().equals(target) && --remaining > 0) return;
         target = hit.position();
         remaining = REREAD_TICKS;
-        var next = world.facePlane(MAX_BLOCKS).orElse(null);
+        boolean collecting = false;
+        FacePlane next;
+        if (ruler) {
+            var line = world.line(PLOT).orElse(null);
+            collecting = line != null && line.collect();
+            next = line == null ? null : inPlot(line);
+        } else {
+            next = world.facePlane(MAX_BLOCKS).orElse(null);
+        }
         if (!world.available()) {
             clear();
-        } else if (!Objects.equals(next, plane)) {
+        } else if (!Objects.equals(next, plane) || collecting != collect) {
+            collect = collecting;
             plane = next;
             draw();
         }
+    }
+
+    /** The ruler stops at the plot's border. What lies beyond it is then no longer a question. */
+    static FacePlane inPlot(BlockLine line) {
+        Vec3 first = line.cells().getFirst();
+        var cells = line.cells().stream().takeWhile(p -> plot(p.x()) == plot(first.x()) && plot(p.z()) == plot(first.z()))
+                .toList();
+        Vec3 last = cells.getLast();
+        Vec3 step = cells.size() < 2 ? new Vec3(0, 0, 0) : new Vec3(last.x() - cells.get(cells.size() - 2).x(), 0,
+                last.z() - cells.get(cells.size() - 2).z());
+        boolean ends = cells.size() < line.cells().size() || plot(last.x() + step.x()) != plot(last.x())
+                || plot(last.z() + step.z()) != plot(last.z());
+        // What the ruler places is up to the player's blocks, so only collecting knows a shape.
+        return new FacePlane(line.block(), line.target(), line.side(), cells, false, line.covered() && !ends,
+                line.collect() ? line.shape() : List.of());
+    }
+
+    private static int plot(double at) {
+        return Math.floorDiv((int) at + PLOT / 2, PLOT);
     }
 
     private void clear() {
@@ -109,7 +153,7 @@ public final class WandPreview implements Feature {
     }
 
     private void draw() {
-        var marks = plane == null ? List.<Shape>of() : WandPreviewView.draw(plane,
+        var marks = plane == null ? List.<Shape>of() : WandPreviewView.draw(plane, collect,
                 settings.get(BOXES), settings.get(COUNT), settings.get(OPACITY));
         if (!marks.equals(drawn)) {
             drawn = marks;
@@ -118,6 +162,7 @@ public final class WandPreview implements Feature {
         boolean shown = !marks.isEmpty();
         publish(BLOCKS, blocks, shown && !plane.partial() ? (long) plane.cells().size() : null);
         publish(BLOCK, block, shown ? plane.block() : null);
+        publish(COVERED, covered, shown && plane.covered() ? Boolean.TRUE : null);
         publish(PARTIAL, partial, shown && plane.partial() ? Boolean.TRUE : null);
     }
 

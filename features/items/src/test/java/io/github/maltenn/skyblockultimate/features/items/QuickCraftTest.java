@@ -4,12 +4,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.domain.menu.GuardMenus;
@@ -123,5 +130,61 @@ class QuickCraftTest {
     void npcValuation() {
         harness.prices().valuation(Valuation.NPC);
         assertEquals(Optional.of("worth about 950M coins"), craft(expensive));
+    }
+
+    private Menu craftMenu(MenuItem... items) {
+        return new Menu("craft_item", "Craft Item", Optional.empty(), 54, List.of(items));
+    }
+
+    private static MenuItem slot(int slot, String id, String name, String... lore) {
+        return new MenuItem(slot, "minecraft:stone", Optional.ofNullable(id), 1, name, List.of(lore));
+    }
+
+    private boolean dim(Menu menu, int slot) {
+        return harness.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu)
+                .filter(mark -> mark.highlight().isPresent()).isPresent();
+    }
+
+    private void open(MenuContents contents) {
+        var panels = harness.services().menuPanels();
+        for (int i = 0; i < 20; i++) panels.tick();
+        panels.update(contents, Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+    }
+
+    @Test
+    void dimsWhatTheGuardWouldStop() {
+        harness.prices().name("GEM", "Blue Gem").lowestBin("GEM", 50_000);
+        var blade = ItemReader.read(Map.of("id", "HYPERION"), "Crafted Blade",
+                List.of("LEGENDARY SWORD", "Click to craft!"), 1).orElseThrow();
+        var menu = craftMenu(slot(16, "HYPERION", "Crafted Blade", "LEGENDARY SWORD", "Click to craft!"),
+                slot(23, "HYPERION", "Crafted Blade", "LEGENDARY SWORD", "Click to craft!"),
+                slot(25, null, "Blue Gem", "RARE", "Click to craft!"),
+                slot(34, null, "Relic", "LEGENDARY", "Click to craft!"));
+        var contents = new MenuContents(Optional.of(menu), List.of(blade));
+        open(contents);
+        assertTrue(dim(menu, 16));
+        assertTrue(!dim(menu, 23), "the grid's own result");
+        assertTrue(!dim(menu, 25), "cheap");
+        assertTrue(dim(menu, 34), "legendary without a price");
+        var tips = harness.services().tooltips();
+        assertTrue(tips.lines(blade).stream().anyMatch(line -> line.text()
+                .equals("Click twice to craft \u00b7 worth about 950M coins")));
+        assertEquals("Click twice to craft \u00b7 price unknown",
+                tips.iconLines(List.of("LEGENDARY", "Click to craft!"), false).getFirst().text());
+
+        // The first click lights the suggestion up for as long as the second one counts.
+        assertTrue(craft(blade).isPresent());
+        assertTrue(!dim(menu, 16) && dim(menu, 34));
+        harness.ticks(61);
+        assertTrue(dim(menu, 16));
+
+        settings.set(QuickCraftGuard.ALLOW, "crafted blade");
+        assertTrue(!dim(menu, 16) && dim(menu, 34));
+        settings.set(QuickCraftGuard.DIM, false);
+        assertTrue(!dim(menu, 34));
+        settings.set(QuickCraftGuard.DIM, true);
+        assertTrue(dim(menu, 34));
+        harness.kernel().events().post(new MenuChanged(Optional.empty(), Optional.of(menu)));
+        assertTrue(!dim(menu, 34));
     }
 }
