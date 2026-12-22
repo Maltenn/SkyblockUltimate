@@ -15,6 +15,7 @@ class WorldPatternExamplesTest {
                 UbikPatterns.ALL.stream(),
                 BarnPatterns.ALL.stream(),
                 BactePatterns.ALL.stream(),
+                GeckoPatterns.ALL.stream(),
                 RacePatterns.ALL.stream(),
                 CoordSharePatterns.ALL.stream(),
                 io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns.ALL.stream(),

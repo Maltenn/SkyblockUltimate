@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.RiftTimeRepeated;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockXpGained;
+import io.github.maltenn.skyblockultimate.api.skyblock.ComboBar;
+import io.github.maltenn.skyblockultimate.api.skyblock.ComboBar.GeckoPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.TreasureDistance;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
@@ -33,6 +35,12 @@ import java.util.regex.Pattern;
 public final class ActionBarState {
     private static final String LIVE = "live recording 2026-12-14 (testkit recordings/live)";
     private static final Pattern SEGMENTS = Pattern.compile(" {2,}");
+
+    /** Source: SkyHanni SunGeckoHelper.kt; OBSERVED */
+    public static final TextPattern RIFT_COMBO = TextPattern.of("actionbar.rift_combo",
+            "\\[[⬛⬜]{5} x(?<combo>\\d+) [⬛⬜]{5}\\]",
+            "[⬛⬛⬛⬜⬜ x2 ⬜⬜⬜⬜⬜]", "[⬜⬜⬜⬜⬜ x1 ⬜⬜⬜⬜⬜]", "[⬛⬛⬛⬛⬛ x1 ⬛⬜⬜⬜⬜]",
+            "[⬛⬛⬛⬛⬛ x1 ⬛⬛⬛⬜⬜]", "[⬛⬛⬛⬛⬛ x1 ⬛⬛⬜⬜⬜]", "[⬛⬛⬛⬛⬛ x2 ⬛⬛⬛⬜⬜]");
 
     /** Source: SkyHanni MetalDetectorSolver.kt; OBSERVED */
     public static final TextPattern TREASURE = TextPattern.of(
@@ -124,6 +132,13 @@ public final class ActionBarState {
         this.patterns = Objects.requireNonNull(patterns);
         this.values = Objects.requireNonNull(values);
         this.events = Objects.requireNonNull(events);
+        // Session readers share the fight catalogue. Standalone action-bar tools only need register().
+        if (!patterns.contains(GeckoPatterns.HEADER.key())) {
+            patterns.observed("SkyHanni SunGeckoHelper.kt", GeckoPatterns.HEADER,
+                    GeckoPatterns.DIVIDER, GeckoPatterns.MENU, GeckoPatterns.MOB);
+            patterns.observed("SkyHanni ScoreboardPattern.kt", GeckoPatterns.DAMAGE);
+            patterns.unverified(GeckoPatterns.MODIFIER);
+        }
     }
 
     public static void register(PatternCatalog catalog) {
@@ -132,6 +147,7 @@ public final class ActionBarState {
         catalog.observed("SkyHanni ArmorStackDisplay.kt", ARMOR_STACK);
         catalog.observed("SkyHanni ActionBarStatsData.kt / Skyblocker SkyblockXpMessages.java", SKYBLOCK_XP);
         catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", ABILITY_USED);
+        catalog.observed("SkyHanni SunGeckoHelper.kt", RIFT_COMBO);
         catalog.observed("SkyHanni MetalDetectorSolver.kt", TREASURE);
         for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);
@@ -142,6 +158,11 @@ public final class ActionBarState {
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
     public void accept(String plain) {
+        accept(plain, "");
+    }
+
+    public void accept(String plain, String formatted) {
+        int searchFrom = 0;
         boolean sawVitality = false;
         boolean sawStacks = false;
         boolean sawSkill = false;
@@ -170,6 +191,16 @@ public final class ActionBarState {
                 sawStacks = true;
                 values.set(SkyblockValues.ARMOR_STACK_SYMBOL, m.group("symbol"));
                 setNumber(SkyblockValues.ARMOR_STACKS, m.group("count"));
+            } else if ((segment.startsWith("[⬛") || segment.startsWith("[⬜"))
+                    && (m = match(RIFT_COMBO, segment)) != null) {
+                long combo = numberOr(m.group("combo"));
+                int start = plain.indexOf(segment, searchFrom);
+                searchFrom = start + segment.length();
+                if (combo > 0 && combo <= Integer.MAX_VALUE) {
+                    int filled = 0;
+                    for (int i = 0; i < segment.length(); i++) if (segment.charAt(i) == '⬛') filled++;
+                    events.post(new ComboBar((int) combo, filled, green(formatted, start), 10));
+                }
             } else if ((m = match(TREASURE, segment)) != null) {
                 events.post(new TreasureDistance(CleanText.amount(m.group("distance"))));
             } else if ((m = match(RACE, segment)) != null) {
@@ -259,6 +290,29 @@ public final class ActionBarState {
         if (!sawSkill) {
             lastSkillSegment = "";
         }
+    }
+
+    // Track visible offsets so a different bracketed segment cannot supply the colours.
+    private static int green(String formatted, int start) {
+        int visible = 0, green = 0, squares = 0;
+        char colour = 0;
+        boolean coloured = false;
+        for (int i = 0; i < formatted.length(); i++) {
+            char ch = formatted.charAt(i);
+            if (ch == '§' && i + 1 < formatted.length()) {
+                char code = Character.toLowerCase(formatted.charAt(++i));
+                if ("0123456789abcdefr".indexOf(code) >= 0) colour = code;
+                continue;
+            }
+            if (visible++ < start) continue;
+            if (ch == ']') return squares == 10 && coloured ? green : -1;
+            if (ch == '⬛' || ch == '⬜') {
+                squares++;
+                if (colour == 'a') green++;
+                if (colour == 'a' || colour == 'c') coloured = true;
+            }
+        }
+        return -1;
     }
 
     /** Called when the player leaves SkyBlock. */

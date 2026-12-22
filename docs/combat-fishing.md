@@ -4201,6 +4201,42 @@ rhythm and death at twelve marks, how Blobbercysts appear on the client and whet
 the final kill produces `BodyDeath`. Use the optional **Bacte fight** Rift playtest.
 
 
+## Sun Gecko
+
+In the Time Chamber on the Rift Mountaintop, `world.rift_gecko` starts tracking on a real
+Sun Gecko or a filled combo square. Attack a Gecko or fill a square to show the card.
+Leaving, changing server or profile, or five seconds without boss and bar clears the fight.
+The Modifiers menu counts lime glass blocks in slots 19–25. The opening chat list takes
+priority. A divider, twelve lines or two seconds ends that list. Selections are remembered
+per profile across warps.
+
+**Next** counts down from ten hits, one fewer for Culmination and one fewer for Time
+Sliced with over 150 seconds left. Even nine fills against an eight-hit target shows one
+hit left until the multiplier changes. With unknown modifiers you see only the filled
+count. **Health** uses the real tag, then the same player's body if available. Revival
+adds a second 250 health until a low boss (25 or less) reaches 125 or more or is replaced.
+The combo survives that transition. Hold Details for the modifier count and the last
+minute of the three-minute damage countdown.
+
+**Inferred** from SkyHanni's six examples, filled squares measure hits and the green
+fraction measures remaining combo time. A falling bar at x2 or higher warns once at
+one to three green squares and rearms on a rise. The first reading stays quiet. Without
+colours there is no meter or cue. A carried Time Shuriken changes the prompt. All actions
+are manual. The sidebar crossing 30 seconds warns once per visit.
+
+Under `world.rift_gecko.`, `card`, `combo_cue`, `sound`, `deadline` and `mark_fakes` default
+on. Set `warn_at` from 1 to 6 (default 3). Fakes have a question mark on the Gecko line
+and a red outline. Enable `mark_real` for green. Walls hide both outlines.
+Fight values under `world.gecko_` are `combo`, `hits_left`, `combo_left` (percent),
+`health`, `health_max`, `modifiers` (count) and `deadline` (seconds).
+
+### Not verified yet
+
+Use the optional **Sun Gecko** Rift playtest. Check whether Oruo currently offers the
+fight, the bar outside fights, green steps and expiry, the modifier chat lines, real and
+fake tags and entity types, the sidebar after time runs out and the `TIME_KNIFE` item ID.
+No live Sun Gecko recording yet.
+
 ## Living Metal Snake (`world.rift_snake`)
 
 In Living Cave or Living Stillness, aim the Frozen Water Pungi at the marked head.

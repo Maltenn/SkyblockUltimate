@@ -6849,6 +6849,29 @@
           "enable": ["world.rift_ubik", "world.rift_time"]
         },
         {
+          "id": "gecko",
+          "title": "Sun Gecko",
+          "where": "Time Chamber, Mountaintop",
+          "optional": true,
+          "todo": [
+            "Open Oruo's Modifiers menu and close it",
+            "Start /sbu record and fight without modifiers",
+            "Let a combo run out once",
+            "Fight again with Revival and Culmination on",
+            "Leave the Rift, come back and look at the card"
+          ],
+          "judge": [
+            "Green squares shrink until the combo is lost",
+            "Cue comes in time to hit once more",
+            "Hits left match the next multiplier",
+            "Health counts both lives with Revival",
+            "Only fakes have a red outline",
+            "Note the modifier lines in chat"
+          ],
+          "features": ["rift-gecko"],
+          "enable": ["world.rift_gecko"]
+        },
+        {
           "id": "crafting",
           "title": "Punchcard and Craft Room",
           "where": "Rift, Mirrorverse Craft Room",

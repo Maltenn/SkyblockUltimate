@@ -347,7 +347,7 @@ public final class GameSession {
                 if (line.actionBar()) {
                     actionBar = line.text();
                     if (context.onSkyblock()) {
-                        guard(ACTION_BAR, "action bar", () -> actionBarState.accept(line.text().plain()));
+                        guard(ACTION_BAR, "action bar", () -> actionBarState.accept(line.text().plain(), line.text().formatted()));
                     }
                 } else {
                     chat.dispatch(line.text().plain());
