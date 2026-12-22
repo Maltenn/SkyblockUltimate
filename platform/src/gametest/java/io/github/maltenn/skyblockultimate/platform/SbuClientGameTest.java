@@ -226,6 +226,34 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 }
                 beat.run();
                 check("sound quiet released on close", sounds.quieted(Set.of(flap)) == flaps + 2);
+                var previousLocation = mod.session().location();
+                var legs = net.minecraft.world.entity.EquipmentSlot.LEGS;
+                var previousLeggings = player.getItemBySlot(legs);
+                try {
+                    mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "hub", null));
+                    String pants = "MUSIC_PANTS";
+                    player.setItemSlot(legs, skyblockItem(Items.LEATHER_LEGGINGS, pants, "Stereo Pants"));
+                    check("worn sound hook available", sounds.quietWornAvailable());
+                    var center = net.minecraft.world.phys.Vec3.atCenterOf(player.blockPosition());
+                    java.util.function.DoubleConsumer harp = offset -> client.getSoundManager().play(
+                            new SimpleSoundInstance(SoundEvents.NOTE_BLOCK_HARP.value(), SoundSource.BLOCKS,
+                                    1, 1, player.getRandom(), center.x() + offset, center.y(), center.z()));
+                    long before = sounds.quietedWorn(pants);
+                    var rule = new Sounds.WornSource(Set.of("block.note_block.harp"), pants, 5, false, true);
+                    try (var _ = sounds.quietWorn(rule)) {
+                        harp.accept(0);
+                        check("worn harp muted", sounds.quietedWorn(pants) == before + 1);
+                        harp.accept(.25);
+                        harp.accept(12);
+                        check("off-centre and distant harps play", sounds.quietedWorn(pants) == before + 1);
+                    }
+                    harp.accept(0);
+                    check("worn filter released", sounds.quietedWorn(pants) == before + 1);
+                } finally {
+                    player.setItemSlot(legs, previousLeggings);
+                    previousLocation.ifPresentOrElse(mod.session()::accept,
+                            () -> mod.session().accept(new Facts.Connection(true)));
+                }
                 client.getConnection().sendCommand("sbu diagnostics copy");
                 String reportText = client.keyboardHandler.getClipboard();
                 check("diagnostics copied full report", reportText.startsWith("Skyblock Ultimate")

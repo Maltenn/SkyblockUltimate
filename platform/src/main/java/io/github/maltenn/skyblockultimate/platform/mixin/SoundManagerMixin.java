@@ -29,6 +29,14 @@ abstract class SoundManagerMixin implements RenderLimitHook.Applied {
             WorldSignals.disableQuiet(e);
         }
         try {
+            if (!sound.isRelative() && WorldSignals.quietWorn(sound)) {
+                result.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
+                return;
+            }
+        } catch (RuntimeException | LinkageError e) {
+            WorldSignals.disableWorn(e);
+        }
+        try {
             if (RenderLimitHook.filteringSounds() && !sound.isRelative()
                     && !RenderLimitHook.mayPlay(sound.getIdentifier().toString(), sound.getX(), sound.getY(), sound.getZ())) {
                 result.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);

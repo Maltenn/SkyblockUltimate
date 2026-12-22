@@ -1177,6 +1177,33 @@
           ]
         },
         {
+          "id": "stereo_mute",
+          "title": "Stereo Pants mute",
+          "where": "Hub, near a player in Stereo Pants",
+          "todo": [
+            "Listen to the tune with performance.stereo off",
+            "Turn it on and stay close to the player",
+            "Let them run past you, then stand still",
+            "Wear your own pair and listen",
+            "Set who to everyone and listen again",
+            "Play a real note block on your island"
+          ],
+          "judge": [
+            "Their tune stops, no single notes slip through",
+            "Note if a glass sound is left over",
+            "Your own tune plays until who is everyone",
+            "Note blocks and other sounds still play",
+            "performance.stereo_muted goes up"
+          ],
+          "features": [
+            "qol-mute-stereo"
+          ],
+          "enable": [
+            "performance.stereo"
+          ],
+          "optional": true
+        },
+        {
           "id": "trade",
           "title": "Player trade",
           "todo": [

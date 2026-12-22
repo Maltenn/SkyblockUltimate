@@ -1185,6 +1185,12 @@ and a Long. `performance.armor_active` means the rule applies here,
 `performance.armor_available` reports the armor layer hook and
 `performance.armor_players` counts loaded players covered last tick, including self when selected.
 
+[Stereo Pants](performance.md#stereo-pants-performancestereo) publishes hook health
+`performance.stereo_available` (Boolean) and stopped plays `performance.stereo_muted`
+(session) and `performance.stereo_muted_total` (profile), both Long. Values refresh
+every 20 ticks. No triggers or wearer details. Configure `who`, `range` and `glass`
+under `performance.stereo.`.
+
 [Status icons](performance.md#status-icons-performancestatus_icons) publishes
 `performance.status_icons_active` and `performance.status_icons_available` (Boolean)
 for the configured filter and HUD hook. `performance.status_icons_shown` and
