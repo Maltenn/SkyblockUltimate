@@ -97,4 +97,30 @@ class ItemCatalogTest {
         assertEquals(Optional.empty(), facts.tier());
         assertEquals(Optional.empty(), facts.recombobulatable());
     }
+
+    @Test
+    void museumMembershipsAndAliases() throws Exception {
+        var catalog = ItemCatalog.parse("""
+                {"items":[
+                  {"id":"TOY","material":"STICK","museum_data":{"category":"COMBAT","game_stage":"STARTER",
+                    "donation_xp":2,"parent":{"TOY":"TOY_2"},"mapped_item_ids":["STARRED_TOY"]}},
+                  {"id":"HAT","material":"STONE","soulbound":"COOP","museum_data":{"category":"MINING",
+                    "armor_set_donation_xp":{"KIT":4,"ALT":8},"parent":{"KIT":"KIT_2"}}},
+                  {"id":"MEDAL","material":"STONE","museum":true},
+                  {"id":"OTHER","material":"STONE"}]}
+                """.getBytes(StandardCharsets.UTF_8));
+        var api = new CatalogItemUpgrades(() -> catalog);
+        assertEquals(4, api.museumEntries().size());
+        var toy = api.museum("starred_toy").orElseThrow();
+        assertEquals("TOY", toy.id());
+        assertEquals("TOY_2", toy.upgradeTo().orElseThrow());
+        assertEquals("STARTER", toy.gameStage());
+        assertEquals(2, toy.xp());
+        var hat = api.museum("HAT").orElseThrow();
+        assertEquals("KIT", hat.set().orElseThrow());
+        assertEquals("KIT_2", hat.upgradeTo().orElseThrow());
+        assertTrue(hat.soulbound());
+        assertTrue(api.museum("MEDAL").orElseThrow().special());
+        assertTrue(api.museum("OTHER").isEmpty());
+    }
 }

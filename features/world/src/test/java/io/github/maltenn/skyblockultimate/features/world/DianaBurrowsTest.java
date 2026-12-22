@@ -96,6 +96,55 @@ class DianaBurrowsTest {
         equip();
     }
 
+    private void pair() {
+        target = new Vec3(12.5, 70, .5);
+        treasure();
+        target = new Vec3(25.5, 70, .5);
+        treasure();
+    }
+
+    @Test void routeBaselineAndIslandReset() {
+        start(true);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(WARP_SUGGESTED, events::add);
+        settings.set(ROUTE_WARP_COST, 1L);
+        settings.set(ROUTE_WARP_MIN, 0L);
+        settings.set(WarpSuggest.LANDINGS, "castle 12 70 0;da 12 70 0");
+        settings.set(ROUTE_WARP_LIST, "castle");
+        pair();
+        assertTrue(events.isEmpty());
+        assertEquals(2L, values.get(ROUTE_STOPS).orElseThrow());
+        assertEquals(14L, values.get(ROUTE_LENGTH).orElseThrow());
+        assertEquals(11L, values.get(ROUTE_SAVING).orElseThrow());
+        assertEquals("castle", values.get(ROUTE_WARP).orElseThrow());
+        assertTrue(shapes().toString().contains("1 · Treasure · /warp castle"));
+        assertTrue(shapes().toString().contains("2 · Treasure"));
+        assertTrue(hud().contains("/warp castle"));
+        settings.set(ROUTE_WARP_LIST, "da");
+        assertEquals(1, events.size());
+        location("mini2B", "garden");
+        assertTrue(values.get(ROUTE_WARP).isEmpty());
+        assertTrue(values.get(ROUTE_STOPS).isEmpty());
+        assertEquals(1, events.size());
+        location("mini1A", "hub");
+        equip();
+        pair();
+        assertEquals("da", values.get(ROUTE_WARP).orElseThrow());
+        assertEquals(1, events.size());
+        settings.set(ROUTE_WARP_LIST, "castle");
+        game.ticks(8);
+        assertEquals(2, events.size());
+        assertEquals("castle", events.getLast().get("warp"));
+        feet = new Vec3(12.5, 70, .5);
+        dig();
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        assertTrue(values.get(ROUTE_LENGTH).isEmpty());
+        assertTrue(values.get(ROUTE_STOPS).isEmpty());
+        assertTrue(values.get(ROUTE_SAVING).isEmpty());
+        assertTrue(values.get(ROUTE_WARP).isEmpty());
+        assertFalse(hud().contains("Route"));
+    }
+
     private void chat(String line) {
         game.accept(new Facts.Chat(GameText.of(line), false));
     }
