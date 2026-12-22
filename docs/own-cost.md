@@ -470,3 +470,9 @@ also checks one decode over 100 ticks with a fixed picture.
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
 | `items.museum` | Read first contents by menu type or title, check profile slot 34 only for paired counters. Index the daily catalogue once. Rank on Museum reads using inventory and saved storage. Cache the panel. Tooltip checks the id map and donation flag. | Dirty tracker save every 1,200 ticks and on deactivate. No requests. |
+
+### Diana loot share
+
+| Feature | Work on change | Idle work |
+| --- | --- | --- |
+| `world.diana_rare` | Snapshot visible ids on the first pending attack. Parse only new nearby tags while matching hits. Reuse the mob read and encounter timer for results. | Empty check without hits or damage. No parsing without a rare. No attack subscription when disabled. |

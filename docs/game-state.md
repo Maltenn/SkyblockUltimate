@@ -1473,7 +1473,7 @@ frequent own tab latency updates are, and the gap and counter jump during a warp
 
 | Key | Confidence | Source | Synthetic examples |
 | --- | --- | --- | --- |
-| `combat.damage_splash` | observed | Visible floating name, independent stars, grouped or compact amount, optional source glyphs | `12,345`, `987`, `✧1,234,567✧`, `✯98,765,432✯`, `5,000❤`, `✧45,210✧♞` · SBO LootshareDisplay.kt, Skyblocker CompactDamage.java, SkyHanni DamageIndicatorManager.kt · fixed · Parse k/M/B, independent stars and stacked source glyphs |
+| `combat.damage_splash` | observed | Shared `api.world.DamageSplash`. Visible floating name, independent stars, grouped or compact amount, optional source glyphs | `12,345`, `987`, `✧1,234,567✧`, `✯98,765,432✯`, `5,000❤`, `✧45,210✧♞` · SBO LootshareDisplay.kt, Skyblocker CompactDamage.java, SkyHanni DamageIndicatorManager.kt · fixed · Parse k/M/B, independent stars and stacked source glyphs |
 
 A hit may produce a drifting invisible armour stand for about a second. Normal text may be
 grey, crits may run from white through yellow to red, and abilities may have distinct colours.

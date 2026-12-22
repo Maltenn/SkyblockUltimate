@@ -6397,6 +6397,28 @@
           "optional": true
         },
         {
+          "id": "diana_lootshare",
+          "title": "Diana loot share",
+          "where": "Hub, while Diana is mayor, with a friend",
+          "todo": [
+            "Record with /sbu record",
+            "Let a friend dig up a rare mob",
+            "Hit it with melee until the line shows, then stop",
+            "Let your friend kill it",
+            "Repeat on another one with a single weak hit"
+          ],
+          "judge": [
+            "No loot share row before your first hit",
+            "Percent rises only with your own hits",
+            "LOOT SHARE line in chat after ~Secured",
+            "Note if loot came although the row was below 100%",
+            "Your own rare mob shows no loot share row"
+          ],
+          "features": ["diana-lootshare"],
+          "enable": ["world.diana_rare", "fishing.lootshare"],
+          "optional": true
+        },
+        {
           "id": "diana_loot",
           "title": "Diana loot",
           "where": "Hub, while Diana is mayor, spade in hand",
