@@ -51,6 +51,7 @@ public final class ProfileViewer implements Feature {
     private ProfileMenu menu;
     private InventorySnapshot inventory;
     private boolean unsaved;
+    private final List<String> ids = new ArrayList<>();
 
     public static List<String> names(Settings settings) { return ProfileCommand.names(settings.get(SHEETS)); }
 
@@ -83,7 +84,7 @@ public final class ProfileViewer implements Feature {
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(k -> {
             values.get(SkyblockValues.PROFILE).ifPresent(this::select);
         })));
-        var ids = new ArrayList<>(HEADERS.keySet());
+        ids.addAll(HEADERS.keySet());
         ids.addAll(WARDROBE_FIELDS.keySet());
         ids.addAll(List.of("skyblock.profile_mode", "skyblock.held_item", "items.sack_stock",
                 "collection.filled", "collection.size", "pet.name", "pet.level", "pet.rarity", "pet.item",
@@ -152,10 +153,31 @@ public final class ProfileViewer implements Feature {
         if (screen != null) screen.close();
         if (!key.equals(fallback)) book.forget(fallback);
         inventory = null;
-        book.select(key, name, ProfileSheetCodec.load(tracker.label(key).orElse("")));
+        boolean first = capture == null;
+        // A name-only sheet from an earlier join is older than the sheet its ID will bring. Do not mix it in.
+        boolean nameOnly = key.equals(fallback);
+        book.select(key, name, nameOnly ? ProfileSheet.empty("", "")
+                : ProfileSheetCodec.load(tracker.label(key).orElse("")), nameOnly);
         net.select(key, identifying, book.current().mode());
         restore(early);
+        if (first) present();
         save();
+    }
+
+    /**
+     * After a warp the sidebar, tab list and worn items can come before the profile name. They belong to
+     * this connection. Values of other features may still be the previous profile's until the ID arrives.
+     */
+    private void present() {
+        for (String id : ids) {
+            if (id.startsWith("skyblock.")) {
+                values.get(Id.of(id)).ifPresent(v -> {
+                    capture.value(id, v, clock.millis());
+                    net.value(id, v, true);
+                });
+            }
+        }
+        changed();
     }
 
     private void restore(ProfileCapture early) {
@@ -210,7 +232,7 @@ public final class ProfileViewer implements Feature {
         if (pending != null) pending.close();
         pending = null;
         var sheet = book.current();
-        if (!sheet.key().isEmpty()) tracker.setLabel(sheet.key(), ProfileSheetCodec.save(sheet));
+        if (!sheet.key().isEmpty() && !sheet.provisional()) tracker.setLabel(sheet.key(), ProfileSheetCodec.save(sheet));
         net.save();
         settings.set(SHEETS, book.save());
         unsaved = false;

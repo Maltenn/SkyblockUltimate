@@ -3,7 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 final class MilestoneBook {
     DungeonClass cls, fallback;
     int step;
-    boolean counted, noMilestone;
+    boolean counted, noMilestone, boss, summarized;
     String verb, time, tabValue;
     long seconds = -1;
     Long amount, teamDamage, teamHealing, damage, healing;

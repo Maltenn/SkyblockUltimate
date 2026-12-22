@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
+import java.time.InstantSource;
 import java.util.*;
 
 @RegisterFeature(id = "dungeons.rooms", islands = {"dungeon"})
@@ -34,8 +35,16 @@ public final class DungeonRooms implements Feature {
     static final ValueKey<Element> CARD = ValueKey.of("dungeons.rooms_card", Element.class);
 
     private final Map<RoomScan.Request, Subscription> watches = new HashMap<>();
-    private final Set<String> entered = new HashSet<>();
-    private final Map<Integer, String> names = new HashMap<>();
+    /** The rooms of this run. */
+    private static final class Known {
+        private final Set<String> entered = new HashSet<>();
+        private final Map<Integer, String> names = new HashMap<>();
+    }
+
+    private static final KeptRun<Known> RUN = new KeptRun<>();
+    private final RunClock run = new RunClock();
+    private InstantSource clock;
+    private Known known = new Known();
     private final Map<Integer, RoomCatalog.Room> catalog;
     private RoomScan scan;
     private Mobs mobs;
@@ -61,6 +70,8 @@ public final class DungeonRooms implements Feature {
     @Override public void activate(FeatureContext context) {
         mobs = context.service(Mobs.class);
         settings = context.service(Settings.class);
+        clock = context.service(InstantSource.class);
+        RUN.open(context);
         triggers = context.service(Triggers.class);
         values = context.service(Values.class);
         name = context.own(values.publish(ROOM));
@@ -87,7 +98,34 @@ public final class DungeonRooms implements Feature {
         context.own(chat.on(context.featureId(), SplitCues.START, ignored -> reset(false)));
         context.own(chat.on(context.featureId(), SplitCues.ENTRY, ignored -> reset(true)));
         reset(false);
+        var game = context.service(SkyblockState.class);
+        run.update(DungeonText.lines(game.sidebar()));
+        context.on(SidebarChanged.class, event -> sidebar(DungeonText.lines(event.sidebar())));
         context.scheduler().every(5, this::update);
+    }
+
+    /** A rejoin brings back the rooms already entered in this run. */
+    private void sidebar(List<String> lines) {
+        boolean started = run.floor() != null;
+        if (run.update(lines) && started) reset(false);
+        else checkRun();
+        var before = known;
+        known = RUN.sync(values, run, clock.millis(), known);
+        if (known == before) return;
+        known.entered.addAll(before.entered);
+        known.names.putAll(before.names);
+        if (boss) return;
+        if (!known.entered.isEmpty()) count.set((long) known.entered.size());
+        dirty = true;
+    }
+
+    private void checkRun() {
+        String now = values.get(SkyblockValues.SERVER).orElse(null);
+        String level = values.get(DungeonRun.FLOOR).orElse(null);
+        if ((server != null && now != null && !server.equals(now))
+                || (floor != null && level != null && !floor.equals(level))) reset(false);
+        if (now != null) server = now;
+        if (level != null) floor = level;
     }
 
     private void release() {
@@ -103,8 +141,7 @@ public final class DungeonRooms implements Feature {
         scan = scan == null ? new RoomScan(catalog) : scan.restart();
         server = values.get(SkyblockValues.SERVER).orElse(null);
         floor = values.get(DungeonRun.FLOOR).orElse(null);
-        entered.clear();
-        names.clear();
+        known = new Known();
         previous = "";
         baseline = -1;
         displayed = null;
@@ -120,12 +157,7 @@ public final class DungeonRooms implements Feature {
 
     private void update() {
         tick += 5;
-        String now = values.get(SkyblockValues.SERVER).orElse(null);
-        String level = values.get(DungeonRun.FLOOR).orElse(null);
-        if ((server != null && now != null && !server.equals(now))
-                || (floor != null && level != null && !floor.equals(level))) reset(false);
-        if (now != null) server = now;
-        if (level != null) floor = level;
+        checkRun();
         if (boss) return;
         if (!available()) {
             if (demand != null) reset(false);
@@ -152,8 +184,8 @@ public final class DungeonRooms implements Feature {
         if (!dirty && displayed == next) return;
         dirty = false;
         displayed = next;
-        if (next != null) for (int cell : next.cells()) names.put(cell, next.name());
-        if (settings.get(MAP_NAMES) && !names.isEmpty()) table.set(new Table(names));
+        if (next != null) for (int cell : next.cells()) known.names.put(cell, next.name());
+        if (settings.get(MAP_NAMES) && !known.names.isEmpty()) table.set(new Table(known.names));
         else table.clear();
         if (next == null) {
             for (var output : List.of(name, type, shape, rotation, secrets, crypts, info, card)) output.clear();
@@ -171,8 +203,8 @@ public final class DungeonRooms implements Feature {
         if (settings.get(HUD) && !next.type().equals("entrance"))
             card.set(RoomCard.render(next.name(), next.shape(), match.room.secrets()));
         else card.clear();
-        if (entered.add(next.name())) {
-            count.set((long) entered.size());
+        if (known.entered.add(next.name())) {
+            count.set((long) known.entered.size());
             if (!next.cells().contains(baseline))
                 triggers.fire(Id.of("dungeons.room_entered"), Map.of("room", next.name(), "type", next.type(),
                         "rotation", degrees, "previous", previous));

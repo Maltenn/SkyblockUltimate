@@ -15,6 +15,8 @@ class DianaCrownBookTest {
         var game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(1750000000000L));
         var tracker = game.services().trackers().tracker(Id.of("diana_crown"));
         var book = new DianaCrownBook(tracker);
+        tracker.setLabel("term_coins", "many");
+        assertEquals(0, book.coins());
         book.add(501, new DianaCrownWatch.Gain(300, true, true));
         var loaded = new DianaCrownBook(tracker);
         loaded.advance(500);

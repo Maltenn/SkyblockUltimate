@@ -232,6 +232,11 @@ final class SetupGameTest {
         shot("styles-deleted");
         click(styles(t -> t.hitRect("Undo")));
         check.accept("styles: and back", styles(StylesScreen::names).equals(List.of("farm", "ring farm")));
+        click(styles(t -> t.hitRect("Rename")));
+        type("wheat");
+        click(styles(t -> t.hitRect("Back")));
+        openStyles();
+        check.accept("styles: Back keeps the name being typed", styles(StylesScreen::names).equals(List.of("wheat", "ring farm")));
         for (int i = 0; i < 6; i++) {
             context.runOnClient(client -> mod.kernel().settings().set(Appearance.CARD_OPACITY,
                     mod.kernel().settings().own(Appearance.CARD_OPACITY) + 5));

@@ -60,7 +60,7 @@ InstanceChestAPI.kt.
 says which (its price key, such as `SMITE;6`); without one the drop is kept as a discovery.
 
 **Kill counts** come from the kill triggers named in each source: `slayer.boss_slain` (by boss),
-`dungeon.run_finished` (by floor, F and M together), `kuudra.run_done`, `fishing.species_caught`,
+`dungeon.boss_defeated` (won runs only, by floor, F and M together), `kuudra.run_done`, `fishing.species_caught`,
 `mining.corpse_looted`, `garden.pest_kill`, `diana.creature_dug`, `dragon.down` and
 `area_boss.killed`. A drop's kill count is the count when it arrived.
 

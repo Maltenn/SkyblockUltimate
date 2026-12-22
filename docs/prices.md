@@ -1044,7 +1044,9 @@ generator and the 180-edge test in sync with the snapshot. Chains only price kno
 
 For each missing family compare every direct purchase with buying a base and crafting up.
 For an owned item with a hint compare crafting with buying higher and selling the old one.
-Buy at Bazaar instant buy, then lowest BIN. Sell at `worthOf`. Craft costs include coins
+Crafting keeps a recombobulator, buying a higher tier or trading at an NPC does not, so a recombobulated
+accessory gains by its raised rarity only on the crafting route.
+Buy at Bazaar instant buy, then lowest BIN. Sell after Bazaar tax (`items.sell_method.tax_percent`) or auction fees. Craft costs include coins
 and every other input. The generated `extraCopies` map prices additional copies of the starting
 item for 20 recipes, including Master Skulls. Eligible recombs compete per item at the Recombobulator 3000 price.
 The cheapest coins per MP wins. Unpriced gains follow by descending MP. NPC profiles
@@ -1083,7 +1085,7 @@ the old item sells at its quoted value.
 - Are all missing items grey dyes on one-page bags and in other sorts? Does Hypixel show the lowest tier or its suggested next tier?
 - Does every hint indicate an upgrade, including Organ Donor and `No-hints-here!`?
 - Does an inactive duplicate show positive power, zero or no power line?
-- Does crafting carry over recombobulation? Estimates use the base target rarity.
+- Does an NPC trade or the forge keep a recombobulator? Crafting does (reported on the Hypixel forums).
 - Does the slot counter always exclude dyes? The recording shows 129 owned, 129 used and 34 dyes.
 - Is the Abicase +19 contact-based?
 
@@ -1870,9 +1872,11 @@ second argument. Accepting a suggestion only fills the player's chat box.
 ### Certainty and age
 
 A plain count is an exact menu reading. **↻** means tracked by chat since the reading,
-**≥** means a lower bound learned from chat alone and **~** marks doubt. A withdrawal below
+a trailing **+** means at least this much and **~** marks doubt. A withdrawal below
 zero clamps the count to zero and puts it in doubt. Truncated summaries count the omitted
-items. Summaries without readable rows count all additions and removals as unknown. Every
+items. A summary covers its last seconds (`Last 30s.`), so a sack opened inside them can already
+hold part of it. The count from before the opening plus the summary is used then. If that count
+is unknown the menu reading stays, as at least (+) or in doubt (~). Summaries without readable rows count all additions and removals as unknown. Every
 sack read before such a gap stays in doubt until reopened, even after a restart. The unknown
 count is for this session. Age measures time since the last menu reading, never since a chat
 change. HUD age updates with the snapshot and hover age when the card is built.
@@ -1947,7 +1951,7 @@ the rest of the pin working and adds a hint.
 IDs take priority over keys, exact names and unique parts of names. Unmatched or
 ambiguous pins stay visible. Open the item's sack to teach the card its contents.
 There is no online sack list. A plain count comes from a menu, ↻ tracks changes since
-that reading, ≥ is a lower bound from chat alone and ~ means the amount is in doubt.
+that reading, a trailing + means at least this much (chat alone) and ~ means the amount is in doubt.
 Missing or truncated hover details can leave counts uncertain until a fresh reading.
 
 ### Settings
@@ -1974,7 +1978,7 @@ Use `items.sack_pins_value` (absent with pricing off), `items.sack_pins_count` (
 `items.sack_pins_unresolved`, `items.sack_pins_low`, `items.sack_pins_goals_done`,
 `items.sack_pins_text` (resolved counts in order) and `items.sack_pins_last_change`.
 Each moved pin fires `items.sack_pin_changed` with `item`, `item_id` (empty if unknown),
-`amount`, signed `delta`, `goal` (−1 if absent) and `certain` (false for ≥ or ~).
+`amount`, signed `delta`, `goal` (−1 if absent) and `certain` (false for + or ~).
 `items.sack_pin_goal` and `items.sack_pin_low` carry `item`, `item_id`, `amount` and
 the crossed `goal` or `low` even with alerts muted.
 
@@ -2015,7 +2019,7 @@ Plain gains alert by default. Combine these modifiers in any order.
 - `+10k` marks each 10,000 gained this session. One batch reports the highest multiple crossed.
 - `=1.5k` marks a rise from below 1,500 stored to at least that much. The read-only mirror
   starts from saved Sack contents and updates from menus and summaries. Menu readings are
-  silent. Open the sack once for a baseline. A lower bound (≥) can cross a goal, and ~
+  silent. Open the sack once for a baseline. A lower bound (+) can cross a goal, and ~
   marks a doubtful total. Missing or truncated hovers count as unseen once per summary.
   Only visible rows contribute gains.
 - `<20k/h` warns once when the rate falls below 20,000 per hour after reaching that pace.
@@ -2689,8 +2693,8 @@ Craft plan targets after yours, merging amounts by ID up to 12 distinct targets.
 
 The core NEU catalogue works without REI or JEI. For each goal in order, `RecipePlan` compares
 buying with crafting at every level, rounds up batches and reserves inventory and sack stock
-once. Open sacks to refresh counts. The marks ~, ≥ and ? describe estimated, lower-bound and
-unknown stock. The meter tracks reserved units as a share of reserved plus missing units.
+once. Open sacks to refresh counts. On a missing amount, ~ means the stock behind it is an estimate and
+? means the sacks are unknown, so you may need less. The meter tracks reserved units as a share of reserved plus missing units.
 Ready means no materials are missing. Done means the finished items are in hand.
 
 The most expensive purchases come first. Set `price` to `instant` (default) or `order`.
@@ -2745,9 +2749,8 @@ buy cost. Hover a missing item for its total shortage and first target, or a
 collection tier for the target it unlocks.
 
 The open recipe's counts win, then inventory plus sacks. A `~` marks an inexact
-sack or a recent recipe count with its age. With only inventory, `≥` marks a
-lower bound. Unknown stock (`?`) counts as zero for planning. Neither a lower
-bound nor an unknown material can make a target ready. Ironman, Stranded and
+sack or a recent recipe count with its age. `?` means the sacks are unknown:
+only the inventory counts, so you may need less. Such a material cannot make a target ready. Ironman, Stranded and
 Bingo show counts without coins. A missing price hides the total.
 
 Set **Amounts** to `64, 160, 1k` for up to four preset numbers of **crafts**.
@@ -3601,7 +3604,9 @@ A set costs the sum of its pieces and grants XP once. Shared pieces alone cannot
 identify a set. Owned means all required pieces appear in inventory or saved Storage.
 The panel shows known missing entries in the open category, or across pages at home.
 Prices follow `prices.valuation`, with a craft estimate for missing market quotes,
-`?` for unknown prices and a Soulbound label. The footer combines profile counts
+`?` for unknown prices and a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
+so a set is found by the words its piece names share, then by its ID. The Museum icon on a
+player's profile is another player's and is never read. The footer combines Museum counts
 and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
 
 | Setting under `items.museum` | Default | Effect |

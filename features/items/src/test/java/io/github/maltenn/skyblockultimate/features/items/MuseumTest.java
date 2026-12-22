@@ -55,7 +55,18 @@ class MuseumTest {
         return game.services().tooltips().lines(item).stream().anyMatch(line -> line.text().startsWith("Museum:"));
     }
 
-    @Test void profilesWarpsAndFlags(@TempDir Path folder) {
+    /** A page read less than a minute before a warp was lost with the restarted feature. */
+    @Test void pageReadJustBeforeAWarpIsKept(@TempDir Path folder) {
+        start(folder);
+        assertTrue(page(false), game.errors().toString());
+        game.warp("mini9", "garden", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(1L, game.session().values().get(MISSING).orElseThrow());
+        assertTrue(tip(false));
+        assertTrue(events.isEmpty());
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void start(Path folder) {
         game = ReplayHarness.withServices(folder, InstantSource.system(),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         game.kernel().services().register(ItemUpgrades.class, new ItemUpgrades() {
@@ -67,6 +78,10 @@ class MuseumTest {
         game.prices().name("X", "Sword").lowestBin("X", 120);
         warp("hub");
         game.services().triggers().listen(Id.of("items.museum_donated"), events::add);
+    }
+
+    @Test void profilesWarpsAndFlags(@TempDir Path folder) {
+        start(folder);
         var values = game.session().values();
         assertTrue(page(false), game.errors().toString());
         assertEquals(1L, values.get(MISSING).orElseThrow());

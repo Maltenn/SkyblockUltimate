@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.features.world.CreatureCatalog.Species;
 import java.time.Instant;
 import java.util.Optional;
@@ -45,7 +46,7 @@ final class StreakBook {
     }
 
     long seconds(String label, long now) {
-        return store.label(label).map(time -> Math.max(0, now - Long.parseLong(time)) / 1000).orElse(-1L);
+        return store.label(label).flatMap(SavedNumbers::whole).map(time -> Math.max(0, now - time) / 1000).orElse(-1L);
     }
 
     Dug dug(Species species, Optional<String> griffin, long now) {

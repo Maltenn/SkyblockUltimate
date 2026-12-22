@@ -296,7 +296,7 @@ public final class CollectionLogPage extends Component {
         var tabs = tabRects();
         for (int i = 0; i < tabs.size(); i++) {
             if (tabs.get(i).contains(event.x(), event.y())) {
-                query = "";
+                if (!query.isEmpty()) setQuery(""); // also for the open tab: the search's scroll goes with it
                 selectTab(i);
                 return true;
             }

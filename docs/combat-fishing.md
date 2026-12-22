@@ -4597,8 +4597,8 @@ Block margins and guess uncertainty convert at your current per-block rate.
 With `learn_travel` on (default), each numbered non-final dig starts a
 20-second watch. Every two ticks it records feet, using the first sample
 within 5.5 blocks of the next dig for arrival. A horizontal jump over 15
-blocks ending within three blocks of a usable landing teaches its delay
-after subtracting flight time. Other trips need 40 horizontal blocks.
+blocks ending within three blocks of a known Hub warp's landing, also one the
+route may not suggest, teaches its delay after subtracting flight time. Other trips need 40 horizontal blocks.
 Changing server or island, coming within 20 blocks of a tracked rare mob
 or turning learning off cancels the watch. Each estimate moves 0.1 toward
 the measurement for its first ten samples, then 0.02 for flight or 0.05 s
