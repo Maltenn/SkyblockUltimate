@@ -92,7 +92,9 @@ import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.KeysScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SoundPickerScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Styles;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
@@ -198,6 +200,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private String settingsQuery;
     private String collectionQuery;
     private String soundQuery;
+    private Runnable openPage;
     private ChatDispatcher chat;
     private DataService data;
     private UpdateNotifier notifier;
@@ -327,6 +330,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
         commandKeys = new CommandKeys(kernel.settings(), keyCategory, session.values(), services.alerts(),
                 new CommandSend(kernel.settings(), () -> session.context().onHypixel(), LOG));
+        ComboHook.install(commandKeys);
+        SettingsScreen.installKeys(back -> Minecraft.getInstance().gui.setScreen(
+                new KeysScreen(hud, commandKeys.book, commandKeys.game(), back)));
         radial = new RadialHost(keyCategory, services.radialMenus(), commandKeys.sender, hud, kernel.settings(),
                 () -> session.context().onSkyblock() && kernel.features().state(RADIAL_FEATURE) == FeatureState.ACTIVE,
                 commandKeys::lookup);
@@ -830,6 +836,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             settingsQuery = null;
             client.gui.setScreen(new SettingsScreen(kernel, hud, query));
         }
+        if (openPage != null && !(client.gui.screen() instanceof ChatScreen)) {
+            Runnable open = openPage;
+            openPage = null;
+            open.run();
+        }
         if (soundQuery != null && !(client.gui.screen() instanceof ChatScreen)) {
             String query = soundQuery;
             soundQuery = null;
@@ -841,6 +852,17 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             client.gui.setScreen(new io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen(hud,
                     session.values(), query));
         }
+    }
+
+    /** Opens the command key editor on the next tick, once the chat is gone. */
+    void requestKeys() {
+        openPage = () -> Minecraft.getInstance().gui.setScreen(
+                new KeysScreen(hud, commandKeys.book, commandKeys.game(), () -> null));
+    }
+
+    /** Opens the editor for the waypoints of this island on the next tick. */
+    void requestWaypoints(String island) {
+        openPage = () -> Minecraft.getInstance().gui.setScreen(new WaypointsScreen(hud, services.waypoints(), island));
     }
 
     /** Opens the sound picker on the next tick, searching for {@code query} (may be empty). */

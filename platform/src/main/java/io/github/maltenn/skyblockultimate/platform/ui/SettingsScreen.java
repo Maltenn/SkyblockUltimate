@@ -43,6 +43,13 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
 
     private static java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> sounds;
 
+    private static java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> keys;
+
+    /** What opens the command key editor; it gets the screen to go back to. */
+    public static void installKeys(java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> opener) {
+        keys = opener;
+    }
+
     /** What opens the sound picker; it gets the screen to go back to. */
     public static void installSounds(java.util.function.Consumer<java.util.function.Supplier<net.minecraft.client.gui.screens.Screen>> opener) {
         sounds = opener;
@@ -80,6 +87,10 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
             memory = page.memory();
             // Made again on the way back, so its fields show what was picked.
             sounds.accept(() -> new SettingsScreen(kernel, host, "", extra));
+        });
+        if (keys != null) page.setKeys(() -> {
+            memory = page.memory();
+            keys.accept(() -> new SettingsScreen(kernel, host, "", extra));
         });
         Clipboard clipboard = new Clipboard() {
             @Override

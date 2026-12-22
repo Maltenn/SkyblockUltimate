@@ -1,7 +1,11 @@
 package io.github.maltenn.skyblockultimate.core.ui.widget;
 
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 
 /**
@@ -11,6 +15,22 @@ import io.github.maltenn.skyblockultimate.core.ui.Theme;
  */
 public final class Marks {
     private Marks() {
+    }
+
+    /** The surface of a list row: the chosen one raised with an accent bar, the one under the pointer lit. */
+    public static void row(DrawList out, Theme theme, Rect b, boolean selected, boolean hovered) {
+        if (!selected && !hovered) return;
+        Surfaces.fill(out, theme, selected ? Surfaces.Kind.SELECTED : Surfaces.Kind.ROW_HOVER, b.x() + 1, b.y() + 1,
+                b.width() - 2, b.height() - 2, 0, theme.color(selected ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE_HOVER));
+        if (selected) out.fillRect(b.x() + 1, b.y() + 1, 2, b.height() - 2, 0, theme.color(ThemeTokens.ACCENT));
+    }
+
+    /** The text, cut with an ellipsis when it is wider than {@code width}. */
+    public static String fit(UiContext ctx, String text, float width, TextStyle style) {
+        if (ctx.measurer().width(text, style) <= width) return text;
+        String cut = text;
+        while (!cut.isEmpty() && ctx.measurer().width(cut + "…", style) > width) cut = cut.substring(0, cut.length() - 1);
+        return cut.isEmpty() ? "" : cut + "…";
     }
 
     /** A 1 gp {@code focus_gap} then a 1 gp {@code focus_ring} outside the box (6.2). */
