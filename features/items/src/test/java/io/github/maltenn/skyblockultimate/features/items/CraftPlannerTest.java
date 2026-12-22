@@ -60,6 +60,18 @@ class CraftPlannerTest {
     }
 
     @Test
+    void leftoversOfALargerCraftAreUsed() {
+        save("Plank", 4, false, input("Log", 1));
+        save("Stick", 1, false, input("Plank", 1));
+        save("Bowl", 1, false, input("Plank", 3));
+        // One log makes the plank of the stick and the three planks of the bowl.
+        assertEquals(1, plan("Stick; Bowl", 1).missing().stream().mapToLong(Missing::units).sum());
+        // The planks made beyond the goal are free, the goal itself is not.
+        assertEquals(1, plan("Plank:1; Bowl", 1).missing().stream().mapToLong(Missing::units).sum());
+        assertEquals(2, plan("Plank:2; Bowl", 1).missing().stream().mapToLong(Missing::units).sum());
+    }
+
+    @Test
     void expandOnlyTheShortfallAndStopAtCycle() {
         save("A", 1, false, input("B", 7));
         save("B", 2, false, input("C", 3));
