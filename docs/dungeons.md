@@ -2615,8 +2615,9 @@ Trend compares the median of the last five times with the previous five. Green m
 
 The first Paid Chest opened on the fight server supplies the offer from the first item
 with readable contents and cost. Missing prices leave it unknown. The amount subtracts
-the listed coin cost, excludes key cost and says nothing about whether you claimed it.
-Kuudra chest marks moved to `combat.kuudra_profit`, and the history offer stays coin-only until it reads `combat.kuudra_chest_value`.
+the listed cost and says nothing about whether you claimed it. A cost named as a Kuudra Key
+is priced by `combat.kuudra_profit` (trigger `combat.kuudra_chest_value`), so with that feature
+off those offers stay unknown. The Kuudra chest marks also live there.
 
 The feature, `hud` and `chest` start on. Turning off `chest` keeps past offers.
 `result_seconds` defaults to 30 (0–300). Turn on `on_isle` to keep the card visible
