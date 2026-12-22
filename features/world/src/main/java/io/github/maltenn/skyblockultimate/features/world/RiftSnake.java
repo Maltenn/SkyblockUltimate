@@ -54,6 +54,7 @@ public final class RiftSnake implements Feature {
     private ValuePublisher<SnakeCard> card;
     private Subscription scan, need, watch, task;
     private SnakeWatch tracker;
+    private SnakeAir air;
     private final List<SnakeChain> nearby = new ArrayList<>();
     private boolean pungi, pick, both;
     private int polls;
@@ -69,6 +70,7 @@ public final class RiftSnake implements Feature {
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
+        air = new SnakeAir(mobs);
         marks = new SnakeMarks(context.own(context.service(WorldShapes.class).add(List.of())));
         context.own(context.service(Hud.class).add(SnakeCard.widget()));
         count = context.own(values.publish(COUNT));
@@ -101,6 +103,7 @@ public final class RiftSnake implements Feature {
             Vec3 feet = feet();
             if (feet == null) return;
             int before = tracker.snakes.size();
+            air.read();
             tracker.scan(mobs.blocks(), feet, clock.millis());
             if (before > 0 || !tracker.snakes.isEmpty()) refresh();
         });
@@ -115,6 +118,7 @@ public final class RiftSnake implements Feature {
         if (need != null) need.close();
         watch = scan = need = null;
         tracker = null;
+        air.follow(null);
         nearby.clear();
         polls = 0;
     }
@@ -193,6 +197,7 @@ public final class RiftSnake implements Feature {
             nearby.sort(Comparator.comparingDouble(s -> SnakeChain.distance(s.head(), feet)));
             count.set((long) nearby.size());
         } else count.clear();
+        air.follow(nearby.isEmpty() ? null : nearby.getFirst());
         long typical = tracker == null ? 0 : tracker.timing.median();
         if (typical > 0) median.set(typical);
         else median.clear();
@@ -215,22 +220,22 @@ public final class RiftSnake implements Feature {
             return;
         }
         var s = nearby.getFirst();
-        state.set(s.state.name().toLowerCase(Locale.ROOT));
+        state.set(s.enclosed ? "no_air" : s.state.name().toLowerCase(Locale.ROOT));
         if (s.seenOnly) blocks.clear();
         else blocks.set((long) s.size());
-        boolean tail = (pick || (!pungi && solo())) && s.state == SnakeChain.State.CALM;
+        boolean tail = (pick || (!pungi && solo())) && s.calm();
         long metres = metres(tail ? s.tail() : s.head(), feet);
         distance.set(metres);
         if (active && settings.get(CARD)) {
             var others = new ArrayList<String>();
             for (int i = 1; i < nearby.size(); i++) {
                 var other = nearby.get(i);
-                String label = other.seenOnly ? "Snake head" : other.state.label + " · " + other.size() + " blocks";
+                String label = other.seenOnly ? "Snake head" : other.label() + " · " + other.size() + " blocks";
                 others.add(label + " · " + metres(other.head(), feet) + " m");
             }
             long elapsed = typical > 0 && s.state == SnakeChain.State.CALM ? s.elapsed(now) / 100 * 100 : 0;
             card.set(new SnakeCard(s.state, s.seenOnly ? 0 : s.size(), tail, metres, s.broken,
-                    elapsed, tracker.timing.remaining(elapsed), tracker.timing.count(), List.copyOf(others)));
+                    elapsed, tracker.timing.remaining(elapsed), tracker.timing.count(), List.copyOf(others), s.enclosed));
         } else card.clear();
         if (active && settled) triggers.fire(CALMED, Map.of("blocks", (long) s.size(), "distance", metres));
     }
