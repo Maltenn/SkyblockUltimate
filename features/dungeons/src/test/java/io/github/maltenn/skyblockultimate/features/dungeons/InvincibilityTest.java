@@ -190,6 +190,18 @@ class InvincibilityTest {
     }
 
     @Test
+    void rekindleLengthFollowsThePetLevel() {
+        game.accept(chat(REKINDLE));
+        assertEquals(40L, values.get(INVINCIBLE_TENTHS).orElseThrow(), "level unknown");
+        game.kernel().events().post(PetReading.identity("Phoenix", 1, false));
+        assertEquals(20L, values.get(INVINCIBLE_TENTHS).orElseThrow());
+        game.kernel().events().post(PetReading.identity("Phoenix", 50, false));
+        assertEquals(30L, values.get(INVINCIBLE_TENTHS).orElseThrow());
+        settings.set(PHOENIX_INVINCIBLE, 2.5);
+        assertEquals(25L, values.get(INVINCIBLE_TENTHS).orElseThrow(), "the player's own length wins");
+    }
+
+    @Test
     void phoenixOnlyWhenEnabled() {
         game.kernel().events().post(PetReading.identity("Phoenix", 100, false));
         assertEquals(0L, values.get(PHOENIX_SECONDS).orElseThrow());

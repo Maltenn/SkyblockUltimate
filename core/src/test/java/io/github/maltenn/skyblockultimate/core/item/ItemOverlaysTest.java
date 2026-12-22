@@ -264,4 +264,20 @@ class ItemOverlaysTest {
         assertEquals(Optional.empty(), guard.check(item("DIRT"), action));
         assertTrue(errors.stream().allMatch(e -> e.startsWith("item guard")));
     }
+
+    @Test
+    void aCornerMarkJoinsAnotherFeaturesAnswerInEitherOrder() {
+        var apple = new MenuItem(10, "minecraft:apple", Optional.empty(), 1, "Apple", List.of());
+        var menu = new Menu("test", "Test", Optional.empty(), 45, List.of(apple));
+        var label = Optional.of(SlotDecoration.text("5", 0xFFFFFF));
+        var mark = Optional.of(SlotDecoration.corner("x", 0x55FF55));
+        for (boolean markFirst : new boolean[] {true, false}) {
+            var overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(owner.toString()));
+            overlays.addMenuSlots(Id.of("a"), (item, m) -> markFirst ? mark : label);
+            overlays.addMenuSlots(Id.of("b"), (item, m) -> markFirst ? label : mark);
+            var both = overlays.menuSlotDecoration(apple, menu).orElseThrow();
+            assertEquals(label.get().text(), both.text());
+            assertEquals(mark.get().corner(), both.corner());
+        }
+    }
 }

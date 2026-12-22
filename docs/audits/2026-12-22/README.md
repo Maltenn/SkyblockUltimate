@@ -17,6 +17,9 @@ Nothing here was checked on the live server.
 | Shared engine: saves, HUD, downloads, capture | [engine.md](engine.md) |
 | Third pass: engine and domain files not read before | [core-domain-2.md](core-domain-2.md) |
 | Third pass: screens, commands, tooltips, recipe plugins | [platform-2.md](platform-2.md) |
+| Fourth pass: net worth, Inferno minion, coupons, Dark Auction, slot labels | [fourth-items.md](fourth-items.md) |
+| Fourth pass: damage share, Dungeonbreaker, Sludge, Monoliths, tick timing | [fourth-world-dungeons.md](fourth-world-dungeons.md) |
+| Fourth pass: Smart skip, commands, slot marks | [fourth-engine.md](fourth-engine.md) |
 
 ## The lesson for every feature: a warp is a restart
 

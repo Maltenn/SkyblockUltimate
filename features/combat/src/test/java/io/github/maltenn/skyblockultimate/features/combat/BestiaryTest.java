@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import static io.github.maltenn.skyblockultimate.features.combat.Bestiary.*;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -186,5 +187,95 @@ class BestiaryTest {
         settings.set(PANEL, false);
         game.ticks(21);
         assertEquals("", panel());
+    }
+
+    private void family(String... variants) {
+        var items = new ArrayList<SlotItem>();
+        items.add(new SlotItem(4, "minecraft:stone", null, 1, GameText.of("Enderman V"),
+                List.of(GameText.of("Kills: 10"), GameText.of("Progress to Tier VI: 50%"), GameText.of("10/20"))));
+        for (String name : variants) {
+            items.add(new SlotItem(9 + items.size(), "minecraft:stone", null, 1, GameText.of(name),
+                    List.of(GameText.of("Kills: 10"))));
+        }
+        game.accept(new Facts.MenuOpened(2, GameText.of("Bestiary ➜ Enderman"), 54));
+        game.accept(new Facts.MenuContents(2, items));
+    }
+
+    private List<MenuButtons.MenuButton> buttons() {
+        return game.services().menuButtons().buttons(game.kernel().services().get(SkyblockState.class).menu());
+    }
+
+    private String command(String line) {
+        return game.services().modCommands().run(line).text();
+    }
+
+    private boolean marked(int slot) {
+        var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        return game.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu)
+                .flatMap(d -> d.corner()).filter("✓"::equals).isPresent();
+    }
+
+    private int boxes(String... names) {
+        var seen = new ArrayList<Facts.SeenEntity>();
+        for (String name : names) {
+            double x = 3 * (seen.size() + 1);
+            seen.add(new Facts.SeenEntity(seen.size() + 1, Facts.SeenEntity.MOB, null, x, 64, 3, .6, 2));
+            seen.add(new Facts.SeenEntity(seen.size() + 1, Facts.SeenEntity.NAME_TAG, "[Lv50] " + name + " 200/200❤",
+                    x, 66, 3, 0, 0));
+        }
+        game.accept(new Facts.Entities("Me", 0, 64, 0, seen));
+        return game.services().worldShapes().shapes().size();
+    }
+
+    @Test
+    void oneClickOnAMobsPageHighlightsItAndItsVariants() {
+        settings.set(MobHighlight.NAMES, "ghoul");
+        menu("Enderman V", "Kills: 10", "Progress to Tier VI: 50%", "10/20");
+        assertTrue(buttons().isEmpty(), "a list of many mobs has no single target");
+        family("[Lv42] Enderman", "[Lv50] Nest Enderman");
+        var button = buttons().getFirst();
+        assertEquals("Highlight mob", button.label());
+        assertEquals("sbu bestiary Enderman", button.command());
+        assertFalse(marked(4));
+        assertEquals("Highlighting Enderman where you can see it", command(button.command().substring(4)));
+        assertEquals("ghoul, \"Enderman|Nest Enderman\"", settings.get(MobHighlight.NAMES));
+        assertTrue(marked(4));
+        assertEquals("Stop highlight", buttons().getFirst().label());
+        assertTrue(panel().contains("HighlightedEnderman"), panel());
+        assertEquals(3, boxes("Enderman", "Nest Enderman", "Zealot", "Crypt Ghoul"));
+        assertEquals("Enderman highlight off", command("bestiary enderman"));
+        assertEquals("ghoul", settings.get(MobHighlight.NAMES));
+        assertFalse(marked(4));
+        settings.set(BUTTON, false);
+        assertTrue(buttons().isEmpty());
+    }
+
+    @Test
+    void commandPicksKnownMobsAndLearnsVariantsLater() {
+        assertEquals("No Bestiary mobs highlighted. /sbu bestiary <mob>", command("bestiary"));
+        assertTrue(command("bestiary Endermn").startsWith("Open the Bestiary page with Endermn once"));
+        assertEquals("", settings.get(MobHighlight.NAMES));
+        menu("Enderman V", "Kills: 10", "Progress to Tier VI: 50%", "10/20");
+        assertEquals(List.of("bestiary Enderman"), game.services().modCommands().suggest("bestiary end"));
+        command("bestiary Enderman");
+        assertEquals("\"Enderman\"", settings.get(MobHighlight.NAMES));
+        assertTrue(marked(10));
+        settings.set(MARKS, false);
+        assertFalse(marked(10));
+        family("[Lv50] Nest Enderman");
+        assertEquals("\"Enderman|Nest Enderman\"", settings.get(MobHighlight.NAMES));
+        assertEquals("Highlighted: Enderman", command("bestiary"));
+        profile(2);
+        assertEquals("Enderman highlight off", command("bestiary Enderman"), "off works where it is unknown");
+        settings.set(MobHighlight.NAMES, "ghoul, \"Bat\"");
+        assertEquals("Bestiary highlights off", command("bestiary off"));
+        assertEquals("ghoul", settings.get(MobHighlight.NAMES));
+    }
+
+    @Test
+    void saysWhenHighlightingIsOff() {
+        menu("Bat III", "Kills: 15", "Progress to Tier IV: 75%", "15/20");
+        settings.set(Setting.toggle("combat.mob_highlight.enabled", true), false);
+        assertTrue(command("bestiary bat").contains("Turn on Mob highlight"));
     }
 }

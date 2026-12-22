@@ -89,6 +89,7 @@ class RiftMetalTest {
             case Shape.Line l -> l.throughWalls();
             case Shape.Outline o -> o.throughWalls();
             case Shape.Beam b -> true;
+            case Shape.Round r -> false;
         });
         return shapes;
     }

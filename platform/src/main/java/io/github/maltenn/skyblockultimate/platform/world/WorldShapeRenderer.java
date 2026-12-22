@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerMath;
+import io.github.maltenn.skyblockultimate.core.world.RoundMesh;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import java.util.List;
@@ -117,7 +118,38 @@ public final class WorldShapeRenderer {
                 TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(t.argb());
                 onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * scale)), t.throughWalls());
             }
+            case Shape.Round r -> round(r, r.argb());
         }
+    }
+
+    /** One gizmo for the whole shape, so a sphere is not hundreds of them. */
+    private static void round(Shape.Round shape, int color) {
+        Vec3 c = vec(shape.center());
+        double r = shape.radius();
+        if (shape.sphere()) {
+            Gizmos.addGizmo((out, alpha) -> {
+                int stroke = withAlpha(color, alpha);
+                for (int l = 0; l < RoundMesh.loops(); l++) {
+                    double[] loop = RoundMesh.loop(l);
+                    Vec3 previous = c.add(loop[0] * r, loop[1] * r, loop[2] * r);
+                    for (int i = 3; i < loop.length; i += 3) {
+                        Vec3 next = c.add(loop[i] * r, loop[i + 1] * r, loop[i + 2] * r);
+                        out.addLine(previous, next, stroke, LINE_WIDTH);
+                        previous = next;
+                    }
+                }
+            });
+            return;
+        }
+        Gizmos.addGizmo((out, alpha) -> {
+            int stroke = withAlpha(color, alpha);
+            var edge = new Vec3[RoundMesh.segments() + 1];
+            for (int i = 0; i < edge.length; i++) {
+                edge[i] = c.add(RoundMesh.edgeX(i) * r, 0, RoundMesh.edgeZ(i) * r);
+            }
+            out.addTriangleFan(edge, withAlpha(color, 0.25f * alpha));
+            for (int i = 1; i < edge.length; i++) out.addLine(edge[i - 1], edge[i], stroke, LINE_WIDTH);
+        });
     }
 
     /**
@@ -181,6 +213,11 @@ public final class WorldShapeRenderer {
                 TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(color);
                 onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * MarkerMath.labelScale(look, d))),
                         MarkerMath.throughWalls(look, t.throughWalls()));
+            }
+            case Shape.Round r -> {
+                double d = distance(camera, r.center().x(), r.center().y(), r.center().z());
+                int color = withAlpha(r.argb(), MarkerMath.alpha(look, d, false));
+                if (MarkerMath.shown(look, d) && (color >>> 24) != 0) round(r, color);
             }
             case Shape.Line l -> {
                 int color = withAlpha(l.argb(), MarkerMath.alpha(look, 0, false));

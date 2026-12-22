@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -216,5 +217,35 @@ class BazaarFillTest {
         for (var key : List.of(ESTIMATED, LIKELY_FILLED, FILLING, QUEUED, PRICE_AGE_MINUTES, NEXT_ETA_MINUTES))
             assertTrue(values.get(key).isEmpty());
         assertSame(Element.EMPTY, content(values));
+    }
+
+    private void book(long bids, long better, long soldPerWeek) {
+        var levels = new ArrayList<BazaarBook.Level>();
+        if (better > 0) levels.add(new BazaarBook.Level(6, better, 3));
+        if (bids > 0) levels.add(new BazaarBook.Level(5, bids, 2));
+        levels.add(new BazaarBook.Level(4, 900, 5));
+        game.prices().bazaarBook("WHEAT", new BazaarBook(levels, List.of(), soldPerWeek, 999_999, Instant.ofEpochMilli(now)));
+        refresh(better > 0 ? 6 : 5);
+    }
+
+    @Test void liveBookKeepsTheQueueBetweenProductPageVisits() {
+        read(0);
+        now += HOUR;
+        product("6 coins | 1,200x in 3 orders", "5 coins | 64x in 1 order");
+        assertTrue(row().contains("Unknown"), row());
+        game.accept(new Facts.MenuClosed(2));
+        now += HOUR;
+        // 168 a week is one an hour: the market, not a guess, says how long this takes.
+        book(84, 300, 168);
+        assertTrue(row().contains("~300–320 ahead"), row());
+        assertEquals(300L, values.get(AHEAD).orElseThrow());
+        assertEquals((300 + 64) * 60 * 2 / 3, values.get(NEXT_ETA_MINUTES).orElseThrow(), 1);
+        now += HOUR;
+        book(40, 0, 168);
+        assertTrue(row().contains("~24/64 filled"), row());
+        assertTrue(values.get(AHEAD).isEmpty());
+        now += HOUR;
+        book(0, 300, 168);
+        assertTrue(row().contains("Likely done"), row());
     }
 }

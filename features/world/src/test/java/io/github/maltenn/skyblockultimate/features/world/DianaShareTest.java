@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.core.command.ShareRegistry.Press;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -184,5 +185,60 @@ class DianaShareTest {
         assertTrue(events.isEmpty());
         assertTrue(values.get(RECEIVED).isEmpty());
         assertTrue(hint("!rare").isEmpty());
+    }
+
+    private final List<String> sent = new ArrayList<>();
+
+    /** The player presses the Share key with its card on screen. */
+    private Press share() {
+        now += 1000;
+        return game.services().shareOffers().press(true, sent::add);
+    }
+
+    private void inquisitor(int id, double x) {
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(id, SeenEntity.MOB, "", x, 64, 0, .6, 2),
+                new SeenEntity(id + 1, SeenEntity.NAME_TAG, "[Lv90] Minos Inquisitor 12.4M/40M❤", x, 66, 0, .5, 1))));
+    }
+
+    @Test
+    void oneKeyShares() {
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        chat(DIG);
+        assertTrue(game.alerts().contains("chat [SBU] Minos Inquisitor! Press G to share it, or type !inq in chat."),
+                game.alerts().toString());
+        assertTrue(widget().content().apply(values).toString().contains("press G"));
+        assertEquals("x: 0, y: 64, z: 0 | Minos Inquisitor", shares.next().orElseThrow().text());
+        inquisitor(1, 3);
+        assertEquals(Press.SENT, share());
+        assertEquals(List.of("pc x: 3, y: 64, z: 0 | Minos Inquisitor"), sent);
+        assertTrue(widget().content().apply(values).toString().contains("type !inq"));
+        chat("Party > Me: x: 3, y: 64, z: 0 | Minos Inquisitor");
+        assertEquals(List.of("ready", "sent"), events);
+        assertEquals(Tone.WARNING, hint("/pc !inq").orElseThrow().tone());
+        inquisitor(1, 5);
+        assertEquals(Press.NOTHING, share());
+    }
+
+    @Test
+    void oneKeyForOthersOnlyWhenNobodyShared() {
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        inquisitor(1, 9);
+        assertTrue(shares.next().isEmpty());
+        settings.set(SHARE_OTHERS, true);
+        settings.set(DianaShare.CHANNEL, "all");
+        inquisitor(1, 9);
+        assertEquals("all", shares.next().orElseThrow().channel().id());
+        chat("Party > Bob: x: 9, y: 64, z: 0 | Minos Inquisitor");
+        assertTrue(shares.next().isEmpty());
+    }
+
+    @Test
+    void ourOwnKillReportClearsTheSender() {
+        chat(BOB);
+        chat("Party > Bob: Minos Inquisitor killed in 1m 12s");
+        assertEquals("dead", data.getLast().get("reason"));
     }
 }

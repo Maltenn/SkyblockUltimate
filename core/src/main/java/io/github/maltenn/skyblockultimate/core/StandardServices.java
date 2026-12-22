@@ -1,5 +1,10 @@
 package io.github.maltenn.skyblockultimate.core;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
+import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
+import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
+import io.github.maltenn.skyblockultimate.core.command.ShareRegistry;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.price.*;
@@ -128,6 +133,7 @@ public final class StandardServices {
     private final CommandAliasRegistry commandAliases;
     private final MenuButtonRegistry menuButtons;
     private final RadialRegistry radialMenus;
+    private final ShareRegistry shareOffers;
     private final ModCommandRegistry modCommands;
     private final RecipeRegistry recipes;
     private final MenuPanelRegistry menuPanels;
@@ -346,6 +352,13 @@ public final class StandardServices {
         radialMenus = new RadialRegistry(kernel.clientThread(), errors);
         services.register(MenuButtons.class, menuButtons);
         services.register(RadialMenus.class, radialMenus);
+        shareOffers = new ShareRegistry(kernel.clientThread(), errors, clock, kernel.scheduler().scopedTo(OWNER),
+                () -> services.get(SkyblockState.class).party(), () -> services.get(Party.class).refresh(),
+                values.publish(ShareOffers.NEXT), next -> triggers.fire(Id.of("share.sent"),
+                        Map.of("owner", next.owner().value(), "label", next.label(), "channel", next.channel().id())));
+        services.register(ShareOffers.class, shareOffers);
+        kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> shareOffers.worldChanged());
+        kernel.events().subscribe(OWNER, PartyChanged.class, EventPriority.NORMAL, ignored -> shareOffers.refresh());
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors);
         services.register(ModCommands.class, modCommands);
         recipes = new RecipeRegistry(io);
@@ -484,6 +497,7 @@ public final class StandardServices {
     public CommandAliasRegistry commandAliases() { return commandAliases; }
     public MenuButtonRegistry menuButtons() { return menuButtons; }
     public RadialRegistry radialMenus() { return radialMenus; }
+    public ShareRegistry shareOffers() { return shareOffers; }
 
     public ModCommandRegistry modCommands() { return modCommands; }
     public void registerPrices(Kernel kernel, Prices prices) {

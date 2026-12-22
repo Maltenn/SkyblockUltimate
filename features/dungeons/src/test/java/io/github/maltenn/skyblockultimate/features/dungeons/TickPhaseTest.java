@@ -29,11 +29,13 @@ class TickPhaseTest {
 
     @Test
     void goldorKeepsOvershootAndWarnsOnce() {
+        phase.configure(20, 100, 60, 60, 0);
         phase.start(GOLDOR_START, 1000, false);
         assertTrue(phase.update(99).isEmpty());
         assertEquals(List.of(new Change(COUNTDOWN_DONE, 0)), phase.update(104));
         assertEquals(GOLDOR, phase.kind());
         assertEquals(56, phase.ticksToNext());
+        assertTrue(phase.estimated(), "no greeting seen yet");
         assertTrue(phase.update(150).isEmpty());
         phase.configure(20, 100, 60, 10, 10);
         assertEquals(List.of(new Change(WARN, 1)), phase.update(150));
@@ -43,6 +45,30 @@ class TickPhaseTest {
         assertTrue(phase.update(160).isEmpty());
         assertEquals(List.of(new Change(WARN, 2)), phase.update(210));
         assertEquals(1, phase.cycles());
+    }
+
+    @Test
+    void goldorCycleRunsFromHisGreeting() {
+        phase.start(GOLDOR_START, 1000, false);
+        assertTrue(phase.update(50).isEmpty());
+        phase.greet(50);
+        assertEquals(14, phase.ticksToNext(), "the countdown goes on");
+        assertEquals(List.of(new Change(COUNTDOWN_DONE, 0)), phase.update(64));
+        assertFalse(phase.estimated());
+        assertEquals(46, phase.ticksToNext());
+        phase.greet(70);
+        assertEquals(List.of(new Change(CYCLE, 1)), phase.update(110), "a repeat changes nothing");
+        assertEquals(46, phase.summary().ticks(), "lag still counts from the end of the countdown");
+
+        phase.start(GOLDOR_START, 1000, false);
+        phase.update(64);
+        phase.update(130);
+        assertEquals(1, phase.cycles());
+        phase.greet(130);
+        assertFalse(phase.estimated());
+        assertEquals(0, phase.cycles());
+        assertTrue(phase.update(189).isEmpty());
+        assertEquals(List.of(new Change(CYCLE, 1)), phase.update(190));
     }
 
     @Test

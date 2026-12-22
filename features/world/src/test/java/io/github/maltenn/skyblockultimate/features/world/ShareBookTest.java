@@ -39,9 +39,9 @@ class ShareBookTest {
     void followsIdAndRequiresThreeNearbyMisses() {
         book.dug(INQUISITOR, dig, 0);
         book.seen(dig, List.of(mob(1, "Sphinx", 1), mob(2, "Minos Inquisitor", 13)), 100);
-        assertEquals(new ShareBook.Target(INQUISITOR, dig, true, true), book.target(100));
+        assertEquals(new ShareBook.Target(INQUISITOR, dig, true, true, "own@0"), book.target(100));
         book.seen(dig, List.of(mob(2, "Minos Inquisitor", 8), mob(3, "Exalted Minos Inquisitor", 3)), 5000);
-        assertEquals(new ShareBook.Target(INQUISITOR, dig.add(3, 0, 0), false, true), book.target(5000));
+        assertEquals(new ShareBook.Target(INQUISITOR, dig.add(3, 0, 0), false, true, "own@0"), book.target(5000));
         book.seen(dig, List.of(mob(3, "Minos Inquisitor", 15)), 6000);
         assertEquals(15, book.target(6000).point().x());
         for (int i = 0; i < 3; i++) book.seen(dig.add(40, 0, 0), List.of(), 7000 + i);
@@ -60,7 +60,7 @@ class ShareBookTest {
         assertTrue(book.target(14999).approximate());
         assertNull(book.target(15000));
         book.seen(dig, List.of(mob(2, "Manticore", 33), mob(3, "Special", 3)), 16000);
-        assertEquals(new ShareBook.Target(OTHER_RARE, dig.add(3, 0, 0), false, false), book.target(16000));
+        assertEquals(new ShareBook.Target(OTHER_RARE, dig.add(3, 0, 0), false, false, "other3"), book.target(16000));
     }
 
     @Test

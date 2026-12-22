@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -20,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +30,7 @@ import java.util.Set;
 
 @RegisterFeature(id = "items.superpairs")
 public final class Superpairs implements Feature {
+    public static final Setting<Boolean> ITEMS = Setting.toggle("items.superpairs.items", true);
     public static final Setting<Boolean> MARKS = Setting.toggle("items.superpairs.marks", true);
     public static final Setting<Boolean> LETTERS = Setting.toggle("items.superpairs.letters", true);
     public static final Setting<Boolean> MATCH_HINT = Setting.toggle("items.superpairs.match_hint", true);
@@ -60,6 +63,9 @@ public final class Superpairs implements Feature {
     private SkyblockState game;
     private SlotOverlays overlays;
     private Subscription overlay;
+    private Subscription picture;
+    private Menu shown;
+    private Map<Integer, Optional<MenuItem>> faces = Map.of();
     private MenuPanels panels;
     private Subscription hover;
     private Subscription panel;
@@ -101,7 +107,7 @@ public final class Superpairs implements Feature {
             context.own(settings.onChange(setting, ignored -> refreshPanels()));
         }
         context.own((Subscription) this::removeOverlay);
-        for (var setting : List.of(MARKS, LETTERS, MATCH_HINT, DIM_COLLECTED)) {
+        for (var setting : List.of(ITEMS, MARKS, LETTERS, MATCH_HINT, DIM_COLLECTED)) {
             context.own(settings.onChange(setting, ignored -> {
                 removeOverlay();
                 if (board != null) refresh();
@@ -131,6 +137,7 @@ public final class Superpairs implements Feature {
             reset();
             board = new PairBoard(SuperpairsTier.of(title.group("tier")));
         }
+        shown = menu;
         if (menu.items().isEmpty()) return;
         board.observe(menu, board.sequence() + 1);
         if (!started) refreshPanels();
@@ -178,6 +185,17 @@ public final class Superpairs implements Feature {
     private void refresh() {
         decorations = PairMarks.marks(board, new PairMarks.Options(settings.get(MARKS), settings.get(LETTERS),
                 settings.get(MATCH_HINT), settings.get(DIM_COLLECTED)));
+        var remembered = new HashMap<Integer, Optional<MenuItem>>();
+        if (settings.get(ITEMS)) {
+            for (Card card : board.cards()) {
+                if (board.hidden(card.slot())) remembered.put(card.slot(), Optional.of(board.face(card.slot())));
+            }
+        }
+        faces = remembered;
+        if (picture == null && settings.get(ITEMS)) {
+            picture = overlays.addMenuPictures(owner, (item, menu) -> menu == shown
+                    ? faces.getOrDefault(item.slot(), Optional.empty()) : Optional.empty());
+        }
         if (overlay == null) {
             overlay = overlays.addMenuSlots(owner, (item, menu) -> active(menu)
                     ? Optional.ofNullable(decorations.get(item.slot())) : Optional.empty());
@@ -207,13 +225,17 @@ public final class Superpairs implements Feature {
 
     private void removeOverlay() {
         if (overlay != null) overlay.close();
+        if (picture != null) picture.close();
         overlay = null;
+        picture = null;
     }
 
     private void reset() {
         removePanels();
         removeOverlay();
         board = null;
+        shown = null;
+        faces = Map.of();
         decorations = Map.of();
         powerups.clear();
         announced = null;

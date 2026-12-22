@@ -216,8 +216,13 @@ public final class SlotOverlayRegistry implements SlotOverlays {
             try {
                 var answer = entry.provider().decorate(item, menu);
                 if (answer != null && answer.isPresent()) {
-                    result = answer;
-                    break;
+                    if (result.isEmpty()) {
+                        result = answer;
+                    } else if (result.get().cornerOnly()) {
+                        result = Optional.of(withCornerOf(answer.get(), result.get()));
+                    } else if (answer.get().cornerOnly()) {
+                        result = Optional.of(withCornerOf(result.get(), answer.get()));
+                    }
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "menu overlay for slot " + item.slot(), e);
@@ -227,6 +232,48 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         }
         menuSlotCache.put(item, result);
         return result;
+    }
+
+    private record PictureEntry(Id owner, MenuPictureProvider provider) {
+    }
+
+    /** Replaced on change, so asking every frame neither copies nor locks. */
+    private List<PictureEntry> pictures = List.of();
+
+    @Override
+    public Subscription addMenuPictures(Id owner, MenuPictureProvider provider) {
+        thread.check("SlotOverlays.addMenuPictures");
+        var entry = new PictureEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
+        var added = new ArrayList<>(pictures);
+        added.add(entry);
+        pictures = List.copyOf(added);
+        return () -> {
+            thread.check("SlotOverlays.removeMenuPictures");
+            var left = new ArrayList<>(pictures);
+            left.remove(entry);
+            pictures = List.copyOf(left);
+        };
+    }
+
+    public boolean hasMenuPictures() {
+        return !pictures.isEmpty();
+    }
+
+    public Optional<MenuItem> menuPicture(MenuItem now, Menu menu) {
+        for (PictureEntry entry : pictures) {
+            Id before = CostMeter.enter(entry.owner());
+            try {
+                var answer = entry.provider().picture(now, menu);
+                if (answer != null && answer.isPresent()) {
+                    return answer;
+                }
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "menu picture for slot " + now.slot(), e);
+            } finally {
+                CostMeter.leave(before);
+            }
+        }
+        return Optional.empty();
     }
 
     @Override

@@ -5,14 +5,17 @@ import static io.github.maltenn.skyblockultimate.features.combat.BestiaryPattern
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.regex.Matcher;
 
 record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, OptionalInt milestone,
-                    boolean progressHidden) {
+                    boolean progressHidden, List<String> variants, Map<Integer, String> slots) {
     enum Kind { AREAS, FAMILIES, VARIANTS }
     record Area(String name, OptionalLong found, OptionalLong completed, long total) {}
     private record Fraction(BestiaryNumber.Amount current, BestiaryNumber.Amount needed) {
@@ -30,10 +33,15 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
         String category = named && match.group("category") != null ? match.group("category") : "";
         if (menu.items().isEmpty() && !evidence) return Optional.empty();
         var variant = VARIANT.compiled().matcher("");
-        boolean variants = menu.items().stream().anyMatch(i -> variant.reset(i.name()).matches());
+        var variantNames = new LinkedHashSet<String>();
+        for (MenuItem item : menu.items()) {
+            if (variant.reset(item.name()).matches()) variantNames.add(variant.group("name").strip());
+        }
+        boolean variants = !variantNames.isEmpty();
         var ms = MILESTONE.compiled().matcher("");
         var patterns = new LoreMatchers();
         var families = new ArrayList<Family>();
+        var slots = new HashMap<Integer, String>();
         var areas = new ArrayList<Area>();
         var milestone = OptionalInt.empty();
         boolean hidden = false;
@@ -52,7 +60,10 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
                 } else {
                     if (variants && item.slot() != 4) continue;
                     if (!variants && item.slot() == 4 && !category.isEmpty() && !lore.evidence) continue;
-                    lore.family(item.name(), variants ? "" : category, now).ifPresent(families::add);
+                    lore.family(item.name(), variants ? "" : category, now).ifPresent(family -> {
+                        families.add(family);
+                        slots.put(item.slot(), family.key());
+                    });
                 }
             } catch (ArithmeticException | IllegalArgumentException ignored) {
                 // A malformed amount or numeral cannot invalidate the other slots.
@@ -61,7 +72,8 @@ record BestiaryPage(Kind kind, List<Family> families, List<Area> areas, Optional
         if (!evidence) return Optional.empty();
         Kind kind = variants ? Kind.VARIANTS : families.isEmpty() && (!areas.isEmpty() || title.equals("Bestiary"))
                 ? Kind.AREAS : Kind.FAMILIES;
-        return Optional.of(new BestiaryPage(kind, List.copyOf(families), List.copyOf(areas), milestone, hidden));
+        return Optional.of(new BestiaryPage(kind, List.copyOf(families), List.copyOf(areas), milestone, hidden,
+                List.copyOf(variantNames), Map.copyOf(slots)));
     }
 
     // One set per menu read. A new page picks up pattern overrides and retains no previous lore.

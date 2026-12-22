@@ -5,7 +5,6 @@ import java.util.*;
 enum Saver {
     BONZO("Bonzo", "Bonzo's Mask", 360, 3, "BONZO_MASK", "STARRED_BONZO_MASK"),
     SPIRIT("Spirit", "Spirit Mask", 30, 3, "SPIRIT_MASK", "STARRED_SPIRIT_MASK"),
-    /** Odin InvincibilityTimer.kt: 80 ticks, a second longer than the masks. */
     PHOENIX("Phoenix", "Phoenix", 60, 4);
 
     private static final Map<String, Saver> ITEMS = new HashMap<>();

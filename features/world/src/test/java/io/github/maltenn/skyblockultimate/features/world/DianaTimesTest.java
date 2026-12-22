@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.core.command.ShareRegistry.Press;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -216,5 +217,40 @@ class DianaTimesTest {
         start();
         kill(3000);
         assertTrue(values.get(MESSAGE).orElseThrow().startsWith("Inquisitor 3.0s"));
+    }
+
+    private final List<String> sent = new ArrayList<>();
+
+    /** The player presses the Share key with its card on screen. */
+    private Press share() {
+        now += 1000;
+        return game.services().shareOffers().press(true, sent::add);
+    }
+
+    @Test
+    void oneKeySharesAMeasuredKill() {
+        setup(false);
+        game.services().shareOffers().setKey("G");
+        start();
+        kill(48200);
+        assertEquals(Press.SENT, share());
+        assertEquals(List.of("pc Minos Inquisitor killed in 48.2s"), sent);
+        start();
+        kill(72000);
+        assertEquals("Minos Inquisitor killed in 1m 12s", game.services().shareOffers().next().orElseThrow().text());
+        now += 20000;
+        game.ticks(10);
+        assertTrue(game.services().shareOffers().next().isEmpty());
+        // Not yours, or not measured from the first hit: nothing to tell.
+        settings.set(OTHERS, true);
+        tag("Sphinx", 20);
+        now += 1000;
+        tag("Sphinx", 10);
+        kill(1000);
+        assertTrue(game.services().shareOffers().next().isEmpty());
+        settings.set(DianaTimes.SHARE, false);
+        start();
+        kill(5000);
+        assertTrue(game.services().shareOffers().next().isEmpty());
     }
 }
