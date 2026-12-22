@@ -56,6 +56,7 @@ public final class PickupLog implements Feature {
     private Triggers triggers;
     private Set<String> ignored;
     private boolean active;
+    private String profile;
 
     @Override
     public void activate(FeatureContext context) {
@@ -82,8 +83,15 @@ public final class PickupLog implements Feature {
         book = new PickupBook(clock.millis());
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> travel()));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> travel()));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
-        context.on(ProfileChanged.class, ignored -> reset());
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            // Empty means the connection changed (every warp). The tracker clears its session on a switch.
+            if (id.isPresent()) identify(id.get());
+        }));
+        context.on(ProfileChanged.class, change -> {
+            if (change.previous().isPresent()) reset();
+        });
+        profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
+        resume();
         context.on(ItemGained.class, e -> change(e.priceKey(), e.id(), e.name(), e.count(), PickupBook.Source.INVENTORY));
         context.on(ItemLost.class, e -> change(e.priceKey(), e.id(), e.name(), -e.count(), PickupBook.Source.INVENTORY));
         context.on(InventoryShifted.class, e -> e.net().forEach((key, n) ->
@@ -116,9 +124,30 @@ public final class PickupLog implements Feature {
         refresh();
     }
 
+    private void identify(String id) {
+        if (id.equals(profile)) return;
+        if (profile != null) reset();
+        else {
+            clear();
+            resume();
+        }
+        profile = id;
+    }
+
+    /** The session outlives the restart on a warp. */
+    private void resume() {
+        if (tracker.sessionCounters().isEmpty()) return;
+        active = true;
+        refresh();
+    }
+
     private void reset() {
         book = new PickupBook(clock.millis());
         tracker.resetSession();
+        clear();
+    }
+
+    private void clear() {
         active = false;
         for (var publisher : List.of(lastItem, lastId, lastCount, lastValue, window, total, rate, items, panel)) {
             publisher.clear();
