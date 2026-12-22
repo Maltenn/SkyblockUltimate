@@ -491,10 +491,62 @@ Auctions. Check price lore wording and order, whether it reaches `SkyblockItem.l
 unchanged, search title truncation, item and button names and slots in both views and
 confirmation, the optional confirm cost, stack counts and pet price keys.
 
-Outside this feature are the replacement browser, sorting and filters (`ah-browser`),
+Outside this feature are the separate Browser card, local ranking and filters (`items.ah_browser`),
 search overlay (`ah-search`), external history links (`ah-history-link`), per-item history
 in the card, pet level pricing, next-bid button comparisons, Cosmetics Browser, Your Bids
 and Dark Auction. Purchase blocking, delays and automatic clicks are permanently excluded.
+
+## Auctions Browser (`items.ah_browser`)
+
+On by default wherever you open Auctions Browser or its search results. Hypixel handles
+all navigation. The card shows the current page and active choices. It replaces the comparison
+summary while visible and leaves View and Confirm alone. A known comparison is required.
+Prices and percentages use the same stack totals, NPC floor, upgrade checks and stale cutoff
+as Auction comparison. A question mark flags uncertainty. A bid can still rise.
+
+Only pages you opened count. A row marked `p3` was last seen on page 3 and might have sold.
+The latest observation wins by item UUID, falling back to name, price and seller. Identical
+copies without UUIDs may collapse. Known deadlines expire locally. Changing category, sort,
+tier, BIN filter or search starts over, as does changing worlds or leaving the browser for
+two minutes. Nothing is saved. Hidden tiers share an unknown choice.
+
+Hold Shift over a listing for the stack price, three-day and one-day hourly lowest-BIN
+medians, one-day change against three days, live and clean BIN with clean count, NPC value,
+estimate, seller, time and bids where available. NPC valuation uses NPC worth and omits
+the market estimate. Auction comparisons still show market data.
+
+### Settings
+
+Under `items.ah_browser.`, `panel`, `labels` and `suggest` default on. The suggestion tints
+Highest Price when ranking by deal or price. `hover` accepts `off`, `shift` (default) or
+`always`. `rows` defaults to 5 (1–10), `memory_pages` to 10 (1–30). Choose `rank` from
+`deal` (default, largest percentage saving), `price` (lowest first), `ending` (soonest first,
+unknown last) or `gap` (most coins below typical).
+
+Filters dim slots and remove rows locally. Tooltips and clicks stay available.
+`min_deal_percent` (0–90), `max_price` (coins per listing) and `ends_within_minutes`
+(0–1440, requires a known deadline for classic auctions only) default to zero, meaning off.
+`hide_uncertain` defaults off. `ignore_sellers` defaults empty and accepts names separated
+by commas, spaces or semicolons, ignoring case. Refreshing sellers never match.
+
+### Values and triggers
+
+The `items.ah_browser_` values clear on close. `open` reports card visibility, `dim` lists
+dimmed slots separated by commas (absent when empty), `dimmed` counts them, `page` and
+`pages` describe the current menu, `sort` names the server order, and `seen` counts
+distinct live listings in memory. `best` and `best_percent` give the top ranked name
+and percentage saving, positive for a discount.
+
+With a positive minimum discount, `items.ah_browser_match` fires once per qualifying
+listing per browse after the first page baseline on world change. Fields are `item`,
+`item_id`, `price`, `typical` (comparison reference), `percent` (negative for discounts),
+`page`, `seller` (empty while refreshing) and `kind` (`bin` or `bid`).
+
+### Not verified yet
+
+Run the optional Items playtest step. Record classic `Bids:` wording (no reference),
+`Filtered:` with a term, a selected tier hidden under more options and `Can buy in:`
+in the browser. Check Shift placement against long tooltips.
 
 ## Auction search (#472, `items.ah_search`)
 
@@ -3364,6 +3416,33 @@ by the stored layout factor. Minecraft's scale option and item atlas stay unchan
 
 Pixel-exact item atlases for each scale, loom banner and enchanting-book previews, and
 Ctrl+wheel resizing are outside this version.
+
+## Recipe book
+
+Run `/sbu recipe` on SkyBlock to browse the bundled catalogue. Try `/sbu recipe hyperion`,
+`/sbu recipe @forge uses:golden plate` or `/sbu recipe @kat frog`. Search accepts all words
+in a display name or ID, with prefix matches first. A unique exact match opens directly.
+The optional **Show hovered item recipes** key is unbound by default. It reads the item ID,
+including pet tier or book enchantment, and falls back to uses for raw ingredients.
+
+The bottom bar pages through results or alternative recipes. Switch between Makes and Uses,
+or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`). Click a craftable
+ingredient or a Uses output to follow it. Back restores up to 32 pages of history.
+Add to buy list saves one output batch if the list is enabled and has room. A tilde escapes
+the tier separator in list targets such as `FROG~1:1`. Variant IDs use `%3A` for a literal colon.
+
+Hover the book for batch totals. Cost includes coins and ingredients at instant or buy-order
+prices, with craft graph estimates for unlisted ingredients. Sells uses the profile valuation.
+Profit deducts the same estimated Bazaar or auction fees as craft tooltips. Ironman, Bingo
+and Stranded use NPC values. A question mark means a price is missing. The stock check uses
+the selected recipe's immediate inputs, current inventory, last read sacks and purse. It cannot
+verify unlocks, open Forge slots or stale sack counts. Reopen the page to refresh.
+
+`items.recipe_book` defaults on, with `price` set to `instant` (also `order`) and `can_make`
+enabled. The local menu works independently of REI and JEI. No server command or container
+click is sent. The command and key fire `items.recipe_book.open` with `query`. Each detail
+view fires `items.recipe_book.viewed` with `item`, `kind`, known `cost`, `value` and `profit`,
+and `craftable` when stock checking is enabled.
 
 ## Recipe viewers (#921, `items.recipes`)
 

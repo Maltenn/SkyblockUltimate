@@ -17,7 +17,7 @@ record ShopPricer(Prices prices, String mode, long tax) {
 
         String signed() {
             double amount = profit.orElseThrow();
-            return amount == 0 ? "≈0" : (amount > 0 ? "+" : "") + Format.coins(amount);
+            return amount == 0 ? "~0" : (amount > 0 ? "+" : "") + Format.coins(amount);
         }
     }
 

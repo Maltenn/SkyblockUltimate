@@ -114,7 +114,7 @@ class BarnCluesTest {
         assertTrue(values.get(TARGET).isEmpty() && values.get(DISTANCE).isEmpty());
         noMarker();
         String normal = hud(false);
-        assertTrue(normal.contains("Gorge cave") && normal.contains("Position unknown"), normal);
+        assertTrue(normal.contains("Gorge cave") && normal.contains("spot unknown"), normal);
         assertFalse(normal.contains("Unknown hint"));
         String details = hud(true);
         assertTrue(details.contains("Unknown hint") && details.contains("Unknown request"), details);
@@ -180,13 +180,13 @@ class BarnCluesTest {
         chat(ASK);
         assertEquals(Map.of("food", "Steak", "carried", false, "reminder", false), wants.getFirst());
         String normal = hud(false);
-        assertTrue(normal.contains("Hiker wants") && normal.contains("Steak") && normal.contains("Not carried"), normal);
+        assertTrue(normal.contains("Hiker wants") && normal.contains("Steak") && normal.contains("not carried"), normal);
         stack = HikerFoodTest.stack("", "Steak");
         game.ticks(19);
         assertEquals(1, queries);
         game.ticks(1);
         assertEquals(2, queries);
-        assertTrue(hud(false).contains("Carried"));
+        assertTrue(hud(false).contains("· carried"));
         chat("[NPC] Hungry Hiker: I asked for food that is from a cow.");
         assertEquals(Map.of("food", "Steak", "carried", true, "reminder", true), wants.getLast());
         chat(BarnPatterns.WANT.examples().get(2));

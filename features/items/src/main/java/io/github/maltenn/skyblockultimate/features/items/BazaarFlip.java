@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -88,6 +89,9 @@ public final class BazaarFlip implements Feature {
     private Scheduler scheduler;
     private Subscription timer;
     private FlipLedger ledger = new FlipLedger();
+    /** The latest ledger of the profile: its per-item session rows are not in the saved text. */
+    private static final class Kept { FlipLedger ledger; }
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
     private String profile;
     private String saved;
     private boolean scanned;
@@ -207,6 +211,10 @@ public final class BazaarFlip implements Feature {
         saved = id == null ? "" : tracker.label("ledger").orElse("");
         ledger = FlipCodec.decode(saved);
         if (id != null) {
+            var kept = KEPT.of(values, id);
+            // Only while the tracker still has the same session.
+            if (kept.ledger != null && !tracker.sessionCounters().isEmpty()) ledger.resume(kept.ledger);
+            kept.ledger = ledger;
             long now = clock.millis();
             for (var event : pending) {
                 if (now - event.at <= 120000) book(event.match, event.at);

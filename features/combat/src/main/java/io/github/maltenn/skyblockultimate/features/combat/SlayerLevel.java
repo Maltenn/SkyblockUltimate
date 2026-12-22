@@ -78,8 +78,13 @@ public final class SlayerLevel implements Feature {
     private final Map<SlayerLevels, Long> beforeUp = new EnumMap<>(SlayerLevels.class);
     private final Map<Tier, History> learned = new HashMap<>();
     private final Map<Tier, Long> firstPending = new HashMap<>();
-    private final Set<String> announced = new HashSet<>();
-    private final Set<String> warned = new HashSet<>();
+    private static final class Kept {
+        final Set<String> announced = new HashSet<>();
+        final Set<String> warned = new HashSet<>();
+    }
+
+    private static final WarpMemory<Kept> MEMORY = new WarpMemory<>(Kept::new, WarpMemory.SESSION);
+    private Kept kept;
     private Tracker tracker;
     private Values values;
     private Settings settings;
@@ -104,6 +109,7 @@ public final class SlayerLevel implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(Id.of("slayer_level"));
+        kept = MEMORY.open(context, fresh -> kept = fresh);
         type = context.own(values.publish(TYPE));
         current = context.own(values.publish(CURRENT));
         xp = context.own(values.publish(XP));
@@ -162,8 +168,6 @@ public final class SlayerLevel implements Feature {
         beforeUp.clear();
         learned.clear();
         firstPending.clear();
-        announced.clear();
-        warned.clear();
         menus.reset();
         levels.values().forEach(ValuePublisher::clear);
         quest = null;
@@ -284,7 +288,7 @@ public final class SlayerLevel implements Feature {
     }
 
     private void levelUp(SlayerLevels line, int level) {
-        if (!announced.add(line.type + level)) return;
+        if (!kept.announced.add(line.type + level)) return;
         triggers.fire(Id.of("slayer.level_up"), Map.of("type", line.type, "level", (long) level));
         if (settings.get(ALERT)) {
             alerts.title(line.word + " Slayer LVL " + level + "!", 3);
@@ -346,7 +350,7 @@ public final class SlayerLevel implements Feature {
         long time = seconds(count);
         if (time >= 0) eta.set(time);
         else eta.clear();
-        if (count > 0 && count <= settings.get(NEAR) && warned.add(line.type + state.level())) {
+        if (count > 0 && count <= settings.get(NEAR) && kept.warned.add(line.type + state.level())) {
             triggers.fire(Id.of("slayer.level_near"), Map.of("type", line.type, "level", (long) state.level(),
                     "bosses", count, "tier", (long) quest.number()));
             if (settings.get(ALERT)) {

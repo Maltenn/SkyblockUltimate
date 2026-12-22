@@ -11,10 +11,12 @@ import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.hud.LayoutCodec;
+import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AmbientClock;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -44,7 +46,7 @@ public final class HudHost {
     private final HudRuntime runtime;
     private final HudLayout layout;
     private final Path file;
-    private final Executor io;
+    private final SaveSlot saves;
     private final Supplier<GameContext> context;
     private final MinecraftPainter painter = new MinecraftPainter();
     private final VanillaHudRects vanilla = new VanillaHudRects();
@@ -72,7 +74,7 @@ public final class HudHost {
     public HudHost(Kernel kernel, Values values, Path configDir, Executor io, Supplier<GameContext> context) {
         this.kernel = kernel;
         this.file = configDir.resolve(FILE_NAME);
-        this.io = io;
+        this.saves = new SaveSlot(io, e -> LOG.error("Skyblock Ultimate could not save {}", FILE_NAME, e));
         this.context = context;
         this.layout = load(file);
         this.runtime = new HudRuntime(values, layout, new MinecraftTextMeasurer(), Themes.MODERN,
@@ -183,7 +185,7 @@ public final class HudHost {
             runtime.setKeepClear(vanilla.showing());
             runtime.frame(painter.begin(graphics).withEdge(edge), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
             frames++;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | LinkageError | AssertionError e) {
             if (drawFailures++ < 3) {
                 LOG.error("Skyblock Ultimate could not draw the HUD", e);
             }
@@ -251,14 +253,15 @@ public final class HudHost {
 
     /** Saves a copy of the layout on the background writer. Call on the client thread. */
     public void save() {
-        HudLayout snapshot = layout.copy();
-        io.execute(() -> {
-            try {
-                LayoutCodec.save(file, snapshot);
-            } catch (IOException e) {
-                LOG.error("Skyblock Ultimate could not save {}", file, e);
-            }
-        });
+        saves.later(file, LayoutCodec.write(layout).getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** The game quits: keeps what the open editor changed (it saves when it closes) and writes it now. */
+    public void flush() {
+        if (Minecraft.getInstance().gui.screen() instanceof HudEditorScreen) {
+            save();
+        }
+        saves.flush();
     }
 
     /** Where the cards of the last HUD frame are, in GUI pixels. */

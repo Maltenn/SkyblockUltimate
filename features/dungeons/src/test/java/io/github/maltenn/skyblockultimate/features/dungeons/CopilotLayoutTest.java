@@ -20,17 +20,21 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class CopilotLayoutTest {
-    private static final Id COPILOT = Id.of("dungeons.copilot");
-
     @ParameterizedTest
     @ValueSource(ints = {2, 3})
     void leavesOtherCardsInPlace(int scale, @TempDir Path folder) {
+        for (Id card : List.of(Id.of("dungeons.copilot"), Id.of("dungeons.rooms"))) {
+            leavesOtherCardsInPlace(card, scale, folder.resolve(card.value()));
+        }
+    }
+
+    private static void leavesOtherCardsInPlace(Id card, int scale, Path folder) {
         var module = new GeneratedModule().modules().getFirst();
         var without = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
-                .filter(f -> !f.id().equals(COPILOT)).toList());
+                .filter(f -> !f.id().equals(card)).toList());
         var before = layout(folder.resolve("before"), without, scale);
         var after = layout(folder.resolve("after"), module, scale);
-        assertNotNull(after.remove(COPILOT));
+        assertNotNull(after.remove(card));
         assertEquals(before, after);
     }
 

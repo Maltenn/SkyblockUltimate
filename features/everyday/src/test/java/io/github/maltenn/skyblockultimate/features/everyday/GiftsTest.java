@@ -209,4 +209,31 @@ class GiftsTest {
         identify(2);
         assertEquals(4700L, values.get(Gifts.NET_TOTAL).orElseThrow());
     }
+
+    private void connect(int profile) {
+        hand.clear();
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        chat("You are playing on profile: P" + profile);
+        identify(profile);
+    }
+
+    @Test
+    void sessionSurvivesALobbyHopButNotAProfileSwitch() {
+        hold("WHITE_GIFT");
+        lose("WHITE_GIFT");
+        chat("RARE! +5,000 Coins gift with [MVP+] kizzazz!");
+        connect(1);
+        assertEquals(1L, values.get(Gifts.USED).orElseThrow());
+        assertEquals(4700L, values.get(Gifts.NET).orElseThrow());
+        hold("WHITE_GIFT");
+        lose("WHITE_GIFT");
+        assertEquals(2L, values.get(Gifts.USED).orElseThrow());
+        assertEquals(2L, values.get(Gifts.USED_TOTAL).orElseThrow());
+        assertEquals(4400L, values.get(Gifts.NET_TOTAL).orElseThrow());
+        connect(2);
+        assertEquals(0L, values.get(Gifts.USED).orElseThrow());
+        assertEquals(0L, values.get(Gifts.USED_TOTAL).orElseThrow());
+    }
 }

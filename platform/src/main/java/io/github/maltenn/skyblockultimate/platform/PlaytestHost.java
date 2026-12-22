@@ -102,7 +102,7 @@ final class PlaytestHost {
         this.revision = values.publish(REVISION);
         List<String> done = new ArrayList<>();
         try {
-            Optional<JsonObject> saved = AtomicFiles.read(progressFile, bytes -> true)
+            Optional<JsonObject> saved = AtomicFiles.read(progressFile, AtomicFiles::isJson)
                     .map(bytes -> JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject());
             if (saved.isPresent()) {
                 JsonArray steps = saved.get().getAsJsonArray("done");
@@ -228,6 +228,9 @@ final class PlaytestHost {
                     java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
         } catch (IOException e) {
             playtest.stop();
+            if (startedRecording) {
+                recorder.stop(); // it may be running already: opening the log came after it
+            }
             return "Could not start recording: " + e.getMessage();
         }
         write(PlaytestLog.session(System.currentTimeMillis(), ticks.getAsLong(),
@@ -301,7 +304,12 @@ final class PlaytestHost {
         if (switchedOn.isEmpty()) {
             return;
         }
-        switchedOn.forEach(kernel.settings()::clearOverride);
+        var settings = kernel.settings();
+        for (var toggle : switchedOn) {
+            if (settings.get(toggle)) { // off now: the kill switch took it over during the run
+                settings.clearOverride(toggle);
+            }
+        }
         switchedOn.clear();
         kernel.features().refresh();
     }
@@ -538,6 +546,12 @@ final class PlaytestHost {
             stop("game closed");
         }
         mic.stop();
+        writer.shutdown();
+        try {
+            writer.awaitTermination(2, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private static void say(String text) {

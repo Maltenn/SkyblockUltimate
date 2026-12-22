@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
+import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.KeyText;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
@@ -96,7 +97,8 @@ public final class MenuExtras {
 
     public void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (screen instanceof AbstractContainerScreen<?>) {
+            // The practice terminals are only the board: no search box and no tabs to hit by mistake.
+            if (screen instanceof AbstractContainerScreen<?> && !(screen instanceof ClientOnlyScreen)) {
                 search.menuOpen();
                 ScreenMouseEvents.allowMouseClick(screen).register(buttons::allowClick);
                 // 26.4 drains deferred tooltips before afterExtract. Keep every menu extra under them.

@@ -62,6 +62,9 @@ public final class ShoppingList implements Feature {
     private SackStock sacks;
     private String profile;
     private String pending;
+    /** The text last stored with a profile. A different setting now was typed while no profile was active. */
+    private static final class Synced { private String text; }
+    private static final AcrossWarps<Synced> SYNCED = new AcrossWarps<>(Synced::new);
     private long recipeVersion, costVersion;
     private boolean dirty = true;
     private boolean baseline = true;
@@ -104,7 +107,10 @@ public final class ShoppingList implements Feature {
             context.own(settings.onChange(setting, ignored -> {
                 if (setting == ITEMS) {
                     if (profile == null) pending = settings.get(ITEMS);
-                    else ShoppingListBook.save(tracker, settings.get(ITEMS));
+                    else {
+                        ShoppingListBook.save(tracker, settings.get(ITEMS));
+                        SYNCED.of(values).text = settings.get(ITEMS);
+                    }
                 }
                 dirty = true;
                 if (setting == ITEMS || setting == FOLLOW || setting == SupercraftPresets.TARGETS) {
@@ -143,10 +149,15 @@ public final class ShoppingList implements Feature {
         if (profile != null) reset();
         profile = id;
         if (id != null) {
+            var synced = SYNCED.of(values);
+            if (pending == null && synced.text != null && !synced.text.equals(settings.get(ITEMS))) {
+                pending = settings.get(ITEMS);
+            }
             String text = pending == null ? ShoppingListBook.restore(tracker) : pending;
             if (pending != null) ShoppingListBook.save(tracker, pending);
             pending = null;
             if (!text.equals(settings.get(ITEMS))) settings.set(ITEMS, text);
+            synced.text = settings.get(ITEMS);
         }
         dirty = baseline = true;
     }

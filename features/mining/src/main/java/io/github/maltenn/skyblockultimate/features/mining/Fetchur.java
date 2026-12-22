@@ -302,7 +302,7 @@ public final class Fetchur implements Feature {
         long needed = request.amount() - carried;
         if (needed <= 0) text += " · ready";
         else if (!Double.isFinite(estimate)) text += " · no price";
-        else if (inventory != null) text += String.format(Locale.US, " · %d more ≈ %,.0f coins", needed, estimate);
+        else if (inventory != null) text += String.format(Locale.US, " · %d more ~%,.0f coins", needed, estimate);
         alerts.chat(text);
     }
 }

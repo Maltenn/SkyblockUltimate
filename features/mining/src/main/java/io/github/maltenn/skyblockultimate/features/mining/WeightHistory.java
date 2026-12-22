@@ -31,6 +31,14 @@ final class WeightHistory {
 
     record Gains(long session, long today, double hourly) {}
 
+    /** Moves both baselines along, so that a corrected reading is no gain. */
+    void correct(long delta) {
+        if (delta == 0 || day == null) return;
+        tracker.add("baseline", delta);
+        start += delta;
+        tracker.setLabel("day", day + "=" + start);
+    }
+
     Gains update(LocalDate date, long now, long total, int days, long live) {
         if (tracker.session("baseline") == 0) tracker.add("baseline", total + 1);
         if (live > 0) tracker.add("live", live);

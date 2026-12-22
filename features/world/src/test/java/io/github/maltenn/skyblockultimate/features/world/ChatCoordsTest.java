@@ -207,4 +207,21 @@ class ChatCoordsTest {
         assertTrue(values.get(ChatCoords.COUNT).isEmpty());
         assertEquals(2, added.size());
     }
+
+    @Test
+    void markersReappearAfterAWarp() {
+        chat("Party > [MVP+] Alice: boss here 12 70 -30");
+        now += 10_000;
+        harness.warp("mini2B", "dynamic", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertTrue(shapes().isEmpty());
+        assertEquals(1L, values.get(ChatCoords.COUNT).orElseThrow());
+        harness.warp("mini3C", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(1, harness.services().waypoints().on("hub").size());
+        assertTrue(!shapes().isEmpty());
+        settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("world.chat_coords.enabled", true), false);
+        harness.kernel().features().refresh();
+        settings.set(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("world.chat_coords.enabled", true), true);
+        harness.kernel().features().refresh();
+        emptyHub();
+    }
 }

@@ -191,9 +191,11 @@ public final class TrophyFrogs implements Feature {
         } else {
             long caught = count(match.group("count"));
             pending.computeIfPresent(tier.counter(key), (counter, n) -> n <= caught ? null : n - caught);
-            if (!dedupe.catchLine(key, tier, now)) return;
-            // "Reality Hopper BRONZE x2!" (Feesh) is two catches in one line.
+            boolean fresh = dedupe.catchLine(key, tier, now);
+            // "Reality Hopper BRONZE x2!" (Feesh) is two catches in one line. An earlier discovery
+            // line or item stands for only one of them.
             for (long i = 1; i < caught; i++) record(frog, tier, book.caught(key, tier), "chat");
+            if (!fresh) return;
         }
         record(frog, tier, book.caught(key, tier), discovery ? "discovery" : "chat");
     }

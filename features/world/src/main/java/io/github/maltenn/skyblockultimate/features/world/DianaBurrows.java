@@ -2,12 +2,15 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -81,7 +84,15 @@ public final class DianaBurrows implements Feature {
     static final Id CHAIN_FINISHED = Id.of("diana.chain_finished");
     static final Id CHAIN_FAILED = Id.of("diana.chain_failed");
 
-    private final BurrowChains chains = new BurrowChains();
+    private static final Setting<Boolean> ENABLED = Setting.toggle("world.diana_burrows.enabled", true);
+    /** Chain progress survives a lobby change, which restarts this feature. */
+    private static final class Kept {
+        private final BurrowChains chains = new BurrowChains();
+        private String profile;
+    }
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Kept kept;
+    private BurrowChains chains;
     private final BurrowChains.Step[] routeSteps = new BurrowChains.Step[30];
     private ValuePublisher<Long> count, nextStep, nextLength;
     private ValuePublisher<Boolean> nextEnd;
@@ -113,6 +124,11 @@ public final class DianaBurrows implements Feature {
     private ValuePublisher<Long> known, start, mob, treasure, distance;
     private ValuePublisher<String> next;
     private String hint;
+    public static final Setting<String> ROUTE_COST = Setting.choice(PREFIX + "route_cost", "time", "time", "blocks");
+    public static final Setting<Boolean> LEARN_TRAVEL = Setting.toggle(PREFIX + "learn_travel", true);
+    public static final Setting<Boolean> ROUTE_AGE = Setting.toggle(PREFIX + "route_age", true);
+    public static final Setting<Long> ROUTE_AGE_FREE = Setting.wholeNumber(PREFIX + "route_age_free", 60, 0, 600);
+    public static final Setting<Long> ROUTE_AGE_DOUBLE = Setting.wholeNumber(PREFIX + "route_age_double", 180, 30, 1800);
     public static final Setting<String> ROUTE = Setting.choice(PREFIX + "route", "planned", "planned", "nearest");
     public static final Setting<Boolean> ROUTE_WARPS = Setting.toggle(PREFIX + "route_warps", true);
     public static final Setting<String> ROUTE_WARP_LIST = Setting.text(PREFIX + "route_warp_list", "hub,castle,da,wizard_tower");
@@ -127,6 +143,17 @@ public final class DianaBurrows implements Feature {
     static final ValueKey<String> ROUTE_WARP = ValueKey.of("diana.route_warp", String.class);
     static final ValueKey<Long> ROUTE_SAVING = ValueKey.of("diana.route_saving", Long.class);
     static final Id WARP_SUGGESTED = Id.of("diana.route_warp_suggested");
+
+    static final ValueKey<Long> ROUTE_SECONDS = ValueKey.of("diana.route_seconds", Long.class);
+    static final ValueKey<Long> SAVING_SECONDS = ValueKey.of("diana.route_saving_seconds", Long.class);
+    static final ValueKey<Long> FLY_SPEED = ValueKey.of("diana.fly_speed", Long.class);
+    static final ValueKey<Long> TRAVEL_TRIPS = ValueKey.of("diana.travel_trips", Long.class);
+    private ValuePublisher<Long> seconds, savingSeconds, speed, trips;
+    private Tracker travel;
+    private TravelTimes times;
+    private final TripWatch trip = new TripWatch();
+    private Subscription sampling, landingWatch;
+    private Vec3 suggestedLanding;
 
     private final BurrowRoute route = new BurrowRoute();
     private final boolean[] ends = new boolean[BurrowRoute.LIMIT];
@@ -147,9 +174,16 @@ public final class DianaBurrows implements Feature {
         particles = context.service(Particles.class);
         position = context.service(PlayerPosition.class);
         clock = context.service(InstantSource.class);
+        kept = KEPT.of(values);
+        chains = kept.chains;
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.DIANA);
         drawn = List.of();
+        travel = context.service(Trackers.class).tracker(Id.of("diana_travel"));
+        seconds = context.own(values.publish(ROUTE_SECONDS));
+        savingSeconds = context.own(values.publish(SAVING_SECONDS));
+        speed = context.own(values.publish(FLY_SPEED));
+        trips = context.own(values.publish(TRAVEL_TRIPS));
         stops = context.own(values.publish(ROUTE_STOPS));
         length = context.own(values.publish(ROUTE_LENGTH));
         saving = context.own(values.publish(ROUTE_SAVING));
@@ -173,11 +207,21 @@ public final class DianaBurrows implements Feature {
             else chains.linkSpade(new SpadeCurve.Fit(b.x(), b.y(), b.z()), clock.millis());
         });
         context.own(() -> {
-            chains.clear();
+            if (!settings.get(ENABLED)) chains.clear();
             reset();
         });
-        context.on(ProfileChanged.class, ignored -> clearSession());
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> clearSession()));
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isPresent()) clearSession();
+        });
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            id.ifPresent(this::identify);
+            reset();
+            loadTimes();
+        }));
+        context.own(values.observe(DianaRare.DISTANCE, distance -> {
+            if (distance.orElse(Long.MAX_VALUE) <= 20) abortTrip();
+        }));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), RarePatterns.DUG, match -> {
             if (active()) position.feet().ifPresent(feet -> chains.mob(feet, clock.millis()));
@@ -211,6 +255,7 @@ public final class DianaBurrows implements Feature {
                 boolean more = true;
                 if (match.group("index") != null && match.group("length") != null) {
                     int index = (int) match.number("index"), length = (int) match.number("length");
+                    travelDig(at, now, index < length);
                     counted(index, length, at, now);
                     more = index < length;
                 } else {
@@ -231,16 +276,66 @@ public final class DianaBurrows implements Feature {
         for (var setting : List.of(OUTLINE, FILLED, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, THROUGH_WALLS,
                 MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, GUESS_COLOR,
                 CHAIN_STEP, CHAIN_END, COLOR_CHAIN_END, ROUTE, ROUTE_WARPS, ROUTE_WARP_LIST, ROUTE_WARP_COST,
+                ROUTE_COST, LEARN_TRAVEL, ROUTE_AGE, ROUTE_AGE_FREE, ROUTE_AGE_DOUBLE,
                 ROUTE_WARP_MIN, ROUTE_GAIN, ROUTE_MIN_GAIN, CHAIN_END_LAST, IGNORE_HEIGHT,
                 WarpSuggest.LEARNED, WarpSuggest.LANDINGS))
             context.own(settings.onChange(setting, ignored -> configure()));
+        loadTimes();
+    }
+
+    private void loadTimes() {
+        times = TravelTimes.decode(travel.label("times").orElse(""));
+        publishTimes();
         configure();
     }
 
+    private void publishTimes() {
+        if (times.flights() >= 5) speed.set(Math.round(1 / times.rate()));
+        else speed.clear();
+        long total = times.trips();
+        if (total > 0) trips.set(total);
+        else trips.clear();
+    }
+
+    private void abortTrip() {
+        trip.abort();
+        if (sampling != null) sampling.close();
+        sampling = null;
+    }
+
+    private void travelDig(Vec3 at, long now, boolean more) {
+        var done = trip.finish(at, now);
+        abortTrip();
+        if (!settings.get(LEARN_TRAVEL) || values.get(DianaRare.DISTANCE).orElse(Long.MAX_VALUE) <= 20) return;
+        if (done != null) {
+            if (done.warpId() == null) times.learnFly(done.seconds(), done.from(), at);
+            else times.learnWarp(done.warpId(), done.seconds(), done.landing(), at);
+            travel.setLabel("times", times.encode());
+            publishTimes();
+        }
+        if (more) {
+            trip.start(at, now);
+            sampling = context.scheduler().every(2, this::sample);
+        }
+    }
+
+    private void sample() {
+        long now = clock.millis();
+        if (!trip.open(now)) {
+            abortTrip();
+            return;
+        }
+        Vec3 feet = position.feet().orElse(null);
+        if (feet != null) trip.sample(feet, now, landings);
+    }
+
     private void configure() {
+        if (!settings.get(LEARN_TRAVEL)) abortTrip();
+        boolean time = settings.get(ROUTE_COST).equals("time");
         rules = new BurrowRoute.Rules(settings.get(IGNORE_HEIGHT), settings.get(ROUTE_WARP_COST),
                 settings.get(ROUTE_WARP_MIN), settings.get(ROUTE_GAIN), settings.get(ROUTE_MIN_GAIN),
-                settings.get(CHAIN_END_LAST), 30);
+                settings.get(CHAIN_END_LAST), 30, time ? times : null, settings.get(ROUTE_AGE_FREE).intValue(),
+                time && settings.get(ROUTE_AGE) ? settings.get(ROUTE_AGE_DOUBLE).intValue() : 0);
         var book = LandingBook.decode(settings.get(WarpSuggest.LEARNED));
         book.manual(settings.get(WarpSuggest.LANDINGS));
         landings = settings.get(ROUTE_WARPS) ? HubLandings.usable(settings.get(ROUTE_WARP_LIST), book) : List.of();
@@ -265,6 +360,11 @@ public final class DianaBurrows implements Feature {
         }
     }
 
+    private void identify(String id) {
+        if (kept.profile != null && !kept.profile.equals(id)) clearSession();
+        kept.profile = id;
+    }
+
     private void clearSession() {
         chains.clear();
         reset();
@@ -285,6 +385,7 @@ public final class DianaBurrows implements Feature {
     }
 
     private void reset() {
+        abortTrip();
         chains.forgetLobby();
         Arrays.fill(routeSteps, null);
         if (expiry != null) expiry.close();
@@ -295,6 +396,7 @@ public final class DianaBurrows implements Feature {
         if (widget != null) widget.close();
         watch = timer = widget = null;
         hint = null;
+        stopLandingWatch();
         route.reset();
         baseline = true;
         suggestions.clear();
@@ -388,7 +490,7 @@ public final class DianaBurrows implements Feature {
                 ends[i] = step != null && step.end();
             }
             var plan = route.plan(all, ends, guess == null ? 0 : guesser.radius(), player, landings, rules,
-                    settings.get(ROUTE).equals("nearest"));
+                    settings.get(ROUTE).equals("nearest"), now);
             publishRoute(plan, player);
             order = plan.order();
             int max = settings.get(MAX_MARKERS).intValue();
@@ -410,9 +512,23 @@ public final class DianaBurrows implements Feature {
                 failed ? "Use the spade" : !available ? "Particles unavailable" : !held && all.isEmpty() ? "Hold the spade to scan" : "");
     }
 
+    private void stopLandingWatch() {
+        if (landingWatch != null) landingWatch.close();
+        landingWatch = null;
+    }
+
+    // Withdraw the command value on the first tick at the landing, between normal route refreshes.
+    private void checkLanding() {
+        Vec3 feet = position.feet().orElse(null);
+        if (feet == null || feet.distanceTo(suggestedLanding) <= 3) refresh();
+    }
+
     private void clearRoute() {
+        stopLandingWatch();
         stops.clear();
         length.clear();
+        seconds.clear();
+        savingSeconds.clear();
         warp.clear();
         saving.clear();
         firstWarp = null;
@@ -424,18 +540,30 @@ public final class DianaBurrows implements Feature {
             return;
         }
         stops.set((long) plan.order().size());
-        length.set(Math.round(plan.length()));
+        length.set(Math.round(rules.blocks(plan.length(), plan.order().size())));
+        if (rules.costs() != null) seconds.set(Math.round(plan.length()));
+        else seconds.clear();
         firstWarp = plan.firstWarp();
         boolean silent = baseline;
         baseline = false;
         if (firstWarp == null) {
+            stopLandingWatch();
             warp.clear();
             saving.clear();
+            savingSeconds.clear();
             return;
         }
         Burrow first = plan.order().getFirst();
         double fly = WarpPlanner.distance(player, first.centre(), rules.ignoreHeight());
-        long gain = Math.round(fly + (first.kind() == BurrowKind.GUESS ? guesser.radius() : 0) - plan.firstLegCost());
+        double saved = fly + (first.kind() == BurrowKind.GUESS ? guesser.radius() : 0)
+                - rules.blocks(plan.firstLegCost(), 1);
+        long gain = Math.round(saved);
+        if (rules.costs() != null) savingSeconds.set(Math.round(saved * rules.rate()));
+        else savingSeconds.clear();
+        for (int i = 0; i < landings.size(); i++) {
+            if (landings.get(i).id().equals(firstWarp)) suggestedLanding = landings.get(i).point();
+        }
+        if (landingWatch == null) landingWatch = context.scheduler().every(1, this::checkLanding);
         warp.set(firstWarp);
         saving.set(gain);
         if (suggestions.add(first.id() + "/" + firstWarp) && !silent) {
@@ -592,7 +720,8 @@ public final class DianaBurrows implements Feature {
         });
         reader.get(ROUTE_WARP).ifPresent(id -> rows.add(Ui.row("Warp", "/warp " + id, Tone.SUCCESS)));
         reader.get(ROUTE_STOPS).ifPresent(n -> rows.add(Ui.row("Route",
-                n + " stops · " + reader.get(ROUTE_LENGTH).orElse(0L) + " m", tone)));
+                n + " stops · " + reader.get(ROUTE_SECONDS).map(s -> s + " s")
+                        .orElseGet(() -> reader.get(ROUTE_LENGTH).orElse(0L) + " m"), tone)));
         long starts = reader.get(START).orElse(0L);
         long mobs = reader.get(MOB).orElse(0L);
         long treasures = reader.get(TREASURE).orElse(0L);

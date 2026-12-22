@@ -19,7 +19,7 @@ final class FactoryCards {
     }
 
     private static String amount(Ranking r) {
-        return r.balance() == null ? "" : "≈" + shortNumber(r.balance());
+        return r.balance() == null ? "" : "~" + shortNumber(r.balance());
     }
 
     private static String waitFor(Ranking r, Row row) {
@@ -85,7 +85,7 @@ final class FactoryCards {
     }
 
     static Element preview() {
-        return Ui.card(Ui.header("Chocolate Factory", Ui.value("≈55.5B")), List.of(
+        return Ui.card(Ui.header("Chocolate Factory", Ui.value("~55.5B")), List.of(
                 Ui.row("Buy Rabbit Dog 221", "pays back in 2d 3h", Tone.SUCCESS),
                 Ui.row("Save for Coach XXI", "in 1h 12m", Tone.INFO)));
     }

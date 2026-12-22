@@ -13,14 +13,14 @@ record TrevorCard(String rarity, String zone, boolean inside, Long zoneDistance,
 
     Element render() {
         var rows = new ArrayList<Element>();
-        if (!rarity.isEmpty()) rows.add(Ui.row("Hunt", rarity + " · " + zone, Tone.ACCENT));
+        if (!rarity.isEmpty()) rows.add(Ui.row("Hunt", rarity, Tone.ACCENT));
         if (!zone.isEmpty()) {
             if (inside) rows.add(Ui.row("In zone", zone, Tone.SUCCESS));
             else rows.add(Ui.row("Go to", zone + distance(zoneDistance), Tone.NEUTRAL));
         }
         if (animal != null) rows.add(Ui.row("Animal", animal + distance(animalDistance), Tone.SUCCESS));
-        if (height != null) rows.add(Ui.row("Height", "≈ " + height + " blocks", Tone.NEUTRAL));
-        if (spotDistance != null) rows.add(Ui.row("Spot", "≈ " + spotDistance + " blocks", Tone.ACCENT));
+        if (height != null) rows.add(Ui.row("Height", "~" + height + " m", Tone.NEUTRAL));
+        if (spotDistance != null) rows.add(Ui.row("Spot", "~" + spotDistance + " m", Tone.ACCENT));
         if (seconds != null && seconds > 0) {
             rows.add(Ui.row("Time", seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "")
                     + seconds % 60 + " left", Tone.NEUTRAL));
@@ -30,6 +30,6 @@ record TrevorCard(String rarity, String zone, boolean inside, Long zoneDistance,
     }
 
     private static String distance(Long blocks) {
-        return blocks == null ? "" : " · " + blocks + " blocks";
+        return blocks == null ? "" : " · " + blocks + " m";
     }
 }

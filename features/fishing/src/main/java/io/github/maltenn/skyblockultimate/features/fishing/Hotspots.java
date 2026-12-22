@@ -121,6 +121,9 @@ public final class Hotspots implements Feature {
         ctx.own(values.observe(SkyblockValues.HELD_ITEM, item -> held(item.orElse(null))));
         ctx.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
         ctx.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
+        // The tracker holds the real profile's spots only from here on.
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> loadLearned()));
+        ctx.own(values.observe(SkyblockValues.ALPHA, ignored -> loadLearned()));
         ctx.on(MobsUpdated.class, ignored -> update());
         ctx.on(ItemUsed.class, this::use);
         ctx.on(ParticleSent.class, e -> {
@@ -159,7 +162,7 @@ public final class Hotspots implements Feature {
         read = new HotspotRead();
         island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
         cap = HotspotRing.cap(island);
-        learned = HotspotSpots.decode(tracker.label("spots." + island).orElse(""));
+        loadLearned();
         count.clear();
         in.clear();
         bonus.clear();
@@ -171,6 +174,10 @@ public final class Hotspots implements Feature {
         card.clear();
         draw(false);
         demand(clock.millis());
+    }
+
+    private void loadLearned() {
+        learned = HotspotSpots.decode(tracker.label("spots." + island).orElse(""));
     }
 
     private void held(SkyblockItem item) {
@@ -421,7 +428,7 @@ public final class Hotspots implements Feature {
                 String label = switch (beam.source()) {
                     case "live" -> beam.live().bonus.label();
                     case "seen" -> "Hotspot (seen here)";
-                    default -> "Hotspot ≈";
+                    default -> "Hotspot (guess)";
                 };
                 all.add(new Shape.Label(beam.position().add(0, .5, 0), label, ACCENT, true, true));
             }

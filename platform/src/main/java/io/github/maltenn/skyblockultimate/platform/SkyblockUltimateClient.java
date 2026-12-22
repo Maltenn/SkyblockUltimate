@@ -32,6 +32,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.core.election.ElectionService;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.core.item.CatalogItemUpgrades;
+import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.price.PriceService;
@@ -48,6 +49,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
+import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.api.link.Links;
@@ -98,10 +100,13 @@ import java.io.IOException;
 import java.net.URI;
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -114,6 +119,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.radial.RadialHost;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
@@ -206,12 +212,19 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private final java.util.EnumMap<EquipmentSlot, SkyblockItem> lastArmor =
             new java.util.EnumMap<>(EquipmentSlot.class);
     /** One background thread for file writes, so saves never stall a frame and never overlap. */
-    private final ExecutorService io = Executors.newSingleThreadExecutor(runnable -> {
-        Thread thread = new Thread(runnable, "Skyblock Ultimate IO");
-        thread.setDaemon(true);
-        return thread;
-    });
+    private final ExecutorService io = background("Skyblock Ultimate IO");
+    /** Downloads have their own thread: a slow or dead connection must never hold up a save. */
+    private final ExecutorService downloads = background("Skyblock Ultimate downloads");
+
+    private static ExecutorService background(String name) {
+        return Executors.newSingleThreadExecutor(runnable -> {
+            Thread thread = new Thread(runnable, name);
+            thread.setDaemon(true);
+            return thread;
+        });
+    }
     private int captureFailures;
+    private final Map<String, Integer> tickFailures = new HashMap<>();
     private long tick;
     private boolean captureHooksApplied;
     private final RecentProblems recentProblems = new RecentProblems();
@@ -282,7 +295,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         diagnostics = new DiagnosticsSession(this);
         kernel.services().register(Links.class, new PlatformLinks());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
-                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost());
+                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon));
         KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         ZoomHook.register(keyCategory);
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
@@ -322,7 +335,16 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 && kernel.features().state(WIKI_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 () -> session.context().onSkyblock()
                 && kernel.features().state(HISTORY_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
-                kernel.events()::post, () -> session.context().onSkyblock()
+                () -> session.context().onSkyblock() && kernel.features().state(RecipeBook.ID) == FeatureState.ACTIVE
+                        && !menuExtras.searchFocused(),
+                event -> {
+                    kernel.events().post(event);
+                    if (event.action().equals("recipe")) event.item().ifPresent(item -> {
+                        String key = prices.priceKey(item);
+                        String query = services.recipes().producing(key).isEmpty() ? "uses:" + key : key;
+                        services.triggers().fire(RecipeBook.OPEN, java.util.Map.of("query", query));
+                    });
+                }, () -> session.context().onSkyblock()
                 && kernel.features().state(SLOT_LOCK_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 kernel.events()::post);
         itemKeys.register(keyCategory);
@@ -376,13 +398,18 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             Styles.takeRequest(kernel.settings());
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
-            playtest.shutdown();
-            services.richPresence().shutdown();
-            kernel.features().shutdown();
-            settingsFile.flush();
-            Styles.flush(kernel.settings());
-            services.flush();
-            CommandCompletion.flush();
+            // Each on its own: one that fails must not cost the player the others' data.
+            stopping("playtest", playtest::shutdown);
+            stopping("recording", recorder::shutdown);
+            stopping("Discord status", () -> services.richPresence().shutdown());
+            stopping("features", () -> kernel.features().shutdown());
+            stopping("settings", settingsFile::flush);
+            stopping("styles", () -> Styles.flush(kernel.settings()));
+            stopping("HUD layout", hud::flush);
+            stopping("saved data", services::flush);
+            stopping("command history", CommandCompletion::flush);
+            // The writer is a daemon thread: what it has not written when the game ends is lost.
+            stopping("background saves", () -> io.submit(() -> { }).get(5, TimeUnit.SECONDS));
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
                 dispatcher.register(SbuCommands.build(this)));
@@ -390,6 +417,20 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         DiagnosticsCommand.register(this);
         SelfTest.registerIfRequested(this);
         LOG.info("Skyblock Ultimate started with {} module(s)", kernel.modules().size());
+    }
+
+    private interface Stop {
+        void run() throws Exception;
+    }
+
+    private static void stopping(String part, Stop step) {
+        try {
+            step.run();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Exception | LinkageError | AssertionError e) {
+            LOG.error("Skyblock Ultimate could not finish its {} on exit", part, e);
+        }
     }
 
     /**
@@ -407,7 +448,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                             Boolean.getBoolean("sbu.data.allowUnsigned")),
                     new HttpDataFetcher(HttpDataFetcher.GITHUB_HOSTS, "SkyblockUltimate/" + version),
                     SignatureVerifier.fromClasspath());
-            data = new DataService(client, kernel.clientThread(), io, Clock.systemUTC(), ModVersion.parse(version),
+            data = new DataService(client, kernel.clientThread(), downloads, Clock.systemUTC(), ModVersion.parse(version),
                     DataService.DEFAULT_INTERVAL, this::applyDirectives);
             GameData bundled = BundledData.load();
             data.start(bundled);
@@ -427,7 +468,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         String version = FabricLoader.getInstance().getModContainer(MOD_ID)
                 .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("0.0.0");
         items = new ItemCatalogService(new HttpDataFetcher(ItemCatalogService.HOSTS, "SkyblockUltimate/" + version),
-                FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("items"), io, Clock.systemUTC(),
+                FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("items"), downloads, Clock.systemUTC(),
                 ItemCatalogService.DEFAULT_INTERVAL);
         items.start();
         hud.painter().setItemCatalog(items);
@@ -436,7 +477,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         prices = new PriceService(new HttpDataFetcher(PriceService.HYPIXEL_HOSTS, "SkyblockUltimate/" + version),
                 Optional.of(new PriceService.Source(URI.create(LOWEST_BIN),
                         new HttpDataFetcher(HttpDataFetcher.GITHUB_HOSTS, "SkyblockUltimate/" + version))),
-                FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("prices"), io, Clock.systemUTC(),
+                FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("prices"), downloads, Clock.systemUTC(),
                 items::catalog, kernel.events()::post, valuation::current);
         valuationValue = session.values().publish(ValueKey.of("prices.valuation", String.class));
         valuationValue.set("market");
@@ -447,7 +488,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         kernel.services().register(ItemUpgrades.class, new CatalogItemUpgrades(items::catalog));
         election = new ElectionService(new HttpDataFetcher(PriceService.HYPIXEL_HOSTS, "SkyblockUltimate/" + version),
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("election.json"),
-                io, Clock.systemUTC(), kernel.events()::post);
+                downloads, Clock.systemUTC(), kernel.events()::post);
         kernel.services().register(Election.class, election);
         itemHooks = new ItemHooks(services.tooltips(), services.slotOverlays(), hud, kernel.settings(),
                 kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock(),
@@ -487,6 +528,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         NameTagTextHook.install(services.nameTagText(), () -> session.context().onSkyblock());
         RenderLimitHook.install(services.renderLimits(),
                 () -> session.context().onSkyblock());
+        UnseenWork.install(services.renderLimits(), () -> session.context().onSkyblock());
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
     }
 
@@ -592,6 +634,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             network.tick(client);
             entities.tick(client);
             RenderLimitHook.tick(client);
+            UnseenWork.tick(client);
             ZoomHook.tick(client);
             dialogue.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
@@ -601,10 +644,57 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             }
         }
         queue.drain(this::apply);
-        if (data != null) {
-            data.tick();
+        // Each on its own, so one that fails does not crash the game or keep the others from running.
+        safely("data", () -> {
+            if (data != null) {
+                data.tick();
+            }
+        });
+        safely("items", items::tick);
+        safely("valuation", this::tickValuation);
+        safely("prices", () -> prices.tick(session.context().onSkyblock()));
+        safely("election", () -> election.tick(session.context().onSkyblock()));
+        safely("HUD", () -> hud.tick(client));
+        safely("diagnostics", diagnostics::tick);
+        safely("dungeon map", () -> dungeonMaps.tick(client));
+        safely("features", kernel::tick);
+        safely("camera lock", () -> CameraLock.tick(client));
+        safely("party", () -> {
+            if (party != null) party.tick();
+        });
+        safely("settings", settingsFile::tick);
+        safely("command history", CommandCompletion::tick);
+        safely("services", services::tick);
+        safely("menus", () -> {
+            if (menuExtras != null) {
+                menuExtras.tick(client);
+            }
+        });
+        safely("fishing", () -> fishingWatch.tick(client));
+        safely("inventory", () -> tickInventory(client));
+        publishHeldItem(client);
+        // The playtest card says what to do and where; the checklist would sit on top of it.
+        safely("recording guide", () -> guide.tick(recorder.isRecording() && !playtest.running()));
+        safely("playtest", playtest::tick);
+        safely("notes", () -> notes.tick(client));
+        safely("notices", notices::tick);
+        safely("command keys", () -> commandKeys.tick(client));
+        safely("command wheel", () -> radial.tick(client));
+        safely("share keys", () -> shareKeys.tick(client, kernel, session));
+        safely("keys and screens", () -> tickKeysAndScreens(client));
+    }
+
+    private void safely(String part, Runnable step) {
+        try {
+            step.run();
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            if (tickFailures.merge(part, 1, Integer::sum) <= 3) {
+                LOG.error("Skyblock Ultimate: {} failed this tick", part, e);
+            }
         }
-        items.tick();
+    }
+
+    private void tickValuation() {
         valuation.update(kernel.settings().get(ValuationPolicy.SETTING),
                 session.values().get(SkyblockValues.PROFILE_ID), session.values().get(SkyblockValues.PROFILE_MODE),
                 !kernel.services().get(SkyblockState.class).sidebar().title().isBlank()).ifPresent(reason -> {
@@ -613,21 +703,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             services.triggers().fire(Id.of("prices.valuation_changed"),
                     java.util.Map.of("valuation", name, "reason", reason));
         });
-        prices.tick(session.context().onSkyblock());
-        election.tick(session.context().onSkyblock());
-        hud.tick(client);
-        diagnostics.tick();
-        dungeonMaps.tick(client);
-        kernel.tick();
-        CameraLock.tick(client);
-        if (party != null) party.tick();
-        settingsFile.tick();
-        CommandCompletion.tick();
-        services.tick();
-        if (menuExtras != null) {
-            menuExtras.tick(client);
-        }
-        fishingWatch.tick(client);
+    }
+
+    private void tickInventory(Minecraft client) {
         if (itemHooks != null) {
             boolean snapshots = kernel.events().hasSubscribers(InventorySnapshot.class);
             inventoryWatch.tick(client, session.context().onSkyblock()
@@ -636,15 +714,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                             || kernel.events().hasSubscribers(InventoryShifted.class)),
                     itemHooks.bridge(), prices, kernel.events()::post, snapshots);
         }
-        publishHeldItem(client);
-        // The playtest card says what to do and where; the checklist would sit on top of it.
-        guide.tick(recorder.isRecording() && !playtest.running());
-        playtest.tick();
-        notes.tick(client);
-        notices.tick();
-        commandKeys.tick(client);
-        radial.tick(client);
-        shareKeys.tick(client, kernel, session);
+    }
+
+    private void tickKeysAndScreens(Minecraft client) {
         if (hollowsDraft != null && !(client.gui.screen() instanceof ChatScreen)) {
             ShareKeys.pressHollows(client, kernel, session, hollowsDraft);
             hollowsDraft = null;
@@ -736,8 +808,14 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     }
 
     private void apply(Fact fact) {
-        recorder.record(tick, fact);
-        notes.fact(tick, fact);
+        try {
+            recorder.record(tick, fact);
+            notes.fact(tick, fact);
+        } catch (RuntimeException | LinkageError e) {
+            if (captureFailures++ < 3) {
+                LOG.error("Skyblock Ultimate could not record {}", fact.getClass().getSimpleName(), e);
+            }
+        }
         try {
             if (recorder.isRecording()) {
                 guide.recorded(fact);
@@ -747,7 +825,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 if (fact instanceof Facts.PartyInfo) party.answered();
             }
             session.accept(fact);
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | LinkageError | AssertionError e) {
             // A domain bug must not take the game down; feature errors are handled by the kernel.
             LOG.error("Skyblock Ultimate could not process {}", fact.getClass().getSimpleName(), e);
         }
@@ -792,6 +870,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         return notes;
     }
 
+    /** Which parts threw during a client tick, and how often; empty when all is well. */
+    Map<String, Integer> tickFailures() {
+        return Map.copyOf(tickFailures);
+    }
+
     GameSession session() {
         return session;
     }
@@ -814,6 +897,18 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 .filter(id -> catalog.appearance(id).flatMap(a -> a.skin()).flatMap(ItemCatalog::textureHash)
                         .flatMap(catalog::itemForTexture).filter(id::equals).isPresent()).count();
         return skins == 0 ? "unavailable (no catalogue skins)" : skins + "/3 catalogue skins";
+    }
+
+    private Optional<ItemAppearance> menuIcon(String key) {
+        if (items == null) return Optional.empty();
+        int suffix = key.indexOf(';');
+        if (RecipeBook.petKey(key)) {
+            var skin = itemHooks.bridge().skins().skin("PET:" + key.substring(0, suffix));
+            if (skin.isPresent())
+                return Optional.of(new ItemAppearance("minecraft:player_head", skin, java.util.OptionalInt.empty(), false));
+            return items.catalog().appearance("PET");
+        }
+        return items.catalog().appearance(key);
     }
 
     ItemCatalogService items() {

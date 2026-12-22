@@ -3,7 +3,11 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.features.items.GuiScale;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.features.dungeons.PracticeCommand;
+import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
+import io.github.maltenn.skyblockultimate.features.items.RecipeBookCommand;
 import io.github.maltenn.skyblockultimate.features.everyday.TabWidgets;
+import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfilePatterns;
+import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileViewer;
 import io.github.maltenn.skyblockultimate.features.dungeons.TermPractice;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasCommand;
 import io.github.maltenn.skyblockultimate.features.world.WaypointStyleCommand;
@@ -87,7 +91,25 @@ final class SbuCommands {
     }
 
     static LiteralArgumentBuilder<FabricClientCommandSource> build(SkyblockUltimateClient mod) {
+        if (mod != null) registerProfilePatterns(mod);
+        return root(mod);
+    }
+
+    private static void registerProfilePatterns(SkyblockUltimateClient mod) {
+        var catalog = mod.session().patterns();
+        for (var pattern : ProfilePatterns.ALL) {
+            if (!catalog.contains(pattern.key())) {
+                String source = pattern.key().value().endsWith("_counter") ? "SkyHanni CollectionApi.kt counter.new"
+                        : "SkyHanni SkillApi.kt" + (pattern.key().value().startsWith("tab.") ? ", Skyblocker SkillsWidget.java" : "");
+                catalog.observed(source, pattern);
+            }
+        }
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> root(SkyblockUltimateClient mod) {
         return ClientCommands.literal("sbu")
+                .then(profile(mod, "pv"))
+                .then(profile(mod, "profile"))
                 .then(ClientCommands.literal("status").executes(ctx -> status(ctx, mod)))
                 .then(ClientCommands.literal("discord")
                         .executes(ctx -> reply(ctx, switch (mod.services().richPresence().status()) {
@@ -193,6 +215,14 @@ final class SbuCommands {
                                     return builder.buildFuture();
                                 })
                                 .executes(ctx -> tab(mod, StringArgumentType.getString(ctx, "selection")))))
+                .then(ClientCommands.literal("recipe").executes(ctx -> recipe(ctx, mod, ""))
+                        .then(ClientCommands.argument("query", StringArgumentType.greedyString())
+                                .suggests((ctx, builder) -> {
+                                    if (recipeEnabled(mod)) RecipeBook.suggestions(mod.services().recipes(),
+                                            mod.prices(), builder.getRemaining()).forEach(builder::suggest);
+                                    return builder.buildFuture();
+                                })
+                                .executes(ctx -> recipe(ctx, mod, StringArgumentType.getString(ctx, "query")))))
                 .then(ClientCommands.literal("practice").executes(ctx -> practice(ctx, mod, ""))
                         .then(ClientCommands.argument("terminal", StringArgumentType.greedyString())
                                 .suggests((ctx, builder) -> {
@@ -448,10 +478,47 @@ final class SbuCommands {
                 Component.literal("[SBU] Warning: " + reason + ". Skipped on import.").withStyle(ChatFormatting.GRAY)));
     }
 
+    private static LiteralArgumentBuilder<FabricClientCommandSource> profile(SkyblockUltimateClient mod, String alias) {
+        return ClientCommands.literal(alias).executes(ctx -> openProfile(mod, ""))
+                .then(ClientCommands.argument("profile", StringArgumentType.greedyString())
+                        .suggests((ctx, builder) -> {
+                            String prefix = builder.getRemainingLowerCase();
+                            if ("list".startsWith(prefix)) builder.suggest("list");
+                            for (String name : ProfileViewer.names(mod.kernel().settings())) {
+                                if (name.toLowerCase(java.util.Locale.ROOT).startsWith(prefix)) builder.suggest(name);
+                            }
+                            return builder.buildFuture();
+                        })
+                        .executes(ctx -> openProfile(mod, StringArgumentType.getString(ctx, "profile"))));
+    }
+
+    private static int openProfile(SkyblockUltimateClient mod, String profile) {
+        mod.kernel().scheduler().scopedTo(ProfileViewer.OPEN).after(1, () ->
+                mod.services().triggers().fire(ProfileViewer.OPEN, java.util.Map.of("profile", profile)));
+        return 1;
+    }
+
     private static int tab(SkyblockUltimateClient mod, String args) {
         mod.kernel().scheduler().scopedTo(TabWidgets.COMMAND).after(1, () ->
                 mod.services().triggers().fire(TabWidgets.COMMAND, java.util.Map.of("args", args)));
         return 1;
+    }
+
+    private static boolean recipeEnabled(SkyblockUltimateClient mod) {
+        return mod.session().context().onSkyblock() && mod.kernel().features().state(RecipeBook.ID) == FeatureState.ACTIVE;
+    }
+
+    private static int recipe(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String input) {
+        var request = RecipeBookCommand.run(input);
+        if (!recipeEnabled(mod)) say(ctx, "Enable Recipe book on SkyBlock");
+        else if (!request.error().isEmpty()) say(ctx, request.error());
+        else if (!RecipeBook.matches(mod.services().recipes(), mod.prices(), input)) say(ctx, "No recipe for " + input);
+        else {
+            mod.kernel().scheduler().scopedTo(RecipeBook.OPEN).after(1, () ->
+                    mod.services().triggers().fire(RecipeBook.OPEN, java.util.Map.of("query", input)));
+            return 1;
+        }
+        return 0;
     }
 
     private static int practice(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String input) {
@@ -1110,6 +1177,7 @@ final class SbuCommands {
         say(ctx, "Item use guard: " + (io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.useHookApplied()
                 ? "registered" : "missing, use guard is off"));
         say(ctx, io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook.status());
+        say(ctx, "Smart skip: " + io.github.maltenn.skyblockultimate.platform.render.UnseenWork.status());
         say(ctx, io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.cleanupStatus());
         say(ctx, "Block change hook: " + (WorldSignals.blockHookApplied() ? "applied" : "missing"));
         say(ctx, "Render limits: entity hook " + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook

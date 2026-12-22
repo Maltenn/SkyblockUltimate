@@ -982,6 +982,7 @@ when HP drops by 1.5–2.5M on that read or the next. Avoid the red Gravity Orb 
 (7 × 4.5 × 7). Markers respect walls. The card tracks HP, DPS, time to kill, elapsed
 time, deaths, delivered souls, blaze counts and session kills per active hour. The finish
 line stays for eight seconds. Profile totals keep kills, best and average times and souls.
+A fight that was already running when you came counts as a kill without a time.
 
 New blaze sightings start a 46.1-second recall estimate with a ten-second guard.
 When all remaining blazes vanish together within four blocks of the boss, the estimate
@@ -1171,7 +1172,8 @@ for two seconds. Entry, individual pickups and death stay quiet. There is no car
 
 Outside the Belly the only encounter inputs are the sidebar area and two chat lines.
 Own deaths count for three seconds after leaving and Cubs bonuses for ten.
-Clearing predicts the next 20:00 New York reset. Death predicts a ten-minute wait.
+Clearing predicts the next 20:00 New York reset. Death predicts a ten-minute wait,
+unless every pile was already taken. Then the daily reset still counts.
 The profile remembers both waits and the daily count. Re-entry cancels either wait.
 Walking into Matriarch's Lair early shows the wait at most once in five minutes.
 The first area after travel stays quiet. A ready line appears only if the wait ends
@@ -1299,7 +1301,8 @@ marks a claim only in Community Center or Dragontail. Kuudra completion comes
 from `combat.kuudra_phase` and `combat.kuudra_tier` in the Hollow.
 
 A per-profile tracker label remembers counts, quests and daily marks.
-A nonempty replacement list sharing no quest names resets daily progress.
+A list that lost a quest and gained another is a new day and resets daily progress, also when a
+name such as Rescue Mission comes back.
 The reset time, both board area names, Dojo and Kuudra wording, miniboss
 quantity and Hero widget still need recordings.
 
@@ -1472,7 +1475,8 @@ profit, plus rates per active hour for kills, coins, profit and Combat XP. Enabl
 MAX and widget update frequency. Capture all four drops with and without Magic Find, the icon
 (U+E01A or ✯), and whether sacked Sorrow, Plasma and Volta still print chat. Compare purse
 gains with and without Scavenger against the cap, match the bag line to its purse jump, check
-single and rapid Combat XP gains, and record a comma-separated Kill Combo expiry.
+single and rapid Combat XP gains, and record a grouped Kill Combo expiry.
+The tracker reads both `1,187` and `1.187` as 1187 kills.
 
 ### Bestiary (#654, `combat.bestiary`)
 
@@ -3235,7 +3239,7 @@ Mining handles named Crystal Hollows structure shares matched by `chat.mining.co
 
 Markers keep counting down while you're away and reappear on return, even on another server
 for the same island. Leaving `dungeon`, `kuudra` or `mineshaft` discards that instance's markers.
-Disabling the feature or leaving SkyBlock clears everything.
+Disabling the feature clears everything.
 
 #### Formats
 
@@ -4155,7 +4159,8 @@ Each prompt advances one step. Combined actions stay together. The card learns u
 steps per profile directly from titles and subtitles, with no list to download. The total
 is the length seen so far. An unexpected instruction replaces the remaining predictions.
 An unexpected repeat of the first step counts as a failure and starts the next attempt
-at step one. An expected repeat stays in the same attempt.
+at step one. An expected repeat stays in the same attempt. The dance opens with Move four
+times, so a repeat of the step it just showed is never a restart.
 
 The meter starts at one second. After three gaps it uses the median of the last eight
 gaps between prompts, excluding the pause between attempts. Bass within a beat and the
@@ -4540,12 +4545,14 @@ controls how much of the route you see.
 ### Route
 
 With two or more stops, the numbers include every known burrow and the current
-guess. The card shows stop count and total cost in metres. If a warp helps on
-leg one, its command appears on the first label and the card. Type it yourself.
-This feature never sends commands or clicks.
+guess. The card shows stop count and total cost in seconds or metres. If a
+warp helps on leg one, its command appears on the first label and the card.
+Bind Command key 1 in Controls and use `/sbu key set 1 warp {diana.route_warp}`.
+Each deliberate press goes through the shared rate gate and sends at most one
+command. Without a suggestion the template sends nothing. There is no retry.
 
 Under `world.diana_burrows.`, `route` defaults to `planned`. It minimises the
-sum of arrival distances, so a nearby group can come before a closer isolated
+weighted sum of arrival costs, so a nearby group can come before a closer isolated
 stop. The search is exact through nine stops before stability and chain
 preferences. Larger sets use up to three passes of reversals and single-stop
 moves. `nearest` restores the old greedy 3D order without warps and its
@@ -4557,12 +4564,12 @@ three-block and 15% switch thresholds.
 - `route_warps` defaults on. `route_warp_list` starts at
   `hub,castle,da,wizard_tower` and accepts comma-separated Hub aliases.
   Every flight longer than `route_warp_min` (60) can use a cheaper warp.
-  Cost is `route_warp_cost` (100) plus distance from landing and 10 more for
+  In blocks mode cost is `route_warp_cost` (100) plus distance from landing and 10 more for
   Crypt. Both settings allow 0–300 blocks. Locked destinations are excluded.
   [Warp suggestions](#warp-suggestions-worldwarp_suggest-464) supplies manual
   and learned landings, in that order. SBO coordinates fill gaps except for
   Elizabeth and Carnival, which need a known landing.
-- A new first stop must improve mean arrival distance by both `route_gain`
+- A new first stop must improve weighted mean arrival cost by both `route_gain`
   (10%, range 0–50) and `route_min_gain` (10 blocks, range 0–100). The same
   margins apply to a competing warp on the first leg. Missing stops and
   unusable warps release immediately. The tail can change independently.
@@ -4577,8 +4584,39 @@ stops, off the Hub or outside the ritual. `diana.route_warp_suggested` gives
 multi-stop plan after activation, server or island change is silent. Optional
 `alert` and `sound` use the existing throttle. Both default off.
 
-Live check pending. Record Castle, DA, Wizard Tower, Crypt and Museum landings
-in the current Hub and time flights and warps to tune both cost settings.
+### Travel times
+
+`world.diana_burrows.route_cost` defaults to `time`. Each flight costs
+1.02 s plus 0.0061 s per block times your factor (initially 1, range 0.5–3).
+Warping adds the destination's delay before flying from its landing. Starting
+delays from SBO TravelTime.kt are Hub 0.43 s, Castle 0.79 s, Wizard Tower
+1.43 s and 1 s elsewhere. The cap is 2.5 s. Every leg uses these costs.
+Block margins and guess uncertainty convert at your current per-block rate.
+`blocks` restores the original distance planner without age weighting.
+
+With `learn_travel` on (default), each numbered non-final dig starts a
+20-second watch. Every two ticks it records feet, using the first sample
+within 5.5 blocks of the next dig for arrival. A horizontal jump over 15
+blocks ending within three blocks of a usable landing teaches its delay
+after subtracting flight time. Other trips need 40 horizontal blocks.
+Changing server or island, coming within 20 blocks of a tracked rare mob
+or turning learning off cancels the watch. Each estimate moves 0.1 toward
+the measurement for its first ten samples, then 0.02 for flight or 0.05 s
+for a warp. The `diana_travel` tracker saves estimates per profile, with
+Alpha separate. Session reset leaves those labels intact.
+
+`route_age` defaults on. After `route_age_free` seconds (60, range 0–600),
+each further `route_age_double` seconds (180, range 30–1800) adds one to
+the stop's initial weight of one, up to three. Weight affects order only.
+`diana.route_seconds` gives rounded time for two or more stops in time mode.
+`diana.route_saving_seconds` appears with a time-mode warp. Length and saving
+stay in equivalent blocks, excluding fixed flight starts. `diana.travel_trips`
+appears after one learned trip and `diana.fly_speed` gives blocks per second
+after five flights.
+
+Live check pending. Record flights and each warp to check starting costs,
+Castle, DA, Wizard Tower, Crypt and Museum landings, and whether `/warp hub`
+inside the Hub changes server. There is no terrain penalty map.
 
 ### Settings
 
@@ -4724,10 +4762,9 @@ and chain completion messages, whether combat crits or the spade trail reach
 clusters, and how vanilla particle settings affect detection.
 
 Spade trails (`diana-spade`, #952) now supplement nearby detection. Outside
-#405 are triangulation and echo lines, learned travel times
-(`diana-travel`), open faces around dying mobs (`diana-faces`),
+#405 are triangulation and echo lines, open faces around dying mobs (`diana-faces`),
 rare mob alerts and sharing (`diana-rare`, `diana-share`), spade sound filtering
-(`diana-spade-sound`), marker persistence across lobbies and any key to warp or dig.
+(`diana-spade-sound`), marker persistence across lobbies and any key to dig.
 
 ## Diana rare mobs (#417)
 
@@ -6045,7 +6082,7 @@ not prove an escape. The departure message or a Golden Fish trophy catch restart
 clock and recast deadline. Trophy Collection handles catch alerts. The details show
 session catches, the latest measured wait, the mean of up to five recent waits and any
 bait reduction. A spawn with no known start still gets alerts and a countdown but adds
-no sample. Changing profile clears the session history.
+no sample. The history survives island changes. Changing profile clears it.
 
 **What we lack.** This is chat and bobber driven. The fish is an unnamed armour stand
 wearing a skull. `api.world.Mobs` only exposes named mobs, so there is no entity view for

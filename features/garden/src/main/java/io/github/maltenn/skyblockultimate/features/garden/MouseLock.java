@@ -209,11 +209,11 @@ public final class MouseLock implements Feature {
                 .activity(LOCK_AXES).content(v -> {
                     String label = v.get(LOCK_AXES).orElse(null);
                     if (label == null) return Element.EMPTY;
-                    return Ui.line(switch (label) {
+                    return Ui.card(Ui.line(switch (label) {
                         case "yaw" -> "Yaw locked";
                         case "pitch" -> "Pitch locked";
                         default -> "Mouse locked";
-                    });
+                    }));
                 }).preview(LOCK_AXES, "both").build();
     }
 }

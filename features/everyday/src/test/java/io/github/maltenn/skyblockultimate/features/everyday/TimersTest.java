@@ -385,4 +385,38 @@ class TimersTest {
         game.kernel().features().refresh();
         assertEquals("Timer B 4:00", type("4m"));
     }
+
+    private void connect() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+    }
+
+    @Test
+    void survivesTheNewConnectionOnAWarp() {
+        click();
+        advance(5);
+        game.accept(new Facts.Connection(true));
+        now = now.plusSeconds(2);
+        connect();
+        assertEquals("running", value("a_state"));
+        advance(1);
+        assertEquals(8L, value("a_seconds"));
+        assertEquals(1L, value("a_runs"));
+        press(A_FINISH);
+        assertEquals(80L, value("a_last_tenths"));
+        connect();
+        assertEquals(80L, value("a_last_tenths"));
+    }
+
+    @Test
+    void anotherVisitStartsFresh() {
+        click();
+        advance(5);
+        game.accept(new Facts.Connection(false));
+        now = now.plusSeconds(61);
+        connect();
+        assertEquals("idle", value("a_state"));
+        assertEquals(0L, value("a_runs"));
+    }
 }

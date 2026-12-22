@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.core.CallbackGuard;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,9 +46,15 @@ public final class SettingsStore implements Settings {
     /** Decoded answers, read many times a frame; emptied by any change. Only the client thread uses it. */
     private final Map<Setting<?>, Object> decoded = new IdentityHashMap<>();
     private Runnable onUserChange = () -> { };
+    private CallbackGuard guard = CallbackGuard.NONE;
 
     public SettingsStore(ClientThread clientThread) {
         this.clientThread = Objects.requireNonNull(clientThread);
+    }
+
+    /** Set once at startup, before features register callbacks. */
+    public void guardWith(CallbackGuard value) {
+        guard = Objects.requireNonNull(value);
     }
 
     /** Mark before loading so even a hand-edited file cannot supply this setting. */
@@ -111,7 +118,8 @@ public final class SettingsStore implements Settings {
     @Override
     public <T> Subscription onChange(Setting<T> setting, Consumer<? super T> listener) {
         clientThread.check("Settings.onChange");
-        Listener<T> entry = new Listener<>(setting, Objects.requireNonNull(listener));
+        Listener<T> entry = new Listener<>(setting,
+                guard.guard("setting " + setting.id(), Objects.requireNonNull(listener)));
         listeners.computeIfAbsent(setting.id(), id -> new ArrayList<>()).add(entry);
         return () -> {
             List<Listener<?>> list = listeners.get(setting.id());
@@ -193,7 +201,13 @@ public final class SettingsStore implements Settings {
         Map<Id, JsonElement> values = new HashMap<>();
         for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
             if (!entry.getKey().equals(VERSION_KEY)) {
-                values.put(Id.of(entry.getKey()), entry.getValue());
+                Id id;
+                try {
+                    id = Id.of(entry.getKey());
+                } catch (IllegalArgumentException typo) {
+                    continue; // one mistyped name in a hand-edited file must not reset everything else
+                }
+                values.put(id, entry.getValue());
             }
         }
         return values;

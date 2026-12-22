@@ -1,0 +1,79 @@
+package io.github.maltenn.skyblockultimate.features.everyday.profile;
+
+import static io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileSheet.Page.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileSheet.*;
+import java.util.*;
+
+final class ProfilePages {
+    static Set<Page> known(ProfileSheet sheet) {
+        Set<Page> pages = EnumSet.noneOf(Page.class);
+        for (Row row : sheet.rows().values()) pages.add(row.page());
+        if (!pages.isEmpty() || sheet.worth() > 0 || !sheet.mode().isEmpty()) pages.add(OVERVIEW);
+        return pages;
+    }
+
+    static String title(Page page) {
+        if (page == WARDROBE) return "Wardrobe & accessories";
+        return page.name().charAt(0) + page.name().substring(1).toLowerCase(Locale.ROOT);
+    }
+
+    static String seen(long now, long time, String source) {
+        long s = Math.max(0, (now - time) / 1000);
+        String age = s < 60 ? s + " s" : s < 3600 ? s / 60 + " min" : s < 86400 ? s / 3600 + " h" : s / 86400 + " d";
+        return "Seen " + age + " ago · " + source;
+    }
+
+    static MenuItem item(int slot, String icon, String name, String... lines) {
+        return new MenuItem(slot, ProfileIcons.id(icon), Optional.empty(), 1, name, List.of(lines));
+    }
+
+    static List<MenuItem> render(ProfileSheet sheet, List<ProfileSheet> profiles, Page page, long now) {
+        var items = new ArrayList<MenuItem>();
+        for (Page tab : known(sheet)) {
+            items.add(new MenuItem(tab.ordinal(), ProfileIcons.id(tab.name()), Optional.empty(), 1,
+                    title(tab), List.of(), tab == page));
+        }
+        items.add(item(7, "profiles", "Profiles", sheet.label()));
+        items.add(item(45, "back", "Back"));
+        items.add(item(49, "close", "Close"));
+        int slot = 9;
+        if (page == PROFILES) {
+            for (var profile : profiles) {
+                var level = profile.rows().get("skyblock.level");
+                var lore = new ArrayList<String>();
+                if (level != null) lore.add(level.name());
+                lore.add(seen(now, profile.seen(), "Profile"));
+                items.add(item(slot++, "head", profile.label(), lore.toArray(String[]::new)));
+            }
+            return items;
+        }
+        if (page == OVERVIEW) {
+            items.add(item(slot++, "head", sheet.label(), seen(now, sheet.seen(), "Profile")));
+            var avg = SkillReaders.average(sheet.skills());
+            if (avg.isPresent() && avg.getAsDouble() > 0) {
+                items.add(item(slot++, "skills", String.format(Locale.ROOT, "Skill average %.2f", avg.getAsDouble()),
+                        seen(now, sheet.seen(), "Skills")));
+            }
+            if (sheet.worth() > 0) items.add(item(slot++, "worth", "Known items · " + coins(sheet.worth()),
+                    seen(now, sheet.seen(), "Known prices")));
+        }
+        var entries = sheet.rows().entrySet().stream().filter(e -> e.getValue().page() == page)
+                .sorted(Map.Entry.comparingByKey()).toList();
+        for (var entry : entries) {
+            var r = entry.getValue();
+            int index = slot++;
+            if (page == INVENTORY) {
+                int original = Integer.parseInt(entry.getKey());
+                index = original < 9 ? original + 36 : original;
+            }
+            var lore = new ArrayList<>(r.lore());
+            if (r.worth() > 0) lore.add(coins(r.worth()));
+            lore.add(seen(now, r.seen(), r.source()));
+            items.add(new MenuItem(index, ProfileIcons.id(r.icon()), Optional.empty(), r.count(), r.name(), lore));
+        }
+        return items;
+    }
+
+    static String coins(long value) { return String.format(Locale.US, "%,d coins", value); }
+}

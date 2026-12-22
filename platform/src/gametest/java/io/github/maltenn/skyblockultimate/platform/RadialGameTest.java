@@ -167,6 +167,40 @@ final class RadialGameTest {
         }
     }
 
+    /** The wheel with its default shortcuts and one picked, for the critique sheets. */
+    void sheet(Runnable shot) {
+        var key = context.computeOnClient(c -> KeyMapping.get("key.skyblockultimate.radial"));
+        var binding = context.computeOnClient(c -> KeyMappingHelper.getBoundKeyOf(key));
+        var settings = mod.kernel().settings();
+        var restore = context.computeOnClient(c -> restore(settings, ENABLED));
+        context.runOnClient(c -> {
+            settings.override(ENABLED, true);
+            mod.kernel().features().refresh();
+            key.setKey(InputConstants.Type.KEYBOARD.getOrCreate(R));
+            KeyMapping.resetMapping();
+            c.gui.setScreen(null);
+        });
+        context.waitTicks(5);
+        hold(() -> {
+            if (closed()) {
+                return;
+            }
+            move(0, 0);
+            shot.run();
+            move(1, 0);
+            shot.run();
+            move(0, 0);
+        });
+        context.runOnClient(c -> {
+            c.gui.setScreen(null);
+            key.setKey(binding);
+            KeyMapping.resetMapping();
+            restore.run();
+            mod.kernel().features().refresh();
+        });
+        context.waitTicks(3);
+    }
+
     private static <T> Runnable restore(SettingsStore settings, Setting<T> setting) {
         T value = settings.get(setting);
         return settings.isOverridden(setting)

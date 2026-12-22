@@ -87,6 +87,22 @@ class AshfangFightTest {
     }
 
     @Test
+    void joiningARunningFightNeverSetsABestTime() {
+        assertTrue(read(0, 5_000_000, 0, -1).started());
+        assertTrue(fight.kill(3000));
+        assertEquals(1, fight.stats.kills);
+        fight.freeze(20_000, true);
+        assertTrue(fight.kill(22_000));
+        fight.freeze(40_000);
+        assertTrue(fight.kill(70_000));
+        var stats = AshfangFight.Stats.decode(fight.stats.encode());
+        assertEquals(3, stats.kills);
+        assertEquals(30_000, stats.bestMs);
+        assertEquals(30_000, stats.averageMs());
+        assertEquals(2, AshfangFight.Stats.decode("v1,2,4000,12000,1").timed);
+    }
+
+    @Test
     void deliveriesNeedProximityAndSameOrNextDamageStep() {
         read(0, 48_000_000, 0, 4);
         assertTrue(read(100, 46_000_000, 0, -1).delivered());

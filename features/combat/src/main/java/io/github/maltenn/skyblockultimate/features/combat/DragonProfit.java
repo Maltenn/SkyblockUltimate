@@ -105,15 +105,10 @@ public final class DragonProfit implements Feature {
                 .content(v -> v.get(CARD).map(c -> v.get(HudWidget.EXPANDED).orElse(false)
                         ? c.details() : c.content()).orElse(Element.EMPTY))
                 .preview(CARD, DragonCards.preview()).build()));
-        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND, SkyblockValues.PROFILE_ID)) {
-            context.own(values.observe(key, ignored -> {
-                finish(true);
-                altar = new Altar();
-                recent = null;
-                refresh();
-                publishBook();
-            }));
+        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND)) {
+            context.own(values.observe(key, ignored -> restart()));
         }
+        WarpMemory.onProfile(context, this::publishBook, this::restart);
         context.own(values.observe(Zealots.KILLS, count -> {
             if (fight == null || fight.down == null || count.isEmpty()) return;
             if (count.get() > fight.kills && !fight.zealot) {
@@ -159,6 +154,14 @@ public final class DragonProfit implements Feature {
         context.scheduler().every(10, this::poll);
         context.own((Subscription) () -> finish(true));
         state.tabList().widgets().forEach(this::tab);
+    }
+
+    private void restart() {
+        finish(true);
+        altar = new Altar();
+        recent = null;
+        refresh();
+        publishBook();
     }
 
     private boolean inEnd() {
@@ -292,7 +295,7 @@ public final class DragonProfit implements Feature {
         f.interrupted = interrupted;
         // SkyHanni DragonFeatures.kt constant, UNVERIFIED until a live recording.
         if (f.down != null && f.damage > 0 && settings.get(ESSENCE))
-            f.add("ESSENCE_DRAGON", "≈ Dragon Essence", f.kind == DragonKind.SUPERIOR ? 10 : 5,
+            f.add("ESSENCE_DRAGON", "~Dragon Essence", f.kind == DragonKind.SUPERIOR ? 10 : 5,
                     prices.worthOf("ESSENCE_DRAGON"), "essence");
         var r = book.book(f, settings.get(COUNT_NO_EYES));
         announce(f);

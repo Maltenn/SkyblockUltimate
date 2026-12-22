@@ -111,9 +111,10 @@ public final class Arachne implements Feature {
             public void setLabel(String key, String value) { tracker.setLabel(key, value); }
         });
         bind(context);
-        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND, SkyblockValues.PROFILE_ID)) {
+        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND)) {
             context.own(values.observe(key, ignored -> reset()));
         }
+        WarpMemory.onProfile(context, this::update, this::reset);
         context.own(values.observe(SkyblockValues.AREA, ignored -> update()));
         context.own(settings.onChange(COMPACT_VENOM, enabled -> compact(context, enabled)));
         compact(context, settings.get(COMPACT_VENOM));
@@ -443,7 +444,7 @@ public final class Arachne implements Feature {
         return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
     }
 
-    private static String duration(long seconds, boolean known) { return (known ? "" : "≥") + clock(seconds); }
+    private static String duration(long seconds, boolean known) { return clock(seconds) + (known ? "" : "+"); }
     private static String grouped(long damage) { return String.format(Locale.US, "%,d", damage); }
     private static String countdown(long low, long high, boolean exact) {
         return low == high ? (exact ? "" : "~") + clock(high) : clock(low) + "–" + clock(high);

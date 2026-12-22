@@ -46,11 +46,18 @@ public final class DungeonStats implements Feature {
         return Setting.wholeNumber("dungeons.stats.best." + floor.toLowerCase(Locale.ROOT), 0, 0, 86_400);
     }
 
+    private Settings settings;
+    private Alerts alerts;
+    /** The defeat line came before the score. */
+    private boolean defeated;
+    /** Saves a low-scored run's time once the defeat line proves it was a win. */
+    private Runnable unproven;
+
     @Override
     public void activate(FeatureContext context) {
         Values values = context.service(Values.class);
-        Settings settings = context.service(Settings.class);
-        Alerts alerts = context.service(Alerts.class);
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
         Tracker tracker = context.service(Trackers.class).tracker(TRACKER);
         ValuePublisher<Long> best = context.own(values.publish(BEST));
@@ -85,22 +92,32 @@ public final class DungeonStats implements Feature {
             }
             runs.set(Math.round(tracker.session("runs")));
             last.set(score);
-            boolean newBest = false;
-            if (!floor.isEmpty() && seconds > 0) {
-                Setting<Long> setting = best(floor);
-                long old = settings.get(setting);
-                if (old == 0 || seconds < old) {
-                    settings.set(setting, seconds);
-                    best.set(seconds);
-                    newBest = old > 0;
-                }
-            }
+            // A failed run also ends with a Team Score, but 30% lower: never an S.
+            boolean won = defeated || rank.startsWith("S");
+            defeated = false;
+            unproven = won ? null : () -> saveBest(floor, seconds, best);
+            boolean newBest = won && saveBest(floor, seconds, best);
             triggers.fire(Id.of("dungeon.run_finished"), Map.of("floor", floor, "score", score, "rank", rank,
                     "seconds", seconds, "best", newBest));
-            if (newBest && settings.get(PB_ALERT)) {
-                alerts.chat("New best on " + floor + ": " + DungeonRun.clock(seconds));
-                alerts.sound(Alerts.Sound.LEVEL_UP);
-            }
         }));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), SplitCues.END, m -> {
+            defeated = unproven == null;
+            if (unproven != null) unproven.run();
+            unproven = null;
+        }));
+    }
+
+    private boolean saveBest(String floor, long seconds, ValuePublisher<Long> best) {
+        if (floor.isEmpty() || seconds <= 0) return false;
+        Setting<Long> setting = best(floor);
+        long old = settings.get(setting);
+        if (old != 0 && seconds >= old) return false;
+        settings.set(setting, seconds);
+        best.set(seconds);
+        if (old > 0 && settings.get(PB_ALERT)) {
+            alerts.chat("New best on " + floor + ": " + DungeonRun.clock(seconds));
+            alerts.sound(Alerts.Sound.LEVEL_UP);
+        }
+        return old > 0;
     }
 }

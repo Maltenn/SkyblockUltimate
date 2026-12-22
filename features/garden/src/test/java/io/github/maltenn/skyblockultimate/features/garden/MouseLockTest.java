@@ -114,11 +114,11 @@ class MouseLockTest {
         enable();
         var id = Id.of("garden.mouse_lock");
         var widget = game.hud().widget(id);
-        assertEquals(Ui.line("Mouse locked"), widget.content().apply(widget.previewReader()));
+        assertEquals(Ui.card(Ui.line("Mouse locked")), widget.content().apply(widget.previewReader()));
         settings.set(AXES, "yaw");
         press();
         report(true);
-        assertEquals(Ui.line("Yaw locked"), widget.content().apply(values));
+        assertEquals(Ui.card(Ui.line("Yaw locked")), widget.content().apply(values));
         report(false);
         report(true);
         assertEquals(List.of("key/yaw"), events);

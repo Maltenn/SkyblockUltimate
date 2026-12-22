@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.items.CraftPlanner.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -122,8 +123,14 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
     private PinList pins;
     private PinList amounts;
     private record Goal(String item, long amount) {}
-    private final Set<Goal> announced = new HashSet<>();
-    private long crafted;
+    /** What this session of the profile already counted and announced, across warps. */
+    private static final class Kept {
+        private final Set<Goal> announced = new HashSet<>();
+        private final Set<Goal> ready = new HashSet<>();
+        private long crafted;
+    }
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Kept kept = new Kept();
     private final Map<String, List<TooltipLine>> ids = new HashMap<>();
     private final Map<String, List<TooltipLine>> names = new HashMap<>();
     private final Map<List<String>, List<TooltipLine>> icons = new HashMap<>();
@@ -201,8 +208,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         tiers = List.of();
         inventory = null;
         previous = List.of();
-        announced.clear();
-        crafted = 0;
+        kept = new Kept();
         book = new CraftPlanBook();
     }
 
@@ -210,6 +216,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         if (Objects.equals(id, profile)) return;
         if (profile != null) reset();
         profile = id;
+        if (id != null) kept = KEPT.of(values, id);
         if (id != null && settings.get(REMEMBER)) restore();
         refresh(false);
     }
@@ -260,8 +267,8 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
             return;
         }
         String item = match.group("item").strip();
-        crafted = add(crafted, amount);
-        craftedSession.set(crafted);
+        kept.crafted = add(kept.crafted, amount);
+        craftedSession.set(kept.crafted);
         triggers.fire(CRAFTED, Map.of("item", item, "amount", amount,
                 "target", previous.stream().anyMatch(t -> t.name().equalsIgnoreCase(item))));
     }
@@ -285,7 +292,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         plan.cost().coins().ifPresentOrElse(missingCost::set, missingCost::clear);
         lockedTargets.set(list.stream().filter(t -> !t.locks().isEmpty()).count());
         savedRecipes.set((long) book.size());
-        craftedSession.set(crafted);
+        craftedSession.set(kept.crafted);
         if (list.isEmpty()) card.clear();
         else card.set(CraftPlanCard.hud(plan, settings.get(HUD_ROWS).intValue()));
         panel = Element.EMPTY;
@@ -304,11 +311,14 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
     private void transitions(List<Target> list, boolean stockChange) {
         for (var t : list) {
             var old = previous.stream().filter(p -> p.name().equals(t.name()) && p.goal() == t.goal()).findFirst();
-            if (t.ready() && old.filter(Target::ready).isEmpty()) {
+            var goal = new Goal(t.name(), t.goal());
+            // Right after a warp the stock is unknown. Only a sure reading ends "ready".
+            if (t.resolved() && !t.ready() && !t.weakest().uncertain()) kept.ready.remove(goal);
+            if (t.ready() && old.filter(Target::ready).isEmpty() && kept.ready.add(goal)) {
                 triggers.fire(READY, Map.of("item", t.name(), "crafts", t.crafts()));
             }
             if (stockChange && t.done() && old.filter(p -> p.crafts() > 0).isPresent()
-                    && announced.add(new Goal(t.name(), t.goal()))) {
+                    && kept.announced.add(goal)) {
                 triggers.fire(DONE, Map.of("item", t.name(), "goal", t.goal()));
                 if (settings.get(DONE_ALERT)) alerts.line(t.name() + " target reached", 3);
             }

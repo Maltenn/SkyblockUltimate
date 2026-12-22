@@ -91,7 +91,7 @@ class CrimsonQuestsTest {
         stock(0);
         stock(12);
         String card = get(CARD).toString();
-        for (String text : List.of("Mage · Honored", "12/20", "Force rank A", "Basic tier", "2,380 to Hero"))
+        for (String text : List.of("Mage · Honored", "12/20", "Force rank A", "Basic tier", "To Hero", "2,380"))
             assertTrue(card.contains(text), text);
         stock(20);
         assertEquals("Fetch quest ready: claim at the Town Board", get(LINE));

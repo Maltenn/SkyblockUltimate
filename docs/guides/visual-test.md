@@ -50,10 +50,11 @@ Works in a cloud container that may reach Fabric's and Mojang's hosts (2026-12-2
 refuses a software Vulkan device and SDL finds no GLX visual under Xvfb, so ask for EGL:
 
 ```
-apt-get install -y libgl1-mesa-dri libegl-mesa0 xvfb
+apt-get install -y libgl1-mesa-dri libegl-mesa0 libegl1 libgl1 libgles2 xvfb
 export LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEO_FORCE_EGL=1
 xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" ./gradlew :platform:runClientGameTest -PsbuNotes
 ```
 
-`-PsbuNotes` takes about a minute. If the log says "Failed to create backend OpenGL", the client waits
+`-PsbuNotes` takes about a minute, `-PsbuEditor` (every activity in the HUD editor, no cards overlapping) about 90
+seconds. If the log says "Failed to create backend OpenGL", the client waits
 forever on an error window: stop it.

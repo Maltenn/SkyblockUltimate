@@ -56,6 +56,14 @@ final class FlipLedger {
         }
     }
 
+    /** Takes over what belongs to the running session and is not saved. */
+    void resume(FlipLedger earlier) {
+        session.putAll(earlier.session);
+        approximate = earlier.approximate;
+        unknownTax = earlier.unknownTax;
+        lastSale = earlier.lastSale;
+    }
+
     private static boolean abbreviated(String text) {
         return "kKmMbB".indexOf(text.charAt(text.length() - 1)) >= 0;
     }

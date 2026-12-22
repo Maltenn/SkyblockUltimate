@@ -8,6 +8,16 @@ Code: `core/custom`, `core/track`, `core/alert`, `core/trigger`, `core/StandardS
 
 Everything here prints only to your own screen; nothing is sent to the server.
 
+### Profile viewer
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `profile.sections_known` | Long | Populated data tabs on the active profile |
+| `profile.skill_average` | Double | Average once all ten counted levels are known |
+| `profile.known_worth` | Long | Positive value of known items in coins, absent at zero |
+| `profile.profiles_known` | Long | Retained profiles including alpha |
+| `profile.open` | Boolean | The local viewer is open |
+
 ### Item values
 
 `prices.valuation` is a string with the effective value `market` or `npc`, even in Automatic mode.
@@ -86,6 +96,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Night Vision](performance.md#night-vision-performancenight_vision) | Brightness of an existing effect and how it ends | `performance.night_vision` (off by default) with `strength`, `dark_strength`, `dark_islands`, `fade`, `fade_seconds` |
+| [Smart skip](performance.md#smart-skip-performancesmart_skip) | Skips work for armor stands that draw nothing, hides nothing | `performance.smart_skip` (on by default) |
 | [Stale entities](performance.md#stale-entities-performancestale) | Hide frozen mob tags, tagless models and brief bare stands | `performance.stale` (off by default) with `tags`, `models`, `flash_stands`, `grace` |
 | [Kuudra supplies](combat-fishing.md#kuudra-supplies-373-combatkuudra_supplies) | Phase, supply progress or fuel count, carrying and nearest target | `combat.kuudra_supplies` with `markers`, `show`, `drop_spots`, `fuel`, `line`, `hud`, `alert_done`, `color_pile`, `color_target`, `color_drop` |
 | [Kuudra health](combat-fishing.md#kuudra-health-448-combatkuudra_health) | Health meter, DPS, time left, phase and tier | `combat.kuudra_health` with `box`, `label`, `hud`, `style`, `alert_percent`, `color` |
@@ -259,7 +270,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Chocolate Shop](prices.md#chocolate-shop-itemschocolate_shop) | Chocolate balance, production, best return and worth (HUD hidden by default) | `items.chocolate_shop.enabled`, `.panel`, `.rows`, `.slot_text`, `.tooltip`, `.warn_percent`, `.guard`, `.guard_percent`, `.estimate_minutes` |
 | [Stray rabbits and Hitman](prices.md#stray-rabbits-and-hitman-itemshoppity_rabbits) | One cue per stray, Hitman slots and chocolate milestones | `items.hoppity_rabbits.enabled`, `stray_alert`, `stray_sound`, `golden_sound`, `highlight`, `slot_text`, `panel`, `hitman_line`, `milestone_line` |
 | [Chocolate Factory](prices.md#factory-upgrades) | Upgrade payback, buy and save choices, prestige and capacity | `items.chocolate_factory.enabled`, `panel`, `rows`, `slot_marks`, `tooltip`, `rank_tower`, `tower_hours`, `estimate_minutes`, `notify` |
-| [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance, counts by kind and [route](combat-fishing.md#route) with `diana.route_stops`, `diana.route_length`, `diana.route_warp` and `diana.route_saving` | `world.diana_burrows` with `.route`, `.route_warps`, `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
+| [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance, counts by kind and [route](combat-fishing.md#route) with `diana.route_stops`, `diana.route_length`, `diana.route_seconds`, `diana.route_warp`, `diana.route_saving`, `diana.route_saving_seconds`, `diana.fly_speed` and `diana.travel_trips` | `world.diana_burrows` with `.route`, `.route_cost`, `.learn_travel`, `.route_age`, `.route_age_free`, `.route_age_double`, `.route_warps`, `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [Diana chains](combat-fishing.md#chains) | `diana.chains_active` (Long above zero), `diana.chain_next_step`, `diana.chain_next_length` (Long) and `diana.chain_next_end` (Boolean) only for a known first stop | `world.diana_burrows.chain_step`, `.chain_end`, `.color_chain_end` |
 | [Diana arrow guess](combat-fishing.md#arrow-guess) | `diana.guess_source` (String, `arrow`, `spade` or `both` while shown), `diana.guess_candidates` (Long, only above one) | `world.diana_burrows.arrow`, `.guess` and `.guess_color` |
 | [Diana spade guess](combat-fishing.md#spade-guess) | `diana.guess_distance` (whole blocks), `diana.guess_exact` (boolean), `diana.guess_radius` (whole blocks, zero for exact), absent without a guess | `world.diana_burrows.guess` and `.guess_color` |
@@ -284,6 +295,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Ice Fill](dungeons.md#ice-fill-dungeonsice_fill-issue) | Board, cells left, route status and unread obstacles | `dungeons.ice_fill.enabled`, `.hud`, `.route`, `.ahead`, `.full_route`, `.turn_marks`, `.color_route`, `.color_next` |
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
+| [Dungeon rooms](#dungeon-rooms) | Entered room names and optional line | `dungeons.rooms.enabled` and `.map_names` on, `.hud` off |
 | [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6â€“16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
 | [Dungeon copilot](dungeons.md#dungeon-copilot-dungeonscopilot) | One next action | `dungeons.copilot.enabled`, `.hud`, `.alert`, `.ready_up`, `.keys_and_doors`, `.puzzles`, `.blood_everyone`, `.score_check`, `.target_score`, `.boss`, `.chests`, `.distances` |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
@@ -556,6 +568,12 @@ and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `
 `reforge.current`, `reforge.best`, `reforge.best_gain`, `reforge.best_cost`, `reforge.focus`,
 `reforge.rolls`, `reforge.coins_spent` and `reforge.rolls_expected`.
 Rules can use `reforge.rolled`, `reforge.target_reached` and `reforge.stone_overwrite`.
+
+[Auctions Browser](prices.md#auctions-browser-itemsah_browser) publishes `items.ah_browser_open`,
+`_dim` (slot list), `_page`, `_pages`, `_sort`, `_seen`, `_dimmed`, `_best` and `_best_percent`
+(positive saving). All clear on close. A positive minimum discount enables
+`items.ah_browser_match` once per matching listing per browse after the world-change baseline,
+with `item`, `item_id`, `price`, `typical`, `percent` (negative saving), `page`, `seller` and `kind`.
 
 [Auction comparison](prices.md#auction-comparison-413-itemsah_compare) publishes
 `items.ah_compare_cheap`, `items.ah_compare_over`, `items.ah_compare_best`,
@@ -1003,6 +1021,10 @@ reports the overlay hook and `performance.fire_burning` tracks whether you are o
 To keep a warning when hiding the flames, use
 `/sbu widget add Burning {performance.fire_burning}`.
 
+[Smart skip](performance.md#smart-skip-performancesmart_skip) publishes
+`performance.smart_skip_available` (Boolean, hook health) and `performance.smart_skip_entities`
+(Long, armor stands skipped per frame).
+
 [Night Vision](performance.md#night-vision-performancenight_vision) publishes
 `performance.night_vision_active` (rule applies here) and `performance.night_vision_available`
 (hook health) as Booleans. The Long `performance.night_vision_strength` gives the drawn
@@ -1121,6 +1143,11 @@ Use `everyday.sounds.enabled`, `.mode`, `.volume`, `.ping`, `.level_up`, `.bell`
 `.warning`, `.routes` and `.warn_missing` under the same prefix.
 
 ### Command keys
+
+For Diana, bind Command key 1 in Controls and use
+`/sbu key set 1 warp {diana.route_warp}` on a key without other conditions.
+One press sends at most one warp. The value clears on landing and a missing
+value sends nothing. No repeats or retries.
 
 The two fishing share keys open chat for a local fill and never send. Review the draft before pressing Enter again.
 
@@ -1595,6 +1622,21 @@ Zero numbers and unavailable readings are absent. No trigger fires on baseline.
 | `carnival.game_ended` | game, score, tokens, best (Boolean) |
 | `carnival.goal_done` | goal, game |
 | `carnival.tickets_ready` | None, fires with reminder |
+
+## Dungeon rooms
+
+| Value or trigger | Meaning |
+| --- | --- |
+| `dungeon.room`, `dungeon.room_shape` | Current identified name and shape (1x1 through 1x4, L or 2x2) |
+| `dungeon.room_type` | entrance, normal, rare, puzzle, trap, miniboss, fairy or blood |
+| `dungeon.room_rotation` | Degrees clockwise from northwest, absent until known |
+| `dungeon.room_secrets`, `dungeon.room_crypts` | Positive catalogue totals only, UNVERIFIED |
+| `dungeon.room_core` | Signed hash of the confirmed current cell, including unknown names |
+| `dungeon.rooms_identified` | Distinct names this run, absent at zero |
+| `dungeon.room_info` | Name, type, shape, confirmed cells and nullable frame |
+| `dungeon.rooms_table` | Internal cell names for discovered map labels when enabled |
+| `dungeons.rooms_card` | Optional HUD element, hidden in entrance and unknown rooms |
+| `dungeons.room_entered` | Once per new name per run, excluding the initial room after activation or reset. Fields are `room`, `type`, `rotation` (−1 until known) and `previous` (empty if unknown) |
 
 ## Dungeon map (#954)
 

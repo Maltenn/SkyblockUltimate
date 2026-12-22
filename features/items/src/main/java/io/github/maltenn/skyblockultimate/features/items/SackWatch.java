@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -37,6 +38,7 @@ import java.util.StringJoiner;
 @RegisterFeature(id = "items.sack_watch")
 public final class SackWatch implements Feature {
     private static final String ID = "items.sack_watch";
+    private static final Setting<Boolean> ENABLED = Setting.toggle(ID + ".enabled", true);
     public static final Setting<String> ITEMS = Setting.text(ID + ".items", "");
     public static final Setting<String> ALERT = Setting.choice(ID + ".alert", "toast", "toast", "line", "title", "chat", "off");
     public static final Setting<String> SOUND = Setting.choice(ID + ".sound", "ping", "ping", "off", "bell", "rare");
@@ -66,9 +68,21 @@ public final class SackWatch implements Feature {
     private WatchList list;
     private WatchBook.Options options;
     private SackBook mirror = new SackBook();
-    private final WatchBook watches = new WatchBook();
+    /** Session gains and alert cooldowns of one profile, across warps. */
+    private static final class Kept {
+        private final WatchBook watches = new WatchBook();
+        private long missed, nextGain;
+        private String island;
+
+        private void clear() {
+            watches.reset();
+            missed = nextGain = 0;
+        }
+    }
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Kept kept = new Kept();
+    private Values values;
     private final Map<String, Notice> pending = new LinkedHashMap<>();
-    private long missed, nextGain;
     private boolean scheduled;
 
     @Override
@@ -81,7 +95,7 @@ public final class SackWatch implements Feature {
         scheduler = context.scheduler();
         state = context.service(SkyblockState.class);
         saved = context.service(Trackers.class).tracker(Id.of("items.sack_contents"));
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         last = context.own(values.publish(LAST));
         text = context.own(values.publish(TEXT));
         session = context.own(values.publish(SESSION));
@@ -103,6 +117,9 @@ public final class SackWatch implements Feature {
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.own(values.observe(SkyblockValues.ISLAND, id -> location(id.orElse(null))));
         location(values.get(SkyblockValues.ISLAND).orElse(null));
+        context.own(() -> {
+            if (!settings.get(ENABLED)) KEPT.of(values).clear();
+        });
         context.own(triggers.listen(Id.of("items.sacks_forget"), ignored -> {
             mirror = new SackBook();
             pending.clear();
@@ -115,8 +132,8 @@ public final class SackWatch implements Feature {
             if (profile == null || list.entries().isEmpty()) return;
             long now = clock.millis();
             // Between summaries the rate can change only when a sample leaves the window.
-            if (watches.due(now)) {
-                var stalls = watches.tick(now);
+            if (kept.watches.due(now)) {
+                var stalls = kept.watches.tick(now);
                 publish();
                 queue(stalls);
             }
@@ -125,15 +142,17 @@ public final class SackWatch implements Feature {
     }
 
     private void location(String current) {
-        watches.active(current != null);
-        if (current != null) {
-            if (!current.equals(island)) {
-                watches.islandChanged();
-                publish();
-            }
-            island = current;
-        }
+        island = current;
+        moved();
         pending.values().removeIf(n -> n.floor() > 0);
+    }
+
+    private void moved() {
+        kept.watches.active(island != null);
+        if (island == null || island.equals(kept.island)) return;
+        kept.island = island;
+        kept.watches.islandChanged();
+        publish();
     }
 
     private void configure() {
@@ -141,24 +160,28 @@ public final class SackWatch implements Feature {
         list = WatchList.parse(settings.get(ITEMS));
         pending.values().removeIf(n -> list.resolve(n.item().id(), n.item().name()) == null);
         last.clear();
-        if (list.entries().isEmpty()) reset(profile);
+        if (list.entries().isEmpty()) {
+            kept.clear();
+            reset(profile);
+        }
         updateOptions();
         if (wasEmpty && !list.entries().isEmpty() && profile != null) restore();
     }
 
     private void updateOptions() {
         options = new WatchBook.Options(settings.get(COOLDOWN), settings.get(MIN_GAIN), settings.get(WINDOW));
-        watches.configure(list, options);
-        if (profile != null) queue(watches.tick(clock.millis()));
+        kept.watches.configure(list, options);
+        if (profile != null) queue(kept.watches.tick(clock.millis()));
         publish();
     }
 
     private void reset(String id) {
         profile = id;
         summary = null;
-        watches.reset();
+        kept = id == null ? new Kept() : KEPT.of(values, id);
+        if (options != null) kept.watches.configure(list, options);
+        moved();
         mirror = new SackBook();
-        missed = nextGain = 0;
         pending.clear();
         last.clear();
         publish();
@@ -193,7 +216,8 @@ public final class SackWatch implements Feature {
     private Gain reading(String name, String id, long delta) {
         var entry = mirror.find(id).or(() -> mirror.findName(name)).orElse(null);
         if (entry == null) return new Gain(name, id, delta, -1, "");
-        String prefix = mirror.inDoubt(entry) ? "~" : entry.certainty() == SackBook.Certainty.LOWER_BOUND ? "≥" : "";
+        String prefix = mirror.inDoubt(entry) ? "~"
+                : entry.certainty() == SackBook.Certainty.LOWER_BOUND ? "+" : "";
         return new Gain(name, id, delta, entry.amount(), prefix);
     }
 
@@ -206,9 +230,9 @@ public final class SackWatch implements Feature {
         long now = clock.millis();
         mirror.apply(message, now);
         var rows = message.rows().stream().map(r -> reading(r.name(), r.id(), r.delta())).toList();
-        var result = watches.onSummary(rows, now, options,
+        var result = kept.watches.onSummary(rows, now, options,
                 hover.isEmpty() || message.moreAdded() > 0 || message.moreRemoved() > 0);
-        if (result.uncertain()) missed++;
+        if (result.uncertain()) kept.missed++;
         publish();
         for (var change : result.gains()) {
             Gain g = change.item();
@@ -225,11 +249,11 @@ public final class SackWatch implements Feature {
     private void publish() {
         count.set((long) list.entries().size());
         errors.set((long) list.errors());
-        unseen.set(missed);
+        unseen.set(kept.missed);
         var lines = new StringJoiner(" · ");
         long total = 0;
         for (var watch : list.entries()) {
-            var status = watches.status(watch);
+            var status = kept.watches.status(watch);
             total += status.session();
             String q = watch.query();
             String line = q + " +" + Format.shortNumber(status.session());
@@ -267,6 +291,11 @@ public final class SackWatch implements Feature {
         return Math.max(n.plain(), n.item().delta());
     }
 
+    /** "~12" is a guess, "12+" is at least that much. */
+    private static String marked(Gain item, String stored) {
+        return item.prefix().equals("+") ? stored + "+" : item.prefix() + stored;
+    }
+
     private static String label(Notice n) {
         String name = n.item().name();
         if (n.held() || (n.plain() > 0 && n.multiple() == 0 && n.goal() == 0)) {
@@ -274,7 +303,7 @@ public final class SackWatch implements Feature {
             name = "+" + amount + (n.held() ? " since last " : " ") + name;
         }
         if (n.multiple() > 0) name += " · " + Format.shortNumber(n.multiple()) + " gained";
-        if (n.goal() > 0) name += " · " + n.item().prefix() + Format.shortNumber(n.item().stored()) + " stored";
+        if (n.goal() > 0) name += " · " + marked(n.item(), Format.shortNumber(n.item().stored())) + " stored";
         if (n.floor() > 0) name += " slowed · " + Format.shortNumber(n.rate()) + "/h";
         return name;
     }
@@ -285,10 +314,10 @@ public final class SackWatch implements Feature {
         long now = clock.millis();
         boolean stall = pending.values().stream().anyMatch(n -> n.floor() > 0);
         boolean crossing = pending.values().stream().anyMatch(n -> n.multiple() > 0 || n.goal() > 0);
-        if (!stall && !crossing && now < nextGain) return;
+        if (!stall && !crossing && now < kept.nextGain) return;
         var batch = pending.values().stream().sorted(Comparator.comparingLong(SackWatch::size).reversed()).toList();
         pending.clear();
-        if (batch.stream().anyMatch(n -> n.plain() > 0)) nextGain = now + 5000;
+        if (batch.stream().anyMatch(n -> n.plain() > 0)) kept.nextGain = now + 5000;
         var line = new StringJoiner(" · ");
         batch.stream().limit(3).map(SackWatch::label).forEach(line::add);
         if (batch.size() > 3) line.add("+" + (batch.size() - 3) + " more");
@@ -302,7 +331,7 @@ public final class SackWatch implements Feature {
                 var detail = new StringJoiner("\n");
                 for (var n : batch) {
                     Gain item = reading(n.item().name(), n.item().id(), 0);
-                    String stored = item.stored() < 0 ? "?" : item.prefix() + SackCard.number(item.stored());
+                    String stored = item.stored() < 0 ? "?" : marked(item, SackCard.number(item.stored()));
                     detail.add(item.name() + " · +" + SackCard.number(n.session()) + " session · " + stored + " stored");
                 }
                 alerts.chat(message, detail.toString());

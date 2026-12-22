@@ -67,6 +67,7 @@ final class MatriarchClock {
     }
 
     void die(Instant now, long minutes) {
+        if (state == State.CLEARED) return; // No pearls left today, so ten minutes bring none back.
         state = State.COOLDOWN;
         until = now.plusSeconds(minutes * 60);
     }

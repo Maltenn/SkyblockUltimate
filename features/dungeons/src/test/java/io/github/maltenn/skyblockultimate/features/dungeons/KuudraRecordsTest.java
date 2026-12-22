@@ -263,4 +263,27 @@ class KuudraRecordsTest {
         assertTrue(card.render(false).toString().contains("Typical"));
         assertFalse(card.render(false).toString().contains("Paid chest"));
     }
+
+    @Test
+    void keyCostOfferComesFromKuudraProfit() {
+        open(false, false);
+        profile(1);
+        tier(5);
+        finish();
+        var value = Id.of("combat.kuudra_chest_value");
+        var triggers = game.services().triggers();
+        var offer = Map.<String, Object>of("tier", 5, "kind", "Paid", "complete", true, "profit", -250L);
+        triggers.fire(value, offer);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Paid Chest"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(slot(2, "Contents:", "Reward", "", "Cost",
+                "Infernal Kuudra Key"))));
+        triggers.fire(value, Map.of("tier", 4, "kind", "Paid", "complete", true, "profit", 1L));
+        triggers.fire(value, Map.of("tier", 5, "kind", "Free", "complete", true, "profit", 2L));
+        triggers.fire(value, Map.of("tier", 5, "kind", "Paid", "complete", false, "profit", 3L));
+        assertTrue(paid.isEmpty());
+        triggers.fire(value, offer);
+        triggers.fire(value, Map.of("tier", 5, "kind", "Paid", "complete", true, "profit", 4L));
+        assertEquals(-250L, values.get(OFFER).orElseThrow());
+        assertEquals(1, paid.size());
+    }
 }

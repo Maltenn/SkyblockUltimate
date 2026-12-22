@@ -13,14 +13,14 @@ final class ChocolateCards {
 
     static String balance(Estimate w) {
         String amount = shortNumber(w.balance());
-        return w.extrapolated() ? "≈" + amount : amount + " · " + SkyblockCalendar.countdown(w.age()) + " ago";
+        return w.extrapolated() ? "~" + amount : amount + " · " + SkyblockCalendar.countdown(w.age()) + " ago";
     }
 
     static Element hud(String balance, Optional<Double> production, String best, double rate, double worth) {
         var lines = new ArrayList<Element>();
         production.ifPresent(v -> lines.add(Ui.row("Per second", shortNumber(v), Tone.NEUTRAL)));
         lines.add(Ui.row("Best", shortNumber(rate) + " / M · " + best, Tone.SUCCESS));
-        lines.add(Ui.row("Worth", coins(worth) + " coins", Tone.ACCENT));
+        lines.add(Ui.row("Value", coins(worth) + " coins", Tone.ACCENT));
         return Ui.card(Ui.header("Chocolate", Ui.value(balance)), lines);
     }
 

@@ -80,7 +80,7 @@ public final class TermTimes implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("dungeons.score", 60).hiddenByDefault().name("Terminal times")
                 .placement(Placement.below(Id.of("dungeons.tick_timers"), 4)).show(Show.WHEN_ACTIVE)
                 .activity(CARD).happening(v -> v.get(CARD).isPresent()).content(TermTimes::content)
-                .preview(CARD, new Card(new Terminal("Order 4.21s · −0.32s, new best", true, 83.0, true, 4500),
+                .preview(CARD, new Card(new Terminal("Order 4.21s · −0.32s, new best", true, 83.0, 4500),
                         "2/4 · 12.30s · −4.50s vs best", 3, "1 18.20s", true)).build()));
         for (var setting : List.of(HUD, LINE, SECTIONS, TICKS, BEST_SOUND)) {
             context.own(settings.onChange(setting, ignored -> show()));
@@ -90,6 +90,12 @@ public final class TermTimes implements Feature {
         context.own(chat.on(context.featureId(), SplitCues.END, m -> reset()));
         context.own(chat.on(context.featureId(), SplitCues.STORM.cue(), m -> begin(true)));
         context.own(chat.on(context.featureId(), SimonPatterns.PROGRESS, this::progress));
+        context.own(chat.on(context.featureId(), GoldorPatterns.GATE, m -> {
+            if (task == null) return;
+            sections.gateDestroyed();
+            recordSplit(sections.finishIfReady(time.millis()));
+            refresh();
+        }));
         context.own(chat.on(context.featureId(), SplitCues.TERMS.cue(), m -> finishPhase()));
         context.on(ProfileChanged.class, e -> reset());
         context.own(values.observe(SkyblockValues.SERVER, v -> reset()));
@@ -97,7 +103,6 @@ public final class TermTimes implements Feature {
         context.on(SidebarChanged.class, e -> sidebar());
         sidebar();
         context.on(ConnectionSample.class, sample -> clock.accept(sample, time.millis()));
-        context.on(ServerHeartbeat.class, beat -> clock.accept(beat, time.millis()));
         context.on(MenuChanged.class, this::menu);
         context.own((Subscription) this::release);
         context.on(MobsUpdated.class, e -> {
@@ -142,6 +147,7 @@ public final class TermTimes implements Feature {
     private void finishPhase() {
         if (core) return;
         core = true;
+        if (task != null) recordSplit(sections.coreOpened(time.millis()));
         stop();
         show();
         if (sections != null) hide = context.scheduler().after(160, () -> {
@@ -184,11 +190,16 @@ public final class TermTimes implements Feature {
         if (task == null) return;
         long now = time.millis();
         String player = match.group("name"), action = match.group("kind");
-        var split = sections.progress(player, action, Integer.parseInt(match.group("done")),
-                Integer.parseInt(match.group("total")), now);
+        if (!sections.progress(player, action, Integer.parseInt(match.group("done")),
+                Integer.parseInt(match.group("total")))) return;
         mine.set(sections.mine(self));
         attempt.finish(self, player, action, now).ifPresent(this::record);
-        if (split != null && split.number() > 0 && split.millis() >= 0) {
+        recordSplit(sections.finishIfReady(now));
+        refresh();
+    }
+
+    private void recordSplit(TermSections.Split split) {
+        if (split != null) {
             var result = book.section(floor(), split.number(), split.millis());
             splits.add(split.number() + " " + duration(split.millis()) + (result.improved() ? " ★" : ""));
             triggers.fire(Id.of("dungeon.term_section_done"), Map.of("section", (long) split.number(),
@@ -196,10 +207,6 @@ public final class TermTimes implements Feature {
                     "new_best", result.improved(), "mine", sections.mine(self)));
             sound(result);
         }
-        if (sections.ended()) {
-            stop();
-            show();
-        } else refresh();
     }
 
     private void sound(TermBook.Result result) {
@@ -215,8 +222,7 @@ public final class TermTimes implements Feature {
         String comparison = result.best() == 0 ? "" : result.previous() == 0 ? " · first"
                 : " · " + signed(difference) + (result.improved() ? "s, new best" : "s vs best");
         String text = finish.kind().label() + " " + duration(ms) + comparison;
-        terminal = new Terminal(text, result.improved(), measured,
-                reading.source() == TickClock.Source.EXACT, result.median());
+        terminal = new Terminal(text, result.improved(), measured, result.median());
         last.set(finish.kind().id());
         seconds.set(ms / 1000.0);
         if (measured == null) ticks.clear();
@@ -244,15 +250,15 @@ public final class TermTimes implements Feature {
         long ms = sections.elapsed(now);
         if (n == 0) section.clear();
         else section.set((long) n);
-        if (ms < 0) sectionSeconds.clear();
+        if (!sections.timed()) sectionSeconds.clear();
         else sectionSeconds.set(ms / 1000.0);
         long pb = n == 0 ? 0 : book.best(floor(), n);
-        current = (n == 0 ? "?" : n) + "/4 · " + (ms < 0 ? "—" : duration(ms))
-                + (pb > 0 && ms >= 0 ? " · " + signed(ms - pb) + "s vs best" : "");
+        current = (n == 0 ? "?" : n) + "/4 · " + (sections.timed() ? duration(ms) : "—")
+                + (pb > 0 && sections.timed() ? " · " + signed(ms - pb) + "s vs best" : "");
         show();
     }
 
-    private record Terminal(String text, boolean improved, Double ticks, boolean exact, double median) {}
+    private record Terminal(String text, boolean improved, Double ticks, double median) {}
     private record Card(Terminal terminal, String current, long mine, String finished, boolean ticks) {}
 
     private void show() {
@@ -279,7 +285,7 @@ public final class TermTimes implements Feature {
             if (t != null) {
                 String stats = t.median > 0 ? "Median " + duration(t.median) : "";
                 if (c.ticks && t.ticks != null) {
-                    stats = String.format(Locale.ROOT, t.exact ? "%.0f ticks · " : "~%.1f ticks · ", t.ticks) + stats;
+                    stats = String.format(Locale.ROOT, "%.1f ticks · ", t.ticks) + stats;
                 }
                 rows.add(Ui.row("You did " + c.mine, stats, Tone.NEUTRAL));
             }

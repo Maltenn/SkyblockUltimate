@@ -54,13 +54,17 @@ public final class MenuFocus implements Feature {
         this.prices = prices;
     }
 
-    private record Market(Prices prices) implements PriceFacts {
+    record Market(Prices prices) implements PriceFacts {
         @Override public boolean loaded() {
             return prices.bazaarUpdated().isPresent();
         }
 
         @Override public boolean product(String id) {
             return prices.bazaarSell(id).isPresent() || prices.bazaarBuy(id).isPresent();
+        }
+
+        @Override public String key(SkyblockItem item) {
+            return prices.priceKey(item);
         }
     }
 

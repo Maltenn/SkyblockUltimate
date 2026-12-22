@@ -78,6 +78,14 @@ class EnchantLayoutTest {
     }
 
     @Test
+    void everyAcceptedCountUnitIsRead() {
+        var expected = text(item("SWORD", "Compact VII 152k", "", "RARE"), DEFAULT).getLast();
+        assertEquals(expected, text(item("SWORD", "Compact VII 152K", "", "RARE"), DEFAULT).getLast());
+        assertEquals(text(item("SWORD", "Compact VII 0.2M", "", "RARE"), DEFAULT).getLast(),
+                text(item("SWORD", "Compact VII 0.2m", "", "RARE"), DEFAULT).getLast());
+    }
+
+    @Test
     void progressAndMax() {
         var tool = item("TOOL", "Compact VII 152,004, Champion X 3M", "", "EPIC DRILL");
         assertEquals(List.of("Champion X 3M", "Compact VII 152,004", "  152k / 500k to VIII"), text(tool, DEFAULT));

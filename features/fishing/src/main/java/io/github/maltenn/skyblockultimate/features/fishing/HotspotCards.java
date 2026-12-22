@@ -39,7 +39,7 @@ final class HotspotCards {
         if (c.radar != null) {
             String prefix = switch (c.radar) {
                 case "seen" -> "seen here · ";
-                case "guess" -> "≈ ";
+                case "guess" -> "~";
                 default -> "";
             };
             rows.add(Ui.row("Radar", prefix + c.distance + " m", Tone.INFO));

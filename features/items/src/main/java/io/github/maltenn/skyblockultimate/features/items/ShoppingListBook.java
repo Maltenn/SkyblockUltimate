@@ -9,6 +9,11 @@ import java.util.stream.Collectors;
 record ShoppingListBook(List<Goal> goals, List<String> errors) {
     record Goal(String key, long amount) {}
 
+    // Protect recipe ID punctuation from the target and quantity separators in PinList.
+    static String targetKey(String key) {
+        return key.replace(";", "~").replace(":", "%3A");
+    }
+
     static String encode(String text) {
         return PinList.parse(text).pins().stream().map(p -> p.query() + ":" + p.goal().orElse(1))
                 .collect(Collectors.joining("; "));
@@ -33,7 +38,7 @@ record ShoppingListBook(List<Goal> goals, List<String> errors) {
         for (String text : List.of(items, plans)) {
             for (var pin : PinList.parse(text).pins()) {
                 String query = pin.query();
-                String id = query.toUpperCase(Locale.ROOT).replace(' ', '_');
+                String id = query.toUpperCase(Locale.ROOT).replace(' ', '_').replace("~", ";").replace("%3A", ":");
                 String key = prices.idForName(query).orElseGet(() -> {
                     if (!recipes.producing(id).isEmpty() || prices.nameForId(id).isPresent()
                             || prices.bazaarBuy(id).isPresent() || prices.lowestBin(id).isPresent()

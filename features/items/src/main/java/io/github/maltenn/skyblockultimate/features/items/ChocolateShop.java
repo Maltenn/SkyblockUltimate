@@ -54,7 +54,8 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
     private ValuePublisher<Double> production, rate, worth;
     private ValuePublisher<String> best, open;
     private String profile;
-    private long stops;
+    private static final AcrossWarps<GuardCount> COUNTS = new AcrossWarps<>(GuardCount::new);
+    private GuardCount session;
     private ChocolateWallet wallet;
     private List<Product> page = List.of();
     private Ranking ranking = new Ranking(List.of());
@@ -93,12 +94,13 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
         open = context.own(values.publish(OPEN));
         affordable = context.own(values.publish(AFFORDABLE));
         toBuy = context.own(values.publish(TO_BUY));
-        blocked.set(stops);
+        session = COUNTS.of(values);
+        blocked.set(session.count);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Chocolate")
                 .placement(Placement.below(Id.of("items.cookie_bits"), 4)).hiddenByDefault()
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(WORTH).isPresent())
                 .content(r -> r.get(WORTH).map(v -> ChocolateCards.hud(
-                        r.get(BALANCE).map(n -> wallet == null ? "≈" + Format.shortNumber(n)
+                        r.get(BALANCE).map(n -> wallet == null ? "~" + Format.shortNumber(n)
                                 : ChocolateCards.balance(estimate().orElseThrow())).orElse(""),
                         r.get(PRODUCTION), r.get(BEST).orElse(""), r.get(RATE).orElse(0.0), v)).orElse(Element.EMPTY))
                 .preview(BALANCE, 55500000000L).preview(PRODUCTION, 31700.0).preview(BEST, "Supreme Chocolate Bar")
@@ -379,9 +381,9 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
     @Override
     public Runnable blocked(List<SkyblockItem> items, Action action) {
         var item = items.getFirst();
-        blocked.set(++stops);
+        blocked.set(++session.count);
         triggers.fire(Id.of("items.chocolate_guard_stopped"), Map.of("item", item.name(),
-                "reason", reason(item, action).orElse(""), "count", stops));
+                "reason", reason(item, action).orElse(""), "count", session.count));
         return () -> triggers.fire(Id.of("items.chocolate_guard_confirmed"), Map.of("item", item.name()));
     }
 }

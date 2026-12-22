@@ -18,6 +18,14 @@ final class SprayBook {
         long left(Instant now) {
             return Math.max(0, expiresAt.getEpochSecond() - now.getEpochSecond());
         }
+
+        /** Whether a saved label is this same effect. The tab list may round to minutes. */
+        boolean same(String saved) {
+            int split = saved.lastIndexOf('|');
+            if (split <= 0 || !saved.substring(0, split).equalsIgnoreCase(material)) return false;
+            return GardenTab.number(saved.substring(split + 1))
+                    .stream().anyMatch(end -> Math.abs(end - expiresAt.getEpochSecond()) <= 90);
+        }
     }
 
     private final Map<String, Effect> effects = new LinkedHashMap<>();
@@ -132,7 +140,11 @@ final class SprayBook {
         var keys = new ArrayList<>(index(tracker));
         keys.add(REPELLENT);
         for (String plot : keys) {
-            if (effects.containsKey(plot) || cleared.contains(plot) || (washed && !plot.isEmpty())) continue;
+            Effect early = effects.get(plot);
+            if (early != null && warned.contains(key(plot)) && early.same(tracker.label(key(plot)).orElse(""))) {
+                effects.put(plot, new Effect(early.material, early.expiresAt, true));
+            }
+            if (early != null || cleared.contains(plot) || (washed && !plot.isEmpty())) continue;
             String value = tracker.label(key(plot)).orElse("");
             int split = value.lastIndexOf('|');
             if (split <= 0) continue;

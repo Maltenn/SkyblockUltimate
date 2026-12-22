@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,20 +32,21 @@ public final class WaypointStore implements Waypoints {
 
     private final ClientThread thread;
     private final Path file;
-    private final Executor io;
     private final Consumer<String> problems;
     private final Map<String, List<Waypoint>> islands = new LinkedHashMap<>();
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
     private record Temporary(String island, Waypoint waypoint) {}
     private final List<Temporary> temporary = new ArrayList<>();
+    private final SaveSlot saves;
     private boolean dirty;
     private int quietTicks;
 
     public WaypointStore(ClientThread thread, Path file, Executor io, Consumer<String> problems) {
         this.thread = Objects.requireNonNull(thread);
         this.file = Objects.requireNonNull(file);
-        this.io = Objects.requireNonNull(io);
+        Objects.requireNonNull(io);
         this.problems = Objects.requireNonNull(problems);
+        saves = new SaveSlot(io, e -> problems.accept("Waypoints could not be saved: " + e));
     }
 
     @Override
@@ -120,7 +122,7 @@ public final class WaypointStore implements Waypoints {
         if (dirty && ++quietTicks >= SAVE_DELAY_TICKS) {
             String json = toJson();
             dirty = false;
-            io.execute(() -> write(json));
+            saves.later(file, json.getBytes(UTF_8));
         }
     }
 
@@ -128,15 +130,9 @@ public final class WaypointStore implements Waypoints {
     public void flush() {
         if (dirty) {
             dirty = false;
-            write(toJson());
-        }
-    }
-
-    private void write(String json) {
-        try {
-            AtomicFiles.write(file, json.getBytes(UTF_8));
-        } catch (IOException | RuntimeException e) {
-            problems.accept("Waypoints could not be saved: " + e);
+            saves.now(file, toJson().getBytes(UTF_8));
+        } else {
+            saves.flush();
         }
     }
 

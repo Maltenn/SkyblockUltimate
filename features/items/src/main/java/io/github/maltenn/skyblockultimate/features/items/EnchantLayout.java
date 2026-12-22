@@ -101,9 +101,9 @@ final class EnchantLayout {
     private void progress(String id, int level, String count) {
         if (level < 1 || level >= 10) return;
         int multiplier = switch (count.charAt(count.length() - 1)) {
-            case 'k' -> 1000;
-            case 'M' -> 1000000;
-            case 'B' -> 1000000000;
+            case 'k', 'K' -> 1000;
+            case 'm', 'M' -> 1000000;
+            case 'b', 'B' -> 1000000000;
             default -> 1;
         };
         String digits = multiplier == 1 ? count : count.substring(0, count.length() - 1);

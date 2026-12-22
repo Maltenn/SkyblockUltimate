@@ -35,19 +35,17 @@ record RaceCard(String name, long millis, int stop, int count, long best, Long d
     private Element render(boolean details) {
         var rows = new ArrayList<Element>();
         if (layer > 0) {
-            Element current = Ui.row("Layer " + layer + "/6", area);
-            rows.add(next.isEmpty() ? current : Element.row(5, current, Ui.hint("next " + next)));
+            Element current = Ui.row("Layer " + layer + "/6", area + (next.isEmpty() ? "" : " · next " + next));
+            rows.add(current);
         }
         if (count > 0) {
-            Element progress = Ui.row("Stop", stop + "/" + count);
             if (delta != null && layer == 0) {
                 long tenths = (Math.abs(delta) + 50) / 100;
-                String label = delta < 0 ? "Ahead −" : delta > 0 ? "Behind +" : "Even +";
-                var chip = Ui.chip(label + tenths / 10 + "." + tenths % 10 + "s",
-                        delta > 0 ? Tone.WARNING : Tone.SUCCESS);
-                progress = Element.row(5, progress, chip);
+                String sign = delta < 0 ? "−" : "+";
+                rows.add(Ui.row(delta < 0 ? "Ahead" : delta > 0 ? "Behind" : "Even", sign + tenths / 10 + "." + tenths % 10 + "s",
+                        delta > 0 ? Tone.WARNING : Tone.SUCCESS));
             }
-            rows.add(progress);
+            rows.add(Ui.row("Stop", stop + "/" + count));
             rows.add(Ui.meter((float) stop / count));
         }
         if (best > 0 || details) {

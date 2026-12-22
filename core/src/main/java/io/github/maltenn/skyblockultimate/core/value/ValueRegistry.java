@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.CallbackGuard;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,10 +21,16 @@ import java.util.function.Consumer;
 public final class ValueRegistry implements Values {
     private final ClientThread clientThread;
     private final Map<Id, Slot<?>> slots = new HashMap<>();
-    private final Map<Id, List<Consumer<Optional<Object>>>> byId = new HashMap<>();
+    private final Map<Id, List<Consumer<? super Optional<Object>>>> byId = new HashMap<>();
+    private CallbackGuard guard = CallbackGuard.NONE;
 
     public ValueRegistry(ClientThread clientThread) {
         this.clientThread = Objects.requireNonNull(clientThread);
+    }
+
+    /** Set once at startup, before features register callbacks. */
+    public void guardWith(CallbackGuard value) {
+        guard = Objects.requireNonNull(value);
     }
 
     @Override
@@ -89,10 +96,11 @@ public final class ValueRegistry implements Values {
         clientThread.check("Values.observe");
         Objects.requireNonNull(observer);
         Slot<T> slot = slot(key);
-        slot.observers.add(observer);
+        Consumer<? super Optional<T>> guarded = guard.guard("observing " + key.id(), observer);
+        slot.observers.add(guarded);
         return () -> {
             clientThread.check("Subscription.close");
-            if (slot.observers.remove(observer)) {
+            if (slot.observers.remove(guarded)) {
                 dropIfUnused(slot);
             }
         };
@@ -103,11 +111,12 @@ public final class ValueRegistry implements Values {
         clientThread.check("Values.observe");
         Objects.requireNonNull(id);
         Objects.requireNonNull(observer);
-        List<Consumer<Optional<Object>>> list = byId.computeIfAbsent(id, i -> new ArrayList<>());
-        list.add(observer);
+        Consumer<? super Optional<Object>> guarded = guard.guard("observing " + id, observer);
+        List<Consumer<? super Optional<Object>>> list = byId.computeIfAbsent(id, i -> new ArrayList<>());
+        list.add(guarded);
         return () -> {
             clientThread.check("Subscription.close");
-            if (list.remove(observer) && list.isEmpty()) {
+            if (list.remove(guarded) && list.isEmpty()) {
                 byId.remove(id, list);
             }
         };
@@ -148,7 +157,7 @@ public final class ValueRegistry implements Values {
 
     private final class Slot<T> {
         final ValueKey<T> key;
-        final List<Consumer<Optional<T>>> observers = new ArrayList<>();
+        final List<Consumer<? super Optional<T>>> observers = new ArrayList<>();
         T current;
         boolean published;
 
@@ -162,13 +171,13 @@ public final class ValueRegistry implements Values {
             }
             current = value;
             Optional<T> now = Optional.ofNullable(value);
-            for (Consumer<Optional<T>> observer : List.copyOf(observers)) {
+            for (Consumer<? super Optional<T>> observer : List.copyOf(observers)) {
                 observer.accept(now);
             }
-            List<Consumer<Optional<Object>>> untyped = byId.get(key.id());
+            List<Consumer<? super Optional<Object>>> untyped = byId.get(key.id());
             if (untyped != null) {
                 Optional<Object> any = Optional.ofNullable(value);
-                for (Consumer<Optional<Object>> observer : List.copyOf(untyped)) {
+                for (Consumer<? super Optional<Object>> observer : List.copyOf(untyped)) {
                     observer.accept(any);
                 }
             }

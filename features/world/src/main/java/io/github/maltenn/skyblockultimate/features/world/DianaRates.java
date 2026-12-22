@@ -93,7 +93,7 @@ public final class DianaRates implements Feature {
         context.on(TabWidgetChanged.class, e -> {
             if (e.name().equals("Stats")) e.widget().ifPresent(w -> read(w.lines(), true));
         });
-        for (var key : List.of(SkyblockValues.PROFILE_ID, SkyblockValues.PROFILE))
+        for (var key : List.of(SkyblockValues.PROFILE_ID, SkyblockValues.PROFILE, SkyblockValues.ALPHA))
             context.own(values.observe(key, ignored -> load()));
         for (var key : List.of(SkyblockValues.ISLAND, DianaCreatures.GRIFFIN, DianaCreatures.PET,
                 DianaCreatures.RARITY, DianaMagicFind.LAST))

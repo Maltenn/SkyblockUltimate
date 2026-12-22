@@ -38,6 +38,26 @@
           "optional": true
         },
         {
+          "id": "profile_viewer",
+          "title": "Profile viewer",
+          "where": "Anywhere on SkyBlock",
+          "optional": true,
+          "todo": [
+            "Open /skills, /wardrobe, /pets, /accessories",
+            "Run /sbu pv and open each tab",
+            "Switch profile, play a minute, run /sbu pv",
+            "Pick the first profile in the Profiles tab"
+          ],
+          "judge": [
+            "Levels match Your Skills and the tab list",
+            "Each section shows when it was seen",
+            "No empty sections or 0 rows",
+            "Profiles keep their own data"
+          ],
+          "features": ["qol-profile"],
+          "enable": ["everyday.profile"]
+        },
+        {
           "id": "hud",
           "title": "Everyday HUD values",
           "todo": [
@@ -355,6 +375,33 @@
             "items.ah_compare",
             "items.value",
             "everyday.auctions"
+          ]
+        },
+        {
+          "id": "ah_browser",
+          "title": "Auctions Browser card",
+          "where": "Hub, Auction House",
+          "todo": [
+            "Open Auctions Browser, Tools & Misc",
+            "Switch Sort to Lowest Price",
+            "Turn three pages",
+            "Hover a listing with Shift held",
+            "Set items.ah_browser.max_price low",
+            "Open a classic auction listing"
+          ],
+          "judge": [
+            "Card lists deals from all pages seen",
+            "Sort, tier and BIN buttons show labels",
+            "Dimmed slots match the filter",
+            "Hover card sits beside, not over tooltip",
+            "Note the Bids line wording on auctions"
+          ],
+          "features": [
+            "ah-browser"
+          ],
+          "enable": [
+            "items.ah_browser",
+            "items.ah_compare"
           ]
         },
         {
@@ -3401,7 +3448,7 @@
             "Warp to the Hub and back"
           ],
           "judge": [
-            "Card only in Dwarven Mines, with ≈ until HotM opens",
+            "Card only in Dwarven Mines, with ~until HotM opens",
             "Mining XP matches the Your Skills level and counter",
             "Mithril collection matches your own Co-op line",
             "Weight rises while mining and per hour appears",
@@ -3603,6 +3650,30 @@
           ],
           "enable": [
             "world.races"
+          ],
+          "optional": true
+        },
+        {
+          "id": "smart_skip",
+          "title": "Smart skip",
+          "where": "Hub, a busy spot",
+          "todo": [
+            "Stand still in the busiest spot, press F3",
+            "Note the FPS for ten seconds",
+            "Turn off performance.smart_skip in /sbu settings",
+            "Same spot and view, note the FPS again",
+            "Turn it back on and run /sbu status"
+          ],
+          "judge": [
+            "Nothing appears or disappears when switching",
+            "Write down both FPS numbers",
+            "Status line says on, with a number of skipped entities"
+          ],
+          "features": [
+            "perf-smart-skip"
+          ],
+          "enable": [
+            "performance.smart_skip"
           ],
           "optional": true
         },
@@ -4893,6 +4964,30 @@
           ]
         },
         {
+          "id": "rooms",
+          "title": "Dungeon room names",
+          "where": "Dungeon, any floor",
+          "todo": [
+            "Turn on dungeons.rooms.hud",
+            "Walk into a 1x1, a long room and an L room",
+            "Visit a puzzle, trap and miniboss room",
+            "Note any room that shows no name"
+          ],
+          "judge": [
+            "Name matches the room you stand in",
+            "Map names only rooms you entered",
+            "Unknown rooms show nothing",
+            "No line in the start room, no sound"
+          ],
+          "features": [
+            "dungeon-rooms"
+          ],
+          "enable": [
+            "dungeons.rooms"
+          ],
+          "optional": true
+        },
+        {
           "id": "rare-room",
           "title": "Possible Trinity",
           "where": "Inside a dungeon",
@@ -6070,6 +6165,30 @@
           "optional": true
         },
         {
+          "id": "diana_travel",
+          "title": "Diana travel times and warp key",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Bind Command key 1 in Controls",
+            "/sbu key set 1 warp {diana.route_warp}",
+            "Dig ten burrows, warping when the card says so",
+            "Press the key once right after a warp"
+          ],
+          "judge": [
+            "Route row shows seconds",
+            "Key warps only when the card shows a warp",
+            "Second press after landing sends nothing",
+            "Warp row appears less for slow warps"
+          ],
+          "features": [
+            "diana-travel"
+          ],
+          "enable": [
+            "world.diana_burrows"
+          ],
+          "optional": true
+        },
+        {
           "id": "diana",
           "title": "Diana burrows",
           "where": "Hub, while Diana is mayor",
@@ -6599,6 +6718,24 @@
       "where": "Any island with a Bazaar",
       "minutes": 3,
       "steps": [
+        {
+          "id": "recipe_book",
+          "title": "Recipe book",
+          "where": "Any island",
+          "todo": [
+            "Read your sacks and run /sbu recipe hyperion",
+            "Hover the book, open the centre ingredient and click Back",
+            "Click Add to buy list and check the buy list targets"
+          ],
+          "judge": [
+            "Check cost and net profit. Unknown prices show ?",
+            "Readiness agrees with inventory and sacks",
+            "Back restores Hyperion. The list gains one Hyperion"
+          ],
+          "features": ["item-recipes"],
+          "enable": ["items.recipe_book", "items.shopping_list", "items.sack_contents"],
+          "optional": true
+        },
         {
           "id": "shopping_list",
           "title": "Buy list",

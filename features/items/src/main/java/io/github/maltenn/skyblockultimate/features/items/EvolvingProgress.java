@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -54,10 +55,19 @@ public final class EvolvingProgress implements Feature {
     private Alerts alerts;
     private Triggers triggers;
     private InstantSource clock;
-    private String profile;
-    private final ProgressRate rates = new ProgressRate();
-    private final Map<String, StackingProgress.Reading> peaks = new HashMap<>();
-    private final Map<String, Boolean> readiness = new HashMap<>();
+    private static final Setting<Boolean> ENABLED = Setting.toggle(PREFIX + "enabled", true);
+    private ProgressRate rates;
+    private Map<String, StackingProgress.Reading> peaks;
+    private Map<String, Boolean> readiness;
+    /** A session of one profile: it runs on across warps. */
+    private static final class Kept {
+        private final ProgressRate rates = new ProgressRate();
+        private final Map<String, StackingProgress.Reading> peaks = new HashMap<>();
+        private final Map<String, Boolean> readiness = new HashMap<>();
+        private String profile;
+    }
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Kept kept;
     private StackingProgress.Reading held;
     private String heldUuid = "";
     private long cachedHeld = -1;
@@ -80,11 +90,12 @@ public final class EvolvingProgress implements Feature {
         best = context.own(values.publish(EVOLVING_BEST));
         percent = context.own(values.publish(EVOLVING_BEST_PERCENT));
         seconds = context.own(values.publish(EVOLVING_BEST_SECONDS_LEFT));
-        profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(current -> {
-            if (profile != null && !profile.equals(current)) reset();
-            profile = current;
-        })));
+        kept = KEPT.of(values);
+        rates = kept.rates;
+        peaks = kept.peaks;
+        readiness = kept.readiness;
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(this::identify)));
         context.own(values.observe(SkyblockValues.HELD_ITEM, this::heldItem));
         context.own(values.observe(SkyblockValues.ARMOR_HELMET, item -> item.ifPresent(this::sample)));
         heldItem(values.get(SkyblockValues.HELD_ITEM));
@@ -99,7 +110,14 @@ public final class EvolvingProgress implements Feature {
                         ? item.flatMap(EvolvingItems::read).flatMap(this::text) : Optional.empty()));
         cachedProvider(context, slots);
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
-        context.own(this::reset);
+        context.own(() -> {
+            if (!settings.get(ENABLED)) reset();
+        });
+    }
+
+    private void identify(String current) {
+        if (kept.profile != null && !kept.profile.equals(current)) reset();
+        kept.profile = current;
     }
 
     private void reset() {

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -67,6 +68,8 @@ public final class ChatCoords implements Feature {
     private PlayerPosition position;
     private String[] ignoredNames;
     private WorldShapes.Handle shapes;
+    private static final Setting<Boolean> ENABLED = Setting.toggle("world.chat_coords.enabled", true);
+    private static final AcrossWarps<ChatMarkers> MARKED = new AcrossWarps<>(() -> new ChatMarkers(180, 6));
     private ChatMarkers markers;
     private ValuePublisher<Long> count;
     private ValuePublisher<String> newest;
@@ -87,8 +90,9 @@ public final class ChatCoords implements Feature {
         context.own(settings.onChange(IGNORE, this::ignore));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.SHARED);
-        markers = new ChatMarkers(settings.get(SECONDS), settings.get(MAX_MARKERS).intValue());
         Values values = context.service(Values.class);
+        markers = MARKED.of(values);
+        markers.configure(settings.get(SECONDS), settings.get(MAX_MARKERS).intValue(), clock.millis());
         count = context.own(values.publish(COUNT));
         newest = context.own(values.publish(NEWEST));
         distance = context.own(values.publish(DISTANCE));
@@ -119,6 +123,7 @@ public final class ChatCoords implements Feature {
                 refresh(true);
             }));
         }
+        refresh(true);
     }
 
     private void listenPublic(boolean enabled) {
@@ -128,6 +133,7 @@ public final class ChatCoords implements Feature {
     }
 
     private void closeResources() {
+        if (!settings.get(ENABLED)) markers.clear();
         if (publicChat != null) publicChat.close();
         if (timer != null) timer.close();
         registered.values().forEach(r -> r.handle.close());

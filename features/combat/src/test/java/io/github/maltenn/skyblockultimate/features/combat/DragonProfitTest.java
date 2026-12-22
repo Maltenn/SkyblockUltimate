@@ -104,7 +104,7 @@ class DragonProfitTest {
         assertEquals(433L, values.get(LAST_WEIGHT).orElseThrow());
         assertEquals(1, game.hovers().size(), game.alerts().toString());
         String hover = game.hovers().getFirst();
-        for (String part : List.of("Base 200", "Share 33", "Measured 8", "≈ Dragon Essence", "Leggings 360"))
+        for (String part : List.of("Base 200", "Share 33", "Measured 8", "~Dragon Essence", "Leggings 360"))
             assertTrue(hover.contains(part), hover);
         assertTrue(values.get(RECENT).isPresent());
         waitSeconds(20);
@@ -124,7 +124,7 @@ class DragonProfitTest {
         assertEquals(true, profits.getFirst().get("partial"));
         assertTrue(values.get(LAST_WEIGHT).isEmpty());
         assertTrue(game.alerts().getLast().contains("unpriced"));
-        assertTrue(game.alerts().getLast().contains("≥ 110"));
+        assertTrue(game.alerts().getLast().contains("110+"));
     }
 
     @Test void protectorAndSpectator() {

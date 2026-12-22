@@ -26,4 +26,18 @@ class CarnivalGoalsTest {
         assertEquals(CarnivalGoals.Goal.FRUIT_DRAGON,goals.complete("Dig up a Dragonfruit."));
         assertNull(goals.complete("Dig up a Dragonfruit."));
     }
+
+    @Test void menuReopensAGoalThatIsNoLongerComplete() {
+        var goals = new CarnivalGoals();
+        goals.year(301);
+        var done = new MenuItem(1,"minecraft:paper",Optional.empty(),1,"",
+                List.of("Dig up a Dragonfruit.","COMPLETE"));
+        var open = new MenuItem(1,"minecraft:paper",Optional.empty(),1,"",
+                List.of("Dig up a Dragonfruit."));
+        goals.menu(new Menu("unknown","Carnival Goals",Optional.empty(),54,List.of(done)));
+        assertTrue(goals.done.contains(CarnivalGoals.Goal.FRUIT_DRAGON));
+        goals.menu(new Menu("unknown","Carnival Goals",Optional.empty(),54,List.of(open)));
+        assertFalse(goals.done.contains(CarnivalGoals.Goal.FRUIT_DRAGON));
+        assertEquals(CarnivalGoals.Goal.FRUIT_DRAGON,goals.complete("Dig up a Dragonfruit."));
+    }
 }

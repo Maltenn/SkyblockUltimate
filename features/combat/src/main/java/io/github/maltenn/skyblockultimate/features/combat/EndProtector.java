@@ -122,9 +122,10 @@ public final class EndProtector implements Feature {
                 .preview(CARD, new Card(4_600_000L, 5_000_000, 439753.6, 27, null)).build()));
 
         context.own((Subscription) this::release);
-        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND, SkyblockValues.PROFILE_ID)) {
+        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND)) {
             context.own(values.observe(key, ignored -> reset()));
         }
+        WarpMemory.onProfile(context, this::refresh, this::reset);
         context.own(values.observe(Zealots.KILLS, kills -> {
             if (inEnd()) {
                 kills.ifPresent(fight::zealots);
@@ -328,7 +329,7 @@ public final class EndProtector implements Feature {
             // AreaBosses owns the Protector soon title and sound.
             if (settings.get(RISE_ALERT)) {
                 String where = location.isEmpty() ? "location unknown" : location
-                        + values.get(DISTANCE).map(d -> " · " + d + " blocks").orElse("");
+                        + values.get(DISTANCE).map(d -> " · " + d + " m").orElse("");
                 String hover = stage.spot().map(s -> s.x() + ", " + s.z() + " · ").orElse("")
                         + "stage " + stage.stage() + "/5";
                 context.service(Alerts.class).chat("Protector rising · " + where, hover);

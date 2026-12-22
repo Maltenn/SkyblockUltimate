@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -12,12 +13,14 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.OptionalLong;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Jacob's contest (roadmap area 6, feature 3), from the tab list's {@code Jacob's Contest} widget:
@@ -38,8 +41,10 @@ public final class ContestWatch implements Feature {
     public static final Setting<String> WANTED = Setting.text("garden.contest.crops", "");
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber("garden.contest.warn_minutes", 2, 0, 30);
 
-    private long lastStartsIn = -1;
-    private boolean warned;
+    /** Contests start an hour apart and the tab list rounds to minutes: closer than this is the same one. */
+    private static final long SAME_CONTEST = 10 * 60_000;
+    /** Start of the contest last warned about, so coming back to the Garden does not repeat it. */
+    private static final AcrossWarps<AtomicLong> WARNED = new AcrossWarps<>(() -> new AtomicLong(Long.MIN_VALUE / 2));
 
     @Override
     public void activate(FeatureContext context) {
@@ -49,8 +54,8 @@ public final class ContestWatch implements Feature {
         Triggers triggers = context.service(Triggers.class);
         ValuePublisher<String> crops = context.own(values.publish(CROPS));
         ValuePublisher<Long> startsIn = context.own(values.publish(STARTS_IN));
-        lastStartsIn = -1;
-        warned = false;
+        InstantSource clock = context.service(InstantSource.class);
+        AtomicLong warned = WARNED.of(values);
 
         GardenTab.watch(context, "Jacob's Contest", widget -> {
             if (widget.isEmpty()) {
@@ -72,13 +77,11 @@ public final class ContestWatch implements Feature {
             }
             long s = seconds.getAsLong();
             startsIn.set(s);
-            if (s > lastStartsIn) {
-                warned = false; // a new contest is announced
-            }
-            lastStartsIn = s;
+            long start = clock.millis() + s * 1000;
             long warnAt = settings.get(WARN_MINUTES) * 60;
-            if (!warned && warnAt > 0 && s <= warnAt && wanted(settings.get(WANTED), next)) {
-                warned = true;
+            if (Math.abs(start - warned.get()) >= SAME_CONTEST && warnAt > 0 && s <= warnAt
+                    && wanted(settings.get(WANTED), next)) {
+                warned.set(start);
                 String list = String.join(", ", next);
                 alerts.notice("minecraft:wheat", "Jacob's contest in " + Math.max(1, s / 60) + "m", 3);
                 alerts.chat("Jacob's contest soon: " + list);

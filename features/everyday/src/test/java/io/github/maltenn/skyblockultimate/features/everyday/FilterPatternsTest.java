@@ -13,6 +13,17 @@ import org.junit.jupiter.api.Test;
 
 class FilterPatternsTest {
     @Test
+    void groupedKillCombos() {
+        var pattern = FilterPatterns.KILL_COMBO.compiled();
+        assertTrue(pattern.matcher("+1.000 Kill Combo").matches());
+        assertTrue(pattern.matcher("Your Kill Combo has expired! You reached a 1.187 Kill Combo!").matches());
+        for (String count : List.of(",", "1,", "1.23", "1,000.123")) {
+            assertFalse(pattern.matcher("+" + count + " Kill Combo").matches());
+            assertFalse(pattern.matcher("Your Kill Combo has expired! You reached a " + count + " Kill Combo!").matches());
+        }
+    }
+
+    @Test
     void keysAreUniqueAndAllNewExamplesMatch() {
         var keys = new HashSet<Id>();
         assertEquals(22, ChatFilters.CATEGORIES.size());

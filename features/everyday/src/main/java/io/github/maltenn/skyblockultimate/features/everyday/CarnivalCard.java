@@ -34,7 +34,7 @@ record CarnivalCard(CarnivalRun run, CarnivalBook book, FruitBoard board, FruitS
                 }
                 case SHOOT -> {
                     boolean accuracy = !run.accuracy.isEmpty() && Double.parseDouble(run.accuracy) > 0;
-                    if (run.kills > 0) rows.add(Ui.row("Kills",format(run.kills) + (accuracy ? " · " + run.accuracy + "%" : "")));
+                    if (run.kills > 0) rows.add(Ui.row("Kills",format(run.kills) + (accuracy ? " · " + run.accuracy + "% hit" : "")));
                     else if (accuracy) rows.add(Ui.row("Accuracy",run.accuracy + "%"));
                 }
             }

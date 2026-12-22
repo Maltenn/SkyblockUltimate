@@ -96,6 +96,88 @@ class DianaBurrowsTest {
         equip();
     }
 
+    @Test void learnsAndReloadsPerProfile() {
+        start(true);
+        String profile = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16";
+        chat(profile);
+        dig();
+        arrive();
+        var travel = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(io.github.maltenn.skyblockultimate.api.Id.of("diana_travel"));
+        assertEquals(1L, TravelTimes.decode(travel.label("times").orElseThrow()).trips());
+        assertEquals(1L, values.get(TRAVEL_TRIPS).orElseThrow());
+        chat("Profile ID: 791d6a3b-23ea-4541-80b5-771facc73b16");
+        assertTrue(values.get(TRAVEL_TRIPS).isEmpty());
+        chat(profile);
+        assertEquals(1L, values.get(TRAVEL_TRIPS).orElseThrow());
+    }
+
+    private void arrive() {
+        now += 1500;
+        feet = new Vec3(50.5, 70, .5);
+        game.ticks(2);
+        chat("You dug out a Griffin Burrow! (2/4)");
+    }
+
+    @Test void rareOrLearningDisabledAbortsEvenIfBrief() {
+        start(true);
+        settings.set(Setting.toggle("world.diana_rare.enabled", true), false);
+        game.kernel().features().refresh();
+        var rare = values.publish(DianaRare.DISTANCE);
+        dig();
+        rare.set(20L);
+        rare.clear();
+        arrive();
+        assertTrue(values.get(TRAVEL_TRIPS).isEmpty());
+        settings.set(LEARN_TRAVEL, false);
+        settings.set(LEARN_TRAVEL, true);
+        feet = new Vec3(.5, 70, .5);
+        now += 1500;
+        game.ticks(2);
+        dig();
+        assertTrue(values.get(TRAVEL_TRIPS).isEmpty());
+    }
+
+    @Test void interruptedTripsDoNotTeach() {
+        start(true);
+        dig();
+        location("mini1A", "garden");
+        location("mini1A", "hub");
+        arrive();
+        assertTrue(values.get(TRAVEL_TRIPS).isEmpty());
+        feet = new Vec3(.5, 70, .5);
+        chat("You dug out a Griffin Burrow! (4/4)");
+        arrive();
+        assertTrue(values.get(TRAVEL_TRIPS).isEmpty());
+    }
+
+    @Test void keyClearsOnLandingAndReturnIsSilent() {
+        start(true);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(WARP_SUGGESTED, events::add);
+        settings.set(ROUTE_WARP_LIST, "castle");
+        settings.set(WarpSuggest.LANDINGS, "castle 12 70 0");
+        settings.set(ROUTE_WARP_MIN, 0L);
+        game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(io.github.maltenn.skyblockultimate.api.Id.of("diana_travel")).setLabel("times", "castle 0.01 0");
+        dig();
+        location("mini2B", "garden");
+        location("mini1A", "hub");
+        equip();
+        game.ticks(4);
+        pair();
+        assertEquals("castle", values.get(ROUTE_WARP).orElseThrow());
+        assertTrue(values.get(ROUTE_SECONDS).isPresent());
+        assertTrue(values.get(SAVING_SECONDS).isPresent());
+        feet = new Vec3(12.5, 70, .5);
+        game.ticks(1);
+        assertTrue(values.get(ROUTE_WARP).isEmpty());
+        assertTrue(values.get(SAVING_SECONDS).isEmpty());
+        dig();
+        assertTrue(values.get(TRAVEL_TRIPS).isEmpty());
+        assertTrue(events.isEmpty());
+    }
+
     private void pair() {
         target = new Vec3(12.5, 70, .5);
         treasure();
@@ -107,6 +189,7 @@ class DianaBurrowsTest {
         start(true);
         var events = new ArrayList<Map<String, Object>>();
         game.services().triggers().listen(WARP_SUGGESTED, events::add);
+        settings.set(ROUTE_COST, "blocks");
         settings.set(ROUTE_WARP_COST, 1L);
         settings.set(ROUTE_WARP_MIN, 0L);
         settings.set(WarpSuggest.LANDINGS, "castle 12 70 0;da 12 70 0");
@@ -227,7 +310,7 @@ class DianaBurrowsTest {
         assertTrue(hud().contains("Chain done"));
         treasure();
         assertFalse(hud().contains("Treasure burrow found"));
-        game.kernel().events().post(new ProfileChanged(Optional.empty(), "new"));
+        game.kernel().events().post(new ProfileChanged(Optional.of("old"), "new"));
         assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
         assertTrue(shapes().isEmpty());
     }
@@ -737,5 +820,20 @@ class DianaBurrowsTest {
         assertEquals(1, guesses.size());
         assertTrue(answers.isEmpty());
         assertEquals(List.of("sound PING"), game.alerts());
+    }
+
+    @Test void chainProgressSurvivesAWarp() {
+        start(true);
+        game.warp("mini1A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        equip();
+        chat("You dug out a Griffin Burrow! (3/8)");
+        game.warp("mini3C", "dynamic", "Apple", "00000000-0000-0000-0000-000000000001");
+        now += 60_000;
+        game.warp("mini2B", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        equip();
+        assertEquals(1L, values.get(CHAINS_ACTIVE).orElseThrow());
+        game.warp("mini2B", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
+        equip();
+        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
     }
 }

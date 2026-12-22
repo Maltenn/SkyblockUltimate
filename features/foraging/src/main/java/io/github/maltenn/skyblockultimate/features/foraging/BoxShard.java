@@ -6,6 +6,10 @@ import java.util.OptionalInt;
 
 record BoxShard(String name, String id, long owned, int level, OptionalInt need, Optional<Rarity> rarity,
                 boolean locked, boolean maxed, int page, int slot) {
+    BoxShard onPage(int number) {
+        return new BoxShard(name, id, owned, level, need, rarity, locked, maxed, number, slot);
+    }
+
     OptionalInt toMax() {
         if (maxed) return OptionalInt.of(0);
         if (rarity.isEmpty() || need.isEmpty()) return OptionalInt.empty();

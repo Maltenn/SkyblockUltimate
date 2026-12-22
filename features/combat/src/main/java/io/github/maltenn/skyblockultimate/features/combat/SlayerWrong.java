@@ -61,7 +61,13 @@ public final class SlayerWrong implements Feature {
     static final ValueKey<Long> WRONG_KILLS = ValueKey.of("slayer.wrong_kills", Long.class);
     private static final ValueKey<Boolean> SHOW_ROW = ValueKey.of("slayer.wrong_row", Boolean.class);
 
-    private final Set<String> arrivals = new HashSet<>();
+    private static final class Kept {
+        final Set<String> arrivals = new HashSet<>();
+        long lastAlert = Long.MIN_VALUE, reminder = Long.MIN_VALUE;
+    }
+
+    private static final WarpMemory<Kept> MEMORY = new WarpMemory<>(Kept::new, WarpMemory.SESSION);
+    private Kept kept;
     private Settings settings;
     private Values values;
     private Alerts alerts;
@@ -79,9 +85,7 @@ public final class SlayerWrong implements Feature {
     private MobLines mobs;
     private KillCheck check;
     private String island = "", boss = "", active, destination;
-    private String profile;
     private SlayerLevels quest;
-    private long lastAlert = Long.MIN_VALUE, reminder = Long.MIN_VALUE;
 
     @Override
     public void activate(FeatureContext context) {
@@ -109,23 +113,18 @@ public final class SlayerWrong implements Feature {
         context.own(settings.onChange(MENU_MARKS, enabled -> renewMarks()));
         renewMarks();
 
-        profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
-            // Hypixel repeats the id on every world change; only another profile starts over.
-            if (id.isEmpty() || id.get().equals(profile)) return;
-            profile = id.get();
-            arrivals.clear();
-            lastAlert = reminder = Long.MIN_VALUE;
+        kept = MEMORY.open(context, fresh -> {
+            kept = fresh;
             reset();
             refresh();
-        }));
+        });
         context.own(values.observe(SkyblockValues.ISLAND, value -> refresh()));
         context.own(values.observe(SkyblockValues.AREA, value -> location()));
         context.own(values.observe(SkyblockValues.TAB_AREA, value -> location()));
         context.own(values.observe(SlayerTracker.BOSS, value -> refresh()));
         context.own(values.observe(SlayerTracker.PROGRESS, value -> refresh()));
         context.own(values.observe(SlayerTracker.XP_CURRENT, value -> value.ifPresent(this::progress)));
-        context.own(triggers.listen(Id.of("slayer.no_quest"), fields -> reminder = clock.millis()));
+        context.own(triggers.listen(Id.of("slayer.no_quest"), fields -> kept.reminder = clock.millis()));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(owner, SlayerTracker.STARTED, match -> {
             if (!enabled()) return;
@@ -198,7 +197,7 @@ public final class SlayerWrong implements Feature {
                 && !SlayerTracker.fighting(values.get(SlayerTracker.PROGRESS).orElse(""))
                 ? SlayerAreas.where(quest) : null;
         publish();
-        if (destination != null && arrivals.add(boss + "|" + island)) {
+        if (destination != null && kept.arrivals.add(boss + "|" + island)) {
             if (settings.get(ARRIVAL)) alerts.line(boss + " · no " + shortName(quest) + " mobs here · " + destination, 4);
             triggers.fire(Id.of("slayer.wrong_area"), Map.of("quest", boss, "line", quest.type,
                     "island", island, "area", area));
@@ -235,9 +234,9 @@ public final class SlayerWrong implements Feature {
     private void tick() {
         if (!enabled()) return;
         long now = clock.millis();
-        if (now >= lastAlert + 30_000) active = null;
+        if (now >= kept.lastAlert + 30_000) active = null;
         limits();
-        boolean ready = now >= lastAlert + settings.get(COOLDOWN) * 1000;
+        boolean ready = now >= kept.lastAlert + settings.get(COOLDOWN) * 1000;
         check.settle(now, settings.get(WRONG_TARGET), settings.get(UNCOUNTED), ready && settings.get(NO_QUEST))
                 .filter(w -> ready).ifPresent(w -> warn(w, now));
         publish();
@@ -248,7 +247,7 @@ public final class SlayerWrong implements Feature {
     }
 
     private void warn(KillCheck.Warning w, long now) {
-        lastAlert = now;
+        kept.lastAlert = now;
         switch (w.kind()) {
             case WRONG_TARGET -> {
                 active = "wrong_target";
@@ -267,7 +266,7 @@ public final class SlayerWrong implements Feature {
             }
             case NO_QUEST -> {
                 active = "no_quest";
-                String line = now < reminder + 20_000 ? null : "Killing " + shortName(w.mobLine()) + " mobs without a quest";
+                String line = now < kept.reminder + 20_000 ? null : "Killing " + shortName(w.mobLine()) + " mobs without a quest";
                 alert("No slayer quest", line, "Last quest " + (w.reason().equals("none") ? "ended" : w.reason())
                         + " %d:%02d ago".formatted(w.seconds() / 60, w.seconds() % 60));
                 triggers.fire(Id.of("slayer.need_quest"), Map.of("line", w.mobLine().type, "mob", w.mob(),

@@ -81,6 +81,20 @@ class FactionQuestBookTest {
         assertEquals(9600, restored.best());
     }
 
+    @Test void aRepeatedQuestNameStillStartsANewDay() {
+        read(" ✔ Rescue Mission", " ✖ Bladesoul");
+        book.board("Rescue", List.of("COMPLETE"));
+        book.kill(CrimsonBoss.BLADESOUL);
+        book.today = 50;
+        assertFalse(book.tab(List.of(" ✔ Rescue Mission"), Assertions::fail));
+        assertFalse(book.tab(List.of(" ✔ Rescue Mission", " ✖ Bladesoul"), Assertions::fail));
+        assertEquals(CLAIMED, book.quests.get("Rescue Mission").state());
+        assertTrue(book.tab(List.of(" ✖ Rescue Mission", " ✖ Ashfang"), Assertions::fail));
+        assertEquals(TODO, book.quests.get("Rescue Mission").state());
+        assertTrue(book.kills.isEmpty());
+        assertEquals(0, book.today);
+    }
+
     @Test void thresholds() {
         assertEquals("Neutral", FactionTitles.title(0));
         assertEquals("Neutral", FactionTitles.title(999));

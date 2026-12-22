@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -74,7 +75,12 @@ public final class Races implements Feature {
     private ValuePublisher<String> name, area;
     private ValuePublisher<Long> millis, stop, stops, delta, best, layer;
     private ValuePublisher<RaceCard> card;
-    private final Map<String, Integer> runs = new HashMap<>(), learned = new HashMap<>();
+    /** Attempts and routes written since the game started. */
+    private static final class Session {
+        private final Map<String, Integer> runs = new HashMap<>(), learned = new HashMap<>();
+    }
+    private static final AcrossWarps<Session> SESSIONS = new AcrossWarps<>(Session::new);
+    private Map<String, Integer> runs, learned;
 
     private Subscription sampling, recording, waiting, expiry;
     private String race, group;
@@ -93,6 +99,8 @@ public final class Races implements Feature {
     public void activate(FeatureContext context) {
         this.context = context;
         values = context.service(Values.class);
+        runs = SESSIONS.of(values).runs;
+        learned = SESSIONS.of(values).learned;
         settings = context.service(Settings.class);
         waypoints = context.service(Waypoints.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));

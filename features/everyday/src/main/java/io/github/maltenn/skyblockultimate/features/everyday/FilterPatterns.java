@@ -49,13 +49,17 @@ final class FilterPatterns {
     /** Source: Skysoft ChatTabMessageRouter.kt; OBSERVED */
     static final TextPattern LOGINS = TextPattern.of("chat.filter.logins", "(?:Friend|Guild) > \\w{1,16} (?:joined|left)\\.",
             "Friend > Someone joined.", "Guild > Someone left.");
-    /** Source: Skyblocker ComboFilter.java; OBSERVED */
-    static final TextPattern KILL_COMBO = TextPattern.of("chat.filter.kill_combo", "(?:\\+\\d+ Kill Combo.*|Your Kill Combo has expired!.*)",
+    private static final String COMBO_COUNT = "(?:\\d++|\\d{1,3}(?:,\\d{3})++|\\d{1,3}(?:\\.\\d{3})++)";
+    /** Source: Skyblocker ComboFilter.java, SkyHanni GhostTracker.kt; OBSERVED */
+    static final TextPattern KILL_COMBO = TextPattern.of("chat.filter.kill_combo",
+            "\\+" + COMBO_COUNT + " Kill Combo(?: .+)?"
+                    + "|Your Kill Combo has expired! You reached a " + COMBO_COUNT + " Kill Combo!?",
+            "+1,000 Kill Combo", "Your Kill Combo has expired! You reached a 1,187 Kill Combo!",
             "+5 Kill Combo +3% ✯ Magic Find", "Your Kill Combo has expired! You reached a 12 Kill Combo",
             "+5 Kill Combo +3%  Magic Find",
             "+10 Kill Combo +10 coins per kill",
             "+20 Kill Combo +15☯ Combat Wisdom",
-            "+50 Kill Combo", "+175 Kill Combo", "+5 Kill Combo +3% ✯ Magic Find",
+            "+50 Kill Combo", "+175 Kill Combo", "+1,175 Kill Combo", "+5 Kill Combo +3% ✯ Magic Find",
             "Your Kill Combo has expired! You reached a 11 Kill Combo!");
 
     /** Source: SkyHanni ChatFilter.kt; OBSERVED */

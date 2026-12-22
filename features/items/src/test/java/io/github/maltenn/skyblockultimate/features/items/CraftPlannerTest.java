@@ -60,6 +60,18 @@ class CraftPlannerTest {
     }
 
     @Test
+    void leftoversOfALargerCraftAreUsed() {
+        save("Plank", 4, false, input("Log", 1));
+        save("Stick", 1, false, input("Plank", 1));
+        save("Bowl", 1, false, input("Plank", 3));
+        // One log makes the plank of the stick and the three planks of the bowl.
+        assertEquals(1, plan("Stick; Bowl", 1).missing().stream().mapToLong(Missing::units).sum());
+        // The planks made beyond the goal are free, the goal itself is not.
+        assertEquals(1, plan("Plank:1; Bowl", 1).missing().stream().mapToLong(Missing::units).sum());
+        assertEquals(2, plan("Plank:2; Bowl", 1).missing().stream().mapToLong(Missing::units).sum());
+    }
+
+    @Test
     void expandOnlyTheShortfallAndStopAtCycle() {
         save("A", 1, false, input("B", 7));
         save("B", 2, false, input("C", 3));
@@ -106,9 +118,9 @@ class CraftPlannerTest {
             assertEquals(new Stock(11, exact ? "" : "~", ""), stock(book, null, inventory, sacks, 60100, 2).apply(ice));
         }
         assertEquals(new Stock(50, "~", "1m"), stock(book, null, inventory, null, 60100, 2).apply(ice));
-        assertEquals(new Stock(3, "≥", ""), stock(book, null, inventory, null, 60101, 1).apply(ice));
+        assertEquals(new Stock(3, "?", ""), stock(book, null, inventory, null, 60101, 1).apply(ice));
         assertEquals(new Stock(0, "?", ""), stock(book, null, null, null, 60100, 0).apply(ice));
-        for (String mark : List.of("?", "≥")) {
+        for (String mark : List.of("?")) {
             held.put("Ice", new Stock(4, mark, ""));
             assertFalse(plan("A", 1).targets().getFirst().ready());
         }
@@ -138,7 +150,7 @@ class CraftPlannerTest {
         assertEquals(4, presets.rows().size());
         assertTrue(presets.rows().getFirst().ready());
         assertEquals("short 1.9k B +1 more", presets.rows().get(1).status());
-        held.put("C", new Stock(64, "≥", ""));
+        held.put("C", new Stock(64, "?", ""));
         assertEquals("?", planner(Valuation.MARKET).presets(recipe, PinList.parse("64")).rows().getFirst().status());
     }
 }

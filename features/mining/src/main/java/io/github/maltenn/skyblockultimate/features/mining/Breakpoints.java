@@ -284,7 +284,7 @@ public final class Breakpoints implements Feature {
             if (speed.lapidary() > 0) bonuses.add("Lapidary +" + speed.lapidary());
             if (speed.strongArm() > 0) bonuses.add("Strong Arm +" + speed.strongArm());
             if (!bonuses.isEmpty()) rows.add(Ui.chip(String.join(" · ", bonuses), Tone.ACCENT));
-            if (ping > 0) rows.add(Ui.hint("≈ " + (count + ping) + " ticks with ping"));
+            if (ping > 0) rows.add(Ui.hint("~" + (count + ping) + " ticks with ping"));
             return Ui.card(Ui.header(title, time), rows);
         }
     }

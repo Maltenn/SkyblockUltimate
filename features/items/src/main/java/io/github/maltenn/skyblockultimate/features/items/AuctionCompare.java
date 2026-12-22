@@ -34,7 +34,9 @@ public final class AuctionCompare implements Feature {
     public static final Setting<Long> MAX_AGE_HOURS = Setting.wholeNumber(PREFIX + "max_age_hours", 2, 1, 48);
 
     private enum Screen { BROWSER, VIEW, CONFIRM, OWN, NONE }
-    private record Quote(AuctionListing listing, FairPrice.Verdict verdict, OptionalDouble estimate) {}
+    record Quote(AuctionListing listing, FairPrice.Verdict verdict, OptionalDouble estimate) {}
+    private Values values;
+    private Set<String> dimmed = Set.of();
     // Ignore changing countdown lore when deduplicating events.
     private record Deal(int slot, String id, String name, Optional<String> uuid, long price) {}
     private record Remembered(Quote quote, Instant at, Set<Screen> warned) {}
@@ -64,6 +66,7 @@ public final class AuctionCompare implements Feature {
     @Override
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
+        values = context.service(Values.class);
         prices = context.service(Prices.class);
         upgrades = ItemValue.upgrades(context);
         clock = context.service(InstantSource.class);
@@ -83,6 +86,11 @@ public final class AuctionCompare implements Feature {
             if (event.opened() || event.menu().isEmpty()) {
                 clear();
                 if (event.opened() && screen(event.menu().orElseThrow()) != Screen.CONFIRM) remembered = null;
+                // A settings refresh can change provider order. Let Browser publish before our summary.
+                if (event.opened() && screen(event.menu().orElseThrow()) == Screen.BROWSER) {
+                    panels.close();
+                    panels = context.service(MenuPanels.class).add(context.featureId(), this::panel);
+                }
             }
         });
         context.on(GameContextChanged.class, ignored -> {
@@ -99,6 +107,15 @@ public final class AuctionCompare implements Feature {
             context.own(settings.onChange(setting, ignored -> refresh(context)));
         }
         refresh(context);
+        context.own(values.observe(AuctionBrowser.DIM, ignored -> {
+            readDimmed();
+            if (slots != null) renewSlots();
+        }));
+        readDimmed();
+    }
+
+    private void readDimmed() {
+        dimmed = values.get(AuctionBrowser.DIM).map(csv -> Set.of(csv.split(","))).orElse(Set.of());
     }
 
     private <T> ValuePublisher<T> publish(FeatureContext context, String key, Class<T> type) {
@@ -126,6 +143,7 @@ public final class AuctionCompare implements Feature {
         if (slots != null) slots.close();
         slots = overlays.addMenuSlots(owner, (item, menu) ->
                 last != null && menu.equals(last.menu().orElseThrow())
+                        && (dimmed.isEmpty() || !dimmed.contains(Integer.toString(item.slot())))
                         ? Optional.ofNullable(marks.get(item.slot())) : Optional.empty());
     }
 
@@ -161,6 +179,11 @@ public final class AuctionCompare implements Feature {
     }
 
     private Quote judge(AuctionListing listing, boolean own) {
+        return judge(listing, own, settings, prices, upgrades, clock.instant());
+    }
+
+    static Quote judge(AuctionListing listing, boolean own, Settings settings, Prices prices,
+                       ItemUpgrades upgrades, Instant now) {
         var item = listing.item();
         OptionalDouble estimate = OptionalDouble.empty();
         boolean unknown = item.stars() > 0 && !settings.get(UPGRADES);
@@ -173,7 +196,7 @@ public final class AuctionCompare implements Feature {
         }
         var options = new FairPrice.Options(settings.get(CHEAP_PERCENT), settings.get(OVER_PERCENT),
                 settings.get(UPGRADES), unknown, settings.get(MAX_AGE_HOURS), own);
-        return new Quote(listing, FairPrice.judge(listing, prices, estimate, options, clock.instant()), estimate);
+        return new Quote(listing, FairPrice.judge(listing, prices, estimate, options, now), estimate);
     }
 
     private Element panel(MenuContents contents) {
@@ -193,7 +216,7 @@ public final class AuctionCompare implements Feature {
                 remembered = new Remembered(remembered.quote(), now, remembered.warned());
             }
             if (screen != Screen.CONFIRM || remembered == null || !now.isAfter(remembered.at().plusSeconds(60))) {
-                return card;
+                return visible(screen);
             }
         }
         if (age != stale) cache.clear();
@@ -202,7 +225,11 @@ public final class AuctionCompare implements Feature {
         card = compare(contents, menu, screen, now);
         // Slot rendering can precede the panel and cache an empty answer on the first frame.
         if (slots != null && !marks.equals(previous)) renewSlots();
-        return card;
+        return visible(screen);
+    }
+
+    private Element visible(Screen screen) {
+        return screen == Screen.BROWSER && values.get(AuctionBrowser.OPEN).orElse(false) ? Element.EMPTY : card;
     }
 
     private Element compare(MenuContents contents, Menu menu, Screen screen, Instant now) {

@@ -229,4 +229,25 @@ class InvincibilityTest {
         assertTrue(values.get(WORN).isEmpty());
         assertSame(Element.EMPTY, content(values));
     }
+
+    @Test
+    void phoenixAlreadyOutIsKnownFromTheRightProfile() {
+        var pets = game.kernel().services().get(PetHistory.class);
+        var enabled = Setting.toggle("dungeons.invincibility.enabled", true);
+        pets.remember("alpha-Banana", PetReading.identity("Phoenix", 100, false));
+        game.accept(new Facts.HypixelHello("ALPHA"));
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        game.accept(chat("You are playing on profile: Banana"));
+        settings.set(enabled, false);
+        game.kernel().features().refresh();
+        assertTrue(values.get(PHOENIX_SECONDS).isEmpty());
+        settings.set(enabled, true);
+        game.kernel().features().refresh();
+        assertEquals(0L, values.get(PHOENIX_SECONDS).orElseThrow());
+        String id = "691d6a3b-23ea-4541-80b5-771facc73b11";
+        pets.remember("alpha-" + id, PetReading.identity("Phoenix", 100, false));
+        game.accept(chat("Profile ID: " + id));
+        assertEquals("alpha-" + id, values.get(SkyblockValues.PROFILE_ID).orElseThrow());
+        assertEquals(0L, values.get(PHOENIX_SECONDS).orElseThrow());
+    }
 }

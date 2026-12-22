@@ -134,8 +134,8 @@ public final class ItemGuardRegistry implements ItemGuard {
                     }
                 });
             } catch (RuntimeException | LinkageError | AssertionError e) {
+                // The item stays protected; only this guard's own note about it is lost.
                 errors.report(entry.owner(), "item block", e);
-                return Optional.empty();
             }
         }
         pending.put(action, new Pending(bulk, keys, now, confirmations));

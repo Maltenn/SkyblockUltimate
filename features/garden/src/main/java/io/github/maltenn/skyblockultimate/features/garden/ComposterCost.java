@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -17,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -81,14 +83,24 @@ public final class ComposterCost implements Feature {
     private Element panel = Element.EMPTY;
     private boolean menuOpen;
     private ComposterQuote quote;
-    private boolean lossSent;
-    private boolean lowSent;
+    /** The profile's tracker, once the profile is known. */
+    private Tracker saved;
     private long lastMatter = -1;
     private long lastFuel = -1;
+
+    /** Alerts already given. A new visit to the Garden can read prices before the profile is known. */
+    private static final class Sent {
+        boolean loss;
+        boolean low;
+    }
+
+    private static final Kept<Sent> KEPT = new Kept<>(Sent::new);
+    private Sent sent;
 
     @Override
     public void activate(FeatureContext context) {
         values = context.service(Values.class);
+        sent = KEPT.open(context);
         prices = context.service(Prices.class);
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
@@ -105,14 +117,15 @@ public final class ComposterCost implements Feature {
         levelsKnown = context.own(values.publish(LEVELS_KNOWN));
         low = context.own(values.publish(LOW));
         var tracker = context.service(Trackers.class).tracker(context.featureId());
-        values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> levels.attach(tracker));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> attach(tracker));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
-            id.ifPresentOrElse(key -> levels.attach(tracker), levels::detach);
+            id.ifPresentOrElse(key -> attach(tracker), this::detach);
             refresh();
         }));
         context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> {
-            levels.detach();
-            lowSent = false;
+            detach();
+            KEPT.forget(values);
+            sent = KEPT.of(values);
             refresh();
         }));
         context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
@@ -136,6 +149,39 @@ public final class ComposterCost implements Feature {
         }));
         menu(context.service(SkyblockState.class).menu());
         reprice();
+    }
+
+    /** A new visit to the Garden must not repeat an alert, so the profile remembers both. */
+    private void attach(Tracker tracker) {
+        if (saved != null) detach();
+        saved = tracker;
+        sent = KEPT.of(values);
+        levels.attach(tracker);
+        lossSent(sent.loss || flag("loss_sent"));
+        lowSent(sent.low || flag("low_sent"));
+    }
+
+    private void detach() {
+        saved = null;
+        levels.detach();
+    }
+
+    private boolean flag(String key) {
+        return saved.label(key).filter("true"::equals).isPresent();
+    }
+
+    private void lossSent(boolean sent) {
+        this.sent.loss = sent;
+        remember("loss_sent", sent);
+    }
+
+    private void lowSent(boolean sent) {
+        this.sent.low = sent;
+        remember("low_sent", sent);
+    }
+
+    private void remember(String key, boolean sent) {
+        if (saved != null && flag(key) != sent) saved.setLabel(key, Boolean.toString(sent));
     }
 
     private static boolean isComposter(Menu menu) {
@@ -214,9 +260,9 @@ public final class ComposterCost implements Feature {
                 profitPerCompost.set(profit);
                 profitPerHour.set(hourly);
                 if (profit > cost * 0.05) {
-                    lossSent = false;
-                } else if (profit < 0 && !lossSent) {
-                    lossSent = true;
+                    lossSent(false);
+                } else if (profit < 0 && !sent.loss) {
+                    lossSent(true);
                     triggers.fire(Id.of("garden.composter_unprofitable"), Map.of("profit_per_hour", hourly,
                             "matter", organic.name(), "fuel", energy.name()));
                     if (settings.get(LOSS_ALERT)) {
@@ -254,9 +300,9 @@ public final class ComposterCost implements Feature {
         boolean warning = !stopped && seconds < threshold;
         low.set(warning);
         if (refill && seconds > 2 * threshold) {
-            lowSent = false;
-        } else if (warning && !lowSent) {
-            lowSent = true;
+            lowSent(false);
+        } else if (warning && !sent.low) {
+            lowSent(true);
             triggers.fire(Id.of("garden.composter_running_low"), Map.of("minutes", seconds / 60, "limit", run.limit()));
             alert("Composter low on " + run.limit());
         }

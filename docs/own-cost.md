@@ -341,6 +341,7 @@ The last row is a separate one-hour simulation at two samples per second, altern
 | Dying mobs per connection event | 45.8 B | 0 B | The same empty reset can reuse the existing rule. |
 | World clutter per tick | 4.6 B | 2.3 B | Poll status only. Island and setting changes already refresh the rule. |
 | Particles per tick | 14.8 B | 10.2 B | Publish the profile label when rebuilding rules. |
+| Diana travel | Synthetic time mode, 10 and 30 stops | 10.5–17.4 µs and 307–365 µs per plan, 2–7 ns per stationary sample | Three warm batches of 2,000 plans (seed 405, default warps, 240 s old, alternating origins three blocks apart) and two million samples per batch, excluding position lookup and scheduling. Cache weights and landing delays per plan. Every two ticks during a trip, write into 100 preallocated slots for up to 20 s. Only jumps scan landings. Check arrival each tick while a warp is suggested. No live timings yet. |
 | Diana route | Synthetic, 10 and 30 stops | 8–12 µs and 161–212 µs per plan | Three warm batches of 2,000 plans, seed 405, default warps, moving three blocks each time. At most 378 and 3,828 candidate scores per fresh plan. Three passes of relocations and reversals. At most one extra search with the held first stop fixed. Reuse 9 of 10 calls (90%) in the 0.3-block movement test, then replan at three blocks. No live route recording. |
 | Diana chains | No chain recording | Synthetic tests only | Seven timers, one arrow list and one spade prediction per chain. Every four ticks during scanning, prune against shown stops and cache a step per route marker (up to 30). Indexed scans add no allocation on unchanged refreshes. One expiry wake-up while idle. |
 | Diana arrow guess | No arrow in recordings | Synthetic tests only | Watch dust for four seconds after a non-final dig. Cap at 64 nearby packets, one linear scan per plausible tip and one ray walk up to 600 steps per arrow. Check up to 32 two-block columns every four ticks while showing a chain. No allocation for unchanged chain pruning. |
@@ -429,6 +430,7 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 
 | Work | Limit | Invalidation |
 | --- | --- | --- |
+| Dungeon rooms | One 129-block column per segment plus adjacent candidates, one hash after two equal reads. Four one-block probes per complete round (up to eight rounds). At most three columns and four probes held, ≤391 blocks. | Check cell every five ticks. One new request per ten ticks, retry missing reads after twenty. Settled rooms use cached cells. Release on exit or boss. |
 | Watched inventory | Slot 8 and one 16 KiB CRC32 every five ticks | No watch outside dungeons or while hidden in boss |
 | Picture | 36 tiles and up to 60 connections | Decode on new snapshot, retry a missing layout when the floor arrives |
 | HUD | 11×11 grid with equal fills joined into bars | Layout, labels, tile occupancy, heading octant or settings changes |
@@ -440,7 +442,14 @@ also checks one decode over 100 ticks with a fixed picture.
 
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
+| `items.ah_browser` | Read controls on menu changes, reuse unchanged slot readings and cache verdicts. Rank up to 30 pages of 24 listings. Hover and slot providers read cached results. | Open menu refresh checks deadlines and stale prices. One expiry after close. No polling or network calls outside the browser. |
 | `fishing.mute` | Rebuild on island, zone, pet or setting changes. Replace only changed maps, taking a final count and a new baseline for the affected IDs. | No per-tick work. One check every 20 ticks polls stopped plays only with rules installed. |
+
+### Profile viewer
+
+| Feature | Work on change | Idle work |
+| --- | --- | --- |
+| `everyday.profile` | Reads published changes and relevant snapshots. Prices changed holdings locally. Builds chest pages only while open. Saves dirty sheets after 600 ticks and on profile or lifecycle transitions. | No tick listener or network |
 
 ### Farming weight
 

@@ -98,6 +98,7 @@ public final class DungeonMap implements Feature {
         for (var key : List.of(HUD, LEGEND, PLAYERS, OWN_ARROW, CHECKMARKS, UNOPENED, PUZZLE_NAMES, HIDE_IN_BOSS))
             context.own(settings.onChange(key, ignored -> dirty = true));
         context.own(settings.onChange(CELL, ignored -> dirty = true));
+        context.own(values.observe(DungeonRooms.TABLE, ignored -> dirty = true));
         context.own(this::stop);
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), SplitCues.START, ignored -> start()));
@@ -184,7 +185,8 @@ public final class DungeonMap implements Feature {
             var options = new MapCard.Options(settings.get(CELL).intValue(), settings.get(LEGEND),
                     settings.get(PLAYERS), settings.get(OWN_ARROW), settings.get(CHECKMARKS),
                     settings.get(UNOPENED), settings.get(PUZZLE_NAMES));
-            card.set(MapCard.render(new MapCard(labelled, marks, own, arrow, options)));
+            card.set(MapCard.render(new MapCard(labelled, marks, own, arrow, options,
+                    values.get(DungeonRooms.TABLE).map(DungeonRooms.Table::names).orElse(Map.of()))));
         } else card.clear();
     }
 

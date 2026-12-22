@@ -14,7 +14,6 @@ import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
-import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -110,7 +109,15 @@ public final class SlayerProfit implements Feature {
             "25,000 coins were taken from your bank for Auto-Slayer.",
             "1.9k coins were taken from your bank for Auto-Slayer.");
 
-    private ProfitBook book = new ProfitBook();
+    private static final class Kept {
+        ProfitBook book = new ProfitBook();
+        boolean recorded;
+        /** The boss of the quest that ended: its lines stay in the sidebar until it is claimed. */
+        String ended;
+    }
+
+    private static final WarpMemory<Kept> MEMORY = new WarpMemory<>(Kept::new, WarpMemory.TRANSFER_MILLIS);
+    private Kept kept;
     private Values values;
     private Prices prices;
     private Settings settings;
@@ -120,8 +127,6 @@ public final class SlayerProfit implements Feature {
     private Tracker tracker;
     private SkyblockState state;
     private String key = "";
-    private boolean recorded;
-    private boolean staleBoss;
     private ValuePublisher<String> lastDrop;
     private ValuePublisher<Long> session;
     private ValuePublisher<Long> perHour;
@@ -172,20 +177,24 @@ public final class SlayerProfit implements Feature {
         tokens = context.own(values.publish(PROFIT_TOKENS));
         byTier = context.own(values.publish(PROFIT_BY_TIER));
         breakdown = context.own(values.publish(PROFIT_BREAKDOWN));
+        kept = MEMORY.open(context, fresh -> {
+            kept = fresh;
+            reset();
+            publish();
+        });
         context.own(values.observe(SlayerTracker.BOSS, boss -> {
-            staleBoss = false;
+            // After an island change the ended quest is shown again; only progress makes it a new one.
+            if (boss.isPresent() && (!boss.get().equals(kept.ended) || values.get(SlayerTracker.XP_CURRENT).isPresent())) {
+                kept.ended = null;
+            }
             sync();
             publish();
         }));
         context.own(values.observe(SlayerTracker.AVERAGE, average -> publish()));
-        context.on(ProfileChanged.class, event -> {
-            reset();
-            publish();
-        });
         context.own(chat.on(context.featureId(), SlayerTracker.STARTED, m -> {
             checkReset();
-            staleBoss = false;
-            book.questStarted(clock.millis());
+            kept.ended = null;
+            kept.book.questStarted(clock.millis());
             sync();
             publish();
         }));
@@ -217,34 +226,34 @@ public final class SlayerProfit implements Feature {
     }
 
     private void reset() {
-        book = new ProfitBook();
+        kept.book = new ProfitBook();
         lastDrop.clear();
         key = "";
-        staleBoss = true;
-        recorded = false;
+        kept.ended = values.get(SlayerTracker.BOSS).orElse("");
+        kept.recorded = false;
     }
 
     private void checkReset() {
-        if (recorded && tracker.session("profit_events") == 0) {
-            boolean wasStale = staleBoss;
+        if (kept.recorded && tracker.session("profit_events") == 0) {
+            String ended = kept.ended;
             reset();
-            staleBoss = values.get(SlayerTracker.BOSS).isPresent() && wasStale;
+            kept.ended = ended;
         }
     }
 
     private void sync() {
         checkReset();
         close(false);
-        String boss = staleBoss ? "" : values.get(SlayerTracker.BOSS).orElse("");
+        String boss = kept.ended != null ? "" : values.get(SlayerTracker.BOSS).orElse("");
         key = SlayerLoot.key(boss);
         if (!key.isEmpty()) {
-            book.shown(key, clock.millis(), questCost(boss).orElse(0),
+            kept.book.shown(key, clock.millis(), questCost(boss).orElse(0),
                     settings.get(HALF_PRICE) || values.get(SLASHED).orElse(false), settings.get(LEARN_FEE));
         }
     }
 
     private void close(boolean batchFinished) {
-        for (var result : book.close(clock.millis(), settings.get(SACK_WINDOW_SECONDS) * 1000, batchFinished)) {
+        for (var result : kept.book.close(clock.millis(), settings.get(SACK_WINDOW_SECONDS) * 1000, batchFinished)) {
             var net = result.net();
             triggers.fire(Id.of("slayer.quest_profit"), Map.of("family", net.family(), "tier", net.tier(),
                     "profit", Math.round(net.amount()), "fee", result.fee(), "seconds", result.seconds()));
@@ -253,8 +262,8 @@ public final class SlayerProfit implements Feature {
 
     private void end(boolean slain) {
         sync();
-        var entry = book.questEnded(slain, clock.millis(), settings.get(LEARN_FEE));
-        staleBoss = true;
+        var entry = kept.book.questEnded(slain, clock.millis(), settings.get(LEARN_FEE));
+        kept.ended = values.get(SlayerTracker.BOSS).orElse(kept.ended == null ? "" : kept.ended);
         key = "";
         if (entry != null) {
             tracker.add("bosses_" + entry.key(), entry.count());
@@ -264,7 +273,7 @@ public final class SlayerProfit implements Feature {
     }
 
     private void add(String part, ProfitBook.Entry entry) {
-        recorded = true;
+        kept.recorded = true;
         tracker.add("profit_events", 1);
         tracker.add(part, entry.amount());
         tracker.add(PROFIT, entry.amount());
@@ -281,7 +290,7 @@ public final class SlayerProfit implements Feature {
     private void payment(long coins, boolean bank) {
         if (settings.get(LEARN_FEE)) {
             checkReset();
-            book.fee(coins, bank, clock.millis());
+            kept.book.fee(coins, bank, clock.millis());
         }
     }
 
@@ -292,8 +301,8 @@ public final class SlayerProfit implements Feature {
         } else if (amount > 0 && settings.get(MOB_COINS) && amount <= settings.get(MOB_COINS_CAP)
                 && values.get(SkyblockValues.MENU).orElse("").isEmpty()) {
             sync();
-            if (!key.isEmpty() && book.canCountMob(clock.millis())) {
-                add("profit_mob_coins", book.mob(amount));
+            if (!key.isEmpty() && kept.book.canCountMob(clock.millis())) {
+                add("profit_mob_coins", kept.book.mob(amount));
                 publish();
             }
         }
@@ -312,7 +321,7 @@ public final class SlayerProfit implements Feature {
     private void chatDrop(TextMatch m) {
         sync();
         Drop drop = drop(m, prices);
-        var entry = book.chatDrop(drop.item(), drop.count(), drop.value().orElse(0) / drop.count(),
+        var entry = kept.book.chatDrop(drop.item(), drop.count(), drop.value().orElse(0) / drop.count(),
                 clock.millis(), !key.isEmpty());
         if (entry == null || entry.count() == 0) {
             return;
@@ -334,7 +343,7 @@ public final class SlayerProfit implements Feature {
             return;
         }
         sync();
-        if (key.isEmpty() && !book.awaitingLoot()) {
+        if (key.isEmpty() && !kept.book.awaitingLoot()) {
             return;
         }
         var pattern = state.compiled(SackPatterns.ROW);
@@ -347,7 +356,7 @@ public final class SlayerProfit implements Feature {
                 String item = row.group("item").strip();
                 long count = Long.parseLong(row.group("delta").replace(",", ""));
                 var each = prices.idForName(item).map(prices::worthOf).orElse(OptionalDouble.empty());
-                var entry = book.sackRow(item, count, each.orElse(0), clock.millis(),
+                var entry = kept.book.sackRow(item, count, each.orElse(0), clock.millis(),
                         !key.isEmpty(), settings.get(SACK_ITEMS).equals("all"));
                 if (entry != null && entry.count() > 0) {
                     loot("profit_sacks", entry, item, each.isPresent());

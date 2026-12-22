@@ -24,7 +24,7 @@ final class CraftPlanner {
         }
 
         boolean uncertain() {
-            return mark.equals("?") || mark.equals("≥");
+            return mark.equals("?");
         }
 
         String suffix() {
@@ -64,7 +64,7 @@ final class CraftPlanner {
                     }
                 }
             }
-            return inventory == null ? new Stock(0, "?", "") : new Stock(held, "≥", "");
+            return new Stock(inventory == null ? 0 : held, "?", "");
         };
     }
 
@@ -119,6 +119,11 @@ final class CraftPlanner {
         return Math.max(0, need - left);
     }
 
+    /** A recipe that makes several leaves units over. Later steps use them first. */
+    private void leftover(Item item, long crafts, long output, long used) {
+        pool.merge(item.key(), Math.max(0, product(crafts, output) - used), CraftPlanner::add);
+    }
+
     Plan plan(PinList pins, int depth) {
         pool.clear();
         var targets = new ArrayList<Target>();
@@ -133,9 +138,12 @@ final class CraftPlanner {
             }
             var r = recipe.get();
             long goal = pin.goal().orElse(r.output());
-            long crafts = Math.ceilDiv(reserve(resolve(r.item()), goal), r.output());
+            var item = resolve(r.item());
+            long shortfall = reserve(item, goal);
+            long crafts = Math.ceilDiv(shortfall, r.output());
             var branch = new Branch();
             branch.expand(r, crafts, depth);
+            leftover(item, crafts, r.output(), shortfall);
             var leaves = List.copyOf(branch.leaves.values());
             leaves.forEach(m -> merge(all, m));
             targets.add(new Target(r.item().name(), true, goal, crafts, leaves, branch.first,
@@ -174,6 +182,7 @@ final class CraftPlanner {
                     var next = child.get();
                     long times = Math.ceilDiv(shortfall, next.output());
                     expand(next, times, depth - 1);
+                    leftover(item, times, next.output(), shortfall);
                     first.merge(next.item().name(), times, CraftPlanner::add);
                 }
             }
