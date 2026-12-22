@@ -151,6 +151,20 @@ class ServerHistoryTest {
         assertTrue(lines.isEmpty() && game.alerts().isEmpty());
     }
 
+    @Test void streamingHidesNoticesAndRows() {
+        game.kernel().settings().set(NOTICE, "chat");
+        try (var active = values.publish(io.github.maltenn.skyblockultimate.api.text.DisplayMasks.STREAMER)) {
+            active.set(true);
+            roundTrip(60);
+            assertTrue(game.alerts().toString().contains("Back on this server"));
+            assertFalse(game.alerts().toString().contains("m12A"));
+            var view = values.get(ServerCard.VIEW).orElseThrow();
+            assertEquals("", view.id());
+            assertEquals("Hub", view.rows().getFirst().name());
+        }
+        assertEquals("Hub m2B", values.get(ServerCard.VIEW).orElseThrow().rows().getFirst().name());
+    }
+
     @Test void chatAndPrivacy() {
         game.kernel().settings().set(NOTICE, "chat");
         game.kernel().settings().set(SOUND, true);

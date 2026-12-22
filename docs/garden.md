@@ -47,7 +47,8 @@ Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.p
 `garden.composter_time_left`, `garden.stored_compost`, `garden.contest_crops`,
 `garden.contest_starts_in` (seconds), `garden.crop`, `garden.crops_per_second` (tenths),
 `garden.crops_per_hour`, `garden.coins_per_hour`, `garden.crop_icon`, `garden.price_source`
-and the milestone values below. The platform also publishes
+and the milestone values below. See also [Farming Fortune](#farming-fortune-gardenfortune) for
+per-crop totals, sources and upgrade values. The platform also publishes
 `skyblock.held_item`, the SkyBlock item in your main hand. Triggers: `garden.pests` (`alive`, `plots`),
 `garden.visitor_arrived` (`name`), `garden.contest_soon` (`crops`, `minutes`).
 
@@ -889,6 +890,79 @@ and order for Field Mouse, Lunar Moth and Overclocker 3000. Check rare and pet o
 cleaning and suffixes beyond Cocoaleech. Measure purse and Bits timing and amounts. Check
 sacks versus inventory, pet price keys and silent book keys `ENCHANTMENT_PESTERMINATOR_1`
 and `ENCHANTMENT_ULTIMATE_SUNSET_1`. Charming shards and Harvest Feast rare crops are excluded.
+
+## Farming Fortune (`garden.fortune`)
+
+Open **Stats & Equipment** anywhere to save all 13 crops for this profile. The side panel ranks
+the menu totals and accents the current or last farmed crop. Hover **Farming Stats** for the full
+breakdown. The crop detail item's **Total Fortune** line can refine a rounded value.
+
+On the Garden the card appears while farming and for ten seconds after a change once you've farmed.
+It adds the Stats widget's universal and matching crop lines when both are under 30 seconds old.
+Otherwise it adds both numbers from the saved menu. The card labels the source and shows menu age
+after ten minutes. A missing crop line clears the live pair. Without a total, farming shows one
+setup hint. There are no chat reminders.
+
+Hold Left Alt for the three largest contributions and up to two upgrades. Tool and worn armor
+come from live lore, with menu armor as a fallback. Equipment comes from the same menu as the
+totals. The Pets menu supplies the named active pet. Crop Upgrades, Anita, Configure Plots,
+Garden bestiary and the Garden-only Pesthunter bonus supply the remaining known rows. **Other**
+balances the total before rounding. Remainders below half a point are hidden. A negative row
+warns that gear may have changed.
+
+Garden Infestation lore takes priority. The fallback is safe through four pests, then 5%, 15%,
+30% and 50% at five, six, seven and eight or more. Each full 100% Bonus Pest Chance shifts the
+thresholds by one. A shift already printed in the menu counts once. Only a positive penalty
+shows a warning. Menu totals also show estimated effective fortune. Tab totals stay untouched.
+
+Advice ranks plots (Compost cost from `garden.plot_cost`) and Anita (Bazaar sell price of
+`JACOBS_TICKET` times tickets) by coins per point. Medals stay separate. Unpriced steps follow
+priced steps. Plot and tier lore override the recorded defaults of +3 and +4.
+
+| Setting under `garden.fortune.` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | on | Feature switch |
+| `hud` | on | Garden card |
+| `menu_panel` | on | Crop list and hover breakdown |
+| `advice` | on | Upgrade rows and values |
+| `prefer` | `auto` | `auto` and `tab` prefer a fresh pair. `menu` prefers saved totals. |
+| `change_step` | 1 | Minimum change for the trigger, 1–100 |
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `garden.fortune` | Long | Rounded total for the farmed crop, falling back to the held tool's crop |
+| `garden.fortune_crop` | String | Crop name |
+| `garden.fortune_source` | String | `tab` or `menu` |
+| `garden.fortune_age` | Long | Source age in seconds at the last update |
+| `garden.fortune_universal` | Double | Universal stat from the fresh widget or saved menu |
+| `garden.fortune_pest_penalty` | Long | Current Garden cut in percent, only above zero |
+| `garden.fortune_other` | Double | Signed remainder before rounding |
+| `garden.fortune_next` | String | First available upgrade with gain |
+| `garden.fortune_next_coins_per` | Double | Coins per point when priced |
+| `garden.fortune.<crop>` | Double | Universal plus crop. Suffixes are `wheat`, `carrot`, `potato`, `pumpkin`, `sugar_cane`, `melon_slice`, `cactus`, `cocoa_beans`, `mushroom`, `nether_wart`, `sunflower`, `moonflower`, `wild_rose`. |
+
+| Trigger | Fields | When |
+| --- | --- | --- |
+| `garden.fortune_changed` | `crop`, `fortune`, `delta`, `source` | Same crop changes by the threshold, at most once per two seconds |
+| `garden.fortune_penalty` | `percent`, `pests` | Garden penalty rises from zero |
+
+First readings after activation, a world change or a profile switch are quiet.
+
+### Not verified yet
+
+- Compare menu 506.6 and tab 297 on the Garden with identical gear. Which reflects true fortune? Does the tab include the held tool, Pesthunter bonus or pest penalty?
+- Capture the exact tab crop line (` Wheat Fortune: \uE051123`). Only SkyHanni supplied this format.
+- Record the source page behind **Click to view!** on a crop.
+- Check Farming Stats on the Garden for different lore, disabled lines and crop ordering.
+- Check for additional infestation rows past eight pests.
+- Record the Crop Upgrades cost page and its Copper wording.
+
+### Not in this run
+
+- Reading the unrecorded per-source page or ranking Copper upgrades.
+- Separating reforge, gem and Farming for Dummies within colour-free item lore, or rewriting tool tooltips.
+- Separate Dedication, Turbo, Collection Analysis and Green Thumb rows. Anything outside the printed stats stays in Other. Use the community wiki and patch notes over mod constants for future work.
+- Fortune needed per medal. Follow up in `garden.contest_medals` using `garden.fortune.<crop>`.
 
 ## For developers
 

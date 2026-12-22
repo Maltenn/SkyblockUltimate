@@ -68,7 +68,7 @@ class EverydayPatternsTest {
                 WinterPatterns.class, SeasonLockedPatterns.class,
                 LevelBarPatterns.class, MagicalPowerPatterns.class, PromptPatterns.class,
                 QuiverPatterns.class, TowerPatterns.class, WeatherPatterns.class,
-                XpPatterns.class)) {
+                StreamerPatterns.class, XpPatterns.class)) {
             for (var field : owner.getDeclaredFields()) {
                 if (field.getType() != TextPattern.class) continue;
                 field.setAccessible(true);

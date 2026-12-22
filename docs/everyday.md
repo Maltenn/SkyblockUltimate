@@ -2174,7 +2174,7 @@ optional `sound` (off). Returns within `within_minutes` (120, range 1–1440) qu
 Gaps shorter than `min_away_seconds` (10, range 0–600) silently continue the visit.
 Add **Recent servers** in the HUD editor for time here and `card_rows` earlier servers
 (5, range 1–10). Expand for stay lengths. Turn off `show_id` to hide IDs on the card
-and in notices. The original sidebar remains visible.
+and in notices. Streamer mode hides IDs here too, even when `show_id` is on.
 
 During a settled visit, rules can read `server.state` (`new`, `back` or `restarted` over the
 full 24 hours), `server.visits`, `server.here_minutes` and, when known, `server.away_seconds`
@@ -2192,6 +2192,45 @@ world ticks belong to one lobby, keep running while away and drop after a restar
 
 No warps, hopping, fresh-lobby search, ID sharing, command or clear button, lobby age or day,
 stranger alerts, sidebar scrambling, per-server player lists or history on personal islands.
+
+## Streamer mode (`everyday.streamer_mode`)
+
+Off by default. On Hypixel the **Streamer** chip stays beside the sidebar without chat,
+sound or title reminders. Check display hook health in `/sbu status` before going live.
+
+- `lobby` defaults to `scramble`. A random salt picked on activation makes the same suffix
+  appear on the sidebar, Tab, SkyBlock chat and local status output. Prefix, length,
+  digits and capital letters keep their places. Dungeon room numbers stay visible.
+  A fake differs from its input but can coincide with another lobby. Use `hide` for
+  bullets after the prefix or `off` for real IDs. Connection and Recent servers omit
+  IDs while streaming, including new return notices.
+- `tab` defaults to `server` for the Server row only. Choose `hide` to suppress the list.
+- `debug` defaults to `coords` for position, chunk, section and target entries.
+  FPS stays visible. Choose `hide` for the debug overlay or `off` for normal F3.
+- `chat_coords` defaults on. Public, party, guild, officer, co-op and private chat
+  triples keep punctuation and signs. Server transfers and join requests also use
+  the lobby setting. Colours, click actions and hover data stay intact. Toggling
+  rebuilds the displayed scrollback. `boss_bar` defaults off and hides boss bars when on.
+
+Readers, rules, server values, logs, stored history and recordings retain original data.
+`privacy.streamer` is true while active. `privacy.masked` counts masked cache misses
+since activation, published at most once per second. Repeated frames reuse decisions
+(64 lines per surface, 16 for chat). Refresh or eviction can count a line again.
+Disabled hooks skip text extraction. A missing hook or inconsistent style offsets
+can leave original text visible.
+
+### Not verified yet
+
+Check private islands, Garden, dungeon rooms, Kuudra, Rift and restart lines for moved
+IDs. Verify mega lobby prefixes on all surfaces, split-team colours in Hypixel and
+vanilla looks, F3 entries and reduced debug on Hypixel, shares from SBO, SkyHanni and
+Skytils, and what useful information disappears with the boss bar.
+
+### Not in this run
+
+Routes and waypoints remain visible through death, as do coordinate cards, player names,
+name tags and hover text. Tab names can identify a lobby unless the list is hidden.
+Diagnostics and chat outside SkyBlock remain original. No toggle command or key bind.
 
 ## Short warp commands (everyday.warp_alias)
 

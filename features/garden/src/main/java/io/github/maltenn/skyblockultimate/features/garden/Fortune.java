@@ -1,0 +1,289 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import io.github.maltenn.skyblockultimate.api.track.*;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.InstantSource;
+import java.util.*;
+
+import static io.github.maltenn.skyblockultimate.features.garden.FortuneSnapshot.*;
+
+@RegisterFeature(id = "garden.fortune", enabledByDefault = true)
+public final class Fortune implements Feature {
+    private static final String ID = "garden.fortune";
+    static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    static final Setting<Boolean> PANEL = Setting.toggle(ID + ".menu_panel", true);
+    static final Setting<Boolean> ADVICE = Setting.toggle(ID + ".advice", true);
+    static final Setting<String> PREFER = Setting.choice(ID + ".prefer", "auto", "auto", "tab", "menu");
+    static final Setting<Long> STEP = Setting.wholeNumber(ID + ".change_step", 1, 1, 100);
+    static final ValueKey<Long> TOTAL = ValueKey.of(ID, Long.class);
+    static final ValueKey<String> CROP = ValueKey.of(ID + "_crop", String.class);
+    static final ValueKey<String> SOURCE = ValueKey.of(ID + "_source", String.class);
+    static final ValueKey<Long> AGE = ValueKey.of(ID + "_age", Long.class);
+    static final ValueKey<Double> UNIVERSAL = ValueKey.of(ID + "_universal", Double.class);
+    static final ValueKey<Long> PENALTY = ValueKey.of(ID + "_pest_penalty", Long.class);
+    static final ValueKey<Double> OTHER = ValueKey.of(ID + "_other", Double.class);
+    static final ValueKey<String> NEXT = ValueKey.of(ID + "_next", String.class);
+    static final ValueKey<Double> PER = ValueKey.of(ID + "_next_coins_per", Double.class);
+    static final ValueKey<FortuneCards.Card> CARD = ValueKey.of(ID + "_card", FortuneCards.Card.class);
+    static final Map<String, ValueKey<Double>> CROPS = cropKeys();
+    private static final ValueKey<String> PET = ValueKey.of("pet.name", String.class);
+    private static final ValueKey<Double> COST = ValueKey.of("garden.plot_next_cost", Double.class);
+    private static final ValueKey<Long> COMPOST = ValueKey.of("garden.plot_next_compost", Long.class);
+    private static final List<ValueKey<SkyblockItem>> ARMOR = List.of(SkyblockValues.ARMOR_HELMET,
+            SkyblockValues.ARMOR_CHESTPLATE, SkyblockValues.ARMOR_LEGGINGS, SkyblockValues.ARMOR_BOOTS);
+    private static final Id CHANGED = Id.of(ID + "_changed");
+    private static final Id CUT = Id.of(ID + "_penalty");
+
+    private static Map<String, ValueKey<Double>> cropKeys() {
+        var keys = new HashMap<String, ValueKey<Double>>();
+        for (String crop : FortuneRead.CROPS) keys.put(crop, ValueKey.of(ID + "." + FortuneRead.id(crop), Double.class));
+        return Map.copyOf(keys);
+    }
+
+    private FeatureContext ctx;
+    private Values values;
+    private Settings settings;
+    private Prices prices;
+    private InstantSource clock;
+    private Triggers triggers;
+    private Tracker tracker;
+    private FortuneBook book;
+    private Menu open;
+    private Element panel, hover;
+    private Subscription expiry, hide;
+    private final Map<String, ValuePublisher<Double>> crops = new HashMap<>();
+    private ValuePublisher<Long> total, age, penalty;
+    private ValuePublisher<String> crop, source, next;
+    private ValuePublisher<Double> universal, other, per;
+    private ValuePublisher<FortuneCards.Card> card;
+    private Gear tool, armor;
+    private String previousCrop, lastFarmed;
+    private Double previous;
+    private int lastPenalty;
+    private long fired;
+    private boolean identified;
+
+    @Override public void activate(FeatureContext context) {
+        ctx = context;
+        values = ctx.service(Values.class);
+        settings = ctx.service(Settings.class);
+        prices = ctx.service(Prices.class);
+        triggers = ctx.service(Triggers.class);
+        clock = ctx.service(InstantSource.class);
+        tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
+        total = publish(TOTAL);
+        crop = publish(CROP);
+        source = publish(SOURCE);
+        age = publish(AGE);
+        universal = publish(UNIVERSAL);
+        penalty = publish(PENALTY);
+        other = publish(OTHER);
+        next = publish(NEXT);
+        per = publish(PER);
+        card = publish(CARD);
+        CROPS.forEach((name, key) -> crops.put(name, publish(key)));
+        for (var option : List.of(HUD, PANEL, ADVICE, PREFER, STEP)) {
+            settings.get(option);
+            ctx.own(settings.onChange(option, ignored -> refresh()));
+        }
+        ctx.own(ctx.service(Hud.class).add(widget()));
+        var panels = ctx.service(MenuPanels.class);
+        ctx.own(panels.add(ctx.featureId(), contents ->
+                open != null && open.equals(contents.menu().orElse(null)) ? panel : Element.EMPTY));
+        ctx.own(panels.addHover(ctx.featureId(), (menu, item, shift) ->
+                menu.equals(open) && FortuneRead.matches(FortunePatterns.STATS, item.name()) ? hover : Element.EMPTY));
+
+        load();
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
+        ctx.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
+        ctx.on(ServerChanged.class, ignored -> reset());
+        ctx.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
+            tool = item.map(i -> FortuneRead.gear(i.lore())).orElse(Gear.EMPTY);
+            refresh();
+        }));
+        for (var key : ARMOR) ctx.own(values.observe(key, ignored -> {
+            armor = worn();
+            refresh();
+        }));
+        for (var key : List.of(FarmingRate.CROP, FarmingRate.CROP_ICON, Pests.ALIVE, PlotBorders.UNLOCKED,
+                VacuumTracker.BONUS, PET, COST, COMPOST)) ctx.own(values.observe(key, ignored -> refresh()));
+        ctx.on(PricesUpdated.class, ignored -> refresh());
+        ctx.on(MenuChanged.class, event -> menu(event.menu()));
+        menu(ctx.service(SkyblockState.class).menu());
+        GardenTab.watch(ctx, "Stats", widget -> {
+            if (expiry != null) expiry.close();
+            book.clearTab();
+            if (garden() && widget.isPresent()) {
+                var read = FortuneRead.tab(widget.get().lines(), now());
+                book.accept(read);
+                if (!read.stats().isEmpty()) expiry = ctx.scheduler().after(20 * FortuneBook.FRESH, this::refresh);
+            }
+            refresh();
+        });
+    }
+
+    static HudWidget widget() {
+        return HudWidget.builder("garden.fortune").name("Fortune").settings(ID)
+                .placement(Placement.below(Id.of("garden.hud"), 4))
+                .show(Show.WHEN_ACTIVE).activity(TOTAL).happening(v -> v.get(CARD).isPresent())
+                .content(v -> FortuneCards.hud(v.get(CARD).orElse(null),
+                        v.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("garden"),
+                        v.get(HudWidget.EXPANDED).orElse(true)))
+                .preview(SkyblockValues.ISLAND, "garden").preview(CARD, FortuneCards.PREVIEW).build();
+    }
+
+    private <T> ValuePublisher<T> publish(ValueKey<T> key) {
+        return ctx.own(values.publish(key));
+    }
+
+    private static <T> void set(ValuePublisher<T> publisher, T value) {
+        if (value == null) publisher.clear();
+        else publisher.set(value);
+    }
+
+    private long now() { return clock.instant().getEpochSecond(); }
+    private boolean garden() { return values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("garden"); }
+
+    private void load() {
+        identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        book = identified ? FortuneBook.restore(tracker) : new FortuneBook();
+        reset();
+    }
+
+    private void reset() {
+        book.clearTab();
+        open = null;
+        lastFarmed = "";
+        previous = null;
+        lastPenalty = -1;
+        fired = -1;
+        tool = values.get(SkyblockValues.HELD_ITEM).map(i -> FortuneRead.gear(i.lore())).orElse(Gear.EMPTY);
+        armor = worn();
+        refresh();
+        previous = null;
+        lastPenalty = -1;
+    }
+
+    private Gear worn() {
+        Map<String, Double> stats = null;
+        for (var key : ARMOR) {
+            var piece = values.get(key);
+            if (piece.isEmpty()) continue;
+            if (stats == null) stats = new HashMap<>();
+            FortuneRead.addGear(stats, piece.get().lore());
+        }
+        return stats == null ? null : new Gear(stats);
+    }
+
+    private void menu(Optional<Menu> screen) {
+        open = null;
+        if (screen.isPresent() && book.read(screen.get(), values.get(PET).orElse(""), now())) {
+            if (screen.get().type().equals("equipment_and_stats")) open = screen.get();
+            if (identified) book.save(tracker);
+            refresh();
+        }
+    }
+
+    private String held() {
+        var held = values.get(SkyblockValues.HELD_ITEM).flatMap(FarmingRate::crop);
+        if (held.isEmpty()) return "";
+        String name = held.get().name();
+        if (name.equals("Sunflower")) {
+            int hour = SkyblockCalendar.at(clock.instant()).hour();
+            if (hour >= 18 || hour < 6) return "Moonflower";
+        }
+        return FortuneRead.canonical(name);
+    }
+
+    private List<FortuneAdvice.Candidate> advice() {
+        if (!settings.get(ADVICE)) return List.of();
+        var coins = values.get(COST);
+        return FortuneAdvice.rank(book.plot(), values.get(COMPOST).orElse(0L),
+                coins.isPresent() ? OptionalDouble.of(coins.get()) : OptionalDouble.empty(),
+                book.anita(), book.anita() == null ? OptionalDouble.empty() : prices.bazaarSell("JACOBS_TICKET"));
+    }
+
+    private void refresh() {
+        long time = now();
+        boolean garden = garden();
+        String farming = values.get(FarmingRate.CROP).map(FortuneRead::canonical).orElse("");
+        if (garden && !farming.isEmpty()) lastFarmed = farming;
+        String current = farming.isEmpty() ? held() : farming;
+        String prefer = settings.get(PREFER);
+        Total reading = null;
+        for (var entry : crops.entrySet()) {
+            Total result = book.trueFortune(entry.getKey(), time, prefer);
+            if (entry.getKey().equals(current)) reading = result;
+            set(entry.getValue(), result == null ? null : result.value());
+        }
+        set(universal, book.universal(time));
+        set(total, reading == null ? null : Math.round(reading.value()));
+        set(crop, reading == null ? null : current);
+        String origin = reading == null ? null : reading.source() == Source.TAB ? "tab" : "menu";
+        set(source, origin);
+        set(age, reading == null ? null : reading.age());
+        var pests = values.get(Pests.ALIVE);
+        int cut = garden ? book.penaltyPercent(pests.orElse(0L)) : 0;
+        set(penalty, cut > 0 ? (long) cut : null);
+        if (garden && pests.isPresent()) {
+            if (lastPenalty == 0 && cut > 0) triggers.fire(CUT, Map.of("percent", (long) cut, "pests", pests.get()));
+            lastPenalty = cut;
+        }
+        var live = new FortuneBook.Live(tool, armor, values.get(PET).orElse(""), values.get(PlotBorders.UNLOCKED).orElse(0L),
+                garden ? values.get(VacuumTracker.BONUS).orElse(0L) : 0);
+        var breakdown = reading == null ? null : book.breakdown(current, reading, live);
+        set(other, breakdown == null ? null : breakdown.other());
+        var advice = advice();
+        var best = advice.isEmpty() ? null : advice.getFirst();
+        set(next, best == null ? null : best.step());
+        set(per, best == null || best.coins().isEmpty() ? null : best.per());
+        changed(current, reading, origin);
+        boolean recent = fired >= 0 && clock.millis() - fired < 10_000 && !lastFarmed.isEmpty();
+        if (garden && settings.get(HUD) && (!farming.isEmpty() || recent && reading != null)) {
+            String icon = values.get(FarmingRate.CROP_ICON).orElseGet(() -> icon(current));
+            card.set(new FortuneCards.Card(icon, reading, cut, breakdown, advice));
+        } else card.clear();
+
+        panel = hover = Element.EMPTY;
+        if (open != null && settings.get(PANEL)) {
+            String focus = current.isEmpty() ? lastFarmed : current;
+            panel = FortuneCards.panel(book.menu(), focus);
+            var saved = FortuneBook.total(book.menu(), focus, time);
+            if (saved != null) hover = FortuneCards.hover(focus, new FortuneCards.Card(icon(focus), saved, cut,
+                    book.breakdown(focus, saved, live), advice));
+        }
+    }
+
+    private static String icon(String crop) {
+        for (var type : FarmingRate.TOOLS.values()) {
+            if (FortuneRead.canonical(type.name()).equals(crop)) return type.icon();
+        }
+        return "blue_orchid";
+    }
+
+    private void changed(String current, Total reading, String origin) {
+        if (reading != null && previous != null && current.equals(previousCrop)) {
+            double delta = reading.value() - previous;
+            if (Math.abs(delta) >= settings.get(STEP) && (fired < 0 || clock.millis() - fired >= 2000)) {
+                fired = clock.millis();
+                triggers.fire(CHANGED, Map.of("crop", current, "fortune", reading.value(), "delta", delta, "source", origin));
+                if (hide != null) hide.close();
+                hide = ctx.scheduler().after(200, this::refresh);
+            }
+        }
+        previousCrop = current;
+        previous = reading == null ? null : reading.value();
+    }
+}

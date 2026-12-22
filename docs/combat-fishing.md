@@ -477,6 +477,58 @@ Chest profit and the paid-chest decision, reputation and daily quests, crafting 
 four lower keys, backpacks, Ender Chest, bank, waypoints, slot or tooltip text,
 purchases and API additions are outside this feature.
 
+### Kuudra chest profit (`combat.kuudra_profit`)
+
+Open Free and Paid in the Hollow to compare the rewards after key cost. The panel
+uses the actual stacks, including upgraded gear, and shows the most valuable drops
+first. At Vesuvius, open a run to compare both icons from lore. Green marks the
+best complete net, including ties. A loss gets a skip hint. A question mark and
+the missing names flag incomplete prices. The Crimson Isle has no profit HUD.
+
+The key uses the faction offer saved by Kuudra keys, plus the buy cost of material
+and Nether Stars. Without a learned offer, `~ default` uses the tier amounts and
+the cheaper priced material if faction is unknown. NPC valuation counts coins only.
+Free costs zero. For Crimson Essence we use the last Kuudra reading available from
+pet history. At level 100, Common adds 10%, Uncommon and Rare 15%, Epic and Legendary
+20%. Scale by level and add the optional Lava Leech percentage.
+
+A complete Paid view arms a ten-second window for one matching key to leave inventory.
+The first inventory after travel sets the baseline. An affordability failure cancels
+the pending key check. A later “Already opened!” also confirms a previously offered
+chest and is required for Free. Opening old history alone counts nothing. Each kind
+counts once per run. The session survives travel. Expand the card for the tier's
+lifetime total and best on this profile.
+
+`card`, `panel`, `slot_marks`, `essence` and `pet_bonus` start on.
+`extra_essence_percent` defaults to 0 (0–50), `key_cost` to `full` (also `coins`
+or `off`), and `result_seconds` to 30 (0–300). No alerts or automatic clicks.
+
+Under `combat.kuudra_profit_` the values are `chest` (net), `chest_value`, `key_cost`,
+`incomplete`, `last_run`, `session`, `session_runs`, `per_run`, `per_hour` and `total`.
+Hourly profit uses time since the first claim after two claims or ten minutes.
+`combat.kuudra_chest_value` reports tier, kind, value, key_cost, profit and complete
+on a view or changed valuation. Unknown numbers are absent. A confirmed claim fires
+`combat.kuudra_run_profit` with tier, profit, session and runs.
+
+Changed menus and stack snapshots drive the calculation. Vesuvius caches by lore,
+menu, valuation and active patterns. Slots reuse prepared marks. Price updates and
+settings changes reprice the view. A one-second timer checks expiry and rates.
+
+#### Not verified yet
+
+Record Paid and Free button slots and lore order, especially the line below Cost,
+the doubled title, reward stack IDs and whether both chests can be claimed. Check
+the key actually leaves inventory and “You cannot afford this!” appears. Record
+Vesuvius icon names and the `Kuudra - <Tier> Tier` title. Compare received essence
+to lore to rule out applying a bonus twice. Both rivals multiply it, but SkyHanni
+gives Common and Uncommon zero. We use Skyblocker's table. Pet history only exposes
+the last pet per profile, so another pet can leave the Kuudra bonus unknown.
+
+#### Not done yet
+
+Salvage, hiding claimed runs, favourites, reroll and Kismet costs, a history screen
+and party profit remain open. Kuudra history still needs the chest value trigger.
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes

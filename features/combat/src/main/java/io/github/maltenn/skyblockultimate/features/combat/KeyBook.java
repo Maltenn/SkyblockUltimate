@@ -103,6 +103,21 @@ final class KeyBook {
         }
     }
 
+    Double keyCost(KeyTier tier, Prices prices) {
+        var faction = faction();
+        var offer = shops.getOrDefault(faction, Map.of()).getOrDefault(tier,
+                new KeyShop.Offer(tier.coins, tier.material, tier.stars, false));
+        if (prices.valuation() == Valuation.NPC) return (double) offer.coins();
+        var resources = new Resources(Map.of(), null, false, null, prices);
+        if (faction != null) return resources.cost(faction, offer.material(), offer.stars(), offer.coins());
+        Double best = null;
+        for (var candidate : KeyFaction.values()) {
+            Double cost = resources.cost(candidate, tier.material, tier.stars, tier.coins);
+            if (cost != null && (best == null || cost < best)) best = cost;
+        }
+        return best;
+    }
+
     Plan plan(KeyTier tier, Resources r) {
         var faction = faction();
         var offer = shops.getOrDefault(faction, Map.of()).getOrDefault(tier,

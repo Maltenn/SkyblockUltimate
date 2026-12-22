@@ -126,6 +126,8 @@ final class SelfTest {
 
     private void basics(Minecraft client) {
         check("kernel started", mod.kernel() != null);
+        check("Recipe viewer: " + RecipeAccess.viewer(),
+                mod.services().recipes().available() == !RecipeAccess.viewer().equals("none"));
         check("running on the client thread", mod.kernel().clientThread().isCurrent());
         check("client ticks reached the mod", mod.ticks() > 0);
         check("packet hooks applied", mod.captureHooksApplied());

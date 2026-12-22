@@ -69,6 +69,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
 | [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check` |
 | [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`. Shares `garden.farming.price_source` |
+| [Farming Fortune](garden.md#farming-fortune-gardenfortune) | `garden.fortune`, `garden.fortune.<crop>` and `garden.fortune_` values `crop`, `source`, `age`, `universal`, `pest_penalty`, `other`, `next`, `next_coins_per` | `garden.fortune` with `enabled`, `hud`, `menu_panel`, `advice`, `prefer`, `change_step` |
 | [Vacuum bag](garden.md#vacuum-bag-gardenvacuum) | Bag progress, Phillip’s bonus and hand-in notice | `garden.vacuum` with `enabled`, `hud`, `goal`, `alert`, `sound` |
 | [Crop Fever](garden.md#crop-fever-and-harvest-feast-farm-events) | Countdown, breaks, tiers and profit | `garden.crop_fever` with `enabled`, `alert`, `end_alert`, `always`. Shares `garden.farming.price_source` |
 | [Rare crop drops](garden.md#rare-crop-drops-gardenrare_crops) | Session and profile counts, dry spells and bonus tiers | `garden.rare_crops` with `enabled`, `alert`, `always`, `rows`, `tiers` |
@@ -90,6 +91,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Kuudra pearl](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) | Pile distance, pitch, turn, flight time, landing countdown and miss | `combat.kuudra_spots` with `hud`, `arc`, `target`, `min_distance`, `supplies_only`, `pitch_offset`, `tolerance_degrees`, `tolerance` |
 | [Kuudra crate priority](combat-fishing.md#kuudra-crate-priority-combatkuudra_priority) | Which supply crate to take next from your pre spot and the missing crate | `combat.kuudra_priority` with `hud`, `title`, `sound`, `markers`, `advanced`, `pre`, `use_calls`, `infer` |
 | [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) | Held keys, short resources, reputation and cost to buy the rest | `combat.kuudra_keys` with `hud`, `panel`, `tier`, `keep`, `count_sacks`, `cost`, `run_warning`, `sound` |
+| [Kuudra chest profit](combat-fishing.md#kuudra-chest-profit-combatkuudra_profit) | Compare Free and Paid after the key and track confirmed profit | `combat.kuudra_profit` with `card`, `panel`, `slot_marks`, `essence`, `pet_bonus`, `extra_essence_percent`, `key_cost`, `result_seconds` |
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
 | [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
@@ -131,6 +133,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |
 | [Recent servers](everyday.md#recent-servers-everydayserver_history) | Time here and recent public servers. Expand for stay lengths. Hidden by default | `everyday.server_history.show_id`, `.card_rows` |
+| [Streamer mode](everyday.md#streamer-mode-everydaystreamer_mode) | Streamer chip and display privacy on Hypixel. Off by default | `everyday.streamer_mode` with `lobby`, `tab`, `debug`, `chat_coords`, `boss_bar` |
 | Alpha notice | Small line once per launch on the Alpha Network | `everyday.alpha_notice.enabled`, `everyday.alpha_notice.line` |
 | [Camera zoom](everyday.md#camera-zoom-everydayzoom) | Bind Zoom in Controls or toggle with `/sbu zoom`. Wheel adjusts magnification | `everyday.zoom` · `enabled`, `mode`, `level`, `scroll`, `step`, `transition_ms`, `mouse`, `remember` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
@@ -591,6 +594,14 @@ miss, on_target) and `combat.kuudra_spot_learned` (known). Triggers omit names.
 `combat.kuudra_keys_key_cost` and `combat.kuudra_keys_rep_short`. Rules can use
 `combat.kuudra_keys_ready` (tier, count), `combat.kuudra_key_missing` (tier, tier_name)
 and `combat.kuudra_key_price` (tier, coins, previous, with -1 on first reading).
+
+[Kuudra chest profit](combat-fishing.md#kuudra-chest-profit-combatkuudra_profit) publishes
+`combat.kuudra_profit_chest` (net), `combat.kuudra_profit_chest_value` (gross),
+`combat.kuudra_profit_key_cost`, `combat.kuudra_profit_incomplete`, `combat.kuudra_profit_last_run`,
+`combat.kuudra_profit_session`, `combat.kuudra_profit_session_runs`, `combat.kuudra_profit_per_run`,
+`combat.kuudra_profit_per_hour` (after two claims or ten minutes) and `combat.kuudra_profit_total`.
+Rules can use `combat.kuudra_chest_value` (tier, kind, value, key_cost, profit, complete)
+and `combat.kuudra_run_profit` (tier, profit, session, runs). Unknown amounts are omitted.
 
 [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) publishes `combat.ragnarock_phase`,
 `combat.ragnarock_strength`, `combat.ragnarock_seconds_left`, `combat.ragnarock_ready_seconds`,
@@ -1346,6 +1357,8 @@ Discord status accepts the `/sbu widget` template syntax in `social.discord.cust
 Widgets can read `social.discord_status` and `social.discord_connected`.
 
 ## For developers
+
+While streamer mode runs, `privacy.streamer` is true and `privacy.masked` counts masked lines on cache misses since activation. Both values clear on stop.
 
 Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback through the shared routes.
 

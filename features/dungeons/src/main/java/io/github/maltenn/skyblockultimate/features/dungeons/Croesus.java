@@ -8,7 +8,6 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
-import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -52,11 +51,8 @@ public final class Croesus implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         Prices prices = context.service(Prices.class);
-        var rewards = new KuudraRewards(prices);
         context.own(context.service(SlotOverlays.class).addIcons(context.featureId(),
-                (name, lore, menu) -> decorate(name, lore, menu, rewards)));
-        context.on(PricesUpdated.class, ignored -> rewards.clear());
-        context.on(MenuChanged.class, ignored -> rewards.clear());
+                (name, lore, menu) -> decorate(name, lore, menu, prices)));
         context.on(MenuChanged.class, event -> event.menu().filter(Croesus::storage).ifPresent(menu -> {
             pages.observe(menu, now());
             refresh(false);
@@ -110,12 +106,7 @@ public final class Croesus implements Feature {
     }
 
     static Optional<SlotDecoration> decorate(String name, List<String> lore, Menu menu, Prices prices) {
-        return decorate(name, lore, menu, new KuudraRewards(prices));
-    }
-
-    private static Optional<SlotDecoration> decorate(String name, List<String> lore, Menu menu, KuudraRewards rewards) {
         if (storage(menu)) return CroesusLore.run(name, lore).map(CroesusLore.Run::decoration);
-        if (!menu.type().equals("kuudra_rewards")) return Optional.empty();
-        return rewards.mark(lore, menu);
+        return Optional.empty();
     }
 }

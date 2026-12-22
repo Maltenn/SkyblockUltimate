@@ -1,4 +1,11 @@
 {
+  "sbu.recipes.crafting": "Crafting",
+  "sbu.recipes.forge": "Forge",
+  "sbu.recipes.npc_shop": "NPC Shop",
+  "sbu.recipes.kat_upgrade": "Kat",
+  "sbu.recipes.cost": "Cost: %s",
+  "sbu.recipes.sells": "Sells: %s",
+  "sbu.recipes.coins": "%s coins",
   "key.category.skyblockultimate.main": "Skyblock Ultimate",
   "key.skyblockultimate.mouse_lock": "Lock mouse rotation",
   "key.skyblockultimate.zoom": "Zoom",

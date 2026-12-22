@@ -3130,3 +3130,27 @@ by the stored layout factor. Minecraft's scale option and item atlas stay unchan
 
 Pixel-exact item atlases for each scale, loom banner and enchanting-book previews, and
 Ctrl+wheel resizing are outside this version.
+
+## Recipe viewers (#921, `items.recipes`)
+
+On SkyBlock, hover an item and use REI or JEI's recipe and uses keys (normally R and U).
+Crafting preserves the grid. Forge and Kat show the duration, shops name the merchant, and
+coin charges appear alongside the items. The viewer owns the keys. The mod sends no clicks,
+keeps vanilla entries and hides its categories when you leave SkyBlock.
+
+- `items.recipes.enabled` defaults on. Without either viewer the catalogue stays unloaded.
+- `items.recipes.kinds` accepts comma-separated names. The default is
+  `crafting,forge,npc_shop,kat_upgrade`.
+- `items.recipes.cost` defaults on. Cost includes the coin charge and all input quantities.
+  Crafting and Forge also show the sale value of the output stack. Both use `Prices.worthOf`
+  (NPC valuation on Ironman, Stranded and Bingo). A missing price gives `?`.
+
+Rebuild with `python3 -I tools/recipes/build_recipes.py <NEU checkout>` from the project root.
+The [NEU repository](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO/tree/f03698a9757d2979880b0b93c5279be19dda1b64)
+supplies the recipes. The generated JSON retains its full MIT notice (Copyright (c) 2020 Moulberry).
+Update the size assertion in RecipeDataTest after regeneration. The file loads on the I/O worker,
+with no runtime clone. Hypixel's item list supplies appearances. Missing appearances use named
+placeholders. A fractional shop price is shown as the smallest whole-coin bundle.
+
+No EMI, viewer item-list additions, info pages, mob drops, trades, transfer handler or automatic
+confirmation from viewed menus. The optional Hub playtest covers both viewers separately.

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.item;
 
+import io.github.maltenn.skyblockultimate.api.item.StatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 
@@ -12,16 +13,7 @@ public final class LorePatterns {
     private LorePatterns() {
     }
 
-    /** Extra values in brackets: hot potato, reforge, gem and dungeon bonuses. */
-    private static final String BONUSES = "(?<bonus>(?: [(\\[][+-][^)\\]]*[)\\]])*)";
-
-    /** Source: Skyblocker ItemUtilsTest.java (captured Dark Claymore, Crimson Chestplate), SkyHanni ToolTooltipTweaks.kt, ItemUtilsTest.kt; OBSERVED */
-    public static final TextPattern STAT = TextPattern.of("item.lore.stat",
-            "(?<name>[A-Z][A-Za-z']*(?: [A-Z][A-Za-z']*){0,3}): (?<value>[+-][0-9][0-9,]*(?:\\.[0-9]+)?[%s]?)" + BONUSES,
-            "Damage: +580 (+30) (+3,339)", "Strength: +517 (+30) [+5] (+220) (+32) (+3,194.1)",
-            "Bonus Attack Speed: +50% (+77.5%)", "Farming Fortune: +73 (+30) (+8)", "Bonus Pest Chance: +2%",
-            "Mining Speed: +1,810 [+50] (+60) (+100)", "Farming Fortune: +88.5 (+8)", "Wheat Fortune: +4",
-            "Crit Chance: +15% (+15%)", "Health Regen: +10");
+    public static final TextPattern STAT = StatPatterns.STAT;
     /** Source: Skyblocker ItemUtilsTest.java, SkyHanni ItemUtilsTest.kt; OBSERVED */
     public static final TextPattern GEAR_SCORE = TextPattern.of("item.lore.gear_score",
             "Gear Score: (?<value>[0-9,]+)(?: \\((?<max>[0-9,]+)\\))?", "Gear Score: 1561 (5000)", "Gear Score: 615");

@@ -44,6 +44,24 @@
           ]
         },
         {
+          "id": "recipe_viewer",
+          "title": "Recipe viewer",
+          "optional": true,
+          "todo": [
+            "With REI or JEI, hover Aspect of the End in inventory",
+            "Press R to check the crafting recipe",
+            "Press U on Enchanted Diamond and open the Forge category",
+            "Leave SkyBlock with /lobby and check the viewer again"
+          ],
+          "judge": [
+            "Right item and uses matched",
+            "Crafting cost shown or ?",
+            "Lobby hides SkyBlock categories and keeps vanilla items"
+          ],
+          "features": ["item-recipe-integration"],
+          "enable": ["items.recipes"]
+        },
+        {
           "id": "overhaul-menus",
           "title": "New menus and sounds",
           "todo": [
@@ -1283,6 +1301,33 @@
           ],
           "enable": [
             "everyday.server_history"
+          ],
+          "optional": true
+        },
+        {
+          "id": "streamer_mode",
+          "title": "Streamer mode",
+          "where": "Hub, then warp to another island",
+          "todo": [
+            "Turn on everyday.streamer_mode",
+            "Look at the sidebar, hold Tab, open F3",
+            "Warp and read the Sending to server line",
+            "Have a party member send x: 12, y: 70, z: -30",
+            "Set tab to hide and debug to hide, check both",
+            "Run /sbu status"
+          ],
+          "judge": [
+            "No real lobby id anywhere on screen",
+            "Same lobby shows the same fake id",
+            "F3 still shows FPS but no coordinates",
+            "Names in chat still hover and click",
+            "The Streamer chip shows while it is on"
+          ],
+          "features": [
+            "qol-streamer"
+          ],
+          "enable": [
+            "everyday.streamer_mode"
           ],
           "optional": true
         },
@@ -4164,6 +4209,29 @@
           "optional": true
         },
         {
+          "id": "fortune",
+          "title": "Farming Fortune",
+          "where": "Garden, at a farm, tool in hand",
+          "todo": [
+            "Open SkyBlock Menu, Stats & Equipment",
+            "Hover Farming Stats, then click it",
+            "Hover Wheat Fortune, then click it",
+            "In /widget, show Farming Fortune and crop fortune",
+            "Farm 20 seconds, hold Left Alt",
+            "Open Desk, Crop Upgrades; then Anita",
+            "Open the Pest Handbook infestation page"
+          ],
+          "judge": [
+            "Card fortune matches the tab number",
+            "Menu panel lists all 13 crops",
+            "Breakdown rows add up, Other is small",
+            "Pests line shows only with a penalty"
+          ],
+          "features": ["farm-fortune"],
+          "enable": ["garden.fortune"],
+          "optional": false
+        },
+        {
           "id": "wand_preview",
           "title": "Builder's Wand preview",
           "where": "Private Island or Garden",
@@ -4925,6 +4993,30 @@
             "dungeons.kuudra_records"
           ],
           "optional": true
+        },
+        {
+          "id": "kuudra_profit",
+          "title": "Kuudra chest profit",
+          "where": "Kuudra, then Vesuvius on the Crimson Isle",
+          "optional": true,
+          "todo": [
+            "Open your Emissary once so key prices are known",
+            "Finish a run holding the run's key",
+            "Open the Free Chest, then the Paid Chest",
+            "Claim the Paid Chest",
+            "Open Vesuvius and a run with unclaimed chests",
+            "Try a Paid Chest without its key if you can"
+          ],
+          "judge": [
+            "Key cost matches your shop price",
+            "Crimson Essence matches what you received",
+            "Free and Paid totals match the drops",
+            "Run counted once, session and per hour shown",
+            "Vesuvius marks match the chest panels",
+            "Note whether both chests can be opened"
+          ],
+          "features": ["kuudra-profit"],
+          "enable": ["combat.kuudra_profit", "combat.kuudra_keys", "everyday.pet"]
         },
         {
           "id": "kuudra_priority",

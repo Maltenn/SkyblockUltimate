@@ -1,0 +1,24 @@
+"""Run with python3 -I tools/recipes/test_recipes.py."""
+from pathlib import Path
+import runpy
+import unittest
+
+script = runpy.run_path(str(Path(__file__).with_name("build_recipes.py")))
+
+
+class MappingTest(unittest.TestCase):
+    def test_keys(self):
+        for raw, key in [("ENCHANTMENT_SHARPNESS_5", "ENCHANTMENT_SHARPNESS_5"),
+                         ("GROWTH;7", "ENCHANTMENT_GROWTH_7"), ("FROG;1", "FROG;1"),
+                         ("INK_SACK-3", "INK_SACK:3"), ("SKYBLOCK_PELT", "SKYBLOCK_PELT")]:
+            name, count = script["stack"](raw + ":2.0")
+            self.assertEqual((script["price_key"](name, {"GROWTH;7"}), count), (key, 2))
+
+    def test_shop(self):
+        row = script["convert"]({"displayname": "§aMerchant"},
+                                {"result": "INK_SACK-3:1", "cost": ["SKYBLOCK_COIN:4.5"]}, "npc_shop")
+        self.assertEqual(row[1:6], [["INK_SACK:3", 2], [], 9, None, "Merchant"])
+
+
+if __name__ == "__main__":
+    unittest.main()

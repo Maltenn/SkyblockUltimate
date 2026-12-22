@@ -3072,6 +3072,28 @@ End, `kuudra`, `foraging_1` in The Park (the recordings confirm `dynamic` and `f
 files use readable ids. Compare through `Islands.id(...)`, list both names in a feature's `islands`
 scope, and use the live mode in tests: tests that fed our ids hid this mistake in 21 classes.
 
+## Farming Fortune
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `tab.garden.fortune` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt tablist.universal-no-color · ` Farming Fortune: \uE051297` |
+| `tab.garden.crop_fortune` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt tablist.cropspecific-no-color, CropType.kt · ` Wheat Fortune: \uE051123` |
+| `menu.garden.farming_stats` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `Farming Stats` |
+| `menu.garden.fortune_total` | UNVERIFIED | no reference, Garden recording 2026-12-14 · ` \uE051 Farming Fortune 506.6` |
+| `menu.garden.fortune_detail` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `Total Fortune: +57.5\uE051` |
+| `menu.garden.crop_upgrade_tier` | OBSERVED | Skyblocker GardenUpgradesAdder.java TIER_PATTERN · `Current Tier: 5/9` |
+| `menu.garden.crop_upgrades` | OBSERVED | SkyHanni CropUpgrades.kt · `Crop Upgrades` |
+| `menu.garden.crop_upgrade_fortune` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `Wheat Fortune: +25\uE051` |
+| `menu.garden.anita_fortune` | OBSERVED | SkyHanni AnitaExtraFarmingFortune.kt farmingfortune · `You have: +12\uE051 Farming Fortune` |
+| `menu.garden.anita_tickets` | OBSERVED | SkyHanni AnitaExtraFarmingFortune.kt realamount.new · `Jacob's Ticket x100` |
+| `menu.garden.anita_extra` | OBSERVED | SkyHanni AnitaExtraFarmingFortune.kt · `Extra Farming Fortune` |
+| `menu.garden.anita_gain` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `Permanently gain +4\uE051 Farming` |
+| `menu.garden.bestiary_fortune` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `+57.6\uE051 Farming Fortune` |
+| `menu.garden.bestiary_garden` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `The Garden` |
+| `menu.garden.bestiary_bonus` | UNVERIFIED | no reference, Garden recording 2026-12-14 · `Garden Bonus` |
+| `menu.garden.bonus_pest_chance` | UNVERIFIED | no reference, Garden recording 2026-12-14 · ` \uE019 Bonus Pest Chance 118%` |
+| `menu.garden.infestation` | UNVERIFIED | no reference, Garden recording 2026-12-14 · ` \uE07F (0-3) 0-4 Pests SAFE` |
+
 ## Vacuum bag
 
 | Key | Confidence | Source · example |

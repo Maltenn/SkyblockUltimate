@@ -1,0 +1,103 @@
+"""python3 -I tools/recipes/build_recipes.py NEU_CHECKOUT
+
+Preserve books (ENCHANTMENT_NAME_LEVEL), TYPE;tier pets and pseudo-items like
+SKYBLOCK_PELT. Restore NEU's '-' escape for ':', extract SKYBLOCK_COIN as
+currency. Rows are kind, output pair, input triples (zero-based grid slot),
+coins, seconds, location, requirement. Missing optional fields are null.
+"""
+from collections import Counter
+from decimal import Decimal
+import json
+from pathlib import Path
+import re
+import sys
+
+GRID = [row + col for row in "ABC" for col in "123"]
+
+
+def stack(value):
+    name, _, amount = value.partition(":")
+    number = Decimal(amount or "1")
+    if not name or number != int(number) or number <= 0:
+        raise ValueError(value)
+    return [name.replace("-", ":"), int(number)]
+
+
+def convert(item, recipe, kind):
+    coins = recipe.get("coins", 0)
+    where = None
+    if kind == "npc_shop":
+        inputs = recipe["cost"]
+        output = stack(recipe["result"])
+        where = re.sub("§.", "", item["displayname"]).strip()
+    elif kind == "katgrade":
+        inputs = [recipe["input"], *recipe["items"]]
+        output = stack(recipe["output"])
+    else:
+        inputs = ([recipe.get(k) for k in GRID] if kind == "crafting" else recipe["inputs"])
+        output = stack(recipe.get("overrideOutputId") or item["internalname"])
+        output[1] = recipe.get("count", 1)
+    parts = []
+    for slot, value in enumerate(inputs):
+        if not value:
+            continue
+        if value.startswith("SKYBLOCK_COIN:"):
+            # Express fractional shop prices as the smallest exact whole-coin bundle.
+            amount = Decimal(value.split(":")[1])
+            numerator, denominator = amount.as_integer_ratio()
+            if denominator > 1:
+                assert len(inputs) == 1 and not coins
+                output[1] *= denominator
+            coins += numerator
+            continue
+        name, count = stack(value)
+        parts.append([name, count, slot])
+    if output[0] == "SKYBLOCK_COIN" or not (parts or coins or kind == "npc_shop"):
+        raise ValueError(output)
+    return [kind, output, parts, coins, recipe.get("duration", recipe.get("time")),
+            where, recipe.get("requirement")]
+
+
+def price_key(key, books):
+    # Older NEU books share the semicolon syntax with pets, shards and potions.
+    return "ENCHANTMENT_" + key.replace(";", "_") if key in books else key
+
+
+def build(root):
+    notice = (root / "LICENSE").read_text(encoding="utf8")
+    if not notice.startswith("MIT License\n\nCopyright (c) 2020 Moulberry"):
+        raise ValueError("Review data license")
+    skipped = Counter()
+    rows = []
+    books = set()
+    for file in sorted((root / "items").glob("*.json"), key=lambda f: f.name):
+        raw = file.read_text(encoding="utf8")
+        if re.search(r'(?i)copyright|licen[sc]e|"notice"', raw):
+            raise ValueError(f"Review notice in {file}")
+        item = json.loads(raw)
+        if item.get("itemid") == "minecraft:enchanted_book" and ";" in file.stem:
+            books.add(file.stem)
+        recipes = list(item.get("recipes", []))
+        if item.get("recipe"):
+            recipes.insert(0, dict(item["recipe"], type="crafting"))
+        for recipe in recipes:
+            kind = recipe["type"]
+            if kind not in ("crafting", "forge", "npc_shop", "katgrade"):
+                skipped[kind] += 1
+                continue
+            try:
+                rows.append(convert(item, recipe, kind))
+            except (KeyError, ValueError) as error:
+                skipped["invalid " + kind] += 1
+                print(file.name, error)
+    target = Path(__file__).resolve().parents[2] / "features/items/src/main/resources/skyblockultimate/recipes.json"
+    for row in rows:
+        for part in [row[1], *row[2]]:
+            part[0] = price_key(part[0], books)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(json.dumps(dict(notice=notice, recipes=rows), separators=(",", ":")).encode())
+    print(len(rows), Counter(r[0] for r in rows), "skipped", skipped, target.stat().st_size, "bytes")
+
+
+if __name__ == "__main__":
+    build(Path(sys.argv[1]))
