@@ -697,4 +697,21 @@ class SettingsPageTest {
         assertTrue(t1.bounds().y() >= t0.bounds().bottom());
         assertEquals(t0.bounds().right(), t1.bounds().right());
     }
+
+    @Test
+    void aLongListOfNamesCanBeEdited() {
+        String names = "Lord Jawbus, ".repeat(25);
+        store.set(CROPS, names);
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden");
+        UiRoot root = open(page, 700, 400);
+        page.openFeature("garden.contest");
+        root.render(new RecordingPainter());
+        TextField field = find(root, TextField.class, 1);
+        click(root, field.bounds().right() - 2, field.bounds().centerY());
+        root.key(key(Key.END));
+        root.typed('Y');
+        assertEquals(names + "Y", store.get(CROPS));
+        root.key(key(Key.BACKSPACE));
+        assertEquals(names, store.get(CROPS));
+    }
 }
