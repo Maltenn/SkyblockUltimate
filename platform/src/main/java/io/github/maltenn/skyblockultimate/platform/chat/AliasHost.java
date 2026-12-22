@@ -37,10 +37,10 @@ public final class AliasHost {
     public static boolean declared(String name) {
         var connection = Minecraft.getInstance().getConnection();
         if (connection == null) return true;
-        // 26.4 keeps the server's command tree inside SuggestionBox; a name the tree declares
-        // parses to at least one node.
-        var parsed = connection.commandSuggestions().parse(name, connection.getSuggestionsProvider());
-        return !parsed.parseResults().getContext().getNodes().isEmpty();
+        // 26.4 hides the dispatcher. An empty parse exposes its current root without
+        // parsing the alias or treating a matching argument node as a declared name.
+        var empty = connection.commandSuggestions().parse("", connection.getSuggestionsProvider());
+        return empty.parseResults().getContext().getRootNode().getChild(name) != null;
     }
 
     public static String decide(String command, boolean onSkyblock, Predicate<String> declared,

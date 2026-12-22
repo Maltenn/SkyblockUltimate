@@ -1973,7 +1973,9 @@ case. Extra arguments such as `/crypt now` leave the whole line alone. A command
 menu button that sends the same short name goes through the same check.
 
 Aliases work only on SkyBlock. At send time the server and other mods keep every name
-declared in the client's command tree. A reserved list also protects known commands
+declared in the client's command tree. The server can filter that tree by permission.
+For example, the non-op test player sees `/help` but cannot see `/time`.
+A reserved list also protects known commands
 including `/hub`, `/is`, `/warp`, `/tp` and `/sbu`, even with an empty tree.
 On the Private Island, `/jerry` stays untouched.
 

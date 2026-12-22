@@ -1902,12 +1902,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             sent.clear();
             enterAlias(context, "/zz");
             check("custom alias " + sent, sent.equals(List.of("warp garden")));
-            enterAlias(context, "/sbu alias add time warp garden");
-            check("declared alias saved", context.computeOnClient(c -> AliasHost.declared("time")
-                    && settings.get(WarpAlias.CUSTOM).contains("time warp garden")));
+            enterAlias(context, "/sbu alias add help warp garden");
+            check("declared alias saved", context.computeOnClient(c -> AliasHost.declared("help")
+                    && settings.get(WarpAlias.CUSTOM).contains("help warp garden")));
             sent.clear();
-            enterAlias(context, "/time");
-            check("server command wins " + sent, sent.equals(List.of("time")));
+            enterAlias(context, "/help");
+            check("server command wins " + sent, sent.equals(List.of("help")));
 
             context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
             context.getInput().typeChars("/cry");

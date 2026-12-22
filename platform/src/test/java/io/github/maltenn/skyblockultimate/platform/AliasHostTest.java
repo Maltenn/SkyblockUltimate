@@ -26,6 +26,10 @@ class AliasHostTest {
         registry.onUsed(owner, uses::add);
         assertEquals("zz", AliasHost.decide("zz", false, _ -> fail(), registry));
         assertEquals("time", AliasHost.decide("time", true, "time"::equals, registry));
+        assertEquals("Help", AliasHost.decide("Help", true, "help"::equals, registry));
+        assertEquals("crypt", AliasHost.decide("crypt", true, _ -> {
+            throw new IllegalStateException("command tree unavailable");
+        }, registry));
         assertEquals("sbu status", AliasHost.decide("sbu status", true, _ -> false, registry));
         assertTrue(calls.isEmpty());
         assertEquals("warp garden", AliasHost.decide("ZZ", true, _ -> false, registry));
