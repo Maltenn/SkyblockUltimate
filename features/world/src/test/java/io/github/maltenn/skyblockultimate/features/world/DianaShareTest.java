@@ -235,6 +235,53 @@ class DianaShareTest {
         assertTrue(shares.next().isEmpty());
     }
 
+    /** Shot from 30 blocks: the empty spot is too far away to count as proof. */
+    @Test
+    void aKillFromAfarEndsTheOffer() {
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        chat(DIG);
+        inquisitor(1, 3);
+        inquisitor(1, 30);
+        assertTrue(shares.next().isPresent());
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(1, SeenEntity.DEAD, null, 30, 64, 0, .6, 2))));
+        assertTrue(shares.next().isEmpty());
+        assertEquals(Press.NOTHING, share());
+        assertTrue(values.get(TARGET).isEmpty());
+        assertTrue(sent.isEmpty());
+    }
+
+    @Test
+    void aMobOutOfSightIsNotOfferedForever() {
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        chat(DIG);
+        inquisitor(1, 3);
+        inquisitor(1, 30);
+        now += 59_000;
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        assertTrue(shares.next().isPresent());
+        now += 1_000;
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        assertTrue(shares.next().isEmpty());
+        inquisitor(1, 25);
+        assertEquals("x: 25, y: 64, z: 0 | Minos Inquisitor", shares.next().orElseThrow().text());
+    }
+
+    @Test
+    void aWarpOrAnotherProfileTakesTheOfferAway() {
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        chat(DIG);
+        inquisitor(1, 3);
+        assertTrue(shares.next().isPresent());
+        game.warp("mini2B", "hub", "Pear", "b");
+        assertTrue(shares.next().isEmpty());
+        assertEquals(Press.NOTHING, share());
+        assertTrue(sent.isEmpty());
+    }
+
     @Test
     void ourOwnKillReportClearsTheSender() {
         chat(BOB);

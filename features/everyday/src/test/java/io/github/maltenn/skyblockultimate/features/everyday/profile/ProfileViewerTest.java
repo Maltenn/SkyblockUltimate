@@ -23,12 +23,13 @@ class ProfileViewerTest {
     private ReplayHarness game;
     private Values values;
     private ClientMenus.Model model;
+    private long now = 2000;
 
     @BeforeEach void start(@TempDir Path folder) {
         var module = new GeneratedModule().modules().getFirst();
         var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
                 .filter(f -> f.id().equals(Id.of("everyday.profile"))).toList());
-        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(2000), only);
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only);
         values = game.session().values();
         game.kernel().services().register(ClientMenus.class, (owner, opened) -> {
             model = opened;
@@ -40,6 +41,12 @@ class ProfileViewerTest {
 
     private void join(String name) {
         game.accept(new Facts.Chat(GameText.of("You are playing on profile: " + name), false));
+    }
+
+    private static final String OTHER = "00000000-0000-0000-0000-000000000002";
+
+    private void identify(String id) {
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + id), false));
     }
 
     private void show(String name) {
@@ -55,6 +62,7 @@ class ProfileViewerTest {
     }
 
     @Test void netWorthTabsAndProfileIsolation() {
+        identify(ID);
         var level = values.publish(ValueKey.of("slayer.level.zombie", Long.class));
         level.set(7L);
         show("");
@@ -66,10 +74,12 @@ class ProfileViewerTest {
         model.click(8, 0);
         assertTrue(model.items().stream().anyMatch(i -> i.lore().contains("Seen 0 s ago · Inventory")));
         join("Pear");
+        identify(OTHER);
         assertTrue(values.get(NetWorthTracker.TOTAL).isEmpty());
         inventory(2);
         assertEquals(200, values.get(NetWorthTracker.TOTAL).orElseThrow());
         join("Apple");
+        identify(ID);
         assertEquals(100, values.get(NetWorthTracker.TOTAL).orElseThrow());
         game.kernel().settings().set(ProfileViewer.NETWORTH, false);
         assertTrue(values.get(NetWorthTracker.TOTAL).isEmpty());
@@ -221,6 +231,62 @@ class ProfileViewerTest {
         assertEquals(2L, values.get(ProfileViewer.PROFILES).orElseThrow());
         game.warp("mini4", "hub", "Apple", ID);
         assertEquals(2L, values.get(ProfileViewer.PROFILES).orElseThrow());
+    }
+
+    private static final ValueKey<Long> STALE = ValueKey.of("profile.networth_stale", Long.class);
+
+    /** The bank shows the same balance for days. Seen again now, it is not old. */
+    @Test void anUnchangedBankIsNotStaleAfterAWarp() {
+        game.kernel().settings().set(ProfileViewer.CARD, true);
+        game.warp("mini2", "hub", "Apple", ID);
+        var bank = values.publish(ValueKey.of("skyblock.bank", String.class));
+        bank.set("5M");
+        bank.clear();
+        now += 100 * 3_600_000L;
+        game.warp("mini3", "hub", "Apple", ID);
+        assertEquals(100L, values.get(STALE).orElseThrow());
+        bank.set("5M");
+        assertEquals(5_000_000L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        assertTrue(values.get(STALE).isEmpty());
+        bank.close();
+    }
+
+    /** The same step is not reached again by taking armor off and putting it back on. */
+    @Test void armorOffAndOnCrossesNothing() {
+        game.kernel().settings().set(ProfileViewer.STEP, 1000L);
+        game.warp("mini2", "hub", "Apple", ID);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(NetWorthTracker.CROSSED, events::add);
+        game.prices().lowestBin("A", 900).lowestBin("B", 2000);
+        inventory(1);
+        var boots = values.publish(SkyblockValues.ARMOR_BOOTS);
+        var item = NetWorthTest.item("B", "2", List.of(), Map.of());
+        boots.set(item);
+        assertEquals(List.of(Map.of("threshold", 2000L, "total", 2900L)), events);
+        boots.clear();
+        boots.set(item);
+        assertEquals(1, events.size());
+        inventory(3);
+        assertEquals(4000L, events.getLast().get("threshold"));
+        boots.close();
+    }
+
+    /** Two accounts, or a deleted profile, can share a fruit name. Only the ID tells them apart. */
+    @Test void aNameOnlyNetWorthDoesNotReachAnotherProfile() {
+        game.warp("mini2", "hub", "Apple", ID);
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini3", "SKYBLOCK", null, "hub", null));
+        join("Apple");
+        game.prices().lowestBin("A", 100);
+        inventory(3);
+        game.ticks(700); // the ID line came late
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + ID), false));
+        assertEquals(300L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        game.warp("mini4", "hub", "Apple", OTHER);
+        assertTrue(values.get(NetWorthTracker.TOTAL).isEmpty());
+        game.warp("mini5", "hub", "Apple", ID);
+        assertEquals(300L, values.get(NetWorthTracker.TOTAL).orElseThrow());
     }
 
     @Test void capturesPersistsAndSwitches() {

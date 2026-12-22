@@ -139,6 +139,36 @@ class DianaRareTest {
         assertFalse(hud().contains("Rare mob"));
     }
 
+    private void enter(String profile, String id) {
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: " + profile), false, List.of()));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + id), false, List.of()));
+    }
+
+    @Test
+    void sessionCountsOutliveAWarpButNotTheProfile() {
+        String mango = "11111111-1111-1111-1111-111111111111", kiwi = "22222222-2222-2222-2222-222222222222";
+        enter("Mango", mango);
+        dig("Manticore");
+        scan(body(), tag("Manticore"));
+        now = 1100;
+        game.ticks(11);
+        kill();
+        game.warp("mini2B", "hub", "Mango", mango);
+        scan();
+        assertEquals(1L, values.get(OWN).orElseThrow());
+        assertEquals(1L, values.get(KILLS).orElseThrow());
+        assertTrue(values.get(KIND).isEmpty());
+        game.warp("mini3C", "hub", "Kiwi", kiwi);
+        scan();
+        assertEquals(0L, values.get(OWN).orElseThrow());
+        dig("Sphinx");
+        settings.set(Setting.toggle("world.diana_rare.enabled", true), false);
+        game.kernel().features().refresh();
+        settings.set(Setting.toggle("world.diana_rare.enabled", true), true);
+        game.kernel().features().refresh();
+        assertEquals(0L, values.get(OWN).orElseThrow());
+    }
+
     @Test
     void nearbyOnceAndImmediateSettings() {
         scan(body(), tag("Manticore"));

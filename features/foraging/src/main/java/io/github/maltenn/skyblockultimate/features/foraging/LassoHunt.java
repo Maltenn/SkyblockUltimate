@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -406,7 +407,7 @@ public final class LassoHunt implements Feature {
         double count = tracker.session("reaction_count");
         if (count > 0) {
             reactionAvgMs.set(Math.round(tracker.session("reaction_sum_ms") / count));
-            tracker.label("last_reaction_ms").map(Long::valueOf).ifPresent(reactionMs::set);
+            tracker.label("last_reaction_ms").flatMap(SavedNumbers::whole).ifPresent(reactionMs::set);
         } else {
             reactionAvgMs.clear();
             reactionMs.clear();

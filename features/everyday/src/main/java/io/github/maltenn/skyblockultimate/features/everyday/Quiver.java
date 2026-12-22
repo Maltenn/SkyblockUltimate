@@ -86,6 +86,7 @@ public final class Quiver implements Feature {
         warnings = WARNINGS.of(values);
         firstProfile = warnings.latest == null;
         warned = firstProfile ? new HashMap<>() : warnings.latest;
+        warnings.latest = warned;
         clock = context.service(InstantSource.class);
         settings = context.service(Settings.class);
         history = context.service(QuiverHistory.class);

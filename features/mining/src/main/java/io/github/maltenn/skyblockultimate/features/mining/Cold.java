@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.AreaChanged;
@@ -19,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
 import java.util.Arrays;
@@ -55,6 +57,8 @@ public final class Cold implements Feature {
         Matcher matcher = LINE.compiled().matcher(line);
         return matcher.matches() ? Long.valueOf(matcher.group("level")) : null;
     });
+    private static final Told TOLD = new Told(Duration.ofMinutes(1));
+    private Told.News news;
     private InstantSource clock;
     private Values values;
     private Alerts alerts;
@@ -67,6 +71,7 @@ public final class Cold implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        news = TOLD.open(context);
         clock = context.service(InstantSource.class);
         values = context.service(Values.class);
         alerts = context.service(Alerts.class);
@@ -154,7 +159,7 @@ public final class Cold implements Feature {
                 triggers.fire(WARNING, Map.of("level", next, "threshold", threshold));
             }
         }
-        if (crossed > 0) {
+        if (crossed > 0 && !news.again(String.valueOf(crossed))) {
             boolean last = crossed == thresholds[thresholds.length - 1];
             boolean leave = last && values.get(SkyblockValues.ISLAND).filter(MiningTab.MINESHAFT::equals).isPresent();
             alerts.title("Cold " + next + "/100" + (leave ? " · Leave the mineshaft!" : ""), last ? 4 : 2);

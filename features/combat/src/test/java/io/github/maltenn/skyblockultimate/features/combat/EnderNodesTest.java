@@ -191,8 +191,9 @@ class EnderNodesTest {
         game.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "combat_3", null));
         assertTrue(shapes().isEmpty());
         node(3);
+        // The location already named the server, so its sidebar is no news.
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 m2B"))));
-        assertTrue(shapes().isEmpty());
+        assertEquals(1, shapes().size());
     }
 
     @Test

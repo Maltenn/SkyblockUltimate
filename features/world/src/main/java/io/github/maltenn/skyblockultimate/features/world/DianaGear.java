@@ -104,18 +104,18 @@ public final class DianaGear implements Feature {
                 DianaCreatures.PET, DianaCreatures.RARITY))
             ctx.own(values.observe(key, ignored -> refresh()));
         for (var key : ARMOR) ctx.own(values.observe(key, item -> {
+            if (inRift()) return;
             String slot = SLOTS.get(ARMOR.indexOf(key));
             if (item.isPresent()) read(slot, piece(item.get()));
             else book.forget(slot);
             changed();
         }));
         for (var slot : SLOTS.subList(4, 8)) {
-            var key = ValueKey.of("items.equipment_" + slot, String.class);
-            ctx.own(values.observe(key, value -> value.ifPresent(name -> equipmentName(slot, name))));
-            values.get(key).ifPresent(name -> equipmentName(slot, name));
+            ctx.own(values.observe(equipmentKey(slot), value -> value.ifPresent(name -> equipmentName(slot, name))));
         }
         ctx.own(values.observe(SkyblockValues.HELD_ITEM, value -> value.ifPresent(this::held)));
         ctx.on(InventorySnapshot.class, snapshot -> {
+            if (inRift()) return;
             boolean update = false;
             Set<String> current = new HashSet<>();
             for (var item : snapshot.slots().values()) if (relevant(item)) {
@@ -158,11 +158,24 @@ public final class DianaGear implements Feature {
         refresh();
     }
 
+    private static ValueKey<String> equipmentKey(String slot) {
+        return ValueKey.of("items.equipment_" + slot, String.class);
+    }
+
+    /** The Rift has its own armor, equipment and inventory. Nothing there says what is worn outside. */
+    private boolean inRift() {
+        return values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("the_rift");
+    }
+
     private void load() {
         identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
         book = identified ? DianaGearBook.load(tracker) : new DianaGearBook();
         reset();
-        for (var key : ARMOR) values.get(key).ifPresent(i -> read(SLOTS.get(ARMOR.indexOf(key)), piece(i)));
+        if (!inRift()) for (var key : ARMOR)
+            values.get(key).ifPresent(i -> read(SLOTS.get(ARMOR.indexOf(key)), piece(i)));
+        // These names can arrive before the profile does.
+        for (var slot : SLOTS.subList(4, 8))
+            values.get(equipmentKey(slot)).ifPresent(name -> equipmentName(slot, name));
         values.get(SkyblockValues.HELD_ITEM).ifPresent(this::held);
         changed();
     }
@@ -173,14 +186,14 @@ public final class DianaGear implements Feature {
     }
 
     private void held(SkyblockItem item) {
-        if (!relevant(item)) return;
+        if (!relevant(item) || inRift()) return;
         Piece p = piece(item);
         read(p.blade() ? "weapon" : "carried/" + p.identity(), p);
         changed();
     }
 
     private void equipmentName(String slot, String name) {
-        if (book.get(slot) != null && book.get(slot).name().equals(name)) return;
+        if (inRift() || book.get(slot) != null && book.get(slot).name().equals(name)) return;
         Piece p = book.entries().stream().map(DianaGearBook.Seen::piece).filter(i -> i.name().equals(name))
                 .findFirst().orElseGet(() -> Piece.named(name.equals("Empty") ? "EMPTY" : "UNKNOWN", name));
         read(slot, p);
@@ -218,6 +231,7 @@ public final class DianaGear implements Feature {
     }
 
     private void scan(MenuContents contents) {
+        if (inRift()) return;
         var menu = contents.menu().orElseThrow();
         boolean pets = menu.type().equals("pets");
         boolean worn = equipment(menu);
@@ -234,14 +248,19 @@ public final class DianaGear implements Feature {
                 if (pets && p.id().startsWith("GRIFFIN;")) {
                     var old = book.get("griffin");
                     if (old == null || old.id().compareTo(p.id()) < 0
-                            || old.id().equals(p.id()) && old.level() <= p.level()) read("griffin", p);
+                            || old.id().equals(p.id()) && old.level() <= p.level()) {
+                        // Until all pets were seen once, a better Griffin is one we had not read yet.
+                        if (book.get("petsComplete") == null) book.read("griffin", p, clock.millis());
+                        else read("griffin", p);
+                    }
                 }
             } else continue;
             update = true;
         }
         if (worn && menu.items().stream().anyMatch(i -> i.slot() >= menu.slots() - 9)) {
-            for (String slot : SLOTS.subList(4, 8)) if (!seenSlots.contains(slot)
-                    && values.get(ValueKey.of("items.equipment_" + slot, String.class)).orElse("").equals("Empty")) {
+            for (String slot : SLOTS) if (!seenSlots.contains(slot) && (SLOTS.indexOf(slot) < 4
+                    ? values.get(ARMOR.get(SLOTS.indexOf(slot))).isEmpty()
+                    : values.get(equipmentKey(slot)).orElse("").equals("Empty"))) {
                 read(slot, Piece.named("EMPTY", "Empty"));
                 update = true;
             }
@@ -286,7 +305,7 @@ public final class DianaGear implements Feature {
                 && values.get(SkyblockValues.ISLAND).map(Islands::id).orElse("").equals("hub");
         set(card, show && first != null ? DianaGearCard.of(first) : null);
         long oldest = attrs == null ? Long.MAX_VALUE : attrs.readAtMillis();
-        for (var seen : book.entries()) oldest = Math.min(oldest, seen.at());
+        oldest = Math.min(oldest, book.oldestInUse());
         long now = clock.millis();
         String age = oldest == Long.MAX_VALUE ? "" : DianaRateCard.age(now, oldest);
         if (now - oldest > settings.get(STALE) * 3600000L) age += " · stale";
@@ -326,7 +345,7 @@ public final class DianaGear implements Feature {
             boolean stored = p.equals(book.get("storage/" + p.identity())) && !p.equals(book.get(slot));
             String state = stored ? "Owned, not worn" + DianaRateCard.age(now, entry.at()) : "";
             if (p.equals(book.get("carried/" + p.identity())) && !p.equals(book.get(slot)))
-                state = "Carried" + DianaRateCard.age(now, entry.at());
+                state = "Carried";
             var hover = DianaGearCard.hover(p, slot, plan, state, values.get(MP).orElse(null),
                     book.source("Magic Find", p.name()), book.source("Tracking", p.name()),
                     slot.equals("helmet") && p.id().equals("CROWN_OF_AVARICE") && p.equals(book.get(slot))

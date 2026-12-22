@@ -105,7 +105,8 @@ final class RouteWalker {
 
     /** Moves the target without counting it as walked. False at the end of a route that does not loop. */
     boolean move(int steps) {
-        int next = finished ? steps < 0 ? last : -1 : offset(target, steps);
+        // From the end, one step back is the last stop itself.
+        int next = finished ? steps < 0 ? offset(last, steps + 1) : -1 : offset(target, steps);
         if (next < 0) return false;
         target = next;
         candidate = -1;
@@ -145,7 +146,8 @@ final class RouteWalker {
 
     private Outcome reach(int index, long now, Outcome how) {
         candidate = -1;
-        if (reached == 0) started = now;
+        boolean again = !rules.loop() && index == first() && last == size() - 1 - first();
+        if (reached == 0 || again) started = now;
         // Only crossing the wrap counts. A backward re-sync to the start is not a lap.
         else if (rules.loop() && index == first() && last == offset(first(), -1) && how != Outcome.RESYNCED) {
             lapMillis = elapsed(now);

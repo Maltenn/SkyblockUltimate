@@ -10,6 +10,8 @@ import java.util.*;
 
 final class NetWorthBook {
     private static final Gson JSON = new Gson();
+    /** The age is shown in minutes. */
+    private static final long REFRESH = 60_000;
     private record Page(Category category, int index) {
         Page { Objects.requireNonNull(category); }
     }
@@ -74,11 +76,19 @@ final class NetWorthBook {
         return result;
     }
 
+    /**
+     * Read from the game itself just now. The others are what another feature remembers, handed out again
+     * after every warp.
+     */
+    private static boolean seenNow(Category c, int index) {
+        return c == PURSE || index >= 0 && c != EQUIPMENT;
+    }
+
     private boolean put(Category c, int index, long now, List<Stack> stacks, Double lump) {
         var page = new Page(c, index);
         var old = pages.get(page);
         if (old != null && old.items().equals(stacks) && Objects.equals(old.lump(), lump)
-                && (c != SACKS || old.seen() == now)) return false;
+                && (now - old.seen() < REFRESH || !seenNow(c, index)) && (c != SACKS || old.seen() == now)) return false;
         pages.put(page, new Holding(now, stacks, lump));
         return true;
     }
@@ -164,6 +174,8 @@ final class NetWorthBook {
             default -> null;
         };
         if (menu.items().isEmpty() || c == null || c == PETS && menu.title().contains("\"")) return false;
+        // The Forge's pet choice has the same title, without the title icon (SkyHanni PetStorageApi.kt mainMenuInventory).
+        if (c == PETS && menu.item(4).filter(icon -> icon.name().strip().equals("Pets")).isEmpty()) return false;
         String detail = menu.titleDetail().orElse("1/1");
         int slash = detail.indexOf('/');
         int page, count;

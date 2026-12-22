@@ -91,12 +91,13 @@ public final class SidebarState {
     }
 
     /**
-     * The tab list of a new server arrives before its sidebar. Replace the old server id at once, so
-     * features neither file that tab under the old server nor reset it when the sidebar follows.
+     * The tab list of a new server arrives before its sidebar. Name the server at once, so features
+     * neither file that tab under another server nor reset it when the sidebar follows. A warp has
+     * withdrawn the old id by then, so there is nothing to compare with.
      * Live recording 2026-12-14: location {@code mini13DV} is sidebar {@code m13DV}. Other names wait.
      */
     public void changeServer(String locationName) {
-        if (values.isPublished(SkyblockValues.SERVER) && locationName.matches("mini\\d+[A-Z]+")) {
+        if (locationName.matches("mini\\d+[A-Z]+")) {
             values.set(SkyblockValues.SERVER, "m" + locationName.substring(4));
         }
     }

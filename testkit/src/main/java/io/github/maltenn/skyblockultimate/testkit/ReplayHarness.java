@@ -52,6 +52,9 @@ public final class ReplayHarness {
     private final Kernel kernel;
     private final ChatDispatcher chat;
     private final GameSession session;
+    private final Scene scene = new Scene();
+    private final List<String> said = new ArrayList<>();
+    private int profileFrom;
     private long tick;
 
     public ReplayHarness(ModuleDescriptor... modules) {
@@ -114,6 +117,11 @@ public final class ReplayHarness {
                     alerts.add("title " + text);
                 }
             });
+            standard.alerts().log().listen(entry -> {
+                if (!entry.kind().equals("sound")) {
+                    said.add(entry.feature() + " " + entry.kind() + ": " + entry.text());
+                }
+            });
             session.values().observe(AlertCenter.TITLE, title -> title.ifPresent(t -> alerts.add("title " + t)));
             standard.registerPrices(kernel, prices);
             kernel.services().register(Links.class, links);
@@ -123,6 +131,7 @@ public final class ReplayHarness {
             standard = null;
         }
         kernel.features().refresh();
+        AfterEveryTest.built(this);
     }
 
     public void election(Optional<Election.Snapshot> next) {
@@ -141,13 +150,16 @@ public final class ReplayHarness {
     public ReplayHarness play(Recording recording) {
         for (TimedFact timed : recording.facts()) {
             advanceTo(timed.tick());
-            session.accept(timed.fact());
+            accept(timed.fact());
         }
         return this;
     }
 
     /** Applies one fact now, without advancing time. */
     public ReplayHarness accept(Fact fact) {
+        if (scene.see(fact)) {
+            profileFrom = said.size();
+        }
         session.accept(fact);
         return this;
     }
@@ -162,6 +174,28 @@ public final class ReplayHarness {
         accept(new Facts.Location(server, "SKYBLOCK", null, mode, null));
         accept(new Facts.Chat(GameText.of("You are playing on profile: " + profile), false));
         return accept(new Facts.Chat(GameText.of("Profile ID: " + profileId), false));
+    }
+
+    /**
+     * Everything features said except sounds: which feature, how, and the words. Unlike
+     * {@link #alerts()} this has lines, cards, and a title said again while it still shows.
+     */
+    List<String> said() {
+        return List.copyOf(said);
+    }
+
+    /** Where in {@link #said()} the current profile starts. */
+    int profileFrom() {
+        return profileFrom;
+    }
+
+    boolean hasServices() {
+        return standard != null;
+    }
+
+    /** What the player's screen last held, to show it again after a warp. */
+    Scene scene() {
+        return scene;
     }
 
     /** Advances time by {@code ticks} client ticks. */

@@ -4861,7 +4861,8 @@ saves tags and chat but omits attacks.
 The nearest displayed open encounter supplies `diana.rare_kind` (`minos_inquisitor`,
 `sphinx`, `manticore`, `king_minos` or `other_rare`), `diana.rare_owner` (`own`,
 `maybe` or `other`), `diana.rare_health` when known and `diana.rare_distance` in
-rounded blocks. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`.
+rounded blocks. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`. They survive
+warps and start over with another profile or when the feature is turned off.
 
 Rules can use `diana.rare_dug` (kind), `diana.rare_seen` (kind, owner, distance and
 optional health), `diana.rare_owner` (kind and owner on decision or change) and
@@ -5193,7 +5194,8 @@ reads the name after the bar and SBO expects the name to end the line.
 The nearest matching mob within 12 blocks of the dig in the first five seconds
 becomes the target. New hints use its current block, rounded down. Until matched,
 the dig position is marked approximate and expires after the configured timeout.
-Three consecutive missing reads within 20 blocks end a tracked target.
+Its death or three consecutive missing reads within 20 blocks end a tracked target. The Share key
+stops offering one that nobody has seen for a minute; `!inq` still fills its last point.
 Minos Inquisitor, Sphinx, Manticore and King Minos have their own names.
 Names in `world.diana_rare.extra_names` share the generic “Rare creature” kind.
 
@@ -5375,6 +5377,7 @@ three menu types show upgrades and the next missing reading. Hover a piece
 for its contribution, source and next step. The local profile book remembers
 when it saw worn, carried and stored pieces. A stored piece counts as owned.
 Revisit menus after changes. Old storage sightings can suppress advice after a sale.
+The age and “stale” cover worn pieces, Griffin, blade and attributes, not chests. Gear seen in the Rift is ignored.
 Equipment Sets never establishes the worn slots. No server account, command,
 purchase, pet action, title, sound or chat message is involved.
 
@@ -5610,7 +5613,8 @@ to re-sync in either direction. A quick pass won't pull you off course.
 Islands without routes schedule no work.
 
 The clock starts at the first reach. After wrapping, reaching the first stop
-completes a lap. Turn looping off to finish at the end. A jump, restart or
+completes a lap. Turn looping off to finish at the end. Starting over from the first stop
+after that starts a new clock. A jump, restart or
 re-sync can resume a finished route. Reversing targets the neighbour of the last
 stop reached. The session remembers up to 16 island, lobby and route combinations
 using the sidebar server id. Returning restores the target, counters and timing.

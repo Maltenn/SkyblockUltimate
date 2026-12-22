@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -15,6 +16,10 @@ public final class RareRoom implements Feature {
     public static final ValueKey<String> POSSIBLE = ValueKey.of("dungeon.rare_room_possible", String.class);
     public static final ValueKey<Long> DECLARED = ValueKey.of("dungeon.puzzles_declared", Long.class);
 
+    /** A rejoin in the first minute, when it can still be announced, is the same run. */
+    private static final Told TOLD = new Told(Duration.ofMinutes(2));
+    private Told.News news;
+    private Values values;
     private RareRoomSignal signal = new RareRoomSignal();
     private SkyblockState game;
     private Alerts alerts;
@@ -30,7 +35,8 @@ public final class RareRoom implements Feature {
         game = context.service(SkyblockState.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
-        var values = context.service(Values.class);
+        news = TOLD.open(context);
+        values = context.service(Values.class);
         possible = context.own(values.publish(POSSIBLE));
         declared = context.own(values.publish(DECLARED));
         var settings = context.service(Settings.class);
@@ -76,6 +82,7 @@ public final class RareRoom implements Feature {
         declared.set((long) puzzles);
         if (!signal.fire(puzzles)) return;
         possible.set("Trinity");
+        if (news.again("Trinity " + values.get(SkyblockValues.SERVER).orElse(""))) return;
         if (alert) alerts.line("Possible Trinity · " + puzzles + " puzzles", 4);
         triggers.fire(POSSIBLE.id(), Map.of("room", "Trinity", "puzzles", (long) puzzles,
                 "floor", signal.floor(), "seconds", signal.seconds()));

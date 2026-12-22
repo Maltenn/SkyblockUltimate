@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import java.time.Duration;
 import java.time.InstantSource;
 import java.util.List;
 import java.util.Map;
@@ -44,12 +45,15 @@ public final class HealingMelon implements Feature {
     private ValuePublisher<Double> hearts, max;
     private ValuePublisher<Boolean> low;
     private ValuePublisher<Long> melons, heal;
+    private static final Told TOLD = new Told(Duration.ofMinutes(1));
+    private Told.News news;
     private HealingMelonState state = HealingMelonState.EMPTY;
     private HealingMelonBag bag;
     private long nextScan;
 
     @Override
     public void activate(FeatureContext context) {
+        news = TOLD.open(context);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
         player = context.service(PlayerPosition.class);
@@ -143,6 +147,7 @@ public final class HealingMelon implements Feature {
         if (next.recovered()) triggers.fire(Id.of("rift.hearts_safe"), Map.of("hearts", next.hearts()));
         if (next.alert() && (bag.count() > 0 || settings.get(WITHOUT))) {
             String text = bag.count() > 0 ? "Heal · +" + bag.heal() + "❤" : "Low hearts · no melon";
+            if (news.again(text)) return;
             if (settings.get(TITLE)) alerts.title(text, 1.5);
             else alerts.line(text, 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);

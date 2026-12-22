@@ -3,6 +3,9 @@
 dependencies {
     api project(':domain')
     api project(':core')
+    // AfterEveryTest is a JUnit extension; only test runs load it.
+    compileOnly platform('org.junit:junit-bom:5.11.4')
+    compileOnly 'org.junit.jupiter:junit-jupiter-api'
 }
 // HudCardsTest reads every feature's HUD cards (docs/design-system.md, "Words on cards").
 dependencies {

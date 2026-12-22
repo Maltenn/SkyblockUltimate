@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.features.dungeons.BonusEvents.BonusEvent;
 import io.github.maltenn.skyblockultimate.features.dungeons.BonusEvents.Source;
+import io.github.maltenn.skyblockultimate.testkit.NoWarpAfter;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -110,6 +111,7 @@ class DungeonBonusTest {
     }
 
     @Test
+    @NoWarpAfter("the tab list still shows the run before")
     void fullSecretsAreOnlyAGuessAndDoNotCarryIntoNextRun() {
         var reports = listen("dungeon.mimic_killed");
         sidebar("F6", 40, 10);

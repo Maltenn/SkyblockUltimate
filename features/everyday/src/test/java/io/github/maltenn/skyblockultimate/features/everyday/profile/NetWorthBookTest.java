@@ -12,8 +12,9 @@ import org.junit.jupiter.api.Test;
 
 class NetWorthBookTest {
     private static MenuContents page(String type, String detail, SkyblockItem item) {
+        var icon = new MenuItem(4, "minecraft:bone", Optional.empty(), 1, type.equals("pets") ? "Pets" : "", List.of());
         var slot = new MenuItem(10, "", Optional.of(item.id()), 1, item.name(), List.of());
-        return new MenuContents(Optional.of(new Menu(type, type, Optional.of(detail), 54, List.of(slot))), List.of(item));
+        return new MenuContents(Optional.of(new Menu(type, type, Optional.of(detail), 54, List.of(icon, slot))), List.of(item));
     }
 
     @Test void pagesSurviveRevisitAndShrink() {
@@ -42,6 +43,39 @@ class NetWorthBookTest {
                 new SackStock.Entry("A", Optional.of("A"), 10, true, 3),
                 new SackStock.Entry("B", Optional.of("B"), 20, true, 2))), 20);
         assertEquals(2, book.holdings().get(SACKS).seen());
+    }
+
+    /** The Forge opens a menu with the title "Pets" too. It lists a few pets and must not replace all of ours. */
+    @Test void theForgePetChoiceIsNotThePetsMenu() {
+        var book = new NetWorthBook(new FixedPrices());
+        var info = new PetInfo("BEE", Rarity.LEGENDARY, OptionalInt.of(100), 0, Optional.empty(), Optional.empty());
+        var pet = new SkyblockItem("PET", Optional.empty(), "Bee", List.of(), 1, Optional.empty(),
+                "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.of(info), Map.of());
+        assertTrue(book.menu(page("pets", "1/2", pet), 10));
+        assertTrue(book.menu(page("pets", "2/2", pet), 20));
+        var slot = new MenuItem(10, "", Optional.of("PET"), 1, "Bee", List.of());
+        var forge = new Menu("pets", "Pets", Optional.empty(), 54, List.of(slot));
+        assertFalse(book.menu(new MenuContents(Optional.of(forge), List.of(pet)), 30));
+        assertEquals(2, book.holdings().get(PETS).items().size());
+    }
+
+    /** Looking again at the same page makes the reading new, but a remembered estimate stays as old as it is. */
+    @Test void onlyWhatTheGameShowsCountsAsSeenAgain() {
+        var book = new NetWorthBook(new FixedPrices());
+        var a = NetWorthTest.item("A", "1", List.of(), Map.of());
+        long day = 86_400_000L;
+        book.menu(page("accessory_bag", "1/1", a), 0);
+        book.value("skyblock.purse", 5L, 0);
+        book.value("items.storage_base_value", 7.0, 0);
+        book.value("items.equipment_belt", "Belt", 0);
+        assertTrue(book.menu(page("accessory_bag", "1/1", a), day));
+        assertTrue(book.value("skyblock.purse", 5L, day));
+        assertFalse(book.value("items.storage_base_value", 7.0, day));
+        assertFalse(book.value("items.equipment_belt", "Belt", day));
+        assertEquals(day, book.holdings().get(ACCESSORIES).seen());
+        assertEquals(day, book.holdings().get(PURSE).seen());
+        assertEquals(0, book.holdings().get(STORAGE).seen());
+        assertEquals(0, book.holdings().get(EQUIPMENT).seen());
     }
 
     @Test void codecAndBadData() {

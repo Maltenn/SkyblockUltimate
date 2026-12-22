@@ -114,13 +114,13 @@ class BreakerTest {
     @Test
     void inventoryRefillsAndRemoval() {
         hand.set(tool("Charges: 2/20"));
-        for (int i = 0; i <= 2; i++) {
+        for (int i = 0; i <= 3; i++) {
             now = now.plusSeconds(2);
             game.kernel().events().post(new InventorySnapshot(Map.of(5, tool("Charges: " + i + "/20"))));
         }
         assertEquals(List.of(Map.of("source", "lore", "max", 20L)), events);
-        assertEquals(36L, values.get(FULL_SECONDS).orElseThrow());
-        assertEquals(36L, values.get(DISPLAY).orElseThrow().seconds().orElseThrow());
+        assertEquals(34L, values.get(FULL_SECONDS).orElseThrow());
+        assertEquals(34L, values.get(DISPLAY).orElseThrow().seconds().orElseThrow());
         game.kernel().events().post(new InventorySnapshot(Map.of()));
         for (var key : List.of(CHARGES, MAX, FULL_SECONDS, DISPLAY)) assertTrue(values.get(key).isEmpty());
     }

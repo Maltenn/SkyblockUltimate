@@ -2271,7 +2271,8 @@ with “longest yet”. The first visit sets the baseline. Short visits still co
 of the same kind add up before a return, but the record measures a single stay.
 
 A kick means a SkyBlock kick to a lobby or a failed join. A message on SkyBlock waits
-up to 15 seconds for departure. Repeated messages leave the clock alone. If a kick overlaps
+up to 15 seconds for departure. Reaching SkyBlock again within five seconds of a new connection
+is a retry that worked, not a kick. Repeated messages leave the clock alone. If a kick overlaps
 Limbo, both count and only the kick gets a line. At 30 minutes the kick ends silently.
 Full disconnects do not start a timer. We cannot distinguish quitting from connection loss
 or a transfer. Limbo resuming within ten seconds of a stop continues the same visit,
@@ -2624,7 +2625,7 @@ small card above the action bar shows the exact line, where it goes and the key.
 | Feature | What waits on the key | How long |
 | --- | --- | --- |
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Your Vanquisher, or one nearby your party does not know about | while seen in the last minute |
-| [Diana sharing](combat-fishing.md#diana-sharing-542) | The rare mob you dug up | while it lives |
+| [Diana sharing](combat-fishing.md#diana-sharing-542) | The rare mob you dug up | while it lives, seen in the last minute |
 | [Diana fight timers](combat-fishing.md#diana-fight-timers-653) | Your measured kill time | 20 s |
 | [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | A rare catch | 60 s |
 

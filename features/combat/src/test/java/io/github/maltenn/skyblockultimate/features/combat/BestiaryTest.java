@@ -272,6 +272,15 @@ class BestiaryTest {
         assertEquals("ghoul", settings.get(MobHighlight.NAMES));
     }
 
+    /** The Bestiary is read in the Hub, the mob picked where it lives. */
+    @Test
+    void variantsAreKnownAfterAWarp() {
+        family("[Lv42] Enderman", "[Lv50] Nest Enderman");
+        game.warp("mini9Z", "combat_3", "Pear", "691d6a3b-23ea-4541-80b5-771facc73b11");
+        command("bestiary Enderman");
+        assertEquals("\"Enderman|Nest Enderman\"", settings.get(MobHighlight.NAMES));
+    }
+
     @Test
     void saysWhenHighlightingIsOff() {
         menu("Bat III", "Kills: 15", "Progress to Tier IV: 75%", "15/20");

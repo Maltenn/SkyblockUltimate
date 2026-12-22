@@ -13,6 +13,8 @@ final class DianaGearBook {
     record Seen(Piece piece, long at) {}
     private final Map<String, Seen> parts = new LinkedHashMap<>();
     private final Set<String> baseline = new HashSet<>();
+    /** What a slot held before only the name of its new piece was known. */
+    private final Map<String, Piece> beforeName = new HashMap<>();
 
     Piece get(String key) {
         var seen = parts.get(key);
@@ -27,6 +29,7 @@ final class DianaGearBook {
     void forget(String key) {
         parts.remove(key);
         baseline.remove(key);
+        beforeName.remove(key);
     }
 
     boolean retainCarried(Set<String> current) {
@@ -49,7 +52,16 @@ final class DianaGearBook {
                 || id.equals("CROWN_OF_GREED") && e.piece().id().equals("CROWN_OF_AVARICE"));
     }
 
-    void resetSession() { baseline.clear(); }
+    void resetSession() {
+        baseline.clear();
+        beforeName.clear();
+    }
+
+    /** Worn pieces, Griffin and blade. A chest, source or pet seen long ago need not be seen again. */
+    long oldestInUse() {
+        return parts.entrySet().stream().filter(e -> !e.getKey().contains("/"))
+                .mapToLong(e -> e.getValue().at()).min().orElse(Long.MAX_VALUE);
+    }
 
     boolean read(String key, Piece piece, long now) {
         if (key.length() > 180 || piece.name().length() > 180 || piece.id().length() > 100
@@ -62,6 +74,12 @@ final class DianaGearBook {
         }
         parts.put(key, new Seen(piece, now));
         if (key.contains("/") || baseline.add(key) || old == null || old.equals(piece)) return false;
+        if (piece.id().equals("UNKNOWN")) {
+            if (!old.id().equals("UNKNOWN")) beforeName.put(key, old);
+            return false;
+        }
+        Piece before = beforeName.remove(key);
+        if (old.id().equals("UNKNOWN") && before != null) old = before;
         if (old.id().equals("EMPTY")) return DianaGearRead.SLOTS.contains(key)
                 && DianaGearTable.DATA.containsKey(piece.id());
         return switch (key) {

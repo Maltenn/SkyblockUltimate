@@ -179,7 +179,7 @@ class RareHighlightTest {
         assertEquals(0L, values.get(RareHighlight.OWN).orElseThrow());
         assertEquals(1L, values.get(RareHighlight.NEARBY).orElseThrow());
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(
-                GameText.of("12/14/26 m1A"), GameText.of(" Late Winter 14th"), GameText.of("Purse: 1,000"))));
+                GameText.of("12/14/26 m2B"), GameText.of(" Late Winter 14th"), GameText.of("Purse: 1,000"))));
         assertTrue(shapes().isEmpty());
         assertEquals(0L, values.get(RareHighlight.NEARBY).orElseThrow());
         assertTrue(gone.isEmpty());

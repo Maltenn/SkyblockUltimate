@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -173,6 +174,14 @@ final class CrowdGameTest {
             }
             level.addFreshEntity(stand);
         }
+        // The server may let a name be seen from farther than the usual 64 blocks.
+        ArmorStand far = new ArmorStand(level, 0.5, -58, 75);
+        far.setInvisible(true);
+        far.setNoGravity(true);
+        far.setCustomName(Component.literal("Seen from afar").withStyle(ChatFormatting.GOLD));
+        far.setCustomNameVisible(true);
+        far.getAttribute(Attributes.NAME_TAG_DISTANCE).setBaseValue(128);
+        level.addFreshEntity(far);
     }
 
     /** With a minecart in the world, stands search and push again. */

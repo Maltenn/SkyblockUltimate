@@ -44,7 +44,9 @@ final class NetWorthTracker {
     private NetWorthBook book;
     NetWorth.Sheet sheet;
     private String key, mode;
-    private boolean baseline = true, dirty;
+    private boolean baseline = true, dirty, nameOnly;
+    /** The highest step reached: taking armor off and on again reaches nothing new. */
+    private long reached;
 
     NetWorthTracker(FeatureContext ctx, Tracker tracker, BooleanSupplier ready, Runnable schedule, Runnable publish) {
         this.tracker = tracker;
@@ -87,24 +89,24 @@ final class NetWorthTracker {
         ctx.own(values.observe(SkyblockValues.SERVER, ignored -> baseline = true));
         ctx.own(settings.onChange(PRICE, ignored -> reprice()));
         ctx.own(settings.onChange(NETWORTH, ignored -> { baseline = true; reprice(); }));
-        ctx.own(settings.onChange(MUSEUM, ignored -> compute(false)));
-        ctx.own(settings.onChange(SOULBOUND, ignored -> compute(false)));
+        ctx.own(settings.onChange(MUSEUM, ignored -> restep()));
+        ctx.own(settings.onChange(SOULBOUND, ignored -> restep()));
         ctx.own(settings.onChange(TOP, ignored -> compute(false)));
         ctx.own(settings.onChange(STALE, ignored -> {
             card();
             publish.run();
         }));
         ctx.own(settings.onChange(CARD, ignored -> card()));
-        ctx.own(settings.onChange(STEP, ignored -> {
-            if (!visible()) baseline = true;
-        }));
+        ctx.own(settings.onChange(STEP, ignored -> restep()));
     }
 
-    void select(String key, boolean identifying, String mode) {
+    /** @param nameOnly the ID is not known yet; another profile can have this name, so nothing is loaded or saved */
+    void select(String key, boolean identifying, String mode, boolean nameOnly) {
         NetWorthBook early = book;
+        this.nameOnly = nameOnly;
         this.key = "nw:" + key;
         this.mode = identifying && !this.mode.isBlank() ? this.mode : mode;
-        book = NetWorthBook.load(prices, tracker.label(this.key).orElse(""));
+        book = NetWorthBook.load(prices, nameOnly ? "" : tracker.label(this.key).orElse(""));
         book.pricing(pricer);
         if (identifying) book.merge(early);
         dirty = identifying;
@@ -115,7 +117,7 @@ final class NetWorthTracker {
     }
 
     void save() {
-        if (dirty && sheet != null) {
+        if (dirty && sheet != null && !nameOnly) {
             tracker.setLabel(key, book.save(sheet));
             dirty = false;
         }
@@ -154,6 +156,12 @@ final class NetWorthTracker {
     private void reprice() {
         if (book == null) return;
         pricer.reset(settings.get(PRICE), mode);
+        restep();
+    }
+
+    /** Other prices or settings: the new total is where the next step counts from. */
+    private void restep() {
+        reached = 0;
         compute(false);
     }
 
@@ -189,7 +197,6 @@ final class NetWorthTracker {
 
     private void compute(boolean movement) {
         if (book == null) return;
-        long previous = visible() ? sheet.total() : 0;
         if (settings.get(NETWORTH)) sheet = NetWorth.compute(book.holdings(), pricer,
                 settings.get(MUSEUM), settings.get(SOULBOUND), settings.get(TOP).intValue());
         if (!visible()) {
@@ -214,9 +221,11 @@ final class NetWorthTracker {
             sheet.best().map(this::name).ifPresentOrElse(best::set, best::clear);
             card();
             long step = settings.get(STEP);
-            if (movement && !baseline && step > 0 && sheet.total() / step > previous / step) {
-                triggers.fire(CROSSED, Map.of("total", sheet.total(), "threshold", sheet.total() / step * step));
+            long level = step > 0 ? sheet.total() / step : 0;
+            if (movement && !baseline && level > reached) {
+                triggers.fire(CROSSED, Map.of("total", sheet.total(), "threshold", level * step));
             }
+            reached = baseline ? level : Math.max(reached, level);
             if (movement && priced) baseline = false;
         }
         publish.run();
