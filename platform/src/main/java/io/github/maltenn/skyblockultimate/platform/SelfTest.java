@@ -282,6 +282,21 @@ final class SelfTest {
         }
     }
 
+    /** Reads a Guardian pet whose head carries a skin and checks that its icon knows the skin. */
+    static boolean learnsPetSkin(SkyblockUltimateClient mod) {
+        net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
+        data.putString("id", "PET");
+        data.putString("petInfo", "{\"type\":\"GUARDIAN\",\"tier\":\"LEGENDARY\",\"exp\":0}");
+        String skin = mod.items().catalog().appearance("ANITA_TALISMAN").flatMap(a -> a.skin()).orElse("e30=");
+        net.minecraft.world.item.ItemStack stack = io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter.build(
+                new io.github.maltenn.skyblockultimate.core.item.ItemAppearance("minecraft:player_head",
+                        java.util.Optional.of(skin), java.util.OptionalInt.empty(), false));
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(data));
+        var bridge = mod.itemHooks().bridge();
+        return bridge.read(stack).isPresent() && bridge.skins().skin("PET:GUARDIAN").filter(skin::equals).isPresent();
+    }
+
     /** A stack built like Hypixel's: custom data with id, reforge, stars and an enchantment. */
     static boolean readsSkyblockItem(SkyblockUltimateClient mod) {
         net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();

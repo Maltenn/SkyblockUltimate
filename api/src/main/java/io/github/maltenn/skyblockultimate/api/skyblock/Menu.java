@@ -34,6 +34,10 @@ public record Menu(String type, String title, Optional<String> titleDetail, int 
 
     /** The item in a slot, if that slot is not empty. */
     public Optional<MenuItem> item(int slot) {
+        // Hypixel fills its menus, so the item is nearly always at its own index.
+        if (slot >= 0 && slot < items.size() && items.get(slot).slot() == slot) {
+            return Optional.of(items.get(slot));
+        }
         for (MenuItem item : items) {
             if (item.slot() == slot) {
                 return Optional.of(item);

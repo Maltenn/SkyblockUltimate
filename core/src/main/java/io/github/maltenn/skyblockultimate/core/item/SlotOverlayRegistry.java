@@ -54,9 +54,12 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     private final ErrorSink errors;
     private final List<Entry> providers = new ArrayList<>();
     private final List<IconEntry> iconProviders = new ArrayList<>();
-    private final Map<String, Optional<SlotDecoration>> iconCache = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
+    private record Icon(String name, List<String> lore) {
+    }
+
+    private final Map<Icon, Optional<SlotDecoration>> iconCache = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<String, Optional<SlotDecoration>> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<Icon, Optional<SlotDecoration>> eldest) {
             return size() > CACHE_SIZE;
         }
     };
@@ -66,6 +69,8 @@ public final class SlotOverlayRegistry implements SlotOverlays {
             return size() > CACHE_SIZE;
         }
     };
+    /** The same answers by instance: a slot drawn every frame is not hashed with its lore every frame. */
+    private final Map<SkyblockItem, Optional<SlotDecoration>> drawn = new IdentityHashMap<>();
     private Optional<Menu> cachedFor = Optional.empty();
 
     private record PlayerEntry(Id owner, PlayerSlotProvider provider) {
@@ -103,7 +108,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     }
 
     private final List<MenuSlotEntry> menuSlots = new ArrayList<>();
-    private final Map<MenuItem, Optional<SlotDecoration>> menuSlotCache = new LinkedHashMap<>();
+    private final Map<MenuItem, Optional<SlotDecoration>> menuSlotCache = new IdentityHashMap<>();
     private Menu slotMenu;
     private int ticks;
 
@@ -127,9 +132,11 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         Entry entry = new Entry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
         providers.add(index, entry);
         cache.clear();
+        drawn.clear();
         return () -> {
             providers.remove(entry);
             cache.clear();
+            drawn.clear();
         };
     }
 
@@ -287,6 +294,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
             menuSlotCache.clear();
             slotMenu = null;
             cache.clear();
+            drawn.clear();
             iconCache.clear();
         }
     }
@@ -298,10 +306,11 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         }
         if (!cachedFor.equals(menu)) {
             cache.clear();
+            drawn.clear();
             iconCache.clear();
             cachedFor = menu;
         }
-        String key = name + '\n' + String.join("\n", lore);
+        Icon key = new Icon(name, lore);
         Optional<SlotDecoration> cached = iconCache.get(key);
         if (cached != null) {
             return cached;
@@ -333,10 +342,20 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         }
         if (!cachedFor.equals(menu)) {
             cache.clear();
+            drawn.clear();
+            iconCache.clear();
             cachedFor = menu;
         }
-        Optional<SlotDecoration> cached = cache.get(item);
+        Optional<SlotDecoration> cached = drawn.get(item);
         if (cached != null) {
+            return cached;
+        }
+        if (drawn.size() >= CACHE_SIZE) {
+            drawn.clear();
+        }
+        cached = cache.get(item);
+        if (cached != null) {
+            drawn.put(item, cached);
             return cached;
         }
         Optional<SlotDecoration> result = Optional.empty();
@@ -352,6 +371,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
             }
         }
         cache.put(item, result);
+        drawn.put(item, result);
         return result;
     }
 

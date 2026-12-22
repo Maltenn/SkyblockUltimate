@@ -56,6 +56,9 @@ public final class TabListStyle {
 
     private static TabSheet sheet;
     private static final long SHOWN_NANOS = 250_000_000L;
+    /** The list is read again this often; it is on screen every frame while the key is held. */
+    private static final long READ_NANOS = 50_000_000L;
+    private static Read read;
     private static long shownAt = System.nanoTime() - SHOWN_NANOS;
 
     private TabListStyle() {
@@ -72,6 +75,10 @@ public final class TabListStyle {
     /** Where the tab list's patterns live; set once the session is up. */
     public static void setCatalog(PatternCatalog catalog) {
         sheet = new TabSheet(catalog);
+    }
+
+    /** Hypixel's list as last read: sorted, and each row worked out when it is first drawn. */
+    private record Read(long at, TabSheet.Plan plan, List<PlayerInfo> infos, Row[] rows, StyledText.Look look, int scale) {
     }
 
     enum Kind {
@@ -257,13 +264,31 @@ public final class TabListStyle {
         if (sheet == null || VanillaStyle.setting(VanillaStyle.TAB_HEADER)) {
             return false; // with Hypixel's header and footer on, its own columns stay under them
         }
-        List<String> plain = new ArrayList<>(infos.size());
-        for (PlayerInfo info : infos) {
-            plain.add(StyledText.plain(overlay.getNameForDisplay(info).getVisualOrderText()));
+        long now = System.nanoTime();
+        Read list = read;
+        if (list == null || now - list.at() >= READ_NANOS || !list.look().equals(look) || list.scale() != UiFonts.guiScale()) {
+            List<String> plain = new ArrayList<>(infos.size());
+            for (PlayerInfo info : infos) {
+                plain.add(StyledText.plain(overlay.getNameForDisplay(info).getVisualOrderText()));
+            }
+            var plan = sheet.plan(plain);
+            if (plan.isEmpty()) {
+                read = null;
+                return false;
+            }
+            list = new Read(now, plan.get(), List.copyOf(infos), new Row[infos.size()], look, UiFonts.guiScale());
+            read = list;
         }
-        return sheet.plan(plain).filter(plan -> TabHalves.draw(graphics, plan,
-                slot -> classify(overlay.getNameForDisplay(infos.get(slot)), infos.get(slot), font, look), screenWidth, theme))
-                .isPresent();
+        Read shown = list;
+        return TabHalves.draw(graphics, shown.plan(), slot -> {
+            Row row = shown.rows()[slot];
+            if (row == null) {
+                PlayerInfo info = shown.infos().get(slot);
+                row = classify(overlay.getNameForDisplay(info), info, font, look);
+                shown.rows()[slot] = row;
+            }
+            return row;
+        }, screenWidth, theme);
     }
 
     static void drawRow(GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme, Row row, float x, float y,

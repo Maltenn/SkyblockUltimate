@@ -19,8 +19,7 @@ import net.minecraft.util.FormattedCharSequence;
  * click and hover data and gets a new {@link Style}. Named colours go through the server colour
  * table (2.7); when an Oxanium style is given, characters in the default font move to Oxanium at the
  * exact screen size, server bold becoming the next weight (Medium, so in a tooltip the name stays
- * the only SemiBold line, 3.1), and characters Oxanium lacks fall back to the game font through the
- * font definition's reference. Styles are cached, so restyling a line every frame allocates little.
+ * the only SemiBold line, 3.1), and characters Oxanium lacks stay in the game's font. Styles are cached, so restyling a line every frame allocates little.
  */
 public final class StyledText {
     private static final int CACHE_LIMIT = 2048;
@@ -45,7 +44,7 @@ public final class StyledText {
         }
     }
 
-    private record Key(Style style, Look look, int oversample, boolean remap) {
+    private record Key(Style style, Look look, int oversample, boolean remap, boolean covered) {
     }
 
     /** {@code text} restyled with {@code look}. */
@@ -63,7 +62,7 @@ public final class StyledText {
                 boolean digit = codepoint >= '0' && codepoint <= '9';
                 Style in = digit && level[0] ? exact(style) : style;
                 level[0] = codepoint == '[' || digit && level[0];
-                return sink.accept(index, style(in, look, oversample, remap), codepoint);
+                return sink.accept(index, style(in, look, oversample, remap, UiFonts.covers(codepoint)), codepoint);
             });
         };
     }
@@ -89,7 +88,7 @@ public final class StyledText {
         Style[] current = {null};
         component.getVisualOrderText().accept((index, style, codepoint) -> {
             if (current[0] != null && !style.equals(current[0])) {
-                out.append(Component.literal(run.toString()).setStyle(style(current[0], look, 0, true)));
+                out.append(Component.literal(run.toString()).setStyle(style(current[0], look, 0, true, true)));
                 run.setLength(0);
             }
             current[0] = style;
@@ -97,7 +96,7 @@ public final class StyledText {
             return true;
         });
         if (current[0] != null) {
-            out.append(Component.literal(run.toString()).setStyle(style(current[0], look, 0, true)));
+            out.append(Component.literal(run.toString()).setStyle(style(current[0], look, 0, true, true)));
         }
         return out;
     }
@@ -128,22 +127,22 @@ public final class StyledText {
         }
     }
 
-    static Style style(Style style, Look look, int oversample, boolean remap) {
+    private static Style style(Style style, Look look, int oversample, boolean remap, boolean covered) {
         int revision = VanillaStyle.theme().revision();
         if (revision != cachedTheme || CACHE.size() > CACHE_LIMIT) {
             CACHE.clear();
             cachedTheme = revision;
         }
-        Key key = new Key(style, look, oversample, remap);
+        Key key = new Key(style, look, oversample, remap, covered);
         Style found = CACHE.get(key);
         if (found == null) {
-            found = compute(style, look, oversample, remap);
+            found = compute(style, look, oversample, remap, covered);
             CACHE.put(key, found);
         }
         return found;
     }
 
-    private static Style compute(Style style, Look look, int oversample, boolean remap) {
+    private static Style compute(Style style, Look look, int oversample, boolean remap, boolean covered) {
         Style out = style;
         TextColor color = style.getColor();
         if (color == null) {
@@ -165,7 +164,7 @@ public final class StyledText {
                 // Chat lines are Medium (round 4), so server bold there steps up once more.
                 weight = TextStyle.Weight.SEMIBOLD;
             }
-            out = out.withFont(UiFonts.font(inter.withWeight(weight), oversample)).withBold(false);
+            out = (covered ? out.withFont(UiFonts.font(inter.withWeight(weight), oversample)) : out).withBold(false);
         }
         if (look.noShadow()) {
             out = out.withoutShadow();

@@ -1416,6 +1416,11 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | `foraging.shards.loot_share` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `LOOT SHARE! You received 2x Birries Shards for assisting Finch!` Also accepts the from-player ending. |
 | `foraging.shards.charm` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `CHARM! You charmed the Haggard and received 1 Haggard Shard!` The reward can differ from the charmed creature. |
 | `foraging.shards.capture` | observed | SkyHanni AttributeShardsData.kt. `CAPTURE! You found the Hideyho, and as a reward they gave you 4x Hideyho Shard!` Also matches the caught/gained and he/she/it variants. |
+| `foraging.hideyho.first_found` | observed | SkyHanni HideyhoFinder.kt first-found. `[MOB] Hideyho: Hehe, you found me!` |
+| `foraging.hideyho.hiding` | observed | SkyHanni HideyhoFinder.kt begin-hiding. `[MOB] Hideyho: No peeking!` |
+| `foraging.hideyho.found` | observed | SkyHanni HideyhoFinder.kt found-after-hiding. `[MOB] Hideyho: Aah! You found me!` |
+| `foraging.safari.captured` | observed | SkyHanni ScoreboardPattern.kt captured-mobs. `Captured Mobs: 0`, `Captured Mobs: 14`. Also accepts thousands separators. |
+| `foraging.safari.tag` | observed | Skysoft SafariCritterDetector.kt (icon first and name last), Skyblocker SafariGlowAdder.java (SPARKLING). Constructed example `\uE087 SPARKLING Gimmiegold`. Confirm glyph and word order live. |
 | `foraging.shards.floor` | observed | SkyHanni AttributeShardsData.kt. `FLOOR DROP! You found Mossybit Shard on the ground!` Check single drops. |
 | `foraging.shards.boss` | observed | SkyHanni AttributeShardsData.kt. `SHARD! Your contribution earned you the End Stone Protector Shard!` Check article. |
 | `foraging.shards.sent` | observed | SkyHanni AttributeShardsData.kt, SBO ShardStock.kt. `You sent 6 Birries Shards to your Hunting Box.` Confirm transfers after a Bazaar buy. |
@@ -1644,6 +1649,7 @@ These keys are feature-local. Live data overrides still need domain catalogue re
 | `tab.weather.ends` | unverified | `Ends In: 4m 12s` or `Remaining: 18:40` gives `time` |
 | `tab.weather.next` | unverified | `Next: Blizzard III in 22m` or `Next: Clear in 3m 5s` gives `name`, optional `intensity` and `time` |
 | `tab.weather.line` | observed | Feesh WeatherTimer.kt · `Tropical Rain: for 1m 0s ☂` (new 2026-12-21) |
+| `tab.weather.none` | observed | Feesh WeatherTimer.kt and a 2026-12-21 recording · `Rain: No rain!` in the Park means clear |
 | `sidebar.weather.cycle` | unverified | `Rain: 12m 34s` or `☂ Thunder: 3m 2s` gives `name` and `time` |
 
 ## Hunting Box (#406)
@@ -2633,6 +2639,7 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | Key | Confidence | Source · example |
 | --- | --- | --- |
 | `mob.combat.slayer_line_mob` | observed | SkyHanni HideMobNames.kt (slayer.hidemobname) · `Crypt Ghoul` |
+| `mob.combat.sven_pup` | observed | Skyblocker EntityRenderDispatcherMixin.java (hideSvenPupNametag) · `Sven Pup` |
 | `sidebar.combat.slayer_area` | observed | SkyHanni SlayerApi.kt (checkTypeForCurrentArea) · `Graveyard` (sidebar spellings on the `slayer_wrong` playtest step) |
 | `menu.combat.slayer_not_spawnable` | observed | SkyHanni BlockNotSpawnable.kt (slayer.notspawnable) · `Doesn't exist here!` |
 

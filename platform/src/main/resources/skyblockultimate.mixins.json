@@ -33,6 +33,7 @@
     "FontAccessor",
     "GuiGraphicsExtractorMixin",
     "GuiMessageMixin",
+    "GuiRenderStateMixin",
     "HudMixin",
     "InventoryScreenMixin",
     "ItemStackMixin",

@@ -1285,6 +1285,58 @@ to check origin, reach, blast shape, centring, buried blocks and survivors
 per area. Check pickaxe, drill and gauntlet lore, tunnel block ids and
 frame time with 120 outlines. No powder or coin estimate.
 
+## Precision Mining target (`mining.precision_target`)
+
+Precision Mining gives +30% Mining Speed while you aim at the spot. A filled
+box follows the newest particle. The box and optional face outline turn green
+on `minecraft:happy_villager` and return to the accent colour on `minecraft:crit`.
+A crit at the same point within 150 ms of the green signal keeps it green.
+Both marks respect walls. Particle creation reaches the hook before local
+render limits, so hiding the particles should leave the marker visible.
+
+The feature starts on. In place of reading the attack key, it checks for a
+pickaxe, drill or gauntlet and a particle within 0.15 blocks on each axis of
+the crosshair block. Looking at air, a mob or another block clears the spot.
+An unrelated particle in that same space can still count. The scope covers
+the Gold Mine, Deep Caverns, Dwarven Mines, Crystal Hollows, Mineshafts,
+Spider's Den, the End and Crimson Isle.
+
+### Values and triggers
+
+Under `mining.precision_`, a live spot supplies `live`, `on_target`, `face` and
+`perk` (enabled, off or unknown). The HotM reading never gates the marker.
+`block_uptime` and `uptime` give whole percentages of live time on target
+after one second of samples. Changing blocks resets the block reading.
+Session uptime survives gaps and clears on island, server or world changes
+and deactivation.
+
+`mining.precision_on_target` fires once on first aim per spot with `block`
+(the registry id). When a previously aimed spot times out,
+`mining.precision_lost` supplies `block` and accumulated `seconds_on`.
+
+### Settings
+
+Under `mining.precision_target.`, `tool_only` and `face` start on. The box
+width `size` is 30 hundredths of a block (10–80), `opacity` is 70% (20–100)
+and `hold_ms` bridges particle gaps for 400 ms (100–1500). Turn on `hud`
+and add Precision in the HUD editor for aim status and both percentages
+while live. Use `reset_uptime` to restart the session counter.
+
+### Not verified yet
+
+Record 26.4 ores, Mithril, gemstones and Glacite metals to confirm both
+particle ids and face offsets. Check whether 0.15 misses spots or admits
+neighbouring blocks. Measure particle gaps, spot movement and aim lag to
+check the 400 ms hold. Confirm coverage in the Gold Mine, Deep Caverns,
+End, Crimson Isle and Spider's Den. Check packet particles still reach the
+hook with `performance.particles` hiding them.
+
+### Not in this run
+
+Breakpoint speed calculations stay unchanged pending a recording. No aim
+line, crosshair movement, sound, chat or input. A future packet-only hook
+could exclude locally created particles.
+
 ## Crystal Hollows zone borders (`mining.area_walls`)
 
 In the Crystal Hollows, approach a border to see a small grid in the colour of the

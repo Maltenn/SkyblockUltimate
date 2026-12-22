@@ -67,14 +67,16 @@ tasks.withType(JavaCompile).configureEach {
 // UI font definitions (docs/design/overhaul/design-language.md section 3.2): Oxanium, Marc
 // and Lucas's pick (feedback-round9.md; Space Grotesk before that). One per
 // weight, size and oversample (= device pixels per GUI pixel), each a `ttf` provider at that exact
-// size followed by a reference to the game font for characters the font lacks. Option A draws the
+// size and nothing else: UiFonts gives characters the font lacks to the game font itself (with a
+// reference to it here, the game walked its whole character set once per definition while loading,
+// six seconds of it). Option A draws the
 // body one step heavier than its name: Regular text uses the Medium cut, Medium and SemiBold text
 // the SemiBold cut (stems fill whole device pixels at 9 gp; Bold reads too heavy). Generated, never
 // written by hand; the sizes and oversample range must match platform/ui/UiFonts.java.
 def fontDefinitionsDir = layout.buildDirectory.dir('generated/fontDefinitions')
 def generateFontDefinitions = tasks.register('generateFontDefinitions') {
     def family = 'oxanium'
-    def weights = [r: 'medium', m: 'semibold', sb: 'semibold']
+    def weights = [r: 'medium', m: 'semibold']
     def sizes = [8, 9, 10, 12, 14, 18, 20]
     def oversamples = 1..8
     def out = fontDefinitionsDir
@@ -88,8 +90,7 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
         oversamples.each { scale ->
             new File(dir, "ui_menu_x${scale}.json").setText("""{
   "providers": [
-    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${weights.r}.ttf", "size": 9, "oversample": ${scale}, "shift": [0, 1]},
-    {"type": "reference", "id": "minecraft:default"}
+    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${weights.r}.ttf", "size": 9, "oversample": ${scale}, "shift": [0, 1]}
   ]
 }
 """, 'UTF-8')
@@ -99,8 +100,7 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
                 oversamples.each { scale ->
                     new File(dir, "ui_${code}${size}_x${scale}.json").setText("""{
   "providers": [
-    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${file}.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]},
-    {"type": "reference", "id": "minecraft:default"}
+    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${file}.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]}
   ]
 }
 """, 'UTF-8')
@@ -163,6 +163,15 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     // the small window (GUI scale 2).
     if (project.hasProperty('sbuCritique')) {
         vmArg "-Dsbu.gametest.critique=${project.property('sbuCritique')}"
+    }
+    // `-PsbuJfr`: record what the client thread does to build/gametest.jfr (docs/own-cost.md).
+    if (project.hasProperty('sbuJfr')) {
+        vmArg "-XX:StartFlightRecording=filename=${layout.buildDirectory.get()}/gametest.jfr,settings=profile"
+    }
+    // `-PsbuCost`: what a frame of the HUD, the pause menu, the chat, a tooltip and a menu costs the
+    // client thread, per look, as COST lines in sbu-gametest.txt (docs/own-cost.md).
+    if (project.hasProperty('sbuCost')) {
+        vmArg '-Dsbu.gametest.cost=true'
     }
     // `-PsbuBars`: only the health and mana bars, at GUI scales 2, 3 and 4 (round 7).
     if (project.hasProperty('sbuBars')) {

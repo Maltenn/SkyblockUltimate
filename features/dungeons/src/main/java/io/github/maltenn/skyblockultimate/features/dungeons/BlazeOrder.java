@@ -99,8 +99,8 @@ public final class BlazeOrder implements Feature {
     @Override
     public void activate(FeatureContext context) {
         game = context.service(SkyblockState.class);
-        puzzleName = expression(PUZZLE);
-        mobName = expression(BlazeRoster.NAME);
+        puzzleName = PuzzleSupport.compiled(game, PUZZLE);
+        mobName = PuzzleSupport.compiled(game, BlazeRoster.NAME);
         mobs = context.service(Mobs.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
@@ -148,13 +148,6 @@ public final class BlazeOrder implements Feature {
 
     // The domain catalogue currently holds domain declarations only. Feature-local
     // patterns still work on clients without a catalogue entry for these keys.
-    private Pattern expression(TextPattern pattern) {
-        try {
-            return game.compiled(pattern);
-        } catch (IllegalArgumentException missing) {
-            return pattern.compiled();
-        }
-    }
 
     private void refresh() {
         if (finished) return;

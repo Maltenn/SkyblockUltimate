@@ -134,7 +134,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             cardsOnly(context, mod);
             return;
         }
-        if (Boolean.getBoolean("sbu.gametest.website")) {
+        if (COST || Boolean.getBoolean("sbu.gametest.website")) {
             websiteShots(context, mod);
             return;
         }
@@ -284,11 +284,32 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             check("world shapes draw", WorldShapeRenderer.frames() > shapeFramesBefore);
             check("world shapes never failed", WorldShapeRenderer.failures() == 0);
-            context.takeScreenshot("sbu-gametest-world-shapes");
+            frameShot(context, "sbu-gametest-world-shapes");
             context.computeOnClient(client -> {
                 shapes.close();
                 return null;
             });
+            // A label one block away, and a pet's own picture instead of the plain pet head (#763).
+            WorldShapes.Handle near = context.computeOnClient(client -> {
+                var look = client.player.getLookAngle();
+                var eye = client.player.getEyePosition().add(look.x * 1.5, look.y * 1.5, look.z * 1.5);
+                return mod.services().worldShapes().add(List.of(new Shape.Label(
+                        new io.github.maltenn.skyblockultimate.api.world.Vec3(eye.x, eye.y, eye.z), "Hideonleaf",
+                        0xFF55FF55, true, true)));
+            });
+            check("a pet's picture is learned from the pet", context.computeOnClient(client -> {
+                boolean learned = SelfTest.learnsPetSkin(mod);
+                mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.alert.Alerts.class)
+                        .notice("PET:GUARDIAN", "Guardian", 2);
+                return learned;
+            }));
+            context.waitTicks(10);
+            frameShot(context, "sbu-gametest-near-label-and-pet");
+            context.computeOnClient(client -> {
+                near.close();
+                return null;
+            });
+            context.waitTicks(60); // the pop-up is gone before the editor checks which cards overlap
             WorldShapeRenderer.drawAnywhere = false;
 
             context.computeOnClient(client -> {
@@ -583,14 +604,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 server.runCommand("title @a actionbar \"§c1450/1450❤     §a612❈ Defense     §b1290/1290✎ Mana\"");
                 context.waitTicks(15);
                 clearToasts(context);
-                context.takeScreenshot("sbu-website-" + look + "-hud");
+                shot(context, look, "hud");
                 context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
                 context.getInput().setCursorPos(0, 0);
                 context.waitTicks(15);
-                context.takeScreenshot("sbu-website-" + look + "-pause");
+                shot(context, look, "pause");
                 context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
                 context.waitTicks(15);
-                context.takeScreenshot("sbu-website-" + look + "-chat");
+                shot(context, look, "chat");
                 context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
                 context.waitTicks(8);
                 double[] sword = slotCentre(context, 1, true);
@@ -598,12 +619,30 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     context.getInput().setCursorPos(sword[0], sword[1]);
                 }
                 context.waitTicks(15);
-                context.takeScreenshot("sbu-website-" + look + "-tooltip");
+                shot(context, look, "tooltip");
+                if (COST) {
+                    context.getInput().setCursorPos(0, 0);
+                    open(context, world, skyblockMenu(), 6, "SkyBlock Menu");
+                    context.waitTicks(15);
+                    shot(context, look, "menu");
+                    server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().closeContainer());
+                    context.waitTicks(5);
+                }
                 context.setScreen(() -> null);
                 context.waitTicks(5);
             }
         }
         write();
+    }
+
+    private static final boolean COST = Boolean.getBoolean("sbu.gametest.cost");
+
+    /** The website's picture, or with {@code -PsbuCost} what a frame of it costs. */
+    private void shot(ClientGameTestContext context, String look, String scene) {
+        if (COST) {
+            UiCost.measure(context, look + " " + scene, report);
+        }
+        context.takeScreenshot("sbu-website-" + look + "-" + scene);
     }
 
     private static void island(ClientGameTestContext context, String mode, String map) {
@@ -1787,6 +1826,19 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             }
             return "missing";
         });
+    }
+
+    /**
+     * The last normally drawn frame. {@code takeScreenshot} draws its frame inside the game tick, where world
+     * shapes go to the tick's collector and never reach the picture.
+     */
+    private static void frameShot(ClientGameTestContext context, String name) {
+        context.computeOnClient(client -> {
+            net.minecraft.client.Screenshot.grab(client.gameDirectory, name + ".png", client.gameRenderer.mainRenderTarget(), 1,
+                    message -> { });
+            return null;
+        });
+        context.waitTicks(5);
     }
 
     private void clickSlot(ClientGameTestContext context, int index, boolean own) {

@@ -70,11 +70,6 @@ public final class ItemSearch {
         return include.isEmpty() && exclude.isEmpty() && prices.isEmpty();
     }
 
-    /** Whether the query needs prices; without them a price filter never matches. */
-    public boolean usesPrices() {
-        return !prices.isEmpty();
-    }
-
     /**
      * @param value the value of one item, for price filters (multiplied by the stack count here)
      */

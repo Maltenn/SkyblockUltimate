@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -34,12 +35,15 @@ public final class SettingsStore implements Settings {
     /** Key of the format version in the saved file. */
     public static final String VERSION_KEY = "_version";
     public static final int CURRENT_VERSION = 1;
+    private static final int MAX_DECODED = 8192;
 
     private final ClientThread clientThread;
     private final Set<Id> sessionOnly = new HashSet<>();
     private final Map<Id, JsonElement> userValues = new TreeMap<>();
     private final Map<Id, Object> overrides = new HashMap<>();
     private final Map<Id, List<Listener<?>>> listeners = new HashMap<>();
+    /** Decoded answers, read many times a frame; emptied by any change. Only the client thread uses it. */
+    private final Map<Setting<?>, Object> decoded = new IdentityHashMap<>();
     private Runnable onUserChange = () -> { };
 
     public SettingsStore(ClientThread clientThread) {
@@ -59,6 +63,22 @@ public final class SettingsStore implements Settings {
 
     @Override
     public <T> T get(Setting<T> setting) {
+        if (!clientThread.isCurrent()) {
+            return read(setting);
+        }
+        Object known = decoded.get(setting);
+        if (known != null) {
+            return setting.valueType().cast(known);
+        }
+        if (decoded.size() >= MAX_DECODED) {
+            decoded.clear(); // settings made on the fly must not pile up
+        }
+        T value = read(setting);
+        decoded.put(setting, value);
+        return value;
+    }
+
+    private <T> T read(Setting<T> setting) {
         Object override = overrides.get(setting.id());
         if (setting.valueType().isInstance(override)) {
             return setting.valueType().cast(override);
@@ -141,6 +161,7 @@ public final class SettingsStore implements Settings {
         userValues.clear();
         loaded.keySet().removeAll(sessionOnly);
         userValues.putAll(loaded);
+        decoded.clear();
     }
 
     /** Whether {@code json} is a complete, readable settings file; used to pick file or backup. */
@@ -184,14 +205,14 @@ public final class SettingsStore implements Settings {
             return Optional.empty();
         }
         JsonPrimitive primitive = raw.getAsJsonPrimitive();
-        Object decoded = switch (setting.kind()) {
+        Object value = switch (setting.kind()) {
             case TOGGLE -> primitive.isBoolean() ? (Object) primitive.getAsBoolean() : null;
             case WHOLE_NUMBER -> primitive.isNumber() && primitive.getAsDouble() == Math.rint(primitive.getAsDouble())
                     ? (Object) primitive.getAsLong() : null;
             case NUMBER -> primitive.isNumber() ? (Object) primitive.getAsDouble() : null;
             case TEXT, CHOICE -> primitive.isString() ? primitive.getAsString() : null;
         };
-        return decoded == null ? Optional.empty() : setting.validate(setting.valueType().cast(decoded));
+        return value == null ? Optional.empty() : setting.validate(setting.valueType().cast(value));
     }
 
     private static JsonElement encode(Object value) {
@@ -207,6 +228,7 @@ public final class SettingsStore implements Settings {
     private <T> void change(Setting<T> setting, Runnable mutation) {
         T before = get(setting);
         mutation.run();
+        decoded.clear();
         T after = get(setting);
         List<Listener<?>> list = listeners.get(setting.id());
         if (list != null && !before.equals(after)) {

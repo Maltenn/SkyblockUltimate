@@ -80,10 +80,6 @@ public final class HudHost {
         edge = value;
     }
 
-    io.github.maltenn.skyblockultimate.core.ui.TextEdge textEdge() {
-        return edge;
-    }
-
     /** Hides the real HUD, the scoreboard and chat included, while a screen of ours stands in for them. */
     void setStaged(boolean value) {
         staged = value;

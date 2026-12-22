@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GlyphSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.EffectGlyph;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -19,6 +20,7 @@ import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.RandomSource;
 
 /**
  * What {@link VanillaSkin} and {@link ContainerStyle} do not draw themselves: the rest of the game's
@@ -173,14 +175,40 @@ public final class MenuSkin {
 
         private static Font.Provider provider(Font.Provider game) {
             return new Font.Provider() {
+                private GlyphSource oursNow;
+                private GlyphSource both;
+
                 @Override
                 public GlyphSource glyphs(FontDescription font) {
-                    return game.glyphs(FontDescription.DEFAULT.equals(font) && UiFonts.smooth() ? UiFonts.menu() : font);
+                    if (!FontDescription.DEFAULT.equals(font) || !UiFonts.smooth()) {
+                        return game.glyphs(font);
+                    }
+                    GlyphSource ours = game.glyphs(UiFonts.menu());
+                    if (ours != oursNow) {
+                        oursNow = ours;
+                        both = either(ours, game.glyphs(font));
+                    }
+                    return both;
                 }
 
                 @Override
                 public EffectGlyph effect() {
                     return game.effect();
+                }
+            };
+        }
+
+        /** Oxanium for the characters it has, the game's font for the rest. */
+        private static GlyphSource either(GlyphSource ours, GlyphSource games) {
+            return new GlyphSource() {
+                @Override
+                public BakedGlyph getGlyph(int codepoint) {
+                    return (UiFonts.covers(codepoint) ? ours : games).getGlyph(codepoint);
+                }
+
+                @Override
+                public BakedGlyph getRandomGlyph(RandomSource random, int width) {
+                    return ours.getRandomGlyph(random, width);
                 }
             };
         }

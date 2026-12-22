@@ -84,7 +84,16 @@ public final class GameTexts {
         if (withCodes.startsWith("§r")) {
             withCodes = withCodes.substring(2);
         }
-        return new GameText(LEGACY_CODE.matcher(component.getString()).replaceAll(""), withCodes);
+        return new GameText(plain(component), withCodes);
+    }
+
+    /** Only the text without colour codes, for readers that never look at the formatted form. */
+    public static String plain(Component component) {
+        if (component == null) {
+            return "";
+        }
+        String text = component.getString();
+        return text.indexOf('§') < 0 ? text : LEGACY_CODE.matcher(text).replaceAll("");
     }
 
     /** Stop at the first visible character even if only later text has a colour. */

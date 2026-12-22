@@ -1650,6 +1650,36 @@
           "optional": true
         },
         {
+          "id": "slayer_cleanup",
+          "title": "Slayer fight cleanup",
+          "where": "Spider's Den or Crimson Isle, slayer quest",
+          "todo": [
+            "Choose mute for your line and start recording",
+            "Fight your boss with other players near",
+            "Listen before, during and after the fight",
+            "Look at other bosses and full-health mobs",
+            "Move in and out of range of your Demonlord"
+          ],
+          "judge": [
+            "Line sounds go quiet only in your fight",
+            "Your boss tags and timers stay",
+            "Other bosses lose labels, not bodies",
+            "Full-health mob names stay",
+            "Demonlord smoke returns outside the radius",
+            "Our alerts still play",
+            "Note slayer.cleanup_sounds"
+          ],
+          "features": [
+            "slayer-cleanup"
+          ],
+          "enable": [
+            "combat.slayer_cleanup",
+            "combat.slayer",
+            "combat.boss_highlight"
+          ],
+          "optional": true
+        },
+        {
           "id": "special_mobs",
           "title": "Runic and corrupted mobs",
           "where": "Any combat island with Corrupt Soil or a Totem of Corruption",
@@ -2432,6 +2462,31 @@
           "optional": true
         },
         {
+          "id": "mine-precision",
+          "title": "Precision Mining target",
+          "where": "Dwarven Mines, Mithril or an ore",
+          "todo": [
+            "Enable Precision Mining in /hotm",
+            "Mine a block and look away from the spot",
+            "Aim at the spot until it turns green",
+            "Hide particles in performance, mine again"
+          ],
+          "judge": [
+            "Box sits on the particle spot",
+            "Colour changes only when aimed",
+            "No flicker between particles",
+            "Nothing shows while mining mobs or air"
+          ],
+          "features": [
+            "mine-precision"
+          ],
+          "enable": [
+            "mining.precision_target",
+            "mining.hotm"
+          ],
+          "optional": true
+        },
+        {
           "id": "flowstate",
           "title": "Flowstate streak",
           "where": "Dwarven Mines",
@@ -2920,6 +2975,28 @@
           "optional": true
         },
         {
+          "id": "safari",
+          "title": "Safari critters and Hideyho",
+          "where": "Critter Safari",
+          "todo": [
+            "Catch two critters of different kinds",
+            "Walk past more of those kinds and new ones",
+            "Find Hideyho, wait for No peeking, search",
+            "Find him again (or note someone else did)"
+          ],
+          "judge": [
+            "New kinds are marked, caught kinds are not",
+            "Captured Mobs on the card matches the sidebar",
+            "The Hideyho timer starts on No peeking",
+            "Places you found him get marked next time",
+            "Note any Sparkling critter and its tag",
+            "Check the Hideyho lines (foraging.hideyho.*)"
+          ],
+          "features": ["hunt-safari"],
+          "enable": ["foraging.safari", "foraging.shards"],
+          "optional": true
+        },
+        {
           "id": "plants",
           "title": "Lushlilac, Sea Lumies, Veilshroom",
           "where": "Galatea (Moonglade Marsh), then Torrhus Canyon",
@@ -3258,6 +3335,27 @@
           ],
           "features": ["farm-shops"],
           "enable": ["garden.shops", "garden.vacuum", "items.npc_shop"],
+          "optional": true
+        },
+        {
+          "id": "farm_lane",
+          "title": "Lane-end reminders",
+          "where": "Your Garden, a farm with several lanes",
+          "todo": [
+            "Farm two lanes there and back",
+            "Farm a third lane to its end",
+            "Rewarp at the end of the last lane",
+            "Farm a second farm of the same crop"
+          ],
+          "judge": [
+            "One line and sound shortly before the end",
+            "It names the right way to walk next",
+            "No reminder while learning or paused",
+            "Marker sits at the lane end",
+            "Each farm keeps its own ends"
+          ],
+          "features": ["farm-lane"],
+          "enable": ["garden.lane_alerts", "garden.bps"],
           "optional": true
         },
         {

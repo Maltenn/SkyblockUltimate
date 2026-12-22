@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.item;
 
 import com.mojang.serialization.JsonOps;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.core.item.SeenSkins;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import java.util.LinkedHashMap;
@@ -23,6 +24,8 @@ import net.minecraft.world.item.component.ItemLore;
 public final class ItemBridge {
     private static final int CACHE_SIZE = 512;
 
+    private final SeenSkins skins = new SeenSkins();
+
     private record Cached(CustomData data, Object name, ItemLore lore, int count, Optional<SkyblockItem> item) {
     }
 
@@ -33,6 +36,29 @@ public final class ItemBridge {
             return size() > CACHE_SIZE;
         }
     };
+
+    private record CachedPlain(Object name, Object itemName, ItemLore lore, Plain plain) {
+    }
+
+    private final Map<ItemStack, CachedPlain> plains = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<ItemStack, CachedPlain> eldest) {
+            return size() > CACHE_SIZE;
+        }
+    };
+
+    /** {@link #plain(ItemStack)}, read once for a stack that is drawn every frame. */
+    public Plain plainOf(ItemStack stack) {
+        Object name = stack.get(DataComponents.CUSTOM_NAME);
+        Object itemName = stack.get(DataComponents.ITEM_NAME);
+        ItemLore lore = stack.get(DataComponents.LORE);
+        CachedPlain cached = plains.get(stack);
+        if (cached == null || cached.name != name || cached.itemName != itemName || cached.lore != lore) {
+            cached = new CachedPlain(name, itemName, lore, plain(stack));
+            plains.put(stack, cached);
+        }
+        return cached.plain;
+    }
 
     /** The SkyBlock item, or empty for vanilla items, menu panes and anything without an id. */
     public Optional<SkyblockItem> read(ItemStack stack) {
@@ -52,7 +78,25 @@ public final class ItemBridge {
         }
         Optional<SkyblockItem> item = parse(stack, data);
         cache.put(stack, new Cached(data, name, lore, stack.getCount(), item));
+        item.filter(read -> read.pet().isPresent()).ifPresent(pet -> learnSkin(pet, stack));
         return item;
+    }
+
+    /** Head textures of the pets read so far, for their icons. */
+    public SeenSkins skins() {
+        return skins;
+    }
+
+    private void learnSkin(SkyblockItem pet, ItemStack stack) {
+        try {
+            var profile = stack.get(DataComponents.PROFILE);
+            if (profile != null) {
+                profile.partialProfile().properties().get("textures").stream().findFirst()
+                        .ifPresent(texture -> skins.put(pet.iconId(), texture.value()));
+            }
+        } catch (RuntimeException | LinkageError e) {
+            // The icon falls back to the plain pet head.
+        }
     }
 
     /** A menu icon's name and lore without colour codes, for icon overlays. */
@@ -62,8 +106,8 @@ public final class ItemBridge {
     public static Plain plain(ItemStack stack) {
         ItemLore lore = stack.get(DataComponents.LORE);
         List<String> lines = lore == null ? List.of()
-                : lore.lines().stream().map(line -> GameTexts.of(line).plain()).toList();
-        return new Plain(GameTexts.of(stack.getHoverName()).plain(), lines);
+                : lore.lines().stream().map(line -> GameTexts.plain(line)).toList();
+        return new Plain(GameTexts.plain(stack.getHoverName()), lines);
     }
 
     private static Optional<SkyblockItem> parse(ItemStack stack, CustomData data) {
@@ -72,8 +116,8 @@ public final class ItemBridge {
             Map<String, Object> values = ItemReader.parseJson(json);
             ItemLore lore = stack.get(DataComponents.LORE);
             List<String> lines = lore == null ? List.of()
-                    : lore.lines().stream().map(line -> GameTexts.of(line).plain()).toList();
-            return ItemReader.read(values, GameTexts.of(stack.getHoverName()).plain(), lines, stack.getCount());
+                    : lore.lines().stream().map(line -> GameTexts.plain(line)).toList();
+            return ItemReader.read(values, GameTexts.plain(stack.getHoverName()), lines, stack.getCount());
         } catch (RuntimeException e) {
             return Optional.empty();
         }

@@ -1,0 +1,120 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.lang.reflect.Proxy;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
+import net.minecraft.client.renderer.state.gui.GuiRenderState;
+
+/**
+ * What the screen as it is now costs the client thread per frame (docs/own-cost.md): the time to lay
+ * the whole GUI out, the time to turn it into vertices, and how many elements, texts and vertices
+ * that makes. No drawing on the graphics card, so software rendering does not distort it.
+ */
+final class UiCost {
+    private static final int WARMUP = 300;
+    private static final int FRAMES = 300;
+
+    private UiCost() {
+    }
+
+    static void measure(ClientGameTestContext context, String scene, List<String> report) {
+        report.add(context.computeOnClient(client -> measure(client, scene)));
+    }
+
+    private static String measure(Minecraft client, String scene) {
+        try {
+            var field = Gui.class.getDeclaredField("guiRenderState");
+            field.setAccessible(true);
+            GuiRenderState state = (GuiRenderState) field.get(client.gui);
+            long[] layout = new long[FRAMES];
+            long[] build = new long[FRAMES];
+            int[] counts = new int[3];
+            VertexConsumer[] sink = new VertexConsumer[1];
+            sink[0] = (VertexConsumer) Proxy.newProxyInstance(UiCost.class.getClassLoader(),
+                    new Class<?>[] {VertexConsumer.class}, (proxy, method, args) -> {
+                        counts[2] += method.getName().startsWith("addVertex") ? 1 : 0;
+                        return method.getReturnType() == void.class ? null : proxy;
+                    });
+            VertexConsumer nothing = new Nothing();
+            for (int i = -WARMUP; i < FRAMES; i++) {
+                state.reset();
+                long start = System.nanoTime();
+                client.gui.extractRenderState(client.getDeltaTracker(), true, true);
+                long laid = System.nanoTime();
+                state.forEachElement(e -> e.buildVertices(nothing), GuiRenderState.TraverseRange.ALL);
+                long built = System.nanoTime();
+                if (i >= 0) {
+                    layout[i] = laid - start;
+                    build[i] = built - laid;
+                }
+            }
+            state.forEachElement(e -> {
+                counts[0]++;
+                e.buildVertices(sink[0]);
+            }, GuiRenderState.TraverseRange.ALL);
+            state.forEachText(t -> counts[1]++);
+            state.reset();
+            return String.format(Locale.ROOT, "COST %-28s layout %7.1f us  vertices %7.1f us  %5d elements %5d texts %7d vertices",
+                    scene, median(layout), median(build), counts[0], counts[1], counts[2]);
+        } catch (ReflectiveOperationException e) {
+            return "COST " + scene + " unavailable: " + e;
+        }
+    }
+
+    private static double median(long[] nanos) {
+        Arrays.sort(nanos);
+        return nanos[nanos.length / 2] / 1000.0;
+    }
+
+    private static final class Nothing implements VertexConsumer {
+        @Override
+        public VertexConsumer addVertex(float x, float y, float z) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int r, int g, int b, int a) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setColor(int argb) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv1(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setUv3(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float width) {
+            return this;
+        }
+    }
+}

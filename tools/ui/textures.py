@@ -5,7 +5,8 @@
   one texel per screen pixel with the surface's peak alpha as its tint.
 - shadow.png (48 x 48): a Gaussian-blurred box for the drop shadow nine-slice (border 23). The
   falloff runs over the 23 outer texels, centred on the box edge, so it spreads past the edge as
-  far as it reaches inside it.
+  far as it reaches inside it. The middle is stretched, not tiled: its texels are all alike, and
+  tiling two of them made the game build tens of thousands of quads for one card.
 - light.png (64 x 64): a soft white radial light for the key light (section 4.5.6), full at the
   centre and exactly 0 at the inscribed circle's edge (a Gaussian bent down to meet zero). Drawn
   stretched to the light's ellipse with the light colour as its tint.
@@ -132,7 +133,7 @@ def main():
     with open(os.path.join(out, "grain.png.mcmeta"), "w", newline="\n") as f:
         f.write('{"gui": {"scaling": {"type": "tile", "width": %d, "height": %d}}}\n' % (GRAIN, GRAIN))
     with open(os.path.join(out, "shadow.png.mcmeta"), "w", newline="\n") as f:
-        f.write('{"gui": {"scaling": {"type": "nine_slice", "width": %d, "height": %d, "border": %d}}}\n'
+        f.write('{"gui": {"scaling": {"type": "nine_slice", "width": %d, "height": %d, "border": %d, "stretch_inner": true}}}\n'
                 % (SHADOW, SHADOW, SHADOW_BORDER))
 
 

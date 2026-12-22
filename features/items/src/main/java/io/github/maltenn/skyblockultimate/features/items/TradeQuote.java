@@ -10,7 +10,7 @@ import java.util.*;
 
 record TradeQuote(Side you, Side them, boolean partial) {
     // Use the price key as identity so different pets and books don't collapse to the same id.
-    record Entry(int slot, String id, String name, long count, double value, boolean unknownExtra,
+    record Entry(int slot, String id, String icon, String name, long count, double value, boolean unknownExtra,
                  boolean upgraded, OptionalDouble average) {
         boolean unpriced() { return value <= 0; }
 
@@ -111,7 +111,7 @@ record TradeQuote(Side you, Side them, boolean partial) {
             String key = prices.priceKey(item);
             long count = MenuValue.count(item);
             double value = ItemValue.estimate(item, prices, upgrades).orElse(0) * count;
-            var entry = new Entry(slot, key, item.name(), count, value, stars.unknown(),
+            var entry = new Entry(slot, key, item.iconId(), item.name(), count, value, stars.unknown(),
                     ItemEstimate.of(item, prices, upgrades).filter(ItemEstimate::upgraded).isPresent(),
                     prices.averageBin(key, 3));
             entries.add(entry);

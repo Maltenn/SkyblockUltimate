@@ -1852,6 +1852,77 @@ and a locked tier, and check for server chat on a wrong kill.
 click API and a decision. Bestiary and mob-level requirements, per-tier lists, fight warnings,
 party quests and hiding unrelated mobs are out of scope. Minibosses have their own feature.
 
+#### Slayer fight cleanup (combat.slayer_cleanup)
+
+Off by default. This only skips drawing and playback on this computer. It sends nothing
+and adds no alerts or card. Bodies, your boss's labels, timers and hit counts stay visible.
+The first name-tag edit wins, so a label another feature has already edited stays visible.
+
+##### Settings
+
+Under `combat.slayer_cleanup`, `when` defaults to `fight`. Your own boss must be seen on
+a matching island. `linger_seconds` keeps the last sighting for 5 seconds (0–30) through
+teleports and demon phases. `quest` also accepts a local quest, giving your fight priority.
+`island` follows the quest line anywhere on its island. Unknown lines do nothing.
+
+All sounds start on **keep**. Choose `mute` or `thin` for each line's positional sounds.
+Thin allows one play per exact id every `thin_seconds` (2 by default, 1–30). Relative
+alerts, XP pickups, notes, level-ups, explosions and dragon growls are spared.
+
+| Setting | Sounds affected when selected |
+| --- | --- |
+| `zombie_sounds` | Zombie calls, hurt, death and steps, plus zombie villager calls |
+| `spider_sounds` | Spider and skeleton calls, hurt, death and steps, silverfish calls, hurt and death, bat hurt |
+| `wolf_sounds` | Classic wolf calls, death, growl, hurt, pant, shake, whine and step |
+| `enderman_sounds` | Calls, hurt, scream and stare. Teleports stay audible. |
+| `blaze_sounds` | Blaze burn, calls and hurt, ghast shots, fire, lava pops, thunder and lightning impacts |
+| `wither_dedupe` | Optional 50 ms gap for wither spawn during Vampire cleanup in the Rift only. Vanquisher cues elsewhere stay audible. |
+
+`other_bosses` hides other players' slayer labels. List owners to spare in `keep_names`
+(comma-separated, case ignored). `sven_pups` hides pup labels on the wolf line in the
+Hub and Park. Both switches start on.
+
+`enderman_particles` and `blaze_particles` start on. In every mode they require your own
+fight within `radius` of its last position (16 blocks, adjustable from 4 to 48).
+The filter then skips matching ids everywhere on screen, regardless of source.
+
+##### Not verified yet
+
+Record the actual Hypixel sound ids for all lines, especially wolf variants, blaze and
+spider sounds. Minecraft 26.4 has no separate classic wolf bark event. Check the
+particle ids below, whether mob lines equal stand text, and the live Sven Pup name.
+Ids use the `minecraft:` namespace.
+
+- Spider (Skyblocker MuteSpiderSounds) uses `entity.spider.{ambient,death,hurt,step}`,
+  `entity.skeleton.{ambient,death,hurt,step}`, `entity.silverfish.{ambient,death,hurt}`
+  and `entity.bat.hurt`.
+- Wolf (Skyblocker MuteWolfSounds, narrowed to exact classic ids) uses
+  `entity.wolf.{ambient,death,growl,hurt,pant,shake,whine,step}`.
+- Blaze (Skyblocker MuteBlazeSounds) uses `entity.blaze.{burn,ambient,hurt}`,
+  `entity.ghast.shoot`, `entity.lightning_bolt.{thunder,impact}`, `block.fire.ambient`
+  and `block.lava.pop`.
+- Our optional groups use `entity.zombie.{ambient,hurt,death,step}`,
+  `entity.zombie_villager.ambient` and `entity.enderman.{ambient,hurt,scream,stare}`.
+  Vampire uses `entity.wither.spawn` (SkyHanni VampireSlayerFeatures).
+- Voidgloom (SkyHanni EndermanSlayerHideParticles) uses `large_smoke`, `flame`, `witch`.
+- Demonlord uses `flame`, `small_flame`, `smoke`, `large_smoke`, `lava`, `soul_fire_flame`.
+  Dust and explosion warnings stay.
+
+##### Values and triggers
+
+While active, `slayer.cleanup_active`, `slayer.cleanup_line`, `slayer.cleanup_available`
+(sound hook), `slayer.cleanup_sounds` (plays stopped this activation across fights),
+`slayer.cleanup_tags` (selected stands) and `slayer.cleanup_particles` (filtered ids)
+feed widgets and rules. They clear when idle. `slayer.cleanup_on` carries line and when.
+`slayer.cleanup_off` carries line and reason (`fight_end`, `island`, `quest` or `off`).
+
+##### Not done yet
+
+Full-health quest labels wait for explicit API priority with `combat.mob_types`.
+Spawn puffs stay because packets lack owners and the filter cannot target a death position.
+Hiding bodies or fireballs needs per-entity support. Transparency, chat and damage numbers
+are outside this feature. See `combat.damage` for damage limits.
+
 #### Boss spawn warning (#219)
 
 Before the fight, **Spawn in** shows estimated kills and time left as they become available.

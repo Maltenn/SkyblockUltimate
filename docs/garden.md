@@ -135,8 +135,8 @@ Check the Greenhouse height and whether builds commonly exceed the default 12-bl
 
 For prices and Compost costs see [Plot costs](#plot-costs-437-gardenplot_cost) below.
 Out of scope for borders are a build-limit line (height unknown), Greenhouse tools,
-lane reminders (`farm-lane` can use
-`garden.plot_edge`) and sharing one book with PestFinder. A key toggle needs an
+lane reminders (see [Lane-end reminders](#lane-end-reminders-gardenlane_alerts))
+and sharing one book with PestFinder. A key toggle needs an
 `@Experimental` feature key API and platform support. An inventory map needs a screen
 widget API, and click-to-teleport sends a command that needs Marc's decision.
 
@@ -428,6 +428,58 @@ the attribute scaling or the assumed 500 cap. Farm a lane each of melon and whea
 check `garden.bps_run_end` against the tuned advice and compare yaw and pitch with
 F3. Negative pitch means up in the client, so confirm the melon and cocoa bands
 in particular before relying on them.
+
+## Lane-end reminders (garden.lane_alerts)
+
+Farm a lane each way with the matching tool. After at least five crop breaks and
+10 blocks of travel, turning back 1.5 blocks teaches the farthest point you reached.
+A jump of more than 12 blocks in four ticks teaches the last position before the
+rewarp. The Barn centre is ignored. Positions stay on this computer per profile.
+Nothing is aimed or moved.
+
+Each crop remembers up to four farm areas, even across plot borders. The direction
+of travel, lane span, height and sideways position distinguish farms. The least
+recently used area makes room for a fifth. Each end follows the median of its last
+five observations so a rebuilt farm can settle on a new end.
+
+On a later pass, expect one small line like **Lane end in 3s · then west** and
+an outline at the end of your row. The suggested direction assumes a return lane.
+Timing uses your recent travel along the lane. Starting inside the warning window
+or moving below one block per second gives no reminder. Add **Lane** in the HUD
+editor for blocks remaining, heading, time while moving and lanes completed this
+run. The card stays hidden until the end ahead is known.
+
+### Values and rules
+
+- `garden.lane_state` is `learning`, `farming` or `ending`. `garden.lane_heading`,
+  `garden.lane_blocks_left`, `garden.lane_seconds_left` (tenths of a second),
+  `garden.lane_length` (blocks) and `garden.lane_passes` appear as known.
+  The run clears after `garden.bps.run_gap` seconds without a matching break.
+- `garden.lane_switched` reports `crop`, `passes` and `reason` (`turn` or `teleport`).
+  `garden.lane_learned` reports `crop` and `length` when both ends first become known.
+  `garden.lane_end_soon` supplies `crop`, `heading`, `next`, `blocks` and `seconds`.
+  Fire `garden.lane_reset` with a `crop` to forget that crop or omit it to clear all.
+
+### Settings
+
+Under `garden.lane_alerts`, `enabled`, `line`, `marker`, `through_walls` and `hud`
+start on. The card starts hidden. `title` and `sound` start off. Choose `ping` or
+`bell` for one cue. Set `seconds_before` (3, range 1–10) and `min_pass` (10 blocks,
+range 4–60). `forget` clears the held tool's crop, or every crop without a farming
+tool, then switches itself off.
+
+### Not verified yet
+
+Record full-speed breaks for each crop, cane and cactus strafing, and melon and
+pumpkin drops. Check the turn and jump thresholds with Rancher's Boots, rewarps,
+pads and the desk, and the three-second lead at 400+ Speed. Enable a sound for the
+optional playtest's audio check. Greenhouse crops inside plot cells may teach
+lanes too. Follow up with a recording to see where an exclusion is needed.
+
+### Not in this run
+
+No commands, key binds, chat prompts, wrong-way alerts, path lines, waypoints,
+game text parsing or movement and look controls.
 
 ## Yaw and pitch (#624, `garden.look`)
 
