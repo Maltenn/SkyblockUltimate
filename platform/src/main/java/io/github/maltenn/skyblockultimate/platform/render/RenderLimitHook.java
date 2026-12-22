@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Armor;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.EndScene;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Props;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
@@ -29,7 +30,11 @@ import it.unimi.dsi.fastutil.ints.Int2ByteOpenHashMap;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.level.block.Block;
+import io.github.maltenn.skyblockultimate.core.render.ArmorRule;
 import io.github.maltenn.skyblockultimate.core.render.DyingLinks;
+import net.minecraft.client.renderer.entity.layers.CustomHeadLayer;
+import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
@@ -133,6 +138,13 @@ public final class RenderLimitHook {
     private static Set<MobEffect> keptIcons = Set.of();
     private static boolean iconsCleared;
     private static boolean hideFire;
+    private static final IntOpenHashSet ARMOR_PLAYERS = new IntOpenHashSet(128);
+    private static boolean hideArmor;
+    private static boolean armorPreview;
+    private static int selfId;
+    private static int selfMask;
+    private static int previewMask;
+    private static int othersMask;
     private static float fireShift;
     private static int fireOpacity = 100;
     private static long clutterHidden;
@@ -224,6 +236,8 @@ public final class RenderLimitHook {
     }
 
     public interface FireApplied {}
+    public interface ArmorApplied {}
+    public interface HeadsApplied {}
     public interface IconsApplied {}
     public interface IconListApplied {}
 
@@ -233,6 +247,10 @@ public final class RenderLimitHook {
 
     public static boolean statusIconListHookApplied() {
         return !failed && IconListApplied.class.isAssignableFrom(EffectsInInventory.class);
+    }
+
+    public static boolean armorHookApplied() {
+        return !failed && ArmorApplied.class.isAssignableFrom(HumanoidArmorLayer.class);
     }
 
     public static boolean fireHookApplied() {
@@ -294,6 +312,7 @@ public final class RenderLimitHook {
 
     /** Called once per client tick. */
     public static void tick(Minecraft client) {
+        armorPreview = false;
         if (registry == null) {
             return;
         }
@@ -305,6 +324,9 @@ public final class RenderLimitHook {
             cacheLava(inGame ? registry.current().lava() : Lava.NONE);
             rebuildLava(client);
             cacheFire(inGame ? registry.current().fire() : Fire.NONE);
+            boolean armorAvailable = armorHookApplied();
+            int players = cacheArmor(client, inGame && armorAvailable ? registry.current().armor() : Armor.NONE);
+            registry.reportArmor(armorAvailable, players);
             cacheCleanup(inGame ? registry.current() : Limits.NONE);
             cacheTrees(inGame ? registry.current().treeDebris() : TreeDebris.NONE);
             cacheIcons(inGame ? registry.current().statusIcons() : StatusIcons.NONE);
@@ -696,6 +718,68 @@ public final class RenderLimitHook {
         registry.reportStatusIcons(available, shown, suppressed);
     }
 
+    private static int cacheArmor(Minecraft client, Armor rule) {
+        if (!rule.active()) {
+            hideArmor = false;
+            if (!ARMOR_PLAYERS.isEmpty()) ARMOR_PLAYERS.clear();
+            return 0;
+        }
+        int supported = HeadsApplied.class.isAssignableFrom(CustomHeadLayer.class) ? ~0 : ~ArmorRule.HEADS;
+        selfId = client.player.getId();
+        boolean invisible = client.player.isInvisible();
+        selfMask = ArmorRule.mask(rule, true, true, invisible, false) & supported;
+        previewMask = ArmorRule.mask(rule, true, true, invisible, true) & supported;
+        othersMask = ArmorRule.mask(rule, false, true, false, false) & supported;
+        ARMOR_PLAYERS.clear();
+        if (othersMask != 0) {
+            var players = client.level.players();
+            for (int i = 0; i < players.size(); i++) {
+                var other = players.get(i);
+                if (other != client.player && other.getUUID().version() == 4 && !other.isInvisible()) {
+                    ARMOR_PLAYERS.add(other.getId());
+                }
+            }
+        }
+        hideArmor = selfMask != 0 || !ARMOR_PLAYERS.isEmpty();
+        return ARMOR_PLAYERS.size() + (selfMask != 0 ? 1 : 0);
+    }
+
+    public static void armorPreview(boolean preview) {
+        armorPreview = preview;
+    }
+
+    private static int armorMask(int id) {
+        if (id == selfId) return armorPreview ? previewMask : selfMask;
+        return ARMOR_PLAYERS.contains(id) ? othersMask : 0;
+    }
+
+    public static boolean skipArmor(int id, EquipmentSlot slot) {
+        if (!hideArmor) return false;
+        try {
+            int bit = switch (slot) {
+                case HEAD -> ArmorRule.HEAD;
+                case CHEST -> ArmorRule.CHEST;
+                case LEGS -> ArmorRule.LEGS;
+                case FEET -> ArmorRule.FEET;
+                default -> 0;
+            };
+            return ArmorRule.hides(armorMask(id), bit);
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return false;
+        }
+    }
+
+    public static boolean skipHeads(int id) {
+        if (!hideArmor) return false;
+        try {
+            return ArmorRule.hides(armorMask(id), ArmorRule.HEADS);
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return false;
+        }
+    }
+
     private static void cacheFire(Fire fire) {
         hideFire = fire.hide();
         fireShift = fire.lower() / 200.0f;
@@ -867,6 +951,8 @@ public final class RenderLimitHook {
         TREE_BLOCKS.clear();
         cacheLava(Lava.NONE); // Next client tick also rebuilds after failure.
         cacheFire(Fire.NONE);
+        hideArmor = false;
+        ARMOR_PLAYERS.clear();
         icons = StatusIcons.NONE;
         hiddenIcons = Set.of();
         keptIcons = Set.of();

@@ -321,6 +321,55 @@ both flames for flicker, try hiding them and check for a strip at maximum loweri
 Tune the defaults and compare the burning value with visible flames during Blaze
 slayer, lava exposure and Kuudra.
 
+## Player armor (performance.armor)
+
+Off by default. On busy islands, skip other players' chestplates, leggings and boots,
+including their trims and glint. Both kinds of helmet stay visible so you can still
+recognise sets. Skins, bodies, name tags, held items, wings and first-person arms
+stay as they were. Nothing changes on the entity or goes to the server.
+
+The filter never runs outside SkyBlock. It leaves NPCs (including Garden visitors,
+Rift and quest NPCs), mobs and armor stands alone because gear helps identify them.
+Invisible players keep their equipment because it may be their only visible sign.
+
+### Settings
+
+| Under `performance.armor.` | Default | Effect |
+| --- | --- | --- |
+| `who` | others | Choose `others`, `everyone` or `self`. |
+| `head` | off | Hide standard helmet models. |
+| `chest` | on | Hide chestplates and bring capes back to the shoulders. |
+| `legs` | on | Hide leggings. |
+| `feet` | on | Hide boots. |
+| `heads` | off | Hide skulls, blocks and other custom items worn on the head. |
+| `previews` | on | Keep your own gear in the inventory preview. |
+| `where` | busy | Hub, Dungeon Hub, Crimson Isle and Dwarven Mines. Choose `everywhere` for all SkyBlock islands. |
+
+### Values
+
+- `performance.armor_active` (Boolean) means the selection applies here.
+- `performance.armor_available` (Boolean) reports the armor layer hook.
+- `performance.armor_players` (Long) counts loaded players covered last tick, including yourself if selected. A player can be off screen or have an empty slot.
+
+### Cost
+
+Settings and island changes update the rule immediately. Status is checked every
+20 ticks and published only on change. While filtering others, each tick rebuilds
+a reused set of player IDs. Drawing checks one flag when off. When on, a cached
+mask, at most one set lookup and a bit test take constant time without allocating.
+
+Missing armor or head hooks leave those pieces visible. A render failure restores
+vanilla drawing. Without the cape adjustment the cape may float slightly. Without
+the preview hook your inventory follows the world rule.
+
+### Not verified yet
+
+Record the Hub party step in the release jar. Check “Armor hide” in `/sbu diagnostics`
+and visually verify all four hooks, including cape position and inventory previews.
+Check whether any NPCs or fake players in Dungeons or the Rift have version-4 UUIDs,
+which would classify them as real. Try skull, block and standard helmets before
+tuning defaults. Compare FPS on and off in the same full Hub.
+
 ## Status icons (performance.status_icons)
 
 Off by default. Turn on **Game UI → Potion effects** first. With that switch

@@ -842,6 +842,11 @@ reports the overlay hook and `performance.fire_burning` tracks whether you are o
 To keep a warning when hiding the flames, use
 `/sbu widget add Burning {performance.fire_burning}`.
 
+[Player armor](performance.md#player-armor-performancearmor) publishes two Booleans
+and a Long. `performance.armor_active` means the rule applies here,
+`performance.armor_available` reports the armor layer hook and
+`performance.armor_players` counts loaded players covered last tick, including self when selected.
+
 [Status icons](performance.md#status-icons-performancestatus_icons) publishes
 `performance.status_icons_active` and `performance.status_icons_available` (Boolean)
 for the configured filter and HUD hook. `performance.status_icons_shown` and
