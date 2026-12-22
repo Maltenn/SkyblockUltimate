@@ -7,7 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
@@ -173,6 +176,91 @@ class EssenceCostsTest {
         harness.kernel().events().post(new ProfileChanged(Optional.of("Apple"), "Pear"));
         assertTrue(values.get(Essence.BALANCES).orElseThrow().isEmpty());
         assertTrue(harness.errors().isEmpty(), harness.errors().toString());
+    }
+
+    private EssenceShop open(String title, SlotItem... slots) {
+        harness.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        harness.accept(new Facts.MenuContents(1, List.of(slots)));
+        var state = harness.kernel().services().get(SkyblockState.class);
+        return EssenceShop.read(state, state.menu().orElseThrow()).orElseThrow();
+    }
+
+    @Test
+    void everyPerkTierHasACost() {
+        var table = EssencePerks.load();
+        assertEquals(0, table.skipped());
+        assertEquals(11, table.shops().size());
+        assertEquals(List.of(100L, 250L, 500L, 1000L, 1500L), table.tiers("WITHER", "Forbidden Health"));
+        assertTrue(table.tiers("WITHER", "Boss Luck").isEmpty());
+        assertEquals(3, EssencePerks.parse(List.of("A\tB", "A\tB\tx", "A\tB\t0", "A\tB\t5")).skipped());
+    }
+
+    @Test
+    void sumsEveryTierLeft() throws Exception {
+        start(true);
+        prices.bazaar("ESSENCE_SPIDER", 100, 80);
+        var shop = open("Spider Essence Shop", slot(4, "Spider Essence Shop", "Your Spider Essence: 7,000"),
+                slot(10, "Spider Training II", "Cost", "1,250 Spider Essence"),
+                slot(11, "Bane V", "Cost", "5,000 Spider Essence"),
+                slot(12, "Toxophilite V", "UNLOCKED"), slot(13, "Vermin Control V", "UNLOCKED"),
+                slot(14, "Empowered Agility X", "UNLOCKED"));
+        assertFalse(shop.partial());
+        assertEquals(6_250, shop.needed());
+        assertEquals(11_250, shop.all());
+        assertEquals(0L, values.get(Essence.SHORT).orElseThrow());
+        assertEquals(4_250L, values.get(Essence.ALL_SHORT).orElseThrow());
+        assertEquals(425_000.0, values.get(Essence.ALL_COST).orElseThrow());
+        var tips = harness.services().tooltips();
+        assertEquals(List.of("Essence cost: 1,250 Spider \u00b7 125k", "To max (2 tiers): 6,250 \u00b7 625k", "Enough essence"),
+                tips.iconLines(List.of("Cost", "1,250 Spider Essence"), false).stream().map(TooltipLine::text).toList());
+        assertEquals(1, tips.iconLines(List.of("Cost", "5,000 Spider Essence"), false).size());
+
+        Map<Element, PanelPart> parts = new java.util.IdentityHashMap<>();
+        shop.panel(7_000L, prices, 6, true, true, parts);
+        var clicks = parts.values().stream().flatMap(part -> part.click().stream()).toList();
+        assertEquals(2, clicks.size());
+        assertEquals("bz Spider Essence", clicks.getFirst().command());
+        shop.panel(7_000L, prices, 6, false, true, parts);
+        assertTrue(parts.values().stream().allMatch(part -> part.click().isEmpty()));
+        shop.panel(7_000L, prices, 6, true, false, parts);
+        assertTrue(parts.isEmpty(), "all next tiers are covered");
+
+        // Profiles without the Bazaar see essence only.
+        prices.valuation(Valuation.NPC);
+        assertEquals("To max (2 tiers): 6,250", tips.iconLines(List.of("Cost", "1,250 Spider Essence"), false).get(1).text());
+    }
+
+    @Test
+    void changedOrUnseenPerksOnlyRaiseTheLowerLimit() throws Exception {
+        start(true);
+        var changed = open("Spider Essence Shop", slot(10, "Spider Training II", "Cost", "2,000 Spider Essence"),
+                slot(11, "Brand New Perk I", "Cost", "10 Spider Essence"));
+        assertTrue(changed.partial());
+        assertEquals(2_010, changed.all());
+        var unseen = open("Spider Essence Shop", slot(10, "Spider Training II", "Cost", "1,250 Spider Essence"));
+        assertTrue(unseen.partial());
+        assertEquals(6_250, unseen.all());
+        var single = open("Forest Essence Shop", slot(10, "Axed", "Cost", "5,000 Forest Essence"));
+        assertTrue(single.perks().getFirst().known());
+    }
+
+    @Test
+    void offersTheMissingAmountInTheBazaarSign() throws Exception {
+        start(true);
+        prices.name("ESSENCE_WITHER", "Wither Essence");
+        harness.accept(new Facts.MenuOpened(1, GameText.of("Wither Essence Shop"), 54));
+        shop("2,275");
+        harness.accept(new Facts.MenuClosed(1));
+        var product = new io.github.maltenn.skyblockultimate.api.skyblock.Menu("bazaar_item", "Combat ➜ Wither Essence",
+                Optional.of("Wither Essence"), 54, List.of());
+        var amount = new io.github.maltenn.skyblockultimate.api.skyblock.Menu("unknown", "How many do you want?",
+                Optional.empty(), 54, List.of());
+        var sign = values.get(ShoppingListSign.ESSENCE).orElseThrow();
+        sign.menu(product, prices);
+        sign.menu(amount, prices);
+        assertEquals("125", sign.suggest(List.of()).orElseThrow().text());
+        harness.kernel().services().get(Settings.class).set(Essence.SIGN, false);
+        assertTrue(values.get(ShoppingListSign.ESSENCE).isEmpty());
     }
 
     @Test
