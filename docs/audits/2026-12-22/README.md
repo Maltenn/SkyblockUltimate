@@ -11,6 +11,7 @@ Nothing here was checked on the live server.
 | Everyday, social, performance | [everyday.md](everyday.md) |
 | Items and prices | [items.md](items.md) |
 | World, Rift, Diana, fishing | [world-fishing.md](world-fishing.md) |
+| Third pass: new dungeon and Diana features, rejoining a run | [new-dungeons-world.md](new-dungeons-world.md) |
 | Garden, mining, foraging | [garden-mining-foraging.md](garden-mining-foraging.md) |
 | Shared engine: saves, HUD, downloads, capture | [engine.md](engine.md) |
 
