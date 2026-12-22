@@ -4134,7 +4134,8 @@ Each prompt advances one step. Combined actions stay together. The card learns u
 steps per profile directly from titles and subtitles, with no list to download. The total
 is the length seen so far. An unexpected instruction replaces the remaining predictions.
 An unexpected repeat of the first step counts as a failure and starts the next attempt
-at step one. An expected repeat stays in the same attempt.
+at step one. An expected repeat stays in the same attempt. The dance opens with Move four
+times, so a repeat of the step it just showed is never a restart.
 
 The meter starts at one second. After three gaps it uses the median of the last eight
 gaps between prompts, excluding the pause between attempts. Bass within a beat and the

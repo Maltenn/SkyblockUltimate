@@ -30,7 +30,7 @@ final class DanceSequence {
     }
 
     Advance onStep(DanceStep step, long at) {
-        boolean restart = running && index > 0 && step.equals(learned.getFirst())
+        boolean restart = running && index > 0 && step.equals(learned.getFirst()) && !step.equals(current)
                 && (index >= learned.size() || !step.equals(learned.get(index)));
         if (restart) fail();
         if (!running) onStart(at);
