@@ -41,7 +41,7 @@ with identical fields still prevents a duplicate.
   include `Took 1.9k coins from your bank for auto-slayer...`. A Magic Find bonus can omit
   the percent sign without becoming part of the priced item.
 - The eighth eye can say `Brace yourselves!`. Dragon state also comes from the tab list.
-  Elle’s four phase messages, including the final POW! line, drive the Kuudra tracker.
+  Elle's POW line starts the lair on Infernal and ends the lower tiers.
 - Reference evidence covers wording. Record the remaining menu, phone, ability, owner,
   Zealot, timer and Kuudra details with the steps in the audit table. The comparison
   verdicts stay unchanged until those checks are complete.
@@ -100,6 +100,35 @@ Rules can read `combat.kuudra_phase` (`arrival`, `supplies`, `build`, `fuel`, `b
 absent without a target). All clear on exit. The `combat.kuudra_phase` trigger reports
 `phase` on changes. `combat.kuudra_supply_recovered` reports `player`, `count`, `total`
 and `self` (true for your delivery) on each recovery line.
+
+### Kuudra overview
+
+**Kuudra overview** (`combat.kuudra_overview`, SAFE, on by default) appears when Elle
+goes fishing and hides at completion. It shows the current objective, seconds in the
+step and remaining route. The header warns of floor danger. The card reads crate
+priority, supply counts, ballista progress and boss damage from the existing combat
+features. Splits adds the signed split difference and projected run time when available.
+Under `combat.kuudra_overview.`, `hud` and `route` start on. Turn on `alert_step` for
+one short line per step change.
+
+Every route opens with `pre`, `supplies` and `build`. Basic and Hot go to `dps`.
+Burning and Fiery combine stun and damage under `stun` unless chat confirms
+`pods` or `dps`. Infernal continues through `eaten`, `pods`, `dps` and `lair`.
+POW keeps the shared phase at `boss` on T5 until Elle's farewell. Unknown tier
+uses the Basic route. KUUDRA DOWN also ends the overview.
+
+Widgets can read `combat.kuudra_step`, `combat.kuudra_objective`,
+`combat.kuudra_step_seconds`, `combat.kuudra_tier_name` and
+`combat.kuudra_steps_left` (remaining objectives excluding `done`). All clear on exit.
+The `combat.kuudra_step` trigger carries `step`, numeric `tier` (0 if unknown),
+`previous`, `seconds` spent in that previous step and, for pods, `player`.
+`combat.kuudra_eaten` carries `player` and `self` (true when Supplies knows your
+name and it matches).
+
+Skyblocker Kuudra.java and Odin SplitsManager.kt place POW before the Infernal
+finish. Odin gives eaten and pod message shapes only. Record rank prefixes, whether
+those lines appear on T3 and T4, T5 POW and lair order, lair health scaling and
+Elle's exact final line.
 
 ### Kuudra health (#448, `combat.kuudra_health`)
 

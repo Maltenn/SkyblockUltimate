@@ -419,6 +419,7 @@ public final class EntityCapture {
                 if (!frameItems.isEmpty() && mobs.framedItemsAvailable()) captureFrame(entity, frameItems, seen);
             }
         }
+        blocks.areas(level, player.getX(), player.getY(), player.getZ(), seen, mobs);
         if (!ids.isEmpty()) blocks.placed(level, player.blockPosition(), ids, seen, mobs, mobs.wideReach());
         if (readMaps && !pictures.isEmpty()) {
             appendBoard(level, pictures, pending, seen);

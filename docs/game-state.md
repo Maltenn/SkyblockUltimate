@@ -2101,6 +2101,7 @@ generic menu type. The current modifier comes from custom data.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
+| `tab.dungeon.water_board_puzzle` | observed | Odin DungeonEnums.kt WATER_BOARD and Skyblocker water-puzzle.json · Puzzle name `Water Board` or `Water board` |
 | `tab.dungeon.ice_fill_puzzle` | observed | Odin DungeonEnums.kt (Puzzle), DungeonListener.kt (audit 2026-12-21) · Puzzle name, e.g. `Ice Fill` or `Ice fill`, in the dungeon puzzle list |
 | `minecraft:ice` | unverified | Placed floor before walking |
 | `minecraft:packed_ice` | unverified | Placed floor after walking |

@@ -28,11 +28,10 @@ final class KuudraPatterns {
     /** Source: Skyblocker Kuudra.java; OBSERVED */
     static final TextPattern LAIR = TextPattern.of("chat.combat.kuudra_lair", "(?i).*\\blair\\b.*",
             "What just happened!? Is this Kuudra's real lair?");
-    /** Source: Skyblocker Kuudra.java, Odin KuudraUtils.kt (phase 4) and Misc.kt (endRunRegex); OBSERVED */
+    /** Source: Odin SplitsManager.kt and Misc.kt (endRunRegex); OBSERVED */
     static final TextPattern END = TextPattern.of("chat.combat.kuudra_end",
-            "(?i).*(?:defeated kuudra|kuudra is dead|kuudra has fallen|POW! SURELY THAT'S IT!"
+            "(?i).*(?:defeated kuudra|kuudra is dead|kuudra has fallen"
                     + "|a hard fought battle come to an end).*",
-            "POW! SURELY THAT'S IT! I don't think he has any more in him!",
             "Good job everyone. A hard fought battle come to an end. "
                     + "Let's get out of here before we run into any more trouble!");
     /** Source: Odin KuudraUtils.kt (phase 2); OBSERVED */
@@ -40,10 +39,26 @@ final class KuudraPatterns {
             "(?i).*\\bgreat work collecting my supplies\\b.*", "OMG! Great work collecting my supplies!");
 
     private static final String PREFIX = "\\s*(?:\\p{S}\\s*)?";
-    private static final String PLAYER = "(?:\\[[^\\]]{1,16}] )*(?<player>\\w{1,16})";
+    private static final String RANK = "(?:\\[[^\\]]{1,16}] )*";
+    private static final String PLAYER = RANK + "(?<player>\\w{1,16})";
     /** Source: Skyblocker Kuudra.java; OBSERVED */
     static final TextPattern ELLE = TextPattern.anchored("chat.combat.kuudra_elle", "[NPC] Elle:",
             "\\s*\\[NPC] Elle: (?<text>.+)", "[NPC] Elle: My supplies fell into the lava!");
+    /** Source: Skyblocker Kuudra.java, Odin KuudraUtils.kt and SplitsManager.kt; OBSERVED */
+    static final TextPattern CLEARED = TextPattern.of("chat.combat.kuudra_cleared",
+            "POW! SURELY THAT'S IT! I don't think he has any more in him!",
+            "POW! SURELY THAT'S IT! I don't think he has any more in him!");
+    /** Source: Odin SplitsManager.kt (shape only); OBSERVED */
+    static final TextPattern EATEN = TextPattern.anchored("chat.combat.kuudra_eaten", "has been eaten",
+            PREFIX + RANK + "(?!Elle )(?<player>\\w{1,16}) has been eaten by Kuudra!\\s*",
+            "Alex has been eaten by Kuudra!", "[MVP+] Alex has been eaten by Kuudra!");
+    /** Source: Odin SplitsManager.kt (shape only); OBSERVED */
+    static final TextPattern POD = TextPattern.anchored("chat.combat.kuudra_pod", "destroyed one",
+            PREFIX + PLAYER + " destroyed one of Kuudra's pods!\\s*",
+            "Alex destroyed one of Kuudra's pods!", "[VIP] Alex destroyed one of Kuudra's pods!");
+    /** Source: SkyHanni KuudraApi.kt chat.complete; OBSERVED */
+    static final TextPattern DOWN = TextPattern.anchored("chat.combat.kuudra_down", "KUUDRA DOWN!",
+            "\\s*KUUDRA DOWN!\\s*", "KUUDRA DOWN!", "    KUUDRA DOWN!  ");
     /** Source: Odin SupplyHelper.kt (supplyPickUpRegex); OBSERVED */
     static final TextPattern RECOVERED = TextPattern.anchored("chat.combat.kuudra_supply_recovered",
             "recovered one of", PREFIX + PLAYER + " recovered one of Elle's supplies! "

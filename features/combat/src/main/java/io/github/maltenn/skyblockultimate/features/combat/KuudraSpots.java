@@ -108,7 +108,7 @@ public final class KuudraSpots implements Feature {
             String text = m.group("text");
             if (KuudraPatterns.SUPPLIES.compiled().matcher(text).matches()) hauling = true;
             for (var end : List.of(KuudraPatterns.COLLECTED, KuudraPatterns.READY,
-                    KuudraPatterns.LAIR, KuudraPatterns.END)) {
+                    KuudraPatterns.LAIR, KuudraPatterns.CLEARED, KuudraPatterns.END)) {
                 if (end.compiled().matcher(text).matches()) hauling = false;
             }
             refresh();

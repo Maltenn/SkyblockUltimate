@@ -4650,6 +4650,32 @@
           "optional": true
         },
         {
+          "id": "water_board",
+          "title": "Water Board",
+          "where": "Dungeon Water Board room",
+          "todo": [
+            "Run /sbu record start before entering the room",
+            "Stand at the levers, wait for the card",
+            "Look at a gold block, compare the preview",
+            "Follow the plan; note any lever label that is wrong",
+            "Pull the water lever and watch the countdown",
+            "Stop the recording after the chest opens"
+          ],
+          "judge": [
+            "Lever labels match the blocks they move",
+            "Predicted path matched the real water",
+            "Flips on time opened exactly the closed gates",
+            "No chat lines from the mod"
+          ],
+          "features": [
+            "dungeon-water"
+          ],
+          "enable": [
+            "dungeons.water_board"
+          ],
+          "optional": true
+        },
+        {
           "id": "terminals",
           "title": "Terminals",
           "where": "Floor 7 or Master 7",
@@ -5042,6 +5068,23 @@
           "enable": [
             "combat.kuudra_keys"
           ],
+          "optional": true
+        },
+        {
+          "id": "kuudra-overview",
+          "title": "Kuudra overview",
+          "todo": [
+            "Play T1 and T5",
+            "Check the card follows each step",
+            "Note the eaten and pod lines on T3+"
+          ],
+          "judge": [
+            "Card appears at Elle's start line and hides at completion",
+            "Record ranks and the order of POW and the lair",
+            "Check lair health and record Elle's final words"
+          ],
+          "features": ["kuudra-phase"],
+          "enable": ["combat.kuudra_overview", "combat.kuudra_supplies", "combat.kuudra_health"],
           "optional": true
         },
         {

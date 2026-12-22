@@ -540,7 +540,7 @@ possible. A middle kill leaves the order uncertain. DungeonCallouts owns failure
   `left` and text `in_order` (`true`, `false`, `unknown`), `blaze_done` and `blaze_failed`.
 
 This feature excludes room recognition, maps, chest waypoints, Archer bouncing-arrow
-detection, party messages and other puzzles (Water Board, Creeper Beams, Boulder, Ice Path,
+detection, party messages and other puzzles (Creeper Beams, Boulder, Ice Path,
 Ice Fill, Teleport Maze and Quiz).
 
 **Unverified in game.** Use `/sbu record` in both chest variants. Pause five seconds at
@@ -1483,10 +1483,62 @@ Note the solved tab mark, chest or chat at the end.
 ### Not in this run
 
 Room recognition and the map (`dungeon-map`), teammate teleports, party
-sharing, tracers, sounds, titles, Water Board and other puzzles are out
+sharing, tracers, sounds, titles and other puzzles are out
 of scope. There is no packet hook. If ticks miss jumps, an experimental
 `PlayerPosition` event could follow. The solver never aims, moves, clicks
 or sends anything.
+
+## Water Board (`dungeons.water_board`)
+
+With Water Board open in tab, seven placed levers define the rotation and height.
+The solver reads two complete boxes through `Mobs.watchArea`. One holds the 19 × 24 front
+and back planes and the other holds five doors and the wool below them. Air and water
+are passable. A switch material on the back plane means a retracted block. Other solid
+materials form the walls. Five bottom holes lead to purple, orange, blue, green and red.
+Column wool takes precedence over an observed outlet and gate change, then the default
+order along the left axis. A `?` warns when the default is in use.
+
+The simulator starts with the observed water and switches. Water falls, then follows
+the closer drop within five cells on landing. Ties feed both sides. With no such drop,
+water spreads up to seven cells each way. A cut supply drains one layer at a time.
+An outlet toggles once per wet interval. Fall, spread and drain each assume four ticks
+per cell pending a recording.
+
+The client spends roughly one millisecond per planning slice. It tries pre-water settings
+and up to five timed moves at switch, landing and settled events, bounded to 512 nodes
+and 480 simulated ticks ahead. It rejects contact with open gates and prefers the earliest
+successful finish, then fewer flips. This is a bounded search. The card stays hidden while reading or planning.
+If no plan is found, only a useful aimed result (outlets reached or drainage) appears
+as a single line. Unchanged scans reuse the projected paths and lever marks. Aim at a lever or switch material
+to compare paths and see filled extensions or outlined retractions.
+
+Near the board, the dungeon card and standalone widget show the next numbered step,
+its countdown and the predicted total time once running. Marks respect walls.
+Entrance water starts the clock. When joining mid-flow or missing the event, the first
+wet entrance scan supplies the time origin, so times are relative to observation.
+Movement of a switch within one second of lever use checks its identity. A correction
+shows `Levers re-read`. Wrong or missed flips and water deviations trigger a fresh search
+with a short `Re-planned` hint. Nothing clicks, changes input or sends chat.
+
+Under `dungeons.water_board.`, `enabled`, `hud`, `marks`, `path` and `preview` start on.
+`color_next` and `color_later` accept optional RRGGBB overrides.
+Values under `dungeon.water_board_` include `state` (reading, planning, ready, running,
+replanned, no_plan or done), `next`, `next_in` in seconds, `steps_left`, `finish` in seconds
+and initial closed `gates`. Triggers under the same prefix are `flip` (lever, step),
+`replanned` (reason water, lever or identity) and `done` (seconds, flips, replans).
+
+### Not verified yet
+
+Record from before entry through the chest opening. Check lever shape, height, identities,
+handedness (+X assumed left), bounds, entrance, walls, door and wool positions, whether
+three present gates mean closed, and whether each outlet has a colour marker. Match each
+outlet to the gate it toggles. Measure fall, spread and drain intervals, check the five
+and seven cell limits and whether water sends id changes or only block state changes.
+Compare predicted and actual finishes before drawing speed conclusions.
+
+### Not in this run
+
+Live speed calibration, a second optimized plan, party sharing and default sounds.
 
 ## Simon Says (`dungeons.simon_says`, #446)
 
