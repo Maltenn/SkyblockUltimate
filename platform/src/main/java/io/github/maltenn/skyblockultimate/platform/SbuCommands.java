@@ -18,6 +18,8 @@ import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
+import io.github.maltenn.skyblockultimate.features.mining.HollowsCommand;
+import io.github.maltenn.skyblockultimate.features.mining.HollowsLocations;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.custom.Expression;
 import io.github.maltenn.skyblockultimate.core.custom.RuleSpec;
@@ -198,6 +200,9 @@ final class SbuCommands {
                         })))
                 .then(widgetCommands(mod))
                 .then(keyCommands(mod))
+                .then(ClientCommands.literal("hollows").executes(ctx -> hollows(ctx, mod, ""))
+                        .then(ClientCommands.argument("edit", StringArgumentType.greedyString())
+                                .executes(ctx -> hollows(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
                 .then(ClientCommands.literal("todo").executes(ctx -> todo(ctx, mod, "list"))
                         .then(ClientCommands.argument("edit", StringArgumentType.greedyString())
                                 .executes(ctx -> todo(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
@@ -434,6 +439,23 @@ final class SbuCommands {
         ctx.getSource().sendFeedback(Component.literal("[SBU] " + count + (count == 1 ? " note" : " notes")
                 + " on this PC. Click to open the folder")
                 .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(mod.notes().folder()))));
+        return 1;
+    }
+
+    private static int hollows(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String args) {
+        var values = mod.session().values();
+        if (mod.kernel().features().state(Id.of("mining.hollows_locations")) != FeatureState.ACTIVE
+                || !"crystal_hollows".equals(io.github.maltenn.skyblockultimate.api.skyblock.Islands.id(
+                values.get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.ISLAND).orElse("")))) {
+            say(ctx, "Enable Hollows places in the Crystal Hollows");
+            return 0;
+        }
+        var pos = ctx.getSource().getPlayer().blockPosition();
+        var result = HollowsCommand.run(values.get(HollowsLocations.DETAILS).orElse(""),
+                Optional.of(new io.github.maltenn.skyblockultimate.api.world.Vec3(pos.getX(), pos.getY(), pos.getZ())), args);
+        if ("share".equals(result.edit().get("action"))) mod.requestHollowsShare((String) result.edit().get("place"));
+        else if (!result.edit().isEmpty()) mod.services().triggers().fire(HollowsLocations.EDIT, result.edit());
+        if (!result.message().isEmpty()) say(ctx, result.message());
         return 1;
     }
 

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.HollowsPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.ArrayList;
@@ -42,6 +43,7 @@ class MiningPatternAuditTest {
         patterns.addAll(CorpsePatterns.ALL);
         patterns.addAll(ShaftMarkPatterns.ALL);
         patterns.addAll(NucleusPatterns.ALL);
+        patterns.addAll(HollowsPatterns.ALL);
         patterns.addAll(NucleusProfitPatterns.ALL);
         patterns.addAll(FossilPatterns.ALL);
         patterns.addAll(FetchurPatterns.ALL);

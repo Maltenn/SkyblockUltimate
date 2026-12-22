@@ -169,6 +169,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     final WaypointImport.Pending waypointImport = new WaypointImport.Pending();
     private EntityCapture entities;
     private boolean openHudEditor;
+    private String hollowsDraft;
     private boolean openTour;
     private String styleCode;
     private int worldTicks;
@@ -607,6 +608,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         notices.tick();
         commandKeys.tick(client);
         shareKeys.tick(client, kernel, session);
+        if (hollowsDraft != null && !(client.gui.screen() instanceof ChatScreen)) {
+            ShareKeys.pressHollows(client, kernel, session, hollowsDraft);
+            hollowsDraft = null;
+        }
         hud.runtime().setExpanded(hudDetailsKey.isDown() && client.gui.screen() == null);
         while (hudEditorKey.consumeClick()) {
             openHudEditor = true;
@@ -667,6 +672,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     }
 
     /** Opens the HUD editor on the next tick. */
+    void requestHollowsShare(String place) {
+        hollowsDraft = place;
+    }
+
     void requestHudEditor() {
         openHudEditor = true;
     }

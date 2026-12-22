@@ -82,6 +82,7 @@ public final class CardIcons {
             Map.entry("dungeons.kuudra_splits", new Icon("minecraft:recovery_compass", 0xFF7A4D)),
             Map.entry("dungeons.kuudra_records", new Icon("minecraft:nautilus_shell", 0xFF7A4D)),
             Map.entry("dungeons.livid", new Icon("minecraft:player_head", 0xE0525F)),
+            Map.entry("dungeons.m7_dragons", new Icon("minecraft:dragon_head", 0xB58CFF)),
             Map.entry("dungeons.puzzle_status", new Icon("minecraft:redstone_torch", 0xFF7A7A)),
             Map.entry("dungeons.quiz", new Icon("minecraft:book", 0xF0C541)),
             Map.entry("dungeons.score", new Icon("minecraft:nether_star", 0xF0C541)),

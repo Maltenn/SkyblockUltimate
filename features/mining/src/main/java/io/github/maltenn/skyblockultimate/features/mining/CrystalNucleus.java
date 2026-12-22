@@ -59,7 +59,11 @@ public final class CrystalNucleus implements Feature {
     // Feature instances are short-lived. Keep only session data, without retaining the service registry.
     private static final Map<Values, Session> SESSIONS = new WeakHashMap<>();
     private static final class Session {
-        final StructureLocations locations = new StructureLocations();
+        final StructureLocations locations;
+
+        Session(Values values) {
+            locations = new StructureLocations(HollowsBook.of(values));
+        }
         long runs;
     }
 
@@ -67,6 +71,7 @@ public final class CrystalNucleus implements Feature {
     private final Map<Waypoint, Subscription> markers = new HashMap<>();
     private final Map<Crystal, Vec3> positions = new EnumMap<>(Crystal.class);
     private Session session;
+    private long bookVersion;
     private Values values;
     private Settings settings;
     private Triggers triggers;
@@ -89,7 +94,7 @@ public final class CrystalNucleus implements Feature {
     @Override
     public void activate(FeatureContext ctx) {
         values = ctx.service(Values.class);
-        session = SESSIONS.computeIfAbsent(values, ignored -> new Session());
+        session = SESSIONS.computeIfAbsent(values, Session::new);
         settings = ctx.service(Settings.class);
         triggers = ctx.service(Triggers.class);
         clock = ctx.service(InstantSource.class);
@@ -114,11 +119,13 @@ public final class CrystalNucleus implements Feature {
         }
         ctx.own((Subscription) this::closeMarkers);
         server = values.get(SkyblockValues.SERVER).orElse("");
+        session.locations.book.arrive(server, clock.millis());
         ctx.own(values.observe(SkyblockValues.SERVER, id -> {
             if (server.equals(id.orElse(""))) return;
             closeMarkers();
             if (server.isEmpty()) session.locations.forget(server);
             server = id.orElse("");
+            session.locations.book.arrive(server, clock.millis());
             reset();
         }));
         ctx.own(triggers.listen(Id.of("mining.nucleus_reset"), ignored -> {
@@ -131,6 +138,17 @@ public final class CrystalNucleus implements Feature {
         ctx.own(values.observe(WishingCompass.STATE, ignored -> compassChanged = true));
         ctx.own(settings.onChange(WishingCompass.WAYPOINT, ignored -> compassChanged = true));
         listen(ctx);
+        ctx.own(triggers.listen(HollowsLocations.LEARNED, fields ->
+                Crystal.byStructure((String) fields.get("place")).ifPresent(c -> {
+                    boolean fresh = !positions.containsKey(c);
+                    publish();
+                    String source = (String) fields.get("evidence");
+                    announce(c, fresh, "manual".equals(source) ? "npc" : source);
+                })));
+        ctx.own(triggers.listen(HollowsLocations.EDIT, fields -> {
+            if ("reset".equals(fields.get("action")) || visit != null && "remove".equals(fields.get("action"))
+                    && visit.crystal().structure.equals(fields.get("place"))) visit = null;
+        }));
         reset();
         MiningTab.watch(ctx, "Crystals", widget -> widget.ifPresent(this::tab));
         values.get(SkyblockValues.AREA).ifPresent(this::enter);
@@ -169,16 +187,17 @@ public final class CrystalNucleus implements Feature {
             triggers.fire(Id.of("mining.nucleus_completed"), Map.of("runs", session.runs));
         }));
         ctx.own(chat.on(ctx.featureId(), NucleusPatterns.NPC, m -> player.feet().ifPresent(p -> {
-            Crystal c = switch (m.group("npc")) {
-                case "King Yolkar" -> Crystal.AMBER;
-                case "Kalhuiki Door Guardian" -> Crystal.AMETHYST;
-                default -> Crystal.JADE;
-            };
-            learn(c, p, Source.NPC);
+            if (session.locations.book.locationsActive) return;
+            var place = HollowsPlace.structureNpc(m.group("npc"));
+            if (place == HollowsPlace.KING_YOLKAR)
+                session.locations.book.learn(server, place, p, HollowsBook.Evidence.NPC, clock.millis());
+            else learn(place.crystal().orElseThrow(), p, Source.NPC);
         })));
         ctx.own(chat.on(ctx.featureId(), NucleusPatterns.SHARE, m -> {
-            if (settings.get(PARTY_COORDS)) Crystal.byStructure(m.group("place")).ifPresent(c ->
-                    learn(c, new Vec3(m.number("x"), m.number("y"), m.number("z")), Source.CHAT_SHARE));
+            if (settings.get(PARTY_COORDS) && !session.locations.book.locationsActive) {
+                HollowsPlace.byName(m.group("place")).flatMap(HollowsPlace::crystal).ifPresent(c ->
+                    learn(c, new Vec3(m.number("x"), m.number("y"), m.number("z")), Source.CHAT_SHARE, m.group("sender")));
+            }
         }));
     }
 
@@ -231,6 +250,7 @@ public final class CrystalNucleus implements Feature {
     }
 
     private void compass() {
+        if (session.locations.book.locationsActive) return;
         if (!values.get(WishingCompass.STATE).filter("solved"::equals).isPresent()) return;
         values.get(WishingCompass.TARGET).flatMap(Crystal::byStructure).ifPresent(c ->
                 learn(c, new Vec3(values.get(WishingCompass.X).orElse(0L), values.get(WishingCompass.Y).orElse(0L),
@@ -247,6 +267,7 @@ public final class CrystalNucleus implements Feature {
     }
 
     private void sample() {
+        if (bookVersion != session.locations.book.version()) publish();
         if (compassChanged) {
             compassChanged = false;
             compass();
@@ -254,7 +275,7 @@ public final class CrystalNucleus implements Feature {
         }
         Vec3 feet = player.feet().orElse(null);
         if (visit != null && clock.millis() - visit.start() > 60_000) visit = null;
-        if (visit != null && feet != null && StructureLocations.inside(feet)) {
+        if (!session.locations.book.locationsActive && visit != null && feet != null && StructureLocations.inside(feet)) {
             Crystal c = visit.crystal();
             if (visit.entry() == null) visit = new Visit(c, feet, visit.start());
             Vec3 previous = positions.get(c);
@@ -264,13 +285,21 @@ public final class CrystalNucleus implements Feature {
     }
 
     private void learn(Crystal c, Vec3 p, Source source) {
+        learn(c, p, source, "");
+    }
+
+    private void learn(Crystal c, Vec3 p, Source source, String sender) {
         var old = session.locations.spots(server).get(c);
-        if (!session.locations.learn(server, c, p, source)) return;
+        if (!session.locations.learn(server, c, p, source, clock.millis(), sender)) return;
         publish();
         if (old != null && old.source() == source) return;
-        if (old == null && settings.get(CHAT)) alerts.chat("Located " + c.structure);
+        announce(c, old == null, source.name().toLowerCase(Locale.ROOT));
+    }
+
+    private void announce(Crystal c, boolean fresh, String source) {
+        if (fresh && settings.get(CHAT)) alerts.chat("Located " + c.structure);
         triggers.fire(Id.of("mining.nucleus_structure_learned"), Map.of("structure", c.structure,
-                "source", source.name().toLowerCase(Locale.ROOT)));
+                "source", source));
     }
 
     private long total() {
@@ -278,6 +307,7 @@ public final class CrystalNucleus implements Feature {
     }
 
     private void publish() {
+        bookVersion = session.locations.book.version();
         positions.clear();
         session.locations.spots(server).forEach((c, spot) -> positions.put(c, spot.pos()));
         StringJoiner names = new StringJoiner(", ");
@@ -318,7 +348,7 @@ public final class CrystalNucleus implements Feature {
             session.locations.spots(server).forEach((c, spot) -> {
                 if (run.status(c) != Status.MISSING) return;
                 if (spot.source() == Source.COMPASS && waypoints.on(MiningTab.CRYSTAL_HOLLOWS).stream()
-                        .anyMatch(w -> w.name().equals(c.structure) && !markers.containsKey(w))) return;
+                        .anyMatch(w -> !markers.containsKey(w) && Crystal.byStructure(w.name()).orElse(null) == c)) return;
                 boolean uncertain = spot.source() == Source.AREA_ENTRY || spot.source() == Source.CHAT_SHARE;
                 wanted.add(marker(c.structure + (uncertain ? " ?" : ""), spot.pos(), c.argb));
             });

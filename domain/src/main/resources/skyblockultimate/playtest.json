@@ -2786,6 +2786,37 @@
           "optional": true
         },
         {
+          "id": "hollows-locations",
+          "title": "Hollows places",
+          "where": "Crystal Hollows, in a party of two",
+          "todo": [
+            "Walk into Fairy Grotto or Dragon's Lair",
+            "Talk to Odawa, Xalx or the Golden Dragon",
+            "Find Boss Corleone in the Mithril Deposits",
+            "Party member: Jungle Temple x512 y70 z512",
+            "Party member: x: 512, y: 70, z: 512 | Odawa",
+            "Press the share key, Enter, check, Enter",
+            "Warp out and back into the same lobby"
+          ],
+          "judge": [
+            "Pins sit inside the place, not at the edge",
+            "Check sidebar names incl. Khazad-dûm",
+            "Corleone tag gives the Boss Corleone name",
+            "Amethyst found pins the Jungle Temple",
+            "One small line per new shared place",
+            "Same lobby: places back, no lines",
+            "Skyblocker friend gets a named waypoint"
+          ],
+          "features": [
+            "mine-hollows-locations"
+          ],
+          "enable": [
+            "mining.hollows_locations",
+            "mining.nucleus"
+          ],
+          "optional": true
+        },
+        {
           "id": "area-walls",
           "title": "Zone borders",
           "where": "Crystal Hollows",
@@ -4580,6 +4611,28 @@
           "enable": [
             "dungeons.relics"
           ],
+          "optional": true
+        },
+        {
+          "id": "m7_dragons",
+          "title": "M7 dragons",
+          "where": "Master Mode 7, Wither King phase",
+          "todo": [
+            "Stay in the arena after Necron dies",
+            "Watch two or three dragons spawn",
+            "Kill one at its statue",
+            "Note your class and the split side"
+          ],
+          "judge": [
+            "Box and timer show 5s before each dragon",
+            "Timer hits 0 as the dragon appears",
+            "Title only for the dragon you should take",
+            "Health on the card falls as you hit",
+            "Row goes when the statue breaks",
+            "Note any box that misses its dragon"
+          ],
+          "features": ["dungeon-dragons"],
+          "enable": ["dungeons.m7_dragons"],
           "optional": true
         },
         {

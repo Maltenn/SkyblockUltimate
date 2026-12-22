@@ -17,6 +17,9 @@ class ShareKeysTest {
 
     @Test
     void tokens() {
+        assertEquals("!place", ShareKeys.hollowsToken("!place"));
+        for (String invalid : java.util.List.of("!HERE", "/ch", "a b", " ", "a/b"))
+            assertEquals("!ch", ShareKeys.hollowsToken(invalid));
         assertEquals("!fish", ShareKeys.token("!fish", "!water", false));
         assertEquals("!water", ShareKeys.token("!fish", "!water", true));
         assertEquals("!spot", ShareKeys.token("!fish", "!FISH", true));

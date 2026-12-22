@@ -32,6 +32,20 @@ class NoteDraftTest {
     }
 
     @Test
+    void aBusyHudDoesNotPushOutTheBannerJustSeen() {
+        List<CardLog.Shown> cards = new java.util.ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            cards.add(new CardLog.Shown("card." + i, "x", NOW, 0));
+        }
+        NoteDraft busy = new NoteDraft(NOW, Map.of(), Map.of(), cards,
+                List.of(new AlertLog.Entry(NOW - 40_000, "garden.pests", "banner", "Pests in plot 4")));
+        List<NoteDraft.Topic> topics = busy.topics(id -> id);
+        assertEquals(8, topics.size());
+        assertEquals("card.0", topics.getFirst().id());
+        assertEquals(new NoteDraft.Topic("garden.pests", "Pests in plot 4"), topics.getLast());
+    }
+
+    @Test
     void savesWhatTheToolReads() {
         JsonObject o = JsonParser.parseString(DRAFT.json("Pest timer outside the Garden", List.of("garden.pests"),
                 Map.of("mod", "0.1.0"), List.of("== Summary =="), ZoneOffset.UTC)).getAsJsonObject();

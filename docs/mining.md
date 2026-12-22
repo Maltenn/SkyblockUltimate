@@ -113,12 +113,70 @@ to forget this lobby's locations and clear progress.
 
 ### Not done yet
 
-Party shares remain **unverified**. Record a full run with the Crystals widget enabled to confirm
+Record a full run with the Crystals widget enabled to confirm
 its lines and status words, header and name spacing and separation, placement, keeper, NPC
 and bundle wording, and the party prefix. Check each sidebar name (especially Khazad-dûm),
 where the area switches between entrance and centre, and the Nucleus at (513, 106, 524).
 The documented 621 × 157 × 621 map is consistent with the assumed bounds X/Z 202–823 and
-Y 31–188. The endpoints need confirmation. Profit is `mining.nucleus_profit` (#571); a map and shared lists are separate work.
+Y 31–188. The endpoints need confirmation. Profit is `mining.nucleus_profit` (#571).
+The [Hollows places book](#crystal-hollows-places-mininghollows_locations) also tracks King Yolkar
+separately. His dialogue no longer marks the Goblin Queen's Den.
+
+## Crystal Hollows places (`mining.hollows_locations`)
+
+| Place | Sidebar | Local confirmation |
+| --- | --- | --- |
+| Jungle Temple | Yes | Kalhuiki Door Guardian or Amethyst |
+| Mines of Divan | Yes | Keeper or Jade |
+| Goblin Queen's Den | Yes | Amber |
+| Lost Precursor City | Yes | Professor Robot or Sapphire |
+| Khazad-dûm | Yes | Topaz |
+| Fairy Grotto | Yes | — |
+| Dragon's Lair | Yes | Golden Dragon |
+| Corleone | No | Boss Corleone nearby |
+| King Yolkar | No | King Yolkar |
+| Odawa | No | Odawa |
+| Xalx | No | Xalx |
+| Key Guardian | No | — |
+
+The Nucleus and Hollows helpers share one in-memory book for the last eight server IDs.
+An ID revisited more than 520 minutes after first sight starts fresh. Restoring a lobby is silent.
+From weakest to strongest, evidence is area entry, solved compass, named party share, local
+confirmation and manual edit. A question mark flags area and party estimates. Walk farther
+from the entrance during the first minute to refine a pin, or lower in Khazad-dûm. Crystal
+names need the found header and matching area. Ambiguous compass targets are ignored.
+Corleone can move the pin by more than eight blocks. The Nucleus draws missing gems when
+its waypoints are on. Hollows can keep showing the other structures for return visits.
+
+Use `/sbu hollows` to list this lobby, `add <place> [x y z]` to mark coordinates or your feet,
+`remove <place>` to forget one or `reset` to clear this lobby. Use `share [place]`, bind
+**Share Hollows location**, or type `!ch [place]`. Without a name, the current area wins,
+then the nearest known place within 100 blocks. The first Enter fills a party draft.
+Review it and press Enter yourself to send. Prefix the token with `/gc` or `/cc` for guild
+or co-op. Each draft names one place because Skyblocker reads only the first coordinate
+triple and can pick a label from anywhere in the line. No positions are uploaded.
+
+Under `mining.hollows_locations.`, `enabled`, `waypoints`, `crystal_places`, `read_party`
+and `incoming_line` default on. The active Nucleus's `party_coords` switch also applies
+to crystal shares. `found_line` defaults off. Set `share_token` to change `!ch`.
+The default `share_format` is `skyblocker` (`Fairy Grotto: 512, 70, 512`).
+Choose `patcher` for `x: 512, y: 70, z: 512 | Fairy Grotto`.
+
+Values under `mining.hollows_locations_` are `known`, `names`, `nearest`, `nearest_distance`
+and `details`. Unknown values stay empty. Triggers use the same prefix with `learned`
+(place, evidence, x, y, z, sender), `received` (place, sender), `filled` (place, channel)
+and the command's `edit` (action, place and coordinates when adding).
+
+### Not verified yet
+
+- Check sidebar names, especially Khazad-dûm and Dragon's Lair, and confirm pins move inside each area.
+- Record full Odawa, Xalx and Golden Dragon lines, the Boss Corleone tag and the Amethyst temple pin.
+- Check ranks and emblems, one line per new party place and a named waypoint on a Skyblocker client.
+- Confirm silent same-lobby returns and the 520-minute lifetime.
+
+### Not done yet
+
+Lobby-wide crowd data, a Hollows map and automatic Key Guardian detection remain open.
 
 ## Crystal Nucleus profit (#571)
 

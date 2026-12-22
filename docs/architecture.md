@@ -195,6 +195,10 @@ Its independent experimental `target()` reads only the vanilla crosshair block i
 Experimental `VisibleBlocks.near(ids, radius)` returns up to 200 visible blocks nearest first within 1–8 blocks of the eyes, spending at most 400 rays and exposing unseen neighbours only as six-face and 26-neighbour totals.
 Experimental `VisibleBlocks.facePlane(max)` walks the vanilla crosshair face's plane through visible faces of the same block state with air in front. It returns air cell corners and sets `partial` at the cell limit (1–256) or 600 rays.
 The experimental `Mobs.watchBodies`, `bodies()` and `bodiesAvailable()` cover visible living entities only.
+Experimental `BodyDeath` reports the entity id, vanilla type and client capture tick for watched
+mob deaths seen at zero health or during the death animation. Legacy DEAD facts use the
+previous body's type and tick −1. A low-health disappearance can still produce `MobDied`
+with `confirmed() == false` and never produces `BodyDeath`.
 
 Turns what the game receives into small immutable **facts** on the client thread: chat line,
 action bar, title, scoreboard lines, tab list, menu opened and slot contents, item data, entity

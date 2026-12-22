@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.world.WornItem;
 import io.github.maltenn.skyblockultimate.api.world.HeadStand;
 import io.github.maltenn.skyblockultimate.api.world.MapFrame;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.api.world.BodyDeath;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -394,7 +395,10 @@ public final class MobState implements Mobs {
         }
     }
 
+    private final Set<Integer> dying = new HashSet<>();
+
     private void reset() {
+        dying.clear();
         profiles.clear();
         colors.clear();
         above.clear();
@@ -464,7 +468,15 @@ public final class MobState implements Mobs {
         List<WornItem> equipment = null;
         var switches = new ArrayList<Vec3>();
         rides.clear();
+        List<Facts.SeenEntity> deadBodies = null;
         for (var e : seen.entities()) {
+            if (Facts.SeenEntity.DEAD.equals(e.kind())) {
+                if (bodiesAvailable && !bodyWatches.isEmpty()) {
+                    if (deadBodies == null) deadBodies = new ArrayList<>();
+                    deadBodies.add(e);
+                }
+                continue;
+            }
             if (Facts.SeenEntity.BUTTON.equals(e.kind())) {
                 switches.add(new Vec3(e.x(), e.y(), e.z()));
                 continue;
@@ -549,6 +561,8 @@ public final class MobState implements Mobs {
                 if (!"real".equals(body.variant())) profiles.remove(body.id());
             }
         }
+        if (deadBodies == null) dying.clear();
+        else watchedDeaths(deadBodies);
         bodies = List.copyOf(visible);
         List<Mob> previous = nearby;
         colors.clear();
@@ -557,6 +571,26 @@ public final class MobState implements Mobs {
             deaths(previous, seen);
         }
         events.post(new MobsUpdated(nearby, seen.self()));
+    }
+
+    // DEAD carries the vanilla type and capture tick in the optional texture and age
+    // fields. Older recordings can still identify the body from the preceding scan.
+    private void watchedDeaths(List<Facts.SeenEntity> deadBodies) {
+        var current = new HashSet<Integer>();
+        for (var row : deadBodies) {
+            String type = row.texture();
+            if (type == null) {
+                for (var body : bodies) {
+                    if (body.id() == row.id()) type = body.type();
+                }
+            }
+            if (type == null || !bodyWatches.containsKey(type)) continue;
+            if (current.add(row.id()) && !dying.contains(row.id())) {
+                events.post(new BodyDeath(row.id(), type, row.age() == null ? -1 : row.age()));
+            }
+        }
+        dying.clear();
+        dying.addAll(current);
     }
 
     private void deaths(List<Mob> previous, Facts.Entities seen) {
@@ -583,7 +617,7 @@ public final class MobState implements Mobs {
             long max = mob.maxHealth().orElse(0);
             boolean vanishedLow = hp >= 0 && hp <= max / 20 && mob.position().distanceTo(player) <= 16;
             if (dead.contains(mob.id()) || vanishedLow) {
-                events.post(new MobDied(mob.id(), mob.name(), mob.maxHealth(), mob.lines(), false));
+                events.post(new MobDied(mob.id(), mob.name(), mob.maxHealth(), mob.lines(), false, dead.contains(mob.id())));
             }
         }
     }
