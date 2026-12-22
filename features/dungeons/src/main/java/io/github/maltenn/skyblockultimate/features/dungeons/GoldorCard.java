@@ -6,7 +6,7 @@ import java.util.*;
 
 record GoldorCard(Section section, boolean compact, String nearest, List<Player> players, String self) {
     static GoldorCard preview() {
-        return new GoldorCard(new Section(2, 5, 8, 3, 1, true, false), false, "Terminal 14m",
+        return new GoldorCard(new Section(2, 5, 8, 3, 1, true, false), false, "Terminal 14 m",
                 List.of(new Player("Alex", 2, 0, 1, 0), new Player("Sam", 1, 0, 0, 0),
                         new Player("Jo", 0, 1, 0, 0)), "Alex");
     }

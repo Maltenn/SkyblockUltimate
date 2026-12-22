@@ -84,7 +84,7 @@ class GoldorTasksTest {
         assertTrue(game.session().mobs().wanted());
         tags(true);
         assertTrue(card().contains("Section 1/4"));
-        assertTrue(card().contains("Terminal 14m"));
+        assertTrue(card().contains("Terminal 14 m"));
         assertEquals("terminal", values.get(NEAREST).orElseThrow());
         assertEquals(14.0, values.get(NEAREST_DISTANCE).orElseThrow());
         var shapes = game.services().worldShapes().shapes();

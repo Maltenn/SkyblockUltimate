@@ -331,7 +331,7 @@ public final class RiftMotes implements Feature {
         List<Element> rows = new ArrayList<>();
         boolean preview = reader.get(SkyblockValues.ISLAND).isEmpty();
         reader.get(SkyblockValues.MOTES_EXACT).filter(amount -> preview || visit.hasBalance()).ifPresent(amount ->
-                rows.add(Ui.row("Motes", display.compact(amount), Tone.ACCENT)));
+                rows.add(Ui.row("Balance", display.compact(amount), Tone.ACCENT)));
         long gain = reader.get(EARNED).orElse(0L);
         long hourly = reader.get(RATE).orElse(0L);
         rows.add(Ui.row("This visit", "+" + display.compact(gain)

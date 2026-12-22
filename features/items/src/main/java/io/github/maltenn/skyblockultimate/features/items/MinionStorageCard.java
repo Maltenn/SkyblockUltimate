@@ -37,7 +37,7 @@ final class MinionStorageCard {
             rows.add(Ui.row("Full in", "Full", Tone.DANGER));
         } else if (output.hoursToFull().isPresent()) {
             long minutes = output.minutes();
-            rows.add(Ui.row("Full in", minutes / 60 + " h " + minutes % 60 + " m",
+            rows.add(Ui.row("Full in", minutes / 60 + "h " + minutes % 60 + "m",
                     output.hoursToFull().getAsDouble() < 1 ? Tone.WARNING : Tone.NEUTRAL));
         }
         if (output.itemsPerHour() > 0) {
