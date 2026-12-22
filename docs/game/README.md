@@ -45,7 +45,7 @@ Written so far: [Abiphone contacts](guides/abiphone-contacts.md), [SkyBlock Leve
 [dungeons](guides/dungeons.md), [mining chapters](guides/mining-chapters.md), [the Garden](guides/garden.md),
 [accessories](guides/accessories.md), [making money](guides/making-money.md), [collections](guides/collections.md),
 [Heart of the Mountain](guides/heart-of-the-mountain.md), [commissions](guides/commissions.md), [Crystal Hollows](guides/crystal-hollows.md), [Glacite Tunnels](guides/glacite-tunnels.md),
-[Jacob's contests](guides/jacobs-contests.md) and [fishing](guides/fishing.md). The
+[Jacob's contests](guides/jacobs-contests.md), [fishing](guides/fishing.md) and [Fishing Outpost chapters](guides/fishing-outpost-chapters.md). The
 [coverage list](guides/README.md#coverage) shows what is still to come. Sources there include the second community wiki,
 <https://hypixelskyblock.minecraft.wiki/>.
 

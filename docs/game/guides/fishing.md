@@ -392,4 +392,4 @@ Gerald's three chapters before the Ship (0.28). The hotspot pool tops out at 90%
 - **Not read:** weights for the winter, Oasis and Crystal Hollows pools (page cut off), Giant Isopod
   and the other Torrhus creatures' HP and XP, measured XP per hour after 0.28, and what the Fandom
   wiki or any video says now.
-- The Fishing Outpost chapters have their own row in the coverage list and are not covered here.
+- The Fishing Outpost chapters have their own guide: [fishing-outpost-chapters.md](fishing-outpost-chapters.md).
