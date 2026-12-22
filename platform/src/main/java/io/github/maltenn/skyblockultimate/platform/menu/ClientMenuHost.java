@@ -3,7 +3,11 @@ package io.github.maltenn.skyblockultimate.platform.menu;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
+import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
+import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import java.util.Optional;
+import java.util.function.Function;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.Minecraft;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,13 +16,21 @@ import org.slf4j.LoggerFactory;
 public final class ClientMenuHost implements ClientMenus {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     private Handle active;
+    private final Function<String, Optional<ItemAppearance>> icons;
+
+    public ClientMenuHost(Function<String, Optional<ItemAppearance>> icons) {
+        this.icons = icons;
+    }
 
     @Override
     public Optional<Subscription> open(Id owner, Model model) {
         var client = Minecraft.getInstance();
-        if (active != null || client.player == null || client.player.containerMenu != client.player.inventoryMenu) {
+        if (active != null || client.player == null) return Optional.empty();
+        if (owner.equals(RecipeBook.ID) && !client.player.containerMenu.getCarried().isEmpty()) return Optional.empty();
+        if (client.player.containerMenu != client.player.inventoryMenu
+                && (!owner.equals(RecipeBook.ID) || !(client.gui.screen() instanceof AbstractContainerScreen<?> parent)
+                || parent.getMenu() != client.player.containerMenu))
             return Optional.empty();
-        }
         var handle = new Handle(owner, model, client);
         active = handle;
         handle.update(() -> {});
@@ -30,6 +42,9 @@ public final class ClientMenuHost implements ClientMenus {
         private final Model model;
         private final Minecraft client;
         private ClientMenuScreen screen;
+        private final AbstractContainerScreen<?> parent;
+
+        Optional<ItemAppearance> icon(String key) { return icons.apply(key); }
         private long version;
         private boolean failed;
 
@@ -37,6 +52,9 @@ public final class ClientMenuHost implements ClientMenus {
             this.owner = owner;
             this.model = model;
             this.client = client;
+            // Suspend a hovered container without invoking onClose or sending a packet.
+            parent = owner.equals(RecipeBook.ID) && client.gui.screen() instanceof AbstractContainerScreen<?> previous
+                    && previous.getMenu() == client.player.containerMenu ? previous : null;
         }
 
         void tick() { update(model::tick); }
@@ -76,7 +94,9 @@ public final class ClientMenuHost implements ClientMenus {
         @Override
         public void close() {
             if (active != this) return;
-            if (screen != null && client.gui.screen() == screen) client.gui.setScreen(null);
+            if (screen != null && client.gui.screen() == screen)
+                client.gui.setScreen(parent != null && client.player != null
+                        && client.player.containerMenu == parent.getMenu() ? parent : null);
             finish();
         }
 

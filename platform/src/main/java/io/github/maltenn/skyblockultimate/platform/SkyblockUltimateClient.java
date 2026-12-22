@@ -31,6 +31,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.core.election.ElectionService;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.core.item.CatalogItemUpgrades;
+import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.price.PriceService;
@@ -47,6 +48,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
+import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.api.link.Links;
@@ -292,7 +294,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         diagnostics = new DiagnosticsSession(this);
         kernel.services().register(Links.class, new PlatformLinks());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
-                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost());
+                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon));
         KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         ZoomHook.register(keyCategory);
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
@@ -332,7 +334,16 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 && kernel.features().state(WIKI_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 () -> session.context().onSkyblock()
                 && kernel.features().state(HISTORY_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
-                kernel.events()::post, () -> session.context().onSkyblock()
+                () -> session.context().onSkyblock() && kernel.features().state(RecipeBook.ID) == FeatureState.ACTIVE
+                        && !menuExtras.searchFocused(),
+                event -> {
+                    kernel.events().post(event);
+                    if (event.action().equals("recipe")) event.item().ifPresent(item -> {
+                        String key = prices.priceKey(item);
+                        String query = services.recipes().producing(key).isEmpty() ? "uses:" + key : key;
+                        services.triggers().fire(RecipeBook.OPEN, java.util.Map.of("query", query));
+                    });
+                }, () -> session.context().onSkyblock()
                 && kernel.features().state(SLOT_LOCK_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 kernel.events()::post);
         itemKeys.register(keyCategory);
@@ -868,6 +879,18 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 .filter(id -> catalog.appearance(id).flatMap(a -> a.skin()).flatMap(ItemCatalog::textureHash)
                         .flatMap(catalog::itemForTexture).filter(id::equals).isPresent()).count();
         return skins == 0 ? "unavailable (no catalogue skins)" : skins + "/3 catalogue skins";
+    }
+
+    private Optional<ItemAppearance> menuIcon(String key) {
+        if (items == null) return Optional.empty();
+        int suffix = key.indexOf(';');
+        if (RecipeBook.petKey(key)) {
+            var skin = itemHooks.bridge().skins().skin("PET:" + key.substring(0, suffix));
+            if (skin.isPresent())
+                return Optional.of(new ItemAppearance("minecraft:player_head", skin, java.util.OptionalInt.empty(), false));
+            return items.catalog().appearance("PET");
+        }
+        return items.catalog().appearance(key);
     }
 
     ItemCatalogService items() {

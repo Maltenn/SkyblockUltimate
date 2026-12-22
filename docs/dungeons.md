@@ -2760,6 +2760,40 @@ Empty slots, colours of lock lines and Catacombs Gate slot 45. Check the exact p
 of Class Level Required and Dungeon Level Required against Skyblocker's trailing-number
 rule. `Floor: Entrance` is our variant of SkyHanni's line ending in Entrance.
 
+## Dungeon rooms (`dungeons.rooms`)
+
+Room identification works without the Magical Map. Every five ticks the feature checks
+which [cell](game-state.md#dungeon-room-grid) you occupy. Two identical, separate reads
+of its centre column confirm a core. The bundled table covers 140 names from Odin
+`rooms.json` at 925f086 (BSD-3-Clause, see `data/dungeons/rooms.LICENSE.txt`).
+Core 1140917779 belongs to both Ice Fill and Withermancer in that file. We omit it
+from both so the name stays unknown. Skyblocker's skeletons and secret locations
+derive from GPL DungeonRoomsMod. Keep them out of future waypoint data.
+
+Only a room you enter can be named. In a multi-cell room, adjacent columns can confirm
+additional segments of that same room. Other results are discarded. Once all segments
+are known, four single-block reads check the bounding corners at roof height. Exactly
+one blue terracotta block fixes the rotation. Missing reads wait for you to move closer.
+Zero or multiple hits leave it unknown until you enter another segment, up to eight rounds.
+Even Fairy requires evidence. `RoomFrame` uses the clay block as the origin on all axes.
+Degrees run clockwise from northwest (0) through northeast (90), southeast (180) and
+southwest (270). This differs from both Odin and Skyblocker.
+
+`enabled` and `map_names` default on. Turn on `hud` for a single line with name, shape
+and any known secret total. The line sits directly above the dungeon map by default,
+leaving space below it for other cards. The entrance and unknown rooms stay blank. No sound, clicks
+or messages. [Customization](customization.md#dungeon-rooms) lists the `dungeon.room`
+values and `dungeons.room_entered` trigger. Start, island and server changes reset the
+baseline. Boss entry releases all reads and clears the run.
+
+### Not verified yet
+
+Record full F1+ and F4+ runs with `/sbu record`. Check cell edges, doors, roof heights,
+the Block{id} hash format, leading air and gold, bedrock padding, unknown cores and
+catalogue counts. Check blue clay position and height in each shape, especially Fairy,
+Entrance, Blood and Trap. Test both ends of a 1x4 against the 40-block 3D limit.
+Exact matching can miss a room after a single column block changes.
+
 ## Dungeon map (dungeons.map, #954)
 
 The blue HUD card redraws the Magical Map in hotbar slot 9. The editor controls placement and scale.
@@ -2791,6 +2825,9 @@ White 34 means cleared, green 30 means all secrets, red 18 means failed. Entranc
 ignore checks. Other visible rooms start discovered. The legend includes only visible kinds.
 A single purple room changing within three seconds either side of a matching tab result gets
 the first word of the puzzle name after the window closes. Hold details for open puzzle names.
+With `dungeons.rooms.map_names` on, discovered rooms can also show the first word
+of a name confirmed by entering that room. Existing puzzle labels take priority.
+The table never creates a tile or names an unopened room.
 
 The frame arrow follows your view in eight directions, falling back to frame rotation.
 Without a frame, feet can identify your current discovered room for values only. Other markers

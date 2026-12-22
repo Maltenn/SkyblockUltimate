@@ -1,0 +1,47 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static org.junit.jupiter.api.Assertions.*;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+class RoomFrameTest {
+    @Test void allShapesAndOrientations() {
+        check(Set.of(0), 30, 30);
+        for (int n = 2; n <= 4; n++) {
+            var east = new HashSet<Integer>();
+            var south = new HashSet<Integer>();
+            for (int i = 0; i < n; i++) {
+                east.add(i);
+                south.add(i * 6);
+            }
+            check(east, n * 32 - 2, 30);
+            check(south, 30, n * 32 - 2);
+        }
+        var square = Set.of(0, 1, 6, 7);
+        check(square, 62, 62);
+        for (int missing : square) {
+            var cells = new HashSet<>(square);
+            cells.remove(missing);
+            check(cells, 62, 62);
+        }
+    }
+
+    private void check(Set<Integer> cells, int w, int h) {
+        var corners = RoomFrame.corners(cells, 90);
+        assertNull(RoomFrame.resolve(corners, Set.of()));
+        assertNull(RoomFrame.resolve(corners, Set.of(corners.get(0), corners.get(2))));
+        var expected = List.of(new Vec3(-198, 65, -197), new Vec3(-203 + w, 65, -198),
+                new Vec3(-202 + w, 65, -203 + h), new Vec3(-197, 65, -202 + h));
+        var rng = new Random(42);
+        for (int i = 0; i < 4; i++) {
+            var frame = RoomFrame.resolve(corners, Set.of(corners.get(i)));
+            assertEquals(i * 90, frame.degrees());
+            assertEquals(expected.get(i), frame.toWorld(new Vec3(2, -25, 3)));
+            for (int j = 0; j < 50; j++) {
+                var p = new Vec3(-200 + rng.nextInt(w * 4) / 4., 67.5, -200 + rng.nextInt(h * 4) / 4.);
+                assertEquals(p, frame.toWorld(frame.toRelative(p)));
+            }
+        }
+    }
+}

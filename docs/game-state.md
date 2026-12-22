@@ -41,6 +41,17 @@ to check 26.4 ShowText capture, separate added/removed siblings, headers, rows, 
 the trailing “This message can be disabled” note. Check display-name resolution for gemstones,
 runes, trophy fish and enchanted books.
 
+## Dungeon room grid
+
+Odin WorldScan samples even chunks −12 through −2 at offset 7, giving centres
+−185 + 32i on each axis. Its player index uses block + 201. Skyblocker
+DungeonMapUtils snaps the corner with floor((block + 8) / 32) × 32 − 8.
+They assign the intervening block to opposite sides. RoomGrid takes only the
+31 shared blocks (centre ±15), leaving −169 + 32i on either axis unassigned.
+The first cell covers −200 through −170, the last −40 through −10.
+Index = column + 6 × row. Like Odin, reject block Y above top − 10.
+These are reference-derived boundaries pending a recording.
+
 ## Mob health bars (#347)
 
 `combat.health` reuses `mob.name` and `mob.spawned_by` from the shared four-tick mob read.

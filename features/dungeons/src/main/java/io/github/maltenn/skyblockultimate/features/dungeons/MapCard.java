@@ -5,7 +5,12 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.MapColors.*;
 import io.github.maltenn.skyblockultimate.api.ui.*;
 import java.util.*;
 
-record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options options) {
+record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options options,
+               Map<Integer, String> names) {
+    MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options options) {
+        this(grid, marks, own, arrow, options, Map.of());
+    }
+
     record Options(int cell, boolean legend, boolean players, boolean ownArrow, boolean checks,
                    boolean unopened, boolean puzzles) {}
 
@@ -108,7 +113,16 @@ record MapCard(MapDecoder grid, MapMarks marks, int own, String arrow, Options o
                 spans.add(cls == null ? Span.of("•") : Span.of(cls.letter, ColorRef.rgb(cls.tint & 0xffffff)));
             }
         }
-        String label = options.puzzles && room.kind() == Kind.PUZZLE ? room.puzzle() : "";
+        String label = "";
+        if (room.discovered() && tile == room.first()) {
+            if (options.puzzles && room.kind() == Kind.PUZZLE) label = room.puzzle();
+            if (label.isEmpty()) {
+                for (int part : room.tiles()) {
+                    label = names.getOrDefault(part, "");
+                    if (!label.isEmpty()) break;
+                }
+            }
+        }
         if (spans.isEmpty() && label.isEmpty()) return null;
         float scale = Math.min(0.85f, options.cell / (10f * Math.max(1, spans.size())));
         var symbols = Ui.flat(spans.toArray(Span[]::new)).withScale(scale);

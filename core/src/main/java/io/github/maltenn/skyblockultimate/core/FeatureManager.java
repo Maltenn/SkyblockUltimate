@@ -248,6 +248,8 @@ public final class FeatureManager implements ErrorSink, CallbackGuard {
 
     /** The context of one activation. Everything it hands out is recorded and closed with it. */
     private final class ActiveContext implements FeatureContext {
+        @Override public GameContext gameContext() { return context; }
+
         private final Id id;
         private final Deque<AutoCloseable> owned = new ArrayDeque<>();
         private final Scheduler scopedScheduler;

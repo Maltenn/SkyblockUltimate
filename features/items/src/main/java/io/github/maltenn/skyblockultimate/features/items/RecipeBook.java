@@ -1,0 +1,64 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.*;
+
+@RegisterFeature(id = "items.recipe_book", where = RegisterFeature.Where.ALWAYS)
+public final class RecipeBook implements Feature {
+    public static final Id ID = Id.of("items.recipe_book");
+    public static final Id OPEN = Id.of(ID + ".open");
+    public static final Id VIEWED = Id.of(ID + ".viewed");
+    public static final Setting<String> PRICE = Setting.choice(ID + ".price", "instant", "instant", "order");
+    public static final Setting<Boolean> CAN_MAKE = Setting.toggle(ID + ".can_make", true);
+    private Subscription screen;
+
+    /** Tiered pets share the suffix separator with levelled consumables and shards. */
+    public static boolean petKey(String key) {
+        return key.indexOf(';') > 0 && !key.startsWith("POTION_")
+                && !key.startsWith("ATTRIBUTE_SHARD_") && !key.contains("_RUNE;");
+    }
+
+    public static List<String> suggestions(Recipes recipes, Prices prices, String input) {
+        return RecipeBookSearch.index(recipes, prices).suggest(input);
+    }
+
+    public static boolean matches(Recipes recipes, Prices prices, String input) {
+        return !RecipeBookSearch.index(recipes, prices).find(RecipeBookCommand.run(input)).keys().isEmpty();
+    }
+
+    @Override public void activate(FeatureContext context) {
+        var triggers = context.service(Triggers.class);
+        context.own((Subscription) this::close);
+        context.own(triggers.listen(OPEN, fields -> {
+            if (screen != null || !context.gameContext().onSkyblock()) return;
+            var request = RecipeBookCommand.run(fields.getOrDefault("query", "").toString());
+            if (!request.error().isEmpty()) return;
+            var recipes = context.service(Recipes.class);
+            var prices = context.service(Prices.class);
+            var index = RecipeBookSearch.index(recipes, prices);
+            var results = index.find(request);
+            if (results.keys().isEmpty()) return;
+            var settings = context.service(Settings.class);
+            var details = new RecipeBookDetails(recipes, prices, context.service(CraftCosts.class),
+                    settings, context.service(Values.class), context.service(InventoryQuery.class));
+            var menu = new RecipeBookModel(index, request, results, details, settings,
+                    fieldsOut -> triggers.fire(VIEWED, fieldsOut), this::close, () -> screen = null);
+            context.service(ClientMenus.class).open(context.featureId(), menu).ifPresent(handle -> {
+                screen = handle;
+                menu.opened();
+            });
+        }));
+    }
+
+    private void close() {
+        if (screen != null) screen.close();
+        screen = null;
+    }
+}
