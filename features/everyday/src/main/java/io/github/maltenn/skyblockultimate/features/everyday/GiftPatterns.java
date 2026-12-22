@@ -35,7 +35,7 @@ final class GiftPatterns {
             "RARE! ◆ Ice Rune gift with [MVP++] TravisScotties!",
             "SWEET! Snow Suit Chestplate gift with Sanstin21!",
             "SANTA TIER! Cryopowder Shard gift with MicrosoftDotInc!",
-            "SANTA! Cryopowder Shard gift with MicrosoftDotInc!");
+            "PARTY TIER! Cryopowder Shard gift with MicrosoftDotInc!");
 
     /** Source: SkyHanni GiftProfitTracker.kt misc.gifting.reward.coins; OBSERVED */
     static final TextPattern COINS = TextPattern.of("chat.gift.reward_coins", "\\+(?<amount>" + NUMBER + ") Coins",
