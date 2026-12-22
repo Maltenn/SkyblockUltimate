@@ -23,6 +23,7 @@ public final class RiftCrafting implements Feature {
     public static final Setting<Boolean> CRAFT_ROOM = Setting.toggle(PREFIX + "craft_room", true);
     public static final Setting<Boolean> CRAFT_NAMES = Setting.toggle(PREFIX + "craft_names", true);
     public static final Setting<Boolean> CRAFT_HEALTH = Setting.toggle(PREFIX + "craft_health", true);
+    public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", true);
 
     static final ValueKey<Long> COUNT = ValueKey.of("world.punch_count", Long.class);
     static final ValueKey<Long> MAX = ValueKey.of("world.punch_max", Long.class);
@@ -53,6 +54,7 @@ public final class RiftCrafting implements Feature {
     private Subscription identity, tabPoll, areaPoll, roomPoll, demand, watch;
     private Set<CraftRoom.Key> drawn = Set.of();
     private int lastCount = -1;
+    private RoomPlayers others;
 
     @Override
     public void activate(FeatureContext context) {
@@ -72,6 +74,7 @@ public final class RiftCrafting implements Feature {
         marked = context.own(values.publish(MARKED));
         card = context.own(values.publish(PunchCard.CARD));
         context.own(context.service(Hud.class).add(PunchCard.widget()));
+        others = new RoomPlayers(context, HIDE_PLAYERS);
         context.own(this::stop);
         context.on(MobsUpdated.class, e -> {
             if (!self.isEmpty() || e.self().isBlank()) return;
@@ -228,6 +231,7 @@ public final class RiftCrafting implements Feature {
 
     private void enter() {
         if (roomPoll != null || !CraftRoom.inside(feet())) return;
+        others.enter(CraftRoom.ROOM);
         demand = mobs.need();
         watch = mobs.watchBodies(CraftRoom.WATCH);
         roomPoll = context.scheduler().every(2, this::sample);
@@ -239,6 +243,7 @@ public final class RiftCrafting implements Feature {
         if (watch != null) watch.close();
         if (demand != null) demand.close();
         roomPoll = watch = demand = null;
+        others.leave();
         clearMarks();
     }
 

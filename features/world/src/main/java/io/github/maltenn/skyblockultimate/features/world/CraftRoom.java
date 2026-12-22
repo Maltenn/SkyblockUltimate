@@ -12,10 +12,9 @@ final class CraftRoom {
             "minecraft:slime", "Slime", "minecraft:cave_spider", "Cave Spider");
     static final Set<String> WATCH = TYPES.keySet();
 
-    static boolean inside(Vec3 p) {
-        return p != null && p.x() >= -117 && p.x() <= -108 && p.y() >= 51 && p.y() <= 58
-                && p.z() >= -128 && p.z() <= -106;
-    }
+    static final Box ROOM = new Box(new Vec3(-117, 51, -128), new Vec3(-108, 58, -106));
+
+    static boolean inside(Vec3 p) { return p != null && ROOM.contains(p); }
 
     static Box reflect(Box box) {
         Vec3 a = box.min(), b = box.max();

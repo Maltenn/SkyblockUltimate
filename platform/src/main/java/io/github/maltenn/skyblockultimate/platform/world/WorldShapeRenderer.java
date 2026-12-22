@@ -102,6 +102,8 @@ public final class WorldShapeRenderer {
                         : GizmoStyle.stroke(o.argb(), LINE_WIDTH);
                 onTop(Gizmos.cuboid(aabb(o.box()), style), o.throughWalls());
             }
+            case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
+                    camera);
             case Shape.Line l -> onTop(Gizmos.line(vec(l.from()), vec(l.to()), l.argb(), LINE_WIDTH), l.throughWalls());
             case Shape.Beam b -> {
                 AABB column = new AABB(b.base().x() - BEAM_HALF_WIDTH, b.base().y(), b.base().z() - BEAM_HALF_WIDTH,
@@ -228,6 +230,8 @@ public final class WorldShapeRenderer {
                         : GizmoStyle.stroke(stroke, LINE_WIDTH);
                 onTop(Gizmos.cuboid(aabb(box), style), MarkerMath.throughWalls(look, o.throughWalls()));
             }
+            case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
+                    camera, look);
             case Shape.Beam b -> {
                 var base = b.base();
                 double d = distance(camera, base.x(), base.y(), base.z());

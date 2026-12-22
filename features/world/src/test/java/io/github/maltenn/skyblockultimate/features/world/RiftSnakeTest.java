@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.domain.world.AreaFact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -98,8 +99,9 @@ class RiftSnakeTest {
     }
 
     private boolean filled(int x) {
-        return shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.filled()
-                && o.box().equals(Box.block(x, 64, 0)));
+        var box = Box.block(x, 64, 0);
+        return shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.filled() && o.box().equals(box)
+                || s instanceof Shape.Slide m && m.filled() && m.to().equals(box));
     }
 
     private boolean label(String text) {
@@ -249,6 +251,58 @@ class RiftSnakeTest {
         change(7, STONE, LAPIS);
         assertEquals("Snake moving", values.get(LINE).orElseThrow());
         assertEquals(4, moves.size());
+    }
+
+    private Shape.Slide slide() {
+        return shapes().stream().filter(Shape.Slide.class::isInstance).map(Shape.Slide.class::cast)
+                .findFirst().orElseThrow();
+    }
+
+    @Test
+    void headAndTailSlide() {
+        hold(PUNGI);
+        crawl();
+        assertEquals(new Shape.Slide(Box.block(2, 64, 0), Box.block(3, 64, 0), 100, 200, 0xC0FFD35A, true), slide());
+        now += 100;
+        change(4, STONE, LAPIS);
+        hold("EON_PICKAXE");
+        waitFor(400);
+        assertTrue(shapes().contains(new Shape.Outline(Box.block(2, 64, 0), 0xC07BE87B, true, false)));
+        long broken = now;
+        game.kernel().events().post(new BlockBroken(LAPIS, new Vec3(2, 64, 0), now));
+        change(2, SnakeWatch.GLASS, AIR);
+        assertTrue(shapes().contains(new Shape.Slide(Box.block(2, 64, 0), Box.block(3, 64, 0), broken, 300,
+                0xC07BE87B, true)), shapes().toString());
+    }
+
+    /** The blocks around the crawled snake at x 2 and 3: stone, with air only above the given x. */
+    private void around(int openAt) {
+        var requests = game.session().mobs().areaRequests();
+        assertEquals(1, requests.size());
+        var box = requests.getFirst();
+        var ids = new ArrayList<String>();
+        for (int z = 0; z < box.z(); z++) for (int y = 0; y < box.y(); y++) for (int x = 0; x < box.x(); x++) {
+            boolean above = z == 1 && y == 2 && box.min().x() + x == openAt;
+            ids.add(above ? AIR : STONE);
+        }
+        game.accept(new Facts.Entities("Me", 0, 64, 0,
+                List.of(AreaFact.encode(new BlockArea(box.min(), box.x(), box.y(), box.z(), ids)))));
+    }
+
+    @Test
+    void aBlockWithoutAirIsNotATarget() {
+        hold("EON_PICKAXE");
+        crawl();
+        waitFor(400);
+        assertTrue(label("Break · 2 left"));
+        around(3);
+        assertTrue(label("Not touching air"));
+        assertEquals("no_air", values.get(STATE).orElseThrow());
+        assertTrue(values.get(SnakeCard.KEY).orElseThrow().enclosed());
+        assertFalse(filled(2));
+        area("Wyld Woods");
+        assertTrue(game.session().mobs().areaRequests().isEmpty());
+        quiet();
     }
 
     @Test

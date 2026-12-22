@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.api.render;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -402,6 +404,58 @@ public interface RenderLimits {
 
     default long endSceneHidden() { return 0; }
 
+    /**
+     * What not to draw in small places, such as one puzzle room. Everything outside them stays as it is.
+     * Rules of several features add up, except that a player kept by one of them always stays visible.
+     * @param players other real players with their feet inside one of these boxes
+     * @param keepPlayers names always drawn, ignoring case (party members)
+     * @param particles particles near these points, after {@link io.github.maltenn.skyblockultimate.api.world.ParticleSent} saw them
+     * @param titles regular expressions for whole titles without colours that a card already shows.
+     *     A title with other text above or below it stays
+     */
+    @Experimental
+    record Local(Set<Box> players, Set<String> keepPlayers, Set<Spot> particles, Set<String> titles) {
+        /** Draws everything. */
+        public static final Local NONE = new Local(Set.of(), Set.of(), Set.of(), Set.of());
+
+        public Local {
+            players = Set.copyOf(players);
+            keepPlayers = keepPlayers.stream().map(n -> n.strip().toLowerCase(Locale.ROOT))
+                    .filter(n -> !n.isEmpty()).collect(java.util.stream.Collectors.toUnmodifiableSet());
+            particles = Set.copyOf(particles);
+            titles = Set.copyOf(titles);
+        }
+
+        /** Hides players in one box. */
+        public static Local players(Box box, Set<String> keep) {
+            return new Local(Set.of(box), keep, Set.of(), Set.of());
+        }
+
+        /** Hides particles near these points. */
+        public static Local particles(Set<Spot> spots) {
+            return new Local(Set.of(), Set.of(), spots, Set.of());
+        }
+
+        /** Hides titles matching these expressions. */
+        public static Local titles(Set<String> expressions) {
+            return new Local(Set.of(), Set.of(), Set.of(), expressions);
+        }
+    }
+
+    /**
+     * A point with particles around it that a mark already explains.
+     * @param radius blocks around the point, above 0 and at most 32
+     * @param types particle ids such as {@code minecraft:firework}, empty for every type
+     */
+    @Experimental
+    record Spot(Vec3 center, double radius, Set<String> types) {
+        public Spot {
+            Objects.requireNonNull(center, "center");
+            types = Set.copyOf(types);
+            if (!(radius > 0) || radius > 32) throw new IllegalArgumentException("Spot radius must be above 0 and at most 32");
+        }
+    }
+
     /** Changed limits of one feature. */
     interface Handle extends Subscription {
         void set(Limits limits);
@@ -456,13 +510,35 @@ public interface RenderLimits {
      * @param armor player equipment layers to skip
      * @param nightVision brightness and ending of an existing Night Vision effect
      * @param stale stale entity drawing rules
+     * @param local rules for small places
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
             FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
             Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris,
+            Props props, EndScene endScene, Armor armor, NightVision nightVision, Stale stale, Local local) {
+        /** Rules for small places only. */
+        public static Limits of(Local local) {
+            return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                    FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, Clutter.NONE,
+                    Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE, Props.NONE, EndScene.NONE, Armor.NONE,
+                    NightVision.NONE, Stale.NONE, local);
+        }
+
+        /** Creates limits without rules for small places. */
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+            int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+            int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
+            Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris,
             Props props, EndScene endScene, Armor armor, NightVision nightVision, Stale stale) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, particles, dying, clutter, fire, statusIcons, lava,
+                    treeDebris, props, endScene, armor, nightVision, stale, Local.NONE);
+        }
+
         /** Creates limits that leave stale entities visible. */
         public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
@@ -621,6 +697,7 @@ public interface RenderLimits {
             Objects.requireNonNull(armor, "armor");
             Objects.requireNonNull(nightVision, "nightVision");
             Objects.requireNonNull(stale, "stale");
+            Objects.requireNonNull(local, "local");
             Objects.requireNonNull(treeDebris, "treeDebris");
             Objects.requireNonNull(lava, "lava");
             Objects.requireNonNull(fire, "fire");

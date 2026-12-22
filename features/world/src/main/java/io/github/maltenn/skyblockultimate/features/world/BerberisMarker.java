@@ -51,6 +51,11 @@ final class BerberisMarker {
 
     Trail get(int i) { return trails[i]; }
 
+    boolean any() {
+        for (var t : trails) if (t != null) return true;
+        return false;
+    }
+
     void clear() {
         for (var t : trails) if (t != null) dirty = true;
         Arrays.fill(trails, null);

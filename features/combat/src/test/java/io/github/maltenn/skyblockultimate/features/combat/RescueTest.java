@@ -143,6 +143,7 @@ class RescueTest {
                 case Shape.Round ignored -> false;
                 case Shape.Arc ignored -> false;
                 case Shape.Lead ignored -> false;
+                case Shape.Slide ignored -> false;
             });
         }
         settings.set(AHEAD, 0L);

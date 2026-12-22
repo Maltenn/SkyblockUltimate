@@ -6175,6 +6175,27 @@
           ]
         },
         {
+          "id": "blobbercysts",
+          "title": "Blobbercysts",
+          "where": "Colosseum, Rift, during the Bacte fight",
+          "optional": true,
+          "todo": [
+            "Fight Bacte until Blobbercysts appear",
+            "Kill them one by one"
+          ],
+          "judge": [
+            "Every Blobbercyst in sight is outlined, the nearest brighter",
+            "The label counts down and goes with the last one",
+            "No player or other NPC is marked"
+          ],
+          "features": [
+            "rift-creatures"
+          ],
+          "enable": [
+            "world.rift_blobbercysts"
+          ]
+        },
+        {
           "id": "metal",
           "title": "Living Metal and defense blocks",
           "where": "Living Cave, Rift",
@@ -6186,7 +6207,9 @@
             "Break the marked block"
           ],
           "judge": [
-            "Mark and line show the block's new spot",
+            "The mark slides to the block's new spot",
+            "A box flies from the Autonull to where the block lands",
+            "No sparks around a marked block, sparks elsewhere",
             "Defense block gets Break and a line to its mob",
             "Mark goes when the block is broken",
             "Check marks through walls: there must be none",
@@ -6197,6 +6220,27 @@
           ],
           "enable": [
             "world.rift_metal"
+          ]
+        },
+        {
+          "id": "suit",
+          "title": "Living Metal suit",
+          "where": "Living Cave, Rift, one Living Metal piece worn",
+          "optional": true,
+          "todo": [
+            "Wear a Living Metal piece below 100%",
+            "Play on until its percentage rises"
+          ],
+          "judge": [
+            "Card wakes with the same percentage as the item",
+            "Nothing shows with other armor",
+            "One small line when a piece is full"
+          ],
+          "features": [
+            "rift-metal"
+          ],
+          "enable": [
+            "world.rift_suit"
           ]
         },
         {
@@ -6214,6 +6258,8 @@
           "judge": [
             "Head mark with pungi, tail mark with pickaxe",
             "Tail mark only while the snake is still",
+            "Head and tail marks slide with the snake",
+            "No air shows when a block is walled in",
             "Blocks left counts down as you break",
             "One small line when the snake is cleared",
             "Nothing shows without pungi or pickaxe",
@@ -6237,7 +6283,9 @@
             "Check the step prompt and countdown on the card"
           ],
           "judge": [
-            "Card shows the same prompt as the title",
+            "Card shows the move, no big title over it",
+            "Strangers in the room are gone, your party stays",
+            "Everyone is back when you leave",
             "Second attempt shows the next steps"
           ],
           "features": [
@@ -6262,6 +6310,7 @@
             "Markers sit on the platforms you stood on",
             "A fall restarts the markers at stop 1",
             "Card counts falls and time",
+            "Strangers gone during a run, your party stays",
             "Nothing shows through walls"
           ],
           "features": [
@@ -6309,6 +6358,7 @@
           ],
           "judge": [
             "Gold box on the right bush, not beside it",
+            "Sparks gone once a box shows, not before",
             "Green, yellow, red follow the regrow order",
             "Card counts Berberis gathered",
             "No count on entering the Rift",
@@ -6362,6 +6412,7 @@
             "Second punch of the same player not counted",
             "Marks sit where hits land, sizes match",
             "Note the punch line's Rift Time icon",
+            "Strangers in the room are gone, your party stays",
             "Note the room edges and the mirror line"
           ],
           "features": ["rift-crafting"],

@@ -54,7 +54,7 @@ final class SnakeWatch {
         if (e.to().equals(LAPIS)) {
             Long deadline = echoes.remove(p);
             if (deadline != null && now > deadline) {
-                remove(s, p, false);
+                remove(s, p, false, now);
                 s = null;
             }
             if (s != null) {
@@ -85,7 +85,7 @@ final class SnakeWatch {
                     return null;
                 }
                 boolean own = p.equals(s.tail()) && recentBreak(p, now);
-                remove(s, p, own);
+                remove(s, p, own, now);
                 return new Update(s, 0, s.size() == 0, own);
             }
             // The next head packet can arrive before the previous head becomes glass.
@@ -110,10 +110,14 @@ final class SnakeWatch {
         echoes.remove(p);
     }
 
-    private void remove(SnakeChain s, Vec3 p, boolean own) {
+    private void remove(SnakeChain s, Vec3 p, boolean own, long now) {
         if (own) s.broken++;
         s.clearedBlocks++;
         if (p.equals(s.head())) s.missingSince = -1;
+        if (p.equals(s.tail())) {
+            s.oldTail = p;
+            s.tailMoved = now;
+        }
         s.cells.removeIf(c -> c.point().equals(p));
         forget(p);
         s.revision++;
@@ -129,7 +133,7 @@ final class SnakeWatch {
         if (!echoes.isEmpty()) {
             for (var p : List.copyOf(echoes.keySet())) {
                 Long until = echoes.get(p);
-                if (until != null && now >= until) remove(owners.get(p), p, false);
+                if (until != null && now >= until) remove(owners.get(p), p, false, now);
             }
         }
         if (feet != null) {

@@ -244,7 +244,7 @@ public final class MobState implements Mobs {
             if (ids.isEmpty()) return;
             ids.forEach(id -> bodyWatches.computeIfPresent(id, (key, n) -> n == 1 ? null : n - 1));
             ids.clear();
-            if (!profilesAvailable()) profiles.clear();
+            if (!profilesAvailable()) forgetProfiles();
             for (var body : bodies) if (!bodyWatches.containsKey(body.type())) armor.remove(body.id());
             bodies = bodies.stream().filter(b -> bodyWatches.containsKey(b.type())).toList();
         };
@@ -266,7 +266,7 @@ public final class MobState implements Mobs {
 
     public void bodiesAvailable(boolean available) {
         bodiesAvailable = available;
-        if (!available) profiles.clear();
+        if (!available) forgetProfiles();
         if (!available) { bodies = List.of(); armor.clear(); }
     }
 
@@ -480,7 +480,7 @@ public final class MobState implements Mobs {
 
     private void reset() {
         dying.clear();
-        profiles.clear();
+        forgetProfiles();
         colors.clear();
         above.clear();
         counts.clear();
@@ -546,7 +546,7 @@ public final class MobState implements Mobs {
         lit.clear();
         armor.clear();
         var visible = new ArrayList<BodySeen>();
-        profiles.clear();
+        forgetProfiles();
         var names = new ArrayList<NameTag>();
         var skulls = new ArrayList<HeadStand>();
         var held = new ArrayList<HeadStand>();
@@ -585,6 +585,10 @@ public final class MobState implements Mobs {
             }
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(e.kind())) {
                 if (profilesAvailable()) readProfile(e);
+                continue;
+            }
+            if (Facts.SeenEntity.NPC_NAME.equals(e.kind())) {
+                if (profilesAvailable()) npcNames.put(e.id(), e.name().strip());
                 continue;
             }
             // Supplemental rows preserve the existing BODY variant and BLOCK power fields in replays.
@@ -728,6 +732,7 @@ public final class MobState implements Mobs {
             if (Facts.SeenEntity.RIDE.equals(entity.kind())) continue;
             if (Facts.SeenEntity.BODY.equals(entity.kind())) continue;
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.NPC_NAME.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ITEM_FRAME.equals(entity.kind())) continue;
             if (Facts.SeenEntity.WORN_ITEM.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ITEM_DISPLAY.equals(entity.kind())) continue;
@@ -760,6 +765,18 @@ public final class MobState implements Mobs {
     }
 
     private final Map<Integer, PlayerProfile> profiles = new HashMap<>();
+
+    private final Map<Integer, String> npcNames = new HashMap<>();
+
+    private void forgetProfiles() {
+        profiles.clear();
+        npcNames.clear();
+    }
+
+    @Override
+    public Optional<String> npcName(int bodyId) {
+        return Optional.ofNullable(npcNames.get(bodyId));
+    }
 
     private void readProfile(Facts.SeenEntity row) {
         try {

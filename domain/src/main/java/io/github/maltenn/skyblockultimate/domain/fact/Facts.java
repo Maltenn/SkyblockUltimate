@@ -205,6 +205,8 @@ public final class Facts {
         public static final String DEAD = "dead";
         /** Real player body id and position, profile name and dashed UUID in texture. */
         public static final String PLAYER_PROFILE = "player_profile";
+        /** Name on the profile of a visible NPC drawn as a player. Follows its BODY row. */
+        public static final String NPC_NAME = "npc_name";
 
         public SeenEntity {
             Objects.requireNonNull(kind, "kind");

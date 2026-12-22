@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -17,6 +18,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -120,6 +122,22 @@ class MirrorRoutesTest {
         visit(15, 12);
         assertEquals(1, done.size());
         assertTrue(shapes().isEmpty());
+    }
+
+    private Set<Box> hidden() { return game.services().renderLimits().current().local().players(); }
+
+    @Test void othersGoOnlyDuringARun() {
+        settings.set(MirrorRoutes.LEARNED, "tubulator:0,64,0;3,64,0;6,64,0;9,64,0;12,64,0");
+        assertTrue(hidden().isEmpty());
+        visit(0, 6);
+        assertEquals(1, hidden().size());
+        assertTrue(hidden().iterator().next().contains(new Vec3(12, 65, 0)));
+        settings.set(MirrorRoutes.HIDE_PLAYERS, false);
+        assertTrue(hidden().isEmpty());
+        settings.set(MirrorRoutes.HIDE_PLAYERS, true);
+        assertEquals(1, hidden().size());
+        area("West Village");
+        assertTrue(hidden().isEmpty());
     }
 
     @Test void manualPair() {
