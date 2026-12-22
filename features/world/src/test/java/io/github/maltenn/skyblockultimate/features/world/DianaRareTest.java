@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.EntityAttacked;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -219,5 +220,149 @@ class DianaRareTest {
         dig("Sphinx");
         assertTrue(digs.isEmpty());
         assertTrue(game.alerts().isEmpty());
+    }
+
+    private void attack() {
+        game.kernel().events().post(new EntityAttacked(1, new Vec3(3, 64, 0), now));
+    }
+
+    private SeenEntity splash(int id, String amount) {
+        return new SeenEntity(id, SeenEntity.NAME_TAG, amount, 3, 65, 0, .5, 1);
+    }
+
+    private void fight() {
+        scan(body(), tag("Manticore"));
+        attack();
+        scan(body(), tag("Manticore"), splash(3, "256,000"));
+    }
+
+    private void kill() {
+        scan(new SeenEntity(1, SeenEntity.DEAD, "", 3, 64, 0, 0, 0));
+    }
+
+    private void receipt() {
+        game.services().triggers().fire(Id.of("fishing.lootshare_received"), Map.of());
+    }
+
+    @Test
+    void progressAndOneQuietCrossingThenServerReset() {
+        var crossings = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(REACHED, crossings::add);
+        settings.set(ALERT_OTHER, false);
+        scan(body(), tag("Manticore"), splash(7, "1M"));
+        assertFalse(hud().contains("Loot share"));
+        attack();
+        scan(body(), tag("Manticore"), splash(7, "1M"), splash(3, "256,000"));
+        assertTrue(hud().contains("~64%"), hud());
+        assertTrue(shapes().toString().contains("share ~64%"));
+        assertFalse(values.get(CONTESTED).orElseThrow());
+        assertFalse(values.get(SECURED).orElseThrow());
+        attack();
+        scan(body(), tag("Manticore"), splash(4, "144k"));
+        assertEquals("Loot share ~secured", values.get(LINE).orElseThrow());
+        assertTrue(hud().contains("~Secured"));
+        assertTrue(shapes().toString().contains("share ~ok"));
+        assertTrue(values.get(SECURED).orElseThrow());
+        game.ticks(45);
+        attack();
+        scan(body(), tag("Manticore"), splash(5, "100k"));
+        assertEquals(List.of(Map.of("kind", "manticore", "damage", 400000L, "percent", 1.0)), crossings);
+        assertTrue(values.get(LINE).isEmpty());
+        location("mini2B", "hub");
+        scan(body(), tag("Manticore"), splash(5, "100k"));
+        assertTrue(values.get(LINE).isEmpty());
+        assertTrue(values.get(DAMAGE).isEmpty());
+        assertFalse(hud().contains("Loot share"));
+    }
+
+    @Test
+    void ownAndDisabledDoNotCount() {
+        dig("Manticore");
+        fight();
+        assertEquals(256000L, values.get(DAMAGE).orElseThrow());
+        now = 1100;
+        game.ticks(11);
+        assertEquals("own", values.get(OWNER).orElseThrow());
+        attack();
+        scan(body(), tag("Manticore"), splash(4, "1M"));
+        assertTrue(values.get(DAMAGE).isEmpty());
+        assertFalse(hud().contains("Loot share"));
+        settings.set(LOOTSHARE, false);
+        location("mini2B", "hub");
+        assertFalse(game.kernel().events().hasSubscribers(EntityAttacked.class));
+        fight();
+        assertTrue(values.get(DAMAGE).isEmpty());
+        settings.set(LOOTSHARE, true);
+        assertTrue(game.kernel().events().hasSubscribers(EntityAttacked.class));
+    }
+
+    @Test
+    void thresholdAndSilentMode() {
+        settings.set(ALERT_OTHER, false);
+        settings.set(LOOTSHARE_ALERT, false);
+        settings.set(LOOTSHARE_PERCENT, 2.0);
+        fight();
+        assertEquals(32L, values.get(PROGRESS).orElseThrow());
+        attack();
+        scan(body(), tag("Manticore"), splash(4, "600k"));
+        assertTrue(values.get(SECURED).orElseThrow());
+        assertTrue(values.get(LINE).isEmpty());
+    }
+
+    @Test
+    void oneReceiptPerKillEitherOrderAndTimeout() {
+        var results = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(RESULT, results::add);
+        fight();
+        kill();
+        now = 5000;
+        receipt();
+        assertEquals(List.of(Map.of("kind", "manticore", "damage", 256000L, "percent", .64,
+                "secured", false, "contested", false, "received", true)), results);
+        fight();
+        receipt();
+        kill();
+        assertEquals(2, results.size());
+        assertEquals(true, results.getLast().get("received"));
+        fight();
+        kill();
+        now += 5001;
+        game.ticks(11);
+        assertEquals(3, results.size());
+        assertEquals(false, results.getLast().get("received"));
+        settings.set(FISHING, false);
+        fight();
+        kill();
+        receipt();
+        now += 6000;
+        game.ticks(11);
+        assertEquals(3, results.size());
+    }
+
+    @Test
+    void replacementTakesOverCardAndDoesNotRepeatAlert() {
+        var crossings = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(REACHED, crossings::add);
+        scan(body(), tag("Manticore"));
+        attack();
+        scan(body(), tag("Manticore"), splash(3, "500k"));
+        now = 500;
+        scan(new SeenEntity(9, SeenEntity.MOB, "", 4, 64, 0, .6, 2),
+                new SeenEntity(10, SeenEntity.NAME_TAG, "[Lv90] Manticore 12.4M/40M❤", 4, 66, 0, .5, 1));
+        assertEquals(500000L, values.get(DAMAGE).orElseThrow());
+        assertEquals(4L, values.get(DISTANCE).orElseThrow());
+        assertTrue(hud().contains("~Secured"));
+        assertEquals(1, crossings.size());
+    }
+
+    @Test
+    void killingHitCanArriveInDeathCapture() {
+        var results = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(RESULT, results::add);
+        scan(body(), tag("Manticore"));
+        attack();
+        scan(new SeenEntity(1, SeenEntity.DEAD, "", 3, 64, 0, 0, 0), splash(3, "500k"));
+        receipt();
+        assertEquals(500000L, results.getFirst().get("damage"));
     }
 }

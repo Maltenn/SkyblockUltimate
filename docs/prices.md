@@ -1067,7 +1067,9 @@ generator and the 180-edge test in sync with the snapshot. Chains only price kno
 
 For each missing family compare every direct purchase with buying a base and crafting up.
 For an owned item with a hint compare crafting with buying higher and selling the old one.
-Buy at Bazaar instant buy, then lowest BIN. Sell at `worthOf`. Craft costs include coins
+Crafting keeps a recombobulator, buying a higher tier or trading at an NPC does not, so a recombobulated
+accessory gains by its raised rarity only on the crafting route.
+Buy at Bazaar instant buy, then lowest BIN. Sell after Bazaar tax (`items.sell_method.tax_percent`) or auction fees. Craft costs include coins
 and every other input. The generated `extraCopies` map prices additional copies of the starting
 item for 20 recipes, including Master Skulls. Eligible recombs compete per item at the Recombobulator 3000 price.
 The cheapest coins per MP wins. Unpriced gains follow by descending MP. NPC profiles
@@ -1106,7 +1108,7 @@ the old item sells at its quoted value.
 - Are all missing items grey dyes on one-page bags and in other sorts? Does Hypixel show the lowest tier or its suggested next tier?
 - Does every hint indicate an upgrade, including Organ Donor and `No-hints-here!`?
 - Does an inactive duplicate show positive power, zero or no power line?
-- Does crafting carry over recombobulation? Estimates use the base target rarity.
+- Does an NPC trade or the forge keep a recombobulator? Crafting does (reported on the Hypixel forums).
 - Does the slot counter always exclude dyes? The recording shows 129 owned, 129 used and 34 dyes.
 - Is the Abicase +19 contact-based?
 
@@ -1227,6 +1229,10 @@ bonuses and Catacombs scaling are outside the ranking. Apply costs still need to
 feed into `items.value`.
 
 ## NPC shop resale (#603, `items.npc_shop`)
+
+In Agatha's Shop and Miria's Shop, [Coupons](foraging.md#starlyn-coupon-shops) replaces
+the Resale card while `foraging.coupons.enabled` and `foraging.coupons.panel` are on.
+Resale still provides slot numbers, tooltips and values using its own per-trade calculation.
 
 The Resale card ranks trades by profit for one click. The number on a priced slot takes
 precedence over SlotText enchantment and pet levels in these shops. Hover for profit and hold
@@ -1900,9 +1906,11 @@ second argument. Accepting a suggestion only fills the player's chat box.
 ### Certainty and age
 
 A plain count is an exact menu reading. **↻** means tracked by chat since the reading,
-**≥** means a lower bound learned from chat alone and **~** marks doubt. A withdrawal below
+a trailing **+** means at least this much and **~** marks doubt. A withdrawal below
 zero clamps the count to zero and puts it in doubt. Truncated summaries count the omitted
-items. Summaries without readable rows count all additions and removals as unknown. Every
+items. A summary covers its last seconds (`Last 30s.`), so a sack opened inside them can already
+hold part of it. The count from before the opening plus the summary is used then. If that count
+is unknown the menu reading stays, as at least (+) or in doubt (~). Summaries without readable rows count all additions and removals as unknown. Every
 sack read before such a gap stays in doubt until reopened, even after a restart. The unknown
 count is for this session. Age measures time since the last menu reading, never since a chat
 change. HUD age updates with the snapshot and hover age when the card is built.
@@ -1977,7 +1985,7 @@ the rest of the pin working and adds a hint.
 IDs take priority over keys, exact names and unique parts of names. Unmatched or
 ambiguous pins stay visible. Open the item's sack to teach the card its contents.
 There is no online sack list. A plain count comes from a menu, ↻ tracks changes since
-that reading, ≥ is a lower bound from chat alone and ~ means the amount is in doubt.
+that reading, a trailing + means at least this much (chat alone) and ~ means the amount is in doubt.
 Missing or truncated hover details can leave counts uncertain until a fresh reading.
 
 ### Settings
@@ -2004,7 +2012,7 @@ Use `items.sack_pins_value` (absent with pricing off), `items.sack_pins_count` (
 `items.sack_pins_unresolved`, `items.sack_pins_low`, `items.sack_pins_goals_done`,
 `items.sack_pins_text` (resolved counts in order) and `items.sack_pins_last_change`.
 Each moved pin fires `items.sack_pin_changed` with `item`, `item_id` (empty if unknown),
-`amount`, signed `delta`, `goal` (−1 if absent) and `certain` (false for ≥ or ~).
+`amount`, signed `delta`, `goal` (−1 if absent) and `certain` (false for + or ~).
 `items.sack_pin_goal` and `items.sack_pin_low` carry `item`, `item_id`, `amount` and
 the crossed `goal` or `low` even with alerts muted.
 
@@ -2045,7 +2053,7 @@ Plain gains alert by default. Combine these modifiers in any order.
 - `+10k` marks each 10,000 gained this session. One batch reports the highest multiple crossed.
 - `=1.5k` marks a rise from below 1,500 stored to at least that much. The read-only mirror
   starts from saved Sack contents and updates from menus and summaries. Menu readings are
-  silent. Open the sack once for a baseline. A lower bound (≥) can cross a goal, and ~
+  silent. Open the sack once for a baseline. A lower bound (+) can cross a goal, and ~
   marks a doubtful total. Missing or truncated hovers count as unseen once per summary.
   Only visible rows contribute gains.
 - `<20k/h` warns once when the rate falls below 20,000 per hour after reaching that pace.
@@ -2404,7 +2412,7 @@ Confirm the slot milestones against the game. The tests use synthetic readings.
 
 Outside this run are recipes for unseen tiers (need a permitted source), sack and inventory
 amounts (need API values including the sack book), storage XP and production estimates
-(`qol-minion-storage`), Inferno fuel profit and guard (`qol-inferno`), daily hopper coins,
+(`qol-minion-storage`), daily hopper coins,
 last-emptied markers in the world and a Bazaar shortcut.
 
 ## Minion storage XP and production (#514, `items.minion_storage`)
@@ -2465,8 +2473,59 @@ Expanders. We assume the menu already includes speed effects from fuel, upgrades
 crystals and pets.
 
 Outside #514 are data-repo XP seeds, per-minion drop and mob loot tables, attached chest
-contents, Inferno profit, daily hopper or shipping coins, in-world markers and an island-wide
+contents, daily hopper or shipping coins, in-world markers and an island-wide
 income overview, which would need readings from every minion.
+
+## Inferno minion
+
+Open an Inferno Minion on your Private Island to see the fuel stack, cheapest cost of one fuel
+and estimated net coins per 24 hours. **None** warns that no Inferno fuel was recognized.
+The ordinary storage panel omits coins/hour here because one main item cannot represent the mix.
+
+SkyHanni MinionFeatures.kt identifies fuel slot 19, pickup slot 53 and the eyedrops exhaustion
+message. We prefer the SkyBlock fuel ID. Only an ID-less Inferno Minion Fuel can fall back to its
+speed and specialty lore. Skysoft items.json supplies the 15 fuels, yields and tier times in
+`features/items/src/main/resources/data/items/inferno_minion.tsv`. Each fuel lasts a day.
+If tier base seconds divided by displayed seconds is below six, apply the fuel's 10x, 15x or
+20x speed once. Otherwise assume the displayed time includes fuel. This split is provisional.
+Rising Celsius adds 18% per minion up to 180%.
+
+[Two actions](game/economy-minions.md) give one harvest. Four fifths produce the specialty,
+keeping both endpoints for variable amounts. One fifth produces Crude Gabagool at
+`items.minion_storage.items_per_action` (default one). Subtract one fuel quote from the
+combined value. Missing inputs or Turbo Minions hide the estimate. Hypergolic's separate Rare
+row shows Vertex/day. The independent wiki revisions in Skysoft obtain_sources.json give
+Chili and Vertex per harvest, Reaper and Apex per item (double Apex at X and XI), and one
+Ceramics at expiry. These rates are unverified live. None contributes to Expected. No eyedrop
+boost is assumed without evidence of active charges. Gabagool the Fish has no known rate here.
+
+The first snapshot with pickup present sets a baseline. Only a new stack high for each fuel ID
+in that opening incurs a cost, frozen at the cheapest craft or purchase quote for each added
+unit. Decreases give no refund. Running out of eyedrops on the island charges one
+`CAPSAICIN_EYEDROPS_NO_CHARGES`. Loot comes from decreases by ID in the minion's own
+storage. Close, tier change, profile change and island change break the comparison.
+Session profit revalues loot at current prices and subtracts recorded expenses. Per fuel divides
+by the number added, since actual burn time is unknown. Missing expense quotes stay unpriced
+and suppress profit. NPC valuation hides costs, estimates and profit. Reset with
+`/sbu tracker reset inferno_minion`. The next refresh reads the reset counters.
+
+Under `items.inferno_minion`, `panel`, `expected`, `rare` and `after_collect` default on.
+A priced collection uses the Minions HUD position for ten seconds, even with Minion Helper off.
+It shows value and known profit without sound or banner.
+The [values and triggers](customization.md#other-feature-triggers) expose fuel ID, count,
+unit cost and the daily net range while open, plus session profit and fuel count.
+
+**Guard defaults off.** The [2021 admin guidance](research/hypixel-rules.md#1-mod-rules)
+names cancelled vanilla clicks as disallowed. Its drop and salvage exception does not clearly
+cover menu clicks. With `guard` on, `guard_grade` sets the minimum (any by default, epic or
+legendary). It stops only the player's first local fuel or pickup click and shows the stack
+cost when known. Repeat within three seconds to proceed. It sends nothing, changes no packets
+and never moves items. Collect All, cursor placement and shift-clicks from inventory pass.
+
+**Recording needed.** Use the optional Inferno playtest step. Capture both slots' names, IDs,
+lore and remaining time, the storage layout and Collect All update order. Compare action times
+with fuel and Rising Celsius, verify regular yield, removal returns, Derpy timing and the
+eyedrops message. The grouped action time comes from item lore and remains unverified in menus.
 
 ## Superpairs memory (#559, `items.superpairs`)
 
@@ -2670,8 +2729,8 @@ Craft plan targets after yours, merging amounts by ID up to 12 distinct targets.
 
 The core NEU catalogue works without REI or JEI. For each goal in order, `RecipePlan` compares
 buying with crafting at every level, rounds up batches and reserves inventory and sack stock
-once. Open sacks to refresh counts. The marks ~, ≥ and ? describe estimated, lower-bound and
-unknown stock. The meter tracks reserved units as a share of reserved plus missing units.
+once. Open sacks to refresh counts. On a missing amount, ~ means the stock behind it is an estimate and
+? means the sacks are unknown, so you may need less. The meter tracks reserved units as a share of reserved plus missing units.
 Ready means no materials are missing. Done means the finished items are in hand.
 
 The most expensive purchases come first. Set `price` to `instant` (default) or `order`.
@@ -2726,9 +2785,8 @@ buy cost. Hover a missing item for its total shortage and first target, or a
 collection tier for the target it unlocks.
 
 The open recipe's counts win, then inventory plus sacks. A `~` marks an inexact
-sack or a recent recipe count with its age. With only inventory, `≥` marks a
-lower bound. Unknown stock (`?`) counts as zero for planning. Neither a lower
-bound nor an unknown material can make a target ready. Ironman, Stranded and
+sack or a recent recipe count with its age. `?` means the sacks are unknown:
+only the inventory counts, so you may need less. Such a material cannot make a target ready. Ironman, Stranded and
 Bingo show counts without coins. A missing price hides the total.
 
 Set **Amounts** to `64, 160, 1k` for up to four preset numbers of **crafts**.
@@ -3103,6 +3161,45 @@ Check whether cancelling restores coins and whether profiles share the allowance
 The cap is a setting. There is no repository update or account-wide total. No reference reads
 the confirmation total, so there is no advance check for a proposed order. This display never
 blocks trades or reads a server limit message. The separate NPC sell limit is outside its scope.
+
+## Dark Auction (items.dark_auction)
+
+On the Dark Auction island, the card takes the event clock's place when the first item
+appears. Sirius supplies the name and starting bid. If you missed the announcement, the
+line below Current Item supplies just the name. A stale sidebar cannot reopen the same
+lot. Hold details for this auction's results, newest first, with your wins highlighted and
+a Spent row when you won something. The card clears three minutes after the last result
+or when you leave. The feature never bids, clicks or suggests a bid.
+
+Usual bid is the median of the last 20 winning amounts you saw for that item, once you
+have seen three. The profile keeps the 60 most recently seen items in a single `da1`
+tracker label, with sale times and a separate no-bids count. Unknown items stay out of
+history. Results can wait two minutes for the profile ID during a visit. Changing profiles
+clears the current auction. Bidder names stay in the original chat line.
+
+Value uses Bazaar instant sell, then one-day average BIN, then lowest BIN. Book levels
+map to enchantment prices. Unpriced items, pets without rarity, Midas' Sword and Midas
+Staff omit value, as does NPC valuation.
+
+A win needs a matching item gain or an exact drop from the opening purse by the winning
+amount, checked at the result and for ten seconds afterward. Without an opening purse,
+only an item gain qualifies. The first proof counts once. A disconnect can leave a paid
+win unrecorded.
+
+### Settings
+
+`enabled`, `hud`, `chat_item`, `usual`, `value` and `win_line` start on. The grey item
+suffix preserves chat styles and clicks. Compact chat's optional `coins` replacement
+takes precedence over the suffix. The card still names the item. `sound` adds a ping
+to the win line and starts off. `reset_history` clears profile history and win totals,
+then switches off. See [customization](customization.md) for values and triggers.
+
+### Not verified yet
+
+Needs recording. Check the live mode first. If it differs from `dark_auction`, the feature
+will never activate. Capture Sirius and Scorpius rounds, speaker names, icon glyphs, book,
+pet and final lot wording, the plain sidebar block, purse deductions and refunds, delivery
+timing and any winner-only message. Check whether delivery produces an `ItemGained`.
 
 ## Bazaar flips (items.bazaar_flip)
 
@@ -3543,7 +3640,9 @@ A set costs the sum of its pieces and grants XP once. Shared pieces alone cannot
 identify a set. Owned means all required pieces appear in inventory or saved Storage.
 The panel shows known missing entries in the open category, or across pages at home.
 Prices follow `prices.valuation`, with a craft estimate for missing market quotes,
-`?` for unknown prices and a Soulbound label. The footer combines profile counts
+`?` for unknown prices and a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
+so a set is found by the words its piece names share, then by its ID. The Museum icon on a
+player's profile is another player's and is never read. The footer combines Museum counts
 and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
 
 | Setting under `items.museum` | Default | Effect |

@@ -133,19 +133,19 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
         host.advanceClocks();
         clock.advanceTo(System.nanoTime());
         clock.setReducedMotion(host.clock().reducedMotion());
-        var now = values.get(CollectionView.VIEW).orElse(null);
-        if (now != last) {
-            // A drop while the log is open shows up at once.
-            last = now;
-            page.refresh();
-        }
-        if (root.context().theme() != theme()) {
-            UiContext old = root.context();
-            root.setContext(new UiContext(old.measurer(), theme(), old.clock(), old.clipboard()));
-        }
         try {
+            var now = values.get(CollectionView.VIEW).orElse(null);
+            if (now != last) {
+                // A drop while the log is open shows up at once.
+                last = now;
+                page.refresh();
+            }
+            if (root.context().theme() != theme()) {
+                UiContext old = root.context();
+                root.setContext(new UiContext(old.measurer(), theme(), old.clock(), old.clipboard()));
+            }
             root.render(host.painter().begin(graphics));
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | LinkageError | AssertionError e) {
             if (drawFailures++ < 3) LOG.error("Skyblock Ultimate could not draw the collection log", e);
         } finally {
             host.painter().end();

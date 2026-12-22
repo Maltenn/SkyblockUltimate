@@ -338,7 +338,7 @@ public final class Races implements Feature {
         if (result.learn()) save(points);
         var updated = book.resultBest(result, route, points);
         if (result.best() || result.learn()) history.save(race, updated);
-        book.routeChanged(updated);
+        book.saved(updated);
         publish();
         String line;
         if (layers != null) {

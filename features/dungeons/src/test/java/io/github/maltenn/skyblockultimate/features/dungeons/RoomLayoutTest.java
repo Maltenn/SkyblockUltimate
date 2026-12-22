@@ -21,41 +21,60 @@ import org.junit.jupiter.api.io.TempDir;
 
 class RoomLayoutTest {
     private static final Id ROOMS = Id.of("dungeons.rooms");
+    private static final Id BREAKER = Id.of("dungeons.breaker");
 
     @Test
     void roomsLeaveTheDungeonsTabInPlace(@TempDir Path folder) {
+        assertOnlyCardAdded(dungeonHud(folder), ROOMS, 4);
+    }
+
+    @Test
+    void breakerLeavesEveryOtherDungeonCardInPlace(@TempDir Path folder) {
+        var hud = dungeonHud(folder);
+        for (int scale = 2; scale <= 4; scale++) {
+            assertOnlyCardAdded(hud, BREAKER, scale);
+        }
+    }
+
+    private static HudRuntime dungeonHud(Path folder) {
         var game = ReplayHarness.withServices(folder, () -> Instant.EPOCH, new GeneratedModule().modules().getFirst());
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "dungeon", null));
-        var before = layout(game.hud(), false);
-        var after = layout(game.hud(), true);
-        assertNotNull(after.remove(ROOMS));
-        assertEquals(before, after);
+        return game.hud();
     }
 
-    private static Map<Id, Rect> layout(HudRuntime hud, boolean rooms) {
-        var editor = new HudEditor(new HudLayout(), new Tab(hud, rooms), ignored -> {});
+    private static void assertOnlyCardAdded(HudRuntime hud, Id card, int scale) {
+        var before = layout(hud, Set.of(card), scale);
+        var after = layout(hud, Set.of(), scale);
+        assertNotNull(after.remove(card));
+        assertEquals(before, after, "GUI scale " + scale);
+    }
+
+    private static Map<Id, Rect> layout(HudRuntime hud, Set<Id> excluded, int scale) {
+        var editor = new HudEditor(new HudLayout(), new Tab(hud, excluded), ignored -> {});
         var state = new VanillaLayout.State(1, 13, 86, 320, 180, 1, 0, 0, 1, false, 0, 0, 0);
-        editor.setScreen(480, 270, 4, VanillaLayout.compute(480, 270, state));
+        int width = 1920 / scale;
+        int height = 1080 / scale;
+        editor.setScreen(width, height, scale, VanillaLayout.compute(width, height, state));
         editor.setKeepClear(Set.of(VanillaElement.BOSS_BAR));
         editor.setActivity("dungeons");
         var rects = new LinkedHashMap<>(editor.rects());
         rects.keySet().removeIf(id -> !editor.onCanvas(id));
-        assertEquals(List.of(), editor.overlaps());
+        assertEquals(List.of(), editor.overlaps(), "GUI scale " + scale);
         return rects;
     }
 
     // Approximate preview sizes from sbu-gametest-editor-activity-tabs and the #984 failure.
     // Include the two live top-left cards and Kuudra history from outside the dungeon island.
     // The harness's fixed-width font makes the score stack too wide even without Rooms at scale four.
-    private record Tab(HudRuntime hud, boolean rooms) implements WidgetCatalog {
+    private record Tab(HudRuntime hud, Set<Id> excluded) implements WidgetCatalog {
         public List<Id> widgets() {
             var ids = new ArrayList<Id>();
             ids.add(Id.of("everyday.contest"));
             ids.add(Id.of("everyday.farming"));
             ids.add(Id.of("dungeons.kuudra_records"));
             hud.widgets().stream().filter(id -> id.value().startsWith("dungeons."))
-                    .filter(id -> rooms || !id.equals(ROOMS)).forEach(ids::add);
+                    .filter(id -> !excluded.contains(id)).forEach(ids::add);
             return ids;
         }
 

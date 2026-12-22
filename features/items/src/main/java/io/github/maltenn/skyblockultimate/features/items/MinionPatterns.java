@@ -15,8 +15,8 @@ final class MinionPatterns {
             "You need 64 more Enchanted Cobblestone.", "  You still need 1,024 more of Snow Block!");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern ACTION_TIME = TextPattern.of("menu.minion.action_time",
-            "\\s*Time Between Actions: *(?<seconds>\\d+(?:\\.\\d+)?)s\\s*",
-            "Time Between Actions: 14s", "Time Between Actions: 12.5s");
+            "\\s*Time Between Actions: *(?<seconds>" + NUMBER + "(?:\\.\\d+)?)s\\s*",
+            "Time Between Actions: 14s", "Time Between Actions: 12.5s", "Time Between Actions: 1,013s");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern MAX_STORAGE = TextPattern.of("menu.minion.max_storage",
             "\\s*Max Storage: *(?<storage>" + NUMBER + ")\\s*", "Max Storage: 64", "Max Storage: 1,024");

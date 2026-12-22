@@ -44,6 +44,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 
 | Feature | Where | What |
 | --- | --- | --- |
+| `mining.monolith` | Dwarven Mines outside Glacite | Dark Monoliths learns spots on sight or confirmed collection, checks them and suggests the nearest unchecked spot |
 | `mining.hud` | Dwarven Mines, Crystal Hollows, mineshafts | One card under the sidebar, cold meter when cold is above zero, then an event about to start (`Goblin Raid Soon`, amber), then each commission (`Goblin Slayer 64%`, `Done` in green); on the HUD the first two lines. With the details key (Left Alt) and in the editor: the pickaxe ability (`Ready` in green or seconds left), commissions done this session and per hour, each powder with `+46k/h`, the running event (on the sidebar too). Fades 10 s after the last commission, event or cold activity |
 | `mining.metal` | Crystal Hollows | Metal Detector 3D search, next move, error radius, temporary waypoint and learned spots |
 | `mining.nucleus` | Crystal Hollows | Crystal progress, nearest missing crystal with distance, temporary structure and Nucleus waypoints |
@@ -1116,6 +1117,34 @@ find times use -1. Fire `mining.scrap_reset` to reset the session while retainin
 - Exact 26.x EXCAVATOR! wording, including any leading symbol or count.
 - Mayhem scrap wording and whether it follows the location signal.
 - Delay between warp and the Mod API location.
+
+## Dark Monoliths (`mining.monolith`)
+
+**Needs recording.** The list starts empty. No positions are bundled. Find an egg within
+eight blocks in clear sight to start the list, or use or break one and receive the
+reward within three seconds. Spots more than two blocks away on any axis from every
+existing entry get the current area name and a number for repeats. Up to 40 learned
+spots persist in `learned`. The header-only `monolith_spots.csv` is for future permitted data.
+
+Only a sight-tested read can outline an egg. The outline disappears on the next
+sample without sight. A quiet notice appears once per cell per server, even across
+warps. Sound defaults off. Known spot labels skip your waypoints within three blocks.
+By default the nearest three unchecked spots and the card appear for ten minutes after
+sight or collection. Set `show` to `always` to revisit learned spots. Distance is a
+straight line, not a route. If all spots are checked the oldest check comes up first.
+Hold the details key for session finds, coins and powder.
+
+An empty check needs a loaded read with no visible egg. Six of nine floor cells
+must be visible with eyes at least a block above the spot. Since only feet are
+available we use feet height as a conservative lower bound. Alternatively, within
+four blocks horizontally and three vertically, any visible block in the cube suffices.
+Checks expire after five minutes because another player may have collected an egg.
+Your reward clears checks and the nearest egg. A server change resets the hunt.
+
+**Not verified yet.** Record the exact reward line and glyph, whether use or break
+collects it, each cell and spread (including offsets above one block), simultaneous
+egg count and floor coverage at the pot, crane and platforms. Rock the Fish wording
+is UNVERIFIED (no reference). Other rewards retain their text without a price.
 
 ## Puzzler (#607, `mining.puzzler`)
 

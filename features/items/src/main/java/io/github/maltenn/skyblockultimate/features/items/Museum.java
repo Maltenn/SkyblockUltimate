@@ -126,8 +126,10 @@ public final class Museum implements Feature {
 
     private void identify(String id) {
         baseline();
-        // Trackers already point at the new profile when the observer runs.
-        if (dirty && profile != null) unsaved.put(profile, book);
+        // A warp withdraws the ID while the tracker still belongs to this profile, then restarts the feature.
+        if (id == null) save();
+        // Trackers already point at a different new profile when the observer runs.
+        else if (dirty && profile != null) unsaved.put(profile, book);
         profile = id;
         ranked.clear();
         inventory = List.of();

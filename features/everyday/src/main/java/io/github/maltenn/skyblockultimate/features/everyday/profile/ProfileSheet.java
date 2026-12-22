@@ -1,11 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.everyday.profile;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import java.util.*;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.SkillReaders.Skill;
 
 record ProfileSheet(int v, String key, String name, String mode, long seen, Map<String, Row> rows,
                     Map<String, Skill> skills, long worth, long sackTotal) {
-    enum Page { OVERVIEW, SKILLS, COMBAT, GEAR, WARDROBE, INVENTORY, SACKS, PROFILES }
+    enum Page { OVERVIEW, SKILLS, COMBAT, GEAR, WARDROBE, INVENTORY, SACKS, PROFILES, NETWORTH }
 
     record Row(Page page, String name, String icon, int count, List<String> lore, long worth,
                long seen, String source) {
@@ -34,6 +35,9 @@ record ProfileSheet(int v, String key, String name, String mode, long seen, Map<
     static ProfileSheet empty(String key, String name) {
         return new ProfileSheet(1, key, name, "", 0, Map.of(), Map.of(), 0, 0);
     }
+
+    /** Known by name only, until the join line with the ID arrives. */
+    boolean provisional() { return !key.isBlank() && Profiles.uuid(key).equals(name); }
 
     String label() {
         return (key.startsWith("alpha-") ? "Alpha " : "") + name + " · " + (mode.isBlank() ? "Normal" : mode);

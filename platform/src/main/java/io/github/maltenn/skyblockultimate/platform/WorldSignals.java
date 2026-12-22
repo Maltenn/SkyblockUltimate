@@ -31,6 +31,8 @@ import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import io.github.maltenn.skyblockultimate.api.world.EntityAttacked;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -55,6 +57,7 @@ public final class WorldSignals implements Particles {
     private final SoundQuietRegistry quietRules = new SoundQuietRegistry();
     private volatile boolean quietFailed;
     private boolean changesFailed;
+    private boolean attackFailed;
     private boolean clickFailed;
     private final Map<String, Integer> blocks = new HashMap<>();
     private VarHandle pitch;
@@ -70,6 +73,24 @@ public final class WorldSignals implements Particles {
         this.items = items;
         this.active = active;
         current = this;
+        try {
+            AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+                try {
+                    if (!attackFailed && player == Minecraft.getInstance().player && active.getAsBoolean()
+                            && kernel.events().hasSubscribers(EntityAttacked.class)) {
+                        var feet = new Vec3(entity.getX(), entity.getY(), entity.getZ());
+                        kernel.events().post(new EntityAttacked(entity.getId(), feet, System.currentTimeMillis()));
+                    }
+                } catch (RuntimeException | LinkageError error) {
+                    attackFailed = true;
+                    LoggerFactory.getLogger("skyblockultimate").warn("Attack observations disabled", error);
+                }
+                return InteractionResult.PASS;
+            });
+        } catch (RuntimeException | LinkageError error) {
+            attackFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Attack callback unavailable", error);
+        }
         try {
             UseItemCallback.EVENT.register((player, level, hand) -> use(player, hand, false));
             UseBlockCallback.EVENT.register((player, level, hand, hit) -> {

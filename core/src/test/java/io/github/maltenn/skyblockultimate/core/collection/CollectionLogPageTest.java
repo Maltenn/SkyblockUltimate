@@ -133,4 +133,36 @@ class CollectionLogPageTest {
         root.resize(new Rect(0, 0, 400, 240));
         assertTrue(render().calls.stream().anyMatch(c -> c.startsWith("text No log on this profile yet")));
     }
+
+    private static Model many(int sources, int slots) {
+        var list = new java.util.ArrayList<Source>();
+        for (int i = 0; i < sources; i++) {
+            var items = new java.util.ArrayList<Slot>();
+            for (int j = 0; j < slots; j++) items.add(slot("DROP_" + i + "_" + j, "Drop " + j, 0, 0, 10));
+            list.add(new Source("Boss " + i, "Kills", 1, items));
+        }
+        return new Model(List.of(new Tab("Slayers", list)), 0, sources * slots);
+    }
+
+    private void open(Model model) {
+        page = new CollectionLogPage(() -> model, null);
+        root = new UiRoot(page, new UiContext(new FixedWidthMeasurer(5, 9), Themes.blocky(Themes.MODERN), clock,
+                new Clipboard.Memory()));
+        root.resize(new Rect(0, 0, 640, 360));
+        root.focus(page);
+        root.render(new RecordingPainter());
+    }
+
+    @Test
+    void theOpenTabLeavesASearchAtTheTopOfTheGrid() {
+        open(many(20, 20));
+        for (char c : "drop".toCharArray()) root.typed(c);
+        for (int i = 0; i < 40; i++) root.scroll(300, 200, -3);
+        assertFalse(render().calls.stream().anyMatch(c -> c.startsWith("item DROP_0_0 ")), "scrolled away");
+        String tab = render().calls.stream().filter(c -> c.startsWith("text Slayers ")).findFirst().orElseThrow();
+        String[] at = tab.split(" ")[2].split(",");
+        root.pointerDown(new PointerEvent(Float.parseFloat(at[0]) + 2, Float.parseFloat(at[1]) + 2, PointerEvent.LEFT, 0));
+        assertEquals("", page.query());
+        assertTrue(render().calls.stream().anyMatch(c -> c.startsWith("item DROP_0_0 ")), "the first drop is in sight");
+    }
 }

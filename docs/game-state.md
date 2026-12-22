@@ -306,6 +306,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.fetchur_riddle` | observed | `[NPC] Fetchur: theyre yellow and see through` gives `riddle` · 13 riddles in data/mining/fetchur.csv · Skyblocker Fetchur.java, SkyOcean fetchur.json |
 | `chat.mining.fetchur_thanks` | observed | `[NPC] Fetchur: thanks thats probably what i needed` · SkyOcean FetchurHelper.kt |
 | `chat.mining.fetchur_tomorrow` | unverified | `[NPC] Fetchur: come back another time, maybe tmrw` (no reference) |
+| `chat.mining.monolith` | observed | Coins, Mithril Powder or both, with optional ᠅. Unknown rewards kept as text. SkyHanni DarkMonolithFeatures.kt `mining.dwarves.darkmonolith.drop.chat.colorless`. Rock the Fish wording UNVERIFIED (no reference). |
 | `chat.mining.puzzler_clue` | observed | `[NPC] Puzzler: ◀▲◀▲▲▶▶◀▲▼` gives `arrows` · Skyblocker Puzzler.java, PuzzlerTest.java |
 | `chat.mining.king_talisman` | observed | `You have received a King Talisman!` · SkyHanni KingTalismanHelper.kt |
 | `menu.mining.weight_skill` | observed | `Mining LIV` in Your Skills, recording 2026-12-14 and SkyHanni SkillExperience.kt inventory. Digit variant unverified. |
@@ -416,7 +417,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.crafted_minions` | verified | testkit recordings/live · `(1/3) Crafted Minions` |
 | `menu.minion` | verified | testkit recordings/live · `Cobblestone Minion I`, `Inferno Minion 1` · SkyHanni InfernoMinionFeatures.kt |
 | `menu.minion.need_more` | observed | SkyHanni MinionUpgradeHelper.kt · `You need 64 more Enchanted Cobblestone.` |
-| `menu.minion.action_time` | unverified | no reference · `Time Between Actions: 12.5s` |
+| `menu.minion.action_time` | unverified | no reference for menu · `Time Between Actions: 14s`, `12.5s`, `1,013s` (Skysoft items.json item lore) |
+| `menu.minion.fuel_speed` | observed | Skysoft items.json · `Speed multiplier: 20x` |
+| `menu.minion.fuel_specialty` | observed | Skysoft items.json · `Specialty: Nether Wart` |
+| `chat.items.eyedrops_empty` | observed | SkyHanni MinionFeatures.kt · `You applied the eyedrops on the minion and ran out!` |
 | `menu.minion.max_storage` | unverified | no reference · `Max Storage: 1,024` |
 | `menu.crafted_minions.tier` | observed | Skyblocker profileviewer2/widgets/MinionWidget.java (rebuilds the Crafted Minions lore line "✔ Tier I" / "✖ Tier II"), SkyOcean MinionStorage.kt (counts the ✔ lines of each Crafted Minions head) (audit 2026-12-21) · `✔ Tier I`, `✖ Tier XI` |
 | `tab.minions.entry` | observed | Skyblocker tabhud/widget/MinionWidget.java (MINION_PATTERN, icons keyed by the bare name) (audit 2026-12-21) · `2x Snow Minion XI [BLOCKED]` |
@@ -469,7 +473,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.items.museum_page_title` | observed prefix | SkyHanni EstimatedItemValue.kt, SkyOcean MuseumDonationHelper.kt · `Museum ➜ Weapons`, `(2/5) Museum ➜ Armor Sets`, `Museum Rarities`. Page syntax needs confirmation. |
 | `menu.items.museum_confirm_title` | observed | Skyblocker MuseumItemCache.java · `Confirm Donation` |
 | `menu.items.museum_items_donated` | observed percentage, verified fraction | SkyHanni MuseumCategoryHighlighter.kt · `Items Donated: 100%`, 2026-12-14_09-51-05 · `Items Donated: 12/647` |
-| `menu.items.museum_special_donated` | verified | 2026-12-14_09-51-05 · `Special Items Donated: 1` |
+| `menu.items.museum_special_donated` | verified | 2026-12-14_09-51-05, another player's profile · `Special Items Donated: 1` |
+| `menu.items.museum_slot_name` | observed marks | SkyOcean MuseumRepoData.kt prefixRegex · `✖` or `✔` before the name |
+| `menu.items.museum_set_name` | observed | SkyOcean MuseumRepoData.kt armorNames, Skyblocker MuseumUtils.java · `Necron's Armor`, `Salmon Armor`, `Vanquisher Set`, `Prospector's Outfit` |
 | `menu.items.museum_rewards_name` | observed | SkyHanni BitsApi.kt · `Museum Rewards` |
 | `menu.items.museum_milestone` | observed | SkyHanni BitsApi.kt · `Milestone: 11/30` and `Milestone: 20/40` |
 | `menu.items.museum_task_title` | verified | 2026-12-14_09-51-05 · `Tasks ➜ Core` |
@@ -1493,7 +1499,7 @@ a dungeon recording: both should advance by 20 per world-time packet, also under
 
 | Key | Confidence | Source | Synthetic examples |
 | --- | --- | --- | --- |
-| `combat.damage_splash` | observed | Visible floating name, independent stars, grouped or compact amount, optional source glyphs | `12,345`, `987`, `✧1,234,567✧`, `✯98,765,432✯`, `5,000❤`, `✧45,210✧♞` · SBO LootshareDisplay.kt, Skyblocker CompactDamage.java, SkyHanni DamageIndicatorManager.kt · fixed · Parse k/M/B, independent stars and stacked source glyphs |
+| `combat.damage_splash` | observed | Shared `api.world.DamageSplash`. Visible floating name, independent stars, grouped or compact amount, optional source glyphs | `12,345`, `987`, `✧1,234,567✧`, `✯98,765,432✯`, `5,000❤`, `✧45,210✧♞` · SBO LootshareDisplay.kt, Skyblocker CompactDamage.java, SkyHanni DamageIndicatorManager.kt · fixed · Parse k/M/B, independent stars and stacked source glyphs |
 
 A hit may produce a drifting invisible armour stand for about a second. Normal text may be
 grey, crits may run from white through yellow to red, and abilities may have distinct colours.
@@ -1970,6 +1976,10 @@ Hives are `minecraft:bee_nest` blocks without a `minecraft:birch_fence` above (S
 | `chat.bazaar.filled` | observed | Skysoft BazaarTrackerChat.kt · `[Bazaar] Your Buy Order for 64x Wheat was filled!` |
 | `chat.bazaar.claimed_buy` | observed | SkyHanni BazaarOrderApi.kt · `[Bazaar] Claimed 64x Wheat worth 320 coins bought at 5 coins each!` |
 | `chat.bazaar.claimed_sell` | observed | Skysoft BazaarTrackerChat.kt · `[Bazaar] Claimed 150 coins from selling 5x Clay at 30 each!` |
+| `chat.items.dark_auction_item` | observed | SkyHanni DarkAuctionItemDisplay.kt chat.darkauction.itemdisplay.next-item · first or next item and starting bid |
+| `chat.items.dark_auction_sold` | observed | SkyHanni DarkAuctionItemDisplay.kt highest-bid and ShortenCoins.kt · winning amount |
+| `chat.items.dark_auction_unsold` | observed | SkyHanni DarkAuctionItemDisplay.kt highest-bid · no bids, with or without a following sentence |
+| `sidebar.items.dark_auction_item` | observed | SkyHanni ScoreboardPattern.kt darkauction.currentitem and ScoreboardEventDarkAuction.kt · `Current Item:` followed by `Travel Scroll to Sirius` |
 | `items.bazaar_tax` | observed | SkyHanni BazaarApi.kt and Skysoft BazaarTrackerParsing.kt · `Current tax: 1%` |
 | `chat.bazaar.cancelled_buy` | observed | SkyHanni BazaarOrderApi.kt · `[Bazaar] Buy Order Cancelled! Refunded 320 coins!` |
 | `chat.bazaar.cancelled_sell` | observed | SkyHanni ChatFilter.kt · `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
@@ -3689,6 +3699,15 @@ Garden bestiary. Numeric Farming and the Garden-specific bestiary layout need a 
 | `menu.garden.weight_pest` | OBSERVED | SkyHanni BestiaryApi.kt, PestType.kt · `Beetle` |
 | `menu.garden.weight_kills` | OBSERVED | SkyHanni BestiaryApi.kt · `Kills: 1,234` |
 
+## Dungeonbreaker
+
+Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 characters.
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `lore.dungeons.breaker_charges` | OBSERVED | Odin BreakerDisplay.kt chargesRegex · `Charges: 17/20⸕`. Also accepts U+E015, either glyph spaced, or no glyph. |
+| `chat.dungeons.breaker_empty` | OBSERVED | Skyblocker DungeonBreakerFilter.java · `You don't have enough charges to break this block right now!` |
+| `lore.dungeons.breaker_recharge` | UNVERIFIED | no reference · `Regains 1 charge every 2s` is a recording candidate only. |
 ## Rabbit collection
 
 | Key | Confidence | Source and plain example |
@@ -3709,3 +3728,9 @@ Garden bestiary. Numeric Farming and the Garden-specific bestiary layout need a 
 | `menu.everyday.hoppity_boost` | VERIFIED | Recording 2026-12-14_09-51-05 · `+854 Chocolate per second` |
 | `menu.everyday.hoppity_rarity` | UNVERIFIED | no reference · `COMMON RABBIT` |
 | `menu.everyday.hoppity_milestones` | OBSERVED | SkyHanni HoppityApi.kt inventory.misc · `Chocolate Factory Milestones` |
+
+### Profile net worth
+
+| Pattern | Confidence | Source and examples |
+| --- | --- | --- |
+| `everyday.networth.soulbound` | OBSERVED | SkyHanni ItemUtils.kt (isSoulbound, isCoopSoulbound) · `* Soulbound *`, `* Co-op Soulbound *` |

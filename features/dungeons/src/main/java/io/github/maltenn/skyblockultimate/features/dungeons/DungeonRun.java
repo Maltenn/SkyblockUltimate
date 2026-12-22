@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -58,13 +59,25 @@ public final class DungeonRun implements Feature {
     public static final Setting<Boolean> S_PLUS_ALERT = Setting.toggle("dungeons.score.s_plus_alert", true);
 
     private final RunClock clock = new RunClock();
-    private boolean sAlerted;
-    private boolean sPlusAlerted;
-    private Runnable newRun = () -> { };
+    /** What was already said and seen this run. */
+    private static final class Progress {
+        private boolean sAlerted;
+        private boolean sPlusAlerted;
+        private boolean bloodDone;
+        private String stage;
+    }
+
+    private static final KeptRun<Progress> RUN = new KeptRun<>();
+    private Progress progress = new Progress();
+    private Values values;
+    private InstantSource time;
+    private Runnable showStage = () -> { };
 
     @Override
     public void activate(FeatureContext context) {
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
+        time = context.service(InstantSource.class);
+        RUN.open(context);
         Settings settings = context.service(Settings.class);
         Alerts alerts = context.service(Alerts.class);
         Triggers triggers = context.service(Triggers.class);
@@ -82,12 +95,17 @@ public final class DungeonRun implements Feature {
         ValuePublisher<Boolean> blood = context.own(values.publish(DungeonCard.BLOOD_DONE));
         ValuePublisher<Boolean> host = context.own(values.publish(DungeonCard.HOST));
         ChatPatterns chat = context.service(ChatPatterns.class);
-        context.own(chat.on(context.featureId(), DungeonCallouts.BLOOD_DONE, m -> blood.set(true)));
-        context.own(chat.on(context.featureId(), SplitCues.ENTRY, m -> stage.set("boss")));
-        context.own(chat.on(context.featureId(), SplitCues.END, m -> stage.set("done")));
-        newRun = () -> {
-            stage.clear();
-            blood.clear();
+        context.own(chat.on(context.featureId(), DungeonCallouts.BLOOD_DONE, m -> {
+            progress.bloodDone = true;
+            showStage.run();
+        }));
+        context.own(chat.on(context.featureId(), SplitCues.ENTRY, m -> stage("boss")));
+        context.own(chat.on(context.featureId(), SplitCues.END, m -> stage("done")));
+        showStage = () -> {
+            if (progress.stage == null) stage.clear();
+            else stage.set(progress.stage);
+            if (progress.bloodDone) blood.set(true);
+            else blood.clear();
         };
         context.on(SidebarChanged.class, change -> updateClock(DungeonText.lines(change.sidebar())));
         updateClock(DungeonText.lines(state.sidebar()));
@@ -134,15 +152,15 @@ public final class DungeonRun implements Feature {
             } else {
                 puzzles.clear();
             }
-            if (total >= 270 && !sAlerted) {
-                sAlerted = true;
+            if (total >= 270 && !progress.sAlerted) {
+                progress.sAlerted = true;
                 triggers.fire(Id.of("dungeon.score_reached"), Map.of("score", 270L));
                 if (settings.get(S_ALERT) && total < 300) {
                     alerts.chat("Score 270: S reached");
                 }
             }
-            if (total >= 300 && !sPlusAlerted) {
-                sPlusAlerted = true;
+            if (total >= 300 && !progress.sPlusAlerted) {
+                progress.sPlusAlerted = true;
                 triggers.fire(Id.of("dungeon.score_reached"), Map.of("score", 300L));
                 if (settings.get(S_PLUS_ALERT)) {
                     alerts.title("300 score", 2);
@@ -185,11 +203,15 @@ public final class DungeonRun implements Feature {
     }
 
     private void updateClock(List<String> side) {
-        if (clock.update(side)) {
-            newRun.run();
-            sAlerted = false;
-            sPlusAlerted = false;
-        }
+        Progress before = progress;
+        if (clock.update(side)) progress = new Progress();
+        progress = RUN.sync(values, clock, time.millis(), progress);
+        if (progress != before) showStage.run();
+    }
+
+    private void stage(String name) {
+        progress.stage = name;
+        showStage.run();
     }
 
     /** Keep only tab-derived inputs. Time, clearance and special bonuses can change independently. */

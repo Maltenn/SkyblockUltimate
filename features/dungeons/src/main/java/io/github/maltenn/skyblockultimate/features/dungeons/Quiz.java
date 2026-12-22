@@ -165,9 +165,11 @@ public final class Quiz implements Feature {
         previous = current;
         tabSeen |= !current.equals(TabList.EMPTY);
         for (String statusLine : puzzleRows.read(current, DungeonText.PUZZLE.compiled(), CluePatterns.QUIZ.compiled())) {
+            // A result already there when we (re)join is no news.
+            boolean seen = listed || published || round.entry() != null || index > 1;
             listed = true;
             if (!"✦".equals(statusLine)) {
-                finish("✔".equals(statusLine) ? "done" : "failed");
+                finish("✔".equals(statusLine) ? "done" : "failed", seen);
             } else if (!published) {
                 waiting();
             }
@@ -193,7 +195,7 @@ public final class Quiz implements Feature {
         if (vote != null) {
             checkVote();
         } else if (terminal != null) {
-            finish(terminal);
+            finish(terminal, true);
         } else if (correct != null) {
             int solved = "123".indexOf(correct.group("number")) + 1;
             if (solved >= index && solved < 3) {
@@ -272,11 +274,11 @@ public final class Quiz implements Feature {
         }
     }
 
-    private void finish(String outcome) {
+    private void finish(String outcome, boolean news) {
         if (finished) return;
         finished = true;
         state.set(outcome);
-        triggers.fire(Id.of("dungeon.quiz_" + outcome), Map.of());
+        if (news) triggers.fire(Id.of("dungeon.quiz_" + outcome), Map.of());
         clear();
     }
 

@@ -109,6 +109,40 @@ class DungeonRoomsTest {
         assertTrue(events.isEmpty());
     }
 
+    @Test void aRejoinKeepsTheRoomsOfTheRun() {
+        side(100);
+        visit(0, A);
+        visit(1, B);
+        assertEquals(1, events.size());
+        rejoin(102);
+        assertEquals(Map.of(0, "Start", 1, "First"), values.get(TABLE).orElseThrow().names());
+        assertEquals(2L, values.get(COUNT).orElseThrow());
+        visit(0, A);
+        visit(1, B);
+        assertEquals(1, events.size());
+        // Another run on the same server.
+        rejoin(5);
+        assertTrue(values.get(TABLE).isEmpty());
+        visit(0, A);
+        visit(1, B);
+        assertEquals(2, events.size());
+    }
+
+    private void rejoin(int elapsed) {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        island("dungeon");
+        assertTrue(values.get(TABLE).isEmpty());
+        side(elapsed);
+        game.ticks(5);
+    }
+
+    private void side(int elapsed) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), java.util.stream.Stream.of("12/22/26 m1A",
+                " \u23e3 The Catacombs (F7)", "Time Elapsed: " + elapsed / 60 + "m " + elapsed % 60 + "s")
+                .map(GameText::of).toList()));
+    }
+
     @Test void unknownStaysQuiet() {
         visit(0, A);
         assertTrue(values.get(CARD).isEmpty());

@@ -31,11 +31,14 @@ final class SackBook {
             return capacity.isPresent() ? (double) amount / capacity.getAsLong() : -1;
         }
     }
-    record Changes(Set<String> changed, Set<String> crossed) {
+    /** {@code before} holds the count a summary started from where that is not the last count shown. */
+    record Changes(Set<String> changed, Set<String> crossed, Map<String, Long> before) {
         Changes() {
-            this(new LinkedHashSet<>(), new LinkedHashSet<>());
+            this(new LinkedHashSet<>(), new LinkedHashSet<>(), new HashMap<>());
         }
     }
+    /** A menu reading that differed from what was known, until the next summary explains it. */
+    private record Read(long millis, long from, long to, boolean known) {}
     record Totals(long count, long kinds, double value, long unpriced, long full, long nearFull, double fill) {}
     record Group(String slug, Sack sack, Totals totals, long ageMillis) {}
 
@@ -43,6 +46,7 @@ final class SackBook {
     private final Map<String, String> names = new HashMap<>();
     private final Map<String, Sack> sacks = new LinkedHashMap<>();
     private final Map<String, String> aliases = new HashMap<>();
+    private final Map<String, List<Read>> reads = new HashMap<>();
     private final Map<String, Map<Integer, Set<String>>> pages = new HashMap<>();
     long lastUnaccountedMillis;
     long unaccounted;
@@ -98,8 +102,22 @@ final class SackBook {
         if (full(next) && (previous == null || !full(previous))) changes.crossed.add(next.key);
     }
 
+    private void read(Entry old, Entry next, boolean doubted, Changes changes) {
+        boolean known = old != null && !doubted
+                && (old.certainty == Certainty.EXACT || old.certainty == Certainty.TRACKED);
+        long from = old == null ? 0 : old.amount;
+        if (!known || from != next.amount) {
+            reads.computeIfAbsent(next.key, ignored -> new ArrayList<>())
+                    .add(new Read(next.changedMillis, from, next.amount, known));
+        }
+        update(old, next, changes);
+    }
+
     Changes apply(SackReading.Reading reading, long now) {
         String slug = reading.slug();
+        // Registering the sack marks it as read just now, which would hide the doubt.
+        Set<String> doubted = new HashSet<>();
+        for (Entry e : entries.values()) if (inDoubt(e)) doubted.add(e.key);
         register(slug, new Sack(reading.sack(), now));
         Changes changes = new Changes();
         var seen = pages.computeIfAbsent(slug, ignored -> new HashMap<>());
@@ -112,16 +130,16 @@ final class SackBook {
             var id = line.id().or(() -> old == null ? Optional.empty() : old.id);
             String key = SackReading.key(line.name(), id);
             current.add(key);
-            update(old, new Entry(key, line.name(), id, slug, line.amount(), line.capacity(), line.approx(),
-                    Certainty.EXACT, now), changes);
+            read(old, new Entry(key, line.name(), id, slug, line.amount(), line.capacity(), line.approx(),
+                    Certainty.EXACT, now), old != null && doubted.contains(old.key), changes);
         }
         if (reading.page() == reading.pages()) {
             Set<String> present = new HashSet<>();
             seen.values().forEach(present::addAll);
             for (Entry old : entries.values()) {
                 if (old.slug.equals(slug) && !present.contains(old.key)) {
-                    update(old, new Entry(old.key, old.name, old.id, slug, 0, old.capacity, old.approx,
-                            Certainty.EXACT, now), changes);
+                    read(old, new Entry(old.key, old.name, old.id, slug, 0, old.capacity, old.approx,
+                            Certainty.EXACT, now), doubted.contains(old.key), changes);
                 }
             }
         }
@@ -134,6 +152,7 @@ final class SackBook {
 
     Changes apply(SackMessage message, long now) {
         Changes changes = new Changes();
+        Set<String> settled = new HashSet<>();
         for (var row : message.rows()) {
             var id = Optional.of(row.id()).filter(s -> !s.isEmpty());
             Entry old = find(row.id()).or(() -> findName(row.name())
@@ -144,6 +163,14 @@ final class SackBook {
                 if (!sacks.containsKey(slug)) register(slug, new Sack(name.isEmpty() ? "Unknown" : name, Sack.UNREAD));
                 old = new Entry(SackReading.key(row.name(), id), row.name(), id, slug, 0, OptionalLong.empty(),
                         false, Certainty.LOWER_BOUND, now);
+            }
+            if (settled.contains(old.key)) continue;
+            var read = firstRead(old, message, now);
+            if (read.isPresent()) {
+                Entry next = settle(old, read.get(), row, message, now, changes);
+                settled.add(next.key);
+                update(old, next, changes);
+                continue;
             }
             long amount = old.amount + row.delta();
             Certainty certainty = switch (old.certainty) {
@@ -161,7 +188,38 @@ final class SackBook {
             unaccounted += missing;
             lastUnaccountedMillis = now;
         }
+        reads.clear();
         return changes;
+    }
+
+    /** The first menu reading inside the seconds this summary reports: it can hold part of them. */
+    private Optional<Read> firstRead(Entry entry, SackMessage message, long now) {
+        return reads.getOrDefault(entry.key, List.of()).stream()
+                .filter(r -> r.millis >= now - message.seconds() * 1000).findFirst();
+    }
+
+    /**
+     * Counts from before the first reading, not from the last one. When that count is unknown, the
+     * reading is the fact and the rest of the summary only says how far it can be off.
+     */
+    private Entry settle(Entry old, Read first, SackMessage.Row row, SackMessage message, long now, Changes changes) {
+        long plus = 0;
+        long minus = 0;
+        for (var other : message.rows()) {
+            if (!other.name().equalsIgnoreCase(row.name())) continue;
+            if (other.delta() > 0) plus += other.delta();
+            else minus -= other.delta();
+        }
+        long start = first.known ? first.from : first.to;
+        long seen = old.amount - start;
+        boolean plausible = seen >= -minus && seen <= plus && start + plus - minus >= 0;
+        boolean settled = plausible && (first.known || seen == plus - minus);
+        long amount = settled ? start + plus - minus : old.amount;
+        var id = Optional.of(row.id()).filter(s -> !s.isEmpty()).or(() -> old.id);
+        String key = SackReading.key(old.name, id);
+        changes.before.put(key, amount - (plus - minus));
+        return new Entry(key, old.name, id, old.slug, amount, old.capacity, old.approx,
+                settled ? Certainty.TRACKED : minus > 0 ? Certainty.DOUBT : Certainty.LOWER_BOUND, now);
     }
 
     boolean inDoubt(Entry entry) {

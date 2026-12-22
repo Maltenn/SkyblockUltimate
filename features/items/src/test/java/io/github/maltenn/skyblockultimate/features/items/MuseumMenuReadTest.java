@@ -41,13 +41,29 @@ class MuseumMenuReadTest {
         assertTrue(home.complete.get("Weapons"));
     }
 
-    @Test void profileCountersRequireBothLines() {
-        var icon = new MenuItem(34, "minecraft:book", Optional.empty(), 1, "Profile",
-                List.of("Items Donated: 12/647", "Special Items Donated: 14"));
-        var data = read("Profile", icon);
-        assertEquals(12L, data.done);
-        assertEquals(647L, data.total);
-        assertEquals(14L, data.special);
+    @Test void setNamesFromTheMenu() {
+        // SkyOcean museum_exceptions.json: "necron's armor" is POWER_WITHER, not NECRON.
+        var chains = new MuseumChains(List.of(MuseumChainsTest.item("PW_HELMET", "POWER_WITHER", null),
+                MuseumChainsTest.item("PW_BOOTS", "POWER_WITHER", null),
+                MuseumChainsTest.item("ANGLER_HELMET", "ANGLER", null),
+                MuseumChainsTest.item("S1", "SALMON", null), MuseumChainsTest.item("S2", "SALMON_NEW", null),
+                MuseumChainsTest.item("PLATE", null, null)));
+        var prices = new FixedPrices().name("PW_HELMET", "Necron's Helmet").name("PW_BOOTS", "Necron's Boots")
+                .name("S1", "Salmon Helmet").name("S2", "Salmon Boots").name("PLATE", "Angler Set");
+        assertEquals("POWER_WITHER", chains.set("Necron's Armor", prices));
+        assertEquals("ANGLER", chains.set("Angler Armor", prices));
+        assertNull(chains.set("Salmon Armor", prices), "two sets share the name");
+        assertNull(chains.set("Angler Set", prices), "a single item has that name");
+        var page = MuseumMenuRead.read(new Menu(Menu.UNKNOWN, "Museum ➜ Armor Sets", Optional.empty(), 54, List.of(
+                slot("gray_dye", null, "✖ Necron's Armor"), slot("gray_dye", null, "✖ Angler Set"))), chains, prices);
+        assertEquals(Map.of("POWER_WITHER", MISSING, "PLATE", MISSING), page.states);
+    }
+
+    @Test void anotherPlayersProfileIsNotOurs() {
+        // testkit recordings/live/2026-12-14-menus, slot 34 of a player opened by right-click
+        var icon = new MenuItem(34, "minecraft:player_head", Optional.empty(), 1, "[MVP+] Player35's Museum",
+                List.of("Profile: Papaya", "", "Items Donated: 12/647", "Special Items Donated: 1", "", "Click to visit!"));
+        assertNull(read("Player35's Profile", icon));
         assertNull(read("Alex's Museum", slot("stick", "X", "Sword")));
     }
 }

@@ -604,7 +604,10 @@ public final class TooltipStyle {
         if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)) {
             return null;
         }
-        SlotWidget slot = Optional.ofNullable(((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot()).orElse(null);
+        if (!((Object) screen instanceof AbstractContainerScreenInvoker invoker)) {
+            return null; // that hook is missing; asked outside a try (splitWidth), so it must not throw
+        }
+        SlotWidget slot = Optional.ofNullable(invoker.sbu$hoveredSlot()).orElse(null);
         return slot != null && slot.slot().hasItem() ? slot : null;
     }
 }

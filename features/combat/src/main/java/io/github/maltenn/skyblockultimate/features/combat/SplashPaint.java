@@ -2,7 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.world.NameTagText.Span;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText.Tag;
-import io.github.maltenn.skyblockultimate.features.combat.DamageSplash.Splash;
+import io.github.maltenn.skyblockultimate.api.world.DamageSplash.Splash;
 import java.util.ArrayList;
 import java.util.List;
 

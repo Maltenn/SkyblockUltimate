@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import java.nio.file.Path;
+import javax.sound.sampled.AudioSystem;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -43,7 +44,8 @@ final class PlayerOutput implements ClientOutput {
     }
 
     private final FilePlayer files = new FilePlayer(FabricLoader.getInstance().getConfigDir()
-            .resolve(SkyblockUltimateClient.MOD_ID).resolve("sounds"));
+            .resolve(SkyblockUltimateClient.MOD_ID).resolve("sounds"),
+            task -> Minecraft.getInstance().execute(task), AudioSystem::getClip);
 
     @Override public boolean filesAvailable() { return files.available(); }
 

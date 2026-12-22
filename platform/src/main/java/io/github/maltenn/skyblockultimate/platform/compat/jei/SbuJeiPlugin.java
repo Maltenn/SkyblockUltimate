@@ -30,6 +30,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Items;
+import org.slf4j.LoggerFactory;
 
 @JeiPlugin
 public final class SbuJeiPlugin implements IModPlugin {
@@ -85,10 +86,16 @@ public final class SbuJeiPlugin implements IModPlugin {
         long current = RecipeAccess.visible() ? RecipeAccess.recipes().viewerVersion() : 0;
         if (current == version) return;
         version = current;
-        types.forEach((kind, type) -> {
-            if (RecipeStacks.has(kind)) manager.unhideRecipeCategory(type);
-            else manager.hideRecipeCategory(type);
-        });
+        try {
+            types.forEach((kind, type) -> {
+                if (RecipeStacks.has(kind)) manager.unhideRecipeCategory(type);
+                else manager.hideRecipeCategory(type);
+            });
+        } catch (RuntimeException | LinkageError e) {
+            // This runs on the game's tick, where JEI does not catch it: an error would end the game.
+            manager = null;
+            LoggerFactory.getLogger("skyblockultimate").warn("JEI recipe tabs are no longer kept up to date", e);
+        }
     }
 
     private record Index(RecipeKind kind) implements ISimpleRecipeManagerPlugin<Recipe> {

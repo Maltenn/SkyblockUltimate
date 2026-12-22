@@ -28,7 +28,9 @@ public final class ClassMilestone implements Feature {
     static final ValueKey<MilestoneCard> CARD = ValueKey.of("dungeon.milestone_card", MilestoneCard.class);
     static final ValueKey<MilestoneCard> DETAIL = ValueKey.of("dungeon.milestone_detail", MilestoneCard.class);
 
-    private final MilestoneBook book = new MilestoneBook();
+    private static final KeptRun<MilestoneBook> RUN = new KeptRun<>();
+    private final RunClock run = new RunClock();
+    private MilestoneBook book = new MilestoneBook();
     private FeatureContext context;
     private Values values;
     private Settings settings;
@@ -37,7 +39,7 @@ public final class ClassMilestone implements Feature {
     private TabList previousTab;
     private Subscription poll;
     private String floor;
-    private boolean boss, summarized, sampled;
+    private boolean sampled;
     private long deadline, threeUntil, nineUntil;
     private ValuePublisher<Long> step, next, amount, teamDamage, teamHealing, damage, healing, share;
     private ValuePublisher<Boolean> chest, xp;
@@ -61,6 +63,7 @@ public final class ClassMilestone implements Feature {
         settings = ctx.service(Settings.class);
         clock = ctx.service(InstantSource.class);
         state = ctx.service(SkyblockState.class);
+        RUN.open(ctx);
         outputs.clear();
         step = publish(STEP);
         next = numberOutput("milestone_next");
@@ -85,7 +88,7 @@ public final class ClassMilestone implements Feature {
         ctx.own(chat.on(id, MilestonePatterns.LINE, this::reached));
         ctx.own(chat.on(id, SplitCues.ENTRY, m -> enterBoss()));
         ctx.own(chat.on(id, SplitCues.END, m -> {
-            if (floor != null && deadline == 0 && !summarized) deadline = clock.millis() + 10_000;
+            if (floor != null && deadline == 0 && !book.summarized) deadline = clock.millis() + 10_000;
         }));
         ctx.own(chat.on(id, MilestonePatterns.OWN_DAMAGE, m -> {
             if (floor == null) return;
@@ -125,9 +128,8 @@ public final class ClassMilestone implements Feature {
         if (poll != null) poll.close();
         poll = null;
         floor = null;
-        boss = summarized = false;
         deadline = threeUntil = nineUntil = 0;
-        book.reset();
+        book = new MilestoneBook();
         outputs.keySet().forEach(ValuePublisher::clear);
         outputs.clear();
     }
@@ -135,17 +137,23 @@ public final class ClassMilestone implements Feature {
     private void sidebar(Sidebar sidebar) {
         String found = values.get(SkyblockValues.ISLAND).map(Islands::id).filter("dungeon"::equals)
                 .flatMap(i -> DungeonText.floor(DungeonText.lines(sidebar))).filter(f -> !"E".equals(f)).orElse(null);
-        if (Objects.equals(found, floor)) return;
-        reset();
-        floor = found;
-        if (floor != null) {
-            poll = context.scheduler().every(10, this::read);
-            refresh();
+        boolean known = run.floor() != null;
+        boolean next = run.update(DungeonText.lines(sidebar)) && known;
+        boolean changed = next || !Objects.equals(found, floor);
+        if (changed) {
+            reset();
+            floor = found;
+            if (floor != null) poll = context.scheduler().every(10, this::read);
         }
+        if (floor == null) return;
+        // After a rejoin the milestone line does not come again.
+        var before = book;
+        book = RUN.sync(values, run, clock.millis(), book);
+        if (changed || book != before) refresh();
     }
 
     private void read() {
-        if (!summarized) {
+        if (!book.summarized) {
             // The session can retain the last floor's tab until a new snapshot arrives.
             var tab = state.tabList();
             if (tab != previousTab) {
@@ -191,7 +199,7 @@ public final class ClassMilestone implements Feature {
     }
 
     private void reached(TextMatch match) {
-        if (floor == null || summarized) return;
+        if (floor == null || book.summarized) return;
         int before = book.step;
         String time = match.group("time");
         book.record(DungeonClass.of(match.group("class")).orElseThrow(), match.group("step"),
@@ -205,8 +213,8 @@ public final class ClassMilestone implements Feature {
     }
 
     private void enterBoss() {
-        if (floor == null || boss || summarized || deadline != 0) return;
-        boss = true;
+        if (floor == null || book.boss || book.summarized || deadline != 0) return;
+        book.boss = true;
         refresh();
         if (book.step >= 3) return;
         boolean shortChest = book.step < 2;
@@ -228,8 +236,8 @@ public final class ClassMilestone implements Feature {
     }
 
     private void summary() {
-        boolean first = !summarized;
-        summarized = true;
+        boolean first = !book.summarized;
+        book.summarized = true;
         refresh();
         if (!first) return;
         context.service(Triggers.class).fire(Id.of("dungeon.milestone_summary"), Map.of(
@@ -263,12 +271,12 @@ public final class ClassMilestone implements Feature {
         int limit = mode.equals("nine") ? 9 : 3;
         long until = limit == 9 ? nineUntil : threeUntil;
         boolean success = book.step == limit && !mode.equals("never") && clock.millis() < until;
-        var snapshot = settings.get(HUD) && (boss || book.amount != null)
-                ? new MilestoneCard(book.step, book.counted, book.playerClass(), goal, boss, success,
+        var snapshot = settings.get(HUD) && (book.boss || book.amount != null)
+                ? new MilestoneCard(book.step, book.counted, book.playerClass(), goal, book.boss, success,
                         book.amount, book.time, book.share()) : null;
         set(detail, snapshot);
-        set(card, success || book.step < limit && !summarized ? snapshot : null);
-        if (summarized && clock.millis() >= Math.max(threeUntil, nineUntil) && poll != null) {
+        set(card, success || book.step < limit && !book.summarized ? snapshot : null);
+        if (book.summarized && clock.millis() >= Math.max(threeUntil, nineUntil) && poll != null) {
             poll.close();
             poll = null;
         }

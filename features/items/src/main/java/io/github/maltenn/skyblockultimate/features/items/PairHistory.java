@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import java.util.Optional;
 
 record PairHistory(Store store) {
@@ -18,7 +19,7 @@ record PairHistory(Store store) {
 
     long games(SuperpairsTier tier) { return store.total("games." + tier.id()); }
     long best(SuperpairsTier tier) {
-        return store.label("best." + tier.id()).map(Long::parseLong).orElse(0L);
+        return store.label("best." + tier.id()).flatMap(SavedNumbers::whole).orElse(0L);
     }
 
     double average(SuperpairsTier tier) {

@@ -191,6 +191,7 @@ public final class SackPins implements Feature {
             });
         }
         var changes = book.apply(message, now);
+        before.putAll(changes.before());
         Map<String, Long> deltas = new LinkedHashMap<>();
         for (String key : changes.changed()) {
             book.find(key).ifPresent(e -> {

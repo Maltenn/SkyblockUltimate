@@ -17,6 +17,8 @@ class ForagingPatternsTest {
     @TestFactory
     Stream<DynamicTest> plainServerExamples() {
         return Stream.of(
+                CouponPatterns.SHOP, CouponPatterns.COST, CouponPatterns.MATERIAL, CouponPatterns.COINS,
+                CouponPatterns.CLICK, CouponPatterns.BOUND,
                 AttributePatterns.TITLE, AttributePatterns.NAME, AttributePatterns.CATEGORY, AttributePatterns.SOURCE, AttributePatterns.LEVEL, AttributePatterns.TO_MAX, AttributePatterns.ENABLED, AttributePatterns.NO_SYPHON, AttributePatterns.SUMMARY, AttributePatterns.FILTER, AttributePatterns.ADVANCED, AttributePatterns.ADVANCED_LOCKED, AttributePatterns.BAZAAR, AttributePatterns.SYPHONED, AttributePatterns.SYPHONED_MAXED, AttributePatterns.MORE, AttributePatterns.CHAT_ENABLED, AttributePatterns.CHAT_DISABLED,
                 FusionPatterns.BOX, FusionPatterns.PICK, FusionPatterns.CONFIRM, FusionPatterns.REQUIRED, FusionPatterns.RESULT, FusionPatterns.PURE,
                 AntPatterns.ANTHILL, AntPatterns.QUEEN,

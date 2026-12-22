@@ -10,7 +10,7 @@ public final class SackPatterns {
     /** Source: SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt; OBSERVED */
     public static final TextPattern SUMMARY = TextPattern.anchored("chat.sacks.summary", "[Sacks]",
             "\\[Sacks\\] (?=[+-])(?:\\+(?<added>" + COUNT + ") items?(?:, (?=-)|(?=\\.)))?"
-                    + "(?:-(?<removed>" + COUNT + ") items?)?\\. \\(Last \\d+s\\.\\)",
+                    + "(?:-(?<removed>" + COUNT + ") items?)?\\. \\(Last (?<seconds>\\d{1,4})s\\.\\)",
             "[Sacks] +1 item. (Last 20s.)", "[Sacks] +1,204 items. (Last 30s.)",
             "[Sacks] +12 items, -3 items. (Last 30s.)", "[Sacks] -5 items. (Last 30s.)",
             // Captured live on 2026-12-17.

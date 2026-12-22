@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 
 /** One profile. Buffer observations until the UUID selects the right tracker file. */
@@ -37,11 +38,11 @@ final class BitsPool {
         tracker = handle;
         if (rank.isEmpty()) rank = tracker.label("fame_rank").orElse("");
         if (rank.equals(tracker.label("fame_rank").orElse(""))) {
-            perCookie = tracker.label("per_cookie").map(Long::parseLong).orElse(perCookie);
+            perCookie = tracker.label("per_cookie").flatMap(SavedNumbers::whole).orElse(perCookie);
         }
-        if (until < 0) until = tracker.label("cookie_until").map(Long::parseLong).orElse(-1L);
+        if (until < 0) until = tracker.label("cookie_until").flatMap(SavedNumbers::whole).orElse(-1L);
         if (available < 0) {
-            exactAt = tracker.label("exact_at").map(Long::parseLong).orElse(-1L);
+            exactAt = tracker.label("exact_at").flatMap(SavedNumbers::whole).orElse(-1L);
             if (exactAt >= 0 || tracker.total("available") > 0 || tracker.label("pool_known").isPresent()) {
                 available = (long) tracker.total("available");
                 restored = true;
@@ -52,7 +53,7 @@ final class BitsPool {
     /** The drain warning comes at most once a day, also across islands and restarts. */
     boolean tellDrain(long now) {
         if (drainTold < 0 && tracker != null) {
-            drainTold = tracker.label("drain_told").map(Long::parseLong).orElse(-1L);
+            drainTold = tracker.label("drain_told").flatMap(SavedNumbers::whole).orElse(-1L);
         }
         if (drainTold >= 0 && now - drainTold < 86_400_000L) return false;
         drainTold = now;

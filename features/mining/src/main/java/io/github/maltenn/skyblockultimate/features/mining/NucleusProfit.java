@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import static io.github.maltenn.skyblockultimate.features.mining.CorpseLedger.signed;
 import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compact;
 
@@ -287,7 +288,7 @@ public final class NucleusProfit implements Feature {
         runsTotal.set(Math.round(tracker.total("runs")));
         if (tracker.total("runs") > 0) {
             average.set(Math.round(tracker.total("coins") / tracker.total("runs")));
-            tracker.label("best").map(Long::parseLong).ifPresentOrElse(best::set, best::clear);
+            tracker.label("best").flatMap(SavedNumbers::whole).ifPresentOrElse(best::set, best::clear);
         } else {
             average.clear();
             best.clear();

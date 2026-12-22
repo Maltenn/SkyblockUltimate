@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -44,7 +45,7 @@ final class BaitSackState {
     private void record(boolean on, Instant now) {
         changed = false;
         long seconds = now.getEpochSecond();
-        if (seconds < store.get("bait_sack_at").map(Long::parseLong).orElse(Long.MIN_VALUE)) return;
+        if (seconds < store.get("bait_sack_at").flatMap(SavedNumbers::whole).orElse(Long.MIN_VALUE)) return;
         changed = !state().equals(Optional.of(on));
         if (changed) store.set("bait_sack", on ? "on" : "off");
         store.set("bait_sack_at", Long.toString(seconds));

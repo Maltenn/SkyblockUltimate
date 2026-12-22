@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import static io.github.maltenn.skyblockultimate.features.mining.CorpseLedger.signed;
 import static io.github.maltenn.skyblockultimate.features.mining.MiningTab.compact;
 
@@ -144,7 +145,7 @@ record NucleusLedger(NucleusLoot.Block block, List<NucleusCosts.Cost> costs, Lis
     }
 
     private void labels(Tracker tracker) {
-        if (profit() > tracker.label("best").map(Long::parseLong).orElse(Long.MIN_VALUE)) {
+        if (profit() > tracker.label("best").flatMap(SavedNumbers::whole).orElse(Long.MIN_VALUE)) {
             tracker.setLabel("best", Long.toString(profit()));
         }
         tracker.setLabel("last", Long.toString(profit()));

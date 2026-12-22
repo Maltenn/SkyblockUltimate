@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import java.time.Instant;
 import java.util.Optional;
 
@@ -28,7 +29,7 @@ final class ProtectorBook {
 
     long fights() { return store.total("fights"); }
     long top3() { return store.total("top3"); }
-    long bestPlace() { return store.label("best_place").map(Long::parseLong).orElse(0L); }
-    long bestWeight() { return store.label("best_weight").map(Long::parseLong).orElse(0L); }
+    long bestPlace() { return store.label("best_place").flatMap(SavedNumbers::whole).orElse(0L); }
+    long bestWeight() { return store.label("best_weight").flatMap(SavedNumbers::whole).orElse(0L); }
     double averageZealots() { return fights() == 0 ? 0 : (double) store.total("zealots") / fights(); }
 }

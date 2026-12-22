@@ -22,7 +22,8 @@ final class SkillReaders {
         for (String name : COUNTED) {
             var s = skills.get(name);
             if (s == null || s.level < 0) return OptionalDouble.empty();
-            sum += s.level + (s.max ? 0 : Math.max(0, s.percent) / 100);
+            // A full bar stays full at a level cap and is not another level (Hypixel counts whole levels).
+            sum += s.level + (s.max || s.percent >= 100 ? 0 : Math.max(0, s.percent) / 100);
         }
         return OptionalDouble.of(sum / COUNTED.size());
     }
@@ -53,7 +54,8 @@ final class SkillReaders {
 
     static Skill action(SkillXpGained xp, Skill old) {
         double pct = xp.percent().orElseGet(() -> ratio(xp.progress().orElse(-1), xp.needed().orElse(0)));
-        return new Skill(xp.skill(), old == null ? -1 : old.level, pct, old != null && old.max);
+        // At a level cap the bar runs past 100%.
+        return new Skill(xp.skill(), old == null ? -1 : old.level, Math.min(100, pct), old != null && old.max);
     }
 
     private static double fraction(Matcher m) {

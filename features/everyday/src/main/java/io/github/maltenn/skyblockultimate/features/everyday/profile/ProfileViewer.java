@@ -26,6 +26,17 @@ public final class ProfileViewer implements Feature {
     public static final ValueKey<Long> WORTH = ValueKey.of("profile.known_worth", Long.class);
     public static final ValueKey<Double> AVERAGE = ValueKey.of("profile.skill_average", Double.class);
 
+    private static final String NW = "everyday.profile.networth";
+    public static final Setting<Boolean> NETWORTH = Setting.toggle(NW, true);
+    public static final Setting<String> PRICE = Setting.choice(NW + "_price", "auto",
+            "auto", "instant_sell", "sell_order", "lowest_bin");
+    public static final Setting<Boolean> MUSEUM = Setting.toggle(NW + "_museum", false);
+    public static final Setting<Boolean> SOULBOUND = Setting.toggle(NW + "_soulbound", true);
+    public static final Setting<Long> TOP = Setting.wholeNumber(NW + "_top", 5, 1, 10);
+    public static final Setting<Boolean> CARD = Setting.toggle(NW + "_card", false);
+    public static final Setting<Long> STALE = Setting.wholeNumber(NW + "_stale_hours", 72, 1, 720);
+    public static final Setting<Long> STEP = Setting.wholeNumber(NW + "_step", 0, 0, 1000000000000000L);
+    private NetWorthTracker net;
     private ValuePublisher<Boolean> open;
     private ValuePublisher<Long> sections, profiles, worth;
     private ValuePublisher<Double> average;
@@ -40,6 +51,7 @@ public final class ProfileViewer implements Feature {
     private ProfileMenu menu;
     private InventorySnapshot inventory;
     private boolean unsaved;
+    private final List<String> ids = new ArrayList<>();
 
     public static List<String> names(Settings settings) { return ProfileCommand.names(settings.get(SHEETS)); }
 
@@ -60,6 +72,7 @@ public final class ProfileViewer implements Feature {
             if (screen != null) screen.close();
             save();
         });
+        net = new NetWorthTracker(ctx, tracker, this::ready, this::schedule, this::publish);
         ctx.own(settings.onChange(KEPT, cap -> {
             book.limit(cap.intValue());
             publish();
@@ -71,7 +84,7 @@ public final class ProfileViewer implements Feature {
         ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(k -> {
             values.get(SkyblockValues.PROFILE).ifPresent(this::select);
         })));
-        var ids = new ArrayList<>(HEADERS.keySet());
+        ids.addAll(HEADERS.keySet());
         ids.addAll(WARDROBE_FIELDS.keySet());
         ids.addAll(List.of("skyblock.profile_mode", "skyblock.held_item", "items.sack_stock",
                 "collection.filled", "collection.size", "pet.name", "pet.level", "pet.rarity", "pet.item",
@@ -80,13 +93,19 @@ public final class ProfileViewer implements Feature {
         EQUIPMENT.forEach(k -> ids.add("items.equipment_" + k));
         for (String k : List.of("zombie", "spider", "wolf", "enderman", "blaze", "vampire")) ids.add("slayer.level." + k);
         for (String k : List.of("archer", "berserk", "mage", "healer", "tank")) ids.add("dungeons.class_level_" + k);
+        var netOnly = List.of("items.storage_base_value", "items.museum_value", "wardrobe.slot");
+        ids.addAll(netOnly);
         values.get(SkyblockValues.PROFILE).ifPresent(this::select);
         for (String id : ids) {
             var key = Id.of(id);
-            if (capture != null) values.get(key).ifPresent(v -> capture.value(id, v, clock.millis()));
+            if (capture != null) values.get(key).ifPresent(v -> {
+                if (!netOnly.contains(id)) capture.value(id, v, clock.millis());
+                net.value(id, v, true);
+            });
             ctx.own(values.observe(key, value -> {
                 if (!ready()) return;
-                capture.value(id, value.orElse(null), clock.millis());
+                if (!netOnly.contains(id)) capture.value(id, value.orElse(null), clock.millis());
+                net.value(id, value.orElse(null), false);
                 changed();
             }));
         }
@@ -94,6 +113,7 @@ public final class ProfileViewer implements Feature {
         else publish();
         ctx.on(InventorySnapshot.class, snapshot -> {
             if (!ready() || snapshot.equals(inventory)) return;
+            net.inventory(snapshot);
             inventory = snapshot;
             capture.inventory(snapshot, clock.millis());
             changed();
@@ -133,9 +153,31 @@ public final class ProfileViewer implements Feature {
         if (screen != null) screen.close();
         if (!key.equals(fallback)) book.forget(fallback);
         inventory = null;
-        book.select(key, name, ProfileSheetCodec.load(tracker.label(key).orElse("")));
+        boolean first = capture == null;
+        // A name-only sheet from an earlier join is older than the sheet its ID will bring. Do not mix it in.
+        boolean nameOnly = key.equals(fallback);
+        book.select(key, name, nameOnly ? ProfileSheet.empty("", "")
+                : ProfileSheetCodec.load(tracker.label(key).orElse("")), nameOnly);
+        net.select(key, identifying, book.current().mode());
         restore(early);
+        if (first) present();
         save();
+    }
+
+    /**
+     * After a warp the sidebar, tab list and worn items can come before the profile name. They belong to
+     * this connection. Values of other features may still be the previous profile's until the ID arrives.
+     */
+    private void present() {
+        for (String id : ids) {
+            if (id.startsWith("skyblock.")) {
+                values.get(Id.of(id)).ifPresent(v -> {
+                    capture.value(id, v, clock.millis());
+                    net.value(id, v, true);
+                });
+            }
+        }
+        changed();
     }
 
     private void restore(ProfileCapture early) {
@@ -170,7 +212,7 @@ public final class ProfileViewer implements Feature {
     private void publish() {
         var sheet = book.current();
         profiles.set((long) book.profiles().size());
-        sections.set((long) ProfilePages.known(sheet).size());
+        sections.set((long) ProfilePages.known(sheet).size() + (net.visible() ? 1 : 0));
         SkillReaders.average(sheet.skills()).ifPresentOrElse(average::set, average::clear);
         if (sheet.worth() > 0) worth.set(sheet.worth());
         else worth.clear();
@@ -190,7 +232,8 @@ public final class ProfileViewer implements Feature {
         if (pending != null) pending.close();
         pending = null;
         var sheet = book.current();
-        if (!sheet.key().isEmpty()) tracker.setLabel(sheet.key(), ProfileSheetCodec.save(sheet));
+        if (!sheet.key().isEmpty() && !sheet.provisional()) tracker.setLabel(sheet.key(), ProfileSheetCodec.save(sheet));
+        net.save();
         settings.set(SHEETS, book.save());
         unsaved = false;
     }
@@ -212,7 +255,7 @@ public final class ProfileViewer implements Feature {
                 return;
             }
         }
-        if (target.key().isBlank() || book.profiles().stream().allMatch(p -> ProfilePages.known(p).isEmpty())) {
+        if (target.key().isBlank() || !net.visible() && book.profiles().stream().allMatch(p -> ProfilePages.known(p).isEmpty())) {
             alerts.chat("Open /skills, /wardrobe, /pets, /accessories or /equipment first.");
             return;
         }
@@ -221,6 +264,7 @@ public final class ProfileViewer implements Feature {
             menu = null;
             open.set(false);
         });
+        model.attach(net, command.list());
         context.service(ClientMenus.class).open(context.featureId(), model).ifPresent(handle -> {
             screen = handle;
             menu = model;

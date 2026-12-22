@@ -113,6 +113,14 @@ sound ids play after a kill. In the cleanup playtest step turn on
 Particles near hidden props, Livid or Blood mob clutter, mage beam
 and Kuudra.
 
+## Disconnecting and rejoining a run
+
+A disconnect restarts every feature. State that must last for the run (score alerts, bonus events, splits,
+class milestone, room names) goes in `KeptRun`, synced after each sidebar. It recognises the run by server id,
+floor and a run clock within 30 seconds. What the tab list already shows at the first reading, such as a ghost
+or a solved puzzle, is a baseline and fires nothing. Not kept: see
+[the audit](audits/2026-12-22/new-dungeons-world.md).
+
 ## Client cost, 2026-12-21
 
 The [dungeon measurements](own-cost.md#dungeon-results) cover a synthetic F7 run because the
@@ -315,7 +323,7 @@ On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeon
 `runs_f7`, `score_f7`, `s_plus_f7`), keeps the best time per floor in the setting
 `dungeons.stats.best.<floor>` (seconds; a run ranked below S needs its `Defeated` line, so a failed run never counts) and says `New best on F7: 6:30` when it improves
 (`dungeons.stats.pb_alert`). Values `dungeon.best_seconds`, `dungeon.runs_session`,
-`dungeon.last_score`; trigger `dungeon.run_finished`.
+`dungeon.last_score`; triggers `dungeon.run_finished` (every run) and `dungeon.boss_defeated` (won runs only, field `floor`).
 
 ## Run splits (`dungeons.splits`, #228)
 
@@ -2874,3 +2882,24 @@ The first picture on activation or recalibration sets a silent baseline.
 Compare video with the vanilla item on low and high floors and Master Mode. Check slot and ID,
 frame versus player, marker order, floor offsets, 18 px checks, fairy doors, puzzle labels,
 crowded rooms and removal or replacement in the boss. Recordings currently omit map pixels.
+
+## Dungeonbreaker (`dungeons.breaker`)
+
+Hold a Dungeonbreaker in the Catacombs to see **Breaker 17/20**. By default, the
+card sits four HUD pixels to the right of the dungeon map at 60% size, with
+their bottom edges aligned. It stays visible alongside puzzle and boss cards.
+The slot number is yellow while partly charged and red at zero. Both displays
+disappear at full charge. Turn on `show_full` to keep the card at full charge. Putting the pickaxe
+away hides the card. Toggle `card` and `slot` independently. Enable `slot_everywhere`
+to use the `dungeons.breaker_slots` overlay on other SkyBlock islands too.
+
+After two rises, **full in** estimates remaining seconds from the median time per
+charge over the last eight increases up to 60 seconds apart. The estimate updates
+with the count. Nothing is saved to disk.
+
+Insufficient-charge chat sets the held pickaxe to zero until fresh lore arrives.
+Enable `empty_line` for a quiet "Breaker empty" when charges drop to zero.
+The first reading after changing islands stays quiet.
+
+Use `/sbu record` to capture the full lore, glyph, any recharge line, mining at
+zero, the chat response and the timing of lore updates during mining and refill.

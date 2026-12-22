@@ -23,6 +23,43 @@ example `/sbu pv alpha-Apple`. The current profile keeps a tracker sheet. Other 
 retain overview, skills, combat and gear names in the hidden `everyday.profile.sheets`
 setting. The viewer defaults on and `everyday.profile.profiles_kept` defaults to 12 (1–30).
 
+### Net worth
+
+Open the gold block in slot 8 of `/sbu pv` on the active profile. Profiles stays at slot 7.
+The breakdown appears after a reading. Hover for the largest stacks, missing price count,
+pricing method and age. The oldest contributing reading sets the category age. A warning
+marks stale readings. Reopen missing menus to fill gaps. The optional card shows the total
+and sellable portion. Nothing is uploaded or requested.
+
+- Purse comes from the sidebar. Bank uses the tab balance, including the full co-op share.
+  The ≈ sign reflects rounding of k, M and B balances.
+- Worn armor, equipment names and inventory precede wardrobe, accessories and pets in
+  that order. Each UUID counts once. The equipped wardrobe column is skipped, and the
+  active pet only counts through the pets menu. Rift snapshots leave armor and inventory alone.
+- Sacks use known quantities and the oldest entry time. Ender Chest and backpacks use
+  one storage estimate. Donated museum value is separate by default. Both estimates
+  follow their source features' valuation and lack per-item detail. Moves involving
+  cached storage can temporarily double count until both sources refresh.
+- Soulbound and Co-op Soulbound lore and donated items mark locked value. Equipment
+  names and storage lack binding data, so their estimates fall under sellable.
+  Unpriced items contribute no estimate. Upgrades enter only through the equipped
+  wardrobe estimate when fewer than four armor pieces have prices.
+- Personal vault, minions and their storage, essence, quiver, fishing, potion and candy
+  bags, toolkits and Rift inventory remain uncounted.
+
+Search settings under `everyday.profile`. `networth` defaults on. `networth_price` defaults
+to `auto` (normal valuation). `instant_sell` tries Bazaar sell, BIN then NPC. `sell_order`
+uses Bazaar buy then BIN. `lowest_bin` prefers BIN over Bazaar sell. Ironman, Stranded,
+Bingo and NPC valuation use NPC prices for individual items in every mode.
+`networth_museum` and `networth_card` default off. `networth_soulbound` defaults on.
+Turning it off preserves the split and removes bound value from the total.
+`networth_top` defaults to 5 (1–10), `networth_stale_hours` to 72 (1–720).
+`networth_step` defaults to 0 (off). See [widget values and the crossing trigger](customization.md#profile-viewer).
+`profile.known_worth` keeps its original scope.
+
+Pending live recordings include solo and co-op bank suffixes, worn wardrobe columns,
+active pet lore, a borrowed museum item and an Ironman profile.
+
 **Later: other players.** Pages consume version 1 of `ProfileSheet`. A future
 `SheetSource.remote(name)` alongside `own(key)` could fetch a sheet another player explicitly
 opted in to publish. Sharing would default off under [backend privacy rules](backend.md).

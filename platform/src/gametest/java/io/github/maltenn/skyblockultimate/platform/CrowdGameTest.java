@@ -1,19 +1,12 @@
 package io.github.maltenn.skyblockultimate.platform;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.sun.management.ThreadMXBean;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.lang.management.ManagementFactory;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javax.imageio.ImageIO;
@@ -21,12 +14,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.CloudStatus;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.SubmitNodeStorage;
-import net.minecraft.client.renderer.extract.LevelExtractor;
-import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -45,8 +32,6 @@ final class CrowdGameTest {
     private static final int FAR = 100;
     private static final int HEADS = 60;
     private static final Setting<Boolean> ENABLED = Setting.toggle("performance.smart_skip.enabled", true);
-    private static final int WARMUP = 400;
-    private static final int ROUNDS = 400;
 
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;
@@ -67,9 +52,16 @@ final class CrowdGameTest {
         world.getServer().runCommand("time set 4000");
         world.getServer().runCommand("gamemode creative @a");
         world.getServer().runCommand("tp @a 0.5 -60 0.5 0 0");
-        world.getServer().runOnServer(server -> spawn(server.overworld()));
         context.runOnClient(c -> mod.session().accept(
                 new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub")));
+        String part = System.getProperty("sbu.gametest.crowd.part", "");
+        if (part.isEmpty() || part.equals("stands")) stands();
+        if (part.isEmpty() || part.equals("kinds")) kinds();
+        if (part.isEmpty() || part.equals("kinds") || part.equals("pictures")) kindPictures();
+    }
+
+    private void stands() {
+        world.getServer().runOnServer(server -> spawn(server.overworld()));
         context.waitTicks(60);
         check.accept("smart skip hooks applied", context.computeOnClient(c -> UnseenWork.available()));
         smartSkip(false);
@@ -78,8 +70,54 @@ final class CrowdGameTest {
         measure("smart skip on");
         check.accept("smart skip counts its entities", context.computeOnClient(c ->
                 mod.services().renderLimits().unseenEntities()) > 0);
-        samePictures();
+        world.getServer().runOnServer(server -> edgeCases(server.overworld()));
+        samePictures(List.of("0.5 -60 0.5 0 0", "0.5 -56 0.5 0 12", "8.5 -58 20.5 60 0"));
         minecarts();
+    }
+
+    /** One kind at a time in an otherwise empty world: players, mobs, item frames, and head and sign blocks. */
+    private void kinds() {
+        var server = world.getServer();
+        server.runCommand("kill @e[type=!player]");
+        server.runCommand("tp @a 0.5 -60 0.5 0 0");
+        context.waitTicks(30);
+        kind("empty");
+        context.runOnClient(c -> CrowdKinds.players(c.level, 80));
+        kind("80 players");
+        context.runOnClient(c -> CrowdKinds.removePlayers(c.level));
+        server.runOnServer(s -> CrowdKinds.mobs(s.overworld(), 120));
+        kind("120 mobs");
+        server.runCommand("kill @e[type=!player]");
+        server.runOnServer(s -> CrowdKinds.frames(s.overworld(), 100));
+        kind("100 item frames");
+        server.runCommand("kill @e[type=!player]");
+        server.runOnServer(s -> CrowdKinds.heads(s.overworld(), 300));
+        kind("300 head blocks");
+        server.runOnServer(s -> CrowdKinds.signs(s.overworld(), 100));
+        kind("300 head blocks, 100 signs");
+    }
+
+    private void kindPictures() {
+        // Client-side players keep moving while the game is frozen, so these are mannequins.
+        world.getServer().runOnServer(s -> {
+            CrowdKinds.heads(s.overworld(), 300);
+            CrowdKinds.signs(s.overworld(), 100);
+            CrowdKinds.mannequins(s.overworld(), 40);
+            CrowdKinds.mobs(s.overworld(), 60);
+            CrowdKinds.frames(s.overworld(), 60);
+            CrowdKinds.items(s.overworld());
+        });
+        samePictures(List.of("0.5 -60 0.5 0 0", "0.5 -57 0.5 100 20", "3.5 -60 6.5 -30 5", "-4.5 -58 8.5 200 10"));
+    }
+
+    private void kind(String name) {
+        context.waitTicks(40);
+        smartSkip(false);
+        measure(name + ", warm-up");
+        measure(name + ", off");
+        smartSkip(true);
+        measure(name + ", on");
+        context.takeScreenshot("sbu-crowd-" + name.replaceAll("[^a-z0-9]+", "-"));
     }
 
     private void smartSkip(boolean on) {
@@ -91,27 +129,29 @@ final class CrowdGameTest {
     }
 
     /** Everything held still, with and without: not one pixel may differ. */
-    private void samePictures() {
+    private void samePictures(List<String> views) {
         var server = world.getServer();
-        server.runOnServer(s -> edgeCases(s.overworld()));
         context.runOnClient(c -> {
             c.options.cloudStatus().set(CloudStatus.OFF);
+            c.options.glintSpeed().set(0.0);
             if (!c.gui.hud.isHidden()) c.gui.hud.toggle();
         });
         context.waitTicks(40);
         server.runCommand("tick freeze");
-        for (String view : List.of("0.5 -60 0.5 0 0", "0.5 -56 0.5 0 12", "8.5 -58 20.5 60 0")) {
+        for (String view : views) {
             server.runCommand("tp @a " + view);
             smartSkip(true);
             BufferedImage on = shot("sbu-crowd-on");
-            int skipped = context.computeOnClient(c -> mod.services().renderLimits().unseenEntities());
+            String skipped = context.computeOnClient(c -> UnseenWork.status());
+            int left = context.computeOnClient(c -> mod.services().renderLimits().unseenEntities()
+                    + UnseenWork.blocksPerFrame() + UnseenWork.facesPerFrame());
             smartSkip(false);
             BufferedImage off = shot("sbu-crowd-off");
             BufferedImage again = shot("sbu-crowd-off-again");
             check.accept("the scene stands still from " + view, differing(off, again) == 0);
             int changed = differing(on, off);
-            report.accept("CROWD picture from " + view + ": " + changed + " pixels differ, " + skipped + " skipped");
-            check.accept("smart skip changes no pixel from " + view, changed == 0 && skipped > 0);
+            report.accept("CROWD picture from " + view + ": " + changed + " pixels differ, " + skipped);
+            check.accept("smart skip changes no pixel from " + view, changed == 0 && left > 0);
         }
         server.runCommand("tick unfreeze");
         smartSkip(true);
@@ -206,67 +246,11 @@ final class CrowdGameTest {
     private void measure(String scene) {
         report.accept(context.computeOnClient(client -> {
             try {
-                return Cost.of(client, scene);
+                return CrowdCost.of(client, scene);
             } catch (ReflectiveOperationException e) {
                 check.accept("crowd cost measured: " + e, false);
                 return "CROWD " + scene + " unavailable";
             }
         }));
-    }
-
-    private static final class Cost {
-        private static final ThreadMXBean THREADS = (ThreadMXBean) ManagementFactory.getThreadMXBean();
-
-        static String of(Minecraft client, String scene) throws ReflectiveOperationException {
-            Method extract = Arrays.stream(LevelExtractor.class.getDeclaredMethods())
-                    .filter(m -> m.getName().equals("extractVisibleEntities")).findFirst().orElseThrow();
-            extract.setAccessible(true);
-            Method submit = LevelRenderer.class.getDeclaredMethod("submitEntities", PoseStack.class,
-                    LevelRenderState.class, SubmitNodeCollector.class);
-            submit.setAccessible(true);
-            Field stateField = LevelExtractor.class.getDeclaredField("levelRenderState");
-            stateField.setAccessible(true);
-            LevelRenderState state = (LevelRenderState) stateField.get(client.levelExtractor);
-            var camera = client.gameRenderer.mainCamera();
-            var frustum = camera.getCullFrustum();
-            int[] sizes = new int[2];
-            String extracted = time(() -> {
-                state.entityRenderStates.clear();
-                call(extract, client.levelExtractor, camera, frustum, client.getDeltaTracker(), state);
-                sizes[0] = state.entityRenderStates.size();
-            });
-            String submitted = time(() -> {
-                SubmitNodeStorage storage = new SubmitNodeStorage();
-                call(submit, client.levelRenderer, new PoseStack(), state, storage);
-                sizes[1] = 0;
-                storage.drainPhases(phase -> sizes[1]++);
-            });
-            state.entityRenderStates.clear();
-            String ticked = time(() -> client.level.tickEntities());
-            return "CROWD " + scene + ": " + client.level.getEntityCount() + " loaded, " + sizes[0]
-                    + " extracted | extract " + extracted + " | submit " + submitted + " | tick " + ticked;
-        }
-
-        private static void call(Method method, Object target, Object... args) {
-            try {
-                method.invoke(target, args);
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-
-        private static String time(Runnable work) {
-            for (int i = 0; i < WARMUP; i++) work.run();
-            long[] nanos = new long[ROUNDS];
-            long bytes = THREADS.getCurrentThreadAllocatedBytes();
-            for (int i = 0; i < ROUNDS; i++) {
-                long start = System.nanoTime();
-                work.run();
-                nanos[i] = System.nanoTime() - start;
-            }
-            bytes = THREADS.getCurrentThreadAllocatedBytes() - bytes;
-            Arrays.sort(nanos);
-            return String.format(Locale.ROOT, "%.0f us, %,d B", nanos[ROUNDS / 2] / 1000.0, bytes / ROUNDS);
-        }
     }
 }
