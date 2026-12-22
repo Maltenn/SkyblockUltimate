@@ -12,7 +12,7 @@ public final class Activities {
     public static final String ALWAYS = "always";
     /** Every activity, in the order the editor shows them. */
     public static final List<String> ALL = List.of(ALWAYS, "farming", "foraging", "mining", "fishing", "combat",
-            "dungeons", "diana", "rift");
+            "kuudra", "dungeons", "diana", "rift");
 
     private Activities() {
     }
@@ -25,6 +25,9 @@ public final class Activities {
         return switch (area) {
             case "garden" -> "farming";
             case "everyday" -> value.contains("griffin") ? "diana" : ALWAYS;
+            // Kuudra has a dozen cards of its own, and none of them shows with the other combat cards (#959).
+            case "combat" -> value.startsWith("combat.kuudra") ? "kuudra"
+                    : value.startsWith("combat.vampire") || value.startsWith("combat.melon") ? "rift" : area;
             case "items", "sbu", "performance" -> ALWAYS;
             case "world" -> value.startsWith("world.diana") ? "diana"
                     : value.startsWith("world.rift") || value.startsWith("world.enigma")

@@ -113,6 +113,7 @@ public final class EditorChrome {
             Map.entry("area.mining", "Mining"),
             Map.entry("area.fishing", "Fishing"),
             Map.entry("area.combat", "Combat"),
+            Map.entry("area.kuudra", "Kuudra"),
             Map.entry("area.dungeons", "Dungeons"),
             Map.entry("area.diana", "Diana"),
             Map.entry("area.rift", "Rift"),
