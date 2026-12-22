@@ -549,6 +549,53 @@ keeps its own tenths, targets, tolerance alerts and saved looks per crop and pro
 Compare with F3 through north, at ±90 pitch and on a diagonal lane. Check Squeaky Mousemat
 decimal precision and whether five seconds works while farming a lane.
 
+## Mouse lock (`garden.mouse_lock`)
+
+Enable this **GREY** feature (off by default) on the Garden. Bind **Lock mouse rotation**
+in Controls (unbound initially) or use `/sbu mouselock`. Repeat to unlock. The client
+drops your mouse turn on the locked axes. It cannot set a direction, move, click or
+send commands for you. Walking, jumping and breaking blocks keep their vanilla inputs.
+
+- `axes` defaults to `both`. Choose `yaw` to keep looking up and down or `pitch` to turn sideways.
+- `auto` (off) requests a lock with a recognised farming tool inside a PlotGrid cell.
+  The Barn and unknown positions do not qualify. Leaving the cell grid ends auto mode.
+- `tool_release` (on) also ends a manual lock when you put away a farming tool.
+- `menu_release` (on) releases on menus including pause. Chat only suspends the lock.
+- `teleport_blocks` (8, range 3–64) releases on a larger jump between consecutive feet
+  readings, including vertical travel. Leaving the Garden always clears the request.
+  After toggling off, a menu release or a teleport, re-equip the tool to resume auto.
+- `indicator` (on) shows one line while locked. Toggles are quiet. If the hook is
+  unavailable, a manual request points to `/sbu diagnostics` and turning stays vanilla.
+
+Rules can read `garden.mouse_locked`, `garden.mouse_lock_axes` (only while applied) and
+`garden.mouse_lock_available`. `garden.mouse_lock_on` supplies `axes` and `source`
+(key, command or auto). `garden.mouse_lock_off` supplies `reason` (key, command,
+teleport, tool, menu or island). Arrival and chat resume do not announce a new lock.
+
+Cost is at most one feet read per active tick, with plot checks on horizontal changes.
+Owners update only on changes. The mouse hook checks cached axes.
+
+### Client regression test
+
+`MouseLockGameTest` sends a zero-distance cursor event after each grab. Minecraft 26.4
+uses that first event to anchor the cursor and discards its deltas. The test then sends
+movement through Fabric and waits for a rendered frame before comparing player angles.
+It requires both axes to turn while unlocked, checks both and each axis separately,
+and confirms free movement after inventory, manual unlock, tool change, teleport and
+leaving the Garden. Opening chat must preserve the request.
+
+### Not verified yet
+
+Check for Hypixel rotation corrections, camera jumps on release and lane drift.
+Try Rancher's Boots, Squeaky Mousemat snaps and lag against the eight-block threshold.
+Check short `/plottp` jumps, Barn, path and Greenhouse boundaries, and compatibility
+with SkyHanni, Skyblocker and Skysoft wrapping the same turn.
+
+### Not in this run
+
+Reduced sensitivity, ground-only checks, locking on a Mousemat snap, rod, vacuum
+or sprayonator auto modes, and changes to `garden.look`.
+
 ## Farm start and last stop (garden.farm_start)
 
 Hold your crop's tool after a break or teleport. A beam and filled block mark your last

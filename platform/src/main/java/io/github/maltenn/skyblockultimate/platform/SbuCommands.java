@@ -81,6 +81,12 @@ final class SbuCommands {
     static LiteralArgumentBuilder<FabricClientCommandSource> build(SkyblockUltimateClient mod) {
         return ClientCommands.literal("sbu")
                 .then(ClientCommands.literal("status").executes(ctx -> status(ctx, mod)))
+                .then(ClientCommands.literal("mouselock").executes(ctx -> {
+                    if (!CameraLock.toggle("command")) {
+                        say(ctx, "Mouse lock works on the Garden with garden.mouse_lock on.");
+                    }
+                    return 1;
+                }))
                 .then(ClientCommands.literal("chat").then(ClientCommands.literal("history")
                         .executes(ctx -> io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
                                 false, text -> reply(ctx, text)))

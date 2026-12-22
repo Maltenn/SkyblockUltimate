@@ -3847,6 +3847,31 @@
           "optional": true
         },
         {
+          "id": "mouse_lock",
+          "title": "Mouse lock",
+          "where": "Your Garden, a farm plot, key bound in Controls",
+          "todo": [
+            "Bind Lock mouse rotation in Controls",
+            "Press it, farm a lane, move the mouse",
+            "Set axes to yaw, look up and down",
+            "Open your inventory, then close it",
+            "Lock again, then /plottp to another plot",
+            "Turn on auto, take a farming tool out"
+          ],
+          "judge": [
+            "Camera holds still, walking and breaking work",
+            "Yaw mode keeps pitch free",
+            "Menu and teleport release the lock",
+            "Line shows only while locked, no chat",
+            "No jump of the camera on release"
+          ],
+          "features": ["farm-mouse-lock"],
+          "enable": [
+            "garden.mouse_lock"
+          ],
+          "optional": true
+        },
+        {
           "id": "farm_start",
           "title": "Farm start and last stop",
           "where": "Your Garden, a plot with a farm",

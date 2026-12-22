@@ -11,6 +11,7 @@
     "BossHealthOverlayMixin",
     "BossHealthOverlayStyleMixin",
     "ButtonSoundMixin",
+    "CameraLockMixin",
     "ChatBackgroundAccessMixin",
     "ChatComponentMixin",
     "ChatCopyMixin",
