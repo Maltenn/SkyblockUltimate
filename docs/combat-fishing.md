@@ -4605,7 +4605,41 @@ options publish `diana.guess_candidates`. A move fires `diana.guess_cleared`
 (also `invalid` or `replaced`) before `diana.burrow_guessed` with `source` and
 one-based `candidate`.
 
+### Chains
+
+The Burrows card shows **Chains 3/7** only alongside an existing display. Each counted
+dig advances one of up to seven four- or eight-step chains. We use the removed marker's
+block or the player's feet. The nearest prediction with the right step and total wins,
+even if far away. Without a prediction we use the oldest chain at the preceding step
+with the same total. Otherwise we start a chain, dropping the oldest at capacity.
+A counterless dig still clears its marker but doesn't advance progress.
+
+A dig clears that chain's predictions. A non-final dig links the next arrow's candidates
+within five seconds and the latest spade guess until another counted dig. A spade
+within ten blocks of a prediction adds no duplicate. Non-Start markers inherit the
+nearest step within ten blocks. Unrepresented steps disappear. Each chain expires
+30 minutes after its own last dig.
+
+After a creature spawns, your death within five minutes fails the linked chain
+(or the oldest if unknown). A dig within four blocks resolves that fight.
+Diana's Poof, profile changes and deactivation clear everything silently. A lobby
+change keeps progress but drops predictions, the fight and the spade link.
+The observed chat keys are `chat.diana.markers_dug`, `chat.diana.creature_dug`,
+`chat.diana.own_death` and `chat.diana.burrows_cleared`.
+
+Under `world.diana_burrows`, `chain_step` shows **Guess 1/3 · 3/4** and
+`chain_end` highlights final stops. Both default on. Set `color_chain_end` to
+override blue. Optional `alert` uses the shared two-second throttle for **Chain done**.
+Rules get `diana.chains_active` above zero and `diana.chain_next_step`,
+`diana.chain_next_length` and `diana.chain_next_end` for a known first stop.
+`diana.chain_dug`, `diana.chain_finished` and `diana.chain_failed` report progress.
+`diana.burrow_found` includes `step` when known.
+
 ### Not verified yet
+
+Record **Burrow chains** (`diana_chains`) to check counter colours and spacing,
+(n/8), lowercase “burrow” on completion, each mob's death wording, whether positions
+survive lobby changes and whether a final Treasure takes one dig.
 
 Run **Arrow guess** (`diana_arrow`) to check dust count, speed, offsets, rounding,
 head points, timing relative to chat and redraw frequency. Check cover above
@@ -4627,11 +4661,10 @@ and chain completion messages, whether combat crits or the spade trail reach
 clusters, and how vanilla particle settings affect detection.
 
 Spade trails (`diana-spade`, #952) now supplement nearby detection. Outside
-#405 are arrow guesses, triangulation and echo lines (`diana-arrow`), chain steps
-and end colours (`diana-chains`), grouping, chain ends last and warp advice
+#405 are triangulation and echo lines, grouping, chain ends last and warp advice
 (`diana-routing`, `diana-travel`), open faces around dying mobs (`diana-faces`),
 rare mob alerts and sharing (`diana-rare`, `diana-share`), spade sound filtering
-(`diana-spade-sound`), persistence across lobbies and any key to warp or dig.
+(`diana-spade-sound`), marker persistence across lobbies and any key to warp or dig.
 
 ## Diana rare mobs (#417)
 

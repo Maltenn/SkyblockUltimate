@@ -8,11 +8,13 @@ import static io.github.maltenn.skyblockultimate.features.world.ArrowShapeTest.G
 import static io.github.maltenn.skyblockultimate.features.world.ArrowShapeTest.RED;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -92,6 +94,136 @@ class DianaBurrowsTest {
         held = values.publish(SkyblockValues.HELD_ITEM);
         assertEquals(0, opens);
         equip();
+    }
+
+    private void chat(String line) {
+        game.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    @Test void chainGuessBecomesTreasure() {
+        beginArrow();
+        arrow(SLOPE, GREEN);
+        assertTrue(shapes().toString().contains("Guess 1/2 · 2/4"));
+        assertEquals(2L, values.get(CHAIN_NEXT_STEP).orElseThrow());
+        assertEquals(4L, values.get(CHAIN_NEXT_LENGTH).orElseThrow());
+        assertFalse(values.get(CHAIN_NEXT_END).orElseThrow());
+        feet = target = new Vec3(60.5, 74, -3.5);
+        game.ticks(4);
+        treasure();
+        assertEquals(2, found.getLast().get("step"));
+        assertTrue(shapes().toString().contains("Treasure · 2/4"));
+        assertTrue(hud().contains("Treasure 2/4"));
+        assertTrue(hud().contains("1/7"));
+        settings.set(CHAIN_STEP, false);
+        assertFalse(shapes().toString().contains("2/4"));
+        assertEquals(2L, values.get(CHAIN_NEXT_STEP).orElseThrow());
+    }
+
+    @Test void endColourAndQuietCompletion() {
+        start(true);
+        var finished = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(CHAIN_FINISHED, finished::add);
+        feet = ArrowShapeTest.START.add(0, -1, 0);
+        chat("You dug out a Griffin Burrow! (3/4)");
+        arrow(SLOPE, GREEN);
+        assertTrue(values.get(CHAIN_NEXT_END).orElseThrow());
+        assertEquals(CHAIN_END_COLOUR, assertInstanceOf(Shape.Outline.class, shapes().getFirst()).argb());
+        settings.set(COLOR_CHAIN_END, "123456");
+        feet = target = new Vec3(60.5, 74, -3.5);
+        game.ticks(4);
+        treasure();
+        assertEquals(0xFF123456, assertInstanceOf(Shape.Outline.class, shapes().getFirst()).argb());
+        settings.set(CHAIN_END, false);
+        assertEquals(0xFFE0AF68, assertInstanceOf(Shape.Outline.class, shapes().getFirst()).argb());
+        now += 60_000;
+        chat("You finished the Griffin burrow chain! (4/4)");
+        assertEquals(Map.of("length", 4, "minutes", 1L, "active", 0), finished.getFirst());
+        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
+        assertTrue(values.get(CHAIN_NEXT_END).isEmpty());
+        assertFalse(hud().contains("Chain done"));
+    }
+
+    @Test void serverChangePreservesCountSilentlyAndChainsAloneStayHidden() {
+        start(true);
+        var events = new ArrayList<Map<String, Object>>();
+        for (var id : List.of(CHAIN_DUG, CHAIN_FINISHED, CHAIN_FAILED))
+            game.services().triggers().listen(id, events::add);
+        feet = ArrowShapeTest.START.add(0, -1, 0);
+        dig();
+        dig();
+        assertEquals(Map.of("index", 1, "length", 4, "active", 2, "started", true), events.getLast());
+        arrow(SLOPE, GREEN);
+        assertTrue(values.get(CHAIN_NEXT_STEP).isPresent());
+        settings.set(ALERT, true);
+        location("mini2B", "hub");
+        location("mini1A", "hub");
+        assertEquals(2L, values.get(CHAINS_ACTIVE).orElseThrow());
+        assertEquals(2, events.size());
+        assertTrue(values.get(CHAIN_NEXT_STEP).isEmpty());
+        assertTrue(shapes().isEmpty());
+        assertFalse(hud().contains("Chain done"));
+        held.clear();
+        assertFalse(game.hud().widgets().contains(Id.of("world.diana_burrows")));
+        assertFalse(hud().contains("Chains"));
+    }
+
+    @Test void finishNoticeSharesThrottleAndProfileResetsSilently() {
+        start(true);
+        settings.set(ALERT, true);
+        chat("You dug out a Griffin Burrow! (3/8)");
+        chat("You dug out a Griffin Burrow!");
+        assertEquals(1L, values.get(CHAINS_ACTIVE).orElseThrow());
+        chat("You dug out a Griffin Burrow! (7/8)");
+        chat("You finished the Griffin burrow chain! (8/8)");
+        assertTrue(hud().contains("Chain done"));
+        treasure();
+        assertFalse(hud().contains("Treasure burrow found"));
+        game.kernel().events().post(new ProfileChanged(Optional.empty(), "new"));
+        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
+        assertTrue(shapes().isEmpty());
+    }
+
+    @Test void spadeStepAndExpiry() {
+        start(true);
+        var failures = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(CHAIN_FAILED, failures::add);
+        dig();
+        target = feet.add(60, 0, 0);
+        cast();
+        assertEquals(2L, values.get(CHAIN_NEXT_STEP).orElseThrow());
+        now += BurrowChains.EXPIRE;
+        game.ticks(4);
+        assertEquals(Map.of("reason", "expired", "index", 1, "length", 4, "active", 0), failures.getFirst());
+        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
+        assertTrue(values.get(CHAIN_NEXT_STEP).isEmpty());
+    }
+
+    @Test void counterlessDigResolvesNearbyMobWithoutChangingCount() {
+        start(true);
+        dig();
+        chat("Oi! You dug out a Minos Inquisitor!");
+        chat("You dug out a Griffin Burrow!");
+        chat(" ☠ You fell into the void.");
+        assertEquals(1L, values.get(CHAINS_ACTIVE).orElseThrow());
+    }
+
+    @Test void ownDeathAndPoof() {
+        start(true);
+        var failures = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(CHAIN_FAILED, failures::add);
+        dig();
+        dig();
+        chat("Oi! You dug out a Minos Inquisitor!");
+        chat("☠ Someone was killed by Zombie.");
+        assertTrue(failures.isEmpty());
+        chat(" ☠ You were killed by Minos Hunter.");
+        assertEquals(Map.of("reason", "death", "index", 1, "length", 4, "active", 1), failures.getFirst());
+        treasure();
+        chat("Poof! You have cleared your griffin burrows!");
+        assertTrue(shapes().isEmpty());
+        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
+        assertEquals(1, failures.size());
+        assertTrue(cleared.isEmpty());
     }
 
     private void dig() {
