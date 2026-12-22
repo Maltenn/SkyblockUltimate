@@ -30,6 +30,10 @@ public interface ClientMenus {
         default void tick() {}
         /** Optional mark for hosts that support slot decorations. */
         default Optional<SlotDecoration> hint(int slot) { return Optional.empty(); }
+        /** Text of a search box above the menu. Empty for no box. */
+        default Optional<String> searchText() { return Optional.empty(); }
+        /** The player changed the box's text. */
+        default void search(String text) {}
         /** Called once when the screen is dismissed or replaced. */
         void closed();
     }

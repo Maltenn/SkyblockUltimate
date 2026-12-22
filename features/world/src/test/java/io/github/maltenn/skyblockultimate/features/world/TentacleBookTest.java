@@ -16,11 +16,6 @@ class TentacleBookTest {
                 OptionalDouble.of(hp), OptionalDouble.of(4));
     }
 
-    private BodySeen npc(int id, double x) {
-        var pos = p.add(x, 0, 0);
-        return new BodySeen(id, "minecraft:player", "npc", pos, Box.around(pos, 1, 2));
-    }
-
     private boolean scan(long now, BodySeen... bodies) {
         fight.phase = 3;
         return book.scan(List.of(bodies), List.of(), List.of(new NameTag(42, "Tagged", p.add(12, 3, 0))),
@@ -56,17 +51,7 @@ class TentacleBookTest {
         assertFalse(scan(1599, s));
         assertTrue(scan(2599, s));
         assertEquals("", book.ground.getFirst().label(3));
-        book.death(1, 2600);
+        book.death(1);
         assertFalse(book.hit(1, 2601));
-    }
-
-    @Test
-    void firstSightOnlyWithinSixAndThreeSeconds() {
-        scan(0, slime(1, 0, 0, 3, 4), npc(2, 0));
-        book.death(1, 100);
-        scan(3100, npc(2, 0), npc(3, 6), npc(4, 6.01));
-        assertEquals(List.of(npc(3, 6)), book.cysts);
-        scan(3101, npc(4, 0), npc(5, 0));
-        assertTrue(book.cysts.isEmpty());
     }
 }

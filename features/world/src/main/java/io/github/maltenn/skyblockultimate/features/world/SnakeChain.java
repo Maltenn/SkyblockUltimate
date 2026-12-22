@@ -23,6 +23,17 @@ final class SnakeChain {
     int broken, revision, clearedBlocks;
     boolean seenOnly;
     State state = State.NEW;
+    /** A block of it has no air on any side. State named in SkyHanni LivingCaveSnake.kt. */
+    boolean enclosed;
+    /** Where the tail was before it last went, and when. */
+    Vec3 oldTail;
+    long tailMoved;
+
+    static final int NO_AIR = 0xC0E0525F;
+
+    boolean calm() { return state == State.CALM && !enclosed; }
+    String label() { return enclosed ? "Not touching air" : state.label; }
+    int color() { return enclosed ? NO_AIR : state.color; }
 
     SnakeChain(Vec3 p, String original, long now) {
         cells.add(new Cell(p, original));

@@ -8,7 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 record SnakeCard(SnakeChain.State state, int left, boolean tail, long distance, int broken,
-                 long elapsed, long remaining, int samples, List<String> others) {
+                 long elapsed, long remaining, int samples, List<String> others,
+                 boolean enclosed) {
     static final ValueKey<SnakeCard> KEY = ValueKey.of("world.snake_card", SnakeCard.class);
 
     static HudWidget widget() {
@@ -18,7 +19,7 @@ record SnakeCard(SnakeChain.State state, int left, boolean tail, long distance, 
                 .content(v -> v.get(KEY).map(c -> c.render(v.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
                 .preview(KEY, new SnakeCard(SnakeChain.State.CALM, 7, true, 4, 3, 1400, 2000, 5,
-                        List.of("Moving · 12 blocks · 18 m"))).build();
+                        List.of("Moving · 12 blocks · 18 m"), false)).build();
     }
 
     private static String seconds(long ms) {
@@ -28,8 +29,8 @@ record SnakeCard(SnakeChain.State state, int left, boolean tail, long distance, 
 
     Element render(boolean expanded) {
         boolean calm = state == SnakeChain.State.CALM;
-        Element chip = left == 0 ? Element.EMPTY : Ui.chip(calm ? "Calm" : "Moving",
-                calm ? Tone.SUCCESS : Tone.WARNING);
+        Element chip = left == 0 ? Element.EMPTY : enclosed ? Ui.chip("No air", Tone.DANGER)
+                : Ui.chip(calm ? "Calm" : "Moving", calm ? Tone.SUCCESS : Tone.WARNING);
         var rows = new ArrayList<Element>();
         if (left > 0) rows.add(Ui.row("Blocks left", Integer.toString(left)));
         rows.add(Ui.row("Target", (tail ? "Tail" : "Head") + " · " + distance + " m"));

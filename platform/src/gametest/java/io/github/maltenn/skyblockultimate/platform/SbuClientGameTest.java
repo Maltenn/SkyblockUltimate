@@ -303,7 +303,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new PracticeGameTest(context, world, mod, this::check).run();
             new ProfileGameTest(context, mod, this::check).run();
             new RecipeBookGameTest(context, world, mod, this::check).run();
+            new ItemsHelpGameTest(context, world, mod, this::check).run();
             new InputGameTest(context, world, mod, this::check, report::add).run();
+            new RoomCleanupGameTest(context, world, mod, this::check).run();
             new MouseLockGameTest(context, world, mod, this::check, report::add).run();
             new ZoomGameTest(context, world, mod, this::check, report::add).run();
             DungeonMapGameTest.run(context, world, mod, this::check);
@@ -604,13 +606,16 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** {@code -PsbuSlots}: only the marks on slots, the commands features add, the Share and prompt keys and the sound picker. */
+    /** {@code -PsbuSlots}: only the marks on slots, the commands features add, the Share and prompt keys, the sound picker and what is in sight. */
     private void slotsOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new SlotMarksGameTest(context, world, mod, this::check).run();
             new ShareKeyGameTest(context, mod, this::check).run();
             new PromptKeyGameTest(context, world, mod, this::check).run();
+            new ItemsHelpGameTest(context, world, mod, this::check).run();
+            new SightGameTest(context, world, mod, this::check).run();
+            new RoomCleanupGameTest(context, world, mod, this::check).run();
         }
         write();
         if (!failures.isEmpty()) {

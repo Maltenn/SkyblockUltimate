@@ -204,6 +204,25 @@ public interface Mobs {
         return false;
     }
 
+    /** Read item displays showing these vanilla or SkyBlock item ids within 48 blocks while holding
+     * {@link #need()}. Close to release. */
+    @Experimental
+    default Subscription watchShown(Set<String> itemIds) {
+        return () -> {};
+    }
+
+    /** Watched item displays from the latest read, nearest first. */
+    @Experimental
+    default List<ShownItem> shownItems() {
+        return List.of();
+    }
+
+    /** Whether item displays can be read this session. */
+    @Experimental
+    default boolean shownItemsAvailable() {
+        return false;
+    }
+
     /** Item frames with loaded map pictures in the latest scan. */
     default List<MapFrame> mapFrames() {
         return List.of();
@@ -254,6 +273,13 @@ public interface Mobs {
      * {@code watchBodies(Set.of("minecraft:player"))}. */
     @Experimental
     default Optional<PlayerProfile> profile(int entityId) {
+        return Optional.empty();
+    }
+
+    /** Trimmed name of an NPC drawn as a player, by {@link BodySeen#id()}, as Hypixel writes it on
+     * the NPC's own profile. Empty for real players. Needs the same requests as {@link #profile}. */
+    @Experimental
+    default Optional<String> npcName(int bodyId) {
         return Optional.empty();
     }
 

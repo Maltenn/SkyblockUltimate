@@ -25,14 +25,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import io.github.maltenn.skyblockultimate.api.world.EntityAttacked;
+import io.github.maltenn.skyblockultimate.api.world.EntityUsed;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -59,6 +62,7 @@ public final class WorldSignals implements Particles {
     private boolean changesFailed;
     private boolean attackFailed;
     private boolean clickFailed;
+    private boolean entityFailed;
     private final Map<String, Integer> blocks = new HashMap<>();
     private VarHandle pitch;
     private VarHandle volume;
@@ -90,6 +94,30 @@ public final class WorldSignals implements Particles {
         } catch (RuntimeException | LinkageError error) {
             attackFailed = true;
             LoggerFactory.getLogger("skyblockultimate").warn("Attack callback unavailable", error);
+        }
+        try {
+            UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+                try {
+                    if (!entityFailed && player == Minecraft.getInstance().player && active.getAsBoolean()
+                            && kernel.events().hasSubscribers(EntityUsed.class)) {
+                        var feet = entity.blockPosition();
+                        var beside = List.of(blockId(level.getBlockState(feet.north())),
+                                blockId(level.getBlockState(feet.east())),
+                                blockId(level.getBlockState(feet.south())),
+                                blockId(level.getBlockState(feet.west())));
+                        kernel.events().post(new EntityUsed(entity.getId(),
+                                new Vec3(entity.getX(), entity.getY(), entity.getZ()), beside,
+                                System.currentTimeMillis()));
+                    }
+                } catch (RuntimeException | LinkageError error) {
+                    entityFailed = true;
+                    LoggerFactory.getLogger("skyblockultimate").warn("Entity clicks disabled", error);
+                }
+                return InteractionResult.PASS;
+            });
+        } catch (RuntimeException | LinkageError error) {
+            entityFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Entity click callback unavailable", error);
         }
         try {
             UseItemCallback.EVENT.register((player, level, hand) -> use(player, hand, false));

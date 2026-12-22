@@ -145,6 +145,7 @@ final class DiagnosticsGather {
         flag(result, "Dungeon props", RenderLimitHook::propsAvailable);
         flag(result, "Clean end", RenderLimitHook::propsAvailable);
         detail(result, "Dungeon cleanup", RenderLimitHook::cleanupStatus);
+        detail(result, "Room cleanup", RenderLimitHook::localStatus);
         flag(result, "Tree debris", RenderLimitHook::treeDebrisAvailable);
         detail(result, "Axe trail", RenderLimitHook::axeTrailStatus);
         flag(result, "Status icons", () -> RenderLimitHook.statusIconsHookApplied());

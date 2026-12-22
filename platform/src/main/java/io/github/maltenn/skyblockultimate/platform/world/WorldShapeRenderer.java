@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
+import net.minecraft.client.Minecraft;
 import net.minecraft.gizmos.GizmoProperties;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
@@ -101,6 +102,8 @@ public final class WorldShapeRenderer {
                         : GizmoStyle.stroke(o.argb(), LINE_WIDTH);
                 onTop(Gizmos.cuboid(aabb(o.box()), style), o.throughWalls());
             }
+            case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
+                    camera);
             case Shape.Line l -> onTop(Gizmos.line(vec(l.from()), vec(l.to()), l.argb(), LINE_WIDTH), l.throughWalls());
             case Shape.Beam b -> {
                 AABB column = new AABB(b.base().x() - BEAM_HALF_WIDTH, b.base().y(), b.base().z() - BEAM_HALF_WIDTH,
@@ -119,7 +122,44 @@ public final class WorldShapeRenderer {
                 onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * scale)), t.throughWalls());
             }
             case Shape.Round r -> round(r, r.argb());
+            case Shape.Arc a -> arc(a, a.argb());
+            case Shape.Lead l -> lead(l, l.argb());
         }
+    }
+
+    /** Blocks between two points of a drawn arc, and how far beside the eyes it starts. */
+    private static final double ARC_STEP = 0.5, ARC_START = 2, ARC_SIDE = 0.12;
+
+    /** From this frame's eyes and look, so the path does not trail behind a turning player. */
+    private static void arc(Shape.Arc arc, int color) {
+        var client = Minecraft.getInstance();
+        if (client.player == null || arc.reach() <= ARC_START) return;
+        float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        Vec3 eye = client.player.getEyePosition(partial);
+        Vec3 look = client.player.getViewVector(partial);
+        // Seen exactly along itself a path is a single dot. It starts beside the eyes and ends on the real spot.
+        Vec3 side = look.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1e-4 ? Vec3.ZERO : side.normalize().scale(ARC_SIDE);
+        double reach = arc.reach();
+        Vec3 previous = null;
+        for (double at = ARC_START; ; at = Math.min(at + ARC_STEP, reach)) {
+            Vec3 next = eye.add(look.scale(at)).add(0, -arc.drop(at), 0).add(side.scale(1 - at / reach));
+            if (previous != null) {
+                // Thinner and fainter with distance, so it does not cover what it points at.
+                float far = (float) (at / reach);
+                Gizmos.line(previous, next, withAlpha(color, 1 - .5f * far), LINE_WIDTH * (1.4f - .7f * far));
+            }
+            previous = next;
+            if (at >= reach) return;
+        }
+    }
+
+    private static void lead(Shape.Lead lead, int color) {
+        var client = Minecraft.getInstance();
+        if (client.player == null) return;
+        float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        Vec3 start = client.player.getEyePosition(partial).add(client.player.getViewVector(partial).scale(1.5));
+        Gizmos.line(start, vec(lead.to()), color, LINE_WIDTH);
     }
 
     /** One gizmo for the whole shape, so a sphere is not hundreds of them. */
@@ -190,6 +230,8 @@ public final class WorldShapeRenderer {
                         : GizmoStyle.stroke(stroke, LINE_WIDTH);
                 onTop(Gizmos.cuboid(aabb(box), style), MarkerMath.throughWalls(look, o.throughWalls()));
             }
+            case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
+                    camera, look);
             case Shape.Beam b -> {
                 var base = b.base();
                 double d = distance(camera, base.x(), base.y(), base.z());
@@ -218,6 +260,14 @@ public final class WorldShapeRenderer {
                 double d = distance(camera, r.center().x(), r.center().y(), r.center().z());
                 int color = withAlpha(r.argb(), MarkerMath.alpha(look, d, false));
                 if (MarkerMath.shown(look, d) && (color >>> 24) != 0) round(r, color);
+            }
+            case Shape.Arc a -> {
+                int color = withAlpha(a.argb(), MarkerMath.alpha(look, 0, false));
+                if ((color >>> 24) != 0) arc(a, color);
+            }
+            case Shape.Lead l -> {
+                int color = withAlpha(l.argb(), MarkerMath.alpha(look, 0, false));
+                if ((color >>> 24) != 0) lead(l, color);
             }
             case Shape.Line l -> {
                 int color = withAlpha(l.argb(), MarkerMath.alpha(look, 0, false));

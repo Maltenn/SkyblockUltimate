@@ -170,6 +170,8 @@ public final class Facts {
         public static final String MAP_FRAME = "map_frame";
         /** Integer frame block position, name = item id, texture = {@code <rotation>:<facing>}. */
         public static final String ITEM_FRAME = "item_frame";
+        /** Item display, name = the watched vanilla or SkyBlock item id it shows. */
+        public static final String ITEM_DISPLAY = "item_display";
         /** Name is the SkyBlock item id, texture is "sight" in line of sight and null otherwise.
          * Age counts client ticks. */
         public static final String WORN_ITEM = "worn_item";
@@ -203,6 +205,8 @@ public final class Facts {
         public static final String DEAD = "dead";
         /** Real player body id and position, profile name and dashed UUID in texture. */
         public static final String PLAYER_PROFILE = "player_profile";
+        /** Name on the profile of a visible NPC drawn as a player. Follows its BODY row. */
+        public static final String NPC_NAME = "npc_name";
 
         public SeenEntity {
             Objects.requireNonNull(kind, "kind");

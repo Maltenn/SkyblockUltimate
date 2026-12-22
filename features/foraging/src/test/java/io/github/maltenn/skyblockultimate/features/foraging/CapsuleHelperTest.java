@@ -221,6 +221,20 @@ class CapsuleHelperTest {
         quiet();
     }
 
+    @Test void rarityColorsAndCrosshairLine() {
+        aim();
+        chat(THROW_LINE);
+        // Strongarm is common, so white.
+        assertEquals(0xFFFFFFFF, ((Shape.Outline) marks().getFirst()).argb());
+        settings.set(RARITY_COLORS, false);
+        assertEquals(CritterKind.BIRRIES.argb(), ((Shape.Outline) marks().getFirst()).argb());
+        settings.set(CROSSHAIR_LINE, true);
+        var shapes = game.services().worldShapes().shapes();
+        assertEquals(new Shape.Lead(((Shape.Outline) shapes.getFirst()).box().center(), CritterKind.BIRRIES.argb()),
+                shapes.get(1));
+        settings.set(CROSSHAIR_LINE, false);
+    }
+
     @Test void learningAndSureCatches() {
         for (int i = 0; i < 6; i++) {
             aim();

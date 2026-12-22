@@ -426,7 +426,8 @@ Experimental `api.item.ClientMenus` opens a feature-owned chest model on the cli
 The host reads the title, rows and item snapshot when the version changes, forwards plain
 chest clicks and ticks, and calls `closed()` once. Closing the subscription dismisses it.
 The vanilla container skin applies as configured. These screens bypass live menu capture
-and have no server inventory actions.
+and have no server inventory actions. A model that returns `searchText()` gets a search box above
+the menu and hears each change through `search(text)`.
 
 ## Menu buttons
 

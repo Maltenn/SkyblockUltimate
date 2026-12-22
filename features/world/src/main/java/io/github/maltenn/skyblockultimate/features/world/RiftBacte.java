@@ -21,7 +21,6 @@ public final class RiftBacte implements Feature {
     public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
     public static final Setting<Boolean> TENTACLES = Setting.toggle(PREFIX + "tentacles", true);
     public static final Setting<Boolean> HITS = Setting.toggle(PREFIX + "hits", true);
-    public static final Setting<Boolean> CYSTS = Setting.toggle(PREFIX + "cysts", true);
     public static final Setting<Boolean> KILL_ZONE = Setting.toggle(PREFIX + "kill_zone", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
     public static final Setting<Boolean> WAY_BACK = Setting.toggle(PREFIX + "way_back", true);
@@ -107,7 +106,7 @@ public final class RiftBacte implements Feature {
                 zone = new KillZone();
                 configure(values);
             }));
-        for (var setting : List.of(CARD, TENTACLES, HITS, CYSTS, MAX_MARKS, WAY_BACK, KILL_ZONE))
+        for (var setting : List.of(CARD, TENTACLES, HITS, MAX_MARKS, WAY_BACK, KILL_ZONE))
             c.own(settings.onChange(setting, ignored -> refresh()));
         var chat = c.service(ChatPatterns.class);
         c.own(chat.on(c.featureId(), BactePatterns.ZONE, m -> warning(m.group("marks").length())));
@@ -144,7 +143,7 @@ public final class RiftBacte implements Feature {
             fight = new BacteFight();
             book = new TentacleBook();
             need = mobs.need();
-            watch = mobs.watchBodies(Set.of("minecraft:slime", "minecraft:player"));
+            watch = mobs.watchBodies(Set.of("minecraft:slime"));
         }
         total = (long) tracker.total("kills");
         try {
@@ -226,7 +225,7 @@ public final class RiftBacte implements Feature {
     private void death(BodyDeath e) {
         if (fight == null) return;
         long now = clock.millis();
-        book.death(e.id(), now);
+        book.death(e.id());
         if (fight.death(e.id(), now)) {
             if (fight.participant) {
                 long ms = fight.elapsed(now);
@@ -289,8 +288,6 @@ public final class RiftBacte implements Feature {
                             box.max().y() - box.min().y() + .25, 0), label, 0xFFFFFFFF, false, false));
                 }
             }
-            if (settings.get(CYSTS)) for (var npc : book.cysts)
-                next.add(new Shape.Outline(npc.box(), 0xFFFF6868, false, false));
         }
         if (!next.equals(shown)) {
             shown = List.copyOf(next);

@@ -4,12 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs.Choice;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs.Hint;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs.Input;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs.Kind;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs.Provider;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.FutureTask;
@@ -36,6 +39,28 @@ class TextInputRegistryTest {
         handle.close();
         assertEquals(second, registry.hint(input).orElseThrow());
         assertEquals(List.of(Id.of("test.broken"), Id.of("test.broken")), failures);
+    }
+
+    @Test
+    void theFirstProviderWithRowsFillsTheSignPanel() {
+        thread.bindToCurrentThread();
+        var input = new Input(Kind.SIGN, "", List.of("", "", "", ""), 0);
+        registry.add(owner, ignored -> Optional.empty());
+        registry.add(Id.of("test.broken"), rows(null));
+        var many = Collections.nCopies(20, new Choice("Row", "", Tone.NEUTRAL, List.of("Row", "")));
+        registry.add(owner, rows(many));
+        assertEquals(12, registry.choices(input).size());
+        assertEquals(List.of(Id.of("test.broken")), failures);
+        for (var bad : List.of(List.<String>of(), List.of("a\nb"), List.of("", "", "", "", ""))) {
+            assertThrows(IllegalArgumentException.class, () -> new Choice("Row", "", Tone.NEUTRAL, bad));
+        }
+    }
+
+    private static Provider rows(List<Choice> rows) {
+        return new Provider() {
+            @Override public Optional<Hint> hint(Input input) { return Optional.empty(); }
+            @Override public List<Choice> choices(Input input) { return List.copyOf(rows); }
+        };
     }
 
     @Test

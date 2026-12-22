@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +19,9 @@ final class CapsuleSight {
             return x * x + y * y + z * z - dot * dot / lengthSquared;
         }
     }
+
+    /** A critter with its body, or the space under its tag when the body could not be read. */
+    record Critter(String name, Box box) {}
 
     private record Seen(String name, Vec3 point, long time, Optional<Mob> body) {}
     private final LinkedHashMap<Integer, Seen> recent = new LinkedHashMap<>();
@@ -82,6 +86,21 @@ final class CapsuleSight {
         return Optional.ofNullable(best);
     }
 
+    /** Critters read since this moment. */
+    List<Critter> latest(long since) {
+        var result = new ArrayList<Critter>();
+        for (Seen seen : recent.values()) {
+            if (seen.time < since) continue;
+            String name = seen.name.regionMatches(true, 0, "SPARKLING ", 0, 10) ? seen.name.substring(10).strip() : seen.name;
+            result.add(new Critter(name, seen.body.flatMap(Mob::box).orElseGet(() -> under(seen.point))));
+        }
+        return result;
+    }
+
+    private static Box under(Vec3 tag) {
+        return Box.around(tag.add(0, -1, 0), .6, .6);
+    }
+
     Box box(String kind, Vec3 point) {
         for (Seen seen : recent.values()) {
             if (seen.point.equals(point) && seen.body.isPresent()) {
@@ -89,6 +108,6 @@ final class CapsuleSight {
                 if (kind.equalsIgnoreCase(mob.name())) return mob.box().orElseThrow();
             }
         }
-        return Box.around(point.add(0, -1, 0), .6, .6);
+        return under(point);
     }
 }

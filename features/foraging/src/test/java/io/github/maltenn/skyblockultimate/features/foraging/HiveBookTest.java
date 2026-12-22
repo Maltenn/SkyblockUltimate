@@ -23,6 +23,24 @@ class HiveBookTest {
         assertTrue(copy.nearest(a.add(2, 0, 0), 1).isEmpty());
     }
 
+    @Test void seenStates() {
+        book.learn(a, 1);
+        var hive = book.hives().getFirst();
+        assertFalse(book.seenEmpty(hive, 2));
+        assertTrue(book.seenFull(hive, 2));
+        hive = book.hives().getFirst();
+        assertFalse(book.seenFull(hive, 3));
+        assertTrue(hive.confirmed() && hive.full());
+        assertEquals(0, new HiveTimer(100, 0).remaining(hive, 3));
+        var copy = new HiveBook();
+        copy.decode(book.encode());
+        assertEquals(book.hives(), copy.hives());
+        assertTrue(book.seenEmpty(hive, 5));
+        hive = book.hives().getFirst();
+        assertEquals(5, hive.lastLoot());
+        assertTrue(hive.skipLearn());
+    }
+
     @Test void capPrefersConfirmed() {
         book.loot(a, false, 0);
         for (int i = 1; i <= 64; i++) book.learn(a.add(i * 2, 0, 0), i);

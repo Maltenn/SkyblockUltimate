@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import java.util.*;
 
 @RegisterFeature(id = "items.recipe_book", where = RegisterFeature.Where.ALWAYS)
@@ -49,12 +50,20 @@ public final class RecipeBook implements Feature {
             var details = new RecipeBookDetails(recipes, prices, context.service(CraftCosts.class),
                     settings, context.service(Values.class), context.service(InventoryQuery.class));
             var menu = new RecipeBookModel(index, request, results, details, settings,
-                    fieldsOut -> triggers.fire(VIEWED, fieldsOut), this::close, () -> screen = null);
+                    waypoints(context), fieldsOut -> triggers.fire(VIEWED, fieldsOut), this::close, () -> screen = null);
             context.service(ClientMenus.class).open(context.featureId(), menu).ifPresent(handle -> {
                 screen = handle;
                 menu.opened();
             });
         }));
+    }
+
+    private static Waypoints waypoints(FeatureContext context) {
+        try {
+            return context.service(Waypoints.class);
+        } catch (IllegalStateException absent) {
+            return null;
+        }
     }
 
     private void close() {

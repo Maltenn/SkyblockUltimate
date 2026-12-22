@@ -1,23 +1,33 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.world.BlockCube;
 import io.github.maltenn.skyblockultimate.api.world.BlockLine;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.FacePlane;
+import io.github.maltenn.skyblockultimate.api.world.PathHit;
+import io.github.maltenn.skyblockultimate.api.world.SightedBlock;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.Optional;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlock;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.OptionalInt;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.BeehiveBlock;
+import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -27,9 +37,131 @@ import org.slf4j.LoggerFactory;
 
 final class ClientVisibleBlocks implements VisibleBlocks {
     private static final VisibleCube.Cell UNLOADED = new VisibleCube.Cell(null, false);
+    private static final Id COST = Id.of("reading.survey");
     private boolean failed;
 
     @Override public boolean available() { return !failed; }
+
+    @Override
+    public Optional<PathHit> pathHit(List<Vec3> points) {
+        if (failed) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            var level = client.level;
+            var player = client.player;
+            if (level == null || player == null) return Optional.empty();
+            for (int i = 1; i < Math.min(points.size(), 128); i++) {
+                var from = points.get(i - 1);
+                var to = points.get(i);
+                var hit = level.clip(new ClipContext(new net.minecraft.world.phys.Vec3(from.x(), from.y(), from.z()),
+                        new net.minecraft.world.phys.Vec3(to.x(), to.y(), to.z()),
+                        ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+                if (hit.getType() != HitResult.Type.BLOCK) continue;
+                var at = hit.getLocation();
+                var p = hit.getBlockPos();
+                return Optional.of(new PathHit(i - 1, new Vec3(at.x, at.y, at.z), new Vec3(p.getX(), p.getY(), p.getZ())));
+            }
+            return Optional.empty();
+        } catch (RuntimeException | LinkageError failure) {
+            disable(failure);
+            return Optional.empty();
+        }
+    }
+
+    private final List<SightSurvey> surveys = new ArrayList<>();
+    private ClientLevel surveyed;
+
+    @Override
+    public Survey survey(Set<String> blockIds, int range) {
+        if (failed || blockIds.isEmpty()) return Survey.NONE;
+        var survey = new SightSurvey[1];
+        survey[0] = new SightSurvey(new Loaded(blockIds), range, () -> surveys.remove(survey[0]));
+        surveys.add(survey[0]);
+        return survey[0];
+    }
+
+    /** Once per client tick, on SkyBlock. */
+    void tick(Minecraft client) {
+        if (surveys.isEmpty() || failed) return;
+        Id before = CostMeter.enter(COST);
+        try {
+            if (surveyed != client.level) {
+                surveyed = client.level;
+                surveys.forEach(SightSurvey::reset);
+            }
+            if (client.level == null || client.player == null) return;
+            var eye = client.player.getEyePosition();
+            var from = new Vec3(eye.x, eye.y, eye.z);
+            for (var survey : List.copyOf(surveys)) survey.tick(from);
+        } catch (RuntimeException | LinkageError failure) {
+            surveys.forEach(SightSurvey::reset);
+            disable(failure);
+        } finally {
+            CostMeter.leave(before);
+        }
+    }
+
+    /** The loaded world for one survey. A section's palette rules out most of it without reading a block. */
+    private static final class Loaded implements SightSurvey.World {
+        private final Map<Block, String> blocks = new IdentityHashMap<>();
+        private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+
+        Loaded(Set<String> ids) {
+            for (String name : ids) {
+                var id = Identifier.tryParse(name);
+                if (id != null) BuiltInRegistries.BLOCK.getOptional(id).ifPresent(block -> blocks.put(block, name));
+            }
+        }
+
+        private static ClientLevel level() { return Minecraft.getInstance().level; }
+
+        @Override
+        public boolean loaded(int chunkX, int chunkZ) { return level().getChunkSource().hasChunk(chunkX, chunkZ); }
+
+        @Override
+        public boolean find(int chunkX, int chunkZ, int minY, int maxY, List<Vec3> into) {
+            var level = level();
+            if (!loaded(chunkX, chunkZ)) return false;
+            var chunk = level.getChunk(chunkX, chunkZ);
+            var sections = chunk.getSections();
+            for (int i = 0; i < sections.length; i++) {
+                int bottom = level.getSectionYFromSectionIndex(i) << 4;
+                var section = sections[i];
+                if (bottom + 15 < minY || bottom > maxY || section.hasOnlyAir()
+                        || !section.maybeHas(state -> blocks.containsKey(state.getBlock()))) continue;
+                for (int y = 0; y < 16; y++) {
+                    for (int z = 0; z < 16; z++) {
+                        for (int x = 0; x < 16; x++) {
+                            if (blocks.containsKey(section.getBlockState(x, y, z).getBlock())) {
+                                into.add(new Vec3((chunkX << 4) + x, bottom + y, (chunkZ << 4) + z));
+                            }
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public SightedBlock at(Vec3 corner) {
+            var level = level();
+            var state = level.getBlockState(cursor.set(corner.x(), corner.y(), corner.z()));
+            String id = blocks.get(state.getBlock());
+            if (id == null) return null;
+            var count = state.hasProperty(SeaPickleBlock.PICKLES) ? OptionalInt.of(state.getValue(SeaPickleBlock.PICKLES))
+                    : state.hasProperty(BeehiveBlock.HONEY_LEVEL) ? OptionalInt.of(state.getValue(BeehiveBlock.HONEY_LEVEL))
+                    : OptionalInt.empty();
+            String above = BuiltInRegistries.BLOCK.getKey(level.getBlockState(cursor.move(0, 1, 0)).getBlock()).toString();
+            return new SightedBlock(id, corner, above, count);
+        }
+
+        @Override
+        public boolean clear(Vec3 corner) {
+            var client = Minecraft.getInstance();
+            var hit = blocker(client.level, client.player, client.player.getEyePosition(), corner.add(.5, .5, .5));
+            return hit == null || hit.equals(corner);
+        }
+    }
 
     @Override
     public Optional<TargetBlock> aimed(double raise, int reach) {

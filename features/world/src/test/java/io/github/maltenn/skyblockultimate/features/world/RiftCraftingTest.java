@@ -83,6 +83,26 @@ class RiftCraftingTest {
     }
 
     @Test
+    void othersGoOnlyInTheCraftRoom() {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("\u23e3 Mirrorverse"))));
+        game.ticks(10);
+        assertEquals(Set.of(CraftRoom.ROOM), hidden());
+        game.kernel().settings().set(RiftCrafting.HIDE_PLAYERS, false);
+        assertTrue(hidden().isEmpty());
+        game.kernel().settings().set(RiftCrafting.HIDE_PLAYERS, true);
+        feet = new Vec3(-60, 54, -110);
+        game.ticks(10);
+        assertTrue(hidden().isEmpty());
+        feet = new Vec3(-111, 54, -110);
+        game.ticks(10);
+        assertEquals(1, hidden().size());
+        location("hub");
+        assertTrue(hidden().isEmpty());
+    }
+
+    private Set<Box> hidden() { return game.services().renderLimits().current().local().players(); }
+
+    @Test
     void visitCardAndNames() {
         fresh();
         assertFalse(game.session().mobs().wanted());

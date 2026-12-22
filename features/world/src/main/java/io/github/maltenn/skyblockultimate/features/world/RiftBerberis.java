@@ -9,6 +9,10 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Local;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Spot;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -20,9 +24,11 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @RegisterFeature(id = "world.rift_berberis", islands = {RiftTime.ISLAND, "the_rift"})
 public final class RiftBerberis implements Feature {
@@ -31,6 +37,7 @@ public final class RiftBerberis implements Feature {
     public static final Setting<Boolean> ORDER = Setting.toggle(PREFIX + "order", true);
     public static final Setting<Boolean> ORDER_ALERT = Setting.toggle(PREFIX + "order_alert", true);
     public static final Setting<Boolean> MUTE = Setting.toggle(PREFIX + "mute_sounds", true);
+    public static final Setting<Boolean> HIDE_PARTICLES = Setting.toggle(PREFIX + "hide_particles", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> TRACKER = Setting.toggle(PREFIX + "tracker", true);
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
@@ -64,6 +71,8 @@ public final class RiftBerberis implements Feature {
     private Vec3 feet;
     private Vec3 growth;
     private long growthTime;
+    private RenderLimits.Handle particleLimits;
+    private Set<Spot> covered = Set.of();
 
     @Override
     public void activate(FeatureContext context) {
@@ -79,6 +88,7 @@ public final class RiftBerberis implements Feature {
         clock = context.service(InstantSource.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         display = new BerberisDisplay(context, values);
+        particleLimits = context.own(context.service(RenderLimits.class).apply(Limits.NONE));
         context.own((Subscription) this::closeWatches);
         for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.SERVER, SkyblockValues.PROFILE_ID,
                 SkyblockValues.AREA)) context.own(values.observe(key, ignored -> {
@@ -87,7 +97,7 @@ public final class RiftBerberis implements Feature {
                     refresh();
                 }));
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
-        for (var key : List.of(MARKER, ORDER, ORDER_ALERT, MUTE, HUD, TRACKER))
+        for (var key : List.of(MARKER, ORDER, ORDER_ALERT, MUTE, HIDE_PARTICLES, HUD, TRACKER))
             context.own(settings.onChange(key, ignored -> refresh()));
         context.own(settings.onChange(LEARNED, ignored -> {
             if (!saving) {
@@ -118,6 +128,25 @@ public final class RiftBerberis implements Feature {
         growth = null;
         fields = null;
         display.active(false);
+        cover();
+    }
+
+    /** Sparks only go once a box stands where they are, and only near you. */
+    private void cover() {
+        Set<Spot> next = Set.of();
+        if (active && packets != null && feet != null && settings.get(HIDE_PARTICLES) && markers.any()) {
+            next = new HashSet<>();
+            // Whole blocks of four, so walking does not make a new rule at every step.
+            next.add(new Spot(new Vec3(Math.rint(feet.x() / 4) * 4, Math.rint(feet.y() / 4) * 4,
+                    Math.rint(feet.z() / 4) * 4), 28, Set.of(SPARK)));
+            for (int i = 0; i < BerberisMarker.LIMIT; i++) {
+                var trail = markers.get(i);
+                if (trail != null) next.add(new Spot(trail.corner().add(.5, .5, .5), 2.8, Set.of()));
+            }
+        }
+        if (next.equals(covered)) return;
+        covered = Set.copyOf(next);
+        particleLimits.set(covered.isEmpty() ? Limits.NONE : Limits.of(Local.particles(covered)));
     }
 
     private void refresh() {
@@ -187,6 +216,7 @@ public final class RiftBerberis implements Feature {
         long n = tracking ? (long) tracker.session("berberis") : 0;
         display.totals(n, n > 0 ? tracker.perHour("berberis") : 0);
         display.update(feet, feet == null || fields == null ? null : fields.guide(feet), markers, hud);
+        cover();
     }
 
     private void particle(ParticleSent event) {

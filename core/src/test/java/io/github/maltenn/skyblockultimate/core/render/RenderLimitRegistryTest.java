@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Lava;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.TreeDebris;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ItemDisplays;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Props;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.EndScene;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.NightVision;
@@ -161,6 +162,28 @@ class RenderLimitRegistryTest {
         assertTrue(registry.propsAvailable());
         assertEquals(5, registry.propsHidden());
         assertEquals(6, registry.endSceneHidden());
+    }
+
+    @Test
+    void itemDisplaysMerge() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new RenderLimitRegistry(thread);
+        var one = shown(new ItemDisplays(Set.of("a"), Set.of("b"), 2));
+        var first = registry.apply(one);
+        var second = registry.apply(shown(new ItemDisplays(Set.of(), Set.of("c"), 4)));
+        assertEquals(new ItemDisplays(Set.of("A"), Set.of("B", "C"), 4), registry.current().props().displays());
+        second.close();
+        assertEquals(one, registry.current());
+        first.close();
+        assertEquals(Limits.NONE, registry.current());
+    }
+
+    private static Limits shown(ItemDisplays displays) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE,
+                new Props(Set.of(), Set.of(), Set.of(), Set.of(), false, displays), EndScene.NONE);
     }
 
     private static Limits cleanup(int id, boolean hide, boolean players) {

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -90,6 +91,9 @@ class RiftMetalTest {
             case Shape.Outline o -> o.throughWalls();
             case Shape.Beam b -> true;
             case Shape.Round r -> false;
+            case Shape.Arc ignored -> false;
+            case Shape.Lead ignored -> false;
+            case Shape.Slide s -> false;
         });
         return shapes;
     }
@@ -113,7 +117,7 @@ class RiftMetalTest {
         assertTrue(game.session().mobs().wanted());
         assertTrue(shapes().isEmpty());
         hop();
-        assertEquals(List.of(new Shape.Outline(Box.block(2, 64, 0), 0xC055D8F0, false, false),
+        assertEquals(List.of(new Shape.Slide(Box.block(1, 64, 0), Box.block(2, 64, 0), 0, 400, 0xC055D8F0, false),
                 new Shape.Line(new Vec3(1.5, 64.5, .5), new Vec3(2.5, 64.5, .5), 0xC055D8F0, false)), shapes());
         assertEquals(List.of(Map.of("distance", 2.0)), events);
         now = 4000;
@@ -159,6 +163,94 @@ class RiftMetalTest {
         settings.set(DEFENSE, false);
         assertFalse(game.session().mobs().wanted());
         assertEquals(Set.of(LivingMetalWatch.LAPIS), watched);
+    }
+
+    private static final String SPARK = "minecraft:enchanted_hit";
+    private final Set<String> types = new HashSet<>();
+
+    private void particles() {
+        game.services().setParticles(new Particles() {
+            public boolean available() { return true; }
+            public boolean sentAvailable() { return true; }
+            public Subscription watch(Set<String> ids) { return () -> {}; }
+            public Subscription watchSent(Set<String> ids) {
+                types.addAll(ids);
+                return () -> types.removeAll(ids);
+            }
+        });
+    }
+
+    private void spark(double x, double y) {
+        game.kernel().events().post(new ParticleSent(SPARK, new Vec3(x, y, .5), new Vec3(0, 0, 0), 1, false, now));
+        game.ticks(1);
+    }
+
+    private static SeenEntity mob(int id, double x, double health) {
+        return new SeenEntity(id, SeenEntity.BODY, "minecraft:player", x, 64, .5, 1, 2, "npc", 1L, health, 20.);
+    }
+
+    private static SeenEntity name(int id, String name) {
+        return new SeenEntity(id, SeenEntity.NPC_NAME, name, 0, 64, 0, 0, 0);
+    }
+
+    private Set<RenderLimits.Spot> hidden() {
+        return game.services().renderLimits().current().local().particles();
+    }
+
+    @Test
+    void sparksSlideTheBlockAndNameItsRealOwner() {
+        particles();
+        area("Living Cave");
+        assertEquals(Set.of(SPARK), types);
+        // The hurt mob nearest to the landing is not the one the block came from.
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(mob(7, 5.5, 5), name(7, "Autocap "),
+                mob(8, 2.5, 5), name(8, "Autonull "), mob(9, 3.5, 5), name(9, "Reed"))));
+        spark(3.5, 70);
+        assertTrue(shapes().isEmpty(), "too far above any mob");
+        spark(5.5, 65.5);
+        now = 100;
+        spark(4.5, 65.5);
+        var slide = assertInstanceOf(Shape.Slide.class, shapes().getFirst());
+        assertEquals(new Vec3(5, 65.5, 0), slide.from().min());
+        assertEquals(new Vec3(4, 65.5, 0), slide.to().min());
+        assertEquals(1, hidden().size());
+        now = 200;
+        change(3, AIR, DIAMOND);
+        assertEquals(new Shape.Line(new Vec3(5.5, 65, .5), new Vec3(3.5, 64.5, .5), 0xC06C8CFF, false),
+                shapes().getLast());
+        assertEquals(3, shapes().size(), "the moving block became the placed one");
+        assertEquals(Set.of(new RenderLimits.Spot(new Vec3(3.5, 64.5, .5), 3, Set.of())), hidden());
+        spark(3.6, 65);
+        assertEquals(3, shapes().size(), "sparks around a placed block start nothing");
+        settings.set(HIDE_PARTICLES, false);
+        assertTrue(hidden().isEmpty());
+        settings.set(HIDE_PARTICLES, true);
+        assertEquals(1, hidden().size());
+        area("Wyld Woods");
+        assertTrue(types.isEmpty());
+        assertTrue(hidden().isEmpty());
+        quiet();
+    }
+
+    @Test
+    void aBlockThatNeverLandsFadesOut() {
+        particles();
+        area("Living Cave");
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(mob(7, 5.5, 5), name(7, "Autocap "))));
+        spark(5.5, 65.5);
+        assertEquals(1, shapes().size());
+        now = 400;
+        game.ticks(5);
+        quietMarks();
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(mob(7, 5.5, 20), name(7, "Autocap "))));
+        now = 5000;
+        spark(5.5, 65.5);
+        quietMarks();
+    }
+
+    private void quietMarks() {
+        assertTrue(shapes().isEmpty());
+        assertTrue(hidden().isEmpty());
     }
 
     private void both() {

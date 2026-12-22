@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -190,6 +191,30 @@ class RiftBerberisTest {
         settings.set(MARKER, false);
         assertTrue(shapes().isEmpty());
         assertTrue(values.get(DISTANCE).isEmpty());
+    }
+
+    @Test
+    void sparksGoOnlyWhereAMarkerStands() {
+        wand();
+        waitFor(100);
+        assertTrue(covered().isEmpty());
+        settle(5.5);
+        waitFor(100);
+        var spots = covered();
+        assertEquals(2, spots.size());
+        assertTrue(spots.contains(new RenderLimits.Spot(p(5).add(.5, .5, .5), 2.8, Set.of())));
+        assertTrue(spots.stream().anyMatch(s -> s.types().equals(Set.of(SPARK))));
+        settings.set(HIDE_PARTICLES, false);
+        assertTrue(covered().isEmpty());
+        settings.set(HIDE_PARTICLES, true);
+        waitFor(1);
+        assertEquals(2, covered().size());
+        location("hub");
+        assertTrue(covered().isEmpty());
+    }
+
+    private Set<RenderLimits.Spot> covered() {
+        return game.services().renderLimits().current().local().particles();
     }
 
     @Test

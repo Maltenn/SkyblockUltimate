@@ -285,7 +285,15 @@ public final class RenderLimitRegistry implements RenderLimits {
                 merge(a.treeDebris(), b.treeDebris()), merge(a.props(), b.props()), merge(a.endScene(), b.endScene()),
                 merge(a.armor(), b.armor()), merge(a.nightVision(), b.nightVision()), merge(a.stale(), b.stale()),
                 new Sky(a.sky().hideClouds() || b.sky().hideClouds(),
-                        Math.min(a.sky().nightVisionPercent(), b.sky().nightVisionPercent())));
+                        Math.min(a.sky().nightVisionPercent(), b.sky().nightVisionPercent())),
+                merge(a.local(), b.local()));
+    }
+
+    private static Local merge(Local a, Local b) {
+        if (a.equals(Local.NONE)) return b;
+        if (b.equals(Local.NONE)) return a;
+        return new Local(union(a.players(), b.players()), union(a.keepPlayers(), b.keepPlayers()),
+                union(a.particles(), b.particles()), union(a.titles(), b.titles()));
     }
 
     private static Stale merge(Stale a, Stale b) {
@@ -322,7 +330,14 @@ public final class RenderLimitRegistry implements RenderLimits {
         if (!b.active()) return a;
         return new Props(union(a.ids(), b.ids()), union(a.wornHeads(), b.wornHeads()),
                 union(a.heldHeads(), b.heldHeads()), union(a.groundItems(), b.groundItems()),
-                a.damageNumbers() || b.damageNumbers());
+                a.damageNumbers() || b.damageNumbers(), merge(a.displays(), b.displays()));
+    }
+
+    private static RenderLimits.ItemDisplays merge(RenderLimits.ItemDisplays a, RenderLimits.ItemDisplays b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        return new RenderLimits.ItemDisplays(union(a.always(), b.always()), union(a.near(), b.near()),
+                Math.max(a.distance(), b.distance()));
     }
 
     private static EndScene merge(EndScene a, EndScene b) {

@@ -454,6 +454,7 @@
             "Open Auctions Browser, Tools & Misc",
             "Switch Sort to Lowest Price",
             "Turn three pages",
+            "Press Search and click a name beside the sign",
             "Hover a listing with Shift held",
             "Set items.ah_browser.max_price low",
             "Open a classic auction listing"
@@ -1182,11 +1183,14 @@
           "todo": [
             "Check the Minions widget in Tab",
             "Open a minion and hover its next upgrade",
-            "Hover a locked storage slot and open Crafted Minions"
+            "Hover a locked storage slot and open Crafted Minions",
+            "Open a storage chest beside a minion, then the minion again"
           ],
           "judge": [
             "Counts, status and tiers match",
-            "Action time and storage match lore"
+            "Action time and storage match lore",
+            "The minion's Chest row matches the chest",
+            "Slot cost and cheapest upgrades look right"
           ],
           "features": [
             "qol-minion",
@@ -4369,6 +4373,7 @@
           ],
           "judge": [
             "Fenced beehive not marked",
+            "A full hive in sight reads Ready, a looted one does not",
             "Looted hive shows a countdown",
             "Second click on an empty hive gives no loot count",
             "Ready reminder once",
@@ -4515,6 +4520,7 @@
             "A box sits on the drop block, hidden behind walls",
             "The box clears when you pick it up",
             "No box where no drop is (other green sparkles)",
+            "Box stays while the drop lies there quietly",
             "Note how often it sparkles and how long it lies",
             "Check the pickup line (foraging.shards.floor)"
           ],
@@ -4535,7 +4541,8 @@
             "Throw capsules at five critters, two of one kind",
             "Watch one escape from behind a wall",
             "Throw one Masterful capsule if you have one",
-            "Miss once and let the capsule come back"
+            "Miss once and let the capsule come back",
+            "Hold a capsule and aim at a critter, then at the floor"
           ],
           "judge": [
             "Card names the target right after the throw line",
@@ -4543,11 +4550,12 @@
             "No box through walls; box gone at the result",
             "Caught or Escaped shows 3 s, then no card",
             "Capsules left matches your inventory",
+            "The line ends where the capsule lands or hits",
             "Note the three chat lines word for word",
             "Note a critter name tag and the Masterful lines"
           ],
           "features": ["hunt-capsule"],
-          "enable": ["foraging.capsule"],
+          "enable": ["foraging.capsule", "foraging.capsule_aim"],
           "optional": true
         },
         {
@@ -4562,6 +4570,7 @@
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
+            "The card names the right biome and what is left there",
             "Captured Mobs on the card matches the sidebar",
             "The Hideyho timer starts on No peeking",
             "Places you found him get marked next time",
@@ -4586,6 +4595,7 @@
             "Each kind boxed in its colour, labels on the nearest",
             "Only Sea Lumies with 3 or more pickles boxed",
             "No box shows through walls",
+            "Plants far off get a box once in plain sight",
             "Pick counted once; mark gone or back if refused",
             "Note what a picked block turns into and regrow time",
             "Note any decorative block wrongly boxed",
@@ -6664,6 +6674,27 @@
           ]
         },
         {
+          "id": "blobbercysts",
+          "title": "Blobbercysts",
+          "where": "Colosseum, Rift, during the Bacte fight",
+          "optional": true,
+          "todo": [
+            "Fight Bacte until Blobbercysts appear",
+            "Kill them one by one"
+          ],
+          "judge": [
+            "Every Blobbercyst in sight is outlined, the nearest brighter",
+            "The label counts down and goes with the last one",
+            "No player or other NPC is marked"
+          ],
+          "features": [
+            "rift-creatures"
+          ],
+          "enable": [
+            "world.rift_blobbercysts"
+          ]
+        },
+        {
           "id": "metal",
           "title": "Living Metal and defense blocks",
           "where": "Living Cave, Rift",
@@ -6675,7 +6706,9 @@
             "Break the marked block"
           ],
           "judge": [
-            "Mark and line show the block's new spot",
+            "The mark slides to the block's new spot",
+            "A box flies from the Autonull to where the block lands",
+            "No sparks around a marked block, sparks elsewhere",
             "Defense block gets Break and a line to its mob",
             "Mark goes when the block is broken",
             "Check marks through walls: there must be none",
@@ -6686,6 +6719,27 @@
           ],
           "enable": [
             "world.rift_metal"
+          ]
+        },
+        {
+          "id": "suit",
+          "title": "Living Metal suit",
+          "where": "Living Cave, Rift, one Living Metal piece worn",
+          "optional": true,
+          "todo": [
+            "Wear a Living Metal piece below 100%",
+            "Play on until its percentage rises"
+          ],
+          "judge": [
+            "Card wakes with the same percentage as the item",
+            "Nothing shows with other armor",
+            "One small line when a piece is full"
+          ],
+          "features": [
+            "rift-metal"
+          ],
+          "enable": [
+            "world.rift_suit"
           ]
         },
         {
@@ -6704,7 +6758,6 @@
             "Marks sit on ground tentacles only, none through walls",
             "Hits match what a tentacle takes in each phase",
             "Countdown fits, and stops once you are back",
-            "Blobbercysts are outlined, other NPCs are not",
             "Nothing repeats after you come back"
           ],
           "features": ["rift-bacte"],
@@ -6725,6 +6778,8 @@
           "judge": [
             "Head mark with pungi, tail mark with pickaxe",
             "Tail mark only while the snake is still",
+            "Head and tail marks slide with the snake",
+            "No air shows when a block is walled in",
             "Blocks left counts down as you break",
             "One small line when the snake is cleared",
             "Nothing shows without pungi or pickaxe",
@@ -6748,7 +6803,9 @@
             "Check the step prompt and countdown on the card"
           ],
           "judge": [
-            "Card shows the same prompt as the title",
+            "Card shows the move, no big title over it",
+            "Strangers in the room are gone, your party stays",
+            "Everyone is back when you leave",
             "Second attempt shows the next steps"
           ],
           "features": [
@@ -6773,6 +6830,7 @@
             "Markers sit on the platforms you stood on",
             "A fall restarts the markers at stop 1",
             "Card counts falls and time",
+            "Strangers gone during a run, your party stays",
             "Nothing shows through walls"
           ],
           "features": [
@@ -6820,6 +6878,7 @@
           ],
           "judge": [
             "Gold box on the right bush, not beside it",
+            "Sparks gone once a box shows, not before",
             "Green, yellow, red follow the regrow order",
             "Card counts Berberis gathered",
             "No count on entering the Rift",
@@ -6915,6 +6974,7 @@
             "Second punch of the same player not counted",
             "Marks sit where hits land, sizes match",
             "Note the punch line's Rift Time icon",
+            "Strangers in the room are gone, your party stays",
             "Note the room edges and the mirror line"
           ],
           "features": ["rift-crafting"],
@@ -7581,7 +7641,8 @@
           "todo": [
             "Read your sacks and run /sbu recipe hyperion",
             "Hover the book, open the centre ingredient and click Back",
-            "Click Add to buy list and check the buy list targets"
+            "Click Add to buy list and check the buy list targets",
+            "Type zealot in the box above the menu and open a mob"
           ],
           "judge": [
             "Check cost and net profit. Unknown prices show ?",

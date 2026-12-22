@@ -2,14 +2,22 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class AreaCatalogTest {
     @Test
     void referencesAndChances() {
         assertEquals(10, AreaCatalog.ALL.size());
-        assertTrue(AreaCatalog.byKey("lotus").tracked().isEmpty());
-        assertTrue(AreaCatalog.byKey("torrhus").tracked().isEmpty());
+        assertEquals(List.of("puddle_jumper", "frog_prince"), AreaCatalog.byKey("lotus").tracked());
+        assertEquals(List.of("silkbreeze", "giant_isopod"), AreaCatalog.byKey("torrhus").tracked());
+        // Each rare belongs to the creatures of that water, so a wrong key cannot hide in the table.
+        for (String key : AreaCatalog.byKey("lotus").tracked()) {
+            assertEquals("atoll", SeaCreatureCatalog.byKey(key).orElseThrow().category());
+        }
+        for (String key : AreaCatalog.byKey("torrhus").tracked()) {
+            assertEquals("canyon", SeaCreatureCatalog.byKey(key).orElseThrow().category());
+        }
         assertFalse(AreaCatalog.byKey("crimson").drops().isEmpty());
         for (var area : AreaCatalog.ALL) {
             for (String key : area.tracked()) assertTrue(SeaCreatureCatalog.byKey(key).isPresent());

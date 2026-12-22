@@ -2,6 +2,9 @@ package io.github.maltenn.skyblockultimate.platform.render;
 
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.NightVision;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stale;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Local;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Spot;
+import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import io.github.maltenn.skyblockultimate.core.render.StaleLinks;
 import io.github.maltenn.skyblockultimate.core.render.NightVisionRule;
 import net.minecraft.client.renderer.GameRenderer;
@@ -68,6 +71,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
+import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.screens.inventory.EffectsInInventory;
@@ -155,6 +159,8 @@ public final class RenderLimitHook {
     private static final Int2ByteOpenHashMap VERDICTS = new Int2ByteOpenHashMap(CLUTTER_CAP);
     private static final IntOpenHashSet PROP_IDS = new IntOpenHashSet();
     private static final IntOpenHashSet KEEP_IDS = new IntOpenHashSet();
+    /** What the watched item displays show: 1 nothing to hide, 2 always hidden, 3 hidden near the camera. */
+    private static final Int2ByteOpenHashMap DISPLAYS = new Int2ByteOpenHashMap();
     private static final IntOpenHashSet COUNTED_PROPS = new IntOpenHashSet();
     private static final IntOpenHashSet COUNTED_SCENE = new IntOpenHashSet();
     private static final Set<EntityType<?>> KEEP_TYPES = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -407,7 +413,8 @@ public final class RenderLimitHook {
             Limits now = inGame ? registry.current() : Limits.NONE;
             // Resolve ids once so a particle never needs to build an identifier string.
             if (particleIds.isEmpty() && (now.otherHooks().particleRadius() > 0 || now.fishingFocus().radius() > 0
-                    || !now.hiddenParticles().isEmpty() || now.particlePercent() < 100 || now.particles().active())) {
+                    || !now.hiddenParticles().isEmpty() || now.particlePercent() < 100 || now.particles().active()
+                    || !now.local().particles().isEmpty())) {
                 Map<ParticleType<?>, String> ids = new IdentityHashMap<>();
                 for (var type : BuiltInRegistries.PARTICLE_TYPE) {
                     ids.put(type, String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(type)));
@@ -421,7 +428,8 @@ public final class RenderLimitHook {
             ClientLevel level = client.level;
             LocalPlayer player = client.player;
             boolean distances = now.distances().active();
-            boolean entityRules = distances || now.hideDecorativeStands() || now.hideOtherPlayers()
+            cacheLocal(now.local());
+            boolean entityRules = distances || !now.local().players().isEmpty() || now.hideDecorativeStands() || now.hideOtherPlayers()
                     || now.nameTagDistance() > 0 || now.maxNameTags() > 0 || now.maxDamageNumbers() > 0
                     || now.hideOtherBobbers() || now.hideChum() || now.maxItems() > 0;
             if (!inGame || (!entityRules && !now.otherHooks().watch())) {
@@ -501,9 +509,10 @@ public final class RenderLimitHook {
         if (entity instanceof Player other) {
             // Hypixel's NPCs are players with version-2 UUIDs; real players have version 4.
             boolean real = other.getUUID().version() == 4;
-            String name = distances && real ? other.getGameProfile().name().toLowerCase(Locale.ROOT) : "";
+            boolean named = real && (distances || !limits.local().players().isEmpty());
+            String name = named ? other.getGameProfile().name().toLowerCase(Locale.ROOT) : "";
             return new RenderPlan.Seen(other.getId(), RenderPlan.Kind.PLAYER, other.isInvisible(), name, false, false,
-                    real, distance);
+                    real, distance, other.getX(), other.getZ(), List.of(), other.getY());
         }
         if (distances && entity instanceof ItemFrame) {
             return new RenderPlan.Seen(entity.getId(), RenderPlan.Kind.ITEM_FRAME, entity.isInvisible(), "",
@@ -539,6 +548,57 @@ public final class RenderLimitHook {
         }
         Set<Integer> now = hidden;
         return now.isEmpty() || !now.contains(entity.getId());
+    }
+
+    public interface TitleApplied {}
+
+    private static final Spot[] NO_SPOTS = new Spot[0];
+    private static volatile Spot[] spots = NO_SPOTS;
+    private static Local local = Local.NONE;
+    private static List<Pattern> titles = List.of();
+    private static Component checkedTitle;
+    private static Component checkedSubtitle;
+    private static boolean titleHidden;
+    private static long localParticles;
+    private static long titlesHidden;
+
+    private static void cacheLocal(Local next) {
+        if (local == next) return;
+        if (!local.titles().equals(next.titles())) {
+            titles = next.titles().stream().map(Pattern::compile).toList();
+            checkedTitle = checkedSubtitle = null;
+            titleHidden = false;
+        }
+        if (!local.particles().equals(next.particles())) spots = next.particles().toArray(Spot[]::new);
+        local = next;
+    }
+
+    public static boolean titleHookApplied() {
+        return !failed && TitleApplied.class.isAssignableFrom(Hud.class);
+    }
+
+    /** Whether a card already shows everything in this title. Called every frame a title is up. */
+    public static boolean hidesTitle(Component title, Component subtitle) {
+        if (titles.isEmpty() || title == null) return false;
+        try {
+            if (title != checkedTitle || subtitle != checkedSubtitle) {
+                checkedTitle = title;
+                checkedSubtitle = subtitle;
+                titleHidden = RenderPlan.hidesTitle(titles, GameTexts.plain(title),
+                        subtitle == null ? "" : GameTexts.plain(subtitle));
+                if (titleHidden) titlesHidden++;
+            }
+            return titleHidden;
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return false;
+        }
+    }
+
+    public static String localStatus() {
+        return "Room cleanup: players " + (propsAvailable() ? "applied" : "unavailable") + ", titles "
+                + (titleHookApplied() ? "applied" : "unavailable") + ", " + titlesHidden + " titles and "
+                + localParticles + " particles hidden";
     }
 
     public static boolean staleAvailable() {
@@ -608,6 +668,7 @@ public final class RenderLimitHook {
     }
 
     private static void clearCleanup() {
+        DISPLAYS.clear();
         VERDICTS.clear();
         COUNTED_PROPS.clear();
         COUNTED_SCENE.clear();
@@ -619,6 +680,7 @@ public final class RenderLimitHook {
         if (props == p && scene == end) return;
         cleanup = p.active() || end.hide();
         if (!cleanup) clearCleanup();
+        if (!props.displays().equals(p.displays())) DISPLAYS.clear();
         // Label and skull movement changes only individual ids. Keep other texture reads warm.
         if (!scene.equals(end) || props.damageNumbers() != p.damageNumbers()
                 || !props.wornHeads().equals(p.wornHeads())
@@ -654,6 +716,10 @@ public final class RenderLimitHook {
     private static boolean skipDungeon(Entity entity) {
         if (entity instanceof LocalPlayer) return false;
         int id = entity.getId();
+        if (entity instanceof Display.ItemDisplay display && props.displays().active() && skipDisplay(display)) {
+            if (first(COUNTED_PROPS, id)) propsHidden++;
+            return true;
+        }
         byte verdict = VERDICTS.get(id);
         if (verdict != 0) return verdict == 2;
         boolean prop = damageSplash(entity) || PROP_IDS.contains(id) || isProp(entity);
@@ -665,6 +731,23 @@ public final class RenderLimitHook {
         if (VERDICTS.size() >= CLUTTER_CAP) VERDICTS.clear();
         VERDICTS.put(id, (byte) (prop || ending ? 2 : 1));
         return prop || ending;
+    }
+
+    private static boolean skipDisplay(Display.ItemDisplay display) {
+        byte kind = DISPLAYS.get(display.getId());
+        if (kind == 0) {
+            var state = display.itemRenderState();
+            if (state == null || state.itemStack().isEmpty()) return false;
+            if (items == null) items = new ItemBridge();
+            String item = items.read(state.itemStack()).map(found -> found.id()).orElse("");
+            var rule = props.displays();
+            kind = (byte) (rule.always().contains(item) ? 2 : rule.near().contains(item) ? 3 : 1);
+            if (DISPLAYS.size() >= CLUTTER_CAP) DISPLAYS.clear();
+            DISPLAYS.put(display.getId(), kind);
+        }
+        if (kind != 3) return kind == 2;
+        double reach = props.displays().distance();
+        return Minecraft.getInstance().gameRenderer.mainCamera().position().distanceToSqr(display.position()) <= reach * reach;
     }
 
     private static boolean first(IntOpenHashSet counted, int id) {
@@ -1086,11 +1169,16 @@ public final class RenderLimitHook {
             boolean fishing = positioned && focus.radius() > 0 && !focus.particles().isEmpty();
             boolean nearby = positioned && hooks.length > 0 && now.otherHooks().particleRadius() > 0;
             boolean general = !now.hiddenParticles().isEmpty() || now.particlePercent() < 100 || now.particles().active();
-            if (failed || !(fishing || nearby || general)) {
+            Spot[] marked = positioned ? spots : NO_SPOTS;
+            if (failed || !(fishing || nearby || general || marked.length > 0)) {
                 return true;
             }
             if (general) particlesSeen++;
             String type = particleIds.getOrDefault(options.getType(), "");
+            if (marked.length > 0 && RenderPlan.nearSpot(marked, type, x, y, z)) {
+                localParticles++;
+                return false;
+            }
             if (nearby && now.otherHooks().particles().contains(type)) {
                 double nearest = Double.POSITIVE_INFINITY;
                 for (Vec3 hook : hooks) {
@@ -1211,6 +1299,7 @@ public final class RenderLimitHook {
         clearStale();
         hiddenHooks = EMPTY;
         hidden = Set.of();
+        cacheLocal(Local.NONE);
         limits = Limits.NONE;
         LOG.error("Skyblock Ultimate render limits failed; drawing everything from now on", e);
     }

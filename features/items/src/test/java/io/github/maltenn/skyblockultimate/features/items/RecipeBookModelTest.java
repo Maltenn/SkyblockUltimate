@@ -64,7 +64,7 @@ class RecipeBookModelTest {
         var request = RecipeBookCommand.run(input);
         var index = RecipeBookSearch.index(recipes, game.prices());
         var model = new RecipeBookModel(index, request, index.find(request), details, settings,
-                viewed::add, () -> {}, () -> {});
+                game.services().waypoints(), viewed::add, () -> {}, () -> {});
         menu = model;
         model.opened();
     }
@@ -110,6 +110,73 @@ class RecipeBookModelTest {
         assertEquals("Blade", slot(25).name());
         menu.click(25, 0);
         assertEquals("1/2", slot(49).name());
+    }
+
+    private int find(String name) {
+        return menu.items().stream().filter(s -> s.name().contains(name)).findFirst().orElseThrow().slot();
+    }
+
+    @Test void aDropShowsItsMobsAndAMobItsDrops() {
+        game.prices().name("SUMMONING_EYE", "Summoning Eye").bazaar("SUMMONING_EYE", 1000, 800)
+                .name("ENDER_PEARL", "Ender Pearl").bazaar("ENDER_PEARL", 10, 5);
+        open("enchanted ender pearl");
+        // No recipe in this catalogue, so the item opens on where it comes from.
+        assertEquals("Sources", menu.title());
+        int zealot = menu.items().stream().filter(s -> s.name().equals("Zealot")).findFirst().orElseThrow().slot();
+        assertTrue(slot(zealot).lore().containsAll(List.of("2.5%", "About 1 in 40", "The End")), slot(zealot).lore().toString());
+        menu.click(zealot, 0);
+        assertEquals("Mob drops", menu.title());
+        assertTrue(slot(find("Ender Pearl")).lore().contains("~20 per kill"), slot(find("Ender Pearl")).lore().toString());
+        assertEquals("Zealot", slot(48).name());
+        menu.click(51, 0);
+        assertEquals("Sources", menu.title());
+        assertTrue(viewed.isEmpty());
+    }
+
+    @Test void mobsAreFoundByNameAndHaveTheirOwnFilter() {
+        open("zealot bruiser");
+        assertEquals("Mob drops", menu.title());
+        open("@drop zealo");
+        assertEquals("Kind: Drop", slot(47).name());
+        assertTrue(menu.items().size() > 5);
+        menu.click(47, 0);
+        assertEquals("Kind: All", slot(47).name());
+        open("@drop anvil");
+        assertEquals("Trade", slot(0).lore().getFirst());
+        assertTrue(RecipeBookCommand.run("@drop uses:gem").error().contains("alone"));
+        assertTrue(RecipeBook.suggestions(recipes, game.prices(), "zealot b").contains("Zealot Bruiser"));
+        assertTrue(RecipeBook.suggestions(recipes, game.prices(), "@drop zealot b").contains("@drop Zealot Bruiser"));
+        assertFalse(RecipeBook.suggestions(recipes, game.prices(), "@craft zealot").contains("Zealot"));
+    }
+
+    @Test void theSearchBoxStartsOver() {
+        open("blade");
+        assertEquals("Recipe details", menu.title());
+        assertEquals("blade", menu.searchText().orElseThrow());
+        long version = menu.version();
+        menu.search("test_4");
+        assertTrue(menu.version() > version);
+        assertEquals("Recipe book", menu.title());
+        menu.search("test_45 ");
+        assertEquals("TEST_45", slot(0).skyblockId().orElseThrow());
+        assertEquals("test_45 ", menu.searchText().orElseThrow());
+        menu.click(51, 0);
+        assertEquals("Recipe details", menu.title());
+        assertEquals("GEM", slot(30).skyblockId().orElseThrow());
+        menu.search("no such thing at all");
+        assertEquals("No matches", slot(22).name());
+    }
+
+    @Test void anNpcCanBeMarked() {
+        open("gem");
+        var npc = ItemSources.bundled().npc("Albert (NPC)").orElseThrow();
+        assertEquals("Mark Albert", slot(48).name());
+        menu.click(48, 0);
+        var saved = game.services().waypoints().savedOn(npc.island()).getFirst();
+        assertEquals(List.of("Albert", npc.x(), npc.y(), npc.z()), List.of(saved.name(), saved.x(), saved.y(), saved.z()));
+        assertEquals("Unmark Albert", slot(48).name());
+        menu.click(48, 0);
+        assertTrue(game.services().waypoints().savedOn(npc.island()).isEmpty());
     }
 
     @Test void variantIdDoesNotBecomeAQuantity() {

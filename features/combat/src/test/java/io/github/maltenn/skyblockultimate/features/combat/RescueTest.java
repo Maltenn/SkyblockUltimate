@@ -141,6 +141,9 @@ class RescueTest {
                 case Shape.Line l -> l.throughWalls();
                 case Shape.Beam ignored -> true;
                 case Shape.Round ignored -> false;
+                case Shape.Arc ignored -> false;
+                case Shape.Lead ignored -> false;
+                case Shape.Slide ignored -> false;
             });
         }
         settings.set(AHEAD, 0L);

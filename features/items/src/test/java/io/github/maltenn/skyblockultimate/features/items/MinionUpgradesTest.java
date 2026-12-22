@@ -1,0 +1,130 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class MinionUpgradesTest {
+    private static final RecipeRegistry RECIPES = new RecipeRegistry(Runnable::run);
+
+    static {
+        RECIPES.loadBundled();
+    }
+
+    private final FixedPrices prices = new FixedPrices();
+
+    private MinionUpgrades upgrades(Object... sacks) {
+        var entries = new ArrayList<SackStock.Entry>();
+        for (int i = 0; i < sacks.length; i += 2) {
+            entries.add(new SackStock.Entry("x", Optional.of((String) sacks[i]), (Integer) sacks[i + 1], true, 0));
+        }
+        return new MinionUpgrades(RECIPES, prices, "insta_buy", MinionStock.of(prices, new SackStock(entries), null));
+    }
+
+    @Test
+    void theTableKnowsEveryMinionTier() {
+        assertEquals(69, MinionTable.size());
+        var snow = MinionTable.find("Snow Minion").orElseThrow();
+        assertEquals(6.5, snow.stats(11).time().orElseThrow());
+        assertEquals(960, snow.stats(11).storage().orElseThrow());
+        assertEquals("SNOW_BALL", snow.product());
+        assertEquals(MinionMenuReading.Stats.EMPTY, snow.stats(13));
+        assertTrue(MinionTable.find("Minion").isEmpty());
+        for (String name : List.of("Cobblestone Minion", "Fishing Minion", "Inferno Minion")) {
+            var minion = MinionTable.find(name).orElseThrow();
+            for (int tier = 2; tier <= minion.tiers(); tier++) {
+                assertTrue(minion.seconds()[tier - 1] <= minion.seconds()[tier - 2], name);
+                assertFalse(tier < 12 && RECIPES.producing(minion.key(tier)).isEmpty(), name + tier);
+            }
+        }
+    }
+
+    @Test
+    void aTierNeverOpenedHasItsPriceAndSacksCount() {
+        prices.bazaar("ENCHANTED_COBBLESTONE", 400, 390);
+        var bare = upgrades().upgrade("Cobblestone Minion", 9).orElseThrow();
+        assertEquals(List.of("ENCHANTED_COBBLESTONE"), bare.parts().stream().map(MinionUpgrades.Part::key).toList());
+        long need = bare.parts().getFirst().need();
+        assertEquals(400.0 * need, bare.coins().orElseThrow());
+        assertFalse(bare.ready());
+        var some = upgrades("ENCHANTED_COBBLESTONE", 24).upgrade("Cobblestone Minion", 9).orElseThrow();
+        assertEquals(400.0 * (need - 24), some.coins().orElseThrow());
+        assertEquals(24, some.parts().getFirst().have());
+        assertEquals(Map.of("ENCHANTED_COBBLESTONE", need - 24), some.buy());
+        var all = upgrades("ENCHANTED_COBBLESTONE", 5000).upgrade("Cobblestone Minion", 9).orElseThrow();
+        assertTrue(all.ready());
+        assertEquals(0, all.coins().orElseThrow());
+    }
+
+    @Test
+    void plainMaterialsInSacksCompactIntoTheRecipe() {
+        prices.bazaar("ENCHANTED_COBBLESTONE", 1000, 900).bazaar("COBBLESTONE", 2, 1);
+        var held = upgrades("COBBLESTONE", 160 * 10).upgrade("Cobblestone Minion", 9).orElseThrow();
+        var bare = upgrades().upgrade("Cobblestone Minion", 9).orElseThrow();
+        assertEquals(1600 * 2, bare.coins().orElseThrow() - held.coins().orElseThrow());
+        assertEquals("COBBLESTONE", held.buy().keySet().iterator().next());
+    }
+
+    @Test
+    void npcTiersCountTheirFeeAndStones() {
+        prices.bazaar("ENCHANTED_COBBLESTONE", 400, 390).bazaar("ENCHANTED_OAK_LOG", 100, 90);
+        var bulvar = upgrades().upgrade("Cobblestone Minion", 12).orElseThrow();
+        assertEquals(2_000_000 + 1024 * 400, bulvar.coins().orElseThrow());
+        assertEquals("Bulvar (NPC)", bulvar.where().orElseThrow());
+        var stone = upgrades("ENCHANTED_OAK_LOG", 24).upgrade("Oak Minion", 12).orElseThrow();
+        assertEquals(2_000_000 + 1000 * 100, stone.coins().orElseThrow());
+        assertTrue(upgrades().upgrade("Slime Minion", 12).isEmpty());
+    }
+
+    @Test
+    void ironmanRanksByWhatIsHeld() {
+        prices.bazaar("REVENANT_FLESH", 100, 90).valuation(Valuation.NPC);
+        var u = upgrades("REVENANT_VISCERA", 8).upgrade("Revenant Minion", 6).orElseThrow();
+        assertTrue(u.coins().isEmpty());
+        assertTrue(u.held() > 0 && u.held() < 1);
+    }
+
+    @Test
+    void theNextSlotUsesTheCheapestCraftsAndEachItemOnce() {
+        prices.bazaar("COBBLESTONE", 1, 1).bazaar("COAL", 10, 9).bazaar("GOLD_INGOT", 50, 40);
+        var next = Map.of("Cobblestone Minion", 2, "Coal Minion", 2, "Gold Minion", 2);
+        var path = upgrades().path(next, 3);
+        assertTrue(path.complete());
+        assertEquals(List.of("Cobblestone Minion 2", "Cobblestone Minion 3", "Cobblestone Minion 4"),
+                path.steps().stream().map(u -> u.minion() + " " + u.tier()).toList());
+        assertEquals(path.steps().stream().mapToDouble(u -> u.coins().orElseThrow()).sum(), path.coins());
+        // 160 held pay for tier II only. Tier III needs its own 320.
+        var held = upgrades("COBBLESTONE", 160).path(Map.of("Cobblestone Minion", 2), 2);
+        assertEquals(List.of(0.0, 320.0), held.steps().stream().map(u -> u.coins().orElseThrow()).toList());
+        assertFalse(upgrades().path(Map.of("Snow Minion", 2), 1).complete());
+    }
+
+    @Test
+    void aWholeAccountIsCheapEnoughForAMenu() {
+        for (String id : List.of("COBBLESTONE", "COAL", "IRON_INGOT", "GOLD_INGOT", "DIAMOND", "LAPIS_LAZULI", "WHEAT",
+                "CARROT_ITEM", "POTATO_ITEM", "LOG", "LOG:1", "LOG:2", "LOG:3", "LOG_2", "LOG_2:1", "SNOW_BALL")) {
+            prices.bazaar(id, 5, 4);
+        }
+        var names = new HashMap<String, Integer>();
+        for (var recipe : RECIPES.all()) {
+            String key = recipe.outputs().getFirst().key();
+            if (key.endsWith("_GENERATOR_5")) MinionTable.names().stream()
+                    .filter(m -> m.key(5).equals(key)).forEach(m -> names.put(m.name(), 5));
+        }
+        assertTrue(names.size() > 60);
+        for (int i = 0; i < 5; i++) upgrades().path(names, 50);
+        long start = System.nanoTime();
+        for (int i = 0; i < 5; i++) upgrades().path(names, 50);
+        double millis = (System.nanoTime() - start) / 5e6;
+        assertTrue(millis < 200, "path took " + millis + " ms");
+    }
+}

@@ -23,6 +23,8 @@ public final class Plants implements Feature {
     public static final Setting<Long> SEA_LUMIES_MIN = Setting.wholeNumber(PREFIX + "sea_lumies_min", 3, 1, 4);
     public static final Setting<Boolean> VEILSHROOM = Setting.toggle(PREFIX + "veilshroom", true);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 12, 32);
+    /** How far to look for plants in plain sight, 0 for only the near scan. */
+    public static final Setting<Long> FAR_RANGE = Setting.wholeNumber(PREFIX + "far_range", 96, 0, 160);
     public static final Setting<Long> MEMORY_RANGE = Setting.wholeNumber(PREFIX + "memory_range", 64, 16, 128);
     public static final Setting<Long> LABELS = Setting.wholeNumber(PREFIX + "labels", 3, 0, 10);
     public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", false);
@@ -58,6 +60,9 @@ public final class Plants implements Feature {
     private InstantSource clock;
     private WorldShapes.Handle shapes;
     private Subscription need, watch, live;
+    private VisibleBlocks sight;
+    private VisibleBlocks.Survey survey = VisibleBlocks.Survey.NONE;
+    private List<SightedBlock> sighted = List.of();
     private Set<String> ids = Set.of();
     private PlantSpots spots;
     private final Set<Vec3> seen = new HashSet<>();
@@ -81,6 +86,7 @@ public final class Plants implements Feature {
         mobs = context.service(Mobs.class);
         player = context.service(PlayerPosition.class);
         changes = context.service(BlockChanges.class);
+        sight = context.service(VisibleBlocks.class);
         triggers = context.service(Triggers.class);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
@@ -96,6 +102,10 @@ public final class Plants implements Feature {
         context.on(BlockBroken.class, e -> touch(e.position(), e.atMillis()));
         context.on(BlockUsed.class, e -> touch(e.position(), e.atMillis()));
         context.own(settings.onChange(RANGE, ignored -> rewatch()));
+        context.own(settings.onChange(FAR_RANGE, ignored -> {
+            look();
+            refresh();
+        }));
         for (var setting : List.of(LUSHLILAC, SEA_LUMIES, VEILSHROOM, SEA_LUMIES_MIN, MEMORY_RANGE,
                 LABELS, BEAM, CARD)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
@@ -115,6 +125,9 @@ public final class Plants implements Feature {
         if (watch != null) watch.close();
         if (need != null) need.close();
         live = watch = need = null;
+        survey.close();
+        survey = VisibleBlocks.Survey.NONE;
+        sighted = List.of();
     }
 
     private void changeIsland() {
@@ -126,9 +139,17 @@ public final class Plants implements Feature {
         if (!ids.isEmpty()) {
             need = mobs.need();
             rewatch();
+            look();
             if (changes.available()) live = changes.watch(ids);
         }
         refresh();
+    }
+
+    private void look() {
+        survey.close();
+        survey = VisibleBlocks.Survey.NONE;
+        int range = settings.get(FAR_RANGE).intValue();
+        if (need != null && range > 0) survey = sight.survey(ids, range);
     }
 
     private void rewatch() {
@@ -157,6 +178,11 @@ public final class Plants implements Feature {
             fields.put("kind", pick.kind().display());
             pick.amount().ifPresent(n -> fields.put("amount", (long) n));
             triggers.fire(Id.of("foraging.plant_picked"), fields);
+        }
+        var now = survey.sighted();
+        if (now != sighted) {
+            sighted = now;
+            spots.far(now);
         }
         available.set(mobs.blocksAvailable());
         var enabled = EnumSet.noneOf(PlantKind.class);

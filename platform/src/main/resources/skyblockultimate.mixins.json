@@ -89,6 +89,7 @@
     "SoundManagerMixin",
     "StatusIconListMixin",
     "StatusIconsMixin",
+    "TitleMixin",
     "TooltipMixin",
     "ZoomFovMixin",
     "ZoomMouseMixin",

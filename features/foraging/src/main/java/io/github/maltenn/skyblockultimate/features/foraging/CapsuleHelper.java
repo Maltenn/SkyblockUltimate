@@ -44,6 +44,9 @@ public final class CapsuleHelper implements Feature {
     public static final Setting<Boolean> MARKER = Setting.toggle(PREFIX + "marker", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
     public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
+    /** Used while {@link #COLOR} is blank. */
+    public static final Setting<Boolean> RARITY_COLORS = Setting.toggle(PREFIX + "rarity_colors", true);
+    public static final Setting<Boolean> CROSSHAIR_LINE = Setting.toggle(PREFIX + "crosshair_line", false);
     public static final Setting<Boolean> SKIP_SURE = Setting.toggle(PREFIX + "skip_sure", true);
     public static final Setting<Boolean> RESULT_CARD = Setting.toggle(PREFIX + "result_card", true);
     public static final Setting<Long> LOW_CAPSULES = Setting.wholeNumber(PREFIX + "low_capsules", 3, 0, 64);
@@ -149,7 +152,7 @@ public final class CapsuleHelper implements Feature {
                 }
             });
             context.on(InventorySnapshot.class, this::inventory);
-            for (var setting : List.of(MARKER, LABEL, SKIP_SURE)) {
+            for (var setting : List.of(MARKER, LABEL, SKIP_SURE, RARITY_COLORS, CROSSHAIR_LINE)) {
                 context.own(settings.onChange(setting, ignored -> marks()));
             }
             context.own(settings.onChange(COLOR, ignored -> marks()));
@@ -343,12 +346,13 @@ public final class CapsuleHelper implements Feature {
                     && (!settings.get(SKIP_SURE) || !book.get(run.open.get(index).critter()).sure());
         }
 
-        private int color() {
+        private int color(String critter) {
             String hex = settings.get(COLOR).strip();
             if (hex.length() == 6 && hex.chars().allMatch(c -> Character.digit(c, 16) >= 0)) {
                 return 0xFF000000 | Integer.parseInt(hex, 16);
             }
-            return CritterKind.BIRRIES.argb();
+            return (settings.get(RARITY_COLORS) ? SafariCritter.color(critter) : Optional.<Integer>empty())
+                    .orElse(CritterKind.BIRRIES.argb());
         }
 
         private void marks() {
@@ -360,8 +364,9 @@ public final class CapsuleHelper implements Feature {
                 var attempt = run.open.get(i);
                 count++;
                 Box box = boxes.get(attempt);
-                int color = color();
+                int color = color(attempt.critter());
                 next.add(new Shape.Outline(box, color, false, false));
+                if (settings.get(CROSSHAIR_LINE)) next.add(new Shape.Lead(box.center(), color));
                 if (settings.get(LABEL)) {
                     Vec3 top = new Vec3(box.center().x(), box.max().y() + .2, box.center().z());
                     next.add(new Shape.Label(top, attempt.critter(), color, false, false));

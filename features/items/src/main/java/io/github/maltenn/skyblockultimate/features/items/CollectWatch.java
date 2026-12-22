@@ -30,6 +30,16 @@ final class CollectWatch {
     }
 
     void onReading(MinionStorageReading next, long now) {
+        onReading(next, now, Map.of(), true);
+    }
+
+    /**
+     * @param chest what the chest beside the minion held, which Collect All takes as well
+     * @param sure whether that is up to date
+     * @return whether everything was collected
+     */
+    boolean onReading(MinionStorageReading next, long now, Map<String, Long> chest, boolean sure) {
+        boolean all = sameMinion(next) && previous.storedTotal() > 0 && next.storedTotal() == 0;
         if (!sameMinion(next)) {
             clear();
         } else {
@@ -41,7 +51,12 @@ final class CollectWatch {
                 }
             });
         }
+        if (all) {
+            if (sure) chest.forEach((id, count) -> removed.merge(id, count, Long::sum));
+            else clear(); // The XP would also be for items nobody counted.
+        }
         previous = next;
+        return all;
     }
 
     void onXp(String skill, double gained, long now) {
