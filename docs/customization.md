@@ -269,6 +269,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Rescue missions](combat-fishing.md#rescue-missions-combatrescue) | Agent beam, learned hostage route, tier, stop and capture count | `combat.rescue.enabled`, `.hud`, `.agent`, `.route`, `.ahead`, `.radius`, `.learn`, `.bundled`, `.record`, `.forget`, `.color` |
 | [Crimson errands](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs) | Newest requested item, readiness, sack count or buy price, other requests in details |
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
+| [Dragon profit](combat-fishing.md#dragon-profit-combatdragon_profit) | Damage, weight, eye costs and measured loot | `combat.dragon_profit.enabled`, `.card`, `.chat`, `.eye_cost`, `.count_no_eyes`, `.essence`, `.loot_seconds` |
 | [End Stone Protector](combat-fishing.md#end-stone-protector-562-combatend_protector) | End Stone Protector stage, location and contribution | `combat.end_protector.enabled`, `.rise_alert`, `.waypoint`, `.result`, `.location` |
 | [Ender Nodes](combat-fishing.md#ender-nodes-786-combatender_nodes) | Visible node outlines and profile loot | `combat.ender_nodes.enabled`, `.outline`, `.filled`, `.color`, `.range`, `.hold`, `.tracker`, `.hud` |
 | [Broodmother](combat-fishing.md#broodmother-567-combatbroodmother) | Broodmother measured spawn window, lobby memory and history | `combat.broodmother.enabled`, `.arrival`, `.slain_line`, `.nest_quiet`, `.learn`, `.forget_minutes`, `.mob` |
@@ -929,6 +930,7 @@ Trevor fires `combat.trevor_start` (rarity, zone), `combat.trevor_seen` (rarity,
 A hunt recovered from the tab or sidebar skips start and ready notifications.
 
 Dragon rules receive `dragon.spawned` (`kind`, `my_eyes`, `eyes_total`, `late`), `dragon.superior` (`my_eyes`, `since_last`, `late`), `dragon.eye_placed` (`player`, `eyes`, `mine`) and `dragon.down` (`kind`, `seconds_alive`).
+Dragon profit publishes [fight, last result, profit and record values](combat-fishing.md#dragon-profit-combatdragon_profit) under `dragon.` and fires `dragon.result`, `dragon.loot` and `dragon.profit`.
 Protector rules receive `protector.stage` (`stage`, `location`, `source`), `protector.rising` (`location`, `x`, `z`, `distance` when known), `protector.spawned` (`location`) and `protector.down` (`place`, `damage`, `zealots`, `weight`, `seconds_alive`).
 Broodmother rules receive `broodmother.stage` (`stage`, `previous`, `exact`, `source`), `broodmother.soon` (`earliest`, `latest`, `precise`), `broodmother.slain` (`seconds_alive`, `near`) and `broodmother.arrived` (`stage`, `earliest`, `latest`, `restored`).
 

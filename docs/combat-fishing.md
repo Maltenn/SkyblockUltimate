@@ -544,9 +544,55 @@ other players. Check names, rank tags and whether their recoveries are announced
 Superior appears, capture its spawn line and Dragon tab widget, including which arrives
 first, and check for a single Superior alert.
 
-**Not done yet.** Profit, loot, weight and eye costs belong to `combat-dragon`, and M7
-dragons to `dungeon-dragons`. This feature cannot identify recombobulated eyes. It sends
+**Not done yet.** [Dragon profit](#dragon-profit-combatdragon_profit) covers loot, weight and eye costs.
+M7 dragons belong to `dungeon-dragons`. This feature cannot identify recombobulated eyes. It sends
 no party messages or other chat.
+
+### Dragon profit (`combat.dragon_profit`)
+
+The card opens at spawn with your net eyes or when you deal damage. A dragon already up
+on arrival starts as late with no eye charge. The live minimum uses 10 base weight or 70
+once you deal at least one damage, plus 100 per eye. The first ten seconds after dragon
+death accept the leaderboard and your summary. The [wiki snapshot](game/combat-slayers.md)
+gives 300/250/200 for places 1–3 and a bonus of 100 times your share of first damage,
+rounded. Missing information leaves a lower bound. Qualified items can roll at that
+weight. The hover compares expected leftover fragments and pearls with measured counts.
+
+Pickups in the Dragon's Nest include Crystal Fragments and Remnants from spawn onward.
+After the kill, matching inventory gains and positive sack rows count at their value on
+receipt, including NPC valuation. Sacks may arrive outside the Nest. A Zealot kill stops
+further pearls and makes the result partial. The next own eye, spawn or Protector death
+ends collection early. Leaving or disabling saves partial progress quietly.
+One local chat line has the full breakdown. The card lingers for 20 seconds.
+
+Under `combat.dragon_profit.`, `enabled`, `card`, `chat`, `count_no_eyes` and `essence`
+default on. Turning off `count_no_eyes` keeps fight counts but excludes future no-eye
+profits and their time from averages. Essence is an estimate from SkyHanni DragonFeatures.kt
+(≈5, ≈10 for Superior). `eye_cost` freezes sell value at spawn or uses Bazaar buy with
+sell fallback. `loot_seconds` defaults to 45 (15–120). Unpriced items retain counts.
+The profile keeps ten recent results, records, kind totals and the own-eye split.
+Session profit per hour uses fight seconds only, starting at 20 seconds.
+
+| Values and triggers under `dragon.` | Contents |
+| --- | --- |
+| Live | `fight_damage`, `fight_weight_min`, `fight_eye_cost`, `card`, `profit_recent` |
+| Last booked | `last_place`, `last_weight`, `last_damage`, `last_loot`, `last_eye_cost`, `last_profit`, `last_kind` |
+| Book | `profit_session`, `profit_total`, `profit_per_fight`, `profit_per_hour`, `profit_fights`, `profit_eyes` (count), `best_weight`, `best_place` |
+| `result` | kind, place, damage, top_damage, weight, eyes, late |
+| `loot` | item, id, count, value, source (pickup, sack or essence) |
+| `profit` | kind, loot, eye_cost, profit, eyes, items, partial |
+
+**Cost.** End only. Sidebar checks the Dragon HP prefix and adjacent damage during a
+fight. Item IDs are filtered before pricing. Sack hovers are read only in the loot window.
+No entity scan or per-frame price lookup.
+
+**Not verified yet.** Record the order after DRAGON DOWN!, no-damage and NEW RECORD
+lines, the first three base weights against SkyHanni's 200/175/150, sack names such as
+Old Dragon Fragment, pearl and fragment routing, one Remnant per net eye, crystal
+pickups and the essence amount or chat line.
+
+**Not done yet.** Live place needs the player's own name. Ground items, M7 dragons,
+altar sacrifices, party messages and a reset command are outside this tracker.
 
 ### End Stone Protector (#562, `combat.end_protector`)
 
@@ -623,8 +669,8 @@ full summary including ranks, your damage and Zealots. Confirm all six spots as 
 
 #### Not done yet
 
-Loot and profit tracking (including Golem pets and Tier Boost Core), dragon weight and
-the dragon use of `EndFightPatterns` belong to later work. Live weight would need other
+Loot and profit tracking (including Golem pets and Tier Boost Core) belong to later work.
+Dragon profit now uses `EndFightPatterns` for dragon weight. Live weight would need other
 players’ damage before the summary. No body highlighting, party messages or chat sending.
 
 ### Broodmother (#567, `combat.broodmother`)

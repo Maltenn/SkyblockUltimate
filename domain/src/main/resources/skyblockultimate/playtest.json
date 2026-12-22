@@ -1499,6 +1499,35 @@
           "optional": true
         },
         {
+          "id": "dragon_profit",
+          "title": "Dragon profit",
+          "where": "The End, Dragon's Nest",
+          "todo": [
+            "Place at least one Summoning Eye",
+            "Hit the dragon until it dies",
+            "Pick up your loot near the altar",
+            "Wait for the sacks message",
+            "Hold the HUD details key"
+          ],
+          "judge": [
+            "Card shows only once you place or hit",
+            "Place and damage match the chat summary",
+            "Loot matches what you picked up",
+            "Eye cost uses the eyes you placed",
+            "One summary line with a breakdown",
+            "Note the Dragon Essence you got",
+            "Note any line when you dealt no damage"
+          ],
+          "features": [
+            "combat-dragon"
+          ],
+          "enable": [
+            "combat.dragon_profit",
+            "combat.zealots"
+          ],
+          "optional": true
+        },
+        {
           "id": "protector",
           "title": "End Stone Protector",
           "where": "The End, Zealot area",
