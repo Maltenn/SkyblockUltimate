@@ -3729,8 +3729,37 @@ Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 cha
 | `menu.everyday.hoppity_rarity` | UNVERIFIED | no reference · `COMMON RABBIT` |
 | `menu.everyday.hoppity_milestones` | OBSERVED | SkyHanni HoppityApi.kt inventory.misc · `Chocolate Factory Milestones` |
 
+### Time away
+
+`hypixel.limbo` is true only while the Mod API server name equals `limbo` ignoring case.
+Other locations and connection changes withdraw it. SkyHanni HypixelLocationApi.kt
+and LimboTimeTracker.kt use the server name. No Limbo chat is inferred. Needs recording.
+
+| Key | Plain chat examples | Confidence · source |
+| --- | --- | --- |
+| `chat.everyday.kicked` | `You were kicked while joining that server!`, `A kick occurred in your connection, so you were put in the SkyBlock lobby!`, `An exception occurred in your connection, so you were put in the SkyBlock Lobby!` | OBSERVED · SkyHanni SkyBlockKickDuration.kt `misc.kickduration.kicked`, Odin DungeonQueue.kt `kickedJoiningRegex` (first line) |
+| `chat.everyday.join_problem` | `There was a problem joining SkyBlock, try again in a moment!` | OBSERVED · SkyHanni SkyBlockKickDuration.kt `misc.kickduration.problemjoining` |
+
 ### Profile net worth
 
 | Pattern | Confidence | Source and examples |
 | --- | --- | --- |
 | `everyday.networth.soulbound` | OBSERVED | SkyHanni ItemUtils.kt (isSoulbound, isCoopSoulbound) · `* Soulbound *`, `* Co-op Soulbound *` |
+
+### Diana gear
+
+World's `DianaGearPatterns.ALL` is covered by `WorldPatternExamplesTest`.
+The domain catalogue has no feature registration hook for remote corrections.
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `menu.diana.flat_title` | OBSERVED | SBO StatsMenuReader.kt and live 3140, `(1/2) Magic Find ➜ Flat Bonuses`, `Tracking ➜ Flat Bonuses` |
+| `menu.diana.flat_value` | OBSERVED | SBO StatsMenuReader.VALUE and ADDS_UP, `Value: +0.5` |
+| `menu.diana.flat_part` | OBSERVED | SBO StatsMenuReader.SOURCE and live 3132, ` +19 Combat Skill` |
+| `menu.diana.perk` | OBSERVED | SBO EventTasksReader.LINE and live 8647, `✖ Storied Stinger (3/5)` |
+| `menu.diana.storage` | OBSERVED | SkyHanni StorageApi.kt and ChestValue.kt, `Ender Chest (1/9)`, `Jumbo Backpack (Slot #2)`, `Personal Vault` |
+| `lore.diana.burrow_tracking` | OBSERVED | Skysoft item_list/items.json, `Grants +15 Tracking on Griffin Burrows.` |
+| `lore.diana.mythological_find` | OBSERVED | Skysoft item_list/items.json and live Griffin and fish, `Grants +9.2 Magic Find on  Mythological mobs.` |
+| `lore.diana.bestiary_tiers` | OBSERVED | Skysoft item_list/items.json and live blade 2026-12-17, ` Mythological Bestiary Tiers: 129` |
+| `lore.diana.chain_length` | OBSERVED | Skysoft item_list/items.json and live Deific, `Maximum Burrow Chain Length: 8` |
+| `lore.diana.tiered` | OBSERVED | Skysoft item_list/items.json and live Mythos, `Tiered Bonus: Unearthed (0/8)` |

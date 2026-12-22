@@ -291,6 +291,11 @@ public final class PriceService implements Prices {
     }
 
     @Override
+    public Optional<Refresh> bazaarRefresh() {
+        return bazaar.schedule();
+    }
+
+    @Override
     public Optional<Instant> bazaarUpdated() {
         return bazaar.updated();
     }

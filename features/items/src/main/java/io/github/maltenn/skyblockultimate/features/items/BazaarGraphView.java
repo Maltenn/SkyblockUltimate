@@ -17,7 +17,23 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-record BazaarGraphView(Element panel, Double change, Double spread, Long buyDepth, Long sellDepth) {
+record BazaarGraphView(String id, String title, List<Element> rows, boolean downloaded, Instant fetched,
+                       BazaarFreshness initial, Double change, Double spread, Long buyDepth, Long sellDepth) {
+    Element panel() {
+        return panel(initial.display(), true);
+    }
+
+    Element panel(BazaarFreshness.Display display, boolean showRefresh) {
+        if (rows.isEmpty()) return Element.EMPTY;
+        Element chip = downloaded && !display.chip().isEmpty()
+                ? Ui.chip(display.chip(), display.chipTone()) : Element.EMPTY;
+        Element header = Ui.header(id, title, chip);
+        if (!downloaded || !showRefresh || display.row().isEmpty()) return Ui.card(header, rows);
+        var body = new ArrayList<>(rows);
+        body.add(Ui.row("Refresh", display.row(), display.rowTone()));
+        return Ui.card(header, body);
+    }
+
     record Options(String window, boolean buy, boolean history, int rows, long freshMinutes, boolean volume) {
         Duration span() {
             return Duration.ofHours(switch (window) {
@@ -116,12 +132,12 @@ record BazaarGraphView(Element panel, Double change, Double spread, Long buyDept
         Long sellDepth = book == null ? null : total(book.sellOffers());
         Instant fetched = book == null ? prices.bazaarUpdated().orElse(null) : book.fetched();
         Duration age = fetched == null ? null : Duration.between(fetched, now);
-        boolean live = false;
+        boolean downloaded = !rows.isEmpty();
         if (options.rows > 0) {
             boolean fresh = age != null && age.compareTo(Duration.ofMinutes(options.freshMinutes)) <= 0;
             var bids = side(menu, id, true, now, book, fresh, options.rows);
             var asks = side(menu, id, false, now, book, fresh, options.rows);
-            live = bids.live || asks.live;
+            boolean live = bids.live || asks.live;
             // A stale snapshot is a fallback only when the entire page lacks live levels.
             if (live && !fresh) {
                 if (!bids.live) bids = new Side(List.of(), false);
@@ -133,17 +149,19 @@ record BazaarGraphView(Element panel, Double change, Double spread, Long buyDept
             String name = menu.titleDetail().orElse(id);
             ladder(rows, bids.levels, true, max, own, id, name, now);
             ladder(rows, asks.levels, false, max, own, id, name, now);
-            if (book != null && (buyDepth > 0 || sellDepth > 0))
+            if (book != null && (buyDepth > 0 || sellDepth > 0)) {
+                downloaded = true;
                 rows.add(Ui.row("Depth", Format.shortNumber(buyDepth) + " · " + Format.shortNumber(sellDepth)));
+            }
         }
         if (options.volume && book != null) {
+            downloaded |= book.instantBuysWeek() > 0 || book.instantSellsWeek() > 0;
             if (book.instantBuysWeek() > 0) rows.add(Ui.row("Bought/week", Format.shortNumber(book.instantBuysWeek())));
             if (book.instantSellsWeek() > 0) rows.add(Ui.row("Sold/week", Format.shortNumber(book.instantSellsWeek())));
         }
-        Element chip = live || age == null ? Element.EMPTY : Ui.chip(Math.max(0, age.toMinutes()) + "m",
-                age.compareTo(Duration.ofMinutes(15)) > 0 ? Tone.WARNING : Tone.NEUTRAL);
-        Element panel = rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header(id, menu.titleDetail().orElse(id), chip), rows);
-        return new BazaarGraphView(panel, chart == null ? null : chart.change(), spread, buyDepth, sellDepth);
+        var initial = BazaarFreshness.at(fetched, prices.bazaarRefresh().orElse(null), now);
+        return new BazaarGraphView(id, menu.titleDetail().orElse(id), List.copyOf(rows), downloaded, fetched,
+                initial, chart == null ? null : chart.change(), spread, buyDepth, sellDepth);
     }
 
     private static long total(List<BazaarBook.Level> levels) {

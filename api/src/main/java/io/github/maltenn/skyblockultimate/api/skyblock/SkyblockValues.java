@@ -13,6 +13,10 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
  */
 @Experimental
 public final class SkyblockValues {
+    /** Present and true only when the Hypixel location packet names Limbo. */
+    @Experimental
+    public static final ValueKey<Boolean> LIMBO = ValueKey.of("hypixel.limbo", Boolean.class);
+
     /** On Hypixel from hello to disconnect, even outside SkyBlock. The sidebar can also confirm Alpha. */
     public static final ValueKey<Boolean> ALPHA = ValueKey.of("skyblock.alpha", Boolean.class);
     /** Lowercase Hypixel environment from hello to disconnect, including time outside SkyBlock. */
