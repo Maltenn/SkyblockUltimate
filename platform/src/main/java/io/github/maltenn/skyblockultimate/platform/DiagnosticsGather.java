@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -150,6 +151,7 @@ final class DiagnosticsGather {
                 RenderLimitHook.failed() ? "FAILED" : "WORKING", RenderLimitHook.hiddenCount() + " entities hidden, "
                 + RenderLimitHook.stats().particlesDropped() + " particles dropped, "
                 + RenderLimitHook.stats().blockEffectsDropped() + " block effects dropped")), false);
+        detail(result, "Smart skip", UnseenWork::status);
         detail(result, "Name tags", () -> NameTagTextHook.status());
         detail(result, "Slot backgrounds", () -> ItemHooks.backgroundStatus());
         detail(result, "Tooltip scroll", TooltipScrollHost::status);

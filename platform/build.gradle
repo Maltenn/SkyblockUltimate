@@ -221,6 +221,15 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuNotes')) {
         vmArg '-Dsbu.gametest.notes=true'
     }
+    // `-PsbuCrowd`: only an armor stand crowd, with its cost per frame and tick (docs/performance.md).
+    if (project.hasProperty('sbuCrowd')) {
+        vmArg '-Dsbu.gametest.crowd=true'
+    }
+    // `-PsbuMods=<folder>`: with other mods' jars loaded too, such as Sodium and Entity Culling.
+    if (project.hasProperty('sbuMods')) {
+        def jars = file(project.property('sbuMods')).listFiles().findAll { it.name.endsWith('.jar') }
+        vmArg "-Dfabric.addMods=${jars.join(File.pathSeparator)}"
+    }
     // `-PsbuWebsite`: one farm in vanilla, Classic, Lite and Overhaul, for skyblockultimate.com (round 10).
     if (project.hasProperty('sbuWebsite')) {
         vmArg '-Dsbu.gametest.website=true'

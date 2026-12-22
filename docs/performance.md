@@ -7,11 +7,61 @@ particle we filter is not created. Nothing reaches the server.
 
 [Clean dungeon view](dungeons.md#clean-dungeon-view-dungeonscleanup) controls boss-room damage numbers, post-kill flashes, particles and sound separately from presets.
 
-**Off by default until measured** (§18.2 rule 5). Marc's rule (2026-12-15): once measured, `light`
+**Off by default until measured** (§18.2 rule 5), except [Smart skip](#smart-skip-performancesmart_skip), which hides nothing. Marc's rule (2026-12-15): once measured, `light`
 becomes the default if it gains at least 10 % FPS and keeps every name tag visible. To measure on Marc's PC: stand in the hub
 square, note the FPS with `performance.preset off`, then `light` and `strong`
 (`/sbu perf strong`), same spot and view; repeat in the Dungeon Hub and on the
 Garden. Record the numbers here. Issue: see the milestone 6 follow-up.
+
+## Smart skip (`performance.smart_skip`)
+
+On by default (#987). SkyBlock builds floating names, holograms and effects from invisible armor
+stands, and the game treats each as a whole mob, even when nothing of it can be seen. Smart skip
+leaves out only that work, so **the picture stays the same**. It hides no player, name or item,
+sends nothing and only runs on SkyBlock. No settings beyond the switch.
+
+| Skipped | When | Otherwise |
+| --- | --- | --- |
+| Preparing and submitting a stand | invisible to you, nothing worn or held, not glowing or burning, and no name or its name is 64 or more blocks away (the game draws none there) | drawn as usual |
+| Posing a stand for its armor layers | invisible and nothing worn, so only its name shows | all layers run; a layer added by another mod always does |
+| Measuring a name tag's width | the tag looks the same as last frame (kept for at most a second) | measured again |
+| Each stand's search for minecarts to push, every tick | no minecart in the world | every stand searches |
+
+The search is the big one: every stand looks through all entities around it, so a crowd costs its
+size squared.
+
+### Results
+
+`./gradlew :platform:runClientGameTest -PsbuCrowd` (two minutes, needs a display) builds a made-up
+crowd of 560 stands (250 bare, 150 named, 100 named beyond 64 blocks, 60 wearing heads), measures it
+with and without, and compares screenshots from three places. `-PsbuMods=<folder>` loads other mods
+too. Cloud machine, 2026-12-22, median of 400 rounds; the times are noisy, the counts are not:
+
+| | Off | On | Off, with other mods | On, with other mods |
+| --- | --- | --- | --- | --- |
+| Stands prepared per frame | 560 | 210 | 560 | 210 |
+| Prepare (extract) per frame | 807 µs, 912 KB | 495 µs, 519 KB | 883 µs, 984 KB | 550 µs, 568 KB |
+| Submit per frame | 403 µs, 202 KB | 72 µs, 62 KB | 280 µs, 205 KB | 73 µs, 66 KB |
+| Entity tick | 1157 µs, 230 KB | 244 µs, 163 KB | 181 µs, 216 KB | 148 µs, 139 KB |
+| Differing pixels | | 0 | | 0 |
+
+Other mods: Sodium 0.9.4, Lithium 0.27.1, Entity Culling 1.12.3, ImmediatelyFast 1.18.0, More Culling
+1.10.0-beta.1. With them the tick is already cheap, so there the gain is in the frame. **These are not
+FPS numbers**: a real Hub has a different mix, and nothing here was measured on a real graphics card.
+
+### Values
+
+- `performance.smart_skip_available` (Boolean): all hooks applied. `/sbu status` and `/sbu diagnostics` have a line too.
+- `performance.smart_skip_entities` (Long): stands in view skipped per frame, averaged over the last second.
+
+Any failure switches it off for the session and the game does its usual work.
+
+### Not verified yet
+
+On a real PC in the Hub: `performance.smart_skip_entities` (how many stands qualify) and FPS with
+the switch on and off, same spot and view. Check that nothing visible changes in the Hub, a slayer fight
+and a dungeon. A mod that draws name tags beyond 64 blocks, or draws something of its own on bare
+invisible stands, would lose that; switch this off then.
 
 ## How it works
 

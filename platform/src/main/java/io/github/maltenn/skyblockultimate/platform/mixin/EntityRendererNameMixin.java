@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
+import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -15,7 +16,8 @@ abstract class EntityRendererNameMixin implements NameTagTextHook.Applied {
     private void sbu$rewrite(Entity entity, CallbackInfoReturnable<Component> result) {
         try {
             Component original = result.getReturnValue();
-            Component replacement = NameTagTextHook.draw(entity, original);
+            Component tag = UnseenWork.tag(entity, original);
+            Component replacement = UnseenWork.rewritten(tag, NameTagTextHook.draw(entity, tag));
             if (replacement != original) {
                 result.setReturnValue(replacement);
             }
