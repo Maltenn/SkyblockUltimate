@@ -5438,6 +5438,32 @@
           ]
         },
         {
+          "id": "fever_fx",
+          "title": "Crop Fever effects",
+          "where": "Your Garden, with a Crop Fever tool",
+          "todo": [
+            "Turn on garden.fever_fx",
+            "Farm until a fever starts",
+            "Keep farming until it ends",
+            "Try strength 60, then 10"
+          ],
+          "judge": [
+            "The edges glow, the middle stays clear",
+            "Your crop falls at the sides, not coins",
+            "The glow fades out as the fever ends",
+            "Nothing stays on screen after the cure",
+            "The sound is not annoying on the third fever"
+          ],
+          "features": [
+            "farm-fever-fx"
+          ],
+          "enable": [
+            "garden.crop_fever",
+            "garden.fever_fx"
+          ],
+          "optional": true
+        },
+        {
           "id": "rare_crops",
           "title": "Rare crop drops",
           "todo": [

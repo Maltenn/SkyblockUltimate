@@ -144,6 +144,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import io.github.maltenn.skyblockultimate.platform.render.ItemFlourishHook;
+import io.github.maltenn.skyblockultimate.platform.render.ScreenEffectHook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -301,6 +302,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hud = new HudHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 session::context);
         hud.register();
+        ScreenEffectHook.register(hud);
         // Minecraft's own screens in our look (design-language.md 9.1 to 9.3), each hook optional.
         VanillaSkin.install(hud, kernel.settings());
         ClientTickEvents.END_CLIENT_TICK.register(client -> MenuSkin.tick());
@@ -695,6 +697,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             InventoryPartsHook.tick(client, services.inventoryParts(), session.context().onSkyblock());
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
+            ScreenEffectHook.tick(client, services.screenEffects(), session.context().onSkyblock());
             dialogue.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             // Reading the game must never take the game down, whatever another mod did to it.

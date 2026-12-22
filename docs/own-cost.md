@@ -279,6 +279,8 @@ watch inside its spawn window. These are repeated negative matches, not a live b
 
 ### Garden results
 
+Crop Fever effects draw and allocate nothing per frame while idle. Each drift resolves one stack and prepares up to 24 positions and speeds once.
+
 Windows, JDK 25, 2026-12-21. Allocated bytes per operation. The Garden-only probe used
 `ReplayHarness` and `CostMeter` with 800 warmups and 2,000 measured calls. It repeated a barn
 with 60 tagged mobs, two waiting visitors and three reported pests on two plots. The sidebar
