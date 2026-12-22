@@ -5362,10 +5362,67 @@ Stats tab lines, check drop-line MF coverage of Mythological bonuses and
 the share fraction, and compare a long session's `world.diana_mobs` shares
 against the renormalised model.
 
-**Not in this run.** Common drops need per-tier figures. Gear advice
-(`diana-gear`), profit (`diana-loot`), archives (`diana-history`) and live
+**Not in this run.** Common drops need per-tier figures. Profit (`diana-loot`), archives (`diana-history`) and live
 data-repo corrections are separate. The creature counter's Manticore and
 King Minos minimums still need a Mythic follow-up.
+
+## Diana gear (`world.diana_gear`)
+
+**Needs recording.** SAFE, enabled on every SkyBlock island. Open Pets (all pages),
+Stats & Equipment and Magic Find or Tracking ➜ Flat Bonuses. Turn the pages
+of the Attribute Menu and hold the blade once. During the ritual, the first
+three menu types show upgrades and the next missing reading. Hover a piece
+for its contribution, source and next step. The local profile book remembers
+when it saw worn, carried and stored pieces. A stored piece counts as owned.
+Revisit menus after changes. Old storage sightings can suppress advice after a sale.
+Equipment Sets never establishes the worn slots. No server account, command,
+purchase, pet action, title, sound or chat message is involved.
+
+**Reading the estimate.** M and T come directly from Diana odds, including
+its overrides and fallback assumptions. A drop's MF might include Mythological
+bonuses that the general menu omits. A live 17.5 Tracking is consistent with
+general sources and Tracking X without another 6.5 for burrows. This is an
+inference. We add neither bonus to the baseline. With p(T) the Inquisitor
+probability from the odds table, the relative gain is
+`(100 + M2)/(100 + M1) × p(T2)/p(T1) − 1`. Each elusive creature shares the
+Tracking multiplier, so this ratio applies to drops from all four rare mobs
+below the 100% cap. It does not predict coins or kills per hour. Moving from
+300 to 305 MF gives 1.25%. Mythic Tracking 30 to 45 gives about 11%.
+Replacement estimates subtract the worn contribution. Unknown contributions
+stay unranked. Mythic Griffin unlocks Manticore and King Minos and changes
+base rates, so its unlock appears separately before the ratios.
+
+**Prices.** The value order uses coins divided by `100 × gain`, including
+the shard count for the next level. Quotes compare Bazaar, BIN and craft,
+including craft-only pieces. Unpriced rows follow priced ones by gain.
+Ironman, Stranded and Bingo use gain alone. Only known, enabled attribute
+levels are eligible. The reader ignores struck-through old numbers. Echo
+multipliers are outside the base per-level estimate.
+
+**Sources.** Item text takes precedence over menu sources and estimates
+marked ~ in `data/world/diana_gear.csv`. The table cites live lore from
+December 14 and 17, SBO's Diana data and Fandom revisions. Four-Eyed Fish
+uses live +5 MF over Fandom's +10. King of Greed uses live +25% over SBO's
++10%. Skysoft's item data also shows SBO's +5 MF and +15 Tracking on Fleece. Crown of Avarice has no fallback
+amount because Fandom 622562 implies 25 and SBO suggests 9–10. The Mythos
+piece count covers four armor and four equipment slots. Replacing the cloak
+loses a set step. No number is assigned to Unearthed or Familiarity. Damage,
+survival, chain length and coin effects stay outside the ranking. Magical
+Power is context only. Accessory choices belong to `items.accessories`.
+
+**Settings.** `panel` and `hover` start on. `always` shows menu help outside
+the ritual. `hud` starts off and shows one upgrade only while holding a spade
+in the Hub during a confirmed ritual. It shares the Odds position and leaves
+details to Odds. `rows` defaults to 5 (1–9), `sort` to value (also gain or
+price), `max_price` to 0 (unlimited, in millions), `hide` to an empty list
+of comma- or space-separated IDs and `stale_hours` to 72 (1–720).
+
+**Record next.** Golden Fleece, Mythos equipment, the fragged blade, Avarice
+at cap, both set bonuses, Legendary Griffin, Archaic and Erudite spades and
+Tracking Flat Bonuses. Compare Tracking before and after Fleece, Sphinx
+and Elusive Hunter and check Mythological MF on the drop line. Separate
+work covers autopet rules, damage and hit counts, enchantments beyond Looting,
+reforges, a full window, a command, Bazaar controls and technique tips.
 
 ## Diana loot (`world.diana_loot`)
 

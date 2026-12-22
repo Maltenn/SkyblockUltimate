@@ -265,7 +265,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Daily Bazaar limit](prices.md#daily-bazaar-limit-itemsbazaar_limit) | Seen today, coins left and reset time. Hold details for buys, sales and excess | `items.bazaar_limit` with `panel`, `panel_from`, `hud`, `limit_billions`, `warn_percent` and `sound` |
 | [Dark Auction](prices.md#dark-auction-itemsdark_auction) | Current item and prices. Hold details for results and spending | `items.dark_auction` with `enabled`, `hud`, `chat_item`, `usual`, `value`, `win_line`, `sound` and `reset_history` |
 | [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) | Invested coins and session profit. Hold details for the split. The Bazaar panel adds total profit, offers, tax, hourly rate and top items | `items.bazaar_flip` with `hud`, `panel`, `rows`, `instant_sales`, `instant_buys`, `stock_days`, `sale_line`, `sound`, `reset_session` and `reset_all` |
-| [Bazaar market panel](prices.md#bazaar-market-panel-itemsbazaar_graph) | Instant prices, local chart, live depth, weekly volume and a Shift line | `items.bazaar_graph` with `enabled`, `panel`, `history`, `own_orders`, `volume` and `tooltip` on, `window` (6h, default 24h, 7d), `series` (default sell, buy), `depth_rows` (5, 0â€“10), `fresh_minutes` (15, 1â€“60) |
+| [Bazaar market panel](prices.md#bazaar-market-panel-itemsbazaar_graph) | Instant prices, download age and refresh, local chart, live depth, weekly volume and a Shift line | `items.bazaar_graph` with `enabled`, `panel`, `refresh`, `history`, `own_orders`, `volume` and `tooltip` on, `window` (6h, default 24h, 7d), `series` (default sell, buy), `depth_rows` (5, 0â€“10), `fresh_minutes` (15, 1â€“60) |
 | [Builder's Wand preview](prices.md#builders-wand-preview-itemswand_preview) | Boxes where the wand would place blocks, with a count | `items.wand_preview` with `boxes`, `count` and `opacity` |
 | [Menu focus](prices.md#menu-focus-itemsmenu_focus) | Dims your items a menu can't take, with the reason | `items.menu_focus` with `auction`, `bazaar`, `trade`, `accessory_bag`, `sack_of_sacks`, `reason` and `strength` |
 | [Tooltip scroll](prices.md#tooltip-scroll-itemstooltip_scroll) | Tall tooltips start at the top and move with the wheel and Page Up / Page Down | `items.tooltip_scroll` with `step` and `in_chat` |
@@ -315,6 +315,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
 | [Dungeon rooms](#dungeon-rooms) | Entered room names and optional line | `dungeons.rooms.enabled` and `.map_names` on, `.hud` off |
 | [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6â€“16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
+| [Room done](#dungeon-map-954) | Personal map checks | `dungeons.map.room_done` (`off`, `cleared`, `secrets`, default `both`), `.room_done_line` (on), `.room_done_sound` (SoundChoice, default `none`, invalid entries are silent) |
 | [Dungeon copilot](dungeons.md#dungeon-copilot-dungeonscopilot) | One next action | `dungeons.copilot.enabled`, `.hud`, `.alert`, `.ready_up`, `.keys_and_doors`, `.puzzles`, `.blood_everyone`, `.score_check`, `.target_score`, `.boss`, `.chests`, `.distances` |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
 | [Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) | Early hint for a possible Trinity room | `dungeons.rare_room.enabled`, `.alert` |
@@ -550,6 +551,10 @@ Rules receive `items.bazaar_flip_bought` and `items.bazaar_flip_sold`.
 The market panel publishes `items.bazaar_graph_product`, `items.bazaar_graph_change_percent`,
 `items.bazaar_graph_spread_percent`, `items.bazaar_graph_buy_depth` and `items.bazaar_graph_sell_depth`
 while a product is open. Change needs three samples. Depth totals use the full downloaded book.
+Even with the panel hidden, `items.bazaar_graph_price_age` counts whole minutes since the last
+good download and `items.bazaar_graph_refresh_in` counts down in seconds to the next attempt.
+Both are Long values, unset when unknown and cleared on close. The countdown is zero when due
+and unset during a download. Turning off `refresh` hides only the row. Neither value fires an alert.
 
 Builder's Wand preview publishes `items.wand_preview_blocks`, `items.wand_preview_block` and `items.wand_preview_partial`; rules can use `items.wand_used`.
 
@@ -1705,6 +1710,7 @@ Zero numbers and unavailable readings are absent. No trigger fires on baseline.
 | `dungeon.map_marks_unsure` | True on a marker count mismatch |
 | `dungeon.map_blood_open` | True after Blood appears |
 | `dungeons.map_room_state` | Trigger on changed checks of known rooms, with `type`, `state`, zero-based `tile` (x,y) and optional `puzzle` |
+| `dungeons.room_done` | Once per new check in your room or the one left within two seconds, even with `room_done` off. Fields are `state` (`white` or `green`), `type` as in `dungeon.map_room`, and `room` only when known. Requires the map feature. |
 
 Zero counts, false flags and unknown values are absent. The initial picture fires nothing.
 
@@ -1757,6 +1763,16 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | `dungeons.copilot_card` | HUD element while visible |
 | `dungeons.copilot_step` | New action trigger with `step`, `text` and `previous`. Silent on distance updates and a restored action. |
 
+## Time away
+
+[Time away](everyday.md#time-away) publishes `away.kind` (`limbo` or `kicked`) and
+`away.seconds` while away. A kick takes priority. `away.last_seconds` keeps the last
+completed duration across warps. With a profile, `away.limbo_count`, `away.limbo_seconds`,
+`away.kick_count`, `away.kick_seconds` and `away.longest_limbo` (seconds) show saved totals.
+
+Each confirmed stay fires `everyday.away_started` with `kind` and `everyday.away_ended`
+with `kind`, `seconds` and `count` (this session for that kind). A warp never repeats them.
+
 ## Rabbit collection
 
 | Value | Type | Meaning |
@@ -1795,3 +1811,18 @@ Unknown values are absent. The panel and baseline switches affect display only.
 
 `foraging.coupon_shop_read` fires once per opening when a reward first has a rate. Fields are
 `shop`, `best`, `rate`, `sell_rate` (−1 if unknown) and `affordable` (0 before inventory arrives).
+
+### Diana gear
+
+| Value | Meaning |
+| --- | --- |
+| `diana.gear_next` | First available upgrade name (String) |
+| `diana.gear_next_gain` | Estimated relative gain in percent (Double), absent for the Griffin unlock |
+| `diana.gear_next_cost` | Quoted coins (Long), absent without a market quote or in NPC mode |
+| `diana.gear_missing`, `diana.gear_unknown` | Known upgrade rows after filters and unread parts (Long) |
+| `diana.gear_mythos` | Worn Mythos count (Long) only after reading all eight slots |
+| `diana.gear_card` | Optional first upgrade for the Hub HUD |
+| `foraging.attr_table` | API `AttributeLevels` snapshot by shard product ID, completeness and read time in milliseconds |
+
+`diana.gear_upgraded` supplies `slot` and `item` for an observed improvement
+within a session. The first reading after a warp or profile switch stays silent.

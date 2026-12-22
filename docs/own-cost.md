@@ -491,6 +491,7 @@ also checks one decode over 100 ticks with a fixed picture.
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
 | `world.diana_rare` | Snapshot visible ids on the first pending attack. Parse only new nearby tags while matching hits. Reuse the mob read and encounter timer for results. | Empty check without hits or damage. No parsing without a rare. No attack subscription when disabled. |
+| `world.diana_gear` | Changed menu snapshots queue one scan on the next tick. Readings, settings, quotes and published inputs rebuild advice and cached elements. The profile book holds at most 192 entries. | No idle timer or price lookup during drawing. |
 
 ### Starlyn coupon shops
 

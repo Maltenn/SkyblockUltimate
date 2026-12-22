@@ -148,7 +148,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | [Enchantment lore](#enchantment-lore-345) | Level colours, compact lines, stacking progress and Shift upgrade cost | `enchant_lore.*` |
 | [Changed-line marks](#changed-line-marks) | A small star after rewritten lines and feature names on Shift | `modified_mark.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
-| [Bazaar market panel](#bazaar-market-panel-itemsbazaar_graph) | Product prices, history, depth, weekly volume and a Shift summary | `bazaar_graph.*` |
+| [Bazaar market panel](#bazaar-market-panel-itemsbazaar_graph) | Product prices, download age and refresh, history, depth, weekly volume and a Shift summary | `bazaar_graph.*` |
 | `items.price_history` | Hover shortcut (bind in Controls), `/sbu history` or `/sbu history <name>` | `price_history.open` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
@@ -3273,10 +3273,17 @@ and range.
 
 Buy orders start with the highest bid and sell offers with the lowest ask. The order buttons'
 lore takes priority. A fresh feed can supply deeper levels. With no live readings the panel uses
-the cached book and shows its age, warning after 15 minutes. Each bar includes all units down to
+the cached book. Each bar includes all units down to
 that price, scaled to the larger visible side. The numbers give units and order count. You marks an
 open order on that side within 0.1 coin. Depth totals the entire downloaded summary on each side.
 Bought/week and Sold/week report the feed's moving volumes. Unknown rows stay hidden.
+
+The header shows the age of our last successful price download, even beside live orders.
+After a restart it uses the cache file time. The chip shows minutes, hours or `1d+` and warns
+above 15 minutes. Refresh counts down to our next download. It says Now when due or downloading
+and shows Retry with the remaining wait after a failure. Neither time predicts when the menu
+or Hypixel's snapshot will change. Unknown times stay hidden. A live-only ladder shows neither.
+The panel reuses the chart and ladder as seconds change. Warps preserve the download schedule.
 
 Core samples the existing keyless Hypixel download every five minutes while on SkyBlock, even
 with the feature disabled. Viewing a product sends nothing. The six-hour ring holds 72 slots.
@@ -3286,14 +3293,16 @@ cache in `prices/bazaar_history.bin` on the background worker. Check `/sbu statu
 
 ### Settings and values
 
-Under `items.bazaar_graph.`, `enabled`, `panel`, `history`, `own_orders`, `volume` and `tooltip`
-default on. Choose `window` from 6h, 24h (default) or 7d, and `series` from sell (default) or buy.
+Under `items.bazaar_graph.`, `enabled`, `panel`, `refresh`, `history`, `own_orders`, `volume` and `tooltip`
+default on. Turn off `refresh` to hide only the countdown row. Choose `window` from 6h, 24h (default) or 7d, and `series` from sell (default) or buy.
 `depth_rows` defaults to 5 per side (0 hides depth, maximum 10). `fresh_minutes` defaults to 15
 (range 1–60) for extending live levels.
 
 While the page is open, `items.bazaar_graph_` values include `product`, `change_percent` for the
 selected window and series, `spread_percent`, `buy_depth` and `sell_depth`. Percentages round to
-one decimal. Missing data stays unset. There are no triggers or alerts.
+one decimal. Even with the panel hidden, `price_age` gives whole minutes and `refresh_in` gives
+seconds remaining (zero when due, unset during download). Both are Long values. Missing data
+stays unset. There are no triggers or alerts.
 
 ### Not verified yet
 
@@ -3301,6 +3310,7 @@ Record both order buttons and compare prices, counts and number of levels agains
 feed snapshot. Measure feed lag for this panel and Fill. Check whether `buyMovingWeek` and
 `sellMovingWeek` count instant purchases and sales over seven days using a known trade.
 Check chart readability, width beside a six-row menu and tooltip clearance at GUI scales 2 and 3.
+Watch the Refresh row and check that the panel stays steady as seconds change.
 
 ### Not done yet
 

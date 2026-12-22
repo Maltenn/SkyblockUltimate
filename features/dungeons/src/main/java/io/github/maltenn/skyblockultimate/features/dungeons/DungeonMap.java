@@ -5,6 +5,8 @@ import static io.github.maltenn.skyblockultimate.features.dungeons.MapColors.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.*;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
@@ -30,6 +32,10 @@ public final class DungeonMap implements Feature {
     public static final Setting<Boolean> UNOPENED = Setting.toggle(ID + ".unopened", true);
     public static final Setting<Boolean> PUZZLE_NAMES = Setting.toggle(ID + ".puzzle_names", true);
     public static final Setting<Boolean> HIDE_IN_BOSS = Setting.toggle(ID + ".hide_in_boss", true);
+    public static final Setting<String> ROOM_DONE = Setting.choice(ID + ".room_done", "both",
+            "off", "cleared", "secrets", "both");
+    public static final Setting<Boolean> ROOM_DONE_LINE = Setting.toggle(ID + ".room_done_line", true);
+    public static final Setting<String> ROOM_DONE_SOUND = Setting.text(ID + ".room_done_sound", "none");
     static final ValueKey<Element> CARD = ValueKey.of("dungeons.map_card", Element.class);
     public static final ValueKey<Long> ROOMS = ValueKey.of("dungeon.map_rooms", Long.class);
     public static final ValueKey<Long> CLEARED = ValueKey.of("dungeon.map_cleared", Long.class);
@@ -49,6 +55,8 @@ public final class DungeonMap implements Feature {
     private Values values;
     private InstantSource clock;
     private Triggers triggers;
+    private Alerts alerts;
+    private RoomDone done;
     private ValuePublisher<Element> card;
     private ValuePublisher<Long> rooms, cleared, greens, unopened, failed;
     private ValuePublisher<String> room, state;
@@ -75,6 +83,7 @@ public final class DungeonMap implements Feature {
         clock = context.service(InstantSource.class);
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
+        alerts = context.service(Alerts.class);
         values = context.service(Values.class);
         card = context.own(values.publish(CARD));
         rooms = context.own(values.publish(ROOMS));
@@ -116,6 +125,7 @@ public final class DungeonMap implements Feature {
         runLayout = null;
         bloodSeen = false;
         links = new MapPuzzleLinks();
+        done = new RoomDone();
         tick();
     }
 
@@ -127,6 +137,7 @@ public final class DungeonMap implements Feature {
 
     private void clear() {
         if (picture == null) return;
+        done.clearPosition();
         picture = null;
         grid = labelled = null;
         layout = null;
@@ -168,6 +179,11 @@ public final class DungeonMap implements Feature {
         int tile = frame == null ? player.feet().map(MapMarks::feet).orElse(-1) : layout.tile(frame.x(), frame.y());
         var here = grid.tiles().get(tile);
         if (here == null || !here.discovered()) tile = -1;
+        if (!boss) {
+            done.move(tile, here, now);
+            MapRoom check;
+            while ((check = done.next(now)) != null) notice(labelled.tiles().get(check.first()));
+        }
         var look = player.look().orElse(null);
         String heading = tile < 0 || frame == null ? "" : MapMarks.arrow(look == null ? frame.rotation() * 22.5 : look.yaw());
         if (!dirty && tile == own && heading.equals(arrow)) return;
@@ -203,6 +219,7 @@ public final class DungeonMap implements Feature {
         boolean baseline = picture == null || next.mapId() != picture.mapId() || !geometry.equals(layout);
         if (runLayout != null && (runId != next.mapId() || !runLayout.equals(geometry))) {
             links = new MapPuzzleLinks();
+            done = new RoomDone();
             bloodSeen = false;
             blood.clear();
         }
@@ -232,6 +249,7 @@ public final class DungeonMap implements Feature {
             if (r.state() == State.GREEN) green++;
             if (r.state() == State.FAILED) lost++;
             if (previous != null) transition(previous, r, now);
+            else if (!boss) done.observe(r, null);
         }
         if (bloodSeen) blood.set(true);
         count(rooms, seen);
@@ -243,7 +261,10 @@ public final class DungeonMap implements Feature {
 
     private void transition(MapDecoder previous, MapRoom r, long now) {
         var old = previous.tiles().get(r.first());
-        if (old == null || old.kind() != r.kind() || old.state() == r.state()) return;
+        State before = old != null && old.kind() == r.kind() ? old.state() : null;
+        if (before == r.state()) return;
+        if (!boss) done.observe(r, before);
+        if (before == null) return;
         links.changed(r, now);
         var fields = new HashMap<String, Object>();
         fields.put("type", key(r.kind()));
@@ -252,6 +273,21 @@ public final class DungeonMap implements Feature {
         String puzzle = labelled.tiles().get(r.first()).puzzle();
         if (!puzzle.isEmpty()) fields.put("puzzle", puzzle);
         triggers.fire(Id.of("dungeons.map_room_state"), fields);
+    }
+
+    private void notice(MapRoom check) {
+        String name = RoomDone.name(check, values.get(DungeonRooms.TABLE).map(DungeonRooms.Table::names).orElse(Map.of()));
+        var fields = new HashMap<String, Object>();
+        fields.put("type", key(check.kind()));
+        fields.put("state", key(check.state()));
+        if (!name.isEmpty()) fields.put("room", name);
+        triggers.fire(Id.of("dungeons.room_done"), fields);
+
+        String mode = settings.get(ROOM_DONE);
+        if (!mode.equals("both") && !mode.equals(check.state() == State.WHITE ? "cleared" : "secrets")) return;
+        if (settings.get(ROOM_DONE_LINE)) alerts.line(RoomDone.line(check.state(), name), 2);
+        SoundChoice.parse(settings.get(ROOM_DONE_SOUND))
+                .filter(choice -> choice.kind() != SoundChoice.Kind.NONE).ifPresent(alerts::play);
     }
 
     private static String key(Enum<?> value) { return value.name().toLowerCase(Locale.ROOT); }

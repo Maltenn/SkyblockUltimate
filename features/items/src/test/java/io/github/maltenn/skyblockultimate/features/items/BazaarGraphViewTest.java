@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.BazaarBook.Level;
 import io.github.maltenn.skyblockultimate.api.price.PricePoint;
+import io.github.maltenn.skyblockultimate.api.price.Prices.Refresh;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -68,7 +69,17 @@ class BazaarGraphViewTest {
         assertEquals(1, side(live, "W", true, NOW, BOOK, true, 1).levels().size());
         assertEquals(2, side(PAGE, "W", true, NOW, BOOK, false, 5).levels().size());
         var panel = build(live, "W", new FixedPrices().bazaarBook("W", BOOK), OPTIONS, new OrderBook(), NOW).panel();
-        assertFalse(panel.toString().contains("4m"));
+        assertTrue(panel.toString().contains("4m"));
+        var onlyLore = new FixedPrices().bazaarUpdated(BOOK.fetched())
+                .bazaarRefresh(new Refresh(NOW.plusSeconds(50), false, false));
+        String lore = build(live, "W", onlyLore, OPTIONS, new OrderBook(), NOW).panel().toString();
+        assertTrue(lore.contains("Buy orders"));
+        assertFalse(lore.contains("4m"));
+        assertFalse(lore.contains("Refresh"));
+        onlyLore.bazaar("W", 8, 6);
+        String priced = build(live, "W", onlyLore, OPTIONS, new OrderBook(), NOW).panel().toString();
+        assertTrue(priced.contains("4m"));
+        assertTrue(priced.contains("0:50"));
         var prices = new FixedPrices().bazaarBook("W", BOOK);
         Instant later = NOW.plusSeconds(720);
         String mixed = build(live, "W", prices, OPTIONS, new OrderBook(), later).panel().toString();
