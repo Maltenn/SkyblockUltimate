@@ -602,6 +602,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new ShareKeyGameTest(context, mod, this::check).run();
             new PromptKeyGameTest(context, world, mod, this::check).run();
         }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
     }
 
     /** {@code -PsbuCrowd}: only the armor stand crowd and what it costs (docs/performance.md). */

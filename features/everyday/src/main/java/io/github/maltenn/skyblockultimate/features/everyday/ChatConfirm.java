@@ -67,6 +67,7 @@ public final class ChatConfirm implements Feature {
     private Settings settings;
     private Triggers triggers;
     private Alerts alerts;
+    private Values values;
     private ValuePublisher<Boolean> open;
     private ValuePublisher<String> kind, subject, choices;
     private ValuePublisher<Long> left, session;
@@ -82,7 +83,7 @@ public final class ChatConfirm implements Feature {
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         open = context.own(values.publish(OPEN));
         kind = context.own(values.publish(KIND));
         subject = context.own(values.publish(SUBJECT));
@@ -109,7 +110,7 @@ public final class ChatConfirm implements Feature {
         }
         context.scheduler().every(20, this::tick);
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Confirmation prompts")
-                .placement(Placement.screen(Anchor.CENTER, 0, 40)).rows(2).show(Show.WHEN_ACTIVE)
+                .placement(Placement.screen(Anchor.TOP_CENTER, 0, 24)).rows(2).show(Show.WHEN_ACTIVE)
                 .activity(OPEN, SUBJECT).happening(reader -> reader.get(OPEN).orElse(false))
                 .content(ChatConfirm::content).onClick(() -> close("dismissed"))
                 .preview(OPEN, true).preview(SUBJECT, "Trevor: Take the hunt?").preview(SECONDS_LEFT, 22L)
@@ -187,7 +188,7 @@ public final class ChatConfirm implements Feature {
         open.set(true);
         triggers.fire(Id.of("chat_prompt.shown"), Map.of("kind", prompt.kind().id(), "subject", prompt.subject(),
                 "choices", labels, "replaced", result == PromptState.Result.REPLACED));
-        if (settings.get(TITLE)) alerts.title("Confirm in chat", 1.5);
+        if (settings.get(TITLE)) alerts.title(values.get(PromptKeys.READY).isPresent() ? "Confirm" : "Confirm in chat", 1.5);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 

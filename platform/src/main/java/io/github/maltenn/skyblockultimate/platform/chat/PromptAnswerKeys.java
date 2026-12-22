@@ -44,9 +44,10 @@ public final class PromptAnswerKeys {
         var asking = prompts.asking();
         boolean seen = asking.isPresent() && client.player != null && client.gui.screen() == null
                 && !client.gui.hud.isHidden() && cardShown.test(asking.get());
-        boolean live = asking.isPresent() && onSkyblock.getAsBoolean();
-        prompts.tick(seen, live ? name(yes) : "", live ? name(no) : "");
-        if (accept == decline || !seen || !live) return;
+        boolean active = onSkyblock.getAsBoolean();
+        // Named before a question comes, so its title knows at once whether a key can answer it.
+        prompts.tick(seen, active ? name(yes) : "", active ? name(no) : "");
+        if (accept == decline || !seen || !active) return;
         switch (prompts.press(accept ? Answer.YES : Answer.NO, command -> sender.send(command, "Prompt key", ""))) {
             case WAIT -> alerts.line("Too fast, press again", 2);
             // The card itself shows what the next press does.

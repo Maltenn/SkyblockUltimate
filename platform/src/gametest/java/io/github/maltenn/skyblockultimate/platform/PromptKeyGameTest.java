@@ -135,11 +135,18 @@ final class PromptKeyGameTest {
         context.takeScreenshot("sbu-sounds");
         check.accept("the picker lists the game's sounds",
                 context.computeOnClient(c -> ((SoundPickerScreen) c.gui.screen()).page().shown().size() > 500));
-        context.getInput().typeChars("experience orb");
+        // Our own boxes read key presses, not characters (KeyText).
+        for (char c : "experience orb".toCharArray()) {
+            context.getInput().pressKey(c == ' ' ? InputConstants.KEY_SPACE : InputConstants.KEY_A + (c - 'a'));
+        }
         context.waitTicks(3);
         context.getInput().pressKey(InputConstants.KEY_DOWN);
         context.waitTicks(3);
         context.takeScreenshot("sbu-sounds-search");
+        check.accept("typing narrows the list", context.computeOnClient(c -> {
+            var page = ((SoundPickerScreen) c.gui.screen()).page();
+            return page.search().valueText().equals("experience orb") && !page.shown().isEmpty() && page.shown().size() < 10;
+        }));
         context.getInput().pressKey(InputConstants.KEY_RETURN);
         context.waitTicks(3);
         check.accept("Enter keeps the picked sound", context.computeOnClient(c ->

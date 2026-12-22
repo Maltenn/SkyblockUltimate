@@ -1646,7 +1646,7 @@ hotbar spacing at GUI scales 2, 3 and 4 with the offhand on each side.
 
 `everyday.chat_confirm` is SAFE and on throughout SkyBlock by default. A title and
 ping draw attention to an offer even with chat closed. The movable **Confirm** card
-under the crosshair shows the caller or question, up to six choices in order and a
+at the top of the screen, clear of the chat, shows the caller or question, up to six choices in order and a
 countdown. When the question is missing, it uses the latest NPC name and text from
 the last four non-prompt lines, shortened to 48 characters, or the offer type.
 A newer prompt replaces the card and alerts again. An identical line within three

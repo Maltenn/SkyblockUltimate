@@ -213,6 +213,8 @@ class ChatConfirmTest {
         assertEquals(Press.NOTHING, press(Answer.YES, sent));
         heard("✆ RING...  [PICK UP]", "PICK UP", "/cb 1-2");
         assertTrue(card().contains("Y · PICK UP"), card());
+        // With a key to press, the title no longer sends the player to the chat.
+        assertEquals("title Confirm", game.alerts().get(game.alerts().size() - 2));
         assertEquals(Press.NOTHING, press(Answer.NO, sent));
         advance(21);
         see();
