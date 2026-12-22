@@ -185,6 +185,8 @@ Two levels, so that no feature ever parses raw game text.
 
 Experimental `api.world` signals include read-only `ItemUsed`, client-predicted `BlockBroken` and watched `ParticleSeen` before render limits, with `Particles.available()` for fallback.
 Experimental `api.world.EntityAttacked(id, position, atMillis)` observes a local left-click attack at the target's feet. Fabric's attack callback always passes through. Server acceptance is unknown. Failure disables observations and recordings omit attacks.
+
+Experimental `api.world.EntityUsed(id, position, beside, atMillis)` observes a local right click on an entity the same way, with the ids of the four blocks beside its feet (north, east, south, west). One click may arrive twice.
 Experimental `ServerHeartbeat` delivers every server tick once, with a running count and network arrival, in packet order with chat. It is captured only while something listens and never arrives when the hook is missing, so keep a `ConnectionSample` fallback.
 Experimental `Particles.watchSent` delivers one `ParticleSent` per watched server packet at its base position before spread and client limits, including packet max speed (`speed`, NaN if unknown), excluding client-made particles, with `sentAvailable()` for hook health.
 Experimental `Sounds.watch` delivers client-thread `SoundHeard` events with raw pitch and volume before filtering standard sound instances. Check `Sounds.available()` for hook failure.
