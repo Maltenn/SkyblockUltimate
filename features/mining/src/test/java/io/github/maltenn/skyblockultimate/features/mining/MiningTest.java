@@ -428,6 +428,32 @@ class MiningTest {
     }
 
     @Test
+    void endedEventDoesNotStayWhenItsChatLineWasMissed() {
+        chat("⚑ The 2X Powder event starts in 20 seconds!");
+        later(60);
+        assertEquals(Optional.empty(), values.get(MiningEvents.SOON));
+        chat("GOBLIN RAID STARTED!");
+        tab("Mining Event: Goblin Raid\nEnds in: 4m 30s");
+        assertEquals(Optional.of("Goblin Raid"), values.get(MiningEvents.EVENT));
+        later(10);
+        tab("Mining Event: Not announced");
+        assertEquals(Optional.empty(), values.get(MiningEvents.EVENT));
+        assertEquals(Optional.empty(), values.get(MiningEvents.ELAPSED));
+        chat("GONE WITH THE WIND STARTED!");
+        tab("Event:\n Mining Event: Gone with the Wind\n Ends in: 19m 30s");
+        assertTrue(values.get(MiningEvents.EVENT).isPresent());
+        later(10);
+        tab("Event:\n Mining Event: Raffle\n Ends in: 2m");
+        assertEquals(Optional.empty(), values.get(MiningEvents.EVENT));
+        tab("Info");
+        chat("MITHRIL GOURMAND STARTED!");
+        later(590);
+        assertTrue(values.get(MiningEvents.EVENT).isPresent());
+        later(30);
+        assertEquals(Optional.empty(), values.get(MiningEvents.EVENT));
+    }
+
+    @Test
     void abilityLearnsItsCooldown() {
         chat("You used your Mining Speed Boost Pickaxe Ability!");
         assertEquals(Optional.of(120L), values.get(PickaxeAbility.LEFT));
