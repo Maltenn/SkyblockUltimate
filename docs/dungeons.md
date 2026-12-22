@@ -2874,7 +2874,8 @@ away hides the card. Toggle `card` and `slot` independently. Enable `slot_everyw
 to use the `dungeons.breaker_slots` overlay on other SkyBlock islands too.
 
 After two rises, **full in** estimates remaining seconds from the median time per
-charge over the last eight increases up to 60 seconds apart. The estimate updates
+charge over the last eight increases up to 60 seconds apart. Using a charge or swapping
+items in between starts over, since part of an interval would look too fast. The estimate updates
 with the count. Nothing is saved to disk.
 
 Insufficient-charge chat sets the held pickaxe to zero until fresh lore arrives.
