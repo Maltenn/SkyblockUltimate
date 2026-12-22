@@ -4769,6 +4769,27 @@
           "optional": true
         },
         {
+          "id": "jerry_marker",
+          "title": "Jerry marker",
+          "where": "Any island, Mayor Jerry's Jerrypocalypse",
+          "optional": true,
+          "todo": [
+            "Reveal a Hidden Jerry",
+            "Turn away from it, then walk 15 blocks",
+            "Hit it until it dies"
+          ],
+          "judge": [
+            "Only your own Jerry is outlined",
+            "Colour matches the Jerry's colour",
+            "Card arrow points the right way",
+            "Hits row changes as you hit (or not)",
+            "Note a Blue or Purple tag word for word",
+            "Marks and card go when it dies"
+          ],
+          "features": ["event-jerry-marker"],
+          "enable": ["everyday.jerry_marker"]
+        },
+        {
           "id": "frozen_treasure",
           "title": "Frozen Treasure tracker",
           "where": "Glacial Cave, Jerry's Workshop",

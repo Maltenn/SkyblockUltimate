@@ -158,6 +158,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud |
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find title | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
+| [Jerry marker](everyday.md#jerry-marker-everydayjerry_marker) | Your nearest Jerry's direction, distance and hits | `everyday.jerry_marker` with `.enabled`, `.outline`, `.line`, `.label`, `.golden_beam`, `.hud` and `.others` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
 | [Gifts](everyday.md#gifts-812-everydaygifts) | Automatic gift costs, rewards, net and unique players | `everyday.gifts.enabled` |
 | [Jerry's Workshop](everyday.md#jerrys-workshop-856-everydaywinter) | Closing warning, Reindrake titles, defense and locked-season countdown | `everyday.winter.enabled`, `everyday.season_locked.enabled` |
@@ -1157,6 +1158,11 @@ Crown of Avarice publishes `diana.crown_coins`, `diana.crown_percent`, `diana.cr
 `diana.magic_find_drop` fires once per matching line with `reward` (key), `name`, `magic_find` (line reading), `best`, `average`, `drops` (own quantity for this reward in scope), `lootshare` and `record` (improved an existing profile best). Missing readings, bests and averages use -1.
 Diana lobby publishes `diana.lobby_players` (present), `diana.lobby_strangers` (present outside your party, excluding you) and `diana.lobby_new` (strangers arriving within the window) while active. Its `diana.lobby_filling` trigger supplies `new`, `seconds` (actual arrival span), `players` and `strangers`, without names.
 Diana mob info supplies `diana.phase_started` (`kind`, `name`, `phase`, `hits`, `number`), `diana.phase_ended` (`kind`, `phase`, `seconds`), `diana.low_health` (`kind`, `health`, `max`, `percent`), `diana.no_shuriken` (`kind`, `distance`) and `diana.freeze_ending` (`kind`, `seconds_left`).
+
+Jerry marker publishes `jerry.marker_armed`, `jerry.visible` (your count), `jerry.nearest_colour`,
+`jerry.nearest_distance` (metres), `jerry.nearest_direction` and `jerry.nearest_hits`.
+Use `jerry.spotted` (`colour`, `distance` in whole metres) and `jerry.killed` (`colour`)
+for your own Jerries first seen after the initial scan.
 
 Jerry's Workshop fires `winter.closing` (`seconds`) with the warning,
 `winter.reindrake` (`player`, `double`, `own`) even for muted catches and

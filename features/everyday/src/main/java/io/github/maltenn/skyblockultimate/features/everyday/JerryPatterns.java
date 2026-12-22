@@ -13,12 +13,31 @@ final class JerryPatterns {
             "☺ There is a Green Jerry!", "☺ You found a Golden Jerry!",
             "☺ Some Jerry was hiding, but now it's a Blue Jerry!", "☺ A Purple Jerry appeared!",
             " ☺ There is a Green Jerry!");
-    static final List<TextPattern> ALL = List.of(FOUND);
+
+    /**
+     * Source: SkyHanni MobFilter.kt jerryPattern and HighlightJerries.kt; OBSERVED.
+     * Blue and Purple are observed colours in the switch and spawn messages. Only Green and
+     * Golden have reference tags. A leading a is decoration only with the matching Jerrya tail.
+     */
+    static final TextPattern TAG = TextPattern.anchored("mob.jerry.tag", "Jerry",
+            "(?:\\[Lv\\d+] *)?(?:[^\\p{L}\\p{N}\\[\\s]+ +)*(?:a(?=.* Jerrya ))?"
+                    + "(?<owner>\\w{1,16})'s (?<colour>Green|Blue|Purple|Golden) Jerrya? (?<hits>\\d{1,3}) Hits?",
+            "[Lv1]  Throwpo's Green Jerry 3 Hits", "[Lv1]  RecluseFang's Green Jerry 3 Hits",
+            "[Lv1]  aThunderblade73's Green Jerrya 7 Hits", "[Lv1]  aThunderblade73's Golden Jerrya 7 Hits",
+            "[Lv1] \uE080\uE088\uE07B Throwpo's Green Jerry 3 Hits",
+            "[Lv1] \uE080\uE088\uE07B RecluseFang's Green Jerry 3 Hits",
+            "[Lv1] \uE080\uE088\uE07B aThunderblade73's Green Jerrya 7 Hits",
+            "[Lv1] \uE080\uE088\uE077 aThunderblade73's Golden Jerrya 7 Hits");
+    static final List<TextPattern> ALL = List.of(FOUND, TAG);
 
     private JerryPatterns() {}
 
     static Optional<String> colour(TextMatch match) {
-        return Optional.ofNullable(match.group("colour")).map(c -> c.toLowerCase(Locale.ROOT))
+        return colour(match.group("colour"));
+    }
+
+    static Optional<String> colour(String raw) {
+        return Optional.ofNullable(raw).map(c -> c.toLowerCase(Locale.ROOT))
                 .filter(JerryClock.COLOURS::contains);
     }
 }

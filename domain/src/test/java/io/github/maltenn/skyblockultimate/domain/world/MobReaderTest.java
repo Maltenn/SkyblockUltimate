@@ -190,6 +190,27 @@ class MobReaderTest {
     }
 
     @Test
+    void jerryOwners() {
+        var green = tag(1, "[Lv1]  Throwpo's Green Jerry 3 Hits", 1, 66, 1);
+        var mine = reader.read(new Facts.Entities("Throwpo", 0, 64, 0, List.of(green))).getFirst();
+        assertEquals("Throwpo's Green Jerry", mine.name());
+        assertEquals("Throwpo", mine.spawnedBy().orElseThrow());
+        assertTrue(mine.ownedByPlayer());
+        var other = read(green).getFirst();
+        assertEquals("Throwpo", other.spawnedBy().orElseThrow());
+        assertFalse(other.ownedByPlayer());
+        assertTrue(read(green, tag(2, "Spawned by: Me", 1, 65, 1)).getFirst().ownedByPlayer());
+        var gold = tag(2, "[Lv1]  aThunderblade73's Golden Jerrya 7 Hits", 1, 66, 1);
+        assertTrue(reader.read(new Facts.Entities("Thunderblade73", 0, 64, 0, List.of(gold)))
+                .getFirst().ownedByPlayer());
+        assertTrue(read(tag(3, "[Lv90] Zombie 2,000/2,000❤", 1, 66, 1)).getFirst().spawnedBy().isEmpty());
+        for (String reject : List.of("Jerry", "Green Jerry", "Throwpo's Jerry", "Throwpo's Red Jerry",
+                "Throwpo's Green Jerry Box", "Ernor's SLAYER BOSS")) {
+            assertFalse(MobReader.JERRY_OWNER.compiled().matcher(reject).matches());
+        }
+    }
+
+    @Test
     void findsYourOwnSlayerBoss() {
         List<Mob> mobs = read(
                 body(20, 10, 64, 10, 0.6, 2.9),

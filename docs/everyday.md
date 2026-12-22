@@ -118,8 +118,38 @@ During a Jerry term, use `/sbu record` while chopping logs for 20 minutes. Check
 - Actual cooldown, offline time, server switches and whether profiles share an account timer.
 - Announcements across islands, especially the Private Island and Garden, and Golden rarity.
 
-Separate work covers the visible Jerry box and line (`event-jerry-marker`), Jerry Box value
+Separate work covers Jerry Box value
 or profit, Season of Jerry and Jerry's Workshop timers.
+
+### Jerry marker (`everyday.jerry_marker`)
+
+On by default across islands. To avoid scanning mobs outside Jerry's term, the marker requests
+reads only during Jerrypocalypse, for ten minutes after a find in chat, or while your Jerry
+remains on the board. The chat fallback works with the timer off. It adds no alerts.
+
+When no explicit owner line exists, MobReader reads the owner from the parsed name and compares
+it to your full username ignoring case. A leading `a` is stripped only for the `Jerrya` ending.
+The mob's name stays intact. The nearest four matching Jerries fit on the board.
+
+Under `everyday.jerry_marker`, `enabled`, `outline`, `line`, `label`, `golden_beam` and `hud`
+default on. Each body gets its colour outline and Golden gets a beam. The line and label guide
+you to your nearest Jerry. The card shows e.g. **Green Jerry** 12 m ↖ ahead left, plus up or
+down at four blocks of height difference, positive Hits and a count of additional Jerries.
+It uses compass words without a view angle. Turn on `others` for other players' outlines only.
+
+`jerry.marker_armed` indicates active demand. With your Jerry in sight, read `jerry.visible`
+(count), `jerry.nearest_colour` (lowercase), `jerry.nearest_distance` (metres to one decimal,
+updated at half-metre steps), `jerry.nearest_direction` and `jerry.nearest_hits`.
+`jerry.spotted` supplies `colour` and rounded `distance` once per new own ID. `jerry.killed`
+supplies `colour` on its death. Both ignore Jerries present on the first scan after activation,
+island or profile changes.
+
+**Not verified yet** — Record all four tags with glyphs, especially Blue and Purple, and
+check whether Hits falls on each hit. Confirm the paired `a…Jerrya` owner, compare your
+`ownedByPlayer` flag with a lobby mate's, and check villager body, box and read range.
+
+**Not done yet** — Marks stop at read range. The line follows scans and can trail fast movement
+by a few ticks. No aiming, attacks, clicks, box pricing or profit tracking.
 
 ## Frozen Treasure (#820, `everyday.frozen_treasure`)
 

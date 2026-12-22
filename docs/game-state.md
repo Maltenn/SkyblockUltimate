@@ -967,9 +967,11 @@ UNVERIFIED variants include outer spaces and a treasure article or amount (`a`, 
 
 ## Hidden Jerries (#332)
 
-| Key | Plain chat examples | Confidence |
+| Key | Confidence | Plain chat or tag examples and source |
 | --- | --- | --- |
 | `chat.jerry.found` | observed | `☺ There is a Green Jerry!`, `☺ You found a Golden Jerry!`, `☺ Some Jerry was hiding, but now it's a Blue Jerry!`, `☺ A Purple Jerry appeared!` · observed · Skyblocker JerryTimer.java |
+| `mob.jerry_owner` | observed | `aThunderblade73's Golden Jerrya` after removing level, icons and hits · SkyHanni MobFilter.kt jerryPattern |
+| `mob.jerry.tag` | observed | `[Lv1]  Throwpo's Green Jerry 3 Hits` · SkyHanni MobFilter.kt jerryPattern, including type glyphs. HighlightJerries.kt confirms Blue and Purple colours only. |
 
 The [Hidden Jerry timer](everyday.md#hidden-jerries-332) requires the initial smiley and space
 and captures `colour` before the whole word Jerry. No hover or formatting is required.
