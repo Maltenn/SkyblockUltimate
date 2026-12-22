@@ -632,6 +632,36 @@ with SkyHanni, Skyblocker and Skysoft wrapping the same turn.
 Reduced sensitivity, ground-only checks, locking on a Mousemat snap, rod, vacuum
 or sprayonator auto modes, and changes to `garden.look`.
 
+## Straight crops (`garden.steady_crops`)
+
+Off by default, SAFE, Garden only. Turning it on changes drawing locally. There is no
+card, alert or trigger. Leaving the Garden or switching it off restores normal drawing.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `center` | on | Centre sunflowers (including Moonflowers) and rose bushes (Wild Roses) in their blocks. |
+| `variants` | on | Use a fixed model seed for all 14 crop block IDs, including wheat and carrots, when a resource pack supplies random variants. Vanilla 26.4 has no random crop rotation. |
+
+Vanilla draws these tall flowers up to a quarter block sideways while their full-block
+outline stays centred. Moving the drawing back lines it up with the target. Poppies,
+bamboo, grass, mangrove propagules and dripstone keep their offsets. The world,
+selection, collision, breaking and packets stay unchanged.
+
+`garden.steady_crops_active` is true when either switch applies here. Both off leaves
+an empty rule. `garden.steady_crops_available` reports hook health every 20 ticks,
+publishing only changes. Diagnostics lists **Steady blocks**. The platform checks the
+mixin marker and probes a flower offset when installing a centering rule.
+
+Drawing reads one cached snapshot. Rule changes request a section rebuild, including
+on arrival and departure, sharing Lava view's two-second throttle. Rows may take a
+moment to update. Skysoft also offers an everywhere mode.
+
+### Not verified yet
+
+Measure rebuild stalls in a full Garden at high render distance. Check Sodium for
+26.4 alone and with this feature, packs with random crop variants, and whether
+Greenhouse plants use the same blocks.
+
 ## Farm start and last stop (garden.farm_start)
 
 Hold your crop's tool after a break or teleport. A beam and filled block mark your last

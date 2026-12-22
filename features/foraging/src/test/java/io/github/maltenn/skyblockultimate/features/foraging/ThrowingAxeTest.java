@@ -38,7 +38,7 @@ class ThrowingAxeTest {
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
                 new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
-                        .filter(f -> Set.of("foraging.throwing_axe", "foraging.sweep").contains(f.id().value())).toList()));
+                        .filter(f -> Set.of("foraging.throwing_axe", "foraging.sweep", "foraging.clean_trees").contains(f.id().value())).toList()));
         values = game.session().values();
         settings = game.kernel().settings();
         game.services().setPlayerPosition(new PlayerPosition() {
@@ -177,7 +177,7 @@ class ThrowingAxeTest {
 
     private void particle() {
         game.kernel().events().post(new ParticleSent("minecraft:wax_on", new Vec3(.5, 1.62, 1.7),
-                new Vec3(0, 0, 0), 2, false, now));
+                new Vec3(0, 0, 0), 2, 1f, false, now));
     }
 
     private void result() {
@@ -196,6 +196,8 @@ class ThrowingAxeTest {
         use();
         look = new Look(90, 0);
         game.ticks(2);
+        assertTrue(values.get(CleanTrees.ACTIVE).orElseThrow());
+        assertTrue(settings.get(CleanTrees.AXE_TRAIL));
         particle();
         assertEquals(8, boxes().size());
         assertTrue(boxes().stream().allMatch(b -> b.argb() == 0xCC9B7BFF && !b.filled()));

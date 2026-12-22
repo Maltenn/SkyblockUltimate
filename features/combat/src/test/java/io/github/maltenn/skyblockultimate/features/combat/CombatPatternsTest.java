@@ -17,6 +17,14 @@ import org.junit.jupiter.api.TestFactory;
 
 class CombatPatternsTest {
     @Test
+    void shurikenCatalogueEvidence() {
+        var catalog = new PatternCatalog();
+        catalog.observed("Feesh EntityUtils.kt, SBO OverlayExamples.kt and DianaMobDetect.kt", ShurikenPatterns.TAG);
+        assertEquals(ShurikenPatterns.ALL.size(), catalog.entries().size());
+        assertEquals(Confidence.OBSERVED, catalog.entries().iterator().next().confidence());
+    }
+
+    @Test
     void summonCatalogueEvidence() {
         var catalog = new PatternCatalog();
         String source = "SkyHanni SummoningMobManager.kt summoning.mobs.";
@@ -166,6 +174,7 @@ class CombatPatternsTest {
                 SlayerMinibosses.SPAWN,
                 SlayerProfit.DROP,
                 MobTypePatterns.TAG,
+                ShurikenPatterns.TAG,
                 SpecialPatterns.CORRUPTED,
                 SpecialPatterns.RUNE_DROP,
                 SlayerProfit.BANK,

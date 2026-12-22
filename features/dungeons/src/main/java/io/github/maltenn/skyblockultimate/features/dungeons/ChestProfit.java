@@ -93,6 +93,7 @@ public final class ChestProfit implements Feature {
             if (!island.equals("dungeon") && !island.equals("dungeon_hub")) reset();
         }));
         bind(context);
+        context.own(values.observe(ChestReveal.ACTIVE, ignored -> invalidate(context)));
         context.own((Subscription) () -> views.close());
         context.on(MenuChanged.class, event -> change(event.menu().orElse(null)));
         context.on(PricesUpdated.class, ignored -> invalidate(context));
@@ -181,6 +182,9 @@ public final class ChestProfit implements Feature {
                 tally.put(current, chest);
                 refresh();
             });
+        }
+        if (!menu.type().equals("dungeon_rewards") && values.get(ChestReveal.ACTIVE).orElse(false)) {
+            return Element.EMPTY;
         }
         return panel;
     }

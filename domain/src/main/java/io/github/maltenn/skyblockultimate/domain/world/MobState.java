@@ -497,7 +497,21 @@ public final class MobState implements Mobs {
 
     private final Set<Integer> dying = new HashSet<>();
 
+    private List<Facts.SeenEntity> latestRows = List.of();
+
+    @Override
+    public Optional<Box> headBox(int standId) {
+        for (var row : latestRows) {
+            if (row.id() == standId && (Facts.SeenEntity.HEAD.equals(row.kind())
+                    || Facts.SeenEntity.HELD_HEAD.equals(row.kind())) && row.width() > 0 && row.height() > 0) {
+                return Optional.of(Box.around(new Vec3(row.x(), row.y(), row.z()), row.width(), row.height()));
+            }
+        }
+        return Optional.empty();
+    }
+
     private void reset() {
+        latestRows = List.of();
         dying.clear();
         forgetProfiles();
         colors.clear();
@@ -700,6 +714,7 @@ public final class MobState implements Mobs {
         frames = List.copyOf(maps);
         buttons = List.copyOf(switches);
         tags = List.copyOf(names);
+        latestRows = seen.entities();
         heads = List.copyOf(skulls);
         heldHeads = List.copyOf(held);
         player = Optional.of(new Vec3(seen.x(), seen.y(), seen.z()));

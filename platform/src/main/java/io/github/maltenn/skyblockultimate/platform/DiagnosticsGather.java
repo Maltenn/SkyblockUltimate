@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
 import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.core.data.GameData;
@@ -16,9 +17,11 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
+import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
+import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -130,7 +133,9 @@ final class DiagnosticsGather {
         flag(result, "Particle limit", () -> RenderLimitHook.particleHookApplied());
         flag(result, "Sound limit", () -> RenderLimitHook.soundHookApplied());
         flag(result, "Block effects", () -> RenderLimitHook.blockEffectsHookApplied());
+        flag(result, "Block looks", BlockLookHook::available);
         flag(result, "Lava view", RenderLimitHook::lavaHookApplied);
+        flag(result, "Steady blocks", () -> mod.services().steadyBlocks().available());
         flag(result, "Lava fog", RenderLimitHook::lavaFogHookApplied);
         flag(result, "Fire overlay", () -> RenderLimitHook.fireHookApplied());
         detail(result, "Discord presence", () -> mod.services().richPresence().status().name().toLowerCase(java.util.Locale.ROOT));
@@ -144,11 +149,14 @@ final class DiagnosticsGather {
         detail(result, "Dungeon cleanup", RenderLimitHook::cleanupStatus);
         detail(result, "Room cleanup", RenderLimitHook::localStatus);
         flag(result, "Tree debris", RenderLimitHook::treeDebrisAvailable);
+        detail(result, "Axe trail", RenderLimitHook::axeTrailStatus);
         flag(result, "Status icons", () -> RenderLimitHook.statusIconsHookApplied());
         flag(result, "Status icon list", () -> RenderLimitHook.statusIconListHookApplied());
         flag(result, "Mouse lock", CameraLock::hookApplied);
         flag(result, "Zoom FOV", ZoomHook::fovHookApplied);
         flag(result, "Zoom mouse", ZoomHook::mouseHookApplied);
+        flag(result, "Chat peek", ChatPeekHook::available);
+        flag(result, "Shulker colours", ShulkerLookHook::available);
         flag(result, "Shortcut wheel key", mod::radialRegistered);
         flag(result, "Share key", mod::shareRegistered);
         flag(result, "Yes and No keys", mod::promptKeysRegistered);

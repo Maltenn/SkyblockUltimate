@@ -141,6 +141,7 @@ public final class RenderLimitRegistry implements RenderLimits {
     private boolean burning;
     private boolean treeDebrisAvailable;
     private long treeDebrisHidden;
+    private long axeTrailHidden;
 
     @Override
     public boolean treeDebrisAvailable() { return treeDebrisAvailable; }
@@ -148,8 +149,16 @@ public final class RenderLimitRegistry implements RenderLimits {
     @Override
     public long treeDebrisHidden() { return treeDebrisHidden; }
 
+    @Override
+    public long axeTrailHidden() { return axeTrailHidden; }
+
     public void reportTreeDebris(boolean available, long hidden) {
+        reportTreeDebris(available, hidden, axeTrailHidden);
+    }
+
+    public void reportTreeDebris(boolean available, long hidden, long trailHidden) {
         thread.check("RenderLimits.reportTreeDebris");
+        axeTrailHidden = trailHidden;
         treeDebrisAvailable = available;
         treeDebrisHidden = hidden;
     }
@@ -343,7 +352,10 @@ public final class RenderLimitRegistry implements RenderLimits {
         if (b.equals(TreeDebris.NONE)) return a;
         var blocks = new java.util.HashSet<>(a.blocks());
         blocks.addAll(b.blocks());
-        return new TreeDebris(a.breaking() || b.breaking(), a.runes() || b.runes(), blocks);
+        var axes = new java.util.HashSet<>(a.axes());
+        axes.addAll(b.axes());
+        return new TreeDebris(a.breaking() || b.breaking(), a.runes() || b.runes(), blocks,
+                a.ghosts() || b.ghosts(), a.trail() || b.trail(), axes);
     }
 
     private static StatusIcons merge(StatusIcons a, StatusIcons b) {

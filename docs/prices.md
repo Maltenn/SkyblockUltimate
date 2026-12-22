@@ -226,6 +226,29 @@ so also compare the stack fields directly. Check the paid wording and sum, the k
 `additional_coins`, which maxed pets hide candy, current egg thresholds and whether
 `blocks_walked` exists before step one. The time zone of legacy text dates is unknown.
 
+## Armour colours (`items.armor_color`)
+
+On by default across SkyBlock. A single line above the last rarity shows a colour square,
+the kind of colour and its six-digit hex. Without a rarity it goes at the end of the lore.
+Hold Shift on an unusual or dyed piece to see the original hex when known.
+
+- `unusual` defaults on. Glitched, Crystal, Fairy, Spook and Exotic colours get a gold label.
+  With this off they follow the ordinary colour setting and read “Color”.
+- `hex` defaults to `shift`. Choose `always` or `off` for ordinary, dyed and unknown colours.
+  An explicit dye takes priority. Missing defaults never count as exotic.
+
+The original comes from Hypixel's daily item list. Normal cycling colours are allowed.
+Wither glitches use another set's default for the same slot. Black requires an acquisition
+date on or after 20 November 2020 UTC to count as glitched. This is a hover-only comparison
+with no values, triggers, alerts, history or price estimate.
+
+### Not verified yet
+
+Recordings omit stack components. Check live which pieces send a colour, whether dyed items
+send `dye_item` and the new or previous colour, and how animated dyes update. Check for
+normal event colours missing from the lists and a duplicate vanilla colour line with
+advanced tooltips enabled.
+
 ## Enchantment lore (#345)
 
 On every SkyBlock island, hover gear or an enchanted book. The reader checks plain names

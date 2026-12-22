@@ -12,6 +12,15 @@ import java.util.OptionalInt;
 import org.junit.jupiter.api.Test;
 
 class ItemCatalogTest {
+    @Test
+    void colourDoesNotRequireCategory() throws DataFormatException {
+        var catalog = sample();
+        var upgrades = new CatalogItemUpgrades(() -> catalog);
+        assertTrue(upgrades.facts("RED_SHIRT").isEmpty());
+        assertEquals(OptionalInt.of(0xFF0080), upgrades.defaultColor("Red_Shirt"));
+        assertTrue(upgrades.defaultColor("missing").isEmpty());
+    }
+
     /** The shape of Hypixel's answer, trimmed to a few entries. Skin values are made up. */
     static final String SAMPLE = """
             {"success":true,"lastUpdated":1765700000000,"items":[

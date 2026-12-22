@@ -75,6 +75,7 @@ final class InputGameTest {
             slotLock();
             commandKey();
             new ShareKeyGameTest(context, mod, check).run();
+            new ChatPeekGameTest(context, mod, check).run();
             new SightGameTest(context, world, mod, check).run();
             new LeashGameTest(context, world, mod, check).run();
             itemWiki();

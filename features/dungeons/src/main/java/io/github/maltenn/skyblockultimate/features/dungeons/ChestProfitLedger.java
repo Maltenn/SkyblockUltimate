@@ -116,7 +116,7 @@ final class ChestProfitLedger {
         return name.toUpperCase(Locale.ROOT).replace(' ', '_');
     }
 
-    private static Line price(Drop drop, Market market, boolean essenceEnabled) {
+    static Line price(Drop drop, Market market, boolean essenceEnabled) {
         String name = drop.name();
         var book = ChestProfitPatterns.BOOK.compiled().matcher(name);
         var essence = CroesusLore.ESSENCE.compiled().matcher(name);

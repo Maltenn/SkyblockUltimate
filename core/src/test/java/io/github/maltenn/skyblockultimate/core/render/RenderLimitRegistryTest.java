@@ -212,6 +212,26 @@ class RenderLimitRegistryTest {
         registry.reportTreeDebris(true, 42);
         assertTrue(registry.treeDebrisAvailable());
         assertEquals(42, registry.treeDebrisHidden());
+        assertEquals(0, registry.axeTrailHidden());
+        registry.reportTreeDebris(true, 43, 7);
+        assertEquals(43, registry.treeDebrisHidden());
+        assertEquals(7, registry.axeTrailHidden());
+
+        var a = new TreeDebris(true, false, Set.of("a"), true, false, Set.of("axe"));
+        var b = new TreeDebris(false, true, Set.of("b"), false, true, Set.of("other"));
+        var both = new TreeDebris(true, true, Set.of("a", "b"), true, true, Set.of("axe", "other"));
+        var left = registry.apply(trees(a));
+        var right = registry.apply(trees(TreeDebris.NONE));
+        assertEquals(a, registry.current().treeDebris());
+        right.set(trees(b));
+        assertEquals(both, registry.current().treeDebris());
+        left.set(trees(TreeDebris.NONE));
+        assertEquals(b, registry.current().treeDebris());
+        left.set(trees(b));
+        right.set(trees(a));
+        assertEquals(both, registry.current().treeDebris());
+        left.close();
+        right.close();
     }
 
     private static Limits trees(TreeDebris rule) {

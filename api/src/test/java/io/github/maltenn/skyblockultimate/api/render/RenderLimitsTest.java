@@ -73,6 +73,16 @@ class RenderLimitsTest {
     void treeDebris() {
         var blocks = new HashSet<>(Set.of(" Oak_LEAVES ", "custom:LOG"));
         var rule = new TreeDebris(true, false, blocks);
+        assertFalse(rule.ghosts());
+        assertFalse(rule.trail());
+        assertTrue(rule.axes().isEmpty());
+        var ghost = new TreeDebris(false, false, Set.of(), true, false, Set.of(" axe "));
+        assertEquals(Set.of("AXE"), ghost.axes());
+        assertTrue(ghost.active());
+        assertTrue(new TreeDebris(false, false, Set.of(), false, true, Set.of("axe")).active());
+        assertFalse(new TreeDebris(false, false, blocks, true, true, Set.of()).active());
+        assertThrows(IllegalArgumentException.class,
+                () -> new TreeDebris(false, false, blocks, false, true, Set.of(" ")));
         blocks.clear();
         assertEquals(Set.of("minecraft:oak_leaves", "custom:log"), rule.blocks());
         assertThrows(UnsupportedOperationException.class, () -> rule.blocks().clear());

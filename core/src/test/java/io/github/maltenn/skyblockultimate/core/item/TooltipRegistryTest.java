@@ -10,6 +10,33 @@ import org.junit.jupiter.api.Test;
 
 class TooltipRegistryTest {
     @Test
+    void colouredWritersShareRegistrationOrderAndFailureIsolation() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var errors = new ArrayList<Id>();
+        var registry = new TooltipRegistry(thread, (owner, during, error) -> errors.add(owner));
+        var first = new LoreEdit(0, 1, List.of());
+        var both = new LoreEdit(0, 2, List.of());
+        var color = registry.rewriteColored(Id.of("test.color"), (i, rgb, shift) -> {
+            assertEquals(0, rgb);
+            assertTrue(shift);
+            return Optional.of(first);
+        });
+        assertFalse(registry.isEmpty());
+        assertTrue(registry.ownedEdits(item, false).isEmpty());
+        color.close();
+        assertTrue(registry.isEmpty());
+        registry.rewriteColored(Id.of("test.fail"), (i, rgb, shift) -> { throw new AssertionError(); });
+        registry.rewriteColored(Id.of("test.black"), (i, rgb, shift) ->
+                rgb == 0 && shift ? Optional.of(first) : Optional.empty());
+        registry.rewriteLore(Id.of("test.plain"), (i, shift) -> Optional.of(both));
+        assertEquals(List.of(both), registry.loreEdits(item, true));
+        assertTrue(errors.isEmpty());
+        assertEquals(List.of(first), registry.loreEdits(item, true, OptionalInt.of(0)));
+        assertEquals(List.of(Id.of("test.fail"), Id.of("test.plain")), errors);
+    }
+
+    @Test
     void registrationWinsBeforeSortingAndBadWritersAreIsolated() {
         var thread = new ClientThread();
         thread.bindToCurrentThread();
