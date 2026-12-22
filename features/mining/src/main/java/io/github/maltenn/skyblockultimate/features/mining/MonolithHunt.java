@@ -1,0 +1,102 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.features.mining.MonolithSpots.Spot;
+import java.util.*;
+
+final class MonolithHunt {
+    static final String EGG = "minecraft:dragon_egg";
+    final MonolithSpots book;
+    final Map<Vec3, Spot> eggs = new LinkedHashMap<>();
+    final Map<Spot, Long> checked = new LinkedHashMap<>();
+    private final Set<Spot> sampled = new HashSet<>();
+    private Long active;
+    private Vec3 touched;
+    private long touchTime;
+
+    MonolithHunt(String saved) { book = new MonolithSpots(saved); }
+
+    Spot scan(Vec3 feet) {
+        List<Spot> nearby = book.spots.stream().filter(s -> feet.distanceTo(s.cell()) <= 24).toList();
+        sampled.retainAll(nearby);
+        if (sampled.size() == nearby.size()) sampled.clear();
+        Spot next = nearby.stream().filter(s -> !sampled.contains(s))
+                .min(Comparator.comparingDouble(s -> feet.distanceTo(s.cell()))).orElse(null);
+        if (next != null) sampled.add(next);
+        return next;
+    }
+
+    void read(Vec3 feet, double eyeY, Spot spot, Optional<BlockCube> cube, List<VisibleBlock> near,
+              String area, long now) {
+        eggs.clear();
+        for (VisibleBlock b : near) if (EGG.equals(b.block())) see(b.position(), area, now);
+        if (cube.isEmpty() || spot == null) return;
+        List<TargetBlock> blocks = cube.get().visible();
+        boolean present = false;
+        for (TargetBlock b : blocks) {
+            if (EGG.equals(b.block())) {
+                see(b.position(), area, now);
+                present = true;
+            }
+        }
+        if (present || eggs.containsValue(spot) || blocks.isEmpty()) return;
+        Vec3 p = spot.cell();
+        boolean close = Math.hypot(feet.x() - p.x(), feet.z() - p.z()) <= 4 && Math.abs(feet.y() - p.y()) <= 3;
+        if (close || eyeY >= p.y() + 1 && floor(blocks, p)) checked.putIfAbsent(spot, now);
+    }
+
+    private static boolean floor(List<TargetBlock> blocks, Vec3 p) {
+        Set<Vec3> seen = new HashSet<>();
+        for (TargetBlock b : blocks) {
+            Vec3 q = b.position();
+            if (q.y() == p.y() - 1 && Math.abs(q.x() - p.x()) <= 1 && Math.abs(q.z() - p.z()) <= 1
+                    && seen.add(q) && seen.size() >= 6) return true;
+        }
+        return false;
+    }
+
+    private void see(Vec3 cell, String area, long now) {
+        Spot spot = book.learn(cell, area);
+        eggs.put(cell, spot);
+        checked.remove(spot);
+        active = now;
+    }
+
+    void touch(Vec3 cell, long now) {
+        touched = cell;
+        touchTime = now;
+    }
+
+    Spot find(Vec3 feet, String area, long now) {
+        active = now;
+        checked.clear();
+        Vec3 nearest = feet == null ? null : nearestEgg(feet);
+        Spot result = eggs.remove(nearest);
+        if (touched != null && now >= touchTime && now - touchTime <= 3000) {
+            result = book.learn(touched, area);
+            eggs.remove(touched);
+        }
+        touched = null;
+        return result;
+    }
+
+    Vec3 nearestEgg(Vec3 feet) {
+        return eggs.keySet().stream().min(Comparator.comparingDouble(feet::distanceTo)).orElse(null);
+    }
+
+    boolean hunting(long now, long minutes) { return active != null && now - active < minutes * 60000; }
+
+    void expire(long now, long minutes) {
+        checked.values().removeIf(time -> now - time >= minutes * 60000);
+    }
+
+    List<Spot> unchecked(Vec3 feet) {
+        return book.spots.stream().filter(s -> !checked.containsKey(s) && !eggs.containsValue(s))
+                .sorted(Comparator.comparingDouble(s -> feet.distanceTo(s.cell()))).toList();
+    }
+
+    Spot next(List<Spot> open) {
+        if (!open.isEmpty()) return open.getFirst();
+        return checked.isEmpty() || !eggs.isEmpty() ? null : checked.keySet().iterator().next();
+    }
+}

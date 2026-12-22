@@ -433,6 +433,13 @@ only on change. No per-frame feature scan. FPS not measured.
 | --- | --- | --- |
 | Next action | One snapshot and up to 16 ordered rules per tick, no scan or frame work | Value, chat or setting change, or pending hold. Rebuild the card only for a changed line or restored HUD. |
 
+## Dark Monoliths
+
+Outside Glacite in the Dwarven Mines, every ten ticks one sight-tested egg search
+within eight blocks and at most one 5×5×5 visible cube. Rotate among learned or
+bundled spots within 24 blocks, nearest first. No cube without a nearby spot.
+Unavailable reads skip both searches. Only changed shapes reach the renderer.
+
 ## Dungeon map (#954)
 
 | Work | Limit | Invalidation |

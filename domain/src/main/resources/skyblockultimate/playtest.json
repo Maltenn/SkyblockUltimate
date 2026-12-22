@@ -3673,6 +3673,32 @@
           "optional": true
         },
         {
+          "id": "monolith",
+          "title": "Dark Monoliths",
+          "where": "Dwarven Mines",
+          "todo": [
+            "Record with /sbu record",
+            "Set mining.monolith.show to always",
+            "Visit 3 marked spots and look at each",
+            "Find a dragon egg and right-click it",
+            "Warp to the Hub and back"
+          ],
+          "judge": [
+            "A spot ticks off only once you really saw it",
+            "Egg outlined only when in view, one notice",
+            "Check chat.mining.monolith and the reward",
+            "Ticks clear after the find",
+            "No second notice after warping"
+          ],
+          "features": [
+            "mine-monolith"
+          ],
+          "enable": [
+            "mining.monolith"
+          ],
+          "optional": true
+        },
+        {
           "id": "dailies",
           "title": "King, Star Cult and Don",
           "where": "Dwarven Mines: Royal Palace, cult room, Don Expresso",

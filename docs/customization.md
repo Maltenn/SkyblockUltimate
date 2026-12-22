@@ -185,6 +185,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Dwarven dailies](mining.md#dwarven-dailies-617-miningdailies) | King visits, Star Cult meetings and Don Expresso deliveries | `mining.dailies.enabled` with `.hud`, `.king_remind`, `.cult_remind_seconds`, `.cult_anywhere`, `.cult_hud_minutes`, `.don`, `.sound` |
 | [Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) | Raid panel and alerts, Superprotectrons and personal goblin tracking | `mining.goblins.enabled`, `.alerts`, `.summary`, `.goal_kills`, `.ending_seconds`, `.superprotectron`, `.superprotectron_color`, `.own_goblin`, `.goblin_color`, `.diamond_color`, `.line`, `.despawn_seconds`, `.hud` |
 | [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
+| [Dark Monoliths](mining.md#dark-monoliths-miningmonolith) | Visible egg or next spot, checks and session rewards | `mining.monolith.hud` |
 | [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) | Distance and direction to learned tunnel veins, collector gems first | `mining.tunnel_gems.hud` |
 | [Tunnels map](mining.md#glacite-tunnels-map-miningtunnels_map) | Walked levels, wanted veins, portal and Cold distance home | `mining.tunnels_map.show`, `.size`, `.cell`, `.learn`, `.veins`, `.landmarks`, `.portal`, `.camp`, `.learned` |
 | [Pickobulus](mining.md#pickobulus-preview-miningpickobulus) | Visible blocks, materials, tunnel pity and last throw | `mining.pickobulus.hud` |
@@ -839,6 +840,16 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) publishes `fishing.share_last` and `fishing.share_fills`. Listen for `fishing.share_filled` with `kind`, `channel` and `name`.
 
 [Fetchur](mining.md#fetchur-582-miningfetchur) publishes `mining.fetchur_item`, `mining.fetchur_key`, `mining.fetchur_amount`, `mining.fetchur_have`, `mining.fetchur_missing`, `mining.fetchur_cost`, `mining.fetchur_source`, `mining.fetchur_done`, `mining.fetchur_riddle`, `mining.fetchur_reset_seconds`, `mining.fetchur_reward` and `mining.fetchur_show`. Triggers are `mining.fetchur_request`, `mining.fetchur_ready`, `mining.fetchur_done`, `mining.fetchur_reset`, `mining.fetchur_unknown` and `mining.fetchur_mismatch`.
+
+[Dark Monoliths](mining.md#dark-monoliths-miningmonolith) publishes `mining.monolith_`
+values `next`, `next_distance` (straight-line metres), `checked`, `spots`, `visible`,
+`hunting`, `available` and, above zero, `found_session`, `found_total`, `coins_session`
+and `powder_session`. Listen for `mining.monolith_seen` (place, x, y, z),
+`mining.monolith_found` (place if known, coins, powder, other) and
+`mining.monolith_learned` (x, y, z). Tracker `mining_monolith` counts finds, coins,
+powder and others. Under `mining.monolith.`, enabled, markers, alert and hud default
+on, sound off. Set show to hunting or always, hunt_minutes to 1–60, recheck to
+1–30 minutes and max to 1–14 markers. Learned spots start empty.
 
 [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) publishes `mining.tunnel_gems_known`, `mining.tunnel_gems_next`, `mining.tunnel_gems_next_distance`, `mining.tunnel_gems_wanted` and `mining.tunnel_gems_missing`. Listen for `mining.tunnel_gem_learned` and `mining.tunnel_gem_arrived`.
 

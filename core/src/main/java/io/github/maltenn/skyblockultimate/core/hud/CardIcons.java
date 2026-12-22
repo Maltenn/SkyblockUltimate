@@ -233,6 +233,7 @@ public final class CardIcons {
             Map.entry("mining.pickobulus", new Icon("minecraft:tnt", 0x8FE6FF)),
             Map.entry("mining.precision_target", new Icon("minecraft:spyglass", 0x8FE6FF)),
             Map.entry("mining.spread_map", new Icon("minecraft:target", 0x8FE6FF)),
+            Map.entry("mining.monolith", new Icon("minecraft:dragon_egg", 0xB58CFF)),
             Map.entry("mining.tunnel_gems", new Icon("minecraft:amethyst_cluster", 0xB58CFF)),
             Map.entry("mining.weight", new Icon("minecraft:iron_pickaxe", 0xC9CDEA)),
             Map.entry("performance.fishing", new Icon("minecraft:spyglass", 0xFFB547)),
