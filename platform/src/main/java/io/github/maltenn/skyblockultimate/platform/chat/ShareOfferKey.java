@@ -19,7 +19,7 @@ public final class ShareOfferKey {
     private final Alerts alerts;
     private final BooleanSupplier active, cardShown;
     private KeyMapping key;
-    private boolean held;
+    private final PressOnce once = new PressOnce();
     private int ticks;
 
     /**
@@ -45,22 +45,24 @@ public final class ShareOfferKey {
         return key != null;
     }
 
+    /** A screen clears the mapping, so ask the keyboard itself: a held key must never count twice. */
+    private boolean down() {
+        if (key.isUnbound()) return false;
+        var binding = KeyMappingHelper.getBoundKeyOf(key);
+        return binding.getType() == InputConstants.Type.KEYBOARD
+                ? InputConstants.isKeyDown(binding.getValue()) : key.isDown();
+    }
+
     public void tick(Minecraft client) {
         if (key == null) return;
         boolean pressed = false;
         while (key.consumeClick()) pressed = true;
-        boolean fresh = pressed && !held;
-        if (held || pressed) {
-            // A screen clears the mapping, so ask the keyboard itself: a held key must never count twice.
-            var binding = KeyMappingHelper.getBoundKeyOf(key);
-            held = binding.getType() == InputConstants.Type.KEYBOARD
-                    ? InputConstants.isKeyDown(binding.getValue()) : key.isDown();
-        }
+        boolean fresh = once.fresh(pressed, client.gui.screen() != null, this::down);
         if (fresh || ticks++ % 10 == 0) {
             offers.setKey(key.isUnbound() || !active.getAsBoolean() ? null
                     : key.getTranslatedKeyMessage().getString());
         }
-        if (!fresh || client.gui.screen() != null || client.player == null || client.gui.hud.isHidden()
+        if (!fresh || client.player == null || client.gui.hud.isHidden()
                 || !active.getAsBoolean()) return;
         switch (offers.press(cardShown.getAsBoolean(), command -> sender.send(command, "Share key", ""))) {
             case LOOK -> offers.next().ifPresent(next -> alerts.line(next.key() + " again sends to "
