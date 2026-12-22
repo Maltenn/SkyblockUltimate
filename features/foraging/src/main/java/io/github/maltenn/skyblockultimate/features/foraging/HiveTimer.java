@@ -6,7 +6,7 @@ record HiveTimer(long base, int percent) {
     }
 
     long remaining(HiveBook.Hive hive, long now) {
-        if (hive.lastLoot() < 0) return 0;
+        if (hive.full() || hive.lastLoot() < 0) return 0;
         return Math.max(0, refillMillis(hive.fastAtLoot()) - (now - hive.lastLoot()));
     }
 }

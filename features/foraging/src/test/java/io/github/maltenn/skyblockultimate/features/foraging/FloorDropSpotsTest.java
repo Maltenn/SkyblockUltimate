@@ -3,11 +3,33 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class FloorDropSpotsTest {
     private final FloorDropSpots spots = new FloorDropSpots(1);
     private static final Vec3 POINT = new Vec3(10.3, 65.2, -4.7);
+
+    @Test void threeStringsConfirmMoveAndTake() {
+        var spots = new FloorDropSpots(1);
+        var feet = new Vec3(0, 64, 0);
+        spots.offer(new Vec3(5.5, 65.2, .5), 0);
+        assertTrue(spots.live(0, 1000, true).isEmpty());
+        assertEquals(1, spots.live(0, 1000, false).size());
+        var two = List.of(new Vec3(6.2, 64.1, .2), new Vec3(6.5, 64.1, .5));
+        assertFalse(spots.displays(two, feet, 44, 100));
+        var three = List.of(two.get(0), two.get(1), new Vec3(6.8, 64.9, .8));
+        assertTrue(spots.displays(three, feet, 44, 200));
+        assertFalse(spots.displays(three, feet, 44, 900));
+        assertEquals(6, spots.live(1800, 1000, true).getFirst().x());
+        // Too far off to say, then close enough to know it is gone.
+        assertFalse(spots.displays(List.of(), new Vec3(60, 64, 0), 44, 1800));
+        assertTrue(spots.displays(List.of(), feet, 44, 1800));
+        assertTrue(spots.empty());
+        spots.offer(new Vec3(5.5, 65.2, .5), 2000);
+        assertFalse(spots.displays(List.of(new Vec3(9, 64, 0), new Vec3(9, 64, 0), new Vec3(9, 64, 0)), feet, 44, 2000));
+        assertTrue(spots.live(2000, 1000, true).isEmpty());
+    }
 
     @Test void offsetAndSpreadStayAnchoredToFirstBlock() {
         var first = spots.offer(POINT, 0).orElseThrow();

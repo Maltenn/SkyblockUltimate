@@ -2805,8 +2805,11 @@ and the coins row hides when the profit value is unavailable.
 A hotspot catch in Hub, Spider's Den, `bayou` or `jerry` starts or extends `hotspot`
 for water or unknown liquid. Lava hotspots stay in `crimson`. The last bobber liquid
 selects `hollows_lava` or `hollows_water` (default). Changing island or profile clears both
-memories. Galatea uses `moonglade`. Only catches and coins are available in `torrhus` and
-`lotus` until we have creature data.
+memories. Galatea uses `moonglade`. `torrhus` tracks Silkbreeze and Giant Isopod, `lotus` tracks
+Puddle Jumper and Frog Prince, the creatures Feesh tracks there (TorrhusCanyonTracker.kt,
+LotusAtollTracker.kt). Catch lines come from Skyblocker SeaCreature.java. Known chances for
+Isopod Husk, Reinforced Netting, Distant Echo and Prince's Crown Jewel come from
+NotEnoughUpdates-REPO (MIT).
 
 The keyed drop pattern reads raw chat before display compaction. Only names in the current
 area's `fishing_drops.csv` count, ignoring case. Each drop tracks eligible catches since the
@@ -2844,9 +2847,8 @@ without rares) and `fishing.area_last_rare` (name). They clear outside known are
 Use `/sbu record` in Hub water, a hotspot, Backwater Bayou, Crimson lava and Crystal
 Hollows lava. Check ISLAND modes versus ids, liquid timing and hotspot duration. Check
 whether shards, Radioactive Vial, Carmine Dye and pets appear in chat and the exact
-wording. Identical lootshared lines would inflate the rate. Record Torrhus Canyon and
-Lotus Atoll creatures and messages before adding rows to `sea_creatures.csv` and updating
-`SeaCreatureCatalog` separately.
+wording. Identical lootshared lines would inflate the rate. Record a session in Torrhus
+Canyon and on Lotus Atoll to confirm the catch lines, the island modes and the four drops.
 
 This scope excludes inventory-only pickups, distinguishing shared loot, predicting rare
 odds from bait, hooks and Magic Find, a history menu, Barn fishing (`fish-barn`), dedicated

@@ -760,12 +760,21 @@ keeping confirmed hives ahead of older unconfirmed sightings.
 
 A loot line goes to the nest you right-clicked in the past three seconds. Otherwise the
 nearest known hive within six blocks wins, followed by a nearby nest from the latest scan.
-Unmatched loot still counts. The API reports block IDs and omits state-only changes, so
-**Ready is an estimate**. A newly sighted hive stays unknown until you loot it.
+Unmatched loot still counts.
+
+**Live state.** Nests within 96 blocks with a clear line from your eyes show their honey level
+(`VisibleBlocks.survey`). Level 5 is full, as in Skyblocker's highlighter, so a full hive counts
+as ready even if you never looted it. A hive you can see that is not full never counts as ready,
+whatever the timer says. What you see also narrows the refill time: empty after 40 minutes means
+longer, full after 50 means no more than that. Out of sight the last seen state and the timer
+take over; the state of a hive behind a wall is never used. A hive found full on arrival gives no
+alert, only one whose timer was still running. A full hive that empties without a loot line
+starts a new timer, which does not count for learning.
 
 The estimate starts at 60 minutes (unverified). An unanswered click on a previously looted
 hive raises the lower bound. A repeat loot at least a minute later lowers the upper bound.
-With consistent bounds the timer uses the upper one. A lone lower bound exceeding the setting
+With consistent bounds the timer uses the setting if it lies between them, else the upper one. A
+lone upper bound below the setting replaces it. A lone lower bound exceeding the setting
 adds a minute to that bound. Changing the setting resets both. A faster Beekeeper perk
 shortens timers started during the perk by its stated percentage, normally 20%. Learning
 converts those intervals back to ordinary time. Queen Bee immediately readies the most
@@ -773,7 +782,7 @@ recent hive looted within five seconds and excludes its next loot interval from 
 
 Up to 24 nearby hives get depth-tested outlines and minute labels. Only Ready labels and
 one beam over the nearest ready hive can show through walls. The locations are fixed public
-places and the timer uses your own history. The card shows ready versus known, nearest
+places, and readiness comes from your own history or from what you saw. The card shows ready versus known, nearest
 direction, next and all-ready times, session counts and the current speed bonus.
 
 The first ready hive prompts a line and ping. When all looted hives are ready and at least
@@ -813,6 +822,7 @@ Use `/sbu record` in Torrhus Canyon to check the following.
 
 - Capture the loot line on a full hive and any response or silence on an empty one.
 - Measure the refill time with and without the Beekeeper buff.
+- Check that a hive's honey level reads 5 when full and drops after your own loot, and whether it differs per player.
 - Count and map hives. Check protected trees and whether `blockAbove` reports their birch fences.
 - Capture the Queen Bee message and identify which hive it refills.
 - Capture `New buff: …`, including any icon before Critters, and the new-day message. Determine whether the rotation follows SkyBlock days or real days.
@@ -820,8 +830,7 @@ Use `/sbu record` in Torrhus Canyon to check the following.
 
 ### Not done yet
 
-Live fullness needs a platform API read of `bee_nest` `honey_level`. This feature has no shipped
-hive list, graph routing, click-to-warp or command execution. Honeycomb quantities, loot breakdowns
+This feature has no shipped hive list (it learns hives it sees within 96 blocks), graph routing, click-to-warp or command execution. Honeycomb quantities, loot breakdowns
 and profit are outside this tracker. Other perk reminders belong to “Lottery and Beekeeper reminders”.
 Critter Safari Honeybug hives belong to `hunt-safari`.
 
@@ -928,16 +937,22 @@ the particle at y − 1, the offset Skyblocker uses. Blocks with centres within 
 horizontally and one vertically share a spot. We process up to 200 sparkles per second
 and keep 16 spots, dropping the oldest first.
 
+A sparkle alone is not marked. While there is one to check, we read item displays within 48
+blocks: exactly three of string in one block are a Floor Drop, the check Skyblocker and Skysoft
+use. The box moves to that block, stays while the strings do, even without new sparkles, and
+goes at the next read once they are gone. If displays cannot be read, or `confirm` is off,
+sparkles are enough.
+
 The filled amber box and optional “Floor Drop” distance label both respect depth.
 There is no beam or tracer. Marks outside range or without a known player position
-stay hidden. A mark expires after the last sparkle, clears on use or break of its
+stay hidden. A mark expires after the last sparkle or sight of its strings, clears on use or break of its
 block or the block above, and clears when you change islands. The pickup line
 (`foraging.shards.floor`) removes the closest spot within four blocks of your feet.
 
 Under `foraging.floor_drops.`, `range` defaults to 32 blocks (8–48), `linger_seconds`
 to 20 (5–120) and `min_particles` to 1 (1–5 within five seconds). Raise the threshold
 if unrelated sparkles cause boxes. Changing it clears existing spots. `label` defaults
-on. Set `color` to six RRGGBB digits or leave it blank for amber (`FFB454`).
+on, and so does `confirm`. Set `color` to six RRGGBB digits or leave it blank for amber (`FFB454`).
 
 Under `foraging.`, `floor_drops_nearby` counts confirmed spots in range and
 `floor_drop_distance` gives the nearest distance to one decimal. Both clear when none
@@ -950,7 +965,7 @@ block `x`, `y`, `z` and `distance` when known. `floor_drop_found` carries `shard
 
 Record the particle ID, offset, spread and repeat interval. Minimal particle settings
 may suppress sparkles before capture. Check other green sparkles for false marks,
-visibility behind walls, drop lifetime and spawns in all three areas. Capture pickup
+that all three strings sit in one block, visibility behind walls, drop lifetime and spawns in all three areas. Capture pickup
 lines with counts, plurals or non-shard rewards if they exist. Only the single-shard
 form has a reference.
 
@@ -963,10 +978,34 @@ left from the last 20 catches and escapes of that kind on this profile. Until th
 the timer counts up. “Any moment” means the usual time has passed. The final result
 stays for three seconds. Details show catches out of throws and both inventory counts.
 
+### Aiming (`foraging.capsule_aim`)
+
+On by default. With either capsule in hand and a critter roughly ahead (25 degrees, 50 blocks),
+a line shows the flight from your eyes and turns with the crosshair every frame. It ends at the
+first critter it meets, which gets a filled box, or at the first block, which gets an outline. Both
+take the shard rarity colour of the critter (blue without one). Walls hide everything and stop the
+path. Under `foraging.capsule_aim.`, `path` is `critter` (default), `always` or `off`; `target` and
+`landing` default on. `capsule_aim` and `capsule_aim_distance` name the critter in the way and
+how far along the path it is.
+
+The curve is a fitted estimate within 0.14 blocks of Skyblocker's preview over 50 blocks. It
+corrects itself: when your own capsule is read in the air (its item display, within 2.5 seconds
+of your throw, new since then and within 0.6 blocks of the line sideways) the real fall is
+compared with the estimate. From five samples on, the median of the last 30 scales the curve. The
+samples are saved per profile (`aim` in the tracker).
+
+### Hiding capsules (`foraging.capsule_filter`)
+
+Off by default. `flying` hides capsules in the air `near` you (default), `always` or `off`; `near`
+sets the distance (2 blocks from the camera, 0.5–6). A Masterful capsule is only ever hidden near.
+`dropped` (on) hides plain capsules lying on the ground, never Masterful ones.
+
 ### Settings
 
 Under `foraging.capsule.`, `marker`, `label`, `skip_sure` and `result_card` default on.
-Set `color` to RRGGBB or leave it blank for the blue critter mark. Five catches
+A blank `color` uses the critter's shard rarity, or blue with `rarity_colors` off or for an
+unknown critter. RRGGBB overrides both. `crosshair_line` (off) draws a line from the crosshair to
+the capture spot. Five catches
 without a single recorded escape hide that kind’s marker until the first escape.
 `timeout_seconds` defaults to 20 (5–60). `low_capsules` defaults to 3 (0–64, zero
 disables it). Once the plain count falls to the threshold or below, five seconds
@@ -1005,15 +1044,16 @@ what comes between icon and name, whether names match chat, whether tags disappe
 during capture and how high they sit above bodies. Check marker height, escape
 location, timing by kind, missed capsule return and delay, and whether another
 player’s throws produce messages for us. Miss, return, flee, title, action bar
-and item lore text have no declared patterns.
+and item lore text have no declared patterns. For aiming, check the drawn line against where
+capsules land, that a flying capsule is an item display with the capsule's item ID, and after five
+throws `aim` in the tracker file (1000 means the estimate was right).
 
 ### Not in this run
 
-Aim preview and glow need measured trajectories and entity support. Hiding flying
-or dropped capsules needs a render filter. No crosshair line, bestiary, checklist,
-critter, rarity or location list, key bind, command, click or sound. Critter highlights,
+No bestiary, key bind, command, click or sound. Critter lists and the per-biome checklist
+belong to the Safari card below. Critter highlights,
 Honeybug hives, Hideyho and the Safari event belong to `hunt-safari`. Shard counts
-and values stay with `foraging.shards`. No API, platform or domain code changes.
+and values stay with `foraging.shards`.
 
 ## Plants (#638, `foraging.plants`)
 
@@ -1022,7 +1062,13 @@ In Torrhus Canyon, purple marks show Ruby Veilshrooms. The [block IDs](game-stat
 come from Skyblocker. This read-only feature is on by default. Boxes and distance labels
 respect walls. The nearest 48 spots can be marked at once.
 
-The scan reaches 32 blocks sideways and 12 up or down. Spots stay in memory beyond that
+Plants in plain sight are found up to 96 blocks away, at any height within that range. The search
+(`VisibleBlocks.survey`) goes round the loaded chunks, two per tick, and only reports a plant once
+nothing stands between it and your eyes. Skyblocker scans every loaded chunk; we do not count
+or mark what you have not been able to see that far out. A far plant keeps its last seen
+state until it is in sight again.
+
+Close by, a scan reaches 32 blocks sideways and 12 up or down and has the last word there. Spots stay in memory beyond that
 scan until you move more than 64 blocks away, a scan covers the spot and finds it gone,
 a server update replaces it, or you leave the island. Server updates also add regrowth.
 A change in pickle count alone appears on the next scan. Experimental `Mobs.blockCount`
@@ -1039,7 +1085,8 @@ confirmed picks if any. It disappears with the last mark.
 Under `foraging.plants.`, `lushlilac`, `sea_lumies`, `veilshroom` and `card` start on.
 Changing a kind or `sea_lumies_min` (3, range 1–4) updates marks immediately.
 `range` (32, 12–32) sets horizontal scan reach. `memory_range` (64, 16–128)
-limits retained spots. `labels` (3, 0–10) names the nearest marks, except Lushlilacs. `beam` (off)
+limits retained spots. `far_range` (96, 0–160, 0 turns it off) sets the search in plain sight.
+`labels` (3, 0–10) names the nearest marks, except Lushlilacs. `beam` (off)
 adds one narrow depth-tested column at the nearest mark.
 `lushlilac_color`, `sea_lumies_color` and `veilshroom_color` accept RGB or ARGB hex.
 Blank or invalid input restores FF55FF, 55FFFF and AA00AA respectively.
@@ -1058,7 +1105,7 @@ count when known). `plant_picked` carries kind and amount when the count drop is
 
 Record all three block IDs live, decorative look-alikes, break versus use, replacement
 states and regrowth times. Check whether Sea Lumies yield one pickle or a whole stack,
-whether counts read 1–4 and how often they sit more than 12 blocks below the player.
+whether counts read 1–4 and how many turn up beyond the near scan.
 Identify the source of Veilshroom Bunch before adding a mark.
 
 ## Desert Temple (`foraging.desert_temple`)
@@ -1163,6 +1210,11 @@ alert per tag ID each run, even for a caught kind. Sightings expire after three 
 Enable the hidden Safari card in the HUD editor to see the active search, Sparkling
 and nearest new critter, plus kinds caught. It stays quiet between sightings and searches.
 
+The card also names the biome you are in and what is left there this run, rarest first
+(“Icy: 5 left · Wumpa, Troodon, Nozzlenose”). The biome comes from the sidebar area when it names
+one, else from the nearest tagged critter within 32 blocks, and stays until something says
+otherwise. The 37 critters, their biomes and rarities come from NotEnoughUpdates-REPO (MIT).
+
 Keep Shards enabled for captures and shared finds. Each capture counts once regardless
 of shard quantity. The card prefers Captured Mobs from the sidebar. Leaving, changing
 server or switching profile starts a fresh checklist.
@@ -1178,6 +1230,7 @@ Seeing his tag replaces place markers with his live mark and distance.
 
 All IDs below start with `foraging.`. `safari_captured` is the sidebar count when present.
 `safari_captures_run` and `safari_kinds_run` count personal captures and distinct kinds.
+`safari_biome` and `safari_biome_left` give the biome and how many of its kinds are left.
 `safari_nearest_new`, `safari_nearest_new_distance` and `safari_sparkling` describe sightings.
 `hideyho_searching`, `hideyho_seconds`, `hideyho_places_left`, `hideyho_places_known`
 and `hideyho_distance` track the search and live distance in blocks.
@@ -1191,7 +1244,7 @@ local timer as `timeout`.
 
 Under `foraging.safari.`, `mark` defaults to `uncaught` with `all` and `off` available.
 `range` (24 blocks, 8–48) and `max_marks` (8, 0–20) limit ordinary marks.
-`sparkling`, `hideyho` and `hud` default on, `sound` off. `spot_markers` (5, 0–10)
+`sparkling`, `hideyho`, `hud` and `checklist` default on, `sound` off. `spot_markers` (5, 0–10)
 limits learned places. Turn off `spots_through_walls` to remove beams and depth-test
 places. `search_minutes` defaults to 5 (1–15). Hidden `spots_data` holds personal finds.
 
@@ -1206,9 +1259,9 @@ for Mantis Shrimp and Hideyho.
 
 ### Not in this run
 
-No supplied coordinates, routes, area names or per-area checklist. No item displays
-(Duplico, Rockmite mounds, Gimmiegold heads), shulker or bat watches, capsule hiding,
-commands, key binds, clicks or outgoing chat.
+No supplied coordinates or routes: the only list of Hideyho's places is in SkyHanni's online data,
+without a licence that lets us ship it. No item displays
+(Duplico, Rockmite mounds, Gimmiegold heads), shulker or bat watches, commands, key binds, clicks or outgoing chat.
 
 ## Park access quests (`foraging.quests`)
 

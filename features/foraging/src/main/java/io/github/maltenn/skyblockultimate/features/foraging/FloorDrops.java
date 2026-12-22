@@ -19,10 +19,15 @@ import java.util.*;
         islands = {"galatea", "foraging_2", "torrhus_canyon", "foraging_3", "safari"})
 public final class FloorDrops implements Feature {
     private static final String PARTICLE = "minecraft:happy_villager";
+    private static final String STRING = "minecraft:string";
+    /** Item displays are read within 48 blocks. */
+    private static final double SURE = 44;
     private static final String PREFIX = "foraging.floor_drops.";
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48);
     public static final Setting<Long> LINGER_SECONDS = Setting.wholeNumber(PREFIX + "linger_seconds", 20, 5, 120);
     public static final Setting<Long> MIN_PARTICLES = Setting.wholeNumber(PREFIX + "min_particles", 1, 1, 5);
+    /** Only mark sparkles with the three strings of a Floor Drop in them. */
+    public static final Setting<Boolean> CONFIRM = Setting.toggle(PREFIX + "confirm", true);
     public static final Setting<Boolean> LABEL = Setting.toggle(PREFIX + "label", true);
     public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
     public static final ValueKey<Long> NEARBY = ValueKey.of("foraging.floor_drops_nearby", Long.class);
@@ -36,7 +41,9 @@ public final class FloorDrops implements Feature {
     private Triggers triggers;
     private Scheduler scheduler;
     private InstantSource clock;
-    private Subscription timer;
+    private Mobs mobs;
+    private final Set<Vec3> announced = new HashSet<>();
+    private Subscription timer, need, watch;
     private WorldShapes.Handle shapes;
     private ValuePublisher<Long> nearby;
     private ValuePublisher<Double> distance;
@@ -58,13 +65,19 @@ public final class FloorDrops implements Feature {
 
         player = context.service(PlayerPosition.class);
         settings = context.service(Settings.class);
+        mobs = context.service(Mobs.class);
         triggers = context.service(Triggers.class);
         scheduler = context.scheduler();
         clock = context.service(InstantSource.class);
         spots = new FloorDropSpots(settings.get(MIN_PARTICLES).intValue());
         color = parseColor(settings.get(COLOR));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
-        context.own(this::stopTimer);
+        context.own(this::stop);
+        context.on(MobsUpdated.class, ignored -> displays());
+        context.own(settings.onChange(CONFIRM, ignored -> {
+            demand();
+            refresh();
+        }));
         context.own(particles.watch(Set.of(PARTICLE)));
         context.on(ParticleSeen.class, this::particle);
         context.on(BlockUsed.class, event -> remove(event.position()));
@@ -105,19 +118,54 @@ public final class FloorDrops implements Feature {
         if (!PARTICLE.equals(event.type())) return;
         var confirmed = spots.offer(event.position(), event.atMillis(), lingerMs());
         if (!spots.empty() && timer == null) timer = scheduler.every(10, this::refresh);
-        confirmed.ifPresent(spot -> {
-            refresh();
-            var fields = new HashMap<String, Object>();
-            fields.put("x", (long) spot.x());
-            fields.put("y", (long) spot.y());
-            fields.put("z", (long) spot.z());
-            player.feet().ifPresent(feet -> fields.put("distance", rounded(spot.centre().distanceTo(feet))));
-            triggers.fire(Id.of("foraging.floor_drop_seen"), fields);
-        });
+        demand();
+        if (confirmed.isPresent()) refresh();
+    }
+
+    private void announce(FloorDropSpots.Spot spot) {
+        var fields = new HashMap<String, Object>();
+        fields.put("x", (long) spot.x());
+        fields.put("y", (long) spot.y());
+        fields.put("z", (long) spot.z());
+        player.feet().ifPresent(feet -> fields.put("distance", rounded(spot.centre().distanceTo(feet))));
+        triggers.fire(Id.of("foraging.floor_drop_seen"), fields);
+    }
+
+    /** Whether marks wait for the displays. Without them the sparkles have to do. */
+    private boolean confirming() { return settings.get(CONFIRM) && mobs.shownItemsAvailable(); }
+
+    /** The displays are only read while there is a sparkle to check. */
+    private void demand() {
+        boolean wanted = confirming() && !spots.empty();
+        if (wanted == (need != null)) return;
+        if (wanted) {
+            need = mobs.need();
+            watch = mobs.watchShown(Set.of(STRING));
+        } else {
+            watch.close();
+            need.close();
+            need = watch = null;
+        }
+    }
+
+    private void displays() {
+        if (need == null) return;
+        var feet = player.feet().or(mobs::player);
+        if (feet.isEmpty()) return;
+        var strings = mobs.shownItems().stream().filter(item -> STRING.equals(item.item())).map(ShownItem::position).toList();
+        if (spots.displays(strings, feet.get(), SURE, clock.millis())) refresh();
     }
 
     private void remove(Vec3 block) {
         if (spots.removeAt((int) block.x(), (int) block.y(), (int) block.z())) refresh();
+    }
+
+    private void stop() {
+        stopTimer();
+        if (need == null) return;
+        watch.close();
+        need.close();
+        need = watch = null;
     }
 
     private void stopTimer() {
@@ -126,8 +174,15 @@ public final class FloorDrops implements Feature {
     }
 
     private void refresh() {
-        var live = spots.live(clock.millis(), lingerMs());
+        var live = spots.live(clock.millis(), lingerMs(), confirming());
         if (spots.empty()) stopTimer();
+        demand();
+        var corners = new HashSet<Vec3>();
+        for (var spot : live) {
+            corners.add(spot.corner());
+            if (announced.add(spot.corner())) announce(spot);
+        }
+        announced.retainAll(corners);
         var feet = player.feet();
         var marks = new ArrayList<Shape>();
         long count = 0;

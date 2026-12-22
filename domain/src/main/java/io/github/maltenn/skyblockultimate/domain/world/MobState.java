@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.world.BodySeen;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.FramedItem;
 import io.github.maltenn.skyblockultimate.api.world.WornItem;
+import io.github.maltenn.skyblockultimate.api.world.ShownItem;
 import io.github.maltenn.skyblockultimate.api.world.HeadStand;
 import io.github.maltenn.skyblockultimate.api.world.MapFrame;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
@@ -339,6 +340,34 @@ public final class MobState implements Mobs {
         if (!available) worn = List.of();
     }
 
+    private final Map<String, Integer> shownWatches = new HashMap<>();
+    private List<ShownItem> shown = List.of();
+    private boolean shownAvailable = true;
+
+    @Override
+    public Subscription watchShown(Set<String> itemIds) {
+        var ids = new HashSet<>(Set.copyOf(itemIds));
+        ids.forEach(id -> shownWatches.merge(id, 1, Integer::sum));
+        return () -> {
+            if (ids.isEmpty()) return;
+            ids.forEach(id -> shownWatches.computeIfPresent(id, (key, n) -> n == 1 ? null : n - 1));
+            ids.clear();
+            shown = shown.stream().filter(item -> shownWatches.containsKey(item.item())).toList();
+        };
+    }
+
+    public Set<String> watchedShown() {
+        return shownWatches.isEmpty() ? Set.of() : Set.copyOf(shownWatches.keySet());
+    }
+
+    @Override public List<ShownItem> shownItems() { return shown; }
+    @Override public boolean shownItemsAvailable() { return shownAvailable; }
+
+    public void shownItemsAvailable(boolean available) {
+        shownAvailable = available;
+        if (!available) shown = List.of();
+    }
+
     private void readFrame(Facts.SeenEntity e, List<FramedItem> result) {
         if (!framesAvailable || !frameWatches.containsKey(e.name())) return;
         String data = e.texture();
@@ -471,6 +500,7 @@ public final class MobState implements Mobs {
         heads = List.of();
         heldHeads = List.of();
         worn = List.of();
+        shown = List.of();
         player = Optional.empty();
     }
 
@@ -523,6 +553,7 @@ public final class MobState implements Mobs {
         var maps = new ArrayList<MapFrame>();
         var framed = new ArrayList<FramedItem>();
         List<WornItem> equipment = null;
+        List<ShownItem> displays = null;
         var switches = new ArrayList<Vec3>();
         rides.clear();
         List<Facts.SeenEntity> deadBodies = null;
@@ -568,6 +599,13 @@ public final class MobState implements Mobs {
                     && visible.getLast().id() == e.id() && visible.getLast().type().equals(e.name())) {
                 String[] slots = e.texture().split(",", -1);
                 if (slots.length == 4) armor.put(e.id(), List.of(slots));
+                continue;
+            }
+            if (Facts.SeenEntity.ITEM_DISPLAY.equals(e.kind())) {
+                if (shownAvailable && shownWatches.containsKey(e.name())) {
+                    if (displays == null) displays = new ArrayList<>();
+                    displays.add(new ShownItem(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
+                }
                 continue;
             }
             var holder = holder(e.kind());
@@ -629,6 +667,12 @@ public final class MobState implements Mobs {
         player = Optional.of(new Vec3(seen.x(), seen.y(), seen.z()));
         framed.sort(Comparator.comparingDouble(item -> item.block().distanceTo(player.orElseThrow())));
         items = List.copyOf(framed);
+        if (displays == null) {
+            shown = List.of();
+        } else {
+            displays.sort(Comparator.comparingDouble(item -> item.position().distanceTo(player.orElseThrow())));
+            shown = List.copyOf(displays);
+        }
         if (equipment == null) {
             worn = List.of();
         } else {
@@ -686,6 +730,7 @@ public final class MobState implements Mobs {
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ITEM_FRAME.equals(entity.kind())) continue;
             if (Facts.SeenEntity.WORN_ITEM.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.ITEM_DISPLAY.equals(entity.kind())) continue;
             if (holder(entity.kind()) != null || Facts.SeenEntity.BUTTON.equals(entity.kind()) || Facts.SeenEntity.MAP_FRAME.equals(entity.kind())) {
                 continue;
             }

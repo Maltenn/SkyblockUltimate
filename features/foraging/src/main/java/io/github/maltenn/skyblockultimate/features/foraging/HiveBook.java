@@ -5,9 +5,13 @@ import java.util.*;
 
 final class HiveBook {
     record Hive(int x, int y, int z, long lastLoot, boolean fastAtLoot, boolean confirmed,
-                boolean skipLearn, long lastSeen) {
+                boolean skipLearn, long lastSeen, boolean full) {
+        Hive(int x, int y, int z, long lastLoot, boolean fastAtLoot, boolean confirmed, boolean skipLearn, long lastSeen) {
+            this(x, y, z, lastLoot, fastAtLoot, confirmed, skipLearn, lastSeen, false);
+        }
+
         Vec3 position() { return new Vec3(x, y, z); }
-        int flags() { return (fastAtLoot ? 1 : 0) | (confirmed ? 2 : 0) | (skipLearn ? 4 : 0); }
+        int flags() { return (fastAtLoot ? 1 : 0) | (confirmed ? 2 : 0) | (skipLearn ? 4 : 0) | (full ? 8 : 0); }
     }
 
     private final List<Hive> rows = new ArrayList<>();
@@ -34,8 +38,24 @@ final class HiveBook {
                     (int) Math.floor(corner.z()), -1, false, false, false, now), 20);
         } else {
             rows.set(rows.indexOf(old), new Hive(old.x, old.y, old.z, old.lastLoot, old.fastAtLoot,
-                    old.confirmed, old.skipLearn, now));
+                    old.confirmed, old.skipLearn, now, old.full));
         }
+    }
+
+    /** Seen full of honey, so ready whatever the timer says. */
+    boolean seenFull(Hive hive, long now) {
+        if (hive.full) return false;
+        rows.set(rows.indexOf(hive), new Hive(hive.x, hive.y, hive.z, hive.lastLoot, hive.fastAtLoot, true,
+                hive.skipLearn, now, true));
+        return true;
+    }
+
+    /** Seen empty. After it was full that means emptied without a loot line, so its timer starts now. */
+    boolean seenEmpty(Hive hive, long now) {
+        if (!hive.full) return false;
+        rates.remove(hive.position());
+        rows.set(rows.indexOf(hive), new Hive(hive.x, hive.y, hive.z, now, false, true, true, now));
+        return true;
     }
 
     private void insert(Hive hive, int rate) {
@@ -96,9 +116,9 @@ final class HiveBook {
                 int flags = Integer.parseInt(f[4]);
                 long seen = f.length > 5 ? Long.parseLong(f[5]) : Math.max(0, loot);
                 int rate = f.length > 6 ? Integer.parseInt(f[6]) : 20;
-                if (loot < -1 || flags < 0 || flags > 7 || seen < 0 || rate < 1 || rate > 99) continue;
+                if (loot < -1 || flags < 0 || flags > 15 || seen < 0 || rate < 1 || rate > 99) continue;
                 Hive h = new Hive(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2]),
-                        loot, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0, seen);
+                        loot, (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0, seen, (flags & 8) != 0);
                 if (nearest(h.position(), 1).isEmpty()) insert(h, rate);
             } catch (NumberFormatException ignored) {
                 // Preserve other hives when a single entry is damaged.

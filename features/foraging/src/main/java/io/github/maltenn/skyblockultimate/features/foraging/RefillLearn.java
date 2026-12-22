@@ -11,7 +11,8 @@ record RefillLearn(long low, long high) {
     }
 
     long base(long configured) {
-        if (low > 0 && low < high) return high;
+        if (low > 0 && low < high) return configured > low && configured < high ? configured : high;
+        if (low == 0 && high > 0) return Math.min(configured, high);
         if (high == 0 && low > configured) return low + 60_000;
         return configured;
     }

@@ -197,6 +197,25 @@ public interface Mobs {
         return false;
     }
 
+    /** Read item displays showing these vanilla or SkyBlock item ids within 48 blocks while holding
+     * {@link #need()}. Close to release. */
+    @Experimental
+    default Subscription watchShown(Set<String> itemIds) {
+        return () -> {};
+    }
+
+    /** Watched item displays from the latest read, nearest first. */
+    @Experimental
+    default List<ShownItem> shownItems() {
+        return List.of();
+    }
+
+    /** Whether item displays can be read this session. */
+    @Experimental
+    default boolean shownItemsAvailable() {
+        return false;
+    }
+
     /** Item frames with loaded map pictures in the latest scan. */
     default List<MapFrame> mapFrames() {
         return List.of();

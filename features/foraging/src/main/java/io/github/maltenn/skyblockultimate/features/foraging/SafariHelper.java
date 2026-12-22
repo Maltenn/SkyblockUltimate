@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.features.foraging.SafariSight.Tag;
 import java.time.InstantSource;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @RegisterFeature(id = "foraging.safari", islands = {"safari"})
 public final class SafariHelper implements Feature {
@@ -32,6 +33,7 @@ public final class SafariHelper implements Feature {
     public static final Setting<Boolean> SPOTS_THROUGH_WALLS = Setting.toggle(PREFIX + "spots_through_walls", true);
     public static final Setting<Long> SEARCH_MINUTES = Setting.wholeNumber(PREFIX + "search_minutes", 5, 1, 15);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+    public static final Setting<Boolean> CHECKLIST = Setting.toggle(PREFIX + "checklist", true);
     static final Setting<String> SPOTS_DATA = Setting.text(PREFIX + "spots_data", "");
 
     public static final ValueKey<Long> CAPTURED = ValueKey.of("foraging.safari_captured", Long.class);
@@ -46,6 +48,14 @@ public final class SafariHelper implements Feature {
     public static final ValueKey<Long> HIDEYHO_PLACES_KNOWN = ValueKey.of("foraging.hideyho_places_known", Long.class);
     public static final ValueKey<Double> HIDEYHO_DISTANCE = ValueKey.of("foraging.hideyho_distance", Double.class);
 
+    public static final ValueKey<String> BIOME = ValueKey.of("foraging.safari_biome", String.class);
+    public static final ValueKey<Long> BIOME_LEFT = ValueKey.of("foraging.safari_biome_left", Long.class);
+
+    private ValuePublisher<String> biomeName;
+    private ValuePublisher<Long> biomeLeft;
+    private SafariCritter.Biome biome;
+    private String area = "";
+    private SafariCard.Area left;
     private ValuePublisher<Long> captured;
     private ValuePublisher<Long> capturesRun;
     private ValuePublisher<Long> kindsRun;
@@ -102,6 +112,8 @@ public final class SafariHelper implements Feature {
         placesLeft = context.own(values.publish(HIDEYHO_PLACES_LEFT));
         placesKnown = context.own(values.publish(HIDEYHO_PLACES_KNOWN));
         distance = context.own(values.publish(HIDEYHO_DISTANCE));
+        biomeName = context.own(values.publish(BIOME));
+        biomeLeft = context.own(values.publish(BIOME_LEFT));
         card = context.own(values.publish(SafariCard.KEY));
         context.own(context.service(Hud.class).add(SafariCard.widget()));
         spots.decode(settings.get(SPOTS_DATA));
@@ -118,6 +130,10 @@ public final class SafariHelper implements Feature {
             // First identification can arrive after the first catch. A name switch also clears the ID.
             if (profileId != null && id.isPresent() && !profileId.equals(id.get())) reset();
             profileId = id.orElse(null);
+        }));
+        context.own(values.observe(SkyblockValues.AREA, name -> {
+            area = name.orElse("");
+            redraw();
         }));
         context.on(SidebarChanged.class, event -> sidebar(event.sidebar()));
         context.on(MobsUpdated.class, ignored -> {
@@ -137,7 +153,7 @@ public final class SafariHelper implements Feature {
         context.own(chat.on(context.featureId(), SafariPatterns.FOUND, ignored -> found()));
         context.own(triggers.listen(Id.of("foraging.shard_gained"), this::gain));
         for (var option : List.of(MARK, RANGE, MAX_MARKS, SPARKLING, SOUND, HIDEYHO, SPOT_MARKERS,
-                SPOTS_THROUGH_WALLS, SEARCH_MINUTES, HUD)) {
+                SPOTS_THROUGH_WALLS, SEARCH_MINUTES, HUD, CHECKLIST)) {
             context.own(settings.onChange(option, ignored -> {
                 if (!settings.get(HIDEYHO)) {
                     search = null;
@@ -161,6 +177,7 @@ public final class SafariHelper implements Feature {
         run = new SafariRun();
         sight = new SafariSight();
         announced.clear();
+        biome = null;
         sidebar = null;
         captured.clear();
         redraw();
@@ -283,9 +300,31 @@ public final class SafariHelper implements Feature {
         placesKnown.set(spots.size());
         searching.set(search != null);
         publish(placesLeft, search == null ? null : search.left());
+        checklist(visible);
         rareRow = describe(rare);
         newRow = nearest == rare || (nearest != null && nearest.hideyho() && search != null) ? null : describe(nearest);
         refresh();
+    }
+
+    /** The biome is the one the sidebar names, or else the one the nearest critters live in. */
+    private void checklist(List<Tag> visible) {
+        biome = SafariCritter.Biome.in(area).or(() -> visible.stream()
+                .filter(tag -> tag.position().distanceTo(drawnAt) <= 32)
+                .flatMap(tag -> SafariCritter.of(tag.name()).stream()).map(SafariCritter::biome).findFirst())
+                .orElse(biome);
+        left = null;
+        if (biome == null) {
+            biomeName.clear();
+            biomeLeft.clear();
+            return;
+        }
+        var missing = SafariCritter.of(biome).stream().filter(critter -> !run.caught(critter.name())).toList();
+        biomeName.set(biome.display);
+        biomeLeft.set((long) missing.size());
+        if (missing.isEmpty() || !settings.get(CHECKLIST)) return;
+        // The rarest are worth the walk, so they come first.
+        String names = missing.reversed().stream().limit(3).map(SafariCritter::name).collect(Collectors.joining(", "));
+        left = new SafariCard.Area(biome.display, missing.size() + " left · " + names);
     }
 
     private void announce(Tag tag) {
@@ -313,7 +352,7 @@ public final class SafariHelper implements Feature {
             status = liveDistance == null ? SafariCard.hiding(displayedSecond, search.left())
                     : "in sight · " + SafariCard.metres(liveDistance);
         }
-        if (!settings.get(HUD) || (status == null && rareRow == null && newRow == null)) card.clear();
-        else card.set(new SafariCard(sidebar == null ? run.captures() : sidebar, run.kinds(), status, rareRow, newRow));
+        if (!settings.get(HUD) || (status == null && rareRow == null && newRow == null && left == null)) card.clear();
+        else card.set(new SafariCard(sidebar == null ? run.captures() : sidebar, run.kinds(), status, rareRow, newRow, left));
     }
 }

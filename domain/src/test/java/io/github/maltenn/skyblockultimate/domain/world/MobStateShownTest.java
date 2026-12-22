@@ -1,0 +1,52 @@
+package io.github.maltenn.skyblockultimate.domain.world;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+class MobStateShownTest {
+    private static SeenEntity row(int id, String item) {
+        return new SeenEntity(id, SeenEntity.ITEM_DISPLAY, item, id, 64, 0, 0, 0);
+    }
+
+    @Test
+    void onlyWatchedItemsNearestFirst() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var catalog = new PatternCatalog();
+        MobReader.register(catalog);
+        var events = new SimpleEventBus(thread, (a, b, e) -> { throw new AssertionError(e); });
+        var state = new MobState(new MobReader(catalog), events);
+        var need = state.need();
+        var first = state.watchShown(Set.of("minecraft:string", "CRITTER_CAPSULE"));
+        var second = state.watchShown(Set.of("minecraft:string"));
+        var read = new Facts.Entities("Me", 0, 64, 0, List.of(row(8, "minecraft:string"),
+                row(1, "minecraft:string"), row(2, "minecraft:stone"), row(3, "CRITTER_CAPSULE")));
+        state.accept(read);
+        assertEquals(List.of(1, 3, 8), state.shownItems().stream().map(ShownItem::id).toList());
+        assertEquals(new Vec3(3, 64, 0), state.shownItems().get(1).position());
+        first.close();
+        first.close();
+        assertEquals(Set.of("minecraft:string"), state.watchedShown());
+        assertEquals(List.of(1, 8), state.shownItems().stream().map(ShownItem::id).toList());
+        state.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        assertTrue(state.shownItems().isEmpty());
+        assertTrue(state.nearby().isEmpty());
+        state.accept(read);
+        state.shownItemsAvailable(false);
+        assertTrue(state.shownItems().isEmpty());
+        state.accept(read);
+        assertTrue(state.shownItems().isEmpty());
+        assertFalse(state.shownItemsAvailable());
+        second.close();
+        assertTrue(state.watchedShown().isEmpty());
+        need.close();
+    }
+}

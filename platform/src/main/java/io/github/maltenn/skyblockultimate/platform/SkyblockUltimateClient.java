@@ -189,6 +189,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private RadialHost radial;
     final WaypointImport.Pending waypointImport = new WaypointImport.Pending();
     private EntityCapture entities;
+    private ClientVisibleBlocks visibleBlocks;
     private boolean openHudEditor;
     private String hollowsDraft;
     private boolean openTour;
@@ -378,7 +379,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 card -> hud.runtime().widgets().contains(card) && hud.runtime().onScreen(card));
         PromptHook.install(services.promptKeys());
         services.setPlayerPosition(new ClientPosition());
-        services.setVisibleBlocks(new ClientVisibleBlocks());
+        visibleBlocks = new ClientVisibleBlocks();
+        services.setVisibleBlocks(visibleBlocks);
         services.setDungeonMaps(dungeonMaps);
         WorldSignals signals = new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock());
         services.setParticles(signals);
@@ -663,6 +665,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             capture.tick(client);
             network.tick(client);
             entities.tick(client);
+            if (visibleBlocks != null) visibleBlocks.tick(client);
             RenderLimitHook.tick(client);
             UnseenWork.tick(client);
             ZoomHook.tick(client);

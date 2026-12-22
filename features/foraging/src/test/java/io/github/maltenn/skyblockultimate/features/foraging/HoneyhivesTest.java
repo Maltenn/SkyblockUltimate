@@ -30,6 +30,7 @@ class HoneyhivesTest {
     private ReplayHarness game;
     private Values values;
     private long now;
+    private final FakeSurvey sight = new FakeSurvey();
     private Vec3 feet = new Vec3(0, 64, 0);
 
     @BeforeEach void start() { open(null); }
@@ -44,6 +45,7 @@ class HoneyhivesTest {
             @Override public Optional<Vec3> feet() { return Optional.of(feet); }
             @Override public Optional<Look> look() { return Optional.of(new Look(0, 0)); }
         });
+        game.services().setVisibleBlocks(sight);
         values = game.kernel().services().get(Values.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("foraging_3");
@@ -267,6 +269,76 @@ class HoneyhivesTest {
         read(nest(9, "minecraft:air"));
         assertEquals(1L, values.get(Honeyhives.KNOWN).orElseThrow());
         assertEquals("scan_limited", values.get(Honeyhives.SCAN).orElseThrow());
+    }
+
+    private void look(int honey, int... xs) {
+        sight.see(Honeyhives.NEST, "minecraft:air", honey,
+                Arrays.stream(xs).mapToObj(x -> new Vec3(x, 64, 0)).toArray(Vec3[]::new));
+        now += 1000;
+        game.ticks(20);
+    }
+
+    @Test void fullHivesInSightAreReadyWithoutNews() {
+        look(5, 40, 70);
+        assertEquals(2L, values.get(Honeyhives.READY).orElseThrow());
+        assertEquals(40.0, values.get(Honeyhives.NEAREST).orElseThrow());
+        assertTrue(marks().contains(new Shape.Outline(Box.block(40, 64, 0), 0xFF55FF55, false, false)));
+        assertTrue(output.isEmpty());
+        assertTrue(ready.isEmpty());
+        sight.see(Honeyhives.NEST, Honeyhives.FENCE, 5, new Vec3(90, 64, 0));
+        game.ticks(20);
+        assertEquals(2L, values.get(Honeyhives.KNOWN).orElseThrow());
+        // Out of sight and unloaded, but still full as far as anyone saw.
+        sight.sighted = List.of();
+        advance(1);
+        assertEquals(2L, values.get(Honeyhives.READY).orElseThrow());
+        location("hub");
+        assertEquals(0, sight.open);
+    }
+
+    @Test void liveStateCorrectsTheTimer() {
+        collect(2);
+        // Still the block from before the loot.
+        sight.age = 60;
+        look(5, 2);
+        assertEquals(0L, values.get(Honeyhives.READY).orElseThrow());
+        sight.age = 0;
+        now += 40 * 60_000L;
+        look(5, 2);
+        assertEquals(1L, values.get(Honeyhives.READY).orElseThrow());
+        assertEquals(2402L, values.get(Honeyhives.REFILL).orElseThrow());
+        assertEquals(List.of("Honeyhive ready · 1", Alerts.Sound.PING), output);
+        collect(2);
+        now += 30 * 60_000L;
+        look(3, 2);
+        assertEquals(0L, values.get(Honeyhives.READY).orElseThrow());
+        assertEquals(601L, values.get(Honeyhives.NEXT).orElseThrow());
+    }
+
+    @Test void emptyInSightOutlastsTheEstimate() {
+        collect(2);
+        now += 60 * 60_000L;
+        look(2, 2);
+        assertEquals(0L, values.get(Honeyhives.READY).orElseThrow());
+        assertEquals(60L, values.get(Honeyhives.NEXT).orElseThrow());
+        assertEquals(3661L, values.get(Honeyhives.REFILL).orElseThrow());
+        assertTrue(output.isEmpty());
+        // Too long ago to say anything about now.
+        sight.age = 1200;
+        advance(5);
+        assertEquals(1L, values.get(Honeyhives.READY).orElseThrow());
+    }
+
+    @Test void emptiedWithoutALootLine() {
+        look(5, 2);
+        look(0, 2);
+        assertEquals(0L, values.get(Honeyhives.READY).orElseThrow());
+        assertEquals(3600L, values.get(Honeyhives.NEXT).orElseThrow());
+        look(5, 2);
+        assertEquals(3600L, values.get(Honeyhives.REFILL).orElseThrow());
+        game.kernel().settings().set(Honeyhives.SHOW_UNKNOWN, true);
+        look(0, 2, 6);
+        assertTrue(marks().stream().anyMatch(s -> s instanceof Shape.Label l && l.text().equals("Empty")));
     }
 
     @Test void customRateAndOtherPerks() {

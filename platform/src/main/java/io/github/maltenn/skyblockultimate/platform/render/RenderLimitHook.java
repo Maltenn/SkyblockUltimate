@@ -141,6 +141,8 @@ public final class RenderLimitHook {
     private static final Int2ByteOpenHashMap VERDICTS = new Int2ByteOpenHashMap(CLUTTER_CAP);
     private static final IntOpenHashSet PROP_IDS = new IntOpenHashSet();
     private static final IntOpenHashSet KEEP_IDS = new IntOpenHashSet();
+    /** What the watched item displays show: 1 nothing to hide, 2 always hidden, 3 hidden near the camera. */
+    private static final Int2ByteOpenHashMap DISPLAYS = new Int2ByteOpenHashMap();
     private static final IntOpenHashSet COUNTED_PROPS = new IntOpenHashSet();
     private static final IntOpenHashSet COUNTED_SCENE = new IntOpenHashSet();
     private static final Set<EntityType<?>> KEEP_TYPES = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -586,6 +588,7 @@ public final class RenderLimitHook {
     }
 
     private static void clearCleanup() {
+        DISPLAYS.clear();
         VERDICTS.clear();
         COUNTED_PROPS.clear();
         COUNTED_SCENE.clear();
@@ -597,6 +600,7 @@ public final class RenderLimitHook {
         if (props == p && scene == end) return;
         cleanup = p.active() || end.hide();
         if (!cleanup) clearCleanup();
+        if (!props.displays().equals(p.displays())) DISPLAYS.clear();
         // Label and skull movement changes only individual ids. Keep other texture reads warm.
         if (!scene.equals(end) || props.damageNumbers() != p.damageNumbers()
                 || !props.wornHeads().equals(p.wornHeads())
@@ -632,6 +636,10 @@ public final class RenderLimitHook {
     private static boolean skipDungeon(Entity entity) {
         if (entity instanceof LocalPlayer) return false;
         int id = entity.getId();
+        if (entity instanceof Display.ItemDisplay display && props.displays().active() && skipDisplay(display)) {
+            if (first(COUNTED_PROPS, id)) propsHidden++;
+            return true;
+        }
         byte verdict = VERDICTS.get(id);
         if (verdict != 0) return verdict == 2;
         boolean prop = damageSplash(entity) || PROP_IDS.contains(id) || isProp(entity);
@@ -643,6 +651,23 @@ public final class RenderLimitHook {
         if (VERDICTS.size() >= CLUTTER_CAP) VERDICTS.clear();
         VERDICTS.put(id, (byte) (prop || ending ? 2 : 1));
         return prop || ending;
+    }
+
+    private static boolean skipDisplay(Display.ItemDisplay display) {
+        byte kind = DISPLAYS.get(display.getId());
+        if (kind == 0) {
+            var state = display.itemRenderState();
+            if (state == null || state.itemStack().isEmpty()) return false;
+            if (items == null) items = new ItemBridge();
+            String item = items.read(state.itemStack()).map(found -> found.id()).orElse("");
+            var rule = props.displays();
+            kind = (byte) (rule.always().contains(item) ? 2 : rule.near().contains(item) ? 3 : 1);
+            if (DISPLAYS.size() >= CLUTTER_CAP) DISPLAYS.clear();
+            DISPLAYS.put(display.getId(), kind);
+        }
+        if (kind != 3) return kind == 2;
+        double reach = props.displays().distance();
+        return Minecraft.getInstance().gameRenderer.mainCamera().position().distanceToSqr(display.position()) <= reach * reach;
     }
 
     private static boolean first(IntOpenHashSet counted, int id) {

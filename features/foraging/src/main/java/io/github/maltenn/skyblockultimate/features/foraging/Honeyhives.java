@@ -20,7 +20,8 @@ import java.util.*;
 
 /**
  * Positions come from blocks the client shows you and hives you loot yourself.
- * Timers are our own estimates. No hidden game state is revealed.
+ * A hive in plain sight shows whether it is full; for the rest timers are our own estimates.
+ * No hidden game state is revealed.
  */
 @RegisterFeature(id = "foraging.honeyhive")
 public final class Honeyhives implements Feature {
@@ -29,6 +30,10 @@ public final class Honeyhives implements Feature {
     private static final Set<String> CANYON = Set.of("torrhus_canyon", "foraging_3");
     private static final Set<String> QUIET = Set.of("dungeon", "kuudra", "rift", "");
     private static final int MAX = 24;
+    private static final int FULL = 5;
+    private static final int SIGHT = 96;
+    /** A state older than this many ticks may have changed since. */
+    private static final int FRESH = 100;
     private static final String PREFIX = "foraging.honeyhive.";
 
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
@@ -76,6 +81,14 @@ public final class Honeyhives implements Feature {
     private Tracker tracker;
     private InstantSource clock;
     private Subscription need, watch;
+    private VisibleBlocks sight;
+    private VisibleBlocks.Survey survey = VisibleBlocks.Survey.NONE;
+    /** Hives in sight now that are not full. */
+    private final Set<Vec3> empty = new HashSet<>();
+    private Vec3 touched;
+    private long touchedAt;
+    /** Set when a hive that was never timed turned out full: news about the past needs no alert. */
+    private boolean silent;
     private final HiveBook book = new HiveBook();
     private final List<Vec3> nests = new ArrayList<>();
     private String island = "";
@@ -92,6 +105,7 @@ public final class Honeyhives implements Feature {
         mobs = context.service(Mobs.class);
         player = context.service(PlayerPosition.class);
         clock = context.service(InstantSource.class);
+        sight = context.service(VisibleBlocks.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         tracker = context.service(Trackers.class).tracker(Id.of("foraging_honeyhive"));
@@ -183,6 +197,9 @@ public final class Honeyhives implements Feature {
             need.close();
             watch = null;
         }
+        survey.close();
+        survey = VisibleBlocks.Survey.NONE;
+        empty.clear();
         pending = null;
         nests.clear();
     }
@@ -193,6 +210,7 @@ public final class Honeyhives implements Feature {
         if (CANYON.contains(island)) {
             need = mobs.need();
             watch = mobs.watchBlocks(Set.of(NEST), 32, 12);
+            survey = sight.survey(Set.of(NEST), SIGHT);
             limited = !mobs.blocksAvailable() || !mobs.blockAboveAvailable();
         }
         update();
@@ -222,10 +240,47 @@ public final class Honeyhives implements Feature {
         update();
     }
 
+    /** What the hives in sight show: full ones are ready, the rest are not, and both narrow the refill time. */
+    private void look(long now) {
+        empty.clear();
+        if (watch == null || detached) return;
+        for (var block : survey.sighted()) {
+            if (FENCE.equals(block.above()) || block.count().isEmpty()) continue;
+            Vec3 pos = block.position();
+            var hive = book.nearest(pos, 1).orElse(null);
+            if (hive == null) {
+                book.learn(pos, now);
+                dirty = true;
+                hive = book.nearest(pos, 1).orElseThrow();
+            }
+            long age = survey.age(pos).orElse(Integer.MAX_VALUE);
+            // A loot or refill changes the block a moment later, so a state from before that says nothing.
+            if (age > FRESH || hive.position().equals(touched) && now - age * 50 - touchedAt < 2000) continue;
+            boolean full = block.count().getAsInt() >= FULL;
+            if (full && hive.full() || !full && hive.lastLoot() < 0 && !hive.full()) {
+                if (!full) empty.add(hive.position());
+                continue;
+            }
+            // Ready news only for a hive whose timer was still running.
+            boolean running = hive.confirmed() && new HiveTimer(base(), book.percent(hive)).remaining(hive, now) > 0;
+            if (!hive.full()) observe(hive, now - age * 50, full);
+            if (full) {
+                silent |= !running;
+                dirty |= book.seenFull(hive, now);
+            } else {
+                dirty |= book.seenEmpty(hive, now);
+                empty.add(hive.position());
+            }
+        }
+    }
+
+    private long base() { return learning.base(settings.get(REFILL_MINUTES) * 60_000); }
+
     private void observe(Hive hive, long at, boolean success) {
         if (hive == null || hive.skipLearn() || hive.lastLoot() < 0) return;
+        var before = learning;
         learning = learning.observe(at - hive.lastLoot(), hive.fastAtLoot() ? book.percent(hive) : 0, success);
-        dirty = true;
+        dirty |= !learning.equals(before);
     }
 
     private void expire(BlockUsed click) {
@@ -258,6 +313,7 @@ public final class Honeyhives implements Feature {
         if (position != null) {
             observe(book.nearest(position, 1).orElse(null), now, true);
             previous = book.loot(position, percent, now);
+            touch(position, now);
             dirty = true;
         }
         tracker.add("looted", 1);
@@ -267,6 +323,11 @@ public final class Honeyhives implements Feature {
         fields.put("fast", percent > 0);
         triggers.fire(Id.of("foraging.honeyhive_looted"), fields);
         update();
+    }
+
+    private void touch(Vec3 position, long now) {
+        touched = book.nearest(position, 1).map(Hive::position).orElse(null);
+        touchedAt = now;
     }
 
     private static Map<String, Object> coordinates(Vec3 position) {
@@ -281,6 +342,7 @@ public final class Honeyhives implements Feature {
         if (watch == null || detached) return;
         var hive = book.queenBee(clock.millis());
         dirty |= hive.isPresent();
+        hive.ifPresent(h -> touch(h.position(), clock.millis()));
         tracker.add("queen_bee", 1);
         triggers.fire(Id.of("foraging.queen_bee"), coordinates(hive.map(Hive::position).orElse(null)));
         update();
@@ -297,23 +359,26 @@ public final class Honeyhives implements Feature {
         update();
     }
 
-    private record Countdown(Hive hive, long seconds, double distance) {
+    private record Countdown(Hive hive, long seconds, double distance, boolean empty) {
         boolean ready() { return hive.confirmed() && seconds == 0; }
     }
 
     private void update() {
         long now = clock.millis();
         if (now - lastSave >= 10_000) save();
-        long base = learning.base(settings.get(REFILL_MINUTES) * 60_000);
+        look(now);
+        long base = base();
         Vec3 here = watch == null ? null : feet().orElse(null);
         var timers = new ArrayList<Countdown>();
         long count = 0, unseen = 0, first = Long.MAX_VALUE, last = 0;
         Countdown closest = null;
         for (var hive : book.hives()) {
             long remaining = new HiveTimer(base, book.percent(hive)).remaining(hive, now);
-            long seconds = Math.ceilDiv(remaining, 1000L);
+            boolean bare = empty.contains(hive.position());
+            // Still empty in plain sight, so the estimate ran out too early.
+            long seconds = Math.max(bare ? 60 : 0, Math.ceilDiv(remaining, 1000L));
             double distance = here == null ? Double.MAX_VALUE : here.distanceTo(hive.position());
-            var timer = new Countdown(hive, seconds, distance);
+            var timer = new Countdown(hive, seconds, distance, bare);
             if (!hive.confirmed()) unseen++;
             else {
                 first = Math.min(first, seconds);
@@ -363,7 +428,9 @@ public final class Honeyhives implements Feature {
         boolean finished = !hadAll && complete;
         hadReady = count > 0;
         hadAll = complete;
-        if ((!first && !finished) || QUIET.contains(island)) return;
+        boolean old = silent;
+        silent = false;
+        if (old || (!first && !finished) || QUIET.contains(island)) return;
         triggers.fire(Id.of("foraging.honeyhive_ready"), Map.of("ready", count, "known", size,
                 "all", complete, "where", watch != null ? "island" : "elsewhere"));
         if (!settings.get(REMIND) || (watch == null && !(finished && elsewhere))) return;
@@ -389,10 +456,10 @@ public final class Honeyhives implements Feature {
             Box box = Box.block(hive.x(), hive.y(), hive.z());
             int argb = timer.ready() ? green : grey;
             marks.add(new Shape.Outline(box, argb, false, false));
-            // Only ready labels and one beam cross walls. These are fixed public waypoints
-            // and readiness comes from our own timer, never from hidden block state.
+            // Only ready labels and one beam cross walls. These are fixed public waypoints, and
+            // readiness comes from our own timer or from what the player saw, never from a block out of sight.
             if (settings.get(LABELS)) {
-                String text = !hive.confirmed() ? "?" : timer.ready() ? "Ready" : HiveCard.minutes(timer.seconds);
+                String text = !hive.confirmed() ? timer.empty() ? "Empty" : "?" : timer.ready() ? "Ready" : HiveCard.minutes(timer.seconds);
                 marks.add(new Shape.Label(box.center().add(0, 1, 0), text, argb, timer.ready(), true));
             }
             if (beam && timer.ready()) {

@@ -296,7 +296,14 @@ public final class RenderLimitRegistry implements RenderLimits {
         if (!b.active()) return a;
         return new Props(union(a.ids(), b.ids()), union(a.wornHeads(), b.wornHeads()),
                 union(a.heldHeads(), b.heldHeads()), union(a.groundItems(), b.groundItems()),
-                a.damageNumbers() || b.damageNumbers());
+                a.damageNumbers() || b.damageNumbers(), merge(a.displays(), b.displays()));
+    }
+
+    private static RenderLimits.ItemDisplays merge(RenderLimits.ItemDisplays a, RenderLimits.ItemDisplays b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        return new RenderLimits.ItemDisplays(union(a.always(), b.always()), union(a.near(), b.near()),
+                Math.max(a.distance(), b.distance()));
     }
 
     private static EndScene merge(EndScene a, EndScene b) {

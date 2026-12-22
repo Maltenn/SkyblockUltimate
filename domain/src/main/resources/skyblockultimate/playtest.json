@@ -4063,6 +4063,7 @@
           ],
           "judge": [
             "Fenced beehive not marked",
+            "A full hive in sight reads Ready, a looted one does not",
             "Looted hive shows a countdown",
             "Second click on an empty hive gives no loot count",
             "Ready reminder once",
@@ -4209,6 +4210,7 @@
             "A box sits on the drop block, hidden behind walls",
             "The box clears when you pick it up",
             "No box where no drop is (other green sparkles)",
+            "Box stays while the drop lies there quietly",
             "Note how often it sparkles and how long it lies",
             "Check the pickup line (foraging.shards.floor)"
           ],
@@ -4229,7 +4231,8 @@
             "Throw capsules at five critters, two of one kind",
             "Watch one escape from behind a wall",
             "Throw one Masterful capsule if you have one",
-            "Miss once and let the capsule come back"
+            "Miss once and let the capsule come back",
+            "Hold a capsule and aim at a critter, then at the floor"
           ],
           "judge": [
             "Card names the target right after the throw line",
@@ -4237,11 +4240,12 @@
             "No box through walls; box gone at the result",
             "Caught or Escaped shows 3 s, then no card",
             "Capsules left matches your inventory",
+            "The line ends where the capsule lands or hits",
             "Note the three chat lines word for word",
             "Note a critter name tag and the Masterful lines"
           ],
           "features": ["hunt-capsule"],
-          "enable": ["foraging.capsule"],
+          "enable": ["foraging.capsule", "foraging.capsule_aim"],
           "optional": true
         },
         {
@@ -4256,6 +4260,7 @@
           ],
           "judge": [
             "New kinds are marked, caught kinds are not",
+            "The card names the right biome and what is left there",
             "Captured Mobs on the card matches the sidebar",
             "The Hideyho timer starts on No peeking",
             "Places you found him get marked next time",
@@ -4280,6 +4285,7 @@
             "Each kind boxed in its colour, labels on the nearest",
             "Only Sea Lumies with 3 or more pickles boxed",
             "No box shows through walls",
+            "Plants far off get a box once in plain sight",
             "Pick counted once; mark gone or back if refused",
             "Note what a picked block turns into and regrow time",
             "Note any decorative block wrongly boxed",
