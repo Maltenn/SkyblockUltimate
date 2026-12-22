@@ -1,6 +1,5 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
-import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
@@ -8,8 +7,10 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -21,12 +22,14 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
-import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
+import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
-import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Burrow;
 import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Event;
@@ -59,6 +62,10 @@ public final class DianaBurrows implements Feature {
     public static final Setting<String> COLOR_TREASURE = Setting.text(PREFIX + "color_treasure", "");
     public static final Setting<String> COLOR_UNKNOWN = Setting.text(PREFIX + "color_unknown", "");
 
+    public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
+    public static final Setting<String> GUESS_COLOR = Setting.text(PREFIX + "guess_color", "");
+
+    private SpadeGuesser guesser;
     static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     static final ValueKey<Long> KNOWN = ValueKey.of("diana.burrows_known", Long.class);
     static final ValueKey<Long> START = ValueKey.of("diana.burrows_start", Long.class);
@@ -104,11 +111,22 @@ public final class DianaBurrows implements Feature {
         treasure = context.own(values.publish(TREASURE));
         next = context.own(values.publish(NEXT));
         distance = context.own(values.publish(DISTANCE));
+        guesser = new SpadeGuesser(context, values, particles, position);
         context.own(this::reset);
+        context.on(ItemUsed.class, use -> {
+            if (active() && guessing()) {
+                guesser.use(use);
+                if (guesser.watching()) refresh();
+            }
+        });
+        context.on(ParticleSent.class, packet -> {
+            if (guesser.watching() && guessing() && guesser.sent(packet, tracker, this::guessAlert)) refresh();
+        });
         context.on(ParticleSeen.class, this::particle);
         context.own(context.service(ChatPatterns.class).on(context.featureId(), BurrowPatterns.DUG, match -> {
             if (active()) position.feet().ifPresent(player -> {
                 flush(player);
+                if (guesser.dug(player)) refresh();
                 change(tracker.dug(player, clock.millis()), player);
             });
         }));
@@ -120,17 +138,29 @@ public final class DianaBurrows implements Feature {
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(OUTLINE, FILLED, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, THROUGH_WALLS,
-                MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN))
+                MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, GUESS_COLOR))
             context.own(settings.onChange(setting, ignored -> refresh()));
         refresh();
     }
 
     private boolean active() {
-        return values.get(SkyblockValues.ISLAND).filter("hub"::equals).isPresent()
+        return Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("hub")
                 && values.get(RITUAL).orElse(true);
     }
 
+    private boolean guessing() { return settings.get(GUESS) && particles.sentAvailable(); }
+
+    private void guessAlert(long blocks) {
+        long now = clock.millis();
+        if (!settings.get(ALERT) || now - lastNotice < 2000) return;
+        lastNotice = now;
+        Alerts alerts = context.service(Alerts.class);
+        alerts.line("Spade guess " + blocks + " m", 2);
+        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+    }
+
     private void reset() {
+        guesser.reset();
         if (watch != null) watch.close();
         if (timer != null) timer.close();
         if (widget != null) widget.close();
@@ -177,7 +207,10 @@ public final class DianaBurrows implements Feature {
             for (Event event : tracker.expire(player, available ? since : -1, now)) cleared(event);
         }
         List<Burrow> all = tracker.burrows();
-        boolean needed = watch != null || !all.isEmpty();
+        Burrow guess = null;
+        if (guessing()) guess = guesser.refresh(all, player, since, now);
+        else guesser.reset();
+        boolean needed = watch != null || !all.isEmpty() || guess != null || guesser.watching();
         if (needed && timer == null) timer = context.scheduler().every(4, this::refresh);
         if (!needed && timer != null) {
             timer.close();
@@ -196,6 +229,10 @@ public final class DianaBurrows implements Feature {
         start.set(starts);
         mob.set(mobs);
         treasure.set(treasures);
+        if (guess != null) {
+            all = new ArrayList<>(all);
+            all.add(guess);
+        }
         List<Burrow> order = player == null ? List.of()
                 : BurrowOrder.order(all, player, previous, settings.get(MAX_MARKERS).intValue());
         if (order.isEmpty()) {
@@ -216,7 +253,7 @@ public final class DianaBurrows implements Feature {
     private void particle(ParticleSeen event) {
         if (watch == null || !BurrowParticles.ALL.contains(event.type())) return;
         // Sample feet on refresh. The platform allocates a position for every feet() call.
-        if (scanOrigin == null) return;
+        if (scanOrigin == null || guesser.excludes(event)) return;
         change(tracker.particle(event.type(), event.position(), scanOrigin, event.atMillis()), scanOrigin);
     }
 
@@ -225,6 +262,7 @@ public final class DianaBurrows implements Feature {
         Burrow b = event.burrow();
         // Let the rest of this puff supply a kind before announcing a plain burrow.
         if (b.kind() == BurrowKind.UNKNOWN && event.reason() == null) {
+            if (guesser.near(b)) refresh();
             pending.add(b.id());
             return;
         }
@@ -275,12 +313,17 @@ public final class DianaBurrows implements Feature {
             number++;
             int colour = colour(b.kind());
             Vec3 top = b.centre();
-            if (settings.get(OUTLINE)) output.add(new Shape.Outline(Box.block(b.x(), b.y(), b.z()).grow(.02),
-                    colour, settings.get(FILLED), walls));
+            boolean guess = b.kind() == BurrowKind.GUESS;
+            int radius = guess ? guesser.radius() : 0;
+            if (settings.get(OUTLINE)) {
+                Box box = radius > 0 ? Box.around(top, 2 * radius, 0) : Box.block(b.x(), b.y(), b.z());
+                output.add(new Shape.Outline(guess ? box : box.grow(.02), colour, !guess && settings.get(FILLED), walls));
+            }
             if (settings.get(BEAMS) && top.distanceTo(player) > settings.get(BEAM_DISTANCE))
                 output.add(new Shape.Beam(top, colour));
             if (settings.get(LABELS)) {
                 String label = (settings.get(NUMBERS) ? number + " · " : "") + b.kind().word;
+                if (radius > 0) label += " ~" + radius;
                 output.add(new Shape.Label(top.add(0, 1.5, 0), label, colour, walls, true));
             }
             if (number == 1 && settings.get(LINE))
@@ -298,6 +341,7 @@ public final class DianaBurrows implements Feature {
             case MOB -> COLOR_MOB;
             case TREASURE -> COLOR_TREASURE;
             case UNKNOWN -> COLOR_UNKNOWN;
+            case GUESS -> GUESS_COLOR;
         }).strip();
         if (hex.length() != 6 && hex.length() != 8) return kind.colour;
         try {

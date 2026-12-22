@@ -5783,6 +5783,30 @@
           "optional": true
         },
         {
+          "id": "diana_spade",
+          "title": "Spade guess",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Record with /sbu record",
+            "Use the spade where no burrow is near",
+            "Follow the Guess marker and dig",
+            "Use the spade on a block and in the air",
+            "Use it with no mana"
+          ],
+          "judge": [
+            "Guess appears within half a second",
+            "Guess sits on the burrow block, not next to it",
+            "Guess turns into the burrow marker on arrival",
+            "Guess goes away after a dig",
+            "No guess after a failed use",
+            "Treasure burrows still show as Treasure",
+            "Note how many trail particles one use sends"
+          ],
+          "features": ["diana-spade"],
+          "enable": ["world.diana_burrows"],
+          "optional": true
+        },
+        {
           "id": "diana_sphinx",
           "title": "Sphinx questions",
           "where": "Hub, while Diana is mayor",

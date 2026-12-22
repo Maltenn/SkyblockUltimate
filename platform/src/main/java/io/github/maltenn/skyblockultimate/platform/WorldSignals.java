@@ -317,6 +317,8 @@ public final class WorldSignals implements Particles {
             if (hook.sent.containsKey(type)) {
                 hook.kernel.events().post(new ParticleSent(type, new Vec3(packet.x(), packet.y(), packet.z()),
                         new Vec3(packet.xDist(), packet.yDist(), packet.zDist()), packet.count(),
+                        packet.xMaxSpeed() == packet.yMaxSpeed() && packet.xMaxSpeed() == packet.zMaxSpeed()
+                                ? packet.xMaxSpeed() : Float.NaN,
                         packet.alwaysShow() || packet.overrideLimiter(), System.currentTimeMillis()));
             }
         } catch (RuntimeException | LinkageError error) {

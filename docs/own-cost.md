@@ -337,6 +337,7 @@ The last row is a separate one-hour simulation at two samples per second, altern
 | Dying mobs per connection event | 45.8 B | 0 B | The same empty reset can reuse the existing rule. |
 | World clutter per tick | 4.6 B | 2.3 B | Poll status only. Island and setting changes already refresh the rule. |
 | Particles per tick | 14.8 B | 10.2 B | Publish the profile label when rebuilding rules. |
+| Diana spade guess | No trail in recordings | 30 fits under 20 ms in a unit micro-check | Three-second packet watch per cast. Filter before fitting, then validate a settled block without scanning again unless contradicted. No per-frame work. |
 | Fishing FPS trial, retained hook counts | 3,240 entries | 1 frequency | Store the number of occurrences of each accepted count for the median. |
 
 ### Rendering results

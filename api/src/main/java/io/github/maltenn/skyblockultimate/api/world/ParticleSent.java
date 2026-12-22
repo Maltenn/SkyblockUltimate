@@ -6,10 +6,18 @@ import java.util.Objects;
 
 /** A watched server packet on the client thread before random spread, the 32-block limit and
  * particle settings. Includes base position, per-axis spread, count (zero means one particle
- * with velocity) and whether the packet asks to draw at any distance. */
+ * with velocity) and whether the packet asks to draw at any distance.
+ * @param speed max speed of the packet, NaN when the platform cannot read it
+ */
 @Experimental
-public record ParticleSent(String type, Vec3 position, Vec3 spread, int count, boolean alwaysShow,
+public record ParticleSent(String type, Vec3 position, Vec3 spread, int count, @Experimental float speed, boolean alwaysShow,
                            long atMillis) implements Event {
+    @Experimental
+    public ParticleSent(String type, Vec3 position, Vec3 spread, int count, boolean alwaysShow, long atMillis) {
+        this(type, position, spread, count, Float.NaN, alwaysShow, atMillis);
+    }
+
+    @Experimental
     public ParticleSent {
         Objects.requireNonNull(type);
         Objects.requireNonNull(position);

@@ -9,7 +9,8 @@ import java.util.Map;
 /** Client-thread accumulator. Only transitions produce events, ordinary samples return null. */
 final class BurrowTracker {
     private static final int BLOCK_BELOW = 1; // Unverified particle height above grass.
-    private static final BurrowKind[] KINDS = BurrowKind.values();
+    static final int SCAN_RANGE = 28, SCAN_MILLIS = 3000;
+    private static final BurrowKind[] KINDS = {BurrowKind.START, BurrowKind.MOB, BurrowKind.TREASURE, BurrowKind.UNKNOWN};
     private final List<Cluster> clusters = new ArrayList<>();
     // Keep distant markers even if new candidates displace them from the bounded sample window.
     private final Map<Block, Cluster> confirmed = new LinkedHashMap<>();
@@ -237,9 +238,9 @@ final class BurrowTracker {
     List<Event> expire(Vec3 player, long spadeSince, long now) {
         clusters.removeIf(c -> c.ignoreUntil != 0 ? now >= c.ignoreUntil : c.block == null && now - c.last >= 5000);
         var events = new ArrayList<Event>();
-        if (spadeSince >= 0 && now - spadeSince >= 3000) {
+        if (spadeSince >= 0 && now - spadeSince >= SCAN_MILLIS) {
             for (Cluster c : List.copyOf(confirmed.values())) {
-                if (now - c.last >= 4000 && c.snapshot().centre.distanceTo(player) <= 28)
+                if (now - c.last >= 4000 && c.snapshot().centre.distanceTo(player) <= SCAN_RANGE)
                     events.add(remove(c, "gone", now));
             }
         }

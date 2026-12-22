@@ -4531,13 +4531,46 @@ AARRGGBB. Leave them empty for green, pink, gold and pale blue respectively.
 
 `diana.burrows_known` counts every kind. Subtract `diana.burrows_start`,
 `diana.burrows_mob` and `diana.burrows_treasure` for the unknown count.
-`diana.burrow_next` gives `start`, `mob`, `treasure` or `unknown`.
+`diana.burrow_next` gives `start`, `mob`, `treasure`, `unknown` or `guess`.
 `diana.burrow_next_distance` gives whole blocks. Both clear without a target.
 `diana.burrow_found` gives `kind`, `x`, `y`, `z` and `distance`, firing again with
 `from=unknown` when a plain marker gains a kind. `diana.burrow_cleared` gives
 `kind`, `x`, `y`, `z` and `reason` (`smoke`, `dug` or `gone`).
 
+### Spade guess
+
+Use any of the three spades in the Hub during the ritual. For three seconds the
+feature watches the server's dripping lava packets before random spread. The
+first point usually reveals the server's aim. The next points narrow down the
+end of the curved flight path. When just one block matches, usually after two
+or three points in tests, **Guess** outlines it. The marker stays there while
+new points agree. After eight points without a match, a cubic fit can instead
+show a flat search area. **Guess ~6** means an estimated six-block radius.
+Noise can put the burrow outside that area, especially on long trails.
+
+The guess joins the numbered route, line and Burrows card without increasing
+the counts. A find within three blocks takes its place. A dig within four
+blocks or three continuous seconds within 28 blocks holding the spade with
+particle detection working clears it. A successful new guess replaces it.
+A failed cast leaves it alone. It expires after ten minutes and resets on
+island or lobby changes or when the perk ends. For 1.5 seconds after each
+trail point, lava within half a block of it cannot vote for Treasure.
+
+Under `world.diana_burrows.`, `guess` starts on and an empty `guess_color`
+uses pale purple. Existing display and alert settings apply. The optional
+notice shares the two-second throttle. While a guess exists, `diana.guess_distance`
+gives whole blocks, `diana.guess_exact` indicates a unique match and
+`diana.guess_radius` is zero for exact matches. `diana.burrow_guessed` fires
+on placement and `diana.guess_cleared` on removal except silent resets.
+
 ### Not verified yet
+
+Run the **Spade guess** playtest for all three spades. Check count 2, speed
+−0.5, spread, point count, ~100 ms intervals, first point one block from the eye,
+block versus air rotation and failed casts (mana or cooldown). Compare Treasure
+packets nearby. Verify the 19 segments through t = 0.95 and 1.8875 step length
+against live packet positions within 0.0001 block. Packet details need separate
+observation alongside the recording.
 
 Use `/sbu record` while digging several chains with the spade out. The fact
 recording captures chat. Particle ids and positions need separate live observation
@@ -4547,8 +4580,8 @@ and repeat interval. Check whether every dig produces large smoke, the exact dig
 and chain completion messages, whether combat crits or the spade trail reach
 clusters, and how vanilla particle settings affect detection.
 
-This covers nearby detection only. Outside #405 are unseen guesses from arrows or
-trails, triangulation and echo lines (`diana-arrow`, `diana-spade`), chain steps
+Spade trails (`diana-spade`, #952) now supplement nearby detection. Outside
+#405 are arrow guesses, triangulation and echo lines (`diana-arrow`), chain steps
 and end colours (`diana-chains`), grouping, chain ends last and warp advice
 (`diana-routing`, `diana-travel`), open faces around dying mobs (`diana-faces`),
 rare mob alerts and sharing (`diana-rare`, `diana-share`), spade sound filtering
