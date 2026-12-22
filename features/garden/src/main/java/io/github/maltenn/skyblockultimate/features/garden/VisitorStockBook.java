@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.RecipePlan;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.*;
@@ -8,14 +10,45 @@ import java.util.stream.Collectors;
 
 /** Session offers, allocated afresh in the last known queue order on each input change. */
 final class VisitorStockBook {
-    record Row(String name, long need, long have, String flag, String shared, double cost) {
+    record Row(String name, long need, long have, String flag, String shared, double cost,
+               boolean trusted, RecipePlan plan) {
+        Row(String name, long need, long have, String flag, String shared, double cost) {
+            this(name, need, have, flag, shared, cost, true, null);
+        }
+
+        boolean crafting() { return plan != null && !plan.crafts().isEmpty(); }
+        Row planned(RecipePlan value) { return new Row(name, need, have, flag, shared, cost, trusted, value); }
         long missing() { return Math.max(0, need - have); }
     }
     record Visitor(String name, List<Row> rows, boolean stale, boolean skipped) {
+        boolean craftable() {
+            return !stale && rows.stream().anyMatch(Row::crafting)
+                    && rows.stream().allMatch(r -> r.trusted && (r.missing() == 0 || r.crafting() && r.plan.craftableNow()));
+        }
         boolean ready() { return !skipped && rows.stream().allMatch(r -> r.missing() == 0); }
     }
     record Result(Map<String, Visitor> visitors, List<Row> shopping, List<String> skipped,
-                  int unread, List<String> alerts, boolean allCovered) {
+                  int unread, List<String> alerts, boolean allCovered, Map<String, Long> raw) {
+        Result(Map<String, Visitor> visitors, List<Row> shopping, List<String> skipped,
+               int unread, List<String> alerts, boolean allCovered) {
+            this(visitors, shopping, skipped, unread, alerts, allCovered, Map.of());
+        }
+
+        double craftCost() {
+            if (unread > 0) return -1;
+            double total = 0;
+            boolean crafting = false;
+            for (var visitor : visitors.values()) {
+                if (visitor.stale) return -1;
+                for (var row : visitor.rows) {
+                    if (row.missing() == 0) continue;
+                    if (row.plan == null || row.plan.craftCost() < 0) return -1;
+                    crafting |= row.crafting();
+                    total += row.plan.craftCost();
+                }
+            }
+            return crafting ? total : -1;
+        }
         long covered() { return visitors.values().stream().filter(Visitor::ready).count(); }
         long items() { return shopping.stream().mapToLong(Row::missing).sum(); }
         double cost() { return shopping.stream().mapToDouble(Row::cost).filter(c -> c >= 0).sum(); }
@@ -131,12 +164,18 @@ final class VisitorStockBook {
         Row row(long requested, long reserved) {
             long left = Math.max(0, have - reserved);
             return new Row(name, requested, left, flag, reserved == 0 ? "" : first,
-                    price > 0 ? price * Math.max(0, requested - left) : -1);
+                    price > 0 ? price * Math.max(0, requested - left) : -1,
+                    flag.isEmpty() || Math.max(0, inventory - reserved) >= Math.min(requested, left), null);
         }
     }
 
     Result calculate(Map<String, Long> inventory, SackStock sacks, Prices prices, boolean order,
                      long now, long hours, String skip) {
+        return calculate(inventory, sacks, prices, order, now, hours, skip, null, 0);
+    }
+
+    Result calculate(Map<String, Long> inventory, SackStock sacks, Prices prices, boolean order,
+                     long now, long hours, String skip, Recipes recipes, int depth) {
         var excluded = Arrays.stream(skip.split(",")).map(VisitorStockBook::clean)
                 .map(s -> s.toLowerCase(Locale.ROOT)).collect(Collectors.toSet());
         var names = new LinkedHashSet<>(queue);
@@ -190,6 +229,70 @@ final class VisitorStockBook {
                 .sorted(Comparator.comparingDouble(Row::cost).reversed().thenComparing(Row::name)).toList();
         boolean all = hadMissing && reliable && unread == 0 && !alerts.isEmpty();
         hadMissing = !shopping.isEmpty();
-        return new Result(Map.copyOf(visitors), shopping, List.copyOf(skipped), unread, List.copyOf(alerts), all);
+        Map<String, Long> raw = Map.of();
+        if (depth > 0 && !shopping.isEmpty() && recipes.size() > 0) {
+            // Reserve finished goods first. Only fresh, exact sack balances can back a Craft chip.
+            var stock = new HashMap<String, Long>();
+            inventory.forEach((key, count) -> {
+                if (key.startsWith("unresolved:name:"))
+                    prices.idForName(key.substring("unresolved:name:".length()))
+                            .ifPresent(id -> stock.merge(id, count, VisitorStockBook::add));
+                else if (!key.startsWith("name:")) stock.merge(key, count, VisitorStockBook::add);
+            });
+            for (var entry : sacks.entries()) {
+                if (!entry.exact() || entry.amount() <= 0 || entry.readMillis() < 0
+                        || now - entry.readMillis() > hours * 3600000L) continue;
+                entry.itemId().or(() -> prices.idForName(entry.name())).ifPresent(key ->
+                        stock.merge(key, entry.amount(), VisitorStockBook::add));
+            }
+            supplies.forEach((key, supply) -> stock.computeIfPresent(key,
+                    (ignored, amount) -> Math.max(0, amount - supply.need)));
+            var input = new Inputs(List.copyOf(visitors.values()), stock, recipes.version(), order, depth);
+            if (!input.equals(cached)) {
+                planned = plan(input, recipes, prices);
+                cached = input;
+            }
+            visitors.putAll(planned.visitors);
+            raw = planned.raw;
+        }
+        return new Result(Map.copyOf(visitors), shopping, List.copyOf(skipped), unread, List.copyOf(alerts), all, raw);
+    }
+
+    private record Inputs(List<Visitor> visitors, Map<String, Long> stock, long version, boolean order, int depth) {}
+    private record Planned(Map<String, Visitor> visitors, Map<String, Long> raw) {}
+    private Inputs cached;
+    private Planned planned;
+
+    void pricesChanged() { cached = null; }
+
+    private static long add(long a, long b) {
+        return Long.MAX_VALUE - a < b ? Long.MAX_VALUE : a + b;
+    }
+
+    private static Planned plan(Inputs input, Recipes recipes, Prices prices) {
+        var stock = new HashMap<>(input.stock);
+        var visitors = new LinkedHashMap<String, Visitor>();
+        var raw = new LinkedHashMap<String, Long>();
+        boolean crafting = false;
+        for (var visitor : input.visitors) {
+            if (visitor.stale || visitor.skipped || visitor.rows.stream().anyMatch(r -> !r.trusted)) continue;
+            var rows = new ArrayList<Row>();
+            for (var row : visitor.rows) {
+                if (row.missing() == 0) {
+                    rows.add(row);
+                    continue;
+                }
+                String key = prices.idForName(row.name).orElse(byName(row.name));
+                var plan = RecipePlan.plan(recipes, key, row.missing(), stock,
+                        id -> (input.order ? prices.bazaarSell(id) : prices.bazaarBuy(id)).orElse(-1), input.depth);
+                plan.reserved().forEach((id, count) -> stock.merge(id, -count, Long::sum));
+                plan.rawMissing().forEach((id, count) -> raw.merge(id.equals(key) ? row.name
+                        : prices.nameForId(id).orElse(id.replace('_', ' ')), count, VisitorStockBook::add));
+                crafting |= !plan.crafts().isEmpty();
+                rows.add(row.planned(plan));
+            }
+            visitors.put(visitor.name, new Visitor(visitor.name, List.copyOf(rows), false, false));
+        }
+        return new Planned(visitors, crafting ? Collections.unmodifiableMap(raw) : Map.of());
     }
 }

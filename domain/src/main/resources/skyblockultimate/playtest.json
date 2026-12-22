@@ -3947,6 +3947,7 @@
             "Right-click to see the offer",
             "Check missing item markers",
             "Open your sacks, then two visitor offers",
+            "Open an enchanted crop offer with raw crops in sacks",
             "Open the Bazaar: compare the shopping list",
             "Accept one offer, refuse another, wait 20 seconds",
             "Give only part of the items once if an offer allows it",
@@ -3956,6 +3957,7 @@
             "Offer shows cost and profit",
             "Stock panel have/need = sacks + inventory",
             "Shopping list shows only what is missing",
+            "Craft counts crops once and lists only missing ingredients",
             "Visitor log counts one accepted and one refused",
             "Logbook panel says when pages are missing",
             "Any chat line after refusing (text unknown)"
@@ -3964,6 +3966,7 @@
             "farm-visitor-value",
             "farm-visitor-alert",
             "farm-visitor-stock",
+            "farm-visitor-craft",
             "farm-visitor-log"
           ],
           "enable": [

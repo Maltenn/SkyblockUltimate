@@ -25,6 +25,25 @@ class VisitorStockCardTest {
                 VisitorStockCard.panel(new Visitor("Sam", List.of(wheat), false, false), 1));
     }
 
+    @Test void craftChipsAndNoZeroOrUnknownTotals() {
+        var now = flour.planned(new io.github.maltenn.skyblockultimate.api.item.RecipePlan(
+                Map.of("recipe", 16L), Map.of(), Map.of(), 3200, 0));
+        var later = flour.planned(new io.github.maltenn.skyblockultimate.api.item.RecipePlan(
+                Map.of("recipe", 16L), Map.of("WHEAT", 2L), Map.of(), -1, 20));
+        var ready = VisitorStockCard.panel(new Visitor("Sam", List.of(now), false, false), 1).toString();
+        assertTrue(ready.contains(Ui.chip("Craft", Tone.SUCCESS).toString()));
+        assertTrue(ready.contains("Craft saves"));
+        assertFalse(VisitorStockCard.panel(new Visitor("Sam", List.of(now), false, false), 1, false)
+                .toString().contains("saves"));
+        var partial = VisitorStockCard.panel(new Visitor("Sam", List.of(later), false, false), 1).toString();
+        assertTrue(partial.contains(Ui.chip("Craft 16 · buy 2", Tone.ACCENT).toString()));
+        assertFalse(partial.contains("saves"));
+        var result = new Result(Map.of(), List.of(wheat), List.of(), 0, List.of(), false, Map.of("Wheat", 2L));
+        var hud = VisitorStockCard.hud(result, 2, true).toString();
+        assertFalse(hud.contains("Total"));
+        assertTrue(hud.contains("Buy to craft"));
+    }
+
     @Test void partialTotalAndTruncation() {
         var result = new Result(Map.of("Sam", visitor), visitor.rows(), List.of(), 1, List.of(), false);
         String hud = VisitorStockCard.hud(result, 1, true).toString();

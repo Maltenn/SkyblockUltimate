@@ -1167,12 +1167,22 @@ Unread visitors and missing prices make the total incomplete (`~`). A visitor di
 when their name leaves the queue. Losing the widget on island change preserves the
 last queue. A profile change clears the list.
 
+**Craft** means you can make the missing item from inventory and fresh, exact sack
+counts. Finished requests get first claim on stock. Then each visitor in queue order
+reserves ingredients, using intermediate crops before raw crops. With 159 Enchanted
+Wheat you need another 160 Wheat for one Enchanted Hay Bale. The blue chip gives
+the output needed and total ingredient units to buy. **Buy to craft** combines those
+purchases with items cheaper to buy directly. Use it as an alternative to the finished
+shopping list. Savings compare known out-of-pocket costs only. The bundled NEU
+catalogue works without REI or JEI. Plans do not check collection unlocks.
+
 ### Settings
 
 Under `garden.visitor_stock.`, `panel`, `hud`, `cost`, `count_inventory` and
 `covered_alert` start on. `sound` starts off. Set `where` to `garden`, `garden_hub`
 (default) or `everywhere`. `rows` defaults to 6 (1–12), `stale_hours` to 24 (1–720).
 Use `skip` for comma-separated visitor names to exclude from stock and cost.
+`craft` starts on. `craft_depth` limits nested recipes to 6 levels by default (1–10).
 
 ### Values and triggers
 
@@ -1180,6 +1190,13 @@ Use `skip` for comma-separated visitor names to exclude from stock and cost.
 and `garden.visitor_stock_cost` appears only for complete totals. `garden.visitors_covered`
 and `garden.visitor_stock_unread` count visitors. `garden.visitor_stock_text` lists
 purchases and `garden.visitor_stock_next` names the first item.
+
+`garden.visitor_stock_craftable` counts visitors whose remaining requests can all
+be crafted now. `garden.visitor_stock_craft_cost` gives the known combined purchase
+cost when crafting, including zero for full stock. `garden.visitor_stock_raw_text`
+lists the combined purchases when needed. `garden.visitor_craftable` carries `name`
+when stock makes a visitor craftable in the Garden. The first inventory and sack
+readings after an island change set baselines silently.
 
 Triggers include `garden.visitor_covered` (`name`), `garden.visitors_all_covered` (no fields)
 and `garden.visitor_stock_changed` (`missing`, `items`, `cost` or -1).

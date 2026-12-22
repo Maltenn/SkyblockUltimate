@@ -14,6 +14,7 @@ public interface Recipes {
     List<Recipe> byKind(RecipeKind kind);
     int size();
     long version();
+    /** Viewer integration only. The catalogue is readable even without a viewer. */
     boolean available();
 
     /** Viewer preferences never restrict the catalogue itself. */
