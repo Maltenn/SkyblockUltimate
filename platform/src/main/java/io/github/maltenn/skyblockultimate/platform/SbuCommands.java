@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.features.dungeons.PracticeCommand;
+import io.github.maltenn.skyblockultimate.features.dungeons.TermPractice;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasCommand;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
@@ -121,6 +123,15 @@ final class SbuCommands {
                     mod.requestSettings(StringArgumentType.getString(ctx, "search"));
                     return 1;
                 })))
+                .then(ClientCommands.literal("practice").executes(ctx -> practice(ctx, mod, ""))
+                        .then(ClientCommands.argument("terminal", StringArgumentType.greedyString())
+                                .suggests((ctx, builder) -> {
+                                    for (String word : PracticeCommand.WORDS) {
+                                        if (word.startsWith(builder.getRemainingLowerCase())) builder.suggest(word);
+                                    }
+                                    return builder.buildFuture();
+                                })
+                                .executes(ctx -> practice(ctx, mod, StringArgumentType.getString(ctx, "terminal")))))
                 .then(ClientCommands.literal("log").executes(ctx -> log(ctx, mod, ""))
                         .then(ClientCommands.argument("search", StringArgumentType.greedyString())
                                 .executes(ctx -> log(ctx, mod, StringArgumentType.getString(ctx, "search")))))
@@ -330,6 +341,20 @@ final class SbuCommands {
     private static void warnKey(CommandContext<FabricClientCommandSource> ctx, String command) {
         KeyShare.risk(command).ifPresent(reason -> ctx.getSource().sendFeedback(
                 Component.literal("[SBU] Warning: " + reason + ". Skipped on import.").withStyle(ChatFormatting.GRAY)));
+    }
+
+    private static int practice(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String input) {
+        var result = PracticeCommand.run(input);
+        if (!result.error().isEmpty()) {
+            say(ctx, result.error());
+            return 0;
+        }
+        // Let chat finish closing before the command installs its screen.
+        mod.kernel().scheduler().scopedTo(TermPractice.OPEN).after(1, () ->
+                mod.services().triggers().fire(TermPractice.OPEN, result.ping() == null
+                        ? java.util.Map.of("terminal", result.terminal())
+                        : java.util.Map.of("terminal", result.terminal(), "ping", result.ping())));
+        return 1;
     }
 
     /** {@code /sbu log}: opens the collection log, or edits it (docs/collection-log.md). */

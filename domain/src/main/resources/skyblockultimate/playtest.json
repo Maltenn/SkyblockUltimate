@@ -4422,6 +4422,29 @@
             "dungeons.guardians"
           ],
           "optional": true
+        },
+        {
+          "id": "term_practice",
+          "title": "Terminal practice",
+          "where": "Anywhere, e.g. the Hub",
+          "todo": [
+            "Run /sbu practice and pick Order",
+            "Solve it, then try Panes with ping 100",
+            "Try Melody and a full section"
+          ],
+          "judge": [
+            "Menu looks like a real terminal",
+            "Clicks feel right, ping delay visible",
+            "Best time updates, only one small line",
+            "Melody speed close to the real one"
+          ],
+          "features": [
+            "dungeon-term-practice"
+          ],
+          "enable": [
+            "dungeons.term_practice"
+          ],
+          "optional": true
         }
       ]
     },
