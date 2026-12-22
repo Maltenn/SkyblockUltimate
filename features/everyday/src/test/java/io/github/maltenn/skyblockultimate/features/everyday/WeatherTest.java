@@ -317,4 +317,21 @@ class WeatherTest {
         assertNull(value("known"));
         assertNull(value("thunderstorm.seconds"));
     }
+
+    @Test
+    void warpDoesNotRepeatAStartWarning() {
+        game.kernel().settings().set(Weather.START_MINUTES, 5L);
+        tab("Clear", "Next: Blizzard in 5m 1s");
+        advance(60);
+        assertFalse(game.kernel().settings().get(Weather.LEARNED).isBlank());
+        String warning = "weather.starting_soon blizzard tab";
+        assertEquals(1, events.stream().filter(warning::equals).count());
+        for (int i = 0; i < 2; i++) {
+            game.accept(new Facts.Connection(true));
+            game.accept(new Facts.HypixelHello("PRODUCTION"));
+            island("hub");
+            advance(5);
+        }
+        assertEquals(1, events.stream().filter(e -> e.startsWith("weather.starting_soon blizzard")).count());
+    }
 }
