@@ -2995,6 +2995,31 @@
             "mining.hud"
           ],
           "optional": true
+        },
+        {
+          "id": "night_vision",
+          "title": "Night Vision strength",
+          "where": "Hub, then Crystal Hollows or a Mineshaft",
+          "todo": [
+            "Get Night Vision (charm, potion or God Potion)",
+            "Turn on performance.night_vision at night in the Hub",
+            "Set strength 0, 60, then 100",
+            "Warp to the Crystal Hollows or a Mineshaft",
+            "Let a Night Vision potion run out"
+          ],
+          "judge": [
+            "0 % looks like no Night Vision, 100 % like vanilla",
+            "Dark island stays fully bright",
+            "End fades smoothly, no flicker",
+            "Note the effect's duration and refresh"
+          ],
+          "features": [
+            "qol-night-vision"
+          ],
+          "enable": [
+            "performance.night_vision"
+          ],
+          "optional": true
         }
       ]
     },

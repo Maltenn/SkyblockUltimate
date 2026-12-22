@@ -421,6 +421,45 @@ while off? That decision stays with Marc. Custom icons, duration bars, effect
 names as values or triggers, island rules and night vision brightness are
 outside this feature.
 
+## Night Vision (`performance.night_vision`)
+
+Off by default. Open `/sbu settings night` to change how much brightness an existing
+Night Vision effect adds on SkyBlock. One optional hook adjusts the intensity used by
+both the lightmap and fog for the local player. A missing or failed hook leaves vanilla drawing in place.
+
+| Under `performance.night_vision.` | Default | Effect |
+| --- | --- | --- |
+| `strength` | 60 | Normal brightness percentage. Zero removes the contribution of Night Vision. |
+| `dark_strength` | 100 | Brightness percentage on the listed islands. Both strengths accept 0 to 100. |
+| `dark_islands` | `crystal_hollows, glacite_mineshafts, deep_caverns, dungeon` | Comma-separated IDs or modes such as `mineshaft`. Clear for one strength everywhere. |
+| `fade` | `smooth` | Replace the final ten seconds of flicker with a steady level followed by a linear fade. Use `hold` for steady brightness until expiry or `vanilla` for scaled flicker. |
+| `fade_seconds` | 3 | Length of the smooth fade, 0 to 10 seconds. Zero holds until expiry. |
+
+Infinite effects stay steady. At 100% with `vanilla`, the rule switches off.
+There are no alerts or built-in widgets. The feature publishes three values for custom use.
+
+- `performance.night_vision_active` (Boolean) indicates a change is requested here.
+- `performance.night_vision_available` (Boolean) reports hook health.
+- `performance.night_vision_strength` (Long) is the last drawn percentage, absent without a sample.
+
+**Cost.** Settings and island changes select the rule. Status publishes changes every
+20 ticks. The platform caches one rule per tick. Each active local render call uses
+one effect lookup and allocation-free arithmetic.
+
+**Not verified yet**
+
+- Check the Night Vision Charm, potions, God Potion and whether Mining Speed Boost grants
+  the effect. Record infinite versus refreshed durations. If refreshes land in the final
+  fade and cause repeated dips, consider `hold` as the default.
+- Compare 0% with no effect in both lightmap and fog colour.
+- Check all four dark islands and whether Dwarven Mines tunnels belong on the list.
+- Test with Skyblocker installed. Both mods wrap the same return value.
+
+**Not in this run**
+
+Fullbright without an effect, light-level detection, a dedicated command, Crimson Isle
+sky changes (`crimson-sky`), Conduit Power and water vision are outside this feature.
+
 ## Particle filter (#457, `performance.particles`)
 
 **SAFE, off by default** on all SkyBlock islands until measured in game. Filtering skips

@@ -21,6 +21,21 @@ public final class RenderLimitRegistry implements RenderLimits {
     private long version;
     private Stats stats = Stats.NONE;
 
+    private boolean nightVisionAvailable;
+    private int nightVisionShown = -1;
+
+    @Override
+    public boolean nightVisionAvailable() { return nightVisionAvailable; }
+
+    @Override
+    public int nightVisionShown() { return nightVisionShown; }
+
+    public void reportNightVision(boolean available, int shown) {
+        thread.check("RenderLimits.reportNightVision");
+        nightVisionAvailable = available;
+        nightVisionShown = shown;
+    }
+
     private boolean armorAvailable;
     private int armorPlayers;
 
@@ -196,7 +211,15 @@ public final class RenderLimitRegistry implements RenderLimits {
                 merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()), merge(a.fire(), b.fire()),
                 merge(a.statusIcons(), b.statusIcons()), merge(a.lava(), b.lava()),
                 merge(a.treeDebris(), b.treeDebris()), merge(a.props(), b.props()), merge(a.endScene(), b.endScene()),
-                merge(a.armor(), b.armor()));
+                merge(a.armor(), b.armor()), merge(a.nightVision(), b.nightVision()));
+    }
+
+    private static NightVision merge(NightVision a, NightVision b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        String fade = a.fade().equals("smooth") || b.fade().equals("smooth") ? "smooth"
+                : a.fade().equals("hold") || b.fade().equals("hold") ? "hold" : "vanilla";
+        return new NightVision(Math.min(a.strength(), b.strength()), fade, Math.max(a.fadeSeconds(), b.fadeSeconds()));
     }
 
     private static Armor merge(Armor a, Armor b) {

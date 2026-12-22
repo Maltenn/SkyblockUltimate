@@ -19,11 +19,38 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Lava;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.TreeDebris;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Props;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.EndScene;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.NightVision;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitRegistryTest {
+    @Test
+    void combinesNightVisionAndReportsDrawnStrength() {
+        assertEquals(NightVision.NONE, armor(Armor.NONE).nightVision());
+        var a = vision(new NightVision(30, "vanilla", 9));
+        var b = vision(new NightVision(60, "hold", 3));
+        var c = vision(new NightVision(100, "smooth", 5));
+        assertEquals(a, RenderLimitRegistry.strictest(a, armor(Armor.NONE)));
+        assertEquals(a, RenderLimitRegistry.strictest(armor(Armor.NONE), a));
+        var both = RenderLimitRegistry.strictest(a, b);
+        assertEquals(new NightVision(30, "hold", 9), both.nightVision());
+        assertEquals(new NightVision(30, "smooth", 9), RenderLimitRegistry.strictest(c, both).nightVision());
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new RenderLimitRegistry(thread);
+        assertFalse(registry.nightVisionAvailable());
+        assertEquals(-1, registry.nightVisionShown());
+        registry.reportNightVision(true, 24);
+        assertTrue(registry.nightVisionAvailable());
+        assertEquals(24, registry.nightVisionShown());
+    }
+
+    private static Limits vision(NightVision rule) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE, Props.NONE, EndScene.NONE, Armor.NONE, rule);
+    }
     @Test
     void armorCombinesPiecesAndTargetsOnlyForActiveRules() {
         var a = armor(new Armor(true, false, false, true, true, false, false, true));
