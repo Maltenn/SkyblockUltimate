@@ -1,0 +1,41 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+class ShoppingListPanelTest {
+    static Menu product(String item) {
+        return new Menu("bazaar_item", "Farming ➜ " + item, Optional.of(item), 54, List.of());
+    }
+
+    static Menu other(String title) {
+        return new Menu("unknown", title, Optional.empty(), 54, List.of());
+    }
+
+    private MenuItem slot(int number, String name, String id) {
+        return new MenuItem(number, "minecraft:paper", Optional.ofNullable(id), 1, name, List.of(), false);
+    }
+
+    @Test void recipeAndProduct() {
+        var f = new ShoppingListPlanTest();
+        f.prices.name("WHEAT", "Wheat");
+        var recipe = new Menu("unknown", "Bale Recipe", Optional.empty(), 54, List.of(
+                slot(23, "Crafting Table", null), slot(25, "Bale", "BALE"), slot(32, "Supercraft", null)));
+        var panel = new ShoppingListPanel(f.inputs(6), f.plan("Bale:3"));
+        String first = panel.draw(recipe, true, 1, true).toString();
+        assertTrue(first.contains("729× Wheat"));
+        assertTrue(first.contains("On your list: 3 left"));
+        assertTrue(panel.draw(recipe, true, 2, true).toString().contains("1,458× Wheat"));
+        String product = panel.draw(product("Wheat"), true, 1, true).toString();
+        assertTrue(product.contains("Need 2,187") && product.contains("Instant") && product.contains("Order"));
+        assertSame(Element.EMPTY, panel.draw(product("Carrot"), true, 1, true));
+        assertSame(Element.EMPTY, panel.draw(other("Storage"), true, 1, true));
+        f.held.put("BALE", 1L);
+        var stocked = new ShoppingListPanel(f.inputs(6), f.plan("Bale:3"));
+        assertTrue(stocked.draw(recipe, true, 1, true).toString().contains("In stock"));
+        assertSame(Element.EMPTY, new ShoppingListPanel(f.inputs(6), f.plan("")).draw(recipe, true, 1, true));
+    }
+}

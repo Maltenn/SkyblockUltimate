@@ -47,6 +47,7 @@ worst case matters more than its average.
 | Slot marks after a tick | 18.4 µs, 16.8 KB | 12.2 µs, 10.8 KB | same |
 | Pet leveling per menu open / update / close | 3,923 / 3,985 / 3,911 B | no menu listener | Rank candidates on activation, price updates and Pets panel reads. Inventory updates only record pets. |
 | Minion helper per tab list | 11,341 B | 3,923 B | Reuse parsed rows with the current pattern and keep tier strings in a table. |
+| Buy list | New | Bounded | Check changes every 20 ticks. At most 12 targets × 1,024 expansion budget per RecipePlan. Reuse the card and sign state. Cache the recipe preview by result and multiplier within a stock, recipe and price snapshot. Empty lists skip planning. |
 | Supercraft presets per menu update | 4,491 B | 1,369 B | Reuse collection matchers within a read and skip target tooltips for an empty plan. |
 | Supercraft max per menu update (expanded report) | 152 B | 6 B | Check the recipe title anchor before allocating a matcher. |
 | Minion helper per menu update (expanded report) | 1,979 B | 1,374 B | Reuse tier strings and look up the learned requirements map once per page. |

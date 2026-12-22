@@ -244,6 +244,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Experiment profit and dry streaks](prices.md#experiment-profit-and-dry-streaks-566-itemsexperiment_profit) | Preview rewards, track claims, costs and rare wins | `items.experiment_profit.enabled`, `.panel`, `.hover`, `.claim_summary`, `.addon_summary`, `.rare_alert`, `.price`, `.count_bottles_bought`, `.count_bottles_used`, `.count_serum`, `.bits_as_coins`, `.alert_value` |
 | [Fame rank](prices.md#fame-rank-874-itemsfame) | Next goal, cookie rates and votes on hover, later ranks with Shift | `items.fame.enabled`, `.tooltip`, `.ladder`, `.track_spending`, `.rank_up_line` |
 | [Supercraft max](prices.md#supercraft-max-574-itemssupercraft_max) | Maximum crafts, limiting ingredient and cost of missing materials for one more craft | `items.supercraft_max.enabled`, `.tooltip`, `.panel`, `.shift_details`, `.sacks`, `.cost` |
+| [Buy list](prices.md#shopping-list-itemsshopping_list) | Missing purchases, recipe preview, Bazaar prices and Tab amount | `items.shopping_list.items`, `.follow_plans`, `.price`, `.depth`, `.rows`, `.menu_panel`, `.menu_multiplier`, `.bazaar_panel`, `.sign`, `.done_line`, `.islands` |
 | [Craft plan](prices.md#craft-plans-itemssupercraft_presets) | Saved targets, materials, Bazaar cost, unlocks and checked craft amounts | `items.supercraft_presets.targets`, `.amounts`, `.hud_rows`, `.depth`, `.cost`, `.panel`, `.tooltip`, `.lore_minutes`, `.done_alert`, `.remember` |
 | [Anvil helper](prices.md#anvil-helper-610-itemsanvil) | Inventory tints, outcome card, cost and value in the Anvil | `items.anvil.enabled`, `.tint`, `.tooltip`, `.panel`, `.value` |
 | [Evolving and stacking progress](prices.md#evolving-items-and-stacking-progress-615-itemsevolving) | Evolving item percent, bar and time left, stacking enchant remaining actions and ETA | `items.evolving.enabled`, `.slot`, `.bar`, `.tooltip`, `.stacking`, `.rate_minutes`, `.ready_alert` |
@@ -559,6 +560,13 @@ Rules can use `reforge.rolled`, `reforge.target_reached` and `reforge.stone_over
 Superpairs rules can use `items.superpairs_started`, `items.superpairs_match_ready`, `items.superpairs_powerup` and `items.superpairs_finished`.
 Experiment rules can use `items.experiment_claimed`, `items.experiment_rare_seen`, `items.experiment_dry_ended`, `items.experiment_valuable` and `items.experiment_bonus_charge`.
 Fame rules can use `items.fame_rank_up` on rank-up chat with `rank` and the known fields `next_rank`, `to_next` and `multiplier`. See [Fame rank](prices.md#fame-rank-874-itemsfame) for widget values.
+
+| Buy list under `items.shopping_list_` | Meaning |
+| --- | --- |
+| Values `targets`, `ready`, `items`, `units` (Long) | Resolved goals, ready goals, distinct missing items and missing units |
+| Values `cost`, `progress` (Double), `next` (String) | Complete market cost, positive reserved share up to 1, most expensive missing item |
+| Trigger `ready` | `item`, `amount` when stock makes a goal ready |
+| Trigger `done` | `item` when all goals become ready |
 
 Supercraft rules can use `items.supercraft_read` and the values `items.supercraft_max`, `_max_items`, `_item`, `_limit`, `_short`, `_next_cost`, `_estimate` and `_locked`.
 Craft plan rules use the prefix `items.supercraft_` for values `targets`, `targets_ready`, `targets_done`, `next_target`, `missing_items`, `missing_cost`, `locked_targets`, `saved_recipes`, `crafted_session` and triggers `recipe_saved`, `plan_ready`, `target_done`, `crafted`.

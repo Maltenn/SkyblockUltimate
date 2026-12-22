@@ -1,0 +1,67 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import java.util.*;
+import java.util.stream.Collectors;
+
+record ShoppingListBook(List<Goal> goals, List<String> errors) {
+    record Goal(String key, long amount) {}
+
+    static String encode(String text) {
+        return PinList.parse(text).pins().stream().map(p -> p.query() + ":" + p.goal().orElse(1))
+                .collect(Collectors.joining("; "));
+    }
+
+    static String restore(Tracker tracker) {
+        return tracker.label("targets").orElse("");
+    }
+
+    static void save(Tracker tracker, String text) {
+        tracker.setLabel("targets", encode(text));
+    }
+
+    static String ready(List<ShoppingListPlan.Target> targets) {
+        return targets.stream().filter(ShoppingListPlan.Target::ready).map(t -> t.goal().key() + ":" + t.goal().amount())
+                .collect(Collectors.joining(";"));
+    }
+
+    static ShoppingListBook resolve(String items, String plans, Prices prices, Recipes recipes) {
+        var amounts = new LinkedHashMap<String, Long>();
+        var errors = new LinkedHashSet<String>();
+        for (String text : List.of(items, plans)) {
+            for (var pin : PinList.parse(text).pins()) {
+                String query = pin.query();
+                String id = query.toUpperCase(Locale.ROOT).replace(' ', '_');
+                String key = prices.idForName(query).orElseGet(() -> {
+                    if (!recipes.producing(id).isEmpty() || prices.nameForId(id).isPresent()
+                            || prices.bazaarBuy(id).isPresent() || prices.lowestBin(id).isPresent()
+                            || prices.bazaarSell(id).isPresent() || prices.bazaarBook(id).isPresent()
+                            || !recipes.using(id).isEmpty()) return id;
+                    return null;
+                });
+                if (key == null) errors.add("Unknown item: " + query);
+                else if (amounts.size() < 12 || amounts.containsKey(key)) {
+                    try {
+                        amounts.merge(key, pin.goal().orElse(1), Math::addExact);
+                    } catch (ArithmeticException overflow) {
+                        errors.add(query + " too large");
+                    }
+                } else errors.add("12 target limit");
+            }
+        }
+        var goals = amounts.entrySet().stream().map(e -> new Goal(e.getKey(), e.getValue())).toList();
+        return new ShoppingListBook(goals, List.copyOf(errors));
+    }
+
+    static String name(Prices prices, String key) {
+        return prices.nameForId(key).orElseGet(() -> {
+            var words = new StringJoiner(" ");
+            for (String word : key.split("_")) {
+                if (!word.isEmpty()) words.add(word.charAt(0) + word.substring(1).toLowerCase(Locale.ROOT));
+            }
+            return words.toString();
+        });
+    }
+}
