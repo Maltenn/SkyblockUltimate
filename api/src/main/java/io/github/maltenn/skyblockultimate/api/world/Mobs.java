@@ -156,6 +156,25 @@ public interface Mobs {
         return false;
     }
 
+    /** Read unnamed visible stands whose head slot holds these SkyBlock item ids while holding
+     * {@link #need()}. Close to release. */
+    @Experimental
+    default Subscription watchWorn(Set<String> skyblockIds) {
+        return () -> {};
+    }
+
+    /** Watched worn items from the latest read, nearest first. */
+    @Experimental
+    default List<WornItem> wornItems() {
+        return List.of();
+    }
+
+    /** Whether worn items can be read this session. */
+    @Experimental
+    default boolean wornItemsAvailable() {
+        return false;
+    }
+
     /** Item frames with loaded map pictures in the latest scan. */
     default List<MapFrame> mapFrames() {
         return List.of();

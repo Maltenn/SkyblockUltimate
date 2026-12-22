@@ -267,6 +267,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.nucleus_bundle` | observed | SkyHanni CrystalNucleusApi.kt · `You've earned a Crystal Loot Bundle!` · `  CRYSTAL NUCLEUS LOOT BUNDLE` |
 | `chat.mining.structure_npc` | observed | SkyHanni CrystalNucleusChatFilter.kt · King Yolkar, Kalhuiki Door Guardian, Keepers of Lapis, Diamond, Emerald and Gold |
 | `chat.mining.coords_share` | unverified | `Party > [MVP+] name: Khazad-dum 734 64 712`, also labelled coordinates (no reference) |
+| `tab.mining.corpse_status` | observed | SkyHanni CorpseFinder.kt · Frozen Corpses widget · ` Lapis: NOT LOOTED`, ` Tungsten: LOOTED` |
 | `tab.mining.crystal_status` | observed | Skyblocker WishingCompassSolver.java · Crystals widget values such as `✔ Placed`, `✖ Not Found`, `✔ Found` |
 | `chat.mining.compass_nothing` | observed | `The Wishing Compass can't seem to locate anything!` · Skyblocker WishingCompassSolver.java |
 | `chat.mining.campfire` | observed | `The warmth of the campfire reduced your ❄ Cold to 0!` · SkyHanni MiningApi.kt |

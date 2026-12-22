@@ -277,7 +277,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 new CommandSend(kernel.settings(), () -> session.context().onHypixel(), LOG));
         dialogue.register(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.dialogue_next",
                 InputConstants.KEY_RETURN, keyCategory)));
-        entities = new EntityCapture(queue, session.mobs(), hash -> items.catalog().itemForTexture(hash));
+        entities = new EntityCapture(queue, session.mobs(), hash -> items.catalog().itemForTexture(hash),
+                stack -> itemHooks == null ? Optional.empty() : itemHooks.bridge().read(stack).map(SkyblockItem::id));
         fishingWatch = new FishingWatch(session.values(), session.patterns(), () -> session.context().onSkyblock());
         session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());

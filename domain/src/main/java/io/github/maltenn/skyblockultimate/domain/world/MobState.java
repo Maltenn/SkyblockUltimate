@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
 import io.github.maltenn.skyblockultimate.api.world.BodySeen;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.FramedItem;
+import io.github.maltenn.skyblockultimate.api.world.WornItem;
 import io.github.maltenn.skyblockultimate.api.world.HeadStand;
 import io.github.maltenn.skyblockultimate.api.world.MapFrame;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
@@ -247,6 +248,41 @@ public final class MobState implements Mobs {
         if (!available) items = List.of();
     }
 
+    private final Map<String, Integer> wornWatches = new HashMap<>();
+    private List<WornItem> worn = List.of();
+    private boolean wornAvailable = true;
+
+    @Override
+    public Subscription watchWorn(Set<String> itemIds) {
+        var ids = new HashSet<>(Set.copyOf(itemIds));
+        ids.forEach(id -> wornWatches.merge(id, 1, Integer::sum));
+        return () -> {
+            if (ids.isEmpty()) return;
+            ids.forEach(id -> wornWatches.computeIfPresent(id, (key, n) -> n == 1 ? null : n - 1));
+            ids.clear();
+            worn = worn.stream().filter(item -> wornWatches.containsKey(item.item())).toList();
+        };
+    }
+
+    public Set<String> watchedWorn() {
+        return wornWatches.isEmpty() ? Set.of() : Set.copyOf(wornWatches.keySet());
+    }
+
+    @Override
+    public List<WornItem> wornItems() {
+        return worn;
+    }
+
+    @Override
+    public boolean wornItemsAvailable() {
+        return wornAvailable;
+    }
+
+    public void wornItemsAvailable(boolean available) {
+        wornAvailable = available;
+        if (!available) worn = List.of();
+    }
+
     private void readFrame(Facts.SeenEntity e, List<FramedItem> result) {
         if (!framesAvailable || !frameWatches.containsKey(e.name())) return;
         String data = e.texture();
@@ -371,6 +407,7 @@ public final class MobState implements Mobs {
         tags = List.of();
         heads = List.of();
         heldHeads = List.of();
+        worn = List.of();
         player = Optional.empty();
     }
 
@@ -419,6 +456,7 @@ public final class MobState implements Mobs {
         var held = new ArrayList<HeadStand>();
         var maps = new ArrayList<MapFrame>();
         var framed = new ArrayList<FramedItem>();
+        List<WornItem> equipment = null;
         var switches = new ArrayList<Vec3>();
         rides.clear();
         for (var e : seen.entities()) {
@@ -458,6 +496,12 @@ public final class MobState implements Mobs {
                         feet, Box.around(feet, e.width(), e.height()),
                         e.health() == null ? OptionalDouble.empty() : OptionalDouble.of(e.health()),
                         e.maxHealth() == null ? OptionalDouble.empty() : OptionalDouble.of(e.maxHealth())));
+            } else if (Facts.SeenEntity.WORN_ITEM.equals(e.kind())) {
+                if (wornAvailable && wornWatches.containsKey(e.name())) {
+                    if (equipment == null) equipment = new ArrayList<>();
+                    equipment.add(new WornItem(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z()),
+                            "sight".equals(e.texture()), e.age() == null ? OptionalLong.empty() : OptionalLong.of(e.age())));
+                }
             } else if (Facts.SeenEntity.ITEM_FRAME.equals(e.kind())) {
                 readFrame(e, framed);
             } else if (Facts.SeenEntity.MAP_FRAME.equals(e.kind())) {
@@ -482,6 +526,12 @@ public final class MobState implements Mobs {
         player = Optional.of(new Vec3(seen.x(), seen.y(), seen.z()));
         framed.sort(Comparator.comparingDouble(item -> item.block().distanceTo(player.orElseThrow())));
         items = List.copyOf(framed);
+        if (equipment == null) {
+            worn = List.of();
+        } else {
+            equipment.sort(Comparator.comparingDouble(item -> item.position().distanceTo(player.orElseThrow())));
+            worn = List.copyOf(equipment);
+        }
         found.sort(Comparator.comparingDouble(b -> b.position().distanceTo(player.orElseThrow())));
         blocks = List.copyOf(found);
         visible.sort(Comparator.comparingDouble(b -> b.position().distanceTo(player.orElseThrow())));
@@ -502,6 +552,7 @@ public final class MobState implements Mobs {
             if (Facts.SeenEntity.RIDE.equals(entity.kind())) continue;
             if (Facts.SeenEntity.BODY.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ITEM_FRAME.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.WORN_ITEM.equals(entity.kind())) continue;
             if (holder(entity.kind()) != null || Facts.SeenEntity.BUTTON.equals(entity.kind()) || Facts.SeenEntity.MAP_FRAME.equals(entity.kind())) {
                 continue;
             }

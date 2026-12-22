@@ -20,6 +20,13 @@ public final class CorpsePatterns {
             "\\s{2,}+(?![A-Z]+ CORPSE LOOT!|▬{20,}|LUCKY! Your Resourceful)(?<item>.+?)(?: x(?<count>[\\d,]+))?\\s*",
             "    ☠ Fine Onyx Gemstone x2", "    \uE007 Fine Onyx Gemstone x2", "    Enchanted Book (Ice Cold I)", "    Glacite Powder x5,000",
             "    +1,000 HOTM Experience", "    Umber Plate x4");
+    /** Source: SkyHanni CorpseFinder.kt mining.glacitemineshaft.tabwidgetcorpse; OBSERVED */
+    public static final TextPattern STATUS = TextPattern.of("tab.mining.corpse_status",
+            "\\s*(?<type>[A-Z][a-z]+): (?<state>NOT LOOTED|LOOTED)\\s*",
+            " Lapis: NOT LOOTED", " Tungsten: NOT LOOTED", " Umber: NOT LOOTED", " Vanguard: NOT LOOTED",
+            " Lapis: LOOTED", " Tungsten: LOOTED", " Umber: LOOTED", " Vanguard: LOOTED");
+
+    // Chat listeners subscribe only to the loot block.
     public static final List<TextPattern> ALL = List.of(HEADER, END, SAVED, REWARD);
 
     private CorpsePatterns() {}

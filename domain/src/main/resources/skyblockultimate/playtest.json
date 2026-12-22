@@ -2760,6 +2760,34 @@
           "optional": true
         },
         {
+          "id": "mineshaft-marks",
+          "title": "Mineshaft markers",
+          "where": "Glacite Mineshaft",
+          "todo": [
+            "Turn on the Frozen Corpses widget in /tab",
+            "Enter a Glacite Mineshaft, note where you land",
+            "Climb down the ladder, walk 10 blocks away",
+            "Find every corpse, loot one with a key",
+            "Relog into the same shaft if you can",
+            "Leave through the exit"
+          ],
+          "judge": [
+            "Exit marker is where you landed",
+            "Ladder marker snaps to the ladder bottom",
+            "Corpses marked only after you saw them",
+            "Looted corpse dims with a check",
+            "Left count and the all-found line match the tab",
+            "Note if looted stands vanish or change"
+          ],
+          "features": [
+            "mine-mineshaft"
+          ],
+          "enable": [
+            "mining.mineshaft_marks"
+          ],
+          "optional": true
+        },
+        {
           "id": "puzzler",
           "title": "Puzzler",
           "where": "Dwarven Mines, Puzzler",
