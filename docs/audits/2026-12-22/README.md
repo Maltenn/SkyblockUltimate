@@ -12,6 +12,7 @@ Nothing here was checked on the live server.
 | Items and prices | [items.md](items.md) |
 | World, Rift, Diana, fishing | [world-fishing.md](world-fishing.md) |
 | Garden, mining, foraging | [garden-mining-foraging.md](garden-mining-foraging.md) |
+| Shared engine: saves, HUD, downloads, capture | [engine.md](engine.md) |
 
 ## The lesson for every feature: a warp is a restart
 
