@@ -8,13 +8,15 @@ import java.util.List;
 final class AwayBook {
     static final String LIMBO = "limbo", KICKED = "kicked";
     private static final long CAP = 1_800_000;
+    /** After a new connection "not on SkyBlock" only means that no location arrived yet. */
+    private static final long SETTLE = 5_000;
 
     record Stay(String kind, long seconds, long count) {}
     record Change(String kind, Stay ended) {}
 
     private final ArrayDeque<Change> changes = new ArrayDeque<>();
     private final List<Stay> pending = new ArrayList<>();
-    private Long limbo, stopped, kick, candidate;
+    private Long limbo, stopped, kick, candidate, left, arrived;
     private long limbos, kicks;
     private boolean reminded;
     private Stay last;
@@ -22,6 +24,10 @@ final class AwayBook {
     void stop(long now) {
         if (limbo != null && stopped == null) stopped = now;
         expireCandidate(now);
+        if (candidate != null) {
+            left = now;
+            arrived = null;
+        }
     }
 
     void location(long now, boolean inLimbo, boolean skyblock) {
@@ -41,8 +47,9 @@ final class AwayBook {
             endLimbo(now);
         }
 
+        settle(now, skyblock);
         expireCandidate(now);
-        if (candidate != null && !skyblock) startKick(candidate);
+        if (candidate != null && !skyblock && (arrived == null || now - arrived >= SETTLE)) startKick(candidate);
         if (kick != null && (skyblock || now - kick >= CAP)) {
             finish(new Stay(KICKED, Math.min(CAP, Math.max(0, now - kick)) / 1000, ++kicks));
             kick = null;
@@ -56,12 +63,23 @@ final class AwayBook {
         else startKick(now);
     }
 
-    private void expireCandidate(long now) {
-        if (candidate != null && now - candidate >= 15_000) candidate = null;
+    private void settle(long now, boolean skyblock) {
+        if (left != null) {
+            if (now - left > 10_000) forgetCandidate(); // the game was off, not kicked
+            else arrived = now;
+            left = null;
+        }
+        if (arrived != null && skyblock) forgetCandidate(); // the next try got in
     }
 
+    private void expireCandidate(long now) {
+        if (candidate != null && arrived == null && left == null && now - candidate >= 15_000) forgetCandidate();
+    }
+
+    private void forgetCandidate() { candidate = left = arrived = null; }
+
     private void startKick(long start) {
-        candidate = null;
+        forgetCandidate();
         kick = start;
         reminded = false;
         changes.add(new Change(KICKED, null));

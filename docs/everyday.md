@@ -2271,7 +2271,8 @@ with “longest yet”. The first visit sets the baseline. Short visits still co
 of the same kind add up before a return, but the record measures a single stay.
 
 A kick means a SkyBlock kick to a lobby or a failed join. A message on SkyBlock waits
-up to 15 seconds for departure. Repeated messages leave the clock alone. If a kick overlaps
+up to 15 seconds for departure. Reaching SkyBlock again within five seconds of a new connection
+is a retry that worked, not a kick. Repeated messages leave the clock alone. If a kick overlaps
 Limbo, both count and only the kick gets a line. At 30 minutes the kick ends silently.
 Full disconnects do not start a timer. We cannot distinguish quitting from connection loss
 or a transfer. Limbo resuming within ten seconds of a stop continues the same visit,

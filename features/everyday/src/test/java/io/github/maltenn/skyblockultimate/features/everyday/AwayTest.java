@@ -200,4 +200,24 @@ class AwayTest {
         assertEquals(2, starts.size());
         assertEquals(2, ends.size());
     }
+
+    @Test void aRetryThatWorksIsNoKick() {
+        chat(AwayPatterns.KICKED.examples().getFirst());
+        advance(3);
+        game.warp("mini2", "garden", "Apple", APPLE);
+        advance(20);
+        back();
+        assertEquals(0L, values.get(KICKS).orElseThrow());
+        assertTrue(starts.isEmpty() && ends.isEmpty());
+    }
+
+    @Test void aKickMessageLongBeforeLeavingHypixelIsForgotten() {
+        chat(AwayPatterns.KICKED.examples().getFirst());
+        game.accept(new Facts.Connection(false));
+        advance(600);
+        game.accept(new Facts.HypixelHello("PRODUCTION")).accept(LOBBY);
+        advance(60);
+        back();
+        assertEquals(0L, values.get(KICKS).orElseThrow());
+    }
 }
