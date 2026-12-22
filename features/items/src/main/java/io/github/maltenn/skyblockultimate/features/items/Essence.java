@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
@@ -22,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -73,9 +75,14 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
     private ValuePublisher<ShoppingListSign> offer;
     private ShoppingListSign sign;
     private InstantSource clock;
-    private String wanted;
-    private long wantedUnits;
-    private long wantedUntil;
+    /** What the last essence shop asked for. Kept over a warp, because the way to the Bazaar often is one. */
+    private static final class Wish {
+        private String type;
+        private long total, owned, until;
+    }
+
+    private static final Kept<Wish> WISHES = new Kept<>(Wish::new);
+    private Wish wish;
     private final Map<Element, PanelPart> parts = new IdentityHashMap<>();
     private Settings settings;
     private SkyblockState state;
@@ -104,12 +111,22 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
         offer = context.own(values.publish(ShoppingListSign.ESSENCE));
         clock = context.service(InstantSource.class);
         sign = new ShoppingListSign(clock, "Missing");
-        sign.want(product -> product.equals(wanted) && clock.millis() < wantedUntil ? wantedUnits : 0, true);
+        sign.want(this::wanted, true);
+        wish = WISHES.open(context);
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            wish = WISHES.of(values);
+            offer();
+        }));
         context.own(context.service(SignSuggestions.class).add(context.featureId(), lines ->
                 settings.get(SIGN) ? sign.suggest(lines) : Optional.empty()));
         context.own(settings.onChange(SIGN, on -> offer()));
         context.on(ProfileChanged.class, e -> {
-            wanted = null;
+            // A warp says the profile again without a previous one.
+            if (e.previous().isPresent()) {
+                WISHES.forget(values);
+                wish = WISHES.of(values);
+                offer();
+            }
             cached.clear();
             tab.clear();
             menu(Optional.empty(), true);
@@ -129,6 +146,13 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
                 element -> Optional.ofNullable(parts.get(element))));
         widget(state.tabList().widget("Essence"));
         menu(state.menu(), true);
+        offer();
+    }
+
+    /** What is still missing now, so essence bought meanwhile is not offered again. */
+    private long wanted(String product) {
+        if (wish.type == null || !product.equals("ESSENCE_" + wish.type) || clock.millis() >= wish.until) return 0;
+        return Math.max(0, wish.total - tab.getOrDefault(wish.type, wish.owned));
     }
 
     private void widget(Optional<TabWidget> widget) {
@@ -168,6 +192,8 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
             cost.clear();
             allShortage.clear();
             allCost.clear();
+            // The last tier was just bought.
+            if (shop != null && shop.header() != null && shop.type().equals(wish.type)) wish.type = null;
             return;
         }
         long have = owned(shop.type());
@@ -176,9 +202,10 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
         long rest = Math.max(0, shop.all() - have);
         allShortage.set(rest);
         cost(allCost, rest);
-        wanted = shop.product();
-        wantedUnits = settings.get(ALL_TIERS) && missing == 0 ? rest : missing;
-        wantedUntil = clock.millis() + OFFER_MILLIS;
+        wish.type = shop.type();
+        wish.total = settings.get(ALL_TIERS) && missing == 0 ? shop.all() : shop.needed();
+        wish.owned = have;
+        wish.until = clock.millis() + OFFER_MILLIS;
         offer();
         if (missing == 0) {
             if (!fired) {
@@ -196,7 +223,7 @@ public final class Essence implements Feature, Tooltips.ShiftProvider {
     }
 
     private void offer() {
-        if (settings.get(SIGN) && wanted != null) offer.set(sign);
+        if (settings.get(SIGN) && wish.type != null) offer.set(sign);
         else offer.clear();
     }
 
