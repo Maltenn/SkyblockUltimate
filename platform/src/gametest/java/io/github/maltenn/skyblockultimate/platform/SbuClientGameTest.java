@@ -380,6 +380,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             activities(context, mod);
             hudEditor(context, mod);
             tabWidgets(context, mod);
+            islandSky(context, mod);
             context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
                     mod.hud().kernel(), mod.hud(), ""));
             context.waitTicks(10);
@@ -1451,6 +1452,46 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(3);
         check("Smooth font is back after reset", context.computeOnClient(client -> UiFonts.smooth()));
+    }
+
+    private void islandSky(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        var enabled = Setting.toggle("performance.sky.enabled", false);
+        var previous = context.computeOnClient(client -> mod.session().location().orElseThrow());
+        var clouds = context.computeOnClient(client -> client.options.cloudStatus().get());
+        float pitch = context.computeOnClient(client -> client.player.getXRot());
+        context.setScreen(() -> null);
+        try {
+            context.runOnClient(client -> {
+                client.options.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY);
+                client.player.setXRot(-65);
+                mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "mining_3", null));
+                settings.override(enabled, true);
+                mod.kernel().features().refresh();
+            });
+            context.waitTicks(10);
+            context.runOnClient(client -> {
+                var limits = mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.render.RenderLimits.class);
+                check("cloud hook fired", limits.cloudsAvailable());
+                check("sky fog mixin applied", limits.skyFogAvailable());
+                check("mines hide clouds", limits.current().sky().hideClouds());
+            });
+            context.takeScreenshot("sbu-sky-on");
+            context.runOnClient(client -> {
+                settings.override(enabled, false);
+                mod.kernel().features().refresh();
+            });
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-sky-off");
+        } finally {
+            context.runOnClient(client -> {
+                client.options.cloudStatus().set(clouds);
+                client.player.setXRot(pitch);
+                mod.session().accept(previous);
+                settings.clearOverride(enabled);
+                mod.kernel().features().refresh();
+            });
+        }
     }
 
     private void tabWidgets(ClientGameTestContext context, SkyblockUltimateClient mod) {
@@ -3130,6 +3171,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         var enabled = Setting.toggle("chat.history.enabled", true);
         var savePrivate = Setting.toggle("chat.history.save_private", false);
         var save = Setting.toggle("chat.history.save", true);
+        long[] arrival = new long[1];
         var styled = Component.literal("History link").withStyle(style -> style
                 .withColor(net.minecraft.ChatFormatting.BLUE).withBold(true)
                 .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/sbu status"))
@@ -3162,6 +3204,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             chat.addClientSystemMessage(Component.literal("Lumen joined the lobby!"));
             chat.addClientSystemMessage(Component.literal("[12] Name: hello"));
             chat.addClientSystemMessage(styled);
+            arrival[0] = ChatHistory.stamp(view.sbu$messages().getFirst());
             chat.addClientSystemMessage(Component.literal("From [MVP+] Tester: secret"));
             chat.clearMessages(false);
             chat.addClientSystemMessage(Component.literal("Live chat"));
@@ -3181,6 +3224,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             var messages = view.sbu$messages();
             check("history restores once below live chat with one divider", messages.size() == 5
                     && messages.get(1).content().getString().startsWith("Earlier chat · "));
+            check("history preserves the arrival time and leaves the divider unstamped",
+                    arrival[0] > 0 && messages.stream().anyMatch(m -> styled.equals(m.content())
+                            && ChatHistory.stamp(m) == arrival[0]) && ChatHistory.stamp(messages.get(1)) < 0);
             check("history preserves styles, click, hover and translation",
                     messages.stream().anyMatch(m -> styled.equals(m.content())));
             chat.addClientSystemMessage(Component.literal("Live chat"));

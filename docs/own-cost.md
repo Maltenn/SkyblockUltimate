@@ -388,6 +388,14 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 | Rabbit collection | Literal chat anchors. Check title or type before first contents, then only the named button or collection heads. Check calendar once a second and timeouts only for open finds. Rebuild on changes. Flush dirty profile labels once per minute and on profile exit or deactivation. |
 
 
+## Item details
+
+`items.details` checks item type, ID or attributes before matching lore. The two tooltip
+callbacks share one result by item identity and Shift, invalidated by setting changes
+and local day boundaries for dated items. Empty answers are shared. Held values update
+on item and setting changes and one scheduled refresh at local midnight.
+No scans of other slots, requests or saved state.
+
 ## Rules that keep it fast
 
 **Sludge crowds** requests no mob reads while off or outside the Crystal Hollows.

@@ -1,0 +1,284 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.world.AreaFact;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class RoomMarksTest {
+    private static final String PROFILE = "691d6a3b-23ea-4541-80b5-771facc73b16";
+    private static final Vec3 P = new Vec3(-183, 70, -184);
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+    private final List<Map<String, Object>> learned = new ArrayList<>(), taken = new ArrayList<>();
+    private long now = 1000000;
+    private String clipboard = "";
+    private int watches;
+    private Vec3 target;
+
+    private static BlockArea column(int cell) {
+        var ids = new ArrayList<>(Collections.nCopies(129, "minecraft:air"));
+        ids.set(78, "minecraft:dirt");
+        return new BlockArea(RoomGrid.centre(cell, 12), 1, 129, 1, ids);
+    }
+
+    @BeforeEach void setup(@TempDir Path folder) {
+        var catalog = Map.of(RoomCore.read(column(0).ids().reversed()).orElseThrow().hash(),
+                new RoomCatalog.Room("Andesite", "normal", "1x1", 2, 0));
+        var module = new GeneratedModule().modules().getFirst();
+        var features = module.features().stream().filter(f -> f.id().equals(Id.of("dungeons.rooms"))
+                || f.id().equals(Id.of("dungeons.room_marks"))).map(f -> f.id().equals(Id.of("dungeons.rooms"))
+                ? new FeatureDescriptor(f.id(), f.scope(), f.rating(), f.enabledByDefault(),
+                () -> new DungeonRooms(catalog), f.settings()) : f).toList();
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new ModuleDescriptor(module.id(), Set.of(), features));
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().services().get(Settings.class);
+        game.services().setPlayerPosition(new PlayerPosition() {
+            public boolean available() { return true; }
+            public Optional<Vec3> feet() { return Optional.of(P.add(.4, 0, .7)); }
+            public Optional<TargetBlock> target() {
+                return Optional.ofNullable(target).map(p -> new TargetBlock("minecraft:stone", p));
+            }
+        });
+        game.services().setSounds(new Sounds() {
+            public boolean available() { return true; }
+            public Subscription watch(Set<String> ids) {
+                watches++;
+                return () -> watches--;
+            }
+        });
+        game.services().modCommands().installClipboard(() -> clipboard, s -> clipboard = s);
+        game.services().triggers().listen(Id.of("dungeons.room_secret_learned"), learned::add);
+        game.services().triggers().listen(Id.of("dungeons.room_secret_taken"), taken::add);
+        join("1A", 100);
+    }
+
+    @AfterEach void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    private void join(String server, int seconds) {
+        game.warp("mini" + server, "dungeon", "Apple", PROFILE);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/22/26 m" + server),
+                GameText.of(" \u23e3 The Catacombs (F7)"),
+                GameText.of("Time Elapsed: " + seconds / 60 + "m " + seconds % 60 + "s"))));
+        now += 2100;
+        game.ticks(10);
+    }
+
+    private void read(int cell, BlockArea... areas) {
+        var p = RoomGrid.centre(cell, 70);
+        game.accept(new Facts.Entities("Me", p.x(), p.y(), p.z(), Arrays.stream(areas).map(AreaFact::encode).toList()));
+        game.ticks(5);
+    }
+
+    private void visit(int cell) {
+        read(cell);
+        read(cell);
+        read(cell, column(cell));
+        read(cell, column(cell));
+        assertTrue(values.get(DungeonRooms.INFO).isPresent());
+    }
+
+    private void rotate(int cell, int degrees) {
+        int angle = 0;
+        for (var corner : RoomFrame.corners(Set.of(cell), 90)) {
+            read(cell, new BlockArea(corner, 1, 1, 1, List.of(angle == degrees ? "minecraft:blue_terracotta" : "minecraft:air")));
+            game.ticks(5);
+            angle += 90;
+        }
+        assertEquals(degrees, values.get(DungeonRooms.INFO).orElseThrow().frame().degrees());
+    }
+
+    private void click(String kind, Vec3 p) {
+        game.kernel().events().post(new BlockUsed("minecraft:" + kind, p, now));
+    }
+
+    private void chest(Vec3 p) {
+        click("chest", p);
+        now += 400;
+        game.ticks(10);
+    }
+
+    private String command(String input) {
+        return game.services().modCommands().run("room " + input).text();
+    }
+
+    private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
+
+    @Test void lateFrameRejoinAndNewRotation() {
+        assertEquals("Room not known yet", command("add"));
+        visit(0);
+        assertEquals("Walk further into the room first", command("add"));
+        chest(P);
+        assertTrue(learned.isEmpty());
+        rotate(0, 90);
+        assertEquals(List.of(Map.of("room", "Andesite", "kind", "chest", "known", 1L)), learned);
+        assertTrue(shapes().isEmpty());
+        String saved = settings.get(RoomMarks.SAVED);
+        game.warp("mini9A", "dungeon_hub", "Apple", PROFILE);
+        game.ticks(20);
+        assertEquals(0, watches);
+        now += 60000;
+        join("1A", 163);
+        visit(0);
+        rotate(0, 90);
+        assertTrue(shapes().isEmpty());
+        assertEquals(0L, values.get(RoomMarks.LEFT).orElseThrow());
+        chest(P);
+        assertEquals(saved, settings.get(RoomMarks.SAVED));
+        join("2B", 5);
+        visit(0);
+        rotate(0, 270);
+        assertEquals(saved, settings.get(RoomMarks.SAVED));
+        assertEquals(1, learned.size());
+        assertTrue(taken.isEmpty());
+        assertEquals(2, shapes().size());
+        Vec3 rotated = new Vec3(-187, 70, -186);
+        assertEquals(rotated, ((Shape.Outline) shapes().getFirst()).box().min());
+        chest(rotated);
+        assertTrue(shapes().isEmpty());
+        assertEquals(List.of(Map.of("room", "Andesite", "kind", "chest", "left", 0L)), taken);
+    }
+
+    @Test void rejectedClicksAndRoomChange() {
+        visit(0);
+        for (var reply : List.of(PersonalSecrets.SEARCHED.examples().getFirst(), "This chest is locked!",
+                "That chest is locked!")) {
+            click("chest", P);
+            game.accept(DungeonsTest.chat(reply));
+            now += 400;
+            game.ticks(4);
+        }
+        click("lever", P);
+        game.accept(DungeonsTest.chat("This lever has already been used."));
+        click("player_head", P.add(32, 0, 0));
+        rotate(0, 0);
+        assertTrue(learned.isEmpty());
+        visit(1);
+        chest(P.add(32, 0, 0));
+        read(0);
+        game.ticks(10);
+        assertTrue(learned.isEmpty());
+        assertEquals("", settings.get(RoomMarks.SAVED));
+    }
+
+    @Test void openingLineAndLoot() {
+        visit(0);
+        rotate(0, 0);
+        click("lever", P.add(0, 1, 0));
+        assertTrue(learned.isEmpty());
+        game.accept(DungeonsTest.chat("You hear the sound of something opening..."));
+        assertEquals("lever", learned.getFirst().get("kind"));
+        click("chest", P);
+        for (int i = 0; i < 2; i++) game.kernel().events().post(new ItemGained("SPIRIT_LEAP", "", "Spirit Leap", 1));
+        assertEquals(2, learned.size());
+        assertEquals("chest", learned.getLast().get("kind"));
+    }
+
+    @Test void greenBossAndExternalChange() {
+        visit(0);
+        rotate(0, 0);
+        settings.set(RoomMarks.SAVED, "Andesite|chest|15|-20|15|1|learned|");
+        assertEquals(2, shapes().size());
+        assertEquals("Mark added", command("add test"));
+        assertEquals("Mark renamed", command("add Mine"));
+        assertEquals(4, shapes().size());
+        try (var state = values.publish(DungeonMap.ROOM_STATE)) {
+            state.set("green");
+            assertEquals(2, shapes().size());
+            assertEquals(0L, values.get(RoomMarks.LEFT).orElseThrow());
+            assertTrue(command("copy").contains("Learned secrets are not included"));
+        }
+        game.accept(DungeonsTest.chat(SplitCues.ENTRY.examples().getFirst()));
+        assertTrue(shapes().isEmpty());
+        assertEquals(0, watches);
+        assertTrue(values.get(RoomMarks.KNOWN).isEmpty());
+    }
+
+    @Test void previewCancelReplaceExpireConfirmAndUndo() {
+        visit(0);
+        rotate(0, 0);
+        target = P.add(4, 0, 0);
+        assertEquals("Mark added", command("add Corner"));
+        command("copy all");
+        String code = clipboard;
+        assertTrue(command("import").contains("1 you have"));
+        assertEquals("Removed Corner", command("remove"));
+        assertTrue(command("import").contains("0 you have"));
+        assertEquals("Import cancelled", command("import cancel"));
+        assertEquals("No active import preview", command("import confirm"));
+        command("import");
+        now += 60000;
+        assertEquals("No active import preview", command("import confirm"));
+        command("import");
+        clipboard = "broken";
+        assertEquals("Not a room mark code", command("import"));
+        assertEquals("No active import preview", command("import confirm"));
+        clipboard = code;
+        command("import");
+        clipboard = "";
+        assertEquals("", settings.get(RoomMarks.SAVED));
+        assertEquals("Imported 1 marks", command("import confirm"));
+        assertEquals(1L, values.get(RoomMarks.MARKS).orElseThrow());
+        assertTrue(command("clear imported all").startsWith("Repeat"));
+        now += 11000;
+        assertTrue(command("clear imported all").startsWith("Repeat"));
+        assertEquals("Removed 1 marks", command("clear imported all"));
+        assertTrue(learned.isEmpty() && taken.isEmpty());
+    }
+
+    @Test void releasesWatchesAndWorksWithoutRooms() {
+        visit(0);
+        rotate(0, 0);
+        assertEquals(1, watches);
+        settings.set(RoomMarks.LEARN, false);
+        settings.set(RoomMarks.HIDE_TAKEN, false);
+        assertEquals(0, watches);
+        settings.set(RoomMarks.LEARN, true);
+        assertEquals(1, watches);
+        settings.set(Setting.toggle("dungeons.room_marks.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(10);
+        assertEquals(0, watches);
+        settings.set(Setting.toggle("dungeons.rooms.enabled", true), false);
+        settings.set(Setting.toggle("dungeons.room_marks.enabled", true), true);
+        game.kernel().features().refresh();
+        game.ticks(10);
+        chest(P);
+        assertTrue(shapes().isEmpty());
+        assertTrue(learned.isEmpty());
+        assertEquals("Room not known yet", command("add"));
+        assertFalse(game.session().mobs().wanted());
+    }
+    @Test void teamScoreStopsLearningAndDrawing() {
+        visit(0);
+        rotate(0, 0);
+        command("add here");
+        assertEquals(2, shapes().size());
+        game.accept(DungeonsTest.chat(DungeonStats.TEAM_SCORE.examples().getFirst()));
+        chest(P);
+        assertTrue(shapes().isEmpty());
+        assertTrue(learned.isEmpty());
+        assertEquals(0, watches);
+        assertTrue(values.get(RoomMarks.MARKS).isEmpty());
+    }
+}

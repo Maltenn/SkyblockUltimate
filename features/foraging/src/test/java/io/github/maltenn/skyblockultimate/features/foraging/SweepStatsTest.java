@@ -93,6 +93,30 @@ class SweepStatsTest {
     }
 
     @Test
+    void lotteryNeedsAnAxeAndAnActiveOrStaleReading() {
+        lines(HEADER, TREE, STYLE, "done");
+        var show = values.publish(Lottery.SHOW);
+        var state = values.publish(Lottery.STATE);
+        var here = values.publish(Lottery.HERE);
+        values.publish(Lottery.LEFT).set(742L);
+        values.publish(Lottery.LABEL).set("+50 Fig Fortune");
+        show.set(true);
+        here.set(true);
+        state.set("active");
+        assertFalse(rows().toString().contains("Lottery"));
+        values.publish(SkyblockValues.HELD_ITEM).set(new SkyblockItem("AXE", Optional.empty(), "Axe", List.of(),
+                1, Optional.empty(), "AXE", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(),
+                List.of(), Optional.empty(), Map.of()));
+        assertTrue(rows().contains(Ui.row("Lottery", "+50 Fig Fortune · 12m 22s left", Tone.SUCCESS)));
+        here.set(false);
+        assertTrue(rows().contains(Ui.row("Lottery", "+50 Fig Fortune · 12m 22s left", Tone.NEUTRAL)));
+        state.set("stale");
+        assertTrue(rows().contains(Ui.row("Lottery", "New day · /hotf", Tone.NEUTRAL)));
+        show.set(false);
+        assertFalse(rows().toString().contains("Lottery"));
+    }
+
+    @Test
     void resultsSessionsAndHud() {
         var swings = listen("swing");
         var wrong = listen("wrong_style");

@@ -6,6 +6,12 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.items.SlotLock;
+import io.github.maltenn.skyblockultimate.features.everyday.ChatFormat;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatFold;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractSignEditScreenAccessor;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -75,6 +81,7 @@ final class InputGameTest {
             chatCalculator();
             signCalculator();
             chatCopy();
+            chatMarks();
             keepCursor();
         } finally {
             context.setScreen(() -> null);
@@ -308,6 +315,100 @@ final class InputGameTest {
             context.setScreen(() -> null);
             context.waitTicks(2);
         }
+    }
+
+    private void chatMarks() {
+        var enabled = Setting.toggle("everyday.chat_format.enabled", false);
+        var settings = mod.kernel().settings();
+        var presence = ChatStyle.foldSetting(ChatFold.PRESENCE);
+        String probe = "Party > Name: hello" + " wrapped".repeat(12);
+        String previous = context.computeOnClient(c -> c.keyboardHandler.getClipboard());
+        try {
+            context.runOnClient(c -> {
+                settings.override(ChatFormat.PREVIEW, false);
+                settings.override(ChatFormat.PREFIX, "icon");
+                settings.override(ChatFormat.TIME, "24h");
+                settings.override(ChatStyle.TAB_SENDS, false);
+                settings.override(ChatStyle.TABS, true);
+                settings.override(ChatStyle.MERGE, true);
+                settings.override(presence, false);
+                settings.override(enabled, true);
+                mod.kernel().features().refresh();
+                var chat = c.gui.hud.getChat();
+                chat.clearMessages(false);
+                ChatStyle.reset();
+                ChatStyle.select(ChatStyle.Tab.GUILD);
+                chat.addClientSystemMessage(Component.literal(probe).withStyle(net.minecraft.ChatFormatting.BLUE));
+                var view = (ChatStyle.View) chat;
+                var message = view.sbu$messages().getFirst();
+                long stamp = ChatHistory.stamp(message);
+                check.accept("hidden party arrival stamped before tab filter", stamp > 0 && view.sbu$lines().isEmpty());
+                // Party is part of Chat since round five.
+                ChatStyle.select(ChatStyle.Tab.CHAT);
+                var rows = view.sbu$lines();
+                check.accept("party visible with time and icon in Chat", rows.size() > 1
+                        && rows.getLast().parent() == message && ChatStyle.plain(rows.getLast().content()).indexOf("☻ ") == 6);
+                settings.override(ChatFormat.TIME, "off");
+                check.accept("time disappears from old party line", ChatStyle.plain(rows.getLast().content()).startsWith("☻ "));
+                settings.override(ChatFormat.TIME, "24h");
+                check.accept("old stamp survives toggling", ChatHistory.stamp(message) == stamp);
+            });
+            context.setScreen(() -> new ChatScreen("", false));
+            context.waitTicks(4);
+            context.runOnClient(c -> {
+                var chat = c.gui.hud.getChat();
+                var view = (ChatStyle.View) chat;
+                String first = ChatStyle.plain(view.sbu$lines().getLast().content()).stripTrailing();
+                int bottom = c.getWindow().getGuiScaledHeight() - 40;
+                int y = bottom;
+                for (; y > bottom - 150; y -= 2) {
+                    if (first.equals(rightClick(c, y, InputConstants.MOD_CONTROL))) break;
+                }
+                check.accept("Ctrl copies just the visible row including time and icon",
+                        y > bottom - 150 && first.contains("☻ ") && !first.contains("Party >"));
+                check.accept("right click copies full original party line", probe.equals(rightClick(c, y, 0)));
+                check.accept("Shift copies original colours", ("§9" + probe).equals(rightClick(c, y, InputConstants.MOD_SHIFT)));
+                ChatStyle.select(ChatStyle.Tab.ALL);
+                chat.clearMessages(false);
+                chat.addClientSystemMessage(Component.literal("--------\nExample\n--------"));
+                check.accept("decorated separator rows still fold", view.sbu$lines().size() == 1
+                        && ChatStyle.plain(view.sbu$lines().getFirst().content()).endsWith("Example"));
+                for (int i = 0; i < 3; i++) chat.addClientSystemMessage(Component.literal("Party > Name: hi"));
+                check.accept("repeat retains channel and merges", view.sbu$messages().size() == 2
+                        && ChatStyle.plain(view.sbu$lines().getFirst().content()).contains("☻ Name: hi  ×3"));
+                for (String line : List.of("Guild > Name: hi", "Officer > Name: hi", "Friend > Name joined.",
+                        "Co-op > Name: hi", "[NPC] Jacob: Hello!")) chat.addClientSystemMessage(Component.literal(line));
+            });
+            for (boolean smooth : List.of(false, true)) {
+                context.runOnClient(c -> {
+                    settings.override(ChatStyle.SMOOTH, smooth);
+                    check.accept("channel screenshot font", ChatStyle.smooth() == smooth);
+                    var rows = ((ChatStyle.View) c.gui.hud.getChat()).sbu$lines();
+                    for (String icon : List.of("☻", "⚑", "★", "♥", "⌂", "»")) {
+                        check.accept("channel mark " + icon, rows.stream().anyMatch(row -> ChatStyle.plain(row.content()).contains(icon)));
+                    }
+                });
+                context.waitTicks(4);
+                context.takeScreenshot("sbu-chat-marks-" + (smooth ? "oxanium" : "vanilla"));
+            }
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(c -> {
+                c.keyboardHandler.setClipboard(previous);
+                ChatStyle.select(ChatStyle.Tab.ALL);
+                c.gui.hud.getChat().clearMessages(false);
+                for (var key : List.of(enabled, ChatFormat.PREFIX, ChatFormat.TIME, ChatFormat.PREVIEW, presence,
+                        ChatStyle.SMOOTH, ChatStyle.TAB_SENDS, ChatStyle.TABS, ChatStyle.MERGE)) settings.clearOverride(key);
+                mod.kernel().features().refresh();
+            });
+        }
+    }
+
+    private static String rightClick(Minecraft client, int y, int modifiers) {
+        client.keyboardHandler.setClipboard("");
+        client.gui.screen().mouseClicked(new MouseButtonEvent(24, y,
+                new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT, modifiers)), false);
+        return client.keyboardHandler.getClipboard();
     }
 
     /** A right click on a chat line copies that message. */

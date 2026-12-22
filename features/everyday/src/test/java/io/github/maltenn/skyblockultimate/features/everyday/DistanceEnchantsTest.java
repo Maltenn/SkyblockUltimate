@@ -23,6 +23,7 @@ class DistanceEnchantsTest {
     private Instant now = Instant.EPOCH;
     private ReplayHarness game;
     private Values values;
+    private ValuePublisher<SkyblockItem> hand;
     private List<ValuePublisher<SkyblockItem>> armor;
     private final List<String> events = new ArrayList<>();
 
@@ -30,10 +31,12 @@ class DistanceEnchantsTest {
     void start() {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
+        hand = values.publish(SkyblockValues.HELD_ITEM);
         armor = List.of(SkyblockValues.ARMOR_HELMET, SkyblockValues.ARMOR_CHESTPLATE,
                 SkyblockValues.ARMOR_LEGGINGS, SkyblockValues.ARMOR_BOOTS).stream().map(values::publish).toList();
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
-        for (String id : List.of("legion.cap_reached", "legion.cap_lost", "legion.changed", "bobbin.cap_reached")) {
+        for (String id : List.of("legion.cap_reached", "legion.cap_lost", "legion.changed", "bobbin.cap_reached",
+                "chumcap.cap_reached", "chumcap.cap_lost")) {
             game.services().triggers().listen(Id.of(id), fields -> events.add(id));
         }
     }
@@ -100,6 +103,97 @@ class DistanceEnchantsTest {
         assertEquals(0, bonus("legion.bonus"));
     }
 
+    private void buckets(int n) {
+        var tags = new ArrayList<SeenEntity>();
+        for (int i = 0; i < n; i++) {
+            tags.add(new SeenEntity(i, SeenEntity.NAME_TAG, (i == 0 ? "Me" : "Sam") + "'s Chumcap Bucket",
+                    3, 64, 0, 1, 1, null, 1L));
+        }
+        game.accept(new Facts.Entities("Me", 0, 64, 0, tags));
+    }
+
+    private void hold(String id) {
+        hand.set(ItemReader.read(Map.of("id", id), "Rod", List.of(), 1).orElseThrow());
+    }
+
+    @Test
+    void rodWindowAndOptInControlDemand() {
+        hold("FISHING_ROD");
+        buckets(3);
+        assertFalse(game.session().mobs().wanted());
+        assertEquals(-1, count("chumcap.buckets"));
+        game.kernel().settings().set(DistanceEnchants.CHUMCAP, true);
+        assertTrue(game.session().mobs().wanted());
+        buckets(3);
+        assertEquals(12, count("chumcap.speed"));
+        assertTrue(values.get(ValueKey.of("chumcap.own", Boolean.class)).orElseThrow());
+        assertNotEquals(Element.EMPTY, DistanceEnchants.content(values));
+        hold("WEAPON");
+        now = now.plusSeconds(60);
+        buckets(2);
+        assertEquals(2, count("chumcap.buckets"));
+        now = now.plusMillis(1);
+        buckets(4);
+        assertFalse(game.session().mobs().wanted());
+        assertEquals(-1, count("chumcap.speed"));
+        for (String id : List.of("DIRT_ROD", "BLAZE_ROD", "ENCHANTED_BLAZE_ROD")) {
+            hold(id);
+            assertFalse(game.session().mobs().wanted());
+        }
+        hold("THE_SHREDDER");
+        buckets(4);
+        assertTrue(events.isEmpty());
+        assertEquals(4, count("chumcap.buckets"));
+        game.kernel().settings().set(DistanceEnchants.CHUMCAP, false);
+        assertFalse(game.session().mobs().wanted());
+        assertEquals(Element.EMPTY, DistanceEnchants.content(values));
+    }
+
+    @Test
+    void capTransitionsAreQuietOnWarpAndIslandChange() {
+        game.kernel().settings().set(DistanceEnchants.CHUMCAP, true);
+        assertFalse(game.session().mobs().wanted());
+        hold("ROD_OF_THE_SEA");
+        buckets(0);
+        buckets(4);
+        buckets(6);
+        assertEquals(6, count("chumcap.buckets_seen"));
+        assertEquals(16, count("chumcap.speed"));
+        buckets(0);
+        buckets(0);
+        assertEquals(Element.EMPTY, DistanceEnchants.content(values));
+        assertEquals(List.of("chumcap.cap_reached", "chumcap.cap_lost"), events);
+        events.clear();
+        game.warp("mini2", "fishing_1", "Apple", "00112233445566778899aabbccddeeff");
+        hold("ROD_OF_THE_SEA");
+        buckets(4);
+        assertEquals(4, count("chumcap.buckets"));
+        game.accept(new Facts.Location("mini3", "SKYBLOCK", null, "crimson_isle", null));
+        hold("FISHING_ROD");
+        buckets(4);
+        assertEquals(-1, count("chumcap.buckets"));
+        assertFalse(game.session().mobs().wanted());
+        assertTrue(events.isEmpty());
+    }
+
+    @Test
+    void bucketOnlyCardSurvivesBodyFailure() {
+        game.session().mobs().bodiesAvailable(false);
+        game.kernel().settings().set(DistanceEnchants.CHUMCAP, true);
+        hold("FISHING_ROD");
+        buckets(2);
+        var unavailable = ValueKey.of("everyday.distance_enchants.unavailable", Boolean.class);
+        assertTrue(values.get(unavailable).isEmpty());
+        assertNotEquals(Element.EMPTY, DistanceEnchants.content(values));
+        armor.getFirst().set(piece(DistanceEnchant.LEGION));
+        buckets(3);
+        assertTrue(values.get(unavailable).orElseThrow());
+        assertEquals(3, count("chumcap.buckets"));
+        game.kernel().settings().set(DistanceEnchants.CHUMCAP, false);
+        assertTrue(game.session().mobs().wanted());
+        assertEquals(-1, count("chumcap.buckets"));
+    }
+
     private long alerts() {
         return values.get(ValueKey.of("sbu.alert.line", String.class)).filter("Legion at cap"::equals)
                 .map(line -> count("sbu.alert.line_count")).orElse(0L);
@@ -119,12 +213,12 @@ class DistanceEnchantsTest {
         armor.getLast().set(piece(DistanceEnchant.BOBBIN));
         scan(2, 1, 4);
         assertEquals(4, count("bobbin.bobbers"));
-        assertEquals(2.4, bonus("bobbin.bonus"));
+        assertEquals(4.0, bonus("bobbin.bonus"));
         game.kernel().settings().set(DistanceEnchants.OWN, false);
         assertEquals(3, count("bobbin.bobbers"));
         scan(0, 1, 13);
         assertEquals(12, count("bobbin.bobbers_seen"));
-        assertEquals(10, count("bobbin.bobbers"));
+        assertEquals(5, count("bobbin.bobbers"));
         assertEquals(List.of("bobbin.cap_reached"), events);
         game.kernel().settings().set(DistanceEnchants.BOBBIN, false);
         assertEquals(-1, count("bobbin.bobbers"));

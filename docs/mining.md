@@ -50,6 +50,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.nucleus` | Crystal Hollows | Crystal progress, nearest missing crystal with distance, temporary structure and Nucleus waypoints |
 | `mining.nucleus_profit` | Crystal Hollows | [Nucleus profit](#crystal-nucleus-profit-571), run costs, time and profile history |
 | `mining.fossil_profit` | Dwarven Mines | [Fossil excavation profit](#fossil-excavation-profit-miningfossil_profit), scrap used and chisel charges |
+| `mining.fossil_muncher` | Glacite Tunnels, Great Glacite Lake and Dwarven Base Camp | [Fossil Muncher](#fossil-muncher-miningfossil_muncher) daily fossil, count or price and marker |
 | `mining.compass` | Crystal Hollows | Wishing Compass trail solver, distance, fit error and a temporary waypoint |
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
 | `mining.commission_target` | Dwarven Mines, Crystal Hollows, mineshafts | Outlines matching mobs with progress labels and names the next mob or block on the Mining card |
@@ -1057,6 +1058,35 @@ prices, chat hiding or rewriting, or waypoint. A craft link needs a craft
 helper first. The inventory snapshot has no per-item sack totals. Puzzler
 is its own feature (`mining.puzzler`). This feature is display only.
 
+## Fossil Muncher (`mining.fossil_muncher`)
+
+Talk to the Muncher once to start the [eight-fossil cycle](../features/mining/src/main/resources/data/mining/fossil_muncher.csv)
+on this profile. His chat stays visible. Our answer gives the name and your count or the
+estimated price of one missing fossil. In the Tunnels, Lake and Base Camp, the Mining row
+shows e.g. `Claw Fossil? · 412k`. A question mark means a forecast. We prefer Bazaar
+instant buy, then lowest BIN, and omit the price without a quote.
+
+The first inventory reading enables the row. A green count includes hotbar, inventory
+and any exact sack amount. An unknown sack entry contributes no information. If you
+arrive with the fossil, a quiet line reminds you once a day. The distance label near
+the Onyx disappears within five blocks or if you saved a waypoint within three.
+Feeding him or hearing he is full hides both. A new riddle reopens the day.
+
+Each known riddle replaces the starting point. Two consecutive misses suspend forecasts
+until two subsequent observations on distinct days fit the order. An unknown clue
+withdraws the guess for today and asks for a data update. No date is bundled.
+All switches default on under `mining.fossil_muncher`. Use `.hud`, `.chat`, `.remind`,
+`.marker` and `.predict` independently. Turning prediction off also removes tomorrow's
+answer and forecast fields from rules. See [customization](customization.md).
+
+### Not verified yet
+
+**Needs recording.** Run the optional Fossil Muncher step. Check the stripped clue,
+area at the Onyx, sack eligibility, and whether eating, rewards and already-full
+replies arrive as separate messages. Only a reward within five seconds of eating
+adds powder and essence. Compare profiles and several days to check the order,
+one step per day and the assumed midnight US Eastern reset.
+
 ## Worms and Scatha
 
 `mining.scatha` (#593, SAFE, on by default) runs only in the Crystal Hollows. The approaching
@@ -1337,7 +1367,8 @@ Fire `mining.fossil_profit_reset` to clear the session.
 ### Not done yet
 
 Abandoned digs incur no tracked cost. Bare books stay unpriced. No donation valuation, sidebar
-dust check, solver, Muncher, sack withdrawal, tooltip changes or powder stack overlays.
+dust check, solver, sack withdrawal, tooltip changes or powder stack overlays.
+The [Fossil Muncher](#fossil-muncher-miningfossil_muncher) has a separate daily tracker.
 
 
 ## Flowstate (`mining.flowstate`)

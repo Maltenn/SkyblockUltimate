@@ -33,12 +33,13 @@ public record RoomFrame(int x, int top, int z, int degrees) {
         return rotate(local, degrees).add(x, top, z);
     }
 
+    // 0 - x, not -x: a negative zero would make equal blocks compare as different.
     private static Vec3 rotate(Vec3 p, int angle) {
         return switch (angle) {
             case 0 -> p;
-            case 90 -> new Vec3(-p.z(), p.y(), p.x());
-            case 180 -> new Vec3(-p.x(), p.y(), -p.z());
-            case 270 -> new Vec3(p.z(), p.y(), -p.x());
+            case 90 -> new Vec3(0 - p.z(), p.y(), p.x());
+            case 180 -> new Vec3(0 - p.x(), p.y(), 0 - p.z());
+            case 270 -> new Vec3(p.z(), p.y(), 0 - p.x());
             default -> throw new IllegalArgumentException("Invalid rotation");
         };
     }

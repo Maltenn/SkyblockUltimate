@@ -27,6 +27,14 @@ class RoomFrameTest {
         }
     }
 
+    @Test
+    void theOriginBlockIsEqualInEveryRotation() {
+        // A saved mark is read back from whole numbers, so its zero is never negative.
+        for (int degrees : new int[] {0, 90, 180, 270}) {
+            assertEquals(new Vec3(0, 0, 0), new RoomFrame(-170, 90, -200, degrees).toRelative(new Vec3(-170, 90, -200)));
+        }
+    }
+
     private void check(Set<Integer> cells, int w, int h) {
         var corners = RoomFrame.corners(cells, 90);
         assertNull(RoomFrame.resolve(corners, Set.of()));

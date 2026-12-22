@@ -939,6 +939,56 @@ Keys. Distinguishing decorations needs placed skull textures in `BlockSeen`. A f
 for `3/7 Secrets` could corroborate other types. Personal secrets could reuse these clicks and inventory
 gains later. This feature adds no boxes, waypoints or room detection.
 
+## Room marks (`dungeons.room_marks`)
+
+Start with an empty book. Stand in a confirmed room with `dungeons.rooms` on. Look at a
+block and type `/sbu room add test`. The outline and name follow the room when it rotates
+in a later run. Walls hide both, even with a global waypoint style. No card, alert or sound.
+Changes go straight to the account-wide `saved` setting. Each room holds 24 entries and the
+whole book holds 600, including tentative finds. New finds stop at the limit.
+
+### Commands
+
+| After `/sbu room` | Result |
+| --- | --- |
+| Nothing | Count placed marks and known secrets here |
+| `add [name]` | Place or rename at the crosshair block, falling back to your feet. Names allow 24 characters |
+| `remove` | Remove a targeted mark or the closest within three blocks, including learned spots |
+| `clear mine`, `clear learned`, `clear imported` | Clear that source in this room. Append ` all` and repeat within ten seconds for every room |
+| `copy [all]` | Copy placed and imported marks here or everywhere. Learned secrets stay private |
+| `import` | Preview the clipboard locally. A new attempt replaces the preview, even on failure |
+| `import confirm`, `import cancel` | Apply or discard the preview within 60 seconds |
+
+A code starts with `SBU-DR1:` followed by URL-safe Base64 of zlib-deflated UTF-8 lines
+`room|x|y|z|label`. Coordinates are integer blocks relative to the blue clay, including Y.
+Limits are 64 KiB of text, 256 KiB unpacked and 600 lines. Unknown names, malformed rows
+and positions outside ±140 horizontally or −140 to 10 vertically count as skipped.
+Existing blocks win. If any room or the book would overflow, nothing is added. No URL fetches.
+
+### Settings and learning
+
+`enabled`, `placed`, `secrets`, `learn`, `hide_taken` and `labels` default on.
+`range` defaults to 32 blocks (8 to 64). [Customization](customization.md#room-marks)
+lists the values and triggers. Learning uses the secret chime's decisions independently during
+clear. Up to eight finds wait for rotation in the same room. Adjacent chest halves at the same
+height count once. Heads and levers match exactly, and a lever needs the opening message.
+Items use your feet at pickup, ignoring loot within three blocks of chests. Items within three
+blocks and bat deaths within eight match the nearest spot. Both need two runs before they get
+a smaller outline. Each spot counts once per run, including after rejoining. A green map room
+hides all learned spots. Boss entry and Team Score clear the display.
+
+### Not verified yet · needs recording
+
+Record the same room in two rotations. Check the clay corner, roof height and delay until
+rotation resolves. Check item and bat distances. A nearby teammate's bat can be learned.
+Decorative player heads and Redstone Keys can register as Essence.
+
+### Not in this run
+
+Bundled secrets, sharing learned secrets, Odin or Skyblocker imports, named packs and a manager
+screen, edit mode and keys, custom colours, sizes and fills, etherwarp marks, routes through a room,
+superboom, stonk and pearl spots, room preview, boss room marks and party sync.
+
 ## Spirit Leap (`dungeons.leap`, #380)
 
 Spirit Leap and Infinileap keep the vanilla menu visible. Click the real head to leap.
@@ -2920,3 +2970,39 @@ The first reading after changing islands stays quiet.
 
 Use `/sbu record` to capture the full lore, glyph, any recharge line, mining at
 zero, the chat response and the timing of lore updates during mining and refill.
+
+## Next dungeon
+
+`dungeons.next_run` is on by default across SkyBlock. Your three-line Catacombs entry
+message starts a 30-second wait. It follows you across warps and profiles. Without a
+local name we assume the entry is yours. Enable `party` to accept other players too.
+Turning the feature off forgets the wait.
+
+Outside a dungeon the card shows **Next dungeon · in 18s** after five seconds for the
+transfer. Enable `in_dungeon` to see it in the start room too. The ready line appears
+once where the timer is useful. Expiry during a transfer stays silent. Both `hud` and
+`ready_line` default on. Set `seconds` from 5 to 120. This never sends chat, requeues
+or blocks commands.
+
+**Not verified yet — needs recording.** Record entry and an early return to the Hub.
+Check the wording, separators, whether the message precedes the move, whether the
+wait is still 30 seconds and whether only the starter has to wait. No reference reads
+a Kuudra entry line, so Kuudra needs a recording before adding support.
+
+## Spirit Bear
+
+`dungeons.spirit_bear` is on by default. On F4 or M4, or after Thorn's greeting, it
+watches coal blocks turning into sea lanterns and back on the arena ring at Y 77.
+The dungeon card counts unique lit lamps. **14/25 kills** is progress toward a bear.
+**12+ kills** means the greeting or earlier lamps were missed. An unknown floor has
+no total. No lamp changes means no row.
+
+When the lamp at (7, 77, 34) lights, one small line announces the bear. The row counts
+down 68 server ticks, marking estimates with `~`, then says **up** until that lamp
+goes dark. Counting resumes from the remaining lamps. The fight clears on exit.
+The `hud` and `alert` switches default on, `sound` defaults off, and `spawn_ticks`
+accepts 20 to 200. Without block changes the feature stays quiet.
+
+**Not verified yet — needs recording.** Record two rounds on each difficulty to
+check block IDs, lamp order, the final lamp, spawn delay and ring reset. Odin uses
+25 kills on F4 and 30 on M4. [Game notes](game/dungeons.md) also cite 50 on Master.

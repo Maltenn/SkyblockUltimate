@@ -31,6 +31,8 @@ final class CritterSight {
         return fresh;
     }
 
+    Sighting byId(int id) { return visible.get(id); }
+
     List<Sighting> visible() { return List.copyOf(visible.values()); }
 
     Optional<Sighting> nearest(Vec3 feet) {

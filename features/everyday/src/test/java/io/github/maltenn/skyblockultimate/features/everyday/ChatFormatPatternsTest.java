@@ -23,8 +23,12 @@ class ChatFormatPatternsTest {
         catalog.observed("SkyHanni PlayerChatManager.kt; Skyblocker AdFilterTest.java, Constants.java", PUBLIC);
         catalog.observed("SkyHanni PlayerChatManager.kt, VanquisherWaypointShare.kt", CHANNEL);
         catalog.observed("SkyHanni PlayerChatManager.kt", PRIVATE, HYPIXEL_RANK, STAFF_RANK, GUEST);
+        catalog.observed(io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.SOURCE, PREFIX);
         for (var key : ALL) {
-            for (String line : NEGATIVE) assertFalse(catalog.compiled(key).matcher(line).matches(), line);
+            for (String line : NEGATIVE) {
+                if (key == PREFIX && line.startsWith("[NPC] ")) continue;
+                assertFalse(catalog.compiled(key).matcher(line).matches(), line);
+            }
             for (String line : key.examples()) {
                 var m = catalog.compiled(key).matcher(line);
                 assertTrue(m.matches(), line);
@@ -38,6 +42,19 @@ class ChatFormatPatternsTest {
                 }
             }
         }
+    }
+
+    @Test
+    void prefixIsOnlyAtTheStartAndNpcNeedsDialogue() {
+        for (String line : List.of("[302] ♫ [MVP+] Name: Party > hi",
+                "Party Finder > Name joined the dungeon group! (Healer Level 12)", "From stash: Party > x",
+                "[BOSS] Maxor: hi", "[NPC]", "[NPC] Jacob", "[NPC] > hi", "Party Members (3)")) {
+            assertFalse(PREFIX.compiled().matcher(line).matches(), line);
+        }
+        var npc = PREFIX.compiled().matcher("[NPC] Mr. O'Brien: Welcome!");
+        assertTrue(npc.matches());
+        assertEquals("[NPC] ", npc.group("prefix"));
+        assertEquals("[NPC]", npc.group("channel"));
     }
 
     @Test

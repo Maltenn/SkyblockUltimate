@@ -36,6 +36,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
 import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.command.ClipboardText;
 import io.github.maltenn.skyblockultimate.api.command.ModCommands;
 import io.github.maltenn.skyblockultimate.api.command.RadialMenus;
 import io.github.maltenn.skyblockultimate.api.item.Recipes;
@@ -46,6 +47,7 @@ import io.github.maltenn.skyblockultimate.core.item.RecipeRegistry;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.text.ChatDisplay;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
@@ -66,6 +68,7 @@ import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
 import io.github.maltenn.skyblockultimate.core.item.SignSuggestionRegistry;
 import io.github.maltenn.skyblockultimate.core.text.TextInputRegistry;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
+import io.github.maltenn.skyblockultimate.core.text.ChatDisplayRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import io.github.maltenn.skyblockultimate.core.text.DisplayMaskRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
@@ -131,6 +134,7 @@ public final class StandardServices {
     private final NameTagTextRegistry nameTagText;
     private final TooltipRegistry tooltips;
     private final SlotOverlayRegistry slotOverlays;
+    private final ChatDisplayRegistry chatDisplay;
     private final ChatFilterRegistry chatFilter;
     private final DisplayMaskRegistry displayMasks;
     private final CommandAliasRegistry commandAliases;
@@ -356,8 +360,10 @@ public final class StandardServices {
         services.register(Tooltips.class, tooltips);
         slotOverlays = new SlotOverlayRegistry(kernel.clientThread(), errors);
         services.register(SlotOverlays.class, slotOverlays);
+        chatDisplay = new ChatDisplayRegistry(kernel.clientThread(), errors);
         chatFilter = new ChatFilterRegistry(kernel.clientThread(), errors);
         displayMasks = new DisplayMaskRegistry(kernel.clientThread(), errors);
+        services.register(ChatDisplay.class, chatDisplay);
         services.register(ChatFilter.class, chatFilter);
         services.register(DisplayMasks.class, displayMasks);
         commandAliases = new CommandAliasRegistry(kernel.clientThread(), errors);
@@ -378,6 +384,7 @@ public final class StandardServices {
         kernel.events().subscribe(OWNER, ServerChanged.class, EventPriority.NORMAL, ignored -> promptKeys.worldChanged());
         modCommands = new ModCommandRegistry(kernel.clientThread(), errors);
         services.register(ModCommands.class, modCommands);
+        services.register(ClipboardText.class, modCommands.clipboard());
         recipes = new RecipeRegistry(io);
         recipes.loadBundled();
         services.register(Recipes.class, recipes);
@@ -538,6 +545,7 @@ public final class StandardServices {
         return menuPanels;
     }
 
+    public ChatDisplayRegistry chatDisplay() { return chatDisplay; }
     public ChatFilterRegistry chatFilter() {
         return chatFilter;
     }

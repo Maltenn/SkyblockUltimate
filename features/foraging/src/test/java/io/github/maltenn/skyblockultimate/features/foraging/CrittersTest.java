@@ -58,6 +58,188 @@ class CrittersTest {
 
     @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
 
+    private SeenEntity frog(int id, double x) {
+        return new SeenEntity(id, SeenEntity.BODY, "minecraft:frog", x, 64, 0, .5, .5);
+    }
+
+    private SeenEntity tag(int id, double x) {
+        return new SeenEntity(id, SeenEntity.NAME_TAG, "Lotum", x, 69, 0, 0, 0);
+    }
+
+    private void frogs(double x) {
+        read(frog(10, x), tag(11, x), frog(20, 5), tag(21, 5));
+    }
+
+    private void hit(int id, double x) {
+        game.kernel().events().post(new EntityAttacked(id, new Vec3(x, 64, 0), now));
+    }
+
+    private void shard() {
+        game.services().triggers().fire(Id.of("foraging.shard_gained"), Map.of("name", "Lotum Shard", "count", 1));
+    }
+
+    private void line(double x) {
+        var lines = marks().stream().filter(Shape.Line.class::isInstance).map(Shape.Line.class::cast).toList();
+        assertEquals(1, lines.size());
+        assertEquals(new Vec3(x, 64.25, 0), lines.getFirst().to());
+        assertEquals(feet.add(0, 1.5, 0), lines.getFirst().from());
+        assertFalse(lines.getFirst().throughWalls());
+        assertEquals(Math.round(x * 10) / 10.0, values.get(Critters.TARGET_DISTANCE).orElseThrow());
+        assertEquals(1, marks().stream().filter(s -> s instanceof Shape.Outline o && o.filled()
+                && !o.throughWalls() && o.box().center().x() == x && (o.argb() >>> 24) < 128).count());
+    }
+
+    private void noLine() {
+        assertTrue(marks().stream().noneMatch(Shape.Line.class::isInstance));
+        assertTrue(values.get(Critters.TARGET_DISTANCE).isEmpty());
+    }
+
+    @Test void mobReaderStripsHealthAndBareTagsNeverGetABox() {
+        location("lotus_atoll");
+        // Guessed tag from the wiki level and health. Skysoft only checks the word.
+        var label = new SeenEntity(11, SeenEntity.NAME_TAG, "[Lv1] Lotum 4/4\u2764", 10, 65, 0, 0, 0);
+        read(label);
+        assertTrue(marks().isEmpty());
+        read(new SeenEntity(10, SeenEntity.MOB, null, 10, 64, 0, .5, .5), label,
+                frog(10, 10), frog(20, 10.5));
+        assertEquals(1L, values.get(Critters.NEARBY).orElseThrow());
+        hit(10, 10);
+        line(10);
+        location("foraging_2");
+        noLine();
+        assertFalse(game.kernel().events().hasSubscribers(EntityAttacked.class));
+    }
+
+    @Test void lotumMarksAreQuietAndScoped() {
+        var alerts = new ArrayList<Object>();
+        values.observe(Id.of("sbu.alert.line"), line -> line.ifPresent(alerts::add));
+        var seen = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("foraging.critter_seen"), seen::add);
+        assertFalse(game.session().mobs().watchedBodies().contains("minecraft:frog"));
+        assertFalse(game.kernel().events().hasSubscribers(EntityAttacked.class));
+        location("lotus_atoll");
+        assertEquals(Set.of("minecraft:frog"), game.session().mobs().watchedBodies());
+        assertTrue(game.kernel().events().hasSubscribers(EntityAttacked.class));
+        read(frog(10, 9), tag(11, 9), frog(20, 5), tag(21, 30));
+        assertEquals(2, marks().size());
+        assertTrue(marks().getFirst() instanceof Shape.Outline o && !o.throughWalls() && !o.filled());
+        assertTrue(marks().getLast() instanceof Shape.Label l && !l.throughWalls() && l.text().equals("Lotum"));
+        assertEquals("lotum", seen.getFirst().get("kind"));
+        assertEquals(1L, values.get(Critters.NEARBY).orElseThrow());
+        assertEquals("Lotum", values.get(Critters.NEAREST).orElseThrow());
+        assertTrue(alerts.isEmpty());
+        assertTrue(game.alerts().isEmpty());
+        game.kernel().settings().set(Critters.COLOR, "lotum=123456");
+        game.kernel().settings().set(Critters.LABELS, false);
+        assertEquals(1, marks().size());
+        assertEquals(0xFF123456, ((Shape.Outline) marks().getFirst()).argb());
+        game.kernel().settings().set(Critters.RANGE, 8L);
+        assertTrue(marks().isEmpty());
+        assertEquals(0L, values.get(Critters.KNOWN).orElseThrow());
+        game.kernel().settings().set(Critters.LOTUM, false);
+        assertTrue(game.session().mobs().watchedBodies().isEmpty());
+        assertFalse(game.kernel().events().hasSubscribers(EntityAttacked.class));
+        frogs(6);
+        assertTrue(marks().isEmpty());
+    }
+
+    @Test void followsLastHitThroughHopsUntilCatch() {
+        var caught = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("foraging.critter_caught"), caught::add);
+        location("lotus_atoll");
+        frogs(10);
+        noLine();
+        hit(10, 5);
+        line(10);
+        frogs(13.26);
+        line(13.26);
+        assertEquals(5.0, values.get(Critters.DISTANCE).orElseThrow());
+        assertTrue(values.get(CritterCard.KEY).orElseThrow().rows().getFirst().text().startsWith("13 m"));
+        hit(21, 6.5);
+        line(5);
+        shard();
+        noLine();
+        assertEquals(List.of(Map.of("kind", "lotum", "count", 1L, "session", 1L)), caught);
+        assertTrue(values.get(CritterCard.KEY).orElseThrow().hint().contains("1 Lotum"));
+    }
+
+    @Test void missingReadHidesImmediatelyAndExpiresAtThreeSeconds() {
+        var lost = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("foraging.lotum_lost"), lost::add);
+        location("lotus_atoll");
+        frogs(10);
+        hit(10, 10);
+        read();
+        noLine();
+        now = 2999;
+        frogs(11);
+        line(11);
+        now = 4000;
+        read();
+        now = 6999;
+        read();
+        assertTrue(lost.isEmpty());
+        now++;
+        read();
+        frogs(11);
+        noLine();
+        assertEquals(List.of(Map.of("seconds", 7L)), lost);
+        hit(10, 11);
+        read();
+        shard();
+        now += 3000;
+        read();
+        assertEquals(1, lost.size());
+    }
+
+    @Test void timeoutCountsFromLatestHitAndLineModesReleaseListener() {
+        location("lotus_atoll");
+        frogs(10);
+        hit(10, 10);
+        now = 1000;
+        hit(10, 10);
+        now = 30_999;
+        frogs(12);
+        line(12);
+        now++;
+        frogs(12);
+        noLine();
+        game.kernel().settings().set(Critters.LOTUM_LINE, "nearest");
+        assertFalse(game.kernel().events().hasSubscribers(EntityAttacked.class));
+        line(5);
+        frogs(2);
+        line(2);
+        game.kernel().settings().set(Critters.LOTUM_LINE, "off");
+        hit(10, 2);
+        noLine();
+        assertEquals(4, marks().size());
+        assertFalse(game.kernel().events().hasSubscribers(EntityAttacked.class));
+    }
+
+    @Test void warpKeepsCatchAndForgetsFrog() {
+        String profile = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini2", "lotus_atoll", "Apple", profile);
+        var alerts = new ArrayList<Object>();
+        values.observe(Id.of("sbu.alert.line"), line -> line.ifPresent(alerts::add));
+        var lost = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("foraging.lotum_lost"), lost::add);
+        shard();
+        frogs(10);
+        hit(10, 10);
+        line(10);
+        game.warp("mini3", "lotus_atoll", "Apple", profile);
+        frogs(10);
+        noLine();
+        read();
+        now += 4000;
+        read();
+        assertTrue(lost.isEmpty());
+        assertTrue(alerts.isEmpty());
+        assertTrue(game.alerts().isEmpty());
+        assertEquals(1L, values.get(Critters.TOTAL).orElseThrow());
+        assertEquals(1L, values.get(Critters.SESSION).orElseThrow());
+    }
+
     @Test void liveShapesAlertsAndSwitches() {
         var events = new ArrayList<Map<String, Object>>();
         game.services().triggers().listen(Id.of("foraging.critter_seen"), events::add);

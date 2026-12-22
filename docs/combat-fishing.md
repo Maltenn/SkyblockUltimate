@@ -324,6 +324,33 @@ reading start on. The optional personal alert is a small silent line and starts 
 Record the exact perk line at different perk levels, any glyphs, a ranked party call
 with a profile symbol and any activation outside build.
 
+### Kuudra perk dimming (`combat.kuudra_perks`)
+
+Off by default. In Kuudra's Hollow, open **Perk Menu** to see a translucent black
+tint on perks you want to skip. Hover for the usual tooltip and click to buy as
+usual. Only the menu slots change appearance. The feature never infers your role.
+
+All three groups start on. Turn a group off to keep its perks bright.
+
+| Group | Perks dimmed |
+| --- | --- |
+| `supplies` | Steady Hands, Elle's Lava Rod |
+| `stun` | Human Cannonball, Mining Frenzy, Elle's Pickaxe |
+| `extras` | Bomberman, Auto Revive |
+
+For example, turn off `stun` to see both stomach entry and pod mining perks at
+full brightness. Add names to `also_dim` for your route. Names in `keep` always
+stay bright. Both lists start empty and accept the first 32 nonblank comma-separated
+names, ignoring case and surrounding spaces. A name can include its tier or match
+the name before a space and a Roman or numeric tier. Set `strength` from 20 to 85
+percent (default 55). The whole-number value `combat.kuudra_perks_dimmed` counts
+dimmed slots while this menu is open. There are no triggers.
+
+**Needs recording.** Odin's RemovePerks.kt checks the exact title and seven names.
+Record the full menu on each route and in the remote shop. Check page titles, tier
+suffixes, purchased and maxed names, and hover and purchase behavior before adding
+route presets. Tiered examples such as `Steady Hands IV` are unconfirmed.
+
 ### Cells Alignment (combat.cells_alignment)
 
 The **Alignment** meter follows the latest expiry of casts that affected you. Times never stack.
@@ -1805,6 +1832,16 @@ The card below Fire Freeze shows the remaining burn time and separate visible mo
 counts. Gyro appears on the card when at least one mob is in range. Counts use the
 nearest point of each body or its feet when only a name tag is available.
 
+On the Crimson Isle, the three nearest Wisp pools in range get ground rings
+that respect walls. The nearest turns green and says **Heal** at or below the
+health threshold. Unknown health leaves the rings cyan. Step inside any pool
+to hide the label and dim that ring. No card, sound or automatic alert.
+
+The pet check reads the summoned name (`pet.combat.extinguish_wisp`, SkyHanni
+`GeorgeHelper.kt` and Skysoft `pets.json`). Frost, Glacial and Subzero Wisps
+have Extinguish. Droplet does not. Until the pet is known, detection stays on.
+Switching pets, dismissing one or warping clears the rings and partial bursts.
+
 #### Settings
 
 All keys use `combat.ability_areas.` and apply immediately.
@@ -1812,6 +1849,9 @@ All keys use `combat.ability_areas.` and apply immediately.
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `veil`, `gyro` | on, on | Switch each preview independently |
+| `pool`, `pool_any_pet` | on, off | Show Wisp pools. The second switch allows another pet or no pet |
+| `pool_range`, `pool_low` | 24, 60 | Centre distance in blocks (8–48) and health percentage for **Heal** (0–100, zero disables it) |
+| `pool_color`, `pool_low_color` | FF55FFFF, FF55FF7F | Normal and highlighted ring colours, RGB or ARGB hex. Invalid colours fall back to defaults |
 | `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
 | `gyro_radius`, `gyro_reach` | 10, 24 | Radius (2–20 blocks) and aim range (4–48 blocks) |
 | `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
@@ -1829,12 +1869,27 @@ values disappear. Turning off counting also removes both counts.
 `combat.fire_veil_ended` carries `seconds` on expiry. Island, server and profile
 changes clear the preview silently.
 
+`combat.healing_pools` counts all pools in range (up to six), even when only
+three are drawn. `combat.healing_pool_distance` gives the nearest centre distance
+in blocks rounded to tenths. `combat.healing_pool_inside` is true within 1.5
+blocks horizontally and vertically of any centre. All three disappear when
+none are in range. `combat.healing_pool` carries `distance` once per new pool.
+`combat.healing_pool_entered` fires once per pool, even if you step back in.
+
 #### Not verified yet
 
 Record both radii, Fire Veil duration and the exact `Fire Veil` mana line
 (SkyHanni `ItemAbility.kt`, `FireVeilWandParticles.kt`). Check Gyro reach,
 whether it centres on a block or the surface hit, and whether a wall hit drops
 to the ground (Skyblocker `GyroOverlay.java`).
+
+**Wisp pools need a screen recording** of the optional Crimson Isle step.
+`/sbu record` omits particles. Skysoft `HealingPoolLine.kt` is the only packet
+reference. Check for 12 evenly spaced long-distance cloud packets at radius
+1.5, the actual healing edge, repeat interval and lifetime. We require ten
+distinct points in 150 ms and expire the ring one second after the last hit.
+Check whether this flickers, whether other effects match and whether another
+player's pool heals you before changing the any-pet default. No spawn countdown.
 
 #### Not in this run
 
@@ -3586,6 +3641,21 @@ shows real time during slow drain when the difference reaches ten seconds.
 `Left`, times over an hour, paused visibility and grey text, Gunther's race, the collapse line,
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
+## Ubik's Cube (`world.rift_ubik`)
+
+Opening Split or Steal in the Rift starts a two-hour estimate if no timer is running.
+The server's wait message replaces it with the exact duration. The Rift card shows
+`~` for estimates and a green Ready when the wait ends. No row appears until this
+profile has opened the menu or received a wait message.
+
+The `world_ubik` tracker saves `ready_at` in epoch milliseconds, `exact` and `announced`.
+One quiet line can appear outside the Rift too. Dungeon and Kuudra runs suppress it.
+Coming back more than two minutes late silently marks the cycle announced.
+
+**Needs recording.** Check whether the timer starts on opening or finishing, whether
+the wait message is a single chat line, and the split, steal and Motes results.
+We leave the menu alone and do not estimate profit.
+
 ## Hoppity eggs (`world.hoppity_eggs`)
 
 Safe, on by default. The Spring Hunt lasts 93 SkyBlock days. At 07:00, 14:00 and 21:00
@@ -4028,7 +4098,7 @@ or bottling chat lines for review. None are read.
 
 ## Blobbercysts (`world.rift_blobbercysts`)
 
-In the Colosseum, every Blobbercyst in sight gets an outline. The nearest one is brighter and
+In and around the Colosseum, every Blobbercyst in sight gets an outline. The nearest one is brighter and
 its label says how many are left. Walls hide the marks. No card, no alert.
 
 Blobbercysts are NPCs drawn as players, so they carry no name tag. The entity read now supplies
@@ -4101,6 +4171,38 @@ or a piece that has not started counts as nothing in the total.
 The trigger `world.suit_piece_full` gives `item` and `full`.
 
 **Not verified yet:** the field on a real piece, and whether it exists before the first progress.
+
+## Bacte
+
+`world.rift_bacte` is on by default. In Colosseum or Around Colosseum, approach within
+20 blocks or attack Bacte or a ground tentacle to join. The card shows phase, available
+health, ground tentacle count and nearest distance. A growth announcement can advance
+the phase immediately. After five seconds without a fresh reading the fight clears.
+Only a run that starts with B appearing after the initial scan gets a clock.
+A confirmed death of the final body counts once. Hold Details for profile kills and best
+time, stored in `world_rift_bacte` as `kills` and `best_ms`. Warping resets the fight.
+
+The nearest six ground tentacles get outlines, brightest first, hidden by walls.
+The lowest untagged slime in a stack must be 2 to 4.3 blocks wide and within three
+blocks of Bacte’s foot height, or yours if his body is missing. Labels use client
+health once it drops. Otherwise they count your attack attempts at most twice per
+second per body, against four hits, three in phase four and no target in phase five.
+Other players’ attacks are unavailable. Blobbercysts are marked by name in
+[their own feature](#blobbercysts-worldrift_blobbercysts).
+
+Anywhere in the Rift, the arena warning uses the remaining exclamation marks up to
+twelve and the median message gap (initially 250 ms, limited to 150–500 ms).
+Each line renews the title for 0.6 seconds. The first line and the last second can
+each sound once. The Arena outline uses a sample from one second before the warning
+when available. After 1.5 seconds of silence the episode ends.
+
+### Not verified yet
+
+Needs recording. Check both area names inside and outside, tag gaps, body changes,
+stacking, slime widths and heights, client health and hits per phase. Check the line
+rhythm and death at twelve marks, how Blobbercysts appear on the client and whether
+the final kill produces `BodyDeath`. Use the optional **Bacte fight** Rift playtest.
+
 
 ## Living Metal Snake (`world.rift_snake`)
 
@@ -4583,6 +4685,20 @@ only for positioned targets. The inventory check runs on request and every
 
 Bundled coordinates, learning from a dig, completion detection, chat rewriting,
 clickable waypoints, a guide line and languages beyond English remain out of scope.
+
+## Glowing Mushrooms (`world.glowing_mushrooms`)
+
+In the Glowing Mushroom Cave on the Farming Islands, centred server entity effects
+flag possible mushrooms for three seconds. Every five ticks we check the nearest
+24 of up to 64 recent positions. Only red or brown mushrooms with a clear line
+to an open face get blue outlines, contribute to values or fire a discovery rule.
+An occluded mushroom can reappear without repeating the rule. A block change
+away from a mushroom clears it immediately. A click alone changes nothing.
+Leaving the area or changing server, island or profile clears all positions.
+
+**Needs recording.** Check the sidebar spelling, packet position (especially the
+unconfirmed 0.1 Y offset), count and rate, whether players or potion clouds also
+produce centred effects, and the block change when picking a mushroom.
 
 ## World text checks (2026-12-17)
 

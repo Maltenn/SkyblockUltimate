@@ -212,6 +212,23 @@ What to do with a fossil:
 - **Bazaar** (since 0.24.4), NPC 10,000 coins, salvage 50 Fossil Essence (Helix and Claw 25), or 50,000
   fuel in a drill or the Composter.
 
+### Fossil Muncher
+
+The [Mining helper](../../mining.md#fossil-muncher-miningfossil_muncher) now reminds you
+on arrival with the fossil. These clues follow “the fossil i want” in Skyblocker's
+FossilMuncher.java, ordered by the wiki cycle. The reset and cycle still need a recording.
+
+| Clue | Fossil | Item id |
+| --- | --- | --- |
+| is pretty rough to look at | Ugly Fossil | `UGLY_FOSSIL` |
+| lived in herds and was quite woolly | Tusk Fossil | `TUSK_FOSSIL` |
+| lived underwater | Helix Fossil | `HELIX` |
+| had a really fancy tail | Clubbed Fossil | `CLUBBED_FOSSIL` |
+| lived underground and dug tunnels | Claw Fossil | `CLAW_FOSSIL` |
+| had a really pointy beak | Webbed Fossil | `WEBBED_FOSSIL` |
+| was kinda spiny u know | Spine Fossil | `SPINE_FOSSIL` |
+| was the king of his kind | Footprint Fossil | `FOOTPRINT_FOSSIL` |
+
 ### Fossil Essence Shop (Researcher Beryl, 0.24.4)
 
 66,250 essence maxes it. Essence comes from excavations, Dr. Stone, the Muncher, salvaging and Fossil
@@ -259,7 +276,6 @@ Also sold: Chisel (5 essence) and Suspicious Scrap (100).
   milestone.
 - **Leaving-powder preview:** 1,000 + 500 per scrap + 250 per corpse + 10 per Cold, once the numbers are
   confirmed live.
-- **Fossil Muncher reminder** with today's fossil and whether the player owns it (sacks, inventory).
 - **Excavator solver** (we have the Excavator profit): shape-aware, using the minimum-charge table.
 - **Progression quests:** "Forge a Secret Railroad Pass", "Enter your first mineshaft", "Loot a Vanguard
   Corpse", "Donate every fossil to Dr. Stone", "Reach corpse milestone IV".

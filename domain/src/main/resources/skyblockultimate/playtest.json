@@ -8,6 +8,28 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "bits_gain",
+          "title": "Bits gained and local time",
+          "where": "Hub, with a Booster Cookie active",
+          "todo": [
+            "Record with /sbu record before you start",
+            "Open the SkyBlock Menu once",
+            "Add the Local time card in /sbu hud",
+            "Finish a slayer or a dungeon run that pays Bits",
+            "Warp to another island and back",
+            "Buy something cheap with Bits"
+          ],
+          "judge": [
+            "One small line with the Bits you got",
+            "Small gains wait and come as one sum",
+            "No line after a warp or after buying",
+            "Local time matches your PC clock"
+          ],
+          "features": ["chat-bits", "hud-real-time"],
+          "enable": ["everyday.bits", "everyday.event_timers"],
+          "optional": true
+        },
+        {
           "id": "dark_auction",
           "title": "Dark Auction",
           "where": "Hub wilderness, Sirius, minute :55, 400k purse",
@@ -687,6 +709,35 @@
           ]
         },
         {
+          "id": "item_details",
+          "title": "Item details",
+          "where": "Anywhere, Auction House for samples",
+          "todo": [
+            "Record with /sbu record before you start",
+            "Hover a drill with parts, then hold Shift",
+            "Hover an old item and hold Shift",
+            "Hover a Midas weapon with added coins",
+            "Hover a level 100 pet that ate candy",
+            "Hover a Prehistoric Egg, walk, hover it again"
+          ],
+          "judge": [
+            "Drill parts take one line each, Shift shows all text",
+            "Obtained date and age look right",
+            "Midas bid plus added equals the price paid",
+            "Pet candy line appears once, never twice",
+            "Egg count grows and the next step is right"
+          ],
+          "features": [
+            "item-obtained",
+            "item-lore-drill",
+            "item-midas",
+            "item-pet-candy",
+            "item-egg-walk"
+          ],
+          "enable": ["items.details"],
+          "optional": true
+        },
+        {
           "id": "tooltips",
           "title": "Tooltips and slot labels",
           "where": "Anywhere",
@@ -1361,6 +1412,32 @@
           "optional": true
         },
         {
+          "id": "fann",
+          "title": "Fann pet training",
+          "where": "Hub, Fann at 9 73 -63",
+          "todo": [
+            "Start /sbu record, open a free training slot",
+            "Put in a pet below level 100",
+            "Switch the training type through all six",
+            "Switch to Until Specific Level, then back",
+            "Close without starting"
+          ],
+          "judge": [
+            "Level after training matches Fann's own text",
+            "Coins per XP fits cost and total EXP",
+            "Types you looked at are compared",
+            "Card goes away with the menu",
+            "Note the slots and any line we do not show"
+          ],
+          "features": [
+            "qol-fann"
+          ],
+          "enable": [
+            "items.pet_leveling"
+          ],
+          "optional": true
+        },
+        {
           "id": "chat_compact",
           "title": "Short potion, bestiary and coin lines",
           "where": "Hub; any mob area for bestiary",
@@ -1613,6 +1690,28 @@
           "enable": [
             "everyday.chat_format"
           ],
+          "optional": true
+        },
+        {
+          "id": "chat_marks",
+          "title": "Channel icons and chat times",
+          "where": "Hub, with a party or guild",
+          "todo": [
+            "Set chat format prefix to icon and time to 24h",
+            "Read party, guild, co-op and NPC lines",
+            "Right-click a party line and paste it",
+            "Open the Chat tab for party lines, then All",
+            "Set time to off, then on again"
+          ],
+          "judge": [
+            "Each channel has its own icon, no empty boxes",
+            "The pasted line has Party > and no time",
+            "Party lines are in the Chat tab",
+            "Old lines keep their true time",
+            "Centred lines and separators look right"
+          ],
+          "features": ["chat-prefix-icons", "chat-timestamps"],
+          "enable": ["everyday.chat_format"],
           "optional": true
         },
         {
@@ -2675,6 +2774,25 @@
             "world.barn_clues"
           ],
           "optional": true
+        },
+        {
+          "id": "mushrooms",
+          "title": "Glowing Mushrooms",
+          "where": "Glowing Mushroom Cave, /warp glowing",
+          "optional": true,
+          "todo": [
+            "Start /sbu record and walk through the cave",
+            "Stand so a rock hides a glowing mushroom",
+            "Pick one, then warp away and back"
+          ],
+          "judge": [
+            "Every glowing mushroom in view is outlined",
+            "Plain mushrooms are not",
+            "Nothing shows through walls",
+            "Outline goes at once when picked, no flicker"
+          ],
+          "features": ["nav-mushrooms"],
+          "enable": ["world.glowing_mushrooms"]
         }
       ]
     },
@@ -2798,6 +2916,31 @@
           ],
           "features": [
             "hud-legion"
+          ],
+          "enable": [
+            "everyday.distance_enchants"
+          ],
+          "optional": true
+        },
+        {
+          "id": "chumcap",
+          "title": "Chumcap buckets",
+          "where": "A water fishing spot with other players",
+          "todo": [
+            "Turn on Chumcap in /sbu settings",
+            "Show the Nearby card in /sbu hud",
+            "Hold a rod and place a Chumcap Bucket",
+            "Walk 35 blocks away and come back",
+            "Swap to a weapon, then warp and return"
+          ],
+          "judge": [
+            "Row counts the Chumcap buckets, not Chum Buckets",
+            "Speed is 4 per bucket, at most 16",
+            "Row goes away when no bucket is near",
+            "Rods held by NPCs are not counted as bobbers"
+          ],
+          "features": [
+            "fish-crowd"
           ],
           "enable": [
             "everyday.distance_enchants"
@@ -2947,6 +3090,31 @@
           ],
           "enable": [
             "fishing.trophy_frogs"
+          ],
+          "optional": true
+        },
+        {
+          "id": "lotum",
+          "title": "Lotum frogs",
+          "where": "Lotus Atoll, near the lotus flowers",
+          "todo": [
+            "Find a frog named Lotum",
+            "Left-click it and follow it until it gives a shard",
+            "Try one with right-click too",
+            "Walk behind a wall while one is marked"
+          ],
+          "judge": [
+            "Only Lotums are marked, not other frogs",
+            "Line follows the one you hit",
+            "No mark or line shows through walls",
+            "Critters card counts the catch"
+          ],
+          "features": [
+            "hunt-lotum"
+          ],
+          "enable": [
+            "foraging.critters",
+            "foraging.shards"
           ],
           "optional": true
         },
@@ -3587,6 +3755,33 @@
           "optional": true
         },
         {
+          "id": "fossil_muncher",
+          "title": "Fossil Muncher",
+          "where": "Glacite Tunnels, near the Onyx",
+          "todo": [
+            "Start /sbu record",
+            "Talk to the Fossil Muncher",
+            "Hand in the fossil if you have it",
+            "Talk to him again",
+            "Warp away and come back"
+          ],
+          "judge": [
+            "Our line names the right fossil and your count",
+            "The row shows it, and goes away once he is fed",
+            "The marker sits on him while you carry the fossil",
+            "Nothing is said twice after the warp",
+            "Tomorrow: the row has the right fossil with a ?"
+          ],
+          "features": [
+            "mine-muncher"
+          ],
+          "enable": [
+            "mining.fossil_muncher",
+            "mining.hud"
+          ],
+          "optional": true
+        },
+        {
           "id": "mining_weight",
           "title": "Mining weight",
           "where": "Any island, then the Dwarven Mines",
@@ -4049,6 +4244,33 @@
           ],
           "features": ["hunt-attributes"],
           "enable": ["foraging.attributes", "foraging.hunting_box"],
+          "optional": true
+        },
+        {
+          "id": "lottery",
+          "title": "Lottery roll",
+          "where": "Galatea",
+          "todo": [
+            "Record with /sbu record before you start",
+            "Open /hotf, hover Lottery and Beekeeper",
+            "Hold an axe on Galatea and look at the Sweep card",
+            "Wait for the next SkyBlock day (up to 20 minutes)",
+            "Warp to Torrhus Canyon and hold the axe again"
+          ],
+          "judge": [
+            "The Lottery row matches the /hotf text",
+            "The row changes with the new day",
+            "Green only where the roll helps",
+            "Nothing pops up after a warp"
+          ],
+          "features": [
+            "forage-lottery"
+          ],
+          "enable": [
+            "foraging.lottery",
+            "foraging.sweep",
+            "foraging.honeyhive"
+          ],
           "optional": true
         },
         {
@@ -4968,6 +5190,45 @@
       "minutes": 35,
       "steps": [
         {
+          "id": "next_run",
+          "title": "Next dungeon timer",
+          "where": "Dungeon Hub",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record",
+            "Enter any floor, leave within 10 seconds",
+            "Wait in the Dungeon Hub",
+            "Try to enter again just before and after it ends"
+          ],
+          "judge": [
+            "Nothing extra on screen inside the dungeon",
+            "The time is right after you leave",
+            "One small ready line, not repeated after a warp",
+            "Entering works when it says ready"
+          ],
+          "features": ["dungeon-warp-cooldown"],
+          "enable": ["dungeons.next_run"]
+        },
+        {
+          "id": "spirit_bear",
+          "title": "Spirit Bear",
+          "where": "Floor 4 or Master 4 boss room",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record",
+            "Kill spirit animals until the bear comes",
+            "Kill the bear, then fill the ring again"
+          ],
+          "judge": [
+            "Kills match the lit lamps",
+            "The bear lands when the time runs out",
+            "Count starts again after the bear",
+            "Row goes when the fight ends"
+          ],
+          "features": ["dungeon-spirit-bear"],
+          "enable": ["dungeons.spirit_bear"]
+        },
+        {
           "id": "one-card",
           "title": "One dungeon card",
           "todo": [
@@ -5314,6 +5575,27 @@
           "enable": [
             "dungeons.secret_chime"
           ],
+          "optional": true
+        },
+        {
+          "id": "room-marks",
+          "title": "Room marks",
+          "where": "Two or more dungeon runs, any floor",
+          "todo": [
+            "Look at a block and type /sbu room add test",
+            "Open a chest and click an essence head",
+            "Type /sbu room copy, then /sbu room import",
+            "Play more runs until the same room comes back",
+            "Walk behind a wall near a mark"
+          ],
+          "judge": [
+            "Mark sits on the same block after rotation",
+            "Known secrets show, and go away once taken",
+            "Nothing shows through walls",
+            "Import shows a preview and changes nothing yet"
+          ],
+          "features": ["dungeon-room-waypoints"],
+          "enable": ["dungeons.room_marks", "dungeons.rooms"],
           "optional": true
         },
         {
@@ -5672,6 +5954,27 @@
       "minutes": 20,
       "steps": [
         {
+          "id": "sky",
+          "title": "Clouds and Crimson sky",
+          "where": "Dwarven Mines, then Crimson Isle",
+          "todo": [
+            "Turn clouds on in Video Settings",
+            "Look up in the Dwarven Mines, then warp to the Hub",
+            "Get Night Vision and warp to the Crimson Isle",
+            "Set night_brightness 0, 25, then 100",
+            "Let the Night Vision end"
+          ],
+          "judge": [
+            "No clouds in the mines, clouds back in the Hub",
+            "Sky is darker, blocks stay as bright",
+            "100 looks like vanilla",
+            "Sky fades without a jump"
+          ],
+          "features": ["qol-island-clouds", "crimson-sky"],
+          "enable": ["performance.sky"],
+          "optional": true
+        },
+        {
           "id": "volcano",
           "title": "Volcano and Gusher",
           "optional": true,
@@ -5731,6 +6034,26 @@
           "enable": [
             "combat.ashfang"
           ]
+        },
+        {
+          "id": "healing_pool",
+          "title": "Wisp healing pool",
+          "where": "Crimson Isle",
+          "todo": [
+            "Summon a Frost, Glacial or Subzero Wisp",
+            "Fight mobs for a minute and watch the ground",
+            "Drop below 60% health, then step into a pool",
+            "Swap to another pet and fight on"
+          ],
+          "judge": [
+            "Ring sits on the edge of the pool",
+            "Heal label only when hurt, gone once inside",
+            "Ring goes when the pool goes",
+            "No ring with the other pet out"
+          ],
+          "features": ["combat-healing-pool"],
+          "enable": ["combat.ability_areas"],
+          "optional": true
         },
         {
           "id": "crimson_npcs",
@@ -6027,6 +6350,26 @@
           ],
           "features": ["kuudra-fresh"],
           "enable": ["combat.kuudra_build", "combat.kuudra_fresh"]
+        },
+        {
+          "id": "kuudra_perks",
+          "title": "Kuudra perk menu",
+          "where": "Kuudra, any tier",
+          "optional": true,
+          "todo": [
+            "Open the Perk Menu and pick Specialist",
+            "Hover a dimmed perk, then buy it",
+            "Turn off the stun group and open it again",
+            "Hover every perk once while recording"
+          ],
+          "judge": [
+            "Steady Hands and Bomberman are dimmed",
+            "Dimmed perks can be read and bought",
+            "Stun perks are bright with the group off",
+            "Note perk names with their tier"
+          ],
+          "features": ["kuudra-perks"],
+          "enable": ["combat.kuudra_perks"]
         }
       ]
     },
@@ -6244,6 +6587,27 @@
           ]
         },
         {
+          "id": "bacte",
+          "title": "Bacte fight",
+          "where": "Colosseum, Rift",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record before the fight",
+            "Start Bacte and hit every tentacle you see",
+            "Step outside the arena once, then go back in",
+            "Finish the fight, leave the Rift and come back"
+          ],
+          "judge": [
+            "Chip follows his name from B to Bacte",
+            "Marks sit on ground tentacles only, none through walls",
+            "Hits match what a tentacle takes in each phase",
+            "Countdown fits, and stops once you are back",
+            "Nothing repeats after you come back"
+          ],
+          "features": ["rift-bacte"],
+          "enable": ["world.rift_bacte"]
+        },
+        {
           "id": "snake",
           "title": "Living Metal Snake",
           "where": "Living Cave, Rift",
@@ -6393,6 +6757,25 @@
           ],
           "features": ["rift-timite"],
           "enable": ["world.rift_timite"]
+        },
+        {
+          "id": "ubik",
+          "title": "Ubik's Cube",
+          "where": "Mountaintop, Rift",
+          "optional": true,
+          "todo": [
+            "Start /sbu record and play Split or Steal",
+            "Try to play again right away",
+            "Leave the Rift and come back"
+          ],
+          "judge": [
+            "Rift card shows about 2 hours, then the exact time",
+            "Time goes on after the warp",
+            "No line before it is ready",
+            "Note the result lines and the Motes won"
+          ],
+          "features": ["rift-ubik"],
+          "enable": ["world.rift_ubik", "world.rift_time"]
         },
         {
           "id": "crafting",

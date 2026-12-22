@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.util.List;
@@ -144,6 +145,7 @@ abstract class ChatComponentMixin implements ChatStyle.View {
 
     @Inject(method = "addMessageToDisplayQueue", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$shown(GuiMessage message, CallbackInfo ci) {
+        ChatHistory.arriving(message);
         if (!ChatStyle.shows(message)) {
             ci.cancel();
         }

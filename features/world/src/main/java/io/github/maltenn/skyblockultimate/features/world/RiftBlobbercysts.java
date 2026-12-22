@@ -37,7 +37,7 @@ public final class RiftBlobbercysts implements Feature {
     static final Id APPEARED = Id.of("world.blobbercysts_appeared");
     static final Id CLEARED = Id.of("world.blobbercysts_cleared");
 
-    static final String AREA = "Colosseum", NAME = "Blobbercyst";
+    static final String AREA = "Colosseum", AROUND = "Around Colosseum", NAME = "Blobbercyst";
     private static final int COLOR = 0x90FF6B7A, NEAREST = 0xFFFF6B7A, WHITE = 0xFFFFFFFF;
     /** Two reads without any before the group counts as gone. */
     private static final int MISSES = 2;
@@ -69,7 +69,7 @@ public final class RiftBlobbercysts implements Feature {
     }
 
     private void area(String name) {
-        if (!AREA.equals(name)) {
+        if (!AREA.equals(name) && !AROUND.equals(name)) {
             stop();
         } else if (need == null) {
             need = mobs.need();

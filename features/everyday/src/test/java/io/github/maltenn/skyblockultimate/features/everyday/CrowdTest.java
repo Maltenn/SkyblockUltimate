@@ -42,7 +42,7 @@ class CrowdTest {
 
     @Test
     void ownHookIsOptional() {
-        var hooks = List.of(body(1, BOBBIN, "own", 2), body(2, BOBBIN, "", 3));
+        var hooks = List.of(body(1, BOBBIN, "own", 2), body(2, BOBBIN, "", 3), body(3, BOBBIN, "npc", 1));
         assertEquals(2, crowd.count(hooks, self, BOBBIN).counted());
         assertEquals(1, crowd.count(hooks, self, BOBBIN, false).counted());
     }

@@ -59,5 +59,7 @@ final class ChatFormatPatterns {
             "To nea89o: lol", "From nea89o: hiii", "From [MVP+] Eisengolem: Boop!",
             "To [MVP+] Eisengolem: Boop!", "To [MVP+] Eisengolem: danke", "From [ዞ] Name: hi");
 
-    static final List<TextPattern> ALL = List.of(CHANNEL, PRIVATE, PUBLIC, HYPIXEL_RANK, STAFF_RANK, GUEST);
+    static final TextPattern PREFIX = io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.PREFIX;
+
+    static final List<TextPattern> ALL = List.of(PREFIX, CHANNEL, PRIVATE, PUBLIC, HYPIXEL_RANK, STAFF_RANK, GUEST);
 }

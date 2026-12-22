@@ -50,6 +50,7 @@ public final class MiningHud implements Feature {
                         ScrapTracker.SPLIT_MAYHEM,
                         WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET, CrystalNucleus.FOUND,
                         TreasureChests.OPEN, Fetchur.SHOW, Fetchur.ITEM, Fetchur.HAVE,
+                        Muncher.SHOW, Muncher.FOSSIL, Muncher.HAVE, Muncher.SOURCE, Muncher.COST,
                         MiningDailies.KING_TODAY, MiningDailies.KING_MET_TODAY,
                         MiningDailies.KING_LEFT, MiningDailies.KING_NEXT_MISSING,
                         MiningDailies.KING_NEXT_MISSING_SECONDS, MiningDailies.KINGS_MET,
@@ -82,6 +83,11 @@ public final class MiningHud implements Feature {
                 .preview(Fetchur.AMOUNT, 20L)
                 .preview(Fetchur.HAVE, 3L)
                 .preview(Fetchur.SOURCE, "asked")
+                .preview(Muncher.SHOW, true)
+                .preview(Muncher.FOSSIL, "Claw Fossil")
+                .preview(Muncher.HAVE, 0L)
+                .preview(Muncher.SOURCE, "predicted")
+                .preview(Muncher.COST, 412_000.0)
                 .preview(MiningDailies.KING_SHOW, true)
                 .preview(MiningDailies.KING_TODAY, "Emkam")
                 .preview(MiningDailies.KING_MET_TODAY, false)
@@ -350,6 +356,13 @@ public final class MiningHud implements Feature {
             String suffix = values.get(Fetchur.SOURCE).filter("asked"::equals).isPresent() ? "" : "?";
             String text = values.get(Fetchur.ITEM).orElse("") + suffix + " · have " + have + "/" + amount;
             rows.add(Ui.row("Fetchur", text, have >= amount ? Tone.SUCCESS : Tone.INFO));
+        });
+        if (values.get(Muncher.SHOW).orElse(false)) values.get(Muncher.FOSSIL).ifPresent(name -> {
+            long have = values.get(Muncher.HAVE).orElse(0L);
+            String suffix = values.get(Muncher.SOURCE).filter("predicted"::equals).isPresent() ? "?" : "";
+            String detail = have > 0 ? " · have " + have : values.get(Muncher.COST)
+                    .map(coins -> " · " + MiningTab.compact(Math.round(coins))).orElse("");
+            rows.add(Ui.row("Muncher", name + suffix + detail, have > 0 ? Tone.SUCCESS : Tone.INFO));
         });
         if (values.get(MiningDailies.KING_SHOW).orElse(false)) {
             boolean met = values.get(MiningDailies.KING_MET_TODAY).orElse(false);

@@ -94,7 +94,7 @@ use one overlay base class with an editor.
 |---|---|
 | Profile icon (Ironman, Bingo, Stranded) next to player messages | new (chat-profile-icons) |
 | White text for players without a rank | chat-format |
-| Stylized icon prefixes for Party, Guild, Officer, Friend, Co-op and NPC | new (chat-prefix-icons) |
+| Stylized icon prefixes for Party, Guild, Officer, Friend, Co-op and NPC | `everyday.chat_format` (chat-prefix-icons) |
 | Guild Discord-bridge formatter (messages from a bridge bot shown as "Discord > name: text") | new (chat-bridge) |
 | Markdown in chat (bold, italic, strike) | new (chat-markdown) |
 | Sack notification for chosen items | new (chat-sack-watch) |

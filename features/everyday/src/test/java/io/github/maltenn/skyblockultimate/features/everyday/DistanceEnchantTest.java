@@ -10,8 +10,8 @@ class DistanceEnchantTest {
     void packagedRowsAndFallbackAgree() {
         var data = DistanceEnchant.parse(resource());
         assertEquals(new Rate(30, 20, 0.07, false), data.get(LEGION));
-        assertEquals(new Rate(30, 10, 0.12, false), data.get(BOBBIN));
-        assertEquals(data, load(resource().replace("0.12", "NaN")));
+        assertEquals(new Rate(30, 5, 0.2, true), data.get(BOBBIN));
+        assertEquals(data, load(resource().replace("0.2", "NaN")));
         assertEquals(data, load("bad"));
         assertEquals("ultimate_legion", LEGION.enchantId());
         assertEquals("ultimate_bobbin_time", BOBBIN.enchantId());

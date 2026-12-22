@@ -143,6 +143,7 @@ public final class GameSession {
         TabPatterns.register(patterns);
         MenuTypes.register(patterns);
         FactoryCatalog.register(patterns);
+        io.github.maltenn.skyblockultimate.domain.text.KuudraPerkCatalog.register(patterns);
         ProfileState.register(patterns);
         ActionBarState.register(patterns);
         io.github.maltenn.skyblockultimate.domain.bossbar.BossBarText.register(patterns);

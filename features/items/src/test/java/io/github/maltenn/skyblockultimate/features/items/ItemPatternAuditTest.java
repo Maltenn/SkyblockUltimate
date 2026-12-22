@@ -22,8 +22,10 @@ class ItemPatternAuditTest {
     @TestFactory
     Stream<DynamicTest> examplesByKey() throws IllegalAccessException {
         var patterns = new ArrayList<>(EssencePatterns.ALL);
+        patterns.addAll(FannPatterns.ALL);
         patterns.addAll(List.of(SackPatterns.SUMMARY, SackPatterns.HEADER, SackPatterns.ROW, SackPatterns.MORE));
         for (Class<?> holder : List.of(
+                ItemDetailPatterns.class,
                 AccessoryPatterns.class, AnvilPatterns.class, AuctionComparePatterns.class, BazaarMenus.class, CompactorPatterns.class, ConsumeHints.class, CraftPlanPatterns.class,
                 EnchantBlock.class, EquipmentPatterns.class, FamePatterns.class, FillPatterns.class, FlipPatterns.class, GeorgePatterns.class,
                 FactoryPatterns.class,

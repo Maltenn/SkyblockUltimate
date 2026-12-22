@@ -464,9 +464,16 @@ public final class EntityCapture {
                         && mobs.bodiesAvailable()) {
                     try {
                         if (hook.isAlive()) {
+                            Player owner = hook.getPlayerOwner();
+                            String variant = null;
+                            if (owner == player) variant = "own";
+                            else if (owner != null) {
+                                int version = owner.getUUID().version();
+                                if (version != 4 && version != 1) variant = "npc";
+                            }
                             seen.add(new Facts.SeenEntity(hook.getId(), Facts.SeenEntity.BODY,
                                     "minecraft:fishing_bobber", hook.getX(), hook.getY(), hook.getZ(),
-                                    hook.getBbWidth(), hook.getBbHeight(), hook.getPlayerOwner() == player ? "own" : null,
+                                    hook.getBbWidth(), hook.getBbHeight(), variant,
                                     (long) hook.tickCount));
                         }
                     } catch (RuntimeException | LinkageError failure) {
