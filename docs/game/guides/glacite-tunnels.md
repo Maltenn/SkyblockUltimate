@@ -280,5 +280,5 @@ Also sold: Chisel (5 essence) and Suspicious Scrap (100).
 - **Umber Key recipe** assumed to mirror the Tungsten Key; page not read.
 - **Skeleton Key from Lapis corpses:** the 0.24.2 notes list none, MCW Frozen Corpse lists rates only
   for Tungsten/Umber and Vanguard. Consistent, but unconfirmed in game.
-- The area file still has the pre-0.24.4 Fossil Dust exchange (500 dust per scrap) and lists Helix and
-  Claw among excavator fossils; for the organizer.
+- The area file's Fossil Dust exchange and its Helix and Claw excavator odds are older than 0.24.4 and
+  0.24.5; it now says so (organizer, 2026-12-22).

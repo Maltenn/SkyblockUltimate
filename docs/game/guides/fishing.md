@@ -38,7 +38,8 @@
 
 The Fishing page gives this order: **sea creature, then trophy, then treasure.** Each is only
 rolled if the one before it missed. (An alpha test in November 2026 let you catch several at once;
-it was reverted before release.)
+it was reverted before release.) **Disputed:** the Trophy Fishing page and Fandom roll trophy fish
+before normal fishing loot (see open questions).
 
 | Stat | Base | Works as |
 | --- | --- | --- |
@@ -125,7 +126,7 @@ the hook that matches what you are hunting. Hotspot Sinker beats Stingy once you
 | Speed | Fish +45, Basic +25; Worm +60 (Crystal Hollows, only worms); Frozen +50 and +8 SCC (Jerry's Workshop) |
 | More creatures | Spiked +6 SCC; Glowy Chum +25 speed, +3 SCC and 2 Chum; Ice +25 speed and +4 SCC (Jerry's Workshop) |
 | A rarity | Common to Epic Bait: +25% weight of that rarity. Legendary, Mythic: +25 Tracking for it. Whale: +25 Tracking for Elusive creatures |
-| An event pool | Shark +20%, Spooky +15% (0.25 notes say 20%), Hotspot +20% |
+| An event pool | Shark +20%, Spooky +20% (0.25 notes; the bait page still says 15%), Hotspot +20% |
 | Treasure | Golden +5; Treasure +2.5 and +25 speed; Blessed +50% Great or Outstanding |
 | Trophy fish | Hot +5 Trophy Chance and +15 speed; Corrupted for Obfuscated 1 (-50% speed) |
 | Carrot King | Carrot (flat 5% per catch) |
@@ -206,9 +207,9 @@ normal creature, and boosts add to that roll.
 
 | Pool | When | Boosts | Best |
 | --- | --- | --- | --- |
-| Hotspot | bobber in a hotspot | Hotspot Tonic +10, Hook +20, Bait +20, Mythic Hermit Crab +20 | 85% (90% with a +5 Carnival perk per the 0.25 notes) |
+| Hotspot | bobber in a hotspot | Hotspot Tonic +10, Hook +20, Bait +20, Mythic Hermit Crab +20, Carnival perk +5 | 90% |
 | Sharks | Fishing Festival (Marina) | Carnival perk +5, Bait +20, Shark Scale +20, Megalodon +20 | 80% |
-| Spooky | Spooky Festival, Fear Mongerer in the Hub | Carnival perk +5, Bait +15 or +20, Hook +20, Bat +20 | 75% or 80% |
+| Spooky | Spooky Festival, Fear Mongerer in the Hub | Carnival perk +5, Bait +20, Hook +20, Bat +20 | 80% |
 | Agarimoo | Empty Chumcap Bucket | none | flat 15% |
 | Carrot King | Carrot Bait | none | flat 5% |
 | Plhlegblast | its lava pool, Fishing 36 | Squid Hat +0.1 | flat 0.1% |
@@ -280,8 +281,8 @@ Bronze, Silver, Gold and Diamond.
 - Bobbin' Time V boosts most of these sources by 20%.
 
 **Two pieces of Hunter Armor stop sea creatures** (Peace Treaty): you cannot catch or hurt them.
-Since sea creatures are rolled before trophies, that also frees those catches for trophies. Take it
-off to fish for XP. Never use a **Treasure Hook** or **Tera Shell Necklace** here: both turn
+If sea creatures really are rolled before trophies (disputed, see open questions), that also frees
+those catches for trophies. Take it off to fish for XP. Never use a **Treasure Hook** or **Tera Shell Necklace** here: both turn
 trophies off.
 
 **Suggested order** *(ours)*
@@ -366,22 +367,27 @@ Trophy Chance formula is the same.
 
 ## Open questions
 
-- **Roll order:** the Fishing page says sea creature first, then trophy. The area file (Fandom) says
-  trophies are rolled first. This decides whether SCC hurts trophy hunting. Test in a recording.
+Settled by the organizer on 2026-12-22 from patch notes: Champions and Legends need Lily Pad VI and VIII
+(0.28 notes and the game's collection data; the tutorial's VII and IX are old). New players finish
+Gerald's three chapters before the Ship (0.28). The hotspot pool tops out at 90% and the spooky pool at
+80% (0.25 notes).
+
+- **Roll order:** the Minecraft Wiki disagrees with itself. Its Fishing page says sea creature, trophy,
+  treasure; its Trophy Fishing page says normal loot is rolled only if no trophy fish hit (tagged
+  "confirmation needed"), and Fandom says the same. No patch note read settles it. This decides whether
+  SCC hurts trophy hunting. Test in a recording.
 - **Challenging Rod level:** 10 on the rod page and in the level rewards, 5 on the Sea Creature Chance
   page and in the tutorial.
-- **Ship access:** the Bayou page still says Fishing V and Captain Baha; the 0.28 notes put Gerald's
-  chapters first for new players. Bayou creatures need Fishing V either way.
-- **Lily Pad tiers:** the 0.28 notes and rod page say Champions VI and Legends VIII; the tutorial still
-  says VII and IX.
-- **Bait and hook text:** Spooky Bait +15% (bait page) or +20% (0.25 notes), and with it the 75% or
-  80% cap; hotspot cap 85% or 90%.
+- **Spooky Bait:** we use the 0.25 notes' +20%, whose listed total is 80%. The bait page says +15%
+  with no dated change behind it, which looks like the old multiplier. Check the item's lore in game.
 - **Hotspots:** wiki counts are Hub 3 and Crimson Isle 4 for 4 minutes; Fandom has 2 and 3 for 2
   minutes. Neither is sure.
 - **Personal cap:** 10 per player everywhere (Minecraft Wiki); Fandom has 20 in the Crystal Hollows and
   5 on the Crimson Isle.
 - **Mana Ray:** both wikis give Mana / 1,000 as the percentage (1.2% at 1,200); SkyKings lists 4%.
-- **Common Frog pity** after 0.28: 100 / 600 or halved like the rest.
+- **Common Frog pity** after 0.28: the notes halve the Diamond pity "across all Trophy Frogs" with no
+  exception, but the frog page (flagged as possibly outdated) still lists 100 / 600 for this one. Whether
+  600 is the old or the new number is unknown. Read it from Ribery's menu.
 - **Max Fishing level:** SkyKings says 60; both wikis say 50, which we use.
 - **Not read:** weights for the winter, Oasis and Crystal Hollows pools (page cut off), Giant Isopod
   and the other Torrhus creatures' HP and XP, measured XP per hour after 0.28, and what the Fandom
