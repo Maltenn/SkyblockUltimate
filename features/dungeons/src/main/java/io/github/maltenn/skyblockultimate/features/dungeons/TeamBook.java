@@ -19,6 +19,8 @@ final class TeamBook {
     static final int MIN_SAMPLES = 3;
     static final int HYSTERESIS = 10;
     static final long OFFLINE_MILLIS = 5_000;
+    /** How long the tab and sidebar may still show a teammate alive after the death line. */
+    static final long LAG_MILLIS = 3_000;
     private static final List<DungeonClass> ORDER = LeapRoster.order(LeapRoster.DEFAULT_ORDER);
 
     enum State { ALIVE, LOW, DEAD, OFFLINE, UNKNOWN }
@@ -96,7 +98,7 @@ final class TeamBook {
             if (member.level().isPresent()) p.level = member.level();
             if (member.dead() && !p.tabDead) p.die(now, false, changes);
             // A class still present in a lagging tab must not undo a sidebar ghost.
-            if (!member.dead() && member.cls().isPresent() && (p.tabDead || !p.sideDead)) {
+            if (!member.dead() && member.cls().isPresent() && (p.tabDead || !p.sideDead) && !p.lagging(now)) {
                 p.revive(now, Optional.empty(), changes);
             }
             p.tabDead = member.dead();
@@ -140,7 +142,7 @@ final class TeamBook {
             p.sideDead = row.dead();
             if (row.health().isPresent()) {
                 seenHealth = true;
-                p.revive(now, Optional.empty(), changes);
+                if (!p.lagging(now)) p.revive(now, Optional.empty(), changes);
                 p.current = row.health();
                 p.peak = Math.max(p.peak, p.current.orElseThrow());
                 p.samples++;
@@ -271,6 +273,7 @@ final class TeamBook {
         boolean tabDead;
         boolean sideDead;
         boolean deathLine;
+        boolean deathShown;
         boolean offline;
         boolean low;
 
@@ -279,6 +282,7 @@ final class TeamBook {
         }
 
         void die(long now, boolean chat, List<Change> changes) {
+            if (!chat) deathShown = true;
             if (dead >= 0) {
                 if (chat && !deathLine) dead = now;
                 deathLine |= chat;
@@ -286,9 +290,15 @@ final class TeamBook {
             }
             dead = now;
             deathLine = chat;
+            deathShown = !chat;
             deaths++;
             low = false;
             changes.add(new Died(snapshot()));
+        }
+
+        /** Only the death line is in: the lists still show the state from before it. */
+        boolean lagging(long now) {
+            return dead >= 0 && !deathShown && now - dead < LAG_MILLIS;
         }
 
         void revive(long now, Optional<String> by, List<Change> changes) {
