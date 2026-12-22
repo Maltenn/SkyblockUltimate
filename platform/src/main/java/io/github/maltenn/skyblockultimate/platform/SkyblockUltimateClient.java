@@ -161,6 +161,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private KeyMapping hudEditorKey;
     /** Held: every HUD card shows, with up to four rows (density first keeps the rest off the HUD). */
     private KeyMapping hudDetailsKey;
+    private KeyMapping hudLayerKey;
     /** The NPC dialogue box (issue #179); its feature sits in the Appearance module. */
     private final io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost dialogue =
             new io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost(() -> hud,
@@ -253,6 +254,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     ChatStyle.sessionEnded();
                     CommandCompletion.disconnect();
                     StatBars.reset();
+                    services.hudLayer().cancel();
                 }));
         // The HUD service must exist before features activate, since they add widgets to it.
         hud = new HudHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
@@ -285,6 +287,12 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 InputConstants.UNKNOWN.getValue(), keyCategory));
         hudDetailsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_details",
                 InputConstants.KEY_LALT, keyCategory));
+        try {
+            hudLayerKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_layer",
+                    InputConstants.UNKNOWN.getValue(), keyCategory));
+        } catch (LinkageError | RuntimeException unavailable) {
+            hudLayerKey = null;
+        }
         commandKeys = new CommandKeys(kernel.settings(), keyCategory, session.values(), services.alerts(),
                 new CommandSend(kernel.settings(), () -> session.context().onHypixel(), LOG));
         radial = new RadialHost(keyCategory, services.radialMenus(), commandKeys.sender, hud, kernel.settings(),
@@ -626,6 +634,19 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             hollowsDraft = null;
         }
         hud.runtime().setExpanded(hudDetailsKey.isDown() && client.gui.screen() == null);
+        var layer = services.hudLayer();
+        boolean tapped = false;
+        while (hudLayerKey != null && hudLayerKey.consumeClick()) {
+            tapped = true; // a tap shorter than one tick is never seen by isDown()
+        }
+        if (client.player == null) {
+            layer.cancel();
+        } else {
+            layer.key(hudLayerKey != null && hudLayerKey.isDown(), tapped, client.gui.screen() == null,
+                    client.gui.screen() instanceof ChatScreen);
+        }
+        layer.report(hudLayerKey != null);
+        hud.runtime().setHeld(layer.shown(), layer.replace());
         while (hudEditorKey.consumeClick()) {
             openHudEditor = true;
         }

@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.api.price.*;
 import io.github.maltenn.skyblockultimate.core.price.CraftGraph;
 import io.github.maltenn.skyblockultimate.api.item.MenuScale;
 import io.github.maltenn.skyblockultimate.core.item.MenuScaleRegistry;
+import io.github.maltenn.skyblockultimate.api.hud.HudLayer;
+import io.github.maltenn.skyblockultimate.core.hud.HeldLayerState;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
 import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
@@ -129,6 +131,7 @@ public final class StandardServices {
     private final WorldShapeRegistry worldShapes;
     private final MarkerLookRegistry markerLooks;
     private final MenuScaleRegistry menuScale;
+    private final HeldLayerState hudLayer;
     private final RenderLimitRegistry renderLimits;
     private final PresenceRegistry richPresence;
     private final CameraLockRegistry cameraInput;
@@ -346,6 +349,8 @@ public final class StandardServices {
         services.register(MarkerLooks.class, markerLooks);
         menuScale = new MenuScaleRegistry(kernel.clientThread());
         services.register(MenuScale.class, menuScale);
+        hudLayer = new HeldLayerState(kernel.clientThread());
+        services.register(HudLayer.class, hudLayer);
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         services.register(RenderLimits.class, renderLimits);
@@ -491,6 +496,8 @@ public final class StandardServices {
     }
 
     public MenuScaleRegistry menuScale() { return menuScale; }
+
+    public HeldLayerState hudLayer() { return hudLayer; }
 
     public RenderLimitRegistry renderLimits() {
         return renderLimits;

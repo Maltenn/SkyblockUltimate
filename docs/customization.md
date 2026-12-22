@@ -137,6 +137,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Recent servers](everyday.md#recent-servers-everydayserver_history) | Time here and recent public servers. Expand for stay lengths. Hidden by default | `everyday.server_history.show_id`, `.card_rows` |
 | [Streamer mode](everyday.md#streamer-mode-everydaystreamer_mode) | Streamer chip and display privacy on Hypixel. Off by default | `everyday.streamer_mode` with `lobby`, `tab`, `debug`, `chat_coords`, `boss_bar` |
 | Alpha notice | Small line once per launch on the Alpha Network | `everyday.alpha_notice.enabled`, `everyday.alpha_notice.line` |
+| [Held HUD layer](everyday.md#held-hud-layer-everydayhud_layer) | Bind Held HUD layer in Controls. Hold or toggle a second layout | `everyday.hud_layer` · `enabled`, `key`, `mode` |
 | [Camera zoom](everyday.md#camera-zoom-everydayzoom) | Bind Zoom in Controls or toggle with `/sbu zoom`. Wheel adjusts magnification | `everyday.zoom` · `enabled`, `mode`, `level`, `scroll`, `step`, `transition_ms`, `mouse`, `remember` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
@@ -346,6 +347,12 @@ a break does not lower your rate.
 `everyday.radial_count` gives the number of shortcuts offered on this island, even with the wheel
 closed. `everyday.radial_used` carries `id` and `command` after a successful send. Rules can
 observe a selection but cannot open the wheel or send a shortcut.
+
+In `/sbu hud`, choose everywhere or this island with **E**, then press **G**. Use **H** to
+show a hidden card, or drag and scale an existing one. Bind the layer in Controls or put
+`/sbu hud held` on a command key. The value `everyday.hud_layer_shown` tracks visibility.
+The `everyday.hud_layer` trigger carries `shown` on each change. For a sound when it appears,
+try `/sbu rule add held trigger everyday.hud_layer if shown == true do sound bell`.
 
 Camera zoom publishes `everyday.zoomed` and `everyday.zoom_available`. While zoomed,
 `everyday.zoom_level` gives the target rounded to tenths. Try `/sbu widget add Zoom {everyday.zoom_level}x`.

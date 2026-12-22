@@ -1520,6 +1520,28 @@
           "enable": ["everyday.zoom"]
         },
         {
+          "id": "hud_layer",
+          "title": "Held HUD layer",
+          "where": "Hub; key bound in Controls",
+          "todo": [
+            "Bind Held HUD layer in Controls",
+            "In /sbu hud press G, show a hidden card",
+            "Move another card, press G, Done",
+            "Hold the key, release it, then try toggle",
+            "Set mode to replace and hold again"
+          ],
+          "judge": [
+            "Cards fade and glide, nothing jumps",
+            "Held cards show only while the key is held",
+            "Opening a menu hides the held layer",
+            "Alerts stay visible in replace mode",
+            "No chat lines, normal HUD unchanged after"
+          ],
+          "optional": true,
+          "features": ["hud-tab-secondary"],
+          "enable": ["everyday.hud_layer"]
+        },
+        {
           "id": "radial",
           "title": "Shortcut wheel",
           "where": "Hub, then the Garden; key bound in Controls",

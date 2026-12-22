@@ -17,6 +17,29 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class LayoutCodecTest {
+    @Test
+    void heldAndFutureScopesKeepFormatOne(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("hud_layout.json");
+        String old = """
+                {"format":1,"hud_scale":1.0,"constant_pixel_size":false,"base":{"a":{"target":"screen","at":"top_left","self":"top_left","x":8.0,"y":8.0,"scale":1.0}},"contexts":{}}""";
+        Files.writeString(file, old);
+        HudLayout original = LayoutCodec.load(file).orElseThrow().layout();
+        var expected = new HudLayout();
+        expected.put(null, Id.of("a"), WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 8, 8)));
+        assertEquals(expected, original);
+        LayoutCodec.save(file, original);
+        assertEquals(old, Files.readString(file));
+        HudLayout layout = sample();
+        Id a = Id.of("a");
+        layout.put(HeldLayer.GLOBAL, a, layout.base().get(a).withHidden(true));
+        layout.put(HeldLayer.of(Id.of("island.garden")), a, layout.base().get(a));
+        layout.put(Id.of("future.context"), a, layout.base().get(a).withLocked(true));
+        LayoutCodec.save(file, layout);
+        assertEquals(1, LayoutCodec.FORMAT);
+        assertEquals(layout, LayoutCodec.load(file).orElseThrow().layout());
+        assertEquals(layout, LayoutCodec.fromShareString(LayoutCodec.toShareString(layout)).layout());
+    }
+
     private static HudLayout sample() {
         HudLayout layout = new HudLayout();
         layout.setHudScale(1.5f);

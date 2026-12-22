@@ -500,6 +500,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                 }
                 showShortcuts = !showShortcuts;
             }
+            case 'g' -> editor.toggleHeld();
             case 'e' -> editor.setScope(editor.scope() == null ? host.contextId() : null);
             case 'h' -> editor.toggleHidden();
             case 'l' -> editor.toggleLocked();

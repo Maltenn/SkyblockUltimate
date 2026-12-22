@@ -282,6 +282,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new InputGameTest(context, world, mod, this::check, report::add).run();
             new MouseLockGameTest(context, world, mod, this::check, report::add).run();
             new ZoomGameTest(context, world, mod, this::check, report::add).run();
+            new HudLayerGameTest(context, world, mod, this::check, report::add).run();
             new RadialGameTest(context, world, mod, this::check, report::add).run();
             new NotesGameTest(context, world, mod, this::check).run();
             menus(context, world, mod);
