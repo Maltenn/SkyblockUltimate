@@ -3006,6 +3006,31 @@
           "optional": true
         },
         {
+          "id": "forest_temple",
+          "title": "Forest Temple terracotta",
+          "where": "Galatea, Forest Temple",
+          "todo": [
+            "Stand on the terracotta floor in the Forest Temple",
+            "Right click one labelled block once",
+            "Left click one L1 block once",
+            "Turn the rest until the floor matches the wall"
+          ],
+          "judge": [
+            "Labels only on blocks that are still wrong",
+            "R and L match the way the block turns",
+            "Each label goes when its block is right",
+            "Note the sidebar area name at the puzzle",
+            "Note what happens when the floor is solved"
+          ],
+          "features": [
+            "forage-terracotta"
+          ],
+          "enable": [
+            "foraging.terracotta"
+          ],
+          "optional": true
+        },
+        {
           "id": "phantoms",
           "title": "Phantom sounds",
           "where": "Galatea (Moonglade Marsh), then the Critter Safari",
@@ -4128,6 +4153,29 @@
           "optional": true
         },
         {
+          "id": "rescue",
+          "title": "Rescue mission",
+          "where": "Crimson Isle, your faction town",
+          "todo": [
+            "Open the Rescue menu for your rescue quest",
+            "Talk to the Rescue Recruiter",
+            "Follow the beam to the Undercover Agent",
+            "Do the rescue, get caught once",
+            "Finish the rescue"
+          ],
+          "judge": [
+            "Beam marks the right agent",
+            "Card shows the tier and the stop",
+            "Capture sends the guide back to stop 1",
+            "Route saved line after the finish",
+            "Note the Rescue menu slot and tier symbol",
+            "Note every line from recruiter to finish"
+          ],
+          "features": ["crimson-rescue"],
+          "enable": ["combat.rescue"],
+          "optional": true
+        },
+        {
           "id": "armor_stacks",
           "title": "Armor stacks and Ferocity",
           "where": "Crimson Isle, any mobs",
@@ -4466,6 +4514,30 @@
           ],
           "enable": [
             "world.mirror_routes"
+          ]
+        },
+        {
+          "id": "kloon",
+          "title": "Kloon terminals",
+          "where": "West Village, Rift",
+          "optional": true,
+          "todo": [
+            "Wear the Retro-Encabulating Visor",
+            "Hack a terminal and pick its colour",
+            "Do two more terminals"
+          ],
+          "judge": [
+            "Green mark only on a lined-up button",
+            "Clicks and tooltips act as normal",
+            "Note the colour picker item names and lore",
+            "Line says Red terminal done with count",
+            "Markers only on unfinished terminals"
+          ],
+          "features": [
+            "rift-kloon"
+          ],
+          "enable": [
+            "world.rift_kloon"
           ]
         }
       ]

@@ -1,0 +1,7 @@
+# WIKI attribution: Hypixel SkyBlock Wiki contributors, Crimson Isle (NPCs), https://hypixel-skyblock.fandom.com/wiki/Crimson_Isle (CC BY-SA).
+# Never copy data from other mods. Needs a live check (/sbu record).
+kind,faction,x,y,z,place,source
+recruiter,barbarian,-581.5,100,-690.5,Dragontail,WIKI
+recruiter,mage,-120.5,92,-751.5,Community Center,WIKI
+agent,barbarian,-15,93,-845,Cathedral,WIKI
+agent,mage,-624.5,120,-961.5,The Bastion,WIKI

@@ -154,6 +154,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Critter Capsules](foraging.md#critter-capsules-foragingcapsule) | Track Safari throws, return spots, timing and catches | `foraging.capsule.enabled` with marker, label, color, skip_sure, result_card, low_capsules, timeout_seconds |
 | [Plants](foraging.md#plants-638-foragingplants) | Mark Lushlilac, Sea Lumies and Ruby Veilshroom | `foraging.plants.enabled` with lushlilac, sea_lumies, sea_lumies_min, veilshroom, range, memory_range, labels, beam, card, lushlilac_color, sea_lumies_color, veilshroom_color |
 | [Desert Temple](foraging.md#desert-temple-foragingdesert_temple) | Button order and the next button in the Desert Temple, plus statue directions | `foraging.desert_temple.enabled` with floor, progress, statues, range |
+| [Forest Temple terracotta](foraging.md#forest-temple-terracotta-foragingterracotta) | Click directions on wrong floor blocks | `foraging.terracotta.enabled` with labels, reverse |
 | [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud |
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find title | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
@@ -184,6 +185,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Blood Effigies](combat-fishing.md#blood-effigies-483) | Six last-seen states and respawn countdowns | `world.rift_effigies` with `.hud`, `.markers`, `.alert`, `.sound`, `.soon_seconds`, `.respawn_minutes`, `.beam`, `.hide_broken`, `.color_standing`, `.color_broken`, `.color_due`, `.color_unknown` and `.forget` |
 | [Dance Room](combat-fishing.md#dance-room-548) | Current prompt, beat countdown, next steps | `world.rift_dance.enabled`, `.hud`, `.ahead`, `.countdown`, `.sounds`, `.learn`, `.alert_fail` |
 | [Mirrorverse parkour](combat-fishing.md#mirrorverse-parkour-561) | Next platforms, falls, time, learned routes | `world.mirror_routes.enabled`, `.hud`, `.ahead`, `.line`, `.radius`, `.learn`, `.bundled`, `.record`, `.color_target`, `.color_ahead` |
+| [Kloon terminals](combat-fishing.md#kloon-terminals-worldrift_kloon) | Hacking marks, colour hints, profile count and visor markers | `world.rift_kloon.enabled`, `.solver`, `.color_guide`, `.markers`, `.hud`, `.done_alert` |
 | [Motes](combat-fishing.md#rift-motes-474) | Balance, visit earnings and rate, spending, sources, inventory and sell bonus | `world.rift_motes` with `.tooltip`, `.stack_total`, `.menu_panel`, `.menu_rows`, `.hud`, `.summary`, `.learn_bonus` and `.bonus_percent` |
 | [Beacon](everyday.md#island-beacon-408) | Island power remaining, boosted stat and empty status | `everyday.beacon` with `hud`, `show_stat`, `warn_hours`, `low_alert`, `empty_alert`, `empty_remind`, `title`, `sound`, `chat` |
 | [Weather](everyday.md#weather-478) | Island weather, time left and next forecast with source. Click to cycle islands | `everyday.weather` with `hud`, `types`, `start_alert`, `start_minutes`, `alert_learned`, `started_alert`, `end_alert`, `end_minutes`, `ended_alert`, `title`, `sound`, `chat`, `warp_hint`, `warp_minutes` |
@@ -252,6 +254,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Wrong quest](combat-fishing.md#wrong-quest-warnings-570-combatslayer_wrong) | Wrong area, wrong target, kills not counting and no-quest warnings, Maddox menu marks | `combat.slayer_wrong` with `.title`, `.sound`, `.chat`, `.arrival`, `.row`, `.wrong_target`, `.uncounted`, `.no_quest`, `.menu_marks`, `.kills`, `.uncounted_kills`, `.cooldown_seconds`, `.grace_seconds`, `.learned` |
 | [Blood](dungeons.md#blood-room-dungeonsblood-438) | Watcher phase, summons, move delay, lag, kill countdown, mobs left and typical clear time | `dungeons.blood` with `.hud`, `.marks`, `.announce`, `.alert_kill`, `.sound`, `.lead_ms`, `.radius`, `.color_stop`, `.learn` and `.reset_floor` |
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Owner, health, range, recent share, estimated kills and session spawns | `combat.vanquisher.hud`, `.kills_since` |
+| [Rescue missions](combat-fishing.md#rescue-missions-combatrescue) | Agent beam, learned hostage route, tier, stop and capture count | `combat.rescue.enabled`, `.hud`, `.agent`, `.route`, `.ahead`, `.radius`, `.learn`, `.bundled`, `.record`, `.forget`, `.color` |
 | [Crimson errands](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs) | Newest requested item, readiness, sack count or buy price, other requests in details |
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
 | [End Stone Protector](combat-fishing.md#end-stone-protector-562-combatend_protector) | End Stone Protector stage, location and contribution | `combat.end_protector.enabled`, `.rise_alert`, `.waypoint`, `.result`, `.location` |
@@ -804,6 +807,12 @@ count when known). `plant_picked` carries kind and amount when the count drop is
 `foraging.`. Its triggers are `temple_wrong` (expected, pressed), `temple_done` (presses)
 and `temple_open` (seconds when known) under the same prefix.
 
+[Forest Temple terracotta](foraging.md#forest-temple-terracotta-foragingterracotta)
+publishes `foraging.terracotta_available` (Boolean) in reach. Complete boards also publish
+`foraging.terracotta_left` (wrong blocks, Long), `foraging.terracotta_clicks` (Long) and
+`foraging.terracotta_solved` (Boolean). `foraging.terracotta_done` fires on a new match
+with `seconds` since the first complete unsolved read of that run.
+
 [Dying mobs](performance.md#dying-mobs-performancedead) publishes `performance.dead_active`
 (area rule applies) and `performance.dead_available` (render hooks available) as Booleans.
 `performance.dead_hidden` counts deaths skipped since startup and `performance.dead_kept`
@@ -827,6 +836,12 @@ for the configured filter and HUD hook. `performance.status_icons_shown` and
 `performance.status_icons_hidden` (Long) count HUD icons kept and filtered.
 Both read zero with Game UI → Potion effects off.
 Try `/sbu widget add Icons {performance.status_icons_shown}`.
+
+[Kloon terminals](combat-fishing.md#kloon-terminals-worldrift_kloon) supplies
+`world.kloon_rows_aligned` (Long during hacking), `world.kloon_done` (positive Long)
+and `world.kloon_visor` (Boolean). With the visor, `world.kloon_left` counts remaining
+terminals (Long). A known destination adds `world.kloon_next` (String) and
+`world.kloon_next_distance` (Double, metres).
 
 ### Rules
 
@@ -856,6 +871,10 @@ The `calculator.applied` trigger supplies `where` (`chat` or `sign`), `expressio
 Vanquisher rules receive `vanquisher.spawned` (`owner`, `distance`, `approximate`, `kills_since`), `vanquisher.killed` (`owner`, `seconds_alive`), `vanquisher.gone` (`owner`, `seconds_seen`), `vanquisher.share_filled` (`owner`, `channel`) and `vanquisher.share_received` (`sender`, `channel`, `distance`), all without coordinates.
 
 Crimson errands publish `combat.crimson_npcs_` values `open`, `list`, `npc`, `item`, `item_id`, `held`, `sacks`, `phase` and `cost` when known. Rules receive `combat.crimson_npc_asked` (`npc`, `item`, `held`, `sacks` with −1 for unknown, `phone`), `combat.crimson_npc_ready` and `combat.crimson_npc_given` (both `npc`, `item`). Given is inferred from item loss on the isle.
+
+Rescue missions fire `combat.rescue_start` (faction, tier, source), `combat.rescue_caught`
+(stop, caught), `combat.rescue_failed` (reason), `combat.rescue_done` (faction, tier, seconds,
+caught) and `combat.rescue_learned` (faction, tier, stops, how).
 
 Under `combat.matriarch_`, Matriarch publishes `in_belly`, `piles`, `pile_source`, `belly_seconds`, `state`, `ready_in`, `pearls_today`, `pearls_session` and `value_session` when known and fires `entered`, `pearl`, `bonus`, `done`, `died` and `ready`.
 
@@ -1110,6 +1129,7 @@ Ordered routes supply `world.ordered_route_reached` (`route`, `stop`, `stops`, `
 Guide lines supply `world.guide_line_set` (`x`, `y`, `z`, `has_y`, `name`, `distance`, `source`), `world.guide_line_reached` (`x`, `y`, `z`, `name`, `seconds`) and `world.guide_line_cleared` (`reason`).
 
 Mirrorverse parkour supplies `world.mirror_start` (room, source), `world.mirror_fall` (room, stop, falls), `world.mirror_done` (room, seconds, falls, best) and `world.mirror_learned` (room, stops, how).
+Kloon terminals supply `world.kloon_aligned` (`row` from 1 to 5), `world.kloon_terminal` (`color`, `done`, `left`) and `world.kloon_all_done` (no fields).
 Crux and Volt supply `world.crux_tier_up` (`kind`, `tier`, `left_next`), `world.crux_tier_likely` (`kind`, `tier`), `world.crux_maxed` (`kinds`), `world.volt_charging` (`distance`, `seconds`, `guessed`), `world.volt_state` (`from`, `to`, `distance`), `world.volt_strike` (`distance`, `inside`) and `world.volt_learned` (`texture`, `votes`).
 Shy supplies `world.shy_warning` (`distance`, `cues`), `world.shy_stole` (`seconds`) and `world.shy_dodged` (no fields).
 Larva and Odonata marks supply `world.creature_learned` (`kind`, `texture`) and `world.odonata_held` (`seconds`).

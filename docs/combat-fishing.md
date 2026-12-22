@@ -1013,6 +1013,73 @@ those messages drive detection. Record a death and confirm reset time and zone.
 No exit route, profile API lookup, Perfume item or menu detection, price card,
 commands, clicks, camera movement or automatic actions.
 
+### Rescue missions (`combat.rescue`)
+
+Talk to the Rescue Recruiter to show the card and a distance beam at the Undercover Agent.
+The reputation header supplies your faction. If unknown, a recruiter within 16 blocks
+identifies it. The Rescue menu supplies the circled tier from any slot. Faction and
+tier are remembered per profile. Completion or a new UTC day clears the tier.
+Missing information gets a short tab or menu hint.
+
+The [Crimson Isle NPC table](https://hypixel-skyblock.fandom.com/wiki/Crimson_Isle)
+by Hypixel SkyBlock Wiki contributors (CC BY-SA) supplies all four positions in
+`rescue_places.csv`. Dragontail sends Barbarians to the Cathedral. The Community
+Center sends Mages to The Bastion.
+
+The agent briefing starts the route. A filled block marks the target, with lighter
+stops and connecting lines ahead, all respecting walls. A nearer later stop within
+8 blocks lets you pick up partway. The last target stays until completion.
+A capture returns to stop 1 and drops the failed attempt. Leaving the area, declining
+or timing out ends the guide silently. A world or island change clears it too.
+
+On the first run, find the hostage yourself. Every 10 ticks the guide keeps a point
+if you moved at least 3 blocks. Completion saves 4–149 stops from the latest clean
+attempt with known faction and tier. Hitting 150 discards the attempt. A replacement
+must cut total segment length by at least 10% unless you choose record. A save gives
+one small line. Learned integer routes take priority over bundled ones. There is one
+slot per faction and tier, including Mage S and Barbarian S.
+
+#### Settings
+
+| Under `combat.rescue` | Default | Effect |
+| --- | --- | --- |
+| `enabled`, `hud`, `agent`, `route` | on | Guide, card, agent marker and route display |
+| `ahead` | 2 | Additional stops, 0–10 |
+| `radius` | 3 | Reach distance, 1–6 blocks |
+| `learn` | on | Save clean runs automatically |
+| `bundled` | on | Fall back to recorded routes in the jar |
+| `record` | off | Replace on the next completed run, then switch off |
+| `forget` | off | Remove a faction and tier or all learned routes, then reset |
+| `color` | FFFF8A94 | ARGB target colour, half opacity ahead |
+| `learned`, `profiles` | empty | Hidden route and profile memory |
+
+Under `combat.rescue_`, values include `active`, `phase` (agent or route), `faction`,
+`tier`, `stop`, `stops`, `caught` when positive, `distance` in blocks and `source`
+(learned, bundled, recording or none). The Faction Quests widget alone sets `open`
+(✖ true, ✔ false, absent when missing). It never starts the guide.
+
+Triggers with that prefix are `start` (faction, tier, source) at the briefing,
+`caught` (previous stop, caught), `failed` (reason timeout, afraid or left),
+`done` (faction, tier, seconds since recruitment, caught) and `learned`
+(faction, tier, stops, how run or record).
+
+Cost stays event driven with anchored chat, changed tab text, title-gated menu scans
+and two CSVs loaded once. Only active missions sample position. Shapes change with
+the guide or settings. Distance labels update in the renderer.
+
+#### Not verified yet
+
+Record where Rescue opens (Town Board or recruiter), slot and glyph, all chat in order,
+whether completion happens at the hostage or agent, where capture sends you and the
+timeout duration. Check all four wiki positions, both tab marks and both reported
+Barbarian S layouts. A learned route describes the layout you ran.
+
+#### Not done yet
+
+The bundled CSV awaits our recordings. No hostage name-tag detection, terrain routing,
+timeout guide to the Quest Board, clickable retry, clicks, warps or other faction quests.
+
+
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
@@ -3736,6 +3803,59 @@ recorded route to check marker alignment and resets.
 The manager will fill the CSV after the playtest. Other work outside this run includes
 hiding players (a render hook with unclear rules), levers, crafting, the Big Brain mirror
 puzzle, the skip-button hint, Gunther's race, Wizardman trials and data-repository overrides.
+
+## Kloon terminals (world.rift_kloon)
+
+In West Village, open a terminal and watch the diagonal buttons. This guide only draws
+marks. It leaves clicks and tooltips alone and sends nothing to the server.
+
+- **Hacking.** SkyHanni `KloonHacking.kt` identifies both titles and the layout. Each
+  server snapshot supplies five targets in slots 2–6. A button turns green when its
+  stripped name equals its target. Blue marks follow matching items elsewhere in the
+  row. Missing targets skip just their row. The overlay looks up the cached marks.
+- **Colour picker.** The same file identifies the picker and checks lore. Within eight
+  blocks of a known terminal we mark matching colour words in names or lore and say
+  “Pick Red” once per opening. The wording still needs a recording.
+- **Progress.** SkyHanni's `rift.area.westvillage.kloon.color` chat example and the
+  eight names in `KloonTerminal.kt` identify completions. Each new colour gives a
+  line such as “Red terminal done · 3/8” even without a visor or nearby known point.
+  The eighth gives one notice. Restoring a profile stays quiet.
+- **Visor.** The helmet id comes from `KloonHacking.kt`. While wearing it, the card
+  shows progress, the nearest known unfinished colour and distance, and how many
+  remaining positions are unknown. Known unfinished points get coloured outlines
+  with depth testing. The nearest gets a distance label and beam. Finishing all
+  eight or taking off the visor clears the card and markers.
+
+Under `world.rift_kloon.`, `enabled`, `solver`, `color_guide`, `markers`, `hud` and
+`done_alert` default on. Hidden `done` keeps sets by profile, including a separate
+empty id. Hidden `learned` shares positions across profiles.
+
+Under `world.kloon_`, `done` appears after the first colour, `visor` reports the
+helmet, and `left` appears while wearing it. For a known next stop, `next` gives the
+colour and `next_distance` updates at half-block changes or on a new target.
+`rows_aligned` counts 0–5 during hacking. Triggers under the same prefix are
+`aligned` (row 1–5, after the first populated snapshot), `terminal` (color, done,
+left) and `all_done` (no fields).
+
+Positions are never copied from other mods. `data/world/kloon_terminals.csv` starts
+empty. On confirmation we save the first available feet position for that colour
+to 0.1 block when the area is West Village or unavailable. These are approximate
+interaction points. The file takes precedence. Unknown points give no picker hint
+or world marker.
+
+### Not verified yet
+
+Record both hacking titles, 54-slot size, target and row names, scrolling and the
+appearance of finished rows (including glint). Capture picker names and lore, each
+of the eight confirmation lines, and check that `SkyblockValues.AREA` reads
+`West Village`. Check all eight learned positions in the world.
+
+### Not done yet
+
+After Marc completes all eight, the manager can transcribe the checked
+`COLOR@x,y,z` entries from `world.rift_kloon.learned` into the CSV as `RECORDED`.
+Only our captures or attributed wiki transcriptions (`WIKI`) belong there. Other
+Kloon dialogue, Okron glyphs, Gunther's race and a position command are outside this feature.
 
 ## World text checks (2026-12-17)
 

@@ -59,6 +59,20 @@ public interface Mobs {
         return false;
     }
 
+    /** Lowercase horizontal facing (north, east, south, west) of a watched placed block at its
+     * integer corner, for blocks with a horizontal facing state such as glazed terracotta.
+     * Empty for other blocks, unreported positions or unavailable reads. */
+    @Experimental
+    default Optional<String> blockFacing(Vec3 position) {
+        return Optional.empty();
+    }
+
+    /** Whether the placed scan can read horizontal facings this session. */
+    @Experimental
+    default boolean blockFacingAvailable() {
+        return false;
+    }
+
     /** Count held in a watched placed block's state at its integer corner, for blocks that stack
      * in one space: {@code pickles} of {@code minecraft:sea_pickle} (1–4). Empty for other blocks,
      * unreported positions or unavailable reads. */

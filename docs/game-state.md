@@ -915,7 +915,9 @@ With a block watch, the same fact can include `block` (id 0, integer corner), `w
 (unnamed armor stand helmet) and `carried_block` (Enderman hand or the main or off hand of a Giant, up to 128 blocks away). The latter two use the holder's
 entity id and feet. All three store the vanilla block id in `name` and feed `Mobs.blocks()`,
 never mob matching. Older recordings simply lack these entries.
-`block` rows carry the block's count in `age` (sea pickles today). Older recordings leave it null.
+`block` rows carry the count in `age` for `Mobs.blockCount` (sea pickles today) and the
+horizontal facing in `health` for `Mobs.blockFacing` (0 north, 1 east, 2 south, 3 west).
+Older recordings leave missing fields null. Both reads are optional.
 
 ## Foraging plants (#638)
 
@@ -1681,6 +1683,15 @@ requires registration in the domain catalogue.
 | `chat.rift.lava_maze_fail` | observed | SkyHanni RiftLavaMazeParkour.kt · `EEK! THE LAVA OOFED YOU!` |
 | `chat.rift.upside_down_fail` | observed | SkyHanni RiftUpsideDownParkour.kt, Fandom · `OH NO! THE LAVA OOFED YOU BACK TO THE START!` |
 
+## Kloon terminals
+
+| Pattern | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `menu.rift.kloon_hacking` | OBSERVED | SkyHanni KloonHacking.kt onInventoryFullyOpened | `Hacking`, `Hacking (As seen on CSI)` |
+| `menu.rift.kloon_color_picker` | OBSERVED | SkyHanni KloonHacking.kt onInventoryFullyOpened | `Hacked Terminal Color Picker` |
+| `chat.rift.kloon_color_set` | OBSERVED | SkyHanni KloonHacking.kt rift.area.westvillage.kloon.color and KloonTerminal.kt names | `You've set the color of this terminal to RED!` |
+| `lore.rift.kloon_color` | UNVERIFIED | no reference example, KloonHacking.kt checks for a colour in lore | Guesses `Click to select RED!`, `Red` |
+
 ## Island Beacon (#408)
 
 The feature matches these keys locally. Live data overrides would require domain catalogue registration.
@@ -2085,6 +2096,22 @@ locally against the parsed mob name.
 | `chat.combat.npc_sirih_oink` | observed | `[NPC] Sirih: ✆ Oink?` · Optional phone, period, question mark or exclamation mark · SkyHanni SirihHelper.kt crimson.sirih.helper.colorless |
 | `chat.combat.npc_avorius_thirst` | observed | `[NPC] Avorius: I am quite thirsty all the time, it's a rare condition.` · Three full lines · SkyHanni AvoriusHelper.kt crimson.avorius.helper |
 | `tab.combat.npc_faction` | observed | `Mage Reputation:` or `Barbarian Reputation:` with optional trailing text · SkyHanni data/model/TabWidget.kt REPUTATION |
+
+## Rescue missions
+
+| Key | Confidence | Example | SkyHanni source |
+| --- | --- | --- | --- |
+| `chat.combat.rescue_recruiter` | observed | `[NPC] Rescue Recruiter: You want to help us rescue a hostage from those filthy brutes over there?` | RescueMissionWaypoints.kt crimson.rescue.recruiter |
+| `chat.combat.rescue_start` | observed | `[NPC] Undercover Agent: Here's what you need to do.` | RescueMissionWaypoints.kt crimson.rescue.start |
+| `chat.combat.rescue_caught` | observed | `The guards captured you and threw you out.` | RescueMissionWaypoints.kt crimson.rescue.caught |
+| `chat.combat.rescue_timeout` | observed | `You took too long and the agents found someone else.` | RescueMissionWaypoints.kt crimson.rescue.cancel.timeout |
+| `chat.combat.rescue_afraid` | observed | `[NPC] Undercover Agent: It's too dangerous for you?` | RescueMissionWaypoints.kt crimson.rescue.cancel.afraid |
+| `chat.combat.rescue_left` | observed | `You left the area and failed your rescue mission.` | RescueMissionWaypoints.kt crimson.rescue.cancel.run-away |
+| `chat.combat.faction_quest_done` | observed | `You completed your rescue quest! Visit the Town Board to claim the rewards,` | DailyQuestHelper.kt crimson.reputationhelper.quest.chat.completed |
+| `menu.combat.rescue_title` | observed | `Rescue` | RescueMissionWaypoints.kt crimson.rescue.menu |
+| `menu.combat.rescue_tier` | observed | `Ⓒ Rescue Mission` | RescueMissionWaypoints.kt crimson.rescue.tier |
+| `tab.combat.rescue_quest` | observed | `✖ Rescue Mission` or `✔ Rescue Mission` | CrimsonIsleReputationHelper.kt crimson.reputationhelper.tablist.quest-no-color |
+
 
 ## Matriarch (crimson-matriarch)
 

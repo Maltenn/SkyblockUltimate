@@ -1,0 +1,3 @@
+# Rescue hostage routes, recorded by us in game (combat.rescue.record) or from a /sbu record capture.
+# Never copy coordinates from other mods. source: RECORDED only.
+faction,tier,stop,x,y,z,source,note
