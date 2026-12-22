@@ -42,6 +42,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
 
 @RegisterFeature(id = "items.bazaar_fill")
 public final class BazaarFill implements Feature {
@@ -64,6 +65,8 @@ public final class BazaarFill implements Feature {
     public static final ValueKey<Long> QUEUED = ValueKey.of(ID + "_queued", Long.class);
     public static final ValueKey<Long> PRICE_AGE_MINUTES = ValueKey.of(ID + "_price_age_minutes", Long.class);
     public static final ValueKey<Long> NEXT_ETA_MINUTES = ValueKey.of(ID + "_next_eta_minutes", Long.class);
+    /** Items at better prices than the first queued order in the list. */
+    public static final ValueKey<Long> AHEAD = ValueKey.of(ID + "_ahead", Long.class);
     public static final ValueKey<String> TEXT = ValueKey.of(ID + "_text", String.class);
     private static final ValueKey<FillCard> CARD = ValueKey.of(ID + ".card", FillCard.class);
 
@@ -74,7 +77,7 @@ public final class BazaarFill implements Feature {
     private Tracker watch, own;
     private Alerts alerts;
     private Triggers triggers;
-    private ValuePublisher<Long> estimated, likely, filling, queued, priceAge, eta;
+    private ValuePublisher<Long> estimated, likely, filling, queued, priceAge, eta, ahead;
     private ValuePublisher<String> text;
     private ValuePublisher<FillCard> card;
     private FillCard shown;
@@ -104,6 +107,7 @@ public final class BazaarFill implements Feature {
         queued = context.own(values.publish(QUEUED));
         priceAge = context.own(values.publish(PRICE_AGE_MINUTES));
         eta = context.own(values.publish(NEXT_ETA_MINUTES));
+        ahead = context.own(values.publish(AHEAD));
         text = context.own(values.publish(TEXT));
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).hiddenByDefault().name("Fill")
@@ -147,7 +151,7 @@ public final class BazaarFill implements Feature {
         recentUntil = 0;
         book = new OrderBook();
         buyTips = sellTips = List.of();
-        for (var publisher : List.of(estimated, likely, filling, queued, priceAge, eta, text, card)) publisher.clear();
+        for (var publisher : List.of(estimated, likely, filling, queued, priceAge, eta, ahead, text, card)) publisher.clear();
         shown = null;
         saved = id == null ? "" : own.label("fill").orElse("");
         state = FillCodec.decode(saved);
@@ -208,11 +212,21 @@ public final class BazaarFill implements Feature {
         if ((refresh || entry.tiedSince == 0) && bestAt > Math.max(o.placedAt, o.seenAt)
                 && bestAt <= now && best.orElse(0) > 0)
             entry.top(Math.abs(best.getAsDouble() - o.price) <= 1e-9, bestAt);
-        var depth = state.depth().get(o.id, o.buy).filter(d -> d.at() > o.placedAt && d.at() <= now
-                && now - d.at() <= tuning.depthMaxMillis());
+        // Whichever is newer: the levels last shown on the product page or the whole public book.
+        var market = prices.bazaarBook(o.id);
+        var book = market.flatMap(b -> DepthBook.of(o.id, o.buy, b)).filter(d -> usable(d, o, tuning, now));
+        var page = state.depth().get(o.id, o.buy).filter(d -> usable(d, o, tuning, now));
+        boolean live = book.isPresent() && page.filter(p -> p.at() >= book.get().at()).isEmpty();
+        var depth = live ? book : page;
+        long week = market.map(b -> o.buy ? b.instantSellsWeek() : b.instantBuysWeek()).orElse(0L);
         var input = new FillModel.Input(o.buy, o.price, o.amount, o.filled, o.seenAt, best, bestAt,
-                o.placedAt, depth, state.history().ratePerHour(key), entry.tiedSince, tuning);
+                o.placedAt, depth, live, state.history().ratePerHour(key),
+                week > 0 ? OptionalDouble.of(week / 168.0) : OptionalDouble.empty(), entry.tiedSince, tuning);
         return new Result(o, FillModel.estimate(input, now), depth, entry);
+    }
+
+    private static boolean usable(Depth d, Tracked o, FillModel.Tuning tuning, long now) {
+        return d.at() > o.placedAt && d.at() <= now && now - d.at() <= tuning.depthMaxMillis();
     }
 
     private void compute(boolean refresh) {
@@ -226,7 +240,9 @@ public final class BazaarFill implements Feature {
                 settings.get(RATE_HIGH_PERCENT) / 100.0, settings.get(DEPTH_MAX_HOURS) * OrderBook.HOUR);
         var results = book.orders.stream().map(o -> evaluate(o, tuning, now, refresh))
                 .sorted(Comparator.comparingInt(Result::priority).thenComparingLong(r -> r.order.placedAt)).toList();
-        var rows = results.stream().limit(settings.get(ROWS)).map(r -> FillCard.row(r.order, r.estimate)).toList();
+        var rows = results.stream().limit(settings.get(ROWS)).map(r -> FillCard.row(r.order, r.estimate, r.depth, now)).toList();
+        results.stream().filter(r -> r.status() == Status.QUEUED && r.depth.isPresent()).findFirst()
+                .ifPresentOrElse(r -> ahead.set(r.estimate.aheadLow()), ahead::clear);
         if (rows.isEmpty()) text.clear();
         else text.set(rows.getFirst().text());
         estimated.set(results.stream().filter(r -> r.status() != Status.UNKNOWN).count());
@@ -298,11 +314,7 @@ public final class BazaarFill implements Feature {
         for (Result result : results) {
             var o = result.order;
             if (!id.get().equals(o.id) || result.depth.isEmpty() || !Double.isFinite(o.price)) continue;
-            var depth = result.depth.get();
-            long better = depth.amountBetter(o.price);
-            long upper = DepthBook.sum(better, Math.max(0, depth.amountAt(o.price) - o.remaining()));
-            String ahead = Format.shortNumber(better) + (!depth.covers(o.price) ? "+"
-                    : upper > better ? "–" + Format.shortNumber(upper) : "");
+            String ahead = FillCard.ahead(result.depth.get(), o);
             String read = o.seenAt == 0 ? "not read yet" : "read " + OrderCard.age(now - o.seenAt);
             String line = "Your " + o.amount + "x at " + Format.coins(o.price) + ": ~" + ahead + " ahead · "
                     + FillCard.range(result.estimate, o.amount, true) + " filled · " + chip + " · " + read;

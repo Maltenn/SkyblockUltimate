@@ -14,6 +14,10 @@ final class TickPatterns {
                     + "|At least my son died by your hands)\\b.*$",
             "[BOSS] Storm: I should have known that I stood no chance.",
             "[BOSS] Storm: At least my son died by your hands.");
+    /** Source: Odin TickTimers.kt (stormPyRegex); OBSERVED */
+    static final TextPattern STORM_CHARGE = TextPattern.anchored("chat.dungeon.f7.storm_charge",
+            "[BOSS] Storm:", "^\\[BOSS] Storm: (?:ENERGY HEED MY CALL|THUNDER LET ME BE YOUR CATALYST)!$",
+            "[BOSS] Storm: ENERGY HEED MY CALL!", "[BOSS] Storm: THUNDER LET ME BE YOUR CATALYST!");
     /** Source: no reference; UNVERIFIED */
     static final TextPattern NECRON_INTRO = TextPattern.anchored("chat.dungeon.f7.necron_intro",
             "[BOSS] Necron:", "^\\[BOSS] Necron:\\s+Finally,? I heard so much about you\\b.*$",

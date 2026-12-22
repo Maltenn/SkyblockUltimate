@@ -16,15 +16,17 @@ public final class DianaSharePatterns {
             "I dug up an inquisitor come over here!", "Minos Inquisitor Foraging Island",
             "| Minos Inquisitor", "King Minos", "Manticore");
 
-    /** Source: SkyHanni RareMobWaypointShare.kt, SBO RareMobKillTime.kt; OBSERVED */
+    /** Source: SkyHanni RareMobWaypointShare.kt, SBO RareMobKillTime.kt; OBSERVED.
+     *  The line without a tag is the one our own Share key sends (DianaTimes). */
     public static final TextPattern DEAD = TextPattern.of("chat.diana.share_dead",
             // Capture the name once for both word orders, then require a complete report.
             "(?i)(?:Rare Diana Mob dead!|(?=.*?\\b(?<kind>" + NAME + ")\\b)"
-                    + "(?:Inquisitor dead!|\\[SBO] (?:Took .+? to kill the \\k<kind>!.*"
+                    + "(?:Inquisitor dead!|\\k<kind> killed in " + TIME
+                    + "|\\[SBO] (?:Took .+? to kill the \\k<kind>!.*"
                     + "|\\k<kind> died(?: ~[a-z0-9]{4,})?"
                     + "|\\k<kind> killed in " + TIME
                     + "(?: \\(cocoon hatch(?:: " + TIME + "| time unavailable)\\))?)))",
-            "Inquisitor dead!", "Rare Diana Mob dead!", "[SBO] Minos Inquisitor died",
+            "Inquisitor dead!", "Rare Diana Mob dead!", "Minos Inquisitor killed in 48.2s", "Sphinx killed in 1m 12s", "[SBO] Minos Inquisitor died",
             "[SBO] Minos Inquisitor died ~k3pq", "[SBO] Manticore died ~k3pqab", "[SBO] Sphinx killed in 48.2s",
             "[SBO] Minos Inquisitor killed in 1m 12s", "[SBO] Took 1m 12s to kill the Minos Inquisitor!",
             "[SBO] King Minos killed in 20s (cocoon hatch: 3s)",

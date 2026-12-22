@@ -48,6 +48,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
+import io.github.maltenn.skyblockultimate.platform.chat.ShareOfferKey;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
@@ -201,6 +202,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     MenuButtonsHost menuButtons;
     private ItemKeys itemKeys;
     private ShareKeys shareKeys;
+    private static final Id SHARE_FEATURE = Id.of("everyday.share");
+    private ShareOfferKey shareOffer;
     private FishingWatch fishingWatch;
     private final InventoryWatch inventoryWatch = new InventoryWatch();
     private ValuePublisher<SkyblockItem> heldItem;
@@ -350,6 +353,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         itemKeys.register(keyCategory);
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
+        shareOffer = new ShareOfferKey(keyCategory, services.shareOffers(), commandKeys.sender, services.alerts(),
+                () -> session.context().onSkyblock() && kernel.features().state(SHARE_FEATURE) == FeatureState.ACTIVE,
+                () -> hud.runtime().widgets().contains(SHARE_FEATURE) && hud.runtime().onScreen(SHARE_FEATURE));
         services.setPlayerPosition(new ClientPosition());
         services.setVisibleBlocks(new ClientVisibleBlocks());
         services.setDungeonMaps(dungeonMaps);
@@ -519,6 +525,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> kernel.features().state(SEARCH_FEATURE) == FeatureState.ACTIVE,
                 () -> kernel.settings().get(SEARCH_KEEP), () -> Optional.ofNullable(prices), hud);
         menuExtras.register();
+        itemHooks.extras(menuExtras);
         new PriceSign(services.signSuggestions(), () -> session.context().onSkyblock(),
                 () -> hud.runtime().theme().color(Tone.ACCENT.text())).register();
         new io.github.maltenn.skyblockultimate.platform.chat.InputHints(services.textInputs(),
@@ -681,6 +688,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("command keys", () -> commandKeys.tick(client));
         safely("command wheel", () -> radial.tick(client));
         safely("share keys", () -> shareKeys.tick(client, kernel, session));
+        safely("share offer", () -> shareOffer.tick(client));
         safely("keys and screens", () -> tickKeysAndScreens(client));
     }
 
@@ -837,6 +845,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     }
 
     boolean radialRegistered() { return radial.registered(); }
+    boolean shareRegistered() { return shareOffer != null && shareOffer.registered(); }
 
     CommandKeys commandKeys() {
         return commandKeys;

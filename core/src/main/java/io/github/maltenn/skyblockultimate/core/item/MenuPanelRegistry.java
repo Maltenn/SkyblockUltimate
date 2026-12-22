@@ -4,9 +4,11 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
@@ -18,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * The {@link MenuPanels} service. The platform hands it the open menu's contents every frame; the
@@ -29,8 +32,13 @@ public final class MenuPanelRegistry implements MenuPanels {
     /** Space between stacked panels, in GUI pixels. */
     static final float GAP = 4;
 
-    private record Entry(Id owner, Provider provider) {
+    private record Entry(Id owner, Provider provider, PartProvider parts) {
     }
+
+    private record Part(Rect area, PanelPart part) {
+    }
+
+    private List<Part> parts = List.of();
 
     private record HoverEntry(Id owner, HoverProvider provider) {}
 
@@ -59,8 +67,14 @@ public final class MenuPanelRegistry implements MenuPanels {
 
     @Override
     public Subscription add(Id owner, Provider provider) {
+        return add(owner, provider, element -> Optional.empty());
+    }
+
+    @Override
+    public Subscription add(Id owner, Provider provider, PartProvider partProvider) {
         thread.check("MenuPanels.add");
-        Entry entry = new Entry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
+        Entry entry = new Entry(Objects.requireNonNull(owner), Objects.requireNonNull(provider),
+                Objects.requireNonNull(partProvider));
         providers.add(entry);
         dirty = true;
         return () -> {
@@ -120,9 +134,14 @@ public final class MenuPanelRegistry implements MenuPanels {
     /** Call once per client tick. */
     public void tick() {
         if (++ticks % REFRESH_EVERY_TICKS == 0) {
-            hoverItem = null;
-            dirty = true;
+            refresh();
         }
+    }
+
+    /** Asks the providers again and measures anew in the next frame. */
+    public void refresh() {
+        hoverItem = null;
+        dirty = true;
     }
 
     public boolean isEmpty() {
@@ -141,11 +160,14 @@ public final class MenuPanelRegistry implements MenuPanels {
         built = contents;
         builtTheme = theme;
         List<Element> panels = new ArrayList<>();
+        List<Entry> shown = new ArrayList<>();
+        parts = List.of();
         for (Entry entry : List.copyOf(providers)) {
             try {
                 Element panel = entry.provider().panel(contents);
                 if (panel != null && !(panel instanceof Element.Empty)) {
                     panels.add(panel);
+                    shown.add(entry);
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "menu panel", e);
@@ -158,8 +180,39 @@ public final class MenuPanelRegistry implements MenuPanels {
         }
         LayoutNode node = layout.layout(Element.column(GAP, panels), Constraints.UNBOUNDED);
         layout.paint(node, 0, 0, theme, drawList);
+        List<Part> found = new ArrayList<>();
+        for (int i = 0; i < shown.size(); i++) {
+            Entry entry = shown.get(i);
+            try {
+                parts(node.children().get(i), node.childX()[i], node.childY()[i], entry.parts(), found);
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "menu panel parts", e);
+            }
+        }
+        parts = found;
         size = new Size(node.width(), node.height());
         return size;
+    }
+
+    private static void parts(LayoutNode node, float x, float y, PartProvider provider, List<Part> out) {
+        Optional<PanelPart> part = provider.part(node.element());
+        if (part.isPresent()) {
+            out.add(new Part(new Rect(x, y, node.width(), node.height()), part.get()));
+            return;
+        }
+        for (int i = 0; i < node.children().size(); i++) {
+            parts(node.children().get(i), x + node.childX()[i], y + node.childY()[i], provider, out);
+        }
+    }
+
+    /** What lies under a point of the last {@link #update}, relative to the panels' top left corner. */
+    public Optional<PanelPart> partAt(float x, float y) {
+        for (Part part : parts) {
+            if (part.area().contains(x, y)) {
+                return Optional.of(part.part());
+            }
+        }
+        return Optional.empty();
     }
 
     public DrawList drawList() {

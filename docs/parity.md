@@ -468,7 +468,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-deployables | Deployable duration and replacement reminders | SH | missing | high | M | done | PR #269 (#261); needs recording. Include flares, orbs and overlapping effects. |
 | combat-fire-freeze | Fire Freeze duration indicator | SH/SB/SBO | missing | med | M | done | PR #524 (#516), merged 2026-12-17. Display observed freeze duration and expiry. Beyond this: docs/mods/CW.md. |
 | combat-area-effects | Fire Veil and Gyro ability area previews | SH/SB | missing | med | M | done | PR #818 (merged 2026-12-21). In batch PR #818 (local gate 6,356 tests and game test 616 checks green; merge on green CI); game test passed in the first gate. Built and reviewed 2026-12-21 14:12, committed on `codex/combat-area-effects` (worktree kept): adds camera block picking with new client game test checks, so it waits for the game test (off while Marc plays). #730. Started 2026-12-21 14:00. Promoted 2026-12-18 02:23 to keep 10 queued. Show effective radius in the visible world. Brief ready (G:\sbu-manager\briefs\combat-area-effects.md), adds the experimental `PlayerPosition.aim`. |
-| combat-bestiary | Bestiary progress and milestones | SH/SB | missing | high | L | done | PR #662 (#654). Run 1: progress, memory, pace; mob picker, highlights and area route left for a second run. Needs recording. |
+| combat-bestiary | Bestiary progress and milestones | SH/SB | missing | high | L | done | PR #662 (#654). Run 1: progress, memory, pace; area route left for a second run; mob picker and highlights added in #996. Needs recording. |
 | combat-summons | Summoned mob health and soul details | SH | missing | med | M | done | PR #641 (#632). Summon tag UNVERIFIED; needs recording. |
 | combat-zealots | Zealot kills and special Zealot counter | SH/SB | missing | high | M | done | PR #241 (#229). api.world.MobDied, eyes only on real drop, rates and odds, Bestiary separate. Needs recording. |
 | combat-protector | Endstone Protector stage and location | SH/SB | missing | med | M | done | #562, PR #569; needs recording (tab phase words, six spots). Extends the AreaBosses Protector row. |
@@ -819,7 +819,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | diana-faces | Identify unobstructed burrow surfaces | SBO | missing | med | L | todo | Show accessible visible surfaces around dying mobs. |
 | diana-spade-sound | Suppress bugged spade sounds | SH/SBO | missing | low | S | todo | Filter specific repetitive sound events. |
 | diana-rare | Inquisitor and rare mythological mob alerts | SH/SBO | partial | high | M | done | PR #426. #417. Worker started 2026-12-17 13:10. |
-| diana-share | Share rare mythological mob coordinates | SH/SBO | missing | high | M | done | #542, PR #549 (batch, local gate + CI). No automatic chat; one-key share is a follow-up. |
+| diana-share | Share rare mythological mob coordinates | SH/SBO | missing | high | M | done | #542, PR #549 (batch, local gate + CI). No automatic chat; one-key share through the Share key (#995). |
 | diana-lootshare | Personal lootshare damage progress | SBO | done | high | L | done | PR #1008 (#1001). Melee estimate in `world.diana_rare`; the 1% threshold is unverified. Needs recording. |
 | diana-mob-info | Mythological boss health and phase details | SBO | missing | high | M | done | #440, PR #454. Needs recording. |
 | diana-kill-time | Rare mob fight timers | SBO | missing | med | M | done | PR #662 (#653). `world.diana_times`. Needs recording. |

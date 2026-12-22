@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
@@ -29,6 +30,9 @@ public final class DianaTimes implements Feature {
     public static final Setting<Boolean> RECORD_ALERT = Setting.toggle(PREFIX + "record_alert", true);
     public static final Setting<Boolean> OTHERS = Setting.toggle(PREFIX + "others", false);
     public static final Setting<String> SCOPE = Setting.choice(PREFIX + "scope", "profile", "term", "profile");
+    public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
+    public static final Setting<String> SHARE_CHANNEL = Setting.choice(PREFIX + "share_channel", "party",
+            "party", "guild", "co-op", "all");
     private static final Setting<Boolean> RARE = Setting.toggle("world.diana_rare.enabled", true);
     private static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
     private static final ValueKey<Card> CARD = ValueKey.of("diana.time_card", Card.class);
@@ -63,6 +67,7 @@ public final class DianaTimes implements Feature {
     private Ended recent;
     private long until;
     private String recordScope;
+    private ShareOffers.Handle offers;
 
     private record Output<T>(ValuePublisher<T> publisher, ValueKey<T> key, Values values) {
         void set(T value) {
@@ -94,6 +99,9 @@ public final class DianaTimes implements Feature {
         last = output(LAST);
         lastTime = output(LAST_TIME);
         card = output(CARD);
+        offers = context.own(context.service(ShareOffers.class).open(context.featureId(), sent -> {}));
+        for (var setting : List.of(SHARE, SHARE_CHANNEL))
+            context.own(settings.onChange(setting, ignored -> offers.clear()));
         context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_times").hiddenByDefault()
                 .name("Rare mob timer").placement(Placement.below(Id.of("world.diana_rare"), 4))
                 .rows(2).happening(r -> r.get(CARD).isPresent())
@@ -266,6 +274,7 @@ public final class DianaTimes implements Feature {
             recent = e;
             recordScope = record ? prefix : null;
             until = now + 10_000;
+            offer(e, now);
             last.set(e.kind().value);
             lastTime.set(e.oneHit() ? null : e.fightMillis() / 100);
             if (settings.get(LINE) && e.owner() != Owner.OTHER) alerts.line(line(e, outcome), 4);
@@ -288,6 +297,15 @@ public final class DianaTimes implements Feature {
             fields.put("kills", records.kills(e.kind(), prefix, e.owner() == Owner.OTHER));
             triggers.fire(ENDED, fields);
         }
+    }
+
+    /** Only a time that is yours and measured from the first hit is worth telling anyone. */
+    private void offer(Ended e, long now) {
+        if (!settings.get(SHARE) || e.owner() != Owner.OWN || !e.full() || e.oneHit()
+                || e.outcome() != TimerBook.Finish.KILLED || e.kind() == RareKind.OTHER_RARE) return;
+        offers.set(new ShareOffers.Offer(e.kind().value + "@" + now, "Kill time",
+                ShareOffers.Channel.of(settings.get(SHARE_CHANNEL)).orElse(ShareOffers.Channel.PARTY),
+                e.kind().word + " killed in " + TimeText.spoken(e.fightMillis()), 20_000, false));
     }
 
     private String line(Ended e, TimeRecords.Outcome outcome) {

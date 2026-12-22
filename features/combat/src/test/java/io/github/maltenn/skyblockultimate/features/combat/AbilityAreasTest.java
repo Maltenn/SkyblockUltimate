@@ -178,6 +178,27 @@ class AbilityAreasTest {
     }
 
     @Test
+    void discAndSphereAreOneShapeEach() {
+        held.set(item("GYROKINETIC_WAND"));
+        click("FIRE_VEIL_WAND");
+        game.ticks(1);
+        assertEquals(96, shapes().size(), "two rings by default");
+        settings.set(VEIL_STYLE, "disc");
+        settings.set(GYRO_STYLE, "sphere");
+        assertEquals(List.of(new Shape.Round(new Vec3(0, 64.1, 0), 3.5, 0x7FFFA340, false),
+                new Shape.Round(new Vec3(0, 64, 10), 10, 0xFF62D6FF, true)), shapes());
+        feet = feet.add(2, 0, 0);
+        hit = null;
+        game.ticks(1);
+        assertEquals(List.of(new Shape.Round(new Vec3(2, 64.1, 0), 3.5, 0x7FFFA340, false)), shapes());
+        settings.set(VEIL_RADIUS, 5.0);
+        assertEquals(5, ((Shape.Round) shapes().getFirst()).radius());
+        now = now.plusMillis(6000);
+        game.ticks(1);
+        empty();
+    }
+
+    @Test
     void coveredManaLineKeepsEstimateAndSamplesEverySecondTick() {
         int idle = game.kernel().scheduler().pending();
         click("FIRE_VEIL_WAND");

@@ -2585,6 +2585,49 @@ The camera advances once per frame and only uses logarithms and exponentials whi
 
 - Hide hand, overlay or vignette, and special handling for a spyglass.
 
+## Share key (`everyday.share`)
+
+SkyHanni sends a prepared line with one key. So do we, and you see it first. Bind **Share** in
+Controls under Skyblock Ultimate (it starts unbound). When a feature has something worth sharing, a
+small card above the action bar shows the exact line, where it goes and the key. One press sends it.
+
+| Feature | What waits on the key | How long |
+| --- | --- | --- |
+| [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Your Vanquisher, or one nearby your party does not know about | while seen in the last minute |
+| [Diana sharing](combat-fishing.md#diana-sharing-542) | The rare mob you dug up | while it lives |
+| [Diana fight timers](combat-fishing.md#diana-fight-timers-653) | Your measured kill time | 20 s |
+| [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | A rare catch | 60 s |
+
+- **One press, one message.** Holding the key, a rule, a timer or a feature can never send. Each mob
+  or catch goes out once. The shared `keybinds.min_gap_ms` gap of the command keys applies, and every
+  sent line is in the log.
+- **The newest one wins.** Sending it brings back the one before, if it still holds.
+- **What you see is what you send.** If the card is hidden, or changed less than 0.4 s ago, the first
+  press only shows the line above the action bar. Press again within 10 s to send it.
+- **Party, guild, co-op or all chat**, chosen per feature, party by default. Party lines stay hidden
+  while Hypixel says you are not in a party. All chat gets a warning colour on the card.
+- Changing server drops coordinates. No key bound, no card. To change a line before it goes out,
+  type the feature's token (such as `!vq`) in chat instead.
+
+`everyday.share.enabled` turns the key and the card off. `share.label` and `share.channel` say what is
+waiting. `share.sent` fires after a press sent something, with `owner`, `label` and `channel`.
+
+### For add-on authors: ShareOffers
+
+```java
+var share = context.own(context.service(ShareOffers.class).open(context.featureId(), sent -> { }));
+share.set(new Offer("mob" + id, "Vanquisher", Channel.PARTY, "x: 1, y: 2, z: 3 | Vanquisher", 60_000, true));
+```
+
+Experimental. `set` again with the same key to update the line; `clear` when it is no longer true. There
+is no way to send. A line with a break, a control character, a `§` or more than 252 characters is
+refused. `Handle.key()` names the key when a press would send your line, for a hint such as "Press G".
+
+### Not verified yet
+
+Press it once in a real party for each feature, and check that SkyHanni and SBO turn the
+coordinates into a waypoint.
+
 ## Shortcut wheel (`everyday.radial`)
 
 Bind **Shortcut wheel** in Controls. On SkyBlock with no screen open, hold the key, flick toward

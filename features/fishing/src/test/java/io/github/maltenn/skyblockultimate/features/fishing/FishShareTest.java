@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.core.command.ShareRegistry.Press;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -171,5 +172,44 @@ class FishShareTest {
             settings.set(SPOT_TEMPLATE, template);
             assertEquals("Check share length (1–252 characters)", blocked("!spot"));
         }
+    }
+
+    private final List<String> sent = new ArrayList<>();
+
+    /** The player presses the Share key with its card on screen. */
+    private Press share() {
+        now += 1000;
+        return game.services().shareOffers().press(true, sent::add);
+    }
+
+    @Test
+    void oneKeySharesAFreshCatch() {
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        chat("A Squid appeared.");
+        assertTrue(shares.next().isEmpty());
+        chat(THUNDER);
+        String text = shares.next().orElseThrow().text();
+        assertTrue(text.startsWith("Thunder (legendary) at ") && text.endsWith("| x: -2, y: 64, z: 3"), text);
+        assertEquals(Press.SENT, share());
+        assertEquals(List.of("pc " + text), sent);
+        assertEquals(Press.NOTHING, share());
+        now += 5000;
+        assertEquals("Same as last share: Hypixel may refuse it", hint("!catch").orElseThrow().label());
+        chat(THUNDER);
+        assertTrue(shares.next().isPresent());
+        now += 60000;
+        game.ticks(10);
+        assertTrue(shares.next().isEmpty());
+        assertTrue(hint("!catch").orElseThrow().replacement().isPresent());
+        // Nobody can see where the current channel leads, so only the chat box offers it.
+        settings.set(CHANNEL, "current");
+        chat(THUNDER);
+        assertTrue(shares.next().isEmpty());
+        settings.set(CHANNEL, "guild");
+        chat(THUNDER);
+        assertEquals("guild", shares.next().orElseThrow().channel().id());
+        game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "hub", null));
+        assertTrue(shares.next().isEmpty());
     }
 }

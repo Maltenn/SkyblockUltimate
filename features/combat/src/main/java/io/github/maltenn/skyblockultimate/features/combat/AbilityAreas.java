@@ -48,10 +48,12 @@ public final class AbilityAreas implements Feature {
             0, 0, false, Set.of("minecraft:flame"), 100);
 
     public static final Setting<Boolean> VEIL = Setting.toggle(PREFIX + "veil", true);
+    public static final Setting<String> VEIL_STYLE = style("veil_style");
     public static final Setting<Double> VEIL_RADIUS = Setting.number(PREFIX + "veil_radius", 3.5, 1, 10);
     public static final Setting<Double> VEIL_SECONDS = Setting.number(PREFIX + "veil_seconds", 5.5, 1, 15);
     public static final Setting<Long> CONFIRM_MS = Setting.wholeNumber(PREFIX + "confirm_ms", 1500, 0, 5000);
     public static final Setting<Boolean> GYRO = Setting.toggle(PREFIX + "gyro", true);
+    public static final Setting<String> GYRO_STYLE = style("gyro_style");
     public static final Setting<Double> GYRO_RADIUS = Setting.number(PREFIX + "gyro_radius", 10, 2, 20);
     public static final Setting<Double> GYRO_REACH = Setting.number(PREFIX + "gyro_reach", 24, 4, 48);
     public static final Setting<Double> HEIGHT = Setting.number(PREFIX + "height", 5, 1, 15);
@@ -68,6 +70,10 @@ public final class AbilityAreas implements Feature {
     public static final ValueKey<Long> GYRO_MOBS = ValueKey.of("combat.gyro_mobs", Long.class);
     public static final ValueKey<Double> GYRO_DISTANCE = ValueKey.of("combat.gyro_distance", Double.class);
     private static final ValueKey<Card> ABILITY_AREAS_CARD = ValueKey.of("combat.ability_areas_card", Card.class);
+
+    private static Setting<String> style(String key) {
+        return Setting.choice(PREFIX + key, "ring", "ring", "disc", "sphere");
+    }
 
     private FeatureContext context;
     private Settings settings;
@@ -138,7 +144,7 @@ public final class AbilityAreas implements Feature {
         context.own(values.observe(SkyblockValues.HELD_ITEM, v -> {
             if (task != null || aiming()) update(clock.millis(), false);
         }));
-        for (var setting : List.of(VEIL, VEIL_RADIUS, VEIL_SECONDS, CONFIRM_MS, GYRO, GYRO_RADIUS,
+        for (var setting : List.of(VEIL, VEIL_STYLE, GYRO_STYLE, VEIL_RADIUS, VEIL_SECONDS, CONFIRM_MS, GYRO, GYRO_RADIUS,
                 GYRO_REACH, HEIGHT, COUNT, CARD, HIDE_FLAMES, VEIL_COLOR, VEIL_ENDING_COLOR, GYRO_COLOR)) {
             context.own(settings.onChange(setting, v -> configure()));
         }
@@ -175,8 +181,8 @@ public final class AbilityAreas implements Feature {
         normal = color(VEIL_COLOR);
         ending = color(VEIL_ENDING_COLOR);
         ready = color(GYRO_COLOR);
-        fire.configure(settings.get(VEIL_RADIUS));
-        gyro.configure(settings.get(GYRO_RADIUS));
+        fire.configure(settings.get(VEIL_RADIUS), settings.get(VEIL_STYLE));
+        gyro.configure(settings.get(GYRO_RADIUS), settings.get(GYRO_STYLE));
         update(clock.millis(), true);
     }
 
@@ -268,10 +274,12 @@ public final class AbilityAreas implements Feature {
         private Vec3 centre;
         private int color;
         private boolean dirty;
+        private String style;
 
         Overlay(WorldShapes.Handle shapes) { this.shapes = shapes; }
 
-        void configure(double radius) {
+        void configure(double radius, String style) {
+            this.style = style;
             if (ring == null || ring.radius != radius) ring = new AbilityAreaRing(radius);
             dirty = true;
         }
@@ -283,7 +291,7 @@ public final class AbilityAreas implements Feature {
             centre = next;
             color = argb;
             dirty = false;
-            shapes.set(next == null ? List.of() : ring.lines(next, argb));
+            shapes.set(next == null ? List.of() : ring.shapes(next, argb, style));
         }
     }
 
