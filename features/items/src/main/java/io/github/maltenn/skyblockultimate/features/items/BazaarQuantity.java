@@ -325,9 +325,17 @@ public final class BazaarQuantity implements Feature {
 
     private final class AmountSign implements SignSuggestions.Provider {
         private final BazaarReorder.QuantityOffers recovery;
+        private final Values values;
 
         AmountSign(Values values) {
+            this.values = values;
             recovery = new BazaarReorder.QuantityOffers(values);
+        }
+
+        private List<Suggestion> offers(List<String> lines) {
+            var base = recovery.join(answers, lines);
+            var list = values.get(ShoppingListSign.OFFER).orElse(null);
+            return list == null ? base : list.append(base, lines);
         }
 
         @Override
@@ -346,7 +354,7 @@ public final class BazaarQuantity implements Feature {
                 return answers;
             }
             if (lines.equals(checkedLines)) {
-                return recovery.join(answers, lines);
+                return offers(lines);
             }
             if (checkedLines == null && !lines.isEmpty()) {
                 System.getLogger(ID).log(System.Logger.Level.DEBUG, "Bazaar sign lines: {0}", lines);
@@ -355,7 +363,7 @@ public final class BazaarQuantity implements Feature {
             if (BazaarMenus.priceSign(lines)) {
                 answers = List.of();
             }
-            return recovery.join(answers, lines);
+            return offers(lines);
         }
     }
 }

@@ -1,0 +1,117 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import java.util.*;
+import java.util.function.Function;
+
+import static io.github.maltenn.skyblockultimate.features.items.ShoppingListBook.*;
+
+record ShoppingListPlan(List<Target> targets, List<Leaf> leaves, List<String> errors,
+                        long units, double progress, double instant, double order, boolean orders, boolean npc) {
+    record Target(Goal goal, String name, RecipePlan plan, List<String> details, double saving) {
+        boolean ready() { return plan.rawMissing().isEmpty(); }
+        boolean done() { return ready() && plan.crafts().isEmpty() && left() == 0; }
+        long left() { return goal.amount() - plan.reserved().getOrDefault(goal.key(), 0L); }
+    }
+
+    record Leaf(String key, String name, long units, CraftPlanner.Stock stock, ShoppingListPrice price) {
+        double total(boolean orders) {
+            double value = units * price.unit(orders);
+            return value > 0 && Double.isFinite(value) ? value : -1;
+        }
+    }
+
+    double cost() { return orders ? order : instant; }
+    long ready() { return targets.stream().filter(Target::ready).count(); }
+    Leaf find(String key) {
+        for (var leaf : leaves) if (leaf.key().equals(key)) return leaf;
+        return null;
+    }
+
+    // RecipePlan only queries the keys it visits. Resolve name-only sack entries lazily too.
+    static final class Pool extends AbstractMap<String, Long> {
+        private final Map<String, Long> remaining = new HashMap<>();
+        private final Function<String, CraftPlanner.Stock> stock;
+
+        Pool(Function<String, CraftPlanner.Stock> stock) { this.stock = stock; }
+
+        @Override public Long get(Object key) {
+            return remaining.computeIfAbsent((String) key, k -> stock.apply(k).amount());
+        }
+
+        @Override public Set<Entry<String, Long>> entrySet() { return remaining.entrySet(); }
+
+        void reserve(String key, long count) { remaining.put(key, get(key) - count); }
+    }
+
+    record Inputs(Recipes recipes, Prices prices, CraftCosts costs, Function<String, CraftPlanner.Stock> stock,
+                  boolean orders, int depth) {
+        ShoppingListPlan plan(ShoppingListBook book) {
+            var pool = new Pool(stock);
+            var quotes = new HashMap<String, ShoppingListPrice>();
+            var outputs = new HashMap<String, String>();
+            var missing = new LinkedHashMap<String, Long>();
+            var targets = new ArrayList<Target>();
+            var errors = new ArrayList<>(book.errors());
+            boolean npc = prices.valuation() == Valuation.NPC;
+            double reserved = 0;
+            long units = 0;
+            for (var goal : book.goals()) {
+                String label = name(prices, goal.key());
+                try {
+                    var comparison = RecipePlan.compare(recipes, goal.key(), goal.amount(), pool,
+                            id -> quotes.computeIfAbsent(id, k -> {
+                                for (var r : recipes.producing(k)) outputs.put(r.id(), k);
+                                return ShoppingListPrice.read(prices, recipes, k);
+                            }).unit(orders), depth);
+                    RecipePlan plan = comparison.plan();
+                    if (comparison.overflow() && plan.craftCost() < 0) throw new ArithmeticException();
+                    long next = units;
+                    for (long n : plan.rawMissing().values()) next = Math.addExact(next, n);
+                    var details = new ArrayList<String>();
+                    plan.crafts().forEach((id, batches) -> details.add("Craft " + batches + "× "
+                            + name(prices, outputs.getOrDefault(id, id))));
+                    plan.rawMissing().forEach((id, count) -> details.add(count + "× " + name(prices, id)));
+                    double saving = -1;
+                    if (!npc && comparison.productionCost() > 0 && plan.rawMissing().containsKey(goal.key())) {
+                        var route = quotes.get(goal.key()).route() == ShoppingListPrice.Route.AUCTION
+                                ? CraftQuote.Route.AUCTION
+                                : orders ? CraftQuote.Route.BUY_ORDER : CraftQuote.Route.INSTANT_BUY;
+                        // CraftCosts may use a different buy mode or an unadjusted order price.
+                        long left = plan.rawMissing().get(goal.key());
+                        double paid = costs.quote(goal.key()).filter(q -> q.route() == route)
+                                .or(() -> costs.direct(goal.key())).filter(q -> q.route() == route)
+                                .map(q -> q.unitCost() * left).filter(n -> Math.abs(n - plan.buyCost()) < 0.001)
+                                .orElse(plan.buyCost());
+                        saving = comparison.productionCost() - paid;
+                    }
+                    targets.add(new Target(goal, label, plan, List.copyOf(details), saving));
+                    units = next;
+                    plan.reserved().forEach(pool::reserve);
+                    for (long count : plan.reserved().values()) reserved += count;
+                    plan.rawMissing().forEach((id, count) -> missing.merge(id, count, Math::addExact));
+                } catch (ArithmeticException overflow) {
+                    errors.add(label + " too large");
+                }
+            }
+            var leaves = new ArrayList<Leaf>();
+            missing.forEach((id, count) -> leaves.add(new Leaf(id, name(prices, id), count,
+                    stock.apply(id), quotes.get(id))));
+            leaves.sort(Comparator.comparingDouble((Leaf l) -> l.total(orders)).reversed().thenComparing(Leaf::name));
+            return new ShoppingListPlan(List.copyOf(targets), List.copyOf(leaves), List.copyOf(errors), units,
+                    reserved > 0 ? reserved / (reserved + units) : 0,
+                    errors.isEmpty() ? total(leaves, false) : -1, errors.isEmpty() ? total(leaves, true) : -1, orders, npc);
+        }
+
+        private static double total(List<Leaf> leaves, boolean orders) {
+            double sum = 0;
+            for (var leaf : leaves) {
+                double value = leaf.total(orders);
+                if (value < 0) return -1;
+                sum += value;
+            }
+            return Double.isFinite(sum) && sum > 0 ? sum : -1;
+        }
+    }
+}
