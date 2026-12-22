@@ -33,8 +33,13 @@ public final class Pests implements Feature {
     public static final Setting<Boolean> TRAP_ALERTS = Setting.toggle("garden.pests.trap_alerts", true);
 
     private long lastAlive = -1;
-    private String lastFull = "";
-    private String lastNoBait = "";
+    /** The trap lists already told, so coming back to the Garden does not repeat them. */
+    private static final class Told {
+        String full = "";
+        String noBait = "";
+    }
+
+    private static final Kept<Told> KEPT = new Kept<>(Told::new);
 
     @Override
     public void activate(FeatureContext context) {
@@ -49,8 +54,7 @@ public final class Pests implements Feature {
         ValuePublisher<String> repellent = context.own(values.publish(REPELLENT));
         ValuePublisher<String> traps = context.own(values.publish(TRAPS));
         lastAlive = -1;
-        lastFull = "";
-        lastNoBait = "";
+        KEPT.open(context);
 
         GardenTab.watch(context, "Pests", widget -> {
             if (widget.isEmpty()) {
@@ -80,17 +84,18 @@ public final class Pests implements Feature {
             traps.set(w.headerValue());
             String full = trapList(w.value("Full Traps").orElse(""));
             String noBait = trapList(w.value("No Bait").orElse(""));
+            Told told = KEPT.of(values);
             if (settings.get(TRAP_ALERTS)) {
-                if (!full.isEmpty() && !full.equals(lastFull)) {
+                if (!full.isEmpty() && !full.equals(told.full)) {
                     alerts.chat("Pest trap full: " + full);
                     alerts.sound(Alerts.Sound.PING);
                 }
-                if (!noBait.isEmpty() && !noBait.equals(lastNoBait)) {
+                if (!noBait.isEmpty() && !noBait.equals(told.noBait)) {
                     alerts.chat("Pest trap needs bait: " + noBait);
                 }
             }
-            lastFull = full;
-            lastNoBait = noBait;
+            told.full = full;
+            told.noBait = noBait;
         });
     }
 

@@ -173,4 +173,14 @@ class GardenWarpTest {
         assertEquals(2, soon.size());
     }
 
+    @Test void trapAlertsAreNotRepeated() {
+        tab("Pest Traps: 1/3", " Full Traps: #1", " No Bait: #2");
+        int first = game.alerts().size();
+        assertTrue(game.alerts().stream().anyMatch(a -> a.contains("Pest trap full: #1")), game.alerts().toString());
+        hubAndBack("Pest Traps: 1/3", " Full Traps: #1", " No Bait: #2");
+        assertEquals(first, game.alerts().size(), game.alerts().toString());
+        hubAndBack("Pest Traps: 2/3", " Full Traps: #1, #2", " No Bait: #2");
+        assertTrue(game.alerts().getLast().equals("sound PING"), game.alerts().toString());
+    }
+
 }
