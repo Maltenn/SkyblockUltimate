@@ -33,6 +33,7 @@ import java.util.Set;
 public final class AreaWalls implements Feature {
     private static final String ID = "mining.area_walls";
     public static final Setting<Boolean> LINES = Setting.toggle(ID + ".lines", true);
+    public static final Setting<Boolean> FILL = Setting.toggle(ID + ".fill", false);
     public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
     public static final Setting<Boolean> FLOOR = Setting.toggle(ID + ".floor", true);
     public static final Setting<Boolean> NUCLEUS = Setting.toggle(ID + ".nucleus", true);
@@ -97,7 +98,7 @@ public final class AreaWalls implements Feature {
             confirmed = null;
             refresh();
         }));
-        for (Setting<?> option : List.of(LINES, LABELS, FLOOR, NUCLEUS, RANGE, HUD, LEARN)) {
+        for (Setting<?> option : List.of(LINES, FILL, LABELS, FLOOR, NUCLEUS, RANGE, HUD, LEARN)) {
             context.own(settings.onChange(option, ignored -> {
                 if (option == LEARN) trail.clear();
                 revision++;
@@ -210,7 +211,7 @@ public final class AreaWalls implements Feature {
     private void draw(ZoneLines.Key nextKey) {
         if (Objects.equals(key, nextKey)) return;
         key = nextKey;
-        var marks = key == null ? List.<Shape>of() : ZoneLines.draw(key, settings.get(LABELS));
+        var marks = key == null ? List.<Shape>of() : ZoneLines.draw(key, settings.get(LABELS), settings.get(FILL));
         if (drawn.equals(marks)) return;
         drawn = marks;
         shapes.set(marks);

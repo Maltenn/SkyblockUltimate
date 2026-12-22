@@ -563,7 +563,11 @@ final class SlotMarksGameTest {
                 .filter(io.github.maltenn.skyblockultimate.api.world.Shape.Outline.class::isInstance)
                 .map(s -> ((io.github.maltenn.skyblockultimate.api.world.Shape.Outline) s).box())
                 .filter(b -> b.max().x() - b.min().x() < 1.1 && b.max().z() - b.min().z() < 1.1
-                        && b.max().y() - b.min().y() < 1.1).count());
+                        && b.max().y() - b.min().y() < 1.1).count()
+                + mod.services().worldShapes().shapes().stream()
+                .filter(io.github.maltenn.skyblockultimate.api.world.Shape.Ghost.class::isInstance)
+                .map(io.github.maltenn.skyblockultimate.api.world.Shape.Ghost.class::cast)
+                .mapToLong(g -> (long) g.corners().size() * g.boxes().size()).sum());
         if (picture != null) SbuClientGameTest.frameShot(context, picture);
         check.accept(what + " marks " + least + " to " + most + " blocks (" + blocks + " blocks, " + boxes + " boxes)",
                 blocks >= least && blocks <= most && boxes == blocks * parts);

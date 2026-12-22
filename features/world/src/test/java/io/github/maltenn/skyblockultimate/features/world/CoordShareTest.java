@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.core.command.ShareRegistry.Press;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -98,6 +99,42 @@ class CoordShareTest {
         assertEquals(line, again.replacement().orElseThrow());
         now = 60_001;
         assertEquals(Tone.SUCCESS, hint("/pc !here").orElseThrow().tone());
+    }
+
+    private Press press(List<String> sent) {
+        now += 1_000;
+        return game.services().shareOffers().press(true, sent::add);
+    }
+
+    @Test
+    void theShareKeyShowsThenSendsYourSpot() {
+        var sent = new ArrayList<String>();
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        assertTrue(shares.next().isEmpty(), "nothing waits until the key asks");
+        assertEquals(Press.LOOK, press(sent));
+        assertEquals("x: 0, y: 64, z: 0", shares.next().orElseThrow().text());
+        assertEquals(Press.SENT, press(sent));
+        assertEquals(List.of("pc x: 0, y: 64, z: 0"), sent);
+        assertTrue(events.isEmpty());
+        chat("Party > [MVP+] Me: x: 0, y: 64, z: 0");
+        assertEquals(List.of("sent"), events);
+        assertEquals(0L, values.get(INCOMING).orElseThrow(), "your own echo is no shared spot");
+
+        assertEquals(Press.LOOK, press(sent));
+        now += 11_000;
+        shares.refresh();
+        assertTrue(shares.next().isEmpty(), "and it goes away again");
+
+        settings.set(KEY_CHANNEL, "guild");
+        settings.set(KEY_AT_ONCE, true);
+        now += 5_000;
+        assertEquals(Press.SENT, press(sent));
+        assertEquals("gc x: 0, y: 64, z: 0", sent.getLast());
+        settings.set(KEY, false);
+        now += 5_000;
+        assertEquals(Press.NOTHING, press(sent));
+        assertEquals(2, sent.size());
     }
 
     @Test

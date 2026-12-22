@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -23,6 +24,8 @@ import java.util.function.Supplier;
 public final class ShareRegistry implements ShareOffers {
     /** Shorter than anyone reads and reacts: a press this soon was meant for whatever showed before. */
     static final long GLANCE_MILLIS = 400;
+    /** A press this soon after a line went away was meant for that line. */
+    static final long GONE_MILLIS = 3_000;
     static final long CONFIRM_MILLIS = 10_000;
     private static final int MAX_COMMAND = 255;
 
@@ -45,12 +48,15 @@ public final class ShareRegistry implements ShareOffers {
     private final Consumer<Next> onSent;
     private final ValuePublisher<Next> published;
     private final List<Slot> slots = new ArrayList<>();
+    private final List<Idle> idle = new ArrayList<>();
     private long sequence;
     private Subscription timer;
     private String keyName;
     private Next last;
     private Subject shown, confirmed;
-    private long shownSince, confirmedAt;
+    private long shownSince, confirmedAt, goneAt = Long.MIN_VALUE / 2;
+
+    private record Idle(Id owner, BooleanSupplier ask) {}
 
     private record Subject(Slot slot, String key) {}
 
@@ -80,6 +86,29 @@ public final class ShareRegistry implements ShareOffers {
         return slot;
     }
 
+    @Override
+    public Subscription whenIdle(Id owner, BooleanSupplier ask) {
+        thread.check("ShareOffers.whenIdle");
+        var entry = new Idle(Objects.requireNonNull(owner), Objects.requireNonNull(ask));
+        idle.add(entry);
+        return () -> idle.remove(entry);
+    }
+
+    /** Whether a feature now has something to offer, and the player chose to send it unseen. */
+    private boolean askIdle() {
+        for (Idle entry : List.copyOf(idle)) {
+            boolean send = false;
+            try {
+                send = entry.ask.getAsBoolean();
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner, "share ask", e);
+            }
+            refresh();
+            if (shown != null) return send && shown.slot.owner.equals(entry.owner);
+        }
+        return false;
+    }
+
     /** The bound key as the player reads it, or null while a press could not send anything. */
     public void setKey(String name) {
         if (Objects.equals(name, keyName)) return;
@@ -105,6 +134,7 @@ public final class ShareRegistry implements ShareOffers {
         Next next = slot == null || keyName == null ? null : slot.next(keyName);
         Subject subject = next == null ? null : new Subject(slot, slot.offer.key());
         if (!Objects.equals(subject, shown)) {
+            if (subject == null) goneAt = now;
             shown = subject;
             shownSince = now;
         }
@@ -134,9 +164,10 @@ public final class ShareRegistry implements ShareOffers {
     public Press press(boolean seen, Predicate<String> gateway) {
         thread.check("ShareOffers.press");
         refresh();
-        if (shown == null) return Press.NOTHING;
         long now = clock.millis();
-        boolean looked = shown.equals(confirmed) && now - confirmedAt < CONFIRM_MILLIS;
+        boolean unseen = shown == null && askIdle() && now - goneAt >= GONE_MILLIS;
+        if (shown == null) return Press.NOTHING;
+        boolean looked = unseen || shown.equals(confirmed) && now - confirmedAt < CONFIRM_MILLIS;
         if (!looked && (!seen || now - shownSince < GLANCE_MILLIS)) {
             confirmed = shown;
             confirmedAt = now;

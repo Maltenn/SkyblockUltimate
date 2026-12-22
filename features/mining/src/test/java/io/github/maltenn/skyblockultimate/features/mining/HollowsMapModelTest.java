@@ -28,11 +28,11 @@ class HollowsMapModelTest {
     private HollowsMapModel frame(HollowsBook.Evidence evidence) {
         var p = new Vec3(202, 100, 202);
         var pins = HollowsMapModel.pins(Map.of(HollowsPlace.FAIRY_GROTTO,
-                new HollowsBook.Spot(p, evidence, "")), p);
+                new HollowsBook.Spot(p, evidence, "")), p, HollowsMapModel.NORTH_UP);
         var bits = new BitSet();
         bits.set(0, 3);
         return new HollowsMapModel(HollowsGrid.zones(new ZoneMap()), bits, pins, 1, 0,
-                "↑", HollowsZone.JUNGLE, false, "", 3, null, "", true);
+                "↑", HollowsZone.JUNGLE, false, "", 3, null, "", true, HollowsMapModel.NORTH_UP);
     }
 
     @Test void layersAndCertainty() {

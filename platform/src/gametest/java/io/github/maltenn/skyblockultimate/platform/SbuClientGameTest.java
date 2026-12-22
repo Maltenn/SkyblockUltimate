@@ -339,6 +339,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new RoomCleanupGameTest(context, world, mod, this::check).run();
             new DungeonSightGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
+            new WorldMarksGameTest(context, world, mod, this::check).run();
             new MouseLockGameTest(context, world, mod, this::check, report::add).run();
             new ZoomGameTest(context, world, mod, this::check, report::add).run();
             new CameraViewGameTest(context, mod, this::check).run();
@@ -660,6 +661,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new RoomCleanupGameTest(context, world, mod, this::check).run();
             new DungeonSightGameTest(context, world, mod, this::check).run();
             new BarsGameTest(context, world, mod, this::check).run();
+            new WorldMarksGameTest(context, world, mod, this::check).run();
         }
         write();
         if (!failures.isEmpty()) {

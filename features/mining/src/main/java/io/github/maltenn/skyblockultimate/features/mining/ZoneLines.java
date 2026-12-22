@@ -29,7 +29,29 @@ final class ZoneLines {
         return new Key(here, version, settings, List.copyOf(patches));
     }
 
+    /** Softest away from the player. */
+    private static void fill(Patch p, double u0, double u1, double v0, double v1, List<Shape> shapes) {
+        var b = p.rect;
+        for (double u = Math.floor(u0 / 4) * 4; u < u1; u += 4) {
+            double left = Math.max(u, u0), right = Math.min(u + 4, u1);
+            for (double v = Math.floor(v0 / 4) * 4; v < v1; v += 4) {
+                double low = Math.max(v, v0), high = Math.min(v + 4, v1);
+                double midU = (left + right) / 2, midV = (low + high) / 2;
+                if (b.corner() != null && b.corner().cutsX(midU) && b.corner().cutsZ(midV)) continue;
+                int alpha = (int) (p.step * 18 * (1 - Math.hypot(midU - p.u, midV - p.v) / 20));
+                if (alpha < 3 || left >= right || low >= high) continue;
+                shapes.add(new Shape.Quad(b.at(left, low, p.offset), b.at(right, low, p.offset),
+                        b.at(right, high, p.offset), b.at(left, high, p.offset), alpha << 24 | b.zone().argb & 0xffffff));
+            }
+        }
+    }
+
     static List<Shape> draw(Key key, boolean labels) {
+        return draw(key, labels, false);
+    }
+
+    static List<Shape> draw(Key key, boolean labels, boolean filled) {
+        List<Shape> planes = new ArrayList<>();
         List<Shape> shapes = new ArrayList<>();
         for (Patch p : key.patches) {
             var b = p.rect;
@@ -37,6 +59,7 @@ final class ZoneLines {
             int height = b.horizontal() ? 16 : 8;
             double u0 = Math.max(b.minU(), p.u - 16), u1 = Math.min(b.maxU(), p.u + 16);
             double v0 = Math.max(b.minV(), p.v - height), v1 = Math.min(b.maxV(), p.v + height);
+            if (filled) fill(p, u0, u1, v0, v1, planes);
             int color = (b.zone().argb & 0xffffff) | (p.step * 56 << 24);
             if (labels && shapes.size() < 96) {
                 Vec3 point = b.nearest(p.u, p.v);
@@ -59,6 +82,7 @@ final class ZoneLines {
                 if (from < to) shapes.add(new Shape.Line(b.at(from, v, p.offset), b.at(to, v, p.offset), color, false));
             }
         }
+        shapes.addAll(planes);
         return List.copyOf(shapes);
     }
 }

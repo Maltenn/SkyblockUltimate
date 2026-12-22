@@ -28,6 +28,9 @@ class MirrorShapesTest {
             case Shape.Round ignored -> false;
             case Shape.Arc ignored -> false;
             case Shape.Lead ignored -> false;
+            case Shape.Guide ignored -> false;
+            case Shape.Quad ignored -> false;
+            case Shape.Ghost ignored -> false;
             case Shape.Slide ignored -> false;
             case Shape.Bar ignored -> false;
         });

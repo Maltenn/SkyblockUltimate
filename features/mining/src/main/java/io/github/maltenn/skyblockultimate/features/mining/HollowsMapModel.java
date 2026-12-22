@@ -14,7 +14,9 @@ import java.util.Map;
 
 record HollowsMapModel(List<HollowsZone> zones, BitSet walked, List<Pin> pins, int compass,
                        int player, String heading, HollowsZone here, boolean below, String wanted,
-                       int size, HollowsSearch search, String missing, boolean tracking) {
+                       int size, HollowsSearch search, String missing, boolean tracking, int turn) {
+    /** Not turned. Otherwise the heading in steps of 15 degrees, clockwise from north. */
+    static final int NORTH_UP = -1, STEPS = 24;
     static final HollowsMapModel PREVIEW = preview();
 
     record Pin(HollowsPlace place, int start, boolean unsure, long meters, String arrow) {
@@ -24,6 +26,15 @@ record HollowsMapModel(List<HollowsZone> zones, BitSet walked, List<Pin> pins, i
         }
     }
 
+    static int turn(double yaw) {
+        return Math.floorMod((int) Math.round((yaw + 180) * STEPS / 360), STEPS);
+    }
+
+    private static double degrees(int turn) { return turn == NORTH_UP ? 0 : turn * 360.0 / STEPS; }
+
+    /** The way north points on a turned map. */
+    String north() { return ZoneCard.octant(-degrees(turn)); }
+
     static String facing(double yaw) { return ZoneCard.octant(yaw + 180); }
 
     private static int origin(double coordinate) {
@@ -31,7 +42,7 @@ record HollowsMapModel(List<HollowsZone> zones, BitSet walked, List<Pin> pins, i
         return Math.clamp(coordinate < centre(c) ? c - 1 : c, 0, SIDE - 2);
     }
 
-    static List<Pin> pins(Map<HollowsPlace, HollowsBook.Spot> spots, Vec3 feet) {
+    static List<Pin> pins(Map<HollowsPlace, HollowsBook.Spot> spots, Vec3 feet, int turn) {
         var result = new ArrayList<Pin>();
         spots.forEach((place, spot) -> {
             Vec3 p = spot.pos();
@@ -39,14 +50,18 @@ record HollowsMapModel(List<HollowsZone> zones, BitSet walked, List<Pin> pins, i
             boolean unsure = spot.evidence() == HollowsBook.Evidence.AREA_ENTRY
                     || spot.evidence() == HollowsBook.Evidence.CHAT_SHARE;
             double angle = Math.toDegrees(Math.atan2(p.x() - feet.x(), feet.z() - p.z()));
-            result.add(new Pin(place, start, unsure, Math.round(p.distanceTo(feet)), ZoneCard.octant(angle)));
+            result.add(new Pin(place, start, unsure, Math.round(p.distanceTo(feet)), ZoneCard.octant(angle - degrees(turn))));
         });
         result.sort(Comparator.comparingLong(Pin::meters));
         return List.copyOf(result);
     }
 
     ColorRef color(int i) {
-        if (i == player) return ThemeTokens.TEXT;
+        return i == player ? ThemeTokens.TEXT : ground(i);
+    }
+
+    /** Without the player. */
+    ColorRef ground(int i) {
         if (i == compass) return Tone.WARNING.color();
         Pin estimate = null;
         for (int k = 0; k < pins.size(); k++) {
@@ -72,6 +87,6 @@ record HollowsMapModel(List<HollowsZone> zones, BitSet walked, List<Pin> pins, i
                 new Pin(HollowsPlace.FAIRY_GROTTO, 9 * SIDE + 5, true, 61, "↙"),
                 new Pin(HollowsPlace.MINES_OF_DIVAN, 8 * SIDE + 23, false, 318, "→")),
                 -1, 7 * SIDE + 7, "↗", HollowsZone.JUNGLE, false, "", 3,
-                new HollowsSearch(Crystal.AMBER, 12), "Amber", true);
+                new HollowsSearch(Crystal.AMBER, 12), "Amber", true, NORTH_UP);
     }
 }

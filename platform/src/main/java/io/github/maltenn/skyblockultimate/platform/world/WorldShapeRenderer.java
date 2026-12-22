@@ -42,6 +42,8 @@ public final class WorldShapeRenderer {
 
     /** For the world-based game test, which is not on SkyBlock: draw shapes anywhere. */
     public static volatile boolean drawAnywhere;
+    /** For the tests: draw block previews as if their textures had failed. */
+    public static volatile boolean plainGhosts;
     private static volatile long frames;
     private static volatile int failures;
 
@@ -49,6 +51,7 @@ public final class WorldShapeRenderer {
     private final MarkerLookRegistry looks;
     private final BooleanSupplier active;
     private final Supplier<Theme> theme;
+    private GhostBlocks ghosts = new GhostBlocks();
 
     /** @param active true while shapes may be drawn (on SkyBlock) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
@@ -64,6 +67,62 @@ public final class WorldShapeRenderer {
 
     public void register() {
         LevelRenderEvents.BEFORE_GIZMOS.register(this::draw);
+        try {
+            LevelRenderEvents.COLLECT_SUBMITS.register(this::ghosts);
+        } catch (LinkageError | RuntimeException unavailable) {
+            noGhosts(unavailable);
+        }
+    }
+
+    /** Block textures have a pass of their own. When it fails for any reason the gizmo pass fills boxes instead. */
+    private void ghosts(LevelSubmitContext context) {
+        if (ghosts == null || plainGhosts || !drawAnywhere && !active.getAsBoolean()) return;
+        try {
+            for (var group : shapes.tagged()) {
+                for (Shape shape : group.shapes()) {
+                    if (shape instanceof Shape.Ghost ghost) {
+                        ghosts.submit(ghost, context.levelState().cameraRenderState.pos, context.poseStack(),
+                                context.submitNodeCollector());
+                    }
+                }
+            }
+        } catch (RuntimeException | LinkageError e) {
+            noGhosts(e);
+        }
+    }
+
+    private void noGhosts(Throwable failure) {
+        ghosts = null;
+        org.slf4j.LoggerFactory.getLogger("skyblockultimate").warn("Block previews without textures this session", failure);
+    }
+
+    private void ghost(Shape.Ghost ghost) {
+        boolean textured = ghosts != null && !plainGhosts && ghosts.textured(ghost);
+        GizmoStyle style = textured ? GizmoStyle.stroke(ghost.argb(), 1.5f)
+                : GizmoStyle.strokeAndFill(ghost.argb(), LINE_WIDTH, withAlpha(ghost.argb(), 0.25f));
+        for (var cell : ghost.corners()) {
+            for (Box part : ghost.boxes()) {
+                Gizmos.cuboid(aabb(part).inflate(textured ? -.002 : -.01).move(cell.x(), cell.y(), cell.z()), style);
+            }
+        }
+    }
+
+    private static void quad(Shape.Quad q, int color) {
+        Vec3 a = vec(q.a()), b = vec(q.b()), c = vec(q.c()), d = vec(q.d());
+        Gizmos.addGizmo((out, alpha) -> {
+            int argb = afterSky(withAlpha(color, alpha));
+            out.addQuad(a, b, c, d, argb);
+            out.addQuad(d, c, b, a, argb);
+        });
+    }
+
+    /** From this frame's place of the player. */
+    private static void guide(Shape.Guide guide, int color, float width, boolean throughWalls) {
+        var client = Minecraft.getInstance();
+        if (client.player == null) return;
+        Vec3 at = client.player.getPosition(client.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        var feet = new io.github.maltenn.skyblockultimate.api.world.Vec3(at.x, at.y, at.z);
+        onTop(Gizmos.line(vec(guide.start(feet)), vec(guide.end(feet)), color, width), throughWalls);
     }
 
     private void draw(LevelSubmitContext context) {
@@ -190,6 +249,9 @@ public final class WorldShapeRenderer {
             case Shape.Arc a -> arc(a, a.argb(), LINE_WIDTH);
             case Shape.Lead l -> lead(l, l.argb(), LINE_WIDTH);
             case Shape.Bar b -> bar(b, camera, facing);
+            case Shape.Guide g -> guide(g, g.argb(), LINE_WIDTH, g.throughWalls());
+            case Shape.Quad q -> quad(q, q.argb());
+            case Shape.Ghost g -> ghost(g);
         }
     }
 
@@ -338,6 +400,17 @@ public final class WorldShapeRenderer {
                 if ((color >>> 24) != 0) lead(l, color, width);
             }
             case Shape.Bar b -> bar(b, camera, facing);
+            case Shape.Ghost g -> ghost(g);
+            case Shape.Quad q -> {
+                double d = distance(camera, (q.a().x() + q.c().x()) * .5, (q.a().y() + q.c().y()) * .5,
+                        (q.a().z() + q.c().z()) * .5);
+                int color = withAlpha(q.argb(), MarkerMath.alpha(look, d, true));
+                if (MarkerMath.shown(look, d) && (color >>> 24) != 0) quad(q, color);
+            }
+            case Shape.Guide g -> {
+                int color = withAlpha(g.argb(), MarkerMath.alpha(look, 0, false));
+                if ((color >>> 24) != 0) guide(g, color, width, MarkerMath.throughWalls(look, g.throughWalls()));
+            }
             case Shape.Line l -> {
                 int color = withAlpha(l.argb(), MarkerMath.alpha(look, 0, false));
                 if ((color >>> 24) == 0) return;

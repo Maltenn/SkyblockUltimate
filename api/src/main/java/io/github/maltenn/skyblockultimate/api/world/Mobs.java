@@ -223,6 +223,26 @@ public interface Mobs {
         return false;
     }
 
+    /** Read items that unnamed stands show inside these vanilla blocks while holding {@link #need()}: stands
+     * with nothing but the item on their head. Only items the player can see right now, through air and
+     * see-through blocks, are read: never one behind or inside an opaque block. Close to release. */
+    @Experimental
+    default Subscription watchEncased(Set<String> blockIds) {
+        return () -> {};
+    }
+
+    /** Watched encased items from the latest read, nearest first. */
+    @Experimental
+    default List<EncasedItem> encasedItems() {
+        return List.of();
+    }
+
+    /** Whether encased items can be read this session. */
+    @Experimental
+    default boolean encasedItemsAvailable() {
+        return false;
+    }
+
     /** Item frames with loaded map pictures in the latest scan. */
     default List<MapFrame> mapFrames() {
         return List.of();

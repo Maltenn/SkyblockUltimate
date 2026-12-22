@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class MapGrid {
+    static final ColorRef CLEAR = ColorRef.argb(0);
+
     private MapGrid() {}
 
     static Element.Flow render(int cols, int rows, int size, IntFunction<ColorRef> colorAt) {
@@ -18,7 +20,9 @@ final class MapGrid {
                 var color = colorAt.apply(i);
                 int first = i++;
                 while (i < end && color.equals(colorAt.apply(i))) i++;
-                runs.add(new Element.Bar(1f, (i - first) * size, size, color, color));
+                // A bar draws its own shade, which beside a turned map would show as stripes.
+                runs.add(color.equals(CLEAR) ? new Element.Spacer((i - first) * size, size)
+                        : new Element.Bar(1f, (i - first) * size, size, color, color));
             }
             lines.add(Element.row(0, runs.toArray(Element[]::new)));
         }
