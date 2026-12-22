@@ -113,12 +113,23 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
    - Prepare each one without Codex:
      `powershell -NoProfile -ExecutionPolicy Bypass -File tools\manager\codex-worker.ps1 -Id <id> -PromptFile G:\sbu-manager\briefs\<id>.md -PrepareOnly`
      makes the worktree and branch `codex/<id>` and prints the path of `full-prompt.md`.
-   - Start one Agent per row in a single message (they run in parallel), model `opus`
-     (Opus 5.5; use Opus 5.6 once it is offered, Marc asked for it), and no `isolation`, since the
-     worktree already exists. Its prompt: "Work only in `G:\sbu-manager\wt\<id>`. Your instructions are
-     in `<full-prompt.md>`: read and follow them. Run Gradle there with `.\gradlew.bat` and
-     `-Dorg.gradle.java.home=G:\sbu-manager\jdk25`. Do not commit if git refuses; leave the work in the
-     tree. Never start Minecraft (`runClient`, `runClientGameTest`): the manager runs the game test."
+   - Start one Agent per row in a single message (they run in parallel), and no `isolation`, since
+     the worktree already exists. Model: Opus 5.6 (`claude-opus-5-6`, on this PC since 2026-12-22;
+     Marc asked for it). Leave `model` out so the worker inherits the manager's model, and check the
+     model the first worker reports; effort stays at the default (medium). Its prompt: "Work only in
+     `G:\sbu-manager\wt\<id>`. Your instructions are in `<full-prompt.md>`: read and follow them. Run
+     Gradle there with `.\gradlew.bat` and `-Dorg.gradle.java.home=G:\sbu-manager\jdk25`. Do not commit
+     if git refuses; leave the work in the tree. Never start Minecraft (`runClient`,
+     `runClientGameTest`): the manager runs the game test. Run the tests for what you changed, once,
+     and the module's build once at the end. Don't benchmark, compare old and new, or re-run passing
+     tests (except for a performance item, where measuring before and after is the job). Do what the
+     job asks; list other work worth doing at the end and leave it alone. Aim for about 60 minutes."
+     Three workers share one PC, so the extra checking Opus 5.6 does by default costs everyone time.
+     The batch gate, game test and CI stay as they are. A worker can stop early: check its tree for
+     unfinished work before harvesting.
+   - Briefs for Opus 5.6 workers: give the goal, the limits, how the result is judged and how to check
+     it yourself, rather than a list of steps. Keep the exact reference files, pattern keys and example
+     strings: those cannot be guessed.
    - Wait for them in this run (the lock allows 3 hours), write each agent's final message to
      `G:\sbu-manager\workers\<id>\result.md`, set its `status.json` state to `finished`, and harvest
      them as in step 2, in this run or the next. Set the row to `claude` with the issue while it runs.
