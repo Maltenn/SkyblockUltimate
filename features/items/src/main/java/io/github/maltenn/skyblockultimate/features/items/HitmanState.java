@@ -1,0 +1,142 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import java.time.*;
+import java.util.*;
+import java.util.stream.Collectors;
+import static io.github.maltenn.skyblockultimate.features.items.RabbitPatterns.*;
+
+/** A summary can show only eggs. Unknown counts are -1 until a full reading arrives. */
+record HitmanState(long eggs, long purchased, long max, Instant readAt, Optional<Instant> nextSlotAt,
+                   Optional<Instant> allSlotsAt, List<Long> slotCosts, long claims) {
+    // Unverified: one recovered slot per SkyBlock day.
+    static final long SLOT_SECONDS = SkyblockCalendar.DAY_SECONDS;
+
+    HitmanState {
+        slotCosts = slotCosts.stream().sorted().toList();
+        if (eggs < -1 || purchased < -1 || max < purchased || (purchased < 0) != (max < 0)
+                || claims < 0 || slotCosts.stream().anyMatch(c -> c <= 0)) throw new IllegalArgumentException();
+    }
+
+    HitmanState claim() {
+        return new HitmanState(eggs, purchased, max, readAt, nextSlotAt, allSlotsAt, slotCosts, claims + 1);
+    }
+
+    long eggsNow() { return Math.max(0, eggs - claims); }
+
+    long openSlots(Instant now) {
+        return Math.max(0, purchased - eggsNow() - Math.ceilDiv(secondsToAllSlots(now), SLOT_SECONDS));
+    }
+
+    private static long left(Instant now, Optional<Instant> end) {
+        if (end.isEmpty() || !end.get().isAfter(now)) return 0;
+        var duration = Duration.between(now, end.get());
+        return duration.getSeconds() + (duration.getNano() == 0 ? 0 : 1);
+    }
+
+    long secondsToNextSlot(Instant now) {
+        long next = left(now, nextSlotAt);
+        long all = secondsToAllSlots(now);
+        return next > 0 || all == 0 ? next : 1 + (all - 1) % SLOT_SECONDS;
+    }
+
+    long secondsToAllSlots(Instant now) { return left(now, allSlotsAt); }
+    double costLeft() { return slotCosts.stream().mapToDouble(Long::doubleValue).sum(); }
+    double nextCost() { return slotCosts.getFirst(); }
+
+    static OptionalLong seconds(String text) {
+        long sum = 0;
+        int start = 0;
+        try {
+            while (start < text.length()) {
+                int end = start;
+                while (end < text.length() && Character.isDigit(text.charAt(end))) end++;
+                if (end == start || end == text.length()) return OptionalLong.empty();
+                long scale = switch (text.charAt(end)) {
+                    case 'd' -> 86400;
+                    case 'h' -> 3600;
+                    case 'm' -> 60;
+                    case 's' -> 1;
+                    default -> 0;
+                };
+                if (scale == 0) return OptionalLong.empty();
+                sum = Math.addExact(sum, Math.multiplyExact(Long.parseLong(text, start, end, 10), scale));
+                start = end + 1;
+                while (start < text.length() && text.charAt(start) == ' ') start++;
+            }
+            return text.isEmpty() || text.endsWith(" ") ? OptionalLong.empty() : OptionalLong.of(sum);
+        } catch (ArithmeticException | NumberFormatException invalid) {
+            return OptionalLong.empty();
+        }
+    }
+
+    static HitmanState read(Menu menu, boolean factory, Instant now, HitmanState previous) {
+        var old = previous == null ? new HitmanState(-1, -1, -1, now, Optional.empty(), Optional.empty(), List.of(), 0)
+                : previous;
+        long eggs = old.eggs, bought = old.purchased, max = old.max, claims = old.claims;
+        Instant at = old.readAt;
+        var next = old.nextSlotAt;
+        var all = old.allSlotsAt;
+        var summary = menu.item("Rabbit Hitman");
+        if (factory && summary.isEmpty()) return previous;
+        if (factory) {
+            next = Optional.empty();
+            all = Optional.empty();
+        }
+        try {
+            for (String raw : summary.map(i -> i.lore()).orElse(List.of())) {
+                String line = raw.strip();
+                var count = HITMAN_EGGS.compiled().matcher(line);
+                var slots = HITMAN_SLOTS.compiled().matcher(line);
+                var one = HITMAN_SLOT_COOLDOWN.compiled().matcher(line);
+                var every = HITMAN_ALL_SLOTS.compiled().matcher(line);
+                if (count.matches()) {
+                    eggs = Long.parseLong(count.group("eggs"));
+                    claims = 0;
+                    at = now;
+                } else if (slots.matches()) {
+                    bought = Long.parseLong(slots.group("bought"));
+                    max = Long.parseLong(slots.group("max"));
+                } else if (one.matches()) {
+                    next = Optional.of(now.plusSeconds(seconds(one.group("time")).orElseThrow()));
+                } else if (every.matches()) {
+                    all = Optional.of(now.plusSeconds(seconds(every.group("time")).orElseThrow()));
+                }
+            }
+            List<Long> costs = bought == old.purchased && max == old.max ? old.slotCosts : List.of();
+            if (!factory) {
+                var prices = new ArrayList<Long>();
+                for (var item : menu.items()) {
+                    var match = SLOT_COST.compiled().matcher(joined(item.lore()));
+                    if (match.matches()) prices.add(ChocolateRead.number(match.group("coins")));
+                }
+                costs = prices;
+            }
+            if (eggs < 0 && bought < 0 && costs.isEmpty()) return previous;
+            return new HitmanState(eggs, bought, max, at, next, all, bought >= 0 && bought == max ? List.of() : costs, claims);
+        } catch (IllegalArgumentException | ArithmeticException | DateTimeException | NoSuchElementException invalid) {
+            return previous;
+        }
+    }
+
+    String encode() {
+        return eggs + "|" + purchased + "|" + max + "|" + readAt + "|" + nextSlotAt.map(Instant::toString).orElse("")
+                + "|" + allSlotsAt.map(Instant::toString).orElse("") + "|" + claims + "|"
+                + slotCosts.stream().map(String::valueOf).collect(Collectors.joining(","));
+    }
+
+    static Optional<HitmanState> decode(String label) {
+        try {
+            var p = label.split("\\|", -1);
+            if (p.length != 8) return Optional.empty();
+            return Optional.of(new HitmanState(Long.parseLong(p[0]), Long.parseLong(p[1]), Long.parseLong(p[2]),
+                    Instant.parse(p[3]), p[4].isEmpty() ? Optional.empty() : Optional.of(Instant.parse(p[4])),
+                    p[5].isEmpty() ? Optional.empty() : Optional.of(Instant.parse(p[5])),
+                    p[7].isEmpty() ? List.of() : Arrays.stream(p[7].split(",", -1)).map(Long::valueOf).toList(),
+                    Long.parseLong(p[6])));
+        } catch (RuntimeException invalid) {
+            return Optional.empty();
+        }
+    }
+}

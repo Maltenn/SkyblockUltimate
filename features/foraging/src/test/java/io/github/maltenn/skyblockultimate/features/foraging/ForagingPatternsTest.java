@@ -23,6 +23,7 @@ class ForagingPatternsTest {
                 TreeProgress.GIFT, TreeProgress.HELPED, TreeProgress.TIMBER,
                 SackPatterns.SUMMARY, SackPatterns.ROW,
                 SweepBlock.HEADER, SweepBlock.TREE, SweepBlock.PENALTY,
+                AxePatterns.ABILITY,
                 SweepStats.TAB,
                 SweepPerk.LEVEL,
                 Hotf.AVAILABLE, Hotf.USED, Hotf.REFUND_LINE, Hotf.BALANCE, Hotf.TAB,

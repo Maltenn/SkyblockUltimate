@@ -1130,6 +1130,66 @@ cap still need verification.
 
 Hover breakdown with slot highlight, item scale, yearly reminder and factory upgrade advice.
 
+<a id="stray-rabbits-and-hitman-itemshoppity_rabbits"></a>
+## Stray rabbits and Hitman (`items.hoppity_rabbits`, #813)
+
+Open `/cf` on any island. A stray in the top three rows gets one sound and a highlight.
+The panel shows catches, escapes, chocolate and its equivalent production time, then golden
+kinds, eggs to claim, open slots, the next slot timer and the next factory milestone.
+It omits unknown rows. A visible replacement lasting a second counts as an escape. Closing
+the menu or switching worlds or profiles discards the watch. Catch totals and golden kinds
+are tracked per profile, with the current session shown in the panel.
+
+The Hitman menu shows live slot prices. Each Hitman egg message removes one waiting egg
+until the next reading. Open slots exclude held eggs and slots still cooling, rounded up
+at one slot per SkyBlock day. During Hoppity's Hunt a small line appears when the final
+cooldown ends with eggs waiting, unless you're already looking at Hitman.
+
+Open both milestone menus to learn their requirements. Claimable rewards light up.
+Factory targets use all-time production, shop targets use spending from Chocolate Shop.
+The estimate shares `items.chocolate_shop.estimate_minutes` and stops advancing at that
+limit. A small line marks a newly reached factory target or a newly seen claimable reward.
+Returning after a timer expired or a target was reached produces no catch-up alert.
+
+### Settings
+
+Under `items.hoppity_rabbits.`, `enabled`, `highlight`, `slot_text`, `panel`, `hitman_line`
+and `milestone_line` default on. Choose `off`, `golden` or `all` (default) for `stray_alert`.
+`stray_sound` defaults to `ping` and `golden_sound` to `rare`. Both accept `ping`, `level_up`,
+`bell`, `rare`, `warning`, `game:<id>`, `file:<name>` or `none`, with optional volume and pitch.
+The HUD card starts hidden. When enabled it appears during the hunt with eggs waiting
+or a factory milestone under an hour away.
+
+### Values and rules
+
+All names below start with `items.`.
+
+| Readout | Values |
+| --- | --- |
+| Strays | `strays_session`, `strays_total`, `strays_golden_session`, `strays_escaped_session`, `stray_chocolate_session`, `stray_seconds_session`, `stray_last` |
+| Hitman | `hitman_eggs`, `hitman_slots`, `hitman_slots_max`, `hitman_open_slots`, `hitman_next_slot_seconds`, `hitman_all_slots_seconds`, `hitman_cost_left`, `hitman_next_cost` |
+| Milestones | `chocolate_all_time`, `chocolate_milestones_claimable`, `chocolate_next_milestone`, `chocolate_next_milestone_seconds`, `shop_next_milestone_left` |
+
+`stray_seen` supplies golden, kind and slot. `stray_caught` supplies rabbit, kind, chocolate,
+seconds and session count. `stray_escaped` supplies golden and count. `hitman_ready` gives
+eggs and open_slots even with its line muted. `hitman_claimed` reports count after two
+quiet seconds. `chocolate_milestone_ready` gives kind and number when known. Only requirements
+are restored from saved menus. Reopen them to refresh claimable counts.
+
+### Not verified yet
+
+Run `/sbu record` with `/cf` open for several minutes during and outside Hoppity's Hunt.
+Check stray names, catch lore and line breaks, how long a head stays, whether it becomes
+glass and whether updates arrive in time. Check golden strays and Fish outside the hunt.
+Confirm cooldown wording and units, the assumed 20 minutes per slot, whether available eggs
+are waiting to claim, Claim All chat and exact purchase costs. Check milestone titles,
+requirements, shop names (lore identifies unknown names), claimed lore and tooltip clearance.
+
+Rarity needs a formatted name or skull texture on `MenuItem`. Fill and arrival predictions
+await a meal schedule from `hoppity-eggs` for `HitmanState`. Collection, duplicates and rarity
+totals belong to `hoppity-collection`, upgrade advice to `hoppity-factory` and Time Tower to
+everyday. This feature has no 30-second stray timer, close blocking or screen flash.
+
 ## Essence and stars
 
 The optional `ItemUpgrades` service reads `upgrade_costs` and `prestige` from the daily Hypixel

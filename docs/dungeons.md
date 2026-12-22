@@ -748,6 +748,60 @@ teammates find secrets too.
 - Confirm searched-chest wording, whether bats have tags and emit `MobDied`, and whether
   holding a weapon when opening a chest produces `ItemUsed`.
 
+<a id="secret-chime-dungeonssecret_chime"></a>
+## Secret chime (`dungeons.secret_chime`, #810)
+
+Hear a short note for your own clicks and inventory gains, and for a secret bat dying nearby.
+A lever can point to a secret behind a wall. It does not count towards Hypixel's secret total.
+
+### Settings
+
+| Setting under `dungeons.secret_chime` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | on | Listen during a dungeon run |
+| `sound` | `game:block.note_block.chime 80% 1.6` | Sound, volume and pitch |
+| `item_sound`, `bat_sound` | blank | Override the main sound for pickups or bats |
+| `chests`, `essence`, `items`, `bats` | on | Switch each type off independently, including values and rules |
+| `levers` | `opened` | Require the opening message within 1.5 seconds. Choose `all` for clicks after a short wait for rejection, or `off` |
+| `in_boss` | off | Continue after boss entry (blood door on Entrance) |
+| `mute_chest`, `mute_lever` | off | Mute positional chest opens or lever clicks during clear only. Harp notes and boss devices stay audible |
+| `line` | off | Show a small line such as “Secret · chest” for 1.5 seconds |
+
+Use `ping`, `level_up`, `bell`, `rare`, `warning`, `game:<id>`, `file:<name>` from the sound library
+or `none` for silent tracking. Append volume (number or percent) and pitch. The sound board's mode and volume apply.
+
+### Values and rules
+
+The timer must be running. The first two seconds after activation or a new run ignore stale inventory updates.
+A chest waits 1.5 times median ping plus 100 ms (200–800 ms, or 350 ms without samples).
+A searched or locked reply cancels the latest waiting chest. A secret gain or harp within two blocks of
+the centre can confirm it immediately. Otherwise it chimes unconfirmed at timeout. Delayed loot within
+1.5 seconds of the click can still be absorbed. Adjacent chest halves share a chime. Heads and levers
+also chime once per position per run. Revive Stones only confirm chests. Other items require a gain in
+your inventory, including a matching name for Healing VIII splash potions.
+
+Bat deaths must be within eight blocks and have a bat within three blocks of the sound with 100 or
+200 max health. If body tracking is unavailable, volume must be at most 0.2. Duplicate sounds at the
+same spot within 500 ms are ignored. Hurt sounds never count. Team Score ends listening.
+
+- `dungeon.secret_chimes` counts decisions this run. `dungeon.secret_chimes_confirmed` counts chests confirmed before timeout.
+- `dungeon.secret_last_kind` gives `chest`, `trapped_chest`, `essence`, `lever`, `item` or `bat`.
+- `dungeon.secret_chime` fires with `kind`, `confirmed` (text `true` or `false`) and `count`. Sounds within 150 ms share one playback. Every decision still reaches rules.
+
+### Not verified yet
+
+Use `/sbu record` for a full party run. Check whether chest loot enters inventory directly or needs
+another step, whether teammates' pickups ever appear as local gains, the Healing VIII name and exact
+lever replies. Measure searched and locked reply delays and check whether refused clicks emit
+`BlockUsed`. A late rejection can miss the hold. Check the chest jingle's ID, location and who hears it.
+Record bat death ID, volume and client max health, including the unverified doubled-health mayor case.
+A nearby teammate's kill can chime because death sounds carry no killer identity.
+
+Check normal rooms for decorative heads. All player heads currently count as essence, including Redstone
+Keys. Distinguishing decorations needs placed skull textures in `BlockSeen`. A future action-bar reader
+for `3/7 Secrets` could corroborate other types. Personal secrets could reuse these clicks and inventory
+gains later. This feature adds no boxes, waypoints or room detection.
+
 ## Spirit Leap (`dungeons.leap`, #380)
 
 Spirit Leap and Infinileap keep the vanilla menu visible. Click the real head to leap.

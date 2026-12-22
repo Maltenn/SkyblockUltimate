@@ -951,6 +951,24 @@ Record a Jerry term to check the examples and the five-second duplicate window.
 | `tab.spooky.candy` | `Your Candy: 1 Green, 0 Purple (1 pts.)` | OBSERVED prefix · SkyHanni ScoreboardEventSpooky.kt, counts from its display sample only |
 | `chat.spooky.result` | `                   Your Candy: 4,036 (Position #342)` | OBSERVED · SkyHanni SpookyAchievement.kt, spooky-candy |
 
+## Gifts (#812)
+
+| Key | Plain example | Confidence |
+| --- | --- | --- |
+| `chat.gift.reward` | `COMMON! +500 Combat XP gift with [VIP] sn0wfxll!` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.* and SkillApi.kt chat.gift.skillxp (book partners supplied here, Santa also works without TIER) |
+| `chat.gift.reward_coins` | `+5,000 Coins` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.coins |
+| `chat.gift.reward_xp` | `+500 Enchanting XP` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.skillxp |
+| `chat.gift.reward_potion` | `Foraging XP Boost III Potion` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.boostpotion |
+| `chat.gift.reward_book` | `Looting IV` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.enchantmentbook |
+| `chat.gift.reward_rune` | `◆ Ice Rune` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.generic |
+| `chat.gift.reward_stack` | `2x Cryopowder Shard`, `Cryopowder Shard x2` | UNVERIFIED · no reference |
+| `chat.gift.north_stars` | `EXTRA! +1 North Star` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.northstars |
+| `chat.gift.unique` | `+1 Unique Gift given! To oBlazin!` | OBSERVED · SkyHanni UniqueGiftingOpportunitiesFeatures.kt event.winter.uniquegifts.gifted.colorless |
+| `chat.gift.refunded` | `oBlazin disconnected, gift refunded!` | OBSERVED · SkyHanni GiftProfitTracker.kt spamPatterns (our example name) |
+| `chat.gift.wrong_player` | `This gift is for oBlazin, sorry!` | OBSERVED · SkyHanni GiftProfitTracker.kt spamPatterns (our example name) |
+| `menu.gift.generow` | `Generow` | OBSERVED · SkyHanni UniqueGiftCounter.kt event.winter.uniqugifts.counter.amount |
+| `menu.gift.unique_players` | `Unique Players Gifted: 123`, `Unique Players Gifted: 1,234` | OBSERVED · SkyHanni UniqueGiftCounter.kt event.winter.uniqugifts.counter.amount (our comma variant) |
+
 ## Mayor and election (#218)
 
 The [Everyday card](everyday.md#mayor-and-election) uses these feature-local
@@ -1298,6 +1316,7 @@ Both ∮ and U+E023 are accepted. Match the indented Stats entry after the tab r
 | `chat.foraging.sweep_tree` | observed | SkyHanni CompactSweepDetails.kt | `  Fig Tree Toughness: 7 12.84 Logs`, `  Mangrove Tree Toughness: 50 6.95 Logs`, `  Oak Tree Toughness: 0 35 Logs` |
 | `chat.foraging.sweep_penalty` | observed | SkyHanni CompactSweepDetails.kt | `  Axe throw: -50% Sweep 6.42 Logs`, `  Wrong Style: -50% Sweep 3.47 Logs Cut the trunk first!`, `  Wrong Style: -50% Sweep 1.2 Logs Cut the branches and the trunk first!` |
 | `tab.foraging.sweep` | observed | Skyblocker SweepOverlay.java | `Sweep: ∮142`, `Sweep: 142.5`, `Sweep: ∮1,204` |
+| `item.foraging.throwing_axe_ability` | observed | Skysoft ThrowingAxeHelper.kt, items.json lore | `Ability: Throwing Axe  RIGHT CLICK` |
 | `menu.foraging.sweep_perk_level` | observed | SkyHanni HotfData.kt | `Level 13/50`, `Level 50`, `Level 2/50 (+1)` |
 
 ## Connection timing (#346)
@@ -1348,6 +1367,10 @@ Examples use plain text. See [recording checks](dungeons.md#personal-secrets-dun
 | --- | --- | --- |
 | `chat.dungeon.summary_secrets` | observed | Odin ExtraStats.kt (audit 2026-12-21) · Centred `Secrets Found: 14` or `Secrets Found: 3 (NEW RECORD!)`. Check personal versus team and failed runs. |
 | `chat.dungeon.chest_searched` | observed | SkyHanni DungeonChatFilter.kt — `This chest has already been searched!` after reopening a looted chest. |
+| `chat.dungeon.chest_locked` | observed | SkyHanni DungeonHighlightClickedBlocks.kt `dungeons.highlightclickedblock.locked`, Odin SecretClicked.kt read only `That chest is locked!`. Also accepts `This chest is locked!` from our dungeon noise examples. |
+| `chat.dungeon.lever_used` | observed | SkyHanni DungeonChatFilter.kt not-possible messages, `This lever has already been used.` |
+| `chat.dungeon.lever_opened` | observed | SkyHanni DungeonHighlightClickedBlocks.kt `dungeons.highlightclickedblock.lever`, `You hear the sound of something opening...` |
+| `item.dungeon.healing_potion` | observed | Odin EventDispatcher.kt `dungeonItemDrops` (five splash potion names), Skyblocker SecretWaypoint.java `SECRET_ITEMS` (Healing VIII) |
 | `tab.dungeon.party_size` | observed | SkyHanni TabWidget.kt — `Party (3)` with one to five members. |
 | `tab.dungeon.party_member` | observed | SkyHanni DungeonApi.kt — `[312] [MVP+] Player1 ♲ (Mage L)`, `[VIP] Player2 (Tank XL)`, `Player3 (DEAD)`, `[88] Player4 (Archer)`. Check emblems and empty slots. |
 | `mob.dungeon.secret_bat` | unverified | no reference — `Bat` or `Secret Bat`. Bats may lack name tags entirely. Then this never fires and their secrets normally count for others until the summary. |
@@ -1583,6 +1606,8 @@ requires registration in the domain catalogue.
 | `lore.rift.crux_progress` | observed | SkyHanni CruxTalismanDisplay.kt — `IV Shadow : 17 / 90 kills` gives `tier`, `kind`, `current`, `needed`. Optional decimal, Roman I–X or dash tier, optional kills suffix and comma grouping. |
 | `lore.rift.crux_maxed` | observed | SkyHanni CruxTalismanDisplay.kt — `X Shy: MAXED!` gives `tier` and `kind`. Same optional tier, case insensitive with optional exclamation point. |
 | `lore.rift.crux_bonuses` | observed | SkyHanni CruxTalismanDisplay.kt — `Total Bonuses:` ends the progress rows. The colon is optional. |
+| `mob.rift.shy_cue` | observed | SkyHanni ShyCruxWarnings.kt — four whole speech lines in `shyNames`. We also accept changes in case, outer spaces, curly apostrophes and missing final punctuation. |
+| `mob.rift.shy` | unverified | no reference — the stripped body name may be `Shy`. Check the tag and body together in the Wyld Woods. |
 | `item.rift.crux` | unverified | no reference — Accessory display name fallback when the ID is unavailable. |
 | `mob.rift.volt` | unverified | no reference — Default Volt name. Custom names still use the configured list. |
 | `mob.rift.crux_word` | unverified | no reference — Look for the longest whole mob name learned from lore. |
@@ -2029,6 +2054,15 @@ locally against the parsed mob name.
 | `chat.combat.npc_sirih_oink` | observed | `[NPC] Sirih: ✆ Oink?` · Optional phone, period, question mark or exclamation mark · SkyHanni SirihHelper.kt crimson.sirih.helper.colorless |
 | `chat.combat.npc_avorius_thirst` | observed | `[NPC] Avorius: I am quite thirsty all the time, it's a rare condition.` · Three full lines · SkyHanni AvoriusHelper.kt crimson.avorius.helper |
 | `tab.combat.npc_faction` | observed | `Mage Reputation:` or `Barbarian Reputation:` with optional trailing text · SkyHanni data/model/TabWidget.kt REPUTATION |
+
+## Matriarch (crimson-matriarch)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `sidebar.combat.matriarch_belly` | observed | `Belly of the Beast` · Whole area · Skysoft SkyBlockLocationCatalog.kt and SkyHanni MatriarchHelper.kt |
+| `sidebar.combat.matriarch_lair` | observed | `Matriarch's Lair` · Straight or curly apostrophe · Skysoft SkyBlockLocationCatalog.kt |
+| `chat.combat.matriarch_cubs` | observed | `Your Matriarch Cubs attribute has granted you 1 additional Heavy Pearl!` · Count and optional plural · SkyHanni HeavyPearlAchievement.kt pearls.bonus |
+| `chat.combat.matriarch_own_death` | observed | ` ☠ You burned to death.` · Own death only, optional leading space · SkyHanni PlayerDeathManager.kt chat.player.death-nocolor |
 
 ## Diana mob info (#440)
 
@@ -2943,6 +2977,28 @@ Key | Confidence | Source · example
 | `menu.chocolate_factory.balance` | VERIFIED | Recording 2026-12-14_09-51-05 slot 13, Skyblocker ChocolateFactorySolver.java and SkyHanni CFDataLoader.kt · `55,517,206,796 Chocolate` |
 | `menu.chocolate_factory.rate` | VERIFIED | Recording 2026-12-14_09-51-05 slot 13 and SkyHanni CFDataLoader.kt chocolate.persecond · `31,737.78 per second` |
 | `chat.chocolate_shop.bought` | OBSERVED | SkyHanni CFShopPrice.kt shop.bought · `You bought Supreme Chocolate Bar x5!` |
+| `menu.chocolate_factory.all_time` | VERIFIED | recording 2026-12-14_09-51-05 slot 13 and SkyHanni CFDataLoader.kt chocolate.alltime · `All-time Chocolate: 379,343,228,937` |
+| `menu.chocolate_factory.stray` | OBSERVED | SkyHanni CFDataLoader.kt rabbit.clickme and Skyblocker ChocolateFactorySolver.java getStrayRabbitHighlight · `CLICK ME!` |
+| `menu.chocolate_factory.stray_golden` | OBSERVED | SkyHanni CFDataLoader.kt rabbit.clickme.golden, SkyHanni HoppityApi.kt rabbit.sidedish and Skyblocker ChocolateFactorySolver.java getStrayRabbitHighlight · `Golden Rabbit - Stampede` |
+| `menu.chocolate_factory.stray_caught` | OBSERVED | SkyHanni CFStrayTracker.kt stray.caught · `Zero CAUGHT!` |
+| `menu.chocolate_factory.stray_reward` | OBSERVED | SkyHanni CFStrayTracker.kt stray.loreinfo · `You caught a stray Mandy and gained +283,574 Chocolate!` |
+| `menu.chocolate_factory.stray_golden_reward` | OBSERVED | SkyHanni CFStrayTracker.kt stray.goldenrawchoc · `You caught a stray Golden Rabbit! You gained +13,566,571 Chocolate!` |
+| `menu.chocolate_factory.stray_dorado` | OBSERVED | SkyHanni CFStrayTracker.kt stray.dorado · `You caught a stray Golden Rabbit! You caught a glimpse of El Dorado, but he escaped and left behind 313,780 Chocolate!` |
+| `menu.chocolate_factory.stray_hoard` | OBSERVED | SkyHanni CFStrayTracker.kt stray.hoard · `You caught a stray Golden Rabbit! A hoard of Stray Rabbits has appeared!` |
+| `menu.chocolate_factory.stray_golden_click` | OBSERVED | SkyHanni CFStrayTracker.kt stray.goldenclick · `You caught a stray Golden Rabbit! You gained +5 Chocolate until the end of the SkyBlock year!` |
+| `menu.chocolate_factory.stray_fish` | OBSERVED | SkyHanni CFStrayTracker.kt stray.fish · `You caught a stray Fish the Rabbit! You have already found Fish the Rabbit, so you received 55,935,257 Chocolate!` |
+| `menu.chocolate_factory.hitman_eggs` | VERIFIED | recording 2026-12-14_09-51-05 slot 51 and SkyHanni CFDataLoader.kt hitman.availableeggs and Skyblocker ChocolateFactorySolver.java AVAILABLE_EGGS_PATTERN · `Available eggs: 15` |
+| `menu.chocolate_factory.hitman_slots` | VERIFIED | recording 2026-12-14_09-51-05 slot 51 and SkyHanni CFDataLoader.kt hitman.purchasedslots and Skyblocker ChocolateFactorySolver.java PURCHASED_SLOTS_PATTERN · `Purchased slots: 15/28` |
+| `menu.chocolate_factory.hitman_slot_cooldown` | OBSERVED | SkyHanni CFDataLoader.kt hitman.slotcooldown · `Slot cooldown: 8m 6s` |
+| `menu.chocolate_factory.hitman_all_slots` | OBSERVED | SkyHanni CFDataLoader.kt hitman.allslotscooldown · `All slots in: 8h 8m 6s` |
+| `menu.rabbit_hitman.title` | OBSERVED | SkyHanni HoppityApi.kt hitman.inventory · `Rabbit Hitman` |
+| `menu.rabbit_hitman.slot_cost` | OBSERVED | SkyHanni HitmanSlots.kt hitman.slotcost · `Hitman can store more eggs you miss! Cost 20,000,000 Coins Click to purchase!` |
+| `chat.hoppity.hitman_egg` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.found.hitman · `HOPPITY'S HUNT You found a Hitman Egg!` |
+| `menu.chocolate_milestones.title` | OBSERVED | SkyHanni HoppityApi.kt inventory.misc and CFApi.kt inventory.name · `Chocolate Factory Milestones` |
+| `menu.chocolate_milestones.name` | OBSERVED | SkyHanni HoppityApi.kt rabbit.milestone · `1st Chocolate Milestone` |
+| `menu.chocolate_milestones.all_time` | OBSERVED | SkyHanni HoppityApi.kt milestone.alltime · `Reach 300B Chocolate all-time to` |
+| `menu.chocolate_milestones.shop` | OBSERVED | SkyHanni HoppityApi.kt milestone.shop · `Spend 150B Chocolate in the` |
+| `menu.chocolate_milestones.claimable` | OBSERVED | SkyHanni HoppityApi.kt milestone.claimable · `Click to claim!` |
 
 ## Ultrasequencer
 

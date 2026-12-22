@@ -3035,6 +3035,31 @@
             "foraging.plants"
           ],
           "optional": true
+        },
+        {
+          "id": "throwing_axe",
+          "title": "Throwing Axe marks",
+          "where": "Galatea, then The Park",
+          "todo": [
+            "Hold an axe, aim at a Fig 10+ blocks away",
+            "Throw once, then aim at the same tree again",
+            "Throw at a Mangrove, then at a Park tree",
+            "Stand next to a tree and look at it"
+          ],
+          "judge": [
+            "Marks sit on the logs the throw cuts",
+            "Label count near the Sweep Details logs",
+            "Thrown logs stay violet until they break",
+            "Logs of a recent throw turn red when aimed",
+            "No marks at arm's length or through walls",
+            "Check item.foraging.throwing_axe_ability"
+          ],
+          "features": ["forage-axe"],
+          "enable": [
+            "foraging.throwing_axe",
+            "foraging.sweep"
+          ],
+          "optional": true
         }
       ]
     },
@@ -3626,6 +3651,35 @@
           "optional": true
         },
         {
+          "id": "secret-chime",
+          "title": "Secret chime",
+          "where": "Inside a dungeon, before the boss",
+          "todo": [
+            "Open a few secret chests yourself",
+            "Open a chest a teammate already opened",
+            "Click a Wither Essence head",
+            "Walk over an item secret",
+            "Kill a secret bat; let a teammate kill one near you",
+            "Flip a lever that opens a wall and one that does nothing",
+            "Stay in the boss room for a minute"
+          ],
+          "judge": [
+            "One chime per own secret, none for the searched chest",
+            "Chest chime comes with or right after the item",
+            "Hypixel's chest jingle: note the sound id in the recording",
+            "Teammate's bat or pickup: no chime (note if it did)",
+            "Lever chimes only with the opening line",
+            "No chimes in the boss room"
+          ],
+          "features": [
+            "dungeon-secret-chime"
+          ],
+          "enable": [
+            "dungeons.secret_chime"
+          ],
+          "optional": true
+        },
+        {
           "id": "class_milestone",
           "title": "Class milestones",
           "where": "Any floor F1 or higher",
@@ -3872,6 +3926,28 @@
           "optional": true
         },
         {
+          "id": "matriarch",
+          "title": "Matriarch Heavy Pearls",
+          "where": "Crimson Isle, Matriarch's Lair",
+          "todo": [
+            "Walk into the Lair with pearls left today",
+            "In the Belly, look at every pearl pile",
+            "Collect all piles, then leave",
+            "Walk back into the Lair once"
+          ],
+          "judge": [
+            "Each pile is marked, the lowest first",
+            "Decorative pearls are not marked",
+            "Done title after the last pile",
+            "Lair line shows the wait to the reset",
+            "Note every chat line and title in the Belly",
+            "Note combat.matriarch_pile_source"
+          ],
+          "features": ["crimson-matriarch"],
+          "enable": ["combat.matriarch"],
+          "optional": true
+        },
+        {
           "id": "armor_stacks",
           "title": "Armor stacks and Ferocity",
           "where": "Crimson Isle, any mobs",
@@ -4022,6 +4098,31 @@
           "optional": true
         },
         {
+          "id": "shy",
+          "title": "Shy look-away warning",
+          "todo": [
+            "Find a Shy in the Wyld Woods",
+            "Look straight at it until its line shows",
+            "Then look away; then look back",
+            "Let one take time once, note the seconds"
+          ],
+          "judge": [
+            "Look away shows only while facing it",
+            "No title once you look away",
+            "Note the exact cue line and where it floats",
+            "Rift time lost matches world.shy_lost_session",
+            "Check mob.rift.shy_cue and mob.rift.shy"
+          ],
+          "features": [
+            "rift-shy"
+          ],
+          "enable": [
+            "world.rift_shy",
+            "world.rift_time"
+          ],
+          "optional": true
+        },
+        {
           "id": "guide",
           "title": "Rift Guide and souls",
           "todo": [
@@ -4121,8 +4222,32 @@
       "id": "events",
       "name": "Events",
       "where": "Depends on the event",
-      "minutes": 15,
+      "minutes": 20,
       "steps": [
+        {
+          "id": "gifts",
+          "title": "Winter gifts",
+          "where": "Hub, Season of Jerry or December, stack of White Gifts",
+          "todo": [
+            "Open Generow's menu once",
+            "Gift one new player and one you gifted before",
+            "Let someone open your gift and open one meant for you",
+            "Try to place a gift near spawn and next to an NPC",
+            "Place one and let the player leave before opening"
+          ],
+          "judge": [
+            "Used rises once per placement and falls on refund",
+            "Check each reward, rarity, item value and net",
+            "Unique matches Generow and rises only for the new player",
+            "Does the giver get a reward line too?",
+            "Note exact item amount text (2x …)",
+            "Note the goal shown in Generow's lore",
+            "No card outside gifting"
+          ],
+          "features": ["event-gifts"],
+          "enable": ["everyday.gifts"],
+          "optional": true
+        },
         {
           "id": "diana",
           "title": "Diana burrows",
@@ -4230,6 +4355,30 @@
             "items.chocolate_shop",
             "items.npc_shop"
           ],
+          "optional": true
+        },
+        {
+          "id": "hoppity_rabbits",
+          "title": "Strays and Hitman",
+          "where": "Anywhere: /cf (Hitman needs Hoppity's Hunt)",
+          "todo": [
+            "Record with /sbu record, then type /cf and wait for strays",
+            "Click one stray, let another run away",
+            "Hover the Rabbit Hitman item, then open it",
+            "Open Chocolate Factory Milestones",
+            "From the shop, open Chocolate Shop Milestones"
+          ],
+          "judge": [
+            "One sound per stray, a different one for golden",
+            "Catch counted once with the right chocolate",
+            "A stray that ran away is counted as ran",
+            "Hitman slot text matches the lore",
+            "Note how long a stray stays and how it leaves",
+            "Note the shop milestone names and a claimed milestone's lore",
+            "Note the Hitman slot cost lines word for word"
+          ],
+          "features": ["hoppity-rabbits"],
+          "enable": ["items.hoppity_rabbits"],
           "optional": true
         },
         {
