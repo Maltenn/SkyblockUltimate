@@ -258,8 +258,6 @@ public final class RenderLimitHook {
         lavaDirty = true;
     }
 
-    static void requestRebuild() { lavaDirty = true; }
-
     // Even a quick reversal can leave newly built sections with the intermediate tint.
     private static void rebuildLava(Minecraft client) {
         if (client.level == null) {
