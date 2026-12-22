@@ -29,7 +29,8 @@ Net worth keys appear with local readings and reset on profile switches.
 `profile.networth_crossed` supplies `total` and the highest crossed `threshold` in coins.
 Set `everyday.profile.networth_step` above zero to choose the interval. The first reading
 after activation, join, transfer or profile change is silent. Price refreshes and settings
-changes do not fire it. There is no built-in alert.
+changes do not fire it. A step already reached does not fire again when the total dips and
+returns, such as when you take armor off and on. There is no built-in alert.
 
 ### Item values
 
