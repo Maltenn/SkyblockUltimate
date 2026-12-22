@@ -294,13 +294,14 @@ final class CritiqueSheets {
     }
 
     /** Every card with its example values, in every look. */
-    void cards() {
+    int cards() {
         var cards = CardSheet.collect(context, mod);
         for (String each : Looks.LEVELS) {
             wear(each);
             CardSheet.shoot(context, mod, cards, 0, "crit-" + scale + "-" + each + "-cards");
         }
         wear("overhaul");
+        return cards.size();
     }
 
     private void wear(String each) {

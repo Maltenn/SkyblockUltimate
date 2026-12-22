@@ -487,8 +487,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             sheets.world(world);
-            if (scale == 2) {
-                sheets.cards();
+        }
+        if (scale == 2) {
+            // In a world of its own: the first one is still on the server the pictures above were made with.
+            try (TestSingleplayerContext world = context.worldBuilder().create()) {
+                context.waitTicks(60);
+                world.getServer().runCommand("weather clear");
+                check("the sheet shows every area's cards", sheets.cards() > 100);
             }
         }
         write();
