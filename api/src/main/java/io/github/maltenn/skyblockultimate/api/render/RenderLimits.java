@@ -21,6 +21,27 @@ public interface RenderLimits {
     /** Applies limits until the handle is closed. */
     Handle apply(Limits limits);
 
+    /**
+     * Skips client work of which nothing can be seen, until the subscription is closed. Unlike limits
+     * this never changes the picture: it hides nothing.
+     */
+    @Experimental
+    default Subscription skipUnseenWork() {
+        return () -> { };
+    }
+
+    /** Whether every hook for {@link #skipUnseenWork()} applied and none failed. */
+    @Experimental
+    default boolean unseenWorkAvailable() {
+        return false;
+    }
+
+    /** Entities in view last second that would have been prepared without drawing anything, per frame. */
+    @Experimental
+    default int unseenEntities() {
+        return 0;
+    }
+
     /** The limits in force now, merged over every open handle. */
     Limits current();
 

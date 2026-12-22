@@ -94,6 +94,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Night Vision](performance.md#night-vision-performancenight_vision) | Brightness of an existing effect and how it ends | `performance.night_vision` (off by default) with `strength`, `dark_strength`, `dark_islands`, `fade`, `fade_seconds` |
+| [Smart skip](performance.md#smart-skip-performancesmart_skip) | Skips work for armor stands that draw nothing, hides nothing | `performance.smart_skip` (on by default) |
 | [Stale entities](performance.md#stale-entities-performancestale) | Hide frozen mob tags, tagless models and brief bare stands | `performance.stale` (off by default) with `tags`, `models`, `flash_stands`, `grace` |
 | [Kuudra supplies](combat-fishing.md#kuudra-supplies-373-combatkuudra_supplies) | Phase, supply progress or fuel count, carrying and nearest target | `combat.kuudra_supplies` with `markers`, `show`, `drop_spots`, `fuel`, `line`, `hud`, `alert_done`, `color_pile`, `color_target`, `color_drop` |
 | [Kuudra health](combat-fishing.md#kuudra-health-448-combatkuudra_health) | Health meter, DPS, time left, phase and tier | `combat.kuudra_health` with `box`, `label`, `hud`, `style`, `alert_percent`, `color` |
@@ -1016,6 +1017,10 @@ since startup.
 reports the overlay hook and `performance.fire_burning` tracks whether you are on fire.
 To keep a warning when hiding the flames, use
 `/sbu widget add Burning {performance.fire_burning}`.
+
+[Smart skip](performance.md#smart-skip-performancesmart_skip) publishes
+`performance.smart_skip_available` (Boolean, hook health) and `performance.smart_skip_entities`
+(Long, armor stands skipped per frame).
 
 [Night Vision](performance.md#night-vision-performancenight_vision) publishes
 `performance.night_vision_active` (rule applies here) and `performance.night_vision_available`

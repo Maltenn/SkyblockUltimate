@@ -116,6 +116,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.radial.RadialHost;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
@@ -515,6 +516,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         NameTagTextHook.install(services.nameTagText(), () -> session.context().onSkyblock());
         RenderLimitHook.install(services.renderLimits(),
                 () -> session.context().onSkyblock());
+        UnseenWork.install(services.renderLimits(), () -> session.context().onSkyblock());
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
     }
 
@@ -608,6 +610,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             network.tick(client);
             entities.tick(client);
             RenderLimitHook.tick(client);
+            UnseenWork.tick(client);
             ZoomHook.tick(client);
             dialogue.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
