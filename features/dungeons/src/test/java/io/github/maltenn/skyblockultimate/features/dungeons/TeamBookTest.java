@@ -137,4 +137,21 @@ class TeamBookTest {
         side(6000, "[T] Bay 5000", "[M] Oak 3000");
         assertEquals(ALIVE, first().state());
     }
+
+    @Test
+    void listsThatLagBehindTheDeathLineDoNotRevive() {
+        tab("Bay (Tank)", "Oak (Mage)");
+        side(0, "[T] Bay 10000");
+        assertEquals(1, book.died("Bay", 1000).size());
+        assertTrue(side(1100, "[T] Bay 9000").isEmpty());
+        roster.tab(List.of("Bay (Tank)", "Oak (Mage)"));
+        assertTrue(book.tab(roster.members(), 1200).isEmpty());
+        assertTrue(side(1500, "[T] Bay DEAD").isEmpty());
+        assertEquals(DEAD, first().state());
+        assertEquals(1, first().deaths());
+        assertEquals(0, first().revives());
+        assertInstanceOf(TeamBook.Revived.class, side(2000, "[T] Bay 5000").getFirst());
+        book.died("Bay", 10_000);
+        assertInstanceOf(TeamBook.Revived.class, side(13_000, "[T] Bay 5000").getFirst());
+    }
 }

@@ -84,4 +84,13 @@ class LeapRosterTest {
     private List<String> names(Sort sort) {
         return roster.targets(menu, sort, custom, 0).stream().map(Target::name).toList();
     }
+
+    @Test
+    void laggingTabKeepsTheDeathTime() {
+        roster.tab(List.of("Bob (Mage XLII)"));
+        roster.died("Bob", 2_000);
+        roster.tab(List.of("Bob (Mage XLII)", "Sam (Tank)"));
+        roster.tab(List.of("Bob (DEAD)", "Sam (Tank)"));
+        assertEquals(12, bob().deadSeconds().orElseThrow());
+    }
 }

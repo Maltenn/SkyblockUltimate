@@ -87,6 +87,7 @@ public final class KuudraRecords implements Feature {
                 if (timing == fields && pending == null) timing = null;
             });
         }));
+        context.own(triggers.listen(Id.of("combat.kuudra_chest_value"), this::priced));
         context.on(SidebarChanged.class, e -> {
             if (started >= 0) readTier();
             if (!day().equals(publishedDay)) refresh();
@@ -273,18 +274,29 @@ public final class KuudraRecords implements Feature {
         for (var item : event.menu().orElseThrow().items()) {
             var value = CroesusLore.profit(item.lore(), prices);
             if (value.isEmpty()) continue;
-            int tier = chestTier;
-            closeChest();
-            if (!value.get().complete()) return;
-            long coins = value.get().coins();
-            if (pending != null) pending = pending.offered(coins);
-            else {
-                book(tier).offer(coins);
-                save(tier);
-                refresh();
-                paid(tier, coins);
-            }
+            // A key cost is not in the coin line. Kuudra profit prices it while the chest stays open.
+            if (value.get().complete()) offered(value.get().coins());
             return;
+        }
+    }
+
+    private void priced(Map<String, Object> fields) {
+        if (!reading || chestTier == 0 || !"Paid".equals(fields.get("kind"))
+                || !Boolean.TRUE.equals(fields.get("complete"))
+                || !(fields.get("profit") instanceof Number profit)
+                || fields.get("tier") instanceof Number tier && tier.intValue() != chestTier) return;
+        offered(profit.longValue());
+    }
+
+    private void offered(long coins) {
+        int tier = chestTier;
+        closeChest();
+        if (pending != null) pending = pending.offered(coins);
+        else {
+            book(tier).offer(coins);
+            save(tier);
+            refresh();
+            paid(tier, coins);
         }
     }
 

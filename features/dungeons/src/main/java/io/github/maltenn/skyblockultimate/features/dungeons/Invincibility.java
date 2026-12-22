@@ -108,15 +108,18 @@ public final class Invincibility implements Feature {
         context.on(InventorySnapshot.class, this::inventory);
         context.on(PetReading.class, this::pet);
         context.on(ProfileChanged.class, event -> reset());
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> reset()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            reset();
+            // The pet was out before the ID arrived: no new reading is coming.
+            id.flatMap(context.service(PetHistory.class)::last).ifPresent(this::pet);
+        }));
         context.own(values.observe(SkyblockValues.ISLAND, id -> configure()));
         for (var setting : List.of(HUD, TRACK_PHOENIX, LEARN, MAGE_REDUCTION, BONZO_COOLDOWN,
                 SPIRIT_COOLDOWN, PHOENIX_COOLDOWN, BONZO_INVINCIBLE, SPIRIT_INVINCIBLE, PHOENIX_INVINCIBLE)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
         configure();
-        values.get(SkyblockValues.PROFILE_ID).or(() -> values.get(SkyblockValues.PROFILE))
-                .flatMap(context.service(PetHistory.class)::last).ifPresent(this::pet);
+        Profiles.key(values).flatMap(context.service(PetHistory.class)::last).ifPresent(this::pet);
     }
 
     private void configure() {

@@ -52,4 +52,39 @@ class TermSectionsTest {
         assertEquals(-1, line(8, 8, 200).millis());
         assertEquals(new TermSections.Split(3, 500), line(7, 7, 700));
     }
+
+    private TermSections.Split device(int done, int total, long at) {
+        return sections.progress("Me", "completed a device", done, total, at);
+    }
+
+    @Test
+    void earlyDeviceRepeatsTheCounter() {
+        sections.greeting(0);
+        assertNull(device(0, 7, 50));
+        line(1, 7, 100);
+        assertNull(device(1, 7, 200));
+        assertEquals(1, sections.number());
+        assertEquals(200, sections.elapsed(200));
+        assertEquals(new TermSections.Split(1, 700), line(7, 7, 700));
+        assertNull(device(7, 7, 750));
+        assertEquals(2, sections.number());
+        assertEquals(new TermSections.Split(2, 300), line(8, 8, 1000));
+        assertNull(device(8, 8, 1050));
+        assertEquals(3, sections.number());
+        assertEquals(500, sections.elapsed(1500));
+    }
+
+    @Test
+    void deviceStillShowsAMissedBoundary() {
+        sections.greeting(0);
+        line(1, 7, 100);
+        device(1, 8, 200);
+        assertEquals(2, sections.number());
+        line(3, 8, 300);
+        device(3, 7, 400);
+        assertEquals(3, sections.number());
+        line(4, 7, 500);
+        device(1, 7, 600);
+        assertEquals(4, sections.number());
+    }
 }

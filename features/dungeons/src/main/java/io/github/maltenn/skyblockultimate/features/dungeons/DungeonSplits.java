@@ -3,10 +3,12 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import static io.github.maltenn.skyblockultimate.features.dungeons.SplitCues.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -32,6 +34,8 @@ public final class DungeonSplits implements Feature {
     public static final ValueKey<Double> SUM = ValueKey.of("dungeon.sum_of_best", Double.class);
 
     private InstantSource clock;
+    private Scheduler scheduler;
+    private Subscription awaitingDefeat;
     private Values values;
     private SkyblockState state;
     private Tracker tracker;
@@ -57,6 +61,7 @@ public final class DungeonSplits implements Feature {
         clock = context.service(InstantSource.class);
         values = context.service(Values.class);
         state = context.service(SkyblockState.class);
+        scheduler = context.scheduler();
         tracker = context.service(Trackers.class).tracker(context.featureId());
         triggers = context.service(Triggers.class);
         name = context.own(values.publish(SPLIT));
@@ -76,7 +81,7 @@ public final class DungeonSplits implements Feature {
             context.own(chat.on(context.featureId(), cue, this::advance));
         }
         context.own(chat.on(context.featureId(), START, m -> start()));
-        context.own(chat.on(context.featureId(), DungeonStats.TEAM_SCORE, m -> abort()));
+        context.own(chat.on(context.featureId(), DungeonStats.TEAM_SCORE, m -> scored()));
         context.on(ProfileChanged.class, e -> abort());
         context.own(values.observe(DungeonRun.FLOOR, f -> {
             if (floor != null && !f.orElse("").equals(floor)) {
@@ -87,7 +92,19 @@ public final class DungeonSplits implements Feature {
         context.scheduler().every(2, this::refresh);
     }
 
+    /** The defeat line can come right after the score. Without it the run failed. */
+    private void scored() {
+        if (floor == null || index != steps.size() - 1) {
+            abort();
+            return;
+        }
+        if (awaitingDefeat != null) return;
+        awaitingDefeat = scheduler.after(20, this::abort);
+    }
+
     private void abort() {
+        if (awaitingDefeat != null) awaitingDefeat.close();
+        awaitingDefeat = null;
         floor = null;
         name.clear();
         seconds.clear();

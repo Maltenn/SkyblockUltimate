@@ -8,7 +8,7 @@ final class TermSections {
     record Split(int number, long millis) {}
 
     private final Map<String, Long> counts = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-    private int number, previous;
+    private int number, previous, closed;
     private Long start;
     private boolean ended;
 
@@ -24,6 +24,10 @@ final class TermSections {
 
     Split progress(String player, String action, int done, int total, long now) {
         if (ended) return null;
+        // A device done early is announced without raising the counter. That is not a new section.
+        if (action.equals("completed a device") && !(number == 2 && total == 7 && previous > 0)
+                && !(total == 8 && number != 2 && closed != 8)
+                && (done == previous || previous == 0 && done == total && total == closed)) return null;
         if (done <= previous || previous > 0 && number == 2 && total == 7) {
             start = null;
             if (number > 0) number++;
@@ -42,6 +46,7 @@ final class TermSections {
 
         var split = new Split(number, elapsed(now));
         previous = 0;
+        closed = total;
         ended = number == 4;
         if (number > 0 && !ended) number++;
         start = ended ? null : now;
