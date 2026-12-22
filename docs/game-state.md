@@ -914,6 +914,15 @@ never mob matching. Older recordings simply lack these entries.
 | Veilshroom Bunch | unverified | No reference. The resource pack has `VEILSHROOM_BUNCH`. Record which block, if any, gives it. |
 | Picked block afterwards | unverified | No reference. Check for air, plain `minecraft:azalea` or fewer pickles, and time regrowth for all three plants. |
 
+## Desert Temple (forage-temple)
+
+| Pattern or read | Confidence | Source and form |
+| --- | --- | --- |
+| `sidebar.foraging.desert_temple` | observed | Skyblocker utils/Area.java and Skysoft SkyBlockLocationCatalog.kt · `Desert Temple`, `Torrhus Springs` |
+| Floor glass | observed | Skyblocker DesertTemplePuzzle.java follows placed stained glass. Watch all 16 `minecraft:<colour>_stained_glass` IDs at floor level. |
+| Wheel centre | unverified | Skyblocker DesertTemplePuzzle.java checks for any non-air block at (-612, 47, 233). We assume stained glass. |
+| Button press | unverified | Skyblocker DesertTemplePuzzle.java supplies the corners. We count local `BlockUsed` events there for any block ID. |
+
 ## Fishing marker (#262)
 
 `world.fishing.bite_marker` is **observed**. On a colour-stripped armor stand name, the
