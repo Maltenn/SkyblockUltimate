@@ -24,6 +24,8 @@ import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.text.ChatPeek;
 import io.github.maltenn.skyblockultimate.api.render.SteadyBlocks;
+import io.github.maltenn.skyblockultimate.api.item.InventoryParts;
+import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
 import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
 import io.github.maltenn.skyblockultimate.api.render.DropSizes;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
@@ -169,6 +171,7 @@ public final class StandardServices {
     private final ZoomRegistry cameraZoom;
     private final ChatPeekRegistry chatPeek;
     private final SteadyBlockRegistry steadyBlocks;
+    private final InventoryPartRegistry inventoryParts;
     private final ShulkerLookRegistry shulkerLooks;
     private final DropSizeRegistry dropSizes;
     private final WaypointStore waypoints;
@@ -439,6 +442,7 @@ public final class StandardServices {
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         chatPeek = new ChatPeekRegistry(kernel.clientThread());
         steadyBlocks = new SteadyBlockRegistry(kernel.clientThread());
+        inventoryParts = new InventoryPartRegistry(kernel.clientThread());
         shulkerLooks = new ShulkerLookRegistry(kernel.clientThread());
         dropSizes = new DropSizeRegistry(kernel.clientThread());
         services.register(RenderLimits.class, renderLimits);
@@ -450,6 +454,7 @@ public final class StandardServices {
         services.register(CameraZoom.class, cameraZoom);
         services.register(ChatPeek.class, chatPeek);
         services.register(SteadyBlocks.class, steadyBlocks);
+        services.register(InventoryParts.class, inventoryParts);
         services.register(ShulkerLooks.class, shulkerLooks);
         services.register(DropSizes.class, dropSizes);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
@@ -621,6 +626,10 @@ public final class StandardServices {
 
     public SteadyBlockRegistry steadyBlocks() {
         return steadyBlocks;
+    }
+
+    public InventoryPartRegistry inventoryParts() {
+        return inventoryParts;
     }
 
     public ShulkerLookRegistry shulkerLooks() {

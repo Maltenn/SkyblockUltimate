@@ -856,6 +856,29 @@
           ]
         },
         {
+          "id": "inventory_tidy",
+          "title": "Tidy inventory",
+          "where": "Hub, then the main lobby",
+          "optional": true,
+          "todo": [
+            "Open the recipe book in your inventory, close the screen",
+            "Turn on items.inventory_tidy, open the inventory",
+            "Move, split and shift-click a few items",
+            "Go to /lobby and open the inventory again"
+          ],
+          "judge": [
+            "No recipe book and no button on SkyBlock",
+            "The inventory is centred, panels beside it fit",
+            "In the lobby the recipe book is open as before"
+          ],
+          "features": [
+            "qol-hide-recipe"
+          ],
+          "enable": [
+            "items.inventory_tidy"
+          ]
+        },
+        {
           "id": "abilities",
           "title": "Ability cooldowns",
           "todo": [

@@ -94,6 +94,8 @@
     "TooltipMixin",
     "ZoomFovMixin",
     "ZoomMouseMixin",
+    "RecipeBookScreenMixin",
+    "RecipeBookVisibleMixin",
     "ShulkerLookMixin",
     "DropSizeMixin",
     "DropSizeStateMixin",
