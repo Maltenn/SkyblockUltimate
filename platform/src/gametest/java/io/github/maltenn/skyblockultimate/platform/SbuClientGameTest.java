@@ -956,6 +956,37 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
+    private void hollowsShare(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var history = context.computeOnClient(client -> List.copyOf(client.gui.hud.getChat().getRecentChat()));
+        context.runOnClient(client -> {
+            mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "mini12B", "SKYBLOCK", null, "crystal_hollows", null));
+            var title = io.github.maltenn.skyblockultimate.domain.fact.GameText.of("SKYBLOCK");
+            mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Scoreboard(title, List.of(
+                    io.github.maltenn.skyblockultimate.domain.fact.GameText.of("12/14/26 m1A"),
+                    io.github.maltenn.skyblockultimate.domain.fact.GameText.of("⏣ Fairy Grotto"))));
+            mod.services().triggers().fire(io.github.maltenn.skyblockultimate.features.mining.HollowsLocations.EDIT,
+                    Map.of("action", "add", "place", "Fairy Grotto", "x", 512, "y", 70, "z", 512));
+            io.github.maltenn.skyblockultimate.platform.chat.ShareKeys.pressHollows(client, mod.kernel(), mod.session(), "");
+        });
+        context.waitTicks(3);
+        check("Hollows key opens token", context.computeOnClient(client ->
+                client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen chat
+                        && chat.getFocused() instanceof net.minecraft.client.gui.components.EditBox field
+                        && "!ch".equals(field.getValue())));
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitTicks(3);
+        check("Hollows Enter only fills", context.computeOnClient(client ->
+                history.equals(List.copyOf(client.gui.hud.getChat().getRecentChat()))
+                        && client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen chat
+                        && chat.getFocused() instanceof net.minecraft.client.gui.components.EditBox field
+                        && "/pc Fairy Grotto: 512, 70, 512".equals(field.getValue())));
+        context.setScreen(() -> null);
+        context.waitTicks(2);
+        context.runOnClient(client -> mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                "gametest", "SKYBLOCK", null, "garden", "Garden")));
+    }
+
     private void fishShare(ClientGameTestContext context, SkyblockUltimateClient mod) {
         var history = context.computeOnClient(client -> List.copyOf(client.gui.hud.getChat().getRecentChat()));
         for (boolean spot : List.of(true, false)) {
@@ -1048,6 +1079,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("sbu-gametest-hud-idle-empty");
         coordinateShare(context);
         fishShare(context, mod);
+        hollowsShare(context, mod);
 
         // Farming: the Garden card is happening (crops broken), the skill card has just gained XP.
         context.computeOnClient(client -> {

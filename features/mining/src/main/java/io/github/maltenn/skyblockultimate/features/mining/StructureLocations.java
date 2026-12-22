@@ -2,20 +2,27 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.EnumMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 final class StructureLocations {
     enum Source { AREA_ENTRY, COMPASS, CHAT_SHARE, NPC }
     record Spot(Vec3 pos, Source source) {}
-    private final LinkedHashMap<String, Map<Crystal, Spot>> lobbies = new LinkedHashMap<>();
+    final HollowsBook book;
+
+    StructureLocations() { this(new HollowsBook()); }
+
+    StructureLocations(HollowsBook book) { this.book = book; }
 
     Map<Crystal, Spot> spots(String server) {
-        return lobbies.getOrDefault(server, Map.of());
+        Map<Crystal, Spot> result = new EnumMap<>(Crystal.class);
+        book.spots(server).forEach((place, spot) -> place.crystal().ifPresent(c ->
+                result.put(c, new Spot(spot.pos(), spot.evidence() == HollowsBook.Evidence.MANUAL
+                        ? Source.NPC : Source.valueOf(spot.evidence().name())))));
+        return result;
     }
 
     void forget(String server) {
-        lobbies.remove(server);
+        for (Crystal c : Crystal.values()) book.forget(server, HollowsPlace.byName(c.structure).orElseThrow());
     }
 
     static boolean inside(Vec3 p) {
@@ -24,13 +31,12 @@ final class StructureLocations {
     }
 
     boolean learn(String server, Crystal c, Vec3 p, Source source) {
-        if (!inside(p)) return false;
-        Spot old = spots(server).get(c);
-        if (old != null && (old.source().compareTo(source) > 0
-                || old.source() == source && source != Source.AREA_ENTRY)) return false;
-        lobbies.computeIfAbsent(server, ignored -> new EnumMap<>(Crystal.class)).put(c, new Spot(p, source));
-        if (lobbies.size() > 8) lobbies.pollFirstEntry();
-        return true;
+        return learn(server, c, p, source, 0, "");
+    }
+
+    boolean learn(String server, Crystal c, Vec3 p, Source source, long now, String sender) {
+        return book.learn(server, HollowsPlace.byName(c.structure).orElseThrow(), p,
+                HollowsBook.Evidence.valueOf(source.name()), now, sender);
     }
 
     record Visit(Crystal crystal, Vec3 entry, long start) {

@@ -273,7 +273,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.crystal_keeper` | observed | SkyHanni CrystalNucleusChatFilter.kt · `[NPC] Keeper of Lapis: You found all of the items! Behold... the Jade Crystal!` |
 | `chat.mining.nucleus_bundle` | observed | SkyHanni CrystalNucleusApi.kt · `You've earned a Crystal Loot Bundle!` · `  CRYSTAL NUCLEUS LOOT BUNDLE` |
 | `chat.mining.structure_npc` | observed | SkyHanni CrystalNucleusChatFilter.kt · King Yolkar, Kalhuiki Door Guardian, Keepers of Lapis, Diamond, Emerald and Gold |
-| `chat.mining.coords_share` | unverified | `Party > [MVP+] name: Khazad-dum 734 64 712`, also labelled coordinates (no reference) |
+| `chat.mining.coords_share` | observed | Party sender, whole place or alias and plain, labelled or colon coordinates (Skyblocker CrystalsLocationsManager.java, CrystalsLocationManagerTest.java and SkyHanni PlayerChatManager.kt) |
+| `area.mining.hollows_place` | observed | Seven sidebar places (Skyblocker CrystalsLocationsManager.java and MiningLocationLabel.java, SkyHanni DiscordLocationKey.kt, Skysoft SkyBlockLocationCatalog.kt) |
+| `chat.mining.hollows_npc` | observed | Golden Dragon, Odawa and Xalx prefixes (Skyblocker MiningLocationLabel.java) |
+| `mob.mining.corleone` | observed | Boss Corleone (SkyHanni MobHighlight.kt) |
 | `tab.mining.corpse_status` | observed | SkyHanni CorpseFinder.kt · Frozen Corpses widget · ` Lapis: NOT LOOTED`, ` Tungsten: LOOTED` |
 | `tab.mining.crystal_status` | observed | Skyblocker WishingCompassSolver.java · Crystals widget values such as `✔ Placed`, `✖ Not Found`, `✔ Found` |
 | `chat.mining.compass_nothing` | observed | `The Wishing Compass can't seem to locate anything!` · Skyblocker WishingCompassSolver.java |
