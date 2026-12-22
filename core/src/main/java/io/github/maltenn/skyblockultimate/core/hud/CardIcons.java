@@ -189,6 +189,7 @@ public final class CardIcons {
             Map.entry("garden.lane_alerts", new Icon("minecraft:rail", 0x8FE6FF)),
             Map.entry("garden.hud", new Icon("minecraft:sunflower", 0xF0C541)),
             Map.entry("garden.look", new Icon("minecraft:compass", 0xFF7A7A)),
+            Map.entry("garden.phantomleaf", new Icon("minecraft:large_fern", 0x7BE87B)),
             Map.entry("garden.pest_profit", new Icon("minecraft:silverfish_spawn_egg", 0xC9CDEA)),
             Map.entry("garden.rare_crops", new Icon("minecraft:wheat_seeds", 0x7BE87B)),
             Map.entry("garden.shops", new Icon("minecraft:emerald_block", 0x5FD58A)),
