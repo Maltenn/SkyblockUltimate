@@ -87,6 +87,11 @@ public final class FixedPrices implements Prices {
     }
 
     @Override
+    public Map<String, String> itemNames() {
+        return Map.copyOf(displayNames);
+    }
+
+    @Override
     public Optional<String> idForName(String displayName) {
         return Optional.ofNullable(names.get(displayName.strip().toLowerCase(Locale.ROOT)));
     }

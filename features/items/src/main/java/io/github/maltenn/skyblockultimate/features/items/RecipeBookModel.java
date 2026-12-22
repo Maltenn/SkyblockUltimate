@@ -3,15 +3,20 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.setting.*;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import java.util.*;
 import java.util.function.Consumer;
 
 final class RecipeBookModel implements ClientMenus.Model {
     private static final Setting<Boolean> BUY_LIST = Setting.toggle("items.shopping_list.enabled", true);
     private static final int PAGE = 45;
+    private static final int MARK = 0xFF5AA9FF;
     private final RecipeBookSearch index;
     private final RecipeBookDetails details;
     private final Settings settings;
+    /** Null without the service. */
+    private final Waypoints waypoints;
     private final Consumer<Map<String, Object>> viewed;
     private final Runnable close, release;
     private final Deque<Page> history = new ArrayDeque<>();
@@ -20,21 +25,26 @@ final class RecipeBookModel implements ClientMenus.Model {
     private Page page;
     private long version;
     private Map<String, Object> pending;
+    private String typed;
 
-    private record Page(RecipeBookCommand request, List<String> keys, String key, int number) {
-        Page at(int n) { return new Page(request, keys, key, n); }
+    /** @param sources where the item comes from instead of its recipes */
+    private record Page(RecipeBookCommand request, List<String> keys, String key, int number, boolean sources) {
+        Page at(int n) { return new Page(request, keys, key, n, sources); }
     }
 
     RecipeBookModel(RecipeBookSearch index, RecipeBookCommand request, RecipeBookSearch.Matches results,
-                    RecipeBookDetails details, Settings settings, Consumer<Map<String, Object>> viewed,
+                    RecipeBookDetails details, Settings settings, Waypoints waypoints,
+                    Consumer<Map<String, Object>> viewed,
                     Runnable close, Runnable release) {
         this.index = index;
         this.details = details;
         this.settings = settings;
+        this.waypoints = waypoints;
         this.viewed = viewed;
         this.close = close;
         this.release = release;
-        page = new Page(request, results.keys(), null, 0);
+        page = new Page(request, results.keys(), null, 0, false);
+        typed = request.query();
         if (results.exact() != null) select(results.exact(), request);
         render();
     }
@@ -48,9 +58,24 @@ final class RecipeBookModel implements ClientMenus.Model {
     }
 
     @Override public int rows() { return 6; }
-    @Override public String title() { return page.key == null ? "Recipe book" : "Recipe details"; }
+    @Override public String title() { return page.key == null ? "Recipe book"
+            : RecipeBookSearch.mob(page.key).isPresent() ? "Mob drops" : page.sources ? "Sources" : "Recipe details"; }
     @Override public long version() { return version; }
     @Override public List<MenuItem> items() { return List.copyOf(items); }
+    @Override public Optional<String> searchText() { return Optional.of(typed); }
+
+    @Override public void search(String text) {
+        typed = text;
+        var old = page.request;
+        // From an item the box starts a search of its own, and Back still leads to the item.
+        boolean results = page.key == null;
+        if (!results) push();
+        var request = new RecipeBookCommand(text.strip().replaceAll("\\s+", " "), results && old.uses(),
+                results ? old.kind() : null, "", results && old.drops());
+        page = new Page(request, index.find(request).keys(), null, 0, false);
+        render();
+    }
+
     @Override public void closed() { release.run(); }
 
     @Override public void click(int slot, int button) {
@@ -72,9 +97,20 @@ final class RecipeBookModel implements ClientMenus.Model {
     }
 
     private void select(String key, RecipeBookCommand request) {
+        push();
+        boolean recipes = RecipeBookSearch.mob(key).isEmpty() && !request.drops()
+                && !index.rows(key, request.uses(), request.kind()).isEmpty();
+        page = new Page(request, List.of(), key, 0, !recipes);
+    }
+
+    private void push() {
         if (history.size() == 32) history.removeLast();
         history.push(page);
-        page = new Page(request, List.of(), key, 0);
+    }
+
+    private void go(String key, RecipeBookCommand request) {
+        select(key, request);
+        render();
     }
 
     private void render() {
@@ -88,22 +124,40 @@ final class RecipeBookModel implements ClientMenus.Model {
             int start = page.number * PAGE;
             for (int i = start; i < Math.min(start + PAGE, page.keys.size()); i++) {
                 String key = page.keys.get(i);
+                if (RecipeBookSearch.mob(key).isPresent()) {
+                    mob(i - start, key, List.of());
+                    continue;
+                }
                 int count = index.rows(key, request.uses(), request.kind()).size();
-                item(i - start, key, 1, List.of(key, count + (count == 1 ? " recipe" : " recipes")), () -> {
-                    select(key, request);
-                    render();
-                });
+                int from = request.uses() || request.kind() != null ? 0 : index.sources.count(key);
+                var lore = new ArrayList<>(List.of(key));
+                if (count > 0 && !request.drops()) lore.add(count + (count == 1 ? " recipe" : " recipes"));
+                if (from > 0) lore.add(from + (from == 1 ? " source" : " sources"));
+                item(i - start, key, 1, lore, () -> go(key, request));
             }
             if (page.keys.isEmpty()) button(22, "barrier", "No matches", null);
-            button(47, "hopper", "Kind: " + kind(request.kind()), () -> {
+            button(47, "hopper", "Kind: " + (request.drops() ? "Drop" : kind(request.kind())), () -> {
                 int next = request.kind() == null ? 0 : request.kind().ordinal() + 1;
-                filter(request.uses(), next == RecipeKind.values().length ? null : RecipeKind.values()[next]);
+                boolean last = next == RecipeKind.values().length;
+                filter(request.uses(), request.drops() || last ? null : RecipeKind.values()[next],
+                        last && !request.uses());
             });
-            button(48, "compass", request.uses() ? "Uses" : "Makes", () -> filter(!request.uses(), request.kind()));
+            button(48, "compass", request.uses() ? "Uses" : "Makes",
+                    () -> filter(!request.uses(), request.kind(), false));
+        } else if (RecipeBookSearch.mob(page.key).isPresent()) {
+            pages = drops(index.sources.mobs.get(RecipeBookSearch.mob(page.key).getAsInt()));
+        } else if (page.sources) {
+            pages = sources();
         } else {
             var rows = index.rows(page.key, request.uses(), request.kind());
             pages = rows.size();
             recipe(rows.get(page.number));
+            int from = request.uses() ? 0 : index.sources.count(page.key);
+            if (from > 0) button(46, "iron_sword", from + (from == 1 ? " source" : " sources"), () -> {
+                push();
+                page = new Page(request, List.of(), page.key, 0, true);
+                render();
+            });
         }
         if (page.number > 0) button(45, "arrow", "Previous", () -> move(-1));
         if (page.number + 1 < pages) button(53, "arrow", "Next", () -> move(1));
@@ -111,6 +165,7 @@ final class RecipeBookModel implements ClientMenus.Model {
         button(51, "oak_door", "Back", () -> {
             if (!history.isEmpty()) {
                 page = history.pop();
+                if (page.key == null) typed = page.request.query();
                 render();
             } else close.run();
         });
@@ -122,10 +177,94 @@ final class RecipeBookModel implements ClientMenus.Model {
         render();
     }
 
-    private void filter(boolean uses, RecipeKind kind) {
-        var request = new RecipeBookCommand(page.request.query(), uses, kind, "");
-        page = new Page(request, index.find(request).keys(), null, 0);
+    private void filter(boolean uses, RecipeKind kind, boolean drops) {
+        var request = new RecipeBookCommand(page.request.query(), uses, kind, "", drops);
+        page = new Page(request, index.find(request).keys(), null, 0, false);
         render();
+    }
+
+    /** Every mob and trade the item comes from, best chance first. */
+    private int sources() {
+        var from = index.sources.drops(page.key);
+        var trades = index.sources.trades(page.key);
+        int size = from.size() + trades.size();
+        int start = page.number * PAGE;
+        for (int i = start; i < Math.min(start + PAGE, size); i++) {
+            if (i < from.size()) {
+                var lore = new ArrayList<String>();
+                chance(from.get(i).drop(), lore);
+                mob(i - start, RecipeBookSearch.mob(from.get(i).mob()), lore);
+            } else {
+                var cost = trades.get(i - from.size()).cost();
+                item(i - start, cost.key(), cost.count(), List.of("Trade"), openable(cost.key()));
+            }
+        }
+        return Math.max(1, Math.ceilDiv(size, PAGE));
+    }
+
+    private int drops(ItemSources.Mob mob) {
+        int start = page.number * PAGE;
+        for (int i = start; i < Math.min(start + PAGE, mob.drops().size()); i++) {
+            var drop = mob.drops().get(i);
+            var lore = new ArrayList<String>();
+            chance(drop, lore);
+            double worth = details.worth(drop);
+            if (worth > 0) lore.add("~" + Format.coins(worth) + " per kill");
+            item(i - start, drop.key(), drop.count(), lore, openable(drop.key()));
+        }
+        double total = mob.drops().stream().mapToDouble(d -> Math.max(0, details.worth(d))).sum();
+        var lore = about(mob);
+        if (total > 0) lore.add("~" + Format.coins(total) + " per kill");
+        items.add(new MenuItem(48, icon(mob), Optional.empty(), 1, mob.name(), lore));
+        return Math.max(1, Math.ceilDiv(mob.drops().size(), PAGE));
+    }
+
+    private static void chance(ItemSources.Drop drop, List<String> lore) {
+        if (!drop.chance().isEmpty()) lore.add(drop.chance());
+        if (drop.count() > 1) lore.add("Amount " + drop.count());
+        drop.perKill().ifPresent(p -> {
+            if (p > 0 && p < 0.5) lore.add("About 1 in " + Format.shortNumber(Math.round(1 / p)));
+        });
+    }
+
+    private static List<String> about(ItemSources.Mob mob) {
+        var lore = new ArrayList<String>();
+        if (!mob.place().isEmpty()) lore.add(mob.place());
+        if (mob.level() > 0) lore.add("Level " + mob.level());
+        lore.addAll(mob.needs());
+        return lore;
+    }
+
+    private static String icon(ItemSources.Mob mob) {
+        return "minecraft:" + (mob.fished() ? "fishing_rod" : "iron_sword");
+    }
+
+    private void mob(int slot, String key, List<String> first) {
+        var mob = index.sources.mobs.get(RecipeBookSearch.mob(key).getAsInt());
+        var lore = new ArrayList<>(first);
+        lore.addAll(about(mob));
+        items.add(new MenuItem(slot, icon(mob), Optional.empty(), 1, mob.name(), lore));
+        if (!key.equals(page.key)) actions.put(slot, () -> go(key, new RecipeBookCommand("", false, null, "")));
+    }
+
+    /** Opens the item's own page, null when there is none. */
+    private Runnable openable(String key) {
+        var request = new RecipeBookCommand(key, false, null, "");
+        return key.equals(page.key) || !index.shown(key, request) ? null : () -> go(key, request);
+    }
+
+    private void npc(ItemSources.Npc npc) {
+        if (waypoints == null) return;
+        String place = npc.x() + ", " + npc.y() + ", " + npc.z();
+        String name = npc.name().substring(0, Math.min(32, npc.name().length()));
+        boolean marked = waypoints.savedOn(npc.island()).stream().anyMatch(w -> w.name().equalsIgnoreCase(name));
+        items.add(new MenuItem(48, "minecraft:compass", Optional.empty(), 1,
+                (marked ? "Unmark " : "Mark ") + npc.name(), List.of(place)));
+        actions.put(48, () -> {
+            if (marked) waypoints.remove(npc.island(), name);
+            else waypoints.put(npc.island(), new Waypoint(name, npc.x(), npc.y(), npc.z(), MARK));
+            render();
+        });
     }
 
     private void recipe(Recipe recipe) {
@@ -135,6 +274,7 @@ final class RecipeBookModel implements ClientMenus.Model {
         button(23, "arrow", kind(recipe.kind()), null);
         var lore = new ArrayList<String>();
         pending = details.describe(recipe, lore);
+        recipe.where().flatMap(index.sources::npc).ifPresent(this::npc);
         items.add(new MenuItem(40, "minecraft:book", Optional.empty(), 1, kind(recipe.kind()), lore));
         if (settings.get(BUY_LIST)) buy(output);
     }
@@ -159,11 +299,10 @@ final class RecipeBookModel implements ClientMenus.Model {
 
     private void stack(int slot, RecipeStack stack, boolean link) {
         String key = stack.key();
-        boolean available = link && !index.rows(key, false, null).isEmpty();
-        item(slot, key, stack.count(), available ? List.of(key, "View recipes") : List.of(key), available ? () -> {
-            select(key, new RecipeBookCommand(key, false, null, ""));
-            render();
-        } : null);
+        boolean recipes = !index.rows(key, false, null).isEmpty();
+        var action = link ? openable(key) : null;
+        item(slot, key, stack.count(), action == null ? List.of(key)
+                : List.of(key, recipes ? "View recipes" : "View sources"), action);
     }
 
     private void item(int slot, String key, long count, List<String> lore, Runnable action) {

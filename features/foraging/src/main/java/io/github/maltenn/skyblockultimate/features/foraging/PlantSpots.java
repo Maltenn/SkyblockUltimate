@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.*;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 final class PlantSpots {
     record Spot(PlantKind kind, int x, int y, int z, OptionalInt count) {
@@ -15,6 +16,10 @@ final class PlantSpots {
     private final Set<PlantKind> watched;
     // Retain filtered rows so a settings change can immediately reveal them.
     private final Map<Vec3, Spot> known = new HashMap<>();
+    /** Plants the player has had in sight further out than the scan reaches. */
+    private Map<Vec3, Spot> far = Map.of();
+    private Vec3 scanned;
+    private int range, vertical;
     private final Map<Vec3, Pending> pending = new HashMap<>();
     private final List<Pick> confirmed = new ArrayList<>();
     private List<Spot> shown = List.of();
@@ -34,6 +39,9 @@ final class PlantSpots {
     void scan(List<BlockSeen> rows, Function<Vec3, OptionalInt> counts, Vec3 feet,
               int range, int vertical, int min, long now) {
         minimum = min;
+        scanned = feet;
+        this.range = range;
+        this.vertical = vertical;
         if (known.isEmpty() && rows.isEmpty()) return;
         var missing = new HashSet<Vec3>();
         for (var pos : known.keySet()) {
@@ -48,6 +56,23 @@ final class PlantSpots {
             update(pos, kind, kind == PlantKind.SEA_LUMIES ? counts.apply(pos) : OptionalInt.empty(), now);
         }
         for (var pos : missing) update(pos, null, OptionalInt.empty(), now);
+    }
+
+    void far(List<SightedBlock> blocks) {
+        var next = new HashMap<Vec3, Spot>();
+        for (var block : blocks) {
+            var kind = PlantKind.of(block.block());
+            Vec3 pos = block.position();
+            if (kind != null && watched.contains(kind)) {
+                next.put(pos, new Spot(kind, (int) pos.x(), (int) pos.y(), (int) pos.z(), block.count()));
+            }
+        }
+        far = next;
+    }
+
+    /** The scan knows better about anything it reaches. */
+    private boolean beyond(Spot spot) {
+        return !known.containsKey(spot.corner()) && (scanned == null || !inside(spot.corner(), scanned, range, vertical));
     }
 
     private static boolean inside(Vec3 pos, Vec3 feet, int range, int vertical) {
@@ -101,11 +126,11 @@ final class PlantSpots {
     List<Spot> visible(Vec3 feet, int memoryRange, int cap) {
         known.values().removeIf(s -> s.center().distanceTo(feet) > memoryRange);
         pending.keySet().retainAll(known.keySet());
-        if (known.isEmpty()) {
+        if (known.isEmpty() && far.isEmpty()) {
             shown = List.of();
             return shown;
         }
-        shown = known.values().stream()
+        shown = Stream.concat(known.values().stream(), far.values().stream().filter(this::beyond))
                 .filter(s -> enabled.contains(s.kind) && s.count.orElse(4) >= minimum)
                 .filter(s -> !pending.containsKey(s.corner()))
                 .sorted(Comparator.comparingDouble((Spot s) -> s.center().distanceTo(feet))
@@ -116,6 +141,8 @@ final class PlantSpots {
 
     void clear() {
         known.clear();
+        far = Map.of();
+        scanned = null;
         pending.clear();
         confirmed.clear();
         shown = List.of();

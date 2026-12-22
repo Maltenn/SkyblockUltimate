@@ -48,6 +48,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.chat.SignChoices;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.PromptAnswerKeys;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareOfferKey;
@@ -188,6 +189,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private RadialHost radial;
     final WaypointImport.Pending waypointImport = new WaypointImport.Pending();
     private EntityCapture entities;
+    private ClientVisibleBlocks visibleBlocks;
     private boolean openHudEditor;
     private String hollowsDraft;
     private boolean openTour;
@@ -206,6 +208,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ElectionService election;
     private ItemHooks itemHooks;
     private MenuExtras menuExtras;
+    private SignChoices signChoices;
     MenuButtonsHost menuButtons;
     private ItemKeys itemKeys;
     private ShareKeys shareKeys;
@@ -311,7 +314,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 text -> Minecraft.getInstance().keyboardHandler.setClipboard(text));
         kernel.services().register(Links.class, new PlatformLinks());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
-                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon));
+                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon, hud));
         KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         ZoomHook.register(keyCategory);
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
@@ -378,7 +381,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 card -> hud.runtime().widgets().contains(card) && hud.runtime().onScreen(card));
         PromptHook.install(services.promptKeys());
         services.setPlayerPosition(new ClientPosition());
-        services.setVisibleBlocks(new ClientVisibleBlocks());
+        visibleBlocks = new ClientVisibleBlocks();
+        services.setVisibleBlocks(visibleBlocks);
         services.setDungeonMaps(dungeonMaps);
         WorldSignals signals = new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock());
         services.setParticles(signals);
@@ -551,6 +555,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> hud.runtime().theme().color(Tone.ACCENT.text())).register();
         new io.github.maltenn.skyblockultimate.platform.chat.InputHints(services.textInputs(),
                 tone -> hud.runtime().theme().color(tone.text())).register();
+        signChoices = new SignChoices(services.textInputs(), hud);
+        signChoices.register();
         ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), session,
                 text -> services.alerts().chat(text));
         NameTagTextHook.install(services.nameTagText(), () -> session.context().onSkyblock());
@@ -661,6 +667,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             capture.tick(client);
             network.tick(client);
             entities.tick(client);
+            if (visibleBlocks != null) visibleBlocks.tick(client);
             RenderLimitHook.tick(client);
             UnseenWork.tick(client);
             ZoomHook.tick(client);
@@ -911,6 +918,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     CommandKeys commandKeys() {
         return commandKeys;
+    }
+
+    SignChoices signChoices() {
+        return signChoices;
     }
 
     MenuExtras menuExtras() {

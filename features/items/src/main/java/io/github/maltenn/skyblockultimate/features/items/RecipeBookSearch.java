@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.*;
+import java.util.stream.Stream;
 
 /** Shared by command completion and the local menu on the client thread. */
 final class RecipeBookSearch {
@@ -12,12 +13,15 @@ final class RecipeBookSearch {
     private final long version, catalogue;
     private final Map<String, Entry> entries = new HashMap<>();
     private final List<Entry> sorted;
+    private final List<Entry> mobs = new ArrayList<>();
+    final ItemSources sources;
+    private static final String MOB = "mob:";
     private static final List<String> TIERS = List.of("Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic");
 
     static RecipeBookSearch index(Recipes recipes, Prices prices) {
         if (cached == null || cached.recipes != recipes || cached.prices != prices
                 || cached.version != recipes.version() || cached.catalogue != prices.catalogVersion())
-            cached = new RecipeBookSearch(recipes, prices);
+            cached = new RecipeBookSearch(recipes, prices, ItemSources.bundled());
         return cached;
     }
 
@@ -29,7 +33,10 @@ final class RecipeBookSearch {
         }
     }
 
-    RecipeBookSearch(Recipes recipes, Prices prices) {
+    RecipeBookSearch(Recipes recipes, Prices prices) { this(recipes, prices, ItemSources.EMPTY); }
+
+    RecipeBookSearch(Recipes recipes, Prices prices, ItemSources sources) {
+        this.sources = sources;
         this.recipes = recipes;
         this.prices = prices;
         version = recipes.version();
@@ -38,6 +45,20 @@ final class RecipeBookSearch {
             recipe.outputs().stream().map(RecipeStack::key).distinct().forEach(k -> entry(k).add(recipe, false));
             recipe.inputs().stream().map(RecipeStack::key).distinct().forEach(k -> entry(k).add(recipe, true));
         }
+        sources.dropped().forEach(this::entry);
+        sources.allTrades().forEach(list -> list.forEach(t -> {
+            entry(t.result().key());
+            entry(t.cost().key());
+        }));
+        var names = new HashMap<String, Integer>();
+        sources.mobs.forEach(mob -> names.merge(mob.name(), 1, Integer::sum));
+        for (int i = 0; i < sources.mobs.size(); i++) {
+            var mob = sources.mobs.get(i);
+            if (mob.drops().isEmpty()) continue;
+            String name = mob.name() + (names.get(mob.name()) > 1 && mob.level() > 0 ? " [Lv" + mob.level() + "]" : "");
+            mobs.add(new Entry(MOB + i, name, name.toLowerCase(Locale.ROOT), "", Map.of(), Map.of()));
+        }
+        mobs.sort(Comparator.comparing(Entry::lower));
         sorted = entries.values().stream().sorted(Comparator.comparing(Entry::lower).thenComparing(Entry::key)).toList();
     }
 
@@ -70,7 +91,22 @@ final class RecipeBookSearch {
         return ShoppingListBook.name(prices, key);
     }
 
-    String name(String key) { return entries.get(key).name; }
+    String name(String key) {
+        return mob(key).isPresent() ? sources.mobs.get(mob(key).getAsInt()).name() : entries.get(key).name;
+    }
+
+    /** The mob a result stands for, by its place in {@link ItemSources#mobs}. */
+    static OptionalInt mob(String key) {
+        return key.startsWith(MOB) ? OptionalInt.of(Integer.parseInt(key.substring(MOB.length()))) : OptionalInt.empty();
+    }
+
+    static String mob(int index) { return MOB + index; }
+
+    /** Whether the item has a page for this request: a recipe, or a mob or trade it comes from. */
+    boolean shown(String key, RecipeBookCommand request) {
+        return !request.drops() && !rows(key, request.uses(), request.kind()).isEmpty()
+                || !request.uses() && request.kind() == null && sources.count(key) > 0;
+    }
 
     List<Recipe> rows(String key, boolean uses, RecipeKind kind) {
         if (kind == null) return uses ? recipes.using(key) : recipes.producing(key);
@@ -92,7 +128,7 @@ final class RecipeBookSearch {
         String exact = null;
         int count = 0;
         outer: for (var e : sorted) {
-            if (rows(e.key, request.uses(), request.kind()).isEmpty()) continue;
+            if (!shown(e.key, request)) continue;
             for (String word : words)
                 if (!e.id.contains(word) && !e.lower.contains(word)) continue outer;
             if (e.id.equals(query) || e.lower.equals(query)) {
@@ -102,6 +138,17 @@ final class RecipeBookSearch {
             (e.lower.startsWith(words[0]) || e.id.startsWith(words[0]) ? first : rest).add(e.key);
         }
         first.addAll(rest);
+        // Every mob would bury the items, so they need a name or @drop.
+        if (!request.uses() && request.kind() == null && (request.drops() || !query.isBlank())) {
+            next: for (var mob : mobs) {
+                for (String word : words) if (!mob.lower.contains(word)) continue next;
+                if (mob.lower.equals(query)) {
+                    exact = mob.key;
+                    count++;
+                }
+                first.add(mob.key);
+            }
+        }
         lastRequest = request;
         lastMatches = new Matches(List.copyOf(first), count == 1 ? exact : null);
         return lastMatches;
@@ -110,11 +157,13 @@ final class RecipeBookSearch {
     List<String> suggest(String input) {
         var request = RecipeBookCommand.run(input);
         if (!request.error().isEmpty()) return List.of();
-        String prefix = (request.kind() == null ? "" : "@" + RecipeBookModel.kind(request.kind()).toLowerCase(Locale.ROOT) + " ")
+        String prefix = request.drops() ? "@drop " : (request.kind() == null ? "" : "@" + RecipeBookModel.kind(request.kind()).toLowerCase(Locale.ROOT) + " ")
                 + (request.uses() ? "uses:" : "");
         String query = request.query().toLowerCase(Locale.ROOT);
-        return sorted.stream().filter(e -> (e.lower.contains(query) || e.id.contains(query))
-                && !rows(e.key, request.uses(), request.kind()).isEmpty())
+        var living = request.uses() || request.kind() != null || query.isBlank() && !request.drops()
+                ? Stream.<Entry>empty() : mobs.stream().filter(e -> e.lower.contains(query));
+        return Stream.concat(sorted.stream().filter(e -> (e.lower.contains(query) || e.id.contains(query))
+                && shown(e.key, request)), living)
                 .map(e -> prefix + e.name).distinct().limit(20).toList();
     }
 }

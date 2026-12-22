@@ -10,7 +10,10 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
+import io.github.maltenn.skyblockultimate.api.item.SackStock;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -36,6 +39,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.items.MinionCosts.Requirement;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -43,6 +47,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.function.Function;
 
 @RegisterFeature(id = "items.minion_helper")
 public final class MinionHelper implements Feature {
@@ -52,12 +57,14 @@ public final class MinionHelper implements Feature {
     public static final Setting<Boolean> CHEAPEST = Setting.toggle(PREFIX + "cheapest", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "cheapest_rows", 5, 1, 12);
     public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "insta_buy", "insta_buy", "buy_order", "bin");
+    public static final Setting<Boolean> SACKS = Setting.toggle(PREFIX + "sacks", true);
     public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
     public static final Setting<Boolean> STATUS_ALERT = Setting.toggle(PREFIX + "status_alert", false);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
     public static final Setting<String> OK = Setting.text(PREFIX + "ok_statuses", "ACTIVE");
 
     static final ValueKey<Double> COST = ValueKey.of("items.minion_next_cost", Double.class);
+    static final ValueKey<Double> SLOT_COST = ValueKey.of("items.minion_slot_cost", Double.class);
     static final ValueKey<Boolean> READY = ValueKey.of("items.minion_next_ready", Boolean.class);
     static final ValueKey<Long> UNIQUE = ValueKey.of("items.minion_unique_crafts", Long.class);
     static final ValueKey<Long> TO_SLOT = ValueKey.of("items.minion_crafts_to_next_slot", Long.class);
@@ -70,6 +77,7 @@ public final class MinionHelper implements Feature {
     private static final Id READY_EVENT = Id.of("items.minion_ready");
 
     private ValuePublisher<Double> cost;
+    private ValuePublisher<Double> slotCost;
     private ValuePublisher<Boolean> ready;
     private ValuePublisher<Long> unique;
     private ValuePublisher<Long> toSlot;
@@ -86,6 +94,11 @@ public final class MinionHelper implements Feature {
     private Triggers triggers;
     private Alerts alerts;
     private Prices prices;
+    private Recipes recipes;
+    private InventoryQuery inventory;
+    private MinionUpgrades upgrades;
+    private long catalogue;
+    private Function<String, String> names;
     private MenuPanels panels;
     private SlotOverlays overlays;
     private Subscription labels;
@@ -97,8 +110,8 @@ public final class MinionHelper implements Feature {
     private Requirement requirement;
     private CraftedMinions.Page page;
     private final Map<Integer, SlotDecoration> marks = new HashMap<>();
-    private final Map<Integer, Element> cards = new HashMap<>();
     private final Set<String> announced = new HashSet<>();
+    private final Map<Integer, Element> cards = new HashMap<>();
     private MinionStatus status;
     private Set<String> active = Set.of();
     private final Map<String, Long> left = new HashMap<>();
@@ -113,9 +126,13 @@ public final class MinionHelper implements Feature {
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         prices = context.service(Prices.class);
+        recipes = context.service(Recipes.class);
+        inventory = context.service(InventoryQuery.class);
+        names = key -> ShoppingListBook.name(prices, key);
         panels = context.service(MenuPanels.class);
         overlays = context.service(SlotOverlays.class);
         cost = context.own(values.publish(COST));
+        slotCost = context.own(values.publish(SLOT_COST));
         ready = context.own(values.publish(READY));
         unique = context.own(values.publish(UNIQUE));
         toSlot = context.own(values.publish(TO_SLOT));
@@ -128,12 +145,18 @@ public final class MinionHelper implements Feature {
         visible.set(false);
         context.own(context.service(Hud.class).add(widget()));
         context.own(this::clearProviders);
-        for (Setting<?> s : List.of(PANEL, CRAFTED_LABELS, CHEAPEST, ROWS, PRICE, HUD, STATUS_ALERT, SOUND, OK)) {
+        for (Setting<?> s : List.of(PANEL, CRAFTED_LABELS, CHEAPEST, ROWS, PRICE, SACKS, HUD, STATUS_ALERT, SOUND, OK)) {
             settings.get(s);
         }
-        for (Setting<?> s : List.of(PANEL, CHEAPEST, ROWS, PRICE)) {
+        for (Setting<?> s : List.of(PANEL, CHEAPEST, ROWS)) {
             context.own(settings.onChange(s, ignored -> refresh()));
         }
+        for (Setting<?> s : List.of(PRICE, SACKS)) {
+            context.own(settings.onChange(s, ignored -> reprice()));
+        }
+        context.own(values.observe(SackStock.STOCK, ignored -> {
+            if (menu != null) reprice();
+        }));
         context.own(settings.onChange(CRAFTED_LABELS, ignored -> renewLabels()));
         context.own(settings.onChange(HUD, ignored -> visibility()));
         context.own(settings.onChange(OK, ignored -> update(status)));
@@ -141,7 +164,9 @@ public final class MinionHelper implements Feature {
             var next = e.menu().filter(m -> m.type().equals("minion") || m.type().equals("crafted_minions"));
             if (menu != null || next.isPresent()) read(next.orElse(null));
         });
-        context.on(PricesUpdated.class, ignored -> refresh());
+        context.on(PricesUpdated.class, ignored -> {
+            if (menu != null) reprice();
+        });
         context.own(values.observe(SkyblockValues.PURSE, ignored -> {
             if (reading != null) refresh();
         }));
@@ -194,10 +219,11 @@ public final class MinionHelper implements Feature {
     }
 
     private void read(Menu current) {
+        // Another menu can follow a purchase, so count what the player holds again.
+        if (menu == null || current == null || !menu.title().equals(current.title())) upgrades = null;
         menu = current;
         page = null;
         reading = null;
-        var previous = requirement;
         requirement = null;
         if (menu != null && menu.type().equals("crafted_minions")) {
             page = CraftedMinions.read(menu);
@@ -208,13 +234,7 @@ public final class MinionHelper implements Feature {
             if (reading != null && reading.tier() < 12 && (reading.need().isPresent() || reading.ready())) {
                 var need = reading.need().orElse(new MinionMenuReading.Need("", 0));
                 String id = need.amount() == 0 ? "" : prices.idForName(need.item()).orElse("");
-                // Changes to the storage slots alone do not refresh the saved timestamp.
-                long seen = previous == null ? clock.millis() : previous.seenAtMillis();
-                requirement = new Requirement(reading.name(), reading.tier() + 1, id, need.item(), need.amount(), seen);
-                if (!requirement.equals(previous)) {
-                    requirement = new Requirement(reading.name(), reading.tier() + 1, id, need.item(), need.amount(), clock.millis());
-                    book.learn(requirement);
-                }
+                requirement = new Requirement(reading.name(), reading.tier() + 1, id, need.item(), need.amount());
             }
         }
         renewLabels();
@@ -251,30 +271,69 @@ public final class MinionHelper implements Feature {
         return icon != null && icon.name().equals(item.name());
     }
 
+    private void reprice() {
+        upgrades = null;
+        refresh();
+    }
+
+    /** Priced once per menu, price table, stock and catalogue. */
+    private MinionUpgrades upgrades() {
+        if (upgrades == null || catalogue != recipes.version()) {
+            catalogue = recipes.version();
+            // The minion's own menu already leaves out what is in the inventory.
+            var stock = MinionStock.of(prices, settings.get(SACKS) ? values.get(SackStock.STOCK).orElse(null) : null,
+                    reading == null ? inventory : null);
+            upgrades = new MinionUpgrades(recipes, prices, settings.get(PRICE), stock);
+        }
+        return upgrades;
+    }
+
     private void refresh() {
         if (panel != null) panel.close();
         if (hover != null) hover.close();
         panel = hover = null;
         cards.clear();
-        String source = settings.get(PRICE);
-        var price = requirement == null ? OptionalDouble.empty() : requirement.cost(prices, source);
+        var price = requirement == null ? OptionalDouble.empty()
+                : requirement.remaining() == 0 ? OptionalDouble.of(0)
+                : upgrades().cost(requirement.itemId(), requirement.remaining());
         if (price.isPresent()) cost.set(price.getAsDouble());
         else cost.clear();
         if (requirement == null) ready.clear();
         else ready.set(reading.ready());
+        long purse = values.get(SkyblockValues.PURSE).orElse(Long.MAX_VALUE);
         if (reading != null && settings.get(PANEL)) {
-            show(MinionCards.next(reading, requirement, price, values.get(SkyblockValues.PURSE).orElse(Long.MAX_VALUE)));
+            show(MinionCards.next(reading, requirement,
+                    requirement == null ? 0 : upgrades().held(requirement.itemId()), price, purse,
+                    requirement != null || reading.tier() >= 12 ? Optional.empty()
+                            : upgrades().upgrade(reading.name(), reading.tier() + 1), names));
         }
-        if (page == null || page.icons().isEmpty()) return;
-        if (settings.get(CHEAPEST)) show(MinionCards.overview(book, prices, source, settings.get(ROWS).intValue()));
-        var learned = book.learned();
-        page.icons().forEach((slot, icon) -> {
-            var r = learned.get(icon.name());
-            cards.put(slot, MinionCards.hover(book.crafted().icons().getOrDefault(icon.name(), icon), r,
-                    r == null ? OptionalDouble.empty() : r.cost(prices, source), clock.millis()));
+        if (page == null || page.icons().isEmpty()) {
+            slotCost.clear();
+            return;
+        }
+        var data = book.crafted();
+        var next = MinionCards.open(data);
+        var slot = CraftedMinions.nextSlot(data.uniqueCrafts()).map(s -> upgrades().path(next, s.remaining()));
+        if (data.complete() && slot.filter(MinionUpgrades.Path::complete).isPresent()) slotCost.set(slot.get().coins());
+        else slotCost.clear();
+        if (settings.get(CHEAPEST)) {
+            var all = new ArrayList<MinionUpgrades.Upgrade>();
+            next.forEach((name, tier) -> upgrades().upgrade(name, tier).ifPresent(all::add));
+            int rows = settings.get(ROWS).intValue();
+            show(MinionCards.overview(data, all.stream().sorted(MinionUpgrades.CHEAPEST).limit(rows).toList(),
+                    slot, next.size() - all.size()));
+        }
+        hover = panels.addHover(owner, (view, item, shift) -> {
+            if (!view.equals(menu) || !matches(item)) return Element.EMPTY;
+            return cards.computeIfAbsent(2 * item.slot() + (shift ? 1 : 0), ignored -> hover(item, shift));
         });
-        hover = panels.addHover(owner, (view, item, shift) -> view.equals(menu) && matches(item)
-                ? cards.getOrDefault(item.slot(), Element.EMPTY) : Element.EMPTY);
+    }
+
+    private Element hover(MenuItem item, boolean details) {
+        var icon = book.crafted().icons().getOrDefault(item.name(), page.icons().get(item.slot()));
+        int tier = icon.next().orElse(0);
+        return MinionCards.hover(icon, tier == 0 ? Optional.empty() : upgrades().upgrade(icon.name(), tier),
+                values.get(SkyblockValues.PURSE).orElse(Long.MAX_VALUE), names, details);
     }
 
     private void show(Element element) {

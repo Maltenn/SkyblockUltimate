@@ -10,6 +10,9 @@ import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
+import io.github.maltenn.skyblockultimate.api.world.EntityUsed;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
@@ -174,7 +177,10 @@ class MinionStorageTest {
         assertFalse(values.get(KNOWN).orElseThrow());
         assertEquals(16, values.get(XP).orElseThrow());
         assertTrue(text(-1).contains("16 Mining XP+"), text(-1));
-        assertTrue(values.get(ACTIONS).isEmpty());
+        // Without the menu's own line the tier's table speed stands in.
+        assertEquals(3600 / (2 * MinionTable.find("Cobblestone Minion").orElseThrow().seconds()[4]),
+                values.get(ACTIONS).orElseThrow());
+        assertTrue(text(-1).contains("without fuel"));
         game.accept(new Facts.Chat(GameText.of("+32 Mining (1,266/5,000)"), true));
         game.accept(new Facts.MenuClosed(1));
         now += 1000;
@@ -196,5 +202,118 @@ class MinionStorageTest {
         open();
         contents(4);
         assertEquals(List.of(Map.of("minion", "Cobblestone Minion", "tier", 5L)), events);
+    }
+
+    private void minion(String title, SlotItem... slots) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(1, List.of(slots)));
+    }
+
+    private SlotItem stack(int slot, String id, int count) {
+        return new SlotItem(slot, "minecraft:stone", id, count, GameText.of(id), List.of());
+    }
+
+    private void clickMinion(String beside) {
+        game.kernel().events().post(new EntityUsed(7, new Vec3(10.5, 70, 10.5),
+                List.of("minecraft:air", beside, "minecraft:air", "minecraft:air"), now));
+    }
+
+    private void chest(String title, SlotItem... slots) {
+        game.kernel().events().post(new BlockUsed("minecraft:chest", new Vec3(11, 70, 10), now));
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 27));
+        game.accept(new Facts.MenuContents(1, List.of(slots)));
+    }
+
+    @Test
+    void anEmptyNewMinionHasAnEstimateAtOnce() {
+        game.prices().name("SNOW_BALL", "Snowball").bazaar("SNOW_BALL", 2, 1);
+        game.kernel().settings().set(MinionHelper.PANEL, false);
+        minion("Snow Minion XI", stack(3, "", 1));
+        // 4 snowballs a block, 6.5 s between actions, 960 storage.
+        double items = 3600 / 13.0 * 4;
+        assertEquals(items, values.get(ITEMS).orElseThrow(), 1e-6);
+        assertEquals(items, values.get(COINS).orElseThrow(), 1e-6);
+        assertEquals((long) Math.ceil(960 / items * 60), values.get(MINUTES).orElseThrow());
+        var card = text(-1);
+        assertTrue(card.contains("Makes") && card.contains("Snowball") && card.contains("without fuel"), card);
+        assertFalse(values.get(KNOWN).orElseThrow());
+        assertTrue(values.get(XP).isEmpty());
+    }
+
+    @Test
+    void oneLearnedFormTellsTheOthersAndACompactorIsCounted() {
+        game.prices().bazaar("ENCHANTED_COBBLESTONE", 900, 480);
+        open();
+        contents(2);
+        game.accept(new Facts.Chat(GameText.of("+16 Mining (1,234/5,000)"), true));
+        now += 3000;
+        game.ticks(20);
+        game.accept(new Facts.MenuClosed(1));
+        minion("Cobblestone Minion V", new SlotItem(1, "minecraft:player_head", null, 1, GameText.of("Info"),
+                List.of(GameText.of("Time Between Actions: 14s"), GameText.of("Max Storage: 256"))),
+                stack(21, "ENCHANTED_COBBLESTONE", 2));
+        assertEquals(0.25 * 320, values.get(XP).orElseThrow());
+        assertFalse(values.get(KNOWN).orElseThrow());
+        assertTrue(text(-1).contains("~80 Mining XP"), text(-1));
+        assertTrue(text(21).contains("80"));
+        double cobblestone = 3600.0 / 28;
+        assertEquals(cobblestone, values.get(ITEMS).orElseThrow());
+        assertEquals(cobblestone / 160 * 480, values.get(COINS).orElseThrow(), 1e-6);
+        assertEquals((long) Math.ceil(254 * 160 / cobblestone * 60), values.get(MINUTES).orElseThrow());
+    }
+
+    @Test
+    void theChestBesideTheMinionCounts() {
+        var learned = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("items.minion_xp_learned"), learned::add);
+        clickMinion("minecraft:chest");
+        open();
+        assertTrue(text(-1).contains("Open its chest"), text(-1));
+        // Nobody looked inside, so this collection cannot teach a rate.
+        contents(0);
+        game.accept(new Facts.Chat(GameText.of("+500 Mining (1,234/5,000)"), true));
+        now += 3000;
+        game.ticks(20);
+        assertTrue(learned.isEmpty());
+        game.accept(new Facts.MenuClosed(1));
+
+        chest("Minion Chest", stack(0, "COBBLESTONE", 64), stack(1, "COBBLESTONE", 64));
+        assertTrue(text(-1).contains("Minion chest") && text(-1).contains("25 free"), text(-1));
+        assertTrue(values.get(XP).isEmpty());
+        game.accept(new Facts.MenuClosed(1));
+        clickMinion("minecraft:chest");
+        open();
+        assertTrue(text(-1).contains("128 items"), text(-1));
+        assertFalse(text(-1).contains("Open its chest"));
+        contents(0);
+        game.accept(new Facts.Chat(GameText.of("+80 Mining (1,234/5,000)"), true));
+        now += 3000;
+        game.ticks(20);
+        // 192 in the minion and 128 in the chest.
+        assertEquals(0.25, learned.getFirst().get("xp_per_item"));
+        contents(3);
+        assertEquals(48, values.get(XP).orElseThrow());
+        game.accept(new Facts.MenuClosed(1));
+
+        chest("Minion Chest", stack(0, "COBBLESTONE", 64));
+        assertTrue(text(-1).contains("16 Mining XP"), text(-1));
+        assertTrue(text(0).contains("16"));
+        clickMinion("minecraft:chest");
+        open();
+        assertEquals(64, values.get(XP).orElseThrow());
+        assertTrue(values.get(KNOWN).orElseThrow());
+        game.accept(new Facts.MenuClosed(1));
+        // Another minion, or a chest that is not a minion's, has nothing to do with it.
+        now += 60_000;
+        open();
+        assertEquals(48, values.get(XP).orElseThrow());
+        game.accept(new Facts.MenuClosed(1));
+        chest("Chest", stack(0, "COBBLESTONE", 64));
+        assertFalse(text(-1).contains("Minion chest"));
+        game.accept(new Facts.MenuClosed(1));
+        now += MinionChests.KEEP;
+        clickMinion("minecraft:chest");
+        open();
+        assertTrue(text(-1).contains("Open its chest"));
     }
 }

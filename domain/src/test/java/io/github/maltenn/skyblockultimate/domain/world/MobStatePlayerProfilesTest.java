@@ -36,6 +36,27 @@ class MobStatePlayerProfilesTest {
     }
 
     @Test
+    void npcNamesUnderTheSameDemand() {
+        var read = scan(new SeenEntity(2, SeenEntity.BODY, TYPE, 3, 64, 0, 1, 1, "npc", null),
+                new SeenEntity(2, SeenEntity.NPC_NAME, "Blobbercyst ", 3, 64, 0, 0, 0));
+        var need = state.need();
+        state.accept(read);
+        assertTrue(state.npcName(2).isEmpty());
+        var watch = state.watchBodies(Set.of(TYPE));
+        state.accept(read);
+        assertEquals("Blobbercyst", state.npcName(2).orElseThrow());
+        assertTrue(state.profile(2).isEmpty());
+        assertEquals(1, state.bodies().size());
+        assertTrue(state.nearby().isEmpty());
+        state.accept(scan());
+        assertTrue(state.npcName(2).isEmpty());
+        state.accept(read);
+        watch.close();
+        assertTrue(state.npcName(2).isEmpty());
+        need.close();
+    }
+
+    @Test
     void onlyRealPlayersUnderDemand() {
         var read = scan(new SeenEntity(1, SeenEntity.BODY, TYPE, 2, 64, 0, 1, 1, "real", null),
                 new SeenEntity(2, SeenEntity.BODY, TYPE, 3, 64, 0, 1, 1, "npc", null),

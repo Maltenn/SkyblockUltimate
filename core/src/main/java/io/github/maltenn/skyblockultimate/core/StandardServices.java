@@ -199,6 +199,12 @@ public final class StandardServices {
             @Override public java.util.List<VisibleBlock> near(Set<String> ids, int radius) {
                 return available() ? visible.near(ids, radius) : java.util.List.of();
             }
+            @Override public Survey survey(Set<String> blockIds, int range) {
+                return available() ? visible.survey(blockIds, range) : Survey.NONE;
+            }
+            @Override public Optional<io.github.maltenn.skyblockultimate.api.world.PathHit> pathHit(java.util.List<Vec3> points) {
+                return available() ? visible.pathHit(points) : Optional.empty();
+            }
         });
         services.register(PlayerPosition.class, new PlayerPosition() {
             @Override

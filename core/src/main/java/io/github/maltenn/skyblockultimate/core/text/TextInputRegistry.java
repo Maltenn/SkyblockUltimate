@@ -33,6 +33,20 @@ public final class TextInputRegistry implements TextInputs {
         };
     }
 
+    /** Rows for an open sign, at most 12. */
+    public List<Choice> choices(Input input) {
+        thread.check("TextInputs.choices");
+        for (Entry entry : List.copyOf(providers)) {
+            try {
+                List<Choice> result = entry.provider().choices(input);
+                if (!result.isEmpty()) return List.copyOf(result.subList(0, Math.min(12, result.size())));
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "sign choices", e);
+            }
+        }
+        return List.of();
+    }
+
     public Optional<Hint> hint(Input input) {
         thread.check("TextInputs.hint");
         for (Entry entry : List.copyOf(providers)) {

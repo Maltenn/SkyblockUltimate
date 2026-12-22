@@ -4,6 +4,8 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Distances;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Spot;
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -64,11 +66,17 @@ public final class RenderPlan {
      * @param x horizontal position
      * @param z horizontal position
      * @param equipment hover names of head and hand items
+     * @param y feet height
      */
     public record Seen(int id, Kind kind, boolean invisible, String name, boolean nameVisible, boolean wearsSomething,
-            boolean realPlayer, double distance, double x, double z, List<String> equipment) {
+            boolean realPlayer, double distance, double x, double z, List<String> equipment, double y) {
         public Seen {
             equipment = List.copyOf(equipment);
+        }
+
+        public Seen(int id, Kind kind, boolean invisible, String name, boolean nameVisible, boolean wearsSomething,
+                boolean realPlayer, double distance, double x, double z, List<String> equipment) {
+            this(id, kind, invisible, name, nameVisible, wearsSomething, realPlayer, distance, x, z, equipment, 0);
         }
 
         public Seen(int id, Kind kind, boolean invisible, String name, boolean nameVisible, boolean wearsSomething,
@@ -169,6 +177,13 @@ public final class RenderPlan {
         if (limits.hideOtherPlayers()) {
             byRole.getOrDefault(Role.OTHER_PLAYER, List.of()).forEach(e -> hidden.add(e.id()));
         }
+        var local = limits.local();
+        if (!local.players().isEmpty()) {
+            for (Seen e : byRole.getOrDefault(Role.OTHER_PLAYER, List.of())) {
+                if (!local.keepPlayers().contains(e.name().toLowerCase(Locale.ROOT))
+                        && inside(local.players(), e.x(), e.y(), e.z())) hidden.add(e.id());
+            }
+        }
         List<Seen> tags = new ArrayList<>();
         for (Seen e : byRole.getOrDefault(Role.NAME_TAG, List.of())) {
             if (kept(e, limits)) {
@@ -184,6 +199,35 @@ public final class RenderPlan {
         cap(byRole.getOrDefault(Role.DAMAGE_NUMBER, List.of()), limits.maxDamageNumbers(), hidden);
         cap(byRole.getOrDefault(Role.GROUND_ITEM, List.of()), limits.maxItems(), hidden);
         return hidden;
+    }
+
+    private static boolean inside(Set<Box> boxes, double x, double y, double z) {
+        for (Box b : boxes) {
+            if (x >= b.min().x() && x <= b.max().x() && y >= b.min().y() && y <= b.max().y()
+                    && z >= b.min().z() && z <= b.max().z()) return true;
+        }
+        return false;
+    }
+
+    /** Whether a mark near this particle already says what it means. */
+    public static boolean nearSpot(Spot[] spots, String type, double x, double y, double z) {
+        for (Spot s : spots) {
+            double dx = x - s.center().x(), dy = y - s.center().y(), dz = z - s.center().z();
+            if (dx * dx + dy * dy + dz * dz <= s.radius() * s.radius()
+                    && (s.types().isEmpty() || s.types().contains(type))) return true;
+        }
+        return false;
+    }
+
+    /** Hides a title only when every line on screen is one a card already shows. */
+    public static boolean hidesTitle(List<Pattern> shown, String title, String subtitle) {
+        boolean head = title.isBlank(), sub = subtitle.isBlank();
+        if (head && sub) return false;
+        for (Pattern p : shown) {
+            if (!head && p.matcher(title).matches()) head = true;
+            if (!sub && p.matcher(subtitle).matches()) sub = true;
+        }
+        return head && sub;
     }
 
     private static Set<Integer> chumIds(List<Seen> entities, String self) {

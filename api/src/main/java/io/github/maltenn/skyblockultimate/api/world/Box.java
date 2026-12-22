@@ -29,6 +29,12 @@ public record Box(Vec3 min, Vec3 max) {
         return new Box(min.add(-amount, -amount, -amount), max.add(amount, amount, amount));
     }
 
+    /** Whether this position is in the box or on its edge. */
+    public boolean contains(Vec3 p) {
+        return p.x() >= min.x() && p.x() <= max.x() && p.y() >= min.y() && p.y() <= max.y()
+                && p.z() >= min.z() && p.z() <= max.z();
+    }
+
     public Vec3 center() {
         return new Vec3((min.x() + max.x()) / 2, (min.y() + max.y()) / 2, (min.z() + max.z()) / 2);
     }

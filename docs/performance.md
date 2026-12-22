@@ -691,6 +691,18 @@ Isle would change across the whole sky. An overworld sky disc has its own colour
 so only the horizon may change. Check Sodium and Iris on 26.4 with shaders. Only
 26.2 compatibility was inspected. Use the optional Crimson playtest step.
 
+## One room only (`RenderLimits.Local`)
+
+Not a setting of this pack: features ask for it where a puzzle needs it (Dance Room, Mirrorverse parkour,
+Craft Room, Wilted Berberis, Living Metal). `Limits.of(Local...)` takes boxes whose other players are not drawn
+with names that always stay, points whose particles are not created, and whole titles a card already shows.
+Rules of several features add up; a kept name wins over every box. Players are planned every five ticks with the
+other entity rules. A title is judged once, not each frame. A particle costs one distance check per point, and only
+while there are points. Particle readers (`ParticleSent`) still see everything.
+
+The title hook (`TitleMixin`) is optional: without it titles are drawn as usual. `/sbu status` and
+`/sbu diagnostics` show **Room cleanup**. Check: `:platform:runClientGameTest -PsbuSlots`.
+
 ## Particle filter (#457, `performance.particles`)
 
 **SAFE, off by default** on all SkyBlock islands until measured in game. Filtering skips

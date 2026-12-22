@@ -191,7 +191,7 @@ class RiftBacteTest {
         area("Village");
         assertFalse(game.session().mobs().wanted());
         area("Around Colosseum");
-        assertEquals(Set.of("minecraft:slime", "minecraft:player"), game.session().mobs().watchedBodies());
+        assertEquals(Set.of("minecraft:slime"), game.session().mobs().watchedBodies());
         read("", 0);
         read("Bacte", 30, body(4, ""));
         assertTrue(values.get(BacteCard.KEY).isEmpty());
@@ -208,7 +208,7 @@ class RiftBacteTest {
     }
 
     @Test
-    void settingsAndNpcHistory() {
+    void settings() {
         area("Colosseum");
         read("Bac", 1, body(4, ""), body(6, ""), body(5, "npc"));
         assertEquals(2, shapes().size());
@@ -223,11 +223,8 @@ class RiftBacteTest {
         settings.set(CARD, false);
         assertTrue(values.get(BacteCard.KEY).isEmpty());
         now += 200;
-        read("Bac", 1, body(5, "npc"), body(7, "real"), body(8, "npc"));
-        assertEquals(1, shapes().size());
-        assertEquals(8., ((Shape.Outline) shapes().getFirst()).box().center().x());
-        settings.set(CYSTS, false);
-        assertTrue(shapes().isEmpty());
+        read("Bac", 1, body(5, "npc"), body(8, "npc"));
+        assertTrue(shapes().isEmpty(), "Blobbercysts have their own marks");
         settings.set(PHASE_LINE, true);
         chat("Bac is growing into Bact!");
         assertEquals(List.of("Phase 4/5"), lines);

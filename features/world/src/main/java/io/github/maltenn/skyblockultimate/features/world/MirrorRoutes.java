@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
@@ -46,6 +47,7 @@ public final class MirrorRoutes implements Feature {
     public static final Setting<Boolean> BUNDLED = Setting.toggle(PREFIX + "bundled", true);
     public static final Setting<String> RECORD = Setting.choice(PREFIX + "record", "off", "off",
             "lava_maze", "upside_down", "tubulator");
+    public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", true);
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
     public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF5B8CFF");
     public static final Setting<String> COLOR_AHEAD = Setting.text(PREFIX + "color_ahead", "FF9AB8FF");
@@ -63,6 +65,8 @@ public final class MirrorRoutes implements Feature {
     static final Id FALL = Id.of("world.mirror_fall");
     static final Id DONE = Id.of("world.mirror_done");
     static final Id LEARNED_EVENT = Id.of("world.mirror_learned");
+
+    private static final double LEARN_REACH = 20, LEARN_STEP = 12;
 
     record Card(String room, long stop, long total, long falls, long seconds, long best, String status) {
         Element render() {
@@ -101,6 +105,8 @@ public final class MirrorRoutes implements Feature {
     private int waitSamples;
     private long doneUntil;
     private boolean saving, fullRun;
+    private RoomPlayers others;
+    private Box place;
 
     @Override public void activate(FeatureContext context) {
         this.context = context;
@@ -125,6 +131,7 @@ public final class MirrorRoutes implements Feature {
                 .activity(STOP, FALLS).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, new Card("Lava Maze", 4, 12, 1, 23, 45, "Learning")).build()));
+        others = new RoomPlayers(context, HIDE_PLAYERS);
         context.own(this::leave);
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), MirrorPatterns.LAVA, ignored -> fail(MirrorRoom.LAVA_MAZE)));
@@ -149,7 +156,10 @@ public final class MirrorRoutes implements Feature {
                 || values.get(SkyblockValues.AREA).filter(area -> context.service(SkyblockState.class)
                 .compiled(DancePatterns.AREA).matcher(area).matches()).isEmpty()) return;
         recording = MirrorRoom.of(settings.get(RECORD)).orElse(null);
-        sampling = context.scheduler().every(2, this::sample);
+        sampling = context.scheduler().every(2, () -> {
+            sample();
+            hidePlayers();
+        });
     }
 
     private void leave() {
@@ -160,7 +170,24 @@ public final class MirrorRoutes implements Feature {
         clear();
     }
 
+    /** Only while a run is on: around the whole route, or around you while the route is unknown. */
+    private void hidePlayers() {
+        if (run == null || previous == null) {
+            others.leave();
+            place = null;
+            return;
+        }
+        if (route != null) {
+            if (place == null) place = MirrorShapes.bounds(route);
+        } else if (place == null || !place.grow(-LEARN_STEP).contains(previous)) {
+            place = Box.around(previous, 0, 0).grow(LEARN_REACH);
+        }
+        others.enter(place);
+    }
+
     private void clear() {
+        others.leave();
+        place = null;
         run = null;
         pending = null;
         route = null;

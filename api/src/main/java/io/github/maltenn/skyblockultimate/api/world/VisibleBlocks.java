@@ -1,9 +1,11 @@
 package io.github.maltenn.skyblockultimate.api.world;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.List;
 import java.util.Set;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /** Blocks the player can see right now. Client thread only. */
 @Experimental
@@ -41,6 +43,35 @@ public interface VisibleBlocks {
      */
     @Experimental
     default Optional<BlockLine> line(int max) { return Optional.empty(); }
+
+    /**
+     * Looks through the loaded chunks within {@code range} blocks (clamped to 16..160) for these ids, a
+     * little every tick, and keeps the ones the player has had a clear line to. A block out of sight is
+     * never reported, and one already seen keeps its last seen state until it is in sight again.
+     * At most 256 blocks. Close it to stop.
+     */
+    @Experimental
+    default Survey survey(Set<String> blockIds, int range) { return Survey.NONE; }
+
+    /** A running search for far blocks. */
+    @Experimental
+    interface Survey extends Subscription {
+        Survey NONE = new Survey() {
+            @Override public List<SightedBlock> sighted() { return List.of(); }
+            @Override public void close() {}
+        };
+
+        /** The same list instance until something changes. */
+        List<SightedBlock> sighted();
+
+        /** Ticks since this block was last in sight, so since when its state is known. Empty when it is not sighted. */
+        default OptionalInt age(Vec3 corner) { return OptionalInt.empty(); }
+    }
+
+    /** First collision along at most 128 connected points, for example a throw's path. Ignores
+     * fluids. Empty when nothing is in the way or without a player or service. */
+    @Experimental
+    default Optional<PathHit> pathHit(List<Vec3> points) { return Optional.empty(); }
 
     default boolean available() { return false; }
 }

@@ -32,6 +32,13 @@ public final class AuctionSearch implements Feature {
     public static final Setting<String> SAVED = Setting.text(PREFIX + "saved", "");
     public static final Setting<String> RECENT = Setting.text(PREFIX + "recent", "");
 
+    public static final Setting<Boolean> CHOICES = Setting.toggle(PREFIX + "choices", true);
+    public static final Setting<Long> CHOICE_ROWS = Setting.wholeNumber(PREFIX + "choice_rows", 8, 3, 12);
+    public static final Setting<Boolean> BAZAAR = Setting.toggle(PREFIX + "bazaar", true);
+    public static final Setting<Boolean> MUSEUM = Setting.toggle(PREFIX + "museum", true);
+    public static final Setting<String> RECENT_BAZAAR = Setting.text(PREFIX + "recent_bazaar", "");
+    public static final Setting<String> RECENT_MUSEUM = Setting.text(PREFIX + "recent_museum", "");
+
     private Settings settings;
     private Prices prices;
     private InstantSource clock;
@@ -40,10 +47,17 @@ public final class AuctionSearch implements Feature {
     private ValuePublisher<Long> count;
     private static final AcrossWarps<GuardCount> COUNTS = new AcrossWarps<>(GuardCount::new);
     private GuardCount session;
-    private SearchBook book;
+    private final Map<SearchPlace, SearchBook> books = new EnumMap<>(SearchPlace.class);
+    private final Map<SearchPlace, SearchNames> catalogue = new EnumMap<>(SearchPlace.class);
+    private long catalogueVersion;
+    private ItemUpgrades upgrades;
+    /** Where the sign that is open belongs. */
+    private SearchPlace place = SearchPlace.AUCTION;
+    private Optional<SearchPlace> open = Optional.empty();
     private final LinkedHashMap<String, String> learned = new LinkedHashMap<>();
-    private boolean auctionOpen;
+    private static final Duration OPENS = Duration.ofSeconds(3), TYPING = Duration.ofMinutes(5);
     private Instant closed, drafted;
+    private boolean typing;
     private String draft = "";
     private String offered;
     private Input previous;
@@ -55,6 +69,15 @@ public final class AuctionSearch implements Feature {
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
         prices = context.service(Prices.class);
+        try {
+            upgrades = context.service(ItemUpgrades.class);
+        } catch (IllegalStateException absent) {
+            upgrades = new ItemUpgrades() {
+                @Override public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
+                @Override public Optional<Prestige> prestige(String id) { return Optional.empty(); }
+                @Override public Optional<String> previousTier(String id) { return Optional.empty(); }
+            };
+        }
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
         Values values = context.service(Values.class);
@@ -64,7 +87,8 @@ public final class AuctionSearch implements Feature {
         count.set(0L);
         refresh();
         for (Setting<?> setting : List.of(SIGN, PREFILL, SHORTHAND, NAMES, PRICES, PANEL,
-                PANEL_ROWS, COMMANDS, HISTORY, SAVED, RECENT)) {
+                PANEL_ROWS, COMMANDS, HISTORY, SAVED, RECENT,
+                CHOICES, CHOICE_ROWS, BAZAAR, MUSEUM, RECENT_BAZAAR, RECENT_MUSEUM)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.on(MenuChanged.class, this::menu);
@@ -73,8 +97,12 @@ public final class AuctionSearch implements Feature {
         context.on(PricesUpdated.class, ignored -> {
             card = null;
             previous = null;
+            catalogue.remove(SearchPlace.BAZAAR);
         });
-        context.own(context.service(TextInputs.class).add(context.featureId(), this::hint));
+        context.own(context.service(TextInputs.class).add(context.featureId(), new TextInputs.Provider() {
+            @Override public Optional<Hint> hint(Input input) { return AuctionSearch.this.hint(input); }
+            @Override public List<Choice> choices(Input input) { return AuctionSearch.this.choices(input); }
+        }));
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
         CommandCompletions commands;
         try {
@@ -87,7 +115,10 @@ public final class AuctionSearch implements Feature {
     }
 
     private void refresh() {
-        book = new SearchBook(settings.get(SAVED), settings.get(RECENT));
+        for (SearchPlace each : SearchPlace.values()) {
+            books.put(each, new SearchBook(each == SearchPlace.AUCTION ? settings.get(SAVED) : "",
+                    settings.get(each.recent)));
+        }
         if (!settings.get(NAMES)) learned.clear();
         if (!settings.get(SIGN)) draft = "";
         card = null;
@@ -107,18 +138,45 @@ public final class AuctionSearch implements Feature {
     }
 
     private static boolean auction(Menu menu) {
-        return menu.type().equals("auction_house") || menu.type().equals("auctions_browser")
-                || SEARCH_TITLE.compiled().matcher(menu.title()).matches();
+        return SearchPlace.of(menu).filter(SearchPlace.AUCTION::equals).isPresent();
+    }
+
+    private Optional<SearchPlace> place(Menu menu) {
+        return SearchPlace.of(menu).filter(p -> p == SearchPlace.AUCTION
+                || settings.get(p == SearchPlace.BAZAAR ? BAZAAR : MUSEUM));
+    }
+
+    /** Item names the open sign can find. */
+    private SearchNames names() {
+        if (catalogueVersion != prices.catalogVersion()) {
+            catalogueVersion = prices.catalogVersion();
+            catalogue.clear();
+        }
+        return catalogue.computeIfAbsent(place, p -> SearchNames.of(p, prices, upgrades));
+    }
+
+    /** Names seen in menus and the inventory, for items the list does not have. */
+    private Collection<String> seen() {
+        return place == SearchPlace.AUCTION ? learned.values() : List.of();
     }
 
     private void menu(MenuChanged event) {
         // The sign's first hint can precede the browser close by one tick.
-        auctionOpen = event.menu().filter(AuctionSearch::auction).isPresent();
-        closed = event.menu().isEmpty() && event.previous().filter(AuctionSearch::auction).isPresent()
-                ? clock.instant() : null;
+        var before = event.previous().flatMap(this::place);
+        open = event.menu().flatMap(this::place);
+        typing = false;
+        closed = event.menu().isEmpty() && before.isPresent() ? clock.instant() : null;
+        if (event.opened()) open.ifPresent(this::rememberElsewhere);
+        open.or(() -> closed == null ? Optional.empty() : before).ifPresent(p -> place = p);
         event.menu().ifPresent(menu -> {
             for (MenuItem item : menu.items()) item.skyblockId().ifPresent(id -> learn(id, item.name()));
             if (event.opened()) {
+                if (open.filter(SearchPlace.AUCTION::equals).isEmpty()) {
+                    draft = "";
+                    previous = null;
+                    offered = null;
+                    return;
+                }
                 var match = SEARCH_TITLE.compiled().matcher(menu.title());
                 if (match.matches()) remember(match.group("term"), !menu.title().endsWith("\""));
                 draft = "";
@@ -126,6 +184,14 @@ public final class AuctionSearch implements Feature {
                 offered = null;
             }
         });
+    }
+
+    /** A Bazaar or Museum search opens the same kind of menu without saying the term for sure. */
+    private void rememberElsewhere(SearchPlace next) {
+        if (next == SearchPlace.AUCTION || next != place || draft.isBlank()
+                || clock.instant().isAfter(drafted.plusSeconds(10))) return;
+        SearchBook updated = books.get(next).remember(draft, settings.get(HISTORY).intValue());
+        if (!updated.equals(books.get(next))) settings.set(next.recent, updated.formatRecent());
     }
 
     private void remember(String term, boolean truncated) {
@@ -140,6 +206,7 @@ public final class AuctionSearch implements Feature {
         if (term.length() >= 2 && term.startsWith("\"") && term.endsWith("\"")) {
             term = term.substring(1, term.length() - 1);
         }
+        SearchBook book = books.get(SearchPlace.AUCTION);
         SearchBook updated = book.remember(term, limit);
         if (updated == book) return;
         String query = updated.recent().getFirst();
@@ -157,13 +224,10 @@ public final class AuctionSearch implements Feature {
     }
 
     private Optional<Hint> hint(Input input) {
-        if (input.kind() != Kind.SIGN || !settings.get(SIGN)) return Optional.empty();
-        Instant now = clock.instant();
-        if (!auctionOpen && (closed == null || now.isAfter(closed.plusSeconds(3)))) return Optional.empty();
-        SignLayout layout = SignLayout.read(input.lines());
-        if (!layout.isSearch()) return Optional.empty();
+        SignLayout layout = searching(input);
+        if (layout == null) return Optional.empty();
         draft = layout.query();
-        drafted = now;
+        drafted = clock.instant();
         if (!input.equals(previous)) {
             answer = suggest(layout, input);
             previous = input;
@@ -171,9 +235,56 @@ public final class AuctionSearch implements Feature {
         return answer;
     }
 
+    /** The search sign's layout, null for any other text field. */
+    private SignLayout searching(Input input) {
+        if (input.kind() != Kind.SIGN || !settings.get(SIGN)) return null;
+        if (open.isEmpty() && closed == null) return null;
+        // The sign opens right after its menu, then stays open as long as the player types.
+        Instant now = clock.instant();
+        if (closed != null && now.isAfter(closed.plus(typing ? TYPING : OPENS))) return null;
+        SignLayout layout = SignLayout.read(input.lines());
+        if (!layout.isSearch()) return null;
+        if (closed != null) {
+            typing = true;
+            closed = now;
+        }
+        return layout;
+    }
+
+    /** What a click writes: the whole name over the sign's query lines. */
+    private List<Choice> choices(Input input) {
+        if (!settings.get(CHOICES)) return List.of();
+        SignLayout layout = searching(input);
+        if (layout == null) return List.of();
+        int limit = settings.get(CHOICE_ROWS).intValue();
+        String query = layout.query().strip();
+        var entries = new LinkedHashMap<String, Tone>();
+        for (var entry : books.get(place).numbered()) {
+            if (SearchNames.matches(entry.text(), query)) {
+                entries.putIfAbsent(entry.text(), entry.source() == SearchBook.Source.SAVED ? Tone.ACCENT : Tone.INFO);
+            }
+        }
+        if (query.length() > 1 && settings.get(NAMES)) {
+            names().find(query, seen(), limit).forEach(name -> entries.putIfAbsent(name, Tone.NEUTRAL));
+        }
+        var rows = new ArrayList<Choice>();
+        for (var entry : entries.entrySet()) {
+            if (rows.size() == limit) break;
+            String name = SearchBook.plain(entry.getKey());
+            var parts = layout.split(name, LINE_CHARS);
+            if (parts.first().isEmpty()) continue;
+            rows.add(new Choice(cut(name, 80), amount(name).map(Format::coins).orElse(""), entry.getValue(),
+                    layout.queryLines() == 2 ? List.of(parts.first(), parts.rest()) : List.of(parts.first())));
+        }
+        // The one row that is already on the sign has nothing to offer.
+        return rows.size() == 1 && rows.getFirst().lines().equals(input.lines().subList(0, layout.queryLines()))
+                ? List.of() : rows;
+    }
+
     private Optional<Hint> suggest(SignLayout layout, Input input) {
         if (input.line() < 0 || input.line() >= layout.queryLines()) return Optional.empty();
         String text = input.text().strip();
+        SearchBook book = books.get(place);
         if (input.line() == 1) {
             String first = input.lines().getFirst();
             if (offered != null && continues(layout, offered, first)) {
@@ -201,7 +312,7 @@ public final class AuctionSearch implements Feature {
         }
         if (prices.idForName(layout.query()).isPresent()) return priceHint(layout.query());
         if (offered != null && continues(layout, offered, text)) return Optional.empty();
-        return book.best(text, learned.values()).stream().filter(e -> !e.text().equalsIgnoreCase(text))
+        return book.best(text, candidates()).stream().filter(e -> !e.text().equalsIgnoreCase(text))
                 .findFirst().flatMap(e -> offer(layout, e.text(), "", switch (e.source()) {
                     case SAVED -> " · saved";
                     case RECENT -> " · recent";
@@ -232,10 +343,21 @@ public final class AuctionSearch implements Feature {
         return s.substring(0, Math.min(s.length(), max));
     }
 
-    private Optional<String> price(String query) {
+    private List<String> candidates() {
+        var all = new ArrayList<String>(seen());
+        if (settings.get(NAMES)) all.addAll(names().all());
+        return all;
+    }
+
+    /** The lowest BIN, in the Bazaar the instant-buy price. */
+    private Optional<Double> amount(String query) {
         if (!settings.get(PRICES)) return Optional.empty();
-        return prices.idForName(query).flatMap(id -> prices.lowestBin(id).stream()
-                .mapToObj(bin -> "lowest BIN " + Format.coins(bin)).findFirst());
+        return prices.idForName(query).flatMap(id -> (place == SearchPlace.BAZAAR ? prices.bazaarBuy(id)
+                : prices.lowestBin(id)).stream().boxed().findFirst());
+    }
+
+    private Optional<String> price(String query) {
+        return amount(query).map(coins -> (place == SearchPlace.BAZAAR ? "buy " : "lowest BIN ") + Format.coins(coins));
     }
 
     private Optional<Hint> priceHint(String query) {
@@ -248,7 +370,7 @@ public final class AuctionSearch implements Feature {
         if (!settings.get(PANEL) || menu.isEmpty()) return Element.EMPTY;
         String title = menu.get().title();
         if (card != null && title.equals(panelTitle)) return card;
-        var entries = book.numbered();
+        var entries = books.get(SearchPlace.AUCTION).numbered();
         if (entries.isEmpty()) return Element.EMPTY;
         var match = SEARCH_TITLE.compiled().matcher(title);
         String term = match.matches() ? match.group("term") : "";
@@ -270,7 +392,7 @@ public final class AuctionSearch implements Feature {
         if (!settings.get(COMMANDS) || query.argIndex() != query.previousArgs().size()) return List.of();
         List<Completion> results = new ArrayList<>();
         candidates:
-        for (var entry : book.entries(learned.values())) {
+        for (var entry : books.get(SearchPlace.AUCTION).entries(learned.values())) {
             String text = entry.text();
             for (String word : query.previousArgs()) {
                 int space = text.indexOf(' ');

@@ -87,11 +87,16 @@ class AuctionSearchTest {
         assertTrue(game.services().textInputs().hint(new Input(Kind.CHAT, "#2", List.of(), -1)).isEmpty());
         assertTrue(sign("hyperion").orElseThrow().replacement().isEmpty());
         assertTrue(sign("hyperion").orElseThrow().label().contains("lowest BIN"));
+        // Typing slowly keeps the help. A sign that opens later is another sign.
+        now = now.plusSeconds(40);
+        assertTrue(sign("hyperion").isPresent());
+        open("Auctions Browser");
+        close();
         now = now.plusSeconds(4);
         assertTrue(sign("hyperion").isEmpty());
         open("Auctions Browser");
         close();
-        open("Bazaar");
+        open("Chest");
         close();
         assertTrue(sign("").isEmpty());
     }
@@ -185,5 +190,68 @@ class AuctionSearchTest {
         assertTrue(sign("").isEmpty());
         assertFalse(commands.containsKey("ahs"));
         assertFalse(commands.containsKey("auctionsearch"));
+    }
+
+    private List<Choice> choices(String... lines) {
+        return game.services().textInputs().choices(new Input(Kind.SIGN, lines[0], List.of(lines), 0));
+    }
+
+    private static List<String> labels(List<Choice> choices) {
+        return choices.stream().map(Choice::label).toList();
+    }
+
+    @Test
+    void rowsToClickFillTheWholeSign() {
+        game.prices().name("AOTE", "Aspect of the End").name("AOTD", "Aspect of the Dragons").lowestBin("AOTD", 2e6)
+                .name("BOW", "Bow of the Aspects");
+        settings.set(SAVED, "Aspect of the Dragons");
+        settings.set(RECENT, "Hyperion");
+        open("Auctions Browser");
+        assertEquals(List.of("Aspect of the Dragons", "Hyperion"), labels(choices("", "^^^^", "Enter query", "")));
+        close();
+        var rows = choices("dra asp", "", "^^^^", "Enter query");
+        assertEquals(List.of("Aspect of the Dragons"), labels(rows));
+        assertEquals("2M", rows.getFirst().detail());
+        assertEquals(List.of("Aspect of the", "Dragons"), rows.getFirst().lines());
+        assertTrue(choices("Aspect of the", "Dragons", "^^^^", "Enter query").isEmpty());
+        assertEquals(List.of("Aspect of the Dragons", "Aspect of the End", "Bow of the Aspects"),
+                labels(choices("asp", "", "^^^^", "Enter query")));
+        assertEquals(List.of(1), choices("asp", "^^^^", "", "Enter query").stream().map(c -> c.lines().size()).distinct().toList());
+        assertTrue(choices("asp", "^^^^", "Enter price", "").isEmpty());
+        settings.set(CHOICES, false);
+        assertTrue(choices("asp", "", "^^^^", "Enter query").isEmpty());
+    }
+
+    @Test
+    void theBazaarSignKnowsItsProductsAndRemembers() {
+        game.prices().name("WHEAT", "Wheat").bazaar("WHEAT", 5, 4).name("WHEAT_HOE", "Wheat Hoe");
+        open("Bazaar ➜ Farming");
+        close();
+        assertTrue(choices("", "^^^^", "", "Enter query").isEmpty());
+        var rows = choices("whe", "^^^^", "", "Enter query");
+        assertEquals(List.of("Wheat"), labels(rows));
+        assertEquals("5", rows.getFirst().detail());
+        assertEquals("Enter: Wheat · buy 5", hint(List.of("whe", "^^^^", "", "Enter query"), 0).orElseThrow().label());
+        hint(List.of("Wheat", "^^^^", "", "Enter query"), 0);
+        open("Bazaar ➜ \"Wheat\"");
+        assertEquals("Wheat", settings.get(RECENT_BAZAAR));
+        assertEquals("", settings.get(RECENT));
+        assertTrue(events.isEmpty());
+        close();
+        assertEquals(List.of("Wheat"), labels(choices("", "^^^^", "", "Enter query")));
+        settings.set(BAZAAR, false);
+        open("Bazaar ➜ Farming");
+        close();
+        assertTrue(choices("whe", "^^^^", "", "Enter query").isEmpty());
+    }
+
+    @Test
+    void theMuseumSignHasItsOwnSearches() {
+        settings.set(RECENT, "Bow");
+        settings.set(RECENT_MUSEUM, "Hyperion");
+        open("Your Museum");
+        close();
+        assertEquals(List.of("Hyperion"), labels(choices("", "^^^^", "", "Enter query")));
+        assertEquals("Hyperion", sign("").orElseThrow().replacement().orElseThrow());
     }
 }
