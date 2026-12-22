@@ -3349,6 +3349,37 @@ will never activate. Capture Sirius and Scorpius rounds, speaker names, icon gly
 pet and final lot wording, the plain sidebar block, purse deductions and refunds, delivery
 timing and any winner-only message. Check whether delivery produces an `ItemGained`.
 
+## Stonks Auction (`items.stonks`)
+
+Open Richard's Stonks Auction at the Hub Trade Center during Stock Exchange.
+The panel divides each minimum by its Stock count, including one Stock for
+everyone else. Minimums start at 2 million coins. Profit is the count times
+the Bazaar instant sell price minus the minimum, before tax. The highest
+nonnegative profit gets the accent and losses get the warning colour.
+NPC valuation and missing Bazaar prices leave only the cost per Stock.
+Minimums can move. The feature never suggests, places or raises a bid.
+
+Hold details for time left, bid and last seen position. The card shares the
+event clock's spot for a minute after a bid and during the last ten minutes.
+The paper wins over chat. An increase needs a known total from this round.
+The profile's `round` tracker label remembers the timer, participation, bid,
+position and both notification flags across warps and restarts.
+
+A rounded timer puts the end between the displayed time and one more unit
+of its finest precision. Overlapping readings narrow that window. A gap over
+five minutes starts a fresh round. The no-bid reminder uses the early edge
+and only applies if you opened the menu. A bid gets one claim line at the
+late edge, skipped if you return over ten minutes late. After that, details
+can show one estimated end marked `~`, 31 SkyBlock days (37,200 seconds)
+later, capped at the term boundary. This requires Stock Exchange on the
+mayor or minister. Estimates never cause alerts or supply countdown values.
+There is no new-round announcement or countdown for an unseen auction.
+
+**Needs recording during Stock Exchange.** No local recording covers this
+auction. Check all menu and chat text, especially the position, final rank,
+glyphs and last seconds. Check round length, whether a term change cuts a
+round short and when Richard allows claims. Use the optional `stonks` step.
+
 ## Bazaar flips (items.bazaar_flip)
 
 Flips follows your Bazaar chat on every island. It only displays information. Invested coins

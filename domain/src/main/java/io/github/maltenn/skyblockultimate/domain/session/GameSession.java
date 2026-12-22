@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.StonksPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -150,6 +151,10 @@ public final class GameSession {
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
+        patterns.observed("SkyHanni StockOfStonkFeature.kt", StonksPatterns.TITLE, StonksPatterns.RANK,
+                StonksPatterns.MINIMUM, StonksPatterns.BID, StonksPatterns.ENDS);
+        patterns.observed("SkyHanni StonksAuctionTimer.kt", StonksPatterns.PLACED, StonksPatterns.RAISED);
+        patterns.unverified(StonksPatterns.EVERYONE, StonksPatterns.POSITION);
         patterns.observed("SkyHanni DungeonCopilot.kt countdownPattern", DungeonCopilotPatterns.COUNTDOWN);
         patterns.observed("SkyHanni DungeonCopilot.kt is now ready", DungeonCopilotPatterns.READY);
         patterns.observed("Skyblocker DojoManager.java START_MESSAGE", DojoPatterns.START);
