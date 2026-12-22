@@ -211,6 +211,7 @@ public final class CardIcons {
             Map.entry("items.sack_changes", new Icon("minecraft:bundle", 0xC98D4E)),
             Map.entry("items.sack_contents", new Icon("minecraft:brown_bundle", 0xC98D4E)),
             Map.entry("items.sack_pins", new Icon("minecraft:name_tag", 0xF0C541)),
+            Map.entry("items.shopping_list", new Icon("minecraft:writable_book", 0xF0C541)),
             Map.entry("items.supercraft_presets", new Icon("minecraft:crafting_table", 0xC98D4E)),
             Map.entry("items.tuning", new Icon("minecraft:comparator", 0xFF7A7A)),
             Map.entry("mining.hollows_map", new Icon("minecraft:filled_map", 0x8FE6FF)),
