@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday.profile;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import java.util.*;
 import io.github.maltenn.skyblockultimate.features.everyday.profile.SkillReaders.Skill;
 
@@ -34,6 +35,9 @@ record ProfileSheet(int v, String key, String name, String mode, long seen, Map<
     static ProfileSheet empty(String key, String name) {
         return new ProfileSheet(1, key, name, "", 0, Map.of(), Map.of(), 0, 0);
     }
+
+    /** Known by name only, until the join line with the ID arrives. */
+    boolean provisional() { return !key.isBlank() && Profiles.uuid(key).equals(name); }
 
     String label() {
         return (key.startsWith("alpha-") ? "Alpha " : "") + name + " · " + (mode.isBlank() ? "Normal" : mode);

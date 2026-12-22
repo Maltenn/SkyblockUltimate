@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -170,7 +171,7 @@ public final class DianaMagicFind implements Feature {
         if (expiry != null) expiry.close();
         expiry = null;
         highlights.values().removeIf(until -> until <= now);
-        long shownUntil = tracker.label("last_drop_at").map(Long::parseLong).orElse(0L) + RECENT_MS;
+        long shownUntil = tracker.label("last_drop_at").flatMap(SavedNumbers::whole).orElse(0L) + RECENT_MS;
         boolean fresh = now < shownUntil;
         if (!highlights.isEmpty() || fresh) {
             long delay = (highlights.isEmpty() ? shownUntil : Collections.min(highlights.values())) - now;

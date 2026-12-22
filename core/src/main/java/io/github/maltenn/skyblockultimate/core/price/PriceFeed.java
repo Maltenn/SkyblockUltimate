@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.price;
 
+import io.github.maltenn.skyblockultimate.api.price.Prices.Refresh;
 import io.github.maltenn.skyblockultimate.core.data.DataFetcher;
 import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
@@ -44,7 +45,7 @@ final class PriceFeed<T> {
     private final AtomicBoolean changed = new AtomicBoolean();
     record Snapshot<T>(T table, Instant updated) {}
     private volatile Snapshot<T> snapshot;
-    private volatile Instant nextRefresh = Instant.MIN;
+    private volatile Refresh schedule;
     private volatile String lastResult = "not loaded yet";
     private boolean cacheLoaded;
     private Runnable beforeCache = () -> {};
@@ -75,11 +76,12 @@ final class PriceFeed<T> {
     void tick(boolean active) {
         if (!cacheLoaded) {
             cacheLoaded = true;
-            run(this::loadCache);
+            run(this::loadCache, null);
             return;
         }
-        if (active && !clock.instant().isBefore(nextRefresh)) {
-            run(this::refresh);
+        Refresh current = schedule;
+        if (active && current != null && !current.downloading() && !clock.instant().isBefore(current.next())) {
+            run(this::refresh, current);
         }
     }
 
@@ -100,15 +102,19 @@ final class PriceFeed<T> {
         return Optional.ofNullable(snapshot.updated());
     }
 
+    Optional<Refresh> schedule() {
+        return Optional.ofNullable(schedule);
+    }
+
     String status() {
         return name + ": " + lastResult;
     }
 
-    private void run(Runnable task) {
+    private void run(Runnable task, Refresh due) {
         if (!inFlight.compareAndSet(false, true)) {
             return;
         }
-        nextRefresh = Instant.MAX;
+        if (due != null) schedule = new Refresh(due.next(), true, due.failed());
         try {
             background.execute(() -> {
                 try {
@@ -118,6 +124,8 @@ final class PriceFeed<T> {
                 }
             });
         } catch (RejectedExecutionException e) {
+            schedule = due;
+            if (due == null) cacheLoaded = false;
             inFlight.set(false);
         }
     }
@@ -140,17 +148,17 @@ final class PriceFeed<T> {
                 if (written.isAfter(now)) {
                     written = Instant.EPOCH; // the PC's clock was set back: the real age is unknown
                 }
-                install(parsed.get(), written);
                 lastResult = "cached copy from " + written;
                 Instant due = written.plus(interval);
-                nextRefresh = due.isAfter(now) ? due : now;
+                schedule = new Refresh(due.isAfter(now) ? due : now, false, false);
+                install(parsed.get(), written);
                 return;
             }
             lastResult = "no cached copy";
         } catch (IOException | RuntimeException e) {
             lastResult = "cache unreadable: " + e.getMessage();
         }
-        nextRefresh = clock.instant();
+        schedule = new Refresh(clock.instant(), false, false);
     }
 
     void refresh() {
@@ -159,6 +167,7 @@ final class PriceFeed<T> {
             DataFetcher.Response response = fetcher.fetch(uri, Optional.empty(), maxBytes);
             T fresh = parser.parse(response.body());
             onDownload.accept(fresh, now);
+            schedule = new Refresh(now.plus(interval), false, false);
             install(fresh, now);
             lastResult = "updated at " + now;
             try {
@@ -166,10 +175,9 @@ final class PriceFeed<T> {
             } catch (IOException e) {
                 lastResult += ", not cached: " + e.getMessage(); // the prices still count without a copy on disk
             }
-            nextRefresh = now.plus(interval);
         } catch (IOException | DataFormatException | RuntimeException e) {
             lastResult = "download failed at " + now + ": " + e.getMessage();
-            nextRefresh = now.plus(retry);
+            schedule = new Refresh(now.plus(retry), false, true);
         }
     }
 

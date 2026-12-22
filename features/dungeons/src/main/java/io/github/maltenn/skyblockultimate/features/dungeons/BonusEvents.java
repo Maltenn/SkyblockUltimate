@@ -27,8 +27,12 @@ final class BonusEvents {
     enum Source { INFERRED, PARTY, SEEN, HYPIXEL }
 
     private final RunClock clock;
-    private final EnumMap<BonusEvent, Source> sources = new EnumMap<>(BonusEvent.class);
-    private boolean hinted;
+    static final class Found {
+        private final EnumMap<BonusEvent, Source> sources = new EnumMap<>(BonusEvent.class);
+        private boolean hinted;
+    }
+
+    private Found found = new Found();
 
     BonusEvents(RunClock clock) {
         this.clock = clock;
@@ -38,13 +42,21 @@ final class BonusEvents {
         if (!clock.update(side)) {
             return false;
         }
-        sources.clear();
-        hinted = false;
+        found = new Found();
         return true;
     }
 
+    /** The findings of this run, to go on with after a rejoin. */
+    Found found() {
+        return found;
+    }
+
+    void resume(Found kept) {
+        found = kept;
+    }
+
     Source source(BonusEvent event) {
-        return sources.get(event);
+        return found.sources.get(event);
     }
 
     /** Only the first report should notify, even when later evidence is stronger. */
@@ -52,29 +64,29 @@ final class BonusEvents {
         if (!clock.started() || !event.available(clock.floor())) {
             return false;
         }
-        Source previous = sources.get(event);
+        Source previous = found.sources.get(event);
         if (previous == null || source.compareTo(previous) > 0) {
-            sources.put(event, source);
+            found.sources.put(event, source);
         }
         return previous == null;
     }
 
     boolean missing(double cleared, long threshold) {
         return clock.started() && BonusEvent.MIMIC.available(clock.floor())
-                && !sources.containsKey(BonusEvent.MIMIC) && cleared >= threshold;
+                && !found.sources.containsKey(BonusEvent.MIMIC) && cleared >= threshold;
     }
 
     boolean firstHint(double cleared, long threshold) {
-        if (hinted || !missing(cleared, threshold)) {
+        if (found.hinted || !missing(cleared, threshold)) {
             return false;
         }
-        hinted = true;
+        found.hinted = true;
         return true;
     }
 
     int points() {
         int total = 0;
-        for (BonusEvent event : sources.keySet()) {
+        for (BonusEvent event : found.sources.keySet()) {
             total += event.points;
         }
         return total;

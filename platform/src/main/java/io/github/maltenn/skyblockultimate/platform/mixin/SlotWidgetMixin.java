@@ -21,14 +21,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(SlotWidget.class)
 abstract class SlotWidgetMixin implements ContainerStyle.Applied, ItemHooks.MenuApplied {
-    // Observe the actual stack (including drag previews) and always let the original draw proceed.
+    // Observe the actual stack (including drag previews). The original draw proceeds unless a feature shows an
+    // earlier picture of this slot; the stack itself never changes.
     @WrapWithCondition(method = "extractWidgetRenderState", at = {
             @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"),
             @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fakeItem(Lnet/minecraft/world/item/ItemStack;III)V")
     }, require = 0)
     private boolean sbu$background(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int seed) {
         ItemHooks.slotBackground((SlotWidget) (Object) this, stack, graphics, x, y);
-        return true;
+        return !ItemHooks.picture((SlotWidget) (Object) this, stack, graphics, x, y, seed);
     }
 
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"), cancellable = true)

@@ -10,7 +10,8 @@ import java.util.function.Predicate;
 
 /** Times are milliseconds. A merged point keeps a separate lifetime for each sender. */
 final class ShareBook {
-    record Target(RareKind kind, Vec3 point, boolean approximate, boolean own) {}
+    /** @param key names this one mob, also while its first position is still approximate */
+    record Target(RareKind kind, Vec3 point, boolean approximate, boolean own, String key) {}
     record Report(String sender, String channel, RareKind kind, Vec3 point, long time) {}
     record Removal(Report report, String reason) {}
 
@@ -63,7 +64,7 @@ final class ShareBook {
 
     void dug(RareKind kind, Vec3 feet, long now) {
         forgetTarget();
-        target = new Target(kind, feet, true, true);
+        target = new Target(kind, feet, true, true, "own@" + now);
         dugAt = now;
     }
 
@@ -85,14 +86,14 @@ final class ShareBook {
                         .min(Comparator.comparingDouble(m -> m.position().distanceTo(target.point)))
                         .ifPresent(m -> {
                             bound = m.id();
-                            target = new Target(target.kind, m.position(), false, true);
+                            target = new Target(target.kind, m.position(), false, true, target.key);
                         });
                 return;
             }
             for (Mob mob : mobs) {
                 if (mob.id() != bound || kind(mob) != target.kind) continue;
                 missing = 0;
-                target = new Target(target.kind, mob.position(), false, true);
+                target = new Target(target.kind, mob.position(), false, true, target.key);
                 return;
             }
             missing = feet != null && feet.distanceTo(target.point) <= 20 ? missing + 1 : 0;
@@ -107,11 +108,16 @@ final class ShareBook {
             RareKind type = kind(mob);
             if (type == null) continue;
             best = distance;
-            target = new Target(type, mob.position(), false, false);
+            target = new Target(type, mob.position(), false, false, "other" + mob.id());
         }
     }
 
     List<Entry> entries() { return List.copyOf(entries); }
+
+    /** Whether someone already shared this mob. */
+    boolean alreadyShared(Target mob) {
+        return entries.stream().anyMatch(e -> e.latest().kind == mob.kind && e.latest().point.distanceTo(mob.point) <= 10);
+    }
 
     boolean needsScan(Vec3 feet) {
         boolean near = false;
@@ -189,7 +195,7 @@ final class ShareBook {
     }
 
     boolean repeat(String line, long now) {
-        return line.equals(last) && now - filledAt < 60_000;
+        return last != null && (line.equals(last) || line.endsWith(" " + last)) && now - filledAt < 60_000;
     }
 
     List<Removal> reset() {

@@ -113,6 +113,14 @@ sound ids play after a kill. In the cleanup playtest step turn on
 Particles near hidden props, Livid or Blood mob clutter, mage beam
 and Kuudra.
 
+## Disconnecting and rejoining a run
+
+A disconnect restarts every feature. State that must last for the run (score alerts, bonus events, splits,
+class milestone, room names) goes in `KeptRun`, synced after each sidebar. It recognises the run by server id,
+floor and a run clock within 30 seconds. What the tab list already shows at the first reading, such as a ghost
+or a solved puzzle, is a baseline and fires nothing. Not kept: see
+[the audit](audits/2026-12-22/new-dungeons-world.md).
+
 ## Client cost, 2026-12-21
 
 The [dungeon measurements](own-cost.md#dungeon-results) cover a synthetic F7 run because the
@@ -315,7 +323,7 @@ On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeon
 `runs_f7`, `score_f7`, `s_plus_f7`), keeps the best time per floor in the setting
 `dungeons.stats.best.<floor>` (seconds; a run ranked below S needs its `Defeated` line, so a failed run never counts) and says `New best on F7: 6:30` when it improves
 (`dungeons.stats.pb_alert`). Values `dungeon.best_seconds`, `dungeon.runs_session`,
-`dungeon.last_score`; trigger `dungeon.run_finished`.
+`dungeon.last_score`; triggers `dungeon.run_finished` (every run) and `dungeon.boss_defeated` (won runs only, field `floor`).
 
 ## Run splits (`dungeons.splits`, #228)
 
@@ -1827,7 +1835,14 @@ default 0, dungeon only). Leave it at zero if lore already includes the reductio
 | --- | --- | --- |
 | Bonzo | `bonzo_cooldown` 360 (10–900) | `bonzo_invincible` 3 (0.5–10) |
 | Spirit | `spirit_cooldown` 30 (5–300) | `spirit_invincible` 3 (0.5–10) |
-| Phoenix | `phoenix_cooldown` 60 (10–600) | `phoenix_invincible` 3 (0.5–10) |
+| Phoenix | `phoenix_cooldown` 60 (10–600) | `phoenix_invincible` 4 (0.5–10) |
+
+Sources: item lore in NotEnoughUpdates-REPO says 360 s for both Bonzo masks and 30 s for both
+Spirit masks, with 3 s of immunity. SkyHanni (`HighlightBonzoMasks.kt`) uses the same cooldowns.
+Odin falls back to 180 s for Bonzo when it cannot read the helmet; we keep 360, as the lore on
+your own mask replaces it anyway. Rekindle lasts 2 s on a level 1 Phoenix and 4 s at level 100
+(NotEnoughUpdates-REPO `petnums.json`; Odin always uses 4), so with the default setting ours follows
+the level of the pet you have out, and uses 4 when it is unknown. Your own number always wins.
 
 ### Not verified yet
 
@@ -1851,11 +1866,18 @@ damage pulse, platform break or the precise server tick that sent the line.
 | Card | Starts on | What to watch |
 | --- | --- | --- |
 | Storm pads | Storm greeting Maxor | Meter repeats every 20 ticks until Storm dies. |
-| Goldor in | First of Storm's two death lines received | Count down 100 ticks. A second line or Goldor greeting keeps the original timing. |
-| Goldor tick | Countdown ends | Meter repeats every 60 ticks until the core opens. If Storm's death was missed, use Goldor's greeting directly. |
+| Lightning (row on Storm's card) | Storm greeting Maxor | Count down 520 ticks, amber in the last five seconds, then the row goes away. |
+| Purple pillar (row on Storm's card) | Storm's first “ENERGY HEED MY CALL!” or “THUNDER LET ME BE YOUR CATALYST!” | Count down 55 ticks to the crush under the purple pillar, then a **Crush Storm** alert. Later charge lines are ignored. |
+| Terminals in | First of Storm's two death lines received | Count down 64 ticks until terminals and devices work. A second line keeps the original timing. |
+| Goldor tick | Goldor's greeting | Meter repeats every 60 ticks until the core opens. When the countdown ends before his greeting is seen, the cycle runs from that moment with a `~` and re-anchors on the greeting. |
 | Necron in | Necron's “Finally” intro, falling back to “You went further” | Count down 60 ticks and keep zero visible for three seconds. |
 
-The round defaults are player estimates. **Exact** counts the server's per-tick
+The defaults for Storm, the pillar, the countdown and Goldor's cycle, and the lines they start
+on, are Odin's (`TickTimers.kt`, 0.4.3: 20, 520, 55, 64 and 60 ticks). No other reference mod times
+them. Until 2026-12-22 ours waited 100 ticks after Storm's death and ran Goldor's cycle from the
+end of that wait, which no source backs. Necron's 60 ticks are still a player estimate: Odin
+names Necron and Outbounds in its description, but neither its code nor any other reference
+mod holds a line or a duration for them. **Exact** counts the server's per-tick
 [heartbeats](game-state.md#server-heartbeats-503) one by one from the boss line, in packet
 order, so lag never moves the count and it stands still while the server does. A `~` marks
 everything else: a fallback line, or one of the three estimates below, used when no heartbeat
@@ -1874,37 +1896,43 @@ the feature off clears the run silently.
 ### Values and rules
 
 - `dungeon.tick_phase` is `storm`, `goldor_start`, `goldor` or `necron_start`.
+  `dungeon.tick_lightning` and `dungeon.tick_pillar` give the ticks left while Storm counts them down.
   `dungeon.tick_next`, `dungeon.tick_count` and `dungeon.tick_cycles` give ticks remaining,
   ticks elapsed and cycles passed. `dungeon.tick_source` is `exact`, `server`, `projected` or `client`.
 - `dungeon.tick_lag` and `dungeon.tick_lag_run` give seconds to one decimal when measured.
   Only the run total persists between phases.
 - `dungeon.tick_phase_start` supplies `phase`, `estimated` and `floor` (empty if unknown).
   `dungeon.tick_cycle` supplies `phase` and the latest one-based `index`, even after skipped cycles.
+- `dungeon.tick_storm` supplies `event`: `lightning` or `pillar`, once each when its countdown ends.
 - `dungeon.tick_countdown_done` supplies `phase` and `lag`. `dungeon.tick_phase_end` supplies
   `phase`, `ticks`, `real_seconds`, `lag` and `source`. Trigger lag is −1 when unknown.
 
 ### Settings
 
 Under `dungeons.tick_timers.`, changes apply immediately. `hud` hides only the card when
-off. `storm`, `goldor` and `necron` enable individual timers. All four default on.
+off. `storm`, `goldor` and `necron` enable individual timers, `lightning` and `pillar` the two
+rows on Storm's card and `pillar_alert` the Crush Storm alert. All default on.
 `unit` accepts `ticks`, `seconds` or `both` (default).
 
 | Setting | Default ticks | Range |
 | --- | ---: | ---: |
 | `storm_cycle_ticks` | 20 | 5–100 |
-| `goldor_start_ticks` | 100 | 0–400 |
+| `lightning_ticks` | 520 | 20–1200 |
+| `pillar_ticks` | 55 | 5–200 |
+| `goldor_start_ticks` | 64 | 0–400 |
 | `goldor_cycle_ticks` | 60 | 5–200 |
 | `necron_start_ticks` | 60 | 0–400 |
 | `warn_ticks` | 0 | 0–40 |
 
-`start_alert`, `title` and `sound` default on for “Goldor ticking” and “Necron”.
+`start_alert`, `title` and `sound` default on for “Terminals open” and “Necron”, and `title` and
+`sound` also shape “Crush Storm”.
 Turn off `title` for a local line. Goldor's `cycle_sound` and `goldor_warn_sound` default off.
 The early ping needs positive `warn_ticks`. At zero the card still highlights the last
-10 ticks. Storm stays silent.
+10 ticks. Storm's pads and lightning stay silent.
 
 This feature sends nothing to the server and draws nothing in the world. A player can
-choose to share timings through a rule. Automatic party announcements, Outbounds and
-pre-start timers, M7 dragons (`dungeon-dragons`), terminal times (`dungeon-term-times`),
+choose to share timings through a rule. Automatic party announcements, an Outbounds
+timer (no reference for its line or length), M7 dragons (`dungeon-dragons`), terminal times (`dungeon-term-times`),
 tick-based split records and PBs, and learning offsets from health drops are outside #496.
 
 ### Not verified yet
@@ -1913,7 +1941,7 @@ Use `/sbu record` through three F7 or M7 boss fights, ideally including one lagg
 Check the exact Storm death and Necron intro wording and order, whether world time arrives
 about once a second and whether heartbeats arrive every server tick in the boss room
 (the card should say `exact time` and count without `~`).
-Measure the pad period and offset from Storm's greeting, the delay from Storm's death
+Measure the pad period and offset from Storm's greeting, the lightning and the pillar crush, the delay from Storm's death
 and the Goldor cycle against health drops in a forbidden spot. Confirm the Necron line
 and delay to the platform break. Compare M7 and replace the defaults with measured
 durations in a follow-up.
@@ -2808,7 +2836,7 @@ Exact matching can miss a room after a single column block changes.
 The blue HUD card redraws the Magical Map in hotbar slot 9. The editor controls placement and scale.
 The project rates this SAFE like `mining.hollows_map`. Hypixel names minimaps as disallowed. This
 rating covers only a redraw of the item the server gives you. Never scan the world, predict unopened
-rooms or draw a room, door or player absent from the item. No network calls, clicks, alerts or sounds.
+rooms or draw a room, door or player absent from the item. No network calls or clicks.
 Switching off `dungeons.map.enabled` removes the card, values and watch completely.
 
 The client checks slot 9 every five ticks while watched. Changes in map ID, pixel checksum or
@@ -2839,7 +2867,7 @@ of a name confirmed by entering that room. Existing puzzle labels take priority.
 The table never creates a tile or names an unopened room.
 
 The frame arrow follows your view in eight directions, falling back to frame rotation.
-Without a frame, feet can identify your current discovered room for values only. Other markers
+Without a frame, feet identify your discovered room for values and notices. Other markers
 get class letters in living non-self tab order from Teammates. A count mismatch gives dots and
 `dungeon.map_marks_unsure`. Equal counts cannot prove the order.
 
@@ -2849,11 +2877,27 @@ Turning off boss hiding still requires a live item. [Customization](customizatio
 lists the card, counts, current room, flags and `dungeons.map_room_state` trigger.
 The first picture on activation or recalibration sets a silent baseline.
 
+### Room done
+
+A white check shows “Room cleared” for two seconds and green shows “All secrets found”.
+When known, the puzzle label or the finished room’s name appears immediately, as in
+“All secrets · Altar”. The current room and the last room left within two seconds count.
+Each check counts once per run. Going straight to green skips white. Fairy, failed checks
+and boss fights stay quiet. Rejoining or recovering a missing map sets a silent baseline.
+
+Under `dungeons.map`, `room_done` defaults to `both`. Pick `cleared`, `secrets` or `off`
+to limit the notices. The line defaults on and sound defaults to `none`. Rules still get
+`dungeons.room_done` with notices off. Hiding the HUD keeps both notices and rules working.
+Disabling the map feature stops both.
+
 ### Not verified yet
 
 Compare video with the vanilla item on low and high floors and Master Mode. Check slot and ID,
 frame versus player, marker order, floor offsets, 18 px checks, fairy doors, puzzle labels,
 crowded rooms and removal or replacement in the boss. Recordings currently omit map pixels.
+Room done needs recording. Time the gap from the last kill to the check against the two-second
+grace period. Check which colour appears for rooms without secrets and for solved puzzles,
+and whether a multi-cell room shows a single check. Use video or a live playtest.
 
 ## Dungeonbreaker (`dungeons.breaker`)
 

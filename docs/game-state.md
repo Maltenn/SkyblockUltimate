@@ -473,7 +473,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.items.museum_page_title` | observed prefix | SkyHanni EstimatedItemValue.kt, SkyOcean MuseumDonationHelper.kt · `Museum ➜ Weapons`, `(2/5) Museum ➜ Armor Sets`, `Museum Rarities`. Page syntax needs confirmation. |
 | `menu.items.museum_confirm_title` | observed | Skyblocker MuseumItemCache.java · `Confirm Donation` |
 | `menu.items.museum_items_donated` | observed percentage, verified fraction | SkyHanni MuseumCategoryHighlighter.kt · `Items Donated: 100%`, 2026-12-14_09-51-05 · `Items Donated: 12/647` |
-| `menu.items.museum_special_donated` | verified | 2026-12-14_09-51-05 · `Special Items Donated: 1` |
+| `menu.items.museum_special_donated` | verified | 2026-12-14_09-51-05, another player's profile · `Special Items Donated: 1` |
+| `menu.items.museum_slot_name` | observed marks | SkyOcean MuseumRepoData.kt prefixRegex · `✖` or `✔` before the name |
+| `menu.items.museum_set_name` | observed | SkyOcean MuseumRepoData.kt armorNames, Skyblocker MuseumUtils.java · `Necron's Armor`, `Salmon Armor`, `Vanquisher Set`, `Prospector's Outfit` |
 | `menu.items.museum_rewards_name` | observed | SkyHanni BitsApi.kt · `Museum Rewards` |
 | `menu.items.museum_milestone` | observed | SkyHanni BitsApi.kt · `Milestone: 11/30` and `Milestone: 20/40` |
 | `menu.items.museum_task_title` | verified | 2026-12-14_09-51-05 · `Tasks ➜ Core` |
@@ -2562,6 +2564,7 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.saver.phoenix` | observed | Odin InvincibilityTimer.kt (audit 2026-12-21) · Your Phoenix Pet saved you from certain death! Optional Rekindle prefix |
 | `lore.saver.cooldown` | observed | Odin InvincibilityTimer.kt (mask lore line) (audit 2026-12-21) · `Cooldown: 360s` with whole seconds captured as `seconds` |
 | `chat.dungeon.f7.storm_defeated` | observed | Skyblocker GoldorWaypointsManager.java — Storm says he stood no chance or his son died by your hands |
+| `chat.dungeon.f7.storm_charge` | observed | Odin TickTimers.kt — Storm calls ENERGY or THUNDER, 55 ticks before the purple pillar crush |
 | `chat.dungeon.f7.necron_intro` | unverified | no reference — Necron opens with “Finally, I heard so much about you” |
 
 ## Golden Fish (#517)
@@ -3221,7 +3224,8 @@ families and tierless live readings are unverified (no reference recording).
 | `menu.combat.bestiary_title` | OBSERVED | SkyHanni BestiaryApi.kt | Root or paged parent and category |
 | `menu.combat.bestiary_search` | OBSERVED | SkyHanni BestiaryApi.kt | Search Results needs lore evidence |
 | `menu.combat.bestiary_family` | OBSERVED | SkyHanni BestiaryApi.kt | Name and optional tier |
-| `menu.combat.bestiary_variant` | OBSERVED | SkyHanni BestiaryApi.kt | Skip level-prefixed variants |
+| `menu.combat.bestiary_variant` | OBSERVED | SkyHanni BestiaryApi.kt | Level-prefixed variant and its name |
+| `mob.combat.name_modifier` | OBSERVED | Skysoft SkyBlockMobNames.kt | Modifier before a mob's name, for whole-name highlights |
 | `menu.combat.bestiary_next` | OBSERVED | SkyHanni BestiaryApi.kt | Next tier and progress |
 | `menu.combat.bestiary_overall` | OBSERVED | SkyHanni BestiaryApi.kt | Overall progress and MAX marker |
 | `menu.combat.bestiary_fraction` | OBSERVED | SkyHanni BestiaryApi.kt | Current and required amounts after a heading |
@@ -3725,8 +3729,37 @@ Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 cha
 | `menu.everyday.hoppity_rarity` | UNVERIFIED | no reference · `COMMON RABBIT` |
 | `menu.everyday.hoppity_milestones` | OBSERVED | SkyHanni HoppityApi.kt inventory.misc · `Chocolate Factory Milestones` |
 
+### Time away
+
+`hypixel.limbo` is true only while the Mod API server name equals `limbo` ignoring case.
+Other locations and connection changes withdraw it. SkyHanni HypixelLocationApi.kt
+and LimboTimeTracker.kt use the server name. No Limbo chat is inferred. Needs recording.
+
+| Key | Plain chat examples | Confidence · source |
+| --- | --- | --- |
+| `chat.everyday.kicked` | `You were kicked while joining that server!`, `A kick occurred in your connection, so you were put in the SkyBlock lobby!`, `An exception occurred in your connection, so you were put in the SkyBlock Lobby!` | OBSERVED · SkyHanni SkyBlockKickDuration.kt `misc.kickduration.kicked`, Odin DungeonQueue.kt `kickedJoiningRegex` (first line) |
+| `chat.everyday.join_problem` | `There was a problem joining SkyBlock, try again in a moment!` | OBSERVED · SkyHanni SkyBlockKickDuration.kt `misc.kickduration.problemjoining` |
+
 ### Profile net worth
 
 | Pattern | Confidence | Source and examples |
 | --- | --- | --- |
 | `everyday.networth.soulbound` | OBSERVED | SkyHanni ItemUtils.kt (isSoulbound, isCoopSoulbound) · `* Soulbound *`, `* Co-op Soulbound *` |
+
+### Diana gear
+
+World's `DianaGearPatterns.ALL` is covered by `WorldPatternExamplesTest`.
+The domain catalogue has no feature registration hook for remote corrections.
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `menu.diana.flat_title` | OBSERVED | SBO StatsMenuReader.kt and live 3140, `(1/2) Magic Find ➜ Flat Bonuses`, `Tracking ➜ Flat Bonuses` |
+| `menu.diana.flat_value` | OBSERVED | SBO StatsMenuReader.VALUE and ADDS_UP, `Value: +0.5` |
+| `menu.diana.flat_part` | OBSERVED | SBO StatsMenuReader.SOURCE and live 3132, ` +19 Combat Skill` |
+| `menu.diana.perk` | OBSERVED | SBO EventTasksReader.LINE and live 8647, `✖ Storied Stinger (3/5)` |
+| `menu.diana.storage` | OBSERVED | SkyHanni StorageApi.kt and ChestValue.kt, `Ender Chest (1/9)`, `Jumbo Backpack (Slot #2)`, `Personal Vault` |
+| `lore.diana.burrow_tracking` | OBSERVED | Skysoft item_list/items.json, `Grants +15 Tracking on Griffin Burrows.` |
+| `lore.diana.mythological_find` | OBSERVED | Skysoft item_list/items.json and live Griffin and fish, `Grants +9.2 Magic Find on  Mythological mobs.` |
+| `lore.diana.bestiary_tiers` | OBSERVED | Skysoft item_list/items.json and live blade 2026-12-17, ` Mythological Bestiary Tiers: 129` |
+| `lore.diana.chain_length` | OBSERVED | Skysoft item_list/items.json and live Deific, `Maximum Burrow Chain Length: 8` |
+| `lore.diana.tiered` | OBSERVED | Skysoft item_list/items.json and live Mythos, `Tiered Bonus: Unearthed (0/8)` |

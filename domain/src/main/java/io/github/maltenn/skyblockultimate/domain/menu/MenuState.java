@@ -28,6 +28,8 @@ public final class MenuState {
     private final UnparsedReport unparsed;
     private int containerId = -1;
     private Menu menu;
+    /** The open menu's slots as captured, for {@link #tooltip}. */
+    private List<SlotItem> raw = List.of();
 
     public MenuState(PatternCatalog catalog, PublishedValues values, SimpleEventBus events, UnparsedReport unparsed) {
         this.catalog = Objects.requireNonNull(catalog);
@@ -45,6 +47,7 @@ public final class MenuState {
         String type = recognised.map(MenuTypes.Recognised::type).orElse(Menu.UNKNOWN);
         Optional<String> detail = recognised.flatMap(MenuTypes.Recognised::detail);
         containerId = opened.containerId();
+        raw = List.of();
         change(new Menu(type, title, detail, opened.containerSlots(), List.of()));
     }
 
@@ -56,6 +59,7 @@ public final class MenuState {
         for (SlotItem slot : contents.items()) {
             items.add(item(slot));
         }
+        raw = contents.items();
         change(new Menu(menu.type(), menu.title(), menu.titleDetail(), menu.slots(), items));
     }
 
@@ -67,6 +71,7 @@ public final class MenuState {
 
     /** Forget the menu without a fact, for example when the connection or island changes. */
     public void close() {
+        raw = List.of();
         if (menu != null) {
             change(null);
         }
@@ -75,6 +80,21 @@ public final class MenuState {
 
     public Optional<Menu> menu() {
         return Optional.ofNullable(menu);
+    }
+
+    /** The name and lore of a slot as the game wrote them, with colour codes. */
+    public List<String> tooltip(int slot) {
+        for (SlotItem item : raw) {
+            if (item.slot() == slot) {
+                List<String> lines = new ArrayList<>(item.lore().size() + 1);
+                lines.add(item.name().formatted());
+                for (GameText line : item.lore()) {
+                    lines.add(line.formatted());
+                }
+                return lines;
+            }
+        }
+        return List.of();
     }
 
     public void leaveSkyblock() {

@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.core.command.ShareRegistry.Press;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -246,5 +247,59 @@ class VanquisherTest {
         visit("mini2A", "crimson_isle");
         assertEquals("none", value("state"));
         assertTrue(hint("!vq").orElseThrow().replacement().isEmpty());
+    }
+
+    private final List<String> sent = new ArrayList<>();
+
+    /** The player presses the Share key with its card on screen. */
+    private Press share() {
+        now = now.plusSeconds(1);
+        return game.services().shareOffers().press(true, sent::add);
+    }
+
+    @Test
+    void oneKeyShares() {
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        game.accept(new Facts.PartyInfo(true, List.of()));
+        assertEquals(Press.NOTHING, share());
+        line();
+        read();
+        assertTrue(game.alerts().contains("chat [SBU] Your Vanquisher spawned. Press G to share it, or type !vq in chat."),
+                game.alerts().toString());
+        assertEquals("Vanquisher", shares.next().orElseThrow().label());
+        assertEquals(Press.SENT, share());
+        assertEquals(List.of("pc x: -5, y: 64, z: 0 | Vanquisher"), sent);
+        read();
+        assertEquals(Press.NOTHING, share());
+        assertTrue(hint("/pc !vq").isPresent());
+        // Dead mobs are not offered, another server starts over.
+        visit("mini2A", "crimson_isle");
+        read();
+        assertTrue(shares.next().isPresent());
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(1, Facts.SeenEntity.DEAD, null, -4.5, 64, 0, 0.6, 2.9))));
+        assertTrue(shares.next().isEmpty());
+    }
+
+    @Test
+    void shareKeySettings() {
+        var shares = game.services().shareOffers();
+        shares.setKey("G");
+        settings.set(Vanquisher.SHARE_CHANNEL, "guild");
+        settings.set(Vanquisher.SHARE_SERVER, true);
+        read();
+        assertEquals("x: -5, y: 64, z: 0 | Vanquisher mini1A", shares.next().orElseThrow().text());
+        assertEquals("guild", shares.next().orElseThrow().channel().id());
+        settings.set(Vanquisher.SHARE_OTHERS, false);
+        assertTrue(shares.next().isEmpty());
+        settings.set(Vanquisher.SHARE_OTHERS, true);
+        assertTrue(shares.next().isPresent());
+        // Somebody else's Vanquisher that your party already knows about needs no second report.
+        game.services().triggers().fire(Id.of("world.chat_marker_added"), Map.of("sender", "Bob", "channel", "party",
+                "note", "Vanquisher", "x", 0, "y", 64, "z", 0, "distance", 1L));
+        assertTrue(shares.next().isEmpty());
+        settings.set(Vanquisher.SHARE, false);
+        assertTrue(shares.next().isEmpty());
     }
 }

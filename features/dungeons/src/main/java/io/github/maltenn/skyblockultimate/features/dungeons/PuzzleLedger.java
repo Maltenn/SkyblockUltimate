@@ -23,6 +23,7 @@ final class PuzzleLedger {
     boolean fromChat(String key) { return fromChat.contains(key); }
 
     List<PuzzleEntry> board(List<PuzzleEntry> rows, OptionalInt count, long seconds) {
+        boolean first = entries.isEmpty();
         declared = count.orElse(declared);
         visible.clear();
         for (var row : rows) visible.add(row.key());
@@ -45,6 +46,8 @@ final class PuzzleLedger {
             String who = row.who().isEmpty() && old != null ? old.who() : row.who();
             update(row.name(), row.key(), state, who, seconds, changes);
         }
+        // Everything solved at first sight happened before we (re)joined.
+        if (first && solved()) cleared = true;
         return changes;
     }
 
@@ -71,10 +74,14 @@ final class PuzzleLedger {
     }
 
     boolean takeCleared() {
-        if (cleared || entries.isEmpty() || entries.size() < declared
-                || entries.values().stream().anyMatch(e -> e.state() != State.SOLVED)) return false;
+        if (cleared || !solved()) return false;
         cleared = true;
         return true;
+    }
+
+    private boolean solved() {
+        return !entries.isEmpty() && entries.size() >= declared
+                && entries.values().stream().allMatch(e -> e.state() == State.SOLVED);
     }
 
     void reset() {

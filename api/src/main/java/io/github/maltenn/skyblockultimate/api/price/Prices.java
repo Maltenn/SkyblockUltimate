@@ -129,6 +129,16 @@ public interface Prices {
     /** When Bazaar prices were last refreshed. */
     Optional<Instant> bazaarUpdated();
 
+    /** Schedule for our Bazaar download, which runs only on SkyBlock. The next time may have passed. */
+    @Experimental
+    default Optional<Refresh> bazaarRefresh() {
+        return Optional.empty();
+    }
+
+    /** A failed download stays marked through the retry until a download succeeds. */
+    @Experimental
+    record Refresh(Instant next, boolean downloading, boolean failed) {}
+
     /** When lowest BIN prices were last refreshed. */
     Optional<Instant> lowestBinUpdated();
 

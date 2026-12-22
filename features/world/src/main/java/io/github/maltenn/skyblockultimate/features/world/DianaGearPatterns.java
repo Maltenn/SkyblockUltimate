@@ -1,0 +1,54 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.List;
+
+final class DianaGearPatterns {
+    private static final String VALUE = "\\+(?<amount>[0-9][0-9,]*(?:\\.[0-9]+)?)";
+    // SBO StatsMenuReader.VALUE / SOURCE, live ticks 3132 and 3140.
+    static final TextPattern TITLE = TextPattern.anchored("menu.diana.flat_title", "Flat Bonuses",
+            "(?:\\(\\d+/\\d+\\) )?(Magic Find|Tracking) ➜ Flat Bonuses",
+            "Magic Find ➜ Flat Bonuses", "Tracking ➜ Flat Bonuses", "(1/2) Magic Find ➜ Flat Bonuses");
+    static final TextPattern FLAT = TextPattern.of("menu.diana.flat_value",
+            "\\s*(?:Value|Adds up to): " + VALUE + "\\S*\\s*",
+            "Value: +19\uE01A", "Value: +0.5\uE01A", "Value: +2.4\uE01A");
+    static final TextPattern PART = TextPattern.of("menu.diana.flat_part",
+            "\\s*" + VALUE + "\\S*\\s+(?<name>.+)", " +19\uE01A Combat Skill", " +5\uE01A Divine Gift");
+    // SBO EventTasksReader.LINE, live tick 8647.
+    static final TextPattern PERK = TextPattern.of("menu.diana.perk",
+            "\\s*([✓✔✖✗])\\s*(.+?)(?:\\s+\\((\\d+)/(\\d+)\\))?",
+            "✔ Diana's Favor (3/3)", "✖ Elusive Hunter (0/2)", "✖ Storied Stinger (3/5)",
+            "✓ Diana's Favor", "✗ Elusive Hunter");
+    // Skysoft item_list/items.json and live 2026-12-14 and 17. SBO GearScan reads the standalone total.
+    static final TextPattern FIND = TextPattern.of("lore.diana.mythological_find",
+            ".*?" + VALUE + "\uE01A Magic Find on \uE07E Mythological mobs(?:[.,].*| and .+|$)",
+            "+5\uE01A Magic Find on \uE07E Mythological mobs,",
+            "+10\uE01A Magic Find on \uE07E Mythological mobs,",
+            "Grants +5\uE01A Magic Find on \uE07E Mythological mobs.",
+            "Grants +9.2\uE01A Magic Find on \uE07E Mythological mobs.",
+            "Grants +5\uE01A Magic Find on \uE07E Mythological mobs and causes Griffin");
+    static final TextPattern BURROW = TextPattern.of("lore.diana.burrow_tracking",
+            ".*?" + VALUE + "\uE077 Tracking on Griffin Burrows\\..*",
+            "Grants +15\uE077 Tracking on Griffin Burrows.");
+    static final TextPattern TIERS = TextPattern.of("lore.diana.bestiary_tiers",
+            "\\s*\uE07E Mythological Bestiary Tiers: ([0-9,]+)\\s*", "\uE07E Mythological Bestiary Tiers: 129",
+            "\uE07E Mythological Bestiary Tiers: 0");
+    static final TextPattern CHAIN = TextPattern.of("lore.diana.chain_length",
+            ".*Maximum Burrow Chain Length: (\\d+).*", "Maximum Burrow Chain Length: 8",
+            "Maximum Burrow Chain Length: 4", "Maximum Burrow Chain Length: 6");
+    static final TextPattern SET = TextPattern.of("lore.diana.tiered",
+            ".*Tiered Bonus: Unearthed \\((\\d+)/8\\).*", "Tiered Bonus: Unearthed (0/8)");
+    static final java.util.regex.Pattern IDS = java.util.regex.Pattern.compile("[,\\s]+");
+    // SkyHanni StorageApi.kt pages and ChestValue.kt Personal Vault.
+    static final TextPattern STORAGE = TextPattern.of("menu.diana.storage",
+            "(?:Ender Chest(?: \\(\\d+/\\d+\\))?|.+ Backpack \\(Slot #\\d+\\)|Personal Vault)",
+            "Ender Chest", "Ender Chest (1/9)", "Jumbo Backpack (Slot #2)", "Personal Vault");
+    static final List<TextPattern> ALL = List.of(STORAGE, TITLE, FLAT, PART, PERK, FIND, BURROW, TIERS, CHAIN, SET);
+
+    static String source(TextPattern key) {
+        if (key == STORAGE) return "SkyHanni StorageApi.kt and ChestValue.kt";
+        if (key == PERK) return "SBO EventTasksReader.LINE";
+        if (key == TITLE || key == FLAT || key == PART) return "SBO StatsMenuReader.kt";
+        return "Skysoft item_list/items.json";
+    }
+}

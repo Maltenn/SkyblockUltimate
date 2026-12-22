@@ -162,6 +162,67 @@ class ProfileViewerTest {
         assertEquals(2L, values.get(ProfileViewer.SECTIONS).orElseThrow());
     }
 
+    private static final String ID = "00000000-0000-0000-0000-000000000001";
+
+    private void skills(String line) {
+        var widget = new TabWidget("Skills", "Skills", List.of(line), true);
+        game.kernel().events().post(new TabWidgetChanged("Skills", Optional.of(widget)));
+    }
+
+    private boolean shows(int tab, String name) {
+        show("");
+        model.click(tab, 0);
+        boolean found = model.items().stream().anyMatch(i -> i.name().equals(name));
+        model.click(49, 0);
+        return found;
+    }
+
+    /** The tab list and worn items can come before the profile name, and nothing repeats them. */
+    @Test void readsWhatCameBeforeTheProfileName() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        var level = values.publish(ValueKey.of("skyblock.gems", Long.class));
+        level.set(30L);
+        var bank = values.publish(ValueKey.of("skyblock.bank", String.class));
+        bank.set("5M");
+        join("Apple");
+        assertTrue(shows(0, "Gems 30"));
+        assertEquals(5_000_000L, values.get(NetWorthTracker.COINS).orElseThrow());
+        level.close();
+        bank.close();
+    }
+
+    /** Readings kept under the bare name from an earlier join must not replace newer ones at each warp. */
+    @Test void anOldNameOnlySheetDoesNotReturn() {
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + ID), false));
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        join("Apple");
+        skills(" Farming 40: 10%");
+        game.ticks(700); // saved under the name, the ID line came late
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + ID), false));
+        skills(" Farming 45: 10%");
+        game.ticks(700);
+        game.warp("mini2", "garden", "Apple", ID);
+        assertTrue(shows(1, "Farming 45"));
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.Location("mini3", "SKYBLOCK", null, "hub", null));
+        join("Apple");
+        assertFalse(values.get(ProfileViewer.SECTIONS).orElseThrow() > 1, "name-only sheet starts empty");
+        game.accept(new Facts.Chat(GameText.of("Profile ID: " + ID), false));
+        assertTrue(shows(1, "Farming 45"));
+    }
+
+    @Test void aWarpDoesNotPushOutASavedProfile() {
+        game.kernel().settings().set(ProfileViewer.KEPT, 2L);
+        game.warp("mini2", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
+        game.warp("mini3", "hub", "Apple", ID);
+        assertEquals(2L, values.get(ProfileViewer.PROFILES).orElseThrow());
+        game.warp("mini4", "hub", "Apple", ID);
+        assertEquals(2L, values.get(ProfileViewer.PROFILES).orElseThrow());
+    }
+
     @Test void capturesPersistsAndSwitches() {
         var widget = new TabWidget("Skills", "Skills", List.of(" Mining 14: 22,922/75k"), true);
         game.kernel().events().post(new TabWidgetChanged("Skills", Optional.of(widget)));

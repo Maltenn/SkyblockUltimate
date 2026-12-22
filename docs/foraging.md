@@ -691,6 +691,8 @@ pairs and results in SkyblockUltimate-Data under our own licence. Machine muting
 
 ## Attribute levels (foraging.attributes)
 
+The API value `foraging.attr_table` shares observed levels by shard product ID, page completeness and the oldest reading time. Missing keys remain unknown.
+
 Open your Hunting Box, then turn every page of `/attributemenu` (`/am`) with Advanced
 Mode on and no filter. The feature is SAFE and on by default. Nothing is clicked, bought
 or syphoned for you. Each profile learns its attributes and source shards from the menu.

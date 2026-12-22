@@ -221,7 +221,7 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuSetup')) {
         vmArg '-Dsbu.gametest.setup=true'
     }
-    // `-PsbuSlots`: only the marks on slots and the commands features add to /sbu.
+    // `-PsbuSlots`: only the marks on slots, the commands features add to /sbu and the Share key.
     if (project.hasProperty('sbuSlots')) {
         vmArg '-Dsbu.gametest.slots=true'
     }

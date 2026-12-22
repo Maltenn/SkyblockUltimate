@@ -53,6 +53,9 @@ public final class Attributes implements Feature {
     private final Map<ValueKey<Long>, ValuePublisher<Long>> numbers = new HashMap<>();
     private ValuePublisher<Boolean> open, stale;
     private ValuePublisher<String> cheapest;
+    static final ValueKey<AttributeLevels> TABLE = ValueKey.of("foraging.attr_table", AttributeLevels.class);
+    private ValuePublisher<AttributeLevels> table;
+    private AttributeLevels lastTable;
     private final List<Subscription> views = new ArrayList<>();
     private final AttributeRead reader = new AttributeRead(TextPattern::compiled);
     private Id owner;
@@ -88,6 +91,7 @@ public final class Attributes implements Feature {
             numbers.put(key, context.own(values.publish(key)));
         open = context.own(values.publish(OPEN));
         stale = context.own(values.publish(STALE));
+        table = context.own(values.publish(TABLE));
         cheapest = context.own(values.publish(CHEAPEST));
         context.own(this::reset);
         for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, BAZAAR_PANEL, USE_BOX,
@@ -130,6 +134,8 @@ public final class Attributes implements Feature {
     }
 
     private void reset() {
+        table.clear();
+        lastTable = null;
         profile = null;
         menu = null;
         page = null;
@@ -232,6 +238,19 @@ public final class Attributes implements Feature {
         var coverage = book.coverage(now);
         if (coverage.stale() || !book.entries().isEmpty()) stale.set(coverage.stale());
         if (book.entries().isEmpty()) return null;
+        var levels = new HashMap<String, AttributeLevels.Level>();
+        long oldest = Long.MAX_VALUE;
+        for (var savedEntry : book.entries()) {
+            var entry = savedEntry.entry();
+            oldest = Math.min(oldest, savedEntry.time());
+            levels.put(entry.id(), new AttributeLevels.Level(entry.name(), entry.level(), entry.need(),
+                    entry.toMax(), entry.enabled().orElse(true)));
+        }
+        var snapshot = new AttributeLevels(levels, coverage.complete(), oldest);
+        if (!snapshot.equals(lastTable)) {
+            lastTable = snapshot;
+            table.set(snapshot);
+        }
         var stock = box.coverage(now);
         var plan = AttributePlan.build(book, amounts, stock.read() == 0 && amounts.isEmpty() ? -1 : stock.minutes(),
                 prices, settings.get(PRICE_SOURCE), settings.get(USE_BOX), settings.get(SORT), settings.get(HIDE_MAXED));

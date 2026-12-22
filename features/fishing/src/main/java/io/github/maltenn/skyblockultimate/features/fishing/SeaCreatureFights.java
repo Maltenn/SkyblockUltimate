@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -298,7 +299,7 @@ public final class SeaCreatureFights implements Feature {
     }
 
     private long best(String key) {
-        return tracker.label("best." + key).map(Long::parseLong).orElse(-1L);
+        return tracker.label("best." + key).flatMap(SavedNumbers::whole).orElse(-1L);
     }
 
     // Rank only when history or settings change, never on movement.
@@ -317,7 +318,7 @@ public final class SeaCreatureFights implements Feature {
             return;
         }
         killLast.set(last.name());
-        killLastTenths.set(tracker.label("last_tenths").map(Long::parseLong).orElse(-1L));
+        killLastTenths.set(tracker.label("last_tenths").flatMap(SavedNumbers::whole).orElse(-1L));
         killAvgTenths.set(tenths(average(last.key())));
         killBestTenths.set(tenths(best(last.key())));
         hint = tracker.label("last_hint").orElse("");

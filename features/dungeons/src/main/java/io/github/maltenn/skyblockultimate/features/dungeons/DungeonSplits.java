@@ -10,6 +10,8 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
@@ -47,14 +49,21 @@ public final class DungeonSplits implements Feature {
     private ValuePublisher<Double> sum;
     private ValuePublisher<SplitHud.Table> table;
 
-    private String floor;
-    private long origin;
-    private List<Step> steps;
-    private SplitRecords records;
-    private long[] marks;
-    private int index;
-    private long last;
-    private long bossStart;
+    /** The run being timed, none while {@code floor} is null. */
+    private static final class Route {
+        private String floor;
+        private long origin;
+        private List<Step> steps;
+        private SplitRecords records;
+        private long[] marks;
+        private int index;
+        private long last;
+        private long bossStart;
+    }
+
+    private static final KeptRun<Route> RUN = new KeptRun<>();
+    private final RunClock run = new RunClock();
+    private Route route = new Route();
 
     @Override
     public void activate(FeatureContext context) {
@@ -64,6 +73,7 @@ public final class DungeonSplits implements Feature {
         scheduler = context.scheduler();
         tracker = context.service(Trackers.class).tracker(context.featureId());
         triggers = context.service(Triggers.class);
+        RUN.open(context);
         name = context.own(values.publish(SPLIT));
         seconds = context.own(values.publish(SECONDS));
         delta = context.own(values.publish(DELTA));
@@ -82,19 +92,33 @@ public final class DungeonSplits implements Feature {
         }
         context.own(chat.on(context.featureId(), START, m -> start()));
         context.own(chat.on(context.featureId(), DungeonStats.TEAM_SCORE, m -> scored()));
-        context.on(ProfileChanged.class, e -> abort());
+        context.on(ProfileChanged.class, e -> {
+            // The first profile line after a rejoin is not a switch.
+            if (e.previous().isPresent()) abort();
+        });
         context.own(values.observe(DungeonRun.FLOOR, f -> {
-            if (floor != null && !f.orElse("").equals(floor)) {
+            if (route.floor != null && !f.orElse("").equals(route.floor)) {
+                // Also withdrawn by a disconnect: leave the kept run alone.
+                route = new Route();
                 abort();
             }
         }));
         context.own(values.observe(DungeonRun.SECONDS, s -> s.ifPresent(this::sync)));
+        context.on(SidebarChanged.class, e -> sidebar(e.sidebar()));
+        sidebar(state.sidebar());
         context.scheduler().every(2, this::refresh);
+    }
+
+    private void sidebar(Sidebar sidebar) {
+        run.update(DungeonText.lines(sidebar));
+        var before = route;
+        route = RUN.sync(values, run, clock.millis(), route);
+        if (route != before && route.floor != null) begin();
     }
 
     /** The defeat line can come right after the score. Without it the run failed. */
     private void scored() {
-        if (floor == null || index != steps.size() - 1) {
+        if (route.floor == null || route.index != route.steps.size() - 1) {
             abort();
             return;
         }
@@ -105,7 +129,7 @@ public final class DungeonSplits implements Feature {
     private void abort() {
         if (awaitingDefeat != null) awaitingDefeat.close();
         awaitingDefeat = null;
-        floor = null;
+        route.floor = null;
         name.clear();
         seconds.clear();
         delta.clear();
@@ -115,98 +139,102 @@ public final class DungeonSplits implements Feature {
     }
 
     private void start() {
-        if (floor != null) {
+        if (route.floor != null) {
             return; // Mort can give both instructions.
         }
-        floor = DungeonText.floor(DungeonText.lines(state.sidebar())).or(() -> values.get(DungeonRun.FLOOR))
+        route.floor = DungeonText.floor(DungeonText.lines(state.sidebar())).or(() -> values.get(DungeonRun.FLOOR))
                 .orElse(null);
-        if (floor == null) {
+        if (route.floor == null) {
             return;
         }
-        origin = clock.millis();
-        steps = route(floor);
-        index = 0;
-        last = 0;
-        bossStart = -1;
-        marks = new long[steps.size()];
-        records = new SplitRecords(tracker, floor, steps.size());
-        if (records.sum() > 0) {
-            sum.set(records.sum() / 1000.0);
+        route.origin = clock.millis();
+        route.steps = route(route.floor);
+        route.index = 0;
+        route.last = 0;
+        route.bossStart = -1;
+        route.marks = new long[route.steps.size()];
+        route.records = new SplitRecords(tracker, route.floor, route.steps.size());
+        begin();
+    }
+
+    private void begin() {
+        if (route.records.sum() > 0) {
+            sum.set(route.records.sum() / 1000.0);
         }
         refresh();
     }
 
     private void sync(long sidebar) {
-        if (floor != null && sidebar > 0) {
+        if (route.floor != null && sidebar > 0) {
             long now = clock.millis();
-            if (Math.abs(now - origin - sidebar * 1000) > 2000) {
-                origin = now - sidebar * 1000;
+            if (Math.abs(now - route.origin - sidebar * 1000) > 2000) {
+                route.origin = now - sidebar * 1000;
             }
         }
     }
 
     private void refresh() {
-        if (floor == null) {
+        if (route.floor == null) {
             return;
         }
-        long elapsed = Math.max(last, clock.millis() - origin);
-        long live = elapsed - last;
-        name.set(steps.get(index).name());
+        long elapsed = Math.max(route.last, clock.millis() - route.origin);
+        long live = elapsed - route.last;
+        name.set(route.steps.get(route.index).name());
         seconds.set(live / 1000.0);
-        if (records.segments[index] > 0) {
-            delta.set((live - records.segments[index]) / 1000.0);
+        if (route.records.segments[route.index] > 0) {
+            delta.set((live - route.records.segments[route.index]) / 1000.0);
         } else {
             delta.clear();
         }
-        if (bossStart >= 0) {
-            boss.set((elapsed - bossStart) / 1000.0);
+        if (route.bossStart >= 0) {
+            boss.set((elapsed - route.bossStart) / 1000.0);
         }
-        table.set(SplitHud.snapshot(steps, records, marks, index, live));
+        table.set(SplitHud.snapshot(route.steps, route.records, route.marks, route.index, live));
     }
 
     private void advance(TextMatch match) {
-        if (floor == null) {
+        if (route.floor == null) {
             return;
         }
         TextPattern cue = match.pattern();
-        int next = index;
-        while (next < steps.size() && steps.get(next).cue() != cue) {
+        int next = route.index;
+        while (next < route.steps.size() && route.steps.get(next).cue() != cue) {
             next++;
         }
-        if (next == steps.size() || (cue == ENTRY && !BOSSES.get(floor.charAt(1) - '0').equals(match.group("boss")))) {
+        if (next == route.steps.size() || (cue == ENTRY && !BOSSES.get(route.floor.charAt(1) - '0').equals(match.group("boss")))) {
             return;
         }
         // The sidebar can update between the score feature's half-second polls.
         var side = DungeonText.lines(state.sidebar());
-        if (!DungeonText.floor(side).orElse(floor).equals(floor)) {
+        if (!DungeonText.floor(side).orElse(route.floor).equals(route.floor)) {
             abort();
             return;
         }
         long sidebar = DungeonText.seconds(side).orElseGet(() -> values.get(DungeonRun.SECONDS).orElse(0L));
         sync(sidebar);
         boolean finish = cue == END;
-        long elapsed = finish ? sidebar * 1000 : Math.max(last, clock.millis() - origin);
-        if (finish && (elapsed <= 0 || elapsed < last)) {
+        long elapsed = finish ? sidebar * 1000 : Math.max(route.last, clock.millis() - route.origin);
+        if (finish && (elapsed <= 0 || elapsed < route.last)) {
             abort();
             return;
         }
-        marks[next] = elapsed;
-        if (cue == ENTRY || (floor.equals("E") && cue == OPEN)) {
-            bossStart = elapsed;
+        route.marks[next] = elapsed;
+        if (cue == ENTRY || (route.floor.equals("E") && cue == OPEN)) {
+            route.bossStart = elapsed;
         }
-        last = elapsed;
-        index = next + 1;
+        route.last = elapsed;
+        route.index = next + 1;
         if (finish) {
-            records.save(marks);
+            route.records.save(route.marks);
         } else {
             refresh();
         }
         fire(next, false);
         if (finish) {
             // Only successful runs can announce personal bests.
-            for (int i = 0; i < marks.length; i++) {
-                long time = SplitRecords.segment(marks, i);
-                if (time > 0 && (records.segments[i] == 0 || time < records.segments[i])) {
+            for (int i = 0; i < route.marks.length; i++) {
+                long time = SplitRecords.segment(route.marks, i);
+                if (time > 0 && (route.records.segments[i] == 0 || time < route.records.segments[i])) {
                     fire(i, true);
                 }
             }
@@ -215,10 +243,10 @@ public final class DungeonSplits implements Feature {
     }
 
     private void fire(int i, boolean pb) {
-        long time = SplitRecords.segment(marks, i);
-        long best = records.segments[i];
+        long time = SplitRecords.segment(route.marks, i);
+        long best = route.records.segments[i];
         triggers.fire(Id.of(pb ? "dungeon.split_pb" : "dungeon.split"), Map.of(
-                "name", steps.get(i).name(), "segment", time / 1000.0, "cumulative", marks[i] / 1000.0,
+                "name", route.steps.get(i).name(), "segment", time / 1000.0, "cumulative", route.marks[i] / 1000.0,
                 "best_segment", best / 1000.0, "delta", best == 0 || time == 0 ? 0.0 : (time - best) / 1000.0));
     }
 }

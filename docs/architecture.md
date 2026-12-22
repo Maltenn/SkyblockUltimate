@@ -442,6 +442,10 @@ Design consequences:
    a button the player clicked may send one chat command. At most one server-bound action per
    deliberate user input, no chains, no repeat while held, rate-limited, logged, never triggered
    by a rule, timer, pack or game event. Rules and packs have no Action that reaches the server.
+   A feature may prepare a chat line for the player's Share key (`api.command.ShareOffers`): the
+   feature only offers, `ShareRegistry` in `core` decides what is current and still allowed, and only
+   the key handler in `platform` hands it to `CommandSend`. The player sees the line, its channel and
+   the key on screen before a press can send it.
 3. **Nothing hidden is revealed.** Capture does not expose invisible entities or data the vanilla
    client would not show, unless Hypixel itself sends it for display.
 4. **Every feature carries a rules rating** in its metadata (`safe`, `grey`, with a reason). `grey`

@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
+import io.github.maltenn.skyblockultimate.api.price.Prices.Refresh;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -21,6 +23,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,13 +33,14 @@ import org.junit.jupiter.api.io.TempDir;
 class BazaarGraphTest {
     @TempDir Path folder;
     private ReplayHarness game;
+    private Instant now = NOW;
     private Settings settings;
     private Values values;
 
     @BeforeEach void start() {
         var module = new GeneratedModule().modules().iterator().next();
         var graph = module.features().stream().filter(f -> f.id().value().equals("items.bazaar_graph")).toList();
-        game = ReplayHarness.withServices(folder, () -> NOW, new ModuleDescriptor(module.id(), module.dependsOn(), graph));
+        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(), graph));
         settings = game.kernel().settings();
         values = game.session().values();
         game.prices().name("WHEAT", "Wheat").bazaar("WHEAT", 10, 8).bazaarBook("WHEAT", BOOK)
@@ -69,12 +73,64 @@ class BazaarGraphTest {
     }
 
     private void cleared() {
+        assertTrue(values.get(PRICE_AGE).isEmpty());
+        assertTrue(values.get(REFRESH_IN).isEmpty());
         assertTrue(values.get(PRODUCT).isEmpty());
         assertTrue(values.get(CHANGE).isEmpty());
         assertTrue(values.get(SPREAD).isEmpty());
         assertTrue(values.get(BUY_DEPTH).isEmpty());
         assertTrue(values.get(SELL_DEPTH).isEmpty());
         assertEquals(0, height());
+    }
+
+    @Test void secondsReuseTheChartUntilThePriceEvent() {
+        game.prices().bazaarRefresh(new Refresh(now.plusSeconds(100), false, false));
+        open();
+        float chart = height();
+        game.prices().bazaarHistory("WHEAT", DAY, List.of());
+        now = now.plusSeconds(1);
+        game.ticks(20);
+        assertEquals(99L, values.get(REFRESH_IN).orElseThrow());
+        assertEquals(chart, height());
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertTrue(height() < chart);
+    }
+
+    @Test void countdownSurvivesWarpAndRestartsOnDownload() {
+        game.prices().bazaarUpdated(BOOK.fetched()).bazaarRefresh(new Refresh(now.plusSeconds(60), false, false));
+        open();
+        float full = height();
+        assertEquals(4L, values.get(PRICE_AGE).orElseThrow());
+        assertEquals(60L, values.get(REFRESH_IN).orElseThrow());
+        now = now.plusSeconds(1);
+        game.ticks(20);
+        assertEquals(59L, values.get(REFRESH_IN).orElseThrow());
+        game.accept(new Facts.MenuClosed(2));
+        cleared();
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        open();
+        assertEquals(59L, values.get(REFRESH_IN).orElseThrow());
+        settings.set(REFRESH, false);
+        assertTrue(height() < full);
+        settings.set(PANEL, false);
+        now = now.plusSeconds(59);
+        game.prices().bazaarRefresh(new Refresh(now, true, false));
+        game.ticks(20);
+        assertTrue(values.get(REFRESH_IN).isEmpty());
+        assertEquals(5L, values.get(PRICE_AGE).orElseThrow());
+        game.prices().bazaarRefresh(new Refresh(now.plusSeconds(300), false, true));
+        game.ticks(20);
+        assertEquals(300L, values.get(REFRESH_IN).orElseThrow());
+        now = now.plusSeconds(300);
+        game.prices().bazaarUpdated(now).bazaarRefresh(new Refresh(now.plusSeconds(300), false, false))
+                .bazaarBook("WHEAT", new BazaarBook(
+                        BOOK.buyOrders(), BOOK.sellOffers(), 0, 5100, now));
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(0L, values.get(PRICE_AGE).orElseThrow());
+        assertEquals(300L, values.get(REFRESH_IN).orElseThrow());
+        assertEquals(0, height());
+        game.accept(new Facts.MenuClosed(2));
+        cleared();
     }
 
     @Test void lifecycleAndScope() {

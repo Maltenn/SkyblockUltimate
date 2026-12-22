@@ -128,4 +128,15 @@ class ItemCatalogServiceTest {
         service.tick();
         assertEquals(1, requests.size(), "the next download is due tomorrow, not in a retry");
     }
+
+    @Test
+    void anOddUpdateTimeDoesNotStopTheList() throws IOException {
+        String odd = ItemCatalogTest.SAMPLE.replaceFirst("\\{", "{\"lastUpdated\":\"soon\",")
+                .replaceAll("\"lastUpdated\"\\s*:\\s*\\d+\\s*,", "");
+        Files.writeString(dir.resolve(ItemCatalogService.CACHE), odd);
+        ItemCatalogService service = service();
+        service.start();
+        assertEquals(5, service.catalog().size());
+        assertEquals(0, service.catalog().lastUpdated());
+    }
 }

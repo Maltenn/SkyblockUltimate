@@ -27,6 +27,17 @@ public sealed interface Shape {
         }
     }
 
+    /**
+     * A round area: a flat, lightly filled disc, or with {@code sphere} the outline of a ball.
+     * Blocks in front always hide it.
+     */
+    record Round(Vec3 center, double radius, int argb, boolean sphere) implements Shape {
+        public Round {
+            Objects.requireNonNull(center, "center");
+            if (!(radius > 0) || radius > 64) throw new IllegalArgumentException("radius must be above 0 and at most 64: " + radius);
+        }
+    }
+
     /** A vertical beam from {@code base} up to the sky, like a beacon's, to find a place from afar. */
     record Beam(Vec3 base, int argb) implements Shape {
         public Beam {

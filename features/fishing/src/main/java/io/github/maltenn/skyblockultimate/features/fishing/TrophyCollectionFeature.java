@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -347,13 +348,13 @@ public final class TrophyCollectionFeature implements Feature {
     }
 
     private void freshness() {
-        var stamp = tracker.label("synced_at");
+        var stamp = tracker.label("synced_at").flatMap(SavedNumbers::whole);
         synced.set(stamp.isPresent());
         if (stamp.isEmpty()) {
             syncedMinutes.clear();
             stale.set(true);
         } else {
-            long minutes = Math.max(0, clock.millis() - Long.parseLong(stamp.get())) / 60_000;
+            long minutes = Math.max(0, clock.millis() - stamp.get()) / 60_000;
             syncedMinutes.set(minutes);
             stale.set(minutes >= settings.get(STALE_HINT_DAYS) * 1440);
         }

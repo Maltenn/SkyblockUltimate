@@ -1052,7 +1052,8 @@ raise this number yet. The multiplier is an estimate of the streak bonus only.
 Type `/pc !vq` for party or put `!vq` in a message in your current channel. The hint shows the
 target, range and destination. Press Enter once to fill the first standalone token locally,
 review the whole line (for example `/pc x: 12, y: 70, z: -30 | Vanquisher`), then press Enter
-again yourself to send. The mod never sends a message or command. It also understands
+again yourself to send. Or press the [Share key](everyday.md#share-key-everydayshare): its card shows
+the same line and one press sends it. The mod sends nothing by itself. The fill also understands
 `/p chat`, `/party chat`, `/gc`, `/oc`, `/cc`, `/ac`, `/msg`, `/w` and `/r`. Unknown commands get
 no hint. Missing targets and messages over 256 characters get a warning without a replacement.
 
@@ -1069,7 +1070,8 @@ Under `combat.vanquisher`, the feature and `title`, `sound`, `chat`, `nearby_ale
 `outline`, `labels`, `share`, `share_others`, `kills_since` and `hud` default on. Empty `color`
 keeps the default pink for yours. Use RRGGBB or AARRGGBB to change it. The case-insensitive
 `token` takes 2–8 characters without spaces and falls back to `!vq`. Enable `share_server`
-to append the server ID when known. It defaults off.
+to append the server ID when known. It defaults off. `share_channel` is where the Share key sends:
+`party` (default), `guild`, `co-op` or `all`.
 
 #### Values and triggers
 
@@ -1083,10 +1085,10 @@ and `spawned_total` count yours. The tracker also records `killed` for yours.
 | `vanquisher.killed` | `owner`, `seconds_alive` |
 | `vanquisher.gone` | `owner`, `seconds_seen` |
 | `vanquisher.share_filled` | `owner`, `channel` when the next input matches the edit. Sending is unobservable |
+| `vanquisher.share_sent` | `channel`, after the Share key sent it |
 | `vanquisher.share_received` | `sender`, `channel`, `distance` |
 
-None carries coordinates. A one-press share key or clickable send line needs Marc's decision
-and a reviewed platform gateway change. Automatic sharing and death posts are excluded.
+None carries coordinates. Automatic sharing and death posts are excluded.
 Outside #439 are a crosshair line, a below-half-health arrow immunity warning and other fight
 helpers, the real server count and pet, perk or attribute bonuses, Nether Star loot and profit,
 cross-session hourly rates beyond tracker counters and changes to the chat coordinates reader.
@@ -1514,8 +1516,25 @@ apostrophes, cumulative counts, lag and jumps. Compare spelling with menus. Capt
 in-progress, complete, locked and tier-zero families with Overall Progress shown and hidden,
 variant slot 4, Fishing titles, Search Results, milestone claims, Magic Find and Strength.
 
-**Not in this run.** Picker clicks and highlights, variant mapping, estimates without the
-widget, area routes, future stat rewards and unclaimed milestone reminders.
+#### Highlight a Bestiary mob
+
+Open a mob's own page and press **Highlight mob** beside the menu, or type `/sbu bestiary <mob>`
+anywhere for a mob whose page you have seen. The same again turns it off. `/sbu bestiary` lists
+your mobs and `/sbu bestiary off` clears them. A green ✓ marks them in every Bestiary menu and
+the panel names them. Nothing in Hypixel's menu is clicked.
+
+Picks match the whole mob name, so Spider does not catch Cave Spider. The names listed on the
+mob's own page count too, as do corrupted mobs and mobs with a modifier such as Runic. They are
+kept in `combat.mob_highlight.names` in quotes, next to your `/sbu highlight` names, and use the
+same colour. `/sbu highlight <names>` and `/sbu highlight off` replace that whole list, picks
+included. Boxes need `combat.mob_highlight` on and never show through walls. Under
+`combat.bestiary.`, `highlight_button` and `highlight_marks` default on.
+
+**Check live.** That the button's command runs from an open menu, how ✓ sits beside the tier
+label, and that name tags use the names on the mob's page.
+
+**Not in this run.** Estimates without the widget, area routes, future stat rewards and
+unclaimed milestone reminders.
 
 ### Summons (#632, `combat.summons`)
 
@@ -1796,6 +1815,7 @@ All keys use `combat.ability_areas.` and apply immediately.
 | `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
 | `gyro_radius`, `gyro_reach` | 10, 24 | Radius (2–20 blocks) and aim range (4–48 blocks) |
 | `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
+| `veil_style`, `gyro_style` | ring, ring | `ring`, `disc` (flat, lightly filled, with an outline) or `sphere` (a wire globe of the same radius). Disc and sphere are hidden by blocks |
 | `veil_color`, `veil_ending_color`, `gyro_color` | FFFFA340, FFFF4646, FF62D6FF | RGB or ARGB hex for the burn, final second and Gyro. Invalid entries use the default |
 | `hide_flames` | off | Suppress **all** `minecraft:flame` particles during the burn, including boss effects. Always disabled in Dungeons and Kuudra’s Hollow (`kuudra` / `kuudras_hollow`) |
 
@@ -3214,7 +3234,8 @@ See [Command keys](customization.md#command-keys) for conditions, fallback comma
   `slayer.boss_health`, `slayer.boss_max_health`, `slayer.boss_timer`.
 - **Highlight mobs by name** (`combat.mob_highlight`): `/sbu highlight Voidling Extremist, Shadow
   Assassin` boxes every visible mob whose name contains one of the names (at most 30);
-  `/sbu highlight off` stops it. Colour: `combat.mob_highlight.color`. Entities are read only while
+  `/sbu highlight off` stops it. A name in quotes must match the whole name; the
+  [Bestiary button](#highlight-a-bestiary-mob) writes those. Colour: `combat.mob_highlight.color`. Entities are read only while
   there is a name to look for.
 - **Waypoints** (`world.waypoints`, module `features/world`): `/sbu waypoint add <name>` marks the
   block you stand on, on the island you are on; `/sbu waypoint list` and
@@ -4597,8 +4618,8 @@ Block margins and guess uncertainty convert at your current per-block rate.
 With `learn_travel` on (default), each numbered non-final dig starts a
 20-second watch. Every two ticks it records feet, using the first sample
 within 5.5 blocks of the next dig for arrival. A horizontal jump over 15
-blocks ending within three blocks of a usable landing teaches its delay
-after subtracting flight time. Other trips need 40 horizontal blocks.
+blocks ending within three blocks of a known Hub warp's landing, also one the
+route may not suggest, teaches its delay after subtracting flight time. Other trips need 40 horizontal blocks.
 Changing server or island, coming within 20 blocks of a tracked rare mob
 or turning learning off cancels the watch. Each estimate moves 0.1 toward
 the measurement for its first ten samples, then 0.02 for flight or 0.05 s
@@ -5030,7 +5051,13 @@ maximum, King Minos's tag and body id during hits, death events and delay for ea
 and the Sphinx tag before and after its question. Capture the exact CAUGHT line with a
 tier word, whether death fires on capture, hatch delay and whether the hatch gets a new id.
 
-**Not in this run.** Sending times, filling chat (Diana sharing), damage or lootshare,
+**Sharing.** After your own kill, measured from an undamaged start, the
+[Share key](everyday.md#share-key-everydayshare) offers `Minos Inquisitor killed in 48.2s` for 20 s.
+`share` (on) and `share_channel` (`party`, `guild`, `co-op`, `all`) control it. Our Diana sharing reads
+that line and clears the sender's shared mob. SBO reads kill times only under its own `[SBO]` tag, which
+we do not use, so its players see plain chat.
+
+**Not in this run.** Damage or lootshare,
 DPS, time left, common mobs, history screens or charts, phase splits and reading other
 mods' kill messages.
 
@@ -5148,10 +5175,13 @@ from normal traffic, and whether `Party.uuid` resolves newcomers within three se
 
 ### How sharing works
 
+With the [Share key](everyday.md#share-key-everydayshare) bound, press it once: its card shows the line
+and follows the mob until you do. Or fill the chat box, which also lets you edit the line:
+
 On the Hub during the Mythological Ritual, a rare dig prompts you to type `!inq`.
 Try `/pc !inq`. The hint shows the mob, ownership, range and channel. **Enter once**
 to fill the line locally, check or edit it, then **Enter again** to send it yourself.
-The mod never sends a chat message or command. Repeating a fill within a minute
+The mod sends nothing by itself. Repeating a fill within a minute
 shows a warning because Hypixel may reject it. There is no automatic retry.
 
 Use the current channel, party (`/pc`, `/p chat`, `/party chat`), all chat (`/ac`),
@@ -5184,7 +5214,8 @@ changing server or losing the ritual clears the session.
 ### Settings
 
 Under `world.diana_share`, `share`, `notify`, `receive`, `title`, `sound`, `labels` and
-`hud` default on. `token` defaults to `!inq` (2–8 characters without spaces or
+`hud` default on. `channel` is where the Share key sends: `party` (default), `guild`, `co-op` or `all`.
+`token` defaults to `!inq` (2–8 characters without spaces or
 formatting codes). `share_others` defaults off. Turn it on to offer the closest
 visible rare within 32 blocks from available mob reads when you have no target
 of your own. `seconds` defaults to 60 (15–180) for received and approximate points.
@@ -5209,7 +5240,6 @@ Hub death wording, actual despawn time and the duplicate-message refusal text.
 
 ### Not in this run
 
-One-key or one-click sharing needs a reviewed outbound API in api and platform.
 Automatic spawn, death, cocoon and kill-time messages are excluded permanently.
 Generic chat markers keep their own style and lifetime. No new `/sbu` command or
 per-mob toggles are included. Fight timers
@@ -5332,10 +5362,67 @@ Stats tab lines, check drop-line MF coverage of Mythological bonuses and
 the share fraction, and compare a long session's `world.diana_mobs` shares
 against the renormalised model.
 
-**Not in this run.** Common drops need per-tier figures. Gear advice
-(`diana-gear`), profit (`diana-loot`), archives (`diana-history`) and live
+**Not in this run.** Common drops need per-tier figures. Profit (`diana-loot`), archives (`diana-history`) and live
 data-repo corrections are separate. The creature counter's Manticore and
 King Minos minimums still need a Mythic follow-up.
+
+## Diana gear (`world.diana_gear`)
+
+**Needs recording.** SAFE, enabled on every SkyBlock island. Open Pets (all pages),
+Stats & Equipment and Magic Find or Tracking ➜ Flat Bonuses. Turn the pages
+of the Attribute Menu and hold the blade once. During the ritual, the first
+three menu types show upgrades and the next missing reading. Hover a piece
+for its contribution, source and next step. The local profile book remembers
+when it saw worn, carried and stored pieces. A stored piece counts as owned.
+Revisit menus after changes. Old storage sightings can suppress advice after a sale.
+Equipment Sets never establishes the worn slots. No server account, command,
+purchase, pet action, title, sound or chat message is involved.
+
+**Reading the estimate.** M and T come directly from Diana odds, including
+its overrides and fallback assumptions. A drop's MF might include Mythological
+bonuses that the general menu omits. A live 17.5 Tracking is consistent with
+general sources and Tracking X without another 6.5 for burrows. This is an
+inference. We add neither bonus to the baseline. With p(T) the Inquisitor
+probability from the odds table, the relative gain is
+`(100 + M2)/(100 + M1) × p(T2)/p(T1) − 1`. Each elusive creature shares the
+Tracking multiplier, so this ratio applies to drops from all four rare mobs
+below the 100% cap. It does not predict coins or kills per hour. Moving from
+300 to 305 MF gives 1.25%. Mythic Tracking 30 to 45 gives about 11%.
+Replacement estimates subtract the worn contribution. Unknown contributions
+stay unranked. Mythic Griffin unlocks Manticore and King Minos and changes
+base rates, so its unlock appears separately before the ratios.
+
+**Prices.** The value order uses coins divided by `100 × gain`, including
+the shard count for the next level. Quotes compare Bazaar, BIN and craft,
+including craft-only pieces. Unpriced rows follow priced ones by gain.
+Ironman, Stranded and Bingo use gain alone. Only known, enabled attribute
+levels are eligible. The reader ignores struck-through old numbers. Echo
+multipliers are outside the base per-level estimate.
+
+**Sources.** Item text takes precedence over menu sources and estimates
+marked ~ in `data/world/diana_gear.csv`. The table cites live lore from
+December 14 and 17, SBO's Diana data and Fandom revisions. Four-Eyed Fish
+uses live +5 MF over Fandom's +10. King of Greed uses live +25% over SBO's
++10%. Skysoft's item data also shows SBO's +5 MF and +15 Tracking on Fleece. Crown of Avarice has no fallback
+amount because Fandom 622562 implies 25 and SBO suggests 9–10. The Mythos
+piece count covers four armor and four equipment slots. Replacing the cloak
+loses a set step. No number is assigned to Unearthed or Familiarity. Damage,
+survival, chain length and coin effects stay outside the ranking. Magical
+Power is context only. Accessory choices belong to `items.accessories`.
+
+**Settings.** `panel` and `hover` start on. `always` shows menu help outside
+the ritual. `hud` starts off and shows one upgrade only while holding a spade
+in the Hub during a confirmed ritual. It shares the Odds position and leaves
+details to Odds. `rows` defaults to 5 (1–9), `sort` to value (also gain or
+price), `max_price` to 0 (unlimited, in millions), `hide` to an empty list
+of comma- or space-separated IDs and `stale_hours` to 72 (1–720).
+
+**Record next.** Golden Fleece, Mythos equipment, the fragged blade, Avarice
+at cap, both set bonuses, Legendary Griffin, Archaic and Erudite spades and
+Tracking Flat Bonuses. Compare Tracking before and after Fleece, Sphinx
+and Elusive Hunter and check Mythological MF on the drop line. Separate
+work covers autopet rules, damage and hit counts, enchantments beyond Looting,
+reforges, a full window, a command, Bazaar controls and technique tips.
 
 ## Diana loot (`world.diana_loot`)
 
@@ -6572,10 +6659,12 @@ and sharing a best only on a key press. TreasureTracker's reel streak stays unch
 
 ## Sharing catches and spots (#630, `fishing.share_key`)
 
-Bind **Share last catch** and **Share fishing spot** in Controls under Skyblock Ultimate.
-Both start unbound. On SkyBlock with no screen open, a press opens chat with the token.
+A new rare catch waits 60 seconds on the [Share key](everyday.md#share-key-everydayshare): one press
+sends the line on its card, with the place where you caught it. `current` as the channel leaves this
+out, since nobody can see where that goes. To read or edit a line in the chat box first, bind
+**Share last catch** and **Share fishing spot** in Controls under Skyblock Ultimate. Both start unbound. On SkyBlock with no screen open, a press opens chat with the token.
 Press Enter to fill the draft, read or edit it, then press Enter again to send. Escape
-cancels. A key never sends anything. If there's no replacement, the key leaves the token
+cancels. These two keys never send anything. If there's no replacement, the key leaves the token
 in place. When typing a token yourself, cancel with Escape if there's no fill offer.
 
 Type `!catch` or `!spot` by itself, in either case. An explicit `/pc`, `/gc`, `/ac`

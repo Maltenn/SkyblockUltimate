@@ -34,7 +34,7 @@ final class BestiaryPatterns {
 
     /** Source: SkyHanni BestiaryApi.kt; OBSERVED */
     static final TextPattern VARIANT = TextPattern.of("menu.combat.bestiary_variant",
-            "\\[Lv[0-9]+\\] .+",
+            "\\[Lv[0-9]+\\] (?<name>.+)",
             "[Lv40] Endermite",
             "[Lv37] Endermite",
             "[Lv50] Nest Enderman");

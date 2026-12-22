@@ -246,6 +246,11 @@ public final class GameSession {
             public Optional<Menu> menu() {
                 return menus.menu();
             }
+
+            @Override
+            public List<String> menuTooltip(int slot) {
+                return menus.tooltip(slot);
+            }
         });
     }
 
@@ -314,6 +319,11 @@ public final class GameSession {
                 }
                 boolean moved = location != null && !location.serverName().equals(newLocation.serverName());
                 location = newLocation;
+                if ("limbo".equalsIgnoreCase(newLocation.serverName())) {
+                    networkValues.set(SkyblockValues.LIMBO, true);
+                } else {
+                    networkValues.clear(SkyblockValues.LIMBO);
+                }
                 updateContext();
                 if (moved) {
                     guard(SIDEBAR, "sidebar", () -> sidebar.changeServer(newLocation.serverName()));

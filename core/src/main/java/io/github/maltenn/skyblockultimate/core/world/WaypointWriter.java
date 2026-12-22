@@ -101,7 +101,10 @@ final class WaypointWriter {
     static String text(List<Group> groups) {
         var lines = new StringJoiner("\n");
         for (Group group : groups) {
-            for (Point p : group.points()) lines.add(p.x() + " " + p.y() + " " + p.z() + " " + p.name());
+            for (Point p : group.points()) {
+                // The reader also splits at semicolons ("1 2 3;4 5 6"), so a name may not hold one.
+                lines.add(p.x() + " " + p.y() + " " + p.z() + " " + p.name().replace(';', ','));
+            }
         }
         return lines.toString();
     }

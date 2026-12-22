@@ -28,11 +28,13 @@ Frozen Treasure is in `features/everyday`, so it was not audited here.
 - Ordered routes: a first lap that starts at the nearest stop, or after a jump, still counts as a
   lap and can become the best. The docs describe the clock this way. Should only full laps set it?
 - Mirrorverse bests saved before this fix may come from a partial run. They are not reset.
-- `RaceBook` clears the time difference when the route changes right after a finish.
+- `RaceBook` cleared the time difference at every finish. Fixed: the card keeps it, against the old best.
 - Diana loot could count burrow coins as scavenger coins when a dig follows a kill within four
   seconds. Needs a recording.
-- Some saved labels are parsed without a guard (sea creature fight times, lootshare range, trophy
-  sync times, streak seconds). This matters only if the tracker file is edited by hand.
+- Some saved labels were parsed without a guard. Fixed for sea creature fights, lootshare range, trophy fish
+  and frog sync times, bait sack, Diana streaks, Magic Find and Crown (`api.track.SavedNumbers`). The same is
+  left in `ProtectorBook` and `DragonBook` (combat), and in the Nucleus and Fossil bests (mining).
+  The combat and mining bests (Protector, Dragon, Nucleus, Fossil) were guarded the same way afterwards.
 
 ## Second pass: warps
 

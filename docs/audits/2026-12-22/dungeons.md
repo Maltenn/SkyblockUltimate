@@ -31,8 +31,8 @@ rewards. `dungeons/breaker` was left alone (PR 983).
 - **Live score:** Skyblocker and Odin differ from ours: 10 points per failed puzzle (ours 14), a skill score that grows
   with cleared rooms, and blood and boss rooms counted ahead. For the Entrance they use a 1200 s limit (ours 600) and a
   0.7 factor. Compare a live run with its real score first.
-- **Collection log:** `dungeon.run_finished` also fires for failed runs, and the log in `features/everyday` counts each
-  one as a boss kill. Not changed here.
+- **Collection log:** counted failed runs as boss kills. Fixed: it now counts the new trigger `dungeon.boss_defeated`,
+  which needs an S rank or the `Defeated` line.
 - **Kuudra offer:** stays unknown when `combat.kuudra_profit` is off.
 - **Rare rewards:** "2nd today" counts since the game started, not since midnight.
 - **Water Board:** the flow timing constants were not proven.

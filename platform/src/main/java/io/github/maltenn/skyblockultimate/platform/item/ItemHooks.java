@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
@@ -81,9 +82,13 @@ public final class ItemHooks {
     private static final Setting<Boolean> ADDED = Setting.toggle(MARK + "added", true);
     private static final Setting<Boolean> RECOLOURED = Setting.toggle(MARK + "recoloured", false);
     private boolean loreMissing;
+    private MenuExtras extras;
     private boolean overlayFailed;
     private boolean barFailed;
     private boolean backgroundFailed;
+    private boolean pictureFailed;
+    private long picturesDrawn;
+    private final SlotPictures pictures = new SlotPictures();
     private final HudHost hud;
     private boolean rarityTint;
     private boolean overMenuLook;
@@ -224,6 +229,53 @@ public final class ItemHooks {
         return !applied ? "missing" : seen ? "ok" : "missing or not drawn yet";
     }
 
+    /** Remembered pictures drawn since start, for the client game test. */
+    public static long picturesDrawn() {
+        return installed == null ? 0 : installed.picturesDrawn;
+    }
+
+    /**
+     * Draws an earlier content of a menu slot instead of its stack ({@code SlotOverlays.addMenuPictures})
+     * and returns {@code true}; {@code false} lets the game draw the real stack.
+     */
+    public static boolean picture(SlotWidget widget, ItemStack stack, GuiGraphicsExtractor graphics, int x, int y,
+                                  int seed) {
+        ItemHooks hooks = installed;
+        if (hooks == null || hooks.pictureFailed) {
+            return false;
+        }
+        if (!hooks.overlays.hasMenuPictures()) {
+            hooks.pictures.clear();
+            return false;
+        }
+        try {
+            if (widget.slot().container instanceof Inventory || !hooks.onSkyblock.getAsBoolean()) {
+                return false;
+            }
+            Menu menu = hooks.state.menu().orElse(null);
+            var item = menu == null ? Optional.<MenuItem>empty() : menu.item(widget.slot().index);
+            if (item.isEmpty()) {
+                return false;
+            }
+            var earlier = hooks.overlays.menuPicture(item.get(), menu);
+            if (earlier.isEmpty()) {
+                hooks.pictures.see(item.get(), menu, stack);
+                return false;
+            }
+            ItemStack drawn = hooks.pictures.of(earlier.get(), hooks.hud.painter()::stack);
+            if (drawn.isEmpty()) {
+                return false;
+            }
+            graphics.item(drawn, x, y, seed);
+            hooks.picturesDrawn++;
+            return true;
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            hooks.pictureFailed = true;
+            LOG.error("Skyblock Ultimate could not draw remembered slot pictures", e);
+            return false;
+        }
+    }
+
     /** Called after the hover well, with the exact stack and inset coordinates vanilla will draw. */
     public static void slotBackground(SlotWidget widget, ItemStack stack, GuiGraphicsExtractor graphics, int x, int y) {
         menuSeen = true;
@@ -275,6 +327,11 @@ public final class ItemHooks {
         } finally {
             painter.end();
         }
+    }
+
+    /** The cards that may lie over a menu, so marks do not show through them. */
+    public void extras(MenuExtras cards) {
+        extras = cards;
     }
 
     public ItemBridge bridge() {
@@ -412,7 +469,8 @@ public final class ItemHooks {
             var player = Minecraft.getInstance().player;
             double toTooltip = MenuScaleHook.frame() / MenuScaleHook.lastTooltipFactor();
             for (SlotWidget widget : SlotWidgets.of(screen)) {
-                if (tooltipCovers(widget.getX(), widget.getY(), toTooltip)) {
+                if (tooltipCovers(widget.getX(), widget.getY(), toTooltip)
+                        || extras != null && extras.covers(widget.getX(), widget.getY(), 18, 18)) {
                     continue; // these are drawn after the tooltip and would show through it
                 }
                 ItemStack stack = widget.slot().getItem();

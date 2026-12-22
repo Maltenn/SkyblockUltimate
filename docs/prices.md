@@ -132,6 +132,10 @@ uncached, and it wins over `addBar`. Keep it registered only while something mov
 `SlotOverlays.refreshMarks()` asks the `add` providers again in the next frame; call it when a shown
 text changes, not every tick.
 
+Experimental `SlotOverlays.addMenuPictures` draws an earlier content of a menu slot in place of its
+picture. The real stack, its tooltip and clicks never change. If the slot hook is missing, the
+feature's tints and letters still show.
+
 `SlotOverlays.addPlayerSlotTints` draws over player slots after their mark, so the mark stays visible.
 
 `SlotOverlays.addBackground(owner, (item, surface) -> background)` draws under the item independently
@@ -144,7 +148,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | [Enchantment lore](#enchantment-lore-345) | Level colours, compact lines, stacking progress and Shift upgrade cost | `enchant_lore.*` |
 | [Changed-line marks](#changed-line-marks) | A small star after rewritten lines and feature names on Shift | `modified_mark.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
-| [Bazaar market panel](#bazaar-market-panel-itemsbazaar_graph) | Product prices, history, depth, weekly volume and a Shift summary | `bazaar_graph.*` |
+| [Bazaar market panel](#bazaar-market-panel-itemsbazaar_graph) | Product prices, download age and refresh, history, depth, weekly volume and a Shift summary | `bazaar_graph.*` |
 | `items.price_history` | Hover shortcut (bind in Controls), `/sbu history` or `/sbu history <name>` | `price_history.open` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
@@ -365,14 +369,21 @@ equip message can refresh one piece by matching its exact name against recent in
 snapshots and losses within five seconds. Each reading saves to the profile, including
 its time. Readings before profile identification merge into the saved set.
 
+Hover a piece to read its item tooltip, built from the name and lore in the last reading and
+drawn like every other item tooltip but beside the card, without current prices. A piece saved before lore was kept has
+no tooltip until the next reading. Click a piece to open Stats & Equipment:
+one click sends one `/equipment` through the shared command limit, and nothing else sends anything.
+
 Enabled by default, rated SAFE. The card leaves the inventory screen, textures, buttons
-and vanilla slots alone. It sends nothing to the server.
+and vanilla slots alone.
 
 ### Settings
 
 | Under `items.equipment.` | Default | Effect |
 | --- | --- | --- |
 | `panel` | true | Show the card beside your own inventory |
+| `tooltip` | true | Show the piece's item tooltip on hover |
+| `click` | true | Open Stats & Equipment with a click on a piece |
 | `from_chat` | true | Match right-click equip messages to inventory items |
 | `stale_hours` | 24 | Warn when the oldest reading exceeds this many hours (1–720) |
 | `separate_islands` | `rift` | Comma- or space-separated island ids with their own sets. Other islands share `main` |
@@ -387,9 +398,7 @@ and vanilla slots alone. It sends nothing to the server.
 Only changes between observed states in the same context fire. First readings, profile
 loads and context switches are silent.
 
-**Outside this run.** Full hover tooltips and real slots inside the frame need platform
-support for panel hover or extra slots. No click to open a menu or command sending,
-coin valuation, built-in HUD widget, equipped Loadout reading, armour display (vanilla
+**Outside this run.** Real slots inside the frame, coin valuation, built-in HUD widget, equipped Loadout reading, armour display (vanilla
 already shows it) or per-piece stats. Players can build a widget from the values.
 
 ### Not verified yet
@@ -760,6 +769,18 @@ The matching Create Buy Order or Create Sell Offer button shows the queue ahead 
 fill for each open order with usable depth. Everything stays local. The feature makes
 no requests, sends no commands and never clicks, claims or cancels.
 
+### Where the queue comes from
+
+Between product page visits the queue ahead comes from `Prices.bazaarBook`, the public order
+book in the download we already make every five minutes (up to 30 price levels). The newer of
+that book and the levels last seen on the product page counts, and both obey `depth_max_hours`.
+A queued order shows the items before it: `~1.2k ahead`, `~300–320 ahead` when others share your
+price, `~95+ ahead` when your price lies below the listed levels. Levels older than 15 minutes
+carry their age. The book also proves fills: it lists every open order at your price, so with
+64 ordered and 40 listed at least 24 are gone, and with your price missing altogether the order
+is **Likely done**. Both need levels at least two minutes newer than the order and its last
+reading, since the feed can lag. What Hypixel's weekly fields count exactly still needs a live check.
+
 ### How the range is made
 
 - **Read** shows the exact amount while the reading is fresh and at least as new as the
@@ -776,6 +797,9 @@ no requests, sends no commands and never clicks, claims or cancels.
   is unknown. Only snapshots after placement and within the age limit count.
 - Two distinct Manage Orders readings at least five minutes apart give a rate when
   the fill increased. Scale it by the low and high factors and subtract the queue.
+  When the public book has weekly volumes, the market sets the pace: a week's instant sells
+  (for a buy) or instant buys (for an offer) divided by 168 hours. Your own readings can then
+  only widen the range, because the slower pace sets the low end and the faster the high end.
   Tied orders count time since the later of the reading and the first tied refresh.
   Queued orders keep the known fill as their lower bound. Without depth, assume at
   least one unit ahead when beaten and no guaranteed progress when tied. Without a
@@ -789,7 +813,8 @@ no requests, sends no commands and never clicks, claims or cancels.
 Under `items.bazaar_fill_`, `estimated` counts orders with a reading or estimate,
 `likely_filled`, `filling` and `queued` count those states, and `text` gives the first row.
 `price_age_minutes` waits for prices and `next_eta_minutes` is the shortest lower ETA
-when available. Counts and minutes are whole numbers. Turning Orders off clears them.
+when available. `ahead` counts items at better prices than the first queued order, while
+levels are known. Counts and minutes are whole numbers. Turning Orders off clears them.
 
 `items.bazaar_fill_likely_filled` carries `side`, `item`, `amount` and `price` on entry.
 `items.bazaar_fill_status` carries `side`, `item`, `from`, `to`, `low` and `high` (unit bounds)
@@ -816,9 +841,7 @@ reading and tune `rate_low_percent` and `rate_high_percent`.
 
 ### Not done yet
 
-`Prices.bazaarBook` is available. Switching BazaarFill to it for five-minute queue updates is a follow-up.
-
-Also deferred are marking individual top-order lines (the tooltip adds a summary), estimating co-op
+Deferred are marking individual top-order lines (the tooltip adds a summary), estimating co-op
 cancellations and a confidence score beyond the range.
 
 ## Best way to sell (284)
@@ -1044,7 +1067,9 @@ generator and the 180-edge test in sync with the snapshot. Chains only price kno
 
 For each missing family compare every direct purchase with buying a base and crafting up.
 For an owned item with a hint compare crafting with buying higher and selling the old one.
-Buy at Bazaar instant buy, then lowest BIN. Sell at `worthOf`. Craft costs include coins
+Crafting keeps a recombobulator, buying a higher tier or trading at an NPC does not, so a recombobulated
+accessory gains by its raised rarity only on the crafting route.
+Buy at Bazaar instant buy, then lowest BIN. Sell after Bazaar tax (`items.sell_method.tax_percent`) or auction fees. Craft costs include coins
 and every other input. The generated `extraCopies` map prices additional copies of the starting
 item for 20 recipes, including Master Skulls. Eligible recombs compete per item at the Recombobulator 3000 price.
 The cheapest coins per MP wins. Unpriced gains follow by descending MP. NPC profiles
@@ -1083,7 +1108,7 @@ the old item sells at its quoted value.
 - Are all missing items grey dyes on one-page bags and in other sorts? Does Hypixel show the lowest tier or its suggested next tier?
 - Does every hint indicate an upgrade, including Organ Donor and `No-hints-here!`?
 - Does an inactive duplicate show positive power, zero or no power line?
-- Does crafting carry over recombobulation? Estimates use the base target rarity.
+- Does an NPC trade or the forge keep a recombobulator? Crafting does (reported on the Hypixel forums).
 - Does the slot counter always exclude dyes? The recording shows 129 owned, 129 used and 34 dyes.
 - Is the Abicase +19 contact-based?
 
@@ -1780,10 +1805,21 @@ the keyboard only while focused, so typing "e" never closes the menu; the query 
 `core.item.ItemSearch` and `MenuSearchState`.
 
 Experimental `MenuPanels.addHover(owner, (menu, hovered, shiftDown) -> element)` asks providers
-about occupied menu slots. The first non-empty card appears on the left beside the hovered row,
-or takes the ordinary panels' place on the right when space is tight. Its separate draw list
+about occupied menu slots. The first non-empty card appears on the left beside the hovered row. Its separate draw list
 refreshes on title, slot, item, Shift or theme changes and once a second. Providers read cached
 state on the client thread and return `Element.EMPTY` to pass.
+
+**Tooltips stay readable.** `platform.item.PanelSpot` places every card. It keeps its home spot
+while that is free, and otherwise takes the nearest place on the screen that hides least of the
+tooltip, the menu, the search box and the other cards. A hover card may lie on the menu when there
+is no room beside it; a standing panel never moves onto the menu for a tooltip that fits elsewhere.
+The tooltip's place comes from the last frame, so a card settles one frame after the tooltip.
+`PanelSpotTest` checks every chest slot at GUI scales 2, 3 and 4 in a 1920 x 1080 window.
+
+Experimental `MenuPanels.add(owner, provider, parts)` makes a panel answer to the pointer, also
+beside the player's own inventory: `parts` names a `PanelPart` for an element, with an `ItemTip`
+(a stored item's name and lore, drawn as the real tooltip) and a `MenuButton` for a click.
+`SkyblockState.menuTooltip(slot)` gives a menu item's name and lore with their colours to store.
 
 ## Sign suggestions (`SignSuggestions` service)
 
@@ -1870,9 +1906,11 @@ second argument. Accepting a suggestion only fills the player's chat box.
 ### Certainty and age
 
 A plain count is an exact menu reading. **↻** means tracked by chat since the reading,
-**≥** means a lower bound learned from chat alone and **~** marks doubt. A withdrawal below
+a trailing **+** means at least this much and **~** marks doubt. A withdrawal below
 zero clamps the count to zero and puts it in doubt. Truncated summaries count the omitted
-items. Summaries without readable rows count all additions and removals as unknown. Every
+items. A summary covers its last seconds (`Last 30s.`), so a sack opened inside them can already
+hold part of it. The count from before the opening plus the summary is used then. If that count
+is unknown the menu reading stays, as at least (+) or in doubt (~). Summaries without readable rows count all additions and removals as unknown. Every
 sack read before such a gap stays in doubt until reopened, even after a restart. The unknown
 count is for this session. Age measures time since the last menu reading, never since a chat
 change. HUD age updates with the snapshot and hover age when the card is built.
@@ -1947,7 +1985,7 @@ the rest of the pin working and adds a hint.
 IDs take priority over keys, exact names and unique parts of names. Unmatched or
 ambiguous pins stay visible. Open the item's sack to teach the card its contents.
 There is no online sack list. A plain count comes from a menu, ↻ tracks changes since
-that reading, ≥ is a lower bound from chat alone and ~ means the amount is in doubt.
+that reading, a trailing + means at least this much (chat alone) and ~ means the amount is in doubt.
 Missing or truncated hover details can leave counts uncertain until a fresh reading.
 
 ### Settings
@@ -1974,7 +2012,7 @@ Use `items.sack_pins_value` (absent with pricing off), `items.sack_pins_count` (
 `items.sack_pins_unresolved`, `items.sack_pins_low`, `items.sack_pins_goals_done`,
 `items.sack_pins_text` (resolved counts in order) and `items.sack_pins_last_change`.
 Each moved pin fires `items.sack_pin_changed` with `item`, `item_id` (empty if unknown),
-`amount`, signed `delta`, `goal` (−1 if absent) and `certain` (false for ≥ or ~).
+`amount`, signed `delta`, `goal` (−1 if absent) and `certain` (false for + or ~).
 `items.sack_pin_goal` and `items.sack_pin_low` carry `item`, `item_id`, `amount` and
 the crossed `goal` or `low` even with alerts muted.
 
@@ -2015,7 +2053,7 @@ Plain gains alert by default. Combine these modifiers in any order.
 - `+10k` marks each 10,000 gained this session. One batch reports the highest multiple crossed.
 - `=1.5k` marks a rise from below 1,500 stored to at least that much. The read-only mirror
   starts from saved Sack contents and updates from menus and summaries. Menu readings are
-  silent. Open the sack once for a baseline. A lower bound (≥) can cross a goal, and ~
+  silent. Open the sack once for a baseline. A lower bound (+) can cross a goal, and ~
   marks a doubtful total. Missing or truncated hovers count as unseen once per summary.
   Only visible rows contribute gains.
 - `<20k/h` warns once when the rate falls below 20,000 per hour after reaching that pace.
@@ -2493,7 +2531,9 @@ eyedrops message. The grouped action time comes from item lore and remains unver
 
 During a round, equal letters mark the same reward. Green marks known pairs, amber marks single
 cards and blue marks powerups. Brighter green points to the hidden partner of the card just
-turned. With letters off, an exclamation mark identifies that partner. Hover a remembered card
+turned. With letters off, an exclamation mark identifies that partner. A remembered card keeps
+showing its item while it is face down. That is a picture only: the real stack, its tooltip and
+every click stay as the server sent them. Hover a remembered card
 to see its icon, name, age in menu updates and partner position, counting rows and columns
 from the top left of the menu.
 
@@ -2513,7 +2553,7 @@ and best pairs by tier on the current profile.
 ### Settings
 
 Under `items.superpairs.`, `enabled`, `marks` (tints), `letters`, `match_hint` (partner mark),
-`panel`, `hover` and `advice` default on. Turn on `dim_collected` to darken completed pairs.
+`items` (the remembered item in its slot), `panel`, `hover` and `advice` default on. Turn on `dim_collected` to darken completed pairs.
 
 ### Values and triggers
 
@@ -2689,8 +2729,8 @@ Craft plan targets after yours, merging amounts by ID up to 12 distinct targets.
 
 The core NEU catalogue works without REI or JEI. For each goal in order, `RecipePlan` compares
 buying with crafting at every level, rounds up batches and reserves inventory and sack stock
-once. Open sacks to refresh counts. The marks ~, ≥ and ? describe estimated, lower-bound and
-unknown stock. The meter tracks reserved units as a share of reserved plus missing units.
+once. Open sacks to refresh counts. On a missing amount, ~ means the stock behind it is an estimate and
+? means the sacks are unknown, so you may need less. The meter tracks reserved units as a share of reserved plus missing units.
 Ready means no materials are missing. Done means the finished items are in hand.
 
 The most expensive purchases come first. Set `price` to `instant` (default) or `order`.
@@ -2745,9 +2785,8 @@ buy cost. Hover a missing item for its total shortage and first target, or a
 collection tier for the target it unlocks.
 
 The open recipe's counts win, then inventory plus sacks. A `~` marks an inexact
-sack or a recent recipe count with its age. With only inventory, `≥` marks a
-lower bound. Unknown stock (`?`) counts as zero for planning. Neither a lower
-bound nor an unknown material can make a target ready. Ironman, Stranded and
+sack or a recent recipe count with its age. `?` means the sacks are unknown:
+only the inventory counts, so you may need less. Such a material cannot make a target ready. Ironman, Stranded and
 Bingo show counts without coins. A missing price hides the total.
 
 Set **Amounts** to `64, 160, 1k` for up to four preset numbers of **crafts**.
@@ -3234,10 +3273,17 @@ and range.
 
 Buy orders start with the highest bid and sell offers with the lowest ask. The order buttons'
 lore takes priority. A fresh feed can supply deeper levels. With no live readings the panel uses
-the cached book and shows its age, warning after 15 minutes. Each bar includes all units down to
+the cached book. Each bar includes all units down to
 that price, scaled to the larger visible side. The numbers give units and order count. You marks an
 open order on that side within 0.1 coin. Depth totals the entire downloaded summary on each side.
 Bought/week and Sold/week report the feed's moving volumes. Unknown rows stay hidden.
+
+The header shows the age of our last successful price download, even beside live orders.
+After a restart it uses the cache file time. The chip shows minutes, hours or `1d+` and warns
+above 15 minutes. Refresh counts down to our next download. It says Now when due or downloading
+and shows Retry with the remaining wait after a failure. Neither time predicts when the menu
+or Hypixel's snapshot will change. Unknown times stay hidden. A live-only ladder shows neither.
+The panel reuses the chart and ladder as seconds change. Warps preserve the download schedule.
 
 Core samples the existing keyless Hypixel download every five minutes while on SkyBlock, even
 with the feature disabled. Viewing a product sends nothing. The six-hour ring holds 72 slots.
@@ -3247,14 +3293,16 @@ cache in `prices/bazaar_history.bin` on the background worker. Check `/sbu statu
 
 ### Settings and values
 
-Under `items.bazaar_graph.`, `enabled`, `panel`, `history`, `own_orders`, `volume` and `tooltip`
-default on. Choose `window` from 6h, 24h (default) or 7d, and `series` from sell (default) or buy.
+Under `items.bazaar_graph.`, `enabled`, `panel`, `refresh`, `history`, `own_orders`, `volume` and `tooltip`
+default on. Turn off `refresh` to hide only the countdown row. Choose `window` from 6h, 24h (default) or 7d, and `series` from sell (default) or buy.
 `depth_rows` defaults to 5 per side (0 hides depth, maximum 10). `fresh_minutes` defaults to 15
 (range 1–60) for extending live levels.
 
 While the page is open, `items.bazaar_graph_` values include `product`, `change_percent` for the
 selected window and series, `spread_percent`, `buy_depth` and `sell_depth`. Percentages round to
-one decimal. Missing data stays unset. There are no triggers or alerts.
+one decimal. Even with the panel hidden, `price_age` gives whole minutes and `refresh_in` gives
+seconds remaining (zero when due, unset during download). Both are Long values. Missing data
+stays unset. There are no triggers or alerts.
 
 ### Not verified yet
 
@@ -3262,6 +3310,7 @@ Record both order buttons and compare prices, counts and number of levels agains
 feed snapshot. Measure feed lag for this panel and Fill. Check whether `buyMovingWeek` and
 `sellMovingWeek` count instant purchases and sales over seven days using a known trade.
 Check chart readability, width beside a six-row menu and tooltip clearance at GUI scales 2 and 3.
+Watch the Refresh row and check that the panel stays steady as seconds change.
 
 ### Not done yet
 
@@ -3601,7 +3650,9 @@ A set costs the sum of its pieces and grants XP once. Shared pieces alone cannot
 identify a set. Owned means all required pieces appear in inventory or saved Storage.
 The panel shows known missing entries in the open category, or across pages at home.
 Prices follow `prices.valuation`, with a craft estimate for missing market quotes,
-`?` for unknown prices and a Soulbound label. The footer combines profile counts
+`?` for unknown prices and a Soulbound label. The menu calls POWER_WITHER "Necron's Armor",
+so a set is found by the words its piece names share, then by its ID. The Museum icon on a
+player's profile is another player's and is never read. The footer combines Museum counts
 and the Museum Donations task under SkyBlock Leveling → Tasks → Core.
 
 | Setting under `items.museum` | Default | Effect |
