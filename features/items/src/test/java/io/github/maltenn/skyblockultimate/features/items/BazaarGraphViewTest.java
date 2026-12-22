@@ -98,7 +98,7 @@ class BazaarGraphViewTest {
     @Test void weeklyBucketsRejectSingleSpikes() {
         var week = chart(List.of(point(168, 8), point(167, 99999), point(166, 10),
                 point(13, 7), point(12, 6), point(11, 5)), Duration.ofDays(7), false, NOW);
-        assertEquals(40, week.columns().length);
+        assertEquals(36, week.columns().length);
         assertEquals(10, week.high());
         assertEquals(6, week.low());
     }

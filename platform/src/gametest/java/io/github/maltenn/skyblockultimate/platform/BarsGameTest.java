@@ -28,6 +28,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.SimpleContainer;
@@ -248,6 +249,7 @@ final class BarsGameTest {
     }
 
     private void levelBar() {
+        boolean creative = client(() -> Minecraft.getInstance().player.getAbilities().instabuild);
         run("gamemode survival @a");
         run("xp set @a 7 levels");
         var settings = mod.kernel().settings();
@@ -264,7 +266,7 @@ final class BarsGameTest {
                 client(() -> service(Values.class).get(XpBar.VALUE).equals(Optional.of(new XpBar(302, 0.45f)))));
         context.takeScreenshot("sbu-xp-level");
         context.runOnClient(c -> settings.reset(LEVEL_IN_BAR));
-        run("gamemode creative @a");
+        if (creative) run("gamemode creative @a");
         context.waitTicks(5);
     }
 
@@ -283,6 +285,8 @@ final class BarsGameTest {
                 SbuClientGameTest.open(context, world, page, 6, "Combat ➜ Wither Blood");
                 context.waitTicks(10);
                 context.takeScreenshot("sbu-bazaar-" + window);
+                check.accept("the " + window + " chart has room beside the menu",
+                        client(() -> mod.menuExtras().panelBounds()).isPresent());
                 if (!window.equals("7d")) continue;
                 var at = client(() -> mod.menuExtras().panelBounds()).orElseThrow();
                 double gui = client(() -> (double) net.minecraft.client.Minecraft.getInstance().getWindow().getGuiScale());
@@ -300,6 +304,9 @@ final class BarsGameTest {
             context.runOnClient(c -> mod.kernel().settings().reset(
                     Setting.choice("items.bazaar_graph.window", "24h", "6h", "24h", "7d", "30d")));
             context.setScreen(() -> null);
+            // The server would go on sending the inventory to the chest.
+            world.getServer().runOnServer(server ->
+                    server.getPlayerList().getPlayers().getFirst().closeContainer());
             context.waitTicks(5);
         }
     }

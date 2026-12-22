@@ -50,6 +50,10 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
         }
     }
 
+    /** Every window's chart fits this. A wider card finds no room beside a menu with tabs at GUI scale 4. */
+    private static final int CHART_WIDTH = 144;
+    private static final int MOST_COLUMNS = 36;
+
     record Chart(double first, double last, double low, double high, int points, boolean gaps, double[] columns,
                  List<Column> details) {
         double change() { return percent(last - first, first); }
@@ -74,7 +78,7 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
         /** Every column answers over its whole height and its gap, so the pointer never falls between two. */
         private Element.Flow bars(double[] heights, int full, Tone tone, Map<Element, ItemTip> tips) {
             var cells = new ArrayList<Element>();
-            int width = 160 / heights.length;
+            int width = CHART_WIDTH / heights.length;
             for (int i = 0; i < heights.length; i++) {
                 var room = new Element.Spacer(width, full);
                 if (Double.isNaN(heights[i])) {
@@ -166,7 +170,7 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
             last = price;
         }
         if (count < 3) return null;
-        double[] columns = new double[Math.min(40, slots)];
+        double[] columns = new double[Math.min(MOST_COLUMNS, slots)];
         var details = new ArrayList<Column>();
         double low = Double.POSITIVE_INFINITY, high = 0;
         for (int i = 0; i < columns.length; i++) {
@@ -218,7 +222,7 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
             }
             long max = Math.max(bids.total(), asks.total());
             // Menu panels are measured unbounded. Reserve room for flex bars even without a chart.
-            if (max > 0 && (chart == null || !options.history)) rows.add(new Element.Spacer(144, 0));
+            if (max > 0 && (chart == null || !options.history)) rows.add(new Element.Spacer(CHART_WIDTH, 0));
             String name = menu.titleDetail().orElse(id);
             ladder(rows, bids.levels, true, max, own, id, name, now);
             ladder(rows, asks.levels, false, max, own, id, name, now);
