@@ -232,6 +232,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Dungeon salvage](prices.md#dungeon-salvage-546-itemsdungeon_salvage) | Marks dungeon drops safe to salvage or sell, guards good ones | `items.dungeon_salvage` with `marks`, `tooltip`, `guard`, `safe_value`, `keep_quality`, `keep_starred`, `keep_shiny` |
 | [Minions](prices.md#minion-helper-481-itemsminion_helper) | Placed minions, available slots and statuses needing attention on your private island | `items.minion_helper` with `hud`, `ok_statuses`, `status_alert`, `sound` |
 | [Minion storage XP and production](prices.md#minion-storage-xp-and-production-514-itemsminion_storage) | Learned storage and stack XP, actions, items, coins and XP per hour, time until full | `items.minion_storage` with `panel`, `hover`, `xp_rate`, `items_per_action`, `price`, `window_ms`, `full_alert` |
+| [Inferno minion](prices.md#inferno-minion) | Fuel cost, daily range, profit and a brief collection card | `items.inferno_minion` with `panel`, `expected`, `rare`, `after_collect`, `guard` (off), `guard_grade` |
 | [Starred mobs](dungeons.md#starred-mobs-dungeonsstarred-399) | Nearby stars, last star hint, closest miniboss with health and run kills | `dungeons.starred.enabled`, `.hud`, `.range`, `.last_hint`, `.minibosses` |
 | [Quiz](dungeons.md#quiz-dungeonsquiz-404) | Round, question label and answer or uncertainty | `dungeons.quiz.enabled`, `.hud`, `.unknown_line`, `.wrong_options`, `.vote_check`, `.hide_chatter`, `.sound` |
 | [Griffin pet check](everyday.md#griffin-pet-check-400) | Hub burrow readiness, summoned pet, rarity and minimum | `everyday.griffin_check` with `.hud`, `.hud_always`, `.min_rarity`, `.extra_spades`, `.warn_on_ready`, `.grace`, `.cooldown`, `.title` and `.sound` |
@@ -1430,6 +1431,8 @@ once per spawn when the countdown ends, with no fields. `everyday.great_spook_ma
 supplies `expression` and `answer`.
 
 ### Other feature triggers
+
+Inferno menus publish `items.inferno_fuel` (String ID), `items.inferno_fuel_count` (Long), `items.inferno_fuel_cost` (Double per unit), `items.inferno_expected_low` and `items.inferno_expected_high` (Double net coins/day). These clear on close or when unknown. Session values `items.inferno_profit` (Double) and `items.inferno_fuels_used` (Long) start after activity. Triggers are `items.inferno_collected` (`items`, `value`), `items.inferno_fuel_added` (`fuel`, `count`, `cost`) and `items.inferno_guarded` (`what` is `fuel` or `minion`). Unknown amounts in coins are omitted.
 
 Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`, optional `x`, `y`, `z`, and `learned`) and `world.enigma_all_found` (`total`).
 Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone`, `done`, `total`) and `world.rift_guide_complete` (`total`).

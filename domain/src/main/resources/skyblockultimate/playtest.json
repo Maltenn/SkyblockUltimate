@@ -1067,6 +1067,34 @@
           "optional": true
         },
         {
+          "id": "inferno_minion",
+          "title": "Inferno minion fuel and profit",
+          "where": "Private Island, with an Inferno Minion",
+          "todo": [
+            "Record with /sbu record",
+            "Turn on the guard, open a fuelled Inferno Minion",
+            "Hover the fuel and the pickup button",
+            "Click the fuel once and do not repeat",
+            "Collect one stack, then use Collect All",
+            "Add one more fuel of the same kind"
+          ],
+          "judge": [
+            "Fuel kind and count match the slot",
+            "With the guard on, the first click is stopped",
+            "Collect All is never stopped",
+            "Profit rises by the loot, falls by the added fuel",
+            "Note seconds between actions with and without fuel"
+          ],
+          "features": [
+            "qol-inferno"
+          ],
+          "enable": [
+            "items.inferno_minion",
+            "items.minion_storage"
+          ],
+          "optional": true
+        },
+        {
           "id": "teleport_pads",
           "title": "Teleport pads",
           "where": "Private Island",

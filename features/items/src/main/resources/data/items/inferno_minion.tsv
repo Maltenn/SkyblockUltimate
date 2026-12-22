@@ -1,0 +1,32 @@
+# type	key	value(s)	source
+tier	1	1013	Skysoft items.json Inferno Minion
+tier	2	982	Skysoft items.json Inferno Minion
+tier	3	950	Skysoft items.json Inferno Minion
+tier	4	919	Skysoft items.json Inferno Minion
+tier	5	886	Skysoft items.json Inferno Minion
+tier	6	855	Skysoft items.json Inferno Minion
+tier	7	823	Skysoft items.json Inferno Minion
+tier	8	792	Skysoft items.json Inferno Minion
+tier	9	760	Skysoft items.json Inferno Minion
+tier	10	728	Skysoft items.json Inferno Minion
+tier	11	697	Skysoft items.json Inferno Minion
+fuel	INFERNO_FUEL_BLAZE_ROD	Rare	10	BLAZE_ROD	Blaze Rod	1	1	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_FUEL_CRUDE_GABAGOOL	Rare	10	CRUDE_GABAGOOL	Crude Gabagool	1	1	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_FUEL_GLOWSTONE_DUST	Rare	10	GLOWSTONE_DUST	Glowstone Dust	2	3	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_FUEL_MAGMA_CREAM	Rare	10	MAGMA_CREAM	Magma Cream	1	3	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_FUEL_NETHER_STALK	Rare	10	NETHER_STALK	Nether Wart	3	7	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_HEAVY_BLAZE_ROD	Heavy	15	BLAZE_ROD	Blaze Rod	1	1	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_HEAVY_CRUDE_GABAGOOL	Heavy	15	CRUDE_GABAGOOL	Crude Gabagool	1	1	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_HEAVY_GLOWSTONE_DUST	Heavy	15	GLOWSTONE_DUST	Glowstone Dust	2	3	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_HEAVY_MAGMA_CREAM	Heavy	15	MAGMA_CREAM	Magma Cream	1	3	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_HEAVY_NETHER_STALK	Heavy	15	NETHER_STALK	Nether Wart	3	7	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_HYPERGOLIC_BLAZE_ROD	Hypergolic	20	BLAZE_ROD	Blaze Rod	1	1	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_HYPERGOLIC_CRUDE_GABAGOOL	Hypergolic	20	CRUDE_GABAGOOL	Crude Gabagool	1	1	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_HYPERGOLIC_GLOWSTONE_DUST	Hypergolic	20	GLOWSTONE_DUST	Glowstone Dust	2	3	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_HYPERGOLIC_MAGMA_CREAM	Hypergolic	20	MAGMA_CREAM	Magma Cream	1	3	Skysoft items.json Inferno Minion Fuel
+fuel	INFERNO_HYPERGOLIC_NETHER_STALK	Hypergolic	20	NETHER_STALK	Nether Wart	3	7	Skysoft items.json Inferno Minion Fuel
+rate	chili	136	Skysoft obtain_sources.json independent wiki rev 825700 (unverified live)
+rate	vertex	5950	Skysoft obtain_sources.json independent wiki rev 833407 (unverified live)
+rate	reaper	458182	Skysoft obtain_sources.json independent wiki rev 842988 (unverified live)
+rate	apex	1309091	Skysoft obtain_sources.json independent wiki rev 833405 (unverified live)
+rate	ceramics	1	Skysoft obtain_sources.json independent wiki rev 833401 (unverified live)

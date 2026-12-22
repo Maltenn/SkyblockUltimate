@@ -416,7 +416,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.crafted_minions` | verified | testkit recordings/live · `(1/3) Crafted Minions` |
 | `menu.minion` | verified | testkit recordings/live · `Cobblestone Minion I`, `Inferno Minion 1` · SkyHanni InfernoMinionFeatures.kt |
 | `menu.minion.need_more` | observed | SkyHanni MinionUpgradeHelper.kt · `You need 64 more Enchanted Cobblestone.` |
-| `menu.minion.action_time` | unverified | no reference · `Time Between Actions: 12.5s` |
+| `menu.minion.action_time` | unverified | no reference for menu · `Time Between Actions: 14s`, `12.5s`, `1,013s` (Skysoft items.json item lore) |
+| `menu.minion.fuel_speed` | observed | Skysoft items.json · `Speed multiplier: 20x` |
+| `menu.minion.fuel_specialty` | observed | Skysoft items.json · `Specialty: Nether Wart` |
+| `chat.items.eyedrops_empty` | observed | SkyHanni MinionFeatures.kt · `You applied the eyedrops on the minion and ran out!` |
 | `menu.minion.max_storage` | unverified | no reference · `Max Storage: 1,024` |
 | `menu.crafted_minions.tier` | observed | Skyblocker profileviewer2/widgets/MinionWidget.java (rebuilds the Crafted Minions lore line "✔ Tier I" / "✖ Tier II"), SkyOcean MinionStorage.kt (counts the ✔ lines of each Crafted Minions head) (audit 2026-12-21) · `✔ Tier I`, `✖ Tier XI` |
 | `tab.minions.entry` | observed | Skyblocker tabhud/widget/MinionWidget.java (MINION_PATTERN, icons keyed by the bare name) (audit 2026-12-21) · `2x Snow Minion XI [BLOCKED]` |
