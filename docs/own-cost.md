@@ -41,6 +41,7 @@ worst case matters more than its average.
 | 60 mobs with name tags, 5 times a second | 499 µs, 215 KB | 131 µs, 106 KB | each tag text is matched once while it shows (`TextMemo`) |
 | Island change | 21.8 ms, 9.5 MB | 11.5 ms, 2.3 MB | the chat pattern list was rebuilt per pattern (hundreds of times); the collection log's data was parsed again |
 | Joining or leaving | 8.1 ms, 3.0 MB | 3.5 ms, 0.5 MB | same |
+| Wardrobe overview | — | 1 parse for 100 identical snapshots (replay) | At most 36 pieces on a changed page. Cache panel, buttons and piece stats. Pair full items on contents or price changes. Worn changes scan stored armor only. |
 | HUD frame with nothing changed | 1.2 µs, 0 bytes | same | already cached |
 | Slot marks in an open menu, nothing changed | 6.7 µs, 6.7 KB | 1.6 µs, 0.9 KB | answers are kept per item stack |
 | Slot marks after a tick | 18.4 µs, 16.8 KB | 12.2 µs, 10.8 KB | same |
@@ -87,6 +88,7 @@ to the drop listener. The party cooldown cleanup has no comparable active-party 
 
 | Work | Before | After | Why |
 | --- | --- | --- | --- |
+| Great Spook, chat and cooldown | New | See BudgetTest | Literal checks before chat regexes, Stats changes and island snapshots only, one tick callback per second during cooldown, one expiry task. Rebuild only on visible changes |
 | Quick navigation, menu open | 21.19 µs, 15422 B | 4.03 µs, 1184 B | Reuse validated buttons for the same settings and island |
 | Quick navigation, contents | 16.22 µs, 15458 B | 1.89 µs, 829 B | Check title and menu type without rebuilding the button set |
 | Weather, tab list | 19.19 µs, 15214 B | 15.08 µs, 3034 B | Scan each tab snapshot once and memoize inline matches |

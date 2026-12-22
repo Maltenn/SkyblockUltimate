@@ -121,6 +121,13 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Sea creature species](combat-fishing.md#sea-creature-species-276) | Session leaders and categories, rare drought and profile collection | `/sbu tracker reset sea_creature_species` clears session counts and rates, keeping profile totals |
 | [Sea creature fights](combat-fishing.md#sea-creature-fights-449-fishingfights) | Live health, fight timers, session kills and profile averages and bests | `/sbu tracker reset sea_creature_fights` clears session counts and rates, keeping profile totals and times |
 | [Enchantment lore](prices.md#enchantment-lore-345) | Level colours, compact gear lore, stacking progress and Shift upgrade cost | `items.enchant_lore.enabled` |
+| [Wardrobe overview](prices.md#wardrobe-overview-itemswardrobe) | Armor and equipment lists, comparison and page controls | `items.wardrobe.` settings include `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `stats`, `values`, `page_buttons`, `worn_check` |
+| `wardrobe.sets` | Long | Known non-empty unlocked armor sets |
+| `wardrobe.value` | Long | Equipped armor estimate with four known prices |
+| `wardrobe.worn` | Long | Lowest matching stored armor number |
+| `wardrobe.worn_label` | String | Matched set name |
+| `wardrobe.worn_mixed` | Boolean | True only on partial matches |
+| `wardrobe.worn_changed` | Trigger | `from`, `to`, `label` between known worn sets after baseline |
 | [Loadout](prices.md#wardrobe-and-loadouts-337) | Last equipped armor set and loadout by profile. Appears after changes and on the HUD details key | `items.loadouts.hud`, `items.loadouts.favourites.*` |
 | [Trophy fish collection](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection) | Odger ranks, missing tiers, pity and fillet advice | `/sbu tracker reset trophy_collection` clears session counts only, keeping the profile collection and sync time |
 | [Trophy frogs](combat-fishing.md#trophy-frogs-640-fishingtrophy_frogs) | `fishing.trophy_frogs` settings include hud, rows, new_frog_alert, new_tier_alert, item_fallback, menu_panel and catch_line | `trophy_frog.` values include cells, found, total, session_new, last_new, missing, tier_masks, synced, synced_minutes, recent and hud_enabled. Triggers include new_tier, duplicate, complete and synced. |
@@ -177,6 +184,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find title | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Jerry marker](everyday.md#jerry-marker-everydayjerry_marker) | Your nearest Jerry's direction, distance and hits | `everyday.jerry_marker` with `.enabled`, `.outline`, `.line`, `.label`, `.golden_beam`, `.hud` and `.others` |
+| [Great Spook Primal Fears](everyday.md#great-spook-primal-fears-everydaygreat_spook) | Math answer, speaking hint, Fear, cooldown and counts | `everyday.great_spook.enabled` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
 | [Century Raffle](everyday.md#century-raffle-everydayraffle) | Tint unfinished tasks and unrevealed prizes, with an optional count | `everyday.raffle.enabled` |
 | [New Year Cakes](everyday.md#new-year-cakes-everydaycakes) | Track years, mark missing auctions and remind collectors about the Baker | `everyday.cakes.enabled` |
@@ -1330,6 +1338,26 @@ Zero and unknown values are absent. Counts and seconds are Long.
 | `world.hoppity_egg_found` | `meal`, `note`, `island`, `new_spot` (first visit on this profile) |
 | `world.hoppity_egg_wasting` | `meal`, `seconds` |
 | `world.hoppity_spot_learned` | `island`, `x`, `y`, `z` |
+
+### Great Spook
+
+Zero and unknown values are absent. Use the ready flag once the countdown ends.
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `everyday.great_spook_card` | Element | Visible card |
+| `great_spook.active` | Boolean | Took part this session |
+| `great_spook.fear` | Long | Fear in tab Stats |
+| `great_spook.next_fear_seconds` | Long | Estimated seconds remaining |
+| `great_spook.fear_ready` | Boolean | Cooldown finished after a summon |
+| `great_spook.fears` | Long | Summons this session |
+| `great_spook.fears_total` | Long | Summons on this profile |
+| `great_spook.math_answered` | Long | Questions solved locally this session |
+| `great_spook.math_answer` | String | Last displayed answer |
+
+`everyday.great_spook_fear` supplies `fear` if known. `everyday.great_spook_ready` fires
+once per spawn when the countdown ends, with no fields. `everyday.great_spook_math`
+supplies `expression` and `answer`.
 
 ### Other feature triggers
 

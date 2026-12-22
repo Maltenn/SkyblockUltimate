@@ -155,6 +155,26 @@ class LoadoutsTest {
     }
 
     @Test
+    void wardrobeTakesOnlySetLists() {
+        start(true);
+        var feature = (Loadouts) commands.get("wd");
+        for (String type : List.of("wardrobe", "equipment_and_stats")) {
+            var selector = item(36, "Slot 3: Equipped");
+            var menu = menu(type, 1, item(0, "Gear"), selector);
+            open(menu);
+            var contents = new MenuContents(Optional.of(menu), List.of());
+            game.kernel().settings().set(Wardrobe.ENABLED, true);
+            assertEquals(Element.EMPTY, feature.panel(contents));
+            var decoration = feature.decorate(selector, menu).orElseThrow();
+            assertEquals("3", decoration.text().orElseThrow());
+            assertTrue(decoration.highlight().isPresent());
+            game.kernel().settings().set(Wardrobe.ENABLED, false);
+            assertNotEquals(Element.EMPTY, feature.panel(contents));
+            assertEquals(decoration, feature.decorate(selector, menu).orElseThrow());
+        }
+    }
+
+    @Test
     void pageSuggestionsAndCrossPagePanel() {
         start(true);
         var source = commands.get("wd");
@@ -171,6 +191,7 @@ class LoadoutsTest {
         assertTrue(pages.getFirst().boost() > pages.get(1).boost());
         assertTrue(pages.get(1).boost() > pages.get(2).boost());
         assertTrue(source.candidates(new CompletionQuery("wd", 1, "", List.of("2"))).isEmpty());
+        game.kernel().settings().set(Wardrobe.ENABLED, false);
         var panel = ((Loadouts) source).panel(new MenuContents(Optional.of(first), List.of())).toString();
         assertTrue(panel.contains("Sorrow") && panel.contains("p2") && panel.contains("/wd 2 opens page 2"));
         game.kernel().settings().set(Loadouts.COMPLETE, false);

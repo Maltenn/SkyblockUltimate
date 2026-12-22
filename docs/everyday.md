@@ -202,6 +202,34 @@ line, plus Compact on ice. Compare real quantities with inventory gains within t
 seconds and with sacks enabled. Check the sidebar for Glacial Cave inside and at the
 entrance, and confirm the live mode `winter` (still unconfirmed in the island dataset).
 
+## Great Spook Primal Fears (everyday.great_spook)
+
+During October's Great Spook, a Primal Fear summon, a Math Teacher or Public Speaking
+prompt, or positive Fear in tab Stats starts tracking on any SkyBlock island. No calendar
+download is required. The card hides after 15 minutes without activity. Session counts remain.
+
+The Math Teacher answer appears after the question. Hover for a reminder to type it yourself.
+The Public Speaking Demon gets a short hint. Both are display only (SAFE, on by default).
+Nothing is typed, copied, clicked or sent. Unsupported expressions leave chat unchanged.
+
+The timer starts at the summon and estimates `max(0, 360 − 3 × Fear)` seconds using live
+Fear. SkyHanni TheGreatSpook.kt is the only source. Without the stat the timer uses the full
+base and shows **Fear ?**. Add Fear to the tab Stats widget for exact timing. Changing
+islands keeps the timer. Ready gives one two-second notice per spawn, never on initial load.
+
+Under `everyday.great_spook`, `hud`, `math`, `speaking_hint` and `ready_notice` start on.
+`sound` starts off with ping and bell available. Adjust `base_seconds` (60–900, default 360)
+and `seconds_per_fear` (0–10, default 3) if measured timing differs.
+
+Use [the values and triggers](customization.md#great-spook) for the card, participation,
+Fear, countdown, readiness, session and profile summons, math count and last answer.
+The three triggers fire on summon, ready and successful math evaluation.
+
+### Not verified yet
+
+Check the Fear glyph and line, both prompts, chat formatting, cooldown and island transfer
+during October. Record other tasks verbatim. There is no event end time or chat suggestion.
+
 ## Spooky Festival chests (#754, `everyday.spooky`)
 
 Enabled across SkyBlock by default. A Trick or Treat Chest or Party Chest announcement

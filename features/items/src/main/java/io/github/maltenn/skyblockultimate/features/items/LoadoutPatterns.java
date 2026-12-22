@@ -7,11 +7,12 @@ final class LoadoutPatterns {
     private LoadoutPatterns() {}
 
     private static final String NUMBER = "(?<number>[1-9][0-9]{0,8})";
-    /** Source: SkyHanni AbstractWardrobeApi.kt, Odin WardrobeKeybinds.kt ("Slot N: Equipped"); OBSERVED. The other
-     * states are not in any reference, so SetBook falls back to the button dye. */
+    /** Source: SkyHanni AbstractWardrobeApi.kt, Odin WardrobeKeybinds.kt ("Slot N: Equipped"); VERIFIED
+     * Ready and Equipped in 2026-12-17_15-08-49.jsonl and 2026-12-17_15-46-38.jsonl.
+     * Empty and Locked remain UNVERIFIED (no reference). Keep the dye fallback. */
     static final TextPattern SELECTOR = TextPattern.anchored("menu.wardrobe.selector", "Slot ",
             "Slot " + NUMBER + ": (?<state>[A-Za-z][A-Za-z ]*)",
-            "Slot 4: Equipped", "Slot 1: Equipped", "Slot 4: Ready", "Slot 9: Empty", "Slot 14: Locked");
+            "Slot 4: Equipped", "Slot 10: Ready", "Slot 3: Equipped", "Slot 1: Equipped", "Slot 4: Ready", "Slot 9: Empty", "Slot 14: Locked");
     /** Source: 2026-12-14-menus.jsonl.gz (tick 12364, "Loadout 1" to "Loadout 12"); VERIFIED. Renamed loadouts
      * fall back to the icon slot in SetBook. */
     static final TextPattern ICON = TextPattern.anchored("menu.loadout.icon", "Loadout ",

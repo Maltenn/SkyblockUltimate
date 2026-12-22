@@ -163,6 +163,33 @@
           ]
         },
         {
+          "id": "great_spook",
+          "title": "Great Spook fears",
+          "todo": [
+            "During The Great Spook, add Fear to the tab Stats widget",
+            "Kill mobs until a Primal Fear spawns",
+            "Answer a Math Teacher question",
+            "Meet a Public Speaking Demon",
+            "Record exact chat lines for all other Primal Fear tasks",
+            "Wait for the next fear and change island once while waiting"
+          ],
+          "judge": [
+            "The answer shows after the question and is right",
+            "Nothing is sent for you",
+            "The Public Speaking hint shows",
+            "Timer matches the next possible spawn (note your Fear)",
+            "Ready shows once, not again after the island change",
+            "The card stays hidden until the first fear"
+          ],
+          "optional": true,
+          "features": [
+            "event-spook"
+          ],
+          "enable": [
+            "everyday.great_spook"
+          ]
+        },
+        {
           "id": "carnival",
           "title": "Carnival games",
           "where": "Hub, Carnival (Foxy's Chivalrous Carnival only)",
@@ -496,6 +523,37 @@
             "everyday.magical_power",
             "everyday.pet",
             "items.equipment"
+          ]
+        },
+        {
+          "id": "wardrobe",
+          "title": "Wardrobe overview",
+          "where": "Anywhere",
+          "todo": [
+            "Type /wardrobe and visit every page once",
+            "Hover a set's dye and one of its pieces",
+            "Click page button 2, then 1",
+            "Equip a different set, close, reopen",
+            "Swap one armor piece by hand, then put it back",
+            "If you have one, hover an empty and a locked slot",
+            "Open /equipment and visit both Equipment Sets pages"
+          ],
+          "judge": [
+            "All sets on all pages have the right icons and number",
+            "Values look right (NPC prices on Ironman)",
+            "Hover card stats and +/− match the sets",
+            "Page buttons open the right page with wd <page>",
+            "Equipped set highlighted after reopening",
+            "Worn set and mixed state right after the hand swap",
+            "Note the exact Empty and Locked selector names",
+            "Nothing covers the item tooltip"
+          ],
+          "features": [
+            "item-wardrobe"
+          ],
+          "enable": [
+            "items.wardrobe",
+            "items.loadouts"
           ]
         },
         {
