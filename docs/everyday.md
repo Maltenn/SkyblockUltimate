@@ -1964,3 +1964,78 @@ world ticks belong to one lobby, keep running while away and drop after a restar
 
 No warps, hopping, fresh-lobby search, ID sharing, command or clear button, lobby age or day,
 stranger alerts, sidebar scrambling, per-server player lists or history on personal islands.
+
+## Short warp commands (everyday.warp_alias)
+
+Type `/crypt` and press Enter to send `/warp crypt` once. The client replaces the text
+before sending. It never cancels, queues, retries or sends a second command. Names ignore
+case. Extra arguments such as `/crypt now` leave the whole line alone. A command key or
+menu button that sends the same short name goes through the same check.
+
+Aliases work only on SkyBlock. At send time the server and other mods keep every name
+declared in the client's command tree. A reserved list also protects known commands
+including `/hub`, `/is`, `/warp`, `/tp` and `/sbu`, even with an empty tree.
+On the Private Island, `/jerry` stays untouched.
+
+### Bundled names by destination
+
+Each name sends `warp` followed by that same name. The list and island exceptions ship
+in `data/everyday/warp_aliases.csv`. A locked warp gets the usual server response.
+
+| Island | Names |
+| --- | --- |
+| Private Island | `home`, `island` |
+| Hub | `village`, `museum`, `da`, `castle`, `crypt`, `crypts`, `elizabeth`, `taylor`, `wizard_tower`, `wizard`, `wiz`, `tower`, `carnival`, `stonks` |
+| Dungeon Hub | `dungeon_hub`, `dungeons`, `dhub`, `dh` |
+| Farming Islands | `barn`, `desert`, `trapper`, `trap`, `glowing` |
+| The Park | `park`, `jungle`, `howl` |
+| Galatea | `galatea`, `murkwater`, `murk`, `loch` |
+| Gold Mine | `gold` |
+| Deep Caverns | `deep` |
+| Dwarven Mines | `dwarves`, `mines`, `dmines`, `forge`, `basecamp`, `base`, `camp`, `glacite`, `tunnel`, `tunnels`, `gt` |
+| Crystal Hollows | `crystals`, `hollows`, `ch`, `nucleus`, `cn` |
+| Spider's Den | `spider`, `top`, `nest`, `arachne` |
+| The End | `end`, `drag`, `void` |
+| Crimson Isle | `isle`, `crimson`, `nether`, `smold`, `kuudra`, `skull`, `wasteland`, `scarleton`, `dragontail` |
+| Garden | `garden` |
+| Jerry's Workshop | `jerry`, `winter`, `workshop` |
+| The Rift | `rift` |
+| Backwater Bayou | `bayou`, `backwater` |
+
+### Commands and settings
+
+Use `/sbu alias` or `/sbu alias list` to see personal entries first, disabled names and
+server conflicts. Try `/sbu alias add zz warp garden`, then `/zz`. Up to 64 personal
+aliases can override bundled names. Start with a letter and use up to 24 letters, digits
+or underscores. Targets are one plain command of up to 256 characters. The Command keys
+risk check refuses flagged targets such as private messages, trades and party transfers.
+A declared name can be saved but stays inactive while declared.
+
+Use `/sbu alias off crypt` or `on crypt` to hide or restore one name and its suggestion.
+Use `remove zz` to delete a personal entry and reveal any bundled entry. Use `reset`
+to clear personal entries and the off list. With chat autocomplete active, Tab offers
+up to eight matching names, shortest first, with the command each sends.
+
+Under `everyday.warp_alias`, `enabled`, `built_in` and `hint` default on. The first use
+of each name per game session shows a three-second line like `/crypt → /warp crypt`.
+The editor stores personal entries in `custom` and space-separated disabled names in `off`.
+Changes apply immediately.
+
+Rules can read `everyday.warp_alias_count` (active names on this island before the live
+command-tree check) and `everyday.warp_alias_last` (absent until first use).
+`everyday.warp_alias_used` carries `alias` and `command` without leading slashes.
+
+### Not verified yet
+
+- Record whether Hypixel advertises its commands in the client tree. For undeclared
+  Hypixel commands only the reserved list protects names.
+- With the feature off, try every bundled name once, especially `/garden`, `/home`,
+  `/island` and `/museum`. Reserve those that do not answer “Unknown command”.
+- Verify every `/warp <name>` is still a destination.
+- Check that Tab shows these names alongside Hypixel's suggestions.
+
+### Not done yet
+
+No special Garden handling for `/home`, `/barn` or `/tp <plot>`, locked-requirement hint,
+argument substitution, editor screen or data-repository updates. Command keys cover
+key shortcuts. Chat and game events cannot trigger a send.

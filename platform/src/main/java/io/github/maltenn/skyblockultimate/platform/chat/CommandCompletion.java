@@ -3,6 +3,9 @@ package io.github.maltenn.skyblockultimate.platform.chat;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.CommandAliases;
+import io.github.maltenn.skyblockultimate.api.command.Completion;
+import io.github.maltenn.skyblockultimate.core.command.CommandAliasRegistry;
 import io.github.maltenn.skyblockultimate.api.command.CommandCompletions;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
@@ -62,6 +65,7 @@ public final class CommandCompletion {
     private static boolean failed;
     private boolean active;
     private boolean checked;
+    private final CommandAliasRegistry aliases;
     private final Settings settings;
     private final Executor io;
     private final GameSession session;
@@ -78,6 +82,7 @@ public final class CommandCompletion {
 
     public CommandCompletion(Kernel kernel, GameSession session, ItemCatalogService items, PriceService prices,
                              Supplier<GameData> data, Path config, Executor io) {
+        aliases = (CommandAliasRegistry) kernel.services().get(CommandAliases.class);
         this.settings = kernel.settings();
         this.io = io;
         this.session = session;
@@ -160,6 +165,19 @@ public final class CommandCompletion {
     }
 
     private Optional<CompletionResult> complete(String input, int cursor) {
+        if (cursor > 1 && cursor == input.length() && input.indexOf(' ') < 0
+                && Character.isLetter(input.charAt(1)) && session.context().onSkyblock()) {
+            String prefix = input.substring(1).toLowerCase(Locale.ROOT);
+            var rows = aliases.names().entrySet().stream()
+                    .filter(e -> e.getKey().startsWith(prefix) && !e.getKey().equals("sbu")
+                            && !AliasHost.declared(e.getKey()))
+                    .sorted(Map.Entry.comparingByKey(java.util.Comparator.comparingInt(String::length)
+                            .thenComparing(String::compareTo)))
+                    .limit(8)
+                    .map(e -> new Completion(e.getKey(), Optional.of("→ /" + e.getValue()), 0, false))
+                    .toList();
+            return rows.isEmpty() ? Optional.empty() : Optional.of(new CompletionResult(1, rows));
+        }
         var line = CommandLine.parse(input, cursor);
         if (line.isEmpty()) return Optional.empty();
         context();

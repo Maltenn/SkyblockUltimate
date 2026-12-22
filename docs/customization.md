@@ -149,6 +149,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
+| Short warp commands | [Short commands](#short-commands) | `everyday.warp_alias.enabled`, `.built_in`, `.custom`, `.off`, `.hint` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
@@ -908,6 +909,13 @@ with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact J
 
 Rules can read `everyday.quicknav_current` (tab id, absent when none) and `everyday.quicknav_count`
 (number shown, zero when closed). `everyday.quicknav_used` carries `id` and `command` after a successful send.
+
+### Short commands
+
+Use `/sbu alias list` to see destinations and conflicts. Try `/sbu alias add zz warp garden`
+and type `/zz`. After `/sbu alias`, use `off <name>`, `on <name>`, `remove <name>` or `reset`.
+Rules can read `everyday.warp_alias_count` and `everyday.warp_alias_last`.
+The trigger `everyday.warp_alias_used` carries `alias` and `command`.
 
 ### Extra stats
 

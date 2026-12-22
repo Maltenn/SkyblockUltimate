@@ -1,5 +1,8 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.features.everyday.AliasCommand;
+import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
+import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -116,6 +119,9 @@ final class SbuCommands {
                 .then(ClientCommands.literal("todo").executes(ctx -> todo(ctx, mod, "list"))
                         .then(ClientCommands.argument("edit", StringArgumentType.greedyString())
                                 .executes(ctx -> todo(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
+                .then(ClientCommands.literal("alias").executes(ctx -> alias(ctx, mod, "list"))
+                        .then(ClientCommands.argument("edit", StringArgumentType.greedyString())
+                                .executes(ctx -> alias(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
                 .then(ClientCommands.literal("nav").executes(ctx -> nav(ctx, mod, "list"))
                         .then(ClientCommands.argument("edit", StringArgumentType.greedyString())
                                 .executes(ctx -> nav(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
@@ -321,6 +327,28 @@ final class SbuCommands {
             if (result.share() == null) say(ctx, result.message());
             else ctx.getSource().sendFeedback(Component.literal("[SBU] " + result.message())
                     .withStyle(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(result.share()))));
+            return 1;
+        } catch (IllegalArgumentException e) {
+            say(ctx, e.getMessage());
+            return 0;
+        }
+    }
+
+    private static int alias(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String edit) {
+        var settings = mod.kernel().settings();
+        try {
+            var result = AliasCommand.run(settings.get(WarpAlias.CUSTOM), settings.get(WarpAlias.OFF),
+                    edit, AliasHost::declared);
+            if (result.target() != null) {
+                var risk = KeyShare.risk(result.target());
+                if (risk.isPresent()) throw new IllegalArgumentException("Warning: " + risk.get() + ". Alias not saved.");
+            }
+            if (result.custom() != null) settings.set(WarpAlias.CUSTOM, result.custom());
+            if (result.off() != null) settings.set(WarpAlias.OFF, result.off());
+            say(ctx, result.message());
+            if (result.added() != null && AliasHost.declared(result.added())) {
+                say(ctx, "Hypixel has /" + result.added() + ": yours is not used while it does");
+            }
             return 1;
         } catch (IllegalArgumentException e) {
             say(ctx, e.getMessage());
