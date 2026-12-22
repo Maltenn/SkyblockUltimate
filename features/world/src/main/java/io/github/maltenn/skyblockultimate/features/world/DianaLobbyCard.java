@@ -22,7 +22,7 @@ record DianaLobbyCard(int players, int party, int count, long window, long thres
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Players", Integer.toString(players), Tone.ACCENT));
         rows.add(known ? Ui.row("Party", Integer.toString(party), Tone.ACCENT) : Ui.hint("party unknown"));
-        rows.add(Ui.row("New", count + " in " + window + " s", tone));
+        rows.add(Ui.row("New", count + " in " + window + "s", tone));
         return Ui.card(Ui.header("Lobby", Ui.chip(Integer.toString(count), tone)), rows);
     }
 }

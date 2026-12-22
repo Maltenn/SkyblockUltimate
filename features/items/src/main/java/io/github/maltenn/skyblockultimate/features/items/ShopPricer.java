@@ -12,7 +12,7 @@ record ShopPricer(Prices prices, String mode, long tax) {
                      Map<Material, Double> totals) {
         String label() {
             var item = trade.item();
-            return item.name() + (item.count() > 1 ? " x" + Format.shortNumber(item.count()) : "");
+            return item.name() + (item.count() > 1 ? " ×" + Format.shortNumber(item.count()) : "");
         }
 
         String signed() {

@@ -306,7 +306,7 @@ public final class FishingTracker implements Feature {
         rows.add(Ui.row("Since last rare", values.get(SINCE_RARE).orElse(0L) + " catches"));
         values.get(LAST_RARE).ifPresent(r -> rows.add(Ui.row("Last rare", r)));
         values.get(TROPHY_LAST).ifPresent(t -> rows.add(Ui.row("Trophy Fish", values.get(TROPHY_TOTAL).orElse(0L)
-                + " \u00B7 last " + t)));
+                + " \u00B7 last " + VolcanoCard.tierWords(t))));
         return Ui.card(Element.EMPTY, rows);
     }
 }

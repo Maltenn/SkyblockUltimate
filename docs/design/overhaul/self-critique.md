@@ -1,0 +1,43 @@
+# Self-critique of the finished overhaul (2026-12-21, #160)
+
+Every screen in all three looks at four sizes (427 x 240, 480 x 270, 640 x 360 and 960 x 540 GUI
+pixels), looked through picture by picture and fixed. No pick of Marc's was changed.
+
+**Take the pictures again:** `./gradlew :platform:runClientGameTest -PsbuCritique=<GUI scale>`
+(2, 3 or 4; add `-PsbuSmallWindow` with 2 for the smallest size). About 160 pictures a run, named
+`crit-<scale>-<look>-<number>-<screen>`; scale 2 in the big window adds every card with its example
+values. A new screen of ours or of the game gets a line in `CritiqueSheets`.
+
+## What was wrong and how it is now
+
+| Where | Was | Now |
+| --- | --- | --- |
+| Game menus, Overhaul | Text fields, option names, messages, toasts and the death screen in the pixel font | Oxanium everywhere (`MenuSkin`): the game measures, wraps and draws with a font of ours. Item counts, signs, books and rune text keep the game's |
+| Furnace, anvil, crafting, brewing, loom, hopper and the like | The game's grey windows | Our panel colour, our wells and rarity floors, light labels and arrows |
+| Advancements, friends window, recipe book, toasts | Grey | Our colours; the friends tabs are our tabs |
+| Statistics, Create World | The strip beside the tabs showed the bright world | Filled as the rest of the header |
+| Chat | Covered the number on the health bar under 960 wide | Sits 9 px higher while both are there |
+| Tab list | The game's own list (Classic) had cards, scoreboard and boss bars under it; chat ran under ours on small windows | They step aside for either list |
+| NPC box on small windows | The lifted chat lay on the pet card | Below 260 high the chat waits until the box closes (it repeats the same line); from 480 x 270 on it is lifted above the box |
+| Menu tabs | The world showed as a bright line above the tabs not chosen | The header's strip fills it |
+| Feature cards | A status badge on its own line stretched over the whole card; "3 / 4" and "3/4", "40 s" and "40s", "2.3m" and "2.3M", "plan" and "Plan" side by side | A badge is as wide as its words and starts with a capital; numbers are written one way (3/4, 40s, 2.3M, ×12). Values made of several parts get the value weight too (`Ui.row` with spans), which Classic showed as thin text beside bold |
+| Death screen | Cards, and on small windows the scoreboard, behind the buttons | Hidden |
+| Collection log | Last tab cut in Lite and Classic on small windows; empty squares for runes, dyes, pets and essences | Tabs always fit; the closest item of the game stands in (`LogIcons`) |
+| HUD editor | The selected card's bar half under the open list | Beside it |
+| Settings search | The matched word was hard to see | On a soft accent mark |
+| Setup tour, small windows | Scoreboard over the cards; "Level ups and drops" touched its switch | Side by side; "Level ups, drops" |
+
+## Left as it is
+
+- Lite and Classic keep the game's own option screens, block menus and death screen: that is what they are.
+- On the smallest window (854 x 480) a chat of five lines reaches the third card on the left, and the
+  dialogue box covers the lower right card. Both fit from 480 x 270 on.
+
+## How the leftovers are drawn
+
+`platform/ui/MenuSkin.java`. **The font** is a `Font` of the game with a glyph provider around the game's
+own: the default font answers with `ui_menu_x<scale>` (Oxanium 9, one pixel lower) for the characters
+Oxanium has and with the game's font for the rest. **The colour** is a tint on the game's window pictures
+that turns their grey into `surface_raised`, so resource packs and new menus of the game keep working
+and their bevels come out as steps of our colour. Both only draw, both are optional hooks: a missing
+one leaves the game's look.

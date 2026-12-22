@@ -292,6 +292,6 @@ public final class RiftGuide implements Feature {
         var visible = new ArrayList<>(rows.subList(start, Math.min(start + capacity, rows.size())));
         if (max > 0) visible.add(Ui.meter((float) count / max, tone));
         String title = details && pages > 1 ? "Rift Guide " + (page + 1) + "/" + pages : "Rift Guide";
-        return Ui.card(Ui.header(title, Ui.value(max > 0 ? count + " / " + max + " done" : "", tone)), visible);
+        return Ui.card(Ui.header(title, Ui.value(max > 0 ? count + "/" + max + " done" : "", tone)), visible);
     }
 }

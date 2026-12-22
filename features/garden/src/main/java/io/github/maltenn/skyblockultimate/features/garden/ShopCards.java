@@ -19,11 +19,11 @@ record ShopCards(ShopRates rates, ShopWallet wallet, long now, long staleDays) {
 
     private Element trade(ShopRates.Row row) {
         var entry = row.entry();
-        String label = entry.name() + (entry.count() > 1 ? " x" + entry.count() : "");
+        String label = entry.name() + (entry.count() > 1 ? " ×" + entry.count() : "");
         if (row.rate().isEmpty()) return Ui.row(label, "no price: " + row.missing(), Tone.WARNING);
         double rate = row.rate().orElseThrow();
         String unit = row.unit() == Unit.PESTS ? "pest" : row.unit().title;
-        String buys = row.buys(wallet).map(n -> n > 0 ? DOT + "x" + n
+        String buys = row.buys(wallet).map(n -> n > 0 ? DOT + "×" + n
                 : DOT + "short " + row.shortage(wallet).orElseThrow()).orElse("");
         Tone tone = rate <= 0 ? Tone.DANGER : rates.best().get(row.unit()) == row ? Tone.SUCCESS : Tone.NEUTRAL;
         return Ui.row(label, coins(rate) + " / " + unit + buys + age(row), tone);

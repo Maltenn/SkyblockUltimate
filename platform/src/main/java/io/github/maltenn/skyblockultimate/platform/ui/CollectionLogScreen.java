@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.collection.CollectionLogPage;
+import io.github.maltenn.skyblockultimate.core.collection.LogIcons;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
@@ -16,7 +17,6 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
 import io.github.maltenn.skyblockultimate.features.everyday.CollectionView;
 import io.github.maltenn.skyblockultimate.platform.MenuSounds;
 import java.util.ArrayList;
-import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -76,7 +76,7 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
             for (var source : tab.sources()) {
                 var slots = new ArrayList<CollectionLogPage.Slot>();
                 for (var item : source.items()) {
-                    slots.add(new CollectionLogPage.Slot(icon(item.id(), item.name()), item.name(), item.count(),
+                    slots.add(new CollectionLogPage.Slot(LogIcons.icon(item.id(), item.name()), item.name(), item.count(),
                             item.firstMs(), item.firstKc(), item.lastKc(), item.oneIn().orElse(0L)));
                 }
                 sources.add(new CollectionLogPage.Source(source.name(), source.kcLabel(), source.kc(), slots));
@@ -84,14 +84,6 @@ public final class CollectionLogScreen extends net.minecraft.client.gui.screens.
             tabs.add(new CollectionLogPage.Tab(tab.name(), sources));
         }
         return new CollectionLogPage.Model(tabs, view.filled(), view.size());
-    }
-
-    /** Enchanted books and pets carry a level or tier after a semicolon in the drop tables. */
-    static String icon(String id, String name) {
-        int semi = id.indexOf(';');
-        if (semi < 0) return id;
-        if (!name.toLowerCase(Locale.ROOT).endsWith(" pet") && !name.startsWith("◆")) return "ENCHANTED_BOOK";
-        return id.substring(0, semi);
     }
 
     private Theme theme() {

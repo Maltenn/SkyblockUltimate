@@ -27,7 +27,7 @@ final class CompactorCard {
             };
             String id = "PERSONAL_" + device.kind() + "_" + device.tier();
             rows.add(Ui.header(id, device.title(), Ui.chip(words(device.status().name()), tone)));
-            if (device.entries().isEmpty()) rows.add(Ui.hint("no items set"));
+            if (device.entries().isEmpty()) rows.add(Ui.hint("No items set"));
             device.entries().stream().limit(contents.rows())
                     .forEach(e -> rows.add(Ui.itemRow(e.skyblockId(), names.apply(e.skyblockId()), "")));
         }

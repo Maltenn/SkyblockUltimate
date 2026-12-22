@@ -1,15 +1,19 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -18,10 +22,50 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(GuiGraphicsExtractor.class)
 abstract class GuiGraphicsExtractorMixin {
+    private static final String TEXT = "text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V";
+    private static final String BLIT = "innerBlit(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V";
+    private static final String SPRITE = "blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIII)V";
+
     @Inject(method = "tooltip", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$tooltip(Font font, List<ClientTooltipComponent> lines, int xo, int yo,
             ClientTooltipPositioner positioner, Identifier style, int linesBeforeExtraSpace, CallbackInfo ci) {
         if (TooltipStyle.draw((GuiGraphicsExtractor) (Object) this, font, lines, xo, yo, positioner, style)) {
+            ci.cancel();
+        }
+    }
+
+    // The game's own menus in our font and colours (MenuSkin).
+
+    @ModifyVariable(method = TEXT, at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
+    private Font sbu$textFont(Font font, Font same, FormattedCharSequence text, int x, int y, int color, boolean shadow) {
+        return MenuSkin.textFont(font, color);
+    }
+
+    @ModifyVariable(method = TEXT, at = @At("HEAD"), argsOnly = true, ordinal = 2, require = 0)
+    private int sbu$textColor(int color) {
+        return MenuSkin.textColor(color);
+    }
+
+    @ModifyVariable(method = BLIT, at = @At("HEAD"), argsOnly = true, ordinal = 4, require = 0)
+    private int sbu$textureColor(int color, GuiPipeline pipeline, Identifier texture) {
+        return MenuSkin.texture(texture, color);
+    }
+
+    @Inject(method = BLIT, at = @At("RETURN"), require = 0)
+    private void sbu$textureDrawn(GuiPipeline pipeline, Identifier texture, int x0, int x1, int y0, int y1, float u0,
+            float u1, float v0, float v1, int color, CallbackInfo ci) {
+        MenuSkin.drawn(texture, (GuiGraphicsExtractor) (Object) this);
+    }
+
+    @ModifyVariable(method = SPRITE, at = @At("HEAD"), argsOnly = true, ordinal = 4, require = 0)
+    private int sbu$spriteColor(int color, GuiPipeline pipeline, Identifier sprite) {
+        return MenuSkin.sprite(sprite, color);
+    }
+
+    @Inject(method = SPRITE, at = @At("HEAD"), cancellable = true, require = 0)
+    private void sbu$toast(GuiPipeline pipeline, Identifier sprite, int x, int y, int width, int height, int color,
+            CallbackInfo ci) {
+        if (MenuSkin.toast(sprite, x, y, width, height, (GuiGraphicsExtractor) (Object) this)) {
             ci.cancel();
         }
     }

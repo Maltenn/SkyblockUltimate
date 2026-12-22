@@ -35,7 +35,7 @@ final class FarmLaneCard {
         if (icon.isEmpty() || heading.isEmpty() || v.get(BLOCKS).isEmpty()) return Element.EMPTY;
         var rows = new ArrayList<Element>();
         rows.add(Ui.row("Heading", Character.toUpperCase(heading.charAt(0)) + heading.substring(1)));
-        v.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Time left", s + " s")));
+        v.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Time left", s + "s")));
         rows.add(Ui.row("Lanes", v.get(PASSES).orElse(0L) + " this run"));
         return Ui.card(Ui.header(icon, "Lane", Ui.value(v.get(BLOCKS).orElseThrow() + " blocks", Tone.INFO)), rows);
     }

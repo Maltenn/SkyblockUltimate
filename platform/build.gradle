@@ -80,12 +80,21 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
     def sizes = [8, 9, 10, 12, 14, 18, 20]
     def oversamples = 1..8
     def out = fontDefinitionsDir
-    inputs.property('fonts', "${family} ${weights} ${sizes} ${oversamples}")
+    inputs.property('fonts', "menu ${family} ${weights} ${sizes} ${oversamples}")
     outputs.dir(out)
     doLast {
         def dir = out.get().dir('assets/skyblockultimate/font').asFile
         dir.deleteDir()
         dir.mkdirs()
+        // The body font one pixel lower, where the game's own menus expect a line of text (MenuSkin).
+        oversamples.each { scale ->
+            new File(dir, "ui_menu_x${scale}.json").setText("""{
+  "providers": [
+    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${weights.r}.ttf", "size": 9, "oversample": ${scale}, "shift": [0, 1]}
+  ]
+}
+""", 'UTF-8')
+        }
         weights.each { code, file ->
             sizes.each { size ->
                 oversamples.each { scale ->
@@ -149,6 +158,11 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
         vmArg '-Dsbu.gametest.small=true'
     } else {
         programArgs '--width', '1920', '--height', '1080'
+    }
+    // `-PsbuCritique=<GUI scale>`: a picture of every screen in every look; add `-PsbuSmallWindow` for
+    // the small window (GUI scale 2).
+    if (project.hasProperty('sbuCritique')) {
+        vmArg "-Dsbu.gametest.critique=${project.property('sbuCritique')}"
     }
     // `-PsbuJfr`: record what the client thread does to build/gametest.jfr (docs/own-cost.md).
     if (project.hasProperty('sbuJfr')) {

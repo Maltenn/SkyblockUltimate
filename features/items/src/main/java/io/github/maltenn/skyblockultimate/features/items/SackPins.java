@@ -295,7 +295,7 @@ public final class SackPins implements Feature {
                 .preview(CARD, new Card("124k", List.of(
                         Ui.itemRow("COAL", "Coal ↻8,400", Span.of("+120 ", Tone.SUCCESS.text()),
                                 Span.of("+8k/h", Tone.NEUTRAL.text())),
-                        Ui.meter(0.84f), Ui.hint("goal in 12m"),
+                        Ui.meter(0.84f), Ui.hint("Goal in 12m"),
                         Ui.itemRow("ENCHANTED_DIAMOND", "Enchanted Diamond 90", "-"),
                         Ui.itemRow("REDSTONE", "Redstone 300", "-")), true)).build();
     }
@@ -331,7 +331,7 @@ public final class SackPins implements Feature {
                     spans.toArray(Span[]::new)));
             row.pin().goal().ifPresent(goal -> body.add(Ui.meter(Math.min(1, (float) e.amount() / goal),
                     e.amount() >= goal ? Tone.SUCCESS : Tone.ACCENT)));
-            row.secondsToGoal().ifPresent(s -> body.add(Ui.hint("goal in " +
+            row.secondsToGoal().ifPresent(s -> body.add(Ui.hint("Goal in " +
                     (s < 60 ? s + "s" : s < 3600 ? s / 60 + "m" : s / 3600 + "h"))));
         }
         if (body.isEmpty()) body.add(Ui.hint("Pick items in /sbu settings sack pins"));

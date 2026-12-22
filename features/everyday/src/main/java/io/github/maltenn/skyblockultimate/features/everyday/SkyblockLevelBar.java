@@ -96,7 +96,7 @@ public final class SkyblockLevelBar implements Feature {
                         Anchor.CENTER_RIGHT, Anchor.CENTER_LEFT, 6, 0, 1f))
                 .show(Show.WHEN_ACTIVE).activity(LEVEL, PROGRESS).rows(1).content(SkyblockLevelBar::content)
                 .preview(PANEL, new Panel(OptionalLong.of(302), OptionalLong.of(45), true,
-                        "Level 320 prefix colour in 1755 XP")).build()));
+                        "Level 320 prefix colour in 1,755 XP")).build()));
     }
 
     private void identify(String id) {

@@ -88,7 +88,7 @@ final class RodParts {
 
     static String expertiseLine(int level, long kills) {
         if (maxed(level, kills)) return String.format(Locale.US, "Expertise maxed · %,d kills", kills);
-        String text = String.format(Locale.US, "Expertise %,d / %,d kills to max", kills, MAX);
+        String text = String.format(Locale.US, "Expertise %,d/%,d kills to max", kills, MAX);
         if (level >= THRESHOLDS.length - 1) return text;
         return text + String.format(Locale.US, " · next %s at %,d", LEVELS.get(level), THRESHOLDS[level]);
     }

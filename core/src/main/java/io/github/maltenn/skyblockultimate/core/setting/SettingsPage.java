@@ -1066,8 +1066,8 @@ public final class SettingsPage {
     }
 
     /**
-     * Draws a label with the parts that match the search in {@code accent_text}, without changing
-     * any width (9.12: highlight matches without resizing the text).
+     * Draws a label with the parts that match the search on a soft accent mark, without changing any
+     * width (9.12: highlight matches without resizing the text).
      */
     private void drawLabel(DrawList out, UiContext ctx, String text, float x, float y, TextStyle style, int color) {
         if (query.isEmpty()) {
@@ -1088,7 +1088,8 @@ public final class SettingsPage {
                 at = folded.indexOf(word, at + word.length());
             }
         }
-        int accent = ctx.theme().color(ThemeTokens.ACCENT_TEXT);
+        int lit = ctx.theme().color(ThemeTokens.TEXT);
+        int mark = Colors.withAlpha(ctx.theme().color(ThemeTokens.ACCENT), 0x70);
         var m = ctx.measurer();
         int start = 0;
         while (start < text.length()) {
@@ -1098,7 +1099,10 @@ public final class SettingsPage {
             }
             String part = text.substring(start, end);
             float px = x + m.width(text.substring(0, start), style);
-            out.text(part, px, y, style, hit[start] ? accent : color, TextShadow.NONE);
+            if (hit[start]) {
+                out.fillRect(px - 1, y - 1, m.width(part, style) + 2, style.size() + 2, 0, mark);
+            }
+            out.text(part, px, y, style, hit[start] ? lit : color, TextShadow.NONE);
             start = end;
         }
     }

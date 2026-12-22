@@ -376,6 +376,8 @@ every card as text: read it when you add or change a card, the rest of these rul
 4. **Times say which way they run.** Countdown: `in 4m 10s` (something will happen) or `42s left`
    (something will end). Past: `3m ago`. Duration: a label with "time", "avg" or "best" in it. Never
    a bare `4m 10s`.
+   Numbers are written one way (tested): `3/4`, `40s`, `14 m` for metres, `2.3M` for millions, `×12` for
+   a count. A badge (`Ui.chip`) starts with a capital and is as wide as its words.
 5. **One word per idea,** the same on every card:
 
 | Idea | Words | Not |

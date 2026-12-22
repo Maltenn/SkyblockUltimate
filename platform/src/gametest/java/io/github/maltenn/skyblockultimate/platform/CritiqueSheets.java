@@ -1,0 +1,346 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
+import io.github.maltenn.skyblockultimate.platform.ui.Looks;
+import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
+import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
+import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Supplier;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.achievement.StatsScreen;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.inventory.SignEditScreen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.gui.screens.options.SoundOptionsScreen;
+import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
+import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
+import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
+import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
+
+/**
+ * Every screen in every look at one window size, for judging the whole design at once
+ * ({@code -PsbuCritique=<GUI scale>}; 0 with {@code -PsbuSmallWindow}'s 854 x 480 window). Pictures only:
+ * what the screens do is checked by the full run.
+ */
+final class CritiqueSheets {
+    /** A HUD someone could really have. */
+    private static final List<Id> SCENE = List.of(Id.of("everyday.event_timers"), Id.of("everyday.coin_tracker"),
+            Id.of("everyday.skill_tracker"), Id.of("garden.hud"), Id.of("everyday.pet"), Id.of("items.cookie_bits"));
+
+    private final ClientGameTestContext context;
+    private final SkyblockUltimateClient mod;
+    private final int scale;
+    private String look = "";
+    private int number;
+
+    CritiqueSheets(ClientGameTestContext context, SkyblockUltimateClient mod, int scale) {
+        this.context = context;
+        this.mod = mod;
+        this.scale = scale;
+    }
+
+    void title() {
+        for (String each : Looks.LEVELS) {
+            wear(each);
+            screen("title", () -> new TitleScreen(false));
+            screen("worlds", () -> new SelectWorldScreen(new TitleScreen(false)));
+            screen("servers", () -> new JoinMultiplayerScreen(new TitleScreen(false)));
+            screen("disconnected", () -> new DisconnectedScreen(new TitleScreen(false),
+                    Component.literal("Connection lost"), Component.literal("You were kicked while joining that server!")));
+        }
+        context.setScreen(() -> new TitleScreen(false));
+        context.waitTicks(5);
+    }
+
+    void world(TestSingleplayerContext world) {
+        var server = world.getServer();
+        for (String command : List.of("time set 4000", "weather clear", "gamerule show_advancement_messages false",
+                "gamemode survival @a", "effect clear @a")) {
+            server.runCommand(command);
+        }
+        context.runOnClient(client -> {
+            mod.session().accept(new Facts.HypixelHello("PRODUCTION"));
+            mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "garden", "Garden"));
+            mod.kernel().settings().set(HudEditorScreen.HINT_SEEN, true);
+            mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false);
+        });
+        SbuClientGameTest.sidebar(world, SbuClientGameTest.SIDEBAR_GARDEN);
+        for (String each : Looks.LEVELS) {
+            wear(each);
+            hud(world);
+            containers(world);
+            gameMenus(world);
+            ours();
+        }
+        wear("overhaul");
+    }
+
+    private void hud(TestSingleplayerContext world) {
+        var server = world.getServer();
+        context.runOnClient(client -> {
+            ChatStyle.reset();
+            client.gui.hud.getChat().clearMessages(false);
+            var hud = mod.hud().runtime();
+            SbuClientGameTest.resetLayout(mod);
+            for (Id id : hud.widgets()) {
+                if (!SCENE.contains(id) && !id.value().startsWith("sbu.")) {
+                    mod.hud().layout().put(null, id, hud.defaultLayout(id).withHidden(true));
+                }
+            }
+            hud.preview(Set.copyOf(SCENE));
+            hud.wake();
+        });
+        for (String command : List.of(
+                "bossbar add sbu:c1 \"" + SbuClientGameTest.BOSS_EVENT + "\"", "bossbar set sbu:c1 players @a",
+                "bossbar add sbu:c2 \"§c§lThe Watcher\"", "bossbar set sbu:c2 value 60", "bossbar set sbu:c2 color red",
+                "bossbar set sbu:c2 players @a",
+                "tellraw @a \"§8[§3264§8] §b[MVP§c+§b] Lumen§f: anyone up for dungeons?\"",
+                "tellraw @a \"§2Guild > §b[MVP§d+§b] Corvid §e[Em]§f: guild meeting at 8\"",
+                "tellraw @a \"§6§lRARE DROP! §9Summoning Eye §b(+246% ✯ Magic Find)\"",
+                "tellraw @a \"§aYou sold §fEnchanted Bread §afor §65 coins§a!\"")) {
+            server.runCommand(command);
+        }
+        server.runCommand("title @a actionbar \"§c1450/1450❤     §a612❈ Defense     §b1290/1290✎ Mana\"");
+        context.waitTicks(10);
+        SbuClientGameTest.clearToasts(context);
+        shot("hud");
+        context.runOnClient(client -> {
+            var alerts = mod.services().alerts();
+            alerts.forFeature(Id.of("garden.pests")).title("Pests in plot 4", 6);
+            alerts.forFeature(Id.of("everyday.event_timers")).notice("", "Dark Auction · in 2 minutes", 6);
+            alerts.forFeature(Id.of("items.cookie_bits")).notice("BOOSTER_COOKIE", "Booster Cookie · ends in 6 hours", 6);
+        });
+        context.waitTicks(8);
+        shot("alerts");
+        context.waitTicks(130);
+
+        var fakes = context.computeOnClient(SbuClientGameTest::addTabEntries);
+        context.getInput().holdKey(options -> options.keyPlayerList);
+        context.waitTicks(6);
+        shot("tab");
+        context.getInput().releaseKey(options -> options.keyPlayerList);
+        context.runOnClient(client -> SbuClientGameTest.removeTabEntries(client, fakes));
+
+        server.runCommand("tellraw @a \"§e[NPC] §bFarmer Jon§f: Welcome to the Hub! The farms are just past the village, and"
+                + " the wheat out east is ready to cut.\"");
+        context.waitTicks(40);
+        shot("npc");
+        context.runOnClient(client -> NpcDialogueHost.instance().model().reset());
+
+        context.setScreen(() -> new ChatScreen("/sbu settings", false));
+        context.waitTicks(6);
+        shot("chat");
+        context.setScreen(() -> null);
+        server.runCommand("bossbar remove sbu:c1");
+        server.runCommand("bossbar remove sbu:c2");
+        context.waitTicks(3);
+    }
+
+    private void containers(TestSingleplayerContext world) {
+        var server = world.getServer();
+        server.runOnServer(s -> SbuClientGameTest.fillInventory(s.getPlayerList().getPlayers().getFirst()));
+        context.waitTicks(5);
+        context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+        context.waitTicks(6);
+        pointAtSlot(0, true);
+        SbuClientGameTest.clearToasts(context);
+        shot("inventory");
+        context.setScreen(() -> null);
+
+        Set<Integer> filler = new HashSet<>();
+        for (int i = 0; i < 54; i++) {
+            if (!SbuClientGameTest.BUTTONS.containsKey(i)) {
+                filler.add(i);
+            }
+        }
+        ContainerStyle.forceSkyblockMenu(Optional.of(new MenuLayout("skyblock_menu", MenuLayout.Kind.BUTTONS, filler)));
+        SbuClientGameTest.open(context, world, SbuClientGameTest.skyblockMenu(), 6, "SkyBlock Menu");
+        SbuClientGameTest.clearToasts(context);
+        pointAtSlot(19, false);
+        shot("skyblock-menu");
+        close(world);
+        ContainerStyle.clearForcedMenu();
+        SbuClientGameTest.open(context, world, new SimpleContainer(27), 3, "Chest");
+        shot("chest");
+        close(world);
+        for (String block : List.of("anvil", "crafting_table", "furnace", "enchanting_table", "brewing_stand", "hopper", "smithing_table", "loom")) {
+            // An anvil falls: it stands on glass.
+            server.runCommand("execute as @p at @s run setblock ~ ~2 ~ minecraft:glass");
+            server.runCommand("execute as @p at @s run setblock ~ ~3 ~ minecraft:" + block);
+            context.waitTicks(3);
+            server.runOnServer(s -> {
+                var player = s.getPlayerList().getPlayers().getFirst();
+                var at = player.blockPosition().above(3);
+                var menu = player.level().getBlockState(at).getMenuProvider(player.level(), at);
+                if (menu != null) {
+                    player.openMenu(menu);
+                }
+            });
+            context.waitTicks(8);
+            shot("block-" + block);
+            close(world);
+        }
+        server.runCommand("execute as @p at @s run setblock ~ ~3 ~ minecraft:air");
+        server.runCommand("execute as @p at @s run setblock ~ ~2 ~ minecraft:air");
+        screen("sign", () -> {
+            var client = Minecraft.getInstance();
+            var sign = new SignBlockEntity(client.player.blockPosition(), Blocks.OAK_SIGN.defaultBlockState());
+            sign.setLevel(client.level);
+            return new SignEditScreen(sign, SignTextSlot.FRONT, false);
+        });
+        server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().getInventory().clearContent());
+        context.setScreen(() -> null);
+        context.waitTicks(2);
+    }
+
+    private void gameMenus(TestSingleplayerContext world) {
+        context.runOnClient(client -> LevelPlate.preview(new long[] {246, 64}));
+        VanillaMenus.collapse();
+        screen("pause", () -> new PauseScreen(true));
+        context.runOnClient(client -> LevelPlate.preview(null));
+        screen("options", () -> new OptionsScreen(null, Minecraft.getInstance().options));
+        screen("video", () -> new VideoSettingsScreen(null, Minecraft.getInstance(), Minecraft.getInstance().options));
+        screen("sound", () -> new SoundOptionsScreen(null, Minecraft.getInstance().options));
+        screen("keys", () -> new KeyBindsScreen(null, Minecraft.getInstance().options));
+        screen("language", () -> new LanguageSelectScreen(null, Minecraft.getInstance().options,
+                Minecraft.getInstance().getLanguageManager()));
+        screen("advancements", () -> new AdvancementsScreen(Minecraft.getInstance().getConnection().getAdvancements()));
+        screen("stats", () -> new StatsScreen(null, Minecraft.getInstance().player.getStats()));
+        screen("social", SocialInteractionsScreen::new);
+        screen("confirm", () -> new ConfirmScreen(yes -> { }, Component.literal("Open this link?"),
+                Component.literal("https://hypixel.net/threads/skyblock-patch-notes")));
+        context.setScreen(() -> new DeathScreen(Component.literal("You fell into the void"), false,
+                Minecraft.getInstance().player));
+        context.waitTicks(30);
+        shot("death");
+        context.setScreen(() -> null);
+        context.waitTicks(3);
+    }
+
+    /** The mod's own screens. */
+    private void ours() {
+        screen("settings-areas", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), ""));
+        screen("settings-area", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "Garden"));
+        screen("settings-feature", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "everyday.event_timers"));
+        screen("settings-search", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "timer"));
+        screen("settings-none", () -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "zzzz"));
+        screen("log", () -> new CollectionLogScreen(mod.hud(), mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.value.Values.class), ""));
+        screen("editor", () -> new HudEditorScreen(mod.hud()));
+        double[] card = SbuClientGameTest.editorPoint(context, SCENE.get(2), 0.5f, 0.5f);
+        if (card != null) {
+            context.getInput().setCursorPos(card[0] - 4, card[1]);
+            context.waitTicks(2);
+            context.getInput().setCursorPos(card[0], card[1]);
+            context.waitTicks(2);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(8);
+            shot("editor-selected");
+        }
+        context.getInput().pressKey(InputConstants.KEY_TAB);
+        context.waitTicks(12);
+        shot("editor-list");
+        screen("styles", () -> new StylesScreen(mod.hud(), null));
+
+        context.setScreen(() -> null);
+        context.runOnClient(client -> mod.services().alerts().forFeature(Id.of("garden.pests")).title("Pests in plot 4", 1));
+        context.waitTicks(40);
+        context.getInput().pressKey(InputConstants.KEY_BACKSLASH);
+        context.waitTicks(12);
+        shot("note");
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitTicks(3);
+
+        screen("tour-0", () -> new WelcomeScreen(mod.hud(), null));
+        int last = context.computeOnClient(client -> ((WelcomeScreen) client.gui.screen()).steps()) - 1;
+        for (int i = 1; i <= last; i++) {
+            int page = i;
+            context.runOnClient(client -> ((WelcomeScreen) client.gui.screen()).go(page));
+            context.waitTicks(12);
+            shot("tour-" + i + "-" + context.computeOnClient(client -> ((WelcomeScreen) client.gui.screen()).part()));
+        }
+        context.setScreen(() -> null);
+        context.waitTicks(3);
+    }
+
+    /** Every card with its example values, in every look. */
+    int cards() {
+        var cards = CardSheet.collect(context, mod);
+        for (String each : Looks.LEVELS) {
+            wear(each);
+            CardSheet.shoot(context, mod, cards, 0, "crit-" + scale + "-" + each + "-cards");
+        }
+        wear("overhaul");
+        return cards.size();
+    }
+
+    private void wear(String each) {
+        look = each;
+        number = 0;
+        context.runOnClient(client -> {
+            Looks.choose(mod.kernel().settings(), each);
+            client.options.guiScale().set(scale);
+            client.resizeGui();
+            if (scale > 0 && client.getWindow().getGuiScale() != scale) {
+                client.getWindow().setGuiScale(scale);
+            }
+        });
+        context.runOnClient(client -> mod.kernel().settings().set(HudEditorScreen.DRAWER_OPEN, false));
+        context.waitTicks(5);
+    }
+
+    private void screen(String name, Supplier<Screen> open) {
+        context.setScreen(open);
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(12);
+        SbuClientGameTest.clearToasts(context);
+        shot(name);
+    }
+
+    private void pointAtSlot(int index, boolean own) {
+        double[] at = SbuClientGameTest.slotCentre(context, index, own);
+        if (at != null) {
+            context.getInput().setCursorPos(at[0], at[1]);
+            context.waitTicks(5);
+        }
+    }
+
+    private void close(TestSingleplayerContext world) {
+        world.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().closeContainer());
+        context.waitTicks(4);
+    }
+
+    private void shot(String name) {
+        context.takeScreenshot(String.format(java.util.Locale.ROOT, "crit-%d-%s-%02d-%s", scale, look, ++number, name));
+    }
+}

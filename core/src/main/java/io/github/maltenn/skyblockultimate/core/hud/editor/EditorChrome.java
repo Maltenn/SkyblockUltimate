@@ -590,6 +590,13 @@ public final class EditorChrome {
         if (bar == null) {
             return; // never on top of the strip; the keys still work
         }
+        if (widgetList && slide > 0) {
+            // Beside the open drawer, not half under it.
+            float clear = list.right() + TAB_WIDTH + 4;
+            if (bar.x() < clear && clear + w <= width - EDGE) {
+                bar = new Rect(Math.round(clear), bar.y(), w, h);
+            }
+        }
         selectionBar = bar;
         surfaces.add(bar);
         float radiusHud = theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0));

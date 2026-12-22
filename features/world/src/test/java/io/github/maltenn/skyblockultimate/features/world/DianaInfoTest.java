@@ -105,7 +105,7 @@ class DianaInfoTest {
         assertEquals(1L, values.get(PHASE_NUMBER).orElseThrow());
         assertEquals("75 hits", label().text());
         assertEquals(66.75, label().position().y());
-        assertTrue(hud().contains("last 42M / 100M"));
+        assertTrue(hud().contains("last 42M/100M"));
         read("60 Hits");
         assertEquals(List.of("King Minos: 75 hits"), lines);
         assertEquals(List.of(Map.of("kind", "king_minos", "name", "King Minos", "phase", "hits",

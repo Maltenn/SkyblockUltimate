@@ -330,6 +330,6 @@ public final class RiftEffigies implements Feature {
             if (reader.get(KNOWN).orElse(0L) < 6) rows.add(Ui.hint("Walk near the effigies to learn them"));
             if (snapshot.reset()) rows.add(Ui.hint("States reset on a new server"));
         });
-        return Ui.card(Ui.header("Effigies", Ui.value(count + " / 6 standing", count > 0 ? Tone.DANGER : Tone.SUCCESS)), rows);
+        return Ui.card(Ui.header("Effigies", Ui.value(count + "/6 standing", count > 0 ? Tone.DANGER : Tone.SUCCESS)), rows);
     }
 }

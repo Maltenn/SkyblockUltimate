@@ -37,6 +37,7 @@ public final class Ui {
     /** Space between the last row and the meter ({@code hud_meter_gap}). */
     public static final float METER_GAP = 4;
     public static final float ICON_SIZE = 12;
+    private static final Insets CHIP_PADDING = new Insets(3, 1, 3, 1);
     /** A row's symbol: one text line tall, so a symbol row is as tall as a label row. */
     public static final float SYMBOL_SIZE = 9;
     /** Most lines a card shows while the HUD details key is held; more fold into one "+n more" line. */
@@ -137,12 +138,15 @@ public final class Ui {
         return row(label, valueSpan(value, tone.text()));
     }
 
-    /** A label and a value made of several spans (for example "1.2k" plus a quiet "/h"). */
+    /**
+     * A label and a value made of several spans (for example "1.2k" plus a quiet "/h"). The parts in
+     * another colour than the label's get the value weight, so such a row looks like its neighbours.
+     */
     public static Element row(String label, Span... value) {
         return new Element.Flow(true, List.of(
                 flat(Span.of(label, ThemeTokens.HUD_LABEL)),
                 new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
-                flat(value)), 0, Align.CENTER);
+                flat(weighted(value))), 0, Align.CENTER);
     }
 
     /**
@@ -151,6 +155,11 @@ public final class Ui {
      */
     public static String perHour(double rate, String shown) {
         return rate == 0 ? "" : " · " + shown + "/h";
+    }
+
+    private static Span[] weighted(Span... value) {
+        return Arrays.stream(value).map(s -> s.bold() || s.color() == null || ThemeTokens.HUD_LABEL.equals(s.color())
+                ? s : new Span(s.text(), s.color(), true)).toArray(Span[]::new);
     }
 
     /** A value run: Medium weight, so the value leads its label by colour and weight. */
@@ -179,7 +188,7 @@ public final class Ui {
                 new Element.Spacer(3, 0),
                 flat(Span.of(label, ThemeTokens.HUD_LABEL)),
                 new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
-                flat(value)), 0, Align.CENTER);
+                flat(weighted(value))), 0, Align.CENTER);
     }
 
     /** {@link #itemRow(String, String, Span...)} with one value in a tone's colour. */
@@ -223,10 +232,20 @@ public final class Ui {
         return new Element.Bar(progress, 0, METER_HEIGHT, tone.color(), ThemeTokens.BAR_TRACK);
     }
 
-    /** A small rounded badge with one or two words: a count, a state, a short tag. */
+    /**
+     * A small badge with one or two words: a count, a state, a short tag. It starts with a capital
+     * and is as wide as its words, also on a line of its own.
+     */
     public static Element chip(String text, Tone tone) {
-        return new Element.Box(flat(Span.of(text, tone.text())),
-                new BoxStyle(tone.soft(), null, 0, BoxStyle.RADIUS_THEME_SMALL, new Insets(3, 1, 3, 1), 0, 0, 0));
+        String words = !text.isEmpty() && text.charAt(0) >= 'a' && text.charAt(0) <= 'z'
+                ? Character.toUpperCase(text.charAt(0)) + text.substring(1) : text;
+        return new Element.Box(flat(Span.of(words, tone.text())),
+                new BoxStyle(tone.soft(), null, 0, BoxStyle.RADIUS_THEME_SMALL, CHIP_PADDING, 0, 0, 0));
+    }
+
+    /** Whether this is a {@link #chip}: the layout keeps it at its own width. */
+    public static boolean isChip(Element element) {
+        return element instanceof Element.Box box && box.style().padding() == CHIP_PADDING;
     }
 
     /**

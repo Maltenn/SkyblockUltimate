@@ -403,7 +403,7 @@ public final class EndProtector implements Feature {
         Card card = values.get(CARD).orElse(null);
         if (card == null) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
-        if (card.hp != null) rows.add(Ui.row("Health", health(card.hp) + " / " + health(card.max), Tone.DANGER));
+        if (card.hp != null) rows.add(Ui.row("Health", health(card.hp) + "/" + health(card.max), Tone.DANGER));
         if (card.damage != null) rows.add(Ui.row("Your damage", format(card.damage), Tone.ACCENT));
         rows.add(Ui.row("Zealot kills", Math.min(100, card.zealots) + "/100", Tone.NEUTRAL));
         if (card.result != null) {

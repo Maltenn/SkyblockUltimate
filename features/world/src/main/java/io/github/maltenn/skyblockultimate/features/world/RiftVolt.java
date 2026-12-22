@@ -281,6 +281,6 @@ public final class RiftVolt implements Feature {
         reader.get(DISTANCE).ifPresent(d -> rows.add(Ui.row("Distance", d + " m", tone)));
         reader.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Strikes in", time(s), tone)));
         reader.get(STRIKES).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Strikes today", n.toString(), tone)));
-        return Ui.card(Ui.header("Volt", Ui.value(mood, tone)), rows);
+        return Ui.card(Ui.header("Volt", Ui.value(Character.toUpperCase(mood.charAt(0)) + mood.substring(1), tone)), rows);
     }
 }

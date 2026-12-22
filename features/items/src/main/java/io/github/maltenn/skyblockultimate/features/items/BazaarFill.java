@@ -248,7 +248,7 @@ public final class BazaarFill implements Feature {
         String chip = bestAt > 0 ? "prices " + OrderCard.age(age) : "prices ?";
         long oldest = book.orders.stream().mapToLong(o -> o.seenAt).min().orElse(book.lastSync);
         String hint = oldest <= 0 ? "Not read yet · open Manage Orders"
-                : "read " + OrderCard.age(now - oldest) + (now - oldest > OrderBook.HOUR ? " ago · open Manage Orders" : "");
+                : "Read " + OrderCard.age(now - oldest) + (now - oldest > OrderBook.HOUR ? " ago · open Manage Orders" : "");
         prepareTips(results, chip, now);
         for (Result result : results) edge(result, now);
         display(new FillCard(rows, chip, bestAt > 0 && age > 900000 ? Tone.WARNING : Tone.NEUTRAL,

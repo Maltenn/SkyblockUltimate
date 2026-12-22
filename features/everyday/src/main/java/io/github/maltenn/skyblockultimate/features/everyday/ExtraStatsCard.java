@@ -30,14 +30,14 @@ final class ExtraStatsCard {
         if (view.isEmpty()) return Element.EMPTY;
         View v = view.get();
         List<Element> rows = new ArrayList<>();
-        v.speed.ifPresent(speed -> row(rows, "Speed", speed + " / " + v.cap, speed, v.cap,
+        v.speed.ifPresent(speed -> row(rows, "Speed", speed + "/" + v.cap, speed, v.cap,
                 speed >= v.cap ? Tone.SUCCESS : Tone.ACCENT));
         if (v.air.isPresent() && (v.underwater || v.air.getAsInt() < v.maxAir)) {
             int air = v.air.getAsInt();
             Tone tone = air * 2L > v.maxAir ? Tone.SUCCESS : air * 5L < v.maxAir ? Tone.DANGER : Tone.WARNING;
             row(rows, "Air", seconds(StatMath.airTenths(air)) + " left", air, v.maxAir, tone);
         }
-        v.vitality.ifPresent(value -> row(rows, "Vitality", value + " / " + v.maxVitality, value, v.maxVitality,
+        v.vitality.ifPresent(value -> row(rows, "Vitality", value + "/" + v.maxVitality, value, v.maxVitality,
                 value < v.maxVitality * .5 ? Tone.DANGER : value < v.maxVitality ? Tone.WARNING : Tone.NEUTRAL));
         if (v.absorption > 0) {
             row(rows, "Absorption", "+" + v.absorption + " HP", v.absorption, v.maxHealth, Tone.WARNING);

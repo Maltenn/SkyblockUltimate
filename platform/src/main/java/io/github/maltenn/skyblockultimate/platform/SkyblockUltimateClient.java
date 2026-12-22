@@ -84,6 +84,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
+import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
@@ -248,6 +249,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hud.register();
         // Minecraft's own screens in our look (design-language.md 9.1 to 9.3), each hook optional.
         VanillaSkin.install(hud, kernel.settings());
+        ClientTickEvents.END_CLIENT_TICK.register(client -> MenuSkin.tick());
         Styles.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         MenuSounds.install(kernel.settings(), session.values());
         LevelPlate.setValues(session::values);

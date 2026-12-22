@@ -214,7 +214,7 @@ public final class NpcShopProfit implements Feature {
             for (var cost : q.trade().costs()) {
                 String text = switch (cost) {
                     case ShopTrade.Coins c -> "Coins: " + Format.coins(c.coins());
-                    case ShopTrade.Material m -> m.name() + (m.amount() == 1 ? "" : " x" + Format.shortNumber(m.amount()))
+                    case ShopTrade.Material m -> m.name() + (m.amount() == 1 ? "" : " ×" + Format.shortNumber(m.amount()))
                             + ": " + (q.totals().containsKey(m) ? Format.coins(q.totals().get(m)) : "no price");
                 };
                 lines.add(new TooltipLine(text, TooltipLine.GRAY));

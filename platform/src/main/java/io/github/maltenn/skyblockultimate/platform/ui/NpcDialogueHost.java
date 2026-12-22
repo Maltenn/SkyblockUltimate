@@ -18,6 +18,8 @@ import io.github.maltenn.skyblockultimate.core.dialogue.PortraitIdle;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
 import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -81,6 +83,10 @@ public final class NpcDialogueHost {
     /** Islands where Space must stay a jump: fights happen there. */
     private static final Set<String> FIGHT_ISLANDS = Set.of("dungeon", "kuudra", "instanced");
     private static final double FADE_MS = 160;
+    /** From this height on, the lifted chat has a place of its own above the box and below the cards. */
+    private static final int ROOM_FOR_BOX = 260;
+    /** From this height on, the tab list ends above the chat. */
+    private static final int ROOM_FOR_LIST = 330;
     /**
      * How far the chat moves up while the box shows: from its bottom (40 gp above the screen's
      * bottom) to 4 gp over the portrait frame's top.
@@ -231,7 +237,13 @@ public final class NpcDialogueHost {
 
                 @Override
                 public void extractRenderState(GuiGraphicsExtractor graphics) {
-                    float lift = chatLift();
+                    // On the smallest windows the lifted chat would lie on the cards; under an open tab list
+                    // two texts would lie on each other up to a full HD screen at the largest GUI scale.
+                    int height = graphics.guiHeight();
+                    if (height < ROOM_FOR_BOX && coversHotbar() || height < ROOM_FOR_LIST && TabListStyle.open()) {
+                        return;
+                    }
+                    float lift = Math.max(chatLift(), StatBars.chatClearance(graphics.guiWidth()));
                     if (lift <= 0) {
                         vanilla.extractRenderState(graphics);
                         return;

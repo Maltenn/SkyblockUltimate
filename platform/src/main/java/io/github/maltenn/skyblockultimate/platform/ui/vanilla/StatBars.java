@@ -11,7 +11,9 @@ import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.Locale;
 import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -249,6 +251,17 @@ public final class StatBars {
 
     private static boolean fresh(long at, long value) {
         return value >= 0 && clock.now() - at <= FRESH_MS;
+    }
+
+    /**
+     * How far the closed chat moves up so its panel stays off the health bar's number, in GUI pixels:
+     * nothing where the chat ends before the bar begins, or without our bar.
+     */
+    public static float chatClearance(int screenWidth) {
+        if (!healthOn() || Minecraft.getInstance().gui.screen() instanceof ChatScreen) {
+            return 0;
+        }
+        return ChatStyle.width() + 10 > screenWidth / 2f - 91 - 6 ? 9 : 0;
     }
 
     /** Whether the health bar replaces the hearts now. */

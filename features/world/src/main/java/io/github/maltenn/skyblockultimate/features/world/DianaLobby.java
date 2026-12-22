@@ -177,7 +177,7 @@ public final class DianaLobby implements Feature {
             hover = String.join("\n", s.recent().subList(0, Math.min(count, 10)));
             if (count > 10) hover += "\n+" + (count - 10) + " more";
         }
-        alerts.chat(count + " strangers joined in " + s.seconds() + " s", hover);
+        alerts.chat(count + " strangers joined in " + s.seconds() + "s", hover);
         context.service(Triggers.class).fire(FILLING, Map.of("new", (long) count, "seconds", s.seconds(),
                 "players", (long) s.players(), "strangers", (long) s.strangers()));
     }

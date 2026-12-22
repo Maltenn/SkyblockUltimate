@@ -33,8 +33,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.inventory.SmithingScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
@@ -79,6 +83,11 @@ public final class ContainerStyle {
         int sbuWidth();
 
         int sbuHeight();
+
+        /** Where the game puts the title, from the frame's corner. */
+        int sbuTitleX();
+
+        int sbuTitleY();
     }
 
     /** Where the open menu's panel is on the screen, or {@code null} when that is not known. */
@@ -276,6 +285,32 @@ public final class ContainerStyle {
         return entry != null && entry.treatment().hidden();
     }
 
+    /** Whether the windows the game draws itself (furnace, anvil and the like) take our colours now. */
+    static boolean tints() {
+        ContainerStyle style = instance;
+        return style != null && !style.failed && style.enabled()
+                && style.kernel.settings().get(Appearance.SURFACE_CONTAINERS);
+    }
+
+    /** The theme menus are drawn in, for {@link MenuSkin}. */
+    static Theme skin() {
+        return instance.theme();
+    }
+
+    /** The game drew a container's window in our colours: our wells go over its slots, once a frame. */
+    static void tinted(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
+        ContainerStyle style = instance;
+        if (style == null || style.failed || style.drawn == screen) {
+            return;
+        }
+        style.plan.clear();
+        try {
+            style.drawWells(screen, graphics);
+        } catch (RuntimeException | LinkageError e) {
+            style.fail(e);
+        }
+    }
+
     // ---- Drawing ---------------------------------------------------------------------------------
 
     private boolean enabled() {
@@ -427,6 +462,47 @@ public final class ContainerStyle {
         return true;
     }
 
+    private void drawWells(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
+        boolean rarityTint = kernel.settings().get(Appearance.RARITY_TINT);
+        if (infos.size() > CACHE_SIZE) {
+            infos.clear();
+        }
+        Theme theme = theme();
+        MinecraftPainter painter = hud.painter().begin(graphics);
+        try {
+            for (SlotWidget widget : SlotWidgets.of(screen)) {
+                if (!widget.slot().isActive()) {
+                    continue;
+                }
+                int rarity = rarityTint ? info(widget.slot().getItem()).rarityRgb() : 0;
+                plan.put(widget, new Entry(MenuLook.Treatment.FILLED, rarity));
+                ContainerLook.well(painter, theme, MenuLook.Treatment.FILLED.well(), widget.getX(), widget.getY());
+                if (rarity != 0) {
+                    ContainerLook.rarityFloor(painter, theme, widget.getX(), widget.getY(), rarity);
+                }
+            }
+            // The arrows the game's picture carries turn dark with its window; a light one lies on them.
+            float left = ((Frame) screen).sbuLeft();
+            float top = ((Frame) screen).sbuTop();
+            switch (screen) {
+                case CraftingScreen crafting -> ContainerLook.arrow(painter, theme, left + 91, top + 36, 20, 13);
+                case AbstractFurnaceScreen<?> furnace -> ContainerLook.arrow(painter, theme, left + 80, top + 36, 20, 13);
+                case SmithingScreen smithing -> ContainerLook.arrow(painter, theme, left + 68, top + 50, 20, 13);
+                case AnvilScreen anvil -> {
+                    ContainerLook.arrow(painter, theme, left + 103, top + 49, 20, 13);
+                    int color = theme.color(ThemeTokens.TEXT_MUTED);
+                    painter.fillRect(left + 55, top + 55, 7, 1, 0, color);
+                    painter.fillRect(left + 58, top + 52, 1, 7, 0, color);
+                }
+                default -> { }
+            }
+        } finally {
+            painter.end();
+        }
+        titleShift = 0;
+        drawn = screen;
+    }
+
     private Optional<MenuLayout> layout(AbstractContainerScreen<?> screen) {
         if (forcedSkyblock) {
             return forcedLayout;
@@ -483,8 +559,11 @@ public final class ContainerStyle {
             }
             String title = screen.getTitle().getString();
             boolean skyblock = forcedSkyblock || onSkyblock.getAsBoolean();
-            if (!skyblock) {
-                painter.text(title, LABEL_X, LABEL_Y, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY),
+            if (!skyblock || !(screen instanceof ContainerScreen)) {
+                // Beside the anvil's hammer or over the crafting grid the title keeps the game's place.
+                boolean chest = screen instanceof ContainerScreen || !(screen instanceof Frame);
+                painter.text(title, chest ? LABEL_X : ((Frame) screen).sbuTitleX(),
+                        chest ? LABEL_Y : ((Frame) screen).sbuTitleY(), TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY),
                         TextShadow.NONE);
                 return;
             }

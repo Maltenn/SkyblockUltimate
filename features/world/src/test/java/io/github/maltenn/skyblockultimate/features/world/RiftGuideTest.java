@@ -117,7 +117,7 @@ class RiftGuideTest {
         assertEquals(1L, values.get(LEFT_HERE).orElseThrow());
         assertEquals("Explore", values.get(NEXT).orElseThrow());
         String text = hud();
-        assertTrue(text.contains("3 / 4") && text.contains("Explore"), text);
+        assertTrue(text.contains("3/4") && text.contains("Explore"), text);
         area("Dreadfarm");
         assertTrue(values.get(LEFT_HERE).isEmpty());
         game.accept(new Facts.MenuClosed(1));

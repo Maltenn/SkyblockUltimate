@@ -27,6 +27,18 @@ record VolcanoCard(String status, boolean erupting, String age, VolcanoBook.Phas
         return (reading.sinceKnown() ? "" : "≥ ") + time;
     }
 
+    /** "ACTIVE" as the cards write it: "Active". */
+    static String words(String capitals) {
+        return capitals.isEmpty() ? capitals
+                : capitals.charAt(0) + capitals.substring(1).toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** "Moldfin SILVER" as the cards write it: "Moldfin Silver". */
+    static String tierWords(String fish) {
+        int tier = fish.lastIndexOf(' ') + 1;
+        return fish.substring(0, tier) + words(fish.substring(tier));
+    }
+
     Element render(boolean expanded) {
         List<Element> rows = new ArrayList<>();
         rows.add(switch (phase) {
@@ -38,6 +50,6 @@ record VolcanoCard(String status, boolean erupting, String age, VolcanoBook.Phas
             if (!before.isEmpty()) rows.add(Ui.row("Before", before, Tone.NEUTRAL));
             for (String line : hints) rows.add(Ui.hint(line));
         }
-        return Ui.card(Ui.header("Volcano", Ui.value(status, erupting ? Tone.WARNING : Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Volcano", Ui.value(words(status), erupting ? Tone.WARNING : Tone.ACCENT)), rows);
     }
 }

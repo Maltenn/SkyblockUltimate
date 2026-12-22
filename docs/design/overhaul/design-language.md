@@ -989,8 +989,8 @@ doc's default is blur plus scrim, because it gives depth without glass.
   scrollbar take section 6 through the built-in resource pack (nine-slice sprites), plus a
   platform hook for text colour.
 - **Title:** Title style (Inter SemiBold 12, `accent_text`), left-aligned to the list's left edge.
-- **Labels:** button, list and option labels draw in Inter through the text hook; a label we
-  cannot restyle keeps the game font.
+- **Labels:** every text of the game's menus draws in Oxanium, because the screens get a font of ours
+  to measure and draw with (`MenuSkin`, [self-critique.md](self-critique.md)).
 - **Sprites:** the nine-slice widget sprites carry the lighting gradient and the top highlight
   baked in (they are pixel art at GUI scale, so grain is not baked in; it would be blocky).
 - **List:** the background becomes `surface`. The header and footer separators become one
@@ -1028,6 +1028,10 @@ doc's default is blur plus scrim, because it gives depth without glass.
   panel follows the inventory when the recipe book shifts it.
 - **Slot text:** at most one per slot, bottom right, in the game font (role `GAME`, like the
   vanilla count next to it), `text`, with the game's shadow (it sits on item art).
+
+- **Menus the game draws as one picture** (furnace, anvil, crafting table and the like, since the
+  2026-12-21 self-critique): the picture is tinted to our panel colour and our wells, rarity floors
+  and arrows go over it. Overhaul only.
 
 ### 9.5 SkyBlock chest menus
 

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.ui;
 
 import io.github.maltenn.skyblockultimate.api.ui.Align;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
@@ -214,6 +215,9 @@ public final class ElementLayout {
         cross = h ? c.clampHeight(cross) : c.clampWidth(cross);
         if (flow.cross() == Align.STRETCH) {
             for (int i = 0; i < n; i++) {
+                if (!h && Ui.isChip(kids.get(i))) {
+                    continue; // a badge is as wide as its words
+                }
                 float main = h ? nodes[i].width() : nodes[i].height();
                 nodes[i] = layout(kids.get(i), h ? Constraints.tight(main, cross) : Constraints.tight(cross, main));
             }

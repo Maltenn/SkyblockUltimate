@@ -151,7 +151,7 @@ public final class SellMethod implements Feature {
         if (q.gain() > 0) {
             rows.add(Ui.row("+" + Format.coins(q.gain()), "vs " + comparison(q.second())));
         }
-        return Ui.card(Ui.header(null, "Sell", Ui.value(carried == 0 ? "each" : "x" + carried)), rows);
+        return Ui.card(Ui.header(null, "Sell", Ui.value(carried == 0 ? "each" : "×" + carried)), rows);
     }
 
     private static Element row(String method, OptionalDouble total, String winner) {

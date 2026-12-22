@@ -22,6 +22,10 @@ abstract class AbstractContainerScreenMixin implements ContainerStyle.Frame {
     @Shadow
     protected int topPos;
     @Shadow
+    protected int titleLabelX;
+    @Shadow
+    protected int titleLabelY;
+    @Shadow
     @Final
     protected int imageWidth;
     @Shadow
@@ -43,6 +47,16 @@ abstract class AbstractContainerScreenMixin implements ContainerStyle.Frame {
     @Override
     public int sbuTop() {
         return topPos;
+    }
+
+    @Override
+    public int sbuTitleX() {
+        return titleLabelX;
+    }
+
+    @Override
+    public int sbuTitleY() {
+        return titleLabelY;
     }
 
     @Override

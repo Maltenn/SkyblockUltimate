@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.core.PauseGate;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
@@ -47,7 +48,8 @@ final class CardSheet {
         Map<Id, HudWidget> cards = new TreeMap<>(Comparator.comparing(Id::value));
         context.runOnClient(client -> {
             for (ModuleDescriptor module : mod.kernel().modules()) {
-                module.features().forEach(f -> mod.kernel().settings().set(
+                // The pause is a feature too, and switching it on holds all the others.
+                module.features().stream().filter(f -> !f.id().equals(PauseGate.FEATURE)).forEach(f -> mod.kernel().settings().set(
                         Setting.toggle(f.id().value() + ".enabled", f.enabledByDefault()), true));
             }
         });

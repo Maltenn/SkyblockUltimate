@@ -79,8 +79,8 @@ class RodPartsTest {
 
     @Test
     void expertise() {
-        assertEquals("Expertise 1,234 / 15,000 kills to max · next VII at 2,500", expertiseLine(6, 1234));
-        assertEquals("Expertise 12,345 / 15,000 kills to max", expertiseLine(9, 12345));
+        assertEquals("Expertise 1,234/15,000 kills to max · next VII at 2,500", expertiseLine(6, 1234));
+        assertEquals("Expertise 12,345/15,000 kills to max", expertiseLine(9, 12345));
         assertEquals("Expertise maxed · 15,234 kills", expertiseLine(10, 15234));
         assertEquals(OptionalLong.of(0), read(item("""
                 {"id":"ROD_OF_THE_SEA","enchantments":{"expertise":1}}

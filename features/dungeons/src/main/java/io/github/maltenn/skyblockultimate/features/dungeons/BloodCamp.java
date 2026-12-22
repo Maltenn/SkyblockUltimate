@@ -424,7 +424,7 @@ public final class BloodCamp implements Feature {
 
         Element render() {
             var rows = new ArrayList<Element>();
-            rows.add(Ui.row("Mobs summoned", summons + (usual > 0 ? " / ~" + usual : ""), Tone.NEUTRAL));
+            rows.add(Ui.row("Mobs summoned", summons + (usual > 0 ? "/~" + usual : ""), Tone.NEUTRAL));
             if (delay >= 0) {
                 String move = (server ? "" : "~") + shortTime(delay);
                 if (lag > .2) move += " · lag " + shortTime(lag);

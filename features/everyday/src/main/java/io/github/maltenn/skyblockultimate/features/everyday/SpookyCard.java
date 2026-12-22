@@ -28,7 +28,7 @@ final class SpookyCard {
             long chests = values.get(Spooky.CHESTS).orElse(0L);
             if (chests > 0) rows.add(Ui.row("Chests", chests + (party > 0 ? " · " + party + " party" : "")));
             values.get(Spooky.GAP).ifPresent(gap ->
-                    rows.add(Ui.hint("last " + duration(age) + " ago · every ~" + duration(gap))));
+                    rows.add(Ui.hint("Last " + duration(age) + " ago · every ~" + duration(gap))));
             if (values.get(Spooky.SHOW_CANDY).orElse(true) && values.get(Spooky.CANDY_POINTS).orElse(0L) > 0) {
                 rows.add(Ui.row("Candy", values.get(Spooky.CANDY_GREEN).orElseThrow() + " green · "
                         + values.get(Spooky.CANDY_PURPLE).orElseThrow() + " purple"));
