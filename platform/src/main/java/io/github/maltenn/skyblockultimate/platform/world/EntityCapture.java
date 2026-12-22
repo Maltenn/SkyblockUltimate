@@ -249,6 +249,11 @@ public final class EntityCapture {
         try {
             String type = BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()).toString();
             if (!types.contains(type)) return;
+            if (deadBody(living)) {
+                seen.add(death(living));
+                return;
+            }
+            if (!living.isAlive()) return;
             String variant = living instanceof Shulker shulker
                     ? shulker.getVariant().map(dye -> dye.getSerializedName()).orElse(null) : null;
             if (living instanceof Player) {
@@ -284,12 +289,22 @@ public final class EntityCapture {
 
     private static boolean deadBody(Entity entity) {
         return entity instanceof LivingEntity living && !(entity instanceof ArmorStand)
-                && !(entity instanceof Player) && !entity.isInvisible() && living.getHealth() <= 0;
+                && !(entity instanceof Player) && !entity.isInvisible() && (living.getHealth() <= 0 || living.deathTime > 0);
     }
 
-    private static Facts.SeenEntity death(Entity entity) {
+    private Facts.SeenEntity death(Entity entity) {
+        String type = null;
+        if (mobs.bodiesAvailable() && !mobs.watchedBodies().isEmpty()) {
+            try {
+                type = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+            } catch (RuntimeException | LinkageError failure) {
+                mobs.bodiesAvailable(false);
+                System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                        "Death body types unavailable this session", failure);
+            }
+        }
         return new Facts.SeenEntity(entity.getId(), Facts.SeenEntity.DEAD, null,
-                entity.getX(), entity.getY(), entity.getZ(), 0, 0);
+                entity.getX(), entity.getY(), entity.getZ(), 0, 0, type, (long) ticks);
     }
 
     /** Called once per client tick, before the queue is drained. */
@@ -338,18 +353,17 @@ public final class EntityCapture {
             if (distance > range) {
                 if (distance <= GIANT_RANGE * GIANT_RANGE && !types.isEmpty() && mobs.bodiesAvailable()
                         && entity instanceof LivingEntity living && !(living instanceof ArmorStand)
-                        && !(living instanceof Player) && living.isAlive() && !living.isInvisible()
+                        && !(living instanceof Player) && !living.isInvisible()
                         && living.getBbWidth() >= HUGE_WIDTH) {
                     captureBody(living, types, seen);
                 }
                 continue;
             }
-            if (!entity.isAlive()) {
-                if (deadBody(entity)) {
-                    seen.add(death(entity));
-                }
+            if (deadBody(entity)) {
+                seen.add(death(entity));
                 continue;
             }
+            if (!entity.isAlive()) continue;
             if (entity instanceof ArmorStand stand) {
                 Component name = stand.getCustomName();
                 if (name != null && stand.isCustomNameVisible()) {

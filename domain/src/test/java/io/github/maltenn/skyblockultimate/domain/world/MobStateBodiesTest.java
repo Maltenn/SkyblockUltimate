@@ -76,5 +76,18 @@ class MobStateBodiesTest {
                 new SeenEntity(7, SeenEntity.NAME_TAG, "[Lv10] Zombie 1/100❤", 2, 65, 0, .5, 2)));
         state.accept(scan(BODY, new SeenEntity(4, SeenEntity.DEAD, null, 2, 64, 0, 0, 0)));
         assertEquals(1, deaths.size());
+        assertTrue(deaths.getFirst().confirmed());
+    }
+
+    @Test
+    void inferredLowHealthLossIsUnconfirmed() {
+        var deaths = new ArrayList<MobDied>();
+        events.subscribe(Id.of("test"), MobDied.class, EventPriority.NORMAL, deaths::add);
+        state.need();
+        state.accept(scan(new SeenEntity(4, SeenEntity.MOB, null, 2, 64, 0, 1, 1),
+                new SeenEntity(7, SeenEntity.NAME_TAG, "[Lv10] Zombie 1/100❤", 2, 65, 0, .5, 2)));
+        state.accept(scan());
+        assertEquals(1, deaths.size());
+        assertFalse(deaths.getFirst().confirmed());
     }
 }

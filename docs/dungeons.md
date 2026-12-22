@@ -2364,6 +2364,71 @@ Record M7 P5 to check all five corners, the cauldron block ID, whether the click
 `BlockUsed`, the relic slot (expected hotbar index 8), display name and any pickup or placement
 chat. Check whether relics can be dropped or passed, which would count as lost.
 
+## M7 dragons (`dungeons.m7_dragons`)
+
+The Dragons card puts your target first. It shows spawn countdowns and live health as a
+share of each dragon's highest observed health. Unknown health stays blank. Spawn boxes,
+labels and alerts are local. Nothing clicks or sends a message.
+
+The M7 sidebar floor and Necron's final line open the phase. A one-second M7 position
+check also catches a missed line or reconnect at y below 45, x 0–115, z 40–140.
+The end cue, another floor, island, server or profile clears the phase. Outside the phase
+there are no body, block or particle watches. Missing packet support leaves health available.
+A dragon already in a box links silently without a start time.
+
+Coordinates from Odin `WitherDragonsEnum.kt` (BSD-3-Clause), unverified.
+
+| Colour | RGB | Flame x | Flame z | Spawn | Statue | Box min | Box max |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Red | FF5555 | 24–30 | 56–62 | 27,14,59 | 32,22,59 | 14.5,13,45.5 | 39.5,28,70.5 |
+| Orange | FFAA00 | 82–88 | 53–59 | 85,14,56 | 80,23,56 | 72,8,47 | 102,28,77 |
+| Green | 55FF55 | 23–29 | 91–97 | 27,14,94 | 32,23,94 | 7,8,80 | 37,28,110 |
+| Blue | 55FFFF | 82–88 | 91–97 | 84,14,94 | 79,23,94 | 71.5,13,82.5 | 96.5,26,107.5 |
+| Purple | AA00AA | 53–59 | 122–128 | 56,14,125 | 56,22,120 | 45.5,13,113.5 | 68.5,23,136.5 |
+
+### Settings
+
+- `enabled`, `hud`, `boxes`, `timers`, `title` and `danger` default on. A fifth spawn
+  with four alive takes precedence over the target title. `health_labels`, `guide_line`,
+  `sound` and the local `kill_line` default off. `unit` defaults to `seconds` or accepts `ticks`.
+- Spawning dragons take priority over live ones. The earliest spawn wins unless others
+  start within `split_ticks` (10 by default, range 0–40). The title waits for that window.
+  `order` ranks a split, defaulting to `red orange blue purple green`. Unknown words
+  are ignored and missing colours follow in default order.
+- `side` accepts `first`, `second`, `none` (spawn order) or the default `auto`.
+  Berserk and Mage take first, Archer and Tank second. Healer uses `healer_side`
+  (first by default, or second). Unknown class uses spawn order. `split_power`
+  (0–100, default 0) requires at least that Power blessing to use a split.
+
+### Values and triggers
+
+During the phase, rules can read `dungeon.dragon_priority`, `dungeon.dragon_priority_ticks`
+while spawning, `dungeon.dragon_priority_health` when known, `dungeon.dragons_alive`
+and `dungeon.dragons_spawning`. A timed kill sets `dungeon.dragon_last`,
+`dungeon.dragon_last_seconds` and `dungeon.dragon_best` for that colour.
+Only confirmed deaths with known starts and durations from 1 to 300 seconds update
+the profile's last and best. Statue air and 50 ticks of absence end tracking without a time.
+
+- `dungeon.dragon_spawning` supplies dragon, priority and split after the split window.
+- `dungeon.dragon_spawned` supplies dragon on a timed spawn.
+- `dungeon.dragon_killed` supplies dragon, seconds (−1 if unknown), best (0 if none),
+  new_best and real. Only an observed death sets real.
+- `dungeon.dragons_danger` supplies alive.
+
+### Not verified yet
+
+Needs recording via the optional M7 dragons playtest. Check 20 flames at y 19 with
+integral x/z and spread 2/3/2, the 100-server-tick delay, every range, box, label and
+statue corner, and whether a kill changes the statue to air. Check the billion-scale
+client health, zero or death animation, 128-block coverage and 50-tick loss threshold.
+Confirm earlier rooms stay at negative x/z outside the fallback. The colour order and
+class sides are community conventions for Marc to confirm.
+
+### Not done yet
+
+Ice spray needs vanilla item reads on stands. Hit tint would require a render hook.
+Party calls are excluded by the information-only rule.
+
 ## Kuudra splits (`dungeons.kuudra_splits`)
 
 The timer lives in dungeons to share its split records, HUD calculations and server clock.
