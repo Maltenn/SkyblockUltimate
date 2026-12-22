@@ -392,6 +392,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             stopping("features", () -> kernel.features().shutdown());
             stopping("settings", settingsFile::flush);
             stopping("styles", () -> Styles.flush(kernel.settings()));
+            stopping("HUD layout", hud::flush);
             stopping("saved data", services::flush);
             stopping("command history", CommandCompletion::flush);
             // The writer is a daemon thread: what it has not written when the game ends is lost.
