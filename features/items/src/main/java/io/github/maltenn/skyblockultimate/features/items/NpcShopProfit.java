@@ -27,12 +27,18 @@ public final class NpcShopProfit implements Feature {
     public static final Setting<String> PRICE_MODE = Setting.choice(PREFIX + "price_mode", "instant", "instant", "offer");
     public static final Setting<Long> MIN_PROFIT = Setting.wholeNumber(PREFIX + "min_profit", 10000, 0, 100000000);
 
+    /** What the player holds of each cost, and how often a trade can be paid now. */
+    public static final Setting<Boolean> STOCK = Setting.toggle(PREFIX + "stock", true);
+
+    public static final ValueKey<Long> AFFORDABLE = ValueKey.of("items.npc_shop_affordable", Long.class);
     public static final ValueKey<String> NAME = ValueKey.of("items.npc_shop_name", String.class);
     public static final ValueKey<String> BEST = ValueKey.of("items.npc_shop_best", String.class);
     public static final ValueKey<Long> BEST_PROFIT = ValueKey.of("items.npc_shop_best_profit", Long.class);
     public static final ValueKey<Long> PROFITABLE = ValueKey.of("items.npc_shop_profitable", Long.class);
     public static final ValueKey<Long> PRICED = ValueKey.of("items.npc_shop_priced", Long.class);
     public static final ValueKey<Long> TRADES = ValueKey.of("items.npc_shop_trades", Long.class);
+
+    private static final String PAYABLE = "\u2714";
 
     private Settings settings;
     private Prices prices;
@@ -42,7 +48,9 @@ public final class NpcShopProfit implements Feature {
     private Id owner;
     private ValuePublisher<String> name, best;
     private ValuePublisher<Long> bestProfit, profitable, priced, trades;
-    private Subscription slots, panels;
+    private ValuePublisher<Long> affordable;
+    private ShopStock stock;
+    private Subscription slots, panels, following;
     private MenuContents last;
     private Element card;
     private Map<Integer, SlotDecoration> marks = Map.of();
@@ -62,13 +70,20 @@ public final class NpcShopProfit implements Feature {
         profitable = context.own(values.publish(PROFITABLE));
         priced = context.own(values.publish(PRICED));
         trades = context.own(values.publish(TRADES));
+        affordable = context.own(values.publish(AFFORDABLE));
+        stock = new ShopStock(values);
+        context.on(InventorySnapshot.class, stock::snapshot);
+        context.on(ProfileChanged.class, ignored -> stock.reset());
+        for (var key : List.of(SackStock.STOCK, SkyblockValues.PURSE, SkyblockValues.BRASS, Essence.BALANCES)) {
+            context.own(values.observe(key, ignored -> stock.invalidate()));
+        }
         context.own(context.service(Tooltips.class).addWithShift(owner, this::tooltip));
         context.on(MenuChanged.class, event -> {
             if (event.opened() || event.menu().isEmpty()) clear();
         });
         context.on(GameContextChanged.class, ignored -> clear());
         context.on(PricesUpdated.class, ignored -> refresh(context));
-        for (var setting : List.of(TOOLTIP, SLOT_TEXT, PANEL, ROWS, PRICE_MODE, MIN_PROFIT, SellMethod.TAX_PERCENT)) {
+        for (var setting : List.of(TOOLTIP, SLOT_TEXT, PANEL, ROWS, PRICE_MODE, MIN_PROFIT, STOCK, SellMethod.TAX_PERCENT)) {
             context.own(settings.onChange(setting, ignored -> refresh(context)));
         }
         context.own(() -> {
@@ -85,10 +100,13 @@ public final class NpcShopProfit implements Feature {
         profitable.clear();
         priced.clear();
         trades.clear();
+        affordable.clear();
     }
 
     private void clear() {
         last = null;
+        if (following != null) following.close();
+        following = null;
         card = null;
         fired = false;
         updateMarks(Map.of());
@@ -130,9 +148,11 @@ public final class NpcShopProfit implements Feature {
             if (last != null) clear();
             return Element.EMPTY;
         }
-        if (card != null && contents.equals(last)) return card;
+        boolean moved = stock.takeChanged();
+        if (card != null && !moved && contents.equals(last)) return card;
         if (last != null && !last.menu().orElseThrow().title().equals(menu.title())) clear();
         last = contents;
+        boolean own = settings.get(STOCK);
         var pricer = pricer();
         var ranked = new ArrayList<ShopQuote>();
         var next = new HashMap<Integer, SlotDecoration>();
@@ -142,14 +162,22 @@ public final class NpcShopProfit implements Feature {
             if (ChocolateRead.paysChocolate(item)) return;
             ShopTrade.read(item, prices::idForName).map(pricer::quote).ifPresent(q -> {
                 ranked.add(q);
-                if (showSlots) q.profit().ifPresent(p -> next.put(slot, mark(p, minimum)));
+                boolean payable = own && stock.times(q.trade()).orElse(0) > 0;
+                if (showSlots && q.profit().isPresent()) {
+                    var mark = mark(q.profit().getAsDouble(), minimum);
+                    next.put(slot, payable ? mark.withCorner(PAYABLE, SlotText.GREEN) : mark);
+                } else if (payable) {
+                    next.put(slot, SlotDecoration.corner(PAYABLE, SlotText.GREEN));
+                }
             });
         });
+        if (!ranked.isEmpty() && own && following == null) following = stock.follow(overlays, owner);
         updateMarks(next);
         ranked.sort(Comparator.comparingDouble((ShopQuote q) -> q.profit().orElse(Double.NEGATIVE_INFINITY)).reversed());
         publish(menu.title(), ranked, minimum);
         card = ranked.isEmpty() || !settings.get(PANEL) ? Element.EMPTY
-                : NpcShopCard.build(menu.title(), ranked, settings.get(ROWS), minimum, pricer.mode());
+                : NpcShopCard.build(menu.title(), ranked, settings.get(ROWS), minimum, pricer.mode(),
+                        prices.valuation() == Valuation.NPC, trade -> own ? stock.times(trade) : OptionalLong.empty());
         return card;
     }
 
@@ -180,6 +208,8 @@ public final class NpcShopProfit implements Feature {
         profitable.set(count);
         priced.set(known);
         trades.set((long) ranked.size());
+        if (settings.get(STOCK)) affordable.set(ranked.stream().filter(q -> stock.times(q.trade()).orElse(0) > 0).count());
+        else affordable.clear();
         if (!fired && count > 0) {
             fired = true;
             triggers.fire(Id.of("items.npc_shop_profit"),
@@ -208,6 +238,8 @@ public final class NpcShopProfit implements Feature {
         }
         q.perUnit().ifPresent(per -> lines.add(new TooltipLine("Per " + per.name() + ": " + Format.coins(per.coins())
                 + (per.sells().isPresent() ? " · sells " + Format.coins(per.sells().getAsDouble()) : ""), TooltipLine.AQUA)));
+        boolean own = settings.get(STOCK);
+        if (own) stockLine(q.trade()).ifPresent(lines::add);
         if (shift) {
             if (!q.trade().readable()) lines.add(new TooltipLine("Cost not readable", TooltipLine.GRAY));
             for (var cost : q.trade().costs()) {
@@ -216,10 +248,29 @@ public final class NpcShopProfit implements Feature {
                     case ShopTrade.Material m -> m.name() + (m.amount() == 1 ? "" : " ×" + Format.shortNumber(m.amount()))
                             + ": " + (q.totals().containsKey(m) ? Format.coins(q.totals().get(m)) : "no price");
                 };
-                lines.add(new TooltipLine(text, TooltipLine.GRAY));
+                var held = own ? stock.held(cost).map(h -> " · have " + h.text()).orElse("") : "";
+                lines.add(new TooltipLine(text + held, TooltipLine.GRAY));
             }
             if (q.value().isPresent()) lines.add(new TooltipLine("Sells for " + resale + " (" + q.source() + ")", TooltipLine.GRAY));
         }
         return lines;
+    }
+
+    /** One line on whether the player can pay: how often, or what is missing. */
+    private Optional<TooltipLine> stockLine(ShopTrade trade) {
+        var times = stock.times(trade);
+        if (times.orElse(0) > 0) {
+            return Optional.of(new TooltipLine("You can buy " + Essence.number(times.getAsLong()), TooltipLine.GREEN));
+        }
+        var missing = new ArrayList<String>();
+        for (var cost : trade.costs()) {
+            var held = stock.held(cost).orElse(null);
+            double need = ShopStock.need(cost);
+            if (held == null || held.mark().equals("?") || held.amount() >= need) continue;
+            missing.add(cost instanceof ShopTrade.Material m
+                    ? Essence.number((long) need - held.amount()) + " " + m.name() : Format.coins(need - held.amount()) + " coins");
+        }
+        return missing.isEmpty() ? Optional.empty()
+                : Optional.of(new TooltipLine("Missing " + String.join(", ", missing), TooltipLine.RED));
     }
 }

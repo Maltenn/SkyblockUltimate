@@ -4,10 +4,13 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.*;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.core.ui.*;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.*;
@@ -230,5 +233,45 @@ class NpcShopProfitTest {
         assertFalse(lines(copper, false).stream().anyMatch(s -> s.startsWith("Resale")));
         assertTrue(lines(trade("A", "A", "1 Coin"), false).contains("Resale: no price"));
         assertTrue(lines(trade("CANDY_RING", "Ring", "???"), true).contains("Cost not readable"));
+    }
+
+    private SkyblockItem candy(int count) {
+        return ItemReader.read(Map.of("id", "GREEN_CANDY"), "Green Candy", List.of(), count).orElseThrow();
+    }
+
+    @Test
+    void countsWhatIsOnHand() {
+        var shop = menu(Menu.UNKNOWN, "Fear Mongerer", ring);
+        assertFalse(panel(shop).contains("buy"));
+        assertEquals("", mark(shop).orElseThrow().corner().orElse(""));
+        game.kernel().events().post(new InventorySnapshot(Map.of(3, candy(50))));
+        // Sacks not read yet: too few in the inventory proves nothing.
+        assertFalse(lines(ring, false).stream().anyMatch(line -> line.startsWith("Missing")));
+        settings.set(Setting.toggle("items.sack_contents.enabled", true), false);
+        game.kernel().features().refresh();
+        try (var sacks = game.session().values().publish(SackStock.STOCK)) {
+            sacks.set(new SackStock(List.of(new SackStock.Entry("Green Candy", Optional.of("GREEN_CANDY"), 10, true, 0))));
+            assertTrue(lines(ring, false).contains("Missing 20 Green Candy"));
+            assertTrue(lines(ring, true).contains("Green Candy ×80: 96k · have 60"));
+            panel(shop);
+            assertEquals(0L, game.session().values().get(AFFORDABLE).orElseThrow());
+
+            // The stack grows while the shop stays open.
+            game.services().slotOverlays().playerSlotDecoration(3, Optional.of(candy(160)), SlotSurface.INVENTORY);
+            assertTrue(panel(shop).contains("+600k · buy 2"));
+            assertEquals("\u2714", mark(shop).orElseThrow().corner().orElseThrow());
+            assertTrue(lines(ring, false).contains("You can buy 2"));
+            assertEquals(1L, game.session().values().get(AFFORDABLE).orElseThrow());
+            settings.set(STOCK, false);
+            assertFalse(panel(shop).contains("buy"));
+            assertTrue(game.session().values().get(AFFORDABLE).isEmpty());
+        }
+    }
+
+    @Test
+    void npcProfilesSellToTheNpc() {
+        game.prices().bazaar("CANDY_RING", 9_000_000, 8_000_000).valuation(Valuation.NPC);
+        assertTrue(lines(ring, false).contains("Resale 696k · profit +600k"));
+        assertTrue(panel(menu(Menu.UNKNOWN, "Shop", ring)).contains("NPC prices"));
     }
 }
