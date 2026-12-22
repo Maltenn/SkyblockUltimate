@@ -83,6 +83,7 @@ public final class CardIcons {
             Map.entry("dungeons.silverfish", new Icon("minecraft:ice", 0x6FD8FF)),
             Map.entry("dungeons.simon_says", new Icon("minecraft:sea_lantern", 0x8FE6FF)),
             Map.entry("dungeons.splits", new Icon("minecraft:recovery_compass", 0x8FE6FF)),
+            Map.entry("dungeons.spring_boots", new Icon("minecraft:chainmail_boots", 0x7AA2F7)),
             Map.entry("dungeons.starred", new Icon("minecraft:nether_star", 0xFFB547)),
             Map.entry("dungeons.teammates", new Icon("minecraft:shield", 0x7AA7FF)),
             Map.entry("dungeons.teleport_maze", new Icon("minecraft:end_portal_frame", 0x5FD58A)),

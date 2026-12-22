@@ -3781,6 +3781,30 @@
           "optional": true
         },
         {
+          "id": "spring_boots",
+          "title": "Spring Boots charge",
+          "where": "Floor 7 or Master 7, Maxor",
+          "todo": [
+            "Wear Spring Boots, sneak to charge, then jump",
+            "Do it twice at the same charge",
+            "Charge once during Maxor up to the crystals"
+          ],
+          "judge": [
+            "Card shows only while charging",
+            "Steps rise with each pling, not a teammate's",
+            "Height after one jump matches the jump",
+            "Boots ready only during Maxor",
+            "Note plings per step and the crystal charge"
+          ],
+          "features": [
+            "dungeon-boots"
+          ],
+          "enable": [
+            "dungeons.spring_boots"
+          ],
+          "optional": true
+        },
+        {
           "id": "goldor_tasks",
           "title": "Goldor's sections",
           "where": "Floor 7 or Master 7, Goldor's room",
