@@ -221,9 +221,12 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuNotes')) {
         vmArg '-Dsbu.gametest.notes=true'
     }
-    // `-PsbuCrowd`: only an armor stand crowd, with its cost per frame and tick (docs/performance.md).
+    // `-PsbuCrowd`: only crowds, with their cost per frame and tick (docs/performance.md).
+    // `-PsbuCrowd=stands`, `=kinds` or `=pictures`: only the armor stands, only players, mobs and blocks,
+    // or only the pictures of those.
     if (project.hasProperty('sbuCrowd')) {
         vmArg '-Dsbu.gametest.crowd=true'
+        vmArg "-Dsbu.gametest.crowd.part=${project.property('sbuCrowd')}"
     }
     // `-PsbuMods=<folder>`: with other mods' jars loaded too, such as Sodium and Entity Culling.
     if (project.hasProperty('sbuMods')) {

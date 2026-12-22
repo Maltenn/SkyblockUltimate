@@ -15,7 +15,7 @@ Garden. Record the numbers here. Issue: see the milestone 6 follow-up.
 
 ## Smart skip (`performance.smart_skip`)
 
-On by default (#987). SkyBlock builds floating names, holograms and effects from invisible armor
+On by default (#987, items and blocks #1002). SkyBlock builds floating names, holograms and effects from invisible armor
 stands, and the game treats each as a whole mob, even when nothing of it can be seen. Smart skip
 leaves out only that work, so **the picture stays the same**. It hides no player, name or item,
 sends nothing and only runs on SkyBlock. No settings beyond the switch.
@@ -25,6 +25,9 @@ sends nothing and only runs on SkyBlock. No settings beyond the switch.
 | Preparing and submitting a stand | invisible to you, nothing worn or held, not glowing or burning, and no name or its name is 64 or more blocks away (the game draws none there) | drawn as usual |
 | Posing a stand for its armor layers | invisible and nothing worn, so only its name shows | all layers run; a layer added by another mod always does |
 | Measuring a name tag's width | the tag looks the same as last frame (kept for at most a second) | measured again |
+| Building the faces of an item that point away from the camera | items in the world, drawn from one side only (the graphics card throws these faces away) | your own hand, menus, mirrored items and faces seen nearly edge-on are built whole |
+| Heads, signs, banners and chests outside the view | placed blocks; the game draws a whole 16-block section as soon as a corner of it is in view | shadows of shader packs are left alone |
+| Empty lines of signs | always | drawn as usual |
 | Each stand's search for minecarts to push, every tick | no minecart in the world | every stand searches |
 
 The search is the big one: every stand looks through all entities around it, so a crowd costs its
@@ -32,27 +35,50 @@ size squared.
 
 ### Results
 
-`./gradlew :platform:runClientGameTest -PsbuCrowd` (two minutes, needs a display) builds a made-up
-crowd of 560 stands (250 bare, 150 named, 100 named beyond 64 blocks, 60 wearing heads), measures it
-with and without, and compares screenshots from three places. `-PsbuMods=<folder>` loads other mods
-too. Cloud machine, 2026-12-22, median of 400 rounds; the times are noisy, the counts are not:
+`./gradlew :platform:runClientGameTest -PsbuCrowd` (four minutes, needs a display) builds made-up
+crowds, measures them with and without, and compares screenshots from seven places.
+`-PsbuCrowd=stands`, `=kinds` or `=pictures` runs one part, `-PsbuMods=<folder>` loads other mods too.
+Cloud machine, 2026-12-22, median of 200 rounds. **The times are noisy (the same work has taken twice as
+long from one run to the next); the counts are not.** No picture differed by a pixel, alone or with the other mods.
+
+A frame has three steps on the client thread: prepare (extract), submit and build, which turns
+models into vertices. **Build costs the most**, and the first version of this page left it out.
+
+560 armor stands (250 bare, 150 named, 100 named beyond 64 blocks, 60 wearing heads):
 
 | | Off | On | Off, with other mods | On, with other mods |
 | --- | --- | --- | --- | --- |
 | Stands prepared per frame | 560 | 210 | 560 | 210 |
-| Prepare (extract) per frame | 807 µs, 912 KB | 495 µs, 519 KB | 883 µs, 984 KB | 550 µs, 568 KB |
-| Submit per frame | 403 µs, 202 KB | 72 µs, 62 KB | 280 µs, 205 KB | 73 µs, 66 KB |
-| Entity tick | 1157 µs, 230 KB | 244 µs, 163 KB | 181 µs, 216 KB | 148 µs, 139 KB |
-| Differing pixels | | 0 | | 0 |
+| Prepare | 772 µs, 924 KB | 485 µs, 531 KB | 1235 µs, 1001 KB | 795 µs, 577 KB |
+| Submit | 278 µs, 202 KB | 76 µs, 62 KB | 473 µs, 205 KB | 123 µs, 66 KB |
+| Build: vertices (the same work) | 35,016 | 35,016 | 35,016 | 35,016 |
+| Build: time | 1.0 to 1.7 ms | 1.0 to 1.7 ms | 1.5 to 1.8 ms | 1.5 to 1.8 ms |
+| Entity tick | 1259 µs | 192 µs | 258 µs | 222 µs |
+
+So over all three steps a frame of this crowd costs about a fifth to a quarter less.
+
+Vertices built per frame for the other kinds:
+
+| | Off | On | Off, with other mods | On, with other mods |
+| --- | --- | --- | --- | --- |
+| 80 players in armor, holding swords | 58,976 | 48,704 (-17 %) | 58,976 | 48,700 (-17 %) |
+| 120 mobs | 36,720 | 36,720 | 36,720 | 36,720 |
+| 100 item frames | 31,508 | 21,300 (-32 %) | 14,392 | 10,384 (-28 %) |
+| 300 head blocks around you | 9,504 | 4,752 (-50 %) | 2,736 | 2,736 |
+| The same and 100 signs | 13,704 | 6,488 (-53 %) | 3,848 | 3,848 |
 
 Other mods: Sodium 0.9.4, Lithium 0.27.1, Entity Culling 1.12.3, ImmediatelyFast 1.18.0, More Culling
-1.10.0-beta.1. With them the tick is already cheap, so there the gain is in the frame. **These are not
-FPS numbers**: a real Hub has a different mix, and nothing here was measured on a real graphics card.
+1.10.0-beta.1. Lithium already makes the tick cheap, and Entity Culling already leaves out blocks outside
+the view, so next to them the gain is in stands and items. **These are not FPS numbers**: a real Hub has
+a different mix, and nothing here was measured on a real graphics card.
+
+What is left is mostly the vertices of player, mob and armor models. Not done: leaving out model parts
+whose texture is fully transparent there, such as an unused hat or jacket layer of a skin.
 
 ### Values
 
 - `performance.smart_skip_available` (Boolean): all hooks applied. `/sbu status` and `/sbu diagnostics` have a line too.
-- `performance.smart_skip_entities` (Long): stands in view skipped per frame, averaged over the last second.
+- `performance.smart_skip_entities` (Long): stands in view skipped per frame, averaged over the last second. `/sbu status` also shows the blocks and item faces left out.
 
 Any failure switches it off for the session and the game does its usual work.
 

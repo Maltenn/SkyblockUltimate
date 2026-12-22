@@ -9,7 +9,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 
 /**
- * Skips work for armor stands that draw nothing. The only performance feature that is on by default,
+ * Skips work of which nothing can be seen. The only performance feature that is on by default,
  * because it hides nothing: the picture stays the same (docs/performance.md, "Smart skip").
  */
 @RegisterFeature(id = "performance.smart_skip")
