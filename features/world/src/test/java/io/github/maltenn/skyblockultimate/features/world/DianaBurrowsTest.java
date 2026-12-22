@@ -112,6 +112,60 @@ class DianaBurrowsTest {
         assertEquals(1L, values.get(TRAVEL_TRIPS).orElseThrow());
     }
 
+    @Test void aTypedWarpOutsideTheRouteListIsNoFlight() {
+        start(true);
+        var travel = game.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class)
+                .tracker(io.github.maltenn.skyblockultimate.api.Id.of("diana_travel"));
+        for (boolean routeWarps : new boolean[] {true, false}) {
+            settings.set(ROUTE_WARPS, routeWarps);
+            feet = new Vec3(.5, 70, .5);
+            dig();
+            now += 700;
+            feet = new Vec3(-160.5, 62, -106.5); // /warp crypt
+            game.ticks(2);
+            now += 800;
+            feet = new Vec3(-160.5, 62, -130.5);
+            game.ticks(2);
+            chat("You dug out a Griffin Burrow! (2/4)");
+            assertEquals(0, TravelTimes.decode(travel.label("times").orElseThrow()).flights());
+        }
+        assertEquals(2L, values.get(TRAVEL_TRIPS).orElseThrow());
+    }
+
+    @Test void aNewGuessSuggestsTheSameWarpAgain() {
+        start(true);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(WARP_SUGGESTED, events::add);
+        settings.set(ROUTE_COST, "blocks");
+        settings.set(ROUTE_WARP_COST, 1L);
+        settings.set(ROUTE_WARP_MIN, 0L);
+        settings.set(WarpSuggest.LANDINGS, "castle 60 70 0");
+        settings.set(ROUTE_WARP_LIST, "castle");
+        target = new Vec3(5.5, 70, .5);
+        treasure();
+        target = new Vec3(60.5, 70, .5);
+        feet = new Vec3(.5, 70, 30.5);
+        cast();
+        game.ticks(8);
+        int first = events.size();
+        target = new Vec3(75.5, 70, .5);
+        cast();
+        game.ticks(8);
+        assertEquals(2, guesses.size());
+        assertEquals("castle", values.get(ROUTE_WARP).orElseThrow());
+        assertEquals(first + 1, events.size());
+    }
+
+    @Test void theProfileIdAfterLandingKeepsWhatWasFound() {
+        start(true);
+        treasure();
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        chat("Profile ID: 791d6a3b-23ea-4541-80b5-771facc73b16");
+        assertTrue(values.get(KNOWN).filter(n -> n > 0).isEmpty());
+    }
+
     private void arrive() {
         now += 1500;
         feet = new Vec3(50.5, 70, .5);

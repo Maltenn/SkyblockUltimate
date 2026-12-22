@@ -9,12 +9,23 @@ import org.junit.jupiter.api.Test;
 
 class MapLayoutTest {
     @Test void rechecksEntrance() {
-        var a = new MapFixtures(0, 18).tile(32, GREEN).mark(32, "frame");
+        var a = new MapFixtures(11, 18).tile(28, GREEN).mark(28, "frame");
         var b = new MapFixtures().tile(18, GREEN).mark(18, "frame");
         assertEquals(a.layout, MapLayout.find(a.picture(1), "F7").orElseThrow());
         assertEquals(b.layout, MapLayout.find(b.picture(2), "F1").orElseThrow());
         var shifted = new MapFixtures(3, 16).tile(18, GREEN);
         assertEquals(shifted.layout, MapLayout.find(shifted.picture(3), "").orElseThrow());
+    }
+
+    /** The first room of F1 is at (22,11), so world cell 7 is map tile 7, also when the green room is in the left column. */
+    @Test void theEntranceGivesTheSameTilesAsTheWorldGrid() {
+        for (int x : new int[] {22, 44}) {
+            var f = new MapFixtures().fill(x, 33, 18, 18, GREEN);
+            f.markers.add(new MapMarker("frame", x + 9, 42, 0, Optional.empty()));
+            var layout = MapLayout.find(f.picture(1), "F1").orElseThrow();
+            assertEquals(new MapLayout(22, 11, 18), layout);
+            assertEquals(x == 22 ? 6 : 7, layout.tile(x + 9, 42));
+        }
     }
 
     @Test void floorOnlyIfNeeded() {

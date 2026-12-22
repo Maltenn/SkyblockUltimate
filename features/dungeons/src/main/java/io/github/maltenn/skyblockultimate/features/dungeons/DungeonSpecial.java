@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.features.dungeons.BonusEvents.BonusEvent;
 import io.github.maltenn.skyblockultimate.features.dungeons.BonusEvents.Source;
+import java.time.InstantSource;
 import java.util.Locale;
 import java.util.Map;
 
@@ -80,6 +81,9 @@ public final class DungeonSpecial implements Feature {
     private ValuePublisher<Boolean> bat;
     private ValuePublisher<Long> points;
     private ValuePublisher<Boolean> missing;
+    private static final KeptRun<BonusEvents.Found> RUN = new KeptRun<>();
+    private Values values;
+    private InstantSource time;
     private double cleared;
     private TabList lastTab;
 
@@ -90,7 +94,9 @@ public final class DungeonSpecial implements Feature {
         triggers = context.service(Triggers.class);
         state = context.service(SkyblockState.class);
         mobs = context.service(Mobs.class);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
+        time = context.service(InstantSource.class);
+        RUN.open(context);
         mimic = context.own(values.publish(MIMIC_STATE));
         prince = context.own(values.publish(PRINCE_KILLED));
         bat = context.own(values.publish(BAT_KILLED));
@@ -132,6 +138,7 @@ public final class DungeonSpecial implements Feature {
             // The tab may still show 100% from the previous run.
             lastTab = state.tabList();
         }
+        events.resume(RUN.sync(values, clock, time.millis(), events.found()));
         cleared = DungeonText.percent(lines, DungeonText.CLEARED).orElse(-1);
         if (!MIMIC.available(clock.floor())) {
             stopWatching();
