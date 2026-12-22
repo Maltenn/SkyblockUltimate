@@ -7292,6 +7292,28 @@
           "enable": ["world.rift_timite"]
         },
         {
+          "id": "motes_orbs",
+          "title": "Motes orbs",
+          "where": "The Rift, wherever Motes orbs fly",
+          "optional": true,
+          "todo": [
+            "Find a flying Motes orb and film it",
+            "Watch it for ten seconds, then step behind a wall",
+            "Pick it up",
+            "Find a spot with two orbs",
+            "Look at other coloured swirls in the Rift"
+          ],
+          "judge": [
+            "Box sits on the orb and moves smoothly",
+            "Nothing shows while a wall is in between",
+            "The mark goes when you pick the orb up",
+            "Two orbs give two marks",
+            "No mark on potions, mobs or players"
+          ],
+          "features": ["rift-orbs"],
+          "enable": ["world.rift_orbs"]
+        },
+        {
           "id": "ubik",
           "title": "Ubik's Cube",
           "where": "Mountaintop, Rift",

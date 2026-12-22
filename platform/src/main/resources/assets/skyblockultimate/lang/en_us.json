@@ -874,6 +874,8 @@
   "skyblockultimate.feature.world.enigma_souls.desc": "Tracks collected souls and marks known spots in the Rift.",
   "skyblockultimate.feature.world.rift_guide": "Rift Guide",
   "skyblockultimate.feature.world.rift_guide.desc": "Shows progress on objectives from your Rift Guide.",
+  "skyblockultimate.feature.world.rift_orbs": "Motes orbs",
+  "skyblockultimate.feature.world.rift_orbs.desc": "Marks flying Motes orbs in clear sight in the Rift.",
   "skyblockultimate.feature.world.glowing_mushrooms": "Glowing Mushrooms",
   "skyblockultimate.feature.world.glowing_mushrooms.desc": "Outlines glowing mushrooms in clear view inside the cave.",
   "skyblockultimate.feature.world.rift_gecko": "Sun Gecko",

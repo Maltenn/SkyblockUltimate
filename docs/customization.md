@@ -271,6 +271,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Wilted Berberis](combat-fishing.md#wilted-berberis-worldrift_berberis) | Bush marks, learned routes, session rate and donkey sounds | `world.rift_berberis.enabled`, `.marker`, `.order`, `.order_alert`, `.mute_sounds`, `.hide_particles`, `.hud`, `.tracker` |
 | [Timite mining](combat-fishing.md#timite-mining-worldrift_timite) | Time Gun cues, expiry and mining totals | `world.rift_timite.enabled`, `.hud`, `.countdown`, `.target`, `.expiry`, `.warn`, `.range`, `.own_tool`, `.highlite_line`, `.forget` |
 | [Punchcard and Craft Room](combat-fishing.md#punchcard-and-craft-room-worldrift_crafting) | Punches, time gained, names left and mirrored hit spots | `world.rift_crafting.enabled`, `.card`, `.left_here`, `.full_line`, `.craft_room`, `.craft_names`, `.craft_health`, `.hide_players` |
+| [Motes orbs](combat-fishing.md#motes-orbs-worldrift_orbs) | Flying orbs in clear sight | `world.rift_orbs.enabled` (on), `.range` (32 blocks, 8–48), `.size` (1 block, 0.5–2), `.label` (on), `.filled` (off) |
 | [Motes](combat-fishing.md#rift-motes-474) | Balance, visit earnings and rate, spending, sources, inventory and sell bonus | `world.rift_motes` with `.tooltip`, `.stack_total`, `.menu_panel`, `.menu_rows`, `.hud`, `.summary`, `.learn_bonus` and `.bonus_percent` |
 | [Beacon](everyday.md#island-beacon-408) | Island power remaining, boosted stat and empty status | `everyday.beacon` with `hud`, `show_stat`, `warn_hours`, `low_alert`, `empty_alert`, `empty_remind`, `title`, `sound`, `chat` |
 | [Weather](everyday.md#weather-478) | Island weather, time left and next forecast with source. Click to cycle islands | `everyday.weather` with `hud`, `types`, `start_alert`, `start_minutes`, `alert_learned`, `started_alert`, `end_alert`, `end_minutes`, `ended_alert`, `title`, `sound`, `chat`, `warp_hint`, `warp_minutes` |
@@ -1246,6 +1247,9 @@ Wilted Berberis supplies `world.berberis_active` (Boolean), `world.berberis_gath
 (one-based Long), `world.berberis_spots` (Long) and `world.berberis_distance`
 (Double, metres, updates on changes of at least 0.5 m).
 
+The Motes orbs feature supplies `world.rift_orbs_visible` (whole count) and
+`world.rift_orb_nearest` (decimal blocks). Both clear when none are in sight.
+
 Timite mining supplies `world.timite_` values `active`, `evolving`, `at_target` (Boolean),
 `youngite`, `timite`, `obsolite`, `motes`, `highlite`, `motes_per_hour`, `ores_per_hour`,
 `evolve_left_tenths`, `expiring`, `next_expiry` (seconds), `timite_ms` and `obsolite_ms`
@@ -1655,6 +1659,9 @@ Guide lines supply `world.guide_line_set` (`x`, `y`, `z`, `has_y`, `name`, `dist
 Mirrorverse parkour supplies `world.mirror_start` (room, source), `world.mirror_fall` (room, stop, falls), `world.mirror_done` (room, seconds, falls, best) and `world.mirror_learned` (room, stops, how).
 Kloon terminals supply `world.kloon_aligned` (`row` from 1 to 5), `world.kloon_terminal` (`color`, `done`, `left`) and `world.kloon_all_done` (no fields).
 Wilted Berberis supplies `world.berberis_order_learned` (`spots`, `confirmed`) and `world.berberis_gathered` (`count`, `session`).
+`world.rift_orb_seen` fires once per tracked orb on first sight with `x`, `y`, `z`
+and `distance` in blocks. Use a rule for an optional sound.
+
 Timite mining supplies `world.timite_evolved` (`to`, `ms`, `learned`), `world.timite_mined` (`ore`, `count`, `session`) and `world.timite_highlite` (`craftable`).
 Punchcard supplies `world.punched` (`name`, `count`, `max`, `seconds`), `world.punch_full` (`count`, `seconds`) and `world.punch_repeat` (`count`).
 Crux and Volt supply `world.crux_tier_up` (`kind`, `tier`, `left_next`), `world.crux_tier_likely` (`kind`, `tier`), `world.crux_maxed` (`kinds`), `world.volt_charging` (`distance`, `seconds`, `guessed`), `world.volt_state` (`from`, `to`, `distance`), `world.volt_strike` (`distance`, `inside`) and `world.volt_learned` (`texture`, `votes`).
