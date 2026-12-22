@@ -96,7 +96,9 @@ final class TeamBook {
             p.name = member.name();
             if (member.cls().isPresent()) p.cls = member.cls();
             if (member.level().isPresent()) p.level = member.level();
-            if (member.dead() && !p.tabDead) p.die(now, false, changes);
+            // Already a ghost when we (re)joined: that is no news.
+            if (member.dead() && !p.tabDead) p.die(now, false, p.seen ? changes : new ArrayList<>());
+            p.seen = true;
             // A class still present in a lagging tab must not undo a sidebar ghost.
             if (!member.dead() && member.cls().isPresent() && (p.tabDead || !p.sideDead) && !p.lagging(now)) {
                 p.revive(now, Optional.empty(), changes);
@@ -138,7 +140,8 @@ final class TeamBook {
             var member = tab.get(id);
             if (member == null || member.cls().isEmpty()) p.cls = row.cls();
             if (row.level().isPresent() && (member == null || member.level().isEmpty())) p.level = row.level();
-            if (row.dead() && !p.sideDead) p.die(now, false, changes);
+            if (row.dead() && !p.sideDead) p.die(now, false, p.seen ? changes : new ArrayList<>());
+            p.seen = true;
             p.sideDead = row.dead();
             if (row.health().isPresent()) {
                 seenHealth = true;
@@ -270,6 +273,7 @@ final class TeamBook {
         long lastLow = -1;
         int deaths;
         int revives;
+        boolean seen;
         boolean tabDead;
         boolean sideDead;
         boolean deathLine;

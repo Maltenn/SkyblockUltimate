@@ -167,4 +167,43 @@ class RejoinTest {
         assertNull(value("dungeon.split"));
     }
 
+    @Test
+    void anOldGhostIsNoNews() {
+        var died = listen("dungeon.teammate_died");
+        String[] team = {"Party (2)", "[300] Alex (Mage L)", "[200] Steve (Healer XL)"};
+        seconds(100);
+        side();
+        tab(team);
+        seconds(1);
+        side();
+        team[2] = "[200] Steve (DEAD)";
+        tab(team);
+        seconds(1);
+        side();
+        assertEquals(1, died.size());
+        rejoin();
+        tab(team);
+        seconds(1);
+        side();
+        assertEquals(1L, value("dungeon.team_dead"));
+        assertEquals(1, died.size());
+    }
+
+    @Test
+    void solvedPuzzlesAreNoNews() {
+        var events = new ArrayList<Map<String, Object>>();
+        for (String id : List.of("dungeon.puzzles_cleared", "dungeon.quiz_done", "dungeon.blaze_done")) {
+            game.services().triggers().listen(Id.of(id), events::add);
+        }
+        seconds(100);
+        side();
+        tab("Puzzles: (2)", " Quiz: [✦]", " Higher Or Lower: [✦]");
+        String[] solved = {"Puzzles: (2)", " Quiz: [✔]", " Higher Or Lower: [✔]"};
+        tab(solved);
+        assertEquals(3, events.size(), events::toString);
+        rejoin();
+        tab(solved);
+        assertEquals(3, events.size());
+        assertEquals("all_done", value("dungeon.puzzles_state"));
+    }
 }
