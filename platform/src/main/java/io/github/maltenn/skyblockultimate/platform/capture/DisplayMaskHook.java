@@ -2,7 +2,11 @@ package io.github.maltenn.skyblockultimate.platform.capture;
 
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks.Blocks;
 import io.github.maltenn.skyblockultimate.api.text.DisplayMasks.Surface;
+import io.github.maltenn.skyblockultimate.api.text.ChatDisplay;
+import io.github.maltenn.skyblockultimate.core.text.ChatDisplayRegistry;
 import io.github.maltenn.skyblockultimate.core.text.DisplayMaskRegistry;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -25,24 +29,29 @@ public final class DisplayMaskHook {
     public interface Chat {}
 
     private static DisplayMaskRegistry registry;
+    private static ChatDisplayRegistry display;
     private static BooleanSupplier skyblock;
     private static boolean mismatch;
     private static boolean chatReached;
+    private static boolean decorationFailed;
     private static int sidebarDepth;
 
     private DisplayMaskHook() {}
 
-    public static void install(DisplayMaskRegistry masks, BooleanSupplier onSkyblock) {
+    public static void install(DisplayMaskRegistry masks, ChatDisplayRegistry decorators, BooleanSupplier onSkyblock) {
+        display = decorators;
         registry = masks;
         skyblock = onSkyblock;
-        masks.onRefresh(() -> {
+        Runnable refresh = () -> {
             var client = Minecraft.getInstance();
-            if (client.gui != null && client.gui.hud != null) {
+            if (client != null && client.gui != null && client.gui.hud != null) {
                 var chat = client.gui.hud.getChat();
                 if (chat instanceof ChatStyle.View view) view.sbu$refresh();
                 else chat.rescaleChat();
             }
-        });
+        };
+        masks.onRefresh(refresh);
+        display.onRefresh(refresh);
     }
 
     public static Blocks blocks() {
@@ -64,15 +73,35 @@ public final class DisplayMaskHook {
 
     public static GuiMessage display(GuiMessage message) {
         chatReached = true;
-        if (registry == null || registry.isEmpty()) return message;
+        if (!enabled() && (display == null || display.isEmpty())) return message;
         Component original = message.content();
         String line = GameTexts.plain(original);
-        // Local status also goes through the display queue. Never put a fake into sendFeedback.
         boolean local = line.startsWith("[SBU] ");
-        if (!local && !skyblock.getAsBoolean()) return message;
-        Component masked = rebuild(local ? Surface.COMMAND_OUTPUT : Surface.CHAT, original, line);
+        Component masked = enabled() && (local || skyblock.getAsBoolean())
+                ? rebuild(local ? Surface.COMMAND_OUTPUT : Surface.CHAT, original, line) : original;
+        if (!display.isEmpty() && !decorationFailed) {
+            try {
+                long stamp = ChatHistory.stamp(message);
+                int start = stamp < 0 ? -1 : firstRow(line);
+                if (start >= 0) {
+                    var decision = display.decorate(new ChatDisplay.Line(line, start, stamp));
+                    if (decision.decorates()) {
+                        String visible = masked == original ? line : GameTexts.plain(masked);
+                        masked = ChatFilterHook.decorate(masked, visible, decision);
+                    }
+                }
+            } catch (RuntimeException | LinkageError error) {
+                // Keep the streamer mask even if the wrapping API changes.
+                decorationFailed = true;
+                LoggerFactory.getLogger("skyblockultimate").warn("Chat decorations unavailable", error);
+            }
+        }
         return masked == original ? message : new GuiMessage(message.addedTime(), masked,
                 message.signature(), message.source(), message.tag());
+    }
+
+    static int firstRow(String line) {
+        return io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.firstRow(line, ChatClassifier::isSeparator);
     }
 
     public static Component apply(Surface surface, Component original) {

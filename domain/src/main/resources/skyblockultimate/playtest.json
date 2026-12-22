@@ -1408,6 +1408,32 @@
           "optional": true
         },
         {
+          "id": "fann",
+          "title": "Fann pet training",
+          "where": "Hub, Fann at 9 73 -63",
+          "todo": [
+            "Start /sbu record, open a free training slot",
+            "Put in a pet below level 100",
+            "Switch the training type through all six",
+            "Switch to Until Specific Level, then back",
+            "Close without starting"
+          ],
+          "judge": [
+            "Level after training matches Fann's own text",
+            "Coins per XP fits cost and total EXP",
+            "Types you looked at are compared",
+            "Card goes away with the menu",
+            "Note the slots and any line we do not show"
+          ],
+          "features": [
+            "qol-fann"
+          ],
+          "enable": [
+            "items.pet_leveling"
+          ],
+          "optional": true
+        },
+        {
           "id": "chat_compact",
           "title": "Short potion, bestiary and coin lines",
           "where": "Hub; any mob area for bestiary",
@@ -1660,6 +1686,28 @@
           "enable": [
             "everyday.chat_format"
           ],
+          "optional": true
+        },
+        {
+          "id": "chat_marks",
+          "title": "Channel icons and chat times",
+          "where": "Hub, with a party or guild",
+          "todo": [
+            "Set chat format prefix to icon and time to 24h",
+            "Read party, guild, co-op and NPC lines",
+            "Right-click a party line and paste it",
+            "Open the Chat tab for party lines, then All",
+            "Set time to off, then on again"
+          ],
+          "judge": [
+            "Each channel has its own icon, no empty boxes",
+            "The pasted line has Party > and no time",
+            "Party lines are in the Chat tab",
+            "Old lines keep their true time",
+            "Centred lines and separators look right"
+          ],
+          "features": ["chat-prefix-icons", "chat-timestamps"],
+          "enable": ["everyday.chat_format"],
           "optional": true
         },
         {
@@ -2722,6 +2770,25 @@
             "world.barn_clues"
           ],
           "optional": true
+        },
+        {
+          "id": "mushrooms",
+          "title": "Glowing Mushrooms",
+          "where": "Glowing Mushroom Cave, /warp glowing",
+          "optional": true,
+          "todo": [
+            "Start /sbu record and walk through the cave",
+            "Stand so a rock hides a glowing mushroom",
+            "Pick one, then warp away and back"
+          ],
+          "judge": [
+            "Every glowing mushroom in view is outlined",
+            "Plain mushrooms are not",
+            "Nothing shows through walls",
+            "Outline goes at once when picked, no flicker"
+          ],
+          "features": ["nav-mushrooms"],
+          "enable": ["world.glowing_mushrooms"]
         }
       ]
     },
@@ -3019,6 +3086,31 @@
           ],
           "enable": [
             "fishing.trophy_frogs"
+          ],
+          "optional": true
+        },
+        {
+          "id": "lotum",
+          "title": "Lotum frogs",
+          "where": "Lotus Atoll, near the lotus flowers",
+          "todo": [
+            "Find a frog named Lotum",
+            "Left-click it and follow it until it gives a shard",
+            "Try one with right-click too",
+            "Walk behind a wall while one is marked"
+          ],
+          "judge": [
+            "Only Lotums are marked, not other frogs",
+            "Line follows the one you hit",
+            "No mark or line shows through walls",
+            "Critters card counts the catch"
+          ],
+          "features": [
+            "hunt-lotum"
+          ],
+          "enable": [
+            "foraging.critters",
+            "foraging.shards"
           ],
           "optional": true
         },
@@ -3654,6 +3746,33 @@
           ],
           "enable": [
             "mining.fetchur",
+            "mining.hud"
+          ],
+          "optional": true
+        },
+        {
+          "id": "fossil_muncher",
+          "title": "Fossil Muncher",
+          "where": "Glacite Tunnels, near the Onyx",
+          "todo": [
+            "Start /sbu record",
+            "Talk to the Fossil Muncher",
+            "Hand in the fossil if you have it",
+            "Talk to him again",
+            "Warp away and come back"
+          ],
+          "judge": [
+            "Our line names the right fossil and your count",
+            "The row shows it, and goes away once he is fed",
+            "The marker sits on him while you carry the fossil",
+            "Nothing is said twice after the warp",
+            "Tomorrow: the row has the right fossil with a ?"
+          ],
+          "features": [
+            "mine-muncher"
+          ],
+          "enable": [
+            "mining.fossil_muncher",
             "mining.hud"
           ],
           "optional": true
@@ -5449,6 +5568,27 @@
           "optional": true
         },
         {
+          "id": "room-marks",
+          "title": "Room marks",
+          "where": "Two or more dungeon runs, any floor",
+          "todo": [
+            "Look at a block and type /sbu room add test",
+            "Open a chest and click an essence head",
+            "Type /sbu room copy, then /sbu room import",
+            "Play more runs until the same room comes back",
+            "Walk behind a wall near a mark"
+          ],
+          "judge": [
+            "Mark sits on the same block after rotation",
+            "Known secrets show, and go away once taken",
+            "Nothing shows through walls",
+            "Import shows a preview and changes nothing yet"
+          ],
+          "features": ["dungeon-room-waypoints"],
+          "enable": ["dungeons.room_marks", "dungeons.rooms"],
+          "optional": true
+        },
+        {
           "id": "class_milestone",
           "title": "Class milestones",
           "where": "Any floor F1 or higher",
@@ -6200,6 +6340,26 @@
           ],
           "features": ["kuudra-fresh"],
           "enable": ["combat.kuudra_build", "combat.kuudra_fresh"]
+        },
+        {
+          "id": "kuudra_perks",
+          "title": "Kuudra perk menu",
+          "where": "Kuudra, any tier",
+          "optional": true,
+          "todo": [
+            "Open the Perk Menu and pick Specialist",
+            "Hover a dimmed perk, then buy it",
+            "Turn off the stun group and open it again",
+            "Hover every perk once while recording"
+          ],
+          "judge": [
+            "Steady Hands and Bomberman are dimmed",
+            "Dimmed perks can be read and bought",
+            "Stun perks are bright with the group off",
+            "Note perk names with their tier"
+          ],
+          "features": ["kuudra-perks"],
+          "enable": ["combat.kuudra_perks"]
         }
       ]
     },
@@ -6538,6 +6698,25 @@
           ],
           "features": ["rift-timite"],
           "enable": ["world.rift_timite"]
+        },
+        {
+          "id": "ubik",
+          "title": "Ubik's Cube",
+          "where": "Mountaintop, Rift",
+          "optional": true,
+          "todo": [
+            "Start /sbu record and play Split or Steal",
+            "Try to play again right away",
+            "Leave the Rift and come back"
+          ],
+          "judge": [
+            "Rift card shows about 2 hours, then the exact time",
+            "Time goes on after the warp",
+            "No line before it is ready",
+            "Note the result lines and the Motes won"
+          ],
+          "features": ["rift-ubik"],
+          "enable": ["world.rift_ubik", "world.rift_time"]
         },
         {
           "id": "crafting",

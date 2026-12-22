@@ -939,6 +939,56 @@ Keys. Distinguishing decorations needs placed skull textures in `BlockSeen`. A f
 for `3/7 Secrets` could corroborate other types. Personal secrets could reuse these clicks and inventory
 gains later. This feature adds no boxes, waypoints or room detection.
 
+## Room marks (`dungeons.room_marks`)
+
+Start with an empty book. Stand in a confirmed room with `dungeons.rooms` on. Look at a
+block and type `/sbu room add test`. The outline and name follow the room when it rotates
+in a later run. Walls hide both, even with a global waypoint style. No card, alert or sound.
+Changes go straight to the account-wide `saved` setting. Each room holds 24 entries and the
+whole book holds 600, including tentative finds. New finds stop at the limit.
+
+### Commands
+
+| After `/sbu room` | Result |
+| --- | --- |
+| Nothing | Count placed marks and known secrets here |
+| `add [name]` | Place or rename at the crosshair block, falling back to your feet. Names allow 24 characters |
+| `remove` | Remove a targeted mark or the closest within three blocks, including learned spots |
+| `clear mine`, `clear learned`, `clear imported` | Clear that source in this room. Append ` all` and repeat within ten seconds for every room |
+| `copy [all]` | Copy placed and imported marks here or everywhere. Learned secrets stay private |
+| `import` | Preview the clipboard locally. A new attempt replaces the preview, even on failure |
+| `import confirm`, `import cancel` | Apply or discard the preview within 60 seconds |
+
+A code starts with `SBU-DR1:` followed by URL-safe Base64 of zlib-deflated UTF-8 lines
+`room|x|y|z|label`. Coordinates are integer blocks relative to the blue clay, including Y.
+Limits are 64 KiB of text, 256 KiB unpacked and 600 lines. Unknown names, malformed rows
+and positions outside ±140 horizontally or −140 to 10 vertically count as skipped.
+Existing blocks win. If any room or the book would overflow, nothing is added. No URL fetches.
+
+### Settings and learning
+
+`enabled`, `placed`, `secrets`, `learn`, `hide_taken` and `labels` default on.
+`range` defaults to 32 blocks (8 to 64). [Customization](customization.md#room-marks)
+lists the values and triggers. Learning uses the secret chime's decisions independently during
+clear. Up to eight finds wait for rotation in the same room. Adjacent chest halves at the same
+height count once. Heads and levers match exactly, and a lever needs the opening message.
+Items use your feet at pickup, ignoring loot within three blocks of chests. Items within three
+blocks and bat deaths within eight match the nearest spot. Both need two runs before they get
+a smaller outline. Each spot counts once per run, including after rejoining. A green map room
+hides all learned spots. Boss entry and Team Score clear the display.
+
+### Not verified yet · needs recording
+
+Record the same room in two rotations. Check the clay corner, roof height and delay until
+rotation resolves. Check item and bat distances. A nearby teammate's bat can be learned.
+Decorative player heads and Redstone Keys can register as Essence.
+
+### Not in this run
+
+Bundled secrets, sharing learned secrets, Odin or Skyblocker imports, named packs and a manager
+screen, edit mode and keys, custom colours, sizes and fills, etherwarp marks, routes through a room,
+superboom, stonk and pearl spots, room preview, boss room marks and party sync.
+
 ## Spirit Leap (`dungeons.leap`, #380)
 
 Spirit Leap and Infinileap keep the vanilla menu visible. Click the real head to leap.

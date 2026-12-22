@@ -9,10 +9,11 @@ import java.util.stream.Collectors;
 enum CritterKind {
     BIRRIES("Birries", "minecraft:tadpole", "", Island.GALATEA, 0xFF7AA2F7),
     HIDEONLEAF("Hideonleaf", "minecraft:shulker", "green", Island.GALATEA, 0xFF9ECE6A),
-    HIDEONSUN("Hideonsun", "minecraft:shulker", "yellow", Island.TORRHUS, 0xFFE0AF68);
+    HIDEONSUN("Hideonsun", "minecraft:shulker", "yellow", Island.TORRHUS, 0xFFE0AF68),
+    LOTUM("Lotum", "minecraft:frog", "", Island.ATOLL, 0xFF55D6A0, true);
 
     private enum Island {
-        GALATEA("galatea", "foraging_2"), TORRHUS("torrhus_canyon", "foraging_3");
+        ATOLL("lotus_atoll"), GALATEA("galatea", "foraging_2"), TORRHUS("torrhus_canyon", "foraging_3");
 
         final Set<String> names;
 
@@ -26,8 +27,14 @@ enum CritterKind {
     private final String variant;
     private final Island home;
     private final int argb;
+    private final boolean nameOnly;
 
     CritterKind(String display, String type, String variant, Island home, int argb) {
+        this(display, type, variant, home, argb, false);
+    }
+
+    CritterKind(String display, String type, String variant, Island home, int argb, boolean nameOnly) {
+        this.nameOnly = nameOnly;
         this.display = display;
         this.type = type;
         this.variant = variant;
@@ -45,12 +52,14 @@ enum CritterKind {
     }
 
     static Set<String> typeIds() {
-        return typeIds(Set.of(values()));
+        // Types that identify a critter by body alone.
+        return java.util.Arrays.stream(values()).filter(k -> !k.nameOnly)
+                .map(k -> k.type).collect(Collectors.toUnmodifiableSet());
     }
 
     static Optional<CritterKind> of(BodySeen body, String island) {
         for (var kind : values()) {
-            if (kind.livesOn(island) && kind.type.equals(body.type())
+            if (!kind.nameOnly && kind.livesOn(island) && kind.type.equals(body.type())
                     && (kind.variant.isEmpty() || kind.variant.equals(body.variant()))) return Optional.of(kind);
         }
         return Optional.empty();

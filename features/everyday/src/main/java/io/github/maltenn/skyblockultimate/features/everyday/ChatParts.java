@@ -26,7 +26,7 @@ final class ChatParts {
     }
 
     static Optional<Parts> split(String line, String islandId) {
-        if (line.indexOf(": ") < 0) return Optional.empty();
+        if (line.isEmpty() || "[FTPGOC".indexOf(line.charAt(0)) < 0 || line.indexOf(": ") < 0) return Optional.empty();
         boolean local = line.startsWith("[");
         boolean direct = line.startsWith("From ") || line.startsWith("To ");
         var key = !local && !direct ? ChatFormatPatterns.CHANNEL

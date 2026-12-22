@@ -522,6 +522,8 @@
   "skyblockultimate.feature.combat.deployables.desc": "Shows time left on nearby power orbs and flares.",
   "skyblockultimate.feature.combat.health": "Mob health",
   "skyblockultimate.feature.combat.health.desc": "Shows your target's health and your DPS against it.",
+  "skyblockultimate.feature.combat.kuudra_perks": "Kuudra perk dimming",
+  "skyblockultimate.feature.combat.kuudra_perks.desc": "Dims perks you choose while keeping prices visible on hover and purchases available.",
   "skyblockultimate.feature.combat.kuudra_poison": "Kuudra poison",
   "skyblockultimate.feature.combat.kuudra_poison.desc": "Warns when arrows or arrow poison run low.",
   "skyblockultimate.feature.combat.kuudra_supplies": "Kuudra supplies",
@@ -779,6 +781,10 @@
   "skyblockultimate.feature.world.enigma_souls.desc": "Tracks collected souls and marks known spots in the Rift.",
   "skyblockultimate.feature.world.rift_guide": "Rift Guide",
   "skyblockultimate.feature.world.rift_guide.desc": "Shows progress on objectives from your Rift Guide.",
+  "skyblockultimate.feature.world.glowing_mushrooms": "Glowing Mushrooms",
+  "skyblockultimate.feature.world.glowing_mushrooms.desc": "Outlines glowing mushrooms in clear view inside the cave.",
+  "skyblockultimate.feature.world.rift_ubik": "Ubik's Cube",
+  "skyblockultimate.feature.world.rift_ubik.desc": "Shows the cooldown on the Rift card and tells you when you can play again.",
   "skyblockultimate.feature.world.rift_time": "Rift time",
   "skyblockultimate.feature.world.rift_time.desc": "Shows estimated time left in the Rift and warns you early."
 }

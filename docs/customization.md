@@ -118,6 +118,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Kuudra health](combat-fishing.md#kuudra-health-448-combatkuudra_health) | Health meter, DPS, time left, phase and tier | `combat.kuudra_health` with `box`, `label`, `hud`, `style`, `alert_percent`, `color` |
 | [Kuudra danger](combat-fishing.md#kuudra-danger-468-combatkuudra_danger) | Floor level, overhead Dropship distance and Kuudra gap | `combat.kuudra_danger` with `floor`, `min_level`, `tiles`, `tile_range`, `floor_scan`, `dropship`, `dropship_range`, `title_dropship`, `kuudra_close`, `kuudra_range`, `sound`, `hud`, `color_low`, `color_high`, `color_dropship` |
 | [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) | Alignment meter, caster timers and players aligned | `combat.cells_alignment` with `hud`, `casters`, `only_kuudra`, `duration_seconds`, `cooldown_seconds`, `warn`, `warn_seconds`, `title`, `sound` |
+| [Kuudra perk dimming](combat-fishing.md#kuudra-perk-dimming-combatkuudra_perks) | Dim selected perks in the Perk Menu | `combat.kuudra_perks.enabled` off, `supplies`, `stun` and `extras` on, `keep` and `also_dim` empty (32 names each, keep wins), `strength` 55 (20–85) |
 | [Kuudra Fresh Tools](combat-fishing.md#kuudra-fresh-tools-combatkuudra_fresh) | Fresh row in Ballista and personal ×2 indicator | `combat.kuudra_fresh.enabled`, `row` and `party` on, `duration_seconds` 10 (3–30), `alert_self` off |
 | [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile, stun countdown and Fresh timers | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
 | [Kuudra pearl](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) | Pile distance, pitch, turn, flight time, landing countdown and miss | `combat.kuudra_spots` with `hud`, `arc`, `target`, `min_distance`, `supplies_only`, `pitch_offset`, `tolerance_degrees`, `tolerance` |
@@ -188,6 +189,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Nucleus profit](mining.md#crystal-nucleus-profit-571) | Profit per Crystal Nucleus run with real costs, run time and history | `mining.nucleus_profit.enabled` with `.chat`, `.hover_min`, `.cost_price`, `.jungle_key`, `.goblin_egg`, `.sapphire`, `.powder_coins`, `.valuable`, `.valuable_alert`, `.only_nucleus` |
 | [Fossil excavation profit](mining.md#fossil-excavation-profit-miningfossil_profit) | Excavator net, scrap spent and charges | `mining.fossil_profit.enabled` with `.chat`, `.hover_min`, `.scrap_price`, `.dust_value`, `.powder_coins`, `.valuable`, `.valuable_alert`, `.fossil_alert`, `.only_center`, `.hud` |
 | [Fetchur](mining.md#fetchur-582-miningfetchur) | Fetchur's item of the day, amount, carried count, cost and completion | `mining.fetchur.enabled` with `.hud`, `.chat`, `.remind`, `.predict` |
+| [Fossil Muncher](mining.md#fossil-muncher-miningfossil_muncher) | Daily fossil, count or price, completion and distance label | `mining.fossil_muncher.enabled` with `.hud`, `.chat`, `.remind`, `.predict`, `.marker` |
 | [Puzzler](mining.md#puzzler-607-miningpuzzler) | Dwarven Mines answer block, distance and floor path | `mining.puzzler.enabled` with `.chat`, `.waypoint`, `.beam`, `.path`, `.timeout_minutes` |
 | [Dwarven dailies](mining.md#dwarven-dailies-617-miningdailies) | King visits, Star Cult meetings and Don Expresso deliveries | `mining.dailies.enabled` with `.hud`, `.king_remind`, `.cult_remind_seconds`, `.cult_anywhere`, `.cult_hud_minutes`, `.don`, `.sound` |
 | [Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) | Raid panel and alerts, Superprotectrons and personal goblin tracking | `mining.goblins.enabled`, `.alerts`, `.summary`, `.goal_kills`, `.ending_seconds`, `.superprotectron`, `.superprotectron_color`, `.own_goblin`, `.goblin_color`, `.diamond_color`, `.line`, `.despawn_seconds`, `.hud` |
@@ -207,6 +209,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Moonglade Beacon](foraging.md#moonglade-beacon-361) | Dial steps, cooldown and ready cue | `foraging.beacon.enabled` |
 | [Lasso](foraging.md#lasso-374) | Target, progress to REEL, time left and catches | `foraging.lasso.enabled` |
 | [Shards](foraging.md#shards-384) | Shards by source, rates, value and lifetime counts | `foraging.shards.enabled` |
+| [Critters · Lotum](foraging.md#lotum-frogs) | `foraging.critters.lotum` enables frog marks. `range`, `labels` and `color` (`lotum=55D6A0`) apply. | `foraging.critters.lotum_line` defaults to `clicked`, also `nearest` or `off` |
 | [Critters](foraging.md#critters-395) | Nearby critters, next learned spot and catches | `foraging.critters.enabled` |
 | [Honeyhives](foraging.md#honeyhives-589) | Ready hives, nearest, next and all-ready times | `foraging.honeyhive.enabled` with labels, beam, show_unknown, range, remind, remind_elsewhere, queen_alert, refill_minutes, ready_color, waiting_color |
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
@@ -291,6 +294,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Anvil helper](prices.md#anvil-helper-610-itemsanvil) | Inventory tints, outcome card, cost and value in the Anvil | `items.anvil.enabled`, `.tint`, `.tooltip`, `.panel`, `.value` |
 | [Evolving and stacking progress](prices.md#evolving-items-and-stacking-progress-615-itemsevolving) | Evolving item percent, bar and time left, stacking enchant remaining actions and ETA | `items.evolving.enabled`, `.slot`, `.bar`, `.tooltip`, `.stacking`, `.rate_minutes`, `.ready_alert` |
 | [Pet leveling](prices.md#pet-leveling-profit-580-itemspet_leveling) | Leveling profit per pet, Pets menu ranking, maxed line | `items.pet_leveling.enabled`, `.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title` |
+| [Fann pet training](prices.md#fann-pet-training) | Training card and comparison of viewed types | `items.pet_leveling.fann`, `items.pet_leveling.fann_compare` |
 | [NPC shop resale](prices.md#npc-shop-resale-603-itemsnpc_shop) | Net profit per trade and coins per material | `items.npc_shop.enabled`, `.tooltip`, `.slot_text`, `.panel`, `.rows`, `.price_mode`, `.min_profit` |
 | [Chocolate Shop](prices.md#chocolate-shop-itemschocolate_shop) | Chocolate balance, production, best return and worth (HUD hidden by default) | `items.chocolate_shop.enabled`, `.panel`, `.rows`, `.slot_text`, `.tooltip`, `.warn_percent`, `.guard`, `.guard_percent`, `.estimate_minutes` |
 | [Stray rabbits and Hitman](prices.md#stray-rabbits-and-hitman-itemshoppity_rabbits) | One cue per stray, Hitman slots and chocolate milestones | `items.hoppity_rabbits.enabled`, `stray_alert`, `stray_sound`, `golden_sound`, `highlight`, `slot_text`, `panel`, `hitman_line`, `milestone_line` |
@@ -321,6 +325,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
 | [Dungeonbreaker](dungeons.md#dungeonbreaker-dungeonsbreaker) | Charges and refill estimate | `dungeons.breaker.enabled`, `.card`, `.slot`, `.slot_everywhere`, `.show_full`, `.empty_line` |
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
+| [Room marks](#room-marks) | Your marks and previously found secrets in the current room | `dungeons.room_marks` and `dungeons.rooms` |
 | [Dungeon rooms](#dungeon-rooms) | Entered room names and optional line | `dungeons.rooms.enabled` and `.map_names` on, `.hud` off |
 | [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6–16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
 | [Room done](#dungeon-map-954) | Personal map checks | `dungeons.map.room_done` (`off`, `cleared`, `secrets`, default `both`), `.room_done_line` (on), `.room_done_sound` (SoundChoice, default `none`, invalid entries are silent) |
@@ -649,6 +654,7 @@ Craft plan rules use the prefix `items.supercraft_` for values `targets`, `targe
 Anvil rules can use `items.anvil_ready` and `items.anvil_wasted` with the values `items.anvil_left`, `_right`, `_result`, `_useful`, `_warning`, `_cost_levels`, `_value_change` and `_preview`.
 Progress rules can use `items.stacking_level_reached` and `items.evolving_ready` with `items.held_stacking_enchant`, `items.held_stacking_count`, `items.held_stacking_left`, `items.held_stacking_per_hour`, `items.held_stacking_eta_seconds`, `items.evolving_items`, `items.evolving_best`, `items.evolving_best_percent` and `items.evolving_best_seconds_left`.
 Pet leveling rules can use `items.pet_maxed` and the values `items.pet_leveling_active_gain`, `_active_per_xp`, `_active_xp_left`, `_best` and `_best_per_xp`.
+Fann publishes `items.fann_xp` (useful XP), `items.fann_level` (level after), `items.fann_net` (resale gain less coins), all Long, and `items.fann_coins_per_xp` and `items.fann_xp_per_bit` (Double). Values clear on close. `items.fann_offer` fires once per distinct offer per opening with `type`, `pet` (type ID), `xp`, `coins`, `bits` and `level`. Unknown fields are empty or zero.
 NPC shop rules can use `items.npc_shop_profit` once per opening and the values `items.npc_shop_name`, `_best`, `_best_profit`, `_profitable`, `_priced` and `_trades`.
 Chocolate Shop rules can use `items.chocolate_shop_read`, `items.chocolate_guard_stopped` and `items.chocolate_guard_confirmed` with `items.chocolate_balance`, `_per_second`, `_best`, `_best_rate`, `_worth`, `_spent`, `_guard_blocked`, `_shop_open`, `_affordable` and `items.hoppity_to_buy`.
 
@@ -717,6 +723,9 @@ with `version`, `running`, `channel`, `important`, `minecraft` and `same_minecra
 `combat.kuudra_fresh_list` (row text). Numbers are whole and values disappear when
 their timers end. Rules can use `combat.kuudra_fresh_started` (self, seconds) and
 `combat.kuudra_fresh_ended` (self) without player names.
+
+`combat.kuudra_perks_dimmed` counts dimmed slots (whole number, including zero)
+only while Kuudra perk dimming is enabled and the Perk Menu is open in Kuudra.
 
 [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) publishes
 `combat.alignment_active` (boolean), `combat.alignment_tenths`, `combat.alignment_by` (name),
@@ -866,6 +875,14 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 [Fishing hotspots](combat-fishing.md#fishing-hotspots-fishinghotspots) publishes `fishing.hotspot_count`, `fishing.hotspot_in`, `fishing.hotspot_bonus`, `fishing.hotspot_stat`, `fishing.hotspot_nearest_bonus`, `fishing.hotspot_nearest_distance`, `fishing.hotspot_guess_distance`, `fishing.hotspot_guess_source` and `fishing.hotspot_card`. Listen for `fishing.hotspot_seen`, `fishing.hotspot_entered` and `fishing.hotspot_gone`.
 [Share key](everyday.md#share-key-everydayshare) publishes `share.label` and `share.channel` while something is waiting. Listen for `share.sent` with `owner`, `label` and `channel`.
 [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) publishes `fishing.share_last` and `fishing.share_fills`. Listen for `fishing.share_filled` with `kind`, `channel` and `name`.
+
+[Fossil Muncher](mining.md#fossil-muncher-miningfossil_muncher) uses the prefix `mining.muncher_`.
+Values are `fossil`, `key` (item id), `have`, `cost`, `source` (asked or predicted), `done`,
+`next` (tomorrow), `reset_seconds`, `show` and `fed_total` (days marked fed on this profile).
+Unknown values are absent. Triggers use the same prefix. Listen for `request(fossil, source)`,
+`ready(fossil)` once a day, `done(fossil, powder, essence)` with known fields only,
+`unknown(riddle)`, `mismatch(predicted, asked)` and `reset(fossil)`. Eating hides the row
+immediately and allows five seconds for the reward before firing one completion.
 
 [Fetchur](mining.md#fetchur-582-miningfetchur) publishes `mining.fetchur_item`, `mining.fetchur_key`, `mining.fetchur_amount`, `mining.fetchur_have`, `mining.fetchur_missing`, `mining.fetchur_cost`, `mining.fetchur_source`, `mining.fetchur_done`, `mining.fetchur_riddle`, `mining.fetchur_reset_seconds`, `mining.fetchur_reward` and `mining.fetchur_show`. Triggers are `mining.fetchur_request`, `mining.fetchur_ready`, `mining.fetchur_done`, `mining.fetchur_reset`, `mining.fetchur_unknown` and `mining.fetchur_mismatch`.
 
@@ -1209,6 +1226,17 @@ Trevor fires `combat.trevor_start` (rarity, zone), `combat.trevor_seen` (rarity,
 `combat.trevor_end` (rarity, zone, how, pelts, seconds) and `combat.trevor_ready`.
 A hunt recovered from the tab or sidebar skips start and ready notifications.
 
+**Glowing Mushrooms** uses `world.glowing_mushrooms.enabled` (on), `.range` (24 blocks, 8–32)
+and `.filled` (off). Only while outlines are visible, widgets can read `world.mushrooms_visible`
+(count) and `world.mushrooms_nearest` (blocks). `world.mushroom_found` supplies `x`, `y`, `z`
+and `distance` once per candidate, even when it briefly goes behind a rock.
+
+**Ubik's Cube** uses `world.rift_ubik.enabled`, `.row` and `.ready_line` (all on).
+The row uses the existing Rift card. After first use, widgets anywhere can read
+`world.ubik_ready`, `world.ubik_exact` and `world.ubik_left_seconds` (minute updates,
+then seconds in the final minute, zero when ready). Rules can listen for
+`world.ubik_started` with `seconds` and `exact`, or `world.ubik_ready` at expiry.
+
 Barn clues publishes `world.treasure_place`, `world.treasure_target`, `world.treasure_distance`, `world.hiker_food`, `world.hiker_carried` and `world.barn_card`, and fires `world.treasure_hint` (place, known), `world.treasure_arrived` (place) and `world.hiker_wants` (food, reminder, carried).
 
 Dragon rules receive `dragon.spawned` (`kind`, `my_eyes`, `eyes_total`, `late`), `dragon.superior` (`my_eyes`, `since_last`, `late`), `dragon.eye_placed` (`player`, `eyes`, `mine`) and `dragon.down` (`kind`, `seconds_alive`).
@@ -1423,7 +1451,7 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | [Chat repeats](everyday.md#chat-repeats-547-everydaychat_repeat) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_repeat` · `enabled` (off), `window`, `adjacent`, `blank_lines`, `keep_hover`, `min_length`, `burst` |
 | [Guild bridge](everyday.md#guild-bridge-553-everydaychat_bridge) | Discord bridge lines shown with the real author | `everyday.chat_bridge` · `enabled`, `bots`, `officer`, `style`, `label`, `colour`, `name_colours` |
 | [Profile icons](everyday.md#profile-icons-609-everydayprofile_icons) | Tab profile icons beside chat names | `everyday.profile_icons` · `enabled`, `ironman`, `bingo`, `stranded`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `hover`, `remember_minutes` |
-| [Chat format](everyday.md#chat-format-everydaychat_format) | Reorder chat parts and choose name colour | `everyday.chat_format` · `enabled`, `order`, `level_brackets`, `name_colour`, `keep_youtube`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `prefix`, `preview` |
+| [Chat format](everyday.md#chat-format-everydaychat_format) | Reorder chat, choose name colour, channel icons and times | `everyday.chat_format` · `enabled`, `order`, `level_brackets`, `name_colour`, `keep_youtube`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `prefix` (full, short, hidden, icon), `friend`, `npc` (icon only), `time` (off, 24h, 24h_seconds, 12h, 12h_seconds), `preview` |
 | [Compact chat](everyday.md#compact-chat-594-everydaychat_compact) | Short potion and bestiary lines, shortened coin amounts, originals on hover | `everyday.chat_compact` · `enabled`, `potions`, `potion_by`, `bestiary`, `coins` (off), `coins_min`, `hover` |
 
 Network values include `skyblock.alpha` (true on Alpha) and `skyblock.environment`
@@ -1433,8 +1461,8 @@ Profile icons publish lobby counts `chat.profile_icons_ironman`, `chat.profile_i
 `chat.profile_icons_stranded` and session insert count `chat.profile_icons_decorated`.
 The first sighting per name fires `chat.profile_mode_seen` with `name` and `mode`.
 
-Chat format publishes `chat.format_preview` when the sample layout changes and
-`chat.format_changed` for the session count of lines requested in the new layout.
+Chat format publishes `chat.format_preview` with local time when selected and a second Party
+sample for non-full prefixes. `chat.format_changed` counts requests on arrival only.
 
 Triggers so far: `everyday.alpha_entered` (`environment`, or `sidebar` without a hello),
 `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
@@ -1671,6 +1699,7 @@ Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback th
 
 
 - Experimental `SkyblockValues` keys `skyblock.armor_helmet`, `skyblock.armor_chestplate`, `skyblock.armor_leggings` and `skyblock.armor_boots` expose worn `SkyblockItem` values and are absent for empty or vanilla slots.
+- Experimental `ClipboardText` gives a running player command `read()` and `write(text)`. Outside the client command, including suggestions, reads return empty and writes return false. Reads over 64 KiB return empty.
 - Experimental `ModCommands` gives a feature its own `/sbu <word>`: `add(featureId, "route", command)` returns the one line to show, throws `IllegalArgumentException` for wrong input and offers whole lines while typing. It lives as long as the feature, works on command keys and never sends anything. The words in `SbuCommands` win.
 - Experimental `ShareOffers` prepares one chat line for the player's Share key ([how](everyday.md#for-add-on-authors-shareoffers)). A feature can offer, update and withdraw, never send.
 - Experimental `Party` queues official requests and looks up lobby names, UUIDs and visible positions. `SkyblockState.party()` returns the latest `PartyInfo` with `PartyMember` and `PartyRole` entries. Listen for `PartyChanged` to receive answers.
@@ -1727,6 +1756,23 @@ Zero numbers and unavailable readings are absent. No trigger fires on baseline.
 | `carnival.game_ended` | game, score, tokens, best (Boolean) |
 | `carnival.goal_done` | goal, game |
 | `carnival.tickets_ready` | None, fires with reminder |
+
+## Room marks
+
+[Room marks](dungeons.md#room-marks-dungeonsroom_marks) requires room identification.
+Under `dungeons.room_marks`, `enabled`, `placed` (own and imported), `secrets` (learned),
+`learn`, `hide_taken` and `labels` default on. `range` is 32 blocks (8–64).
+`saved` holds the internal account-wide book.
+
+| Value or trigger | Meaning |
+| --- | --- |
+| `dungeon.room_marks` | Placed and imported here |
+| `dungeon.room_known_secrets` | Learned here with enough finds to show |
+| `dungeon.room_known_left` | Known and still untaken this run, zero in a green room |
+| `dungeons.room_secret_learned` | New spot, with `room`, `kind`, `known` |
+| `dungeons.room_secret_taken` | Repeat find on a later run, with `room`, `kind`, `left` |
+
+Values clear outside an identified room. Loading, entering and importing fire no triggers.
 
 ## Dungeon rooms
 

@@ -307,6 +307,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         diagnostics = new DiagnosticsSession(this);
         SettingsScreen.installSounds(back -> Minecraft.getInstance().gui.setScreen(
                 new SoundPickerScreen(hud, kernel.settings(), services.alerts(), "", back)));
+        services.modCommands().installClipboard(() -> Minecraft.getInstance().keyboardHandler.getClipboard(),
+                text -> Minecraft.getInstance().keyboardHandler.setClipboard(text));
         kernel.services().register(Links.class, new PlatformLinks());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
                 new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon));
@@ -394,7 +396,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             LOG.error("Skyblock Ultimate: packet hooks did not apply; sidebar, tab list and menus are polled instead");
         }
         capture.register();
-        DisplayMaskHook.install(services.displayMasks(), () -> session.context().onSkyblock());
+        DisplayMaskHook.install(services.displayMasks(), services.chatDisplay(), () -> session.context().onSkyblock());
         new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock(), capture).register();
         QuickNav.registerPatterns(session.patterns()::observed);
         PartyPanel.registerPatterns(session.patterns()::observed, session.patterns()::unverified);

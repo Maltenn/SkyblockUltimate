@@ -90,8 +90,7 @@ public final class ChatPatterns {
             "[Important] This server will restart soon: Scheduled Reboot");
 
     /** Source: SkyHanni ChatFilter.kt; live recording 2026-12-14; VERIFIED */
-    public static final TextPattern SEPARATORS = TextPattern.of(
-            "chat.fold.separators", " *+(?:[-▬=─━⎯_▃] *+){8,}+| *", "", "--------", "▬ ▬ ▬ ▬ ▬ ▬ ▬ ▬");
+    public static final TextPattern SEPARATORS = io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.SEPARATORS;
     /** Source: SkyHanni ChatFilter.kt, WatchdogHider.kt, Skyblocker ChatRulesHandlerTest.java; live recording 2026-12-14; VERIFIED */
     public static final TextPattern LOBBY = TextPattern.of(
             "chat.fold.lobby",
@@ -183,6 +182,8 @@ public final class ChatPatterns {
     }
 
     public static void register(PatternCatalog catalog) {
+        catalog.observed(io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.SOURCE,
+                io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.PREFIX);
         catalog.observed("Skyblocker ThreeWeirdos.java", WeirdoPatterns.NPC);
         catalog.observed("SkyHanni DungeonChatFilter.kt", WeirdoPatterns.SOLVED);
         catalog.observed("Odin PuzzleSolvers.kt (failRegex, any puzzle)", WeirdoPatterns.FAILED);

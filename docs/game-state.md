@@ -268,6 +268,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.kuudra_pre_window` | observed | `Head over to the main platform, I will join you when I get a bite!` · Odin NoPre.kt preRegex · Record `kuudra` |
 | `chat.combat.kuudra_crates_fell` | observed | `Not again!` · Odin NoPre.kt startRegex · Record `kuudra` |
 | `chat.combat.kuudra_fresh_self` | observed | `Your Fresh Tools Perk bonus doubles your building speed for the next 10 seconds!` · Odin KuudraUtils.kt and FreshTools.kt ownFreshRegex · Record `kuudra` |
+| `menu.combat.kuudra_perks.title` | observed | Exact `Perk Menu` · Odin RemovePerks.kt · Record route pages and remote shop |
+| `menu.combat.kuudra_perks.perk` | observed | Group `perk` matches Steady Hands, Bomberman, Mining Frenzy or Human Cannonball on word boundaries, or exactly Elle's Lava Rod, Elle's Pickaxe or Auto Revive · Odin RemovePerks.kt · Record tiers and bought or maxed names |
 | `chat.combat.kuudra_fresh_party` | observed | `Party > [MVP+] Alex: FRESH` · Odin KuudraUtils.kt partyFreshRegex · Record `kuudra` |
 | `chat.combat.kuudra_no_pre` | observed | `Party > [MVP+] Alex: No Triangle!` · Odin NoPre.kt partyRegex · Record `kuudra` |
 | `chat.combat.alignment_received` | observed | `Skirtwearer casted Cells Alignment on you!` · Coleweight gyroGui.js · optional rank |
@@ -306,6 +308,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.fetchur_riddle` | observed | `[NPC] Fetchur: theyre yellow and see through` gives `riddle` · 13 riddles in data/mining/fetchur.csv · Skyblocker Fetchur.java, SkyOcean fetchur.json |
 | `chat.mining.fetchur_thanks` | observed | `[NPC] Fetchur: thanks thats probably what i needed` · SkyOcean FetchurHelper.kt |
 | `chat.mining.fetchur_tomorrow` | unverified | `[NPC] Fetchur: come back another time, maybe tmrw` (no reference) |
+| `chat.mining.muncher_riddle` | observed | `[NPC] Fossil Muncher: the fossil i want is a hint` gives `riddle` · eight clues in data/mining/fossil_muncher.csv · Skyblocker FossilMuncher.java and FossilMuncherTest.java |
+| `chat.mining.muncher_ate` | unverified | `[NPC] Fossil Muncher: mmm quite tasty.` (no reference) |
+| `chat.mining.muncher_reward` | unverified | `You received +25,000 Glacite Powder and +100 Fossil Essence!` gives `powder` and `essence` (no reference) |
+| `chat.mining.muncher_full` | unverified | `[NPC] Fossil Muncher: hmmm me no hungry` or `come back l8r.` with the same prefix (no reference) |
 | `chat.mining.monolith` | observed | Coins, Mithril Powder or both, with optional ᠅. Unknown rewards kept as text. SkyHanni DarkMonolithFeatures.kt `mining.dwarves.darkmonolith.drop.chat.colorless`. Rock the Fish wording UNVERIFIED (no reference). |
 | `chat.mining.puzzler_clue` | observed | `[NPC] Puzzler: ◀▲◀▲▲▶▶◀▲▼` gives `arrows` · Skyblocker Puzzler.java, PuzzlerTest.java |
 | `chat.mining.king_talisman` | observed | `You have received a King Talisman!` · SkyHanni KingTalismanHelper.kt |
@@ -554,6 +560,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.current_channel.party_joined` | observed | SkyHanni PartyApi.kt · `You have joined [VIP] Alex's party!`, `Alex joined the party.` |
 | `tab.current_channel.party_size` | observed | SkyHanni TabWidget.kt · `Party (3)`, `Party: (0)`. Check whether zero is displayed or the widget disappears. |
 | `chat.profile.id` | verified | testkit recordings/live · `Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16` |
+| `chat.format.prefix` | observed | SkyOcean StylizedChatPrefixes.kt, SkyHanni PlayerChatManager.kt and live Guild, Friend and NPC lines · `Party > nea89o: peee`, `Friend > Name joined.`, `[NPC] Bazaar Agent: Hello!` |
 | `chat.channel.party` | observed | SkyHanni PlayerChatManager.kt · `Party > [MVP+] Name: hi` (also `Party > Name ✦: text`) |
 | `chat.channel.coop` | observed | SkyHanni PlayerChatManager.kt · `Co-op > [VIP] Name: hallo` |
 | `chat.channel.guild` | observed | SkyHanni PlayerChatManager.kt · `Guild > [MVP+] Name [Em]: text`, `Guild > ⚔ [MVP++] Name: !warp` |
@@ -1321,6 +1328,8 @@ Additional plain labels used by the foraging readers follow. Observed rows inclu
 | `item.foraging.hunting_toolkit` | unverified | no reference | Hunting Toolkit in the held item name |
 | `menu.hunting_toolkit.title` | observed | SkyHanni HuntrapMisclickPrevention.kt, Skyblocker HuntingMenu.java | Hunting Toolkit menu title |
 | `menu.hunting_toolkit.trap_empty` | observed | SkyHanni HuntrapMisclickPrevention.kt | Status: EMPTY lore line on a huntrap |
+| `foraging.critter.name` (Lotum) | observed | Skysoft LotumHelper.kt and Bazaar recording 2026-12-14_09-51-05 | Whole name `Lotum` or `Lotum Shard` with the usual plural support |
+| `foraging.critter.lotum_tag` | observed | Skysoft LotumHelper.kt | Word `Lotum` inside a tag, excluding shard names. Full format unknown. |
 | `foraging.critter.name` | observed | SkyHanni ShulkerFinder.kt, SkyHanni BirriesHighlighter.kt | Birries, Hideonleaf, Hideonsun with optional shard suffix |
 | `foraging.wood.name` | unverified | no reference | Fig Log, Enchanted Oak Wood and other wood aliases |
 | `foraging.lasso.stamina` | observed | Skyblocker LassoHud.java | 20 spaces in two coloured runs, accepts 8–64 |
@@ -1640,6 +1649,8 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 
 | Signal | Confidence | Notes |
 | --- | --- | --- |
+| Lotum on `lotus_atoll` | observed | Skysoft LotumHelper.kt. Prefer a named mob with a box. Otherwise pair each Lotum tag to one visible frog below it, closest pairs first within 1.5 blocks horizontally and six overall. |
+| Lotum hops and catches | needs recording | Verify mode, tag height, stable body ID, left and right clicks, shard line and where the exhausted message appears. Only local left-clicks are observable. |
 | Tadpole body | unverified | Check Birries in Galatea ponds and Moonglade Marsh. |
 | Green shulker | unverified | Check Hideonleaf in the Galatea canopy and whether sites repeat. |
 | Yellow shulker | unverified | Check Hideonsun in Torrhus Canyon. |
@@ -2395,6 +2406,13 @@ locally against the parsed mob name.
 | `sidebar.combat.trevor_location` | observed | SkyHanni ScoreboardPattern.kt and ScoreboardEventTrapper.kt | `Tracker Mob Location:` followed by `Mushroom Gorge` |
 | `mob.combat.trevor_animal` | observed | Skyblocker MushroomDesertGlowAdder.java and SkyHanni TrevorSolver.kt | `Elusive Horse` |
 
+## Ubik's Cube (needs recording)
+
+| Pattern | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `menu.rift.ubik` | OBSERVED | SkyHanni UbikReminder.kt inventory | `Split or Steal` |
+| `chat.rift.ubik_wait` | OBSERVED | SkyHanni UbikReminder.kt cooldown | `SPLIT! You need to wait 1h 23m 45s before you can play again.` Also `1h 23m`, `12m 34s`, `12m` and `12s`. |
+
 ## Barn clues
 
 | Pattern | Confidence | Source | Example |
@@ -2922,6 +2940,20 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `chat.items.pet_level_up` | observed | SkyHanni PetXpEstimateApi.kt, Feesh PetLevelUpPublisher.kt · `Your Squid leveled up to level 19!` |
 
 The feature reuses the verified `pets` menu type and pet item data for type, tier and XP.
+
+## Fann pet training (needs recording)
+
+| Key | Confidence | Source and plain text |
+| --- | --- | --- |
+| `menu.fann.title` | observed | SkyHanni FannCost.kt · `Training Slot 1` |
+| `menu.fann.total` | observed | SkyHanni FannCost.kt · 22 · `Will earn a total of 55,000 EXP` with optional period |
+| `menu.fann.daily` | observed | SkyHanni FannCost.kt · 22 · `EXP Per Day: 55,000 (+10%)` |
+| `menu.fann.time` | observed | SkyHanni FannCost.kt · 22 · `Will take: 0d 0h 10m 29s` |
+| `menu.fann.coins` | observed | SkyHanni FannCost.kt · 22 · `22,795.5 Coins (5% off)` |
+| `menu.fann.bits` | observed | SkyHanni FannCost.kt · 22 · `5,024.3 Bits` |
+| `menu.fann.mode` | observed | SkyHanni FannCost.kt · 15 · `▶ Amount of Days` or `▶ Until Specific Level` |
+| `menu.fann.days` | observed | SkyHanni FannCost.kt · 24 · `▶ 1 Day`, `▶ 5 Days` |
+| `menu.fann.type` | observed | SkyHanni FannCost.kt · 33 · selected type from `▶ Free` to `▶ Turbo!` |
 
 ## Superpairs (#559)
 

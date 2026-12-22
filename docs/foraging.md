@@ -17,6 +17,7 @@ for the measurements and workloads.
 | [Moonglade Beacon](#moonglade-beacon-361) (`foraging.beacon`) | Galatea including raw mode `foraging_2` | Live dial guidance, cooldown and ready cue |
 | [Lasso](#lasso-374) (`foraging.lasso`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Target, progress to REEL, time left and catches |
 | [Shards](#shards-384) (`foraging.shards`) | All SkyBlock islands | Shards by source, rates, value and lifetime counts |
+| [Critters · Lotum](#lotum-frogs) | Lotus Atoll (`lotus_atoll`) | Named frogs, line to the last hit or nearest frog, shard counts |
 | [Critters](#critters-395) (`foraging.critters`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Birries, Hideonleaf and Hideonsun marks, learned spots, catches |
 | [Honeyhives](#honeyhives-589) (`foraging.honeyhive`) | Torrhus Canyon (`foraging_3`) and optional reminders anywhere | Learned hives, per-hive refill timers, ready reminders, Queen Bee and Beekeeper |
 | [Queen Ant](#queen-ant-611-foragingqueen_ant) (`foraging.queen_ant`) | Torrhus Canyon | Spawn alert, direction and session counts |
@@ -549,6 +550,21 @@ Under `foraging.critters.`, switch `birries`, `hideonleaf` and `hideonsun` indep
 `range` starts at 32 blocks (8–48). `labels` and `alert` start on, `sound` off. For custom
 colours set `color` to pairs such as `birries=7AA2F7,hideonleaf=9ECE6A`.
 
+### Lotum frogs
+
+On Lotus Atoll, `lotum` starts on. Look for a mint outline around a named frog.
+The usual range and labels apply. Set `color` to `lotum=55D6A0` to use the default mint.
+Roaming Lotums never teach spots, get beams or announce sightings. The spot settings
+below apply only to Birries, Hideonleaf and Hideonsun.
+
+With `lotum_line` set to `clicked` (default), left-click a marked Lotum to follow it.
+The last one hit gets a light fill, a depth-tested line and the first distance and arrow
+on the Critters card. The nearest values still measure the closest frog. The line disappears
+as soon as the frog leaves view. It can resume for the same body within three seconds.
+A Lotum shard gain, warp or 30 seconds since the last hit ends tracking.
+Use `nearest` for right-click catches, since only left-clicks are reported. Choose `off`
+to keep marks without a line.
+
 ### Spots
 
 With `spots` on, each new sighting teaches a place shared across profiles. Sightings within
@@ -581,9 +597,14 @@ The following names use the `foraging.` prefix.
 | --- | --- |
 | `critters_nearby`, `critter_nearest`, `critter_nearest_distance` | Visible count, nearest name and distance in blocks |
 | `critter_spots_known`, `critter_next_spot_distance` | Learned places here and distance to the first suggestion |
+| `lotum_target_distance` | Blocks to the visible line target, rounded to one decimal |
 | `critters_caught_session`, `critters_caught_total` | Session and lifetime shard counts for this profile |
 | `invisibugs_nearby`, `invisibug_nearest_distance` | Confirmed trails and nearest sparkle distance |
 | `critter_card` | Critters widget content while showing a target, a place or a catch in the last ten seconds |
+
+Lotums use `kind=lotum` for both sighting and catch rules and add to `caught_lotum`.
+`lotum_lost` supplies `seconds` since the last hit after three seconds missing without a catch.
+It makes no sound or alert.
 
 `critter_seen` fires with `kind`, whole-block `x`, `y`, `z` and `distance`.
 `invisibug_seen` fires once per confirmed trail with the same coordinates and distance.
@@ -601,6 +622,9 @@ Capture video alongside the fact recording for sparkle timing, false marks and l
 The recorder saves body facts. Particle events go straight to the event bus and do not appear
 in the replay file.
 
+- **Lotus Atoll needs recording.** Capture the mode, exact tag and height, and whether the
+  frog keeps its ID across hops. Film both left and right clicks alongside the recording.
+  Capture the shard gain and the exact exhaustion message and where it appears.
 - Check the tadpole type, both shulker colours and any name tags.
 - Check whether `minecraft:crit` is the only visible Invisibug signal and count sparkles
   per second. Include nearby players fighting to test false marks.

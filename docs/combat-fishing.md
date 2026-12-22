@@ -324,6 +324,33 @@ reading start on. The optional personal alert is a small silent line and starts 
 Record the exact perk line at different perk levels, any glyphs, a ranked party call
 with a profile symbol and any activation outside build.
 
+### Kuudra perk dimming (`combat.kuudra_perks`)
+
+Off by default. In Kuudra's Hollow, open **Perk Menu** to see a translucent black
+tint on perks you want to skip. Hover for the usual tooltip and click to buy as
+usual. Only the menu slots change appearance. The feature never infers your role.
+
+All three groups start on. Turn a group off to keep its perks bright.
+
+| Group | Perks dimmed |
+| --- | --- |
+| `supplies` | Steady Hands, Elle's Lava Rod |
+| `stun` | Human Cannonball, Mining Frenzy, Elle's Pickaxe |
+| `extras` | Bomberman, Auto Revive |
+
+For example, turn off `stun` to see both stomach entry and pod mining perks at
+full brightness. Add names to `also_dim` for your route. Names in `keep` always
+stay bright. Both lists start empty and accept the first 32 nonblank comma-separated
+names, ignoring case and surrounding spaces. A name can include its tier or match
+the name before a space and a Roman or numeric tier. Set `strength` from 20 to 85
+percent (default 55). The whole-number value `combat.kuudra_perks_dimmed` counts
+dimmed slots while this menu is open. There are no triggers.
+
+**Needs recording.** Odin's RemovePerks.kt checks the exact title and seven names.
+Record the full menu on each route and in the remote shop. Check page titles, tier
+suffixes, purchased and maxed names, and hover and purchase behavior before adding
+route presets. Tiered examples such as `Steady Hands IV` are unconfirmed.
+
 ### Cells Alignment (combat.cells_alignment)
 
 The **Alignment** meter follows the latest expiry of casts that affected you. Times never stack.
@@ -3612,6 +3639,21 @@ shows real time during slow drain when the difference reaches ten seconds.
 `Left`, times over an hour, paused visibility and grey text, Gunther's race, the collapse line,
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
+## Ubik's Cube (`world.rift_ubik`)
+
+Opening Split or Steal in the Rift starts a two-hour estimate if no timer is running.
+The server's wait message replaces it with the exact duration. The Rift card shows
+`~` for estimates and a green Ready when the wait ends. No row appears until this
+profile has opened the menu or received a wait message.
+
+The `world_ubik` tracker saves `ready_at` in epoch milliseconds, `exact` and `announced`.
+One quiet line can appear outside the Rift too. Dungeon and Kuudra runs suppress it.
+Coming back more than two minutes late silently marks the cycle announced.
+
+**Needs recording.** Check whether the timer starts on opening or finishing, whether
+the wait message is a single chat line, and the split, steal and Motes results.
+We leave the menu alone and do not estimate profit.
+
 ## Hoppity eggs (`world.hoppity_eggs`)
 
 Safe, on by default. The Spring Hunt lasts 93 SkyBlock days. At 07:00, 14:00 and 21:00
@@ -4585,6 +4627,20 @@ only for positioned targets. The inventory check runs on request and every
 
 Bundled coordinates, learning from a dig, completion detection, chat rewriting,
 clickable waypoints, a guide line and languages beyond English remain out of scope.
+
+## Glowing Mushrooms (`world.glowing_mushrooms`)
+
+In the Glowing Mushroom Cave on the Farming Islands, centred server entity effects
+flag possible mushrooms for three seconds. Every five ticks we check the nearest
+24 of up to 64 recent positions. Only red or brown mushrooms with a clear line
+to an open face get blue outlines, contribute to values or fire a discovery rule.
+An occluded mushroom can reappear without repeating the rule. A block change
+away from a mushroom clears it immediately. A click alone changes nothing.
+Leaving the area or changing server, island or profile clears all positions.
+
+**Needs recording.** Check the sidebar spelling, packet position (especially the
+unconfirmed 0.1 Y offset), count and rate, whether players or potion clouds also
+produce centred effects, and the block change when picking a mushroom.
 
 ## World text checks (2026-12-17)
 

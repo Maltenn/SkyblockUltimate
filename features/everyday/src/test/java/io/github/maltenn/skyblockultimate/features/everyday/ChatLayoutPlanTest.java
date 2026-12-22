@@ -16,7 +16,7 @@ class ChatLayoutPlanTest {
 
     @Test
     void omittedNameReturnsOnceAndPrivateDirectionStays() {
-        var style = new ChatLayoutPlan.Style(ChatLayoutPlan.order(" rank, RANK, , unknown"), true, "hidden", "gray", true);
+        var style = new ChatLayoutPlan.Style(ChatLayoutPlan.order(" rank, RANK, , unknown"), true, "gray", true);
         String line = "From [MVP+] Eisengolem: Boop!";
         var ranges = ChatLayoutPlan.plan(ChatParts.split(line, "hub").orElseThrow(), style).orElseThrow();
         assertEquals(line, shown(line, ranges));
@@ -25,7 +25,7 @@ class ChatLayoutPlanTest {
 
     @Test
     void onlyChangedLinesHaveLayouts() {
-        var style = new ChatLayoutPlan.Style(ChatLayoutPlan.DEFAULT, false, "full", "level", true);
+        var style = new ChatLayoutPlan.Style(ChatLayoutPlan.DEFAULT, false, "level", true);
         assertTrue(ChatLayoutPlan.plan(ChatParts.split("Party > nea89o: peee", "hub").orElseThrow(), style).isEmpty());
         String line = "[266] ♫ [MVP+] lrg89: a";
         var ranges = ChatLayoutPlan.plan(ChatParts.split(line, "hub").orElseThrow(), style).orElseThrow();

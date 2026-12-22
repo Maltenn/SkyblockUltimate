@@ -3166,6 +3166,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         var enabled = Setting.toggle("chat.history.enabled", true);
         var savePrivate = Setting.toggle("chat.history.save_private", false);
         var save = Setting.toggle("chat.history.save", true);
+        long[] arrival = new long[1];
         var styled = Component.literal("History link").withStyle(style -> style
                 .withColor(net.minecraft.ChatFormatting.BLUE).withBold(true)
                 .withClickEvent(new net.minecraft.network.chat.ClickEvent.RunCommand("/sbu status"))
@@ -3198,6 +3199,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             chat.addClientSystemMessage(Component.literal("Lumen joined the lobby!"));
             chat.addClientSystemMessage(Component.literal("[12] Name: hello"));
             chat.addClientSystemMessage(styled);
+            arrival[0] = ChatHistory.stamp(view.sbu$messages().getFirst());
             chat.addClientSystemMessage(Component.literal("From [MVP+] Tester: secret"));
             chat.clearMessages(false);
             chat.addClientSystemMessage(Component.literal("Live chat"));
@@ -3217,6 +3219,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             var messages = view.sbu$messages();
             check("history restores once below live chat with one divider", messages.size() == 5
                     && messages.get(1).content().getString().startsWith("Earlier chat · "));
+            check("history preserves the arrival time and leaves the divider unstamped",
+                    arrival[0] > 0 && messages.stream().anyMatch(m -> styled.equals(m.content())
+                            && ChatHistory.stamp(m) == arrival[0]) && ChatHistory.stamp(messages.get(1)) < 0);
             check("history preserves styles, click, hover and translation",
                     messages.stream().anyMatch(m -> styled.equals(m.content())));
             chat.addClientSystemMessage(Component.literal("Live chat"));

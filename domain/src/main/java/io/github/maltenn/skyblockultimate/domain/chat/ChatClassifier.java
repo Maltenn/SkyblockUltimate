@@ -38,7 +38,7 @@ public final class ChatClassifier {
 
     /** Built-in separator rule for the platform when stripping individual clean lines. */
     public static boolean isSeparator(String cleanLine) {
-        return ChatPatterns.SEPARATORS.compiled().matcher(cleanLine.strip()).matches();
+        return io.github.maltenn.skyblockultimate.api.text.ChatFormatPatterns.isSeparator(cleanLine);
     }
 
     /** The NPC speaking in a single chat line ({@code [NPC] Name: text}), if it is one. */

@@ -19,7 +19,7 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.features.foraging.CritterSight.Sighting;
 import io.github.maltenn.skyblockultimate.features.foraging.CritterSpots.Spot;
 
-@RegisterFeature(id = "foraging.critters", islands = {"galatea", "foraging_2", "torrhus_canyon", "foraging_3"})
+@RegisterFeature(id = "foraging.critters", islands = {"galatea", "foraging_2", "torrhus_canyon", "foraging_3", "lotus_atoll"})
 public final class Critters implements Feature {
     private static final String PREFIX = "foraging.critters.";
     /** Mark Birries in Galatea ponds. */
@@ -28,6 +28,11 @@ public final class Critters implements Feature {
     public static final Setting<Boolean> HIDEONLEAF = Setting.toggle(PREFIX + "hideonleaf", true);
     /** Mark yellow Hideonsun in Torrhus Canyon. */
     public static final Setting<Boolean> HIDEONSUN = Setting.toggle(PREFIX + "hideonsun", true);
+    /** Mark named Lotum frogs on Lotus Atoll. */
+    public static final Setting<Boolean> LOTUM = Setting.toggle(PREFIX + "lotum", true);
+    /** Follow the last frog hit or the nearest visible Lotum. */
+    public static final Setting<String> LOTUM_LINE = Setting.choice(PREFIX + "lotum_line", "clicked",
+            "clicked", "nearest", "off");
     /** Maximum distance to a live critter in blocks. */
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48);
     /** Show live names and distances. */
@@ -58,6 +63,16 @@ public final class Critters implements Feature {
     public static final ValueKey<Long> SESSION = ValueKey.of("foraging.critters_caught_session", Long.class);
     public static final ValueKey<Long> TOTAL = ValueKey.of("foraging.critters_caught_total", Long.class);
 
+    public static final ValueKey<Double> TARGET_DISTANCE = ValueKey.of("foraging.lotum_target_distance", Double.class);
+
+    private final LotumMatch lotums = new LotumMatch();
+    private FeatureContext context;
+    private Subscription attacks;
+    private Integer followed;
+    private long hitAt;
+    private long missingSince = -1;
+    private ValuePublisher<Double> targetDistance;
+
     private final CritterSpots spots = new CritterSpots();
     private final Set<CritterKind> enabled = EnumSet.noneOf(CritterKind.class);
     private final Map<CritterKind, Long> alerted = new EnumMap<>(CritterKind.class);
@@ -85,6 +100,7 @@ public final class Critters implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        this.context = context;
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         mobs = context.service(Mobs.class);
@@ -101,6 +117,7 @@ public final class Critters implements Feature {
         total = context.own(values.publish(TOTAL));
         nearest = context.own(values.publish(NEAREST));
         distance = context.own(values.publish(DISTANCE));
+        targetDistance = context.own(values.publish(TARGET_DISTANCE));
         next = context.own(values.publish(NEXT));
         card = context.own(values.publish(CritterCard.KEY));
         context.own(context.service(Hud.class).add(CritterCard.widget()));
@@ -108,16 +125,21 @@ public final class Critters implements Feature {
         parseColors(settings.get(COLOR));
         context.own(() -> {
             if (watch != null) watch.close();
+            attacks = null;
             save();
         });
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));
         context.own(values.observe(Invisibugs.DISTANCE, ignored -> redraw(clock.millis())));
-        for (var setting : List.of(BIRRIES, HIDEONLEAF, HIDEONSUN)) {
+        for (var setting : List.of(BIRRIES, HIDEONLEAF, HIDEONSUN, LOTUM)) {
             context.own(settings.onChange(setting, ignored -> {
                 subscribe();
                 read();
             }));
         }
+        context.own(settings.onChange(LOTUM_LINE, ignored -> {
+            subscribe();
+            redraw(clock.millis());
+        }));
         context.own(settings.onChange(RANGE, ignored -> read()));
         for (var setting : List.of(LABELS, SPOTS, SPOT_BEAM)) {
             context.own(settings.onChange(setting, ignored -> redraw(clock.millis())));
@@ -136,6 +158,7 @@ public final class Critters implements Feature {
 
     private void changeIsland() {
         island = values.get(SkyblockValues.ISLAND).orElse("");
+        followed = null;
         sight = new CritterSight();
         alerted.clear();
         subscribe();
@@ -147,10 +170,61 @@ public final class Critters implements Feature {
         if (settings.get(BIRRIES)) enabled.add(CritterKind.BIRRIES);
         if (settings.get(HIDEONLEAF)) enabled.add(CritterKind.HIDEONLEAF);
         if (settings.get(HIDEONSUN)) enabled.add(CritterKind.HIDEONSUN);
+        if (settings.get(LOTUM)) enabled.add(CritterKind.LOTUM);
         enabled.removeIf(kind -> !kind.livesOn(island));
+        if (enabled.contains(CritterKind.LOTUM) && settings.get(LOTUM_LINE).equals("clicked")) {
+            if (attacks == null) attacks = context.on(EntityAttacked.class, this::hit);
+        } else {
+            if (attacks != null) attacks.close();
+            attacks = null;
+            followed = null;
+        }
         var old = watch;
         watch = mobs.watchBodies(CritterKind.typeIds(enabled));
         if (old != null) old.close();
+    }
+
+    private void hit(EntityAttacked event) {
+        Sighting chosen = null;
+        double best = 1.5;
+        for (var s : sight.visible()) {
+            if (s.kind() != CritterKind.LOTUM) continue;
+            if (s.id() == event.id()) {
+                chosen = s;
+                break;
+            }
+            double d = s.position().distanceTo(event.position());
+            if (d <= best) {
+                chosen = s;
+                best = d;
+            }
+        }
+        if (chosen == null) return;
+        followed = chosen.id();
+        hitAt = event.atMillis();
+        missingSince = -1;
+        redraw(clock.millis());
+    }
+
+    private Sighting target(long now, Optional<Vec3> here) {
+        if (!enabled.contains(CritterKind.LOTUM)) return null;
+        if (settings.get(LOTUM_LINE).equals("nearest")) {
+            return here.flatMap(p -> sight.nearest(p, CritterKind.LOTUM)).orElse(null);
+        }
+        if (followed == null) return null;
+        if (missingSince >= 0 && now - missingSince >= 3000 && missingSince + 3000 <= hitAt + 30_000) {
+            followed = null;
+            triggers.fire(Id.of("foraging.lotum_lost"), Map.of("seconds", (now - hitAt) / 1000L));
+            return null;
+        }
+        if (now - hitAt >= 30_000) {
+            followed = null;
+            return null;
+        }
+        Sighting frog = sight.byId(followed);
+        if (frog != null) missingSince = -1;
+        else if (missingSince < 0) missingSince = now;
+        return frog;
     }
 
     private Optional<Vec3> feet() {
@@ -162,7 +236,12 @@ public final class Critters implements Feature {
         var current = new ArrayList<Sighting>();
         var feet = feet();
         names.begin(ForagingPatterns.CRITTER.compiled());
-        if (feet.isPresent() && !enabled.isEmpty()) {
+        if (feet.isPresent() && enabled.contains(CritterKind.LOTUM)) {
+            long range = settings.get(RANGE);
+            for (var frog : lotums.read(mobs.nearby(), mobs.nameTags(), mobs.bodies())) {
+                if (frog.position().distanceTo(feet.get()) <= range) current.add(frog);
+            }
+        } else if (feet.isPresent() && !enabled.isEmpty()) {
             Vec3 here = feet.get();
             long range = settings.get(RANGE);
             for (var body : mobs.bodies()) {
@@ -197,6 +276,7 @@ public final class Critters implements Feature {
         double d = p.distanceTo(feet);
         triggers.fire(Id.of("foraging.critter_seen"), Map.of("kind", kind.id(), "x", (long) Math.floor(p.x()),
                 "y", (long) Math.floor(p.y()), "z", (long) Math.floor(p.z()), "distance", rounded(d)));
+        if (kind == CritterKind.LOTUM) return;
         if (settings.get(ALERT) && now - alerted.getOrDefault(kind, -10_000L) >= 10_000) {
             alerted.put(kind, now);
             alerts.line(kind.display() + " · " + Math.round(d) + "m", 3);
@@ -225,7 +305,8 @@ public final class Critters implements Feature {
             tracker.add(key, amount.longValue());
             tracker.add("all", amount.longValue());
             caughtUntil = now + 10_000;
-            feet().ifPresent(p -> spots.caught(island, kind, p, now));
+            if (kind == CritterKind.LOTUM) followed = null;
+            else feet().ifPresent(p -> spots.caught(island, kind, p, now));
             triggers.fire(Id.of("foraging.critter_caught"), Map.of("kind", kind.id(),
                     "count", amount.longValue(), "session", (long) tracker.session(key)));
             redraw(now);
@@ -248,6 +329,9 @@ public final class Critters implements Feature {
         var rows = new ArrayList<CritterCard.Row>();
         var here = feet();
         var visible = sight.visible();
+        Sighting target = target(now, here);
+        if (target == null || here.isEmpty()) targetDistance.clear();
+        else targetDistance.set(rounded(target.position().distanceTo(here.get())));
         long count = visible.size();
         long learned = spots.count(island);
         long caught = (long) tracker.session("all");
@@ -261,9 +345,12 @@ public final class Critters implements Feature {
             nearest.set(first.kind().display());
             distance.set(rounded(first.position().distanceTo(feet)));
             next.clear();
-            for (var s : visible) mark(s, marks);
+            for (var s : visible) mark(s, marks, s == target ? feet : null);
             var look = player.look();
-            enabled.stream().map(kind -> sight.nearest(feet, kind)).flatMap(Optional::stream)
+            if (target != null) {
+                rows.add(new CritterCard.Row(target.kind().display(),
+                        CritterCard.direction(feet, target.position(), look)));
+            } else enabled.stream().map(kind -> sight.nearest(feet, kind)).flatMap(Optional::stream)
                     .sorted(Comparator.comparingDouble(s -> s.position().distanceTo(feet)))
                     .forEach(s -> rows.add(new CritterCard.Row(s.kind().display(),
                             CritterCard.direction(feet, s.position(), look))));
@@ -299,10 +386,13 @@ public final class Critters implements Feature {
         return hint.toString();
     }
 
-    private void mark(Sighting s, List<Shape> marks) {
+    private void mark(Sighting s, List<Shape> marks, Vec3 followFrom) {
         int color = colors.getOrDefault(s.kind(), s.kind().argb());
         Box box = s.box().orElseGet(() -> Box.around(s.position(), .6, .6));
-        marks.add(new Shape.Outline(box, color, false, false));
+        if (followFrom != null) {
+            marks.add(new Shape.Line(followFrom.add(0, 1.5, 0), box.center(), color, false));
+            marks.add(new Shape.Outline(box, (color & 0xFFFFFF) | 0x50000000, true, false));
+        } else marks.add(new Shape.Outline(box, color, false, false));
         if (settings.get(LABELS)) {
             Vec3 top = new Vec3(box.center().x(), box.max().y() + .5, box.center().z());
             marks.add(new Shape.Label(top, s.kind().display(), color, false, true));

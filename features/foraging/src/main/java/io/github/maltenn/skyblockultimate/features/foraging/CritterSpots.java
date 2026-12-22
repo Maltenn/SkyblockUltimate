@@ -98,7 +98,7 @@ final class CritterSpots {
                 String[] xyz = parts[2].split(",", -1);
                 int seen = Integer.parseInt(parts[3]);
                 long time = Long.parseLong(parts[4]);
-                if (!kind.livesOn(parts[0]) || xyz.length != 3 || seen < 1 || time < 0) throw new IllegalArgumentException();
+                if (kind == CritterKind.LOTUM || !kind.livesOn(parts[0]) || xyz.length != 3 || seen < 1 || time < 0) throw new IllegalArgumentException();
                 insert(new Spot(parts[0], kind, Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]),
                         Integer.parseInt(xyz[2]), seen, time));
             } catch (IllegalArgumentException invalid) {

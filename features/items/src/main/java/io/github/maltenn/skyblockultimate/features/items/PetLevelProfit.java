@@ -51,6 +51,8 @@ public final class PetLevelProfit implements Feature {
     public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> PICKS = Setting.toggle(ID + ".picks", true);
+    public static final Setting<Boolean> FANN = Setting.toggle(ID + ".fann", true);
+    public static final Setting<Boolean> FANN_COMPARE = Setting.toggle(ID + ".fann_compare", true);
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12);
     public static final Setting<Boolean> MAXED_CHAT = Setting.toggle(ID + ".maxed_chat", true);
     public static final Setting<Boolean> MAXED_TITLE = Setting.toggle(ID + ".maxed_title", false);
@@ -60,6 +62,11 @@ public final class PetLevelProfit implements Feature {
     public static final ValueKey<Long> ACTIVE_XP_LEFT = ValueKey.of(ID + "_active_xp_left", Long.class);
     public static final ValueKey<String> BEST = ValueKey.of(ID + "_best", String.class);
     public static final ValueKey<Double> BEST_PER_XP = ValueKey.of(ID + "_best_per_xp", Double.class);
+    public static final ValueKey<Long> FANN_XP = ValueKey.of("items.fann_xp", Long.class);
+    public static final ValueKey<Long> FANN_LEVEL = ValueKey.of("items.fann_level", Long.class);
+    public static final ValueKey<Double> FANN_COINS_PER_XP = ValueKey.of("items.fann_coins_per_xp", Double.class);
+    public static final ValueKey<Double> FANN_XP_PER_BIT = ValueKey.of("items.fann_xp_per_bit", Double.class);
+    public static final ValueKey<Long> FANN_NET = ValueKey.of("items.fann_net", Long.class);
     private static final ValueKey<String> NAME = ValueKey.of("pet.name", String.class);
     private static final ValueKey<String> TIER = ValueKey.of("pet.rarity", String.class);
     private static final ValueKey<Long> LEVEL = ValueKey.of("pet.level", Long.class);
@@ -84,6 +91,7 @@ public final class PetLevelProfit implements Feature {
     private final Map<String, Instant> notices = new HashMap<>();
     private List<Row> picks = List.of();
     private boolean activeFresh;
+    private FannPanel fann;
 
     @Override
     public void activate(FeatureContext context) {
@@ -99,6 +107,7 @@ public final class PetLevelProfit implements Feature {
         left = context.own(values.publish(ACTIVE_XP_LEFT));
         best = context.own(values.publish(BEST));
         bestRate = context.own(values.publish(BEST_PER_XP));
+        fann = new FannPanel(context);
         profile();
         activeFresh = true;
         refresh();
@@ -220,6 +229,8 @@ public final class PetLevelProfit implements Feature {
     }
 
     private Element panel(MenuContents contents) {
+        var training = fann.panel(contents);
+        if (training != Element.EMPTY) return training;
         if (!contents.menu().map(Menu::type).orElse("").equals("pets")) return Element.EMPTY;
         remember(contents.items());
         refresh();
