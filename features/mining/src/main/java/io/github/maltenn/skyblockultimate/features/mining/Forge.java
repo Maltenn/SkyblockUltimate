@@ -10,7 +10,11 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -52,6 +56,7 @@ public final class Forge implements Feature {
     }
 
     private final Map<Integer, Slot> slots = new TreeMap<>();
+    private boolean known;
 
     @Override
     public void activate(FeatureContext context) {
@@ -63,8 +68,26 @@ public final class Forge implements Feature {
         ValuePublisher<String> text = context.own(values.publish(SLOTS));
         ValuePublisher<Long> ready = context.own(values.publish(READY));
         ValuePublisher<Long> next = context.own(values.publish(NEXT));
+        // Every profile has its own Forge. The setting only holds slots seen before the profile is known.
+        Tracker tracker = context.service(Trackers.class).tracker(Id.of("mining.forge"));
         slots.clear();
         slots.putAll(decode(settings.get(SAVED)));
+        known = false;
+        Runnable save = () -> {
+            if (known) tracker.setLabel("slots", encode(slots));
+            else settings.set(SAVED, encode(slots));
+        };
+        Runnable load = () -> {
+            known = true;
+            String saved = tracker.label("slots").orElseGet(() -> settings.get(SAVED));
+            slots.clear();
+            slots.putAll(decode(saved));
+            settings.reset(SAVED);
+            context.service(SkyblockState.class).tabList().widget("Forges")
+                    .ifPresent(widget -> read(widget, clock.instant()));
+            save.run();
+        };
+        if (values.get(SkyblockValues.PROFILE_ID).isPresent()) load.run();
 
         Runnable tick = () -> {
             if (slots.isEmpty()) {
@@ -95,7 +118,7 @@ public final class Forge implements Feature {
                 }
             }
             if (changed) {
-                settings.set(SAVED, encode(slots));
+                save.run();
             }
             text.set(text(now));
             ready.set(finished);
@@ -104,10 +127,19 @@ public final class Forge implements Feature {
         };
         MiningTab.watch(context, "Forges", widget -> {
             if (widget.isPresent() && read(widget.get(), clock.instant())) {
-                settings.set(SAVED, encode(slots));
+                save.run();
             }
             tick.run();
         });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            if (id.isPresent()) {
+                load.run();
+            } else {
+                known = false;
+                slots.clear();
+            }
+            tick.run();
+        }));
         // watch publishes the initial snapshot, including an empty forge.
         context.scheduler().every(20, () -> {
             if (!slots.isEmpty()) tick.run();

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -403,6 +404,27 @@ class MiningTest {
         int before = harness.alerts().size();
         tab("Forges:\n 1) Refined Diamond: Ready!\n 3) Refined Mithril: Ready!");
         assertEquals(before, harness.alerts().size());
+    }
+
+    @Test
+    void forgeSlotsBelongToTheirProfile() {
+        String first = "Profile ID: 00000000-0000-0000-0000-000000000001";
+        chat("You are playing on profile: Apple");
+        chat(first);
+        tab("Forges:\n 1) Refined Diamond: 5m\n 2) Refined Mithril: 1m 30s");
+        chat("You are playing on profile: Banana");
+        assertEquals(Optional.of(""), values.get(Forge.SLOTS));
+        tab("Info");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000002");
+        later(100);
+        assertEquals(Optional.of(""), values.get(Forge.SLOTS));
+        assertFalse(harness.alerts().contains("title Refined Mithril ready"));
+        tab("Forges:\n 1) Titanium: 2h");
+        chat("You are playing on profile: Apple");
+        tab("Info");
+        chat(first);
+        assertEquals(Optional.of("Refined Diamond: 3m 20s\nRefined Mithril: Ready"), values.get(Forge.SLOTS));
+        assertTrue(harness.alerts().contains("title Refined Mithril ready"));
     }
 
     @Test
