@@ -122,6 +122,8 @@ final class DiagnosticsGather {
         flag(result, "Particle limit", () -> RenderLimitHook.particleHookApplied());
         flag(result, "Sound limit", () -> RenderLimitHook.soundHookApplied());
         flag(result, "Block effects", () -> RenderLimitHook.blockEffectsHookApplied());
+        flag(result, "Lava view", RenderLimitHook::lavaHookApplied);
+        flag(result, "Lava fog", RenderLimitHook::lavaFogHookApplied);
         flag(result, "Fire overlay", () -> RenderLimitHook.fireHookApplied());
         flag(result, "Status icons", () -> RenderLimitHook.statusIconsHookApplied());
         flag(result, "Status icon list", () -> RenderLimitHook.statusIconListHookApplied());

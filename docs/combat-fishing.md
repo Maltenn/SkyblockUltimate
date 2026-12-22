@@ -5384,3 +5384,40 @@ interval. Check whether servers share a volcano. We assume each has its own.
 
 Eruption forecasts, levels or danger colours, geyser boxes, Sulphur Skitter,
 particles, sharing and Trophy Fish Chance.
+
+## Lava view (`fishing.lava_view`)
+
+See the bobber, creatures and floor through warm-tinted lava on the Crimson Isle and
+in the Crystal Hollows. The Mod API supplies the island. This is a local visual change.
+It starts **off** because clear lava can be mistaken for safe water. Lava still burns.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `when` | `rod` | Hold a lava rod or land a bobber in lava. The view lasts 30 seconds after both signals stop, enough to switch weapons. Island changes reset it. Choose `island` for the whole island. |
+| `see` | on | Use translucent water sprites for still and flowing lava. |
+| `opacity` | 45 | Colour opacity from 10 to 100 percent. |
+| `tint` | `ember` | Warm orange, `red`, `blue` or `water` for the biome water colour. |
+| `fog` | on | Push lava fog to render distance while retaining the lava colour. Works independently of the surface. |
+
+`fishing.lava_view_active` reports whether an available effect is selected.
+`fishing.lava_view_available` and `fishing.lava_view_fog_available` report the liquid
+and fog hooks separately. Missing hooks silently leave their part vanilla. Check
+`/sbu status` for hook health. There is no card, sound or chat output.
+
+Each surface change requests one chunk rebuild. Changes within two seconds share
+a deferred rebuild using the latest look. Fog alone costs no rebuild. Rendering
+checks cached values each frame.
+
+### Not verified yet
+
+- Transparency sorting against water, stained glass and particles, and floor depth at each opacity.
+- Golden Fish, Trophy Fish and lava sea creature visibility under `ember`.
+- Rebuild hitch at full Crimson Isle render distance and interaction with the island's fog.
+- Magma Fields and Precursor lava in the Crystal Hollows.
+- Shader packs and resource packs with custom water sprites.
+
+### Not in this run
+
+Nether-style Crimson Isle fog darkening, a custom colour picker, other islands
+(including Kuudra and private islands), changes to lava physics or bobbers,
+and hiding fire particles in lava.

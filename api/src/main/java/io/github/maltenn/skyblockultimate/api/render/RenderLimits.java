@@ -249,13 +249,24 @@ public interface RenderLimits {
      * @param dying death animation and linked name tag rules
      * @param clutter vanilla effects to skip
      * @param statusIcons filter for HUD icons and optionally inventory effects
+     * @param lava liquid appearance and fog distance
      * @param fire first-person flame adjustments
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
             FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
+            Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava) {
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+            int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+            int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
             Clutter clutter, Fire fire, StatusIcons statusIcons) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, particles, dying, clutter, fire, statusIcons, Lava.NONE);
+        }
+
         /** Draws everything. */
         public static final Limits NONE = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false);
 
@@ -340,6 +351,7 @@ public interface RenderLimits {
 
         public Limits {
             Objects.requireNonNull(statusIcons, "statusIcons");
+            Objects.requireNonNull(lava, "lava");
             Objects.requireNonNull(fire, "fire");
             Objects.requireNonNull(clutter, "clutter");
             Objects.requireNonNull(dying, "dying");
@@ -362,6 +374,27 @@ public interface RenderLimits {
             return equals(NONE);
         }
     }
+
+    /** Whether the lava model hook applied. */
+    default boolean lavaAvailable() { return false; }
+
+    /** Whether the lava fog hook applied. */
+    default boolean lavaFogAvailable() { return false; }
+
+    @Experimental
+    record Lava(boolean see, int opacity, String tint, boolean clearFog) {
+        public static final Lava NONE = new Lava(false, 100, "", false);
+
+        public Lava {
+            if (opacity < 10 || opacity > 100) throw new IllegalArgumentException("Lava opacity must be 10 to 100");
+            if (!Set.of("ember", "red", "blue", "water").contains(tint) && (see || !tint.isEmpty())) {
+                throw new IllegalArgumentException("Unknown lava tint");
+            }
+        }
+
+        public boolean active() { return see || clearFog; }
+    }
+
     /** A zero duration disables the timer rule. Explicit keeps take priority over hides. */
     @Experimental
     record StatusIcons(int lastingSeconds, boolean keepHarmful, Set<String> hide, Set<String> keep, boolean inventory) {

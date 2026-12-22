@@ -30,6 +30,8 @@
     "EntityRenderDispatcherMixin",
     "EntityRendererNameMixin",
     "FireOverlayMixin",
+    "LavaViewMixin",
+    "LavaFogMixin",
     "FontAccessor",
     "GuiGraphicsExtractorMixin",
     "GuiMessageMixin",

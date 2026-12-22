@@ -2083,17 +2083,21 @@
           "todo": [
             "Lava fish on the Crimson Isle",
             "Talk to Odger and inspect Fillet Trophy Fish",
-            "Hover rewards for Trophy Fisher names and Caught totals"
+            "Hover rewards for Trophy Fisher names and Caught totals",
+            "Turn on lava view, cast into lava, look at the bobber"
           ],
           "judge": [
-            "Trophy counts match Odger"
+            "Trophy counts match Odger",
+            "Lava see-through, bobber and creatures visible"
           ],
           "features": [
             "fish-trophy-tracker",
-            "fish-trophy-collection"
+            "fish-trophy-collection",
+            "fish-lava-view"
           ],
           "enable": [
-            "fishing.trophy_collection"
+            "fishing.trophy_collection",
+            "fishing.lava_view"
           ],
           "optional": true
         },

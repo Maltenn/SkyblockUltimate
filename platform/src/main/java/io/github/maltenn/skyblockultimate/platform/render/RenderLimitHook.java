@@ -1,5 +1,13 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Lava;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.block.FluidStateModelSet;
+import net.minecraft.client.renderer.fog.environment.LavaFogEnvironment;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.BlockBursts;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Fire;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
@@ -104,6 +112,79 @@ public final class RenderLimitHook {
 
     public interface FlashApplied {}
 
+    public interface LavaApplied {}
+    public interface LavaFogApplied {}
+
+    // Baking and section compilation may run off the client thread.
+    private static volatile FluidModel lava;
+    private static volatile int lavaArgb;
+    private static volatile boolean clearFog;
+    private static volatile boolean lavaDirty;
+    private static long lastRebuild;
+    private static boolean rebuilt;
+
+    public static void installLava(FluidModel model) { lava = model; }
+    public static FluidModel lavaModel() { return lavaArgb == 0 ? null : lava; }
+    public static boolean clearLavaFog() { return clearFog; }
+
+    public static boolean lavaHookApplied() {
+        return !failed && lava != null && LavaApplied.class.isAssignableFrom(FluidStateModelSet.class);
+    }
+
+    public static boolean lavaFogHookApplied() {
+        return !failed && LavaFogApplied.class.isAssignableFrom(LavaFogEnvironment.class);
+    }
+
+    public record LavaTint(BlockTintSource water) implements BlockTintSource {
+        @Override
+        public int color(BlockState state) {
+            int color = lavaArgb;
+            return biome(color) ? color | (water.color(state) & 0xffffff) : color;
+        }
+
+        @Override
+        public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+            int color = lavaArgb;
+            return biome(color) ? color | (water.colorInWorld(state, level, pos) & 0xffffff) : color;
+        }
+
+        private static boolean biome(int color) {
+            // Water reserves RGB zero. All fixed tints have nonzero RGB.
+            return color != 0 && (color & 0xffffff) == 0;
+        }
+    }
+
+    private static void cacheLava(Lava rule) {
+        clearFog = rule.clearFog() && lavaFogHookApplied();
+        boolean see = rule.see() && lavaHookApplied();
+        int rgb = switch (rule.tint()) {
+            case "blue" -> 0x509aff;
+            case "red" -> 0xff4030;
+            case "ember" -> 0xff8028;
+            default -> 0;
+        };
+        int next = see ? (((rule.opacity() * 255 + 50) / 100) << 24) | rgb : 0;
+        if (next != lavaArgb) {
+            lavaArgb = next;
+            lavaDirty = true;
+        }
+    }
+
+    // Even a quick reversal can leave newly built sections with the intermediate tint.
+    private static void rebuildLava(Minecraft client) {
+        if (client.level == null) {
+            lavaDirty = false;
+            return;
+        }
+        if (!lavaDirty) return;
+        long now = System.nanoTime();
+        if (rebuilt && now - lastRebuild < 2_000_000_000L) return;
+        rebuilt = true;
+        lastRebuild = now;
+        lavaDirty = false;
+        client.levelExtractor.allChanged();
+    }
+
     public interface FireApplied {}
     public interface IconsApplied {}
     public interface IconListApplied {}
@@ -139,7 +220,8 @@ public final class RenderLimitHook {
         registry.report(new Stats(near, hooks, hidden.size(), inGame ? dropped : 0, inGame ? thinned : 0,
                 inGame ? client.getFps() : 0, available, inGame ? particlesSeen : 0, inGame ? particlesDropped : 0,
                 inGame ? blockEffectsDropped : 0, blockEffectsHookApplied(), dyingHidden, clutterHidden),
-                flashHookApplied(), fireHookApplied(), inGame && client.player.isOnFire());
+                flashHookApplied(), fireHookApplied(), inGame && client.player.isOnFire(),
+                lavaHookApplied(), lavaFogHookApplied());
     }
 
     private RenderLimitHook() {
@@ -182,6 +264,8 @@ public final class RenderLimitHook {
             boolean inGame = !failed && client.level != null && client.player != null && onSkyblock.getAsBoolean();
             hideDeaths = inGame && registry.current().dying().bodies();
             hideClutter = inGame && registry.current().clutter().active();
+            cacheLava(inGame ? registry.current().lava() : Lava.NONE);
+            rebuildLava(client);
             cacheFire(inGame ? registry.current().fire() : Fire.NONE);
             cacheIcons(inGame ? registry.current().statusIcons() : StatusIcons.NONE);
             reportIcons(client.player);
@@ -583,6 +667,7 @@ public final class RenderLimitHook {
     public static void fail(Throwable e) {
         failed = true;
         hideClutter = false;
+        cacheLava(Lava.NONE); // Next client tick also rebuilds after failure.
         cacheFire(Fire.NONE);
         icons = StatusIcons.NONE;
         hiddenIcons = Set.of();
