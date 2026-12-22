@@ -75,6 +75,7 @@ public final class Teammates implements Feature {
     private Values values;
     private ValuePublisher<Long> size, alive, dead, low, lowestPercent, deaths;
     private ValuePublisher<String> lowest, missing, myClass;
+    private ValuePublisher<MapMarks.Roster> mapRoster;
     private ValuePublisher<TeamCard> card;
 
     @Override
@@ -86,6 +87,7 @@ public final class Teammates implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         values = context.service(Values.class);
+        mapRoster = context.own(values.publish(MapMarks.ROSTER));
         size = context.own(values.publish(SIZE));
         alive = context.own(values.publish(ALIVE));
         dead = context.own(values.publish(DEAD));
@@ -164,7 +166,9 @@ public final class Teammates implements Feature {
     }
 
     private void update(List<Change> changes) {
-        var mates = book.mates(TeamBook.Sort.valueOf(settings.get(SORT).toUpperCase(Locale.ROOT)));
+        var tabOrder = book.mates(TeamBook.Sort.TAB);
+        mapRoster.set(new MapMarks.Roster(tabOrder));
+        var mates = TeamBook.sorted(tabOrder, TeamBook.Sort.valueOf(settings.get(SORT).toUpperCase(Locale.ROOT)));
         DungeonClass mine = null;
         if (mates.isEmpty()) {
             for (var value : List.of(size, alive, dead, low, lowest, lowestPercent, deaths, missing, myClass, card)) {

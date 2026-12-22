@@ -213,6 +213,11 @@ final class TeamBook {
     List<Mate> mates(Sort sort) {
         var mates = new ArrayList<Mate>();
         for (var p : active.values()) mates.add(p.snapshot());
+        return sorted(mates, sort);
+    }
+
+    static List<Mate> sorted(List<Mate> mates, Sort sort) {
+        if (sort != Sort.TAB) mates = new ArrayList<>(mates);
         switch (sort) {
             case CLASS -> mates.sort(Comparator.comparingInt((Mate m) -> m.cls().map(ORDER::indexOf)
                     .orElse(ORDER.size())).thenComparing(Mate::name, String.CASE_INSENSITIVE_ORDER));

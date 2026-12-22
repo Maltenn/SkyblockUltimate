@@ -4674,6 +4674,35 @@
           ]
         },
         {
+          "id": "map",
+          "title": "Dungeon map",
+          "where": "Dungeon, any floor (try F1+ and a Master or F4+ run)",
+          "todo": [
+            "Look at the map card from the start room",
+            "Open rooms in every direction",
+            "Clear one room, find all secrets in another",
+            "Fail or solve a puzzle",
+            "Note where each teammate is",
+            "Enter the boss"
+          ],
+          "judge": [
+            "Rooms, shapes and colours match the vanilla map",
+            "Doors: Wither black and Blood red where the map shows them",
+            "White/green/✖ states match",
+            "Teammate letters in the right rooms, own arrow right",
+            "Puzzle name on the right room",
+            "Hidden in the boss",
+            "No card before the map is in slot 9",
+            "Note floor, room size and any misread room"
+          ],
+          "features": [
+            "dungeon-map"
+          ],
+          "enable": [
+            "dungeons.map"
+          ]
+        },
+        {
           "id": "rare-room",
           "title": "Possible Trinity",
           "where": "Inside a dungeon",

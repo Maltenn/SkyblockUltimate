@@ -78,6 +78,8 @@ import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlock;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
+import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
+import io.github.maltenn.skyblockultimate.api.world.MapPicture;
 import io.github.maltenn.skyblockultimate.api.world.PlayerVitals;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.BlockCube;
@@ -109,6 +111,7 @@ public final class StandardServices {
     private Party party;
     private BlockChanges blockChanges;
     private PlayerPosition position;
+    private DungeonMaps maps = new DungeonMaps() {};
     private VisibleBlocks visible = new VisibleBlocks() {};
     private InventoryQuery inventory = match -> false;
     private final QuiverStore quivers;
@@ -156,6 +159,11 @@ public final class StandardServices {
         services.register(io.github.maltenn.skyblockultimate.api.alert.SoundLibrary.class, alerts);
         trackers = new TrackerStore(kernel.clientThread(), clock, configDir.resolve("trackers"), io, problems);
         services.register(Trackers.class, trackers);
+        services.register(DungeonMaps.class, new DungeonMaps() {
+            @Override public Subscription watch() { return maps.watch(); }
+            @Override public Optional<MapPicture> latest() { return maps.latest(); }
+            @Override public boolean available() { return maps.available(); }
+        });
         services.register(VisibleBlocks.class, new VisibleBlocks() {
             @Override public boolean available() { return visible.available(); }
             @Override public Optional<TargetBlock> aimed(double raise, int reach) {
@@ -384,6 +392,10 @@ public final class StandardServices {
 
     public void setVisibleBlocks(VisibleBlocks source) {
         visible = Objects.requireNonNull(source);
+    }
+
+    public void setDungeonMaps(DungeonMaps source) {
+        maps = Objects.requireNonNull(source);
     }
 
     public void setParticles(Particles source) {

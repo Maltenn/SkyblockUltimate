@@ -1,0 +1,129 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.MapColors.*;
+
+import static org.junit.jupiter.api.Assertions.*;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.InstantSource;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
+
+class DungeonMapTest {
+    private ReplayHarness game;
+    private Values values;
+    private final DungeonMap feature = new DungeonMap();
+    private final MapFixtures f = new MapFixtures().tile(0, GREEN).tile(1, 63).mark(1, "frame");
+    private MapPicture picture;
+    private int watches;
+    private final List<Map<String, Object>> events = new ArrayList<>();
+
+    @BeforeEach void setup(@TempDir Path folder) {
+        var module = new GeneratedModule().modules().getFirst();
+        var desc = module.features().stream().filter(it -> it.id().equals(Id.of("dungeons.map"))).findFirst().orElseThrow();
+        var copy = new FeatureDescriptor(desc.id(), desc.scope(), desc.rating(), desc.enabledByDefault(),
+                () -> feature, desc.settings());
+        game = ReplayHarness.withServices(folder, InstantSource.system(),
+                new ModuleDescriptor(module.id(), Set.of(), List.of(copy)));
+        game.services().setDungeonMaps(new DungeonMaps() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<MapPicture> latest() { return Optional.ofNullable(picture); }
+            @Override public io.github.maltenn.skyblockultimate.api.event.Subscription watch() {
+                watches++;
+                return () -> watches--;
+            }
+        });
+        values = game.kernel().services().get(Values.class);
+        game.kernel().services().get(Triggers.class).listen(Id.of("dungeons.map_room_state"), events::add);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        island("dungeon");
+    }
+
+    private void island(String mode) {
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, mode, null));
+        game.ticks(6);
+    }
+
+    @AfterEach void healthy() { assertTrue(game.errors().isEmpty(), game.errors().toString()); }
+
+    @Test void transitionsAndReactivation() {
+        game.accept(DungeonsTest.chat(SplitCues.START.examples().getFirst()));
+        picture = f.picture(1);
+        game.ticks(100);
+        assertEquals(1, feature.decodes);
+        assertTrue(values.get(DungeonMap.CARD).isPresent());
+        assertEquals(2L, values.get(DungeonMap.ROOMS).orElseThrow());
+        assertEquals("normal", values.get(DungeonMap.ROOM).orElseThrow());
+        assertTrue(values.get(DungeonMap.CLEARED).isEmpty());
+        picture = f.check(1, WHITE).picture(2);
+        game.ticks(10);
+        assertEquals(List.of(Map.of("type", "normal", "state", "white", "tile", "1,0")), events);
+        island("hub");
+        assertTrue(values.get(DungeonMap.CARD).isEmpty());
+        assertEquals(0, watches);
+        island("dungeon");
+        assertTrue(values.get(DungeonMap.CARD).isPresent());
+        assertEquals(1L, values.get(DungeonMap.CLEARED).orElseThrow());
+        assertEquals(1, events.size());
+    }
+
+    @Test void quiet() {
+        assertTrue(values.get(DungeonMap.CARD).isEmpty());
+        assertTrue(values.get(DungeonMap.ROOMS).isEmpty());
+        picture = f.picture(1);
+        game.ticks(5);
+        assertTrue(values.get(DungeonMap.CARD).isPresent());
+        game.accept(DungeonsTest.chat(SplitCues.ENTRY.examples().getFirst()));
+        game.ticks(5);
+        assertTrue(values.get(DungeonMap.CARD).isEmpty());
+        assertEquals(0, watches);
+        island("dynamic");
+        assertTrue(values.get(DungeonMap.CARD).isEmpty());
+        assertEquals(0, watches);
+    }
+
+    @Test void mergedCountsAndLostMap() {
+        picture = f.fill(25, 5, 36, 16, 63).check(2, GREEN).tile(3, 66).check(3, RED)
+                .tile(4, RED).tile(5, 85).mark(2, "player").picture(1);
+        game.ticks(5);
+        assertEquals(4L, values.get(DungeonMap.ROOMS).orElseThrow());
+        assertEquals(1L, values.get(DungeonMap.GREEN).orElseThrow());
+        assertEquals(1L, values.get(DungeonMap.CLEARED).orElseThrow());
+        assertEquals(1L, values.get(DungeonMap.FAILED).orElseThrow());
+        assertEquals(1L, values.get(DungeonMap.HIDDEN).orElseThrow());
+        assertTrue(values.get(DungeonMap.MARKS_UNSURE).orElseThrow());
+        assertTrue(values.get(DungeonMap.BLOOD_OPEN).orElseThrow());
+        assertEquals("green", values.get(DungeonMap.ROOM_STATE).orElseThrow());
+        assertTrue(events.isEmpty());
+        picture = null;
+        game.ticks(5);
+        assertTrue(values.get(DungeonMap.CARD).isEmpty());
+        assertTrue(values.get(DungeonMap.ROOMS).isEmpty());
+        assertTrue(values.get(DungeonMap.MARKS_UNSURE).isEmpty());
+        assertTrue(values.get(DungeonMap.BLOOD_OPEN).isEmpty());
+    }
+
+    @Test void disableReleasesWatch() {
+        picture = f.picture(1);
+        game.ticks(5);
+        assertEquals(1, watches);
+        game.kernel().services().get(Settings.class).set(Setting.toggle("dungeons.map.enabled", true), false);
+        game.kernel().features().refresh();
+        game.ticks(5);
+        assertEquals(0, watches);
+        assertTrue(values.get(DungeonMap.CARD).isEmpty());
+    }
+}

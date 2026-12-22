@@ -3570,3 +3570,18 @@ keys need recordings. The shared Time Left line is read only alongside a game ti
 | Leather 30/8s, iron 50/7s, gold 80/6s, diamond 120/5s. Lit lamp 6s. Helmet then chestplate | SkyHanni CarnivalZombieShootout, Skyblocker ZombieShootout |
 | 25 daily tickets, UTC date. Goal year from SkyblockCalendar | SkyHanni CarnivalReminder, CarnivalGoal |
 | 5 tickets per game, 1 token per 100 score | [Community wiki snapshot](game/islands-events-mayors.md) |
+## Dungeon map (#954)
+
+- OBSERVED in Skyblocker DungeonMapUtils, Room and DungeonManager and Odin RoomData, MapScan and
+  DungeonScan. The 128² picture has up to 6×6 tiles, width 16 or 18, pitch width + 4. Entrance 30,
+  normal 63, puzzle 66, trap 62, miniboss 74, fairy 82, Blood 18, unopened 85. Check white 34,
+  green 30, failed 18. Black 119 denotes a Wither door and red 18 a Blood door. Odin also uses
+  119 for a question mark. Decoration coordinate = signed byte / 2 + 64, rotation step 22.5°.
+- UNVERIFIED floor fallback from Odin DungeonScan.initClient. F0–3 width 18, higher 16.
+  Starts (x,y) are (22,22) on Entrance, (22,11) on 1, (11,11) on 2–3, (5,16) on 4 and
+  (5,5) above. Fairy door 82 is Odin DungeonDoor only, UNVERIFIED.
+- UNVERIFIED self-only fallback when the frame is absent. Origin (−200,−200), 32 blocks per
+  tile. Skyblocker snaps Mort with offset 8 and Odin WorldScan uses +201 and −185. The one-block
+  disagreement needs a live check. No block or entity scan.
+- Reuses `chat.dungeon.start`, `chat.dungeon.boss_entry`, `sidebar.dungeon.floor` and
+  `tab.dungeon.puzzle_status` through SplitCues, DungeonRun and PuzzleStatus. No new patterns.

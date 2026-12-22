@@ -128,6 +128,7 @@ import org.slf4j.LoggerFactory;
  * both once per client tick.
  */
 public final class SkyblockUltimateClient implements ClientModInitializer {
+    private final ClientDungeonMaps dungeonMaps = new ClientDungeonMaps();
     public static final String MOD_ID = "skyblockultimate";
     /** Fabric entrypoint through which built-in feature projects and add-ons hand in their modules. */
     public static final String MODULES_ENTRYPOINT = "skyblockultimate:modules";
@@ -328,6 +329,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         shareKeys = new ShareKeys(keyCategory);
         services.setPlayerPosition(new ClientPosition());
         services.setVisibleBlocks(new ClientVisibleBlocks());
+        services.setDungeonMaps(dungeonMaps);
         WorldSignals signals = new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock());
         services.setParticles(signals);
         services.setSounds(signals.sounds());
@@ -602,6 +604,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         election.tick(session.context().onSkyblock());
         hud.tick(client);
         diagnostics.tick();
+        dungeonMaps.tick(client);
         kernel.tick();
         CameraLock.tick(client);
         if (party != null) party.tick();
