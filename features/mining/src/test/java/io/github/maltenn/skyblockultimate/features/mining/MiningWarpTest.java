@@ -107,6 +107,21 @@ class MiningWarpTest {
         assertEquals(0L, values.get(Goblins.RAIDS_SESSION).orElseThrow());
     }
 
+    @Test void powderOfTheSessionIsNoMilestoneAfterAWarp() {
+        settings.set(GemProfit.POWDER_COINS, 1000.0);
+        settings.set(GemProfit.MILESTONE_EVERY, 1_000_000L);
+        tab("Powders:", " Gemstone: 100");
+        wait(60);
+        tab("Powders:", " Gemstone: 5,100");
+        var milestones = listen("mining.gem_milestone");
+        game.warp("mini2", "crystal_hollows", "Apple", ONE);
+        tab("Powders:", " Gemstone: 5,100");
+        assertEquals(List.of(), milestones);
+        wait(60);
+        tab("Powders:", " Gemstone: 10,100");
+        assertFalse(milestones.isEmpty(), "mined powder still counts");
+    }
+
     @Test void correctedWeightIsNoGain() {
         settings.set(MiningWeight.MISC, false);
         var milestones = listen("mining.weight_milestone");
