@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,6 +59,7 @@ public final class TooltipRegistry implements Tooltips {
         List<OwnedEdit> accepted = new ArrayList<>();
         int size = item.lore().size();
         for (Writer writer : List.copyOf(writers)) {
+            Id before = CostMeter.enter(writer.owner());
             try {
                 var result = writer.rewriter().edit(item, shiftDown);
                 if (result.isEmpty()) continue;
@@ -74,6 +76,8 @@ public final class TooltipRegistry implements Tooltips {
                 accepted.add(new OwnedEdit(writer.owner(), edit));
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 if (reported.add(writer.owner())) errors.report(writer.owner(), "lore for " + item.id(), e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
         accepted.sort(java.util.Comparator.comparingInt((OwnedEdit e) -> e.edit().from())
@@ -100,6 +104,7 @@ public final class TooltipRegistry implements Tooltips {
         thread.check("Tooltips.priceCard");
         Optional<PriceCard> found = Optional.empty();
         for (PriceEntry entry : List.copyOf(priced)) {
+            Id before = CostMeter.enter(entry.owner());
             try {
                 var card = entry.provider().card(item);
                 if (card.isPresent() && card.get().estimate()) {
@@ -110,6 +115,8 @@ public final class TooltipRegistry implements Tooltips {
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "price for " + item.id(), e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
         return found;
@@ -178,6 +185,7 @@ public final class TooltipRegistry implements Tooltips {
             if (without.contains(entry.owner())) {
                 continue;
             }
+            Id before = CostMeter.enter(entry.owner());
             try {
                 List<TooltipLine> added = read.apply(entry.provider());
                 if (added != null) {
@@ -186,6 +194,8 @@ public final class TooltipRegistry implements Tooltips {
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "tooltip for " + label, e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
         return lines;

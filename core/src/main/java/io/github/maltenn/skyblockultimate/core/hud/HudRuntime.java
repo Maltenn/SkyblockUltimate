@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
@@ -1154,6 +1155,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 }
             };
             Element element;
+            Id outer = CostMeter.enter(widget.id());
             try {
                 element = widget.content().apply(tracking);
                 if (element == null) {
@@ -1162,6 +1164,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             } catch (RuntimeException e) {
                 errors.report(widget.id(), "building HUD widget", e);
                 element = Element.EMPTY;
+            } finally {
+                CostMeter.leave(outer);
             }
             boolean now = false;
             if (widget.happening() != null && !(element instanceof Element.Empty)) {

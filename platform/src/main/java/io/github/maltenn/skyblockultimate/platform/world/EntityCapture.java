@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.world;
 
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -42,6 +44,7 @@ import net.minecraft.world.item.Items;
  * invisible bodies are skipped, and an invisible armor stand counts only for its displayed name or head.
  */
 public final class EntityCapture {
+    private static final Id COST = Id.of("reading.mobs");
     /** Ticks between reads: five times a second is enough for highlights and boss health. */
     private static final int EVERY = 4;
     /** Mobs farther away than this are not read. */
@@ -261,6 +264,15 @@ public final class EntityCapture {
 
     /** Called once per client tick, before the queue is drained. */
     public void tick(Minecraft client) {
+        Id before = CostMeter.enter(COST);
+        try {
+            tickMeasured(client);
+        } finally {
+            CostMeter.leave(before);
+        }
+    }
+
+    private void tickMeasured(Minecraft client) {
         if (world != client.level) {
             world = client.level;
             hashes.clear();

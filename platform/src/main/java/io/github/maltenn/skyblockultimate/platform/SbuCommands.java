@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.custom.Expression;
 import io.github.maltenn.skyblockultimate.core.custom.RuleSpec;
@@ -28,6 +29,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.TreeMap;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -45,6 +47,9 @@ import net.minecraft.network.chat.Component;
  * These commands only print locally; nothing is sent to the server.
  */
 final class SbuCommands {
+    private static final int COST_SECONDS = 10;
+    private static final int COST_ROWS = 12;
+
     private SbuCommands() {
     }
 
@@ -146,6 +151,7 @@ final class SbuCommands {
                                     say(ctx, off ? "Mob highlight off" : "Highlighting " + names + " where you can see them");
                                     return 1;
                                 })))
+                .then(ClientCommands.literal("cost").executes(ctx -> cost(ctx, mod)))
                 .then(ClientCommands.literal("perf")
                         .executes(ctx -> {
                             say(ctx, "Performance preset: " + mod.kernel().settings().get(PERF_PRESET)
@@ -925,6 +931,25 @@ final class SbuCommands {
         for (var item : remaining) {
             say(ctx, " - " + item.area() + ": " + item.hint() + (item.optional() ? " (if you can)" : ""));
         }
+        return 1;
+    }
+
+    /** Measures the next ten seconds and lists what the mod spent its time on. */
+    private static int cost(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        CostMeter meter = CostMeter.start();
+        long start = System.nanoTime();
+        say(ctx, "Measuring for " + COST_SECONDS + " seconds, keep playing");
+        mod.kernel().scheduler().scopedTo(Id.of("sbu.cost")).after(COST_SECONDS * 20, () -> {
+            if (!CostMeter.stop(meter)) {
+                return; // asked again meanwhile: that one answers
+            }
+            double seconds = (System.nanoTime() - start) / 1e9;
+            var costs = meter.costs("");
+            double all = costs.stream().mapToLong(CostMeter.Cost::nanos).sum() / 1e6 / seconds;
+            say(ctx, String.format(Locale.ROOT, "%.2f ms of every second (%.2f%%). Costliest:", all, all / 10));
+            costs.stream().limit(COST_ROWS).forEach(cost -> say(ctx, String.format(Locale.ROOT, "%.3f ms  %s  (%.0f/s)",
+                    cost.nanos() / 1e6 / seconds, cost.owner(), cost.calls() / seconds)));
+        });
         return 1;
     }
 
