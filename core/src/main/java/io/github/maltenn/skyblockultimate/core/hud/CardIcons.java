@@ -212,6 +212,7 @@ public final class CardIcons {
             Map.entry("mining.tunnel_gems", new Icon("minecraft:amethyst_cluster", 0xB58CFF)),
             Map.entry("performance.fishing", new Icon("minecraft:spyglass", 0xFFB547)),
             Map.entry("performance.particles", new Icon("minecraft:firework_star", 0xC9CDEA)),
+            Map.entry("world.barn_clues", new Icon("minecraft:brush", 0xF0D06A)),
             Map.entry("world.coord_share", new Icon("minecraft:filled_map", 0x7AA7FF)),
             Map.entry("world.diana_lobby", new Icon("minecraft:bell", 0xFFB547)),
             Map.entry("world.diana_sphinx", new Icon("minecraft:book", 0xFFB547)),

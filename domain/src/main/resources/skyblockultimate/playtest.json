@@ -2031,6 +2031,32 @@
             "combat.trevor"
           ],
           "optional": true
+        },
+        {
+          "id": "barn_clues",
+          "title": "Treasure Hunter and Hungry Hiker",
+          "where": "Farming Islands, Mushroom Desert",
+          "todo": [
+            "Start /sbu record, then talk to the Treasure Hunter",
+            "Walk to the spot and dig up the treasure",
+            "Talk to the Hungry Hiker, then talk to him again",
+            "Hand him the food he asks for"
+          ],
+          "judge": [
+            "No card before a riddle",
+            "Place name fits the riddle",
+            "Marker sits on the treasure, if one is shown",
+            "Food named right, carried chip right",
+            "Card clears after the hand-in",
+            "Note the found-treasure and thank-you lines"
+          ],
+          "features": [
+            "nav-barn"
+          ],
+          "enable": [
+            "world.barn_clues"
+          ],
+          "optional": true
         }
       ]
     },

@@ -4165,6 +4165,60 @@ and whether mobs carry SkyBlock name tags.
 No player tint, hidden players, mob models, Tiny Hammer steps or ingredient counts.
 No reference reads the recipe text. There is no manual reset command.
 
+## Treasure Hunter and Hungry Hiker (`world.barn_clues`)
+
+In the Mushroom Desert, the first recognized riddle opens **Barn clues**. Both
+NPCs' original lines stay in chat. Hold the details key for the full treasure
+hint and counts of unmatched hints or requests. Unknown lines alone never open
+the card. Changing island, server or profile clears both rows silently.
+
+- `[NPC] Treasure Hunter: There's a treasure chest somewhere in a small cave in the gorge.`
+  gives **Gorge cave** and **Position unknown**. Each new known hint replaces the
+  last one. An unanswered hint expires after 30 minutes.
+- `[NPC] Hungry Hiker: The food I want is from a cow.` gives **Steak** and
+  **Carried** or **Not carried**. The reminder starts with `I asked for food that is`.
+  We check the display name ignoring case, including Cooked Beef and Melon,
+  or a matching vanilla icon ID. A new request refreshes the row for ten minutes.
+  Losing the last matching item within five blocks of the conversation clears
+  the row. This can mistake dropping the food for a hand-in.
+
+All 23 rows in `features/world/src/main/resources/data/world/treasure_hunter.csv`
+start with blank positions. Fill all three block coordinates together. Use
+`WIKI` for hand transcription from [Treasure Hunter](https://hypixel-skyblock.fandom.com/wiki/Treasure_Hunter)
+(Hypixel SkyBlock Wiki contributors, CC BY-SA) or `RECORDED` for our own
+capture. Never import another mod's coordinates.
+
+When a position is available, a temporary waypoint, beam, label and block
+outline appear automatically. The card shows rounded distance. Within four
+horizontal blocks, **Treasure here · Gorge cave** appears once for that example.
+The marker and row stay for another 60 seconds to allow digging.
+
+All switches under `world.barn_clues.` default on. `enabled` controls the feature,
+`card` controls the HUD, `treasure` and `hiker` control each solver, `marker`
+controls world guidance and `arrive_line` controls the arrival notice.
+
+Under `world.`, values are `treasure_place`, `treasure_target` (x y z),
+`treasure_distance` (blocks), `hiker_food`, `hiker_carried` and `barn_card`.
+Triggers are `treasure_hint` (place, known position flag `known`),
+`treasure_arrived` (place) and `hiker_wants` (food, reminder, carried).
+
+Two anchored chat patterns feed table lookups. Distance updates every ten ticks
+only for positioned targets. The inventory check runs on request and every
+20 ticks while open. Shapes stay fixed between target or setting changes.
+
+### Not verified yet
+
+- Record both prefixes, optional ✆, trailing spaces and any additional hints or foods.
+- Capture the found-treasure and thank-you lines, plus the dug block for each hint.
+- Check all 23 positions and whether each NPC repeats daily, per visit or only once.
+- Check Steak versus Cooked Beef, Melon Slice versus Melon, whether a hand-in
+  removes exactly one item and how reliably the five-block estimate clears the row.
+
+### Not in this run
+
+Bundled coordinates, learning from a dig, completion detection, chat rewriting,
+clickable waypoints, a guide line and languages beyond English remain out of scope.
+
 ## World text checks (2026-12-17)
 
 The [pattern tables](game-state.md) identify the reference for each plain-text match.

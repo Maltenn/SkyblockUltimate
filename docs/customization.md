@@ -270,6 +270,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Blood](dungeons.md#blood-room-dungeonsblood-438) | Watcher phase, summons, move delay, lag, kill countdown, mobs left and typical clear time | `dungeons.blood` with `.hud`, `.marks`, `.announce`, `.alert_kill`, `.sound`, `.lead_ms`, `.radius`, `.color_stop`, `.learn` and `.reset_floor` |
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Owner, health, range, recent share, estimated kills and session spawns | `combat.vanquisher.hud`, `.kills_since` |
 | [Trevor hunts](combat-fishing.md#trevor-hunts-combattrevor) | Hunt card, learned zone pointer, Theodolite estimate, animal outline and pelts | `combat.trevor.enabled`, `.hud`, `.outline`, `.zone`, `.rings`, `.spot`, `.seen_line`, `.ready_line`, `.cooldown`, `.learn`, `.bundled`, `.forget`, `.color` |
+| [Barn clues](combat-fishing.md#treasure-hunter-and-hungry-hiker-worldbarn_clues) | Treasure location and Hiker food with inventory check | `world.barn_clues.enabled`, `.card`, `.treasure`, `.marker`, `.arrive_line`, `.hiker` |
 | [Rescue missions](combat-fishing.md#rescue-missions-combatrescue) | Agent beam, learned hostage route, tier, stop and capture count | `combat.rescue.enabled`, `.hud`, `.agent`, `.route`, `.ahead`, `.radius`, `.learn`, `.bundled`, `.record`, `.forget`, `.color` |
 | [Crimson errands](combat-fishing.md#pablo-sirih-and-avorius-776-combatcrimson_npcs) | Newest requested item, readiness, sack count or buy price, other requests in details |
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
@@ -937,6 +938,8 @@ Under `combat.matriarch_`, Matriarch publishes `in_belly`, `piles`, `pile_source
 Trevor fires `combat.trevor_start` (rarity, zone), `combat.trevor_seen` (rarity, animal, distance),
 `combat.trevor_end` (rarity, zone, how, pelts, seconds) and `combat.trevor_ready`.
 A hunt recovered from the tab or sidebar skips start and ready notifications.
+
+Barn clues publishes `world.treasure_place`, `world.treasure_target`, `world.treasure_distance`, `world.hiker_food`, `world.hiker_carried` and `world.barn_card`, and fires `world.treasure_hint` (place, known), `world.treasure_arrived` (place) and `world.hiker_wants` (food, reminder, carried).
 
 Dragon rules receive `dragon.spawned` (`kind`, `my_eyes`, `eyes_total`, `late`), `dragon.superior` (`my_eyes`, `since_last`, `late`), `dragon.eye_placed` (`player`, `eyes`, `mine`) and `dragon.down` (`kind`, `seconds_alive`).
 Dragon profit publishes [fight, last result, profit and record values](combat-fishing.md#dragon-profit-combatdragon_profit) under `dragon.` and fires `dragon.result`, `dragon.loot` and `dragon.profit`.
