@@ -39,6 +39,15 @@ class SellQuoteTest {
     }
 
     @Test
+    void npcStillBeatsInstantWhenTheOfferIsNotWorthListing() {
+        SellQuote q = SellQuote.quote(of(101), of(100), of(99.5), 10, .0125, 2).orElseThrow();
+        assertEquals("npc", q.best());
+        assertEquals(995, q.total());
+        assertEquals("sell_order", q.second());
+        assertEquals(0, q.gain());
+    }
+
+    @Test
     void crossedAndFlatBooksPreferImmediatePaymentEvenAtZeroThreshold() {
         for (double buy : new double[] {90, 100}) {
             SellQuote q = SellQuote.quote(of(buy), of(100), empty(), 1, 0, 0).orElseThrow();

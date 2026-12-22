@@ -25,17 +25,18 @@ record SellQuote(OptionalDouble instant, OptionalDouble offer, OptionalDouble np
         }
         double listing = offer.orElse(Double.NEGATIVE_INFINITY);
         double vendor = npc.orElse(Double.NEGATIVE_INFINITY);
+        boolean worthListing = listing > now && (sell.isEmpty()
+                || buy.getAsDouble() * 100 >= sell.getAsDouble() * (100 + minGainPercent));
         String best;
         String second;
         double total;
         double runnerUp;
-        if (vendor > now && vendor >= listing) {
+        if (vendor > now && (vendor >= listing || !worthListing)) {
             best = NPC;
             total = vendor;
             second = listing > now ? OFFER : INSTANT;
             runnerUp = Math.max(now, listing);
-        } else if (listing > now && (sell.isEmpty()
-                || buy.getAsDouble() * 100 >= sell.getAsDouble() * (100 + minGainPercent))) {
+        } else if (worthListing) {
             best = OFFER;
             total = listing;
             second = vendor > now ? NPC : INSTANT;
