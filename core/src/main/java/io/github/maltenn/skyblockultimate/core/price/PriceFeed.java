@@ -135,11 +135,15 @@ final class PriceFeed<T> {
                 }
             });
             if (cached.isPresent()) {
+                Instant now = clock.instant();
                 Instant written = Files.getLastModifiedTime(cacheFile).toInstant();
+                if (written.isAfter(now)) {
+                    written = Instant.EPOCH; // the PC's clock was set back: the real age is unknown
+                }
                 install(parsed.get(), written);
                 lastResult = "cached copy from " + written;
                 Instant due = written.plus(interval);
-                nextRefresh = due.isAfter(clock.instant()) ? due : clock.instant();
+                nextRefresh = due.isAfter(now) ? due : now;
                 return;
             }
             lastResult = "no cached copy";
@@ -154,10 +158,14 @@ final class PriceFeed<T> {
         try {
             DataFetcher.Response response = fetcher.fetch(uri, Optional.empty(), maxBytes);
             T fresh = parser.parse(response.body());
-            AtomicFiles.write(cacheFile, response.body());
             onDownload.accept(fresh, now);
             install(fresh, now);
             lastResult = "updated at " + now;
+            try {
+                AtomicFiles.write(cacheFile, response.body());
+            } catch (IOException e) {
+                lastResult += ", not cached: " + e.getMessage(); // the prices still count without a copy on disk
+            }
             nextRefresh = now.plus(interval);
         } catch (IOException | DataFormatException | RuntimeException e) {
             lastResult = "download failed at " + now + ": " + e.getMessage();
