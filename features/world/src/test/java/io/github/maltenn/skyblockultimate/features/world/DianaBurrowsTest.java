@@ -156,6 +156,16 @@ class DianaBurrowsTest {
         assertEquals(first + 1, events.size());
     }
 
+    @Test void theProfileIdAfterLandingKeepsWhatWasFound() {
+        start(true);
+        treasure();
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
+        assertEquals(1L, values.get(KNOWN).orElseThrow());
+        chat("Profile ID: 791d6a3b-23ea-4541-80b5-771facc73b16");
+        assertTrue(values.get(KNOWN).filter(n -> n > 0).isEmpty());
+    }
+
     private void arrive() {
         now += 1500;
         feet = new Vec3(50.5, 70, .5);

@@ -217,8 +217,8 @@ public final class DianaBurrows implements Feature {
         });
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
-            id.ifPresent(this::identify);
-            reset();
+            // The id comes a moment after landing. What was found until then belongs to this profile.
+            id.ifPresentOrElse(this::identify, this::reset);
             loadTimes();
         }));
         context.own(values.observe(DianaRare.DISTANCE, distance -> {
