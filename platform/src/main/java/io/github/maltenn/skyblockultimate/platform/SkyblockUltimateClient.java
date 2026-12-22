@@ -300,6 +300,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 && kernel.features().state(SLOT_LOCK_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 kernel.events()::post);
         itemKeys.register(keyCategory);
+        CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
         services.setPlayerPosition(new ClientPosition());
         services.setVisibleBlocks(new ClientVisibleBlocks());
@@ -574,6 +575,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hud.tick(client);
         diagnostics.tick();
         kernel.tick();
+        CameraLock.tick(client);
         if (party != null) party.tick();
         settingsFile.tick();
         CommandCompletion.tick();

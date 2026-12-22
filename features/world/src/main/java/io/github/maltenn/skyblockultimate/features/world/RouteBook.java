@@ -20,6 +20,10 @@ final class RouteBook {
 
     private RouteBook() {}
 
+    static boolean reserved(String key) {
+        return key.startsWith("race ") || key.equals("deep caverns descent");
+    }
+
     private static String fold(String name) {
         return name.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }

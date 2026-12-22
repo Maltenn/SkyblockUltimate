@@ -266,6 +266,15 @@ public final class EntityCapture {
             seen.add(new Facts.SeenEntity(living.getId(), Facts.SeenEntity.BODY, type,
                     living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight(),
                     variant, (long) living.tickCount, (double) living.getHealth(), (double) living.getMaxHealth()));
+            if ("real".equals(variant) && living instanceof Player player && player != Minecraft.getInstance().player) {
+                try {
+                    seen.add(new Facts.SeenEntity(player.getId(), Facts.SeenEntity.PLAYER_PROFILE,
+                            player.getGameProfile().name(), player.getX(), player.getY(), player.getZ(),
+                            player.getBbWidth(), player.getBbHeight(), player.getUUID().toString(), null));
+                } catch (RuntimeException | LinkageError ignored) {
+                    // Profile access is optional. Keep the visible body.
+                }
+            }
         } catch (RuntimeException | LinkageError failure) {
             mobs.bodiesAvailable(false);
             System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,

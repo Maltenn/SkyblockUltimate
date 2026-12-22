@@ -3235,6 +3235,51 @@ This covers name tags only. Chat, sidebar, menus (including bestiary), tab list,
 (name tags have no hover), type filters and type-based highlights are outside this feature.
 Adding types to `combat.mob_highlight` would be separate work.
 
+## Player tags (`combat.player_tags`)
+
+Turn on `combat.player_tags.enabled` (off by default) and use `/sbu tag Friend carry, owes 2m`.
+Your note follows Friend’s existing nameplate wherever vanilla draws it. If Hypixel hides
+that nameplate, the note disappears too. A colour-only tag shows ✦. A long nameplate
+leaves less room for the note, which shortens with … or disappears if the mark cannot fit.
+The feature never changes the entity, rewrites chat or tab text, or sends anything.
+
+| Command | Effect |
+| --- | --- |
+| `/sbu tag` or `/sbu tag list` | List tags and any broken entries |
+| `/sbu tag Friend` | Look up one tag |
+| `/sbu tag Friend <note>` | Add or replace a note, keeping its colour |
+| `/sbu tag Friend colour aqua` | Pick a vanilla chat colour, also accepts `color` |
+| `/sbu tag Friend off` | Remove one tag |
+| `/sbu tag * off` | Remove all tags |
+
+The local `entries` setting holds up to 100 tags. Notes allow 24 characters without § codes.
+New tags default to yellow. The command reserves `list`, so you cannot tag a player named
+`list`. Exact names ignore case until a real player is seen. The saved UUID then takes
+priority, follows renames silently and prevents another account inheriting a nameplate tag.
+
+- `highlight` defaults on. Outlines use each tag’s colour and never draw through walls.
+- `lobby_alert` defaults off. The first player list in each lobby is silent. Later arrivals
+  get one local line per name with the note on hover and fire `combat.player_tag_lobby`
+  with `name`. Tab rows give names only. A known conflicting player-list UUID suppresses the line.
+- `combat.player_tags_count` counts saved tags. `combat.player_tags_nearby` and
+  `combat.player_tags_names` cover up to 30 visible tagged bodies, nearest first. Empty values
+  disappear. Try `/sbu widget add Tagged {combat.player_tags_names}`.
+
+**Cost.** An empty book releases player capture and rewriting. Settings edits rebuild the
+indexes. Cached nameplates use profile lookups on a cache miss. Body reads batch UUID changes
+into one save. Lobby checks reuse parsed rows and skip unchanged tab snapshots.
+Recordings with player bodies include names and UUIDs. Scrub them before sharing.
+
+**Not verified yet.** Check team prefixes and suffixes reach vanilla player nameplates in the
+Hub, on private islands and in dungeons. Check sneaking, v4 UUIDs and list membership for
+real players, nicked players and Hub NPCs. Inspect 24 characters beside rank colours and
+levels. Record tab emblems, ♲, Ⓑ and dungeon classes. Check compatibility with Skyblocker
+and SkyHanni together.
+
+**Not in this run.** Chat highlighting or replacement (planned for `everyday.chat_format`),
+tab marks, extra lines, sharing or importing lists, command name suggestions, self tags and
+entity tints.
+
 ## For developers
 
 - #373 · While a block watch is active, `EntityCapture` checks live Giants within 128
@@ -4946,6 +4991,7 @@ Community Center pads are outside scope. Larger or farther tags need an API chan
 Follow your saved waypoints on any island, from a mining loop to a Garden path or
 Rift parkour. The feature is SAFE and on by default. It only draws your own saved
 places and never sends chat or commands. Use rules for any sounds, titles or alerts.
+Automatic selection leaves `Race …` and `Deep Caverns Descent` groups to `world.races`. An explicit route name still works.
 
 ### Making a route
 
@@ -5086,6 +5132,89 @@ No new values, triggers, settings, HUD or per-tick work. Existing
 Paste a real export from each current Skyblocker, Skytils and Coleweight version.
 Check names, coordinates, colours, order and islands where available, then keep
 each as a fixture with the coordinates changed. Check exports back in those mods too.
+
+## Races and the Deep Caverns descent (`world.races`)
+
+The Races card appears when the Dungeon Hub timer starts or a descent begins. It stays
+for five seconds after a finish. Hold details for session attempts, best split count
+and route size and source. Groups written this session show as learned, others as
+imported. Changing island, server or profile discards the attempt silently.
+
+### Dungeon Hub
+
+Run any race. The card shows Hypixel's time, your best and, with a route, the next
+stop and your lead or deficit at the last comparable stop. Splits use the latest
+timer plus time since that update. The result uses the last server time alone.
+Bests persist per profile for up to 32 names. Changing routes invalidates the old
+splits. Categories with the same name share one best and route.
+
+Three bars without a timer end the attempt unless the cancel item remains, in which
+case the guide waits up to ten seconds for the timer to return. A finish means
+the walker completed the route or the player was within six blocks of the last
+stop at the last timer update. Without a route we guess from at least ten seconds
+and 30 blocks of displacement. A late cancellation can look like a finish.
+A first reading over three seconds counts as partial. Partial and unfinished
+attempts give no result line, best or saved route.
+
+### Recording and sharing
+
+The first qualifying finish with at least six points saves a route automatically.
+A faster finish replaces it only if the recorded end is close to the old end.
+Use `record = next_run` to save a complete race regardless of speed. It resets
+after saving. Recording uses spaced feet blocks and stable landings, up to 200
+points. No coordinates ship with the feature.
+
+Reserved waypoint groups are `Race <Name> <n>` on `dungeon_hub` and
+`Deep Caverns Descent <n>` on `deep_caverns`, numbered from one. Group names
+stop at 28 characters, dropping trailing words first. Share in the Dungeon Hub
+with `/sbu waypoint export sbu Race Precursor Ruins`. Copy a share, run
+`/sbu waypoint import`, check the preview and run `/sbu waypoint import confirm`.
+The formats above work when the reserved names and order are preserved.
+
+### Deep Caverns
+
+In Gunpowder Mines the locked Lift Operator message or a populated Lift menu
+without Obsidian Sanctuary starts the descent. There is no menu change or start
+message. Follow the current and next sidebar area even without a route, from
+Gunpowder Mines through Lapis Quarry, Pigmen's Den, Slimehill and Diamond Reserve
+to Obsidian Sanctuary. The bottom gives one line and can save the route under
+the same learning rules. Other areas retain the last layer. Returning to the top
+or spending 30 minutes without a layer change stops the guide quietly.
+
+### Settings and cost
+
+Under `world.races`, `enabled`, `hud`, `guide`, `learn` and `result_line` default on.
+`record` defaults off. `descent` defaults to `auto`, with `always` starting in
+Gunpowder Mines and `off` disabling descents. Defaults are `ahead` 3 (0–10),
+`radius` 3 (1–8), `finish_radius` 6 and `spacing` 6 (both 2–16 blocks).
+Invalid `color_target` and `color_ahead` fall back to FF66FF99 and FFFFD166.
+
+The reader checks one more pattern per segment. Idle guidance schedules nothing.
+During attempts the walker samples every two ticks with a route, the recorder
+every five and the inventory check every twenty only during the end wait.
+Shapes follow target and setting changes. Only a learned finish writes points.
+
+Values under `world.` are `race_name`, `race_millis`, `race_stop`, `race_stops`,
+`race_delta_millis`, `race_best_millis`, `descent_layer`, `descent_area` and
+`races_card`. Unknown values are absent. Triggers under the same prefix are
+`race_started` (race, route, partial), `race_finished` (race, millis, best, delta),
+`race_ended` (race, millis), `race_learned` (race, stops, how — run or record)
+and `descent_done` (seconds, best).
+
+### Not verified yet
+
+Record the timer's capitals, spacing, colour, repeat rate, minute and hour formats
+and any category text. Capture start, finish with and without personal best,
+cancel lines and time limits to replace the position guess. Confirm
+`CANCEL_RACE_ITEM` in 26.4, race and category names beyond Precursor Ruins,
+and whether finishes coincide. Check the Lift Operator text, Lift title and
+destination names, all six sidebar areas, Rhys's layer and whether stored feet
+blocks land on the platform or one block above.
+
+### Not in this run
+
+Bundled routes, shortcut boxes, category detection, Gunther's Rift race, skip or
+reset keys, new commands, a line to the start and other languages are outside this run.
 
 ## Sharing coordinates (#556)
 

@@ -14,6 +14,15 @@ class RouteBookTest {
     }
 
     @Test
+    void reservedRoutes() {
+        var race = RouteBook.from(List.of(point("Race Precursor Ruins 1"), point("Race Precursor Ruins 2")));
+        assertEquals("race precursor ruins", race.getFirst().key());
+        assertTrue(RouteBook.reserved(race.getFirst().key()));
+        assertTrue(RouteBook.reserved("deep caverns descent"));
+        assertFalse(RouteBook.reserved("raceway"));
+    }
+
+    @Test
     void groupsByFoldedKeyAndKeepsTypedName() {
         var book = RouteBook.from(List.of(point("gem 1"), point("gem#2"), point("Gem: 3"),
                 point("2"), point("1"), point("mithril 1")));

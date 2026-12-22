@@ -169,6 +169,8 @@ public final class MenuTypes {
             verified("heart_of_the_forest", "Heart of the Forest", "Heart of the Forest"),
             /* Source: SkyHanni HotmData.kt; OBSERVED */
             observed("heart_of_the_mountain", "SkyHanni HotmData.kt", "Heart of the Mountain", "Heart of the Mountain"),
+            /* Source: SkyHanni DeepCavernsGuide.kt; OBSERVED */
+            observed("lift", "SkyHanni DeepCavernsGuide.kt", "Lift", "Lift"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("melody", "Melody(?: ♫)?", "Melody", "Melody ♫"),
             /* Source: live recording 2026-12-14; VERIFIED */

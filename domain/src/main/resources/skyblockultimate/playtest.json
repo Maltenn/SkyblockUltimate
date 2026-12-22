@@ -619,6 +619,28 @@
           "optional": true
         },
         {
+          "id": "player_tags",
+          "title": "Player tags",
+          "where": "Hub, with a friend",
+          "todo": [
+            "/sbu tag <friend> carry, then /sbu tag <friend> colour aqua",
+            "Walk up to them, then have them sneak",
+            "Have them change lobby, then join yours",
+            "Turn on combat.player_tags.lobby_alert, repeat the join",
+            "Tag a Hub NPC's name, look at the NPC"
+          ],
+          "judge": [
+            "Note shows after their name, in aqua",
+            "Sneaking hides it, as the vanilla name",
+            "Outline only on them, not through walls",
+            "One lobby line on join, none on arrival",
+            "NPCs never get a tag"
+          ],
+          "features": ["qol-player-tags"],
+          "enable": ["combat.player_tags"],
+          "optional": true
+        },
+        {
           "id": "warp_lore",
           "title": "Fast Travel lore",
           "todo": [
@@ -1470,6 +1492,28 @@
             "combat.slayer_profit",
             "combat.slayer_best"
           ]
+        },
+        {
+          "id": "stale_entities",
+          "title": "Stale entities",
+          "where": "Hub Diana burrows, Crimson Isle or a dungeon",
+          "todo": [
+            "Turn on performance.stale",
+            "Kill mobs in a crowd, watch for tags left in the air",
+            "Dig Diana burrows until a rare mob spawns and dies",
+            "Walk 60 blocks away from a mob, then come back",
+            "Turn it off and look at the same spot"
+          ],
+          "judge": [
+            "Tags left without a mob vanish after 2 s",
+            "Frozen player-model mobs vanish",
+            "No white armor stand flashes",
+            "Holograms, NPC names, damage numbers stay",
+            "Far mobs' tags come back as you return"
+          ],
+          "features": ["perf-ghost"],
+          "enable": ["performance.stale"],
+          "optional": true
         },
         {
           "id": "slayer_wrong",
@@ -3023,6 +3067,29 @@
           "optional": true
         },
         {
+          "id": "deep_caverns",
+          "title": "Deep Caverns descent",
+          "where": "Deep Caverns, Gunpowder Mines",
+          "todo": [
+            "Start /sbu record, talk to the Lift Operator",
+            "Open the Lift menu",
+            "Walk down to the bottom layer"
+          ],
+          "judge": [
+            "Descent starts without a chat line",
+            "Layer and next layer are right",
+            "Bottom reached line shows once",
+            "Note where Rhys stands"
+          ],
+          "features": [
+            "nav-races"
+          ],
+          "enable": [
+            "world.races"
+          ],
+          "optional": true
+        },
+        {
           "id": "night_vision",
           "title": "Night Vision strength",
           "where": "Hub, then Crystal Hollows or a Mineshaft",
@@ -3825,6 +3892,31 @@
           "optional": true
         },
         {
+          "id": "mouse_lock",
+          "title": "Mouse lock",
+          "where": "Your Garden, a farm plot, key bound in Controls",
+          "todo": [
+            "Bind Lock mouse rotation in Controls",
+            "Press it, farm a lane, move the mouse",
+            "Set axes to yaw, look up and down",
+            "Open your inventory, then close it",
+            "Lock again, then /plottp to another plot",
+            "Turn on auto, take a farming tool out"
+          ],
+          "judge": [
+            "Camera holds still, walking and breaking work",
+            "Yaw mode keeps pitch free",
+            "Menu and teleport release the lock",
+            "Line shows only while locked, no chat",
+            "No jump of the camera on release"
+          ],
+          "features": ["farm-mouse-lock"],
+          "enable": [
+            "garden.mouse_lock"
+          ],
+          "optional": true
+        },
+        {
           "id": "farm_start",
           "title": "Farm start and last stop",
           "where": "Your Garden, a plot with a farm",
@@ -4025,6 +4117,32 @@
             "dungeons.stats",
             "dungeons.rare_rewards"
           ]
+        },
+        {
+          "id": "races",
+          "title": "Dungeon Hub races",
+          "where": "Dungeon Hub",
+          "todo": [
+            "Start /sbu record, then start any race",
+            "Finish the race once",
+            "Run it again, then cancel one run",
+            "Try another race category"
+          ],
+          "judge": [
+            "No card before the race timer shows",
+            "Time matches Hypixel's timer",
+            "Second run follows your route",
+            "Ahead or behind shown at each stop",
+            "Cancelled run gives no line",
+            "Note the finish and cancel lines"
+          ],
+          "features": [
+            "nav-races"
+          ],
+          "enable": [
+            "world.races"
+          ],
+          "optional": true
         },
         {
           "id": "run",

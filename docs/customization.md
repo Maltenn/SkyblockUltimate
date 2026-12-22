@@ -76,10 +76,12 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Lane](garden.md#lane-end-reminders-gardenlane_alerts) | Blocks and seconds to the lane end, heading | `garden.lane_alerts` (hidden by default) with `enabled`, `seconds_before`, `line`, `title`, `sound`, `marker`, `through_walls`, `hud`, `min_pass`, `forget` |
 | [Farm guide](garden.md#farming-speed-and-angles-360-gardenfarm_guide) | Compare live speed and angles with lane targets and tune speed from measured breaks | `garden.farm_guide` with `enabled`, `layout_<crop>`, `speed_tolerance`, `yaw_tolerance`, `pitch_tolerance`, `speed_title`, `look_title`, `save_look`, `reset_look`, `sign_suggest` |
 | [Look](garden.md#yaw-and-pitch-624-gardenlook) | Live yaw, pitch, facing and axis offset | `garden.look` (hidden by default) with `enabled`, `decimals`, `idle_seconds`, `tool_only`, `outside_garden` |
+| [Mouse lock](garden.md#mouse-lock-gardenmouse_lock) | Hold yaw, pitch or both on the Garden | `garden.mouse_lock` (GREY, off) with `enabled`, `axes`, `auto`, `tool_release`, `teleport_blocks`, `menu_release`, `indicator` |
 | [Farm start](garden.md#farm-start-and-last-stop-gardenfarm_start) | Last stop and farm start per crop and plot, distance and age | `garden.farm_start` (hidden by default) with `enabled`, `show`, `beam`, `through_walls`, `hud`, `all_plots`, `min_blocks`, `near_blocks`, `keep_hours`, `pin_start`, `unpin`, `forget` |
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Night Vision](performance.md#night-vision-performancenight_vision) | Brightness of an existing effect and how it ends | `performance.night_vision` (off by default) with `strength`, `dark_strength`, `dark_islands`, `fade`, `fade_seconds` |
+| [Stale entities](performance.md#stale-entities-performancestale) | Hide frozen mob tags, tagless models and brief bare stands | `performance.stale` (off by default) with `tags`, `models`, `flash_stands`, `grace` |
 | [Kuudra supplies](combat-fishing.md#kuudra-supplies-373-combatkuudra_supplies) | Phase, supply progress or fuel count, carrying and nearest target | `combat.kuudra_supplies` with `markers`, `show`, `drop_spots`, `fuel`, `line`, `hud`, `alert_done`, `color_pile`, `color_target`, `color_drop` |
 | [Kuudra health](combat-fishing.md#kuudra-health-448-combatkuudra_health) | Health meter, DPS, time left, phase and tier | `combat.kuudra_health` with `box`, `label`, `hud`, `style`, `alert_percent`, `color` |
 | [Kuudra danger](combat-fishing.md#kuudra-danger-468-combatkuudra_danger) | Floor level, overhead Dropship distance and Kuudra gap | `combat.kuudra_danger` with `floor`, `min_level`, `tiles`, `tile_range`, `floor_scan`, `dropship`, `dropship_range`, `title_dropship`, `kuudra_close`, `kuudra_range`, `sound`, `hud`, `color_low`, `color_high`, `color_dropship` |
@@ -97,6 +99,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
+| [Mob highlight](combat-fishing.md#for-players) | `/sbu highlight <names>` or `/sbu highlight off` | `combat.mob_highlight` with `names`, `color` |
+| [Player tags](combat-fishing.md#player-tags-combatplayer_tags) | `/sbu tag Friend carry` adds a private note. `/sbu tag` lists tags. | `combat.player_tags` (off by default) with `entries`, `highlight`, `lobby_alert` |
 | [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) | Types of your target and the damage enchant for them | `combat.mob_types` (hidden by default) with `tags`, `names`, `keep_icon`, `colors`, `dungeons`, `values`, `range` |
 | [Ghosts](combat-fishing.md#ghosts-619-combatghosts) | Ghost kills, drops, coins, profit and XP per hour in The Mist | `combat.ghosts` with `kill_source`, `coins`, `coins_cap`, `sack_loot`, `alert_value`, `bag_alert` |
 | [Bestiary](combat-fishing.md#bestiary-654-combatbestiary) | Family tier, remaining kills, pace and ETA | `combat.bestiary` with `hud`, `panel`, `rows`, `sort`, `hide_locked`, `near`, `tier_line` |
@@ -299,6 +303,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Volcano](combat-fishing.md#volcano-fishingvolcano) | Crimson Isle status, age, previous status and estimated Gusher window | `fishing.volcano.hud`, `.show`, `.change_alert`, `.gusher`, `.gusher_alert`, `.sound` |
 | [Warp suggestions](combat-fishing.md#warp-suggestions-worldwarp_suggest-464) | Suggested warp, blocks saved, target and distance | `world.warp_suggest` with `.hud`, `.hud_learning`, `.target`, `.use_markers`, `.min_saving`, `.warp_cost` and `.chat_hint` |
 | [Ordered route](combat-fishing.md#ordered-routes-worldordered_route-513) | Next stop, distance, lap, best time, pace and skipped stops | `world.ordered_route` with `.hud`, `.route`, `.start`, `.jump`, `.reverse`, `.loop` and `.radius` |
+| [Races and Deep Caverns](combat-fishing.md#races-and-the-deep-caverns-descent-worldraces) | Timer, best splits, recorded routes and descent layers | `world.races` with `.enabled`, `.hud`, `.guide`, `.ahead`, `.radius`, `.finish_radius`, `.spacing`, `.learn`, `.record`, `.result_line`, `.descent`, `.color_target`, `.color_ahead` |
 | [Breakpoints](mining.md#tick-breakpoints-miningbreakpoints-467) | Target ticks, seconds, speed gap, bonuses and BP warning | `mining.breakpoints` with `.hud`, `.tool_only`, `.speed_override`, `.professional`, `.lapidary`, `.strong_arm`, `.ping_ticks` and `.alert_breakpoint` |
 | [Flowstate](mining.md#flowstate-miningflowstate) | Streak, estimated Mining Speed, countdown and best per mode | `mining.flowstate` with `.hud`, `.count_spread`, `.warn`, `.warn_seconds`, `.warn_from`, `.sound`, `.best_alert` and `.best_from` |
 | [Inventory space](everyday.md#full-inventory-515) | Free storage slots while low, with a stronger warning at zero | `everyday.full_inventory` with `.threshold`, `.rearm`, `.settle_ticks`, `.cooldown`, `.full_alert`, `.title`, `.sound`, `.hud` and `.skip_islands` |
@@ -358,6 +363,9 @@ Configure Plots exposes `garden.desk_pest_total` (menu count), `garden.desk_infe
 Pest profit exposes `garden.pest_profit_session`, `garden.pest_profit_per_hour`, `garden.pest_profit_total`, `garden.pest_profit_per_kill`, `garden.pest_kills_session`, `garden.pest_loot_value`, `garden.pest_coins_session`, `garden.pest_bits_session`, `garden.pest_spray_cost`, `garden.pest_last_drop`, `garden.pest_last_kill`, `garden.pest_top_drop`, `garden.pest_profit_by_pest`, `garden.pest_profit_unpriced`. Spray cost is positive. Per-kill profit appears after the first kill.
 
 Farm start exposes `garden.farm_start_*`, `garden.farm_stop_*` and `garden.farm_runs_session`, fires `garden.farm_run_start`, `garden.farm_run_end`, `garden.farm_start_moved` and `garden.farm_start_pinned`, and listens for `garden.farm_start_reset`.
+
+Mouse lock exposes `garden.mouse_locked`, `garden.mouse_lock_axes` while locked and `garden.mouse_lock_available`. Use `garden.mouse_lock_on` with `axes` and `source` or `garden.mouse_lock_off` with `reason`. For a teleport notice, try `/sbu rule add freecam trigger garden.mouse_lock_off if reason == "teleport" do chat "Mouse unlocked after teleport"`.
+
 Lane exposes `garden.lane_heading`, `garden.lane_blocks_left`, `garden.lane_seconds_left`, `garden.lane_length`, `garden.lane_passes` and `garden.lane_state`, fires `garden.lane_end_soon`, `garden.lane_switched` and `garden.lane_learned`, and listens for `garden.lane_reset`.
 
 Look works anywhere in SkyBlock, even with the card hidden. `look.yaw` and `look.pitch` give
@@ -605,6 +613,10 @@ even when local alerts are off.
 `combat.runic_near`, `combat.corrupted_near`, `combat.special_nearest`, `combat.special_distance`,
 `combat.runic_kills`, `combat.corrupted_kills` and `combat.runes_dropped`. Rules can use
 `combat.special_spotted`, `combat.special_killed` and `combat.rune_drop`.
+
+Player tags publish `combat.player_tags_count` for saved entries and `combat.player_tags_nearby`
+for the nearest 30 tagged players in view. Use `/sbu widget add Tagged {combat.player_tags_names}`
+for their comma-separated names, nearest first. Empty values disappear.
 
 [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) publishes `combat.target_types`,
 `combat.target_type_ids` and `combat.target_enchant` for the current target. Use
@@ -861,6 +873,12 @@ with `seconds` since the first complete unsolved read of that run.
 (area rule applies) and `performance.dead_available` (render hooks available) as Booleans.
 `performance.dead_hidden` counts deaths skipped since startup and `performance.dead_kept`
 counts nearby protected IDs. Both counts are Long values.
+
+[Stale entities](performance.md#stale-entities-performancestale) publishes Booleans
+`performance.stale_active` (any check selected) and `performance.stale_available` (hook ready).
+The Long values `performance.stale_hidden` and `performance.stale_now` count entities hidden
+since startup and tags and models hidden at the last scan respectively. The latter is absent
+at zero. Try `/sbu widget add Stale {performance.stale_hidden}`.
 
 [World clutter](performance.md#world-clutter-performanceclutter) publishes three Booleans.
 `performance.clutter_active` means a switch applies here, `performance.clutter_available`
@@ -1208,6 +1226,7 @@ Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone
 Warp suggestions supply `world.warp_suggested` (`warp`, `target`, `saving`, `distance`) and `world.warp_learned` (`warp`, `island`, `x`, `y`, `z`, `replaced`).
 Private Island teleport pads supply `world.pad_warped` (`from`, `to`) and `world.pad_unset` (no fields).
 Ordered routes supply `world.ordered_route_reached` (`route`, `stop`, `stops`, `lap`, `skipped`, `how`), `world.ordered_route_lap` (`route`, `lap`, `seconds`, `best`) and `world.ordered_route_finished` (`route`, `seconds`).
+Races publish `world.race_name`, `world.race_millis`, `world.race_stop`, `world.race_stops`, `world.race_delta_millis`, `world.race_best_millis`, `world.descent_layer`, `world.descent_area` and `world.races_card`. Triggers are `world.race_started`, `world.race_finished`, `world.race_ended`, `world.race_learned` and `world.descent_done`.
 Guide lines supply `world.guide_line_set` (`x`, `y`, `z`, `has_y`, `name`, `distance`, `source`), `world.guide_line_reached` (`x`, `y`, `z`, `name`, `seconds`) and `world.guide_line_cleared` (`reason`).
 
 Mirrorverse parkour supplies `world.mirror_start` (room, source), `world.mirror_fall` (room, stop, falls), `world.mirror_done` (room, seconds, falls, best) and `world.mirror_learned` (room, stops, how).

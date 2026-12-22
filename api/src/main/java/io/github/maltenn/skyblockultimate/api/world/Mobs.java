@@ -220,4 +220,17 @@ public interface Mobs {
     default Optional<Mob> ownBoss() {
         return nearby().stream().filter(m -> m.boss() && m.ownedByPlayer()).findFirst();
     }
+
+    /** Real player by {@link BodySeen#id()}, only with {@link #need()} and
+     * {@code watchBodies(Set.of("minecraft:player"))}. */
+    @Experimental
+    default Optional<PlayerProfile> profile(int entityId) {
+        return Optional.empty();
+    }
+
+    /** Whether visible real player profiles are available under the current body watch and demand. */
+    @Experimental
+    default boolean profilesAvailable() {
+        return false;
+    }
 }

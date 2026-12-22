@@ -14,10 +14,11 @@ final class NameTagCache<T> {
         T build(List<Span> spans);
     }
 
-    private record Entry<T>(int id, T name, T original, String plain, T result) {}
+    private record Entry<T>(int id, Object name, T original, String plain, T result) {}
 
     private final Codec<T> codec;
     private final Function<Tag, Optional<Edit>> edit;
+    private final PlayerRewriter players;
     private final Entry<?>[] slots = new Entry<?>[2048];
     private WeakReference<Object> world = new WeakReference<>(null);
     private long version;
@@ -26,10 +27,21 @@ final class NameTagCache<T> {
     NameTagCache(Codec<T> codec, Function<Tag, Optional<Edit>> edit) {
         this.codec = codec;
         this.edit = edit;
+        players = null;
+    }
+
+    NameTagCache(PlayerRewriter players, Codec<T> codec) {
+        this.codec = codec;
+        this.players = players;
+        edit = null;
+    }
+
+    T lookup(Object level, long revision, int id, T name, T original) {
+        return lookup(level, revision, id, name, original, null);
     }
 
     @SuppressWarnings("unchecked")
-    T lookup(Object level, long revision, int id, T name, T original) {
+    T lookup(Object level, long revision, int id, Object name, T original, String profile) {
         if (version != revision || !world.refersTo(level)) {
             clear();
             version = revision;
@@ -46,7 +58,8 @@ final class NameTagCache<T> {
             return old.result == old.original ? original : old.result;
         }
         Tag tag = codec.flatten(id, original);
-        Edit change = edit.apply(tag).orElse(null);
+        Edit change = (players == null ? edit.apply(tag)
+                : players.rewrite(new PlayerTag(id, profile, name.toString(), tag.plain(), tag.spans()))).orElse(null);
         T result = change == null ? original : change.hidden() ? null : codec.build(change.spans());
         if (old == null) {
             if (size == 1024) {

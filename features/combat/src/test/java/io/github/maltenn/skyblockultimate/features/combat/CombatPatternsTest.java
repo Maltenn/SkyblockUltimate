@@ -270,4 +270,18 @@ class CombatPatternsTest {
         assertEquals("Spirit", capture(DaggerAdvice.ATTUNED, "▶ Attuned: Spirit ◀", "attunement"));
         assertEquals("6.5", capture(PillarWatch.PILLAR, "6.5s 8 hits", "seconds"));
     }
+
+    @Test
+    void playerTagRows() {
+        var catalog = new PatternCatalog();
+        var player = PlayerTagPatterns.PLAYER;
+        catalog.observed("SkyHanni MarkedPlayerManager.kt and AdvancedPlayerList.kt", player);
+        assertEquals(PlayerTagPatterns.ALL.size(), catalog.entries().size());
+        assertEquals(Confidence.OBSERVED, catalog.entries().iterator().next().confidence());
+        for (String row : player.examples()) assertFalse(capture(player, row, "name").isEmpty());
+        assertEquals("Friend", capture(player, "[§a1,000§r] [MVP++] Friend ♲ (Mage XL)", "name"));
+        for (String row : new String[]{"Players (24)", "[NPC] Kat", "Info", "", "[1] " + "a".repeat(17)}) {
+            assertFalse(player.compiled().matcher(row).matches(), row);
+        }
+    }
 }

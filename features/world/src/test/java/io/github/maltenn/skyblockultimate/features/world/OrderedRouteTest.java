@@ -84,6 +84,17 @@ class OrderedRouteTest {
     }
 
     @Test
+    void reservedRequiresExplicitChoice() {
+        points.put("hub", new Waypoint("Race Test 1", 100, 70, 0, -1));
+        points.put("hub", new Waypoint("Race Test 2", 110, 70, 0, -1));
+        feet = new Vec3(100, 70, 0);
+        game.ticks(20);
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty());
+        settings.set(OrderedRoute.ROUTE, "Race Test");
+        assertEquals("Race Test", values.get(OrderedRoute.NAME).orElseThrow());
+    }
+
+    @Test
     void walkCatchUpLapAndRestore() {
         visit(1, 10);
         assertEquals("gem", values.get(OrderedRoute.NAME).orElseThrow());

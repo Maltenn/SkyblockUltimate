@@ -39,18 +39,53 @@ public interface NameTagText {
     @Experimental
     record Tag(int entityId, String plain, List<Span> spans) {
         public Tag {
-            spans = List.copyOf(spans);
-            int offset = 0;
-            for (Span span : spans) {
-                if (!plain.startsWith(span.text(), offset)) {
-                    throw new IllegalArgumentException("Span text differs from tag");
-                }
-                offset += span.text().length();
-            }
-            if (offset != plain.length()) {
-                throw new IllegalArgumentException("Incomplete tag");
-            }
+            spans = checked(plain, spans);
         }
+    }
+
+    private static List<Span> checked(String plain, List<Span> spans) {
+        spans = List.copyOf(spans);
+        int offset = 0;
+        for (Span span : spans) {
+            if (!plain.startsWith(span.text(), offset)) {
+                throw new IllegalArgumentException("Span text differs from tag");
+            }
+            offset += span.text().length();
+        }
+        if (offset != plain.length()) {
+            throw new IllegalArgumentException("Incomplete tag");
+        }
+        return spans;
+    }
+
+    /** Real player's own nameplate, including its profile identity and original styled text. */
+    @Experimental
+    record PlayerTag(int entityId, String name, String uuid, String plain, List<Span> spans) {
+        /** Require the spans to reproduce the original plain text. */
+        public PlayerTag {
+            spans = checked(plain, spans);
+        }
+    }
+
+    /** Pure client-thread lookup while drawing a player nameplate. */
+    @Experimental
+    @FunctionalInterface
+    interface PlayerRewriter {
+        /** Empty keeps the original available to later rewriters. */
+        Optional<Edit> rewrite(PlayerTag tag);
+    }
+
+    /**
+     * Only these rewriters see real players' own nameplates, excluding NPCs and the local player.
+     * {@link #add} sees only invisible armour stands. Use pure lookups on the client thread
+     * while drawing. The entire edit must fit 16 spans and 64 characters.
+     */
+    @Experimental
+    default Handle addPlayers(Id owner, PlayerRewriter rewriter) {
+        return new Handle() {
+            public void refresh() {}
+            public void close() {}
+        };
     }
 
     @Experimental

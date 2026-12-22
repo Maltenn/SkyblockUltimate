@@ -280,6 +280,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             priceHistory(context, world, mod);
             new PracticeGameTest(context, world, mod, this::check).run();
             new InputGameTest(context, world, mod, this::check, report::add).run();
+            new MouseLockGameTest(context, world, mod, this::check, report::add).run();
             new NotesGameTest(context, world, mod, this::check).run();
             menus(context, world, mod);
             pauseMenu(context, mod);

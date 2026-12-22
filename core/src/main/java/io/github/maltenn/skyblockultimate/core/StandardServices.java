@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.core;
 
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.world.CameraInput;
+import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
@@ -106,6 +108,7 @@ public final class StandardServices {
     private final ItemGuardRegistry itemGuard;
     private final WorldShapeRegistry worldShapes;
     private final RenderLimitRegistry renderLimits;
+    private final CameraLockRegistry cameraInput;
     private final WaypointStore waypoints;
 
     /**
@@ -310,6 +313,8 @@ public final class StandardServices {
         services.register(WorldShapes.class, worldShapes);
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         services.register(RenderLimits.class, renderLimits);
+        cameraInput = new CameraLockRegistry(kernel.clientThread(), kernel.events()::post);
+        services.register(CameraInput.class, cameraInput);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
         services.register(Waypoints.class, waypoints);
@@ -428,6 +433,10 @@ public final class StandardServices {
 
     public RenderLimitRegistry renderLimits() {
         return renderLimits;
+    }
+
+    public CameraLockRegistry cameraInput() {
+        return cameraInput;
     }
 
     public WorldShapeRegistry worldShapes() {

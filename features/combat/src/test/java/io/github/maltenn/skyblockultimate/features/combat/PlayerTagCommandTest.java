@@ -1,0 +1,41 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import static io.github.maltenn.skyblockultimate.features.combat.PlayerTagCommand.run;
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
+class PlayerTagCommandTest {
+    @Test
+    void allEditsAreExplicit() {
+        assertEquals("No tagged players. /sbu tag <player> <note>", run("", "").message());
+        assertTrue(run("broken", "list").message().contains("Line 1"));
+        assertEquals("Not tagged", run("", "Name").message());
+        assertNull(run("", "Name off").saved());
+        var add = run("", "Name carry, owes 2m");
+        assertEquals("Tagged Name", add.message());
+        assertEquals("Name: carry, owes 2m (yellow)", run(add.saved(), "name").message());
+        String saved = run(add.saved(), "NAME colour aqua").saved();
+        saved = run(saved, "Name updated").saved();
+        assertEquals(saved, run(saved, "Name updated").saved());
+        saved = run(saved, "Friend color red").saved();
+        assertEquals("Name: updated (aqua)\nFriend:  (red)", run(saved, "list").message());
+        assertNull(run(saved, "").saved());
+        var removed = run(saved, "name off");
+        assertEquals("Removed Name", removed.message());
+        assertEquals("Not tagged", run(removed.saved(), "Name").message());
+        assertEquals("", run(saved, "* off").saved());
+    }
+
+    @Test
+    void rejectsInvalidInput() {
+        assertThrows(IllegalArgumentException.class, () -> PlayerTagBook.checkName("a b"));
+        for (String input : new String[]{"a".repeat(17), "Name! note", "list note", "Name §a",
+                "Name " + "x".repeat(25), "* anything", "Name colour"}) {
+            assertThrows(IllegalArgumentException.class, () -> run("", input), input);
+        }
+        var failure = assertThrows(IllegalArgumentException.class, () -> run("", "Name color unknown"));
+        assertTrue(failure.getMessage().contains("dark_aqua"));
+        assertEquals("Tagged a", run("", "a b").message());
+    }
+}

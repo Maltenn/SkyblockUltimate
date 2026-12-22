@@ -29,9 +29,15 @@ for n in list(names):
         for w in allwords:
             if w!=n and w.startswith(n) and len(w)<=16: names[w]+=1
 names.pop('Player',None)
+profiles=[e for o in lines if o['type']=='entities' for e in o['fact']['entities']
+          if e['kind']=='player_profile']
+names.update(e['name'] for e in profiles if e.get('name'))
 order=sorted(names,key=lambda n:(-len(n),n))
 alias={n:f'Player{i+1}' for i,n in enumerate(sorted(names))}
-print('names:',len(alias),sorted(names))
+for e in profiles:
+    e['name']=alias.get(e.get('name'),'Player0')
+    e['texture']=f"00000000-0000-4000-8000-{int(e['name'][6:]):012x}"
+print('names:',len(alias))
 def plain_re(n): return re.compile(r'(?<![A-Za-z0-9_])'+re.escape(n)+r'(?![A-Za-z0-9_])')
 def fmt_re(n): return re.compile(r'(?:(?<=§.)|(?<![A-Za-z0-9_]))'+r'(?:§.)*'.join(re.escape(c) for c in n)+r'(?![A-Za-z0-9_])')
 pres=[(plain_re(n),alias[n]) for n in order]; fres=[(fmt_re(n),alias[n]) for n in order]

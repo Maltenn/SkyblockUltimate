@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -20,6 +22,7 @@ public final class NameTagTextHook {
     private static NameTagTextRegistry registry;
     private static BooleanSupplier active;
     private static NameTagCache<Component> cache;
+    private static NameTagCache<Component> playerCache;
     private static boolean failed;
 
     private NameTagTextHook() {}
@@ -28,6 +31,7 @@ public final class NameTagTextHook {
         registry = service;
         active = onSkyblock;
         cache = new NameTagCache<>(new Components(), service::edit);
+        playerCache = new NameTagCache<>(service::editPlayer, new Components());
     }
 
     public static boolean applied() {
@@ -36,11 +40,24 @@ public final class NameTagTextHook {
 
     public static String status() {
         return "name tag text: " + (failed ? "failed" : applied() ? "applied" : "missing")
-                + ", rewriters " + (registry == null ? 0 : registry.size());
+                + ", rewriters " + (registry == null ? 0 : registry.size())
+                + ", player rewriters " + (registry == null ? 0 : registry.playerSize());
     }
 
     public static Component draw(Entity entity, Component original) {
         try {
+            if (!failed && registry != null && !registry.playersEmpty() && original != null
+                    && entity instanceof AbstractClientPlayer player && active.getAsBoolean()) {
+                var client = Minecraft.getInstance();
+                var uuid = player.getUUID();
+                var connection = client.getConnection();
+                if (player != client.player && uuid.version() == 4 && connection != null
+                        && connection.getPlayerInfo(uuid) != null) {
+                    return playerCache.lookup(player.level(), registry.version(), player.getId(), uuid, original,
+                            player.getGameProfile().name());
+                }
+                return original;
+            }
             if (failed || original == null || registry == null || registry.empty()
                     || !(entity instanceof ArmorStand stand) || !stand.isInvisible() || !active.getAsBoolean()) {
                 return original;
@@ -56,6 +73,7 @@ public final class NameTagTextHook {
         if (!failed) {
             failed = true;
             cache = null;
+            playerCache = null;
             LoggerFactory.getLogger("skyblockultimate").error("Name tag rewrite failed, keeping originals", error);
         }
     }

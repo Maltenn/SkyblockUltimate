@@ -25,6 +25,11 @@ class MenuTypesTest {
     }
 
     @Test
+    void lift() {
+        assertEquals("lift", recognise("Lift").orElseThrow().type());
+    }
+
+    @Test
     void activeEffectsCarriesPageEvidence() {
         assertEquals("effects", recognise("Active Effects").orElseThrow().type());
         var page = recognise("(1/2) Active Effects").orElseThrow();

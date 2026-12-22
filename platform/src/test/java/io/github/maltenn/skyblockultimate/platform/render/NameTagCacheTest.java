@@ -46,4 +46,18 @@ class NameTagCacheTest implements NameTagCache.Codec<String> {
         cache.lookup("world", 2, 3, "old", "old");
         assertEquals(1031, reads);
     }
+
+    @Test
+    void playerIdentityIsUsedOnlyOnCacheMiss() {
+        var cache = new NameTagCache<>(t -> Optional.of(Edit.text(List.of(
+                new Span(t.name() + t.uuid(), 0, false)))), this);
+        var uuid = java.util.UUID.randomUUID();
+        for (int i = 0; i < 2; i++) {
+            assertEquals("Name" + uuid, cache.lookup(this, 1, 1, uuid, "original", "Name"));
+        }
+        assertEquals(1, reads);
+        var next = java.util.UUID.randomUUID();
+        assertEquals("Friend" + next, cache.lookup(this, 1, 1, next, "original", "Friend"));
+        assertEquals(2, reads);
+    }
 }
