@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
+import io.github.maltenn.skyblockultimate.api.item.StorageStock;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.skyblock.*;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -127,6 +128,23 @@ class ProfileViewerTest {
         assertTrue(events.isEmpty());
         storage.close();
         museum.close();
+    }
+
+    @Test void openedStorageCountsItemByItem() {
+        var storage = values.publish(StorageStock.STOCK);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(NetWorthTracker.CROSSED, events::add);
+        game.kernel().settings().set(ProfileViewer.STEP, 100L);
+        game.prices().lowestBin("GEM", 100);
+        storage.set(new StorageStock(List.of(new StorageStock.Page("backpack", 3, 1,
+                List.of(new StorageStock.Entry("GEM", Optional.empty(), "Gem", 4, false))))));
+        show("");
+        assertEquals(400L, values.get(NetWorthTracker.TOTAL).orElseThrow());
+        var row = model.items().stream().filter(i -> i.name().startsWith("Storage")).findFirst().orElseThrow();
+        assertTrue(row.lore().stream().anyMatch(line -> line.startsWith("Gem")), row.toString());
+        assertFalse(row.lore().stream().anyMatch(line -> line.contains("Base estimate")), row.toString());
+        assertTrue(events.isEmpty(), "opening a backpack earns nothing");
+        storage.close();
     }
 
     @Test void alphaDoesNotInheritProduction() {

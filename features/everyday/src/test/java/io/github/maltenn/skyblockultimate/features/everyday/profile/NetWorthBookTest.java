@@ -78,6 +78,44 @@ class NetWorthBookTest {
         assertEquals(0, book.holdings().get(EQUIPMENT).seen());
     }
 
+    private static StorageStock.Page storage(String storage, int number, long seen, StorageStock.Entry... entries) {
+        return new StorageStock.Page(storage, number, seen, List.of(entries));
+    }
+
+    @Test void storagePagesReplaceTheirSum() {
+        var prices = new FixedPrices();
+        var book = new NetWorthBook(prices);
+        Pricer ten = s -> OptionalDouble.of(10);
+        assertTrue(book.value("items.storage_base_value", 7.0, 5));
+        var sword = new StorageStock.Entry("SWORD", Optional.of(StorageStock.fingerprint("one")), "Sword", 1, true);
+        var gems = new StorageStock.Entry("GEM", Optional.empty(), "Gem", 5, false);
+        var both = new StorageStock(List.of(storage("ender_chest", 1, 10, sword), storage("backpack", 1, 20, gems)));
+        assertTrue(book.value("items.storage_stock", both, 30));
+        assertFalse(book.value("items.storage_stock", both, 40));
+        assertFalse(book.value("items.storage_base_value", 999.0, 40));
+        var sheet = NetWorth.compute(book.holdings(), ten, false, true, 5);
+        assertEquals(60, sheet.total());
+        assertEquals(10, sheet.soulbound());
+        assertEquals(10, sheet.oldest());
+        assertFalse(sheet.parts().getFirst().lumpOnly());
+
+        // The sword was taken out: until the page is opened again it is in both places, and counts once.
+        book.inventory(new InventorySnapshot(Map.of(0, NetWorthTest.item("SWORD", "one", List.of(), Map.of()))), 50);
+        sheet = NetWorth.compute(book.holdings(), ten, false, true, 5);
+        assertEquals(60, sheet.total());
+
+        String json = book.save(sheet);
+        assertFalse(json.contains("GEM"), "the storage preview keeps the items itself");
+        var loaded = NetWorthBook.load(prices, json);
+        assertEquals(60, NetWorth.compute(loaded.holdings(), ten, false, true, 5).total());
+        loaded.merge(book);
+        assertEquals(book.holdings().get(STORAGE), loaded.holdings().get(STORAGE), "no sum beside the pages");
+
+        assertFalse(book.value("items.storage_stock", null, 60), "switched off, still known");
+        assertTrue(book.value("items.storage_stock", new StorageStock(List.of(storage("backpack", 1, 20))), 70));
+        assertNull(book.holdings().get(STORAGE), "emptied");
+    }
+
     @Test void codecAndBadData() {
         var prices = new FixedPrices();
         var book = new NetWorthBook(prices);

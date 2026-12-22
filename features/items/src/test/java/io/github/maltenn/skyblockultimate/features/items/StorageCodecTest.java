@@ -26,10 +26,24 @@ class StorageCodecTest {
     }
 
     @Test
+    void keepsDetailsAndStillReadsTheFirstVersion() {
+        var full = new StoragePage(id, "Jumbo Backpack (Slot #4)", 45, List.of(
+                new Slot(3, "minecraft:bone", Optional.of("PET"), 1, "Bee", true,
+                        Optional.of(new StoragePage.Details("BEE;4", Optional.of("abc")))),
+                new Slot(5, "minecraft:bone", Optional.of("PET"), 1, "Cow", false,
+                        Optional.of(new StoragePage.Details("COW;1", Optional.empty())))), 9);
+        assertEquals(full, StorageCodec.decode(id, StorageCodec.encode(full)).orElseThrow());
+        String first = "v1\nJumbo Backpack (Slot #4)|45|1234\n0|minecraft:stone||1|\n44|minecraft:player_head|GEM|32|Gem";
+        assertEquals(page("Gem"), StorageCodec.decode(id, first).orElseThrow());
+        assertTrue(StorageCodec.decode(id, first.replace("v1", "v2")).isEmpty());
+        assertTrue(StorageCodec.decode(id, StorageCodec.encode(full).replace("|1|BEE", "|7|BEE")).isEmpty());
+    }
+
+    @Test
     void rejectsBrokenPagesAsAUnit() {
         String good = StorageCodec.encode(page("Gem"));
-        for (String bad : List.of("", "garbage", good.replace("v1", "v9"), good + "\n1|stone",
-                good + "\n0|stone||1|Duplicate", good + "\n45|stone||1|Outside", good + "\\",
+        for (String bad : List.of("", "garbage", good.replace("v2", "v9"), good + "\n1|stone",
+                good + "\n0|stone||1|Duplicate|0||", good + "\n45|stone||1|Outside|0||", good + "\\",
                 good.replace("|45|", "|46|"), good.replace("|32|", "|0|"), good + "\\x")) {
             assertTrue(StorageCodec.decode(id, bad).isEmpty(), bad);
         }
