@@ -243,7 +243,7 @@ public final class NpcDialogueHost {
                     if (height < ROOM_FOR_BOX && coversHotbar() || height < ROOM_FOR_LIST && TabListStyle.open()) {
                         return;
                     }
-                    float lift = Math.max(chatLift(), StatBars.chatClearance(graphics.guiWidth()));
+                    float lift = closedChatLift(graphics.guiWidth());
                     if (lift <= 0) {
                         vanilla.extractRenderState(graphics);
                         return;
@@ -261,6 +261,11 @@ public final class NpcDialogueHost {
         } catch (RuntimeException e) {
             LOG.warn("Skyblock Ultimate: the NPC dialogue cannot lift the chat; the box covers its last lines", e);
         }
+    }
+
+    /** How far up the chat is drawn now, for the box or for the health bar, in GUI pixels. */
+    public static float closedChatLift(int guiWidth) {
+        return Math.max(chatLift(), StatBars.chatClearance(guiWidth));
     }
 
     /** How far the chat moves up while the box shows (eased with the box's fade), in GUI pixels. */

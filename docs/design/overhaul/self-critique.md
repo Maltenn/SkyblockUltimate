@@ -25,13 +25,13 @@ values. A new screen of ours or of the game gets a line in `CritiqueSheets`.
 | Collection log | Last tab cut in Lite and Classic on small windows; empty squares for runes, dyes, pets and essences | Tabs always fit; the closest item of the game stands in (`LogIcons`) |
 | HUD editor | The selected card's bar half under the open list | Beside it |
 | Settings search | The matched word was hard to see | On a soft accent mark |
+| Chat, small windows | A long chat reached the third card on the left | The closed chat shows fewer lines, never under three, so it ends below the cards (`ChatRoom`) |
 | Setup tour, small windows | Scoreboard over the cards; "Level ups and drops" touched its switch | Side by side; "Level ups, drops" |
 
 ## Left as it is
 
 - Lite and Classic keep the game's own option screens, block menus and death screen: that is what they are.
-- On the smallest window (854 x 480) a chat of five lines reaches the third card on the left, and the
-  dialogue box covers the lower right card. Both fit from 480 x 270 on.
+- On the smallest window (854 x 480) the dialogue box covers the lower right card. It fits from 480 x 270 on.
 
 ## How the leftovers are drawn
 

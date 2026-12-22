@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
@@ -15,6 +16,7 @@ import io.github.maltenn.skyblockultimate.core.ui.anim.AmbientClock;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
@@ -60,6 +62,9 @@ public final class HudHost {
     /** The space of the last HUD frame, for pointer hits in the open chat. */
     private HudSpace lastSpace;
     private static HudHost current;
+    /** {@link #cards()} of frame {@link #cardsFrame}: the chat asks several times a frame. */
+    private List<Rect> cards = List.of();
+    private long cardsFrame = -1;
     private io.github.maltenn.skyblockultimate.core.ui.TextEdge edge;
     /** A screen of ours shows sample cards instead of the player's own. */
     private boolean staged;
@@ -254,6 +259,17 @@ public final class HudHost {
                 LOG.error("Skyblock Ultimate could not save {}", file, e);
             }
         });
+    }
+
+    /** Where the cards of the last HUD frame are, in GUI pixels. */
+    public List<Rect> cards() {
+        if (cardsFrame != frames) {
+            cardsFrame = frames;
+            float f = lastSpace == null ? 1 : lastSpace.factor();
+            cards = runtime.drawnRects().values().stream()
+                    .map(r -> new Rect(r.x() * f, r.y() * f, r.width() * f, r.height() * f)).toList();
+        }
+        return cards;
     }
 
     public HudRuntime runtime() {
