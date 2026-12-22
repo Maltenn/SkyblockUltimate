@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.garden.PlotBorders.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -170,5 +171,32 @@ class PlotBordersTest {
         game.ticks(4);
         assertEquals("Beans", values.get(NAME).orElseThrow());
         assertEquals(2L, values.get(NUMBER).orElseThrow());
+    }
+
+    private int press() {
+        game.kernel().events().post(new FeatureKeyPressed(Id.of("garden.other")));
+        game.kernel().events().post(new FeatureKeyPressed(Id.of("garden.plots")));
+        game.ticks(4);
+        return game.services().worldShapes().shapes().size();
+    }
+
+    @Test
+    void keyShowsTheWholePlotAndSurvivesAWarp() {
+        move(-96, 0);
+        assertEquals(2, press()); // outline and build limit
+        assertEquals("Plot borders: current", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals("edge", settings.get(BORDERS));
+        location("hub");
+        location("garden");
+        move(-96, 0);
+        assertEquals(2, game.services().worldShapes().shapes().size());
+        assertEquals(0, press());
+        settings.set(BORDERS, "all");
+        assertEquals(0, press());
+        settings.set(BORDERS, "current"); // choosing in the settings undoes the key
+        game.ticks(4);
+        assertEquals(2, game.services().worldShapes().shapes().size());
+        assertEquals(0, press());
+        press(); // leave the shared memory as it was
     }
 }

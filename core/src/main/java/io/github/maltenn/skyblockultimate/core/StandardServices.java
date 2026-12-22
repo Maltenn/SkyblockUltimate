@@ -84,6 +84,7 @@ import java.util.OptionalDouble;
 import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlock;
+import io.github.maltenn.skyblockultimate.api.world.BlockLine;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
 import io.github.maltenn.skyblockultimate.api.world.MapPicture;
@@ -178,6 +179,10 @@ public final class StandardServices {
             @Override public Optional<TargetBlock> aimed(double raise, int reach) {
                 return available() ? visible.aimed(raise, reach) : Optional.empty();
             }
+            @Override public Optional<BlockLine> line(int max) {
+                return available() ? visible.line(max) : Optional.empty();
+            }
+
             @Override public Optional<FacePlane> facePlane(int max) {
                 return available() ? visible.facePlane(max) : Optional.empty();
             }

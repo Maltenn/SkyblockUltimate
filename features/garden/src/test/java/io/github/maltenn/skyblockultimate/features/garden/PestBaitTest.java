@@ -48,6 +48,8 @@ class PestBaitTest {
         game = ReplayHarness.withServices(folder, () -> Instant.parse("2026-12-17T10:00:00Z"),
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().settings();
+        // The plot map stands beside the inventory; here only this feature's own card is measured.
+        settings.set(Setting.toggle("garden.plot_map.enabled", true), false);
         values = game.kernel().services().get(Values.class);
         state = game.kernel().services().get(SkyblockState.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));

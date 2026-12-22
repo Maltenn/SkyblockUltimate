@@ -197,7 +197,8 @@ Its independent experimental `target()` reads only the vanilla crosshair block i
 Experimental `DungeonMaps.watch()` enables client-thread slot-nine snapshots via `latest()` with immutable `MapPicture` pixels and `MapMarker` decorations.
 
 Experimental `VisibleBlocks.near(ids, radius)` returns up to 200 visible blocks nearest first within 1–8 blocks of the eyes, spending at most 400 rays and exposing unseen neighbours only as six-face and 26-neighbour totals.
-Experimental `VisibleBlocks.facePlane(max)` walks the vanilla crosshair face's plane through visible faces of the same block state with air in front. It returns air cell corners and sets `partial` at the cell limit (1–256) or 600 rays.
+Experimental `VisibleBlocks.facePlane(max)` walks the vanilla crosshair face's plane through visible faces of the same block state with air in front. It returns air cell corners and sets `partial` at the cell limit (1–256) or 600 rays. `covered` says something in front hid a further face, never what is behind it, and `shape` holds the aimed block's outline boxes (at most 6, empty for a full cube).
+Experimental `VisibleBlocks.line(max)` walks a level line of up to 96 cells from the crosshair for the Builder's Ruler: free cells the way the player looks, or while sneaking blocks of the aimed kind. It ends at the first cell without a clear line from the eyes. Experimental `FeatureKeyPressed` tells a feature that its own key in Controls was pressed (`platform/FeatureKeys` lists the keys), to show or hide something of ours only.
 Experimental `Mobs.watchArea` and `areas()` provide replayable, complete loaded boxes including air within 40 blocks while holding `need()` (1024 cells each, 2048 total).
 Experimental `Mobs.watchColumn` validates up to 32 candidate burrow surfaces separately as replayable 1×2×1 areas in loaded chunks at any distance while holding `need()`, without revealing block contents to players.
 

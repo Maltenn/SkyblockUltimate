@@ -50,6 +50,14 @@ public final class Sprays implements Feature {
 
     record Details(boolean unsprayed, long lead, Optional<SprayAdvice> advice, List<String> plots) {}
     static final ValueKey<Details> DETAILS = ValueKey.of("garden.spray_details", Details.class);
+    /** Running sprays by plot name, for the plot map. */
+    record Running(Map<String, SprayBook.Effect> plots) {
+        Running {
+            plots = Map.copyOf(plots);
+        }
+    }
+
+    static final ValueKey<Running> RUNNING = ValueKey.of("garden.spray_running", Running.class);
     static final ValueKey<String> ENDED = ValueKey.of("garden.spray_last_ended", String.class);
 
     private ValuePublisher<String> sprayMaterial;
@@ -63,6 +71,7 @@ public final class Sprays implements Feature {
     private ValuePublisher<String> sprayAdvice;
     private ValuePublisher<String> sprayAdviceState;
     private ValuePublisher<Details> details;
+    private ValuePublisher<Running> running;
     private ValuePublisher<String> ended;
     private Instant hideEnded = Instant.MIN;
     private Values values;
@@ -99,6 +108,7 @@ public final class Sprays implements Feature {
         sprayAdvice = context.own(values.publish(SPRAY_ADVICE));
         sprayAdviceState = context.own(values.publish(SPRAY_ADVICE_STATE));
         details = context.own(values.publish(DETAILS));
+        running = context.own(values.publish(RUNNING));
         ended = context.own(values.publish(ENDED));
         book = null;
         entered = clock.instant();
@@ -270,6 +280,7 @@ public final class Sprays implements Feature {
         current.map(e -> String.join(", ", SprayTable.pestsFor(e.material()))).filter(s -> !s.isBlank())
                 .ifPresentOrElse(sprayPests::set, sprayPests::clear);
         sprayedPlots.set((long) plots.size());
+        running.set(new Running(plots));
         var sorted = plots.entrySet().stream().sorted(Map.Entry.comparingByValue(
                 Comparator.comparing(SprayBook.Effect::expiresAt))).toList();
         if (sorted.isEmpty()) sprayNextEnd.clear();

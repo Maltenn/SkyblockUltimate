@@ -49,6 +49,11 @@ class PlotBookTest {
         assertEquals("FullInfinite1", book.info(grid.cell("13").orElseThrow()).preset().orElseThrow());
         assertEquals("Potato Farm", book.info(grid.cell("11").orElseThrow()).preset().orElseThrow());
         assertEquals(19, book.open());
+        assertEquals("minecraft:emerald", five.icon().orElseThrow());
+        assertEquals("minecraft:potato", book.info(grid.cell("11").orElseThrow()).icon().orElseThrow());
+        assertTrue(book.info(grid.cell("15").orElseThrow()).icon().isEmpty()); // the game's own pane
+        assertTrue(book.info(grid.cell("21").orElseThrow()).icon().isEmpty()); // locked
+        assertEquals(24, book.plots().byCell().size());
     }
 
     @Test

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.world.BlockCube;
+import io.github.maltenn.skyblockultimate.api.world.BlockLine;
 import io.github.maltenn.skyblockultimate.api.world.FacePlane;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -44,7 +45,13 @@ class VisibleBlocksTest {
         cells.clear();
         assertEquals(1, plane.cells().size());
         assertThrows(UnsupportedOperationException.class, () -> plane.cells().clear());
+        assertTrue(view.line(12).isEmpty());
+        var line = new BlockLine("minecraft:clay", corner, "up", true, List.of(corner), false, List.of());
         services.setVisibleBlocks(new VisibleBlocks() {
+            public Optional<BlockLine> line(int max) {
+                assertEquals(12, max);
+                return Optional.of(line);
+            }
             public Optional<FacePlane> facePlane(int max) {
                 assertEquals(12, max);
                 return Optional.of(plane);
@@ -69,6 +76,7 @@ class VisibleBlocksTest {
         });
         assertTrue(view.available());
         assertSame(plane, view.facePlane(12).orElseThrow());
+        assertSame(line, view.line(12).orElseThrow());
         assertSame(target, view.aimed(.5, 20).orElseThrow());
         assertSame(cube, view.cube(corner, 3, 2).orElseThrow());
         assertEquals(blocks, view.near(ids, 6));

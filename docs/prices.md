@@ -3381,7 +3381,8 @@ Coflnet keeps both addresses working.
 ## Builder's Wand preview (items.wand_preview)
 
 Hold a Builder's Wand on the Private Island or in the Garden and aim at a block with air
-in front. Translucent boxes mark possible placements and a count appears at the aimed face.
+in front. Translucent boxes in the block's own shape (slab, stairs, carpet) mark possible
+placements and a count appears at the aimed face.
 Both respect depth. Look away or switch items to clear them. There are no cards or alerts.
 The count estimates reach without checking inventory or wand storage.
 
@@ -3389,8 +3390,21 @@ Skysoft item data (`items.json` and `obtain_sources.json`) and Skyblocker identi
 as `BUILDERS_WAND`. We check only that SkyBlock ID. The reach model (from Skyblocker
 `BuildersWandPreview.java`, unverified, LGPL-3.0-or-later) follows the four sides in the
 vanilla crosshair face's plane. Each block must have the exact same state and air in front.
-We only follow faces with a clear view to their centre. Cover can cut off a whole section,
-so the game may place more blocks than we show.
+We only follow faces with a clear view to their centre. Where something hides the next face the
+count gets a plus (**12+ blocks**): the wand may place more there, and we never say what is behind.
+A block standing on the surface in plain sight simply ends it.
+
+Shapes are the outline the game draws around the aimed block. More than six parts, or more than 500
+boxes in all, become one box per block. Textures are not drawn.
+
+### Builder's Ruler
+
+Hold `BUILDERS_RULER` (NotEnoughUpdates-REPO) in the Garden. Standing, blue boxes mark the free
+cells in the direction you look, from the cell in front of the aimed face to the first block or the
+plot's border. Sneaking, red boxes mark the blocks of the same kind it would collect, away from the
+aimed side, or the way you look when you aim at a top or bottom. The line model is Skyblocker's
+(`BuildersWandPreview.java`). It also draws blocks buried in a wall. Ours stops at the first one you
+cannot see and shows a plus.
 
 The preview refreshes on a new target, every four ticks on the same block and on the tick
 after a block use. At 241 visible cells or 600 rays, only the label `241+ blocks` remains.
@@ -3399,6 +3413,7 @@ It signals an incomplete scan. A narrow strip can exhaust the rays before 241 ce
 ### Settings
 
 - `items.wand_preview.enabled` defaults on.
+- `items.wand_preview.ruler` defaults on.
 - `items.wand_preview.boxes` and `items.wand_preview.count` default on.
 - `items.wand_preview.opacity` controls box opacity from 10 to 80 percent (default 35).
 
@@ -3407,9 +3422,10 @@ It signals an incomplete scan. A narrow strip can exhaust the rays before 241 ce
 While marks are visible, `items.wand_preview_block` holds the aimed block ID.
 `items.wand_preview_blocks` holds the visible count for a complete scan.
 An incomplete scan publishes only `true` for `items.wand_preview_partial` in place of the count.
-All three disappear when the preview clears.
+`items.wand_preview_covered` is `true` while cover hides part of it, so the count is a minimum.
+All four disappear when the preview clears. The ruler uses the same values.
 
-`items.wand_used` means a right-click was seen on the previewed block. The server may refuse it.
+`items.wand_used` means a right-click with the wand or ruler was seen on the previewed block. The server may refuse it.
 Fields are `block` (registry ID) and `blocks` (visible count or -1 for a partial scan).
 
 ### Not verified yet
@@ -3417,6 +3433,8 @@ Fields are `block` (registry ID) and `blocks` (visible count or -1 for a partial
 Record the real cap and what happens above it, whether grass, water or snow count as free,
 and whether the state or just the block type must match. Check visited and co-op islands,
 Garden plot borders and whether vanilla crosshair reach matches the wand's reach.
+For the ruler, check side faces (its lore speaks of the top of a block), whether it needs the same
+state or only the same block to collect, and that both lines end at the plot's border.
 
 ## Menu focus (items.menu_focus)
 

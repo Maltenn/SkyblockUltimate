@@ -4327,7 +4327,8 @@
           "judge": [
             "Garden card = tab visitors",
             "Next contest crops are right",
-            "Plot borders and numbers show"
+            "Plot borders and numbers show",
+            "Inventory plot map is right, a click teleports"
           ],
           "features": [
             "farm-visitors",
@@ -4341,6 +4342,7 @@
             "garden.contest",
             "garden.pests",
             "garden.plots",
+            "garden.plot_map",
             "garden.plot_cost"
           ]
         },
@@ -4900,11 +4902,13 @@
             "Hold a Builder's Wand, aim at a wall of one block type",
             "Compare the boxes, then right-click",
             "Try stairs facing two ways and a wall over 241",
-            "Put a block in front of part of the wall"
+            "Put a block in front of part of the wall",
+            "In the Garden, use a Builder's Ruler standing, then sneaking"
           ],
           "judge": [
             "Placed blocks match the boxes",
             "Label count matches what was placed",
+            "Ruler lines match what it places and collects",
             "No box behind a wall or another block",
             "Note what the game does above 241 blocks",
             "Note if grass or water in front still places"

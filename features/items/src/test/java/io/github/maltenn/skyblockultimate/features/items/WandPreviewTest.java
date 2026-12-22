@@ -30,7 +30,8 @@ class WandPreviewTest {
     private ValuePublisher<SkyblockItem> hand;
     private Vec3 target = new Vec3(1, 2, 3);
     private boolean available = true, usable = true, partial;
-    private int reads, targets;
+    private int reads, targets, lines;
+    private BlockLine line;
     private final List<Map<String, Object>> uses = new ArrayList<>();
 
     @BeforeEach
@@ -53,6 +54,11 @@ class WandPreviewTest {
         });
         game.services().setVisibleBlocks(new VisibleBlocks() {
             public boolean available() { return available; }
+            public Optional<BlockLine> line(int max) {
+                assertEquals(PLOT, max);
+                lines++;
+                return Optional.ofNullable(line);
+            }
             public Optional<FacePlane> facePlane(int max) {
                 assertEquals(241, max);
                 reads++;
@@ -190,6 +196,40 @@ class WandPreviewTest {
         game.kernel().features().refresh();
         empty();
         game.ticks(2);
+        empty();
+    }
+
+    private BlockLine line(boolean collect, boolean covered, int from, int count) {
+        return new BlockLine(STONE, target, "up", collect, IntStream.range(from, from + count)
+                .mapToObj(i -> new Vec3(i, 3, 0)).toList(), covered, List.of());
+    }
+
+    @Test
+    void rulerInTheGardenStopsAtThePlotBorder() {
+        hold("BUILDERS_RULER");
+        line = line(false, true, 40, 20);
+        game.ticks(1);
+        empty();
+        enter("mini13B", "garden");
+        hold("BUILDERS_RULER");
+        game.ticks(1);
+        assertEquals(0, reads);
+        assertEquals(1, lines);
+        assertEquals(8L, values.get(BLOCKS).orElseThrow()); // x 40 to 47
+        assertTrue(values.get(COVERED).isEmpty()); // the border ends it, not the cover behind
+        line = line(true, true, 0, 5);
+        game.ticks(REREAD_TICKS);
+        assertTrue(values.get(COVERED).orElseThrow());
+        var marks = game.services().worldShapes().shapes();
+        assertEquals("5+ blocks", assertInstanceOf(Shape.Label.class, marks.getLast()).text());
+        assertEquals(0x59FF5555, assertInstanceOf(Shape.Outline.class, marks.getFirst()).argb());
+        line = line(false, true, 0, 5); // stood up: the same cells, another colour
+        game.ticks(REREAD_TICKS);
+        assertEquals(0x59739DFF, ((Shape.Outline) game.services().worldShapes().shapes().getFirst()).argb());
+        settings.set(RULER, false);
+        empty();
+        preview();
+        hold("BUILDERS_RULER");
         empty();
     }
 }
