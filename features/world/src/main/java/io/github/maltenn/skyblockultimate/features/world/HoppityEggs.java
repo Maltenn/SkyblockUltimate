@@ -1,0 +1,363 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.*;
+import io.github.maltenn.skyblockultimate.api.track.*;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import java.time.InstantSource;
+import java.util.*;
+
+@RegisterFeature(id = "world.hoppity_eggs")
+public final class HoppityEggs implements Feature {
+    private static final String PREFIX = "world.hoppity_eggs.";
+    public static final Setting<Boolean> CARD = Setting.toggle(PREFIX + "card", true);
+    public static final Setting<Boolean> WARN = Setting.toggle(PREFIX + "warn", true);
+    public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber(PREFIX + "warn_minutes", 3, 1, 15);
+    public static final Setting<Boolean> WARN_SOUND = Setting.toggle(PREFIX + "warn_sound", false);
+    public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
+    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
+    public static final Setting<Long> MARKER_RANGE = Setting.wholeNumber(PREFIX + "marker_range", 48, 16, 128);
+    public static final Setting<Boolean> SHARED = Setting.toggle(PREFIX + "shared", true);
+    public static final Setting<String> ISLANDS = Setting.text(PREFIX + "islands",
+            "hub,farming_islands,the_park,spiders_den,the_end,crimson_isle,gold_mine,deep_caverns,dwarven_mines,backwater_bayou,dungeon_hub,crystal_hollows,galatea,torrhus_canyon,lotus_atoll");
+    /** Skyblocker EggFinder.java EggType, UNVERIFIED skin ids in hour order. */
+    public static final Setting<String> TEXTURES = Setting.text(PREFIX + "textures",
+            "a49333d85b8a315d0336eb2df37d8a714ca24c51b8c6074f1b5b927deb516c24,"
+            + "7ae6d2d31d8167bcaf95293b68a4acd872d66e751db5a34f2cbc6766a0356d0a,"
+            + "e5e36165819fd2850f98552edcd763ff986313119283c126ace0c4cc495e76a8");
+    public static final Setting<Long> SPOTS_PER_ISLAND = Setting.wholeNumber(PREFIX + "spots_per_island", 15, 1, 100);
+    public static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
+
+    static final ValueKey<Long> SLOTS = ValueKey.of("items.hitman_open_slots", Long.class);
+    static final ValueKey<Long> READY = ValueKey.of("world.hoppity_eggs_ready", Long.class);
+    static final ValueKey<Long> NEXT = ValueKey.of("world.hoppity_next_egg_seconds", Long.class);
+    static final ValueKey<String> MEAL = ValueKey.of("world.hoppity_next_meal", String.class);
+    static final ValueKey<Long> WASTE = ValueKey.of("world.hoppity_wasted_soon_seconds", Long.class);
+    static final ValueKey<Long> FOUND = ValueKey.of("world.hoppity_found_hunt", Long.class);
+    static final ValueKey<Long> VISITED = ValueKey.of("world.hoppity_spots_found_here", Long.class);
+    static final ValueKey<Long> KNOWN = ValueKey.of("world.hoppity_spots_known_here", Long.class);
+    static final ValueKey<Boolean> ACTIVE = ValueKey.of("world.hoppity_hunt_active", Boolean.class);
+    static final ValueKey<HoppityEggCard> DISPLAY = ValueKey.of("world.hoppity_egg_card", HoppityEggCard.class);
+    private ValuePublisher<Long> ready;
+    private ValuePublisher<Long> next;
+    private ValuePublisher<String> meal;
+    private ValuePublisher<Long> waste;
+    private ValuePublisher<Long> found;
+    private ValuePublisher<Long> visited;
+    private ValuePublisher<Long> known;
+    private ValuePublisher<Boolean> active;
+    private ValuePublisher<HoppityEggCard> display;
+
+    private FeatureContext context;
+    private InstantSource time;
+    private Settings settings;
+    private Values values;
+    private Tracker tracker;
+    private Triggers triggers;
+    private Mobs mobs;
+    private PlayerPosition position;
+    private EggBook book;
+    private EggSpots spots;
+    private EggMarkers markers;
+    private String island;
+    private List<EggSpots.Spot> here;
+    private Map<String, Long> counts;
+    private long foundHere;
+    private boolean eggIsland;
+    private long activated;
+    // Each warp constructs a new feature. Keep clock corrections only for the live session.
+    private static final Map<SkyblockState, Long> DISABLED = new WeakHashMap<>();
+    private SkyblockState session;
+    private boolean invalidImport;
+    private String self = "";
+    private Share share;
+    private Search pending;
+    private Subscription demand, timeout;
+    private record Share(EggMeal meal, Waypoint point, long until, Subscription handle) {}
+    private record Search(EggMeal meal, String note, Vec3 feet, boolean notifyFind) {}
+
+    @Override public void activate(FeatureContext context) {
+        this.context = context;
+        time = context.service(InstantSource.class);
+        session = context.service(SkyblockState.class);
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        tracker = context.service(Trackers.class).tracker(Id.of("world_hoppity"));
+        triggers = context.service(Triggers.class);
+        mobs = context.service(Mobs.class);
+        position = context.service(PlayerPosition.class);
+        markers = new EggMarkers(context.own(context.service(WorldShapes.class).add(List.of())));
+        ready = context.own(values.publish(READY));
+        next = context.own(values.publish(NEXT));
+        meal = context.own(values.publish(MEAL));
+        waste = context.own(values.publish(WASTE));
+        found = context.own(values.publish(FOUND));
+        visited = context.own(values.publish(VISITED));
+        known = context.own(values.publish(KNOWN));
+        active = context.own(values.publish(ACTIVE));
+        display = context.own(values.publish(DISPLAY));
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.hoppity_eggs")
+                .name("Hoppity eggs").placement(Placement.below(Id.of("world.diana_loot"), 4))
+                .happening(r -> r.get(DISPLAY).isPresent())
+                .content(r -> r.get(DISPLAY).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))
+                        .orElse(Element.EMPTY))
+                .preview(DISPLAY, new HoppityEggCard(List.of("Lunch · ready · 12m left"), List.of("Lunch · ready")))
+                .build()));
+        context.own(this::reset);
+        load();
+        context.on(ProfileChanged.class, ignored -> load());
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> load()));
+        context.own(values.observe(SLOTS, ignored -> refresh()));
+        context.own(settings.onChange(LEARNED, text -> {
+            if (invalidImport || !text.equals(spots.export())) readSpots();
+        }));
+        for (var key : List.of(CARD, WARN, WARN_MINUTES, SHARED, MARKERS, THROUGH_WALLS,
+                MARKER_RANGE, ISLANDS, SPOTS_PER_ISLAND))
+            context.own(settings.onChange(key, ignored -> updateIsland()));
+        context.on(MobsUpdated.class, update -> {
+            if (!update.self().isBlank()) self = update.self();
+            if (pending != null) scan();
+        });
+        var chat = context.service(ChatPatterns.class);
+        for (var p : List.of(HoppityEggPatterns.SPAWN, HoppityEggPatterns.FOUND, HoppityEggPatterns.ALREADY,
+                HoppityEggPatterns.NONE, HoppityEggPatterns.OFF, HoppityEggPatterns.BEGIN,
+                HoppityEggPatterns.HANNI, HoppityEggPatterns.BLOCKER))
+            context.own(chat.on(context.featureId(), p, this::chat));
+        context.own(context.scheduler().every(20, this::refresh));
+    }
+
+    private void reset() {
+        cancelSearch();
+        clearShare();
+    }
+
+    private void load() {
+        reset();
+        activated = time.millis();
+        book = EggBook.decode(tracker.label("meals").orElse(""));
+        readSpots();
+    }
+
+    private void readSpots() {
+        try {
+            spots = EggSpots.load(settings.get(LEARNED), tracker.label("spots").orElse(""));
+            invalidImport = false;
+        } catch (IllegalArgumentException invalid) {
+            invalidImport = true;
+            System.getLogger("world.hoppity_eggs").log(System.Logger.Level.WARNING, invalid.getMessage());
+            spots = EggSpots.load("", "");
+        }
+        updateIsland();
+    }
+
+    private void updateIsland() {
+        island = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
+        eggIsland = !island.isBlank() && Arrays.stream(settings.get(ISLANDS).split(","))
+                .anyMatch(s -> s.strip().equals(island));
+        if (!eggIsland || invalidImport) cancelSearch();
+        counts = spots.counts();
+        here = eggIsland ? spots.here(island) : List.of();
+        foundHere = here.stream().filter(spots::found).count();
+        markers.invalidate();
+        refresh();
+    }
+
+    private void save() { tracker.setLabel("meals", book.encode()); }
+
+    private void chat(TextMatch match) {
+        EggClock clock = EggClock.at(time.instant());
+        if (clock == null) return;
+        var key = match.pattern().key();
+        if (key.equals(HoppityEggPatterns.OFF.key())) {
+            DISABLED.put(session, clock.start());
+            System.getLogger("world.hoppity_eggs").log(System.Logger.Level.DEBUG, "Server says Hunt inactive");
+        } else if (key.equals(HoppityEggPatterns.BEGIN.key())) {
+            DISABLED.remove(session);
+        } else if (disabled(clock)) return;
+        else if (key.equals(HoppityEggPatterns.NONE.key())) {
+            for (var m : EggMeal.values()) book.collect(m, clock, false);
+            clearShare();
+            save();
+        } else {
+            EggMeal m = EggMeal.parse(match.group("meal"));
+            if (m == null) return;
+            if (key.equals(HoppityEggPatterns.SPAWN.key())) {
+                if (book.spawn(m, clock)) {
+                    save();
+                    fire("egg_spawned", Map.of("meal", m.label));
+                }
+            } else if (key.equals(HoppityEggPatterns.HANNI.key()) || key.equals(HoppityEggPatterns.BLOCKER.key())) {
+                shared(match, m, clock);
+            } else {
+                boolean real = key.equals(HoppityEggPatterns.FOUND.key());
+                boolean fresh = real && book.state(m, clock) != EggBook.State.FOUND;
+                book.collect(m, clock, real);
+                save();
+                if (share != null && share.meal == m) clearShare();
+                search(new Search(m, real ? match.group("note") : "", position.feet().orElse(null), fresh));
+            }
+        }
+        refresh();
+    }
+
+    private void fire(String suffix, Map<String, Object> fields) {
+        triggers.fire(Id.of("world.hoppity_" + suffix), fields);
+    }
+
+    private void shared(TextMatch match, EggMeal m, EggClock clock) {
+        String sender = match.group("sender");
+        if (!eggIsland || !settings.get(SHARED) || book.state(m, clock) == EggBook.State.FOUND
+                || sender.equalsIgnoreCase(self)
+                || sender.equalsIgnoreCase(context.service(Party.class).localName().orElse(""))) return;
+        Waypoint point = new Waypoint(m.label + " egg", (int) match.number("x"), (int) match.number("y"),
+                (int) match.number("z"), 0xFF74B9FF);
+        if (position.feet().filter(p -> p.distanceTo(point.center()) <= 400).isEmpty()) return;
+        clearShare();
+        share = new Share(m, point, clock.now() + 120, context.service(Waypoints.class).temporary(island, point));
+        markers.invalidate();
+    }
+
+    private void clearShare() {
+        if (share == null) return;
+        share.handle.close();
+        share = null;
+        markers.invalidate();
+    }
+
+    private void search(Search request) {
+        if (pending != null) {
+            if (pending.meal == request.meal && !request.notifyFind) return;
+            finish(null);
+        }
+        pending = request;
+        if (!eggIsland || invalidImport || request.feet == null) {
+            cancelSearch();
+            notifyFind(request, false);
+            return;
+        }
+        demand = mobs.need();
+        timeout = context.scheduler().after(40, () -> finish(null));
+        scan();
+    }
+
+    private void scan() {
+        String[] hashes = settings.get(TEXTURES).split(",");
+        int index = pending.meal.hour / 7 - 1;
+        if (index >= hashes.length || hashes[index].isBlank()) return;
+        Vec3 exact = null;
+        for (var head : mobs.heads()) {
+            if (!hashes[index].strip().equalsIgnoreCase(head.texture())
+                    || head.position().distanceTo(pending.feet) > 4) continue;
+            if (exact != null) return;
+            exact = head.position().add(0, 2, 0);
+        }
+        if (exact != null) finish(exact);
+    }
+
+    private void cancelSearch() {
+        if (demand != null) demand.close();
+        if (timeout != null) timeout.close();
+        demand = null;
+        timeout = null;
+        pending = null;
+    }
+
+    private void finish(Vec3 exact) {
+        Search request = pending;
+        cancelSearch();
+        boolean approx = exact == null;
+        Vec3 p = approx ? request.feet.add(.5, .5, .5) : exact;
+        var change = spots.learn(new EggSpots.Spot(island, (int) Math.floor(p.x()), (int) Math.floor(p.y()),
+                (int) Math.floor(p.z()), request.note, approx));
+        tracker.setLabel("spots", spots.marks());
+        String exported = spots.export();
+        if (!exported.equals(settings.get(LEARNED))) settings.set(LEARNED, exported);
+        var s = change.spot();
+        if (change.added()) fire("spot_learned", Map.of("island", island, "x", s.x(), "y", s.y(), "z", s.z()));
+        notifyFind(request, change.firstVisit());
+        updateIsland();
+    }
+
+    private void notifyFind(Search request, boolean first) {
+        if (request.notifyFind) fire("egg_found", Map.of("meal", request.meal.label, "note", request.note,
+                "island", island, "new_spot", first));
+    }
+
+    private static void number(ValuePublisher<Long> publisher, long value) {
+        if (value > 0) publisher.set(value);
+        else publisher.clear();
+    }
+
+    private boolean disabled(EggClock clock) {
+        Long start = DISABLED.get(session);
+        return start != null && start == clock.start();
+    }
+
+    private void refresh() {
+        EggClock clock = EggClock.at(time.instant());
+        if (clock == null || disabled(clock)) {
+            if (values.get(ACTIVE).isEmpty() && pending == null && share == null) return;
+            reset();
+            active.clear();
+            for (var p : List.of(ready, next, meal, waste, found, visited, known, display)) p.clear();
+            markers.draw(null, List.of(), spots, null, 0, false);
+            return;
+        }
+        active.set(true);
+        if (share != null && (!eggIsland || !settings.get(SHARED) || clock.now() >= share.until)) clearShare();
+        long slots = values.get(SLOTS).orElse(-1L);
+        long total = 0, soonest = clock.end(), replacement = clock.end();
+        EggMeal upcoming = null;
+        for (var m : EggMeal.values()) {
+            long spawn = book.next(m, clock);
+            if (spawn > 0 && spawn < soonest) {
+                soonest = spawn;
+                upcoming = m;
+            }
+            if (book.state(m, clock) != EggBook.State.READY) continue;
+            total++;
+            if (slots > 0 || spawn == 0) continue;
+            replacement = Math.min(spawn, replacement);
+            long seconds = spawn - clock.now();
+            if (settings.get(WARN) && seconds <= settings.get(WARN_MINUTES) * 60
+                    && time.millis() - activated >= 10000 && book.warn(m, clock)) {
+                save();
+                var alerts = context.service(Alerts.class);
+                alerts.line(m.label + " egg respawns in " + HoppityEggCard.time(seconds) + ": find it or lose it", 4);
+                if (settings.get(WARN_SOUND)) alerts.sound(Alerts.Sound.PING);
+                fire("egg_wasting", Map.of("meal", m.label, "seconds", seconds));
+            }
+        }
+        number(ready, total);
+        number(waste, replacement == clock.end() ? 0 : replacement - clock.now());
+        number(found, book.count(clock));
+        number(known, here.size());
+        number(visited, foundHere);
+        number(next, upcoming == null ? 0 : soonest - clock.now());
+        if (upcoming == null) meal.clear();
+        else meal.set(upcoming.label);
+        if (total > 0 && settings.get(CARD)) {
+            String progress = here.isEmpty() ? "" : "Spots " + foundHere + "/" + settings.get(SPOTS_PER_ISLAND) + " here";
+            var card = HoppityEggCard.create(clock, book, upcoming, slots, counts, progress);
+            if (!card.equals(values.get(DISPLAY).orElse(null))) display.set(card);
+        } else display.clear();
+        boolean show = total > 0 && settings.get(MARKERS) && !here.isEmpty();
+        int range = settings.get(MARKER_RANGE).intValue();
+        if (show) {
+            int limit = context.service(MarkerLooks.class).look(MarkerLook.HELPERS).maxDistance();
+            if (limit > 0) range = Math.min(limit, range);
+        }
+        markers.draw(show || share != null ? position.feet().orElse(null) : null, show ? here : List.of(),
+                spots, share == null ? null : share.point, range, settings.get(THROUGH_WALLS));
+    }
+}

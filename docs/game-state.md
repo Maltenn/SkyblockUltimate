@@ -364,7 +364,18 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.info_header` | verified | testkit recordings/live · `Info` |
 | `bossbar.passive_event` | observed | SkyHanni MiningEventsApi.kt · `PASSIVE EVENT 2X POWDER RUNNING FOR 06:34` |
 | `bossbar.event` | observed | SkyHanni MiningEventsApi.kt · `EVENT RAFFLE ACTIVE IN DIVAN'S GATEWAY for 01:06` |
-| `tab.known_widget` | verified | testkit recordings/live · SkyHanni TabWidget.kt · `Skills`, plus Good to know · fixed · Recognize standalone spawn and egg headers |
+| `tab.known_widget` | verified | Live recordings and SkyHanni TabWidget.kt, including Good to know, spawn and egg headers. Mining Event extension observed in SkyHanni MiningEventsApi.kt and Skyblocker PlayerListManager.java. |
+| `tab.section.continuation` | observed | Skyblocker PlayerListManager.java, SkyHanni ScoreboardPattern.kt eventtime · `Ends in: 5m 30s` |
+| `tab.section.empty_value` | observed | SkyHanni TabWidget.kt FULL_TRAPS and MiningEventsApi.kt · `None` |
+| `tab.section.never` | observed | SkyHanni TabWidget.kt ADVERTISEMENT · `Advertisement` |
+| `tab.section.header_count` | observed | SkyHanni TabWidget.kt ACTIVE_EFFECTS, VISITORS, DUNGEON_PUZZLE, DRAGON · `Active Effects: (2)` |
+| `tab.section.key_value` | observed | Skyblocker CommsWidget.java and ForgeWidget.java, SkyHanni HotmData.kt · `Goblin Slayer: 40%` |
+| `tab.section.progress` | observed | Skyblocker CommsWidget.java and SkyHanni TabWidget.kt PEST_TRAPS · `40%` |
+| `tab.section.group_profile` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt FULL_PROFILE_WIDGET · `Profile` |
+| `tab.section.group_traps` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt PEST_TRAPS · `Pest Traps` |
+| `tab.section.group_pet` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt PET_TRAINING · `Pet` |
+| `tab.section.group_area` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt AREA, SERVER · `Area` |
+| `tab.section.group_dungeon_party` | observed | Skyblocker DungeonPlayerWidget.java · `Dungeon Player 1` |
 | `tab.fishing.volcano` | OBSERVED | SkyHanni TabWidget.kt VOLCANO and VolcanoExplosivityDisplay.kt confirm the header shape only. The words in `Volcano: INACTIVE` and `Volcano: ACTIVE` are our examples. |
 | `tab.fishing.volcano_erupting` | UNVERIFIED | no reference · `ERUPTING`, `Eruption` are guesses pending a Crimson recording. Both Volcano keys are feature-local. Live overrides require domain catalogue registration. |
 | `tab.fishing.event_ends` | observed | SkyHanni ScoreboardPattern.kt tablist-no-color eventtime (WRAPPED-REGEX-TEST " Ends In: 27h"), read under the tab EVENT widget as ScoreboardEventActiveTablist.kt does · `Ends In: 59m` (new 2026-12-21) |
@@ -1606,6 +1617,27 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 | `menu.rift.soul_missing` | observed | SkyHanni EnigmaSoulWaypoints.kt — `✖ Not completed yet!` anywhere in the lore. |
 
 The import string and CSV are local formats defined by SBU.
+
+## Hoppity eggs
+
+| Pattern | Confidence | Source and plain example |
+| --- | --- | --- |
+| `chat.hoppity.egg_spawned` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.spawned and ChatFilter.kt hoppity-egg-appear · `HOPPITY'S HUNT A Chocolate Lunch Egg has appeared!` |
+| `chat.hoppity.egg_found` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.found · `HOPPITY'S HUNT You found a Chocolate Lunch Egg on a ledge next to the stairs up!` |
+| `chat.hoppity.egg_already` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.alreadycollected · `You have already collected this Chocolate Breakfast Egg! Try again when it respawns!` |
+| `chat.hoppity.no_eggs` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.noneleft · `There are no hidden Chocolate Rabbit Eggs nearby! Try again later!` |
+| `chat.hoppity.not_event` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.notevent · `This only works during Hoppity's Hunt!` |
+| `chat.hoppity.hunt_begun` | OBSERVED | SkyHanni ChatFilter.kt hoppity-begin · `Hoppity's Hunt has begun! Help Hoppity find his Chocolate Rabbit Eggs across SkyBlock each day during the Spring!` |
+| `chat.hoppity.egg_shared_skyhanni` | OBSERVED | SkyHanni HoppityEggsShared.kt egg.shared · `CalMWolfs: [SkyHanni] Breakfast Chocolate Egg located at x: 142, y: 71, z: -453` |
+| `chat.hoppity.egg_shared_skyblocker` | UNVERIFIED | Skyblocker EggFinder.java shareLocation, no reference example · `Name: [Skyblocker] Chocolate Lunch Egg found at 12, 70, -40` |
+| `world.hoppity_eggs.textures` | UNVERIFIED | Skyblocker EggFinder.java EggType · comma-separated skin hashes for 07:00, 14:00, 21:00. Game data only. |
+
+Déjeune and Déjeuner identify the same meal. A found line retains the hint after “Egg”.
+Use `world.hoppity_eggs.learned` for local import and export. Each line has
+`island,x,y,z,name` with SBU island id and integer blocks. A leading `~` in the name marks
+an approximate find. Remaining commas belong to the name. Visits stay in the profile tracker.
+The separate attribution CSV uses `island,name,x,y,z,source,note`.
+
 
 ## Calculator signs (#383)
 

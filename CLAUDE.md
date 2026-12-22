@@ -91,6 +91,8 @@ Read the last one before picking up anything the other side started.
 
 ## Status
 
+- 2026-12-22 · [Hoppity eggs](docs/combat-fishing.md#hoppity-eggs-worldhoppity_eggs) adds per-meal timers, Hitman-aware warnings and locally learned spots. Spring recording pending.
+
 - **Always-on feature work (Marc, 2026-12-16):** an hourly manager run on Marc's PC (scheduled task
   `sbu-feature-manager`) keeps up to 4 Codex workers building features from SkyHanni, Skyblocker and
   SBO, then reviews and merges them. Backlog and state: [docs/parity.md](docs/parity.md) (484

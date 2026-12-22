@@ -26,6 +26,7 @@ public final class TabState {
     private final SimpleEventBus events;
     private final ProfileState profile;
     private final UnparsedReport unparsed;
+    private boolean baseline;
     private TabList tabList = TabList.EMPTY;
     private Map<String, TabWidget> widgets = Map.of();
 
@@ -49,23 +50,36 @@ public final class TabState {
         values.setIfPresent(SkyblockValues.BANK, read.bank());
         read.profile().ifPresent(profile::seen);
 
+        TabList previous = tabList;
         tabList = read.tabList();
         Map<String, TabWidget> next = new LinkedHashMap<>();
         for (TabWidget widget : tabList.widgets()) {
             next.putIfAbsent(widget.name(), widget);
         }
         if (events.hasSubscribers(TabWidgetChanged.class)) {
+            boolean signalled = false;
             for (Map.Entry<String, TabWidget> entry : next.entrySet()) {
                 if (!entry.getValue().equals(widgets.get(entry.getKey()))) {
+                    signalled = true;
                     events.post(new TabWidgetChanged(entry.getKey(), Optional.of(entry.getValue())));
                 }
             }
             for (String name : widgets.keySet()) {
                 if (!next.containsKey(name)) {
+                    signalled = true;
                     events.post(new TabWidgetChanged(name, Optional.empty()));
                 }
             }
+            // The first-by-name view misses reordering and changes to a second copy.
+            if (!signalled && !next.isEmpty() && (baseline || !previous.widgets().equals(tabList.widgets()))) {
+                int i = 0;
+                while (i < previous.widgets().size() && i < tabList.widgets().size()
+                        && previous.widgets().get(i).equals(tabList.widgets().get(i))) i++;
+                TabWidget changed = tabList.widgets().get(Math.min(i, tabList.widgets().size() - 1));
+                events.post(new TabWidgetChanged(changed.name(), Optional.of(next.get(changed.name()))));
+            }
         }
+        baseline = false;
         widgets = next;
     }
 
@@ -92,6 +106,7 @@ public final class TabState {
 
     /** The island changed: the area is per island. */
     public void changeIsland() {
+        baseline = true;
         values.clear(SkyblockValues.TAB_AREA);
     }
 }

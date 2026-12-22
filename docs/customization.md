@@ -344,6 +344,20 @@ Drop values are `drop.session_count`, `drop.session_value`, `drop.total_count`,
 Times count active play only: a gap of more than three minutes between gains pauses the clock, so
 a break does not lower your rate.
 
+### Tab sections
+
+Use [Tab widgets](everyday.md#tab-widgets-everydaytab_widgets) for line selection.
+Counts are whole numbers and absent when zero or unknown.
+
+| Value or trigger | Meaning |
+| --- | --- |
+| `everyday.tab_widgets_shown` | Visible tab cards, including groups and the active held layer |
+| `everyday.tab_sections` | Current sections before adding groups, excluding advertisements and attached timers |
+| `everyday.tab_unknown` | Current sections outside the known header list |
+| `everyday.tab_section_new` | First discovery of a card after the initial tab on each island. Fields are `key` and `title`. Remembered keys stay quiet across sessions. |
+
+Per-line template access in `/sbu widget` remains a follow-up.
+
 ### Your own widgets
 
 `everyday.radial_count` gives the number of shortcuts offered on this island, even with the wheel
@@ -1262,6 +1276,31 @@ for `net` and `percent` on entering a large loss, and `trade.completed` for `giv
 `net` and `unpriced` when chat confirms the trade within five seconds of close.
 
 Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`, `z`, `note`, `merged`, `distance` with -1 for unknown) and `world.chat_marker_reached` (`sender`, `x`, `y`, `z`).
+
+### Hoppity egg rules
+
+| Value | Meaning |
+| --- | --- |
+| `world.hoppity_eggs_ready` | Known ready meals |
+| `world.hoppity_next_egg_seconds` | Seconds until the next spawn |
+| `world.hoppity_next_meal` | Next meal name |
+| `world.hoppity_wasted_soon_seconds` | Seconds to the earliest uncovered replacement of a ready egg |
+| `world.hoppity_found_hunt` | Finds recorded this Hunt, excluding repeat clicks |
+| `world.hoppity_spots_found_here` | Visited spots here |
+| `world.hoppity_spots_known_here` | Known spots here across profiles |
+| `world.hoppity_hunt_active` | True during the Hunt |
+
+Zero and unknown values are absent. Counts and seconds are Long.
+
+| Trigger | Fields |
+| --- | --- |
+| `world.hoppity_egg_spawned` | `meal` |
+| `world.hoppity_egg_found` | `meal`, `note`, `island`, `new_spot` (first visit on this profile) |
+| `world.hoppity_egg_wasting` | `meal`, `seconds` |
+| `world.hoppity_spot_learned` | `island`, `x`, `y`, `z` |
+
+### Other feature triggers
+
 Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`, optional `x`, `y`, `z`, and `learned`) and `world.enigma_all_found` (`total`).
 Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone`, `done`, `total`) and `world.rift_guide_complete` (`total`).
 Warp suggestions supply `world.warp_suggested` (`warp`, `target`, `saving`, `distance`) and `world.warp_learned` (`warp`, `island`, `x`, `y`, `z`, `replaced`).

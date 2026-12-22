@@ -7,6 +7,8 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -358,6 +360,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("sbu-gametest-editor-first-open");
             activities(context, mod);
             hudEditor(context, mod);
+            tabWidgets(context, mod);
             context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
                     mod.hud().kernel(), mod.hud(), ""));
             context.waitTicks(10);
@@ -1383,6 +1386,62 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(3);
         check("Smooth font is back after reset", context.computeOnClient(client -> UiFonts.smooth()));
+    }
+
+    private void tabWidgets(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        Id card = Id.of("everyday.tab_widgets.skills");
+        var runtime = mod.hud().runtime();
+        var saved = context.computeOnClient(client -> runtime.layout().copy());
+        var oldTab = context.computeOnClient(client -> mod.session().tabList());
+        var previous = context.computeOnClient(client -> mod.session().location().orElseThrow());
+        context.setScreen(() -> null);
+        try {
+            context.runOnClient(client -> {
+                runtime.layout().clear();
+                runtime.preview(java.util.Set.of());
+                mod.session().accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+                mod.session().accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                        List.of(GameText.of("Info"), GameText.of("Skills: 55.3"), GameText.of(" Farming: 50"),
+                                GameText.of("Profile: Apple"))));
+            });
+            context.waitTicks(4);
+            context.setScreen(() -> new HudEditorScreen(mod.hud()));
+            context.waitTicks(5);
+            check("tab cards start as editor ghosts", context.computeOnClient(client -> {
+                var editor = editorScreen(client).editor();
+                return editor.widgets().contains(card) && editor.entry(card).hidden()
+                        && editor.widgets().contains(Id.of("everyday.tab_widgets.group_profile"));
+            }));
+            context.runOnClient(client -> editorScreen(client).editor().select(card));
+            context.getInput().pressKey(InputConstants.KEY_H);
+            context.waitTicks(3);
+            context.setScreen(() -> null);
+            context.waitTicks(15);
+            check("shown tab card draws clear of default cards", context.computeOnClient(client -> {
+                var drawn = runtime.drawnRects();
+                return runtime.onScreen(card) && drawn.containsKey(card) && drawn.entrySet().stream()
+                        .noneMatch(e -> !e.getKey().equals(card) && e.getValue().intersects(drawn.get(card)));
+            }));
+            context.setScreen(() -> new HudEditorScreen(mod.hud()));
+            context.waitTicks(5);
+            context.runOnClient(client -> editorScreen(client).editor().select(card));
+            context.getInput().pressKey(InputConstants.KEY_E);
+            context.waitTicks(2);
+            context.getInput().pressKey(InputConstants.KEY_H);
+            context.waitTicks(3);
+            check("tab card hidden only on this island", context.computeOnClient(client -> {
+                var editor = editorScreen(client).editor();
+                return Id.of("island.hub").equals(editor.scope()) && editor.entry(card).hidden()
+                        && !runtime.layout().at(null, card).orElseThrow().hidden();
+            }));
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(client -> {
+                runtime.layout().replaceWith(saved);
+                mod.session().accept(previous);
+                mod.session().accept(oldTab);
+            });
+        }
     }
 
     /**

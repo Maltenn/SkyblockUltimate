@@ -44,6 +44,31 @@
           ]
         },
         {
+          "id": "tab_widgets",
+          "title": "Tab widgets",
+          "where": "Hub, then Dwarven Mines, then the Garden",
+          "optional": true,
+          "todo": [
+            "Open /sbu hud, show the Skills and Profile cards (H)",
+            "Press E and show Commissions only in the Dwarven Mines",
+            "Pick two Commission lines with /sbu tab lines",
+            "Warp to the Garden and back"
+          ],
+          "judge": [
+            "Cards match the tab",
+            "No card for a missing or None section",
+            "Commissions only in the Mines",
+            "Mining Event shows its Ends in line",
+            "No alert after warping"
+          ],
+          "features": [
+            "hud-tab-widgets"
+          ],
+          "enable": [
+            "everyday.tab_widgets"
+          ]
+        },
+        {
           "id": "craft_cost",
           "title": "Craft cost and sale profit",
           "todo": [
@@ -5856,6 +5881,31 @@
             "items.chocolate_shop",
             "items.npc_shop"
           ],
+          "optional": true
+        },
+        {
+          "id": "hoppity_eggs",
+          "title": "Hoppity eggs",
+          "where": "Hub or any egg island during Hoppity's Hunt (Spring)",
+          "todo": [
+            "Record with /sbu record",
+            "Wait for an egg to appear in chat",
+            "Find an egg, then click the same egg again",
+            "Use the Egglocator once after finding all",
+            "Ask a friend with SkyHanni or Skyblocker to share an egg",
+            "Warp to another island and back"
+          ],
+          "judge": [
+            "Meal turns found on the line",
+            "Exact spot learned at the egg",
+            "Second click: already collected, no new spot",
+            "Wasted-egg line only when Hitman is full",
+            "No alert after the warp",
+            "Shared egg marker appears and leaves",
+            "Note the egg head texture and whether the stand is invisible"
+          ],
+          "features": ["hoppity-eggs"],
+          "enable": ["world.hoppity_eggs"],
           "optional": true
         },
         {
