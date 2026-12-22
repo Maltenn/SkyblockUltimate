@@ -265,4 +265,15 @@ class WarpSuggestTest {
         assertTrue(values.get(WarpSuggest.KNOWN).isEmpty());
         assertTrue(game.services().worldShapes().shapes().isEmpty());
     }
+
+    @Test
+    void refusalOfAnotherTypedWarpKeepsTheSuggestion() {
+        settings.set(WarpSuggest.LANDINGS, "castle 10 70 -31");
+        game.services().waypoints().temporary("hub", new Waypoint("Boss", 12, 70, -31, 1));
+        game.ticks(10);
+        assertTrue(type("/warp").isPresent());
+        type("/warp wizard");
+        chat("This warp is not unlocked yet!");
+        assertTrue(type("/warp").isPresent());
+    }
 }

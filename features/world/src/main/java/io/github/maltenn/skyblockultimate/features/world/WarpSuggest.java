@@ -218,7 +218,10 @@ public final class WarpSuggest implements Feature {
     }
 
     private void refused() {
+        // The refusal answers the warp the player typed, which can differ from the suggested one.
+        boolean other = pending != null && !pending.id().equals(lastShown);
         stopLearning();
+        if (other) return;
         if (lastShown == null || clock.millis() - shownAt > 10000 || book.learned(lastShown)) return;
         book.access(lastShown, Access.LOCKED);
         lastShown = null;

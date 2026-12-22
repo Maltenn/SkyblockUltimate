@@ -174,7 +174,11 @@ public final class FishingTracker implements Feature {
         lastCatch = null;
         SpeciesCounter counter = new SpeciesCounter();
         SeaCreatureSpecies.pair(context, counter, clock);
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> counter.cancel()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            counter.cancel();
+            lastRare.clear();
+            trophyLast.clear();
+        }));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> counter.cancel()));
         FishingProfit loot = new FishingProfit(context, () -> {
             lastCatch = clock.instant();

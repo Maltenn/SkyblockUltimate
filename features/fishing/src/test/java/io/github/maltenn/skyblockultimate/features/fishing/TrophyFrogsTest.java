@@ -222,4 +222,11 @@ class TrophyFrogsTest {
         assertEquals(1, events.size());
         assertEquals(1, game.alerts().stream().filter("sound LEVEL_UP"::equals).count());
     }
+
+    @Test
+    void doubleCatchAfterItsDiscoveryLineStillCountsTwo() {
+        chat("NEW DISCOVERY: Reality Hopper BRONZE");
+        chat("TROPHY FROG! You caught Reality Hopper BRONZE x2!");
+        assertEquals(2L, values.get(TOTAL).orElseThrow());
+    }
 }

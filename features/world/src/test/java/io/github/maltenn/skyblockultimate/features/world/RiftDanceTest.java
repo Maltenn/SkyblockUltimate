@@ -176,6 +176,17 @@ class RiftDanceTest {
         game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-00000000000" + id), false));
     }
 
+    @Test void alphaLearnsUnderItsOwnName() {
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false));
+        title("Move!");
+        sound("entity.player.burp");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(
+                GameText.of("⏣ Mirrorverse"), GameText.of("alpha.hypixel.net"))));
+        title("Jump!");
+        sound("entity.player.burp");
+        assertEquals("Apple=Move\nalpha-Apple=Jump", settings.get(RiftDance.LEARNED));
+    }
+
     @Test void profilesKeepSeparatePredictionsAndBest() {
         profile(1);
         title("Move!");
