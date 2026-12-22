@@ -334,6 +334,63 @@ Bundled safe and fixed standing places need our own recording. Pile names and pa
 calls belong to `kuudra-crate-priority`. A throw-before-pickup hint needs recorded pickup timing.
 There is no flight path, guidance outside Kuudra, party sharing or remote motion tuning.
 
+### Kuudra crate priority (`combat.kuudra_priority`)
+
+During supplies, stand at your pre spot when Elle calls everyone to the main platform.
+If you arrive late, the first pre spot you reach before the crates fall counts. After the fall,
+the Crate card and a depth-tested label point to your next pickup. A second label shows where
+to place Square when it covers a missing crate. You get one short title per step. Without a
+route the feature stays quiet. It never sends party chat or controls your movement or aim.
+
+A party call such as `No Shop!` marks a missing crate. For three seconds after the first
+fall or lava line, a visible pile overrides a call. At the end of that window, an empty spot
+within 40 horizontal blocks of any player position sampled gets marked `seen`. If six piles
+were visible, the seventh spot is `inferred` even at a distance. With several missing spots,
+the first report that gives a route with available pickups wins.
+
+Advice clears when the drop fills, a previously visible pickup disappears for two seconds,
+you deliver, or supplies end. On a two-step route your first delivery switches the target to Shop.
+
+Spots and strategy from Odin `Supply.kt` and `NoPre.kt` (BSD-3-Clause), unverified.
+Elle's lines and drop checks also use Odin `KuudraUtils.kt` and `SupplyHelper.kt`.
+
+| Spot | Pickup | Drop | Pre radius | Pile radius |
+| --- | --- | --- | --- | --- |
+| Triangle | -67, 77, -122 | -94, 78, -106 | 15 | 18 |
+| X | -142, 77, -151 | -106, 78, -112 | 30 | 18 |
+| Equals | -65, 76, -87 | -98, 78, -99 | 15 | 18 |
+| Slash | -113, 77, -68 | -106, 78, -99 | 15 | 18 |
+| Shop | -81, 76, -143 | -98, 78, -112 | — | 18 |
+| X Cannon | -143, 76, -125 | -110, 78, -106 | — | 16 |
+| Square | -143, 76, -80 | Missing drop | — | 20 |
+
+#### Settings
+
+Under `combat.kuudra_priority`, `hud`, `title`, `markers`, `use_calls` and `infer` default on.
+`sound` adds a ping and `advanced` changes the party strategy, including pulling X Cannon
+alongside Square when your own crate is missing. Both default off. Set `pre` to `auto`
+(default) or override it with `triangle`, `x`, `equals` or `slash`.
+
+#### Values and triggers
+
+`combat.kuudra_pre`, `combat.kuudra_priority_pickup` and `combat.kuudra_priority_drop` give spot
+ids. The drop appears only for an explicit placement. `combat.kuudra_missing` lists ids in
+report order separated by commas. `combat.kuudra_priority` gives the advice text.
+
+- `combat.kuudra_pre_set` (spot, late, manual)
+- `combat.kuudra_crate_missing` (spot, source of `seen`, `inferred` or `party`)
+- `combat.kuudra_priority_advice` (pickup, drop or empty string, text, step 1 or 2)
+- `combat.kuudra_priority_done` (pickup, how of `delivered`, `filled`, `taken` or `ended`)
+
+#### Not verified yet
+
+Record each pre spot and tier. Check the Giant's held item (`minecraft:player_head` or
+`minecraft:chest`), its reported position and visibility during the three-second window
+and the 40-block range. Check all seven pickups, six drops and radii, and whether exactly
+one spot stays empty. Capture Elle's exact start, platform, `Not again!` and lava lines in
+order, including repeats. Check Odin party calls and whether `✓ SUPPLIES RECEIVED ✓`
+appears within 2.5 horizontal blocks of the drop.
+
 ### Kuudra keys (#768, `combat.kuudra_keys`)
 
 The Paid Chest takes one key of the run's tier. Open your faction's Emissary to compare

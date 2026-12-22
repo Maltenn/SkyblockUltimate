@@ -241,6 +241,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.kuudra_elle` | observed | `[NPC] Elle: My supplies fell into the lava!` · Skyblocker Kuudra.java · matched · Retained and tested |
 | `chat.combat.kuudra_supply_recovered` | observed | Odin SupplyHelper.kt (supplyPickUpRegex) (audit 2026-12-21) · `[MVP+] Alex recovered one of Elle's supplies! (3/6)` · Record `kuudra` |
 | `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` · no reference · Record `kuudra` |
+| `chat.combat.kuudra_run_start` | observed | `Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt and SupplyHelper.kt runStartRegex · Record `kuudra` |
+| `chat.combat.kuudra_pre_window` | observed | `Head over to the main platform, I will join you when I get a bite!` · Odin NoPre.kt preRegex · Record `kuudra` |
+| `chat.combat.kuudra_crates_fell` | observed | `Not again!` · Odin NoPre.kt startRegex · Record `kuudra` |
+| `chat.combat.kuudra_no_pre` | observed | `Party > [MVP+] Alex: No Triangle!` · Odin NoPre.kt partyRegex · Record `kuudra` |
 | `chat.combat.alignment_received` | observed | `Skirtwearer casted Cells Alignment on you!` · Coleweight gyroGui.js · optional rank |
 | `chat.combat.alignment_others` | observed | `You aligned 3 other players!` · Coleweight gyroGui.js · subject inferred |
 | `chat.combat.alignment_self` | observed | `You aligned yourself!` · Coleweight gyroGui.js · subject inferred |

@@ -4173,6 +4173,28 @@
             "dungeons.kuudra_records"
           ],
           "optional": true
+        },
+        {
+          "id": "kuudra_priority",
+          "title": "Kuudra crate priority",
+          "where": "Kuudra, supplies phase",
+          "optional": true,
+          "todo": [
+            "Stand on your pre spot before Elle's platform line",
+            "Watch the crates fall; note which spot is empty",
+            "Play with a party member who runs Odin if you can",
+            "Follow the advice until it disappears"
+          ],
+          "judge": [
+            "Pre spot matches where you stood",
+            "Missing spot matches the empty one",
+            "Advice matches the party's crate plan",
+            "Card and label go once the crate is in",
+            "Nothing is sent to party chat",
+            "Note the Giant's held item and Elle's line order"
+          ],
+          "features": ["kuudra-crate-priority"],
+          "enable": ["combat.kuudra_priority", "combat.kuudra_supplies"]
         }
       ]
     },

@@ -84,6 +84,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) | Alignment meter, caster timers and players aligned | `combat.cells_alignment` with `hud`, `casters`, `only_kuudra`, `duration_seconds`, `cooldown_seconds`, `warn`, `warn_seconds`, `title`, `sound` |
 | [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile and stun countdown | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
 | [Kuudra pearl](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) | Pile distance, pitch, turn, flight time, landing countdown and miss | `combat.kuudra_spots` with `hud`, `arc`, `target`, `min_distance`, `supplies_only`, `pitch_offset`, `tolerance_degrees`, `tolerance` |
+| [Kuudra crate priority](combat-fishing.md#kuudra-crate-priority-combatkuudra_priority) | Which supply crate to take next from your pre spot and the missing crate | `combat.kuudra_priority` with `hud`, `title`, `sound`, `markers`, `advanced`, `pre`, `use_calls`, `infer` |
 | [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) | Held keys, short resources, reputation and cost to buy the rest | `combat.kuudra_keys` with `hud`, `panel`, `tier`, `keep`, `count_sacks`, `cost`, `run_warning`, `sound` |
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
@@ -525,6 +526,13 @@ with `version`, `running`, `channel`, `important`, `minecraft` and `same_minecra
 `combat.kuudra_pearl_aligned` (boolean), `combat.kuudra_pearl_landing_tenths` and
 `combat.kuudra_spots_known`. Rules can use `combat.kuudra_pearl_thrown` (distance, flight_seconds,
 miss, on_target) and `combat.kuudra_spot_learned` (known). Triggers omit names.
+
+[Kuudra crate priority](combat-fishing.md#kuudra-crate-priority-combatkuudra_priority) publishes
+`combat.kuudra_pre`, `combat.kuudra_missing`, `combat.kuudra_priority`,
+`combat.kuudra_priority_pickup` and `combat.kuudra_priority_drop`. Rules can use
+`combat.kuudra_pre_set` (spot, late, manual), `combat.kuudra_crate_missing` (spot, source),
+`combat.kuudra_priority_advice` (pickup, drop, text, step) and
+`combat.kuudra_priority_done` (pickup, how). Triggers omit names.
 
 [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) publishes `combat.kuudra_keys_faction`,
 `combat.kuudra_keys_reputation`, `combat.kuudra_keys_tier`, `combat.kuudra_keys_held`,

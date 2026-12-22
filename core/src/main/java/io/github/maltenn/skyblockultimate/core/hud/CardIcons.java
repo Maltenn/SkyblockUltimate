@@ -52,6 +52,7 @@ public final class CardIcons {
             Map.entry("combat.kuudra_poison", new Icon("minecraft:tipped_arrow", 0x7BE87B)),
             Map.entry("combat.kuudra_keys", new Icon("minecraft:tripwire_hook", 0xFFCA64)),
             Map.entry("combat.kuudra_supplies", new Icon("minecraft:barrel", 0xC98D4E)),
+            Map.entry("combat.kuudra_priority", new Icon("minecraft:chest", 0xFFCA62)),
             Map.entry("combat.melon", new Icon("minecraft:glistering_melon_slice", 0xFF8A94)),
             Map.entry("combat.mob_types", new Icon("minecraft:zombie_head", 0x7BE87B)),
             Map.entry("combat.ragnarock", new Icon("minecraft:golden_axe", 0xFFB547)),
