@@ -31,6 +31,7 @@ import java.util.Objects;
 public final class BazaarGraph implements Feature {
     private static final String ID = "items.bazaar_graph";
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
+    public static final Setting<Boolean> REFRESH = Setting.toggle(ID + ".refresh", true);
     public static final Setting<Boolean> HISTORY = Setting.toggle(ID + ".history", true);
     public static final Setting<String> WINDOW = Setting.choice(ID + ".window", "24h", "6h", "24h", "7d");
     public static final Setting<String> SERIES = Setting.choice(ID + ".series", "sell", "sell", "buy");
@@ -46,6 +47,9 @@ public final class BazaarGraph implements Feature {
     public static final ValueKey<Long> BUY_DEPTH = ValueKey.of(ID + "_buy_depth", Long.class);
     public static final ValueKey<Long> SELL_DEPTH = ValueKey.of(ID + "_sell_depth", Long.class);
 
+    public static final ValueKey<Long> PRICE_AGE = ValueKey.of(ID + "_price_age", Long.class);
+    public static final ValueKey<Long> REFRESH_IN = ValueKey.of(ID + "_refresh_in", Long.class);
+
     private final LinkedHashMap<String, List<TooltipLine>> tips = new LinkedHashMap<>();
     private Settings settings;
     private InstantSource clock;
@@ -53,7 +57,9 @@ public final class BazaarGraph implements Feature {
     private Tracker watch;
     private ValuePublisher<String> product;
     private ValuePublisher<Double> change, spread;
-    private ValuePublisher<Long> buyDepth, sellDepth;
+    private ValuePublisher<Long> buyDepth, sellDepth, priceAge, refreshIn;
+    private BazaarGraphView view;
+    private BazaarFreshness freshness;
     private Menu page;
     private String saved;
     private Element panel = Element.EMPTY;
@@ -65,6 +71,12 @@ public final class BazaarGraph implements Feature {
         prices = context.service(Prices.class);
         watch = context.service(Trackers.class).tracker(Id.of("items.bazaar_watch"));
         Values values = context.service(Values.class);
+        page = null;
+        view = null;
+        freshness = null;
+        panel = Element.EMPTY;
+        priceAge = context.own(values.publish(PRICE_AGE));
+        refreshIn = context.own(values.publish(REFRESH_IN));
         product = context.own(values.publish(PRODUCT));
         change = context.own(values.publish(CHANGE));
         spread = context.own(values.publish(SPREAD));
@@ -80,14 +92,17 @@ public final class BazaarGraph implements Feature {
                 if (page != null) refresh();
             }
         });
-        for (var setting : List.of(PANEL, HISTORY, WINDOW, SERIES, DEPTH_ROWS, FRESH_MINUTES, OWN_ORDERS, VOLUME, TOOLTIP))
+        for (var setting : List.of(PANEL, REFRESH, HISTORY, WINDOW, SERIES, DEPTH_ROWS, FRESH_MINUTES, OWN_ORDERS, VOLUME, TOOLTIP))
             context.own(settings.onChange(setting, ignored -> {
                 if (setting == SERIES) tips.clear();
                 if (page != null) refresh();
             }));
         // Tracker labels have no change event. Compare the saved string without decoding on unchanged ticks.
         context.scheduler().every(20, () -> {
-            if (page != null && !Objects.equals(saved, orders())) refresh();
+            if (page == null) return;
+            if (!Objects.equals(saved, orders())) refresh();
+            else if (view != null) updateTime(BazaarFreshness.at(view.fetched(),
+                    prices.bazaarRefresh().orElse(null), clock.instant()));
         });
         menu(context.service(SkyblockState.class).menu().orElse(null));
     }
@@ -115,7 +130,11 @@ public final class BazaarGraph implements Feature {
     private void refresh() {
         String id = page == null ? null : BazaarMenus.productId(page, prices).orElse(null);
         publish(product, id);
+        freshness = null;
         if (id == null) {
+            view = null;
+            priceAge.clear();
+            refreshIn.clear();
             panel = Element.EMPTY;
             change.clear();
             spread.clear();
@@ -126,12 +145,30 @@ public final class BazaarGraph implements Feature {
         saved = orders();
         var options = new BazaarGraphView.Options(settings.get(WINDOW), settings.get(SERIES).equals("buy"),
                 settings.get(HISTORY), settings.get(DEPTH_ROWS).intValue(), settings.get(FRESH_MINUTES), settings.get(VOLUME));
-        var view = BazaarGraphView.build(page, id, prices, options, OrderCodec.decode(saved), clock.instant());
-        panel = settings.get(PANEL) ? view.panel() : Element.EMPTY;
+        view = BazaarGraphView.build(page, id, prices, options, OrderCodec.decode(saved), clock.instant());
+        updateTime(view.initial());
         publish(change, view.change());
         publish(spread, view.spread());
         publish(buyDepth, view.buyDepth());
         publish(sellDepth, view.sellDepth());
+    }
+
+    private void updateTime(BazaarFreshness next) {
+        var old = freshness;
+        freshness = next;
+        if (old == null || !Objects.equals(old.minutes(), next.minutes())) publish(priceAge, next.minutes());
+        if (old == null || !Objects.equals(old.seconds(), next.seconds())) publish(refreshIn, next.seconds());
+        if (!settings.get(PANEL)) {
+            panel = Element.EMPTY;
+            return;
+        }
+        boolean show = settings.get(REFRESH);
+        if (old != null) {
+            if (!view.downloaded() || old.display().equals(next.display())) return;
+            if (!show && old.display().chip().equals(next.display().chip())
+                    && old.display().chipTone() == next.display().chipTone()) return;
+        }
+        panel = view.panel(next.display(), show);
     }
 
     private List<TooltipLine> tooltip(SkyblockItem item) {

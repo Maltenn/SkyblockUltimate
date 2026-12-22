@@ -146,9 +146,27 @@ public final class FixedPrices implements Prices {
         return price.isPresent() ? price : npcSell(item.id());
     }
 
+    private Instant updated;
+    private Refresh refresh;
+
+    public FixedPrices bazaarUpdated(Instant when) {
+        updated = when;
+        return this;
+    }
+
+    public FixedPrices bazaarRefresh(Refresh state) {
+        refresh = state;
+        return this;
+    }
+
+    @Override
+    public Optional<Refresh> bazaarRefresh() {
+        return Optional.ofNullable(refresh);
+    }
+
     @Override
     public Optional<Instant> bazaarUpdated() {
-        return Optional.empty();
+        return Optional.ofNullable(updated);
     }
 
     @Override

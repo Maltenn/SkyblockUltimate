@@ -491,7 +491,8 @@
             "Buy and sell one cheap item instantly",
             "Fill a small buy order, claim it, sell it by offer",
             "Claim the coins and compare with your purse",
-            "Open a busy product, hold Shift on it later"
+            "Open a busy product, hold Shift on it later",
+            "Keep a product open until Refresh reaches 0:00"
           ],
           "judge": [
             "Quick amounts and Max work",
@@ -505,7 +506,9 @@
             "Sell claim coins are after tax; note the tax line",
             "Market panel: prices, chart, buy orders, offers",
             "Depth levels match the order buttons' lore",
-            "Your order shows You in the ladder"
+            "Your order shows You in the ladder",
+            "Age chip shows beside live orders too",
+            "Refresh counts down, then the age drops to <1m"
           ],
           "features": [
             "price-bazaar",
@@ -516,7 +519,8 @@
             "bz-order-history",
             "bz-limit",
             "bz-flip",
-            "bz-graph"
+            "bz-graph",
+            "bz-refresh"
           ],
           "enable": [
             "items.bazaar_quantity",
