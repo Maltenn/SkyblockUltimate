@@ -4300,6 +4300,31 @@
           ]
         },
         {
+          "id": "metal",
+          "title": "Living Metal and defense blocks",
+          "where": "Living Cave, Rift",
+          "optional": true,
+          "todo": [
+            "Hit a Living Metal block in the Living Cave",
+            "Watch where it moves, hit it again",
+            "Fight an Autonull until it drops a defense block",
+            "Break the marked block"
+          ],
+          "judge": [
+            "Mark and line show the block's new spot",
+            "Defense block gets Break and a line to its mob",
+            "Mark goes when the block is broken",
+            "Check marks through walls: there must be none",
+            "Note the glass colour and what lapis turns into"
+          ],
+          "features": [
+            "rift-metal"
+          ],
+          "enable": [
+            "world.rift_metal"
+          ]
+        },
+        {
           "id": "dance",
           "title": "Dance Room",
           "where": "Mirrorverse, Rift",

@@ -277,6 +277,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Party roster](everyday.md#party-roster-565-everydayparty) | Party members, leader and lootshare range marks | `everyday.party` with `.lootshare`, `.radius`, `.show_self`, `.in_dungeons`, `.max_rows`, `.range_alert` |
 | [Vermin](combat-fishing.md#rift-vermin-and-mcgrubber) | Lifetime and session counts by kind, bin, goal remaining and recent rate | `world.rift_vermin` with `.hud`, `.show_everywhere`, `.goal`, `.recent_minutes`, `.alert`, `.sound` |
 | [Larvas and Odonatas](combat-fishing.md#larvas-and-odonatas-worldrift_creatures) | Marks Larvas and Odonatas while you hold the hook or bottle, and times the bottle hold | `world.rift_creatures` with `.larva`, `.odonata`, `.range`, `.max_marks`, `.outline`, `.hold_timer`, `.bottle_range`, `.facing_degrees`, `.learn`, `.larva_textures` and `.odonata_textures` |
+| [Living Metal and defense blocks](combat-fishing.md#living-metal-and-defense-blocks-worldrift_metal) | Shows where a struck Living Metal block went and marks defense blocks to break | `world.rift_metal` with `.metal`, `.defense`, `.owner_line`, `.range`, `.max_marks` and `.show_seconds` |
 | [McGrubber](combat-fishing.md#rift-vermin-and-mcgrubber) | Burgers eaten, remaining Rift Time and Motes bonuses, source | `world.mcgrubber` with `.hud`, `.override`, `.alert` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
@@ -1081,6 +1082,7 @@ Mirrorverse parkour supplies `world.mirror_start` (room, source), `world.mirror_
 Crux and Volt supply `world.crux_tier_up` (`kind`, `tier`, `left_next`), `world.crux_tier_likely` (`kind`, `tier`), `world.crux_maxed` (`kinds`), `world.volt_charging` (`distance`, `seconds`, `guessed`), `world.volt_state` (`from`, `to`, `distance`), `world.volt_strike` (`distance`, `inside`) and `world.volt_learned` (`texture`, `votes`).
 Shy supplies `world.shy_warning` (`distance`, `cues`), `world.shy_stole` (`seconds`) and `world.shy_dodged` (no fields).
 Larva and Odonata marks supply `world.creature_learned` (`kind`, `texture`) and `world.odonata_held` (`seconds`).
+Living Metal and defense blocks supply `world.metal_moved` (`distance`) and `world.defense_block` (`count`).
 Rift Motes supplies `world.motes_visit_end` (`earned`, `spent`, `per_hour`, `minutes`, `orbs`, `sold`) and `world.motes_bonus_learned` (`percent`). Fire `world.motes_reset_learned` in the Rift to clear this profile’s learned prices and bonus.
 Diana burrows supplies `diana.burrow_found` (`kind`, `x`, `y`, `z`, `distance`, optional `from`) and `diana.burrow_cleared` (`kind`, `x`, `y`, `z`, `reason`).
 Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `owner`, `distance`, optional `health`), `diana.rare_owner` (`kind`, `owner`) and `diana.rare_ended` (`kind`, `owner`, `outcome`, `seconds`).

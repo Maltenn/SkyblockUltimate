@@ -2853,6 +2853,12 @@ SkyHanni RiftLarva.kt and RiftOdonata.kt and Skysoft items.json identify `LARVA_
 `EMPTY_ODONATA_BOTTLE`. The Larva skin defaults to Skysoft mobs.json `LARVA_MONSTER` and the
 Odonata skin is learned. Both skins remain unverified until a recording.
 
+Living Metal and defense blocks use server block changes (`minecraft:lapis_ore`,
+air to `minecraft:diamond_block` or any stained glass colour) and the existing
+sidebar area Living Cave or Living Stillness. SkyHanni `LivingCaveLivingMetalHelper.kt`,
+`LivingCaveDefenseBlocks.kt` and `RiftApi.kt` inform these reads. No new text
+pattern is needed. Block IDs and hurt NPC ownership await a recording.
+
 ## Chronomatron
 
 | Key | Confidence | Source · example |
