@@ -140,6 +140,7 @@ class RescueTest {
                 case Shape.Label l -> l.throughWalls();
                 case Shape.Line l -> l.throughWalls();
                 case Shape.Beam ignored -> true;
+                case Shape.Round ignored -> false;
             });
         }
         settings.set(AHEAD, 0L);

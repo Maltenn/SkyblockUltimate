@@ -1792,6 +1792,7 @@ All keys use `combat.ability_areas.` and apply immediately.
 | `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
 | `gyro_radius`, `gyro_reach` | 10, 24 | Radius (2–20 blocks) and aim range (4–48 blocks) |
 | `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
+| `veil_style`, `gyro_style` | ring, ring | `ring`, `disc` (flat, lightly filled, with an outline) or `sphere` (a wire globe of the same radius). Disc and sphere are hidden by blocks |
 | `veil_color`, `veil_ending_color`, `gyro_color` | FFFFA340, FFFF4646, FF62D6FF | RGB or ARGB hex for the burn, final second and Gyro. Invalid entries use the default |
 | `hide_flames` | off | Suppress **all** `minecraft:flame` particles during the burn, including boss effects. Always disabled in Dungeons and Kuudra’s Hollow (`kuudra` / `kuudras_hollow`) |
 
