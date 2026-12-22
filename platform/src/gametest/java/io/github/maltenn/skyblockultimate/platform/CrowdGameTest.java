@@ -6,7 +6,9 @@ import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javax.imageio.ImageIO;
@@ -32,6 +34,7 @@ final class CrowdGameTest {
     private static final int NAMED = 150;
     private static final int FAR = 100;
     private static final int HEADS = 60;
+    private static final int ROUNDS = 7;
     private static final Setting<Boolean> ENABLED = Setting.toggle("performance.smart_skip.enabled", true);
 
     private final ClientGameTestContext context;
@@ -69,6 +72,7 @@ final class CrowdGameTest {
         measure("smart skip off");
         smartSkip(true);
         measure("smart skip on");
+        frames("560 armor stands");
         check.accept("smart skip counts its entities", context.computeOnClient(c ->
                 mod.services().renderLimits().unseenEntities()) > 0);
         world.getServer().runOnServer(server -> edgeCases(server.overworld()));
@@ -118,7 +122,35 @@ final class CrowdGameTest {
         measure(name + ", off");
         smartSkip(true);
         measure(name + ", on");
+        frames(name);
         context.takeScreenshot("sbu-crowd-" + name.replaceAll("[^a-z0-9]+", "-"));
+    }
+
+    /** Whole frames; which of off and on goes first changes every round, so a slow drift hits both alike. */
+    private void frames(String scene) {
+        double[][][] measured = new double[2][2][ROUNDS];
+        for (int turn = 0; turn < 2 * ROUNDS; turn++) {
+            int on = (turn + 1) / 2 % 2;
+            smartSkip(on == 1);
+            double[] result = context.computeOnClient(client -> {
+                try {
+                    return CrowdCost.frames(client);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            for (int what = 0; what < 2; what++) measured[what][on][turn / 2] = result[what];
+        }
+        report.accept("CROWD FPS " + scene + ": " + compared(measured[0]));
+        report.accept("CROWD WORK " + scene + ", us per frame: " + compared(measured[1]));
+    }
+
+    private static String compared(double[][] offOn) {
+        for (double[] rounds : offOn) Arrays.sort(rounds);
+        double off = offOn[0][ROUNDS / 2];
+        double on = offOn[1][ROUNDS / 2];
+        return String.format(Locale.ROOT, "off %.0f (%.0f to %.0f), on %.0f (%.0f to %.0f), %+.1f %%", off,
+                offOn[0][0], offOn[0][ROUNDS - 1], on, offOn[1][0], offOn[1][ROUNDS - 1], (on / off - 1) * 100);
     }
 
     private void smartSkip(boolean on) {
