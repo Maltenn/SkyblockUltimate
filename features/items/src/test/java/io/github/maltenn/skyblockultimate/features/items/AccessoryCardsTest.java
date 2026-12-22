@@ -17,9 +17,9 @@ class AccessoryCardsTest {
     @Test void quietMarksAndLimits() {
         var prices = new FixedPrices().lowestBin("A", 60).lowestBin("B", 30).lowestBin(RING, 100);
         var empty = book(List.of());
-        assertSame(Element.EMPTY, panel(new AccessoryAdvice(empty, prices, ITEMS, true), empty, Optional.empty(), 3, true));
+        assertSame(Element.EMPTY, panel(new AccessoryAdvice(empty, prices, ITEMS, true, 125), empty, Optional.empty(), 3, true));
         var book = book(List.of(), dye(11, "A"), dye(14, "B"));
-        var advice = new AccessoryAdvice(book, prices, ITEMS, false);
+        var advice = new AccessoryAdvice(book, prices, ITEMS, false, 125);
         var marks = marks(advice, 1, 2);
         assertEquals("1", marks.get(14).text().orElseThrow());
         assertEquals("2", marks.get(11).text().orElseThrow());
@@ -30,7 +30,7 @@ class AccessoryCardsTest {
         assertTrue(hover(advice.details.get(new AccessoryAdvice.Position(1, 14)), Optional.empty()).toString().contains("Get it"));
         book.put(new Page(List.of(owned(10, TAL, Rarity.COMMON), owned(12, RING, Rarity.UNCOMMON)),
                 List.of(dye(14, "B")), Optional.of(new Slots(2, 2)), 1, 3, ""), 20);
-        advice = new AccessoryAdvice(book, prices, ITEMS, false);
+        advice = new AccessoryAdvice(book, prices, ITEMS, false, 125);
         card = panel(advice, book, Optional.empty(), 3, true).toString();
         assertTrue(card.contains("Open pages 2–3") && card.contains("Free slots") && card.contains("Duplicates"));
         assertEquals("×", marks(advice, 1, 2).get(10).text().orElseThrow());
@@ -40,7 +40,7 @@ class AccessoryCardsTest {
         var ring = stack(RING, Rarity.UNCOMMON, false);
         assertTrue(tooltip(null, ring).isEmpty());
         var advice = new AccessoryAdvice(book(List.of(owned(10, RING, Rarity.UNCOMMON))),
-                new FixedPrices().lowestBin(WITHER, 12000), ITEMS, true);
+                new FixedPrices().lowestBin(WITHER, 12000), ITEMS, true, 125);
         assertEquals("Already owned", tooltip(advice, ring).getFirst().text());
         assertEquals("You own a higher tier", tooltip(advice, stack(TAL, Rarity.COMMON, false)).getFirst().text());
         assertEquals("Upgrade · +3 MP", tooltip(advice, stack("SCAVENGER_ARTIFACT", Rarity.RARE, false)).getFirst().text());

@@ -1039,7 +1039,9 @@ generator and the 180-edge test in sync with the snapshot. Chains only price kno
 
 For each missing family compare every direct purchase with buying a base and crafting up.
 For an owned item with a hint compare crafting with buying higher and selling the old one.
-Buy at Bazaar instant buy, then lowest BIN. Sell at `worthOf`. Craft costs include coins
+Crafting keeps a recombobulator, buying a higher tier or trading at an NPC does not, so a recombobulated
+accessory gains by its raised rarity only on the crafting route.
+Buy at Bazaar instant buy, then lowest BIN. Sell after Bazaar tax (`items.sell_method.tax_percent`) or auction fees. Craft costs include coins
 and every other input. The generated `extraCopies` map prices additional copies of the starting
 item for 20 recipes, including Master Skulls. Eligible recombs compete per item at the Recombobulator 3000 price.
 The cheapest coins per MP wins. Unpriced gains follow by descending MP. NPC profiles
@@ -1078,7 +1080,7 @@ the old item sells at its quoted value.
 - Are all missing items grey dyes on one-page bags and in other sorts? Does Hypixel show the lowest tier or its suggested next tier?
 - Does every hint indicate an upgrade, including Organ Donor and `No-hints-here!`?
 - Does an inactive duplicate show positive power, zero or no power line?
-- Does crafting carry over recombobulation? Estimates use the base target rarity.
+- Does an NPC trade or the forge keep a recombobulator? Crafting does (reported on the Hypixel forums).
 - Does the slot counter always exclude dyes? The recording shows 129 owned, 129 used and 34 dyes.
 - Is the Abicase +19 contact-based?
 

@@ -106,6 +106,7 @@ public final class Accessories implements Feature {
             ctx.own(settings.onChange(setting, v -> display()));
         }
         ctx.own(settings.onChange(RECOMB, v -> compute(false)));
+        ctx.own(settings.onChange(SellMethod.TAX_PERCENT, v -> compute(false)));
         ctx.own(panels.add(ctx.featureId(), this::panel));
         ctx.own(ctx.service(SlotOverlays.class).addMenuSlots(ctx.featureId(), (slot, menu) ->
                 current(menu) ? Optional.ofNullable(marks.get(slot.slot())) : Optional.empty()));
@@ -193,7 +194,8 @@ public final class Accessories implements Feature {
         var old = advice;
         bazaar = prices.bazaarUpdated();
         bin = prices.lowestBinUpdated();
-        advice = book.pages.isEmpty() ? null : new AccessoryAdvice(book, prices, items, settings.get(RECOMB));
+        advice = book.pages.isEmpty() ? null : new AccessoryAdvice(book, prices, items, settings.get(RECOMB),
+                settings.get(SellMethod.TAX_PERCENT));
         if (advice == null) {
             removeHover();
             for (var value : List.of(missing, upgradable, duplicates, freeSlots, pagesUnread, best, bestMp,

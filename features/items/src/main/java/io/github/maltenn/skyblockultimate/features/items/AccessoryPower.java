@@ -28,6 +28,15 @@ final class AccessoryPower {
                 ? Optional.of(Rarity.COMMON) : Optional.empty())).map(r -> of(r, id).orElse(0)).orElse(0);
     }
 
+    /** The power after an upgrade that keeps the recombobulator. */
+    static int forecastRecombed(ItemUpgrades items, String id) {
+        int base = forecast(items, id);
+        var facts = items.facts(id);
+        if (base == 0 || id.equals("RIFT_PRISM")
+                || !facts.flatMap(CatalogFacts::recombobulatable).orElse(true)) return base;
+        return base + recomb(facts.flatMap(CatalogFacts::tier).orElse(Rarity.COMMON), id);
+    }
+
     static int recomb(Rarity r, String id) {
         if (r.ordinal() > Rarity.LEGENDARY.ordinal() && r != Rarity.SPECIAL) return 0;
         return of(Rarity.values()[r.ordinal() + 1], id).orElse(0) - of(r, id).orElse(0);
