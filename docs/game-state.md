@@ -1349,6 +1349,10 @@ Examples use plain text. See [recording checks](dungeons.md#personal-secrets-dun
 | --- | --- | --- |
 | `chat.dungeon.summary_secrets` | observed | Odin ExtraStats.kt (audit 2026-12-21) · Centred `Secrets Found: 14` or `Secrets Found: 3 (NEW RECORD!)`. Check personal versus team and failed runs. |
 | `chat.dungeon.chest_searched` | observed | SkyHanni DungeonChatFilter.kt — `This chest has already been searched!` after reopening a looted chest. |
+| `chat.dungeon.chest_locked` | observed | SkyHanni DungeonHighlightClickedBlocks.kt `dungeons.highlightclickedblock.locked`, Odin SecretClicked.kt read only `That chest is locked!`. Also accepts `This chest is locked!` from our dungeon noise examples. |
+| `chat.dungeon.lever_used` | observed | SkyHanni DungeonChatFilter.kt not-possible messages, `This lever has already been used.` |
+| `chat.dungeon.lever_opened` | observed | SkyHanni DungeonHighlightClickedBlocks.kt `dungeons.highlightclickedblock.lever`, `You hear the sound of something opening...` |
+| `item.dungeon.healing_potion` | observed | Odin EventDispatcher.kt `dungeonItemDrops` (five splash potion names), Skyblocker SecretWaypoint.java `SECRET_ITEMS` (Healing VIII) |
 | `tab.dungeon.party_size` | observed | SkyHanni TabWidget.kt — `Party (3)` with one to five members. |
 | `tab.dungeon.party_member` | observed | SkyHanni DungeonApi.kt — `[312] [MVP+] Player1 ♲ (Mage L)`, `[VIP] Player2 (Tank XL)`, `Player3 (DEAD)`, `[88] Player4 (Archer)`. Check emblems and empty slots. |
 | `mob.dungeon.secret_bat` | unverified | no reference — `Bat` or `Secret Bat`. Bats may lack name tags entirely. Then this never fires and their secrets normally count for others until the summary. |

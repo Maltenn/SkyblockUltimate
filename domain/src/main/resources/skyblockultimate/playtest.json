@@ -3651,6 +3651,35 @@
           "optional": true
         },
         {
+          "id": "secret-chime",
+          "title": "Secret chime",
+          "where": "Inside a dungeon, before the boss",
+          "todo": [
+            "Open a few secret chests yourself",
+            "Open a chest a teammate already opened",
+            "Click a Wither Essence head",
+            "Walk over an item secret",
+            "Kill a secret bat; let a teammate kill one near you",
+            "Flip a lever that opens a wall and one that does nothing",
+            "Stay in the boss room for a minute"
+          ],
+          "judge": [
+            "One chime per own secret, none for the searched chest",
+            "Chest chime comes with or right after the item",
+            "Hypixel's chest jingle: note the sound id in the recording",
+            "Teammate's bat or pickup: no chime (note if it did)",
+            "Lever chimes only with the opening line",
+            "No chimes in the boss room"
+          ],
+          "features": [
+            "dungeon-secret-chime"
+          ],
+          "enable": [
+            "dungeons.secret_chime"
+          ],
+          "optional": true
+        },
+        {
           "id": "class_milestone",
           "title": "Class milestones",
           "where": "Any floor F1 or higher",
