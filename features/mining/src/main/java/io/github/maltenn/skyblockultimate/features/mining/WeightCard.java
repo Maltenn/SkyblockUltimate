@@ -33,7 +33,7 @@ record WeightCard(String score, WeightHistory.Gains gains, List<String> details)
         if (gains.session() > 0) rows.add(Ui.hint("+" + format(gains.session()) + " session"));
         if (gains.today() > 0 && gains.today() != gains.session()) rows.add(Ui.hint("+" + format(gains.today()) + " today"));
         if (gains.hourly() > 0) rows.add(Ui.hint(Ui.perHour(gains.hourly(),
-                String.format(Locale.ROOT, "%.2f", gains.hourly())).replace(" · ", "")));
+                "Weight " + String.format(Locale.ROOT, "%.2f", gains.hourly())).replace(" · ", "")));
         if (expanded) details.forEach(line -> rows.add(Ui.hint(line)));
         return Ui.card(Ui.header("Mining weight", Ui.value(score, Tone.ACCENT)), rows);
     }
