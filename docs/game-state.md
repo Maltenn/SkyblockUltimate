@@ -471,6 +471,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.croesus` | verified | testkit recordings/live · SkyHanni CroesusChestTracker.kt · `Croesus` (plain title only). The prefix in `(1/3) Croesus` is observed. |
 | `menu.vesuvius` | observed | Skyblocker CroesusHelper.java · `Vesuvius`, `(2/2) Vesuvius` |
 | `menu.dungeon_rewards` | observed | SkyHanni InstanceChestAPI.kt · `Catacombs - Floor VII`, `Master Catacombs - Floor VII` |
+| `chat.dungeon.countdown` | observed | SkyHanni DungeonCopilot.kt · One-minute countdown, optional rank before the player. |
+| `chat.dungeon.ready` | observed | SkyHanni DungeonCopilot.kt · `[VIP] Player2 is now ready!` captures `player` without the rank. |
 | `chat.dungeon.wither_door_open` | observed | Skyblocker DungeonManager.java · `[MVP+] Player1 opened a WITHER door!` or `Player2 opened a WITHER door!` gives the opener in `player`. |
 | `chat.dungeon.prince_killed` | observed | Skyblocker DungeonScore.java · `A Prince falls. +1 Bonus Score`. Record floor availability. |
 | `chat.dungeon.bat_killed` | observed | Skyblocker DungeonScore.java · `A Bat has been slain. +1 Bonus Score`. Check whether both Prince and Bat appear on every floor. |

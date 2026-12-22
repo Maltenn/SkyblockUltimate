@@ -3,6 +3,60 @@
 Module `features/dungeons`. Run features activate in mode `dungeon`. Croesus runs across SkyBlock. Roadmap
 area 10. Game knowledge: [game/dungeons.md](game/dungeons.md).
 
+## Dungeon copilot (`dungeons.copilot`)
+
+The movable **Next** card shows one action. SAFE, enabled by default in `dungeon`.
+It appears at the top center, eight HUD pixels down, leaving the right side free
+for the score stack and teammate roster. It hides when there is no action.
+It never sends, clicks, scans the world or reveals hidden locations. Only the matching
+known door or a live Goldor task can supply a distance. An absent action clears the
+card and values immediately. A change must last 400 ms. A lower priority cannot
+displace a still-valid step during its first two seconds. Changing a distance or count
+updates the line silently. A returning step after an island switch also stays silent.
+
+### What wins
+
+Read down the table within the current stage. No waiting messages. The teammate roster
+identifies self for exact ready-name matching and suppresses guidance while dead.
+The team death count alone cannot identify a ghost.
+
+| Stage | Rules in order | When shown |
+| --- | --- | --- |
+| Lobby | `ready_up` | Countdown until your own ready line or the start |
+| Clearing | `pick_up_key`, `open_blood_door`, `open_wither_door` | Follow the key guide. Pickup is generic because the guide omits the stand kind. |
+| Clearing | `kill_blood` | Spawned Blood with enemies left, Mage by default |
+| Clearing | `solve_puzzle` | First open name and count of others |
+| After Blood | `find_secrets`, `kill_crypts`, `kill_mimic` | Below target, suggest the secrets for full exploration points, then crypts up to five, then an open Mimic on F6/F7/M6/M7 |
+| After Blood | `enter_boss` | Known floor other than Entrance, no higher action. Entrance also skips score preparation. |
+| Clearing | `find_key` | A locked door needs a key |
+| Boss | `f7_terminal`, `m7_dragon`, `relic`, `livid` | Live task kind and distance or closed gate after tasks, then priority dragon, carried relic or Livid colour |
+| Done | `open_chest` | Best known chest and nonzero profit |
+
+### Sources and controls
+
+Inputs under `dungeon.` are `stage`, `seconds`, `floor`, `blood_done`, `key_step`,
+`wither_keys`, `blood_key`, `nearest_door`, `nearest_door_distance`, `blood_phase`,
+`blood_left`, `puzzles_open`, `puzzles_open_names`, `score`, `rank`, `secrets_needed`,
+`crypts`, `mimic`, `prince_killed`, `team_my_class`, `team_dead`, `map_roster`,
+`p3_state`, `p3_nearest`, `p3_nearest_distance`, `p3_gate`, `dragon_priority`,
+`relic_current`, `livid_color`, `chest_best` and `chest_best_profit`. The snapshot also
+includes optional `map_unopened`, `map_blood_open`, `map_room` and `map_room_state`.
+No routing or per-secret hints yet.
+
+Under `chat.dungeon.`, `countdown` and `ready` track readiness. Reused cues
+`start`, `wither_door_open`, `key_picked_up`, `key_obtained`, `blood_open`,
+`blood_spawned`, `blood_done`, `boss_entry` and `run_end` supply phase evidence.
+Owner values take precedence. Missing door data never creates a key instruction.
+
+Under `dungeons.copilot.`, `hud`, `ready_up`, `keys_and_doors`, `puzzles`, `score_check`,
+`boss`, `chests` and `distances` default on. `target_score` defaults to 300 (250–317).
+`blood_everyone` and `alert` default off. Alert plays a single ping on a new step.
+The trigger `dungeons.copilot_step` carries `step`, `text`, `previous`.
+Read `dungeon.copilot_step`, `dungeon.copilot_text` and `dungeons.copilot_card`.
+
+**Not verified yet.** No live dungeon run in the dev recordings. Check the exact
+countdown and ready wording and rank prefixes in the Dungeon copilot playtest.
+
 ## Clean dungeon view (`dungeons.cleanup`)
 
 In Catacombs mode (`dungeon`), this SAFE feature hides decorations and pickup markers by default.

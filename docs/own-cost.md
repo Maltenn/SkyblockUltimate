@@ -411,6 +411,12 @@ together take about 1.5 ms of every second of recorded play, drawing not include
   on a real PC shows the scoreboard above about 0.3 ms per frame.
 - **Features.** No single one stands out; all together are about 0.15 % of the time.
 
+## Dungeon copilot
+
+| Work | Limit | Invalidation |
+| --- | --- | --- |
+| Next action | One snapshot and up to 16 ordered rules per tick, no scan or frame work | Value, chat or setting change, or pending hold. Rebuild the card only for a changed line or restored HUD. |
+
 ## Dungeon map (#954)
 
 | Work | Limit | Invalidation |
