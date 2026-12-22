@@ -497,6 +497,18 @@ Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.are
 `clock.time`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
 `coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`.
 
+[Local time](everyday.md#local-time) publishes `clock.local` (String) and `clock.local_hour`
+(Long, 0–23) each second even with the card hidden. Set `everyday.event_timers.local_format`
+to `24h` (default) or `12h` and `everyday.event_timers.local_seconds` to show seconds (default off).
+For a late-night reminder, try
+`/sbu rule add late trigger event.started if clock.local_hour >= 23 do chat "Late start for {name}"`.
+
+[Bits](everyday.md#bits) publishes `bits.last_gain` (Long, absent until a gain after startup)
+and `bits.earned_session` (Long, active buff only, absent at zero). Each gain fires
+`bits.gained` with `amount` and, if known, `available` after the gain. The silent line uses
+`everyday.bits.gain_line` (on) and `everyday.bits.gain_min` (100, range 0–5,000).
+Zero shows each gain. Neither setting filters triggers.
+
 [Held item cooldowns](prices.md#ability-cooldowns-on-slots-365) give rules
 `items.held_cooldown_left` in seconds and `items.held_cooldown_ready` during recovery and the ready flash.
 

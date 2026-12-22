@@ -593,6 +593,26 @@ hours_left or −1), `bits.empty` (exact), `bits.drain_before_cookie` (hours_lef
 more than 24 hours of buff remaining at projected depletion), `bits.waiting_no_cookie`
 (available) and `bits.pool_gained` (amount, source of cookie, fame_rank or menu).
 
+With `everyday.bits.gain_line` on (default), a silent three-second line shows
+**+250 Bits · ~4.6k left to earn**. It leaves out the balance until the pool is known.
+Set `gain_min` to 0–5,000 (default 100, zero shows every gain). Three gains of 40 give one
+line for 120. Spending and warps preserve the sum. Changing profile or disabling the feature
+clears it. The empty-pool notice takes priority and clears the sum too.
+
+Each gain fires `bits.gained` with `amount` and, when known, the remaining `available`,
+even with the line off. Unknown buff time allows the line and trigger. Only a confirmed active
+buff updates the pool, session earnings and rate. An expired buff silences gains.
+
+**Not verified yet.** Record whether `Bits: 500 (+25)` appears before the balance changes,
+how much the half-hour payout gives, and whether dungeon and Kuudra sidebars show Bits.
+Only the balance counts. A payout hidden until the next warp baseline gets no announcement.
+
+## Local time
+
+Add **Local time** in `/sbu hud` to see your PC clock in SkyBlock, even between events.
+Under `everyday.event_timers`, choose `local_format` (24h by default or 12h) and turn on
+`local_seconds` for seconds. The clock follows system time zone changes on its next tick.
+
 ## Time Tower (#301)
 
 Open the Chocolate Factory with `/cf` on any SkyBlock island. Once the Time Tower's charge

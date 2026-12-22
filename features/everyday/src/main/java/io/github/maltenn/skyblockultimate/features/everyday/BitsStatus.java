@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -38,6 +39,10 @@ import java.util.Map;
 
 @RegisterFeature(id = "everyday.bits")
 public final class BitsStatus implements Feature {
+    public static final Setting<Boolean> GAIN_LINE = Setting.toggle("everyday.bits.gain_line", true);
+    public static final Setting<Long> GAIN_MIN = Setting.wholeNumber("everyday.bits.gain_min", 100, 0, 5000);
+    public static final ValueKey<Long> LAST_GAIN = ValueKey.of("bits.last_gain", Long.class);
+    public static final ValueKey<Long> EARNED_SESSION = ValueKey.of("bits.earned_session", Long.class);
     public static final Setting<Long> WARN = Setting.wholeNumber("everyday.bits.warn_at", 500, 0, 20_000);
     public static final Setting<Boolean> EMPTY_ALERT = Setting.toggle("everyday.bits.empty_alert", true);
     public static final Setting<Boolean> DRAIN_ALERT = Setting.toggle("everyday.bits.drain_alert", true);
@@ -54,6 +59,15 @@ public final class BitsStatus implements Feature {
     private static final ValueKey<Boolean> WAITING = ValueKey.of("bits.waiting", Boolean.class);
     private static final ValueKey<Long> LIMIT = ValueKey.of("bits.warn_at", Long.class);
 
+    private static final class Pending {
+        long amount;
+    }
+
+    private static final Kept<Pending> PENDING = new Kept<>(Pending::new);
+    private Pending pending;
+    private Values readings;
+    private ValuePublisher<Long> lastGain;
+    private ValuePublisher<Long> earnedSession;
     private final Map<String, BitsPool> profiles = new HashMap<>();
     private BitsPool pool = new BitsPool();
     private BitsRate rate = new BitsRate();
@@ -75,9 +89,16 @@ public final class BitsStatus implements Feature {
     @Override
     public void activate(FeatureContext context) {
         Values values = context.service(Values.class);
+        readings = values;
+        pending = PENDING.open(context);
+        lastGain = context.own(values.publish(LAST_GAIN));
+        earnedSession = context.own(values.publish(EARNED_SESSION));
         tracker = context.service(Trackers.class).tracker(context.featureId());
         clock = context.service(InstantSource.class);
         settings = context.service(Settings.class);
+        context.own(settings.onChange(GAIN_LINE, enabled -> {
+            if (!enabled) pending.amount = 0;
+        }));
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         available = context.own(values.publish(AVAILABLE));
@@ -154,12 +175,14 @@ public final class BitsStatus implements Feature {
             if (pool.attached()) pool = new BitsPool();
             profiles.put(id, pool);
         }
+        pending = PENDING.of(readings);
         pool.attach(tracker);
         reset();
     }
 
     private void reset() {
         purse = null;
+        lastGain.clear();
         rate = new BitsRate();
         publish();
     }
@@ -184,12 +207,30 @@ public final class BitsStatus implements Feature {
     private void sidebar(Long current) {
         Long previous = purse;
         purse = current;
-        if (previous == null || current == null || pool.until <= clock.millis()) return;
+        long now = clock.millis();
+        if (previous == null || current == null || (pool.until >= 0 && pool.until <= now)) return;
         long diff = current - previous;
         if (diff <= 0 || diff > 5000) return;
-        pool.earn(diff);
-        rate.add(clock.millis(), diff);
-        publish();
+        lastGain.set(diff);
+        long before = pool.available;
+        if (pool.until > now) {
+            pool.earn(diff);
+            rate.add(now, diff);
+            publish();
+        }
+        triggers.fire(Id.of("bits.gained"), pool.available < 0
+                ? Map.of("amount", diff) : Map.of("amount", diff, "available", pool.available));
+        if (!settings.get(GAIN_LINE)) return;
+        if (before > 0 && pool.available == 0 && settings.get(EMPTY_ALERT)) {
+            pending.amount = 0;
+            return;
+        }
+        pending.amount += diff;
+        if (pending.amount < settings.get(GAIN_MIN)) return;
+        String left = pool.available < 0 ? "" : " · " + (pool.exact ? "" : "~")
+                + Format.shortNumber(pool.available) + " left to earn";
+        alerts.line("+" + pending.amount + " Bits" + left, 3);
+        pending.amount = 0;
     }
 
     private void gain(long amount, String source) {
@@ -215,6 +256,9 @@ public final class BitsStatus implements Feature {
 
     private void refresh() {
         long now = clock.millis();
+        long earned = (long) tracker.session("earned");
+        if (earned > 0) earnedSession.set(earned);
+        else earnedSession.clear();
         boolean off = pool.until >= 0 && pool.until <= now;
         earning.set(pool.until > now && pool.available > 0);
         waiting.set(off && pool.available > 0);

@@ -8,6 +8,28 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "bits_gain",
+          "title": "Bits gained and local time",
+          "where": "Hub, with a Booster Cookie active",
+          "todo": [
+            "Record with /sbu record before you start",
+            "Open the SkyBlock Menu once",
+            "Add the Local time card in /sbu hud",
+            "Finish a slayer or a dungeon run that pays Bits",
+            "Warp to another island and back",
+            "Buy something cheap with Bits"
+          ],
+          "judge": [
+            "One small line with the Bits you got",
+            "Small gains wait and come as one sum",
+            "No line after a warp or after buying",
+            "Local time matches your PC clock"
+          ],
+          "features": ["chat-bits", "hud-real-time"],
+          "enable": ["everyday.bits", "everyday.event_timers"],
+          "optional": true
+        },
+        {
           "id": "dark_auction",
           "title": "Dark Auction",
           "where": "Hub wilderness, Sirius, minute :55, 400k purse",
