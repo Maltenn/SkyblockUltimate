@@ -235,4 +235,53 @@ class RagnarockTest {
         cleared();
         assertTrue(game.alerts().isEmpty());
     }
+
+    private void bar(String word) {
+        game.accept(new Facts.Chat(GameText.of("5,470/5,095\uE010     " + word + "     663/663\uE003"), true));
+    }
+
+    @Test
+    void theActionBarDrivesTheWholeCastWithoutAManaLine() {
+        bar("CASTING IN 3s");
+        assertEquals("channel", values.get(Ragnarock.PHASE).orElseThrow());
+        assertEquals(170L, casts.getFirst().get("strength"));
+        advance(1000);
+        bar("CASTING IN 2s");
+        spend();
+        advance(1800);
+        bar("CASTING");
+        assertEquals("active", values.get(Ragnarock.PHASE).orElseThrow());
+        assertEquals(10L, values.get(Ragnarock.SECONDS_LEFT).orElseThrow());
+        spend();
+        assertEquals("active", values.get(Ragnarock.PHASE).orElseThrow());
+        assertEquals(1, casts.size());
+        assertEquals(1, active.size());
+        advance(10000);
+        bar("CASTING");
+        assertEquals("idle", values.get(Ragnarock.PHASE).orElseThrow());
+        assertEquals(1, ended.size());
+    }
+
+    @Test
+    void theActionBarCancelsAtOnceAndChatDoesNotRepeatIt() {
+        spend();
+        bar("CASTING IN 3s");
+        advance(500);
+        bar("CANCELLED");
+        cancel();
+        assertEquals(1, cancelled.size());
+        assertEquals("cancelled", values.get(Ragnarock.PHASE).orElseThrow());
+        advance(6000);
+        bar("CASTING IN 3s");
+        assertEquals(2, casts.size());
+    }
+
+    @Test
+    void castingWordsWithoutAnAxeStaySilent() {
+        held.set(item("OTHER"));
+        location("dungeon");
+        bar("CASTING IN 3s");
+        bar("CASTING");
+        assertTrue(casts.isEmpty() && active.isEmpty());
+    }
 }

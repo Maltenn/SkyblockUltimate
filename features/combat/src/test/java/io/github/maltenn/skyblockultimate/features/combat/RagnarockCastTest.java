@@ -73,4 +73,32 @@ class RagnarockCastTest {
         assertEquals(0, cast.casts() + cast.successes() + cast.cancels());
         assertEquals(-1, cast.strength());
     }
+
+    @Test
+    void theBarSetsTheEdges() {
+        assertFalse(cast.channelling());
+        cast.cast(0, 150);
+        assertTrue(cast.channelling());
+        assertTrue(cast.advance(3500).isEmpty(), "the bar still counts, so the timer waits");
+        assertEquals(List.of(new Change(ACTIVE_STARTED)), cast.completed(3700));
+        assertTrue(cast.completed(3800).isEmpty());
+        assertEquals(10, cast.secondsLeft(3700));
+        assertTrue(cast.advance(13699).isEmpty());
+        assertEquals(List.of(new Change(ENDED)), cast.advance(13700));
+        assertTrue(cast.completed(13800).isEmpty(), "words that stay on the bar do not start a buff");
+        assertEquals(1, cast.successes());
+    }
+
+    @Test
+    void aLateWordCorrectsTheGuessAndAMissingOneFallsBack() {
+        cast.cast(0, 150);
+        cast.advance(3500);
+        assertTrue(cast.completed(4000).isEmpty());
+        assertTrue(cast.advance(13999).isEmpty());
+        assertEquals(List.of(new Change(ENDED)), cast.advance(14000));
+        cast.cast(20000, 150);
+        cast.channelling();
+        assertEquals(List.of(new Change(ACTIVE_STARTED)), cast.advance(24500));
+        assertEquals(2, cast.successes());
+    }
 }
