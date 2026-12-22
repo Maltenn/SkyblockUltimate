@@ -602,6 +602,113 @@ and whether `BlockBroken` fires with the expected glass or pane id. Repeat in th
 or a gemstone mineshaft to check Onyx, Aquamarine, Citrine and Peridot names. The patterns are observed.
 Conversion assumptions and transfer timing await this recording.
 
+## Mining weight (mining.weight)
+
+This SAFE feature is on by default. It works offline, with no API key or server.
+Open Your Skills and Collections on any island. The card appears on mining islands
+once XP and at least one other group have readings. Hold the details key for group
+scores, the last reading of each input, age at refresh, missing menu instructions,
+HotM tier and seven recent daily closes. An ≈ means at least one enabled input is
+estimated or missing. Missing parts add nothing.
+
+### Calculation
+
+For each row, discard fractional units, multiply by 100 and divide by cost, rounding
+up to a whole hundredth. Add those hundredths. For example, 29,600,000 Hard Stone
+gives exactly 14.80. The sample with 79,313,598 XP, three powders and three
+collections in WeightMathTest scores 111.30, or 163.80 with its miscellaneous inputs.
+
+Constants from [Coleweight cwinfo.json](https://github.com/Ninjune/coleweight-recreation/blob/main/csvs/cwinfo.json)
+(Ninjune/coleweight-recreation, MIT). Game math only. The bundled copy is
+`data/mining/weight_costs.csv`.
+
+| Group | Override id | Input | Units per point |
+| --- | --- | --- | ---: |
+| experience | `xp` | Mining XP | 2,400,000 |
+| powder | `mithril` | Mithril powder | 700,000 |
+| powder | `gemstone` | Gemstone powder | 700,000 |
+| powder | `glacite` | Glacite powder | 700,000 |
+| collection | `MITHRIL_ORE` | Mithril | 350,000 |
+| collection | `GEMSTONE_COLLECTION` | Gemstone | 1,450,000 |
+| collection | `GOLD_INGOT` | Gold | 1,450,000 |
+| collection | `NETHERRACK` | Netherrack | 1,500,000 |
+| collection | `DIAMOND` | Diamond | 500,000 |
+| collection | `ICE` | Ice | 1,000,000 |
+| collection | `REDSTONE` | Redstone | 1,000,000 |
+| collection | `INK_SACK:4` | Lapis | 1,000,000 |
+| collection | `SULPHUR` | Gunpowder | 9,999,999,999 |
+| collection | `COAL` | Coal | 850,000 |
+| collection | `EMERALD` | Emerald | 600,000 |
+| collection | `ENDER_STONE` | End Stone | 2,000,000 |
+| collection | `GLOWSTONE_DUST` | Glowstone | 400,000 |
+| collection | `GRAVEL` | Gravel | 425,000 |
+| collection | `IRON_INGOT` | Iron | 500,000 |
+| collection | `MYCEL` | Mycelium | 600,000 |
+| collection | `QUARTZ` | Quartz | 600,000 |
+| collection | `OBSIDIAN` | Obsidian | 400,000 |
+| collection | `SAND:1` | Red Sand | 600,000 |
+| collection | `SAND` | Sand | 800,000 |
+| collection | `COBBLESTONE` | Cobblestone | 2,000,000 |
+| collection | `HARD_STONE` | Hard Stone | 2,000,000 |
+| collection | `METAL_HEART` | Living Metal Heart | 40 |
+| collection | `GLACITE` | Glacite | 80,000 |
+| collection | `TUNGSTEN` | Tungsten | 67,000 |
+| collection | `UMBER` | Umber | 65,000 |
+| collection | `TIMITE` | Timite | 350 |
+| collection | `COPPER_INGOT` | Copper | 850,000 |
+| misc | `scatha` | Scatha | 8 |
+| misc | `worm` | Worm | 12 |
+| misc | `nucleus` | Nucleus runs | 4 |
+
+### Sources and estimates
+
+- **Mining XP** comes from the level and counter on Your Skills or the action bar.
+  The target identifies the next level. The event expands suffixes, so the reader
+  allows half a tenth of a million for rounded million targets. A percentage needs
+  a menu level and gives an estimate. At max, only a /0 total of at least 111,672,425 counts.
+- **Powder** combines the last Powders tab balance with the HotM planner's spent
+  amount. Open every page of HotM. Held alone contributes nothing. The tier is informational.
+- **Collections** use SkyBlock ids. A category counter or page total gives the profile amount.
+  With co-op contributions, the local player's line gives the own amount. Abbreviations
+  are approximate (2.6M has about ±50,000 uncertainty). If everyone else shows zero,
+  the exact total can stand in for the player's share. A missing name leaves the share
+  unknown. Without a total the profile estimate sums contribution lines.
+  Gunpowder in Combat Collections is `SULPHUR`. Mining Sulphur (`SULPHUR_ORE`) is excluded.
+- **Miscellaneous** uses Bestiary's focused Scatha or Worm kills. Subsequent increases
+  in the mining session spawn counters estimate kills until the next reading.
+  Nucleus runs count only increases seen by SBU. They remain approximate, so an exact
+  score currently requires disabling misc and reading every other input.
+
+### Settings and history
+
+Under `mining.weight.`, `card` and `misc` default on. Choose `collections` = `own`
+(default) or `profile`. The default `islands` are `gold_mine,deep_caverns,dwarven_mines,crystal_hollows,glacite_mineshafts`.
+Set `bestiary_names` in Scatha,Worm order. Leave `costs` blank for bundled costs or
+give positive integer overrides such as `xp=2400000,INK_SACK:4=1000000`, one per line
+or comma separated. Invalid overrides show the offending id in details and use defaults.
+
+Session and local-day gains compare with the first usable score and include menu updates.
+Warps preserve the session. Only positive live XP and tab powder changes feed the hourly
+rate. The first powder balance after a warp is a baseline. Each profile keeps
+`history_days` daily closes (30 by default, 7–90). Changing scoring settings can
+change the comparison with earlier scores.
+
+[Values and triggers](customization.md#mining-weight) expose `mining.weight`, the
+four subtotals, session, today, hourly rate, missing inputs and exact completion.
+`mining.weight_milestone` tracks multiples of `milestone_step` (10 by default,
+0 disables it, maximum 100). `mining.weight_complete` fires once per profile.
+Baselines are silent. Neither trigger creates an alert by itself.
+
+### Not verified yet
+
+Record solo collection lore, Rift ids TIMITE and METAL_HEART, whether COPPER_INGOT exists,
+numeric Mining levels, the max-level menu and /0 meaning, and the Bestiary family names.
+Check whether switching HotM slots splits spent powder by tree, which would make
+the open-tree value an underestimate. Compare held plus spent with a Discord bot score.
+Leaderboard, rank, percentile, time to pass, other players and lifetime Nucleus totals
+are outside this client feature.
+
+
 ## Heart of the Mountain (#221)
 
 Open `/hotm` on any island. Yellow numbers show levels between zero and the cap.

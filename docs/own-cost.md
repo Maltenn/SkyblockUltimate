@@ -107,6 +107,7 @@ Worst is the single slowest call across all runs, including pauses on a busy mac
 
 | Work | Before | After | Why |
 | --- | --- | --- | --- |
+| Mining weight | — | No tick listener | Filter Mining XP before calculation. Read only new contents of four menu types, gate collection lore by id and page slot, reuse published values, cache the card and save dirty closes at most once per minute plus deactivation. |
 | Goblins idle | 1.606 / 3017.7 / 2880 | 0.421 / 969.8 / 2 | Reuse primitive IDs, defer membership checks until a spawn |
 | Goblin Raid sidebar | 4.905 / 10838.4 / 11464 | 0.772 / 2232.3 / 624 | Reuse the five pattern results per line |
 | Raid highlights | 8.286 / 10063.5 / 11281 | 3.589 / 11576.7 / 688 | Reuse name matches while reading current boxes |
@@ -337,6 +338,7 @@ The last row is a separate one-hour simulation at two samples per second, altern
 | Dying mobs per connection event | 45.8 B | 0 B | The same empty reset can reuse the existing rule. |
 | World clutter per tick | 4.6 B | 2.3 B | Poll status only. Island and setting changes already refresh the rule. |
 | Particles per tick | 14.8 B | 10.2 B | Publish the profile label when rebuilding rules. |
+| Diana spade guess | No trail in recordings | 30 fits under 20 ms in a unit micro-check | Three-second packet watch per cast. Filter before fitting, then validate a settled block without scanning again unless contradicted. No per-frame work. |
 | Fishing FPS trial, retained hook counts | 3,240 entries | 1 frequency | Store the number of occurrences of each accepted count for the median. |
 
 ### Rendering results
@@ -377,6 +379,10 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 
 
 ## Rules that keep it fast
+
+| Feature | Idle work | Active limit |
+| --- | --- | --- |
+| Dojo | Check island, area and literal chat anchors before matching. No world watches outside the selected test. | Guides every two ticks, Control and Stamina every four. Centre search stops before two 30 × 1 × 30 slices (1,800 cells). Tenacity retains 64 samples for 250 ms. At most 24 depth-tested marks, published only on change. |
 
 - **Text that repeats is read once.** Name tags, lore and tab lines come back several times a second
   unchanged. Put the matching behind `api.text.TextMemo`.

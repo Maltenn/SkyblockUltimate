@@ -295,6 +295,12 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.fetchur_tomorrow` | unverified | `[NPC] Fetchur: come back another time, maybe tmrw` (no reference) |
 | `chat.mining.puzzler_clue` | observed | `[NPC] Puzzler: ◀▲◀▲▲▶▶◀▲▼` gives `arrows` · Skyblocker Puzzler.java, PuzzlerTest.java |
 | `chat.mining.king_talisman` | observed | `You have received a King Talisman!` · SkyHanni KingTalismanHelper.kt |
+| `menu.mining.weight_skill` | observed | `Mining LIV` in Your Skills, recording 2026-12-14 and SkyHanni SkillExperience.kt inventory. Digit variant unverified. |
+| `menu.mining.weight_counter` | observed | `5,141,173.2/5.5M`, `43,649/50k` · SkyHanni CollectionApi.kt counter.new |
+| `menu.mining.weight_total` | observed | `Total Collected: 1,371,960` · SkyHanni CollectionApi.kt singlecounter.new |
+| `menu.mining.weight_coop` | observed | `Co-op Contributions:` · SkyHanni CollectionApi.kt literal |
+| `menu.mining.weight_member` | observed | `[MVP+] Steve: 1.4M` · SkyHanni CollectionApi.kt playercounter.new |
+| `menu.mining.weight_skill_max` | observed | `Max Skill level reached!` · SkyHanni SkillApi.kt skill.menu.maxreached |
 | `menu.mining.commissions` | observed | `Commissions` · SkyHanni KingTalismanHelper.kt |
 | `area.mining.royal_palace` | observed | `Royal Palace` · SkyHanni DiscordLocationKey.kt |
 | `chat.mining.cult_attended` | observed | `[NPC] Dalir: You’ve now attended 8 meetings of the Cult of the Fallen Star! As a reward, here's some Starfall!` gives `count` · SkyHanni StarCultAchievement.kt |
@@ -3463,3 +3469,34 @@ slot 28 of `(2/6) Accessory Bag`. The Health glyph may disappear during cleaning
 | `lore.dungeon.pf_nonpug` | observed | SkyHanni nonpug |
 
 SkyHanni keys above refer to DungeonFinderFeatures.kt. See [recording checks](dungeons.md#party-finder-dungeonsparty_finder).
+
+## Dojo
+
+Shared `DojoPatterns` uses plain text and shares the seven names and Undead glyph with Faction quests
+and mob types. The goal reuses `tab.combat.faction_quest`. No reference reads a final grade line.
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.combat.dojo_start` | observed | Skyblocker DojoManager.java START_MESSAGE · `[NPC] Master Tao: Ahhh, here we go! Let's get you into the Arena.` |
+| `chat.combat.dojo_test` | observed | Skyblocker DojoManager.java TEST_OF_PATTERN · `Test of Force OBJECTIVES` |
+| `chat.combat.dojo_end` | observed | Skyblocker DojoManager.java CHALLENGE_FINISHED_REGEX · `CHALLENGE COMPLETED` |
+| `sidebar.combat.dojo_area` | observed | Skyblocker Area.java DOJO (Arena suffix UNVERIFIED) · `Dojo` |
+| `sidebar.combat.dojo_challenge` | observed | SkyHanni ScoreboardPattern.kt dojochallenge · `Challenge: Force` |
+| `sidebar.combat.dojo_difficulty` | observed | SkyHanni ScoreboardPattern.kt dojodifficulty · `Difficulty: Easy` |
+| `sidebar.combat.dojo_points` | observed | SkyHanni ScoreboardPattern.kt dojopoints (negative UNVERIFIED, no reference example) · `Points: 0` |
+| `sidebar.combat.dojo_time` | observed | SkyHanni ScoreboardPattern.kt dojotime (minutes UNVERIFIED) · `Time: 20s` |
+| `menu.combat.dojo_menu` | observed | SkyHanni DojoRankDisplay.kt inventoryName · `Challenges` |
+| `menu.combat.dojo_test_item` | observed | SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.name · `Test of Force` |
+| `menu.combat.dojo_rank` | observed | SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.rank · `Your Rank: S (1043)` |
+| `nametag.combat.dojo_points` | observed | SkyHanni MobFilter.kt filter.dojo (negative UNVERIFIED, no reference example) · `10 pts` |
+| `nametag.combat.dojo_sword` | observed | Skyblocker DisciplineTestHelper.java SWORD_TO_NAME_LOOKUP · `U+E084 Wood` |
+| `chat.combat.dojo_protection` | unverified | no reference · four wiki protection lines, only departure ends a run |
+
+| Data | Source | Recording status |
+| --- | --- | --- |
+| F/D/C/B/A/S at 0/200/400/600/800/1,000 | SkyHanni DojoQuest.kt | Check negative scores and failed runs |
+| White/Yellow/Green/Blue/Brown/Black at 0/1,000/2,000/4,000/6,000/7,000 | [Dojo wiki notes](game/crimson-kuudra-rift.md) | Check against belt rewards |
+| Force 10.1 s, Mastery 6.55 s and 60 blocks/s | Skyblocker ForceTestHelper and MasteryTestHelper | Unverified |
+| Chiseled stone bricks, walls ≥13 blocks and five high | Skyblocker StaminaTestHelper | Unverified |
+| Lime, yellow, red and orange wool | Skyblocker MasteryTestHelper, SwiftnessTestHelper and wiki | Unverified |
+| Wither skeleton and flame particle | Skyblocker ControlTestHelper and TenacityTestHelper | Unverified |

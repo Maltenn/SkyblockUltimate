@@ -3246,6 +3246,43 @@
           "optional": true
         },
         {
+          "id": "mining_weight",
+          "title": "Mining weight",
+          "where": "Any island, then the Dwarven Mines",
+          "todo": [
+            "Record with /sbu record",
+            "Open SkyBlock Menu › Your Skills",
+            "Open Collections › Mining Collections, then the Mithril page",
+            "Open Collections › Rift Collections (if unlocked)",
+            "Open Bestiary › Crystal Hollows",
+            "Open your HotM menu and every page",
+            "Warp to the Dwarven Mines and mine for 2 minutes",
+            "Warp to the Hub and back"
+          ],
+          "judge": [
+            "Card only in Dwarven Mines, with ≈ until HotM opens",
+            "Mining XP matches the Your Skills level and counter",
+            "Mithril collection matches your own Co-op line",
+            "Weight rises while mining and per hour appears",
+            "No trigger or alert after the warp",
+            "Note the Copper, Timite and Living Metal Heart ids",
+            "Note the Scatha and Worm bestiary names",
+            "Record the max-level Mining action bar",
+            "If you know your Coleweight from the bot, note both numbers"
+          ],
+          "features": [
+            "mine-weight"
+          ],
+          "enable": [
+            "mining.weight",
+            "mining.powder",
+            "mining.hotm",
+            "mining.hotm_cost",
+            "combat.bestiary"
+          ],
+          "optional": true
+        },
+        {
           "id": "scatha",
           "title": "Worms and Scatha",
           "where": "Crystal Hollows, a 2-high tunnel in hard stone",
@@ -5176,6 +5213,31 @@
           "optional": true
         },
         {
+          "id": "dojo",
+          "title": "Dojo tests",
+          "where": "Crimson Isle, Dojo (Master Tao)",
+          "todo": [
+            "Record with /sbu record",
+            "Open Master Tao's Challenges menu",
+            "Start Force, then Discipline, then Mastery",
+            "Do Stamina, Swiftness, Control and Tenacity once each",
+            "Fail one test on purpose with the Cancel item",
+            "Warp out and back during a test"
+          ],
+          "judge": [
+            "Card shows test, points, rank and time",
+            "Rank line once per rank",
+            "Menu panel matches the lore and belt",
+            "Guides line up with zombies, wool, holes and fireballs",
+            "No alert after the warp",
+            "Note the end grade, Time format and negative Force tags",
+            "Note Difficulty names and the protection lines"
+          ],
+          "features": ["crimson-dojo"],
+          "enable": ["combat.dojo"],
+          "optional": true
+        },
+        {
           "id": "armor_stacks",
           "title": "Armor stacks and Ferocity",
           "where": "Crimson Isle, any mobs",
@@ -5755,6 +5817,30 @@
             "world.chat_coords",
             "everyday.griffin_check"
           ],
+          "optional": true
+        },
+        {
+          "id": "diana_spade",
+          "title": "Spade guess",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Record with /sbu record",
+            "Use the spade where no burrow is near",
+            "Follow the Guess marker and dig",
+            "Use the spade on a block and in the air",
+            "Use it with no mana"
+          ],
+          "judge": [
+            "Guess appears within half a second",
+            "Guess sits on the burrow block, not next to it",
+            "Guess turns into the burrow marker on arrival",
+            "Guess goes away after a dig",
+            "No guess after a failed use",
+            "Treasure burrows still show as Treasure",
+            "Note how many trail particles one use sends"
+          ],
+          "features": ["diana-spade"],
+          "enable": ["world.diana_burrows"],
           "optional": true
         },
         {

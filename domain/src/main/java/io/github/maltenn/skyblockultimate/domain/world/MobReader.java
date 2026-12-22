@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
 import io.github.maltenn.skyblockultimate.api.world.DungeonTags;
 import io.github.maltenn.skyblockultimate.api.world.TreePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -127,6 +128,7 @@ public final class MobReader {
     }
 
     public static void register(PatternCatalog catalog) {
+        catalog.observed("SkyHanni MobFilter.kt filter.dojo", DojoPatterns.TAG);
         catalog.observed("SkyHanni Deployable.kt, Feesh DeployablesTimer.kt", DeployablePatterns.TIMER);
         catalog.observed("SkyHanni DungeonHideItems.kt", DungeonTags.SUPERBOOM, DungeonTags.BLESSING,
                 DungeonTags.STONE, DungeonTags.FLESH);
@@ -268,6 +270,16 @@ public final class MobReader {
                 spawnedBy = Optional.of(label.spawnedBy());
             } else if (label.name() != null && (name == null || !name.detailed() && label.detailed())) {
                 name = label;
+            }
+        }
+        // Force zombies may have only a numeric tag. Never promote a loose score to a mob.
+        if (name == null && box.isPresent()) {
+            for (String line : lines) {
+                if (line.endsWith(" pts") && patterns.compiled(DojoPatterns.TAG).matcher(line).matches()) {
+                    name = new Label(null, line, OptionalInt.empty(), OptionalLong.empty(), OptionalLong.empty(),
+                            false, false, false);
+                    break;
+                }
             }
         }
         if (name == null) {

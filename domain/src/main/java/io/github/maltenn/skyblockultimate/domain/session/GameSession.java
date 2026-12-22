@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.session;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.DojoPatterns;
+
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyInfo;
 import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
@@ -142,6 +144,19 @@ public final class GameSession {
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
+        patterns.observed("Skyblocker DojoManager.java START_MESSAGE", DojoPatterns.START);
+        patterns.observed("Skyblocker DojoManager.java TEST_OF_PATTERN", DojoPatterns.TEST);
+        patterns.observed("Skyblocker DojoManager.java CHALLENGE_FINISHED_REGEX", DojoPatterns.END);
+        patterns.observed("Skyblocker Area.java DOJO", DojoPatterns.AREA);
+        patterns.observed("SkyHanni ScoreboardPattern.kt dojochallenge", DojoPatterns.CHALLENGE);
+        patterns.observed("SkyHanni ScoreboardPattern.kt dojodifficulty", DojoPatterns.DIFFICULTY);
+        patterns.observed("SkyHanni ScoreboardPattern.kt dojopoints", DojoPatterns.POINTS);
+        patterns.observed("SkyHanni ScoreboardPattern.kt dojotime", DojoPatterns.TIME);
+        patterns.observed("SkyHanni DojoRankDisplay.kt inventoryName", DojoPatterns.MENU);
+        patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.name", DojoPatterns.TEST_ITEM);
+        patterns.observed("SkyHanni DojoRankDisplay.kt inventory.dojo.rankdisplay.rank", DojoPatterns.RANK);
+        patterns.observed("Skyblocker DisciplineTestHelper.java SWORD_TO_NAME_LOOKUP", DojoPatterns.SWORD);
+        patterns.unverified(DojoPatterns.PROTECTION);
         patterns.observed("SkyHanni damageindicator/MobFinder.kt (handleChat)", DungeonBossPatterns.DEATH);
         patterns.observed("Skyblocker Area.java, SkyHanni RiftApi.kt", DancePatterns.AREA);
         patterns.observed("SkyHanni DanceRoomHelperConfig.kt (title wording)", DancePatterns.START, DancePatterns.CHEER);

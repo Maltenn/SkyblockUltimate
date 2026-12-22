@@ -4531,13 +4531,46 @@ AARRGGBB. Leave them empty for green, pink, gold and pale blue respectively.
 
 `diana.burrows_known` counts every kind. Subtract `diana.burrows_start`,
 `diana.burrows_mob` and `diana.burrows_treasure` for the unknown count.
-`diana.burrow_next` gives `start`, `mob`, `treasure` or `unknown`.
+`diana.burrow_next` gives `start`, `mob`, `treasure`, `unknown` or `guess`.
 `diana.burrow_next_distance` gives whole blocks. Both clear without a target.
 `diana.burrow_found` gives `kind`, `x`, `y`, `z` and `distance`, firing again with
 `from=unknown` when a plain marker gains a kind. `diana.burrow_cleared` gives
 `kind`, `x`, `y`, `z` and `reason` (`smoke`, `dug` or `gone`).
 
+### Spade guess
+
+Use any of the three spades in the Hub during the ritual. For three seconds the
+feature watches the server's dripping lava packets before random spread. The
+first point usually reveals the server's aim. The next points narrow down the
+end of the curved flight path. When just one block matches, usually after two
+or three points in tests, **Guess** outlines it. The marker stays there while
+new points agree. After eight points without a match, a cubic fit can instead
+show a flat search area. **Guess ~6** means an estimated six-block radius.
+Noise can put the burrow outside that area, especially on long trails.
+
+The guess joins the numbered route, line and Burrows card without increasing
+the counts. A find within three blocks takes its place. A dig within four
+blocks or three continuous seconds within 28 blocks holding the spade with
+particle detection working clears it. A successful new guess replaces it.
+A failed cast leaves it alone. It expires after ten minutes and resets on
+island or lobby changes or when the perk ends. For 1.5 seconds after each
+trail point, lava within half a block of it cannot vote for Treasure.
+
+Under `world.diana_burrows.`, `guess` starts on and an empty `guess_color`
+uses pale purple. Existing display and alert settings apply. The optional
+notice shares the two-second throttle. While a guess exists, `diana.guess_distance`
+gives whole blocks, `diana.guess_exact` indicates a unique match and
+`diana.guess_radius` is zero for exact matches. `diana.burrow_guessed` fires
+on placement and `diana.guess_cleared` on removal except silent resets.
+
 ### Not verified yet
+
+Run the **Spade guess** playtest for all three spades. Check count 2, speed
+−0.5, spread, point count, ~100 ms intervals, first point one block from the eye,
+block versus air rotation and failed casts (mana or cooldown). Compare Treasure
+packets nearby. Verify the 19 segments through t = 0.95 and 1.8875 step length
+against live packet positions within 0.0001 block. Packet details need separate
+observation alongside the recording.
 
 Use `/sbu record` while digging several chains with the spade out. The fact
 recording captures chat. Particle ids and positions need separate live observation
@@ -4547,8 +4580,8 @@ and repeat interval. Check whether every dig produces large smoke, the exact dig
 and chain completion messages, whether combat crits or the spade trail reach
 clusters, and how vanilla particle settings affect detection.
 
-This covers nearby detection only. Outside #405 are unseen guesses from arrows or
-trails, triangulation and echo lines (`diana-arrow`, `diana-spade`), chain steps
+Spade trails (`diana-spade`, #952) now supplement nearby detection. Outside
+#405 are arrow guesses, triangulation and echo lines (`diana-arrow`), chain steps
 and end colours (`diana-chains`), grouping, chain ends last and warp advice
 (`diana-routing`, `diana-travel`), open faces around dying mobs (`diana-faces`),
 rare mob alerts and sharing (`diana-rare`, `diana-share`), spade sound filtering
@@ -6497,3 +6530,45 @@ are a fallback without packet counts or spread. Unchanged markers reuse their sh
 Sharing by key or click through `fishing.share_key` and `{hotspot}`, reading party
 shares, pathfinding, hiding particles via RenderLimits, dust colour on ParticleSent
 and using `fishing.hotspot_in` in FishingAreas remain follow-ups.
+
+## Dojo (combat.dojo)
+
+On by default, SAFE and display only. In the Crimson Isle Dojo, Master Tao's start line arms
+the helper. Each objectives line starts a fresh test. The sidebar can start one on its own and
+wins a disagreement. The first score is silent, including after a warp. Leaving, a protection
+departure message or five seconds with neither challenge nor points abandons the test.
+
+The HUD shows the test, points, current rank and gap to the next rank, remaining time, personal
+best and any unfinished Faction goal for this test. The quest turns green when met. A higher
+rank gives one short line per rank, replaced by the quest line when applicable. Hold details
+for difficulty, last gain, seven bests and the latest menu total and belt. Completion and failure
+use the last score, update that profile's best and show the result for eight seconds. Abandonment
+saves nothing. Opening a menu hides the HUD card.
+
+In **Challenges**, the menu panel shows each test, a dash for untried tests, total points, belt
+and the gap to the next belt. Best gain picks the cheapest next rank, breaking ties in test order.
+Thresholds are bundled. The panel uses the shared menu layout so item tooltips keep priority.
+
+| Test | Display | Limits |
+| --- | --- | --- |
+| Force | Life above tagged zombies, red outline on negatives | Visible tags only. Movement over 1.5 blocks approximates a knock. No hit order. |
+| Stamina | Fill walkable gaps, brightest at the closest opening in the nearest wall | Two layers of visible blocks, no movement or path. |
+| Mastery | Time left minus connection ping and arrow travel. Oldest label has arrows and gold emphasis, expired labels turn red. | No cursor line or release. Labels use the shared fixed size. |
+| Discipline | Sword colour outlines and held material with matching target count | Visible Undead tags and held sword only, no swap. |
+| Swiftness | Fill the newest green block and outline its predecessor | No route. |
+| Control | Current head box turns green under the crosshair. Accuracy counts four-tick samples. | No lead, aim adjustment or camera movement. |
+| Tenacity | Red squares for two seconds where descending flame trails meet the starting floor | Visible particles only, at least two in 250 ms, 1.5 blocks apart or closer, projection up to 20 blocks. No stand reads. |
+
+All shapes respect depth. Under `combat.dojo.`, `card`, `menu_panel`, `rank_line` and each
+lowercase test switch default on. Sound defaults off. Arrow speed defaults to 60 (30–90),
+Force lifetime to 101 tenths (50–200), Mastery to 66 tenths (30–120, default uses the reference
+6.55 seconds), and result duration to 8 seconds (0–30). [Customization](customization.md)
+lists the live score, quest, best, belt, card and recent values plus start, end, rank and belt triggers.
+
+### Not verified yet
+
+Use the optional Dojo tests recording step. Check the end grade, whether failed runs really count,
+negative Force tags and scores, minutes, difficulty names, Dojo Arena and protection messages.
+Check estimated knock resets, wall geometry, wool timing, standing eye height, fireball paths and
+belt boundaries. Mastery and Swiftness use observed changes, so targets already present on a warp
+need a fresh change before they can be timed or ordered.
