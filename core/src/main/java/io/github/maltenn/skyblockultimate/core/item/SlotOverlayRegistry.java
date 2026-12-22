@@ -485,7 +485,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     }
 
     private static SlotDecoration withCornerOf(SlotDecoration found, SlotDecoration corner) {
-        return found.corner().isPresent() ? found : found.withCorner(corner.corner().orElseThrow(), corner.cornerRgb());
+        return found.withCorner(corner.corner().orElseThrow(), corner.cornerRgb());
     }
 
     public boolean isEmpty() {

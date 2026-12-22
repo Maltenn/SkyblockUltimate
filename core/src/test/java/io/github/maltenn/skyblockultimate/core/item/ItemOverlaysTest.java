@@ -211,6 +211,17 @@ class ItemOverlaysTest {
     }
 
     @Test
+    void theFirstCornerStaysWhenALaterMarkHasOneToo() {
+        SlotOverlayRegistry overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(during));
+        overlays.add(Id.of("first"), (item, menu) -> Optional.of(SlotDecoration.corner("A", 1)));
+        overlays.add(Id.of("second"), (item, menu) -> Optional.of(SlotDecoration.corner("B", 2)));
+        assertEquals(Optional.of(SlotDecoration.corner("A", 1)), overlays.decoration(item("X"), Optional.empty()));
+        overlays.add(Id.of("third"), (item, menu) -> Optional.of(SlotDecoration.text("7", 3).withCorner("C", 4)));
+        assertEquals(Optional.of(SlotDecoration.text("7", 3).withCorner("A", 1)),
+                overlays.decoration(item("X"), Optional.empty()));
+    }
+
+    @Test
     void refreshingMarksAsksDecorationsAgain() {
         SlotOverlayRegistry overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(during));
         SkyblockItem stack = item("A");
