@@ -1,0 +1,179 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.*;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class CarnivalTest {
+    @TempDir Path folder;
+    private Instant now = Instant.parse("2026-12-22T23:59:30Z");
+    private ReplayHarness game;
+    private Values values;
+    private ValuePublisher<Boolean> perk;
+    private final List<String> events = new ArrayList<>();
+    private final List<String> lines = new ArrayList<>();
+    private static final String START = "[NPC] Carnival Cowboy: Good luck, pal!";
+    private static final String DONE = "Shoot 60 Zombies in a single game of Zombie Shootout.";
+
+    @BeforeEach void setup() {
+        game = ReplayHarness.withServices(folder, () -> now, f -> f.id().value().equals("everyday.carnival"),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        perk = values.publish(Carnival.PERK);
+        perk.set(true);
+        game.services().triggers().listenAll((id, fields) -> events.add(id.value()));
+        values.observe(ValueKey.of("sbu.alert.line",String.class), v -> v.ifPresent(lines::add));
+        island("hub");
+        profile("Apple",1);
+    }
+
+    private void profile(String name, int id) {
+        chat("You are playing on profile: " + name);
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private void island(String mode) { game.accept(new Facts.Location("mini1A","SKYBLOCK",null,mode,null)); }
+    private void chat(String text) { game.accept(new Facts.Chat(GameText.of(text),false)); }
+    private void board(String... rows) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), Arrays.stream(rows).map(GameText::of).toList()));
+    }
+    private void advance(long seconds) { now = now.plusSeconds(seconds); game.ticks((int)seconds * 20); }
+    private void shooting() {
+        board("⏣ Carnival","Zombie Shootout","Score: 2,300 (+120)","Kills: 41","Accuracy: 82%","Time Left: 20");
+    }
+
+    @AfterEach void healthy() { assertEquals(List.of(),game.errors()); }
+
+    @Test void shootoutAndResult() {
+        board("⏣ Carnival");
+        chat(START);
+        shooting();
+        String card = values.get(Carnival.CARD).orElseThrow().toString();
+        for (var text : List.of("Score","2,300 · 23 tokens","Kills","41 · 82%")) assertTrue(card.contains(text),card);
+        chat(DONE);
+        chat(DONE);
+        chat("                             Zombie Shootout");
+        assertEquals(List.of("carnival.game_started","carnival.goal_done","carnival.game_ended"),events);
+        assertEquals(List.of("Goal done: Shoot 60 Zombies"),lines);
+        assertTrue(values.get(Carnival.RECENT).orElseThrow());
+        assertTrue(values.get(Carnival.CARD).orElseThrow().toString().contains("New best"));
+        advance(8);
+        assertTrue(values.get(Carnival.CARD).isEmpty());
+        shooting();
+        assertEquals(3,events.size());
+    }
+
+    @Test void warpBaseline() {
+        board("⏣ Carnival");
+        shooting();
+        island("dynamic");
+        chat(START);
+        chat(DONE);
+        shooting();
+        assertTrue(values.get(Carnival.CARD).isEmpty());
+        island("hub");
+        shooting();
+        advance(1);
+        assertEquals(List.of("carnival.game_started"),events);
+        assertTrue(lines.isEmpty());
+        assertEquals(2300L,values.get(Carnival.SCORE).orElseThrow());
+    }
+
+    @Test void quietAndInactive() {
+        board("⏣ Carnival");
+        assertTrue(values.get(Carnival.CARD).isEmpty());
+        assertTrue(values.get(Carnival.GAME).isEmpty());
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        perk.set(false);
+        board("⏣ Village");
+        shooting();
+        chat(START);
+        advance(5);
+        assertTrue(values.get(Carnival.ACTIVE).isEmpty());
+        assertTrue(events.isEmpty());
+        assertTrue(lines.isEmpty());
+    }
+
+    @Test void ticketsOncePerProfileAndUtcDay() {
+        board("⏣ Village");
+        board("⏣ Carnival");
+        board("⏣ Village");
+        board("⏣ Carnival");
+        assertEquals(List.of("carnival.tickets_ready"),events);
+        chat("You claimed Carnival Ticket x25!");
+        assertTrue(values.get(Carnival.TICKETS_CLAIMED_TODAY).orElseThrow());
+        profile("Pear",2);
+        assertFalse(values.get(Carnival.TICKETS_CLAIMED_TODAY).orElseThrow());
+        profile("Apple",1);
+        assertTrue(values.get(Carnival.TICKETS_CLAIMED_TODAY).orElseThrow());
+        advance(31);
+        board("⏣ Village");
+        board("⏣ Carnival");
+        assertEquals(2,events.size());
+        assertEquals(2,lines.size());
+    }
+
+    @Test void menuBaseline() {
+        shooting();
+        game.accept(new Facts.MenuOpened(1,GameText.of("Carnival Goals"),54));
+        var items = new ArrayList<SlotItem>();
+        for (var goal : CarnivalGoals.Goal.values()) {
+            var text = CarnivalPatterns.GOAL_LORE.examples().stream().filter(goal.sentence::startsWith).findFirst().orElseThrow();
+            items.add(new SlotItem(items.size(),goal.game.item,null,1,GameText.of("Goal"),
+                    List.of(GameText.of(text),GameText.of(items.size()<3 ? "COMPLETE" : "INCOMPLETE"))));
+        }
+        game.accept(new Facts.MenuContents(1,items));
+        assertEquals(12L,values.get(Carnival.GOALS_LEFT).orElseThrow());
+        assertTrue(values.get(Carnival.CARD).isEmpty());
+        assertTrue(lines.isEmpty());
+        assertTrue(events.isEmpty());
+    }
+
+    @Test void watchesStayWithCurrentGame() {
+        var mobs = game.session().mobs();
+        board("⏣ Carnival");
+        assertFalse(mobs.wanted());
+        chat(START);
+        assertEquals(Set.of("minecraft:zombie"),mobs.watchedBodies());
+        assertEquals(Set.of("minecraft:redstone_lamp"),mobs.watchedBlocks());
+        board("⏣ Carnival","Fruit Digging","Score: 500");
+        game.ticks(4);
+        assertTrue(mobs.wanted());
+        assertTrue(mobs.watchedBodies().isEmpty());
+        assertTrue(mobs.watchedBlocks().isEmpty());
+        assertFalse(game.services().worldShapes().shapes().isEmpty());
+        board("⏣ Carnival","Catch a Fish","Catch Streak: 3");
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        assertTrue(mobs.wanted());
+        board("⏣ Carnival");
+        advance(3);
+        assertFalse(mobs.wanted());
+        assertEquals(1, Collections.frequency(events,"carnival.game_ended"));
+        chat(START);
+        perk.set(false);
+        assertFalse(mobs.wanted());
+        assertEquals(1, Collections.frequency(events,"carnival.game_ended"));
+    }
+
+    @Test void wikiSignalsAndPersonalBest() {
+        shooting();
+        chat("  Zombie Shootout game complete");
+        assertTrue(values.get(Carnival.RECENT).orElseThrow());
+        assertEquals(2300L,values.get(Carnival.BEST).orElseThrow());
+        chat(START);
+        assertEquals(2300L,values.get(Carnival.BEST).orElseThrow());
+        chat("  CARNIVAL GOALS COMPLETE");
+        chat(DONE);
+        assertFalse(events.contains("carnival.goal_done"));
+        board("⏣ Village");
+        assertTrue(values.get(Carnival.CARD).isEmpty());
+        assertFalse(game.session().mobs().wanted());
+    }
+}

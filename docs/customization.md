@@ -1488,3 +1488,33 @@ Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback th
 - An in-game editor for widgets and rules (today: commands).
 - Resyncing the clock with the sidebar date (the computed clock matched the wiki's worked example).
 - The skill XP action-bar wording is unverified; record a session while training a skill.
+
+## Carnival
+
+Settings under `everyday.carnival` are `card`, `goals`, `goal_line`, `tickets`, `sound`,
+`fruit_solver`, `fruit_labels`, `fish`, `shootout`, `result_seconds` and `solver_boards`.
+See [Carnival](everyday.md#carnival-everydaycarnival) for limits.
+
+| Value | Type | When present |
+| --- | --- | --- |
+| `carnival.active` | Boolean | Perk active in Hub |
+| `carnival.game` | String | Running game title |
+| `carnival.score` | Long | Score during game or result |
+| `carnival.tokens_earned` | Long | Whole tokens earned |
+| `carnival.time_left` | Long | Sidebar seconds during game |
+| `carnival.tokens` | Long | Sidebar token balance |
+| `carnival.tickets_claimed_today` | Boolean | Known profile in Carnival, true after claim |
+| `carnival.goals_left` | Long | Unfinished yearly goals after menu reading |
+| `carnival.best` | Long | Best in current or completed game |
+| `carnival.card` | Element | Visible game or result |
+| `carnival.recent` | Boolean | Result window |
+| `carnival.details` | Element | Expanded version of visible card |
+
+Zero numbers and unavailable readings are absent. No trigger fires on baseline.
+
+| Trigger | Fields |
+| --- | --- |
+| `carnival.game_started` | game |
+| `carnival.game_ended` | game, score, tokens, best (Boolean) |
+| `carnival.goal_done` | goal, game |
+| `carnival.tickets_ready` | None, fires with reminder |

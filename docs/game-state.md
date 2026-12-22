@@ -3500,3 +3500,47 @@ and mob types. The goal reuses `tab.combat.faction_quest`. No reference reads a 
 | Chiseled stone bricks, walls ≥13 blocks and five high | Skyblocker StaminaTestHelper | Unverified |
 | Lime, yellow, red and orange wool | Skyblocker MasteryTestHelper, SwiftnessTestHelper and wiki | Unverified |
 | Wither skeleton and flame particle | Skyblocker ControlTestHelper and TenacityTestHelper | Unverified |
+## Carnival
+
+Feature TextPattern declarations use the following keys. Examples are plain text.
+The area comes through SkyblockValues.AREA. Catch a Fish's centred end, zero bombs,
+x30 tickets and time variants 1:05 and 45s have no reference example. The two wiki-only
+keys need recordings. The shared Time Left line is read only alongside a game title.
+
+| Key | Confidence | Reader | Example |
+| --- | --- | --- | --- |
+| `sidebar.everyday.carnival_area` | OBSERVED | Skyblocker Area.java Hub.CARNIVAL | `⏣ Carnival` |
+| `sidebar.everyday.carnival_game` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.tasks | `Fruit Digging` |
+| `sidebar.everyday.carnival_tokens` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.tokens | `Carnival Tokens: 129` |
+| `sidebar.everyday.carnival_score` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.score | `Score: 600` |
+| `sidebar.everyday.carnival_fruits` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.fruits | `Fruits: 2/10` |
+| `sidebar.everyday.carnival_streak` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.catchstreak | `Catch Streak: 0` |
+| `sidebar.everyday.carnival_accuracy` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.accuracy | `Accuracy: 81.82%` |
+| `sidebar.everyday.carnival_kills` | OBSERVED | SkyHanni ScoreboardPattern.kt carnival.kills | `Kills: 8` |
+| `sidebar.everyday.carnival_time_left` | OBSERVED | SkyHanni ScoreboardPattern.kt timeleft | `Time Left: 11` |
+| `chat.everyday.carnival_fruit_start` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.started | `[NPC] Carnival Pirateman: Good luck, matey!` |
+| `chat.everyday.carnival_shootout_start` | OBSERVED | SkyHanni CarnivalZombieShootout.kt shootout.start | `[NPC] Carnival Cowboy: Good luck, pal!` |
+| `chat.everyday.carnival_end` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.end and CarnivalZombieShootout.kt shootout.end | `                               Fruit Digging` |
+| `chat.everyday.carnival_game_complete` | UNVERIFIED | no reference | `Zombie Shootout game complete` |
+| `chat.everyday.carnival_fruit_treasure` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.treasure | `TREASURE! There is a Durian nearby.` |
+| `chat.everyday.carnival_fruit_none` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.nofruitsnearby | `TREASURE! There are no fruits nearby!` |
+| `chat.everyday.carnival_fruit_mines` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.mines | `MINES! There is 1 bomb hidden nearby.` |
+| `nametag.everyday.carnival_fruit` | OBSERVED | SkyHanni CarnivalFruitDigging.kt fruitdigging.reveal | `Pomegranate (+300)` |
+| `chat.everyday.carnival_tickets_claimed` | OBSERVED | SkyHanni CarnivalReminder.kt carnival.tickets.claimed | `You claimed Carnival Ticket x25!` |
+| `chat.everyday.carnival_tickets_already` | OBSERVED | SkyHanni CarnivalReminder.kt carnival.tickets.already | `[NPC] Carnival Leader: You've already claimed your Carnival Tickets for today, but I'm happy to answer any questions you might have.` |
+| `menu.everyday.carnival_goals` | OBSERVED | SkyHanni CarnivalGoal.kt event.carnival.goals.inventory | `Carnival Goals` |
+| `menu.everyday.carnival_goal_lore` | OBSERVED | SkyHanni CarnivalGoal.kt lore | `Play 3 games of Fruit Digging.` |
+| `menu.everyday.carnival_goal_done` | OBSERVED | SkyHanni CarnivalGoal.kt complete | `COMPLETE` |
+| `chat.everyday.carnival_goal` | OBSERVED | SkyHanni CarnivalGoal.kt chat | `Play 3 games of Fruit Digging.` |
+| `chat.everyday.carnival_goals_complete` | UNVERIFIED | no reference | `CARNIVAL GOALS COMPLETE` |
+
+| Game data, all UNVERIFIED until playtest | Source |
+| --- | --- |
+| Fruit board x −112…−106, y 72, z 19…25. 15 digs, sandstone dug, stairs emptied | SkyHanni CarnivalFruitDigging |
+| Points × count. Bomb 0×10, Rum 0×5, Mango 300×10, Apple 100×8, Watermelon 100×4, Pomegranate 200×4, Coconut 200×3, Cherry 200×2, Durian 800×2, Dragonfruit 1200×1 | SkyHanni CarnivalFruitDigging |
+| Apple +100 and Cherry +300 per prior dig of that type. Next dig after Pomegranate ×1.5, Durian ×0.5, Coconut protected. Fruits fraction meaning unknown | SkyHanni CarnivalFruitDigging, ScoreboardPattern |
+| Fish box (−87,65,25)…(−69,84,52), yellow skin `360f4f99c78adddeab276ebdf6ab9a0fcffabd49f0b543e1981ac7bd3d55b18a` | Skyblocker CatchAFish, HeadTextures |
+| Shootout box (−102,70,43)…(−100,75,45) and 12 lamp coordinates in ShootoutMarks.LAMPS | Skyblocker ZombieShootout |
+| Leather 30/8s, iron 50/7s, gold 80/6s, diamond 120/5s. Lit lamp 6s. Helmet then chestplate | SkyHanni CarnivalZombieShootout, Skyblocker ZombieShootout |
+| 25 daily tickets, UTC date. Goal year from SkyblockCalendar | SkyHanni CarnivalReminder, CarnivalGoal |
+| 5 tickets per game, 1 token per 100 score | [Community wiki snapshot](game/islands-events-mayors.md) |

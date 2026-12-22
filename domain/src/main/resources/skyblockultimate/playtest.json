@@ -163,6 +163,37 @@
           ]
         },
         {
+          "id": "carnival",
+          "title": "Carnival games",
+          "where": "Hub, Carnival (Foxy's Chivalrous Carnival only)",
+          "todo": [
+            "Record with /sbu record",
+            "Claim the daily tickets at the Carnival Leader",
+            "Open Carnival Goals",
+            "Play Fruit Digging, Catch a Fish and Zombie Shootout once",
+            "Warp out and back during a game"
+          ],
+          "judge": [
+            "Card shows game, score, tokens and the game's stats",
+            "Goal rows count up and a finished goal gives one line",
+            "Solver box sits on sand and clue numbers match chat",
+            "Yellow Fish and zombie colours match what you see",
+            "Lamp countdown starts when the lamp lights",
+            "Ticket line only once, only in the Carnival",
+            "No alert after the warp",
+            "Note the Fisherman's start line and Catch a Fish end title",
+            "Check Fruits: meaning and the zombies' armour slot",
+            "Record the end-of-Carnival box"
+          ],
+          "optional": true,
+          "features": [
+            "event-carnival"
+          ],
+          "enable": [
+            "everyday.carnival"
+          ]
+        },
+        {
           "id": "earn",
           "title": "Coins, skills and pickups",
           "todo": [

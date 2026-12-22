@@ -168,6 +168,17 @@ final class BlockScan {
                         }
                         seen.add(new SeenEntity(0, SeenEntity.BLOCK, id,
                                 cursor.getX(), cursor.getY(), cursor.getZ(), 0, 0, upper, amount, direction, power));
+                        if (mobs.blockLitAvailable()) {
+                            try {
+                                if (state.hasProperty(BlockStateProperties.LIT)) {
+                                    seen.add(new SeenEntity(state.getValue(BlockStateProperties.LIT) ? 1 : 0,
+                                            "lit", id, cursor.getX(), cursor.getY(), cursor.getZ(), 0, 0));
+                                }
+                            } catch (RuntimeException | LinkageError failure) {
+                                mobs.blockLitAvailable(false);
+                                warn("Lit", failure);
+                            }
+                        }
                     }
                 }
             }

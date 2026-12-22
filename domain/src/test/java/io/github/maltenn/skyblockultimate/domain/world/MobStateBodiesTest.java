@@ -90,4 +90,47 @@ class MobStateBodiesTest {
         assertEquals(1, deaths.size());
         assertFalse(deaths.getFirst().confirmed());
     }
+
+    @Test
+    void equipmentAndLampFollowWatchesAndScans() {
+        state.need();
+        String lamp = "minecraft:redstone_lamp";
+        var blocks = state.watchBlocks(Set.of(lamp), 12, 8);
+        var bodies = state.watchBodies(Set.of(TYPE));
+        var pos = new Vec3(2, 64, 0);
+        var frame = scan(BODY, new SeenEntity(4, "armor", TYPE, 2,64,0,0,0,",minecraft:iron_chestplate,,",null),
+                new SeenEntity(0, SeenEntity.BLOCK, lamp, 2,64,0,0,0), new SeenEntity(1,"lit",lamp,2,64,0,0,0));
+        state.accept(frame);
+        assertEquals(List.of("", "minecraft:iron_chestplate", "", ""), state.bodyArmor(4));
+        assertTrue(state.blockLit(pos).orElseThrow());
+        state.accept(scan());
+        assertTrue(state.blockLit(pos).isEmpty());
+        assertTrue(state.bodyArmor(4).isEmpty());
+        state.accept(frame);
+        blocks.close();
+        bodies.close();
+        assertTrue(state.blockLit(pos).isEmpty());
+        assertTrue(state.bodyArmor(4).isEmpty());
+    }
+
+    @Test
+    void unpairedOrUnavailableReadsStayUnknown() {
+        state.need();
+        String lamp = "minecraft:redstone_lamp";
+        state.watchBlocks(Set.of(lamp), 12, 8);
+        state.watchBodies(Set.of(TYPE));
+        var equipment = new SeenEntity(4, "armor", TYPE, 2,64,0,0,0,",,,",null);
+        var off = new SeenEntity(0, "lit", lamp, 2,64,0,0,0);
+        var pos = new Vec3(2,64,0);
+        state.accept(scan(equipment,off));
+        assertTrue(state.bodyArmor(4).isEmpty());
+        assertTrue(state.blockLit(pos).isEmpty());
+        state.accept(scan(BODY,equipment,new SeenEntity(0,SeenEntity.BLOCK,lamp,2,64,0,0,0),off));
+        assertEquals(List.of("","","",""),state.bodyArmor(4));
+        assertFalse(state.blockLit(pos).orElseThrow());
+        state.bodyArmorAvailable(false);
+        state.blockLitAvailable(false);
+        assertTrue(state.bodyArmor(4).isEmpty());
+        assertTrue(state.blockLit(pos).isEmpty());
+    }
 }

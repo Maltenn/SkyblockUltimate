@@ -248,4 +248,18 @@ public interface Mobs {
     default boolean profilesAvailable() {
         return false;
     }
+
+    /** Visible equipment of watched bodies, head to feet. Empty slots use "", unavailable reads an empty list. */
+    @Experimental
+    default List<String> bodyArmor(int bodyId) { return List.of(); }
+
+    @Experimental
+    default boolean bodyArmorAvailable() { return false; }
+
+    /** The lit property of a watched placed block, if present. */
+    @Experimental
+    default Optional<Boolean> blockLit(Vec3 position) { return Optional.empty(); }
+
+    @Experimental
+    default boolean blockLitAvailable() { return false; }
 }

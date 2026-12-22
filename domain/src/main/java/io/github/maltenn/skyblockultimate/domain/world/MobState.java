@@ -166,6 +166,7 @@ public final class MobState implements Mobs {
                         counts.remove(block.position());
                         facings.remove(block.position());
                         powered.remove(block.position());
+                        lit.remove(block.position());
                     }
                 }
                 blocks = blocks.stream().filter(b -> watches.containsKey(b.block())).toList();
@@ -231,6 +232,7 @@ public final class MobState implements Mobs {
             ids.forEach(id -> bodyWatches.computeIfPresent(id, (key, n) -> n == 1 ? null : n - 1));
             ids.clear();
             if (!profilesAvailable()) profiles.clear();
+            for (var body : bodies) if (!bodyWatches.containsKey(body.type())) armor.remove(body.id());
             bodies = bodies.stream().filter(b -> bodyWatches.containsKey(b.type())).toList();
         };
     }
@@ -252,7 +254,7 @@ public final class MobState implements Mobs {
     public void bodiesAvailable(boolean available) {
         bodiesAvailable = available;
         if (!available) profiles.clear();
-        if (!available) bodies = List.of();
+        if (!available) { bodies = List.of(); armor.clear(); }
     }
 
     private final Map<String, Integer> frameWatches = new HashMap<>();
@@ -443,6 +445,8 @@ public final class MobState implements Mobs {
         counts.clear();
         facings.clear();
         powered.clear();
+        lit.clear();
+        armor.clear();
         bodies = List.of();
         rides.clear();
         areas = List.of();
@@ -497,6 +501,8 @@ public final class MobState implements Mobs {
         counts.clear();
         facings.clear();
         powered.clear();
+        lit.clear();
+        armor.clear();
         var visible = new ArrayList<BodySeen>();
         profiles.clear();
         var names = new ArrayList<NameTag>();
@@ -536,6 +542,20 @@ public final class MobState implements Mobs {
             }
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(e.kind())) {
                 if (profilesAvailable()) readProfile(e);
+                continue;
+            }
+            // Supplemental rows preserve the existing BODY variant and BLOCK power fields in replays.
+            if ("lit".equals(e.kind()) && !found.isEmpty() && watches.containsKey(e.name())) {
+                var block = found.getLast();
+                var pos = new Vec3(e.x(), e.y(), e.z());
+                if (block.holder() == BlockSeen.Holder.PLACED && block.block().equals(e.name())
+                        && block.position().equals(pos)) lit.put(pos, e.id() == 1);
+                continue;
+            }
+            if ("armor".equals(e.kind()) && e.texture() != null && !visible.isEmpty()
+                    && visible.getLast().id() == e.id() && visible.getLast().type().equals(e.name())) {
+                String[] slots = e.texture().split(",", -1);
+                if (slots.length == 4) armor.put(e.id(), List.of(slots));
                 continue;
             }
             var holder = holder(e.kind());
@@ -648,6 +668,7 @@ public final class MobState implements Mobs {
         var dead = new HashSet<Integer>();
         var present = new HashSet<Integer>();
         for (var entity : seen.entities()) {
+            if ("lit".equals(entity.kind()) || "armor".equals(entity.kind())) continue;
             if (Facts.SeenEntity.RIDE.equals(entity.kind())) continue;
             if (Facts.SeenEntity.BODY.equals(entity.kind())) continue;
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(entity.kind())) continue;
@@ -699,5 +720,23 @@ public final class MobState implements Mobs {
     @Override
     public boolean profilesAvailable() {
         return wanted() && bodiesAvailable && bodyWatches.containsKey("minecraft:player");
+    }
+
+    private final Map<Vec3, Boolean> lit = new HashMap<>();
+    private final Map<Integer, List<String>> armor = new HashMap<>();
+    private boolean litAvailable = true;
+    private boolean armorAvailable = true;
+
+    @Override public boolean blockLitAvailable() { return available && litAvailable; }
+    @Override public boolean bodyArmorAvailable() { return bodiesAvailable && armorAvailable; }
+    public void blockLitAvailable(boolean enabled) { litAvailable = enabled; }
+    public void bodyArmorAvailable(boolean enabled) { armorAvailable = enabled; }
+
+    @Override public Optional<Boolean> blockLit(Vec3 position) {
+        return blockLitAvailable() ? Optional.ofNullable(lit.get(position)) : Optional.empty();
+    }
+
+    @Override public List<String> bodyArmor(int id) {
+        return bodyArmorAvailable() ? armor.getOrDefault(id, List.of()) : List.of();
     }
 }
