@@ -290,7 +290,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Sphinx](combat-fishing.md#diana-sphinx-questions-779-worlddiana_sphinx) | Topic and answer while a Sphinx question is open | `world.diana_sphinx` with `.mark`, `.hud`, `.unknown_line`, `.line`, `.sound` |
 | [Sharing coordinates](combat-fishing.md#sharing-coordinates-556) | Send your block or a saved waypoint to chat yourself; keep shares you receive | `world.coord_share.enabled`, `.here_token`, `.waypoint_token`, `.area_note`, `.card`, `.rows`, `.keep`, `.refused_line` |
 | [Fight](combat-fishing.md#fight-timer-and-records-416-combatslayer_best) | Live Slayer fight time, pace against your best, last result and per-tier records | `combat.slayer_best` with `.hud`, `.pace`, `.every_kill`, `.announce`, `.announce_first` and `.sound` |
-| [Confirmation prompts](everyday.md#confirmation-prompts-422) | Question or caller, choices and seconds left. Click to dismiss. | `everyday.chat_confirm` with `.hud`, `.title`, `.sound`, `.window_seconds`, `.remind_seconds`, `.yes_no`, `.options`, `.calls`, `.requeue` and `.ignore` |
+| [Confirmation prompts](everyday.md#confirmation-prompts-422) | Question or caller, choices, your Yes and No keys and seconds left. Click to dismiss. | `everyday.chat_confirm` with `.hud`, `.title`, `.sound`, `.window_seconds`, `.remind_seconds`, `.yes_no`, `.options`, `.calls`, `.requeue` and `.ignore` |
 | [Water Board](dungeons.md#water-board-dungeonswater_board) | `dungeon.water_board_` values `state`, `next`, `next_in`, `steps_left`, `finish`, `gates` | `dungeons.water_board.enabled`, `.marks`, `.path`, `.preview`, `.hud`, `.color_next`, `.color_later` |
 | [Ice Fill](dungeons.md#ice-fill-dungeonsice_fill-issue) | Board, cells left, route status and unread obstacles | `dungeons.ice_fill.enabled`, `.hud`, `.route`, `.ahead`, `.full_route`, `.turn_marks`, `.color_route`, `.color_next` |
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
@@ -1141,9 +1141,9 @@ For example, use `sound file:"rare drop.ogg" 70%` after `do`.
 
 ### Sounds
 
-See [Sounds](everyday.md#sounds-551-everydaysounds) for files, previews and routing.
+See [Sounds](everyday.md#sounds-551-everydaysounds) for files, previews and routing. `/sbu sound` opens the picker.
 Use `everyday.sounds.enabled`, `.mode`, `.volume`, `.ping`, `.level_up`, `.bell`, `.rare`,
-`.warning`, `.routes` and `.warn_missing` under the same prefix.
+`.huge`, `.mob`, `.coins`, `.warning`, `.routes` and `.warn_missing` under the same prefix.
 
 ### Command keys
 
@@ -1331,7 +1331,7 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | Feature | Effect | Settings |
 | --- | --- | --- |
 | [Chat repeats](everyday.md#chat-repeats-547-everydaychat_repeat) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_repeat` Â· `enabled` (off), `window`, `adjacent`, `blank_lines`, `keep_hover`, `min_length`, `burst` |
-| [Guild bridge](everyday.md#guild-bridge-553-everydaychat_bridge) | Discord bridge lines shown with the real author | `everyday.chat_bridge` Â· `enabled`, `bots`, `officer`, `style`, `label` |
+| [Guild bridge](everyday.md#guild-bridge-553-everydaychat_bridge) | Discord bridge lines shown with the real author | `everyday.chat_bridge` Â· `enabled`, `bots`, `officer`, `style`, `label`, `colour`, `name_colours` |
 | [Profile icons](everyday.md#profile-icons-609-everydayprofile_icons) | Tab profile icons beside chat names | `everyday.profile_icons` Â· `enabled`, `ironman`, `bingo`, `stranded`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `hover`, `remember_minutes` |
 | [Chat format](everyday.md#chat-format-everydaychat_format) | Reorder chat parts and choose name colour | `everyday.chat_format` Â· `enabled`, `order`, `level_brackets`, `name_colour`, `keep_youtube`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `prefix`, `preview` |
 | [Compact chat](everyday.md#compact-chat-594-everydaychat_compact) | Short potion and bestiary lines, shortened coin amounts, originals on hover | `everyday.chat_compact` Â· `enabled`, `potions`, `potion_by`, `bestiary`, `coins` (off), `coins_min`, `hover` |
