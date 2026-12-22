@@ -310,7 +310,7 @@ class DianaBurrowsTest {
         assertTrue(hud().contains("Chain done"));
         treasure();
         assertFalse(hud().contains("Treasure burrow found"));
-        game.kernel().events().post(new ProfileChanged(Optional.empty(), "new"));
+        game.kernel().events().post(new ProfileChanged(Optional.of("old"), "new"));
         assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
         assertTrue(shapes().isEmpty());
     }
@@ -820,5 +820,20 @@ class DianaBurrowsTest {
         assertEquals(1, guesses.size());
         assertTrue(answers.isEmpty());
         assertEquals(List.of("sound PING"), game.alerts());
+    }
+
+    @Test void chainProgressSurvivesAWarp() {
+        start(true);
+        game.warp("mini1A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        equip();
+        chat("You dug out a Griffin Burrow! (3/8)");
+        game.warp("mini3C", "dynamic", "Apple", "00000000-0000-0000-0000-000000000001");
+        now += 60_000;
+        game.warp("mini2B", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        equip();
+        assertEquals(1L, values.get(CHAINS_ACTIVE).orElseThrow());
+        game.warp("mini2B", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
+        equip();
+        assertTrue(values.get(CHAINS_ACTIVE).isEmpty());
     }
 }

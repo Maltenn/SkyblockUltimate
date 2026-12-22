@@ -5,6 +5,7 @@ import static io.github.maltenn.skyblockultimate.features.items.OrderPatterns.nu
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -71,7 +72,9 @@ public final class BazaarWatch implements Feature {
 
     private record Pending(TextMatch match, long at) {}
     private final List<Pending> pending = new ArrayList<>();
-    private final Set<String> joined = new HashSet<>();
+    /** Profiles already reminded since the game started. */
+    private static final AcrossWarps<Set<String>> JOINED = new AcrossWarps<>(HashSet::new);
+    private Set<String> joined;
     private InstantSource clock;
     private Settings settings;
     private Tracker tracker;
@@ -96,6 +99,7 @@ public final class BazaarWatch implements Feature {
         triggers = context.service(Triggers.class);
         state = context.service(SkyblockState.class);
         Values values = context.service(Values.class);
+        joined = JOINED.of(values);
         open = context.own(values.publish(OPEN));
         claimable = context.own(values.publish(CLAIMABLE));
         outbid = context.own(values.publish(OUTBID));

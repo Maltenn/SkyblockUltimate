@@ -61,6 +61,13 @@ final class VerminBook {
         }
     }
 
+    void forget() {
+        counts.values().forEach(c -> c.session = c.bin = 0);
+        times.clear();
+        binRead = false;
+        unknownKinds = 0;
+    }
+
     void kill(Kind kind, long now) {
         Counts c = counts.get(kind);
         c.lifetime++;

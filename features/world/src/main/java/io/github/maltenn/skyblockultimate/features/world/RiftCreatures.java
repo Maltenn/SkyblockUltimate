@@ -103,13 +103,15 @@ public final class RiftCreatures implements Feature {
             release();
             watch.reset();
         });
-        watch.profile(values.get(SkyblockValues.PROFILE_ID).orElse(""));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(watch::profile);
         watch.last(true).ifPresent(larvaTexture::set);
         watch.last(false).ifPresent(odonataTexture::set);
         context.own(values.observe(SkyblockValues.PROFILE_ID, profile -> {
-            watch.profile(profile.orElse(""));
-            larvaTexture.clear();
-            odonataTexture.clear();
+            // Every island change withdraws the id first. The skins still belong to the same profile.
+            if (profile.isEmpty()) return;
+            watch.profile(profile.get());
+            watch.last(true).ifPresentOrElse(larvaTexture::set, larvaTexture::clear);
+            watch.last(false).ifPresentOrElse(odonataTexture::set, odonataTexture::clear);
             clear();
         }));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> {

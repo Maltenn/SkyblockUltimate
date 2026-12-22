@@ -28,14 +28,46 @@ test that failed before it. Nothing here was checked on the live server.
 
 - **Pet card in `features/everyday`**: `PetLevels` still has the old dragon curve. It needs the same
   fix; it was outside this audit.
-- **Shopping list**: goals edited while no profile is active (in a lobby) are replaced by the
-  profile's saved list at the next join. Fixing it needs a saved "edited" mark.
+- **Shopping list**: goals edited while no profile is active (in a lobby) were replaced by the
+  profile's saved list at the next join. Fixed in the second pass, except before the first join of a game start.
 - **Bazaar claims**: are the coins shown in the order menu before or after tax? The code now handles
   both, but a recording would settle it.
 - **Sacks**: a "[Sacks]" chat summary that arrives just after a sack menu was opened can count the
   same change twice until the sack is opened again.
 - **Accessory helper**: the gain from an upgrade ignores that a recombobulated accessory keeps its
   recombobulator, so some upgrades show no gain. Resale of the old accessory ignores tax.
-- **Craft plan**: leftovers from recipes that make several items are not reused elsewhere in the plan.
+- **Craft plan**: leftovers from recipes that make several items were not reused. Fixed in the second pass.
 - **Shopping list and craft plan**: the "≥" sign on missing amounts can mislead. When stock is "at
   least", what is missing is "at most".
+
+## Second pass: warps
+
+Every island change opens a new connection. All values go empty and every feature starts again with
+fresh fields. This pass checked what each feature must keep. State now kept is per profile, and ends
+on a profile switch, when the feature is turned off, or when the game closes.
+
+| Where | What went wrong at a warp | Now |
+| --- | --- | --- |
+| Bazaar flips | Open buys of the session were forgotten, so later sales had no cost. | The ledger continues. |
+| Bazaar order watch, reorder | The reminder of orders to claim came at every warp. Cancelled orders were no longer offered again. | Reminded once per game start. Cancelled orders kept. |
+| Sack watch, sack contents, sack changes, pinned items | Low stock warned again, counts vanished until the sacks were opened, session changes restarted. | All kept. |
+| Fuel, evolving items, minion storage | The first reading looked like news and the alert repeated. | One alert per event. |
+| Item, use and Quick Craft protection, slot locks | "Blocked" counts restarted at 0. | Session counts continue. |
+| Trade value, chocolate shop, salvage, Supercraft presets, auction search | Session counts restarted, and a craft plan could say "ready" twice. | Counts continue, one "ready". |
+| Shopping list | Goals typed in a lobby were overwritten by the next join. | They are saved to the profile that joins. |
+| Craft plan (left from pass one) | Leftovers of recipes that make several items were ignored. | Used elsewhere in the plan. |
+
+`AcrossWarps` (api) got two methods: `of(values, profile)`, which starts fresh for another profile,
+and `forget(values)`.
+
+### Needs a live check or a decision
+
+- **"[Sacks]" summary counted twice** after opening a sack menu: no recording has that line and no
+  reference mod corrects for it. Record one before changing it.
+- **Accessory helper**: recombobulator carry-over and tax on resale are described in `docs/prices.md`
+  as they are now, so they need a decision.
+- **Shopping list** goals typed before the first join after a game start can still be replaced.
+- **Sack changes**: a merged chat line that is still waiting when you warp is not shown.
+- **Essence**: balances read from a shop are forgotten at a warp until the tab list shows them.
+- Plain display features (slot text, tooltips, item value, slot labels, and similar) were only
+  searched for kept state, not read again.

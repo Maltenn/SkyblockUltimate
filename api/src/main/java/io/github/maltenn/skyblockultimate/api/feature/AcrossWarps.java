@@ -16,6 +16,7 @@ import java.util.function.Supplier;
 @Experimental
 public final class AcrossWarps<T> {
     private final Map<Values, T> kept = Collections.synchronizedMap(new WeakHashMap<>());
+    private final Map<Values, String> profiles = Collections.synchronizedMap(new WeakHashMap<>());
     private final Supplier<T> fresh;
 
     public AcrossWarps(Supplier<T> fresh) {
@@ -25,5 +26,18 @@ public final class AcrossWarps<T> {
     /** One instance per running game, so replays and tests stay apart. */
     public T of(Values values) {
         return kept.computeIfAbsent(values, ignored -> fresh.get());
+    }
+
+    /** The same, for state of one profile. Asking for another profile starts fresh, as a tracker's session does. */
+    public T of(Values values, String profile) {
+        String previous = profiles.put(values, profile);
+        if (previous != null && !previous.equals(profile)) kept.remove(values);
+        return of(values);
+    }
+
+    /** Start over at the next {@code of}, as when the player turns the feature off. */
+    public void forget(Values values) {
+        kept.remove(values);
+        profiles.remove(values);
     }
 }

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -56,9 +57,10 @@ public final class SackChanges implements Feature {
     private Settings settings;
     private Triggers triggers;
     private Tracker tracker;
-    private SackLedger ledger;
+    private static final class Kept { SackLedger ledger; boolean hoverSeen; }
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Kept kept = new Kept();
     private TextMatch summary;
-    private boolean hoverSeen;
     private SackLedger.Batch pending;
     private Subscription timer;
     private ValuePublisher<Double> lastNet;
@@ -89,14 +91,19 @@ public final class SackChanges implements Feature {
         rate = context.own(values.publish(RATE));
         top = context.own(values.publish(TOP));
         panel = context.own(values.publish(PANEL));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            reset();
+            kept = id.map(profile -> KEPT.of(values, profile)).orElseGet(Kept::new);
+            refresh();
+        }));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> kept = KEPT.of(values, id));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUMMARY, m -> summary = m));
         context.on(ChatReceived.class, this::receive);
         var state = context.service(SkyblockState.class);
         context.own(context.service(ChatFilter.class).add(context.featureId(), new ChatFilter.Filter() {
             @Override
             public ChatFilter.Decision decide(String line) {
-                return SackChanges.decide(line, settings, hoverSeen, state.compiled(SackPatterns.SUMMARY));
+                return SackChanges.decide(line, settings, kept.hoverSeen, state.compiled(SackPatterns.SUMMARY));
             }
 
             @Override
@@ -132,9 +139,7 @@ public final class SackChanges implements Feature {
         if (timer != null) timer.close();
         timer = null;
         pending = null;
-        ledger = null;
         summary = null;
-        hoverSeen = false;
         lastNet.clear();
         lastChange.clear();
         windowNet.clear();
@@ -150,13 +155,13 @@ public final class SackChanges implements Feature {
         if (match == null || !match.text().equals(event.text())) return;
         String mode = npc() ? "npc" : "market";
         SackMessage message = SackMessage.parse(match, event.hover(), context.service(Prices.class), settings.get(PRICE));
-        hoverSeen |= !message.rows().isEmpty();
+        kept.hoverSeen |= !message.rows().isEmpty();
         tracker.add("messages", 1);
         tracker.add("added_value", message.addedValue());
         tracker.add("removed_value", message.removedValue());
         tracker.add("net_value", message.netValue());
-        if (ledger == null) ledger = new SackLedger(context.service(InstantSource.class));
-        ledger.add(message);
+        if (kept.ledger == null) kept.ledger = new SackLedger(context.service(InstantSource.class));
+        kept.ledger.add(message);
         refresh();
         for (var row : message.rows()) {
             triggers.fire(ITEM_CHANGED, Map.of("item_id", row.id(), "item", row.name(), "delta", row.delta(),
@@ -193,9 +198,9 @@ public final class SackChanges implements Feature {
     }
 
     private void refresh() {
-        if (ledger == null) return;
+        if (kept.ledger == null) return;
         long minutes = settings.get(WINDOW_MINUTES);
-        var window = ledger.window(minutes);
+        var window = kept.ledger.window(minutes);
         windowNet.set(window.net());
         sessionNet.set(tracker.session("net_value"));
         rate.set(tracker.perHour("net_value"));

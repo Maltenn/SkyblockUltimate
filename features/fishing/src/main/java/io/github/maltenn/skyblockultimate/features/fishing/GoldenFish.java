@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -85,15 +86,24 @@ public final class GoldenFish implements Feature {
     private ValuePublisher<Long> averageWait;
     private ValuePublisher<Card> card;
 
-    private GoldenFishClock clock = new GoldenFishClock();
+    private static final Setting<Boolean> ENABLED = Setting.toggle(PREFIX + "enabled", true);
+
+    /** The session of one profile. Every island change restarts the feature, so it lives outside. */
+    private static final class Session {
+        private final GoldenFishClock clock = new GoldenFishClock();
+        private long catches;
+        private boolean warnedCast;
+        private boolean opened;
+    }
+    private static final AcrossWarps<Session> SESSION = new AcrossWarps<>(Session::new);
+
+    private Session session;
+    private GoldenFishClock clock;
     private Limits limits;
     private Card shown;
-    private long catches;
     private long fishWait = -1;
     private boolean water;
-    private boolean warnedCast;
     private boolean warnedFish;
-    private boolean opened;
 
     @Override
     public void activate(FeatureContext context) {
@@ -117,17 +127,23 @@ public final class GoldenFish implements Feature {
         averageWait = context.own(values.publish(AVERAGE_WAIT));
         card = context.own(values.publish(CARD));
 
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
-            // The card itself is hidden off-island. Explain an interrupted clock once.
-            if (!allowed() && !clock.idle() && !settings.get(HUD).equals("off")) {
-                alerts.line("Golden Fish clock reset: not on the Crimson Isle", 3);
-            }
-            refresh();
+        session = SESSION.of(values);
+        clock = session.clock;
+        context.own(() -> {
+            if (!settings.get(ENABLED)) SESSION.forget(values);
+        });
+        // A surfaced fish always stays behind on its server.
+        if (allowed() && (!settings.get(KEEP_ON_SERVER) || clock.up())) reset();
+        context.own(values.observe(SkyblockValues.ISLAND, island -> {
+            if (island.isPresent()) arrive();
         }));
         context.own(values.observe(SkyblockValues.PROFILE_MODE, ignored -> refresh()));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
-            clock = new GoldenFishClock();
-            catches = 0;
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            // Empty only means that the connection is going away.
+            Session next = id.isEmpty() ? session : SESSION.of(values, id.get());
+            if (next == session) return;
+            session = next;
+            clock = next.clock;
             reset();
             for (var publisher : List.of(state, seconds, earliestIn, latestIn, windowShare, castLeft, despawnIn,
                     hooks, eligible, problem, caught, lastWait, averageWait, card)) publisher.clear();
@@ -160,7 +176,7 @@ public final class GoldenFish implements Feature {
                 DESPAWN_WARN_SECONDS, SPAWN_ALERT, WEAK_ALERT, WINDOW_ALERT, TITLE, SOUND, STRANDED, KEEP_ON_SERVER)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
-        refresh();
+        arrive();
         context.scheduler().every(20, this::tick);
         context.own(context.service(Hud.class).add(HudWidget.builder("fishing.golden_fish")
                 .name("hud.fishing.golden_fish").placement(Placement.below(Id.of("fishing.trophy_collection"), 4))
@@ -179,9 +195,17 @@ public final class GoldenFish implements Feature {
         };
     }
 
+    private void arrive() {
+        // The card itself is hidden off-island. Explain an interrupted clock once.
+        if (!allowed() && !clock.idle() && !settings.get(HUD).equals("off")) {
+            alerts.line("Golden Fish clock reset: not on the Crimson Isle", 3);
+        }
+        refresh();
+    }
+
     private void reset() {
         clock.reset();
-        water = warnedCast = warnedFish = opened = false;
+        water = session.warnedCast = warnedFish = session.opened = false;
         fishWait = -1;
         shown = null;
         card.clear();
@@ -202,7 +226,7 @@ public final class GoldenFish implements Feature {
         water = liquid.equals("water");
         if (liquid.equals("lava")) {
             clock.cast(now);
-            warnedCast = false;
+            session.warnedCast = false;
         }
         publish(now);
     }
@@ -241,12 +265,12 @@ public final class GoldenFish implements Feature {
         long wait = fishWait;
         if (wasCaught) {
             clock.caught(now);
-            catches++;
+            session.catches++;
         } else {
             clock.escaped(now);
         }
         fishWait = -1;
-        water = warnedCast = warnedFish = opened = false;
+        water = session.warnedCast = warnedFish = session.opened = false;
         publish(now);
         triggers.fire(Id.of("fishing.golden_ended"), Map.of("reason", wasCaught ? "caught" : "escaped",
                 "hooks", count, "wait", wait));
@@ -255,7 +279,7 @@ public final class GoldenFish implements Feature {
     private boolean expire(Instant now) {
         long elapsed = clock.elapsed(now);
         if (!clock.expire(now, limits)) return false;
-        opened = false;
+        session.opened = false;
         publish(now);
         if (settings.get(RECAST_WARN_SECONDS) > 0) {
             alerts.line("Golden Fish clock reset: no lava cast for " + format(limits.recast()), 3);
@@ -279,13 +303,13 @@ public final class GoldenFish implements Feature {
             return;
         }
         long left = clock.castLeft(now, limits);
-        if (!warnedCast && left <= settings.get(RECAST_WARN_SECONDS)) {
-            warnedCast = true;
+        if (!session.warnedCast && left <= settings.get(RECAST_WARN_SECONDS)) {
+            session.warnedCast = true;
             alerts.line("Cast into lava: " + format(left) + " left", 3);
             if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
         }
-        if (!opened && clock.earliestIn(now, limits) == 0) {
-            opened = true;
+        if (!session.opened && clock.earliestIn(now, limits) == 0) {
+            session.opened = true;
             if (settings.get(WINDOW_ALERT)) alerts.line("Golden Fish can spawn now", 3);
             triggers.fire(Id.of("fishing.golden_window"), Map.of("earliest", limits.earliest()));
         }
@@ -310,7 +334,7 @@ public final class GoldenFish implements Feature {
         state.set(phase.name().toLowerCase(Locale.ROOT));
         eligible.set(here && running);
         problem.set(issue);
-        caught.set(catches);
+        caught.set(session.catches);
         set(seconds, elapsed);
         set(earliestIn, first);
         set(latestIn, last);
@@ -325,7 +349,7 @@ public final class GoldenFish implements Feature {
         if (here && (mode.equals("always") || mode.equals("auto") && running)) {
             Card next = new Card(phase, elapsed, first, last, share, left, warn, leaves,
                     settings.get(DESPAWN_WARN_SECONDS), clock.hooks(), issue, clock.lastWait(), average,
-                    clock.waitCount(), catches, settings.get(GOLD_BAIT_LEVEL) * settings.get(BAIT_STEP_SECONDS));
+                    clock.waitCount(), session.catches, settings.get(GOLD_BAIT_LEVEL) * settings.get(BAIT_STEP_SECONDS));
             if (!next.equals(shown)) card.set(next);
             shown = next;
         } else if (shown != null) {

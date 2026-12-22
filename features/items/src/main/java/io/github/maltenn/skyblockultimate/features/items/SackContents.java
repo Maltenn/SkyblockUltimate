@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.command.CommandCompletions;
 import io.github.maltenn.skyblockultimate.api.command.Completion;
 import io.github.maltenn.skyblockultimate.api.command.CompletionQuery;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -87,7 +88,7 @@ public final class SackContents implements Feature {
     private TextMatch summary;
     private String profile;
     private SackBook book = new SackBook();
-    private final Map<String, Long> alerted = new HashMap<>();
+    private Map<String, Long> alerted = new HashMap<>();
     private final Map<String, List<TooltipLine>> tips = new HashMap<>();
     private List<Completion> candidates = List.of();
     private Menu hub;
@@ -113,6 +114,14 @@ public final class SackContents implements Feature {
     private ValuePublisher<Double> filtered;
     private ValuePublisher<SackCard> card;
 
+    /** What this session of the profile counted, across warps. */
+    private static final class Kept {
+        private final Map<String, Long> alerted = new HashMap<>();
+        private SackBook book;
+    }
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Values values;
+
     public SackContents() {}
 
     @Override
@@ -125,7 +134,7 @@ public final class SackContents implements Feature {
         alerts = context.service(Alerts.class);
         panels = context.service(MenuPanels.class);
         prices = context.service(Prices.class);
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         stock = context.own(values.publish(SackStock.STOCK));
         value = context.own(values.publish(VALUE));
         items = context.own(values.publish(ITEMS));
@@ -174,11 +183,11 @@ public final class SackContents implements Feature {
 
     private void reset() {
         profile = null;
+        alerted = new HashMap<>();
         summary = null;
         stock.clear();
         previousStock = null;
         book = new SackBook();
-        alerted.clear();
         tips.clear();
         candidates = List.of();
         sorted = List.of();
@@ -193,6 +202,10 @@ public final class SackContents implements Feature {
         if (id.equals(profile)) return;
         reset();
         profile = id;
+        var kept = KEPT.of(values, id);
+        alerted = kept.alerted;
+        if (kept.book != null) book.unaccounted = kept.book.unaccounted;
+        kept.book = book;
         SackCodec.decodeMeta(tracker.label("sacks").orElse(""), tracker.label("meta").orElse("0")).ifPresent(meta -> {
             book.lastUnaccountedMillis = meta.lastUnaccountedMillis();
             for (String slug : meta.slugs()) {
@@ -209,6 +222,9 @@ public final class SackContents implements Feature {
         tracker.removeLabel("sacks");
         tracker.removeLabel("meta");
         String id = profile;
+        var kept = KEPT.of(values, id);
+        kept.book = null;
+        kept.alerted.clear();
         reset();
         identify(id);
     }

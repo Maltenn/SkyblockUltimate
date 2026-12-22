@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -48,15 +49,18 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
     private Settings settings;
     private Triggers triggers;
     private ValuePublisher<Long> blocked;
-    private long count;
+    private static final AcrossWarps<GuardCount> COUNTS = new AcrossWarps<>(GuardCount::new);
+    private GuardCount session;
 
     @Override
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
         triggers = context.service(Triggers.class);
         Prices prices = context.service(Prices.class);
-        blocked = context.own(context.service(Values.class).publish(BLOCKED));
-        blocked.set(count);
+        var values = context.service(Values.class);
+        blocked = context.own(values.publish(BLOCKED));
+        session = COUNTS.of(values);
+        blocked.set(session.count);
         context.own(context.service(SlotOverlays.class).addFirst(context.featureId(),
                 (item, menu) -> menu.flatMap(open -> slot(item, open, prices))));
         context.own(context.service(Tooltips.class).addWithShift(context.featureId(),
@@ -128,7 +132,7 @@ public final class DungeonSalvage implements Feature, ItemGuard.Guard {
 
     @Override
     public Runnable blocked(List<SkyblockItem> items, Action action) {
-        blocked.set(++count);
+        blocked.set(++session.count);
         for (var item : items) {
             keeper(item).ifPresent(reason -> triggers.fire(BLOCKED_TRIGGER, Map.of(
                     "item", item.name(), "reason", reason, "action", action.name().toLowerCase(Locale.ROOT))));

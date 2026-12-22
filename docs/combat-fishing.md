@@ -3239,7 +3239,7 @@ Mining handles named Crystal Hollows structure shares matched by `chat.mining.co
 
 Markers keep counting down while you're away and reappear on return, even on another server
 for the same island. Leaving `dungeon`, `kuudra` or `mineshaft` discards that instance's markers.
-Disabling the feature or leaving SkyBlock clears everything.
+Disabling the feature clears everything.
 
 #### Formats
 
@@ -6070,7 +6070,7 @@ not prove an escape. The departure message or a Golden Fish trophy catch restart
 clock and recast deadline. Trophy Collection handles catch alerts. The details show
 session catches, the latest measured wait, the mean of up to five recent waits and any
 bait reduction. A spawn with no known start still gets alerts and a countdown but adds
-no sample. Changing profile clears the session history.
+no sample. The history survives island changes. Changing profile clears it.
 
 **What we lack.** This is chat and bobber driven. The fish is an unnamed armour stand
 wearing a skull. `api.world.Mobs` only exposes named mobs, so there is no entity view for

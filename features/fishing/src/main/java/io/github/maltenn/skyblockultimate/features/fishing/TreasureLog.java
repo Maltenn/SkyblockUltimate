@@ -22,15 +22,32 @@ final class TreasureLog {
 
     private final Store store;
     private Instant pending, lastTreasure, lastDye;
-    private long streak, bestSession, others;
+    /** This session's streaks, kept apart so that they can outlive a feature restart. */
+    static final class Run {
+        private long streak, best, others;
+        String last;
+    }
+    private Run run;
 
     TreasureLog(Store store) {
+        this(store, new Run());
+    }
+
+    TreasureLog(Store store, Run run) {
         this.store = store;
+        this.run = run;
+    }
+
+    /** Continue with the streaks of the profile that was just identified. */
+    void resume(Run next) {
+        pending = lastTreasure = lastDye = null;
+        run = next;
     }
 
     void reset() {
         pending = lastTreasure = lastDye = null;
-        streak = bestSession = others = 0;
+        run.streak = run.best = run.others = 0;
+        run.last = null;
     }
 
     private long read(String key) {
@@ -66,13 +83,13 @@ final class TreasureLog {
         write("dry_great", grade == null || grade == TreasureGrade.GOOD ? next(dryGreat()) : 0);
         write("dry_outstanding", grade == TreasureGrade.OUTSTANDING ? 0 : next(dryOutstanding()));
         if (grade == null) {
-            streak = 0;
+            run.streak = 0;
             return;
         }
         store.add("matched", 1);
-        streak = next(streak);
-        bestSession = Math.max(bestSession, streak);
-        if (streak > bestProfile()) write("best_streak", streak);
+        run.streak = next(run.streak);
+        run.best = Math.max(run.best, run.streak);
+        if (run.streak > bestProfile()) write("best_streak", run.streak);
     }
 
     Catch treasure(TreasureGrade grade, long value, Instant now) {
@@ -83,7 +100,7 @@ final class TreasureLog {
         write("treasures_since_dye", next(read("treasures_since_dye")));
         store.add(grade.name().toLowerCase(Locale.ROOT), 1);
         credit(value);
-        return new Catch(grade, streak, before);
+        return new Catch(grade, run.streak, before);
     }
 
     void credit(long value) {
@@ -98,7 +115,7 @@ final class TreasureLog {
 
     Optional<Dye> dye(Instant now, Source source) {
         if (!recent(lastTreasure, now)) {
-            if (source == Source.CHAT) others = next(others);
+            if (source == Source.CHAT) run.others = next(run.others);
             return Optional.empty();
         }
         if (recent(lastDye, now)) return Optional.empty();
@@ -111,12 +128,12 @@ final class TreasureLog {
         return Optional.of(result);
     }
 
-    long others() { return others; }
+    long others() { return run.others; }
     long dryAny() { return read("dry_any"); }
     long dryGreat() { return read("dry_great"); }
     long dryOutstanding() { return read("dry_outstanding"); }
     long dryDye() { return read("dry_dye"); }
-    long streak() { return streak; }
-    long bestSession() { return bestSession; }
+    long streak() { return run.streak; }
+    long bestSession() { return run.best; }
     long bestProfile() { return read("best_streak"); }
 }

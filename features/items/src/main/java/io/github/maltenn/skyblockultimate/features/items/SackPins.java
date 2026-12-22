@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -85,6 +86,9 @@ public final class SackPins implements Feature {
     private PinList pins;
     private SackBook book = new SackBook();
     private PinBoard board = new PinBoard();
+    /** Rates cover up to an hour of changes. */
+    private static final AcrossWarps<PinBoard> BOARDS = new AcrossWarps<>(PinBoard::new);
+    private Values values;
 
     public SackPins() {}
 
@@ -96,7 +100,7 @@ public final class SackPins implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         saved = context.service(Trackers.class).tracker(Id.of("items.sack_contents"));
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         value = context.own(values.publish(VALUE));
         count = context.own(values.publish(COUNT));
         unresolved = context.own(values.publish(UNRESOLVED));
@@ -121,7 +125,10 @@ public final class SackPins implements Feature {
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::identify, () -> reset(null))));
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
-        context.own(triggers.listen(Id.of("items.sacks_forget"), ignored -> reset(profile)));
+        context.own(triggers.listen(Id.of("items.sacks_forget"), ignored -> {
+            if (board != null) board.forget();
+            reset(profile);
+        }));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUMMARY, m -> summary = m));
         context.on(ChatReceived.class, this::receive);
         context.on(MenuChanged.class, e -> e.menu().ifPresent(this::menu));
@@ -147,6 +154,7 @@ public final class SackPins implements Feature {
     private void identify(String id) {
         if (id.equals(profile)) return;
         reset(id);
+        board = BOARDS.of(values, id);
         SackCodec.decodeMeta(saved.label("sacks").orElse(""), saved.label("meta").orElse("0")).ifPresent(meta -> {
             for (String slug : meta.slugs()) {
                 saved.label("sack." + slug).flatMap(s -> SackCodec.decode(slug, s))

@@ -38,7 +38,8 @@ public final class AuctionSearch implements Feature {
     private Triggers triggers;
     private ValuePublisher<String> last;
     private ValuePublisher<Long> count;
-    private long searches;
+    private static final AcrossWarps<GuardCount> COUNTS = new AcrossWarps<>(GuardCount::new);
+    private GuardCount session;
     private SearchBook book;
     private final LinkedHashMap<String, String> learned = new LinkedHashMap<>();
     private boolean auctionOpen;
@@ -57,6 +58,7 @@ public final class AuctionSearch implements Feature {
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
         Values values = context.service(Values.class);
+        session = COUNTS.of(values);
         last = context.own(values.publish(ValueKey.of("items.ah_search_last", String.class)));
         count = context.own(values.publish(ValueKey.of("items.ah_search_count", Long.class)));
         count.set(0L);
@@ -143,7 +145,7 @@ public final class AuctionSearch implements Feature {
         String query = updated.recent().getFirst();
         if (!updated.equals(book)) settings.set(RECENT, updated.formatRecent());
         last.set(query);
-        count.set(++searches);
+        count.set(++session.count);
         Map<String, Object> fields = new HashMap<>();
         fields.put("query", query);
         fields.put("source", truncated ? "sign" : "title");

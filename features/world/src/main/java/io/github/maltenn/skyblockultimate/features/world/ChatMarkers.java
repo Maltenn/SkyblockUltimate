@@ -58,6 +58,10 @@ final class ChatMarkers {
         trim(now);
     }
 
+    void clear() {
+        markers.clear();
+    }
+
     private void trim(long now) {
         markers.removeIf(m -> now - m.refreshedMillis >= lifetime);
         while (markers.size() > cap) markers.removeFirst();

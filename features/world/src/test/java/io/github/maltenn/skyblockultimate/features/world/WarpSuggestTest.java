@@ -276,4 +276,35 @@ class WarpSuggestTest {
         chat("This warp is not unlocked yet!");
         assertTrue(type("/warp").isPresent());
     }
+
+    @Test
+    void aWarpFromAnotherIslandIsLearned() {
+        game.warp("mini9Z", "dynamic", "Apple", "00000000-0000-0000-0000-000000000001");
+        type("/warp castle");
+        game.ticks(2);
+        feet = new Vec3(10.95, 70.1, -30.1);
+        now += 1000;
+        game.warp("mini1A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(6);
+        assertEquals(1, learned.size());
+        assertEquals("castle", learned.getFirst().get("warp"));
+    }
+
+    @Test
+    void aReachedMarkerStaysRetired() {
+        learnCastle();
+        game.services().waypoints().temporary("hub", new Waypoint("Spot", 10, 70, -20, -1));
+        game.ticks(20);
+        assertEquals(1, suggested.size());
+        feet = new Vec3(10.5, 70, -20.5);
+        game.ticks(20);
+        feet = START;
+        game.ticks(20);
+        cleared();
+        game.warp("mini9Z", "dynamic", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.warp("mini1A", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.ticks(20);
+        cleared();
+        assertEquals(1, suggested.size());
+    }
 }
