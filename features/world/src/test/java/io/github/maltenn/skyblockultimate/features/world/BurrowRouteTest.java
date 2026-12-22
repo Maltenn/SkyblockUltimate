@@ -133,6 +133,45 @@ class BurrowRouteTest {
                 route.plan(stops, ends, 0, origin, List.of(), rules, true).order());
     }
 
+    @Test void fastCastleAndSecondsMargins() {
+        var stops = List.of(at(80), at(81));
+        var castle = new Landing("castle", at(80).centre(), 0);
+        assertNull(plan(stops, castle).firstWarp());
+        route.reset();
+        var costs = new TravelTimes();
+        var timed = new Rules(true, 100, 60, 10, 10, false, 30, costs, 60, 180);
+        var p = route.plan(stops, ends, 0, origin, List.of(castle), timed, false);
+        assertNull(p.firstWarp());
+        for (int i = 0; i < 7; i++) costs.learnWarp("castle", 1, origin, origin);
+        p = route.plan(stops, ends, 0, origin, List.of(castle), timed, false);
+        assertEquals("castle", p.firstWarp());
+        assertEquals(1.11, p.firstLegCost(), 1e-8);
+        assertFalse(timed.wins(.45, .51));
+        assertFalse(timed.wins(1.91, 2));
+        assertTrue(timed.wins(1.79, 2));
+    }
+
+    @Test void oldStopWinsTieAfterGrace() {
+        var fresh = new Burrow("fresh", 40, 0, 0, BurrowKind.UNKNOWN, at(40).centre(), 240000, 240000);
+        var stops = List.of(fresh, at(-40));
+        var timed = new Rules(true, 100, 60, 10, 10, false, 30, new TravelTimes(), 60, 180);
+        assertEquals(fresh, route.plan(stops, ends, 0, origin, List.of(), timed, false, 59000).order().getFirst());
+        assertEquals(at(-40), route.plan(stops, ends, 0, origin, List.of(), timed, false, 240000).order().getFirst());
+    }
+
+    @Test void timedSearchKeepsCandidateCount() {
+        for (int n : new int[]{10, 30}) {
+            var stops = sample(new Random(405), n);
+            route.reset();
+            plan(stops);
+            int before = route.operations();
+            route.reset();
+            var timed = new Rules(true, 100, 60, 10, 10, false, 30, new TravelTimes(), 60, 180);
+            route.plan(stops, ends, 0, origin, List.of(), timed, false);
+            assertEquals(before, route.operations(), before * .1);
+        }
+    }
+
     @Test void boundedSearchAndReuse() {
         for (int n : new int[]{10, 30}) {
             route.reset();

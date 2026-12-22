@@ -155,7 +155,7 @@ class SackPinsTest {
     void certaintyRestartAndProfileIsolation() {
         move("+4");
         assertFalse((boolean) changes.getFirst().get("certain"));
-        assertEquals("Coal ≥4", values.get(TEXT).orElseThrow());
+        assertEquals("Coal 4+", values.get(TEXT).orElseThrow());
         mining(42);
         now++;
         chat("[Sacks] +4 items. (Last 30s.)");

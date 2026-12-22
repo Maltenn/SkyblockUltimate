@@ -7,6 +7,10 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.core.ui.Constraints;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -69,6 +73,52 @@ class HudCardsTest {
             }
         });
         assertEquals(List.of(), bad, "cards without Ui.card");
+    }
+
+    /** The HUD editor and the setup show the preview: an empty one is a card nobody can place. */
+    @Test
+    void everyCardHasAPreview() {
+        List<String> bad = cards.entrySet().stream().filter(e -> !e.getKey().value().startsWith("sbu.")
+                && lines(e.getValue()).isEmpty()).map(e -> e.getKey().value()).toList();
+        assertEquals(List.of(), bad, "cards with an empty preview");
+    }
+
+    /**
+     * Nothing runs out of its card. A {@code Ui.row} fills the width it gets, so a chip beside one in the same
+     * line lands outside the panel: give it its own row.
+     */
+    @Test
+    void everythingStaysInsideTheCard() {
+        var layout = new ElementLayout(new FixedWidthMeasurer());
+        List<String> bad = new ArrayList<>();
+        cards.forEach((id, widget) -> {
+            if (sticksOut(layout.layout(widget.content().apply(widget.previewReader()), Constraints.UNBOUNDED))) {
+                bad.add(id.value());
+            }
+        });
+        assertEquals(List.of(), bad, "cards with something outside their panel");
+    }
+
+    private static boolean sticksOut(LayoutNode node) {
+        for (int i = 0; i < node.children().size(); i++) {
+            LayoutNode child = node.children().get(i);
+            if (node.childX()[i] + child.width() > node.width() + 0.5f || sticksOut(child)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Signs the HUD font does not have are drawn in the game's pixel font: write "~12" and "12+". */
+    @Test
+    void amountsUseSignsTheFontHas() {
+        List<String> bad = new ArrayList<>();
+        cards.forEach((id, widget) -> lines(widget).forEach(line -> {
+            if (line.matches(".*[≈≥≤].*")) {
+                bad.add(id + ": " + line);
+            }
+        }));
+        assertEquals(List.of(), bad, "signs the HUD font does not have");
     }
 
     /** Every card has its own icon (round 10): a new card needs an entry in CardIcons, not the fallback. */

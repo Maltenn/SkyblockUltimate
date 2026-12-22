@@ -1,0 +1,53 @@
+package io.github.maltenn.skyblockultimate.features.everyday.profile;
+
+import java.util.*;
+import io.github.maltenn.skyblockultimate.features.everyday.profile.SkillReaders.Skill;
+
+record ProfileSheet(int v, String key, String name, String mode, long seen, Map<String, Row> rows,
+                    Map<String, Skill> skills, long worth, long sackTotal) {
+    enum Page { OVERVIEW, SKILLS, COMBAT, GEAR, WARDROBE, INVENTORY, SACKS, PROFILES }
+
+    record Row(Page page, String name, String icon, int count, List<String> lore, long worth,
+               long seen, String source) {
+        Row {
+            Objects.requireNonNull(page);
+            Objects.requireNonNull(name);
+            Objects.requireNonNull(icon);
+            Objects.requireNonNull(source);
+            lore = List.copyOf(lore);
+            if (count < 1 || page == Page.PROFILES) throw new IllegalArgumentException();
+        }
+    }
+
+    ProfileSheet {
+        if (v != 1) throw new IllegalArgumentException();
+        Objects.requireNonNull(key);
+        Objects.requireNonNull(name);
+        Objects.requireNonNull(mode);
+        rows = Map.copyOf(rows);
+        skills = Map.copyOf(skills);
+        for (var e : rows.entrySet()) {
+            if (e.getValue().page == Page.INVENTORY) Objects.checkIndex(Integer.parseInt(e.getKey()), 36);
+        }
+    }
+
+    static ProfileSheet empty(String key, String name) {
+        return new ProfileSheet(1, key, name, "", 0, Map.of(), Map.of(), 0, 0);
+    }
+
+    String label() {
+        return (key.startsWith("alpha-") ? "Alpha " : "") + name + " · " + (mode.isBlank() ? "Normal" : mode);
+    }
+
+    ProfileSheet summary() {
+        var small = new HashMap<String, Row>();
+        rows.forEach((id, row) -> {
+            switch (row.page) {
+                case OVERVIEW, COMBAT, SKILLS -> small.put(id, row);
+                case GEAR -> small.put(id, new Row(row.page, row.name, row.icon, 1, List.of(), 0, row.seen, row.source));
+                default -> { }
+            }
+        });
+        return new ProfileSheet(v, key, name, mode, seen, small, skills, worth, 0);
+    }
+}

@@ -13,7 +13,7 @@ final class GhostPatterns {
 
     /** Source: SkyHanni GhostTracker.kt (killcombo.end); OBSERVED */
     static final TextPattern COMBO = TextPattern.anchored("chat.combat.kill_combo_end", "Kill Combo has expired",
-            "Your Kill Combo has expired! You reached a (?<combo>\\d[\\d,]{0,11}) Kill Combo!",
+            "Your Kill Combo has expired! You reached a (?<combo>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3}|\\d{1,3}(?:\\.\\d{3}){1,3}) Kill Combo!",
             "Your Kill Combo has expired! You reached a 32 Kill Combo!",
             "Your Kill Combo has expired! You reached a 1,187 Kill Combo!");
 

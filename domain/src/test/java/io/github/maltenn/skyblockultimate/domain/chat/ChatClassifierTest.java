@@ -16,6 +16,17 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 class ChatClassifierTest {
+    @Test
+    void groupedKillCombos() {
+        var pattern = ChatPatterns.ABILITY.compiled();
+        assertTrue(pattern.matcher("+1.000 Kill Combo").matches());
+        assertTrue(pattern.matcher("Your Kill Combo has expired! You reached a 1.187 Kill Combo!").matches());
+        for (String count : List.of(",", "1,", "1.23", "1,000.123")) {
+            assertFalse(pattern.matcher("+" + count + " Kill Combo").matches());
+            assertFalse(pattern.matcher("Your Kill Combo has expired! You reached a " + count + " Kill Combo!").matches());
+        }
+    }
+
     private final PatternCatalog catalog = new PatternCatalog();
     private final ChatClassifier classifier = new ChatClassifier(catalog);
 

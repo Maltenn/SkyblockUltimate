@@ -114,7 +114,7 @@ class ChocolateShopTest {
         assertEquals(3000000, values.get(BALANCE).orElseThrow());
         settings.set(ESTIMATE_MINUTES, 1L);
         now = now.plusSeconds(30);
-        assertTrue(panel(shop).contains("≈"));
+        assertTrue(panel(shop).contains("~"));
         assertEquals(3003000, values.get(BALANCE).orElseThrow());
         now = now.plusSeconds(100);
         assertTrue(panel(shop).contains("ago"));

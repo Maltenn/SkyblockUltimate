@@ -2247,10 +2247,12 @@ line and menu close. Closing leaves 1.5 seconds for confirmation. Reopening the 
 kind within 0.5 seconds continues the attempt. Resets cost time. Without a matching
 player name there is no personal time. Other players contribute only to counts.
 
-Section 1 starts at the greeting. Each full counter ends one section and starts the
-next, including the wait for the gate. We time counter to counter, independent of
-when the gate opens. A repeated or lower count indicates a missed boundary. Unknown
-starts get no time or best. On a late join, /8 identifies section 2 and /7 alone
+Section 1 starts at the greeting. As in Odin's `TerminalTimes.kt`, the first three
+sections need both a full counter and a destroyed gate, in either order. The later
+signal starts the next timer. The core opening ends section 4. Repeated counts do
+not change the timer or personal tally. Only a lower count with a different total
+indicates a missed boundary. Unknown starts get no time or best.
+On a late join, /8 identifies section 2 and /7 alone
 leaves the section unidentified. An unknown floor permits timing without a section
 record. Timing stops after section 4 or at the core. The card hides eight seconds
 after the core opens.
@@ -2275,7 +2277,9 @@ Rules can use `dungeon.term_done` with `terminal`, `seconds`, `ticks` (−1 when
 ### Not verified yet
 
 Record the close/chat order and delay, window reopens on clicks or resets, the Melody
-title, counter resets and the 7/8/7/7 totals. Check whether nicknames match the local
+title, counter resets and the 7/8/7/7 totals. A live recording is still needed to
+confirm whether an early device can repeat the previous counter (for example,
+a terminal at 1/7 followed by a device at 1/7). Check whether nicknames match the local
 name. A mismatch prevents a time.
 
 ### Not in this run

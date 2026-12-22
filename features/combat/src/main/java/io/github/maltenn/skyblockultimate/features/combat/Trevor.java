@@ -93,7 +93,8 @@ public final class Trevor implements Feature {
         balance = publisher(context, "pelts", Long.class);
         session = publisher(context, "session_pelts", Long.class);
         rate = publisher(context, "pelts_per_hour", Long.class);
-        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Trevor hunt")
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).takesTurns("combat.area_bosses", 30)
+                .name("Trevor hunt")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .show(Show.WHEN_ACTIVE).activity(CARD).happening(v -> v.get(CARD).isPresent())

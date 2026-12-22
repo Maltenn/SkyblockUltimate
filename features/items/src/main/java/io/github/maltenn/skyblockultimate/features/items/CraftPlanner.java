@@ -24,7 +24,7 @@ final class CraftPlanner {
         }
 
         boolean uncertain() {
-            return mark.equals("?") || mark.equals("≥");
+            return mark.equals("?");
         }
 
         String suffix() {
@@ -64,7 +64,7 @@ final class CraftPlanner {
                     }
                 }
             }
-            return inventory == null ? new Stock(0, "?", "") : new Stock(held, "≥", "");
+            return new Stock(inventory == null ? 0 : held, "?", "");
         };
     }
 

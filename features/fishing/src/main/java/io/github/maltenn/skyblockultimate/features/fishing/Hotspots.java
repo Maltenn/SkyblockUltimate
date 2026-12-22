@@ -428,7 +428,7 @@ public final class Hotspots implements Feature {
                 String label = switch (beam.source()) {
                     case "live" -> beam.live().bonus.label();
                     case "seen" -> "Hotspot (seen here)";
-                    default -> "Hotspot ≈";
+                    default -> "Hotspot (guess)";
                 };
                 all.add(new Shape.Label(beam.position().add(0, .5, 0), label, ACCENT, true, true));
             }

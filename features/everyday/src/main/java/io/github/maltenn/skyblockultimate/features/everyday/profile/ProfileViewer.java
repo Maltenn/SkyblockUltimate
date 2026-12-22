@@ -1,0 +1,230 @@
+package io.github.maltenn.skyblockultimate.features.everyday.profile;
+
+import static io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileCapture.*;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.track.*;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.InstantSource;
+import java.util.*;
+
+@RegisterFeature(id = "everyday.profile")
+public final class ProfileViewer implements Feature {
+    public static final Id OPEN = Id.of("everyday.profile_open");
+    public static final Setting<Long> KEPT = Setting.wholeNumber("everyday.profile.profiles_kept", 12, 1, 30);
+    static final Setting<String> SHEETS = Setting.text("everyday.profile.sheets", "");
+    public static final ValueKey<Boolean> ACTIVE = ValueKey.of("profile.open", Boolean.class);
+    public static final ValueKey<Long> SECTIONS = ValueKey.of("profile.sections_known", Long.class);
+    public static final ValueKey<Long> PROFILES = ValueKey.of("profile.profiles_known", Long.class);
+    public static final ValueKey<Long> WORTH = ValueKey.of("profile.known_worth", Long.class);
+    public static final ValueKey<Double> AVERAGE = ValueKey.of("profile.skill_average", Double.class);
+
+    private ValuePublisher<Boolean> open;
+    private ValuePublisher<Long> sections, profiles, worth;
+    private ValuePublisher<Double> average;
+    private FeatureContext context;
+    private Settings settings;
+    private Values values;
+    private InstantSource clock;
+    private Tracker tracker;
+    private ProfileBook book;
+    private ProfileCapture capture;
+    private Subscription screen, pending;
+    private ProfileMenu menu;
+    private InventorySnapshot inventory;
+    private boolean unsaved;
+
+    public static List<String> names(Settings settings) { return ProfileCommand.names(settings.get(SHEETS)); }
+
+    public void activate(FeatureContext ctx) {
+        context = ctx;
+        settings = ctx.service(Settings.class);
+        values = ctx.service(Values.class);
+        clock = ctx.service(InstantSource.class);
+        tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
+        book = new ProfileBook(settings.get(SHEETS), settings.get(KEPT).intValue());
+        open = ctx.own(values.publish(ACTIVE));
+        open.set(false);
+        profiles = ctx.own(values.publish(PROFILES));
+        sections = ctx.own(values.publish(SECTIONS));
+        average = ctx.own(values.publish(AVERAGE));
+        worth = ctx.own(values.publish(WORTH));
+        ctx.own((Subscription) () -> {
+            if (screen != null) screen.close();
+            save();
+        });
+        ctx.own(settings.onChange(KEPT, cap -> {
+            book.limit(cap.intValue());
+            publish();
+            schedule();
+        }));
+        ctx.own(ctx.service(Triggers.class).listen(OPEN, this::show));
+        ctx.on(ProfileChanged.class, change -> select(change.current()));
+        ctx.own(values.observe(SkyblockValues.ALPHA, ignored -> values.get(SkyblockValues.PROFILE).ifPresent(this::select)));
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(k -> {
+            values.get(SkyblockValues.PROFILE).ifPresent(this::select);
+        })));
+        var ids = new ArrayList<>(HEADERS.keySet());
+        ids.addAll(WARDROBE_FIELDS.keySet());
+        ids.addAll(List.of("skyblock.profile_mode", "skyblock.held_item", "items.sack_stock",
+                "collection.filled", "collection.size", "pet.name", "pet.level", "pet.rarity", "pet.item",
+                "skill.last", "skill.xp_per_hour", "skill.next_level_seconds"));
+        ARMOR.forEach(k -> ids.add("skyblock.armor_" + k));
+        EQUIPMENT.forEach(k -> ids.add("items.equipment_" + k));
+        for (String k : List.of("zombie", "spider", "wolf", "enderman", "blaze", "vampire")) ids.add("slayer.level." + k);
+        for (String k : List.of("archer", "berserk", "mage", "healer", "tank")) ids.add("dungeons.class_level_" + k);
+        values.get(SkyblockValues.PROFILE).ifPresent(this::select);
+        for (String id : ids) {
+            var key = Id.of(id);
+            if (capture != null) values.get(key).ifPresent(v -> capture.value(id, v, clock.millis()));
+            ctx.own(values.observe(key, value -> {
+                if (!ready()) return;
+                capture.value(id, value.orElse(null), clock.millis());
+                changed();
+            }));
+        }
+        if (capture != null) changed();
+        else publish();
+        ctx.on(InventorySnapshot.class, snapshot -> {
+            if (!ready() || snapshot.equals(inventory)) return;
+            inventory = snapshot;
+            capture.inventory(snapshot, clock.millis());
+            changed();
+        });
+        ctx.on(MenuChanged.class, event -> event.menu().ifPresent(m -> {
+            if (!ready()) return;
+            if (m.type().equals("your_skills")) {
+                for (var item : m.items()) SkillReaders.menu(item).ifPresent(s -> capture.skill(s, "Your Skills", clock.millis()));
+            } else if (m.type().equals("equipment_and_stats")) capture.equipment(m, clock.millis());
+            changed();
+        }));
+        ctx.on(TabWidgetChanged.class, event -> {
+            if (!ready() || !event.name().equalsIgnoreCase("Skills")) return;
+            event.widget().ifPresent(w -> w.lines().forEach(line ->
+                    SkillReaders.tab(line).ifPresent(s -> capture.skill(s, "Tab skills", clock.millis()))));
+            changed();
+        });
+        ctx.on(SkillXpGained.class, xp -> {
+            if (!ready()) return;
+            capture.skill(SkillReaders.action(xp, capture.skills.get(xp.skill())), "Action bar", clock.millis());
+            changed();
+        });
+    }
+
+    private boolean ready() {
+        return capture != null && values.get(SkyblockValues.PROFILE).filter(book.current().name()::equals).isPresent();
+    }
+
+    private void select(String name) {
+        String fallback = Profiles.nameKey(values, name);
+        String key = values.get(SkyblockValues.PROFILE_ID)
+                .filter(k -> Profiles.alpha(k) == Profiles.alpha(fallback)).orElse(fallback);
+        if (key.equals(book.current().key())) return;
+        boolean identifying = !key.equals(fallback) && book.current().key().equals(fallback);
+        ProfileCapture early = identifying ? capture : null;
+        if (!identifying) save();
+        if (screen != null) screen.close();
+        if (!key.equals(fallback)) book.forget(fallback);
+        inventory = null;
+        book.select(key, name, ProfileSheetCodec.load(tracker.label(key).orElse("")));
+        restore(early);
+        save();
+    }
+
+    private void restore(ProfileCapture early) {
+        capture = new ProfileCapture(book.current(), context.service(Prices.class));
+        if (early != null) {
+            // The join name can precede the UUID. Preserve readings taken during that gap.
+            capture.rows.putAll(early.rows);
+            capture.skills.putAll(early.skills);
+            capture.facts.putAll(early.facts);
+            if (!early.mode.isEmpty()) capture.mode = early.mode;
+            if (early.facts.containsKey("items.sack_stock")) capture.sackTotal = early.sackTotal;
+        }
+        Profiles.key(values).flatMap(context.service(PetHistory.class)::last).ifPresent(p -> {
+            if (!p.dismissed()) {
+                capture.value("pet.name", p.name(), clock.millis());
+                capture.value("pet.level", p.level(), clock.millis());
+                capture.value("pet.rarity", p.rarity(), clock.millis());
+                capture.value("pet.item", p.item(), clock.millis());
+            } else capture.value("pet.name", null, clock.millis());
+        });
+        capture.dirty = true;
+        changed();
+    }
+
+    private void changed() {
+        if (!capture.dirty) return;
+        book.update(capture.build(book.current(), clock.millis()));
+        publish();
+        schedule();
+    }
+
+    private void publish() {
+        var sheet = book.current();
+        profiles.set((long) book.profiles().size());
+        sections.set((long) ProfilePages.known(sheet).size());
+        SkillReaders.average(sheet.skills()).ifPresentOrElse(average::set, average::clear);
+        if (sheet.worth() > 0) worth.set(sheet.worth());
+        else worth.clear();
+        if (menu != null) menu.changed();
+    }
+
+    private void schedule() {
+        unsaved = true;
+        if (pending == null) pending = context.scheduler().after(600, () -> {
+            pending = null;
+            save();
+        });
+    }
+
+    private void save() {
+        if (!unsaved) return;
+        if (pending != null) pending.close();
+        pending = null;
+        var sheet = book.current();
+        if (!sheet.key().isEmpty()) tracker.setLabel(sheet.key(), ProfileSheetCodec.save(sheet));
+        settings.set(SHEETS, book.save());
+        unsaved = false;
+    }
+
+    private void show(Map<String, Object> fields) {
+        if (screen != null) return;
+        var command = ProfileCommand.run(fields.getOrDefault("profile", "").toString());
+        var alerts = context.service(Alerts.class);
+        if (!command.error().isEmpty()) {
+            alerts.chat(command.error());
+            return;
+        }
+        ProfileSheet target = book.current();
+        if (!command.profile().isEmpty() && !command.list()) {
+            target = book.profiles().stream().filter(p -> ProfileCommand.choice(p).equalsIgnoreCase(command.profile()))
+                    .findFirst().orElse(null);
+            if (target == null) {
+                alerts.chat("Unknown profile " + command.profile() + ". Try /sbu pv list.");
+                return;
+            }
+        }
+        if (target.key().isBlank() || book.profiles().stream().allMatch(p -> ProfilePages.known(p).isEmpty())) {
+            alerts.chat("Open /skills, /wardrobe, /pets, /accessories or /equipment first.");
+            return;
+        }
+        var model = new ProfileMenu(book, target.key(), command.list(), clock::millis, () -> screen.close(), () -> {
+            screen = null;
+            menu = null;
+            open.set(false);
+        });
+        context.service(ClientMenus.class).open(context.featureId(), model).ifPresent(handle -> {
+            screen = handle;
+            menu = model;
+            open.set(true);
+        });
+    }
+}

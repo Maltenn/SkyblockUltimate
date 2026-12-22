@@ -198,9 +198,11 @@ class GhostsTest {
     @Test
     void combos() {
         var events = listen("kill_combo_ended");
-        for (String combo : List.of("32", "1,187", "40")) {
+        for (String combo : List.of("32", "1,187", "1.186", "1,", "40")) {
             chat("Your Kill Combo has expired! You reached a " + combo + " Kill Combo!");
         }
+        assertEquals(4, events.size());
+        assertEquals(1186L, events.get(2).get("combo"));
         assertEquals(1187L, values.get(BEST).orElseThrow());
         assertEquals(Map.of("combo", 40L, "best", 1187L), events.getLast());
     }

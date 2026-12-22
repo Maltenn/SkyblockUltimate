@@ -292,7 +292,7 @@ public final class DragonProfit implements Feature {
         f.interrupted = interrupted;
         // SkyHanni DragonFeatures.kt constant, UNVERIFIED until a live recording.
         if (f.down != null && f.damage > 0 && settings.get(ESSENCE))
-            f.add("ESSENCE_DRAGON", "≈ Dragon Essence", f.kind == DragonKind.SUPERIOR ? 10 : 5,
+            f.add("ESSENCE_DRAGON", "~Dragon Essence", f.kind == DragonKind.SUPERIOR ? 10 : 5,
                     prices.worthOf("ESSENCE_DRAGON"), "essence");
         var r = book.book(f, settings.get(COUNT_NO_EYES));
         announce(f);

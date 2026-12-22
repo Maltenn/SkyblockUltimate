@@ -43,7 +43,7 @@ final class KuudraProfitCard {
         hints(rows, result);
         if (ledger.session != 0) rows.add(Ui.row("Session", signed(ledger.session) + " · " + ledger.runs
                 + (ledger.runs == 1 ? " run" : " runs")));
-        if (rate != null && rate != 0) rows.add(Ui.row("Per hour", Ui.perHour(rate, signed(rate)).substring(3)));
+        if (rate != null && rate != 0) rows.add(Ui.row("Profit/h", signed(rate)));
         var normal = Ui.card(header, List.copyOf(rows));
         var stats = ledger.stats(tier);
         if (stats != null) {

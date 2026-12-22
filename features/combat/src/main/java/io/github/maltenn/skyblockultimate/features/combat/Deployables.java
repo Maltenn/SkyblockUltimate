@@ -428,7 +428,7 @@ public final class Deployables implements Feature {
         if (seconds < 0) {
             return "";
         }
-        return (estimated ? "≥" : "") + (seconds >= 60 ? seconds / 60 + "m " : "") + seconds % 60 + "s";
+        return (seconds >= 60 ? seconds / 60 + "m " : "") + seconds % 60 + "s" + (estimated ? "+" : "");
     }
 
     private record Row(DeployableKind kind, String time, float fraction, Tone tone) {}

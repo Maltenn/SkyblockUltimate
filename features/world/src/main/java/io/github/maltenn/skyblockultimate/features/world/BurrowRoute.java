@@ -10,9 +10,18 @@ import java.util.List;
 /** Stateful workspace for one tracker. The player is the extra origin at index n. */
 final class BurrowRoute {
     record Rules(boolean ignoreHeight, double warpCost, double warpMinDistance, double gainPercent,
-                 double minGain, boolean chainEndLast, double endExtra) {
+                 double minGain, boolean chainEndLast, double endExtra, TravelTimes costs, int free, int doubling) {
+        Rules(boolean ignoreHeight, double warpCost, double warpMinDistance, double gainPercent,
+              double minGain, boolean chainEndLast, double endExtra) {
+            this(ignoreHeight, warpCost, warpMinDistance, gainPercent, minGain, chainEndLast, endExtra, null, 0, 0);
+        }
+
+        double rate() { return costs == null ? 1 : costs.rate(); }
+        double flight(double blocks) { return costs == null ? blocks : TravelTimes.START + blocks * rate(); }
+        double blocks(double total, int legs) { return costs == null ? total : (total - legs * TravelTimes.START) / rate(); }
+
         boolean wins(double cost, double held) {
-            return cost < held && held - cost >= minGain && 100 * (held - cost) >= gainPercent * held;
+            return cost < held && held - cost >= minGain * rate() && 100 * (held - cost) >= gainPercent * held;
         }
     }
     record Plan(List<Burrow> order, String firstWarp, double length, double firstLegCost) {}
@@ -32,6 +41,37 @@ final class BurrowRoute {
     private Plan last;
     private int n, radius, operations;
     private boolean nearest;
+    private final double[] weights = new double[LIMIT], subsets = new double[1 << EXACT];
+    private double[] extras = new double[0];
+    private double rate, totalWeight, minimum;
+    private long nextAge;
+
+    private boolean stableCosts() {
+        if (rules.costs == null) return true;
+        if (Math.abs(rate - rules.rate()) > .02 * rate) return false;
+        for (int i = 0; i < landings.size(); i++)
+            if (Math.abs(extras[i] - rules.costs.extra(landings.get(i).id())) > .02 * extras[i]) return false;
+        return true;
+    }
+
+    private void prepare(long now) {
+        rate = rules.rate();
+        minimum = rules.flight(rules.warpMinDistance);
+        if (extras.length < landings.size()) extras = new double[landings.size()];
+        for (int i = 0; i < landings.size(); i++) {
+            Landing landing = landings.get(i);
+            extras[i] = rules.costs == null ? rules.warpCost + landing.extra() : rules.costs.extra(landing.id());
+        }
+        totalWeight = 0;
+        nextAge = Long.MAX_VALUE;
+        for (int i = 0; i < n; i++) {
+            long age = (now - stops.get(i).first()) / 1000 - rules.free;
+            weights[i] = rules.doubling == 0 ? 1 : 1 + Math.clamp((double) age / rules.doubling, 0, 2);
+            if (rules.doubling > 0 && weights[i] < 3)
+                nextAge = Math.min(nextAge, stops.get(i).first() + (rules.free + Math.max(0, age) + 1) * 1000);
+            totalWeight += weights[i];
+        }
+    }
 
     int operations() { return operations; }
 
@@ -42,6 +82,11 @@ final class BurrowRoute {
 
     Plan plan(List<Burrow> all, boolean[] flags, int uncertainty, Vec3 player,
               List<Landing> usable, Rules options, boolean greedy) {
+        return plan(all, flags, uncertainty, player, usable, options, greedy, 0);
+    }
+
+    Plan plan(List<Burrow> all, boolean[] flags, int uncertainty, Vec3 player,
+              List<Landing> usable, Rules options, boolean greedy, long now) {
         operations = 0;
         if (all.isEmpty()) {
             reset();
@@ -49,7 +94,7 @@ final class BurrowRoute {
         }
         if (last != null && nearest == greedy && rules.equals(options) && landings.equals(usable)
                 && radius == uncertainty && origin.distanceTo(player) < 3 && sameStops(all, flags)
-                && warpStillUseful(player)) return last;
+                && now < nextAge && stableCosts() && warpStillUseful(player)) return last;
 
         String previous = last == null ? null : last.order.getFirst().id();
         n = all.size();
@@ -60,15 +105,16 @@ final class BurrowRoute {
         rules = options;
         landings = usable;
         nearest = greedy;
+        prepare(now);
         if (greedy || n < 2) {
             var order = BurrowOrder.order(all, player, previous, n);
             double length = 0;
             Vec3 from = player;
             for (Burrow b : order) {
-                length += from.distanceTo(b.centre());
+                length += rules.flight(from.distanceTo(b.centre()));
                 from = b.centre();
             }
-            return last = new Plan(order, null, length, player.distanceTo(order.getFirst().centre()));
+            return last = new Plan(order, null, length, rules.flight(player.distanceTo(order.getFirst().centre())));
         }
 
         int held = -1;
@@ -80,8 +126,8 @@ final class BurrowRoute {
         solve(path, -1);
         if (held >= 0 && path[0] != held) {
             solve(fixed, held);
-            // Mean arrival distance keeps the absolute margin in blocks regardless of stop count.
-            if (!rules.wins(score(path) / n, score(fixed) / n)) System.arraycopy(fixed, 0, path, 0, n);
+            // Compare weighted means so the margin is independent of total weight.
+            if (!rules.wins(score(path) / totalWeight, score(fixed) / totalWeight)) System.arraycopy(fixed, 0, path, 0, n);
         }
         if (rules.chainEndLast) deferEnds();
         var order = new ArrayList<Burrow>(n);
@@ -92,9 +138,10 @@ final class BurrowRoute {
         if (first == held) {
             double fly = distance(origin, first);
             double old = fly;
-            if (last.firstWarp != null && fly > rules.warpMinDistance) {
-                for (Landing landing : usable)
-                    if (landing.id().equals(last.firstWarp)) old = Math.min(old, warpCost(landing, first));
+            if (last.firstWarp != null && fly > minimum) {
+                for (int i = 0; i < usable.size(); i++)
+                    if (usable.get(i).id().equals(last.firstWarp) && !onLanding(i, origin))
+                        old = Math.min(old, warpCost(i, first));
             }
             old += penalty(first);
             if ((last.firstWarp == null || old < fly + penalty(first)) && !rules.wins(best, old)) {
@@ -108,8 +155,10 @@ final class BurrowRoute {
     private boolean warpStillUseful(Vec3 player) {
         if (last.firstWarp == null) return true;
         Burrow first = last.order.getFirst();
-        double fly = WarpPlanner.distance(player, first.centre(), rules.ignoreHeight);
-        return fly > rules.warpMinDistance && fly + (first.kind() == BurrowKind.GUESS ? radius : 0) > last.firstLegCost;
+        for (int i = 0; i < landings.size(); i++)
+            if (landings.get(i).id().equals(last.firstWarp) && onLanding(i, player)) return false;
+        double fly = rules.flight(WarpPlanner.distance(player, first.centre(), rules.ignoreHeight));
+        return fly > minimum && fly + (first.kind() == BurrowKind.GUESS ? radius * rate : 0) > last.firstLegCost;
     }
 
     private boolean sameStops(List<Burrow> all, boolean[] flags) {
@@ -117,37 +166,40 @@ final class BurrowRoute {
         for (int i = 0; i < n; i++) {
             Burrow a = all.get(i), b = stops.get(i);
             if (!a.id().equals(b.id()) || !a.centre().equals(b.centre())
-                    || a.kind() != b.kind() || flags[i] != ends[i]) return false;
+                    || (rules.doubling > 0 && a.first() != b.first()) || a.kind() != b.kind() || flags[i] != ends[i]) return false;
         }
         return true;
     }
 
     private double distance(Vec3 from, int to) {
-        return WarpPlanner.distance(from, stops.get(to).centre(), rules.ignoreHeight);
+        return rules.flight(WarpPlanner.distance(from, stops.get(to).centre(), rules.ignoreHeight));
     }
 
-    private double penalty(int to) { return stops.get(to).kind() == BurrowKind.GUESS ? radius : 0; }
+    private double penalty(int to) { return stops.get(to).kind() == BurrowKind.GUESS ? radius * rate : 0; }
 
-    private double warpCost(Landing landing, int to) {
-        return rules.warpCost + landing.extra() + distance(landing.point(), to);
+    private boolean onLanding(int i, Vec3 player) {
+        return player.distanceTo(landings.get(i).point()) <= 3;
+    }
+
+    private double warpCost(int i, int to) {
+        return extras[i] + distance(landings.get(i).point(), to);
     }
 
     private void fillColumn(int to) {
         double best = Double.POSITIVE_INFINITY;
-        String id = null;
+        int chosen = -1;
         for (int i = 0; i < landings.size(); i++) {
-            Landing landing = landings.get(i);
-            double cost = warpCost(landing, to);
+            double cost = warpCost(i, to);
             if (cost < best) {
                 best = cost;
-                id = landing.id();
+                chosen = i;
             }
         }
         for (int from = 0; from <= n; from++) {
             double fly = distance(from == n ? origin : stops.get(from).centre(), to);
-            boolean warp = fly > rules.warpMinDistance && best < fly;
+            boolean warp = fly > minimum && best < fly && (from != n || !onLanding(chosen, origin));
             legs[from * n + to] = (warp ? best : fly) + penalty(to);
-            if (from == n) warps[to] = warp ? id : null;
+            if (from == n) warps[to] = warp ? landings.get(chosen).id() : null;
         }
     }
 
@@ -157,7 +209,7 @@ final class BurrowRoute {
     private void buildTable() {
         Arrays.fill(dp, 0, n, 0);
         for (int mask = 1; mask < (1 << n); mask++) {
-            int count = Integer.bitCount(mask);
+            double count = subsets[mask] = subsets[mask & (mask - 1)] + weights[Integer.numberOfTrailingZeros(mask)];
             for (int from = 0; from < n; from++) {
                 if ((mask & (1 << from)) != 0) continue;
                 int index = mask * n + from;
@@ -183,7 +235,7 @@ final class BurrowRoute {
         if (first < 0) {
             double best = Double.POSITIVE_INFINITY;
             for (int i = 0; i < n; i++) {
-                double cost = n * leg(n, i) + dp[(mask ^ (1 << i)) * n + i];
+                double cost = totalWeight * leg(n, i) + dp[(mask ^ (1 << i)) * n + i];
                 if (cost < best) {
                     first = i;
                     best = cost;
@@ -199,7 +251,11 @@ final class BurrowRoute {
 
     private double score(int[] route) {
         double sum = 0;
-        for (int i = 0; i < n; i++) sum += (n - i) * leg(i == 0 ? n : route[i - 1], route[i]);
+        double remaining = totalWeight;
+        for (int i = 0; i < n; i++) {
+            sum += remaining * leg(i == 0 ? n : route[i - 1], route[i]);
+            remaining -= weights[route[i]];
+        }
         return sum;
     }
 
@@ -254,12 +310,12 @@ final class BurrowRoute {
     }
 
     private void deferEnds() {
-        double limit = length(path) + rules.endExtra;
+        double limit = length(path) + rules.endExtra * rate;
         for (int i = n - 2; i >= 0; i--) {
             if (!ends[path[i]]) continue;
             int pick = i;
             for (int j = i + 1; j < n && j <= i + 5; j++) {
-                if (ends[path[j]] || distance(stops.get(path[i]).centre(), path[j]) > 100) break;
+                if (ends[path[j]] || distance(stops.get(path[i]).centre(), path[j]) > rules.flight(100)) break;
                 System.arraycopy(path, 0, trial, 0, n);
                 move(trial, i, j);
                 if (length(trial) <= limit) pick = j;

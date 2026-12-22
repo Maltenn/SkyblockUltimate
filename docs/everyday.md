@@ -1,5 +1,37 @@
 # Everyday HUD
 
+## Profile viewer (`everyday.profile`, `/sbu pv`)
+
+Run `/sbu pv` or `/sbu profile` on SkyBlock. Left-click a tab in the local chest to see
+what your client has learned. Only tabs with known data appear alongside Profiles.
+Right-click leaves the page unchanged. Hover over an entry for its source and age. Back retraces your
+choices. Close or Escape leaves the viewer. No server clicks, API requests or key are involved.
+If the sheet is empty, open /skills, /wardrobe, /pets, /accessories or /equipment first.
+
+Overview includes currencies, fairy souls, collection log fill and the value of known items.
+Prices follow `prices.valuation`, including NPC values on restricted profiles. The wardrobe
+estimate covers worn armor, so it substitutes for incomplete armor prices. The held item
+already belongs to inventory. All known sacks contribute even though only the top 27 appear.
+Skills combines Your Skills, tab and action bar readings with the current training rate.
+The average needs Farming, Mining, Combat, Foraging, Fishing, Enchanting, Alchemy, Taming,
+Carpentry and Hunting. Known fractional progress counts. Combat lists slayers and dungeon
+classes. Gear shows armor, equipment, held item and active pet. Wardrobe shares a page with
+accessories. Inventory keeps the hotbar at the bottom.
+
+Use `/sbu pv list` or select Profiles, then pick a profile. You can also type its name, for
+example `/sbu pv alpha-Apple`. The current profile keeps a tracker sheet. Other profiles
+retain overview, skills, combat and gear names in the hidden `everyday.profile.sheets`
+setting. The viewer defaults on and `everyday.profile.profiles_kept` defaults to 12 (1–30).
+
+**Later: other players.** Pages consume version 1 of `ProfileSheet`. A future
+`SheetSource.remote(name)` alongside `own(key)` could fetch a sheet another player explicitly
+opted in to publish. Sharing would default off under [backend privacy rules](backend.md).
+No Hypixel key is needed. There is no remote reader or uploader today.
+
+Record Your Skills names and lore including max levels and Hunting, the Skills widget with
+percentages, fractions and MAX, and join lines and modes on Ironman, Stranded and Bingo.
+Check the ten skills against the latest in-game average.
+
 ## Client-thread costs (2026-12-21)
 
 The [replay results](own-cost.md) cover all 43 Everyday features. The following work now depends
@@ -1013,7 +1045,7 @@ Existing settings carry over. Changes apply to the next line.
 | `cooldowns` | Cooldowns and blocks in the way | Any | No |
 | `lobby_joins` | Players joining a lobby | Any | Yes |
 | `logins` | Friend and guild joins and leaves | Any | No |
-| `kill_combo` | Kill combos and expiry | Any | Yes |
+| `kill_combo` | Kill combos and expiry, including comma- or dot-grouped counts as in ability folding | Any | Yes |
 | `transactions` | Bank, Bazaar and auction progress ending in `...` | Any | Yes |
 | `autopet` | Autopet swaps, including the view-rule link | Any | No |
 | `heals` | Self heals and incoming heals | Any | No |

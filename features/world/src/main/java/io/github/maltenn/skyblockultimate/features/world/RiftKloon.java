@@ -104,7 +104,7 @@ public final class RiftKloon implements Feature {
                 .placement(Placement.screen(Anchor.TOP_CENTER, 0, 80)).show(Show.WHEN_ACTIVE)
                 .activity(COUNT, NEXT).happening(v -> v.get(CARD).isPresent())
                 .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
-                .preview(CARD, new Card(3, "Red · 12m", 0)).build()));
+                .preview(CARD, new Card(3, "Red · 12 m", 0)).build()));
         context.own(() -> {
             removeOverlay();
             if (timer != null) timer.close();
@@ -265,7 +265,7 @@ public final class RiftKloon implements Feature {
             card.clear();
             return;
         }
-        String hint = nearest == null ? "" : nearest.label + " · " + Math.round(lastDistance) + "m";
+        String hint = nearest == null ? "" : nearest.label + " · " + Math.round(lastDistance) + " m";
         card.set(new Card(completed.size(), hint, unknown));
     }
 

@@ -88,6 +88,8 @@ class TermTimesTest {
         chat("Bob activated a terminal! (6/7)");
         now = 12000;
         chat("Bob activated a lever! (7/7)");
+        assertTrue(splits.isEmpty());
+        chat("The gate has been destroyed!");
         assertEquals(Map.of("section", 1L, "seconds", 12.0, "best", 12.0, "new_best", false, "mine", 2L),
                 splits.getFirst());
         assertEquals(2L, values.get(MINE).orElseThrow());

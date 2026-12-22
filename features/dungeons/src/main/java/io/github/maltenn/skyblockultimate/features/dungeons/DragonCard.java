@@ -36,7 +36,7 @@ record DragonCard(int alive, List<Row> rows) {
         var body = new ArrayList<Element>();
         for (var row : rows) {
             Tone tone = row.priority ? Tone.ACCENT : Tone.NEUTRAL;
-            body.add(Ui.row((row.priority ? "· " : "") + row.kind.label,
+            body.add(Ui.row(row.kind.label,
                     row.fraction < 0 ? "in " + row.value : row.value, tone));
             if (row.fraction >= 0) body.add(Ui.meter(row.fraction, tone));
         }

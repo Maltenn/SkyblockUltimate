@@ -271,6 +271,11 @@ final class CritiqueSheets {
         context.waitTicks(12);
         shot("editor-list");
         screen("styles", () -> new StylesScreen(mod.hud(), null));
+        new RadialGameTest(context, null, mod, (name, passed) -> { }, line -> { }).sheet(() -> shot("wheel"));
+        context.setScreen(() -> null);
+        context.runOnClient(client -> client.getConnection().sendCommand("sbu practice order"));
+        context.waitTicks(12);
+        shot("practice");
 
         context.setScreen(() -> null);
         context.runOnClient(client -> mod.services().alerts().forFeature(Id.of("garden.pests")).title("Pests in plot 4", 1));

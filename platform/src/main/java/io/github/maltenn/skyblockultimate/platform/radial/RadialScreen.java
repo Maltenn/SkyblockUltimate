@@ -186,7 +186,7 @@ public final class RadialScreen extends Screen implements ClientOnlyScreen {
         int border = Colors.scaleAlpha(theme.color(ThemeTokens.BORDER), fade);
         int surface = Colors.scaleAlpha(theme.color(ThemeTokens.SURFACE), fade);
         out.radialLight(cx, cy, radius + 36, radius + 36, surface);
-        out.strokeRect(cx - DEAD, cy - DEAD, DEAD * 2, DEAD * 2, 1, DEAD, border);
+        if (hover < 0) out.strokeRect(cx - DEAD, cy - DEAD, DEAD * 2, DEAD * 2, 1, DEAD, border);
         for (int i = 0; i < slices.size(); i++) {
             float x = cx + layout.centerX(i) - 12, y = cy + layout.centerY(i) - 12;
             boolean selected = hover == i && enabled[i];

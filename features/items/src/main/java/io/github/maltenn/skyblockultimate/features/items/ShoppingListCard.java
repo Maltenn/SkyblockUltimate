@@ -46,25 +46,25 @@ record ShoppingListCard(Element normal, Element details) {
 
     static void prices(List<Element> rows, double instant, double order, boolean approximate) {
         if (instant > 0) rows.add(Ui.row("Instant", Format.coins(instant)));
-        if (order > 0) rows.add(Ui.row("Order", (approximate ? "≈" : "") + Format.coins(order)));
+        if (order > 0) rows.add(Ui.row("Order", (approximate ? "~" : "") + Format.coins(order)));
     }
 
     static List<Element> rows(ShoppingListPlan plan, int limit) {
         var rows = new ArrayList<Element>();
         for (var leaf : plan.leaves().stream().limit(limit).toList()) {
-            String text = leaf.stock().mark() + count(leaf.units()) + "× " + leaf.name();
+            String text = leaf.stock().mark() + "×" + count(leaf.units());
             double cost = leaf.total(plan.orders());
-            if (cost > 0) text += " · " + (plan.orders() && leaf.price().approximate() ? "≈" : "") + Format.coins(cost);
+            if (cost > 0) text += " · " + (plan.orders() && leaf.price().approximate() ? "~" : "") + Format.coins(cost);
             String chip = switch (leaf.price().route()) {
                 case AUCTION -> "AH";
                 case FORGE -> "Forge";
                 case GATHER -> "Gather";
                 case BAZAAR -> "";
             };
-            rows.add(chip.isEmpty() ? Ui.line(text) : Element.row(4, Ui.line(text), Ui.chip(chip, Tone.NEUTRAL)));
+            rows.add(Ui.row(leaf.name(), text + (chip.isEmpty() ? "" : " · " + chip)));
         }
         if (plan.cost() > 0) rows.add(Ui.row("Total",
-                (plan.orders() && approximate(plan) ? "≈" : "") + Format.coins(plan.cost())));
+                (plan.orders() && approximate(plan) ? "~" : "") + Format.coins(plan.cost())));
         if (plan.leaves().size() > limit) rows.add(Ui.hint("+" + (plan.leaves().size() - limit) + " more"));
         return rows;
     }

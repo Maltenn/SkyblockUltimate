@@ -8,9 +8,9 @@ final class TermSections {
     record Split(int number, long millis) {}
 
     private final Map<String, Long> counts = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
-    private int number, previous, closed;
+    private int number, previous, previousTotal;
     private Long start;
-    private boolean ended;
+    private boolean gate, ended;
 
     void greeting(long now) {
         number = 1;
@@ -20,36 +20,43 @@ final class TermSections {
     int number() { return number; }
     boolean ended() { return ended; }
     long mine(String self) { return counts.getOrDefault(self, 0L); }
-    long elapsed(long now) { return start == null ? -1 : now - start; }
+    boolean timed() { return start != null; }
+    long elapsed(long now) { return timed() ? Math.max(0, now - start) : 0; }
 
-    Split progress(String player, String action, int done, int total, long now) {
-        if (ended) return null;
-        // A device done early is announced without raising the counter. That is not a new section.
-        if (action.equals("completed a device") && !(number == 2 && total == 7 && previous > 0)
-                && !(total == 8 && number != 2 && closed != 8)
-                && (done == previous || previous == 0 && done == total && total == closed)) return null;
-        if (done <= previous || previous > 0 && number == 2 && total == 7) {
-            start = null;
+    boolean progress(String player, String action, int done, int total) {
+        if (ended || done <= 0 || done > total || done == previous) return false;
+        if (previous > 0 && total != previousTotal && done < previous) {
+            // Missed the boundary. We know the section, but not when it started.
+            if (number == 4) return false;
             if (number > 0) number++;
-            if (number > 4) {
-                ended = true;
-                return null;
-            }
+            start = null;
+            gate = false;
+        } else if (done < previous || previous > 0 && total != previousTotal) {
+            return false;
         }
-        if (total == 8 && number != 2) {
-            if (number != 0 || previous > 0) start = null;
-            number = 2;
-        }
+        if (number == 0 && total == 8) number = 2;
         if (action.equals("activated a terminal")) counts.merge(player, 1L, Long::sum);
         previous = done;
-        if (done != total) return null;
+        previousTotal = total;
+        return true;
+    }
 
-        var split = new Split(number, elapsed(now));
-        previous = 0;
-        closed = total;
-        ended = number == 4;
-        if (number > 0 && !ended) number++;
-        start = ended ? null : now;
+    void gateDestroyed() { gate = true; }
+
+    // The gate can open before or after the last task. Section four has no gate.
+    Split finishIfReady(long now) {
+        if (!gate || number == 4 || previous == 0 || previous != previousTotal) return null;
+        var split = timed() && number > 0 ? new Split(number, elapsed(now)) : null;
+        if (number > 0) number++;
+        previous = previousTotal = 0;
+        gate = false;
+        start = now;
         return split;
+    }
+
+    Split coreOpened(long now) {
+        if (ended) return null;
+        ended = true;
+        return number == 4 && timed() ? new Split(number, elapsed(now)) : null;
     }
 }

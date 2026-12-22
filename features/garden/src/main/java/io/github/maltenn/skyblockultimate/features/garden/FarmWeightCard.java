@@ -16,15 +16,15 @@ record FarmWeightCard(String score, FarmWeightHistory.Gains gains, List<String> 
                 .placement(Placement.below(Id.of("garden.hud"), 4))
                 .activity(KEY).happening(v -> v.get(KEY).isPresent())
                 .content(v -> v.get(KEY).map(c -> c.render(v.get(HudWidget.EXPANDED).orElse(false))).orElse(Element.EMPTY))
-                .preview(KEY, new FarmWeightCard("≈1415.56", new FarmWeightHistory.Gains(.42, 1.1, 2), List.of()))
+                .preview(KEY, new FarmWeightCard("~1415.56", new FarmWeightHistory.Gains(.42, 1.1, 2), List.of()))
                 .build();
     }
 
     private Element render(boolean expanded) {
         var rows = new ArrayList<Element>();
-        if (gains.session() > 0) rows.add(Ui.hint("+" + format(gains.session()) + " session"));
-        if (gains.today() > 0 && gains.session() != gains.today()) rows.add(Ui.hint("+" + format(gains.today()) + " today"));
-        if (gains.hourly() > 0) rows.add(Ui.hint(Ui.perHour(gains.hourly(), "Weight " + format(gains.hourly())).replace(" · ", "")));
+        if (gains.session() > 0) rows.add(Ui.row("This session", "+" + format(gains.session())));
+        if (gains.today() > 0 && gains.session() != gains.today()) rows.add(Ui.row("Today", "+" + format(gains.today())));
+        if (gains.hourly() > 0) rows.add(Ui.row("Weight/h", format(gains.hourly())));
         if (expanded) details.forEach(line -> rows.add(Ui.hint(line)));
         return Ui.card(Ui.header("Farming weight", Ui.value(score, Tone.ACCENT)), rows);
     }
@@ -49,6 +49,6 @@ record FarmWeightCard(String score, FarmWeightHistory.Gains gains, List<String> 
             lines.add(label + "  " + (r.present() ? r.value() + " " : "") + r.state() + age);
         });
         lines.addAll(days);
-        return new FarmWeightCard((score.complete() ? "" : "≈") + round(score.total()), gains, lines);
+        return new FarmWeightCard((score.complete() ? "" : "~") + round(score.total()), gains, lines);
     }
 }

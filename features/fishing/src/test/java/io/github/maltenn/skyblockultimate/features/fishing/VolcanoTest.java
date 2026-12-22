@@ -106,7 +106,7 @@ class VolcanoTest {
         assertEquals(List.of(Map.of("from", "INACTIVE", "to", "ACTIVE", "seconds", 12L, "known", false)), changes);
         assertEquals(List.of("Volcano · INACTIVE → ACTIVE"), lines);
         assertEquals("INACTIVE", values.get(Volcano.PREVIOUS).orElseThrow());
-        assertEquals("INACTIVE · ≥ 12s", card().before());
+        assertEquals("INACTIVE · 12s+", card().before());
         advance(60);
         assertTrue(values.get(Volcano.CARD).isEmpty());
         location("mini2B", "crimson_isle");
@@ -115,7 +115,7 @@ class VolcanoTest {
         assertEquals("Strange New Words", values.get(Volcano.STATUS).orElseThrow());
         assertEquals(1, lines.size());
         settings.set(Volcano.SHOW, "always");
-        assertEquals("≥ 0s", card().age());
+        assertEquals("0s+", card().age());
         location("mini2B", "hub");
         clear();
     }
