@@ -4855,6 +4855,29 @@
           ],
           "features": ["rift-timite"],
           "enable": ["world.rift_timite"]
+        },
+        {
+          "id": "crafting",
+          "title": "Punchcard and Craft Room",
+          "where": "Rift, Mirrorverse Craft Room",
+          "optional": true,
+          "todo": [
+            "Carry the Punchcard Artifact and punch two players",
+            "Punch one of them again",
+            "Open the tab list beside the card",
+            "Walk into the Mirrorverse Craft Room",
+            "Hit a mob at its marked spot on your side"
+          ],
+          "judge": [
+            "No card before the first punch",
+            "Count, Rift Time and names left look right",
+            "Second punch of the same player not counted",
+            "Marks sit where hits land, sizes match",
+            "Note the punch line's Rift Time icon",
+            "Note the room edges and the mirror line"
+          ],
+          "features": ["rift-crafting"],
+          "enable": ["world.rift_crafting"]
         }
       ]
     },

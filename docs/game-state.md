@@ -1682,6 +1682,16 @@ requires registration in the domain catalogue.
 | `tab.rift.motes_widget` | observed | SkyHanni TabWidget.kt — Good to know: or Rift Info. |
 | `sidebar.rift.motes_present` | observed | SkyHanni ScoreboardPattern.kt — Motes: line present. The verified sidebar.motes reader supplies the value. |
 
+## Punchcard and Craft Room
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.rift.punchcard` | observed | SkyHanni PunchcardHighlight.kt — `PUNCHCARD! You punched [MVP+] ThorQOM and both regained +25 Rift Time!` Optional rank and optional ф, U+E020 or s after the amount. |
+| `chat.rift.punchcard_repeat` | observed | SkyHanni PunchcardHighlight.kt — `AWKWARD! This player has already been punched by you... somehow!` |
+| `chat.rift.punchcard_limit` | observed | SkyHanni PunchcardHighlight.kt — `UH OH! You reached the limit of 20 players you can punch in one session!` |
+
+The Craft Room uses visible bodies and existing mob data only. The room box and mirror wall from SkyHanni CraftRoomHolographicMob.kt remain unverified.
+
 ## Blood Effigies (#483)
 
 | Pattern | Confidence | Expected text or form |

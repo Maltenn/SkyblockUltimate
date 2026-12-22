@@ -4118,6 +4118,53 @@ for evolution, expiry, wrong tools or Rift time from Timite.
 No Rift-time estimate, reset command, whole-Rift card, sacks, scan for
 pre-existing ores or automatic stop.
 
+## Punchcard and Craft Room (`world.rift_crafting`)
+
+The first successful punch opens the Punchcard. It shows distinct players against
+the limit (normally 20), total Rift Time gained and how many players here are left.
+Hold HUD details for up to ten names, the remaining number and any repeat attempts.
+An empty parsed roster hides the count. If everyone listed has been punched, details
+say so. A full card disappears and gives one short line with any observed gain.
+
+SkyHanni PunchcardHighlight.kt supplies three chat examples. PUNCHCARD gives the
+name and seconds directly. AWKWARD adds a repeat without guessing the target.
+UH OH supplies the cap even if tracking started late. Only observed gains count.
+The book starts fresh on Rift entry, server change or profile change. Nothing persists.
+
+After a punch, the card checks the Players column every ten ticks while space remains.
+It reuses the Diana player pattern and bounded row cache on changed tab snapshots,
+excluding self and punched names case-insensitively. Entity demand for self ends
+with the first nonblank name. No artifact check or click tracking is needed.
+
+In Mirrorverse, feet inside x −117 to −108, y 51 to 58, z −128 to −106 enable a
+body watch for zombies, slimes and cave spiders. Bodies at or behind z −116.5
+reflect to z′ = −233 − z. The outline keeps the body's dimensions. A label uses
+the matching mob's name and health, falling back to species and rounded client health.
+Both respect depth. Entry checks run every ten ticks. Inside, every two ticks we
+take the nearest 16 qualifying bodies and redraw only for a changed ID, box rounded
+to tenths or label. Leaving drops the marks and watch.
+
+All settings default on under `world.rift_crafting.`. Use `enabled` for the feature,
+`card` for the HUD, `left_here` for lobby names and count, `full_line` for the alert,
+`craft_room` for marks and `craft_names` and `craft_health` for label parts.
+
+Values under `world.` are `punch_max`, `punch_count`, `punch_seconds`, `punch_left_here`
+(when known), `punch_full`, `punch_card` and `craft_mobs` (in the room only).
+Triggers are `world.punched` (name, count, max, cumulative seconds), `world.punch_full`
+(count, seconds, even when muted) and `world.punch_repeat` (count).
+
+### Not verified yet
+
+Record the icon (none, ф, U+E020 or seconds suffix), whether the gain is always
+25, rank brackets and possible trailing name glyphs. Confirm visit versus server
+reset and the limit number. Check the room bounds, wall, mob types, hit positions
+and whether mobs carry SkyBlock name tags.
+
+### Not in this run
+
+No player tint, hidden players, mob models, Tiny Hammer steps or ingredient counts.
+No reference reads the recipe text. There is no manual reset command.
+
 ## World text checks (2026-12-17)
 
 The [pattern tables](game-state.md) identify the reference for each plain-text match.
