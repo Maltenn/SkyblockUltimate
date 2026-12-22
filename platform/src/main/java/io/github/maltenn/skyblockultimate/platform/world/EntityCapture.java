@@ -284,6 +284,15 @@ public final class EntityCapture {
                             "Body armor unavailable this session", failure);
                 }
             }
+            if ("npc".equals(variant)) {
+                String raw = living.getName().getString();
+                String name = raw.strip();
+                // Never record the name of a person: account names have no spaces and version 4 ids.
+                if (!name.isEmpty() && (living.getUUID().version() != 4 || raw.indexOf(' ') >= 0)) {
+                    seen.add(new Facts.SeenEntity(living.getId(), Facts.SeenEntity.NPC_NAME, name,
+                            living.getX(), living.getY(), living.getZ(), 0, 0));
+                }
+            }
             if ("real".equals(variant) && living instanceof Player player && player != Minecraft.getInstance().player) {
                 try {
                     seen.add(new Facts.SeenEntity(player.getId(), Facts.SeenEntity.PLAYER_PROFILE,

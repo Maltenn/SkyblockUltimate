@@ -250,6 +250,13 @@ public interface Mobs {
         return Optional.empty();
     }
 
+    /** Trimmed name of an NPC drawn as a player, by {@link BodySeen#id()}, as Hypixel writes it on
+     * the NPC's own profile. Empty for real players. Needs the same requests as {@link #profile}. */
+    @Experimental
+    default Optional<String> npcName(int bodyId) {
+        return Optional.empty();
+    }
+
     /** Whether visible real player profiles are available under the current body watch and demand. */
     @Experimental
     default boolean profilesAvailable() {
