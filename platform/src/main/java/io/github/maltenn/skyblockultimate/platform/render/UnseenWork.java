@@ -1,41 +1,66 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
+import io.github.maltenn.skyblockultimate.platform.mixin.RenderTypeAccessor;
 import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollection;
+import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.extract.LevelExtractor;
+import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
+import net.minecraft.world.level.block.entity.BannerBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SkullBlockEntity;
+import net.minecraft.world.phys.AABB;
 import org.slf4j.LoggerFactory;
 
 /**
  * Skips work of which nothing can be seen (docs/performance.md, "Smart skip"). SkyBlock builds name tags,
  * holograms and effects from invisible armor stands, and the game prepares, submits and ticks each as a
- * whole mob. Every rule here must leave the picture exactly as it was: when in doubt, the game does its
- * usual work. The crowd game test compares the pictures.
+ * whole mob. The far sides of items, and heads and signs outside the view, are left out too. Every rule
+ * here must leave the picture exactly as it was: when in doubt, the game does its usual work. The crowd
+ * game test compares the pictures.
  */
 public final class UnseenWork {
     public interface PushApplied {}
     public interface TickApplied {}
     public interface LayersApplied {}
     public interface WidthApplied {}
+    public interface FacesApplied {}
+    public interface LevelFacesApplied {}
+    public interface BlocksApplied {}
+    public interface BlockViewApplied {}
+    public interface SignApplied {}
 
     /** How far the game draws name tags. */
     private static final double NAME_RANGE_SQ = 64.0 * 64.0;
     private static final EquipmentSlot[] SLOTS = EquipmentSlot.values();
+    /** No head, sign, banner or chest reaches farther out of its block. */
+    private static final double BLOCK_REACH = 1.5;
     private static final String VANILLA_LAYERS = "net.minecraft.client.renderer.entity.layers.";
 
     private static RenderLimitRegistry registry;
@@ -45,9 +70,16 @@ public final class UnseenWork {
     private static boolean noMinecarts;
     private static WeakReference<ClientLevel> world = new WeakReference<>(null);
     private static final TagWidths<Component> TAGS = new TagWidths<>(UnseenWork::looksSame);
+    private static final BackFaces FACES = new BackFaces();
+    private static boolean levelFaces;
+    private static Frustum view;
     private static int ticks;
     private static int frames;
     private static long skipped;
+    private static long faces;
+    private static long blocks;
+    private static int facesPerFrame;
+    private static int blocksPerFrame;
 
     private UnseenWork() {
     }
@@ -62,12 +94,28 @@ public final class UnseenWork {
                 && PushApplied.class.isAssignableFrom(ArmorStand.class)
                 && TickApplied.class.isAssignableFrom(ClientLevel.class)
                 && LayersApplied.class.isAssignableFrom(LivingEntityRenderer.class)
-                && WidthApplied.class.isAssignableFrom(SubmitNodeCollection.class);
+                && WidthApplied.class.isAssignableFrom(SubmitNodeCollection.class)
+                && FacesApplied.class.isAssignableFrom(ItemFeatureRenderer.class)
+                && LevelFacesApplied.class.isAssignableFrom(LevelRenderer.class)
+                && BlocksApplied.class.isAssignableFrom(BlockEntityRenderDispatcher.class)
+                && BlockViewApplied.class.isAssignableFrom(LevelExtractor.class)
+                && SignApplied.class.isAssignableFrom(AbstractSignRenderer.class);
     }
 
     public static String status() {
         return (failed ? "failed, off" : !available() ? "partly applied" : on ? "on" : "off") + ", "
-                + (registry == null ? 0 : registry.unseenEntities()) + " entities skipped per frame";
+                + (registry == null ? 0 : registry.unseenEntities()) + " entities, " + blocksPerFrame
+                + " heads and signs and " + facesPerFrame + " item faces skipped per frame";
+    }
+
+    /** Head and sign blocks left out per frame, over the last second. */
+    public static int blocksPerFrame() {
+        return blocksPerFrame;
+    }
+
+    /** Faces of items left out per frame, over the last second. */
+    public static int facesPerFrame() {
+        return facesPerFrame;
     }
 
     /** Once per client tick. */
@@ -84,8 +132,12 @@ public final class UnseenWork {
         // Fonts can be reloaded and entities leave, so nothing measured is kept for long.
         TAGS.clear();
         registry.reportUnseen(available(), on && frames > 0 ? (int) (skipped / frames) : 0);
+        facesPerFrame = on && frames > 0 ? (int) (faces / frames) : 0;
+        blocksPerFrame = on && frames > 0 ? (int) (blocks / frames) : 0;
         frames = 0;
         skipped = 0;
+        faces = 0;
+        blocks = 0;
     }
 
     /** Before a frame's entities are chosen. */
@@ -185,6 +237,62 @@ public final class UnseenWork {
 
     public static void measured(Object text, int width) {
         if (on && text instanceof Component name) TAGS.measured(name, width);
+    }
+
+    /** While {@code work} runs, block entities outside the camera's view are left out. */
+    public static void withView(Frustum camera, Runnable work) {
+        view = on ? camera : null;
+        try {
+            work.run();
+        } finally {
+            view = null;
+        }
+    }
+
+    /**
+     * The game draws every head, sign, banner and chest of a map section as soon as a corner of the
+     * section is in view. Only for the camera itself: a shader's shadows look from elsewhere.
+     */
+    public static boolean outOfView(BlockEntity block) {
+        if (view == null || !(block instanceof SkullBlockEntity || block instanceof SignBlockEntity
+                || block instanceof BannerBlockEntity || block instanceof ChestBlockEntity)) {
+            return false;
+        }
+        if (view.isVisible(new AABB(block.getBlockPos()).inflate(BLOCK_REACH))) return false;
+        blocks++;
+        return true;
+    }
+
+    /** While the world's own items are built; items in menus and in the hand are seen differently. */
+    public static <T> T inLevel(Supplier<T> build) {
+        levelFaces = on;
+        try {
+            return build.get();
+        } finally {
+            levelFaces = false;
+        }
+    }
+
+    /** The faces of an item in the world that can be seen from the camera. */
+    public static List<BakedQuad> facing(PoseStack.Pose pose, List<BakedQuad> quads) {
+        if (!levelFaces || quads.size() < 2) return quads;
+        try {
+            List<BakedQuad> seen = FACES.facing(pose.pose(), quads, UnseenWork::oneSided);
+            faces += quads.size() - seen.size();
+            return seen;
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return quads;
+        }
+    }
+
+    private static boolean oneSided(BakedQuad quad) {
+        return ((RenderTypeAccessor) quad.materialInfo().itemRenderType()).sbu$pipeline().isCull();
+    }
+
+    /** Most signs have empty lines, and an empty line is still laid out and handed on. */
+    public static boolean emptyLine(FormattedCharSequence line) {
+        return on && line == FormattedCharSequence.EMPTY;
     }
 
     private static void fail(Throwable error) {
