@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.TitleShown;
+import io.github.maltenn.skyblockultimate.api.world.BorderWarning;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.PickobulusPatterns;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
@@ -264,6 +265,13 @@ public final class GameSession {
                 if (onHypixel && !title.text().plain().isBlank() && kernel.events().hasSubscribers(TitleShown.class)) {
                     long now = kernel.services().get(InstantSource.class).millis();
                     kernel.events().post(new TitleShown(title.text().plain(), title.subtitle(), now));
+                }
+            }
+            case Facts.Border border -> {
+                if (onHypixel && kernel.events().hasSubscribers(BorderWarning.class)) {
+                    long now = kernel.services().get(InstantSource.class).millis();
+                    kernel.events().post(new BorderWarning(border.initialize(), border.warningTime(),
+                            border.warningBlocks(), now));
                 }
             }
             case Facts.Chat line -> {

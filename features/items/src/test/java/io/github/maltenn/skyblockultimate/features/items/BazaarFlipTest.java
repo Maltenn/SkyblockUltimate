@@ -231,4 +231,17 @@ class BazaarFlipTest {
             assertTrue(values.get(key).isEmpty());
         }
     }
+
+    @Test
+    void cardShowsAfterATradeAndThenWaits() {
+        profile(1);
+        order();
+        assertTrue(get(RECENT));
+        String card = get(CARD).draw().toString();
+        for (String zero : List.of("Profit", "Total", "Per hour", "Stock now")) assertFalse(card.contains(zero), zero);
+        now = now.plusSeconds(601);
+        game.ticks(1200);
+        assertTrue(values.get(RECENT).isEmpty(), "coins waiting in an order are not news");
+        assertTrue(values.get(CARD).isPresent(), "the details key still shows it");
+    }
 }

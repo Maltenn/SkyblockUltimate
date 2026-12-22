@@ -235,6 +235,11 @@ public final class KuudraKeys implements Feature {
         else publisher.set(next);
     }
 
+    /** Everyone visits the Isle; only someone who has run Kuudra or chose a tier needs keys. */
+    private boolean runsKuudra() {
+        return book.lastRun != null || !settings.get(TARGET).equals("auto");
+    }
+
     private void refresh() {
         var target = book.target(settings.get(TARGET));
         var resources = new KeyBook.Resources(inventory == null ? Map.of() : inventory,
@@ -258,7 +263,7 @@ public final class KuudraKeys implements Feature {
         update(REP_SHORT, repShortOut, p.repShort());
         var shown = hollow && run != null ? plans.get(run.ordinal()) : p;
         boolean visible = stock && settings.get(HUD) && (hollow ? run != null && shown.held() == 0
-                : shown.held() < settings.get(KEEP));
+                : runsKuudra() && shown.held() < settings.get(KEEP));
         update(CARD, cardOut, visible ? KeyCard.hud(shown, hollow, cost) : null);
         show(stock && settings.get(PANEL) && book.source() == KeyBook.Source.SHOP
                 ? KeyCard.panel(plans, p, best, cost) : Element.EMPTY);

@@ -442,20 +442,25 @@
             "In any menu press Ctrl+F",
             "Type a word, e.g. sword",
             "Hover an item and press F4",
+            "In Controls, bind price history to F6 for this test",
+            "Hover an item and press F6",
             "Try wiki lookup on a name with a progress suffix"
           ],
           "judge": [
             "Only matching slots stay lit",
-            "F4 opens that item's wiki page"
+            "F4 opens that item's wiki page",
+            "F6 asks, then opens that item's price history"
           ],
           "features": [
             "item-search",
             "item-wiki",
+            "ah-history-link",
             "item-quick-craft"
           ],
           "enable": [
             "items.search",
             "items.wiki",
+            "items.price_history",
             "items.quick_craft"
           ]
         },
@@ -468,6 +473,7 @@
             "Use its ability three times",
             "If you have a bow, shoot it",
             "If owned, cast Fire Freeze and Ragnarock",
+            "If owned, cast Fire Veil and aim the Gyro wand",
             "Hover the Ragnarock Axe for its full lore"
           ],
           "judge": [
@@ -475,10 +481,12 @@
             "Cooldown card matches the timer",
             "Quiver card counts arrows",
             "Check freeze timer and axe Strength gain",
+            "Rings match the flames and where Gyro lands",
             "Note the action bar text of each cast (Mana, CASTING)"
           ],
           "features": [
             "hud-cooldowns",
+            "combat-area-effects",
             "item-cooldown",
             "hud-quiver"
           ],
@@ -487,6 +495,7 @@
             "items.cooldown_slots",
             "everyday.quiver",
             "combat.fire_freeze",
+            "combat.ability_areas",
             "combat.ragnarock"
           ]
         },
@@ -597,23 +606,27 @@
             "Type /pc !here, Enter once, check, Enter again",
             "Type /pc !wp test the same way",
             "Send the same share twice",
-            "Check party notes with colours, spaces and | separators"
+            "Check party notes with colours, spaces and | separators",
+            "Type /sbu line ~ ~ ~30 and walk to its end"
           ],
           "judge": [
             "The test waypoint shows a beam",
             "Party chat coords become a marker",
             "The filled line shows your block",
-            "A repeat is refused and explained"
+            "A repeat is refused and explained",
+            "The line leads there and clears on arrival"
           ],
           "features": [
             "nav-waypoints",
             "nav-chat",
-            "nav-share"
+            "nav-share",
+            "nav-line"
           ],
           "enable": [
             "world.waypoints",
             "world.chat_coords",
-            "world.coord_share"
+            "world.coord_share",
+            "world.guide_line"
           ]
         },
         {
@@ -3022,6 +3035,31 @@
             "foraging.plants"
           ],
           "optional": true
+        },
+        {
+          "id": "throwing_axe",
+          "title": "Throwing Axe marks",
+          "where": "Galatea, then The Park",
+          "todo": [
+            "Hold an axe, aim at a Fig 10+ blocks away",
+            "Throw once, then aim at the same tree again",
+            "Throw at a Mangrove, then at a Park tree",
+            "Stand next to a tree and look at it"
+          ],
+          "judge": [
+            "Marks sit on the logs the throw cuts",
+            "Label count near the Sweep Details logs",
+            "Thrown logs stay violet until they break",
+            "Logs of a recent throw turn red when aimed",
+            "No marks at arm's length or through walls",
+            "Check item.foraging.throwing_axe_ability"
+          ],
+          "features": ["forage-axe"],
+          "enable": [
+            "foraging.throwing_axe",
+            "foraging.sweep"
+          ],
+          "optional": true
         }
       ]
     },
@@ -3190,6 +3228,7 @@
           "title": "Pests",
           "todo": [
             "Wait for pests to spawn",
+            "Set the pest warp key (see docs) and press it once",
             "Follow the markers to them",
             "Hold your vacuum, kill a pest, then read its lore",
             "Hand the bag to Pesthunter Phillip if you can",
@@ -3197,12 +3236,14 @@
           ],
           "judge": [
             "Alert at your pest threshold",
+            "One press takes you to the newest pest plot",
             "Vacuum card shows the same count as the lore",
             "Bonus and time match the tab list",
             "Markers lead to the pests"
           ],
           "features": [
             "farm-pest-alert",
+            "farm-pest-warp",
             "farm-pest-waypoints",
             "farm-pest-traps",
             "farm-vacuum",
@@ -3211,6 +3252,7 @@
           "enable": [
             "garden.pests",
             "garden.pest_finder",
+            "garden.pest_warp",
             "garden.vacuum",
             "garden.sprays"
           ],
@@ -3586,6 +3628,58 @@
           ]
         },
         {
+          "id": "shadow_assassin",
+          "title": "Shadow Assassin jumps",
+          "where": "F3 or higher, rooms with Shadow Assassins",
+          "todo": [
+            "Record with /sbu record before the run",
+            "Let a Shadow Assassin go invisible near you",
+            "Note when it lands behind you"
+          ],
+          "judge": [
+            "Warning comes before the hit",
+            "One warning per jump",
+            "No warning on entering the run",
+            "Nothing in the boss room"
+          ],
+          "features": [
+            "dungeon-shadow"
+          ],
+          "enable": [
+            "dungeons.shadow_assassin"
+          ],
+          "optional": true
+        },
+        {
+          "id": "secret-chime",
+          "title": "Secret chime",
+          "where": "Inside a dungeon, before the boss",
+          "todo": [
+            "Open a few secret chests yourself",
+            "Open a chest a teammate already opened",
+            "Click a Wither Essence head",
+            "Walk over an item secret",
+            "Kill a secret bat; let a teammate kill one near you",
+            "Flip a lever that opens a wall and one that does nothing",
+            "Stay in the boss room for a minute"
+          ],
+          "judge": [
+            "One chime per own secret, none for the searched chest",
+            "Chest chime comes with or right after the item",
+            "Hypixel's chest jingle: note the sound id in the recording",
+            "Teammate's bat or pickup: no chime (note if it did)",
+            "Lever chimes only with the opening line",
+            "No chimes in the boss room"
+          ],
+          "features": [
+            "dungeon-secret-chime"
+          ],
+          "enable": [
+            "dungeons.secret_chime"
+          ],
+          "optional": true
+        },
+        {
           "id": "class_milestone",
           "title": "Class milestones",
           "where": "Any floor F1 or higher",
@@ -3832,6 +3926,28 @@
           "optional": true
         },
         {
+          "id": "matriarch",
+          "title": "Matriarch Heavy Pearls",
+          "where": "Crimson Isle, Matriarch's Lair",
+          "todo": [
+            "Walk into the Lair with pearls left today",
+            "In the Belly, look at every pearl pile",
+            "Collect all piles, then leave",
+            "Walk back into the Lair once"
+          ],
+          "judge": [
+            "Each pile is marked, the lowest first",
+            "Decorative pearls are not marked",
+            "Done title after the last pile",
+            "Lair line shows the wait to the reset",
+            "Note every chat line and title in the Belly",
+            "Note combat.matriarch_pile_source"
+          ],
+          "features": ["crimson-matriarch"],
+          "enable": ["combat.matriarch"],
+          "optional": true
+        },
+        {
           "id": "armor_stacks",
           "title": "Armor stacks and Ferocity",
           "where": "Crimson Isle, any mobs",
@@ -3982,6 +4098,31 @@
           "optional": true
         },
         {
+          "id": "shy",
+          "title": "Shy look-away warning",
+          "todo": [
+            "Find a Shy in the Wyld Woods",
+            "Look straight at it until its line shows",
+            "Then look away; then look back",
+            "Let one take time once, note the seconds"
+          ],
+          "judge": [
+            "Look away shows only while facing it",
+            "No title once you look away",
+            "Note the exact cue line and where it floats",
+            "Rift time lost matches world.shy_lost_session",
+            "Check mob.rift.shy_cue and mob.rift.shy"
+          ],
+          "features": [
+            "rift-shy"
+          ],
+          "enable": [
+            "world.rift_shy",
+            "world.rift_time"
+          ],
+          "optional": true
+        },
+        {
           "id": "guide",
           "title": "Rift Guide and souls",
           "todo": [
@@ -4081,8 +4222,32 @@
       "id": "events",
       "name": "Events",
       "where": "Depends on the event",
-      "minutes": 15,
+      "minutes": 20,
       "steps": [
+        {
+          "id": "gifts",
+          "title": "Winter gifts",
+          "where": "Hub, Season of Jerry or December, stack of White Gifts",
+          "todo": [
+            "Open Generow's menu once",
+            "Gift one new player and one you gifted before",
+            "Let someone open your gift and open one meant for you",
+            "Try to place a gift near spawn and next to an NPC",
+            "Place one and let the player leave before opening"
+          ],
+          "judge": [
+            "Used rises once per placement and falls on refund",
+            "Check each reward, rarity, item value and net",
+            "Unique matches Generow and rises only for the new player",
+            "Does the giver get a reward line too?",
+            "Note exact item amount text (2x …)",
+            "Note the goal shown in Generow's lore",
+            "No card outside gifting"
+          ],
+          "features": ["event-gifts"],
+          "enable": ["everyday.gifts"],
+          "optional": true
+        },
         {
           "id": "diana",
           "title": "Diana burrows",
@@ -4190,6 +4355,30 @@
             "items.chocolate_shop",
             "items.npc_shop"
           ],
+          "optional": true
+        },
+        {
+          "id": "hoppity_rabbits",
+          "title": "Strays and Hitman",
+          "where": "Anywhere: /cf (Hitman needs Hoppity's Hunt)",
+          "todo": [
+            "Record with /sbu record, then type /cf and wait for strays",
+            "Click one stray, let another run away",
+            "Hover the Rabbit Hitman item, then open it",
+            "Open Chocolate Factory Milestones",
+            "From the shop, open Chocolate Shop Milestones"
+          ],
+          "judge": [
+            "One sound per stray, a different one for golden",
+            "Catch counted once with the right chocolate",
+            "A stray that ran away is counted as ran",
+            "Hitman slot text matches the lore",
+            "Note how long a stray stays and how it leaves",
+            "Note the shop milestone names and a claimed milestone's lore",
+            "Note the Hitman slot cost lines word for word"
+          ],
+          "features": ["hoppity-rabbits"],
+          "enable": ["items.hoppity_rabbits"],
           "optional": true
         },
         {

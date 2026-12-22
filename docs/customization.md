@@ -99,6 +99,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Summons](combat-fishing.md#summons-632-combatsummons) | Health, warnings, death notices and soul labels | `combat.summons` with `hud`, `outline`, `warn_percent`, `valuable_health`, `valuable_names`, `warn_title`, `warn_sound`, `death_alert`, `range`, `soul_labels`, `soul_textures`, `soul_guess`, `compact_chat`, `short_tags` |
 | [Cocoons](combat-fishing.md#cocoons-combatcocoon) | Local warnings, mob names and measured hatch timers | `combat.cocoon` with `hud`, `labels`, `own_title`, `own_sound`, `slayer_title`, `slayer_sound`, `warn_names`, `others`, `guess`, `cocoon_textures`, `default_hatch` |
 | [Fire Freeze](combat-fishing.md#fire-freeze-516-combatfire_freeze) | Circle count, impact, freeze and cooldown timers, miss feedback and Professor cue | `combat.fire_freeze` with `show`, `ring`, `labels`, `hub_labels`, `delay_seconds`, `freeze_seconds`, `radius`, `height`, `cooldown_seconds`, `confirm_ms`, `again_seconds`, `again_alert`, `immune`, `professor`, `professor_seconds`, `professor_alert`, `title`, `sound` |
+| [Ability areas](combat-fishing.md#ability-areas-combatability_areas) | Fire Veil time, confirmation and separate mob counts for both rings | `combat.ability_areas` with `veil`, `veil_radius`, `veil_seconds`, `confirm_ms`, `gyro`, `gyro_radius`, `gyro_reach`, `height`, `count`, `card`, `hide_flames`, `veil_color`, `veil_ending_color`, `gyro_color` |
 | [Armor stacks and Ferocity](combat-fishing.md#armor-stacks-and-ferocity-629-combatstacks) | Set meter, next loss, peak, time at max and temporary Ferocity | `combat.stacks` with `stacks`, `ferocity`, `full_alert`, `dropping_alert`, `lost_alert`, `sound`, `warn_seconds` and `baseline_seconds` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
@@ -113,6 +114,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Trophy frogs](combat-fishing.md#trophy-frogs-640-fishingtrophy_frogs) | `fishing.trophy_frogs` settings include hud, rows, new_frog_alert, new_tier_alert, item_fallback, menu_panel and catch_line | `trophy_frog.` values include cells, found, total, session_new, last_new, missing, tier_masks, synced, synced_minutes, recent and hud_enabled. Triggers include new_tier, duplicate, complete and synced. |
 | [Blaze order](dungeons.md#blaze-order-dungeonsblaze-issue) | Dungeon panel order and count, next two marks and multi-arrow warning | `dungeons.blaze.enabled`, `.hud`, `.order`, `.mark_next`, `.numbers`, `.warn_bow`, `.chat` |
 | [Personal secrets](dungeons.md#personal-secrets-dungeonssecrets-353) | Mine row with team share, local run summary and floor records | `dungeons.secrets.enabled`, `.hud`, `.summary_chat`, `.count_levers`, `.pb_alert` |
+| [Secret chime](dungeons.md#secret-chime-dungeonssecret_chime) | Sound for local secret finds and nearby bat deaths | `dungeons.secret_chime.enabled`, `.sound`, `.item_sound`, `.bat_sound`, `.chests`, `.essence`, `.items`, `.bats`, `.levers`, `.in_boss`, `.mute_chest`, `.mute_lever`, `.line` |
 | [Teammates](dungeons.md#teammates-dungeonsteammates-392) | Class, level, health, deaths and revives per teammate; missing classes before the start | `dungeons.teammates.enabled`, `.hud`, `.low_alert`, `.low_percent` |
 | Alerts | Big text for alerts and rules | |
 | Alert line (`sbu.alert.line`) | Short message above the action bar with a repeat count | |
@@ -138,6 +140,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) | Nearest Crystal Hollows zone, distance and direction, highlighted for open commissions | `mining.area_walls.hud` |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
+| [Throwing Axe](foraging.md#throwing-axe-foragingthrowing_axe) | Where a throw lands, the logs it cuts, logs a recent throw is cutting | `foraging.throwing_axe.enabled` |
 | [Moonglade Beacon](foraging.md#moonglade-beacon-361) | Dial steps, cooldown and ready cue | `foraging.beacon.enabled` |
 | [Lasso](foraging.md#lasso-374) | Target, progress to REEL, time left and catches | `foraging.lasso.enabled` |
 | [Shards](foraging.md#shards-384) | Shards by source, rates, value and lifetime counts | `foraging.shards.enabled` |
@@ -151,10 +154,12 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
+| [Gifts](everyday.md#gifts-812-everydaygifts) | Automatic gift costs, rewards, net and unique players | `everyday.gifts.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
+| [Matriarch](combat-fishing.md#matriarch-combatmatriarch) | Heavy Pearl piles and route in the Belly, when pearls are ready again | `combat.matriarch.enabled`, `.outline`, `.route`, `.near`, `.done_title`, `.sound`, `.lair_line`, `.ready_line`, `.death_cooldown_minutes`, `.pearl_textures` |
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
 | [Sack contents](prices.md#sack-contents-394) | Known sack value, fill, full items and a filtered item list, per profile | `items.sack_contents` with `hud`, `rows`, `sort`, `filter`, `price`, `near_full_percent` |
 | [Pinned sacks](prices.md#pinned-sack-items-490-itemssack_pins) | Chosen sack counts, changes, rates, goals, low stock and value | `items.sack_pins` with `hud`, `items`, `fill`, `rows`, `detail`, `price`, `window_minutes`, `flash_seconds`, `goal_alert`, `low_alert`, `sound` |
@@ -169,6 +174,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Rift Guide](combat-fishing.md#rift-guide-401) | Rift objectives done, chapters left, current zone and next objective | `world.rift_guide` with `.menu_marks`, `.hud`, `.hud_rows`, `.alert`, `.sound` and `.color` |
 | [Crux](combat-fishing.md#crux-talisman-and-volts-447) | Per-profile tiers, local kills left and estimated progress | `world.rift_crux` with `.hud`, `.hud_rows`, `.estimate`, `.alert` and `.sound` |
 | [Volt](combat-fishing.md#crux-talisman-and-volts-447) | Nearest mood, distance, strike timer and count | `world.rift_volt` with `.hud`, `.names`, `.radius`, `.charge_seconds`, `.textures`, `.strike_sounds`, `.learn`, `.guess`, `.title`, `.sound`, `.ring`, `.outline` and `.countdown` |
+| [Shy](combat-fishing.md#shy-look-away-worldrift_shy) | Look-away warning while you face a Shy, time taken and dodged this session | `world.rift_shy` with `.range`, `.facing_only`, `.facing_degrees`, `.title`, `.sound`, `.outline` and `.track_loss` |
 | [Blood Effigies](combat-fishing.md#blood-effigies-483) | Six last-seen states and respawn countdowns | `world.rift_effigies` with `.hud`, `.markers`, `.alert`, `.sound`, `.soon_seconds`, `.respawn_minutes`, `.beam`, `.hide_broken`, `.color_standing`, `.color_broken`, `.color_due`, `.color_unknown` and `.forget` |
 | [Dance Room](combat-fishing.md#dance-room-548) | Current prompt, beat countdown, next steps | `world.rift_dance.enabled`, `.hud`, `.ahead`, `.countdown`, `.sounds`, `.learn`, `.alert_fail` |
 | [Mirrorverse parkour](combat-fishing.md#mirrorverse-parkour-561) | Next platforms, falls, time, learned routes | `world.mirror_routes.enabled`, `.hud`, `.ahead`, `.line`, `.radius`, `.learn`, `.bundled`, `.record`, `.color_target`, `.color_ahead` |
@@ -196,6 +202,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Pet leveling](prices.md#pet-leveling-profit-580-itemspet_leveling) | Leveling profit per pet, Pets menu ranking, maxed line | `items.pet_leveling.enabled`, `.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title` |
 | [NPC shop resale](prices.md#npc-shop-resale-603-itemsnpc_shop) | Net profit per trade and coins per material | `items.npc_shop.enabled`, `.tooltip`, `.slot_text`, `.panel`, `.rows`, `.price_mode`, `.min_profit` |
 | [Chocolate Shop](prices.md#chocolate-shop-itemschocolate_shop) | Chocolate balance, production, best return and worth (HUD hidden by default) | `items.chocolate_shop.enabled`, `.panel`, `.rows`, `.slot_text`, `.tooltip`, `.warn_percent`, `.guard`, `.guard_percent`, `.estimate_minutes` |
+| [Stray rabbits and Hitman](prices.md#stray-rabbits-and-hitman-itemshoppity_rabbits) | One cue per stray, Hitman slots and chocolate milestones | `items.hoppity_rabbits.enabled`, `stray_alert`, `stray_sound`, `golden_sound`, `highlight`, `slot_text`, `panel`, `hitman_line`, `milestone_line` |
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance and counts by kind | `world.diana_burrows` with `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
 | [SkyBlock Level](everyday.md#skyblock-level-bar-492) | Level and progress beside vanilla XP, with XP remaining, next unlock and saved status in details | `everyday.skyblock_level_bar` with `.hud`, `.saved`, `.menu`, `.next_unlock` and `.hide_rift_dungeons` |
@@ -279,6 +286,11 @@ Times count active play only: a gap of more than three minutes between gains pau
 a break does not lower your rate.
 
 ### Your own widgets
+
+[Guide line](combat-fishing.md#guide-line-worldguide_line) exposes `world.guide_line_active`,
+`world.guide_line_target` (coordinates), optional `world.guide_line_name`,
+`world.guide_line_distance` (blocks), `world.guide_line_bearing` (eight compass directions)
+and `world.guide_line_eta` (seconds when closing fast enough). Only the active flag remains when idle.
 
 Garden shops exposes rates, best items, balance values and affordability under `garden.shop_`, medal counts under `garden.medals_` and the triggers `garden.shop_read` and `garden.shop_best_changed`.
 
@@ -441,6 +453,7 @@ Progress rules can use `items.stacking_level_reached` and `items.evolving_ready`
 Pet leveling rules can use `items.pet_maxed` and the values `items.pet_leveling_active_gain`, `_active_per_xp`, `_active_xp_left`, `_best` and `_best_per_xp`.
 NPC shop rules can use `items.npc_shop_profit` once per opening and the values `items.npc_shop_name`, `_best`, `_best_profit`, `_profitable`, `_priced` and `_trades`.
 Chocolate Shop rules can use `items.chocolate_shop_read`, `items.chocolate_guard_stopped` and `items.chocolate_guard_confirmed` with `items.chocolate_balance`, `_per_second`, `_best`, `_best_rate`, `_worth`, `_spent`, `_guard_blocked`, `_shop_open`, `_affordable` and `items.hoppity_to_buy`.
+Stray and Hitman rules can use `items.strays_session`, `items.strays_total`, `items.strays_golden_session`, `items.strays_escaped_session`, `items.stray_chocolate_session`, `items.stray_seconds_session`, `items.stray_last`, `items.hitman_eggs`, `items.hitman_slots`, `items.hitman_slots_max`, `items.hitman_open_slots`, `items.hitman_next_slot_seconds`, `items.hitman_all_slots_seconds`, `items.hitman_cost_left`, `items.hitman_next_cost`, `items.chocolate_all_time`, `items.chocolate_milestones_claimable`, `items.chocolate_next_milestone`, `items.chocolate_next_milestone_seconds`, `items.shop_next_milestone_left` and the triggers `items.stray_seen`, `items.stray_caught`, `items.stray_escaped`, `items.hitman_ready`, `items.hitman_claimed` and `items.chocolate_milestone_ready`.
 
 [Auction search](prices.md#auction-search-472-itemsah_search) publishes
 `items.ah_search_last` (last remembered query) and `items.ah_search_count` (session total).
@@ -520,6 +533,11 @@ and `combat.kuudra_key_price` (tier, coins, previous, with -1 on first reading).
 `combat.fire_freeze_casts` and `combat.fire_freeze_professor_tenths`. Rules can use
 `combat.fire_freeze_cast`, `combat.fire_freeze_landed`, `combat.fire_freeze_ending`
 and `combat.fire_freeze_professor_now` even with alerts muted.
+
+Ability areas publishes `combat.fire_veil_tenths`, `combat.fire_veil_confirmed`,
+`combat.fire_veil_mobs`, `combat.gyro_mobs` and `combat.gyro_distance` (blocks).
+Rules can use `combat.fire_veil_cast` (`confirmed`, `island`) and
+`combat.fire_veil_ended` (`seconds`, natural expiry only).
 
 The armor card publishes `combat.stacks`, `combat.stacks_max`, `combat.stacks_set`,
 `combat.stacks_symbol`, `combat.stacks_decay_tenths`, `combat.stacks_peak`,
@@ -792,6 +810,8 @@ Vanquisher rules receive `vanquisher.spawned` (`owner`, `distance`, `approximate
 
 Crimson errands publish `combat.crimson_npcs_` values `open`, `list`, `npc`, `item`, `item_id`, `held`, `sacks`, `phase` and `cost` when known. Rules receive `combat.crimson_npc_asked` (`npc`, `item`, `held`, `sacks` with −1 for unknown, `phone`), `combat.crimson_npc_ready` and `combat.crimson_npc_given` (both `npc`, `item`). Given is inferred from item loss on the isle.
 
+Under `combat.matriarch_`, Matriarch publishes `in_belly`, `piles`, `pile_source`, `belly_seconds`, `state`, `ready_in`, `pearls_today`, `pearls_session` and `value_session` when known and fires `entered`, `pearl`, `bonus`, `done`, `died` and `ready`.
+
 Dragon rules receive `dragon.spawned` (`kind`, `my_eyes`, `eyes_total`, `late`), `dragon.superior` (`my_eyes`, `since_last`, `late`), `dragon.eye_placed` (`player`, `eyes`, `mine`) and `dragon.down` (`kind`, `seconds_alive`).
 Protector rules receive `protector.stage` (`stage`, `location`, `source`), `protector.rising` (`location`, `x`, `z`, `distance` when known), `protector.spawned` (`location`) and `protector.down` (`place`, `damage`, `zealots`, `weight`, `seconds_alive`).
 Broodmother rules receive `broodmother.stage` (`stage`, `previous`, `exact`, `source`), `broodmother.soon` (`earliest`, `latest`, `precise`), `broodmother.slain` (`seconds_alive`, `near`) and `broodmother.arrived` (`stage`, `earliest`, `latest`, `restored`).
@@ -838,6 +858,19 @@ the command saved by `set` runs instead. Existing keys keep that command as thei
 /sbu key import clipboard
 /sbu key import confirm
 /sbu key import cancel
+```
+
+Put a value or alias in braces after the command name, such as `plottp {plot}`.
+The key fills it at press time. Both `list` and `test` preview the result.
+A missing or unsafe argument stops the chosen command without trying another.
+Shared keys may fill values only for `plottp`, `warp` and `viewrecipe`.
+Local keys can use them with any command.
+
+On a free key, go to pests when a target exists and otherwise return to Garden spawn.
+
+```
+/sbu key set 1 warp garden
+/sbu key when 1 garden.pest_warp_pests > 0 do plottp {garden.pest_warp}
 ```
 
 For example, go to the Hub from Garden plot 3, open the wardrobe when holding Shift
@@ -1017,9 +1050,11 @@ Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone
 Warp suggestions supply `world.warp_suggested` (`warp`, `target`, `saving`, `distance`) and `world.warp_learned` (`warp`, `island`, `x`, `y`, `z`, `replaced`).
 Private Island teleport pads supply `world.pad_warped` (`from`, `to`) and `world.pad_unset` (no fields).
 Ordered routes supply `world.ordered_route_reached` (`route`, `stop`, `stops`, `lap`, `skipped`, `how`), `world.ordered_route_lap` (`route`, `lap`, `seconds`, `best`) and `world.ordered_route_finished` (`route`, `seconds`).
+Guide lines supply `world.guide_line_set` (`x`, `y`, `z`, `has_y`, `name`, `distance`, `source`), `world.guide_line_reached` (`x`, `y`, `z`, `name`, `seconds`) and `world.guide_line_cleared` (`reason`).
 
 Mirrorverse parkour supplies `world.mirror_start` (room, source), `world.mirror_fall` (room, stop, falls), `world.mirror_done` (room, seconds, falls, best) and `world.mirror_learned` (room, stops, how).
 Crux and Volt supply `world.crux_tier_up` (`kind`, `tier`, `left_next`), `world.crux_tier_likely` (`kind`, `tier`), `world.crux_maxed` (`kinds`), `world.volt_charging` (`distance`, `seconds`, `guessed`), `world.volt_state` (`from`, `to`, `distance`), `world.volt_strike` (`distance`, `inside`) and `world.volt_learned` (`texture`, `votes`).
+Shy supplies `world.shy_warning` (`distance`, `cues`), `world.shy_stole` (`seconds`) and `world.shy_dodged` (no fields).
 Rift Motes supplies `world.motes_visit_end` (`earned`, `spent`, `per_hour`, `minutes`, `orbs`, `sold`) and `world.motes_bonus_learned` (`percent`). Fire `world.motes_reset_learned` in the Rift to clear this profile’s learned prices and bonus.
 Diana burrows supplies `diana.burrow_found` (`kind`, `x`, `y`, `z`, `distance`, optional `from`) and `diana.burrow_cleared` (`kind`, `x`, `y`, `z`, `reason`).
 Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `owner`, `distance`, optional `health`), `diana.rare_owner` (`kind`, `owner`) and `diana.rare_ended` (`kind`, `owner`, `outcome`, `seconds`).

@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -39,6 +41,7 @@ import net.minecraft.util.FormattedCharSequence;
  * server shows a score in the list, the game draws its own tab list.
  */
 public final class TabListStyle {
+    private static final Id COST = Id.of("drawing.tab_list");
     private static final int MAX_ROWS = 20;
     private static final int PAD = 8;
     private static final int LABEL_GAP = 8;
@@ -100,6 +103,16 @@ public final class TabListStyle {
     public static boolean draw(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth,
             boolean listObjective) {
         shownAt = System.nanoTime();
+        Id before = CostMeter.enter(COST);
+        try {
+            return drawMeasured(graphics, overlay, screenWidth, listObjective);
+        } finally {
+            CostMeter.leave(before);
+        }
+    }
+
+    private static boolean drawMeasured(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth,
+            boolean listObjective) {
         if (listObjective || !VanillaStyle.on(VanillaStyle.Area.TAB_LIST)) {
             return false;
         }

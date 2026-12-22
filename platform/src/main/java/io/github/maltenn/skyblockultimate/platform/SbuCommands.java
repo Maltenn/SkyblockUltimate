@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.custom.Expression;
 import io.github.maltenn.skyblockultimate.core.custom.RuleSpec;
@@ -16,6 +17,7 @@ import io.github.maltenn.skyblockultimate.core.custom.Template;
 import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
 import io.github.maltenn.skyblockultimate.core.keys.KeyPlan;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
+import io.github.maltenn.skyblockultimate.core.keys.KeyTemplate;
 import io.github.maltenn.skyblockultimate.core.keys.KeyVariant;
 import io.github.maltenn.skyblockultimate.core.world.IslandNames;
 import io.github.maltenn.skyblockultimate.core.world.RouteNames;
@@ -28,6 +30,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.TreeMap;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -45,7 +48,29 @@ import net.minecraft.network.chat.Component;
  * These commands only print locally; nothing is sent to the server.
  */
 final class SbuCommands {
+    private static final int COST_SECONDS = 10;
+    private static final int COST_ROWS = 12;
+
     private SbuCommands() {
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> itemLookup(SkyblockUltimateClient mod,
+            String action) {
+        return ClientCommands.literal(action).executes(ctx -> {
+            var held = mod.itemHooks().bridge().read(ctx.getSource().getPlayer().getMainHandItem());
+            if (held.isEmpty()) {
+                say(ctx, "Hold or hover an item");
+                return 0;
+            }
+            var item = held.orElseThrow();
+            mod.kernel().events().post(new ItemKeyPressed(action, held, item.name(), item.lore(),
+                    Optional.empty()));
+            return 1;
+        }).then(ClientCommands.argument("name", StringArgumentType.greedyString()).executes(ctx -> {
+            mod.kernel().events().post(new ItemKeyPressed(action, Optional.empty(),
+                    StringArgumentType.getString(ctx, "name"), List.of(), Optional.empty()));
+            return 1;
+        }));
     }
 
     static LiteralArgumentBuilder<FabricClientCommandSource> build(SkyblockUltimateClient mod) {
@@ -57,21 +82,8 @@ final class SbuCommands {
                         .then(ClientCommands.literal("clear").executes(ctx ->
                                 io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
                                         true, text -> reply(ctx, text))))))
-                .then(ClientCommands.literal("wiki").executes(ctx -> {
-                    var held = mod.itemHooks().bridge().read(ctx.getSource().getPlayer().getMainHandItem());
-                    if (held.isEmpty()) {
-                        say(ctx, "Hold or hover an item");
-                        return 0;
-                    }
-                    var item = held.orElseThrow();
-                    mod.kernel().events().post(new ItemKeyPressed("wiki", held, item.name(), item.lore(),
-                            Optional.empty()));
-                    return 1;
-                }).then(ClientCommands.argument("name", StringArgumentType.greedyString()).executes(ctx -> {
-                    mod.kernel().events().post(new ItemKeyPressed("wiki", Optional.empty(),
-                            StringArgumentType.getString(ctx, "name"), List.of(), Optional.empty()));
-                    return 1;
-                })))
+                .then(itemLookup(mod, "wiki"))
+                .then(itemLookup(mod, "history"))
                 .then(ClientCommands.literal("protect").executes(ctx -> {
                     var held = mod.itemHooks().bridge().read(ctx.getSource().getPlayer().getMainHandItem());
                     if (held.isEmpty()) {
@@ -127,6 +139,9 @@ final class SbuCommands {
                         .then(ClientCommands.argument("edit", StringArgumentType.greedyString())
                                 .executes(ctx -> nav(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
                 .then(waypointCommands(mod))
+                .then(ClientCommands.literal("line").executes(ctx -> line(ctx, mod, ""))
+                        .then(ClientCommands.argument("target", StringArgumentType.greedyString())
+                                .executes(ctx -> line(ctx, mod, StringArgumentType.getString(ctx, "target")))))
                 .then(ClientCommands.literal("compass").then(ClientCommands.literal("reset").executes(ctx -> {
                     mod.services().triggers().fire(Id.of("mining.compass_reset"), java.util.Map.of());
                     return 1;
@@ -146,6 +161,7 @@ final class SbuCommands {
                                     say(ctx, off ? "Mob highlight off" : "Highlighting " + names + " where you can see them");
                                     return 1;
                                 })))
+                .then(ClientCommands.literal("cost").executes(ctx -> cost(ctx, mod)))
                 .then(ClientCommands.literal("perf")
                         .executes(ctx -> {
                             say(ctx, "Performance preset: " + mod.kernel().settings().get(PERF_PRESET)
@@ -484,6 +500,23 @@ final class SbuCommands {
         return 1;
     }
 
+    private static int line(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String text) {
+        if (mod.session().context().island().isEmpty()) {
+            say(ctx, "Join SkyBlock first");
+            return 0;
+        }
+        if (!mod.kernel().settings().get(Setting.toggle("world.guide_line.enabled", true))) {
+            say(ctx, "Guide line is off. /sbu settings guide line");
+            return 0;
+        }
+        if (text.strip().equalsIgnoreCase("clipboard")) {
+            String clipboard = Minecraft.getInstance().keyboardHandler.getClipboard().strip();
+            text = clipboard.substring(0, Math.min(200, clipboard.length()));
+        }
+        mod.services().triggers().fire(Id.of("world.guide_line_command"), java.util.Map.of("text", text));
+        return 1;
+    }
+
     private static LiteralArgumentBuilder<FabricClientCommandSource> waypointCommands(SkyblockUltimateClient mod) {
         var paste = ClientCommands.literal("import")
                 .executes(ctx -> importWaypoints(ctx, mod, ""))
@@ -643,15 +676,16 @@ final class SbuCommands {
 
     private static void showKey(CommandContext<FabricClientCommandSource> ctx, CommandKeys keys,
                                 int n, KeyPlan plan, int chosen) {
+        var lookup = keys.lookup(Minecraft.getInstance());
         say(ctx, "Key " + n + " [" + keys.binding(n) + "]");
         int i = 0;
         for (var variant : plan.variants()) {
             i++;
             say(ctx, (chosen == i ? "* " : "  ") + i + ". if " + variant.condition().source()
-                    + " → /" + variant.command());
+                    + " → /" + KeyTemplate.preview(variant.command(), lookup));
         }
         say(ctx, (chosen == 0 ? "* " : "  ") + "otherwise "
-                + (plan.otherwise().isEmpty() ? "(none)" : "/" + plan.otherwise()));
+                + (plan.otherwise().isEmpty() ? "(none)" : "/" + KeyTemplate.preview(plan.otherwise(), lookup)));
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> soundCommands(SkyblockUltimateClient mod) {
@@ -925,6 +959,25 @@ final class SbuCommands {
         for (var item : remaining) {
             say(ctx, " - " + item.area() + ": " + item.hint() + (item.optional() ? " (if you can)" : ""));
         }
+        return 1;
+    }
+
+    /** Measures the next ten seconds and lists what the mod spent its time on. */
+    private static int cost(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        CostMeter meter = CostMeter.start();
+        long start = System.nanoTime();
+        say(ctx, "Measuring for " + COST_SECONDS + " seconds, keep playing");
+        mod.kernel().scheduler().scopedTo(Id.of("sbu.cost")).after(COST_SECONDS * 20, () -> {
+            if (!CostMeter.stop(meter)) {
+                return; // asked again meanwhile: that one answers
+            }
+            double seconds = (System.nanoTime() - start) / 1e9;
+            var costs = meter.costs("");
+            double all = costs.stream().mapToLong(CostMeter.Cost::nanos).sum() / 1e6 / seconds;
+            say(ctx, String.format(Locale.ROOT, "%.2f ms of every second (%.2f%%). Costliest:", all, all / 10));
+            costs.stream().limit(COST_ROWS).forEach(cost -> say(ctx, String.format(Locale.ROOT, "%.3f ms  %s  (%.0f/s)",
+                    cost.nanos() / 1e6 / seconds, cost.owner(), cost.calls() / seconds)));
+        });
         return 1;
     }
 

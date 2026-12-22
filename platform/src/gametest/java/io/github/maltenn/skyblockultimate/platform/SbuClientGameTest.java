@@ -176,6 +176,16 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 long flaps = sounds.quieted(Set.of(flap));
                 long cries = sounds.quieted(Set.of(ambient));
                 var player = client.player;
+                var view = mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.PlayerPosition.class);
+                float pitch = player.getXRot();
+                try {
+                    player.setXRot(90);
+                    check("aim hits ground at feet", view.aim(24).orElseThrow().distanceTo(view.feet().orElseThrow()) < .01);
+                    player.setXRot(-90);
+                    check("aim misses sky", view.aim(24).isEmpty());
+                } finally {
+                    player.setXRot(pitch);
+                }
                 Runnable beat = () -> client.getSoundManager().play(new SimpleSoundInstance(
                         SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 1, 1, player.getRandom(),
                         player.getX(), player.getY(), player.getZ()));
@@ -261,13 +271,16 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             roundTwo(context, mod);
             quickNav(context, world, mod, false);
+            pestWarpKey(context, mod);
             huntrapGuard(context, world, mod);
             signPrice(context, mod);
+            priceHistory(context, world, mod);
             new InputGameTest(context, world, mod, this::check, report::add).run();
             new NotesGameTest(context, world, mod, this::check).run();
             menus(context, world, mod);
             pauseMenu(context, mod);
             waypointTransfer(context, mod);
+            guideLine(context, mod);
 
             // World shapes (waypoint beam, box and label) a few blocks in front of the player.
             WorldShapeRenderer.drawAnywhere = true;
@@ -577,6 +590,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             island(context, "garden", "Garden");
             context.runOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.LevelPlate.preview(new long[] {246, 64}));
             context.waitTicks(40);
+            if (COST) {
+                context.runOnClient(client -> client.getConnection().sendCommand("sbu cost"));
+                context.waitTicks(220);
+            }
             for (String look : List.of("vanilla", "classic", "lite", "overhaul")) {
                 boolean none = look.equals("vanilla");
                 context.runOnClient(client -> {
@@ -1782,6 +1799,91 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         inv.setItem(34, skyblockItem(Items.NETHER_STAR, "DIVAN_FRAGMENT", "Divan Fragment", "DIVINE"));
     }
 
+    private void priceHistory(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
+        boolean creative = context.computeOnClient(c -> c.player.getAbilities().instabuild);
+        var mapping = context.computeOnClient(c -> net.minecraft.client.KeyMapping.get("key.skyblockultimate.item_history"));
+        var original = context.computeOnClient(c ->
+                net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(mapping));
+        try {
+            world.getServer().runCommand("gamemode survival @a");
+            context.runOnClient(c -> {
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "hub", "Hub"));
+                mapping.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F6));
+            });
+            var chest = new SimpleContainer(27);
+            chest.setItem(13, skyblockItem(Items.IRON_SWORD, "HYPERION", "Hyperion", "LEGENDARY SWORD"));
+            open(context, world, chest, 3, "Chest");
+            var menu = context.computeOnClient(c -> c.gui.screen());
+            var passed = new java.util.concurrent.atomic.AtomicBoolean();
+            context.runOnClient(c -> net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
+                    .beforeKeyPress(menu).register((screen, key) -> {
+                        if (mapping.matches(key)) passed.set(true);
+                    }));
+            double[] empty = slotCentre(context, 12, false);
+            double[] sword = slotCentre(context, 13, false);
+            context.getInput().setCursorPos(empty[0], empty[1]);
+            context.waitTicks(3);
+            context.getInput().pressKey(InputConstants.KEY_F6);
+            context.waitTicks(3);
+            check("history leaves an ordinary empty slot key alone", passed.get()
+                    && context.computeOnClient(c -> c.gui.screen() == menu));
+
+            double[] box = context.computeOnClient(c -> {
+                var bounds = mod.menuExtras().searchBox().orElseThrow();
+                double scale = c.getWindow().getGuiScale();
+                return new double[] {bounds.centerX() * scale, bounds.centerY() * scale};
+            });
+            context.getInput().setCursorPos(box[0], box[1]);
+            context.waitTicks(2);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            context.getInput().setCursorPos(sword[0], sword[1]);
+            context.waitTicks(3);
+            context.getInput().pressKey(InputConstants.KEY_F6);
+            context.waitTicks(4);
+            check("focused search blocks history", context.computeOnClient(c ->
+                    c.gui.screen() == menu && mod.menuExtras().searchFocused()));
+            context.getInput().pressKey(InputConstants.KEY_RETURN);
+            context.getInput().setCursorPos(empty[0], empty[1]);
+            context.waitTicks(3);
+            context.getInput().setCursorPos(sword[0], sword[1]);
+            context.waitTicks(4);
+            check("history has a hovered sword after leaving search", context.computeOnClient(c -> {
+                var hovered = ((io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker) menu)
+                        .sbu$hoveredSlot();
+                return !mod.menuExtras().searchFocused() && hovered != null && hovered.slot().getItem().is(Items.IRON_SWORD);
+            }));
+            context.getInput().pressKey(InputConstants.KEY_F6);
+            context.waitTicks(5);
+            String screen = context.computeOnClient(c -> c.gui.screen() == null ? "none"
+                    : c.gui.screen().getClass().getSimpleName() + " " + c.gui.screen().getNarrationMessage().getString());
+            check("history asks for the exact item (" + screen + ")", context.computeOnClient(c ->
+                    c.gui.screen() instanceof net.minecraft.client.gui.screens.ConfirmLinkScreen confirm
+                    && confirm.getNarrationMessage().getString().contains("https://sky.coflnet.com/item/HYPERION")));
+            context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            context.waitTicks(5);
+            check("cancelling history returns to the same menu", context.computeOnClient(c -> c.gui.screen() == menu));
+            context.getInput().setCursorPos(sword[0], sword[1]);
+            context.waitTicks(3);
+            context.getInput().pressKey(InputConstants.KEY_F4);
+            context.waitTicks(5);
+            check("F4 still opens the wiki", context.computeOnClient(c ->
+                    c.gui.screen() instanceof net.minecraft.client.gui.screens.ConfirmLinkScreen confirm
+                    && confirm.getNarrationMessage().getString().contains("Hyperion")));
+        } finally {
+            context.setScreen(() -> null);
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+            if (creative) world.getServer().runCommand("gamemode creative @a");
+            context.runOnClient(c -> {
+                mapping.setKey(original);
+                mod.session().accept(previous);
+            });
+            context.waitTicks(3);
+        }
+    }
+
     static void open(ClientGameTestContext context, TestSingleplayerContext world, SimpleContainer container,
             int rows, String title) {
         world.getServer().runOnServer(server -> {
@@ -1967,6 +2069,82 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(5);
         }
+    }
+
+    private void pestWarpKey(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        context.runOnClient(client -> {
+            var keys = mod.commandKeys();
+            var mapping = java.util.Arrays.stream(client.options.keyMappings)
+                    .filter(key -> key.getName().equals("key.skyblockultimate.command_1")).findFirst().orElseThrow();
+            var binding = InputConstants.getKey(mapping.saveString());
+            var testKey = InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F20);
+            var saved = keys.book.plan(1);
+            var original = keys.sender.sink;
+            var sent = new ArrayList<String>();
+            var gap = io.github.maltenn.skyblockultimate.core.keys.KeyBook.MIN_GAP;
+            var settings = mod.kernel().settings();
+            long oldGap = settings.get(gap);
+            var screen = client.gui.screen();
+            Runnable press = () -> {
+                mapping.setDown(true);
+                net.minecraft.client.KeyMapping.click(testKey);
+                keys.tick(client);
+            };
+            Runnable release = () -> {
+                mapping.setDown(false);
+                keys.tick(client);
+            };
+            try {
+                keys.sender.sink = sent::add;
+                settings.set(gap, 0L);
+                client.gui.setScreen(null);
+                mapping.setKey(testKey);
+                net.minecraft.client.KeyMapping.resetMapping();
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "garden", "Garden"));
+                var template = new io.github.maltenn.skyblockultimate.core.keys.KeyPlan(
+                        List.of(), "plottp {garden.pest_warp}");
+                keys.book.put(1, template);
+                var spawn = new io.github.maltenn.skyblockultimate.domain.fact.Facts.Chat(
+                        io.github.maltenn.skyblockultimate.domain.fact.GameText.of(
+                                "GROSS! A  Pest has appeared in Plot - 14!"), false);
+                mod.session().accept(spawn);
+                press.run();
+                check("pest key fills once", sent.equals(List.of("plottp 14")));
+                press.run();
+                release.run();
+                check("holding the pest key does not repeat", sent.size() == 1);
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "hub", "Hub"));
+                press.run();
+                release.run();
+                check("missing pest destination sends nothing", sent.size() == 1);
+                client.getConnection().sendCommand("sbu key set 1 warp garden");
+                client.getConnection().sendCommand("sbu key when 1 garden.pest_warp_pests > 0 do plottp {garden.pest_warp}");
+                press.run();
+                release.run();
+                check("absent pest count chooses spawn", sent.equals(List.of("plottp 14", "warp garden")));
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "garden", "Garden"));
+                mod.session().accept(spawn);
+                client.gui.setScreen(new InventoryScreen(client.player));
+                press.run();
+                release.run();
+                check("open inventory blocks pest key", sent.size() == 2);
+                client.gui.setScreen(null);
+                press.run();
+                release.run();
+                check("conditional pest key", sent.equals(List.of("plottp 14", "warp garden", "plottp 14")));
+            } finally {
+                keys.sender.sink = original;
+                mapping.setDown(false);
+                mapping.setKey(binding);
+                net.minecraft.client.KeyMapping.resetMapping();
+                keys.book.put(1, saved);
+                settings.set(gap, oldGap);
+                client.gui.setScreen(screen);
+            }
+        });
     }
 
     /**
@@ -4167,6 +4345,48 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the menu backdrop and list separators drew in our look", VanillaSkin.fired(VanillaSkin.Hook.BACKDROP));
         context.setScreen(() -> new net.minecraft.client.gui.screens.TitleScreen(false));
         context.waitTicks(5);
+    }
+
+    private void guideLine(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
+        String clipboard = context.computeOnClient(c -> c.keyboardHandler.getClipboard());
+        var active = io.github.maltenn.skyblockultimate.api.value.ValueKey.of("world.guide_line_active", Boolean.class);
+        try {
+            var expected = context.computeOnClient(c -> {
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "hub", "Hub"));
+                var block = c.player.blockPosition();
+                c.getConnection().sendCommand("sbu line ~ ~ ~20");
+                return new io.github.maltenn.skyblockultimate.api.world.Vec3(
+                        block.getX() + .5, block.getY() + .5, block.getZ() + 20.5);
+            });
+            context.waitTicks(4);
+            check("guide line targets the block 20 south", context.computeOnClient(c ->
+                    mod.session().values().get(active).orElse(false) && mod.services().worldShapes().shapes().stream()
+                            .anyMatch(s -> s instanceof Shape.Line line && line.to().equals(expected))));
+            context.runOnClient(c -> {
+                c.keyboardHandler.setClipboard("x: 10, y: 70, z: 10");
+                c.getConnection().sendCommand("sbu line clipboard");
+            });
+            context.waitTicks(4);
+            var pasted = new io.github.maltenn.skyblockultimate.api.world.Vec3(10.5, 70.5, 10.5);
+            check("clipboard replaces the guide line", context.computeOnClient(c -> {
+                var shapes = mod.services().worldShapes().shapes();
+                return shapes.stream().anyMatch(s -> s instanceof Shape.Line line && line.to().equals(pasted))
+                        && shapes.stream().noneMatch(s -> s instanceof Shape.Line line && line.to().equals(expected));
+            }));
+            context.runOnClient(c -> c.getConnection().sendCommand("sbu line off"));
+            context.waitTicks(4);
+            check("line off removes guidance", context.computeOnClient(c ->
+                    !mod.session().values().get(active).orElse(true) && mod.services().worldShapes().shapes().stream()
+                            .noneMatch(s -> s instanceof Shape.Line line && line.to().equals(pasted))));
+        } finally {
+            context.runOnClient(c -> {
+                c.keyboardHandler.setClipboard(clipboard);
+                if (mod.session().values().get(active).orElse(false)) c.getConnection().sendCommand("sbu line off");
+                mod.session().accept(previous);
+            });
+        }
     }
 
     /**

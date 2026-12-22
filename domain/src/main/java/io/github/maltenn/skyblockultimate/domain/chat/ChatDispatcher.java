@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -121,17 +122,23 @@ public final class ChatDispatcher implements ChatPatterns {
             if (pattern.anchor().isPresent() && !plainText.contains(pattern.anchor().get())) {
                 continue;
             }
+            Id matching = CostMeter.enter(group.declared.key());
             Matcher matcher = pattern.compiled().matcher(plainText);
-            if (!matcher.matches()) {
+            boolean matches = matcher.matches();
+            CostMeter.leave(matching);
+            if (!matches) {
                 continue;
             }
             TextMatch match = new TextMatch(group.declared, plainText, matcher.toMatchResult());
             for (Registration registration : group.registrations) {
                 if (registration.active) {
+                    Id before = CostMeter.enter(registration.owner);
                     try {
                         registration.handler.accept(match);
                     } catch (RuntimeException | LinkageError | AssertionError e) {
                         errors.report(registration.owner, "chat pattern " + group.declared.key(), e);
+                    } finally {
+                        CostMeter.leave(before);
                     }
                 }
             }

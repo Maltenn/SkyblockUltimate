@@ -314,8 +314,9 @@ public final class NucleusProfit implements Feature {
         if (count > 0) {
             long net = values.get(PROFIT).orElse(0L);
             Tone tone = net > 0 ? Tone.SUCCESS : net < 0 ? Tone.DANGER : Tone.NEUTRAL;
+            long hourly = values.get(RATE).orElse(0L);
             rows.add(Ui.row("Profit", Span.of(signed(net), tone.text()),
-                    Span.of("  " + compact(values.get(RATE).orElse(0L)) + "/h", ThemeTokens.HUD_LABEL)));
+                    Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
             rows.add(Ui.row("Runs", count + " · avg " + signed(values.get(PER_RUN).orElse(0L))));
             rows.add(Ui.row("Cost", signed(-values.get(COST).orElse(0L))));
             values.get(LAST).ifPresent(s -> rows.add(Ui.row("Last run", s.replace(" · ", " in "))));

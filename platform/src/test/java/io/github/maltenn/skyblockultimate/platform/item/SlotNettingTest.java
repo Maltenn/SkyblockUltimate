@@ -61,4 +61,12 @@ class SlotNettingTest {
         watch.update(new Object(), slots, SkyblockItem::id, false, events::add);
         assertEquals(List.of(new InventoryShifted(Map.of("A", -2, "B", 3))), events);
     }
+
+    @Test void emptySlotsAfterAServerSwitchAreNotAnInventory() {
+        watch.update(this, slots, SkyblockItem::id, true, events::add);
+        assertEquals(List.of(), events);
+        slots[0] = stack("A", 2);
+        watch.update(this, slots, SkyblockItem::id, true, events::add);
+        assertEquals(new InventorySnapshot(Map.of(0, slots[0])), events.getFirst());
+    }
 }

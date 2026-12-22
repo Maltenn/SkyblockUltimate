@@ -748,6 +748,60 @@ teammates find secrets too.
 - Confirm searched-chest wording, whether bats have tags and emit `MobDied`, and whether
   holding a weapon when opening a chest produces `ItemUsed`.
 
+<a id="secret-chime-dungeonssecret_chime"></a>
+## Secret chime (`dungeons.secret_chime`, #810)
+
+Hear a short note for your own clicks and inventory gains, and for a secret bat dying nearby.
+A lever can point to a secret behind a wall. It does not count towards Hypixel's secret total.
+
+### Settings
+
+| Setting under `dungeons.secret_chime` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | on | Listen during a dungeon run |
+| `sound` | `game:block.note_block.chime 80% 1.6` | Sound, volume and pitch |
+| `item_sound`, `bat_sound` | blank | Override the main sound for pickups or bats |
+| `chests`, `essence`, `items`, `bats` | on | Switch each type off independently, including values and rules |
+| `levers` | `opened` | Require the opening message within 1.5 seconds. Choose `all` for clicks after a short wait for rejection, or `off` |
+| `in_boss` | off | Continue after boss entry (blood door on Entrance) |
+| `mute_chest`, `mute_lever` | off | Mute positional chest opens or lever clicks during clear only. Harp notes and boss devices stay audible |
+| `line` | off | Show a small line such as “Secret · chest” for 1.5 seconds |
+
+Use `ping`, `level_up`, `bell`, `rare`, `warning`, `game:<id>`, `file:<name>` from the sound library
+or `none` for silent tracking. Append volume (number or percent) and pitch. The sound board's mode and volume apply.
+
+### Values and rules
+
+The timer must be running. The first two seconds after activation or a new run ignore stale inventory updates.
+A chest waits 1.5 times median ping plus 100 ms (200–800 ms, or 350 ms without samples).
+A searched or locked reply cancels the latest waiting chest. A secret gain or harp within two blocks of
+the centre can confirm it immediately. Otherwise it chimes unconfirmed at timeout. Delayed loot within
+1.5 seconds of the click can still be absorbed. Adjacent chest halves share a chime. Heads and levers
+also chime once per position per run. Revive Stones only confirm chests. Other items require a gain in
+your inventory, including a matching name for Healing VIII splash potions.
+
+Bat deaths must be within eight blocks and have a bat within three blocks of the sound with 100 or
+200 max health. If body tracking is unavailable, volume must be at most 0.2. Duplicate sounds at the
+same spot within 500 ms are ignored. Hurt sounds never count. Team Score ends listening.
+
+- `dungeon.secret_chimes` counts decisions this run. `dungeon.secret_chimes_confirmed` counts chests confirmed before timeout.
+- `dungeon.secret_last_kind` gives `chest`, `trapped_chest`, `essence`, `lever`, `item` or `bat`.
+- `dungeon.secret_chime` fires with `kind`, `confirmed` (text `true` or `false`) and `count`. Sounds within 150 ms share one playback. Every decision still reaches rules.
+
+### Not verified yet
+
+Use `/sbu record` for a full party run. Check whether chest loot enters inventory directly or needs
+another step, whether teammates' pickups ever appear as local gains, the Healing VIII name and exact
+lever replies. Measure searched and locked reply delays and check whether refused clicks emit
+`BlockUsed`. A late rejection can miss the hold. Check the chest jingle's ID, location and who hears it.
+Record bat death ID, volume and client max health, including the unverified doubled-health mayor case.
+A nearby teammate's kill can chime because death sounds carry no killer identity.
+
+Check normal rooms for decorative heads. All player heads currently count as essence, including Redstone
+Keys. Distinguishing decorations needs placed skull textures in `BlockSeen`. A future action-bar reader
+for `3/7 Secrets` could corroborate other types. Personal secrets could reuse these clicks and inventory
+gains later. This feature adds no boxes, waypoints or room detection.
+
 ## Spirit Leap (`dungeons.leap`, #380)
 
 Spirit Leap and Infinileap keep the vanilla menu visible. Click the real head to leap.
@@ -926,6 +980,50 @@ Dormant Fel heads and untagged bats need a recorded skin hash and an untagged
 body read respectively. Also outside this work are a crosshair line, room counts
 from `dungeon-map`, Livid finder, boss-phase mobs, a sound-based Shadow Assassin
 jump warning and changes to `combat.boss_highlight`.
+
+## Shadow Assassin jumps (`dungeons.shadow_assassin`)
+
+Enabled by default in the Catacombs, rated SAFE. This covers the jump warning
+listed under Starred mobs. The server sends world-border settings that vanilla
+uses for its warning tint. When a full reset carries warning time 10000, we
+show "Assassin behind you" for 1.5 seconds and play a warning sound. The cue
+comes from the packet. We never locate or reveal an invisible mob.
+
+### Values and rules
+
+Ignore the first three seconds after joining, changing island or switching
+servers. Merge resends within 1.5 seconds of the last counted jump. A single
+boss-room rule applies on every floor from boss entry to run end or reset,
+replacing SkyHanni's floor 3 exception.
+
+- `dungeon.shadow_jumps` counts jumps this run, including unseen jumps muted
+  by the sighting check. Run end, island, server, profile and fresh connection
+  changes reset it.
+- `dungeon.shadow_alert` is true for 1.5 seconds after a title or sound,
+  then absent. Both values disappear outside dungeons or when disabled.
+- `dungeon.shadow_jump` fires once per counted jump with `floor`, `jumps`,
+  `seen` and `alerted`. No names or coordinates are included.
+
+### Settings
+
+Under `dungeons.shadow_assassin`, `title` starts on and `sound` defaults to
+`warning` (use `none` for silence). Turn on `boss_rooms` to allow boss cues.
+Turn on `require_seen` to warn only after a sighting within the last 30 seconds.
+Both switches start off. Every ten ticks we check for an assassin within
+`range` blocks (32 by default, adjustable from 8 to 64).
+
+### Not verified yet
+
+Record F3+ runs to confirm whether each jump sends warning time 10000 on
+initialization only to its target and measure milliseconds before the hit.
+Check for the same value on join, death and boss transitions. Check whether
+delay-only updates ever carry it (recorded and ignored) and whether the tag
+remains in the mob list during invisibility, which affects `seen`.
+
+### Not in this run
+
+No marker, outline, direction arrow, distance, HUD card or dodge advice.
+Kuudra and other border uses are outside this feature.
 
 <a id="ice-fill-dungeonsice_fill-issue"></a>
 

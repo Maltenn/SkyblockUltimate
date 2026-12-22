@@ -195,4 +195,16 @@ class SpookyTest {
         assertEquals("unknown", values.get(HiddenJerry.STATE).orElseThrow());
         assertTrue(values.get(EventTimers.DATE).isPresent());
     }
+
+    @Test
+    void cardIsOnlyForThoseTakingPart() {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Spooky Festival 42:10"))));
+        assertTrue(values.get(Spooky.ACTIVE).orElseThrow());
+        assertFalse(card().contains("Chests"));
+        game.ticks(20);
+        assertFalse(game.hud().happening(Id.of("everyday.spooky")));
+        chat(TRICK);
+        assertTrue(Spooky.takingPart(values));
+        assertTrue(card().contains("Chests"));
+    }
 }

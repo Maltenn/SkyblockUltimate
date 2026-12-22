@@ -246,7 +246,7 @@ public final class DianaCreatures implements Feature {
 
     private Card snapshot(String scope, long total, double hourly, long now) {
         var rows = new ArrayList<Row>();
-        rows.add(new Row("Total", total + " · " + Math.round(hourly) + "/h", Tone.ACCENT));
+        rows.add(new Row("Total", total + Ui.perHour(Math.round(hourly), Long.toString(Math.round(hourly))), Tone.ACCENT));
         catalog.all().stream().map(s -> new Count(s.name(), book.count(s, scope, now)))
                 .filter(c -> c.amount > 0).sorted(Comparator.comparingLong(Count::amount).reversed()
                         .thenComparing(Count::name)).limit(settings.get(ROWS)).forEach(c -> {

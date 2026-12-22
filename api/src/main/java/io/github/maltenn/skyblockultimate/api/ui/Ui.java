@@ -146,6 +146,14 @@ public final class Ui {
                 flat(value)), 0, Align.CENTER);
     }
 
+    /**
+     * The hourly part of a row (" · 1.2k/h"), or nothing while there is no rate yet: a tracker says 0
+     * until it has measured for a while, and "0/h" right after the first gain is wrong, not news.
+     */
+    public static String perHour(double rate, String shown) {
+        return rate == 0 ? "" : " · " + shown + "/h";
+    }
+
     /** A value run: Medium weight, so the value leads its label by colour and weight. */
     private static Span valueSpan(String value, ColorRef color) {
         return new Span(value, color, true);

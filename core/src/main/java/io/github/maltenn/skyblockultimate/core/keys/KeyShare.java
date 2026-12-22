@@ -239,7 +239,9 @@ public final class KeyShare {
         if (skipped == null) {
             return true;
         }
-        Optional<String> reason = risk(command);
+        boolean dynamic = KeyTemplate.hasValue(command);
+        Optional<String> reason = dynamic && !List.of("plottp", "warp", "viewrecipe").contains(command.split(" ", 2)[0])
+                ? Optional.of("fills in a value") : risk(command);
         reason.ifPresent(message -> skipped.add(new Skipped(n, i, command, message)));
         return reason.isEmpty();
     }

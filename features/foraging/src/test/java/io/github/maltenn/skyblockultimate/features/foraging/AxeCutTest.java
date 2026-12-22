@@ -1,0 +1,22 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.world.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+class AxeCutTest {
+    @Test void measuredAndFallback() {
+        var sweep = Optional.of(100.0);
+        var cut = AxeCut.estimate("fig", Optional.of(12.1), sweep, .5);
+        assertEquals(6.05, cut.predicted());
+        assertEquals(7, cut.sure());
+        assertEquals(1, cut.maybe());
+        assertEquals(0, AxeCut.estimate("fig", Optional.of(12.09), sweep, .5).maybe());
+        assertEquals("~35", AxeCut.estimate("park", Optional.empty(), sweep, 1).label());
+        assertEquals("~17.5", AxeCut.estimate("park", Optional.empty(), sweep, .5).label());
+        assertEquals("?", AxeCut.estimate("helix", Optional.empty(), sweep, .5).label());
+        assertEquals(new AxeCut(null, 1, 0), AxeCut.estimate("fig", Optional.empty(), Optional.empty(), .5));
+    }
+}

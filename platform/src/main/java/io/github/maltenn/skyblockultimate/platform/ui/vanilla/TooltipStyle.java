@@ -1,9 +1,11 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.PriceCard;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
@@ -42,6 +44,7 @@ import org.joml.Vector2ic;
  * rarity frames, which its resource pack puts on every SkyBlock item.
  */
 public final class TooltipStyle {
+    private static final Id COST = Id.of("drawing.tooltip");
     /** Lines of our features carry this insertion, so the card can group them. */
     public static final String TRAY = "skyblockultimate:tray";
     /** The line that says the price in words: the card draws the {@link PriceCard} in its place. */
@@ -123,6 +126,16 @@ public final class TooltipStyle {
      * {@link #covers} knows where it is.
      */
     public static boolean draw(GuiGraphicsExtractor graphics, Font font, List<ClientTooltipComponent> lines, int mouseX,
+            int mouseY, ClientTooltipPositioner positioner, Identifier style) {
+        Id before = CostMeter.enter(COST);
+        try {
+            return drawMeasured(graphics, font, lines, mouseX, mouseY, positioner, style);
+        } finally {
+            CostMeter.leave(before);
+        }
+    }
+
+    private static boolean drawMeasured(GuiGraphicsExtractor graphics, Font font, List<ClientTooltipComponent> lines, int mouseX,
             int mouseY, ClientTooltipPositioner positioner, Identifier style) {
         if (ours(graphics, font, lines, mouseX, mouseY, positioner, style)) {
             return true;

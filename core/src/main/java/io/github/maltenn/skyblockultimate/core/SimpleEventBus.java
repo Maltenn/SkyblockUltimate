@@ -100,10 +100,13 @@ public final class SimpleEventBus {
         }
 
         void deliver(Event event, ErrorSink errors) {
+            Id before = CostMeter.enter(owner);
             try {
                 handler.accept(type.cast(event));
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(owner, "handling " + type.getSimpleName(), e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
     }

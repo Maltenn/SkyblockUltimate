@@ -41,7 +41,7 @@ final class PickupDisplay {
                     : Ui.itemRow(row.id(), name, Span.of(text, tone.text())));
         }
         if (panel.session() && (!panel.npc() || panel.total() != 0)) rows.add(Ui.row("Session value", Format.shortNumber(panel.total())
-                + " · " + Format.shortNumber(panel.hourly()) + "/h"));
+                + Ui.perHour(panel.hourly(), Format.shortNumber(panel.hourly()))));
         String value = panel.rows().stream().anyMatch(row -> row.value() != 0)
                 ? Format.shortNumber(panel.window()) + (panel.npc() ? " NPC" : " coins") : "";
         return Ui.card(Ui.header("Pickups", Ui.value(value, Tone.SUCCESS)), rows);

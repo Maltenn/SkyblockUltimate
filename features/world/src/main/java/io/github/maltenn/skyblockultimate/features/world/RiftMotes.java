@@ -334,8 +334,8 @@ public final class RiftMotes implements Feature {
                 rows.add(Ui.row("Motes", display.compact(amount), Tone.ACCENT)));
         long gain = reader.get(EARNED).orElse(0L);
         long hourly = reader.get(RATE).orElse(0L);
-        rows.add(Ui.row("This visit", "+" + display.compact(gain) + " · "
-                + (hourly == 0 ? "—" : display.compact(hourly)) + "/h", Tone.INFO));
+        rows.add(Ui.row("This visit", "+" + display.compact(gain)
+                + Ui.perHour(hourly, display.compact(hourly)), Tone.INFO));
         rows.add(Ui.row("Spent", display.compact(reader.get(SPENT).orElse(0L)), Tone.ACCENT));
         rows.add(Ui.row("Inventory worth", display.compact(reader.get(INVENTORY).orElse(0L)), Tone.ACCENT));
         if (gain > 0) {

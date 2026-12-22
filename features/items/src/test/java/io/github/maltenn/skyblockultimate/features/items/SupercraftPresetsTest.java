@@ -257,4 +257,20 @@ class SupercraftPresetsTest {
         settings.set(DEPTH, 0L);
         assertEquals(4, values.get(MISSING_ITEMS).orElseThrow());
     }
+
+    @Test
+    void aTargetReachedBeforeAnIslandChangeIsNotAnnouncedAgain() {
+        profile(1);
+        recipe(HAVE);
+        game.accept(new Facts.MenuClosed(1));
+        settings.set(TARGETS, "SCYTHE:5");
+        var done = listen("target_done");
+        held(1);
+        held(5);
+        assertEquals(1, done.size());
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "mining_1", null));
+        profile(1);
+        held(5);
+        assertEquals(1, done.size(), "the first reading is what you already had");
+    }
 }

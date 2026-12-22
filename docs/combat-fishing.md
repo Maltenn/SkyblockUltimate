@@ -873,6 +873,63 @@ repeat intervals are wiki-only and the meaning of a day is unclear. Neither is s
 No sack fetch, click, command, waypoint, menu or tooltip changes, reputation totals,
 daily quests, other faction one-shots, reward timers or API changes.
 
+### Matriarch (`combat.matriarch`)
+
+In the Belly of the Beast, follow the blue line to the blue Heavy Pearl pile.
+Other piles have green outlines. The route starts low to stay ahead of rising acid.
+Within 1.5 blocks of height it favours the nearer pile. Marks respect walls.
+The route redraws when piles, order or settings change or you move over a block.
+
+The helper keeps the three lowest candidates. Once a visible slime appears, each
+pile needs a slime touching its pearl column. Without readable slimes, two or more
+stacked Heavy Pearl heads suggest a pile. A pile missing for a second counts once
+if you were nearby when it disappeared. The last pickup shows `Pearls done · exit`
+for two seconds. Entry, individual pickups and death stay quiet. There is no card.
+
+Outside the Belly the only encounter inputs are the sidebar area and two chat lines.
+Own deaths count for three seconds after leaving and Cubs bonuses for ten.
+Clearing predicts the next 20:00 New York reset. Death predicts a ten-minute wait.
+The profile remembers both waits and the daily count. Re-entry cancels either wait.
+Walking into Matriarch's Lair early shows the wait at most once in five minutes.
+The first area after travel stays quiet. A ready line appears only if the wait ends
+while you are on the Crimson Isle.
+
+#### Values and triggers
+
+Under `combat.matriarch_`, `in_belly` reports presence on the isle. During a visit,
+`piles` and `belly_seconds` track progress and `pile_source` identifies `body` or
+`stack` while piles remain. Known `state` is `ready`, `cleared` or `cooldown`.
+`ready_in` gives seconds while waiting. `pearls_today` resets at 20:00 New York.
+`pearls_session` includes Cubs bonuses. `value_session` uses the profile's current
+Heavy Pearl price and stays absent without a price.
+
+Triggers share that prefix. They are `entered` (`piles`, zero after three seconds
+without a sighting), `pearl` (`left`), `bonus` (`count`), `done` (`pearls`, `seconds`),
+`died` (`pearls`, `cooldown_minutes`) and `ready` (`reason` of `reset` or `cooldown`).
+
+#### Settings
+
+Under `combat.matriarch`, `enabled`, `outline`, `route`, `done_title`, `lair_line`
+and `ready_line` start on. `sound` starts off. `near` defaults to 8 blocks (3–16)
+and `death_cooldown_minutes` to 10 (1–60). `pearl_textures` accepts comma-separated
+skin hashes alongside the catalogue's `HEAVY_PEARL` and starts empty.
+
+#### Not verified yet
+
+Pile detection, the ten minutes and the 20:00 New York reset are estimates pending
+a recording. Check both sidebar spellings, the apostrophe and any server change.
+Record the head item IDs, heights and stand counts for real and decorative piles.
+Check whether the slime appears in `bodies()`. Invisible slimes leave the stack
+estimate vulnerable to decorative piles. Check what disappears on collection,
+inventory versus sack delivery, and a multi-pearl Cubs message. Capture any pull-in,
+no-pearls, collection, Perfume, acid or exit lines and all Belly titles. None of
+those messages drive detection. Record a death and confirm reset time and zone.
+
+#### Not in this run
+
+No exit route, profile API lookup, Perfume item or menu detection, price card,
+commands, clicks, camera movement or automatic actions.
+
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
@@ -1251,6 +1308,54 @@ The 5/10/10 timings and 6.0 s Professor delay remain adjustable estimates.
 Other players' circles need recorded sound IDs and `Sounds.watch`. Hiding or replacing
 Hypixel's particles needs a platform hook. Frozen mobs get labels only, without boxes
 or glow. Item tooltips and slot cooldown text belong to `features/items`.
+
+### Ability areas (`combat.ability_areas`)
+
+Enabled by default across SkyBlock. Right-click the Fire Veil Wand to start a ring
+that follows your feet even after you swap items. A faint ring and **~Burning**
+mean the cast is an estimate. The Fire Veil mana line confirms it. A covered action
+bar leaves the estimate running. A second click during a confirmed burn only restarts
+the timer if confirmed. A mana line alone can start a burn while you hold the wand.
+
+Hold the Gyrokinetic Wand to preview a flat ring just above the first surface you
+aim at. A miss clears it. A known cooldown dims it to grey. Both rings respect walls.
+The card below Fire Freeze shows the remaining burn time and separate visible mob
+counts. Gyro appears on the card when at least one mob is in range. Counts use the
+nearest point of each body or its feet when only a name tag is available.
+
+#### Settings
+
+All keys use `combat.ability_areas.` and apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `veil`, `gyro` | on, on | Switch each preview independently |
+| `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
+| `gyro_radius`, `gyro_reach` | 10, 24 | Radius (2–20 blocks) and aim range (4–48 blocks) |
+| `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
+| `veil_color`, `veil_ending_color`, `gyro_color` | FFFFA340, FFFF4646, FF62D6FF | RGB or ARGB hex for the burn, final second and Gyro. Invalid entries use the default |
+| `hide_flames` | off | Suppress **all** `minecraft:flame` particles during the burn, including boss effects. Always disabled in Dungeons and Kuudra’s Hollow (`kuudra` / `kuudras_hollow`) |
+
+#### Values and triggers
+
+`combat.fire_veil_tenths`, `combat.fire_veil_confirmed` and `combat.fire_veil_mobs`
+describe the burn. `combat.gyro_mobs` and `combat.gyro_distance` describe the target,
+with distance from your feet in tenths of a block (e.g. 12.3 blocks). Inactive
+values disappear. Turning off counting also removes both counts.
+`combat.fire_veil_cast` carries `confirmed` (true) and `island` once per confirmation.
+`combat.fire_veil_ended` carries `seconds` on expiry. Island, server and profile
+changes clear the preview silently.
+
+#### Not verified yet
+
+Record both radii, Fire Veil duration and the exact `Fire Veil` mana line
+(SkyHanni `ItemAbility.kt`, `FireVeilWandParticles.kt`). Check Gyro reach,
+whether it centres on a block or the surface hit, and whether a wall hit drops
+to the ground (Skyblocker `GyroOverlay.java`).
+
+#### Not in this run
+
+Filled discs, spheres and filtering just your own flame particles.
 
 ### Armor stacks and Ferocity (#629, `combat.stacks`)
 
@@ -3103,9 +3208,50 @@ then kill crux mobs in two zones with the accessory in inventory and open its me
 - Confirm an unnamed body, a separate tag, tag offsets and swaps on the same stand.
   Measure all three textures, strike radius and charge duration. Listen for thunder and impact.
 
-Separate work covers Shy look-away alerts (`rift-shy`), Larva, Odonata and Blobbercyst
+See [Shy look-away](#shy-look-away-worldrift_shy) for warnings. Separate work covers Larva, Odonata and Blobbercyst
 highlights (`rift-creatures`), an accessory tooltip, bonus stats on the card; Motes values are in
 [Rift Motes](#rift-motes-474). Default textures await our own recording and a data repository update.
+
+## Shy look-away (world.rift_shy)
+
+On by default, rated SAFE. Face a nearby Shy’s speech in the Rift and **Look away** appears
+for two seconds. Turning away stops new warnings immediately. Face it again after a second
+away to get another warning. All Shy share a 1.5-second gap between warnings. A cue already
+visible on arrival only warns if you face it. There is no card, chat message or result alert.
+
+The four nearest cues get outlines that walls hide. Red means you face the cue, amber means
+you face away. We use the body carrying the line or the nearest Shy within three horizontal
+blocks. Without a body box we mark below the speech. We measure the angle from standing eye
+height to the box centre or half a block below the tag. If view direction is unavailable,
+every cue in range counts as faced.
+
+### Settings
+
+Under `world.rift_shy.`, `range` defaults to 8 blocks (3–16) and `facing_degrees` to 40°
+from the centre of your view (10–90°). Turn off `facing_only` to count every cue in range
+as faced. `title`, `outline` and `track_loss` default on. `sound` defaults off.
+
+### Values and triggers
+
+- `world.shy_cues` counts cues in range, `world.shy_distance` gives the nearest in blocks
+  to one decimal and `world.shy_facing` reports whether you face any. Each title fires
+  `world.shy_warning` with `distance` to the warning cue and `cues` in range.
+- `world.shy_stolen_session` counts steals and `world.shy_lost_session` sums seconds lost.
+  A negative `world.rift_change` within three seconds of facing a cue fires `world.shy_stole`
+  with positive `seconds`. The most recently faced cue gets the loss, nearest wins a tie.
+  Other losses can coincide. Without `world.rift_time` no losses can be attributed.
+- A cue ends after 1.5 seconds absent. A faced cue with no attributed loss increments
+  `world.shy_dodged_session` and fires `world.shy_dodged` without fields once a late loss
+  can no longer arrive. These estimates can overcount dodges when Rift time is unavailable.
+  Changing servers or leaving clears encounters. Session counts restart on profile change.
+
+### Not verified yet
+
+Record the four lines’ punctuation, apostrophes, colours, duration and any other lines.
+Check whether speech floats separately or replaces the name, the body’s `[Lv..] Shy` tag
+and health, its box and how `Mobs` groups them. Check whether Hypixel requires the crosshair
+or just visibility on screen, then tune the cone. Measure seconds taken and the delay to
+`world.rift_change` to check the three-second window. We read no loss chat, title or sound.
 
 ## Rift Motes (#474)
 
@@ -4205,6 +4351,59 @@ needs platform work. Keeping leaves the temporary marker alone. Ground snapping 
 block reads. Use [waypoint export](#waypoint-import-and-export-537) for whole routes.
 There is no automatic sending, resending or retry tag.
 
+## Guide line (`world.guide_line`)
+
+Use `/sbu line` on any SkyBlock island to check your destination. Add a target to draw a
+straight line, a marker and a distance label. The command stays on your client. It never
+moves you, sends coordinates or changes saved waypoints.
+
+| After `/sbu line` | Destination |
+| --- | --- |
+| `120 -30` | A column. The line stays level as you climb. Only horizontal distance counts. |
+| `120 70 -30 vein` | The centre of that block, with a filled box. Either form takes an optional name of up to 24 characters. |
+| `120.9, 70, -30.2` | Spaces or commas work. Decimals round down to `120 70 -31`. |
+| `~ ~ ~20`, `~5 ~-3`, `~+2 70 ~` | Your current block on each relative axis, plus the offset. |
+| `x: -262, y: 58, z: 117`, `[120 70 -30]` | Paste any supported chat share, including SBO and Inquisitor lines. Its note becomes the name. |
+| `clipboard` | Read up to 200 characters from the clipboard as the target. |
+| `Blue vein` | A saved waypoint on this island, ignoring case. |
+| `off`, `stop`, `clear` | Remove the line. |
+
+Horizontal blocks run from −10,000 to 10,000 and y from −64 to 319. Zero is valid.
+A new destination replaces the old one. If you're already there, nothing draws.
+Leaving the island clears the line, including lobby changes that pass through no island.
+Switching the feature off or restarting also forgets the destination.
+
+Under `world.guide_line`, `enabled`, `clear_on_arrival`, `beam`, `through_walls` and
+`notify` start on. The arrival `radius` defaults to 3 blocks (1–16). Keep the line after
+arrival by turning off `clear_on_arrival`. To trigger another arrival, move more than
+two blocks beyond the radius first. `notify` shows a two-second message. `sound` adds
+a ping. Both `sound` and `follow_chat` start off. Following takes a newly accepted chat
+marker only when there's no active line. `color` accepts RGB or ARGB hex, default `FF7AA2F7`.
+
+For `/sbu widget`, `world.guide_line_active` is true while guiding. The other values share
+the `world.guide_line_` prefix. `target` holds the coordinates, `name` the optional name,
+`distance` whole blocks and `bearing` one of eight compass directions. `eta` estimates
+seconds remaining from the last three seconds of progress, sampled every ten ticks.
+It disappears below one block per second of progress or after a jump over 30 blocks.
+
+| Trigger | Fields |
+| --- | --- |
+| `world.guide_line_set` | x, y, z, has_y, name, distance (−1 if unknown), source (command, waypoint or chat) |
+| `world.guide_line_reached` | x, y, z, name, seconds since set |
+| `world.guide_line_cleared` | reason (arrived, command, island, replaced or off) |
+
+For columns, y is −1 and `has_y` is false on set.
+
+### Not verified yet
+
+Run the client command test. Check steadiness while sprinting and riding, visibility against
+bright sky and in caves with walls enabled, and clearing when leaving and re-entering an island.
+
+### Not done yet
+
+No routing around obstacles, per-frame camera tracer, simultaneous targets, waypoint name
+completion, dedicated HUD card or key bind. Use `/sbu waypoint add` to save a place.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival
@@ -4897,7 +5096,7 @@ prefix), `{grade}`, `{tier}`, `{count}` and `{ago}` (12s or 3m). Missing slots d
 
 ### Values and triggers
 
-`fishing.share_last` shows a summary such as `Thunder · mythic · 12s ago` until expiry.
+`fishing.share_last` shows a summary such as `Thunder · legendary · 12s ago` until expiry.
 `fishing.share_fills` counts local fills this session. `fishing.share_filled` fires
 once when the offered draft appears, with `kind` (catch or spot), `channel` and
 `name` (empty for a spot). It does not confirm delivery.

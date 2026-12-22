@@ -131,6 +131,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** The inventory search feature ({@code features/items}); the platform draws its box. */
     static final Id SEARCH_FEATURE = Id.of("items.search");
     private static final Id SLOT_LOCK_FEATURE = Id.of("items.slot_lock");
+    private static final Id HISTORY_FEATURE = Id.of("items.price_history");
     private static final Id WIKI_FEATURE = Id.of("items.wiki");
     /** Same definition as {@code InventorySearch.KEEP_SECONDS}. */
     static final Setting<Long> SEARCH_KEEP = Setting.wholeNumber("items.search.keep_seconds", 10, 0, 300);
@@ -283,6 +284,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         startItems();
         itemKeys = new ItemKeys(itemHooks.bridge(), () -> session.context().onSkyblock()
                 && kernel.features().state(WIKI_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
+                () -> session.context().onSkyblock()
+                && kernel.features().state(HISTORY_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 kernel.events()::post, () -> session.context().onSkyblock()
                 && kernel.features().state(SLOT_LOCK_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 kernel.events()::post);

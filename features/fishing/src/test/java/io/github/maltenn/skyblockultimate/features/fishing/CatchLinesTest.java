@@ -44,7 +44,7 @@ class CatchLinesTest {
         var spans = CatchLines.spans(hydra.species(), true);
         assertEquals(List.of(new ChatFilter.Span("Caught ", 0xAAAAAA, false),
                 new ChatFilter.Span("2× ", 0xFFFF55, true),
-                new ChatFilter.Span("Water Hydra", 0xFFAA00, true)), spans);
+                new ChatFilter.Span("Water Hydra", 0xFF55FF, true)), spans);
         assertEquals("Caught 2× Water Hydra", ChatFilter.Decision.styled(spans, "").replacement().orElseThrow());
         var squid = lines.creature("A Squid appeared.").orElseThrow();
         assertEquals(new ChatFilter.Span("Squid", 0xFFFFFF, false), CatchLines.spans(squid.species(), false).getLast());

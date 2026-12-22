@@ -132,7 +132,7 @@ class GemProfitTest {
         assertTrue(rows().contains(Ui.chip("Partial", Tone.WARNING)));
         assertTrue(rows().contains(Ui.row("Ruby", "3.6k")));
         assertTrue(rows().contains(Ui.row("Profit", Span.of("3.8k", Tone.SUCCESS.text()),
-                Span.of("  0/h", ThemeTokens.HUD_LABEL))));
+                Span.of("", ThemeTokens.HUD_LABEL))));
         settings.set(GemProfit.SELL_TIER, "rough");
         assertEquals(2560L, value("profit"));
         settings.set(GemProfit.PRICE_SOURCE, "sell_order");

@@ -33,6 +33,23 @@ public final class CaptureHooks {
         }
     }
 
+    static Consumer<Facts.Border> borderSink;
+    private static final HookWatch BORDER = new HookWatch("Shadow Assassin cue");
+    private static boolean borderFailed;
+
+    public static void border(boolean initialize, int warningTime, int warningBlocks) {
+        if (borderSink == null || borderFailed) return;
+        try {
+            borderSink.accept(new Facts.Border(initialize, warningTime, warningBlocks));
+            BORDER.fired();
+        } catch (RuntimeException | LinkageError failure) {
+            borderFailed = true;
+            BORDER.applied(false);
+            System.getLogger(CaptureHooks.class.getName()).log(System.Logger.Level.WARNING,
+                    "Shadow Assassin cue unavailable until disconnect", failure);
+        }
+    }
+
     static boolean scoreboardChanged;
     static boolean tabListChanged;
     static boolean menuChanged;
@@ -81,6 +98,7 @@ public final class CaptureHooks {
     public static void installed(boolean applied) {
         SIDEBAR.applied(applied);
         TITLES.applied(applied);
+        BORDER.applied(applied);
         if (!applied) System.getLogger(CaptureHooks.class.getName()).log(System.Logger.Level.WARNING,
                 "Dance Room unavailable (title hook missing)");
         TAB_LIST.applied(applied);
@@ -89,12 +107,14 @@ public final class CaptureHooks {
 
     /** The hooks and their health, for the status command and the self-test. */
     public static List<HookWatch> watches() {
-        return java.util.stream.Stream.concat(java.util.stream.Stream.of(SIDEBAR, TAB_LIST, MENU, TITLES),
+        return java.util.stream.Stream.concat(java.util.stream.Stream.of(SIDEBAR, TAB_LIST, MENU, TITLES, BORDER),
                 NetworkHooks.watches().stream()).toList();
     }
 
     /** Forgets everything, on disconnect. */
     static void reset() {
+        borderFailed = false;
+        BORDER.applied(SIDEBAR.status() != HookWatch.Status.MISSING);
         titleFailed = false;
         TITLES.applied(SIDEBAR.status() != HookWatch.Status.MISSING);
         scoreboardChanged = true;

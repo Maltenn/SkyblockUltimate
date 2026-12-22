@@ -146,6 +146,64 @@ footer layout, numbers above 999, any required tab widget and the centred result
 Start, active, end, cancel, Bat Piñata and Bat Firework announcements still need samples.
 No patterns for those announcements are registered.
 
+## Gifts (#812, `everyday.gifts`)
+
+Give or open gifts anywhere in SkyBlock. The card shows the session while holding a gift
+or for three minutes after gift activity. It stays hidden until there is a use, reward
+or positive unique count. Open Generow to sync from any item in his menu.
+
+A single White, Green, Red or Party Gift lost outside menus counts if you held that type
+in the last two seconds. A single manual drop can look the same. Larger losses such as
+stack drops, trades or stash moves never count. A disconnect refund or wrong-recipient
+line reverses the newest use within two minutes. An inventory gain alone changes nothing.
+
+Each reward line counts once within 500 ms, including gifts opened for you. Coins count
+at face value. The card adds item worth and subtracts the cost of gifts used, using
+the profile's prices (NPC on Ironman, Stranded and Bingo). Missing reward prices contribute
+zero and show as unpriced. Missing gift prices also contribute zero, so net can be high.
+Skill XP and extra North Stars are separate counts.
+
+### Settings
+
+| Under `everyday.gifts` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | On | Track gifts across islands |
+| `hud` | On | Show the card during gifting |
+| `held_only` | Off | Require a gift in hand for the card |
+| `unique_goal` | 600 | Choose 1 to 5000 players. The default comes from SkyHanni's 2023 counter |
+| `rare_line` | On | One small line for Santa and Party rewards only |
+| `goal_line` | On | One small line when a new unique gift reaches the goal |
+
+### Values and rules
+
+All values start with `gifts.`. Session values clear on profile change or tracker reset.
+
+| Values | Meaning |
+| --- | --- |
+| `used`, `used_white`, `used_green`, `used_red`, `used_party` | Uses after refunds |
+| `rewards`, `rewards_rare`, `rewards_sweet`, `rewards_santa` | All rewards and selected rarities. Santa includes Party |
+| `coins`, `item_value`, `cost`, `net`, `unpriced` | Coins, item proceeds, gift cost, profit and lines missing a price |
+| `used_total`, `net_total` | Saved profile totals once identified |
+| `north_stars`, `xp` | Extra stars and summed skill XP |
+| `unique`, `unique_goal`, `unique_left` | Profile count from Generow plus new unique lines, target and remaining players (minimum zero) |
+| `last_reward`, `last_rarity`, `active` | Reward text, lower-case rarity and card visibility |
+
+The `gifts.reward` trigger gives `rarity`, `kind`, `item` (key, unknown name or skill),
+`amount`, `coins`, `partner` and `session`. The `gifts.used` trigger gives `type`, `session`
+and `total`. The `gifts.unique` trigger gives `player`, `count` and `left`. Only a live
+crossing fires `gifts.goal` with `count` and `goal`. Sync and profile load stay silent.
+
+### Not verified yet
+
+Use `/sbu record` with `/sbu playtest start events full`. Check which side receives
+`gift with`, whether placing produces one held `ItemLost`, and the refund wording and
+matching `ItemGained`. Capture stack amounts, North Star prefix and order, Party Gift
+ID and PARTY TIER lines. Check Generow's title, slot, lore and this year's unverified
+goal. Compare profiles to see whether unique progress is account-wide as SkyHanni assumes.
+Check the green and red ꤥ tags. Highlighting needs access to standalone tag colours.
+Gift chat filtering and collection log credit are follow-ups. Frozen Treasure and
+Reindrake tracking belong to separate features.
+
 ## Active pet
 
 Enable the Pet widget in SkyBlock's tab settings for regular XP updates. Open `/pets` on the

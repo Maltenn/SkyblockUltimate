@@ -34,6 +34,7 @@ public final class FactCodec {
         register("entities", Facts.Entities.class);
         register("network", Facts.Network.class);
         register("title", Facts.Title.class);
+        register("border", Facts.Border.class);
     }
 
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();

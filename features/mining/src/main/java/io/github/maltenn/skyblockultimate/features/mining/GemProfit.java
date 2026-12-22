@@ -406,8 +406,9 @@ public final class GemProfit implements Feature {
         var rows = new ArrayList<Element>();
         boolean idle = values.get(PAUSED).orElse(false);
         Tone tone = idle ? Tone.NEUTRAL : Tone.SUCCESS;
+        long hourly = values.get(PROFIT_PER_HOUR).orElse(0L);
         rows.add(Ui.row("Profit", Span.of(compact(values.get(PROFIT).orElse(0L)), tone.text()),
-                Span.of("  " + compact(values.get(PROFIT_PER_HOUR).orElse(0L)) + "/h", ThemeTokens.HUD_LABEL)));
+                Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
         if (idle) rows.add(Ui.chip("Paused", Tone.WARNING));
         var gems = new ArrayList<Row>();
         for (Type type : Type.values()) {

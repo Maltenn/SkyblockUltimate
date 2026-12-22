@@ -113,6 +113,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
     private String profile;
     private CraftPlanBook book = new CraftPlanBook();
     private Map<Integer, SkyblockItem> inventory;
+    private boolean sacksKnown;
     private Menu menu;
     private CraftPlanBook.Saved open;
     private List<CraftPlanUnlocks.Tier> tiers = List.of();
@@ -168,19 +169,26 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         }
         context.on(MenuChanged.class, e -> read(e.menu().orElse(null)));
         context.on(InventorySnapshot.class, e -> {
+            // The first reading after joining is what you already had, not a change.
+            boolean known = inventory != null;
             inventory = e.slots();
-            stockChanged();
+            stockChanged(known);
         });
         context.on(PricesUpdated.class, ignored -> {
             if (open != null || !pins.pins().isEmpty()) refresh(false);
         });
-        context.own(values.observe(SackStock.STOCK, ignored -> stockChanged()));
+        context.own(values.observe(SackStock.STOCK, stock -> {
+            boolean known = sacksKnown;
+            sacksKnown = stock.isPresent();
+            stockChanged(known && sacksKnown);
+        }));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> identify(id.orElse(null))));
         context.on(ProfileChanged.class, e -> {
             if (e.previous().isPresent()) reset();
             refresh(false);
         });
         reset();
+        sacksKnown = values.get(SackStock.STOCK).isPresent();
         identify(values.get(SkyblockValues.PROFILE_ID).orElse(null));
         refresh(false);
         read(context.service(SkyblockState.class).menu().orElse(null));
@@ -258,8 +266,8 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
                 "target", previous.stream().anyMatch(t -> t.name().equalsIgnoreCase(item))));
     }
 
-    private void stockChanged() {
-        if (open != null || !pins.pins().isEmpty()) refresh(true);
+    private void stockChanged(boolean change) {
+        if (open != null || !pins.pins().isEmpty()) refresh(change);
     }
 
     private void refresh(boolean stockChange) {

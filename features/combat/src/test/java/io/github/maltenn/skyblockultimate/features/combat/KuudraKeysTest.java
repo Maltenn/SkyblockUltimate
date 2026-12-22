@@ -99,6 +99,8 @@ class KuudraKeysTest {
         settings.set(PANEL, true);
         shop("150,000");
         assertEquals(154000L, price.getLast().get("previous"));
+        assertTrue(values.get(CARD).isEmpty(), "never ran Kuudra: visiting the Isle needs no keys");
+        settings.set(TARGET, "basic");
         assertTrue(values.get(CARD).isPresent());
         values.publish(SkyblockValues.PURSE).set(300000L);
         snapshot(KeyTier.STAR, KeyTier.STAR);

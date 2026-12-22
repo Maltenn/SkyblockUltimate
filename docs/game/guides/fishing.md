@@ -345,9 +345,9 @@ Trophy Chance formula is the same.
 
 ## For the mod
 
-- **Rarities to correct** in `features/fishing` `sea_creatures.csv` (used by the species counter and
-  rare alerts): Water Hydra is Mythic (0.28), Grim Reaper Mythic, Scarecrow Uncommon and Thunder
-  Legendary (0.25). The file still has the older values.
+- **Rarities corrected (#815, 2026-12-21)** in `features/fishing` `sea_creatures.csv`: Water Hydra Mythic
+  (0.28), Grim Reaper Mythic, Scarecrow Uncommon and Thunder Legendary (0.25). Skyblocker still has the
+  older values, so check rarities against the patch notes, not against a reference mod.
 - **Pity for frogs:** `TrophyCollection` counts trophy fish toward 100 and 600. Frogs need 50 and 300
   (Common Frog to be confirmed).
 - **Speed cap hint:** show Fishing Speed against the island's cap (100 / 200 / 250 / 350 / 300) and say

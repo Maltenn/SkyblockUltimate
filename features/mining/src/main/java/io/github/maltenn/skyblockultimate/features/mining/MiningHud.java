@@ -376,8 +376,8 @@ public final class MiningHud implements Feature {
         }
         goblinRows(values, rows);
         values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Commissions done",
-                Span.of(Long.toString(n), ThemeTokens.TEXT), Span.of(" · " + values.get(Commissions.PER_HOUR).orElse(0L)
-                        + "/h", ThemeTokens.HUD_LABEL))));
+                Span.of(Long.toString(n), ThemeTokens.TEXT), Span.of(Ui.perHour(values.get(Commissions.PER_HOUR).orElse(0L),
+                        Long.toString(values.get(Commissions.PER_HOUR).orElse(0L))), ThemeTokens.HUD_LABEL))));
         for (Powder.Type type : Powder.Type.values()) {
             values.get(type.amount()).ifPresent(amount -> {
                 long rate = values.get(type.perHour()).orElse(0L);

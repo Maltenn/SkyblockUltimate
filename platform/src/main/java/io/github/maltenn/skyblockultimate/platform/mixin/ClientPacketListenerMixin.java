@@ -4,7 +4,9 @@ import io.github.maltenn.skyblockultimate.platform.WorldSignals;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaHudRects;
+import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSetBorderWarningDelayPacket;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -27,6 +29,16 @@ abstract class ClientPacketListenerMixin implements CaptureHooks.Applied {
     @Inject(method = "handleParticleEvent", at = @At("HEAD"), require = 0)
     private void sbu$particles(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
         WorldSignals.particleSent(packet);
+    }
+
+    @Inject(method = "handleInitializeBorder", at = @At("TAIL"), require = 0)
+    private void sbu$initializeBorder(ClientboundInitializeBorderPacket packet, CallbackInfo ci) {
+        CaptureHooks.border(true, packet.getWarningTime(), packet.getWarningBlocks());
+    }
+
+    @Inject(method = "handleSetBorderWarningDelay", at = @At("TAIL"), require = 0)
+    private void sbu$borderDelay(ClientboundSetBorderWarningDelayPacket packet, CallbackInfo ci) {
+        CaptureHooks.border(false, packet.getWarningDelay(), -1);
     }
 
     @Inject(method = {"handleSetScore", "handleResetScore", "handleSetDisplayObjective", "handleSetPlayerTeamPacket"},

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -10,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.item.ItemSearch;
 import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
 import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
@@ -54,6 +56,7 @@ import org.slf4j.LoggerFactory;
  * keeps working.
  */
 public final class MenuExtras {
+    private static final Id COST = Id.of("drawing.menu_extras");
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     private static final int SLOT = 16;
     private static final int BOX_HEIGHT = 14;
@@ -194,6 +197,15 @@ public final class MenuExtras {
     // ---- Drawing ---------------------------------------------------------------------------------
 
     private void draw(Screen screen, GuiGraphicsExtractor graphics) {
+        Id before = CostMeter.enter(COST);
+        try {
+            drawMeasured(screen, graphics);
+        } finally {
+            CostMeter.leave(before);
+        }
+    }
+
+    private void drawMeasured(Screen screen, GuiGraphicsExtractor graphics) {
         boxShown = false;
         if (!onSkyblock.getAsBoolean()) {
             return;

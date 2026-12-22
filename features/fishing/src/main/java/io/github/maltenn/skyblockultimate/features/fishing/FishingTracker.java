@@ -286,12 +286,14 @@ public final class FishingTracker implements Feature {
             rows.add(Ui.row("Bait", label, values.get(FishingBait.LOW).orElse(false) ? Tone.WARNING : Tone.NEUTRAL));
         });
         values.get(TOP).ifPresent(t -> {
+            long hourly = values.get(PROFIT_PER_HOUR).orElse(0L);
             rows.add(Ui.row("Profit", FishingProfit.compact(values.get(PROFIT).orElse(0L))
-                    + " · " + FishingProfit.compact(values.get(PROFIT_PER_HOUR).orElse(0L)) + "/h"));
+                    + Ui.perHour(hourly, FishingProfit.compact(hourly))));
             rows.add(Ui.row("Top earners", t));
         });
+        long catches = values.get(CAUGHT_PER_HOUR).orElse(0L);
         rows.add(Ui.row("Catches", Span.of(Long.toString(values.get(CAUGHT_SESSION).orElse(0L)), ThemeTokens.TEXT),
-                Span.of(" · " + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h", ThemeTokens.HUD_LABEL),
+                Span.of(Ui.perHour(catches, Long.toString(catches)), ThemeTokens.HUD_LABEL),
                 Span.of(values.get(SkyblockValues.BITE).orElse(false) ? "  !!!" : "", ThemeTokens.TEXT)));
         if (values.get(BiteAlert.SHOW_STATS).orElse(true)) {
             values.get(BiteAlert.REACTION).ifPresent(ms -> {

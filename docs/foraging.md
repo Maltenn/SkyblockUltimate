@@ -223,9 +223,76 @@ Fig trunk, start another Fig at a branch, throw at a Fig and start Mangrove
 at a root. Swap one armour piece, open `/hotf`, hover Sweep and hit a Hub oak.
 
 Still open are equipment lore breakdowns, Tree Gift loot and modelling Missile
-and Precursor Drone. Sweep area highlights and thrown-axe landing previews need
-a client-thread block reader for the targeted position and ID plus bounded
-nearby ID lookups. Filled WorldShapes outlines should respect walls.
+and Precursor Drone. Thrown-axe previews are in [Throwing Axe](#throwing-axe-foragingthrowing_axe).
+Only the swing-area highlight still needs a client-thread block reader for
+the targeted position and ID plus bounded nearby ID lookups. Filled
+WorldShapes outlines should respect walls.
+
+## Throwing Axe (foraging.throwing_axe)
+
+Hold a throwing axe in The Park, Galatea or Torrhus Canyon. Blue outlines
+show likely cuts and amber marks one possible extra log. The label estimates
+the full Sweep Details amount, including logs out of sight. Only visible logs
+get marks. The hit log gets a mark even when the estimate is unknown (`?`).
+Helix colours stay separate. Marks respect walls. There is no card or alert.
+
+A nearby wax trail within one second, a predicted log changing or thrown
+Sweep Details within three seconds confirms a throw. Violet marks last until
+each log changes or the timer ends. Red fill means the next throw overlaps a
+recent one. Putting the axe away or changing worlds clears pending throws.
+
+The estimate starts with [Sweep](#sweep-349)'s per-profile clean count,
+falling back to documented curves (35 extra logs maximum in The Park).
+Helix needs samples. The multiplier starts at 0.5. Each matched throw without
+a style penalty gives final logs divided by base logs, limited to 0.05–1.5.
+We use the median of the last five on this profile. Equipment and temporary
+buff changes can take several throws to show up.
+
+### Settings
+
+| Setting | Default and effect |
+| --- | --- |
+| `foraging.throwing_axe.enabled` | On, display only |
+| `foraging.throwing_axe.predict` | On, scan and mark while holding the axe |
+| `foraging.throwing_axe.thrown` | On, track confirmed throws |
+| `foraging.throwing_axe.overlap` | On, fill shared logs red |
+| `foraging.throwing_axe.label` | On, show estimated extra logs |
+| `foraging.throwing_axe.on_cooldown` | `dim`, also `hide` or `show`. Uses the item timer or one second after confirmation |
+| `foraging.throwing_axe.range` | 50 blocks (10–50). Eight visible cubes can run out sooner, around 40 blocks straight ahead |
+| `foraging.throwing_axe.min_distance` | 5 blocks (0–20), suppress close chopping previews |
+| `foraging.throwing_axe.thrown_seconds` | 6 seconds (2–15) |
+| `foraging.throwing_axe.max_marks` | 36 visible logs per prediction (8–64) |
+
+### Values and rules
+
+| Value | Meaning |
+| --- | --- |
+| `foraging.throwing_axe_tree`, `foraging.throwing_axe_distance` | Current kind and distance in blocks |
+| `foraging.throwing_axe_predicted`, `foraging.throwing_axe_marked` | Expected extra logs and visible marks including the hit |
+| `foraging.throwing_axe_overlap`, `foraging.throwing_axe_ready` | Shared marks and cooldown readiness |
+| `foraging.throwing_axe_factor`, `foraging.throwing_axe_throws_session` | Profile multiplier and confirmed session throws |
+| `foraging.throwing_axe_last_predicted`, `foraging.throwing_axe_last_actual` | Last paired estimate and result |
+| `foraging.throwing_axe_accuracy` | Percent within one log after three comparable results |
+
+`foraging.throwing_axe_thrown` carries tree, predicted, distance and overlap.
+`foraging.throwing_axe_result` carries tree, predicted, actual and factor.
+Unknown predictions use `?` in triggers and are absent in values.
+
+### Not verified yet
+
+- Record lore on every axe including Fig Hew, Figstone Splitter and Helix
+  Chopper. Check whether another HotF ability replaces Throwing Axe.
+- Record level and pitched throws at 10, 25 and 45 blocks to measure speed,
+  drop, leaf and plant collisions and sneaking eye height. We assume standing
+  eyes at 1.62 blocks. Unreported obstacles can make predictions miss.
+- Check for two zero-spread `wax_on` particles near the start, log breaks
+  reaching `BlockChanged` and the timing and reliability of Sweep Details.
+- Check whether Logs excludes the hit and a fraction means a chance of one
+  more log (amber from 0.05). Compare Helix, Missile, Precursor Drone,
+  Grungle, Axe Toss, Chop and wrong-style results. We do not predict style.
+- Compare Homing Axe and Ricochet paths with marks. Neither is modelled.
+  We read no miss, cooldown, Axe Toss, Homing Axe or Ricochet messages
+  and leave cooldown lore to `everyday.cooldowns`.
 
 ## Moonglade Beacon (#361)
 
