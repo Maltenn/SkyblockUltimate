@@ -41,7 +41,8 @@ public final class Styles {
     private static SavedStyles saved;
     private static Path folder;
     private static Executor io;
-    private static String published = "";
+    /** Empty after a failed write, which happens on the writer's thread. */
+    private static volatile String published = "";
 
     private Styles() {
     }
@@ -216,6 +217,7 @@ public final class Styles {
             AtomicFiles.write(folder.resolve("style.json"), bytes);
         } catch (IOException e) {
             LOG.warn("Skyblock Ultimate could not write style.json: {}", e.toString());
+            published = "";
         }
     }
 }

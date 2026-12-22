@@ -13,6 +13,7 @@ import java.nio.file.attribute.FileTime;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.Executor;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -23,7 +24,6 @@ import javax.sound.sampled.Clip;
 import javax.sound.sampled.LineEvent;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.sounds.JOrbisAudioStream;
 import org.slf4j.LoggerFactory;
 
@@ -33,7 +33,14 @@ final class FilePlayer {
     private record Key(Path path, long size, FileTime modified) {}
     private record Pcm(AudioFormat format, byte[] samples) {}
 
+    /** Where a clip comes from: the sound device, or a test's stand-in. */
+    interface Device {
+        Clip clip() throws LineUnavailableException;
+    }
+
     private final Path root;
+    private final Executor client;
+    private final Device device;
     private final ThreadPoolExecutor workers = new ThreadPoolExecutor(2, 2, 0, TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(8), Thread.ofPlatform().daemon().name("sbu-audio-", 1).factory(),
             new ThreadPoolExecutor.DiscardPolicy());
@@ -42,7 +49,9 @@ final class FilePlayer {
     private final LinkedHashMap<Key, Pcm> cache = new LinkedHashMap<>(16, 0.75f, true);
     private int bytes;
 
-    FilePlayer(Path root) {
+    FilePlayer(Path root, Executor client, Device device) {
+        this.client = client;
+        this.device = device;
         this.root = root.toAbsolutePath().normalize();
     }
 
@@ -51,7 +60,6 @@ final class FilePlayer {
     boolean play(Path file, double volume, double pitch, Runnable started, Runnable failed) {
         if (!available() || file == null || !root.equals(file.toAbsolutePath().normalize().getParent())) return false;
         if (volume == 0) return true;
-        Minecraft client = Minecraft.getInstance();
         workers.execute(() -> {
             if (!available()) {
                 client.execute(failed);
@@ -64,10 +72,10 @@ final class FilePlayer {
             } catch (IOException | UnsupportedAudioFileException badFile) {
                 slots.release();
                 client.execute(failed);
-            } catch (RuntimeException | LinkageError | LineUnavailableException device) {
+            } catch (RuntimeException | LinkageError | LineUnavailableException noDevice) {
                 slots.release();
                 if (disabled.compareAndSet(false, true)) {
-                    LoggerFactory.getLogger(FilePlayer.class).warn("Local alert playback disabled", device);
+                    LoggerFactory.getLogger(FilePlayer.class).warn("Local alert playback disabled", noDevice);
                 }
                 client.execute(failed);
             }
@@ -86,7 +94,12 @@ final class FilePlayer {
             Pcm hit = cache.get(key);
             if (hit != null) return hit;
         }
-        Pcm pcm = decode(path);
+        Pcm pcm;
+        try {
+            pcm = decode(path);
+        } catch (RuntimeException damaged) {
+            throw new IOException("Unreadable sound file", damaged);
+        }
         if (pcm.samples.length == 0 || pcm.samples.length > LIMIT) throw new IOException("Invalid clip length");
         synchronized (cache) {
             if (!cache.containsKey(key)) {
@@ -126,7 +139,7 @@ final class FilePlayer {
         }
     }
 
-    private void start(Pcm pcm, double volume, double pitch) throws LineUnavailableException {
+    private void start(Pcm pcm, double volume, double pitch) throws IOException, LineUnavailableException {
         AudioFormat format = pcm.format;
         AudioFormat pitched = new AudioFormat((float) (format.getSampleRate() * pitch), 16,
                 format.getChannels(), true, format.isBigEndian());
@@ -134,7 +147,7 @@ final class FilePlayer {
         byte[] samples = pcm.samples.clone();
         var buffer = ByteBuffer.wrap(samples).order(format.isBigEndian() ? ByteOrder.BIG_ENDIAN : ByteOrder.LITTLE_ENDIAN);
         for (int i = 0; i + 1 < samples.length; i += 2) buffer.putShort(i, (short) (buffer.getShort(i) * volume));
-        Clip clip = AudioSystem.getClip();
+        Clip clip = device.clip();
         try {
             clip.open(pitched, samples, 0, samples.length);
             clip.addLineListener(event -> {
@@ -144,7 +157,11 @@ final class FilePlayer {
                 }
             });
             clip.start();
-        } catch (LineUnavailableException | RuntimeException | LinkageError failure) {
+        } catch (LineUnavailableException | RuntimeException refused) {
+            // There is a device, but not for this file's format, such as a sample rate of 0. Other files still play.
+            clip.close();
+            throw new IOException("Unplayable sound format", refused);
+        } catch (LinkageError failure) {
             clip.close();
             throw failure;
         }

@@ -29,9 +29,10 @@ test, because they need Minecraft; the style name fix has a new check in `SetupG
   prop's name or equipment after the first drawn frame, that prop is never hidden. Not proven.
 - **Chat tab on a warp** (`ChatStyle.sessionEnded`): a disconnect sets the tab back to All. If that event fires on a warp,
   the tab is lost while Hypixel's own channel stays. Check with one warp.
-- **Failed style save** (`Styles`): the style counts as published before the file is written, so a failed write is not tried
-  again until the next change.
-- **Own sounds** (`FilePlayer`): one file in an odd format may turn off all own sounds for the session. Not proven.
+- **Failed style save** (`Styles`): the style counted as published before the file was written. Fixed: a failed write is
+  tried again when a screen closes and at exit.
+- **Own sounds** (`FilePlayer`): one file in an odd format (a WAV with a sample rate of 0) turned off all own sounds for the
+  session. Fixed: only that file fails. A missing sound device still turns them off.
 - **Only the game can confirm:** the HUD editor looks the same (`-PsbuEditor`), Ctrl+V while dragging, style names
   (`-PsbuSetup`), tooltips (`-PsbuTooltips`), the collection log, and a start with JEI and with REI.
 - **Build:** `:platform:check` does not compile the game tests. `build` does, or run `:platform:compileGametestJava`.
