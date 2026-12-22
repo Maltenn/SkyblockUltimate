@@ -1,7 +1,15 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import static io.github.maltenn.skyblockultimate.features.items.MenuFocusPatterns.any;
+import static io.github.maltenn.skyblockultimate.features.items.MenuFocusPatterns.is;
+
+import io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import java.util.List;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
 
 final class MenuFocusRules {
     private MenuFocusRules() {}
@@ -11,6 +19,12 @@ final class MenuFocusRules {
         boolean product(String id);
         /** The Bazaar product a stack sells as: books trade per enchantment and level, not by item id. */
         default String key(SkyblockItem item) { return item.id(); }
+        /** Whether Hypixel's item list, which holds the NPC and Motes prices, knows this id. */
+        default boolean listed(String id) { return false; }
+        default OptionalDouble npc(String id) { return OptionalDouble.empty(); }
+        default OptionalDouble motes(String id) { return OptionalDouble.empty(); }
+        /** Coins for one at the Bazaar, empty on profiles that cannot sell there. */
+        default OptionalDouble market(SkyblockItem item) { return OptionalDouble.empty(); }
     }
 
     enum Reason {
@@ -22,6 +36,25 @@ final class MenuFocusRules {
         NON_PRODUCT("Not sold at the Bazaar"),
         NON_ACCESSORY("Not an accessory"),
         NON_SACK("Not a sack"),
+        NPC_REFUSES("The NPC doesn't buy this"),
+        NPC_CHEAP("Sells for far more at the Bazaar"),
+        DONATED_SELL("In your Museum: can't be sold"),
+        DONATED_SALVAGE("In your Museum: can't be salvaged"),
+        RECOMBOBULATED("Recombobulated: worth keeping"),
+        NON_GEAR("Not gear"),
+        NON_WEARABLE("Can't be worn"),
+        CHEST_BOUND("Soulbound: can't go in a chest"),
+        NON_POTION("Not a potion"),
+        NON_SEED("Not a seed"),
+        NON_WART("Not Nether Wart"),
+        NON_CANDY("Not Spooky Candy"),
+        NO_ATTRIBUTES("No attributes"),
+        NO_COMPOST("Can't be composted"),
+        NO_MOTES("No Motes for this"),
+        NO_RIFT("Can't cross the Rift"),
+        NON_EXCAVATOR("Not a chisel or scrap"),
+        NON_FOSSIL("Not a fossil"),
+        NON_BIRD_FOOD("Not bird food"),
         MENU("The SkyBlock Menu stays put");
 
         final String text;
@@ -31,7 +64,50 @@ final class MenuFocusRules {
         }
     }
 
-    enum Group { AUCTION, BAZAAR, TRADE, ACCESSORY_BAG, SACK_OF_SACKS, OTHER }
+    enum Group { AUCTION, BAZAAR, TRADE, ACCESSORY_BAG, SACK_OF_SACKS, NPC_SHOP, SALVAGE, STORAGE, ISLAND_CHEST,
+        POTION_BAG, SEED_BASKET, WART_POUCH, CANDY_BAG, EQUIPMENT, FUSION, COMPOSTER, MOTES, RIFT_CHEST,
+        EXCAVATOR, RESEARCH, BIRDFEEDER, OTHER }
+
+    /** Ids as SkyHanni HideNotClickableItemsFeature.kt lists them; Cocoa Beans carry the old data value. */
+    private static final Set<String> SEEDS = Set.of("SEEDS", "CARROT_ITEM", "POTATO_ITEM", "PUMPKIN_SEEDS", "SUGAR_CANE",
+            "MELON_SEEDS", "CACTUS", "INK_SACK:3", "INK_SACK-3", "DOUBLE_PLANT", "MOONFLOWER", "WILD_ROSE");
+    private static final Set<String> BIRD_FOOD = Set.of("BAG_OF_SEEDS", "WRIGGLEWORM", "YOGI_BERRY");
+    private static final List<String> WEARABLE = List.of("HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS", "NECKLACE",
+            "BELT", "CLOAK", "GLOVES", "BRACELET", "CARNIVAL MASK", "HATCESSORY");
+    private static final List<String> GEAR = List.of("SWORD", "BOW", "AXE", "HOE", "DRILL", "GAUNTLET", "SHOVEL",
+            "WAND", "ROD", "WEAPON", "SHEARS", "ACCESSORY");
+    /** A stack must gain this much at the Bazaar, and at least double, before selling it to an NPC looks wrong. */
+    private static final double MARKET_GAIN = 10_000;
+
+    /** The group of an open menu, with what only its contents or the island tell. */
+    static Group group(Menu menu, String island) {
+        Group group = group(menu.type(), menu.title());
+        if (group != Group.OTHER) return group == Group.MOTES && !rift(island) ? Group.OTHER : group;
+        if (island.equals("private_island") && is(MenuFocusPatterns.CHEST, menu.title())) return Group.ISLAND_CHEST;
+        if (menu.known() || !MenuItemPatterns.shop(menu)) return Group.OTHER;
+        return rift(island) ? Group.MOTES : Group.NPC_SHOP;
+    }
+
+    private static boolean rift(String island) {
+        return island.equals("the_rift");
+    }
+
+    private static Group titled(String title) {
+        if (is(StoragePatterns.OVERVIEW, title) || is(StoragePatterns.ENDER, title) || is(StoragePatterns.BACKPACK, title)) {
+            return Group.STORAGE;
+        }
+        if (is(MenuFocusPatterns.POTION_BAG, title)) return Group.POTION_BAG;
+        if (is(MenuFocusPatterns.SEED_BASKET, title)) return Group.SEED_BASKET;
+        if (is(MenuFocusPatterns.WART_POUCH, title)) return Group.WART_POUCH;
+        if (is(MenuFocusPatterns.CANDY_BAG, title)) return Group.CANDY_BAG;
+        if (is(MenuFocusPatterns.FUSION, title)) return Group.FUSION;
+        if (is(MenuFocusPatterns.MOTES, title)) return Group.MOTES;
+        if (is(MenuFocusPatterns.RIFT_CHEST, title)) return Group.RIFT_CHEST;
+        if (is(MenuFocusPatterns.EXCAVATOR, title)) return Group.EXCAVATOR;
+        if (is(MenuFocusPatterns.RESEARCH, title)) return Group.RESEARCH;
+        if (is(MenuFocusPatterns.BIRDFEEDER, title)) return Group.BIRDFEEDER;
+        return Group.OTHER;
+    }
 
     static Group group(String menuType, String title) {
         return switch (menuType) {
@@ -41,7 +117,10 @@ final class MenuFocusRules {
             case "accessory_bag" -> Group.ACCESSORY_BAG;
             case "sack" -> MenuFocusPatterns.SACK_OF_SACKS.compiled().matcher(title).matches()
                     ? Group.SACK_OF_SACKS : Group.OTHER;
-            default -> Group.OTHER;
+            case "salvage" -> Group.SALVAGE;
+            case "equipment_and_stats" -> Group.EQUIPMENT;
+            case "composter" -> Group.COMPOSTER;
+            default -> titled(title);
         };
     }
 
@@ -78,8 +157,81 @@ final class MenuFocusRules {
             case SACK_OF_SACKS -> {
                 if (!sack) return Optional.of(Reason.NON_SACK);
             }
-            case OTHER -> { }
+            case NPC_SHOP -> {
+                if (MuseumTooltip.donated(item)) return Optional.of(Reason.DONATED_SELL);
+                if (item.recombobulated()) return Optional.of(Reason.RECOMBOBULATED);
+                var npc = prices.npc(id);
+                // The shop's own line proves a sale the item list does not know about.
+                if (npc.isEmpty() && !any(MenuFocusPatterns.SELLABLE, item.lore())
+                        && (id.equals("PET") || prices.listed(id))) return Optional.of(Reason.NPC_REFUSES);
+                if (npc.isPresent()) {
+                    int count = Math.max(1, item.count());
+                    double here = npc.getAsDouble() * count;
+                    double there = prices.market(item).orElse(0) * count;
+                    if (there >= here * 2 && there - here >= MARKET_GAIN) return Optional.of(Reason.NPC_CHEAP);
+                }
+            }
+            case SALVAGE -> {
+                if (MuseumTooltip.donated(item)) return Optional.of(Reason.DONATED_SALVAGE);
+                if (item.recombobulated()) return Optional.of(Reason.RECOMBOBULATED);
+                if (material(item)) return Optional.of(Reason.NON_GEAR);
+            }
+            case ISLAND_CHEST -> {
+                if (any(MenuFocusPatterns.OWN_SOULBOUND, item.lore())) return Optional.of(Reason.CHEST_BOUND);
+            }
+            case POTION_BAG -> {
+                if (!id.equals("POTION") && !is(MenuFocusPatterns.POTION, item.name())) return Optional.of(Reason.NON_POTION);
+            }
+            case SEED_BASKET -> {
+                if (!SEEDS.contains(id)) return Optional.of(Reason.NON_SEED);
+            }
+            case WART_POUCH -> {
+                if (!id.equals("NETHER_STALK")) return Optional.of(Reason.NON_WART);
+            }
+            case CANDY_BAG -> {
+                if (!is(MenuFocusPatterns.CANDY, item.name())) return Optional.of(Reason.NON_CANDY);
+            }
+            case EQUIPMENT -> {
+                if (material(item) || !item.type().isBlank() && !ends(item.type(), WEARABLE)) {
+                    return Optional.of(Reason.NON_WEARABLE);
+                }
+            }
+            case FUSION -> {
+                if (item.attribute("attributes").isEmpty()) return Optional.of(Reason.NO_ATTRIBUTES);
+            }
+            case COMPOSTER -> {
+                if (ends(item.type(), WEARABLE) || ends(item.type(), GEAR)) return Optional.of(Reason.NO_COMPOST);
+            }
+            case MOTES -> {
+                if (prices.motes(id).isEmpty() && prices.listed(id)) return Optional.of(Reason.NO_MOTES);
+            }
+            case RIFT_CHEST -> {
+                if (!any(MenuFocusPatterns.RIFT_ITEM, item.lore())) return Optional.of(Reason.NO_RIFT);
+            }
+            case EXCAVATOR -> {
+                if (!id.equals("SUSPICIOUS_SCRAP") && (material(item) || !item.type().isBlank()
+                        && !item.type().endsWith("CHISEL"))) return Optional.of(Reason.NON_EXCAVATOR);
+            }
+            case RESEARCH -> {
+                if (!id.equals("HELIX") && !id.endsWith("_FOSSIL")) return Optional.of(Reason.NON_FOSSIL);
+            }
+            case BIRDFEEDER -> {
+                if (!BIRD_FOOD.contains(id)) return Optional.of(Reason.NON_BIRD_FOOD);
+            }
+            case STORAGE, OTHER -> { }
         }
         return Optional.empty();
+    }
+
+    /** A rarity line without a type: materials and the like. Without the line nothing is known. */
+    private static boolean material(SkyblockItem item) {
+        return item.rarity().isPresent() && item.type().isBlank();
+    }
+
+    private static boolean ends(String type, List<String> kinds) {
+        for (String kind : kinds) {
+            if (type.endsWith(kind)) return true;
+        }
+        return false;
     }
 }

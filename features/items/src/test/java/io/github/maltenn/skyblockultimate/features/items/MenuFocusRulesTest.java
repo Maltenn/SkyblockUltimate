@@ -6,7 +6,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -100,5 +104,104 @@ class MenuFocusRulesTest {
         }
         assertTrue(reason(star, "anvil", "Anvil", ONLINE).isEmpty());
         assertTrue(reason(star, "sack", "Large Mining Sack", ONLINE).isEmpty());
+    }
+
+    private static SkyblockItem gear(String id, String type, Map<String, Object> data) {
+        return new SkyblockItem(id, Optional.empty(), id, List.of(), 1, Optional.of(Rarity.RARE), type, false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), data);
+    }
+
+    private static SkyblockItem named(String id, String name, int count, String... lore) {
+        return new SkyblockItem(id, Optional.empty(), name, List.of(lore), count, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    private Optional<MenuFocusRules.Reason> in(MenuFocusRules.Group group, SkyblockItem item) {
+        return reason(item, group, ONLINE);
+    }
+
+    @Test
+    void npcShopsKnowWhatTheyBuyAndWhatIsWorthMore() {
+        var prices = new FixedPrices().name("JUNK", "Junk").name("RELIC", "Relic").npc("JUNK", 2)
+                .name("ROD", "Blaze Rod").npc("ROD", 10).bazaar("ROD", 500, 400);
+        var facts = new MenuFocus.Market(prices);
+        var shop = MenuFocusRules.Group.NPC_SHOP;
+        assertTrue(reason(named("JUNK", "Junk", 1), shop, facts).isEmpty());
+        assertEquals(Optional.of(NPC_REFUSES), reason(named("RELIC", "Relic", 1), shop, facts));
+        assertEquals(Optional.of(NPC_REFUSES), reason(named("PET", "Bee", 1), shop, facts));
+        assertTrue(reason(named("RELIC", "Relic", 1, "Click to sell!"), shop, facts).isEmpty());
+        assertTrue(reason(named("NEW_ITEM", "New", 1), shop, facts).isEmpty(), "not in the item list");
+        assertTrue(reason(named("ROD", "Blaze Rod", 8), shop, facts).isEmpty(), "small change");
+        assertEquals(Optional.of(NPC_CHEAP), reason(named("ROD", "Blaze Rod", 64), shop, facts));
+        prices.valuation(Valuation.NPC);
+        assertTrue(reason(named("ROD", "Blaze Rod", 64), shop, facts).isEmpty());
+        assertEquals(Optional.of(DONATED_SELL), reason(gear("JUNK", "SWORD", Map.of("donated_museum", 1)), shop, facts));
+    }
+
+    @Test
+    void salvageEquipmentAndStations() {
+        var iron = gear("IRON_INGOT", "", Map.of());
+        var helmet = gear("HELMET", "DUNGEON HELMET", Map.of());
+        var unread = item("X", "");
+        assertEquals(Optional.of(NON_GEAR), in(MenuFocusRules.Group.SALVAGE, iron));
+        assertTrue(in(MenuFocusRules.Group.SALVAGE, helmet).isEmpty());
+        assertTrue(in(MenuFocusRules.Group.SALVAGE, unread).isEmpty());
+        assertEquals(Optional.of(DONATED_SALVAGE),
+                in(MenuFocusRules.Group.SALVAGE, gear("X", "DUNGEON SWORD", Map.of("donated_museum", true))));
+        assertTrue(in(MenuFocusRules.Group.EQUIPMENT, helmet).isEmpty());
+        assertTrue(in(MenuFocusRules.Group.EQUIPMENT, gear("C", "CLOAK", Map.of())).isEmpty());
+        assertEquals(Optional.of(NON_WEARABLE), in(MenuFocusRules.Group.EQUIPMENT, sword));
+        assertEquals(Optional.of(NON_WEARABLE), in(MenuFocusRules.Group.EQUIPMENT, iron));
+        assertTrue(in(MenuFocusRules.Group.EQUIPMENT, unread).isEmpty());
+        assertEquals(Optional.of(NO_COMPOST), in(MenuFocusRules.Group.COMPOSTER, helmet));
+        assertTrue(in(MenuFocusRules.Group.COMPOSTER, iron).isEmpty());
+        assertEquals(Optional.of(NO_ATTRIBUTES), in(MenuFocusRules.Group.FUSION, helmet));
+        assertTrue(in(MenuFocusRules.Group.FUSION, gear("H", "HELMET", Map.of("attributes", Map.of("mana", 2)))).isEmpty());
+        assertTrue(in(MenuFocusRules.Group.EXCAVATOR, gear("SUSPICIOUS_SCRAP", "", Map.of())).isEmpty());
+        assertTrue(in(MenuFocusRules.Group.EXCAVATOR, gear("C", "CHISEL", Map.of())).isEmpty());
+        assertEquals(Optional.of(NON_EXCAVATOR), in(MenuFocusRules.Group.EXCAVATOR, iron));
+        assertTrue(in(MenuFocusRules.Group.RESEARCH, item("CLAW_FOSSIL", "")).isEmpty());
+        assertTrue(in(MenuFocusRules.Group.RESEARCH, item("HELIX", "")).isEmpty());
+        assertEquals(Optional.of(NON_FOSSIL), in(MenuFocusRules.Group.RESEARCH, sword));
+        assertTrue(in(MenuFocusRules.Group.BIRDFEEDER, item("YOGI_BERRY", "")).isEmpty());
+        assertEquals(Optional.of(NON_BIRD_FOOD), in(MenuFocusRules.Group.BIRDFEEDER, sword));
+    }
+
+    @Test
+    void bagsChestsAndRift() {
+        assertTrue(in(MenuFocusRules.Group.POTION_BAG, named("POTION", "Speed VIII", 1)).isEmpty());
+        assertTrue(in(MenuFocusRules.Group.POTION_BAG, named("X", "Speed VIII Potion", 1)).isEmpty());
+        assertEquals(Optional.of(NON_POTION), in(MenuFocusRules.Group.POTION_BAG, sword));
+        assertTrue(in(MenuFocusRules.Group.SEED_BASKET, item("INK_SACK:3", "")).isEmpty());
+        assertEquals(Optional.of(NON_SEED), in(MenuFocusRules.Group.SEED_BASKET, item("NETHER_STALK", "")));
+        assertTrue(in(MenuFocusRules.Group.WART_POUCH, item("NETHER_STALK", "")).isEmpty());
+        assertEquals(Optional.of(NON_WART), in(MenuFocusRules.Group.WART_POUCH, item("SEEDS", "")));
+        assertTrue(in(MenuFocusRules.Group.CANDY_BAG, named("GREEN_CANDY", "Green Candy", 9)).isEmpty());
+        assertEquals(Optional.of(NON_CANDY), in(MenuFocusRules.Group.CANDY_BAG, sword));
+        assertEquals(Optional.of(CHEST_BOUND), in(MenuFocusRules.Group.ISLAND_CHEST, item("X", "", "* Soulbound *")));
+        assertTrue(in(MenuFocusRules.Group.ISLAND_CHEST, item("X", "", "* Co-op Soulbound *")).isEmpty());
+        assertTrue(in(MenuFocusRules.Group.RIFT_CHEST, item("X", "", "a Rift-Transferable a")).isEmpty());
+        assertTrue(in(MenuFocusRules.Group.RIFT_CHEST, item("X", "", "X Rift-Exported X")).isEmpty());
+        assertEquals(Optional.of(NO_RIFT), in(MenuFocusRules.Group.RIFT_CHEST, sword));
+        assertTrue(in(MenuFocusRules.Group.STORAGE, sword).isEmpty());
+        assertEquals(Optional.of(MENU), in(MenuFocusRules.Group.STORAGE, item("SKYBLOCK_MENU", "")));
+        var motes = new MenuFocus.Market(new FixedPrices().name("LARVA", "Larva").name("HEMO", "Hemovibe").motes("HEMO", 50));
+        assertTrue(reason(item("HEMO", ""), MenuFocusRules.Group.MOTES, motes).isEmpty());
+        assertEquals(Optional.of(NO_MOTES), reason(item("LARVA", ""), MenuFocusRules.Group.MOTES, motes));
+        assertTrue(reason(item("NEW", ""), MenuFocusRules.Group.MOTES, motes).isEmpty());
+    }
+
+    @Test
+    void shopContentsDecideByIsland() {
+        var sell = new MenuItem(49, "minecraft:hopper", Optional.empty(), 1, "Sell Item", List.of("them to this Shop!"));
+        var refuse = new MenuItem(33, "minecraft:barrier", Optional.empty(), 1, "Refuse Offer", List.of());
+        var shop = new Menu("unknown", "Weaponsmith", Optional.empty(), 54, List.of(sell));
+        assertEquals(MenuFocusRules.Group.NPC_SHOP, MenuFocusRules.group(shop, "hub"));
+        assertEquals(MenuFocusRules.Group.MOTES, MenuFocusRules.group(shop, "the_rift"));
+        assertEquals(MenuFocusRules.Group.OTHER, MenuFocusRules.group(
+                new Menu("unknown", "Jack", Optional.empty(), 54, List.of(refuse, sell)), "garden"));
+        var grubber = new Menu("unknown", "Motes Grubber", Optional.empty(), 54, List.of());
+        assertEquals(MenuFocusRules.Group.MOTES, MenuFocusRules.group(grubber, "the_rift"));
+        assertEquals(MenuFocusRules.Group.OTHER, MenuFocusRules.group(grubber, "hub"));
     }
 }
