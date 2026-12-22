@@ -4449,6 +4449,31 @@
           "optional": true
         },
         {
+          "id": "frozen_treasure",
+          "title": "Frozen Treasure tracker",
+          "where": "Glacial Cave, Jerry's Workshop",
+          "todo": [
+            "Mine out three Frozen Treasures",
+            "One with sacks on, one with a free inventory slot",
+            "Mine ice with a Compact pickaxe until a proc"
+          ],
+          "judge": [
+            "Each find counted once, with its item",
+            "Amount matches what you got; sack find unmeasured",
+            "Coins look right for the items",
+            "Card shows only in the cave, only after a find",
+            "Note the exact found line: article, amount",
+            "Check chat.frozen_treasure.found and .compact"
+          ],
+          "features": [
+            "event-frozen"
+          ],
+          "enable": [
+            "everyday.frozen_treasure"
+          ],
+          "optional": true
+        },
+        {
           "id": "beacon",
           "title": "Island Beacon",
           "where": "Your private island",

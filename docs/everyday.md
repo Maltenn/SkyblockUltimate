@@ -105,6 +105,57 @@ During a Jerry term, use `/sbu record` while chopping logs for 20 minutes. Check
 Separate work covers the visible Jerry box and line (`event-jerry-marker`), Jerry Box value
 or profit, Season of Jerry and Jerry's Workshop timers.
 
+## Frozen Treasure (#820, `everyday.frozen_treasure`)
+
+On by default in Jerry's Workshop. Each announcement counts one treasure. The tracker
+uses a quantity in the line if present, otherwise it measures the first matching inventory
+gain within two seconds. A repeat of the same line within 300 ms counts once. A second
+find of the same item replaces its pending measurement.
+
+Sack finds stay marked unmeasured. Once the profile has a measurement for that item,
+the tracker uses the average of its measured amounts for missed finds (marked ~).
+Until then their amount and value are unknown. A matching pickup from another source
+in those two seconds can affect the measurement.
+
+### Settings
+
+Under `everyday.frozen_treasure`, `hud` and `cave_only` default on. The card waits for
+the first session find and hides after five minutes without a find or Compact
+proc. When the sidebar area is unknown it can appear anywhere on the island.
+The compact HUD shows two lines. Hold the HUD details key for the full list, ordered
+by value and limited by `rows` (5 by default, 1–12).
+`rare_items` is a comma-separated list, initially Einary's Red Hoodie. `rare_title`
+enables a three-second title and sound by default. `chat` defaults to `keep`.
+`compact` shows the item and its session count and hides Compact procs. `hide` hides
+both messages. All three modes count the same finds.
+
+### Values and rules
+
+Use `/sbu tracker reset everyday.frozen_treasure` to clear the session and keep profile
+totals and learned averages. Under `frozen_treasure.` the values are
+
+- `finds` this session, `finds_total` on this profile, `last_item` and `since_last` in seconds.
+- `coins` for priced quantities and `coins_per_hour` after a minute of active time.
+  Both follow profile valuation, including NPC prices on Ironman, Stranded and Bingo.
+- `compact` procs and `ice` equivalent. Ice counts as 1, Packed Ice as 9, Enchanted Ice
+  as 160 and Enchanted Packed Ice as 25,600. Each proc adds 160 ice and no coins.
+- `unmeasured` counts missed measurements, including estimates. `unpriced` counts finds
+  missing a price or a usable quantity. `cave` reports whether the area is Glacial Cave.
+  The card also uses internal `show` and `breakdown` values.
+
+Rules can listen for `frozen_treasure.found` (item, id, session, finds),
+`frozen_treasure.measured` (item, amount), `frozen_treasure.compact` (session)
+and `frozen_treasure.rare` (item, session). Session counts are per item for finds
+and rare alerts, and across all procs for Compact. Item ids derived from names are
+provisional until prices load.
+
+### Not verified yet
+
+Record several finds for the exact wording, article, amount, colours and any second
+line, plus Compact on ice. Compare real quantities with inventory gains within two
+seconds and with sacks enabled. Check the sidebar for Glacial Cave inside and at the
+entrance, and confirm the live mode `winter` (still unconfirmed in the island dataset).
+
 ## Spooky Festival chests (#754, `everyday.spooky`)
 
 Enabled across SkyBlock by default. A Trick or Treat Chest or Party Chest announcement
