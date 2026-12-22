@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.List;
 import java.util.Set;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /** Blocks the player can see right now. Client thread only. */
 @Experimental
@@ -62,6 +63,9 @@ public interface VisibleBlocks {
 
         /** The same list instance until something changes. */
         List<SightedBlock> sighted();
+
+        /** Ticks since this block was last in sight, so since when its state is known. Empty when it is not sighted. */
+        default OptionalInt age(Vec3 corner) { return OptionalInt.empty(); }
     }
 
     /** First collision along at most 128 connected points, for example a throw's path. Ignores

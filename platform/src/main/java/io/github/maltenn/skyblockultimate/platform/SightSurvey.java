@@ -6,10 +6,12 @@ import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -44,6 +46,8 @@ final class SightSurvey implements VisibleBlocks.Survey {
     private final ArrayDeque<Vec3> queue = new ArrayDeque<>();
     private final Set<Vec3> found = new HashSet<>();
     private final Map<Vec3, SightedBlock> sighted = new LinkedHashMap<>();
+    private final Map<Vec3, Integer> seenAt = new HashMap<>();
+    private int tick;
     private final List<Vec3> buffer = new ArrayList<>();
     private List<SightedBlock> snapshot = List.of();
     private boolean changed;
@@ -57,6 +61,12 @@ final class SightSurvey implements VisibleBlocks.Survey {
     @Override public List<SightedBlock> sighted() { return snapshot; }
 
     @Override
+    public OptionalInt age(Vec3 corner) {
+        Integer at = seenAt.get(corner);
+        return at == null ? OptionalInt.empty() : OptionalInt.of(tick - at);
+    }
+
+    @Override
     public void close() {
         reset();
         closed.run();
@@ -67,11 +77,13 @@ final class SightSurvey implements VisibleBlocks.Survey {
         queue.clear();
         found.clear();
         sighted.clear();
+        seenAt.clear();
         snapshot = List.of();
         changed = false;
     }
 
     void tick(Vec3 eye) {
+        tick++;
         if (route.isEmpty()) plan(eye);
         for (int i = 0; i < CHUNKS_PER_TICK && !route.isEmpty(); i++) {
             var column = route.poll();
@@ -89,8 +101,7 @@ final class SightSurvey implements VisibleBlocks.Survey {
             if (distance > range || !world.loaded((int) corner.x() >> 4, (int) corner.z() >> 4)) {
                 // Far ones are found again on the next round, and a last seen state outlives an unloaded chunk.
                 if (distance > range + 16) {
-                    found.remove(corner);
-                    changed |= sighted.remove(corner) != null;
+                    forget(corner);
                 } else queue.addLast(corner);
                 continue;
             }
@@ -101,19 +112,25 @@ final class SightSurvey implements VisibleBlocks.Survey {
             }
             var now = world.at(corner);
             if (now == null) {
-                found.remove(corner);
-                changed |= sighted.remove(corner) != null;
+                forget(corner);
                 continue;
             }
             queue.addLast(corner);
             if (sighted.size() < MAX_SIGHTED || sighted.containsKey(corner)) {
                 changed |= !now.equals(sighted.put(corner, now));
+                seenAt.put(corner, tick);
             }
         }
         if (changed) {
             snapshot = List.copyOf(sighted.values());
             changed = false;
         }
+    }
+
+    private void forget(Vec3 corner) {
+        found.remove(corner);
+        seenAt.remove(corner);
+        changed |= sighted.remove(corner) != null;
     }
 
     private void plan(Vec3 eye) {

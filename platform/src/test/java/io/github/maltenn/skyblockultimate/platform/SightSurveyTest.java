@@ -87,9 +87,12 @@ class SightSurveyTest {
         world.put(40, 64, 8, 1);
         round(survey, EYE);
         assertSame(before, survey.sighted());
+        assertEquals(400, survey.age(open).orElseThrow());
+        assertTrue(survey.age(walled).isEmpty());
         world.hidden.clear();
         round(survey, EYE);
         assertEquals(Set.copyOf(world.blocks.values()), Set.copyOf(survey.sighted()));
+        assertEquals(0, survey.age(open).orElseThrow());
 
         world.blocks.remove(open);
         world.hidden.add(open);

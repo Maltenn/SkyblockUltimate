@@ -27,6 +27,7 @@ class PlantsTest {
     private Values values;
     private long now;
     private final Vec3 pos = new Vec3(1, 64, 0);
+    private final FakeSurvey sight = new FakeSurvey();
 
     @BeforeEach
     void start(@TempDir Path folder) {
@@ -40,6 +41,7 @@ class PlantsTest {
                 return () -> watched.removeAll(ids);
             }
         });
+        game.services().setVisibleBlocks(sight);
         values = game.kernel().services().get(Values.class);
         game.services().triggers().listen(Id.of("foraging.plant_seen"), seen::add);
         game.services().triggers().listen(Id.of("foraging.plant_picked"), picked::add);
@@ -108,6 +110,33 @@ class PlantsTest {
         assertEquals(Set.of(RUBY_VEILSHROOM.block), watched);
         location("hub");
         assertTrue(watched.isEmpty());
+    }
+
+    @Test
+    void farPlantsInSight() {
+        assertEquals(1, sight.open);
+        assertEquals(96, sight.range);
+        assertEquals(Set.of(SEA_LUMIES.block, LUSHLILAC.block), sight.ids);
+        sight.see(SEA_LUMIES.block, "minecraft:water", 4, new Vec3(80, 60, 0), new Vec3(5, 64, 0), new Vec3(10, 90, 0));
+        // The scan reads the area round the player and does not find the one at 5.
+        read(block(LUSHLILAC, 1, null));
+        assertEquals(3L, values.get(Plants.NEARBY).orElseThrow());
+        assertEquals(2L, values.get(Plants.SEA).orElseThrow());
+        assertTrue(marks().contains(new Shape.Outline(Box.block(80, 60, 0).grow(.002), 0x5555FFFF, true, false)));
+        assertEquals(3, seen.size());
+        sight.see(SEA_LUMIES.block, "minecraft:water", 2, new Vec3(80, 60, 0));
+        game.ticks(10);
+        assertEquals(0L, values.get(Plants.SEA).orElseThrow());
+        game.kernel().settings().set(Plants.FAR_RANGE, 0L);
+        assertEquals(0, sight.open);
+        game.kernel().settings().set(Plants.FAR_RANGE, 160L);
+        assertEquals(160, sight.range);
+        location("foraging_3");
+        assertEquals(1, sight.open);
+        assertEquals(Set.of(RUBY_VEILSHROOM.block), sight.ids);
+        location("hub");
+        assertEquals(0, sight.open);
+        assertTrue(marks().isEmpty());
     }
 
     @Test
