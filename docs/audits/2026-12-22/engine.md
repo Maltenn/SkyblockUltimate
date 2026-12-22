@@ -38,6 +38,8 @@ listener guard wrapped it per activation, which would have wiped that memory on 
 - Packet hook fallbacks, bounded caches, share-string and key import limits, text input state, recording format.
 - Style codes, conditions and templates, Discord link, update notices.
 
+## Found by the game test
+
 - **#959, second half:** the game test still found overlapping combat cards after the `CardFlow` fix, because one page held
   more cards than fit. Kuudra is now its own activity, and the Rift's cards moved to the Rift. Checked in game with
   `:platform:runClientGameTest -PsbuEditor` (about 90 seconds). The full test passed otherwise on the state before this
