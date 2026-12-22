@@ -85,6 +85,7 @@ public final class Vanquisher implements Feature {
 
     private final Sighting book = new Sighting();
     private final PityCount pity = new PityCount();
+    private long unsaved;
     private final Map<Integer, Name> names = new HashMap<>();
     private long sequence;
     private final Map<String, Long> senders = new HashMap<>();
@@ -138,7 +139,7 @@ public final class Vanquisher implements Feature {
         hud(context);
         share = new ShareText(settings.get(TOKEN));
         load();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> load()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignored -> identified())));
         context.own(values.observe(SkyblockValues.SERVER, id -> reset()));
         context.own(values.observe(SkyblockValues.ISLAND, id -> reset()));
         for (Setting<?> setting : List.of(TITLE, SOUND, CHAT, NEARBY_ALERT, PARTY_ALERT, OUTLINE, LABELS,
@@ -187,6 +188,15 @@ public final class Vanquisher implements Feature {
 
     private void save() {
         tracker.setLabel("kills_since", pity.encode());
+        unsaved = 0;
+    }
+
+    /** The kills before the profile line belong to this profile too. */
+    private void identified() {
+        long before = unsaved;
+        pity.decode(tracker.label("kills_since").orElse("0"));
+        for (long i = 0; i < before; i++) pity.kill();
+        refresh();
     }
 
     private void load() {
@@ -249,6 +259,7 @@ public final class Vanquisher implements Feature {
             book.died(death.id(), time.millis()).ifPresent(this::change);
         } else if (death.hitByPlayerRecently() && !matches(death.name())) {
             pity.kill();
+            unsaved++;
             if (pity.kills() % 25 == 0) save();
         } else return;
         refresh();

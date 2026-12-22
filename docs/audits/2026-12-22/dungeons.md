@@ -34,6 +34,26 @@ rewards. `dungeons/breaker` was left alone (PR 983).
 - **Collection log:** `dungeon.run_finished` also fires for failed runs, and the log in `features/everyday` counts each
   one as a boss kill. Not changed here.
 - **Kuudra offer:** stays unknown when `combat.kuudra_profit` is off.
-- **Rare rewards:** "2nd today" counts since the feature started, so it can begin again after leaving the dungeon. The
-  doc says session; the word "today" promises more.
+- **Rare rewards:** "2nd today" counts since the game started, not since midnight.
 - **Water Board:** the flow timing constants were not proven.
+
+## Second pass: warps
+
+Only state that must outlive one run was checked. Tests: `WarpTest`.
+
+| Where | What was wrong | Now |
+| --- | --- | --- |
+| Invincibility | Bonzo, Spirit and Phoenix cooldowns, the save count and learned cooldowns were lost on every warp | They run on. Another profile or turning the feature off clears them; "ready" is not said for one that ended long ago |
+| Rare rewards | The count and value started again after each run, so "2nd today" almost never came | Kept until the game closes, per profile |
+
+### Checked, nothing to fix
+
+Saved per profile already: Croesus pages and its warning (said once), Kuudra history (a run left by warping counts as
+unfinished once), Kuudra and dungeon split records, run stats, personal secrets, Party Finder classes. The chest profit
+card belongs to one chest menu.
+
+### Needs a live check or a decision
+
+- **Do mask cooldowns survive a server change?** Odin clears them on every world change; our design and test say they
+  stay. Use a mask, warp, and compare the item's own cooldown.
+- State within one run was left out, so rejoining a run in progress was not looked at.

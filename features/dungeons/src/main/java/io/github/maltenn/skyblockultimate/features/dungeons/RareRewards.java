@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -40,7 +41,16 @@ public final class RareRewards implements Feature {
     private static final Id REWARD = Id.of("dungeon.rare_reward");
 
     private final RewardWindow window = new RewardWindow();
-    private final RewardBook book = new RewardBook();
+    /** The session's totals: every island change starts the feature again. */
+    private static final class Kept {
+        RewardBook book = new RewardBook();
+        String profile = "";
+    }
+
+    private static final Setting<Boolean> ENABLED = Setting.toggle("dungeons.rare_rewards.enabled", true);
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Kept kept;
+    private RewardBook book;
     private RareRewardList list;
     private InstantSource clock;
     private Settings settings;
@@ -65,6 +75,14 @@ public final class RareRewards implements Feature {
         session = context.own(values.publish(SESSION));
         last = context.own(values.publish(LAST));
         value = context.own(values.publish(VALUE));
+        kept = KEPT.of(values);
+        book = kept.book;
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(this::identify)));
+        context.own(() -> {
+            if (!settings.get(ENABLED)) kept.book = new RewardBook();
+        });
+        if (book.total() > 0) publish();
         list = new RareRewardList(settings.get(ITEMS));
         context.own(settings.onChange(ITEMS, items -> list = new RareRewardList(items)));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
@@ -91,6 +109,22 @@ public final class RareRewards implements Feature {
         book.clearRecent();
         window.reset();
         stopListening();
+    }
+
+    private void publish() {
+        last.set(book.last());
+        value.set(book.coins());
+        session.set(book.total());
+    }
+
+    private void identify(String id) {
+        if (!kept.profile.isEmpty() && !kept.profile.equals(id)) {
+            book = kept.book = new RewardBook();
+            last.clear();
+            value.clear();
+            session.clear();
+        }
+        kept.profile = id;
     }
 
     private void stopListening() {
@@ -127,9 +161,7 @@ public final class RareRewards implements Feature {
         long coins = Math.round(worth.orElse(0));
         if (!book.accept(item, own, coins, clock.millis())) return;
         if (own) {
-            last.set(book.last());
-            value.set(book.coins());
-            session.set(book.total());
+            publish();
         }
         int count = book.count(item);
         triggers.fire(REWARD, Map.of("item", item, "item_id", id, "tier", tier, "floor", floor,
