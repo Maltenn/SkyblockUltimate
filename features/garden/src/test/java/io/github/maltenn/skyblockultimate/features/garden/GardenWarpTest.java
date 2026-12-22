@@ -195,4 +195,22 @@ class GardenWarpTest {
         }
     }
 
+    @Test void feverSessionGoesOnWithoutTheTimeAway() {
+        game.kernel().settings().set(CropFever.ALWAYS, true);
+        chat(FarmEventPatterns.START.examples().getFirst());
+        wait(10);
+        chat(FarmEventPatterns.END.examples().getFirst());
+        chat(FarmEventPatterns.DROP.examples().getFirst());
+        String drops = values.get(CropFever.DROPS).orElseThrow();
+        String panel = String.valueOf((Object) values.get((ValueKey<?>) CropFever.PANEL).orElseThrow());
+        game.warp("mini2", "hub", "Apple", ONE);
+        wait(3600);
+        game.warp("mini3", "garden", "Apple", ONE);
+        assertEquals(1L, values.get(CropFever.COUNT).orElseThrow());
+        assertEquals(drops, values.get(CropFever.DROPS).orElseThrow());
+        assertEquals(panel, String.valueOf((Object) values.get((ValueKey<?>) CropFever.PANEL).orElseThrow()));
+        game.warp("mini4", "garden", "Pear", TWO);
+        assertEquals(0L, values.get(CropFever.COUNT).orElseThrow());
+    }
+
 }
