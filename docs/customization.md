@@ -99,6 +99,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`. Shares `garden.farming.price_source` |
 | [Farming Fortune](garden.md#farming-fortune-gardenfortune) | `garden.fortune`, `garden.fortune.<crop>` and `garden.fortune_` values `crop`, `source`, `age`, `universal`, `pest_penalty`, `other`, `next`, `next_coins_per` | `garden.fortune` with `enabled`, `hud`, `menu_panel`, `advice`, `prefer`, `change_step` |
 | [Vacuum bag](garden.md#vacuum-bag-gardenvacuum) | Bag progress, Phillip’s bonus and hand-in notice | `garden.vacuum` with `enabled`, `hud`, `goal`, `alert`, `sound` |
+| [Crop Fever effects](garden.md#crop-fever-effects-gardenfever_fx) | Edge glow, falling crops and a start sound. Needs Crop Fever. | `garden.fever_fx` with `enabled` (off), `glow`, `strength`, `crops`, `amount`, `sound`. Boolean values `garden.fever_fx_active` and `garden.fever_fx_available` |
 | [Crop Fever](garden.md#crop-fever-and-harvest-feast-farm-events) | Countdown, breaks, tiers and profit | `garden.crop_fever` with `enabled`, `alert`, `end_alert`, `always`. Shares `garden.farming.price_source` |
 | [Rare crop drops](garden.md#rare-crop-drops-gardenrare_crops) | Session and profile counts, dry spells and bonus tiers | `garden.rare_crops` with `enabled`, `alert`, `always`, `rows`, `tiers` |
 | [Harvest Feast](garden.md#crop-fever-and-harvest-feast-farm-events) | Current and upcoming crops from Ted | `garden.harvest_feast` with `enabled`, `anywhere`, `rows` |
@@ -185,6 +186,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | Alpha notice | Small line once per launch on the Alpha Network | `everyday.alpha_notice.enabled`, `everyday.alpha_notice.line` |
 | [Held HUD layer](everyday.md#held-hud-layer-everydayhud_layer) | Bind Held HUD layer in Controls. Hold or toggle a second layout | `everyday.hud_layer` · `enabled`, `key`, `mode` |
 | [Camera zoom](everyday.md#camera-zoom-everydayzoom) | Bind Zoom in Controls or toggle with `/sbu zoom`. Wheel adjusts magnification | `everyday.zoom` · `enabled`, `mode`, `level`, `scroll`, `step`, `transition_ms`, `mouse`, `remember` |
+| [Camera views](everyday.md#camera-views-everydaycamera_views) | Skip one third-person view with the perspective key on SkyBlock | `everyday.camera_views` · `enabled` (off), `skip` (`front` by default or `back`) |
 | [Chat peek](everyday.md#chat-peek-everydaychat_peek) | Bind Peek at chat in Controls. Hold or toggle to read history while moving | `everyday.chat_peek` · `enabled`, `mode`, `scroll` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
@@ -269,6 +271,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Wilted Berberis](combat-fishing.md#wilted-berberis-worldrift_berberis) | Bush marks, learned routes, session rate and donkey sounds | `world.rift_berberis.enabled`, `.marker`, `.order`, `.order_alert`, `.mute_sounds`, `.hide_particles`, `.hud`, `.tracker` |
 | [Timite mining](combat-fishing.md#timite-mining-worldrift_timite) | Time Gun cues, expiry and mining totals | `world.rift_timite.enabled`, `.hud`, `.countdown`, `.target`, `.expiry`, `.warn`, `.range`, `.own_tool`, `.highlite_line`, `.forget` |
 | [Punchcard and Craft Room](combat-fishing.md#punchcard-and-craft-room-worldrift_crafting) | Punches, time gained, names left and mirrored hit spots | `world.rift_crafting.enabled`, `.card`, `.left_here`, `.full_line`, `.craft_room`, `.craft_names`, `.craft_health`, `.hide_players` |
+| [Motes orbs](combat-fishing.md#motes-orbs-worldrift_orbs) | Flying orbs in clear sight | `world.rift_orbs.enabled` (on), `.range` (32 blocks, 8–48), `.size` (1 block, 0.5–2), `.label` (on), `.filled` (off) |
 | [Motes](combat-fishing.md#rift-motes-474) | Balance, visit earnings and rate, spending, sources, inventory and sell bonus | `world.rift_motes` with `.tooltip`, `.stack_total`, `.menu_panel`, `.menu_rows`, `.hud`, `.summary`, `.learn_bonus` and `.bonus_percent` |
 | [Beacon](everyday.md#island-beacon-408) | Island power remaining, boosted stat and empty status | `everyday.beacon` with `hud`, `show_stat`, `warn_hours`, `low_alert`, `empty_alert`, `empty_remind`, `title`, `sound`, `chat` |
 | [Weather](everyday.md#weather-478) | Island weather, time left and next forecast with source. Click to cycle islands | `everyday.weather` with `hud`, `types`, `start_alert`, `start_minutes`, `alert_learned`, `started_alert`, `end_alert`, `end_minutes`, `ended_alert`, `title`, `sound`, `chat`, `warp_hint`, `warp_minutes` |
@@ -282,6 +285,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Cancelled Bazaar orders](prices.md#cancelled-bazaar-orders-itemsbazaar_reorder) | Search and restore the amount and unit price on Tab | `items.bazaar_reorder` with `panel`, `button`, `sign_amount`, `sign_price` and `keep_minutes` |
 | [Daily Bazaar limit](prices.md#daily-bazaar-limit-itemsbazaar_limit) | Seen today, coins left and reset time. Hold details for buys, sales and excess | `items.bazaar_limit` with `panel`, `panel_from`, `hud`, `limit_billions`, `warn_percent` and `sound` |
 | [Dark Auction](prices.md#dark-auction-itemsdark_auction) | Current item and prices. Hold details for results and spending | `items.dark_auction` with `enabled`, `hud`, `chat_item`, `usual`, `value`, `win_line`, `sound` and `reset_history` |
+| [Stonks Auction](prices.md#stonks-auction-itemsstonks) | Rank prices and profit, timer, bid and position | `items.stonks` with `enabled`, `panel`, `hud` and `result_line` on, `sound` off and `remind_minutes` 5 (0–30, 0 mutes) |
 | [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) | Invested coins and session profit. Hold details for the split. The Bazaar panel adds total profit, offers, tax, hourly rate and top items | `items.bazaar_flip` with `hud`, `panel`, `rows`, `instant_sales`, `instant_buys`, `stock_days`, `sale_line`, `sound`, `reset_session` and `reset_all` |
 | [Bazaar market panel](prices.md#bazaar-market-panel-itemsbazaar_graph) | Instant prices, download age and refresh, local chart, live depth, trade volume, hover details and a Shift line | `items.bazaar_graph` with `enabled`, `panel`, `refresh`, `history`, `own_orders`, `volume` and `tooltip` on, `window` (6h, default 24h, 7d, 30d), `series` (default sell, buy), `depth_rows` (5, 0–10), `fresh_minutes` (15, 1–60) |
 | [Builder's Wand preview](prices.md#builders-wand-preview-itemswand_preview) | Boxes where the wand would place blocks, with a count | `items.wand_preview` with `boxes`, `count` and `opacity` |
@@ -351,6 +355,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Livid](dungeons.md#livid-dungeonslivid-473) | Ceiling colour, distance, match state, wrong kills and Master changes | `dungeons.livid.enabled`, `.hud`, `.outline`, `.label`, `.mark_tag`, `.hide_wrong_tags`, `.alert`, `.sound`, `.hold_seconds`, `.color` |
 | [Guardians](dungeons.md#guardians-dungeonsguardians-770) | Total and call above H/R/L/C, then Professor health. Details show spread, revives and sidebar source or individual health. | `dungeons.guardians.enabled`, `.hud`, `.numbers`, `.labels`, `.professor`, `.alert_ready`, `.alert_ahead`, `.sound`, `.ready_percent`, `.ahead_gap`, `.window_seconds`, `.window_seconds_master` |
 | [Class milestones](dungeons.md#class-milestones-dungeonsclass_milestone-782) | Step on the score card or a separate card with the next known target. Details show the last amount and team share. | `dungeons.class_milestone.enabled`, `.hud`, `.boss_warn`, `.sound`, `.summary_line`, `.show_after` |
+| [Save animation](dungeons.md#save-animation-dungeonssave_animation) | Local totem effect anywhere on SkyBlock. Boolean `dungeon.save_animation_available` reports hook health. Trigger `dungeon.save_animation` supplies `saver` (`bonzo`, `spirit`, `phoenix` or `remnant`) | `dungeons.save_animation.enabled` off by default. `.bonzo`, `.spirit`, `.phoenix`, `.remnant`, `.item`, `.particles` on. `.sound` defaults to `game:minecraft:item.totem.use 50%` and accepts a custom file or `none` |
 | [Invincibility](dungeons.md#invincibility-dungeonsinvincibility-488) | Save window, mask and Phoenix cooldowns, inferred worn mask and swap hint | `dungeons.invincibility.enabled`, `.hud`, `.title`, `.sound`, `.ready_alert`, `.swap_hint`, `.item_bar`, `.item_text`, `.tooltip`, `.bonzo_cooldown`, `.spirit_cooldown`, `.phoenix_cooldown`, `.bonzo_invincible`, `.spirit_invincible`, `.phoenix_invincible`, `.mage_reduction`, `.learn`, `.phoenix` |
 | [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) | F7 and M7 Storm pads, lightning and purple pillar, Goldor ticks, start countdowns and phase and run lag | `dungeons.tick_timers.enabled`, `.hud`, `.storm`, `.lightning`, `.pillar`, `.pillar_alert`, `.goldor`, `.necron`, `.unit`, `.start_alert`, `.title`, `.sound`, `.cycle_sound`, `.goldor_warn_sound`, `.warn_ticks`, `.storm_cycle_ticks`, `.lightning_ticks`, `.pillar_ticks`, `.goldor_start_ticks`, `.goldor_cycle_ticks`, `.necron_start_ticks` |
 | [Spring Boots](dungeons.md#spring-boots-dungeonsspring_boots) | Charge steps and your measured jump height while charging. Ready call during Maxor | `dungeons.spring_boots.enabled`, `.hud`, `.alert_where`, `.ready_steps`, `.ready_height`, `.title`, `.sound`, `.gap_ms`, `.forget` |
@@ -468,6 +473,9 @@ try `/sbu rule add held trigger everyday.hud_layer if shown == true do sound bel
 
 Camera zoom publishes `everyday.zoomed` and `everyday.zoom_available`. While zoomed,
 `everyday.zoom_level` gives the target rounded to tenths. Try `/sbu widget add Zoom {everyday.zoom_level}x`.
+
+Camera views publishes `everyday.camera_views_available` (Boolean) while active. True means
+the perspective key hook is available. Pressing the key does not fire a rule trigger.
 
 Chat peek publishes `everyday.chat_peek_open` and `everyday.chat_peek_available` for rules and widgets.
 
@@ -604,6 +612,13 @@ are `start`, `usual`, `value`, `last_bid`, `sold` this auction, and profile tota
 and `wins_total`. Unknown values are absent. Rules receive `items.dark_auction_lot` (item,
 start when announced), `items.dark_auction_result` (item, sold, bid on sales and previous
 usual when known) and `items.dark_auction_won` (item, bid). No bidder names are included.
+
+Stonks Auction publishes whole numbers `items.stonks_seconds` (read timer only),
+`items.stonks_bid`, `items.stonks_position` and `items.stonks_best_profit`
+(last menu, before tax). Unknown values are absent and all clear at round end.
+`items.stonks_ending` (seconds) fires once for a visit without a bid, at the
+chosen reminder time or five minutes when muted. `items.stonks_over` (bid)
+fires once for a bidder at the claim reminder, even with the line off.
 
 [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) publishes `items.bazaar_flip_invested`,
 `items.bazaar_flip_locked`, `items.bazaar_flip_stock`, `items.bazaar_flip_expected`, `items.bazaar_flip_stock_now`,
@@ -1232,6 +1247,9 @@ Wilted Berberis supplies `world.berberis_active` (Boolean), `world.berberis_gath
 (one-based Long), `world.berberis_spots` (Long) and `world.berberis_distance`
 (Double, metres, updates on changes of at least 0.5 m).
 
+The Motes orbs feature supplies `world.rift_orbs_visible` (whole count) and
+`world.rift_orb_nearest` (decimal blocks). Both clear when none are in sight.
+
 Timite mining supplies `world.timite_` values `active`, `evolving`, `at_target` (Boolean),
 `youngite`, `timite`, `obsolite`, `motes`, `highlite`, `motes_per_hour`, `ores_per_hour`,
 `evolve_left_tenths`, `expiring`, `next_expiry` (seconds), `timite_ms` and `obsolite_ms`
@@ -1641,6 +1659,9 @@ Guide lines supply `world.guide_line_set` (`x`, `y`, `z`, `has_y`, `name`, `dist
 Mirrorverse parkour supplies `world.mirror_start` (room, source), `world.mirror_fall` (room, stop, falls), `world.mirror_done` (room, seconds, falls, best) and `world.mirror_learned` (room, stops, how).
 Kloon terminals supply `world.kloon_aligned` (`row` from 1 to 5), `world.kloon_terminal` (`color`, `done`, `left`) and `world.kloon_all_done` (no fields).
 Wilted Berberis supplies `world.berberis_order_learned` (`spots`, `confirmed`) and `world.berberis_gathered` (`count`, `session`).
+`world.rift_orb_seen` fires once per tracked orb on first sight with `x`, `y`, `z`
+and `distance` in blocks. Use a rule for an optional sound.
+
 Timite mining supplies `world.timite_evolved` (`to`, `ms`, `learned`), `world.timite_mined` (`ore`, `count`, `session`) and `world.timite_highlite` (`craftable`).
 Punchcard supplies `world.punched` (`name`, `count`, `max`, `seconds`), `world.punch_full` (`count`, `seconds`) and `world.punch_repeat` (`count`).
 Crux and Volt supply `world.crux_tier_up` (`kind`, `tier`, `left_next`), `world.crux_tier_likely` (`kind`, `tier`), `world.crux_maxed` (`kinds`), `world.volt_charging` (`distance`, `seconds`, `guessed`), `world.volt_state` (`from`, `to`, `distance`), `world.volt_strike` (`distance`, `inside`) and `world.volt_learned` (`texture`, `votes`).

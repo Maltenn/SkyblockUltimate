@@ -1751,6 +1751,30 @@
           "optional": true
         },
         {
+          "id": "stonks",
+          "title": "Stonks Auction",
+          "where": "Trade Center, Hub (/warp stonks), Stock Exchange perk",
+          "todo": [
+            "Start /sbu record and talk to Richard",
+            "Compare the panel with the lore of the paper",
+            "Close the menu without a bid, wait for the end",
+            "Next round: bid, raise it, open the menu again",
+            "Warp away and hold the details key",
+            "After the round, claim at Richard"
+          ],
+          "judge": [
+            "Coins per Stock and profit are right for each rank",
+            "Time left matches the menu",
+            "One reminder without a bid, none with a bid",
+            "One line after a round you bid in",
+            "Nothing shows before you first open the menu",
+            "Note the position line and the last rank's text"
+          ],
+          "features": ["event-stocks"],
+          "enable": ["items.stonks"],
+          "optional": true
+        },
+        {
           "id": "fame",
           "title": "Fame rank",
           "where": "Anywhere (/boostercookie), Hub Community Shop",
@@ -2108,6 +2132,25 @@
           "optional": true,
           "features": ["qol-zoom"],
           "enable": ["everyday.zoom"]
+        },
+        {
+          "id": "camera_views",
+          "title": "Skip a camera view",
+          "where": "Hub",
+          "todo": [
+            "Turn on everyday.camera_views",
+            "Press F5 four times",
+            "Set skip to back and press F5 four times",
+            "Warp to another island and press F5"
+          ],
+          "judge": [
+            "The skipped view never shows",
+            "Every press changes the view",
+            "The view does not change by itself after a warp"
+          ],
+          "features": ["qol-camera"],
+          "enable": ["everyday.camera_views"],
+          "optional": true
         },
         {
           "id": "hud_layer",
@@ -5438,6 +5481,32 @@
           ]
         },
         {
+          "id": "fever_fx",
+          "title": "Crop Fever effects",
+          "where": "Your Garden, with a Crop Fever tool",
+          "todo": [
+            "Turn on garden.fever_fx",
+            "Farm until a fever starts",
+            "Keep farming until it ends",
+            "Try strength 60, then 10"
+          ],
+          "judge": [
+            "The edges glow, the middle stays clear",
+            "Your crop falls at the sides, not coins",
+            "The glow fades out as the fever ends",
+            "Nothing stays on screen after the cure",
+            "The sound is not annoying on the third fever"
+          ],
+          "features": [
+            "farm-fever-fx"
+          ],
+          "enable": [
+            "garden.crop_fever",
+            "garden.fever_fx"
+          ],
+          "optional": true
+        },
+        {
           "id": "rare_crops",
           "title": "Rare crop drops",
           "todo": [
@@ -5771,6 +5840,29 @@
             "dungeons.blood",
             "dungeons.blessings"
           ]
+        },
+        {
+          "id": "save_animation",
+          "title": "Save animation",
+          "where": "Any fight with a Bonzo or Spirit Mask on",
+          "todo": [
+            "Turn on dungeons.save_animation",
+            "Let a mask save you",
+            "Repeat with a Phoenix pet if you have one",
+            "In The End, try a Remnant of the Eye"
+          ],
+          "judge": [
+            "Your own mask spins once, with particles",
+            "Only one animation and one sound play",
+            "The save timer card still works",
+            "It does not hide something you had to see"
+          ],
+          "features": ["combat-saved-anim"],
+          "enable": [
+            "dungeons.save_animation",
+            "dungeons.invincibility"
+          ],
+          "optional": true
         },
         {
           "id": "copilot",
@@ -7198,6 +7290,28 @@
           ],
           "features": ["rift-timite"],
           "enable": ["world.rift_timite"]
+        },
+        {
+          "id": "motes_orbs",
+          "title": "Motes orbs",
+          "where": "The Rift, wherever Motes orbs fly",
+          "optional": true,
+          "todo": [
+            "Find a flying Motes orb and film it",
+            "Watch it for ten seconds, then step behind a wall",
+            "Pick it up",
+            "Find a spot with two orbs",
+            "Look at other coloured swirls in the Rift"
+          ],
+          "judge": [
+            "Box sits on the orb and moves smoothly",
+            "Nothing shows while a wall is in between",
+            "The mark goes when you pick the orb up",
+            "Two orbs give two marks",
+            "No mark on potions, mobs or players"
+          ],
+          "features": ["rift-orbs"],
+          "enable": ["world.rift_orbs"]
         },
         {
           "id": "ubik",

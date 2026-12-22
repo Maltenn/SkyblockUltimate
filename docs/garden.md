@@ -1179,6 +1179,39 @@ Record both Feast titles including Grand Feast, the four current icons and their
 All Crops names, both lore lines and durations over a day. Verify saved labels and
 counters after a game restart. Feast requirements, progress and rewards remain UNVERIFIED.
 
+## Crop Fever effects (`garden.fever_fx`)
+
+Off by default. **Needs Crop Fever** (`garden.crop_fever`). Only a new
+`garden.fever_start` starts the effects. Turning them on mid-fever or returning
+from a warp stays quiet until the next start. The tracker owns the card and alerts.
+
+The accent glow fades over the last ten seconds of the announced time. A six-second
+fever starts at 60% of the chosen strength. At zero the glow switches off without
+waiting for the late cure. An early cure, zero health, leaving or switching off
+either feature also cancels falling crops and withdraws the glow. The renderer
+smooths changes over half a second.
+
+| Setting under `garden.fever_fx` | Default | Effect |
+| --- | --- | --- |
+| `glow` | On | Soft edges beneath the HUD |
+| `strength` | 25 | Edge opacity from 5 to 60 percent |
+| `crops` | On | For three seconds the current crop falls in the outer fifth on each side. A missing icon uses a glistering melon slice. |
+| `amount` | 12 | 4 to 24 items |
+| `sound` | `game:minecraft:block.amethyst_block.chime 50%` | One local start sound. A sound library file works too. Use `none` for silence. |
+
+Glow changes apply immediately. Crop and sound settings apply at the next start.
+`garden.fever_fx_active` reports a running glow or drift and
+`garden.fever_fx_available` reports renderer availability. Both are booleans.
+The middle stays clear. Compared with SkyOcean, music, a jackpot sound and
+a colour-cycling shader are absent.
+
+### Not verified yet
+
+Check comfort over a full minute, contrast against bright crops, timing against
+the real end (only 60 seconds seen), and Hypixel's own particles, titles or sounds.
+Check frame cost at large resolutions and whether the default strength, item count
+and chime still feel right after several fevers.
+
 ## Rare crop drops (garden.rare_crops)
 
 Enabled by default in the Garden. Each RARE CROP line counts once, including donated

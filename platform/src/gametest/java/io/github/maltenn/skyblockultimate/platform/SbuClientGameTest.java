@@ -340,10 +340,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new BarsGameTest(context, world, mod, this::check).run();
             new MouseLockGameTest(context, world, mod, this::check, report::add).run();
             new ZoomGameTest(context, world, mod, this::check, report::add).run();
+            new CameraViewGameTest(context, mod, this::check).run();
             DungeonMapGameTest.run(context, world, mod, this::check);
             SteadyCropsGameTest.run(context, world, mod, this::check);
             ShulkerColorsGameTest.run(context, world, mod, this::check);
             DropSizeGameTest.run(context, world, mod, this::check);
+            SaveAnimationGameTest.run(context, world, mod, this::check);
+            FeverEffectsGameTest.run(context, mod, this::check);
             new HudLayerGameTest(context, world, mod, this::check, report::add).run();
             new RadialGameTest(context, world, mod, this::check, report::add).run();
             new NotesGameTest(context, world, mod, this::check).run();

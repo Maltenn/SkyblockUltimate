@@ -143,6 +143,9 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import io.github.maltenn.skyblockultimate.platform.render.ItemFlourishHook;
+import io.github.maltenn.skyblockultimate.platform.render.ScreenEffectHook;
+import io.github.maltenn.skyblockultimate.platform.render.CameraViewHook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -300,6 +303,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hud = new HudHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 session::context);
         hud.register();
+        ScreenEffectHook.register(hud);
         // Minecraft's own screens in our look (design-language.md 9.1 to 9.3), each hook optional.
         VanillaSkin.install(hud, kernel.settings());
         ClientTickEvents.END_CLIENT_TICK.register(client -> MenuSkin.tick());
@@ -580,6 +584,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> session.context().onSkyblock());
         UnseenWork.install(services.renderLimits(), () -> session.context().onSkyblock());
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
+        CameraViewHook.install(services.cameraViews(), () -> session.context().onSkyblock());
         ChatPeekHook.install(services.chatPeek(), () -> session.context().onSkyblock());
     }
 
@@ -692,8 +697,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             UnseenWork.tick(client);
             ZoomHook.tick(client);
             InventoryPartsHook.tick(client, services.inventoryParts(), session.context().onSkyblock());
+            CameraViewHook.tick();
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
+            ScreenEffectHook.tick(client, services.screenEffects(), session.context().onSkyblock());
             dialogue.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             // Reading the game must never take the game down, whatever another mod did to it.
@@ -717,6 +724,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("diagnostics", diagnostics::tick);
         safely("dungeon map", () -> dungeonMaps.tick(client));
         safely("features", kernel::tick);
+        safely("item animation", () -> ItemFlourishHook.tick(client, services.itemFlourish(),
+                hud.painter()::stack, itemHooks.bridge(), session.context().onSkyblock()));
         safely("camera lock", () -> CameraLock.tick(client));
         safely("party", () -> {
             if (party != null) party.tick();

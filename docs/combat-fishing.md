@@ -4059,7 +4059,7 @@ to 5 (0–12, zero keeps just the total and any learned hint). `bonus_percent` d
   `sold` even with summary chat off. `world.motes_bonus_learned` supplies `percent`.
 - Fire `world.motes_reset_learned` in the Rift to forget this profile's bases and bonus.
 
-Separate work covers Flying Motes orb highlights (`rift-orbs`), McGrubber progression
+Separate work covers McGrubber progression
 (`rift-vermin`), comparing sale proceeds with exportable items' coin values, shipping
 learned prices in the data repository and planning slayer costs in Motes.
 
@@ -4073,6 +4073,27 @@ hub item's custom-data flag against the provisional `rift_transferred` key. The 
 balance pattern is verified, including fractions. The [Motes patterns](game-state.md#rift-motes-474)
 cover bare Grubber prices and orb pickups with or without time recovery. Only balance changes
 count toward earnings, so a pickup message alone cannot inflate the total.
+
+## Motes orbs (`world.rift_orbs`)
+
+On by default in the Rift. A purple box and distance label follow a flying orb.
+Every two ticks the mod checks the eight nearest candidates in range. Only a
+clear line from the eyes to the centre allows a mark, value or rule trigger.
+Losing sight clears the mark. Regaining sight keeps the same discovery.
+There is no built-in alert, sound or card. The original particles stay visible.
+
+Following SkyHanni's RiftMotesOrb.kt observations, we group server entity effects
+within three blocks and look for 60–90 packets per second after half a second.
+Only the latest second counts. Confirmed tracks tolerate rates down to 30 and
+overlapping bursts. Boxes slide over 100 ms toward the 200 ms mean plus one
+block in height. Silence hides a track at 300 ms and drops it at two seconds.
+The pickup message removes the nearest confirmed track within six blocks and
+suppresses late packets nearby for half a second. Rift Motes owns earnings.
+Changing world, server or profile clears all tracks.
+
+**Video needed.** `/sbu record` omits particles. Check the effect and rate,
+box height and spread, nearby pairs, walls, other Rift swirls that might match,
+and whether the pickup always belongs to the nearest orb.
 
 ## Rift vermin and McGrubber
 

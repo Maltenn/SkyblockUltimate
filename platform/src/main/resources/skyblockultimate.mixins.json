@@ -97,6 +97,7 @@
     "ZoomMouseMixin",
     "RecipeBookScreenMixin",
     "RecipeBookVisibleMixin",
+    "CameraViewMixin",
     "ShulkerLookMixin",
     "DropSizeMixin",
     "DropSizeStateMixin",

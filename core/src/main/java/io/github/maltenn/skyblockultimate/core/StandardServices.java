@@ -21,23 +21,29 @@ import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
+import io.github.maltenn.skyblockultimate.api.render.CameraViews;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.text.ChatPeek;
 import io.github.maltenn.skyblockultimate.api.render.SteadyBlocks;
 import io.github.maltenn.skyblockultimate.api.item.InventoryParts;
 import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
+import io.github.maltenn.skyblockultimate.api.render.ScreenEffects;
 import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
 import io.github.maltenn.skyblockultimate.api.render.DropSizes;
+import io.github.maltenn.skyblockultimate.api.render.ItemFlourish;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockLookRegistry;
+import io.github.maltenn.skyblockultimate.core.render.CameraViewRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
 import io.github.maltenn.skyblockultimate.core.render.SteadyBlockRegistry;
+import io.github.maltenn.skyblockultimate.core.render.ScreenEffectRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ShulkerLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.DropSizeRegistry;
+import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -169,12 +175,15 @@ public final class StandardServices {
     private final PresenceRegistry richPresence;
     private final CameraLockRegistry cameraInput;
     private final BlockLookRegistry blockLooks;
+    private final CameraViewRegistry cameraViews;
     private final ZoomRegistry cameraZoom;
     private final ChatPeekRegistry chatPeek;
     private final SteadyBlockRegistry steadyBlocks;
     private final InventoryPartRegistry inventoryParts;
+    private final ScreenEffectRegistry screenEffects;
     private final ShulkerLookRegistry shulkerLooks;
     private final DropSizeRegistry dropSizes;
+    private final ItemFlourishQueue itemFlourish;
     private final WaypointStore waypoints;
 
     /**
@@ -448,24 +457,30 @@ public final class StandardServices {
         services.register(HudLayer.class, hudLayer);
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         blockLooks = new BlockLookRegistry(kernel.clientThread());
+        cameraViews = new CameraViewRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         chatPeek = new ChatPeekRegistry(kernel.clientThread());
         steadyBlocks = new SteadyBlockRegistry(kernel.clientThread());
         inventoryParts = new InventoryPartRegistry(kernel.clientThread());
+        screenEffects = new ScreenEffectRegistry(kernel.clientThread());
         shulkerLooks = new ShulkerLookRegistry(kernel.clientThread());
         dropSizes = new DropSizeRegistry(kernel.clientThread());
+        itemFlourish = new ItemFlourishQueue(kernel.clientThread());
         services.register(RenderLimits.class, renderLimits);
         richPresence = new PresenceRegistry(kernel.clientThread(), values, kernel.settings(), clock, errors);
         services.register(RichPresence.class, richPresence);
         cameraInput = new CameraLockRegistry(kernel.clientThread(), kernel.events()::post);
         services.register(CameraInput.class, cameraInput);
         services.register(BlockLooks.class, blockLooks);
+        services.register(CameraViews.class, cameraViews);
         services.register(CameraZoom.class, cameraZoom);
         services.register(ChatPeek.class, chatPeek);
         services.register(SteadyBlocks.class, steadyBlocks);
         services.register(InventoryParts.class, inventoryParts);
+        services.register(ScreenEffects.class, screenEffects);
         services.register(ShulkerLooks.class, shulkerLooks);
         services.register(DropSizes.class, dropSizes);
+        services.register(ItemFlourish.class, itemFlourish);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
         services.register(Waypoints.class, waypoints);
@@ -629,6 +644,8 @@ public final class StandardServices {
 
     public BlockLookRegistry blockLooks() { return blockLooks; }
 
+    public CameraViewRegistry cameraViews() { return cameraViews; }
+
     public ZoomRegistry cameraZoom() {
         return cameraZoom;
     }
@@ -641,12 +658,20 @@ public final class StandardServices {
         return inventoryParts;
     }
 
+    public ScreenEffectRegistry screenEffects() {
+        return screenEffects;
+    }
+
     public ShulkerLookRegistry shulkerLooks() {
         return shulkerLooks;
     }
 
     public DropSizeRegistry dropSizes() {
         return dropSizes;
+    }
+
+    public ItemFlourishQueue itemFlourish() {
+        return itemFlourish;
     }
 
     public WorldShapeRegistry worldShapes() {

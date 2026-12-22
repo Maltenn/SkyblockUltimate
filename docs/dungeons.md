@@ -1885,9 +1885,9 @@ the configured base. Dungeon reduction applies next. An earlier repeat save caps
 future estimates at the observed gap rounded down to whole seconds (minimum one).
 Timers and learned limits survive server and island changes and reset on profile change.
 
-Nothing goes to the server. No automatic swaps, party announcements, teammate tracking
-or save animation (`combat-saved-anim`). A future copy button would be opt-in only. Other savers such as Remnant of the Eye, Gravity Talisman-style items
-and Spirit pet need recordings before inclusion.
+Nothing goes to the server. There are no automatic swaps, party announcements or teammate tracking.
+The optional save animation below runs independently. A Remnant of the Eye is consumed on use
+and has no cooldown row. Gravity Talisman-style items and Spirit pet need recordings before inclusion.
 
 ### Values and rules
 
@@ -1926,6 +1926,31 @@ include Mage reduction. Measure cooldowns and protection lengths, Phoenix level
 scaling and server-switch behaviour. Swap masks by hand and from the wardrobe and check that
 the worn chip follows. Confirm Spirit Mask still works after its
 2026-02-24 removal from the Dark Auction and Mort's requests.
+
+## Save animation (`dungeons.save_animation`)
+
+Off by default. Anywhere on SkyBlock, a save from Bonzo's Mask, Spirit Mask, Phoenix or a
+Remnant of the Eye can play the vanilla totem effect locally. A matching helmet spins with
+its own skin or dye, including starred masks. Otherwise the effect uses the item picture,
+then a vanilla totem if the picture is missing. Phoenix can use a generic pet picture until
+you see one. A running animation keeps playing and a repeated line for the same saver
+within one second counts once. Warping clears that short memory.
+
+Under `dungeons.save_animation.`, `bonzo`, `spirit`, `phoenix`, `remnant`, `item` and
+`particles` default on. Turn off `item` to keep the crosshair clear for the two seconds
+the animation can cover it. Turn off both visuals for sound alone. The `sound` default is
+`game:minecraft:item.totem.use 50%`. Choose another game sound, your own file or `none`.
+Invalid choices are silent. The timer's separate warning sound still follows its own switch.
+This feature adds no card, title or chat line.
+
+Rules can read `dungeon.save_animation_available` for hook health, checked every 20 ticks.
+Each accepted save fires `dungeon.save_animation` with `saver` set to `bonzo`, `spirit`,
+`phoenix` or `remnant`. Remnant never fires `dungeon.saver_proc`.
+
+**Live check pending.** Record whether Hypixel plays its own effect and when, whether other
+players' saves reach chat and whether the mask is still equipped at that instant. Confirm
+the Remnant line in The End (SkyOcean's `InvulnerabilityAnimation.kt` is the only source),
+the picture before seeing a Phoenix and crosshair visibility during a boss fight.
 
 <a id="tick-timers-dungeonstick_timers-issue"></a>
 

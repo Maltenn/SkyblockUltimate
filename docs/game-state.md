@@ -2053,6 +2053,23 @@ Hives are `minecraft:bee_nest` blocks without a `minecraft:birch_fence` above (S
 | `chat.bazaar.flipped` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Flipped 64x Wheat for an expected profit of 12.8 coins!` |
 | `items.bazaar_top_order` | observed | Skyblocker BazaarOrderTracker.java · `• 1,023.4 coins each \| 2,140x in 8 orders`, `- 7.2 coins per unit · 96x from 1 offer` |
 
+## Stonks Auction (`items.stonks`)
+
+| Key | Confidence | Source and use |
+| --- | --- | --- |
+| `menu.stonks.title` | observed | SkyHanni StockOfStonkFeature.kt inventory · title and paper |
+| `lore.stonks.rank` | observed | SkyHanni StockOfStonkFeature.kt top.new · top rank and count |
+| `lore.stonks.everyone` | unverified | No mod reference. Fandom Richard/UI · last reward |
+| `lore.stonks.minimum` | observed | SkyHanni StockOfStonkFeature.kt bid.new · minimum coins |
+| `lore.stonks.bid` | observed | SkyHanni StockOfStonkFeature.kt currentbid · total or None |
+| `lore.stonks.position` | unverified | No mod reference. Fandom Richard/UI · position or None |
+| `lore.stonks.ends` | observed | SkyHanni StockOfStonkFeature.kt endsin · duration and precision |
+| `chat.stonks.placed` | observed | SkyHanni StonksAuctionTimer.kt bid.placed · total |
+| `chat.stonks.raised` | observed | SkyHanni StonksAuctionTimer.kt bid.increased · increase only |
+
+All nine need a live recording during Stock Exchange. SkyHanni shows `x25`.
+The alternative `25x` spelling and other leading symbols await confirmation.
+
 ## Quiz (#404)
 
 [Quiz](dungeons.md#quiz-dungeonsquiz-404) dispatch uses data-repo overrides. The arrival-time
@@ -2641,6 +2658,7 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.dungeon.livid_wrong` | unverified | no reference — `[BOSS] Azure Livid: Wrong one!` or `Keep looking!` after the same speaker form, capturing `name` |
 | `chat.saver.bonzo` | observed | SkyHanni HighlightBonzoMasks.kt — Your Bonzo's Mask saved your life! Optional star before the name |
 | `chat.saver.spirit` | observed | SkyHanni HighlightBonzoMasks.kt — Second Wind! Your Spirit Mask saved your life! Optional announcement and star |
+| `chat.saver.remnant` | observed | SkyOcean InvulnerabilityAnimation.kt · Your Remnant of the Eye saved you from certain death! |
 | `chat.saver.phoenix` | observed | Odin InvincibilityTimer.kt (audit 2026-12-21) · Your Phoenix Pet saved you from certain death! Optional Rekindle prefix |
 | `lore.saver.cooldown` | observed | Odin InvincibilityTimer.kt (mask lore line) (audit 2026-12-21) · `Cooldown: 360s` with whole seconds captured as `seconds` |
 | `chat.dungeon.f7.storm_defeated` | observed | Skyblocker GoldorWaypointsManager.java — Storm says he stood no chance or his son died by your hands |
