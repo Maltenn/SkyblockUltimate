@@ -6297,6 +6297,26 @@
           ],
           "features": ["kuudra-fresh"],
           "enable": ["combat.kuudra_build", "combat.kuudra_fresh"]
+        },
+        {
+          "id": "kuudra_perks",
+          "title": "Kuudra perk menu",
+          "where": "Kuudra, any tier",
+          "optional": true,
+          "todo": [
+            "Open the Perk Menu and pick Specialist",
+            "Hover a dimmed perk, then buy it",
+            "Turn off the stun group and open it again",
+            "Hover every perk once while recording"
+          ],
+          "judge": [
+            "Steady Hands and Bomberman are dimmed",
+            "Dimmed perks can be read and bought",
+            "Stun perks are bright with the group off",
+            "Note perk names with their tier"
+          ],
+          "features": ["kuudra-perks"],
+          "enable": ["combat.kuudra_perks"]
         }
       ]
     },

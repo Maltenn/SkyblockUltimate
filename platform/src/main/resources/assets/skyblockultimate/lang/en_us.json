@@ -522,6 +522,8 @@
   "skyblockultimate.feature.combat.deployables.desc": "Shows time left on nearby power orbs and flares.",
   "skyblockultimate.feature.combat.health": "Mob health",
   "skyblockultimate.feature.combat.health.desc": "Shows your target's health and your DPS against it.",
+  "skyblockultimate.feature.combat.kuudra_perks": "Kuudra perk dimming",
+  "skyblockultimate.feature.combat.kuudra_perks.desc": "Dims perks you choose while keeping prices visible on hover and purchases available.",
   "skyblockultimate.feature.combat.kuudra_poison": "Kuudra poison",
   "skyblockultimate.feature.combat.kuudra_poison.desc": "Warns when arrows or arrow poison run low.",
   "skyblockultimate.feature.combat.kuudra_supplies": "Kuudra supplies",

@@ -268,6 +268,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.kuudra_pre_window` | observed | `Head over to the main platform, I will join you when I get a bite!` · Odin NoPre.kt preRegex · Record `kuudra` |
 | `chat.combat.kuudra_crates_fell` | observed | `Not again!` · Odin NoPre.kt startRegex · Record `kuudra` |
 | `chat.combat.kuudra_fresh_self` | observed | `Your Fresh Tools Perk bonus doubles your building speed for the next 10 seconds!` · Odin KuudraUtils.kt and FreshTools.kt ownFreshRegex · Record `kuudra` |
+| `menu.combat.kuudra_perks.title` | observed | Exact `Perk Menu` · Odin RemovePerks.kt · Record route pages and remote shop |
+| `menu.combat.kuudra_perks.perk` | observed | Group `perk` matches Steady Hands, Bomberman, Mining Frenzy or Human Cannonball on word boundaries, or exactly Elle's Lava Rod, Elle's Pickaxe or Auto Revive · Odin RemovePerks.kt · Record tiers and bought or maxed names |
 | `chat.combat.kuudra_fresh_party` | observed | `Party > [MVP+] Alex: FRESH` · Odin KuudraUtils.kt partyFreshRegex · Record `kuudra` |
 | `chat.combat.kuudra_no_pre` | observed | `Party > [MVP+] Alex: No Triangle!` · Odin NoPre.kt partyRegex · Record `kuudra` |
 | `chat.combat.alignment_received` | observed | `Skirtwearer casted Cells Alignment on you!` · Coleweight gyroGui.js · optional rank |

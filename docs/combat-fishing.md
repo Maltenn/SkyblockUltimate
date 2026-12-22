@@ -324,6 +324,33 @@ reading start on. The optional personal alert is a small silent line and starts 
 Record the exact perk line at different perk levels, any glyphs, a ranked party call
 with a profile symbol and any activation outside build.
 
+### Kuudra perk dimming (`combat.kuudra_perks`)
+
+Off by default. In Kuudra's Hollow, open **Perk Menu** to see a translucent black
+tint on perks you want to skip. Hover for the usual tooltip and click to buy as
+usual. Only the menu slots change appearance. The feature never infers your role.
+
+All three groups start on. Turn a group off to keep its perks bright.
+
+| Group | Perks dimmed |
+| --- | --- |
+| `supplies` | Steady Hands, Elle's Lava Rod |
+| `stun` | Human Cannonball, Mining Frenzy, Elle's Pickaxe |
+| `extras` | Bomberman, Auto Revive |
+
+For example, turn off `stun` to see both stomach entry and pod mining perks at
+full brightness. Add names to `also_dim` for your route. Names in `keep` always
+stay bright. Both lists start empty and accept the first 32 nonblank comma-separated
+names, ignoring case and surrounding spaces. A name can include its tier or match
+the name before a space and a Roman or numeric tier. Set `strength` from 20 to 85
+percent (default 55). The whole-number value `combat.kuudra_perks_dimmed` counts
+dimmed slots while this menu is open. There are no triggers.
+
+**Needs recording.** Odin's RemovePerks.kt checks the exact title and seven names.
+Record the full menu on each route and in the remote shop. Check page titles, tier
+suffixes, purchased and maxed names, and hover and purchase behavior before adding
+route presets. Tiered examples such as `Steady Hands IV` are unconfirmed.
+
 ### Cells Alignment (combat.cells_alignment)
 
 The **Alignment** meter follows the latest expiry of casts that affected you. Times never stack.
