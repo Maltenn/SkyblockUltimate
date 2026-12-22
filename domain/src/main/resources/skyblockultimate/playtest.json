@@ -2918,6 +2918,31 @@
           "optional": true
         },
         {
+          "id": "desert_temple",
+          "title": "Desert Temple puzzles",
+          "where": "Torrhus Canyon, Desert Temple",
+          "todo": [
+            "Walk onto the glass floor in the Desert Temple",
+            "Press the buttons in the shown order",
+            "Press one wrong button once, then finish",
+            "Walk to the four statues and turn them"
+          ],
+          "judge": [
+            "Every button has a number while the door is shut",
+            "Next button is blue, pressed ones dim",
+            "Numbers go when the door opens",
+            "Arrows only in the statue room",
+            "Note what a wrong press and a done statue do"
+          ],
+          "features": [
+            "forage-temple"
+          ],
+          "enable": [
+            "foraging.desert_temple"
+          ],
+          "optional": true
+        },
+        {
           "id": "phantoms",
           "title": "Phantom sounds",
           "where": "Galatea (Moonglade Marsh), then the Critter Safari",
