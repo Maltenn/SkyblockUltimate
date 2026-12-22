@@ -344,9 +344,21 @@ final class TooltipGameTest {
         averages.put("HYPERION", new double[] {1_031_000_000d, 1_027_500_000d});
         averages.put("GOLDEN_DRAGON;4", new double[] {1_052_000_000d, 1_061_000_000d});
         Prices service = mod.kernel().services().get(Prices.class);
-        install(service, "bazaar", bazaar);
+        install(service, "bazaar", bazaarTable(bazaar));
         install(service, "lowestBin", bins);
         install(service, "averages", averages);
+    }
+
+    /** The Bazaar feed holds prices and order books together (since #861); the test has prices only. */
+    private static Object bazaarTable(Map<String, double[]> prices) {
+        try {
+            var type = Class.forName("io.github.maltenn.skyblockultimate.core.price.PriceTables$BazaarTable");
+            var make = type.getDeclaredConstructor(Map.class, Map.class);
+            make.setAccessible(true);
+            return make.newInstance(Map.copyOf(prices), Map.of());
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError("The Bazaar table changed shape", e);
+        }
     }
 
     /** Puts a table into a price feed and stops its downloads, so every run shows the same prices. */
@@ -355,7 +367,12 @@ final class TooltipGameTest {
             var feedField = service.getClass().getDeclaredField(feedName);
             feedField.setAccessible(true);
             Object feed = feedField.get(service);
-            for (var entry : Map.of("table", table, "updated", Instant.now(), "nextRefresh", Instant.MAX, "cacheLoaded", true)
+            // The feed keeps its table and time together in one Snapshot record (since #861).
+            var snapshotType = Class.forName(feed.getClass().getName() + "$Snapshot");
+            var make = snapshotType.getDeclaredConstructors()[0];
+            make.setAccessible(true);
+            Object snapshot = make.newInstance(table, Instant.now());
+            for (var entry : Map.of("snapshot", snapshot, "nextRefresh", Instant.MAX, "cacheLoaded", true)
                     .entrySet()) {
                 var field = feed.getClass().getDeclaredField(entry.getKey());
                 field.setAccessible(true);

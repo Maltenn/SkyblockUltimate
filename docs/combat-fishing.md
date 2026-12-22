@@ -3760,6 +3760,53 @@ glass colour, whether a block can replace anything besides air and its lifetime
 as `npc` player bodies with health below maximum and how often several hurt
 mobs make ownership ambiguous.
 
+## Living Metal Snake (`world.rift_snake`)
+
+In Living Cave or Living Stillness, aim the Frozen Water Pungi at the marked head.
+With a Living Metal pickaxe, wait for **Calm** and break the marked tail first.
+Carry both tools anywhere in the inventory for both marks. The nearest snake gets
+a label without clicking. Walls hide the marks. The card shows blocks left, target
+distance and your breaks. Hold details for other snakes and the sample count.
+Walking past without the tools shows nothing.
+
+Each new lapis block remembers the block it replaced. A step within 1.75 blocks
+extends the chain, preferring a moving head over a calm one. The old head teaches
+the body ID. A cell disappears on return to its original block or air. A recently
+clicked head gets 300 ms to reappear. The placed-block scan also finds stationary
+heads on arrival (`Snake head`, unknown length until movement). Missing heads
+expire silently after one second of scans in range.
+
+A new head becomes moving on its first step. Calm starts after 250 ms without
+a step, rising to 2.5 times the median movement gap if longer after four gaps.
+On resuming, the time beyond that threshold counts as a sample if 0.3–30 seconds.
+After three samples the card estimates time left from the median of the last
+12 across snakes this visit. At 70% the solo tail turns amber with **switch soon**.
+
+* `enabled`, `marks`, `card`, `solo` and `cleared_line` start on. Only your final
+  break gets a cleared line. `moving_line` starts off. `range` defaults to 24
+  (8–32), `max_snakes` to 3 (1–6).
+* Values under `world.snake_` are `count`, nearest `state` (new, moving, calm),
+  `blocks`, `distance` in metres, median `calm_ms`, learned `body` and `card`.
+  Triggers under the same prefix are `calmed` (blocks, distance) while participating,
+  `moving` (blocks, calm_ms) with a pickaxe and `cleared` (blocks, by_you).
+* Only these areas request scans (24 horizontal, 8 vertical) and a five-tick
+  update. Inventory checks run on entry, tool changes and every 40 ticks.
+  Changes use a cell index within 32 blocks. Marks retain up to 48 body outlines
+  per snake. Area, server and profile changes reset the visit.
+
+### Not verified yet
+
+Record the body ID (wiki suggests blue stained glass), stone or air restoration
+on tail movement and breaks, lapis placement on every step, speed and click echoes.
+Compare pungi duration across players and snakes. Check Living Stillness and
+whether air ever becomes blue glass, which would also get a defense **Break**
+mark from `world.rift_metal`. Capture the Living Metal Heart message for rare drops.
+
+### Not in this run
+
+No touching-air check, head or tail animation, heart chat reader, Living Metal
+suit progress (`lm_evo`) or changes to `world.rift_metal`.
+
 ## Blood Effigies (#483)
 
 `world.rift_effigies` is SAFE and on by default in the Rift. In Stillgore Château, the card
