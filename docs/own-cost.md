@@ -249,6 +249,37 @@ unchanged zombie tags (100–159 HP out of 200), 3,000 warmups and 10,000 scans 
 It measured the client thread with `ThreadMXBean`, with no blocks present and the crate
 watch inside its spawn window. These are repeated negative matches, not a live boss fight.
 
+### Garden results
+
+Windows, JDK 25, 2026-12-21. Allocated bytes per operation. The Garden-only probe used
+`ReplayHarness` and `CostMeter` with 800 warmups and 2,000 measured calls. It repeated a barn
+with 60 tagged mobs, two waiting visitors and three reported pests on two plots. The sidebar
+alternated 15-line snapshots. The unrelated menu had 36 items with five lore lines each.
+The hidden logbook test used 36 entries with two lines each and isolated the logbook change.
+The two helper tests used 20,000 warmups and 100,000 calls with thread allocation counters.
+Concurrent builds affected timings, so these figures describe allocation savings.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Visitor markers, barn mob update | 115,502 B | 13,923 B | Remember label readings and group bodies and stands by waiting name. |
+| Visitor markers, unrelated menu | 102,073 B | 4,984 B | Reuse the offer matcher and the barn label readings. |
+| Visitor stock, unrelated menu | 24,636 B | 200 B | Reuse the offer matcher and avoid clearing an already empty list. |
+| Visitor value, unrelated menu | 24,512 B | 168 B | Reset one matcher across the whole page of lore. |
+| Visitor log, unrelated menu | 5,568 B | 369 B | Scan button names with one matcher. |
+| Visitor log, hidden logbook page | 105,563 B | 68,381 B | Reuse count matchers and build cards only on request. |
+| Pest finder, tick with active route | 2,704 B | 1,003 B | Remember species and plot text, find the nearest pest during counting and share distances. |
+| Pest finder, sidebar | 2,700 B | 331 B | Reset one plot matcher across the lines. |
+| Garden shops, sidebar | 2,575 B | 39 B | Check the medal literal before matching the built-in wording. |
+| Farming tool lookup | 346 B | 10 B | Walk a fixed prefix list for a hoe, a dicer and an unrelated item in rotation. |
+| Garden HUD, compact number | 613 B | 48 B | Round ordinary values in integer tenths and append the suffix directly. |
+| Greenhouse, slots after tick (full replay) | 655 B | 0 B | Only beacons and water buckets need a diagnostics title check. |
+| Garden shops, sidebar (full replay) | 490 B | 20 B | Skip unrelated lines before creating a matcher. |
+| Visitor stock, menu close (full replay) | 64 B | 16 B | Skip repeated clears while the shopping list is empty. |
+| Pest finder, tick (full replay) | 110 B | 42 B | Share readings and route work during the recorded Garden visit. |
+
+Full replay rows use all events of that kind, including time outside the Garden. The second
+measurement used the same recordings with all owners listed via `Bench.shares` after two warmups.
+
 ### Rendering results
 
 What one frame asks of the game, 1920 x 1080 with software rendering (`-PsbuCost`, 2026-12-21).

@@ -66,13 +66,15 @@ final class PlotGrid {
     }
 
     Optional<String> plotAt(double x, double z) {
-        return locate(x, z).flatMap(c -> {
-            for (var entry : learned.entrySet()) {
-                if (c.equals(entry.getValue())) return Optional.of(entry.getKey());
-            }
-            String number = TABLE[c.row][c.col];
-            return learned.containsKey(number) ? Optional.empty() : Optional.of(number);
-        });
+        return locate(x, z).flatMap(this::plotAt);
+    }
+
+    Optional<String> plotAt(Cell c) {
+        for (var entry : learned.entrySet()) {
+            if (c.equals(entry.getValue())) return Optional.of(entry.getKey());
+        }
+        String number = TABLE[c.row][c.col];
+        return learned.containsKey(number) ? Optional.empty() : Optional.of(number);
     }
 
     Optional<Cell> cell(String plot) {

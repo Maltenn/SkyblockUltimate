@@ -1,11 +1,19 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.util.*;
 
 final class VisitorMarks {
     static final Box BARN = new Box(new Vec3(-32.5, 70, -46.5), new Vec3(35.5, 100, -4.5)).grow(4);
     private final Map<String, Vec3> desks = new LinkedHashMap<>();
+    private record Label(String name, boolean click) {}
+    private final TextMemo<Label> labels = new TextMemo<>(text -> new Label(GardenTab.name(text),
+            VisitorWorldPatterns.CLICK.compiled().matcher(text).matches()));
+
+    private void begin() {
+        labels.begin(GardenPatterns.NAME.compiled(), VisitorWorldPatterns.CLICK.compiled());
+    }
 
     record Mark(String name, Vec3 top, Optional<Box> body, Set<Integer> clickTags) {}
 
@@ -16,10 +24,14 @@ final class VisitorMarks {
     }
 
     void learn(Collection<String> waiting, List<NameTag> tags) {
+        begin();
+        var visitors = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        visitors.addAll(waiting);
         for (var tag : tags) {
-            if (!inside(tag.position()) || VisitorWorldPatterns.CLICK.compiled().matcher(tag.text()).matches()) continue;
-            String name = GardenTab.name(tag.text());
-            if (name.isEmpty() || waiting.stream().anyMatch(name::equalsIgnoreCase)) continue;
+            if (!inside(tag.position())) continue;
+            var label = labels.get(tag.text());
+            String name = label.name();
+            if (label.click() || name.isEmpty() || visitors.contains(name)) continue;
             desks.put(name.toLowerCase(Locale.ROOT), tag.position());
             if (desks.size() > 8) desks.remove(desks.keySet().iterator().next());
         }
@@ -27,25 +39,57 @@ final class VisitorMarks {
 
     void forget() {
         desks.clear();
+        labels.clear();
+    }
+
+    private static final class Matches {
+        final List<Mob> bodies = new ArrayList<>();
+        final List<NameTag> tags = new ArrayList<>();
     }
 
     List<Mark> scan(Collection<String> waiting, List<Mob> mobs, List<NameTag> tags) {
-        List<Mark> marks = new ArrayList<>();
-        var local = tags.stream().filter(tag -> inside(tag.position())).toList();
-        for (String name : waiting) {
-            List<Mark> candidates = new ArrayList<>();
-            // The reader also returns loose tags as boxless mobs. Count each stand just once.
-            var bodies = mobs.stream().filter(m -> m.box().isPresent() && inside(m.position()))
-                    .filter(m -> m.lines().stream().map(GardenTab::name).anyMatch(name::equalsIgnoreCase)).toList();
-            Set<Integer> paired = new HashSet<>();
-            for (var tag : local) {
-                if (!GardenTab.name(tag.text()).equalsIgnoreCase(name)) continue;
-                var body = bodies.stream().filter(m -> above(tag.position(), m.box().orElseThrow()))
-                        .min(Comparator.comparingDouble(m -> m.position().distanceTo(tag.position())));
-                body.ifPresent(m -> paired.add(m.id()));
-                add(candidates, name, tag.position(), body.flatMap(Mob::box), clicks(tag.position(), local));
+        begin();
+        var byName = new TreeMap<String, Matches>(String.CASE_INSENSITIVE_ORDER);
+        for (String name : waiting) byName.put(name, new Matches());
+        // A loose stand also appears as a boxless mob. Index only real bodies, once per name.
+        for (Mob mob : mobs) {
+            if (mob.box().isEmpty() || !inside(mob.position())) continue;
+            for (String line : mob.lines()) {
+                var group = byName.get(labels.get(line).name());
+                if (group != null && (group.bodies.isEmpty() || group.bodies.getLast() != mob)) {
+                    group.bodies.add(mob);
+                }
             }
-            for (var mob : bodies) {
+        }
+        List<NameTag> clicks = new ArrayList<>();
+        for (NameTag tag : tags) {
+            if (!inside(tag.position())) continue;
+            var label = labels.get(tag.text());
+            var group = byName.get(label.name());
+            if (group != null) group.tags.add(tag);
+            if (label.click()) clicks.add(tag);
+        }
+        List<Mark> marks = new ArrayList<>();
+        for (String name : waiting) {
+            var group = byName.get(name);
+            List<Mark> candidates = new ArrayList<>();
+            Set<Integer> paired = new HashSet<>();
+            for (var tag : group.tags) {
+                Mob closest = null;
+                double distance = Double.POSITIVE_INFINITY;
+                for (Mob mob : group.bodies) {
+                    if (!above(tag.position(), mob.box().orElseThrow())) continue;
+                    double next = mob.position().distanceTo(tag.position());
+                    if (closest == null || next < distance) {
+                        closest = mob;
+                        distance = next;
+                    }
+                }
+                if (closest != null) paired.add(closest.id());
+                add(candidates, name, tag.position(), closest == null ? Optional.empty() : closest.box(),
+                        clicks(tag.position(), clicks));
+            }
+            for (var mob : group.bodies) {
                 if (!paired.contains(mob.id())) {
                     add(candidates, name, top(mob.box().orElseThrow()), mob.box(), Set.of());
                 }
@@ -76,8 +120,7 @@ final class VisitorMarks {
         for (var tag : tags) {
             Vec3 p = tag.position();
             if (p.y() < name.y() && name.y() - p.y() <= 1.2
-                    && Math.hypot(name.x() - p.x(), name.z() - p.z()) <= .6
-                    && VisitorWorldPatterns.CLICK.compiled().matcher(tag.text()).matches()) ids.add(tag.id());
+                    && Math.hypot(name.x() - p.x(), name.z() - p.z()) <= .6) ids.add(tag.id());
         }
         return Set.copyOf(ids);
     }

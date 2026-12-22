@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
@@ -149,6 +150,25 @@ class PestFinderTest {
     private static Facts.SeenEntity tag(int id, String species, double x) {
         return new Facts.SeenEntity(id, Facts.SeenEntity.NAME_TAG, "[Lv1] " + species + " 10❤",
                 x, 68, 0, 0.5, 1.975);
+    }
+
+    @Test
+    void repeatedNamesUseLiveDistancesAndRespectTheKillSwitch() {
+        tab(2, "3, 11");
+        move(96, tag(1, "Fly", 100));
+        assertEquals(4.0, values.get(NEAREST).orElseThrow());
+        move(96, tag(1, "Fly", 102));
+        assertEquals(6.0, values.get(NEAREST).orElseThrow());
+        try {
+            TextPattern.applyRemote(Map.of(), GardenPatterns.PEST.key()::equals);
+            waitFor(250);
+            assertEquals(0L, values.get(VISIBLE).orElseThrow());
+            assertTrue(values.get(NEAREST).isEmpty());
+        } finally {
+            TextPattern.applyRemote(Map.of(), ignored -> false);
+        }
+        waitFor(250);
+        assertEquals(1L, values.get(VISIBLE).orElseThrow());
     }
 
     @Test

@@ -43,9 +43,12 @@ public final class VisitorLog implements Feature {
     private VisitorQueue queue;
     private LogbookBook book;
     private Menu current;
+    private record Hover(String name, VisitorTally.History history, long at) {}
+    private final Map<Integer, Hover> histories = new HashMap<>();
     private final Map<Integer, Element> hovers = new HashMap<>();
     private final Set<Integer> never = new HashSet<>();
-    private Element panel = Element.EMPTY;
+    private LogbookBook.Totals totals;
+    private Element panel;
     private Subscription marks = () -> {};
     private Subscription panelView = () -> {};
     private Subscription hoverView = () -> {};
@@ -106,8 +109,10 @@ public final class VisitorLog implements Feature {
         book = new LogbookBook();
         tally = new VisitorTally(VisitorTally.store(tracker));
         current = null;
-        panel = Element.EMPTY;
+        totals = null;
+        panel = null;
         never.clear();
+        histories.clear();
         hovers.clear();
         logbook.values().forEach(ValuePublisher::clear);
         publish();
@@ -120,12 +125,23 @@ public final class VisitorLog implements Feature {
         var panels = context.service(MenuPanels.class);
         if (settings.get(PANEL)) {
             panelView = panels.add(context.featureId(), contents -> current != null
-                    && current.equals(contents.menu().orElse(null)) ? panel : Element.EMPTY);
+                    && current.equals(contents.menu().orElse(null)) ? panel() : Element.EMPTY);
         }
         if (settings.get(HOVER)) {
             hoverView = panels.addHover(context.featureId(), (menu, item, shift) ->
-                    menu.equals(current) ? hovers.getOrDefault(item.slot(), Element.EMPTY) : Element.EMPTY);
+                    menu.equals(current) ? hover(item.slot()) : Element.EMPTY);
         }
+    }
+
+    private Element panel() {
+        if (panel == null) panel = VisitorLogCard.panel(totals);
+        return panel;
+    }
+
+    private Element hover(int slot) {
+        var data = histories.get(slot);
+        if (data == null) return Element.EMPTY;
+        return hovers.computeIfAbsent(slot, ignored -> VisitorLogCard.hover(data.name(), data.history(), data.at()));
     }
 
     private void renewMarks(FeatureContext context) {
@@ -139,10 +155,10 @@ public final class VisitorLog implements Feature {
     private void menu(Optional<Menu> open) {
         current = null;
         never.clear();
+        histories.clear();
         hovers.clear();
         var page = open.flatMap(LogbookRead::read);
-        var offer = open.filter(m -> page.isEmpty() && m.items().stream()
-                        .anyMatch(item -> VisitorOffer.ACCEPT.compiled().matcher(item.name()).matches()))
+        var offer = open.filter(m -> page.isEmpty() && hasAccept(m))
                 .flatMap(m -> VisitorOffer.read(m, String.join(", ", queue.waiting())))
                 .filter(o -> !o.name().isEmpty());
         queue.menu(offer, open.orElse(null), clock.millis());
@@ -152,16 +168,23 @@ public final class VisitorLog implements Feature {
         book.add(page.get());
         for (var entry : page.get().entries()) {
             if (entry.accepted() == 0) never.add(entry.slot());
-            tally.history(entry.name()).ifPresent(history -> hovers.put(entry.slot(),
-                    VisitorLogCard.hover(entry.name(), history, clock.instant().getEpochSecond())));
+            tally.history(entry.name()).ifPresent(history -> histories.put(entry.slot(),
+                    new Hover(entry.name(), history, clock.instant().getEpochSecond())));
         }
         refreshBook();
     }
 
+    private static boolean hasAccept(Menu menu) {
+        if (menu.items().isEmpty()) return false;
+        var accept = VisitorOffer.ACCEPT.compiled().matcher("");
+        for (var item : menu.items()) if (accept.reset(item.name()).matches()) return true;
+        return false;
+    }
+
     private void refreshBook() {
         if (current == null) return;
-        var totals = book.totals(queue.waiting());
-        panel = VisitorLogCard.panel(totals);
+        totals = book.totals(queue.waiting());
+        panel = null;
         if (!book.complete()) {
             logbook.values().forEach(ValuePublisher::clear);
             return;

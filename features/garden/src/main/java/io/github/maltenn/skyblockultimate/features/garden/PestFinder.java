@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -40,7 +41,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.WeakHashMap;
-import java.util.function.Predicate;
 
 @RegisterFeature(id = "garden.pest_finder", islands = {"garden"})
 public final class PestFinder implements Feature {
@@ -93,7 +93,10 @@ public final class PestFinder implements Feature {
             "This plot has 5  Pests!", "ൠ This plot has 2 ൠ Pests!");
     static final String TRAIL_PARTICLE = "minecraft:angry_villager"; // SkyHanni PestParticleWaypoint.kt; not in a capture.
     private static final int FLOOR_Y = 66; // Unverified.
-    private static final Predicate<String> SPECIES = GardenPatterns.PEST.compiled().asMatchPredicate();
+    private final TextMemo<Boolean> species = new TextMemo<>(name ->
+            GardenPatterns.PEST.compiled().matcher(name).matches());
+    private String plotText = "";
+    private Set<String> parsedPlots = Set.of();
 
     // Like CrystalNucleus, keep only plain data across island activations, scoped to this session.
     private record Session(String profile, PlotGrid grid) {}
@@ -223,6 +226,9 @@ public final class PestFinder implements Feature {
     }
 
     private void stop() {
+        species.clear();
+        plotText = "";
+        parsedPlots = Set.of();
         snapshot.clear();
         if (scanning != null) scanning.close();
         scanning = null;
@@ -289,9 +295,9 @@ public final class PestFinder implements Feature {
         var area = SprayPatterns.PLOT.compiled().matcher(values.get(SkyblockValues.AREA).orElse(""));
         current = area.matches() ? area.group("plot").strip() : "";
         sidebarCount = 0;
+        var match = SIDEBAR.compiled().matcher("");
         for (String line : board.lines()) {
-            var match = SIDEBAR.compiled().matcher(line);
-            if (match.matches()) {
+            if (match.reset(line).matches()) {
                 if (current.equals(match.group("plot"))) sidebarCount = count(match.group("count"));
                 break;
             }
@@ -371,13 +377,20 @@ public final class PestFinder implements Feature {
     private record Target(PlotCounts.Count count, double distance) {
         String name() { return count.plot(); }
     }
+    private static final Comparator<Target> ROUTE_ORDER = Comparator.comparingDouble(Target::distance)
+            .thenComparingInt(t -> -t.count.pests());
 
     private void refresh() {
         if (scanning == null) return;
         long now = clock.millis();
         Vec3 player = feet().orElse(null);
         if (player != null && pendingLearn && !current.isEmpty()) learn(player);
-        Set<String> plots = PlotCounts.parse(values.get(Pests.PLOTS).orElse(""));
+        String raw = values.get(Pests.PLOTS).orElse("");
+        if (!raw.equals(plotText)) {
+            parsedPlots = PlotCounts.parse(raw);
+            plotText = raw;
+        }
+        Set<String> plots = parsedPlots;
         int total = (int) Math.min(8, values.get(Pests.ALIVE).orElse(0L));
         String here = current;
         if (here.isEmpty() && player != null) here = grid.plotAt(player.x(), player.z()).orElse("");
@@ -390,17 +403,29 @@ public final class PestFinder implements Feature {
         }
         String standing = tabName(here, plots);
         infested.set((long) plots.size());
-        List<Mob> pests = mobs.nearby().stream().filter(m -> SPECIES.test(m.name())).limit(total).toList();
-        visible.set((long) pests.size());
-        Optional<Vec3> closest = player == null ? Optional.empty() : pests.stream().map(Mob::position)
-                .min(Comparator.comparingDouble(player::distanceTo));
-        closest.ifPresentOrElse(p -> nearest.set(Math.round(player.distanceTo(p) * 10) / 10.0), nearest::clear);
-
+        species.begin(GardenPatterns.PEST.compiled());
+        List<Mob> pests = new ArrayList<>(total);
+        Vec3 closest = null;
+        double nearestDistance = Double.POSITIVE_INFINITY;
         Map<String, Integer> seen = new HashMap<>();
-        for (Mob mob : pests) {
-            grid.plotAt(mob.position().x(), mob.position().z())
-                    .ifPresent(name -> seen.merge(tabName(name, plots), 1, Integer::sum));
+        for (Mob mob : mobs.nearby()) {
+            if (pests.size() == total) break;
+            if (!species.get(mob.name())) continue;
+            pests.add(mob);
+            Vec3 pos = mob.position();
+            if (player != null) {
+                double distance = player.distanceTo(pos);
+                if (closest == null || distance < nearestDistance) {
+                    closest = pos;
+                    nearestDistance = distance;
+                }
+            }
+            var name = grid.plotAt(pos.x(), pos.z());
+            if (name.isPresent()) seen.merge(tabName(name.get(), plots), 1, Integer::sum);
         }
+        visible.set((long) pests.size());
+        if (closest == null) nearest.clear();
+        else nearest.set(Math.round(nearestDistance * 10) / 10.0);
         Map<String, PlotCounts.Reading> readings = new HashMap<>();
         menu.forEach((name, reading) -> readings.put(tabName(name, plots), reading));
         Set<String> covered = new HashSet<>();
@@ -411,26 +436,32 @@ public final class PestFinder implements Feature {
         }
         var counts = PlotCounts.resolve(plots, total, standing, sidebarCount, seen, covered, readings, now);
         changes(plots, counts);
-        snapshot.set(new Route(counts.stream().map(count -> {
+        List<Plot> summary = new ArrayList<>(counts.size());
+        List<Target> route = new ArrayList<>(counts.size());
+        for (var count : counts) {
             String tab = count.plot();
             var cell = grid.cell(tab);
-            String learned = cell.flatMap(c -> {
-                Vec3 centre = grid.centre(tab, FLOOR_Y);
-                return grid.plotAt(centre.x(), centre.z());
-            }).filter(name -> !name.equals(tab)).orElse("");
-            double distance = player == null ? Double.POSITIVE_INFINITY
-                    : cell.map(c -> c.distance(player)).orElse(Double.POSITIVE_INFINITY);
-            return new Plot(tab, learned, distance, count.pests(), count.exact(), tab.equals(standing));
-        }).toList(), here));
-        List<Target> route = new ArrayList<>();
-        for (var count : counts) {
-            grid.cell(count.plot()).ifPresent(cell -> route.add(new Target(count,
-                    player == null ? Double.POSITIVE_INFINITY : cell.distance(player))));
+            String learned = "";
+            double distance = Double.POSITIVE_INFINITY;
+            if (cell.isPresent()) {
+                String name = grid.plotAt(cell.get()).orElse("");
+                if (!name.equals(tab)) learned = name;
+                if (player != null) distance = cell.get().distance(player);
+                route.add(new Target(count, distance));
+            }
+            summary.add(new Plot(tab, learned, distance, count.pests(), count.exact(), tab.equals(standing)));
         }
-        route.sort(Comparator.comparingDouble(Target::distance)
-                .thenComparingInt(t -> -t.count.pests()));
-        Target next = player == null ? null : route.stream().filter(t -> !t.name().equals(standing))
-                .findFirst().orElse(null);
+        snapshot.set(new Route(List.copyOf(summary), here));
+        route.sort(ROUTE_ORDER);
+        Target next = null;
+        if (player != null) {
+            for (Target target : route) {
+                if (!target.name().equals(standing)) {
+                    next = target;
+                    break;
+                }
+            }
+        }
         if (next == null) {
             clearNext();
         } else {
@@ -440,7 +471,7 @@ public final class PestFinder implements Feature {
             nextExact.set(next.count.exact());
         }
         updateGuess(now, player, plots, pests);
-        draw(now, route, next, standing, pests, closest);
+        draw(now, route, next, standing, pests, Optional.ofNullable(closest));
     }
 
     private void clearNext() {
@@ -496,8 +527,9 @@ public final class PestFinder implements Feature {
             int red = color(settings.get(PLOT_COLOR), 0xffff5555);
             boolean walls = settings.get(THROUGH_WALLS);
             long remaining = settings.get(MAX_MARKERS);
+            boolean hideCurrent = settings.get(HIDE_CURRENT);
             for (Target target : route) {
-                if (settings.get(HIDE_CURRENT) && target.name().equals(standing)) continue;
+                if (hideCurrent && target.name().equals(standing)) continue;
                 if (remaining-- == 0) break;
                 plotMarker(output, target, target == next, red, walls);
             }

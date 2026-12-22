@@ -88,6 +88,8 @@ public final class FarmingRate implements Feature {
             Map.entry("THEORETICAL_HOE_WILD_ROSE", new Crop("Wild Rose", "WILD_ROSE", "rose_bush")),
             Map.entry("FUNGI_CUTTER", new Crop("Mushroom", "RED_MUSHROOM", "red_mushroom")));
 
+    private static final List<Map.Entry<String, Crop>> PREFIXES = List.copyOf(TOOLS.entrySet());
+
     private record Sample(Instant at, long counter) {
     }
 
@@ -262,7 +264,11 @@ public final class FarmingRate implements Feature {
     }
 
     static Optional<Crop> crop(SkyblockItem tool) {
-        return TOOLS.entrySet().stream().filter(e -> tool.id().startsWith(e.getKey())).map(Map.Entry::getValue).findFirst();
+        for (int i = 0; i < PREFIXES.size(); i++) {
+            var entry = PREFIXES.get(i);
+            if (tool.id().startsWith(entry.getKey())) return Optional.of(entry.getValue());
+        }
+        return Optional.empty();
     }
 
     /**

@@ -28,6 +28,18 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The Garden module through the real wiring, fed with the tab-list text of a live recording. */
 class GardenTest {
+    @Test
+    void compactKeepsTheOriginalSuffixAndRoundsHalfUp() {
+        assertEquals("-1000", GardenHud.compact(-1000));
+        assertEquals("999", GardenHud.compact(999));
+        assertEquals("1k", GardenHud.compact(1049));
+        assertEquals("1.1k", GardenHud.compact(1050));
+        assertEquals("1000k", GardenHud.compact(999950));
+        assertEquals("1M", GardenHud.compact(1000000));
+        assertEquals("1.1M", GardenHud.compact(1050000));
+        assertEquals("9223372036854.8M", GardenHud.compact(Long.MAX_VALUE));
+    }
+
     /** The scrubbed live recording from 2026-12-14, which visits the Garden. */
     private static final Path LIVE = Path.of("../../testkit/src/test/resources/recordings/live/2026-12-14-menus.jsonl.gz");
 
