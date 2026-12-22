@@ -130,9 +130,12 @@ public final class Hotf implements Feature {
     private ValuePublisher<String> costMismatch;
     private Settings settings;
     private Alerts alerts;
+    private Values values;
     private InstantSource clock;
     private long balance = -1;
-    private String notified;
+    /** The upgrade last announced. A warp reads the same balance again, which is no news. */
+    private static final Kept<String[]> KEPT = new Kept<>(() -> new String[1]);
+    private String[] notified;
     private String preview;
     private List<Plan> ranked = List.of();
     private final Map<String, Plan> plans = new LinkedHashMap<>();
@@ -141,7 +144,7 @@ public final class Hotf implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        Values values = context.service(Values.class);
+        values = context.service(Values.class);
         settings = context.service(Settings.class);
         tracker = context.service(Trackers.class).tracker(context.featureId());
         triggers = context.service(Triggers.class);
@@ -161,6 +164,7 @@ public final class Hotf implements Feature {
         alerts = context.service(Alerts.class);
         clock = context.service(InstantSource.class);
         perks = context.own(values.publish(PERKS));
+        notified = KEPT.open(context);
         detach();
         values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> attachProfile());
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
@@ -169,9 +173,14 @@ public final class Hotf implements Feature {
             }
             id.ifPresent(key -> attachProfile());
         }));
-        context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> detach()));
+        context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> {
+            detach();
+            KEPT.forget(values);
+            notified = KEPT.of(values);
+        }));
         context.on(MenuChanged.class, event -> event.menu().filter(m -> TYPE.equals(m.type())).ifPresent(this::read));
         context.own(context.service(ChatPatterns.class).on(context.featureId(), RESET, match -> {
+            notified[0] = null;
             clear();
             pendingReset = !identified;
             publish();
@@ -240,7 +249,7 @@ public final class Hotf implements Feature {
 
     private void updateBalance(String n) {
         long next = Long.parseLong(n.replace(",", ""));
-        if (next < balance) notified = null;
+        if (next < balance) notified[0] = null;
         balance = next;
         fields.put("balance", Long.toString(next));
         fields.put("time", Long.toString(clock.millis()));
@@ -257,13 +266,13 @@ public final class Hotf implements Feature {
         fields.clear();
         ranks.clear();
         learning.clear();
-        notified = null;
         balance = -1;
     }
 
     // A menu (or reset) can arrive before the UUID. Only fill gaps from this profile's saved labels.
     private void attachProfile() {
         identified = true;
+        notified = KEPT.of(values);
         if (!pendingReset) {
             for (String key : LABELS) {
                 tracker.label(key).filter(s -> !s.isEmpty()).ifPresent(s -> fields.putIfAbsent(key, s));
@@ -453,17 +462,17 @@ public final class Hotf implements Feature {
 
     private void checkUpgrade() {
         if (ranked.isEmpty()) {
-            notified = null;
+            if (identified) notified[0] = null;
             return;
         }
         Plan best = ranked.getFirst();
-        if (best.name().equals(notified)) return;
-        notified = null;
+        if (best.name().equals(notified[0])) return;
+        notified[0] = null;
         long cost = best.next().orElseThrow().amount();
         if (balance < cost) return;
-        notified = best.name();
+        notified[0] = best.name();
         triggers.fire(Id.of("foraging.hotf_upgrade_affordable"),
-                Map.of("perk", notified, "cost", cost, "whispers", balance));
+                Map.of("perk", best.name(), "cost", cost, "whispers", balance));
         if (settings.get(AFFORD_ALERT)) {
             alerts.chat("HotF upgrade affordable: " + best.name());
             alerts.sound(Alerts.Sound.PING);

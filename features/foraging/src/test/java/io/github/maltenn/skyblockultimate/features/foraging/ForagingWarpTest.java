@@ -65,4 +65,20 @@ class ForagingWarpTest {
         assertEquals(0L, values.get(QueenAnt.ANTHILLS).orElseThrow());
     }
 
+    @Test void affordableUpgradeIsNotRepeatedAfterAWarp() {
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("foraging.hotf_upgrade_affordable"), events::add);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Heart of the Forest"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(1, "minecraft:stone", null, 1,
+                GameText.of("Sweep"), List.of(GameText.of("Level 12/50"))))));
+        tab("Forest Whispers: 48,210");
+        assertEquals(1, events.size());
+        game.warp("mini2", "hub", "Apple", ONE);
+        tab("Forest Whispers: 48,210");
+        assertEquals(1, events.size());
+        tab("Forest Whispers: 2");
+        tab("Forest Whispers: 48,210");
+        assertEquals(2, events.size(), "spent and saved up again");
+    }
+
 }
