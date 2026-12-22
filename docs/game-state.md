@@ -3208,3 +3208,16 @@ Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
 | `lore.raffle.task_state` | OBSERVED | Skyblocker RaffleTaskHighlight.java, SkyHanni SkyblockGuideHighlightFeature.kt (century.condition) | `COMPLETE`, `INCOMPLETE` |
 | `lore.raffle.prize_claimed` | OBSERVED | Skyblocker RaffleRewardHighlight.java | `You claimed your prize!`, `You've claimed this raffle!` |
 | `lore.raffle.prize_waiting` | OBSERVED | Skyblocker RaffleRewardHighlight.java | `Click to reveal your prize!` |
+
+## Timite mining
+
+| Area or signal | Confidence | Source |
+| --- | --- | --- |
+| Continuum, The Mountaintop, Trial Grounds, Time-Torn Isles, Wizardman Bureau, Wizard Brawl, Walk of Fame, Time Chamber | OBSERVED | SkyHanni RiftApi.kt inMountainTop, Skysoft SkyBlockLocationCatalog.kt |
+| `TIME_GUN` | OBSERVED | SkyHanni TimiteHelper.kt, Skysoft items.json |
+| `ANTI_SENTIENT_PICKAXE` through Youngite, `EON_PICKAXE` through Timite, `CHRONO_PICKAXE` through Obsolite | OBSERVED IDs | SkyHanni TimiteTracker.kt timiteItems, reach from Skysoft items.json lore |
+| `YOUNGITE`, `TIMITE`, `OBSOLITE` | OBSERVED | SkyHanni TimiteTracker.kt validItems, Skysoft items.json |
+| `minecraft:light_blue_stained_glass_pane` (Youngite), `minecraft:blue_stained_glass_pane` (Timite) | OBSERVED | SkyHanni TimiteHelper.kt |
+| `minecraft:purple_stained_glass_pane` (Obsolite) | UNVERIFIED | no reference, check in Timite mining |
+| Highlite from 32 Youngite, 32 Timite and 16 Obsolite | UNVERIFIED | no reference in code, check recipe |
+| Holds 2000 and 1800 ms, expiry 31000 ms | OBSERVED defaults, learned locally | SkyHanni TimiteHelper.kt |
