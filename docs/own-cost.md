@@ -443,6 +443,12 @@ also checks one decode over 100 ticks with a fixed picture.
 | `items.ah_browser` | Read controls on menu changes, reuse unchanged slot readings and cache verdicts. Rank up to 30 pages of 24 listings. Hover and slot providers read cached results. | Open menu refresh checks deadlines and stale prices. One expiry after close. No polling or network calls outside the browser. |
 | `fishing.mute` | Rebuild on island, zone, pet or setting changes. Replace only changed maps, taking a final count and a new baseline for the affected IDs. | No per-tick work. One check every 20 ticks polls stopped plays only with rules installed. |
 
+### Profile viewer
+
+| Feature | Work on change | Idle work |
+| --- | --- | --- |
+| `everyday.profile` | Reads published changes and relevant snapshots. Prices changed holdings locally. Builds chest pages only while open. Saves dirty sheets after 600 ticks and on profile or lifecycle transitions. | No tick listener or network |
+
 ### Farming weight
 
 | Feature | Work on change | Idle work |

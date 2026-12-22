@@ -1,0 +1,43 @@
+package io.github.maltenn.skyblockultimate.features.everyday.profile;
+
+import static org.junit.jupiter.api.Assertions.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+
+class SkillReadersTest {
+    private static SkillReaders.Skill menu(String name, String... lore) {
+        return SkillReaders.menu(new MenuItem(1, "paper", Optional.empty(), 1, name, List.of(lore))).orElseThrow();
+    }
+
+    @Test void catalogueExamples() {
+        for (var p : ProfilePatterns.ALL) for (String example : p.examples()) {
+            assertTrue(p.compiled().matcher(example).matches(), example);
+            if (p.key().value().startsWith("tab.")) assertTrue(SkillReaders.tab(example).isPresent());
+            else if (p == ProfilePatterns.MENU) menu(example);
+            else if (p == ProfilePatterns.COUNTER) assertTrue(menu("Mining LIV", example).percent() > 0);
+            else assertTrue(menu("Mining LIV", example).max());
+        }
+        assertEquals(54, menu("Mining LIV").level());
+        assertEquals(24, menu("Taming XXIV").level());
+        assertTrue(SkillReaders.tab(" Farming 60: MAX").orElseThrow().max());
+        assertEquals(25, SkillReaders.tab(" Mining: 500/2k").orElseThrow().percent());
+        assertEquals(23.1, SkillReaders.tab("Mining 45: 23.1").orElseThrow().percent());
+        assertEquals(-1, menu("Hunting I", "5,183,244/0").percent());
+        assertTrue(SkillReaders.tab("Some 5: MAX").isEmpty());
+    }
+
+    @Test void actionDoesNotInventALevelAndAverageNeedsAllTen() {
+        var xp = new SkillXpGained("Mining", 2, OptionalDouble.of(5), OptionalDouble.of(10), OptionalDouble.empty());
+        assertEquals(-1, SkillReaders.action(xp, null).level());
+        assertEquals(50, SkillReaders.action(xp, menu("Mining II")).percent());
+        var skills = new HashMap<String, SkillReaders.Skill>();
+        skills.put("Social", menu("Social X"));
+        for (String name : SkillReaders.COUNTED) {
+            assertTrue(SkillReaders.average(skills).isEmpty());
+            skills.put(name, menu(name + " II", "50/100"));
+        }
+        assertEquals(2.5, SkillReaders.average(skills).orElseThrow());
+    }
+}

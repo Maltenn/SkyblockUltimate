@@ -1,0 +1,29 @@
+package io.github.maltenn.skyblockultimate.features.everyday.profile;
+
+import java.util.*;
+
+final class ProfileIcons {
+    private static final Map<String, String> ICONS = Map.ofEntries(
+            Map.entry("overview", "nether_star"), Map.entry("skills", "experience_bottle"),
+            Map.entry("combat", "golden_sword"), Map.entry("gear", "armor_stand"),
+            Map.entry("wardrobe", "leather_chestplate"), Map.entry("inventory", "chest"),
+            Map.entry("sacks", "bundle"), Map.entry("profiles", "player_head"),
+            Map.entry("mining", "golden_pickaxe"), Map.entry("farming", "golden_hoe"),
+            Map.entry("foraging", "golden_axe"), Map.entry("fishing", "fishing_rod"),
+            Map.entry("alchemy", "brewing_stand"), Map.entry("enchanting", "enchanting_table"),
+            Map.entry("carpentry", "crafting_table"), Map.entry("taming", "polar_bear_spawn_egg"),
+            Map.entry("hunting", "lead"), Map.entry("social", "emerald"), Map.entry("runecrafting", "magma_cream"),
+            Map.entry("helmet", "diamond_helmet"), Map.entry("chestplate", "diamond_chestplate"),
+            Map.entry("leggings", "diamond_leggings"), Map.entry("boots", "diamond_boots"),
+            Map.entry("necklace", "gold_nugget"), Map.entry("belt", "leather"),
+            Map.entry("cloak", "elytra"), Map.entry("gloves", "rabbit_hide"),
+            Map.entry("sword", "iron_sword"), Map.entry("bow", "bow"), Map.entry("pickaxe", "iron_pickaxe"),
+            Map.entry("axe", "iron_axe"), Map.entry("hoe", "iron_hoe"), Map.entry("pet", "player_head"),
+            Map.entry("head", "player_head"), Map.entry("worth", "gold_ingot"), Map.entry("collection", "book"),
+            Map.entry("back", "arrow"), Map.entry("close", "barrier"), Map.entry("accessory", "emerald"));
+
+    static String id(String type) {
+        String word = type.substring(type.lastIndexOf(' ') + 1).toLowerCase(Locale.ROOT);
+        return "minecraft:" + ICONS.getOrDefault(word, "paper");
+    }
+}

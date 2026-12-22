@@ -38,6 +38,26 @@
           "optional": true
         },
         {
+          "id": "profile_viewer",
+          "title": "Profile viewer",
+          "where": "Anywhere on SkyBlock",
+          "optional": true,
+          "todo": [
+            "Open /skills, /wardrobe, /pets, /accessories",
+            "Run /sbu pv and open each tab",
+            "Switch profile, play a minute, run /sbu pv",
+            "Pick the first profile in the Profiles tab"
+          ],
+          "judge": [
+            "Levels match Your Skills and the tab list",
+            "Each section shows when it was seen",
+            "No empty sections or 0 rows",
+            "Profiles keep their own data"
+          ],
+          "features": ["qol-profile"],
+          "enable": ["everyday.profile"]
+        },
+        {
           "id": "hud",
           "title": "Everyday HUD values",
           "todo": [

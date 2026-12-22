@@ -8,6 +8,16 @@ Code: `core/custom`, `core/track`, `core/alert`, `core/trigger`, `core/StandardS
 
 Everything here prints only to your own screen; nothing is sent to the server.
 
+### Profile viewer
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `profile.sections_known` | Long | Populated data tabs on the active profile |
+| `profile.skill_average` | Double | Average once all ten counted levels are known |
+| `profile.known_worth` | Long | Positive value of known items in coins, absent at zero |
+| `profile.profiles_known` | Long | Retained profiles including alpha |
+| `profile.open` | Boolean | The local viewer is open |
+
 ### Item values
 
 `prices.valuation` is a string with the effective value `market` or `npc`, even in Automatic mode.

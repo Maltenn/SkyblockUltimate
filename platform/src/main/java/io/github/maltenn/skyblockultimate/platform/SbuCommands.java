@@ -4,6 +4,8 @@ import io.github.maltenn.skyblockultimate.features.items.GuiScale;
 import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.features.dungeons.PracticeCommand;
 import io.github.maltenn.skyblockultimate.features.everyday.TabWidgets;
+import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfilePatterns;
+import io.github.maltenn.skyblockultimate.features.everyday.profile.ProfileViewer;
 import io.github.maltenn.skyblockultimate.features.dungeons.TermPractice;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasCommand;
 import io.github.maltenn.skyblockultimate.features.world.WaypointStyleCommand;
@@ -86,7 +88,25 @@ final class SbuCommands {
     }
 
     static LiteralArgumentBuilder<FabricClientCommandSource> build(SkyblockUltimateClient mod) {
+        if (mod != null) registerProfilePatterns(mod);
+        return root(mod);
+    }
+
+    private static void registerProfilePatterns(SkyblockUltimateClient mod) {
+        var catalog = mod.session().patterns();
+        for (var pattern : ProfilePatterns.ALL) {
+            if (!catalog.contains(pattern.key())) {
+                String source = pattern.key().value().endsWith("_counter") ? "SkyHanni CollectionApi.kt counter.new"
+                        : "SkyHanni SkillApi.kt" + (pattern.key().value().startsWith("tab.") ? ", Skyblocker SkillsWidget.java" : "");
+                catalog.observed(source, pattern);
+            }
+        }
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> root(SkyblockUltimateClient mod) {
         return ClientCommands.literal("sbu")
+                .then(profile(mod, "pv"))
+                .then(profile(mod, "profile"))
                 .then(ClientCommands.literal("status").executes(ctx -> status(ctx, mod)))
                 .then(ClientCommands.literal("discord")
                         .executes(ctx -> reply(ctx, switch (mod.services().richPresence().status()) {
@@ -419,6 +439,26 @@ final class SbuCommands {
     private static void warnKey(CommandContext<FabricClientCommandSource> ctx, String command) {
         KeyShare.risk(command).ifPresent(reason -> ctx.getSource().sendFeedback(
                 Component.literal("[SBU] Warning: " + reason + ". Skipped on import.").withStyle(ChatFormatting.GRAY)));
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> profile(SkyblockUltimateClient mod, String alias) {
+        return ClientCommands.literal(alias).executes(ctx -> openProfile(mod, ""))
+                .then(ClientCommands.argument("profile", StringArgumentType.greedyString())
+                        .suggests((ctx, builder) -> {
+                            String prefix = builder.getRemainingLowerCase();
+                            if ("list".startsWith(prefix)) builder.suggest("list");
+                            for (String name : ProfileViewer.names(mod.kernel().settings())) {
+                                if (name.toLowerCase(java.util.Locale.ROOT).startsWith(prefix)) builder.suggest(name);
+                            }
+                            return builder.buildFuture();
+                        })
+                        .executes(ctx -> openProfile(mod, StringArgumentType.getString(ctx, "profile"))));
+    }
+
+    private static int openProfile(SkyblockUltimateClient mod, String profile) {
+        mod.kernel().scheduler().scopedTo(ProfileViewer.OPEN).after(1, () ->
+                mod.services().triggers().fire(ProfileViewer.OPEN, java.util.Map.of("profile", profile)));
+        return 1;
     }
 
     private static int tab(SkyblockUltimateClient mod, String args) {
