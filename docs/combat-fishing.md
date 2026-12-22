@@ -6865,8 +6865,51 @@ interval. Check whether servers share a volcano. We assume each has its own.
 
 ### Not in this run
 
-Eruption forecasts, levels or danger colours, geyser boxes, Sulphur Skitter,
+Eruption forecasts, levels or danger colours,
 particles, sharing and Trophy Fish Chance.
+
+## Trophy spots (`fishing.trophy_spots`)
+
+On the Crimson Isle, hold a lava rod or land your bobber in lava. The markers
+stay for ten seconds after both signals stop so you can switch weapons.
+Blue shows where to move or cast. Green confirms the relevant range.
+
+- **Sulphur Skitter** uses your feet. Approach a visible sponge within eight
+  blocks of your eyes. The larger outline extends four blocks beyond every
+  face. Step inside and only the green ore outline remains. To avoid flicker,
+  step more than a quarter block out to turn it blue again. Another ore must
+  improve the gap by a full block to take over. Mining removes the marker.
+- **Steaming-Hot Flounder** uses your own bobber. In Blazing Volcano, cast
+  into a blue disc under the smoke. It turns green in lava within two blocks
+  sideways and three vertically of Y 118. Up to four discs appear within 64
+  blocks. Two matching cloud packets confirm a geyser. Ten seconds of silence
+  removes it. Without packet or body capture only the ore helper works.
+
+All five switches start on. Under `fishing.trophy_spots.`, use `enabled`,
+`sulphur`, `sulphur_box` (large outline only), `geyser` and `labels`.
+Blocks hide all markers. No positions are saved. There is no card or alert.
+
+Walking costs at most one radius-eight search every ten ticks after moving
+half a block. The platform reads 19³ = 6,859 cells including its border,
+with up to 400 visibility rays per search. At 20 ticks per second that is
+13,718 cell lookups per second while walking. Standing still costs one
+search every two seconds. Only the selected ore gets a separate single-cell
+visibility check every two seconds. We retain up to 32 seen corners within
+12 blocks and ignore the counts of neighbouring blocks.
+
+A synthetic JDK 25 check of `VisibleCube.read` with one sponge, air elsewhere
+and a clear ray took 21–32 µs and 27,936 bytes per scan (3,000 warmups,
+three batches of 3,000). This excludes Minecraft chunk and block access and
+ray tracing. Measure the full cost in game with `/sbu cost`.
+
+### Needs recording
+
+Use the optional **Sulphur and geysers** step with video and F3. Recordings
+omit blocks and particles. Check the sidebar spelling, sponge ID, whether the
+four-block range is a cube or ball measured from feet or eyes, the lava level,
+smoke timing, concurrent geysers and lifetime. Verify the cloud signature
+with packet evidence when available. Look for 26.4 sulfur blocks and
+`geyser_*` particles before considering either as a new signal.
 
 ## Lava view (`fishing.lava_view`)
 

@@ -5986,6 +5986,31 @@
           ]
         },
         {
+          "id": "trophy_spots",
+          "title": "Sulphur and geysers",
+          "where": "Crimson Isle lava, then Blazing Volcano",
+          "optional": true,
+          "todo": [
+            "Start /sbu record and hold a lava rod",
+            "Walk to Sulphur Ore by the lava, step in and out",
+            "Mine the ore while its outline shows",
+            "In the volcano cast into and beside a geyser",
+            "Put the rod away for 15 seconds"
+          ],
+          "judge": [
+            "Green within 4 blocks of the ore, blue outside",
+            "Outline goes when the ore is mined",
+            "Disc sits on the lava under the white smoke",
+            "Nothing shows through walls or without a rod"
+          ],
+          "features": [
+            "crimson-sulphur"
+          ],
+          "enable": [
+            "fishing.trophy_spots"
+          ]
+        },
+        {
           "id": "minibosses",
           "title": "Crimson minibosses",
           "todo": [

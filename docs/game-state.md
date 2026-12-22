@@ -402,6 +402,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.section.group_pet` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt PET_TRAINING · `Pet` |
 | `tab.section.group_area` | observed | SkyHanni TabWidget.kt and TabWidgetDisplay.kt AREA, SERVER · `Area` |
 | `tab.section.group_dungeon_party` | observed | Skyblocker DungeonPlayerWidget.java · `Dungeon Player 1` |
+| `area.fishing.blazing_volcano` | OBSERVED | SkyHanni DiscordLocationKey.kt and GeyserFishing.kt, Skysoft SkyBlockLocationCatalog.kt · exact `Blazing Volcano` in the cleaned area. Fishing catalogue test, live sidebar recording pending. |
 | `tab.fishing.volcano` | OBSERVED | SkyHanni TabWidget.kt VOLCANO and VolcanoExplosivityDisplay.kt confirm the header shape only. The words in `Volcano: INACTIVE` and `Volcano: ACTIVE` are our examples. |
 | `tab.fishing.volcano_erupting` | UNVERIFIED | no reference · `ERUPTING`, `Eruption` are guesses pending a Crimson recording. Both Volcano keys are feature-local. Live overrides require domain catalogue registration. |
 | `tab.fishing.event_ends` | observed | SkyHanni ScoreboardPattern.kt tablist-no-color eventtime (WRAPPED-REGEX-TEST " Ends In: 27h"), read under the tab EVENT widget as ScoreboardEventActiveTablist.kt does · `Ends In: 59m` (new 2026-12-21) |
