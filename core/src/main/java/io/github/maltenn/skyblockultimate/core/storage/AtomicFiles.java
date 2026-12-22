@@ -46,13 +46,22 @@ public final class AtomicFiles {
     }
 
     /**
-     * Reads the file, falling back to the backup when the file is missing or {@code isValid}
+     * Reads the file, falling back to the backup when the file is missing, cannot be read or {@code isValid}
      * rejects its content (for example because it does not parse).
      *
      * @return the newest valid content, or empty if neither the file nor its backup is usable
      */
     public static Optional<byte[]> read(Path file, Predicate<byte[]> isValid) throws IOException {
-        Optional<byte[]> main = readIfValid(file, isValid);
+        Optional<byte[]> main;
+        try {
+            main = readIfValid(file, isValid);
+        } catch (IOException unreadable) {
+            Optional<byte[]> backup = readIfValid(backupOf(file), isValid);
+            if (backup.isPresent()) {
+                return backup;
+            }
+            throw unreadable;
+        }
         return main.isPresent() ? main : readIfValid(backupOf(file), isValid);
     }
 

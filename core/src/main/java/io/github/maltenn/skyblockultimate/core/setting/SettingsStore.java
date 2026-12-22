@@ -193,7 +193,13 @@ public final class SettingsStore implements Settings {
         Map<Id, JsonElement> values = new HashMap<>();
         for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
             if (!entry.getKey().equals(VERSION_KEY)) {
-                values.put(Id.of(entry.getKey()), entry.getValue());
+                Id id;
+                try {
+                    id = Id.of(entry.getKey());
+                } catch (IllegalArgumentException typo) {
+                    continue; // one mistyped name in a hand-edited file must not reset everything else
+                }
+                values.put(id, entry.getValue());
             }
         }
         return values;

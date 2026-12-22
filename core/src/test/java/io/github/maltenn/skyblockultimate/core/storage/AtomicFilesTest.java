@@ -51,4 +51,11 @@ class AtomicFilesTest {
     void missingFileIsEmpty() throws IOException {
         assertTrue(read(dir.resolve("absent.json")).isEmpty());
     }
+
+    @Test
+    void aFileThatCannotBeReadFallsBackToTheBackup(@TempDir Path folder) throws IOException {
+        Path file = Files.createDirectory(folder.resolve("held.json"));
+        Files.writeString(AtomicFiles.backupOf(file), "older");
+        assertEquals("older", new String(AtomicFiles.read(file, bytes -> true).orElseThrow()));
+    }
 }

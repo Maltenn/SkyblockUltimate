@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.setting;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,6 +37,7 @@ public final class SettingsPersistence {
     private final Path file;
     private final Executor io;
     private final Consumer<String> problems;
+    private final SaveSlot saves;
     private boolean dirty;
     private int quietTicks;
 
@@ -48,6 +50,7 @@ public final class SettingsPersistence {
         this.file = Objects.requireNonNull(file);
         this.io = Objects.requireNonNull(io);
         this.problems = Objects.requireNonNull(problems);
+        saves = new SaveSlot(this.io, e -> this.problems.accept("Settings could not be saved: " + e));
         store.onUserChange(() -> {
             dirty = true;
             quietTicks = 0;
@@ -83,15 +86,16 @@ public final class SettingsPersistence {
     /** Call once per client tick. Starts a save when changes have settled. */
     public void tick() {
         if (dirty && ++quietTicks >= SAVE_DELAY_TICKS) {
-            String snapshot = takeSnapshot();
-            io.execute(() -> write(snapshot));
+            saves.later(file, takeSnapshot());
         }
     }
 
     /** Saves pending changes now, on the calling thread. For shutdown. */
     public void flush() {
         if (dirty) {
-            write(takeSnapshot());
+            saves.now(file, takeSnapshot());
+        } else {
+            saves.flush();
         }
     }
 
@@ -103,25 +107,20 @@ public final class SettingsPersistence {
         return file;
     }
 
-    private String takeSnapshot() {
+    private byte[] takeSnapshot() {
         dirty = false;
         quietTicks = 0;
-        return store.toJson();
+        return store.toJson().getBytes(UTF_8);
     }
 
-    private void write(String json) {
+    /** A file that cannot be read (another program holds it) counts as a damaged one: the backup is next. */
+    private static Optional<byte[]> readIfReadable(Path path) {
+        byte[] bytes;
         try {
-            AtomicFiles.write(file, json.getBytes(UTF_8));
-        } catch (IOException | RuntimeException e) {
-            problems.accept("Settings could not be saved: " + e);
-        }
-    }
-
-    private static Optional<byte[]> readIfReadable(Path path) throws IOException {
-        if (!Files.exists(path)) {
+            bytes = Files.readAllBytes(path);
+        } catch (IOException e) {
             return Optional.empty();
         }
-        byte[] bytes = Files.readAllBytes(path);
         return SettingsStore.isReadable(new String(bytes, UTF_8)) ? Optional.of(bytes) : Optional.empty();
     }
 
