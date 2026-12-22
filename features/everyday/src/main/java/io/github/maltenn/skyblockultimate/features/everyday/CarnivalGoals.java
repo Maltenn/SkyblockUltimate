@@ -80,7 +80,9 @@ final class CarnivalGoals {
                 if (!g.sentence.startsWith(normalize(m.group("goal")))) continue;
                 if (g.measure == Measure.SCORE && type != g.game) continue;
                 found = true;
+                // The menu is the truth: a new year's goals come back open.
                 if (CarnivalPatterns.GOAL_DONE.compiled().matcher(item.lore().getLast()).matches()) done.add(g);
+                else done.remove(g);
             }
         }
         read |= found;
