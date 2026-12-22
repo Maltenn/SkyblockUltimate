@@ -267,7 +267,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Chocolate Shop](prices.md#chocolate-shop-itemschocolate_shop) | Chocolate balance, production, best return and worth (HUD hidden by default) | `items.chocolate_shop.enabled`, `.panel`, `.rows`, `.slot_text`, `.tooltip`, `.warn_percent`, `.guard`, `.guard_percent`, `.estimate_minutes` |
 | [Stray rabbits and Hitman](prices.md#stray-rabbits-and-hitman-itemshoppity_rabbits) | One cue per stray, Hitman slots and chocolate milestones | `items.hoppity_rabbits.enabled`, `stray_alert`, `stray_sound`, `golden_sound`, `highlight`, `slot_text`, `panel`, `hitman_line`, `milestone_line` |
 | [Chocolate Factory](prices.md#factory-upgrades) | Upgrade payback, buy and save choices, prestige and capacity | `items.chocolate_factory.enabled`, `panel`, `rows`, `slot_marks`, `tooltip`, `rank_tower`, `tower_hours`, `estimate_minutes`, `notify` |
-| [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance, counts by kind and [route](combat-fishing.md#route) with `diana.route_stops`, `diana.route_length`, `diana.route_warp` and `diana.route_saving` | `world.diana_burrows` with `.route`, `.route_warps`, `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
+| [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance, counts by kind and [route](combat-fishing.md#route) with `diana.route_stops`, `diana.route_length`, `diana.route_seconds`, `diana.route_warp`, `diana.route_saving`, `diana.route_saving_seconds`, `diana.fly_speed` and `diana.travel_trips` | `world.diana_burrows` with `.route`, `.route_cost`, `.learn_travel`, `.route_age`, `.route_age_free`, `.route_age_double`, `.route_warps`, `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [Diana chains](combat-fishing.md#chains) | `diana.chains_active` (Long above zero), `diana.chain_next_step`, `diana.chain_next_length` (Long) and `diana.chain_next_end` (Boolean) only for a known first stop | `world.diana_burrows.chain_step`, `.chain_end`, `.color_chain_end` |
 | [Diana arrow guess](combat-fishing.md#arrow-guess) | `diana.guess_source` (String, `arrow`, `spade` or `both` while shown), `diana.guess_candidates` (Long, only above one) | `world.diana_burrows.arrow`, `.guess` and `.guess_color` |
 | [Diana spade guess](combat-fishing.md#spade-guess) | `diana.guess_distance` (whole blocks), `diana.guess_exact` (boolean), `diana.guess_radius` (whole blocks, zero for exact), absent without a guess | `world.diana_burrows.guess` and `.guess_color` |
@@ -1135,6 +1135,11 @@ Use `everyday.sounds.enabled`, `.mode`, `.volume`, `.ping`, `.level_up`, `.bell`
 `.warning`, `.routes` and `.warn_missing` under the same prefix.
 
 ### Command keys
+
+For Diana, bind Command key 1 in Controls and use
+`/sbu key set 1 warp {diana.route_warp}` on a key without other conditions.
+One press sends at most one warp. The value clears on landing and a missing
+value sends nothing. No repeats or retries.
 
 The two fishing share keys open chat for a local fill and never send. Review the draft before pressing Enter again.
 

@@ -6117,6 +6117,30 @@
           "optional": true
         },
         {
+          "id": "diana_travel",
+          "title": "Diana travel times and warp key",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Bind Command key 1 in Controls",
+            "/sbu key set 1 warp {diana.route_warp}",
+            "Dig ten burrows, warping when the card says so",
+            "Press the key once right after a warp"
+          ],
+          "judge": [
+            "Route row shows seconds",
+            "Key warps only when the card shows a warp",
+            "Second press after landing sends nothing",
+            "Warp row appears less for slow warps"
+          ],
+          "features": [
+            "diana-travel"
+          ],
+          "enable": [
+            "world.diana_burrows"
+          ],
+          "optional": true
+        },
+        {
           "id": "diana",
           "title": "Diana burrows",
           "where": "Hub, while Diana is mayor",
