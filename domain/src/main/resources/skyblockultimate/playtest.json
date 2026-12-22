@@ -432,6 +432,7 @@
             "Open Auctions Browser, Tools & Misc",
             "Switch Sort to Lowest Price",
             "Turn three pages",
+            "Press Search and click a name beside the sign",
             "Hover a listing with Shift held",
             "Set items.ah_browser.max_price low",
             "Open a classic auction listing"
@@ -1091,11 +1092,14 @@
           "todo": [
             "Check the Minions widget in Tab",
             "Open a minion and hover its next upgrade",
-            "Hover a locked storage slot and open Crafted Minions"
+            "Hover a locked storage slot and open Crafted Minions",
+            "Open a storage chest beside a minion, then the minion again"
           ],
           "judge": [
             "Counts, status and tiers match",
-            "Action time and storage match lore"
+            "Action time and storage match lore",
+            "The minion's Chest row matches the chest",
+            "Slot cost and cheapest upgrades look right"
           ],
           "features": [
             "qol-minion",
@@ -7018,7 +7022,8 @@
           "todo": [
             "Read your sacks and run /sbu recipe hyperion",
             "Hover the book, open the centre ingredient and click Back",
-            "Click Add to buy list and check the buy list targets"
+            "Click Add to buy list and check the buy list targets",
+            "Type zealot in the box above the menu and open a mob"
           ],
           "judge": [
             "Check cost and net profit. Unknown prices show ?",

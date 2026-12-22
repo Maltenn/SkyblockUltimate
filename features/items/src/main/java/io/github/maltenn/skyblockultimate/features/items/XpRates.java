@@ -8,10 +8,17 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.StringJoiner;
 import java.util.TreeMap;
+import java.util.function.Function;
 
 final class XpRates {
-    record Rate(String skill, double xpPerItem, int samples) {}
-    record Estimate(Map<String, Double> totals, List<String> unknown) {
+    /** @param samples collections it was learned from, 0 when worked out from another form of the item */
+    record Rate(String skill, double xpPerItem, int samples) {
+        boolean learned() { return samples > 0; }
+    }
+    record Estimate(Map<String, Double> totals, List<String> unknown, boolean derived) {
+        boolean exact() { return unknown.isEmpty() && !derived; }
+
+
         double total() {
             return totals.values().stream().mapToDouble(Double::doubleValue).sum();
         }
@@ -26,6 +33,18 @@ final class XpRates {
 
     Optional<Rate> rate(String id) {
         return Optional.ofNullable(rates.get(id));
+    }
+
+    /** The learned rate, else that of a compacted or raw form of the same item. */
+    Optional<Rate> rate(String id, Function<String, RawForm> forms) {
+        Rate own = rates.get(id);
+        if (own != null || rates.isEmpty()) return Optional.ofNullable(own);
+        RawForm form = forms.apply(id);
+        return rates.entrySet().stream()
+                .flatMap(e -> form.per(forms.apply(e.getKey())).stream()
+                        .mapToObj(units -> Map.entry(e.getValue().samples(),
+                                new Rate(e.getValue().skill(), units * e.getValue().xpPerItem(), 0))))
+                .max(Map.Entry.comparingByKey()).map(Map.Entry::getValue);
     }
 
     boolean learn(String id, String skill, long items, double xp) {
@@ -52,15 +71,24 @@ final class XpRates {
     }
 
     Estimate estimate(Map<String, Long> stored) {
+        return estimate(stored, id -> new RawForm(id, 1));
+    }
+
+    Estimate estimate(Map<String, Long> stored, Function<String, RawForm> forms) {
         var totals = new TreeMap<String, Double>();
         var unknown = new ArrayList<String>();
-        stored.forEach((id, count) -> {
-            Rate rate = rates.get(id);
-            if (rate == null) unknown.add(id);
-            else totals.merge(rate.skill(), count * rate.xpPerItem(), Double::sum);
-        });
+        boolean derived = false;
+        for (var entry : stored.entrySet()) {
+            Rate rate = rate(entry.getKey(), forms).orElse(null);
+            if (rate == null) {
+                unknown.add(entry.getKey());
+                continue;
+            }
+            derived |= !rate.learned();
+            totals.merge(rate.skill(), entry.getValue() * rate.xpPerItem(), Double::sum);
+        }
         unknown.sort(null);
-        return new Estimate(Map.copyOf(totals), List.copyOf(unknown));
+        return new Estimate(Map.copyOf(totals), List.copyOf(unknown), derived);
     }
 
     String label() {

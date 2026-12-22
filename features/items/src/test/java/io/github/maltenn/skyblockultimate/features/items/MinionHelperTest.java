@@ -113,12 +113,14 @@ class MinionHelperTest {
         assertEquals(2, values.get(UNIQUE).orElseThrow());
         assertEquals(3, values.get(TO_SLOT).orElseThrow());
         panel = draw(menu, -1);
-        assertTrue(panel.contains("512") && panel.contains("2+") && panel.contains("Snow Minion II"), panel);
+        // The recipe prices tier II: 32 snow blocks. No menu of it had to be opened first.
+        assertTrue(panel.contains("256") && panel.contains("2+") && panel.contains("Snow Minion II"), panel);
+        assertTrue(values.get(SLOT_COST).isEmpty());
         var hover = draw(menu, 7);
-        assertTrue(hover.contains("3 d ago") && hover.contains("Snow Block"), hover);
+        assertTrue(hover.contains("32 × Snow Block") && hover.contains("256"), hover);
         game.prices().bazaar("SNOW_BLOCK", 12, 11);
         game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
-        assertTrue(draw(menu, -1).contains("704"));
+        assertTrue(draw(menu, -1).contains("352"));
         var overlays = game.services().slotOverlays();
         var snow = menu.item(7).orElseThrow();
         assertEquals(Optional.of(SlotDecoration.text("II", SlotText.WHITE)), overlays.menuSlotDecoration(snow, menu));
@@ -138,10 +140,10 @@ class MinionHelperTest {
         enabled(true);
         assertEquals(2, values.get(UNIQUE).orElseThrow());
         menu = open("(2/3) Crafted Minions", icon(8, "Coal Minion", "✖ Tier I"));
-        assertTrue(draw(menu, -1).contains("704"));
+        assertTrue(draw(menu, -1).contains("352"));
         profile(2);
         assertTrue(values.get(UNIQUE).isEmpty());
-        assertFalse(draw(menu, -1).contains("704"));
+        assertFalse(draw(menu, -1).contains("Snow Minion II"));
         profile(1);
         assertEquals(2, values.get(UNIQUE).orElseThrow());
     }
@@ -155,15 +157,44 @@ class MinionHelperTest {
         assertTrue(draw(own, -1).contains("no price"));
         var page = open("(1/3) Crafted Minions", icon(7, "Snow Minion", "✔ Tier I", "✖ Tier II"));
         game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000003"), false));
-        assertTrue(draw(page, -1).contains("no price"));
+        assertTrue(draw(page, -1).contains("320"));
         game.accept(new Facts.MenuClosed(1));
         enabled(false);
         enabled(true);
         assertEquals(1, values.get(UNIQUE).orElseThrow());
         page = open("(2/3) Crafted Minions", icon(7, "Iron Minion", "✖ Tier I"));
-        assertTrue(draw(page, -1).contains("no price"));
+        assertTrue(draw(page, -1).contains("Snow Minion II"));
         profile(1);
         assertTrue(values.get(UNIQUE).isEmpty());
+    }
+
+    @Test
+    void sacksLowerTheCostAndTheOpenMinionShowsThem() {
+        sacks(20);
+        var menu = open("(1/3) Crafted Minions", icon(7, "Snow Minion", "✔ Tier I", "✖ Tier II"));
+        assertTrue(draw(menu, -1).contains("120"), draw(menu, -1));
+        assertTrue(draw(menu, 7).contains("Have"));
+        game.kernel().settings().set(SACKS, false);
+        assertTrue(draw(menu, -1).contains("320"));
+        game.kernel().settings().reset(SACKS);
+        game.accept(new Facts.MenuClosed(1));
+        sacks(32);
+        menu = open("(1/3) Crafted Minions", icon(7, "Snow Minion", "✔ Tier I", "✖ Tier II"));
+        assertTrue(draw(menu, -1).contains("Ready"));
+        game.accept(new Facts.MenuClosed(1));
+        var own = open("Snow Minion I", icon(3, "Upgrade", "You need 64 more Snow Block."));
+        assertEquals(320, values.get(COST).orElseThrow());
+        assertTrue(draw(own, -1).contains("In sacks"));
+        // Without the menu's own line the recipe still says what tier II takes.
+        game.accept(new Facts.MenuClosed(1));
+        own = open("Snow Minion I", icon(3, "Info", "Time Between Actions: 13s"));
+        assertTrue(draw(own, -1).contains("32 × Snow Block"), draw(own, -1));
+    }
+
+    private void sacks(long blocks) {
+        open("Mining Sack", new SlotItem(11, "minecraft:snow_block", "SNOW_BLOCK", 1, GameText.of("Snow Block"),
+                List.of(GameText.of("Stored: " + blocks + "/20.1k"))));
+        game.accept(new Facts.MenuClosed(1));
     }
 
     @Test

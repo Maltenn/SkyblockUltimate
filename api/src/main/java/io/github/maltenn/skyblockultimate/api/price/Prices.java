@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
@@ -124,6 +125,12 @@ public interface Prices {
     /** Clean display name from Hypixel's item list, when available. */
     default Optional<String> nameForId(String skyblockId) {
         return Optional.empty();
+    }
+
+    /** Every known item's clean display name by SkyBlock id, empty before the list has loaded. */
+    @Experimental
+    default Map<String, String> itemNames() {
+        return Map.of();
     }
 
     /** When Bazaar prices were last refreshed. */

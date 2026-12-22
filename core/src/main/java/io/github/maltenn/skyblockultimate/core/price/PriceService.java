@@ -286,6 +286,11 @@ public final class PriceService implements Prices {
     }
 
     @Override
+    public Map<String, String> itemNames() {
+        return catalog.get().names();
+    }
+
+    @Override
     public Optional<String> idForName(String displayName) {
         return catalog.get().idForName(displayName);
     }

@@ -74,6 +74,13 @@ record RecipeBookDetails(Recipes recipes, Prices prices, CraftCosts costs, Setti
         return Map.copyOf(fields);
     }
 
+    /** What a drop is worth per kill before Magic Find, negative if unknown. */
+    double worth(ItemSources.Drop drop) {
+        var chance = drop.perKill();
+        double price = prices.worthOf(drop.key()).orElse(-1);
+        return chance.isEmpty() || price < 0 ? -1 : chance.getAsDouble() * drop.count() * price;
+    }
+
     // Check the selected row's immediate ingredients only. A cheaper alternative must not count.
     long missing(Map<String, Long> parts, Map<String, Long> stock) {
         long missing = 0;

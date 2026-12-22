@@ -568,6 +568,15 @@ locally. Check the text and use Done yourself. For a known item, the hint shows 
 lowest BIN when available. The feature never sends a sign, chat or command, clicks a
 menu, opens the Auction House or opens any screen.
 
+**Click a suggestion.** A **Search** card beside the sign lists up to eight names: saved and recent
+searches first, then items that match what you typed, words in any order (`dra asp` finds Aspect of
+the Dragons), each with its price. A click writes the whole name over both query lines. You still press
+Done. Names come from Hypixel's item list, not only from items you have seen.
+
+**Bazaar and Museum** search signs work the same way. The Bazaar's lists only its own products with
+the instant-buy price, the Museum's only items it takes. Each keeps its own recent searches. A
+Bazaar or Museum search counts as recent when that menu opens again within ten seconds.
+
 Try `Bow 5*` for five ✪ marks, or `l100 Cat` for `[Lvl 100] Cat`. A final word from
 `1*` to `10*` adds stars, with 6–10 using five ✪ and one of ➊ through ➎. Start with
 `lvl` or `l` and a level from 1 to 200. A leading word `null` quotes the whole search.
@@ -586,9 +595,8 @@ BIN prices. The same searches and learned names appear as chat completions for
 
 History comes from the result title, so searches made any way count. A cut-off title
 needs a matching sign draft from the last ten seconds. Each stored entry holds up to
-40 characters. Edit `saved` and `recent` to pin or remove entries. There are no sign
-buttons or clickable overlay, profile or device sync, Bazaar, Museum, Forge or other
-search signs, or special auction menus such as Ironman.
+40 characters. Edit `saved` and `recent` to pin or remove entries. There is no profile or
+device sync, Forge or other search sign, or special auction menu such as Ironman.
 
 ### Settings
 
@@ -598,6 +606,8 @@ controls stars, pet levels and quoting. `names` learns up to 3,000 item names fr
 menus and inventory in memory. `prices` shows lowest BIN, `commands` offers chat
 completions and `panel` shows the card. `panel_rows` defaults to 6 (1–9).
 `history` defaults to 8 (0–20, zero stops recording). `saved` and `recent` start empty.
+`choices` shows the card beside the sign, `choice_rows` (8, 3–12) sets its length, `bazaar` and `museum`
+switch those signs. Their searches are in `recent_bazaar` and `recent_museum`.
 
 ### Values and triggers
 
@@ -612,7 +622,8 @@ Record the four sign lines, which lines the server reads, whether it prefills th
 previous search, and whether the menu close arrives before or after the first hint.
 Check that Enter does not also confirm. Capture long and quoted result titles, test
 whether `/ahs` exists, whether stars and pet levels find listings and whether a leading
-`null` really needs quotes.
+`null` really needs quotes. Check the Bazaar's and the Museum's sign and menu titles, and that a
+clicked name on both lines finds the item.
 
 ## Wiki lookup (318)
 
@@ -2391,20 +2402,32 @@ The replay fixtures use synthetic examples.
 ## Minion helper (#481, `items.minion_helper`)
 
 Open a minion to see what its next tier still needs and what those materials cost now. The
-helper prices only the remaining materials. A minion has no market price. Unknown names and
-missing quotes show **no price**. The cost turns amber above your purse. The menu's action
+helper prices only the remaining materials, less what your sacks hold. The game's own "You need X
+more" already leaves out your inventory. A minion has no market price. Unknown names and
+missing quotes show **no price**. If the menu does not say what is missing, the recipe does. The cost turns amber above your purse. The menu's action
 times give the increase in actions per hour, calculated as `100 × (current seconds / next seconds − 1)`.
 The panel shows storage gains and the cost per percentage point of extra speed when available.
 A next-tier stats slot without a remaining requirement is treated as ready. Reopen after crafting
 to refresh. Tier XII is treated as an NPC exchange and excluded from the craft ranking.
 
 In **Crafted Minions**, each recognized icon shows its first uncrafted tier or a green ✔.
-Hover for crafted ranges, the age of the last reading and its cost at current prices.
-The panel ranks learned upgrades across pages, with unpriced entries last. A **+** on the
+Hover for crafted ranges, the recipe's materials, how many you hold and what the rest costs now.
+Hold Shift to see what to buy and the storage gain. Every tier is priced from the first look, opened before or not:
+
+- Recipes come from the mod's catalogue (NotEnoughUpdates-REPO, see [Recipe viewers](#recipe-viewers-921-itemsrecipes)).
+- Items in sacks and inventory are free, also in a lower form: 1,600 cobblestone counts as 10
+  enchanted cobblestone. Missing materials are bought in their cheapest form, also from an NPC.
+- Tier XII shows its NPC, coin fee and upgrade stone materials. It is not part of the ranking.
+- On Ironman, Stranded and Bingo only NPC shop prices count. Without a price the list ranks by the
+  share of materials you hold.
+
+**Slot cost** is the cheapest set of crafts up to your next minion slot, using each held item once.
+It appears once every page has been read, because the count is too low before that.
+The panel ranks upgrades across pages, with unpriced entries last. A **+** on the
 unique count means some pages have yet to be seen this session. Previously seen ticks still
 count. The [slot ladder](game/economy-minions.md) covers crafts alone, from five slots at zero
-crafts to 26 at 650. Profile upgrades are separate. The tracker keeps up to 128 requirements
-and 128 crafted records per identified profile, dropping the oldest first.
+crafts to 26 at 650. Profile upgrades are separate. The tracker keeps up to 128 crafted
+records per identified profile, dropping the oldest first.
 
 On your private island the **Minions** card reads placed and total slots from the tab widget.
 It shows up to four problems with HUD details held. A line without a status does not raise an
@@ -2413,7 +2436,8 @@ All advice is local. The helper never clicks or sends a command.
 
 ### Settings
 
-Under `items.minion_helper.`, the feature, `panel`, `crafted_labels`, `cheapest` and `hud` start on.
+Under `items.minion_helper.`, the feature, `panel`, `crafted_labels`, `cheapest`, `sacks` and `hud` start on.
+`sacks` counts what your sacks hold.
 `cheapest_rows` defaults to 5 (1–12). `price` defaults to `insta_buy` for instant Bazaar buys.
 `buy_order` estimates an order using the instant-sell price. Both fall back to lowest BIN.
 `bin` uses only lowest BIN. `ok_statuses` is a comma-separated list, case insensitive, initially
@@ -2423,6 +2447,7 @@ Under `items.minion_helper.`, the feature, `panel`, `crafted_labels`, `cheapest`
 
 - `items.minion_next_cost` and `items.minion_next_ready` clear on menu close or unknown readings.
   `items.minion_ready` fires once per minion and target tier during activation with `minion` and `tier`.
+- `items.minion_slot_cost` is the slot cost while a Crafted Minions page is open.
 - `items.minion_unique_crafts` counts seen ticks. `items.minion_crafts_to_next_slot` clears at the cap.
 - `items.minions_placed`, `items.minion_slots` and `items.minions_attention` clear away from the
   island or without the widget. Attention includes grouped counts. `items.minion_status` carries
@@ -2436,10 +2461,8 @@ and the island tab list. Check the requirement wording, wrapping and slot, both 
 the upgrade icon name, tier marks, whether icons carry IDs, widget lines and status words.
 Confirm the slot milestones against the game. The tests use synthetic readings.
 
-Outside this run are recipes for unseen tiers (need a permitted source), sack and inventory
-amounts (need API values including the sack book), storage XP and production estimates
-(`qol-minion-storage`), daily hopper coins,
-last-emptied markers in the world and a Bazaar shortcut.
+Not included: daily hopper coins and last-emptied markers in the world. The Bazaar key works on
+the materials of the [shopping list](#shopping-list).
 
 ## Minion storage XP and production (#514, `items.minion_storage`)
 
@@ -2448,6 +2471,24 @@ The first collection teaches the feature how much XP **you** get per item. That 
 Wisdom, potion, cookie, pet, mayor and co-op effects in the observed gain. Changes in boosts
 take further collections to show up. A green total covers every stored type. An approximate
 total ending in `+` covers only the learned types. The panel lists how many are missing.
+One learned form tells the others: after collecting cobblestone, enchanted cobblestone counts
+as 160 of them. A total with such a share starts with `~` until that form was collected itself.
+No XP table with a licence we may use exists, so the very first collection of a material still
+has to happen once.
+
+**From the first look.** A new, empty minion already shows what it makes, items and coins per hour
+and when it is full. Product, tier speed and storage come from
+`features/items/src/main/resources/data/items/minions.tsv`, built by
+`python3 -I tools/recipes/build_minions.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice
+beside the file). The menu's own numbers always win, because they include every boost. When the
+table's speed is shown, the card says **Tier speed, without fuel**.
+
+**Storage chest.** Open the chest beside a minion and it shows the XP, items and free slots inside.
+Hover a stack for its share. For 20 minutes the minion's own panel counts that chest in its total and
+shows a **Chest** row. If a chest stands beside the minion and you have not opened it, the panel says
+so. Collect All takes the chest too, so its items count when learning a rate. A collection with an
+unopened chest, or one last seen over a minute ago, teaches nothing. The link comes from your own right
+clicks on the minion and the chest. A left-clicked minion shows no chest row.
 The feature is SAFE and on by default. It never clicks, collects or sends commands.
 
 When a stack shrinks, the feature adds up matching action-bar XP until the window after the
@@ -2460,7 +2501,9 @@ first. Closing early or switching minions discards a pending collection.
 
 The displayed seconds between actions cover half a production cycle, so 14 s means about
 128.6 actions/h. Multiply by the configured yield and double the output during Derpy's
-Turbo Minions perk. Coins/h and XP/h assume the most numerous stored item (ties by ID).
+Turbo Minions perk. Coins/h and XP/h assume the most numerous stored item (ties by ID). Behind a
+compactor that is the enchanted form: items/h stays in raw items, coins, XP and time to full use
+how many raw items one holds.
 The panel omits missing rates and prices. Time to full uses remaining item capacity divided
 by items/h, rounded up to minutes. Under an hour gets a warning. Full storage shows **Full**.
 
@@ -2471,7 +2514,7 @@ All settings use the `items.minion_storage.` prefix and apply immediately.
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `panel`, `hover`, `xp_rate` | on | Storage panel, stack XP card and hourly XP row respectively |
-| `items_per_action` | 1 | Set the average yield for the minion you are checking, from 0.1 to 64 |
+| `items_per_action` | 0 | 0 uses the usual drop: 4 for clay and snow, 6 for lapis, 5 for melon, 4.5 for redstone, 3 for glowstone and nether wart, else 1. Or set your own, up to 64 |
 | `price` | `bazaar_sell` | Also accepts `bazaar_buy` and `npc`. Both Bazaar choices fall back to lowest BIN |
 | `window_ms` | 2500 | Wait 500–10000 ms for collection XP |
 | `full_alert` | off | Show a local line on the first full reading per name and tier this session |
@@ -2498,8 +2541,10 @@ Check the default yield of one and compare `Time Between Actions` with fuel and 
 Expanders. We assume the menu already includes speed effects from fuel, upgrades, beacons,
 crystals and pets.
 
-Outside #514 are data-repo XP seeds, per-minion drop and mob loot tables, attached chest
-contents, daily hopper or shipping coins, in-world markers and an island-wide
+Check the chest's title (SkyHanni recognises `Minion …` without a Collect All button), that Collect All
+empties it, and the usual drops above.
+
+Outside #514 are XP before the first collection, second drops of mob minions, daily hopper or shipping coins, in-world markers and an island-wide
 income overview, which would need readings from every minion.
 
 ## Inferno minion
@@ -3642,8 +3687,27 @@ in a display name or ID, with prefix matches first. A unique exact match opens d
 The optional **Show hovered item recipes** key is unbound by default. It reads the item ID,
 including pet tier or book enchantment, and falls back to uses for raw ingredients.
 
+**Search inside.** The box above the menu searches as you type. Start typing, click it or press
+Ctrl+F. From an item it starts a new search and Back returns to the item. The inventory key closes the
+menu until the box has focus, then it types. Right click clears.
+
+**Where to get it.** An item without a recipe opens on its **Sources**: every mob that drops it, best chance
+first, with chance, amount, place, level and needs such as a Fishing level, then trades. A recipe with
+sources has a **sources** button. Click a mob for all its drops, what each is worth per kill and the sum.
+That sum is before Magic Find and leaves out drops without a known chance or price. Mobs are found by
+name too (`/sbu recipe zealot`), and `@drop` or **Kind: Drop** lists only items that drop, and mobs.
+
+**Shop NPCs.** A shop recipe has **Mark**: it saves the NPC as your waypoint on its island, also from
+another island, and **Unmark** removes it. The place stands in its tooltip. Nothing is sent.
+
+Drops, trades and places are in `features/items/src/main/resources/data/items/sources.tsv` (516 mobs,
+538 NPCs), built by `python3 -I tools/recipes/build_sources.py <NEU checkout>` from
+NotEnoughUpdates-REPO (MIT, notice beside the file). They are community data: chances can be old.
+A mob's place comes from the picture NEU shows behind it, so for a mob that lives on several islands it
+names one. Not included: chests, gifts and other sources without a drop table.
+
 The bottom bar pages through results or alternative recipes. Switch between Makes and Uses,
-or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`). Click a craftable
+or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`, `@drop`). Click a craftable
 ingredient or a Uses output to follow it. Back restores up to 32 pages of history.
 Add to buy list saves one output batch if the list is enabled and has room. A tilde escapes
 the tier separator in list targets such as `FROG~1:1`. Variant IDs use `%3A` for a literal colon.

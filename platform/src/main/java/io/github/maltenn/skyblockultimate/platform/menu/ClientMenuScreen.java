@@ -2,12 +2,19 @@ package io.github.maltenn.skyblockultimate.platform.menu;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
+import io.github.maltenn.skyblockultimate.platform.item.SearchBox;
 import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
-import io.github.maltenn.skyblockultimate.platform.ui.MouseButtons;
+import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.KeyText;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import io.github.maltenn.skyblockultimate.platform.ui.MouseButtons;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -33,14 +40,19 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
     private static final Set<String> UNKNOWN = new HashSet<>();
     private final ClientMenuHost.Handle handle;
     final int rows;
+    private final MenuSearchState search;
+    private Rect box = Rect.EMPTY;
+    private boolean broken;
     private int lastSlot = -1;
     private int lastButton = -1;
 
-    ClientMenuScreen(ClientMenuHost.Handle handle, Inventory inventory, int rows, String title) {
+    ClientMenuScreen(ClientMenuHost.Handle handle, Inventory inventory, int rows, String title,
+                     MenuSearchState search) {
         super(new ChestMenu(TYPES.get(rows - 1), 0, inventory, new SimpleContainer(rows * 9), rows),
                 inventory, Component.literal(title));
         this.handle = handle;
         this.rows = rows;
+        this.search = search;
     }
 
     void fill(List<MenuItem> items) {
@@ -67,6 +79,17 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (!box.equals(Rect.EMPTY)) {
+            boolean inside = box.contains((float) event.x(), (float) event.y());
+            search.focus(inside);
+            if (inside) {
+                if (MouseButtons.right(event) && !search.text().isEmpty()) {
+                    search.clear();
+                    handle.search("");
+                }
+                return true;
+            }
+        }
         int previous = lastSlot;
         lastSlot = -1;
         int button = MouseButtons.toolkit(event);
@@ -95,8 +118,68 @@ public final class ClientMenuScreen extends ContainerScreen implements ClientOnl
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (!event.isEscape() && typed(event)) return true;
         if (event.isEscape() || minecraft.options.keyInventory.matches(event)) onClose();
         return true;
+    }
+
+    /** Typing goes to the search box. The inventory key still closes the menu until the box has focus. */
+    private boolean typed(KeyEvent event) {
+        if (box.equals(Rect.EMPTY)) return false;
+        boolean ctrl = event.hasControlDown() || event.hasControlDownWithQuirk();
+        if (!search.focused()) {
+            if (ctrl && Character.toLowerCase(event.keycode()) == 'f') {
+                search.focus(true);
+                return true;
+            }
+            int first = KeyText.typed(event);
+            if (minecraft.options.keyInventory.matches(event) || !Character.isLetterOrDigit(first)) return false;
+            search.focus(true);
+        }
+        String before = search.text();
+        if (event.key() == InputConstants.KEY_BACKSPACE) search.backspace(ctrl);
+        else if (event.isConfirmation() || event.isCycleFocus()) search.focus(false);
+        else if (KeyText.typed(event) != 0) search.type(KeyText.typed(event));
+        if (!search.text().equals(before)) handle.search(search.text());
+        return true;
+    }
+
+    public boolean searching() { return !box.equals(Rect.EMPTY) && search.focused(); }
+
+    /** Where the search box was last drawn, for the client game test. */
+    public Rect searchBox() { return box; }
+
+    void drawSearch(GuiGraphicsExtractor graphics, HudHost hud) {
+        box = Rect.EMPTY;
+        var text = handle.searchText();
+        if (broken || text.isEmpty()) return;
+        try {
+            if (!text.get().equals(search.text())) search.set(text.get());
+            var frame = ContainerStyle.frame(this);
+            if (frame == null) return;
+            // Above the menu, or beside it on a small window where a tall menu leaves no room.
+            float y = frame.y() - SearchBox.HEIGHT - 4;
+            float width = Math.min(162, frame.width() - 14);
+            float x = frame.x() + 7;
+            if (y < 2) {
+                y = Math.max(2, frame.y());
+                width = Math.min(120, frame.x() - 6);
+                x = frame.x() - 4 - width;
+                if (width < 60) return;
+            }
+            var painter = hud.painter().begin(graphics);
+            try {
+                SearchBox.draw(painter, hud.runtime().theme(), (int) x, (int) y, (int) width, search.text(),
+                        search.focused(), "Type to search", "");
+            } finally {
+                painter.end();
+            }
+            box = new Rect((int) x, (int) y, (int) width, SearchBox.HEIGHT);
+        } catch (RuntimeException | LinkageError error) {
+            broken = true;
+            box = Rect.EMPTY;
+            LoggerFactory.getLogger("skyblockultimate").warn("Search box unavailable", error);
+        }
     }
 
     @Override protected void containerTick() { handle.tick(); }

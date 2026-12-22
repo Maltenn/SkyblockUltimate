@@ -1,16 +1,20 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
-import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.features.items.MinionCosts.Requirement;
+import io.github.maltenn.skyblockultimate.features.items.MinionUpgrades.Path;
+import io.github.maltenn.skyblockultimate.features.items.MinionUpgrades.Upgrade;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.StringJoiner;
+import java.util.function.Function;
 
 final class MinionCards {
     private MinionCards() {}
@@ -19,72 +23,125 @@ final class MinionCards {
         return price.isPresent() ? Format.coins(price.getAsDouble()) : "no price";
     }
 
-    private static void materials(List<Element> body, Requirement r, OptionalDouble price, long purse) {
+    private static void materials(List<Element> body, Requirement r, long sacks, OptionalDouble price, long purse) {
         if (r.remaining() == 0) body.add(Ui.row("Needs", "Ready to craft", Tone.SUCCESS));
-        else body.add(Ui.row("Needs", r.remaining() + " × " + r.itemName()));
+        else body.add(Ui.line(amount(r.remaining()) + " × " + r.itemName()));
+        if (sacks > 0 && r.remaining() > 0) body.add(Ui.row("In sacks", amount(sacks),
+                sacks >= r.remaining() ? Tone.SUCCESS : Tone.NEUTRAL));
         body.add(Ui.row("Cost now", coins(price), price.orElse(0) > purse ? Tone.WARNING : Tone.NEUTRAL));
     }
 
-    static Element next(MinionMenuReading data, Requirement r, OptionalDouble price, long purse) {
-        if (!data.hasData() || data.tier() >= 12) return Element.EMPTY;
+    private static void materials(List<Element> body, Upgrade u, Function<String, String> names, long purse,
+                                  boolean details) {
+        for (var part : u.parts()) {
+            body.add(Ui.line(amount(part.need()) + " × " + names.apply(part.key())));
+            if (part.have() > 0) body.add(Ui.row("Have", amount(part.have()),
+                    part.have() >= part.need() ? Tone.SUCCESS : Tone.NEUTRAL));
+        }
+        if (details) {
+            u.buy().entrySet().stream().limit(3).forEach(e ->
+                    body.add(Ui.row("Buy", amount(e.getValue()) + " × " + names.apply(e.getKey()))));
+        }
+        body.add(price(u, purse));
+        u.where().ifPresent(npc -> body.add(Ui.row("At", npc.replace(" (NPC)", ""))));
+    }
+
+    private static Element price(Upgrade u, long purse) {
+        if (u.ready() && u.fee() == 0) return Ui.row("Cost now", "Ready to craft", Tone.SUCCESS);
+        return Ui.row("Cost now", coins(u.coins()), u.coins().orElse(0) > purse ? Tone.WARNING : Tone.NEUTRAL);
+    }
+
+    private static String amount(long count) {
+        return String.format(Locale.ROOT, "%,d", count);
+    }
+
+    /** @param upgrade the recipe, for a tier whose remaining materials the menu does not say */
+    static Element next(MinionMenuReading data, Requirement r, long sacks, OptionalDouble price, long purse,
+                        Optional<Upgrade> upgrade, Function<String, String> names) {
+        if (data.tier() >= 12) return Element.EMPTY;
         List<Element> rows = new ArrayList<>();
-        if (r != null) materials(rows, r, price, purse);
+        if (r != null) materials(rows, r, sacks, price, purse);
+        else upgrade.ifPresent(u -> materials(rows, u, names, purse, false));
         var before = data.current();
         var after = data.next();
+        var table = MinionTable.find(data.name());
+        // Boosts are only in the menu's numbers, so never compare one of them with an unboosted one.
+        if (table.isPresent() && (before.time().isEmpty() || after.time().isEmpty())) {
+            before = new MinionMenuReading.Stats(table.get().stats(data.tier()).time(), before.storage());
+            after = new MinionMenuReading.Stats(table.get().stats(data.tier() + 1).time(), after.storage());
+        }
+        if (table.isPresent() && (before.storage().isEmpty() || after.storage().isEmpty())) {
+            before = new MinionMenuReading.Stats(before.time(), table.get().stats(data.tier()).storage());
+            after = new MinionMenuReading.Stats(after.time(), table.get().stats(data.tier() + 1).storage());
+        }
+        double gain = stats(rows, before, after, true);
+        if (gain > 0 && r != null && price.isPresent()) {
+            rows.add(Ui.row("Coins per 1% speed", Format.coins(price.getAsDouble() / gain)));
+        }
+        if (data.tier() == 11) rows.add(Ui.hint("Tier XII is an NPC exchange, not a craft"));
+        if (rows.isEmpty()) return Element.EMPTY;
+        if (r != null) rows.add(Ui.hint("Open again after crafting to refresh"));
+        return Ui.card(Ui.header("Next tier", Ui.value(Format.roman(data.tier() + 1))), rows);
+    }
+
+    /** Adds what a tier gains and returns the extra actions in percent. */
+    private static double stats(List<Element> rows, MinionMenuReading.Stats before, MinionMenuReading.Stats after,
+                                boolean storage) {
         double gain = 0;
         if (before.time().isPresent() && after.time().isPresent()) {
             double oldTime = before.time().getAsDouble();
             double newTime = after.time().getAsDouble();
             gain = 100 * (oldTime / newTime - 1);
-            rows.add(Ui.row("Speed", String.format(Locale.ROOT, "%.1fs → %.1fs (%+.1f%%)", oldTime, newTime, gain)));
+            if (gain != 0) rows.add(Ui.row("Speed",
+                    String.format(Locale.ROOT, "%.1fs → %.1fs (%+.1f%%)", oldTime, newTime, gain)));
         }
-        if (before.storage().isPresent() && after.storage().isPresent()) {
+        if (storage && before.storage().isPresent() && after.storage().isPresent()
+                && before.storage().getAsLong() != after.storage().getAsLong()) {
             rows.add(Ui.row("Storage", before.storage().getAsLong() + " → " + after.storage().getAsLong()));
         }
-        if (gain > 0 && price.isPresent()) {
-            rows.add(Ui.row("Coins per 1% speed", Format.coins(price.getAsDouble() / gain)));
-        }
-        if (data.tier() == 11) rows.add(Ui.hint("Tier XII is an NPC exchange, not a craft"));
-        if (rows.isEmpty()) return Element.EMPTY;
-        rows.add(Ui.hint("Open again after crafting to refresh"));
-        return Ui.card(Ui.header("Next tier", Ui.value(data.name() + " " + Format.roman(data.tier() + 1))), rows);
+        return gain;
     }
 
-    static Element overview(MinionBook book, Prices prices, String source, int limit) {
-        var data = book.crafted();
-        int unique = data.uniqueCrafts();
-        List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Next slot", CraftedMinions.nextSlot(unique)
-                .map(s -> "at " + s.at() + " · " + s.remaining() + " to go").orElse("max")));
+    /** The next craft of every minion with a tier left, by name. */
+    static Map<String, Integer> open(CraftedMinions data) {
         var next = new HashMap<String, Integer>();
         data.icons().forEach((name, icon) -> icon.next().ifPresent(tier -> {
             if (tier < 12) next.put(name, tier);
         }));
-        var ranked = MinionCosts.rank(book.learned(), next, prices, source, 128);
-        if (!ranked.isEmpty()) rows.add(Ui.header("Cheapest upgrades"));
-        for (var q : ranked.subList(0, Math.min(limit, ranked.size()))) {
-            var r = q.requirement();
-            rows.add(Ui.row(r.minion() + " " + Format.roman(r.tier()), coins(q.coins())));
+        return next;
+    }
+
+    /** @param slot the cheapest crafts up to the next minion slot, if one is left */
+    static Element overview(CraftedMinions data, List<Upgrade> cheapest, Optional<Path> slot, long unknown) {
+        int unique = data.uniqueCrafts();
+        List<Element> rows = new ArrayList<>();
+        rows.add(Ui.row("Next slot", CraftedMinions.nextSlot(unique)
+                .map(s -> "at " + s.at() + " · " + s.remaining() + " to go").orElse("max")));
+        // Without every page the count is too low, so the price would be of another slot.
+        slot.filter(p -> p.complete() && data.complete())
+                .ifPresent(p -> rows.add(Ui.row("Slot cost", "~" + Format.coins(p.coins()), Tone.ACCENT)));
+        if (!cheapest.isEmpty()) rows.add(Ui.header("Cheapest upgrades"));
+        for (var u : cheapest) {
+            String label = u.minion() + " " + Format.roman(u.tier());
+            if (u.ready()) rows.add(Ui.row(label, "Ready", Tone.SUCCESS));
+            else rows.add(Ui.row(label, u.coins().isEmpty() && u.held() > 0
+                    ? Math.round(Math.floor(100 * u.held())) + "% held" : coins(u.coins())));
         }
-        rows.add(Ui.hint((next.size() - ranked.size()) + " not learned yet"));
+        if (unknown > 0) rows.add(Ui.hint(unknown + " without a known recipe"));
         return Ui.card(Ui.header("Unique crafts " + unique + (data.complete() ? "" : "+")), rows);
     }
 
-    static Element hover(CraftedMinions.Icon icon, Requirement r, OptionalDouble price, long now) {
+    static Element hover(CraftedMinions.Icon icon, Optional<Upgrade> upgrade, long purse,
+                         Function<String, String> names, boolean details) {
         List<Element> rows = new ArrayList<>();
         rows.add(Ui.row("Crafted", ranges(icon)));
         int tier = icon.next().orElse(0);
-        rows.add(Ui.row("Next tier", tier == 0 ? "Complete" : Format.roman(tier)));
-        if (tier == 12) {
-            rows.add(Ui.hint("Tier XII is an NPC exchange, not a craft"));
-        } else if (tier != 0 && r != null && tier == r.tier()) {
-            materials(rows, r, price, Long.MAX_VALUE);
-            long age = Math.max(0, now - r.seenAtMillis());
-            rows.add(Ui.hint("seen " + (age >= 86400000 ? age / 86400000 + " d" : SackCard.age(age)) + " ago"));
-        } else if (tier != 0) {
-            rows.add(Ui.hint("Open this minion to learn its next cost"));
-        }
-        return Ui.card(Ui.header(icon.name()), rows);
+        upgrade.ifPresent(u -> materials(rows, u, names, purse, details));
+        if (tier > 1) MinionTable.find(icon.name()).ifPresent(m ->
+                stats(rows, m.stats(tier - 1), m.stats(tier), details));
+        if (tier != 0 && upgrade.isEmpty()) rows.add(Ui.hint(tier == 12 ? "Tier XII is an NPC exchange" : "No recipe"));
+        return Ui.card(Ui.header(icon.name(), tier == 0 ? Ui.value("Complete", Tone.SUCCESS)
+                : Ui.value("Next " + Format.roman(tier))), rows);
     }
 
     private static String ranges(CraftedMinions.Icon icon) {

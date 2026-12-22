@@ -1642,7 +1642,7 @@ Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback th
   its type; the HUD tracks these reads like typed ones.
 - **Tests**: `ReplayHarness.withServices(folder, clock, modules...)` runs feature modules through
   the real wiring; `harness.alerts()` lists titles, chat lines and sounds shown.
-- **TextInputs** offers live chat and sign hints with optional local edits on Enter.
+- **TextInputs** offers live chat and sign hints with optional local edits on Enter, and rows beside a sign that fill it on a click (`Provider.choices`).
 
 ## Not done yet
 

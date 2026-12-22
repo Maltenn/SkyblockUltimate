@@ -4,11 +4,14 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ClientMenus;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
+import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
 import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,8 +21,13 @@ public final class ClientMenuHost implements ClientMenus {
     private Handle active;
     private final Function<String, Optional<ItemAppearance>> icons;
 
-    public ClientMenuHost(Function<String, Optional<ItemAppearance>> icons) {
+    public ClientMenuHost(Function<String, Optional<ItemAppearance>> icons, HudHost hud) {
         this.icons = icons;
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen instanceof ClientMenuScreen menu) {
+                ScreenEvents.afterForeground(screen).register((current, graphics) -> menu.drawSearch(graphics, hud));
+            }
+        });
     }
 
     @Override
@@ -42,6 +50,8 @@ public final class ClientMenuHost implements ClientMenus {
         private final Model model;
         private final Minecraft client;
         private ClientMenuScreen screen;
+        /** Kept while the title or size changes the screen, so typing goes on. */
+        private final MenuSearchState search = new MenuSearchState();
         private final AbstractContainerScreen<?> parent;
 
         Optional<ItemAppearance> icon(String key) { return icons.apply(key); }
@@ -57,6 +67,17 @@ public final class ClientMenuHost implements ClientMenus {
                     && previous.getMenu() == client.player.containerMenu ? previous : null;
         }
 
+        /** The model's search text, empty when it has no box. */
+        Optional<String> searchText() {
+            try {
+                return active == this ? model.searchText() : Optional.empty();
+            } catch (RuntimeException error) {
+                report(error);
+                return Optional.empty();
+            }
+        }
+
+        void search(String text) { update(() -> model.search(text)); }
         void tick() { update(model::tick); }
         void click(int slot, int button) { update(() -> model.click(slot, button)); }
 
@@ -71,7 +92,7 @@ public final class ClientMenuHost implements ClientMenus {
                 int rows = model.rows();
                 String title = model.title();
                 if (screen == null || screen.rows != rows || !screen.getTitle().getString().equals(title)) {
-                    var replacement = new ClientMenuScreen(this, client.player.getInventory(), rows, title);
+                    var replacement = new ClientMenuScreen(this, client.player.getInventory(), rows, title, search);
                     replacement.fill(model.items());
                     screen = replacement;
                     client.gui.setScreen(replacement);
