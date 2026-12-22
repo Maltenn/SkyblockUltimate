@@ -1,6 +1,6 @@
 # Fourth pass: Diana gear, room done, time away, Bazaar refresh, 2026-12-22
 
-Scope: PR 1023, the listed classes read whole, with their tests. Nothing was checked on the live server.
+Scope: PR 1023, the listed classes read whole (of the core price service only the changed part), with most of their tests. Nothing was checked on the live server.
 The automatic warp and damaged-save check ([docs/testing.md](../../testing.md)) found nothing in these features.
 The faults below are of the kind it cannot see: lost state, wrong counts and wrong ages.
 
