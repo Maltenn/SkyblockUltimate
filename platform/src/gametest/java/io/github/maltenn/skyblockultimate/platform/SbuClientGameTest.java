@@ -896,6 +896,20 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("the Garden HUD draws in the small window", context.computeOnClient(client ->
                     !mod.hud().runtime().drawnRects().isEmpty()));
             context.takeScreenshot("sbu-gametest-hud-854x480");
+            for (int i = 1; i <= 8; i++) {
+                world.getServer().runCommand("tellraw @a \"Line " + i + " of a chat that is longer than its room\"");
+            }
+            context.waitTicks(10);
+            String chat = context.computeOnClient(client -> {
+                var component = client.gui.hud.getChat();
+                double line = 9 * io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle
+                        .scale(client.options.chatScale().get());
+                float top = (float) (client.getWindow().getGuiScaledHeight() - 40 - component.getLinesPerPage() * line);
+                boolean clear = mod.hud().cards().stream().noneMatch(card -> card.x() < 100 && card.bottom() > top);
+                return clear ? "" : component.getLinesPerPage() + " lines from " + top + ", cards " + mod.hud().cards();
+            });
+            check("a long chat stays under the cards on the left " + chat, chat.isEmpty());
+            context.takeScreenshot("sbu-gametest-chat-854x480");
             quickNav(context, world, mod, true);
         }
         write();

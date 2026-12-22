@@ -285,7 +285,21 @@ public final class ChatStyle {
     public static int closedHeight(int game, int lineHeight) {
         double slider = Minecraft.getInstance().options.chatHeightUnfocused().get();
         double start = net.minecraft.client.gui.components.ChatComponent.defaultUnfocusedPct();
-        return on() && Math.abs(slider - start) < 1e-3 ? settings.get(LINES).intValue() * lineHeight : game;
+        return on() && Math.abs(slider - start) < 1e-3 ? closedLines(lineHeight) * lineHeight : game;
+    }
+
+    /** Our number of lines, or as many as fit under the cards on the left of a small window. */
+    private static int closedLines(int lineHeight) {
+        int wanted = settings.get(LINES).intValue();
+        var host = VanillaStyle.host();
+        if (host == null) {
+            return wanted;
+        }
+        var window = Minecraft.getInstance().getWindow();
+        int guiWidth = window.getGuiScaledWidth();
+        float bottom = window.getGuiScaledHeight() - 40
+                - io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.closedChatLift(guiWidth);
+        return ChatRoom.lines(wanted, bottom, Math.min(width() + 10, guiWidth / 2f), lineHeight * scale(), host.cards());
     }
 
     /** The fold settings, for the game test. */
