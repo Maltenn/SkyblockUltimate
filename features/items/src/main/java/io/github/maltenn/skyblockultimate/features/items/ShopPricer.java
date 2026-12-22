@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import java.util.*;
 import static io.github.maltenn.skyblockultimate.features.items.ShopTrade.*;
 
@@ -26,6 +27,8 @@ record ShopPricer(Prices prices, String mode, long tax) {
     }
 
     private Optional<Sale> sale(String key) {
+        // Ironman, Stranded and Bingo cannot use the Bazaar or the auction house.
+        if (prices.valuation() == Valuation.NPC) return npc(key);
         boolean offer = mode.equals("offer");
         var sell = prices.bazaarSell(key);
         var buy = prices.bazaarBuy(key);
@@ -44,6 +47,10 @@ record ShopPricer(Prices prices, String mode, long tax) {
                     OptionalDouble.empty(), 1, true, false, "exact", 0).net();
             return net <= 0 ? Optional.empty() : Optional.of(new Sale(net, typical ? "AH, median" : "AH, BIN"));
         }
+        return npc(key);
+    }
+
+    private Optional<Sale> npc(String key) {
         var npc = prices.npcSell(key);
         return npc.isEmpty() ? Optional.empty() : Optional.of(new Sale(npc.getAsDouble(), "NPC"));
     }

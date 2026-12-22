@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
@@ -35,11 +36,19 @@ public final class ItemKeys {
     private KeyMapping recipe;
     private final BooleanSupplier recipeEnabled;
     private final BooleanSupplier historyEnabled;
+    private KeyMapping bazaar;
+    private final BooleanSupplier bazaarEnabled;
+    private final Predicate<ItemKeyPressed> jump;
+    /** Set by a press until the key is let go, so a held key never opens a second page. */
+    private boolean bazaarHeld;
     private boolean available;
 
     public ItemKeys(ItemBridge bridge, BooleanSupplier wikiEnabled, BooleanSupplier historyEnabled,
                     BooleanSupplier recipeEnabled, Consumer<ItemKeyPressed> post,
-                    BooleanSupplier slotsEnabled, Consumer<SlotKeyPressed> postSlot) {
+                    BooleanSupplier slotsEnabled, Consumer<SlotKeyPressed> postSlot,
+                    BooleanSupplier bazaarEnabled, Predicate<ItemKeyPressed> jump) {
+        this.bazaarEnabled = bazaarEnabled;
+        this.jump = jump;
         this.slotsEnabled = slotsEnabled;
         this.postSlot = postSlot;
         this.bridge = bridge;
@@ -69,6 +78,7 @@ public final class ItemKeys {
             });
             available = true;
             registerSlot(category);
+            registerBazaar(category);
             recipe = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_recipe",
                     InputConstants.UNKNOWN.getValue(), category));
             try {
@@ -109,6 +119,38 @@ public final class ItemKeys {
         }
     }
 
+    public boolean bazaarAvailable() {
+        return available && bazaar != null;
+    }
+
+    private void registerBazaar(KeyMapping.Category category) {
+        try {
+            // Vanilla 26.4 binds F1 to F6 and F11.
+            bazaar = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.item_bazaar",
+                    InputConstants.KEY_F8, category));
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (!bazaarHeld || bazaar == null) return;
+                // A screen clears the mapping, so ask the keyboard itself.
+                var bound = KeyMappingHelper.getBoundKeyOf(bazaar);
+                bazaarHeld = bound.getType() == InputConstants.Type.KEYBOARD && InputConstants.isKeyDown(bound.getValue());
+            });
+        } catch (RuntimeException | LinkageError missing) {
+            bazaar = null;
+        }
+    }
+
+    /** One physical press asks for at most one jump, also when the command opens the next menu below the pointer. */
+    private boolean openBazaar(Screen screen) {
+        if (bazaarHeld) return false;
+        bazaarHeld = true;
+        var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
+        if (hovered == null || !hovered.slot().hasItem()) return true;
+        var stack = hovered.slot().getItem();
+        var plain = ItemBridge.plain(stack);
+        return !jump.test(new ItemKeyPressed("bazaar", bridge.read(stack), plain.name(), plain.lore(),
+                Optional.of(GameTexts.plain(screen.getTitle()))));
+    }
+
     private boolean allowKey(Screen screen, KeyEvent key) {
         try {
             if (slotAvailable() && lock.matches(key) && slotsEnabled.getAsBoolean()) {
@@ -125,6 +167,12 @@ public final class ItemKeys {
             if (wiki.matches(key) && wikiEnabled.getAsBoolean()) return lookup(screen, "wiki");
         } catch (RuntimeException | LinkageError missing) {
             available = false;
+            return true;
+        }
+        try {
+            if (bazaar != null && bazaar.matches(key) && bazaarEnabled.getAsBoolean()) return openBazaar(screen);
+        } catch (RuntimeException | LinkageError missing) {
+            bazaar = null;
             return true;
         }
         try {

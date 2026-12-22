@@ -8,19 +8,41 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import java.time.InstantSource;
 import java.util.*;
 
+/** Offers a wanted amount in the Bazaar's amount sign, for the product whose page was opened just before. */
 final class ShoppingListSign implements SignSuggestions.Provider {
     static final ValueKey<ShoppingListSign> OFFER = ValueKey.of("items.shopping_list_offer", ShoppingListSign.class);
+    /** The essence still missing in the last essence shop. */
+    static final ValueKey<ShoppingListSign> ESSENCE = ValueKey.of("items.essence_shop_offer", ShoppingListSign.class);
+
+    /** How much of a Bazaar product is wanted, zero for a product that is not. */
+    interface Wanted {
+        long units(String product);
+    }
+
     private final InstantSource clock;
+    private final String label;
     private final Set<String> unstackable = new HashSet<>();
     private String product, name;
     private long until, cap;
     private boolean amount;
-    private ShoppingListPlan plan;
+    private Wanted plan;
     private boolean enabled;
 
-    ShoppingListSign(InstantSource clock) { this.clock = clock; }
+    ShoppingListSign(InstantSource clock) { this(clock, "List"); }
+
+    ShoppingListSign(InstantSource clock, String label) {
+        this.clock = clock;
+        this.label = label;
+    }
 
     void update(ShoppingListPlan next, boolean on) {
+        want(next == null ? null : product -> {
+            var leaf = next.find(product);
+            return leaf == null ? 0 : leaf.units();
+        }, on);
+    }
+
+    void want(Wanted next, boolean on) {
         plan = next;
         enabled = on;
         if (!on || next == null) reset();
@@ -66,9 +88,9 @@ final class ShoppingListSign implements SignSuggestions.Provider {
             reset();
             return Optional.empty();
         }
-        var leaf = plan.find(product);
-        return leaf == null ? Optional.empty()
-                : Optional.of(new Suggestion(Long.toString(Math.min(cap, leaf.units())), "List"));
+        long units = plan.units(product);
+        return units <= 0 ? Optional.empty()
+                : Optional.of(new Suggestion(Long.toString(Math.min(cap, units)), label));
     }
 
     // The registry stops at the first nonempty provider. Preserve the existing presets in order.
