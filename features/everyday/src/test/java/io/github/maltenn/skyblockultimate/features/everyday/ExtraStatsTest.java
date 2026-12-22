@@ -76,6 +76,19 @@ class ExtraStatsTest {
     }
 
     @Test
+    void unchangedPollStillRespondsToCapAndIsland() {
+        game.ticks(10);
+        assertEquals(400L, values.get(SPEED_CAP).orElseThrow());
+        settings.set(CAP, 525L);
+        assertEquals(525L, values.get(SPEED_CAP).orElseThrow());
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "rift", null));
+        game.ticks(10);
+        assertTrue(values.get(ABSORPTION).isEmpty());
+        game.accept(new Facts.Location("mini3", "SKYBLOCK", null, "hub", null));
+        assertEquals(0L, values.get(ABSORPTION).orElseThrow());
+    }
+
+    @Test
     void speedFallbackAndDisplaySwitch() {
         settings.set(SPEED_ALWAYS, true);
         assertSame(Element.EMPTY, ExtraStatsCard.content(values));

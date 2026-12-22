@@ -45,6 +45,23 @@ worst case matters more than its average.
 | Slot marks in an open menu, nothing changed | 6.7 µs, 6.7 KB | 1.6 µs, 0.9 KB | answers are kept per item stack |
 | Slot marks after a tick | 18.4 µs, 16.8 KB | 12.2 µs, 10.8 KB | same |
 
+**Everyday results (Windows, JDK 25, 2026-12-21).** Mean client time and allocated bytes per
+work item in the same replay, all features enabled. The owner report was expanded locally for
+the second run. Busy chat includes synthetic lines and charges synchronous collection-log work
+to the drop listener. The party cooldown cleanup has no comparable active-party sample.
+
+| Work | Before | After | Why |
+| --- | --- | --- | --- |
+| Quick navigation, menu open | 21.19 µs, 15422 B | 4.03 µs, 1184 B | Reuse validated buttons for the same settings and island |
+| Quick navigation, contents | 16.22 µs, 15458 B | 1.89 µs, 829 B | Check title and menu type without rebuilding the button set |
+| Weather, tab list | 19.19 µs, 15214 B | 15.08 µs, 3034 B | Scan each tab snapshot once and memoize inline matches |
+| Weather, sidebar | 4.06 µs, 2958 B | 2.93 µs, 565 B | Memoize candidate lines before combining their readings |
+| Spooky Festival, sidebar | 0.68 µs, 476 B | 0.61 µs, 28 B | Reuse the matcher until the live pattern changes |
+| Profile icons, tab list | 11.03 µs, 1590 B | 7.88 µs, 373 B | Memoize parsed names and badges, refresh recall timestamps |
+| Extra stats, tick | 0.50 µs, 165 B | 0.04 µs, 3 B | Skip identical speed and vitals polls |
+| Active effects, tick | 0.53 µs, 122 B | 0.35 µs, 88 B | Select rows and next timer together, skip empty timer streams |
+| Rare drops and collection log, busy chat | 16.63 µs, 7453 B | 12.98 µs, 2144 B | Size the history buffer once per save, reuse slot keys, empty rows and name lookups |
+
 What one frame asks of the game, 1920 x 1080 with software rendering (`-PsbuCost`, 2026-12-21).
 Times are layout plus vertices and noisy, because other work ran on the machine:
 

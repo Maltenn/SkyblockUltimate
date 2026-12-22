@@ -51,11 +51,16 @@ public record CollectionView(List<Tab> tabs, int filled, int size) {
         for (var tab : catalog.tabs()) {
             var sources = new ArrayList<Source>();
             for (var source : tab.sources()) {
-                var items = new ArrayList<Item>();
-                for (var item : source.items()) {
-                    var entry = book.slot(source.key(item));
-                    if (entry.isPresent()) filled++;
-                    var e = entry.orElse(new CollectionBook.Entry(0, 0, 0, 0, 0));
+                var items = new ArrayList<Item>(source.items().size());
+                for (var slot : catalog.slots(source)) {
+                    var entry = book.slot(slot.key());
+                    if (entry.isEmpty()) {
+                        items.add(slot.empty());
+                        continue;
+                    }
+                    filled++;
+                    var e = entry.get();
+                    var item = slot.item();
                     items.add(new Item(item.id(), item.name(), item.chance(), e.count(), e.firstMs(), e.firstKc(),
                             e.lastMs(), e.lastKc()));
                 }

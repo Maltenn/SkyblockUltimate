@@ -69,7 +69,10 @@ final class CollectionBook {
     }
 
     Found discover(String name, long amount, long now, String where) {
-        String key = String.join(" ", CollectionCatalog.keys(name));
+        return discover(name, amount, now, where, String.join(" ", CollectionCatalog.keys(name)));
+    }
+
+    Found discover(String name, long amount, long now, String where, String key) {
         Found old = discovered.remove(key);
         Found next = old == null ? new Found(name, amount, now, now, where)
                 : new Found(old.name(), old.count() + amount, old.firstMs(), now, old.where());

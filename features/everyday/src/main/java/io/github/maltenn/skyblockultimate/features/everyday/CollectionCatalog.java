@@ -68,13 +68,15 @@ final class CollectionCatalog {
     }
 
     /** One place an item can come from. */
-    record Slot(Source source, Item item) {
-        String key() {
-            return source.key(item);
+    record Slot(Source source, Item item, String key, CollectionView.Item empty) {
+        Slot(Source source, Item item) {
+            this(source, item, source.key(item),
+                    new CollectionView.Item(item.id(), item.name(), item.chance(), 0, 0, 0, 0, 0));
         }
     }
 
     private final List<Tab> tabs;
+    private final Map<String, List<Slot>> bySource = new HashMap<>();
     private final Map<String, List<Slot>> byName = new HashMap<>();
     private final Map<String, List<Slot>> byId = new HashMap<>();
     private final Map<String, Source> sources = new HashMap<>();
@@ -86,14 +88,17 @@ final class CollectionCatalog {
         for (Tab tab : tabs) {
             for (Source source : tab.sources()) {
                 sources.put(source.id(), source);
+                var slots = new ArrayList<Slot>(source.items().size());
                 for (Item item : source.items()) {
                     n++;
                     Slot slot = new Slot(source, item);
+                    slots.add(slot);
                     byId.computeIfAbsent(item.id().toUpperCase(Locale.ROOT), k -> new ArrayList<>()).add(slot);
                     for (String key : keys(item.name())) {
                         byName.computeIfAbsent(key, k -> new ArrayList<>()).add(slot);
                     }
                 }
+                bySource.put(source.id(), List.copyOf(slots));
             }
         }
         size = n;
@@ -166,6 +171,10 @@ final class CollectionCatalog {
         return tabs;
     }
 
+    List<Slot> slots(Source source) {
+        return bySource.get(source.id());
+    }
+
     int size() {
         return size;
     }
@@ -176,12 +185,16 @@ final class CollectionCatalog {
 
     /** Every slot an item of this name or id can fill. */
     List<Slot> find(String name, String id) {
-        if (id != null && !id.isBlank()) {
-            var slots = byId.get(id.toUpperCase(Locale.ROOT));
-            if (slots != null) return slots;
-        }
-        if (name == null) return List.of();
-        for (String key : keys(name)) {
+        var slots = findById(id);
+        return !slots.isEmpty() || name == null ? slots : findByName(keys(name));
+    }
+
+    List<Slot> findById(String id) {
+        return id == null || id.isBlank() ? List.of() : byId.getOrDefault(id.toUpperCase(Locale.ROOT), List.of());
+    }
+
+    List<Slot> findByName(List<String> keys) {
+        for (String key : keys) {
             var slots = byName.get(key);
             if (slots != null) return slots;
         }
@@ -204,7 +217,7 @@ final class CollectionCatalog {
         var keys = new LinkedHashSet<String>();
         keys.add(squash(plain));
         String pet = plain.endsWith(" pet") ? plain.substring(0, plain.length() - 4) : plain;
-        keys.add(squash(pet));
+        if (!pet.equals(plain)) keys.add(squash(pet));
         int space = pet.indexOf(' ');
         if (space > 0 && RARITIES.contains(pet.substring(0, space))) keys.add(squash(pet.substring(space + 1)));
         keys.remove("");

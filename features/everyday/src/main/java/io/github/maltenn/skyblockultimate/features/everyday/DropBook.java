@@ -48,15 +48,25 @@ final class DropBook {
 
     // Length-prefixed names keep punctuation and non-ASCII characters unambiguous in the tracker label.
     String save() {
-        var bytes = new ByteArrayOutputStream();
+        // Two lengths, sequence number, fixed-width fields and room for typical item names.
+        var bytes = new ByteArrayOutputStream(16 + items.size() * 128 + recent.size() * 56);
         try (var out = new DataOutputStream(bytes)) {
             out.writeLong(seq);
             out.writeInt(items.size());
             for (var e : items.entrySet()) {
                 out.writeUTF(e.getKey());
                 Stats s = e.getValue();
-                for (long n : new long[]{s.count, s.lootshares, s.firstMs, s.lastMs, s.lastSeq, s.gapSumMs,
-                        s.gaps, s.shortestGapMs, s.bestMf, s.mfSum, s.mfN}) out.writeLong(n);
+                out.writeLong(s.count);
+                out.writeLong(s.lootshares);
+                out.writeLong(s.firstMs);
+                out.writeLong(s.lastMs);
+                out.writeLong(s.lastSeq);
+                out.writeLong(s.gapSumMs);
+                out.writeLong(s.gaps);
+                out.writeLong(s.shortestGapMs);
+                out.writeLong(s.bestMf);
+                out.writeLong(s.mfSum);
+                out.writeLong(s.mfN);
                 out.writeDouble(s.coins);
             }
             out.writeInt(recent.size());

@@ -70,6 +70,11 @@ player is fighting: the current slayer quest (`slayer.boss`), the floor, then th
 
 ## The catalogue
 
+Each catalogue slot keeps its storage key and an immutable empty row. Publishing a view reuses
+those rows for empty slots and reads obtained items from the current profile. A drop's normalized
+name keys also serve duplicate detection, slot lookup and discovery. No profile counts or times
+are stored in the shared catalogue.
+
 `features/everyday/src/main/resources/skyblockultimate/collection_log.json`: 8 tabs (Slayers,
 Dungeons, Kuudra, Fishing, Mining, Farming, Combat, Misc), 39 sources, 542 slots, each with the
 SkyBlock id, the name and the drop chance where known.

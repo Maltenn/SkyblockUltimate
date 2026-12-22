@@ -242,13 +242,15 @@ public final class PartyPanel implements Feature {
         long inside = 0, outside = 0, missing = 0, far = 0;
         var rows = new ArrayList<PartyCard.Row>();
         var keys = new HashSet<String>();
-        var exits = new LinkedHashMap<String, PartyCard.Row>();
+        Map<String, PartyCard.Row> exits = null;
+        double radius = enabled ? settings.get(RADIUS) : 0;
         for (var e : others) {
-            keys.add(e.key());
-            var previous = range.previous(e.key());
-            boolean here = lobby.contains(e.key());
-            var reading = enabled ? range.update(e.key(), feet, here ? party.position(e.key()) : Optional.empty(),
-                    here, settings.get(RADIUS))
+            String key = e.key();
+            keys.add(key);
+            var previous = range.previous(key);
+            boolean here = lobby.contains(key);
+            var reading = enabled ? range.update(key, feet, here ? party.position(key) : Optional.empty(),
+                    here, radius)
                     : new PartyRange.Reading(PartyRange.Mark.AWAY, 0);
             var row = new PartyCard.Row(e.label(), e.role(), reading.mark(), reading.distance());
             rows.add(row);
@@ -257,7 +259,10 @@ public final class PartyPanel implements Feature {
             if (reading.inside()) inside++;
             else if (reading.mark() == PartyRange.Mark.OUT) {
                 outside++;
-                if (previous != null && previous.inside()) exits.put(e.key(), row);
+                if (previous != null && previous.inside()) {
+                    if (exits == null) exits = new LinkedHashMap<>();
+                    exits.put(key, row);
+                }
             } else missing++;
         }
         range.retain(keys);
@@ -281,13 +286,15 @@ public final class PartyPanel implements Feature {
         boolean entered = together && !all;
         all = together;
         if (entered) fire("all_in_range", Map.of("size", (long) book.size()));
-        exits.forEach(this::exit);
+        if (exits != null) exits.forEach(this::exit);
     }
 
     private void exit(String key, PartyCard.Row row) {
         fire("member_out_of_range", Map.of("player", row.name(), "distance", row.distance()));
         long now = clock.millis();
         if (settings.get(RANGE_ALERT) && now - warned.getOrDefault(key, now - 15000) >= 15000) {
+            // A long-lived party can rotate through many members. Keep only live cooldowns.
+            warned.values().removeIf(at -> now - at >= 15000);
             warned.put(key, now);
             alerts.chat(row.name() + " left lootshare range · " + row.distance() + " blocks");
         }

@@ -80,6 +80,19 @@ class PartyPanelTest {
                 new Facts.PartyInfo.Member(id(3), "MEMBER", false))));
     }
 
+    @Test void rangeWarningsResumeAtTheCooldownBoundary() {
+        packet();
+        game.kernel().settings().set(PartyPanel.RANGE_ALERT, true);
+        move(34);
+        move(12);
+        move(34);
+        assertEquals(1, game.alerts().size());
+        move(12);
+        now += 13000;
+        move(34);
+        assertEquals(2, game.alerts().size());
+    }
+
     @Test void marksAndAlerts() {
         packet();
         assertEquals(4L, value("size"));

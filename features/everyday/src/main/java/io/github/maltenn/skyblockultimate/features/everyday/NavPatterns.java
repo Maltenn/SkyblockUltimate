@@ -20,6 +20,10 @@ final class NavPatterns {
     static final List<TextPattern> ALL = List.of(STORAGE, ENDER, BACKPACK, SEARCH);
 
     boolean matches(Set<String> keys, String title) {
-        return ALL.stream().anyMatch(p -> keys.contains(p.key().value()) && p.compiled().matcher(title).matches());
+        if (keys.isEmpty()) return false;
+        for (var p : ALL) {
+            if (keys.contains(p.key().value()) && p.compiled().matcher(title).matches()) return true;
+        }
+        return false;
     }
 }

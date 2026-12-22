@@ -274,18 +274,26 @@ public final class ActiveEffects implements Feature {
         book.warnSeconds = settings.get(WARN_SECONDS);
         var changes = book.tick(now);
         var active = book.active(now);
-        long left = active.stream().filter(e -> e.group().equals("god")).mapToLong(EffectBook.Effect::seconds)
-                .findFirst().orElse(0);
+        boolean mixins = settings.get(SHOW_MIXINS);
+        boolean other = settings.get(SHOW_OTHER);
+        long limit = settings.get(MAX_ROWS);
+        long left = 0;
+        EffectBook.Effect first = null;
+        var rows = new ArrayList<EffectBook.Effect>();
+        for (var effect : active) {
+            if (effect.group().equals("god")) {
+                if (left == 0) left = effect.seconds();
+            } else {
+                if (effect.group().equals("mixin") ? !mixins : !other) continue;
+                if (rows.size() < limit) rows.add(effect);
+            }
+            if (first == null) first = effect;
+        }
         long others = active.size() - (left > 0 ? 1 : 0);
-        var shown = active.stream().filter(e -> switch (e.group()) {
-            case "mixin" -> settings.get(SHOW_MIXINS);
-            case "other" -> settings.get(SHOW_OTHER);
-            default -> true;
-        }).toList();
-        long soon = shown.isEmpty() ? 0 : Math.max(1, shown.getFirst().seconds());
+        long soon = first == null ? 0 : Math.max(1, first.seconds());
         count.set(others);
         god.set(left);
-        nextName.set(shown.isEmpty() ? "" : shown.getFirst().name());
+        nextName.set(first == null ? "" : first.name());
         nextSeconds.set(soon);
         boolean off = left == 0 && settings.get(GOD_WARN);
         boolean incomplete = expected > others;
@@ -293,8 +301,7 @@ public final class ActiveEffects implements Feature {
                 : off ? "god_off" : "ok";
         state.set(status);
         if (status.equals("ok") && (soon == 0 || soon > 600) && (left == 0 || left > 86400)) card.clear();
-        else card.set(new Card(left, off, incomplete, book.warnSeconds, shown.stream()
-                .filter(e -> !e.group().equals("god")).limit(settings.get(MAX_ROWS)).toList()));
+        else card.set(new Card(left, off, incomplete, book.warnSeconds, List.copyOf(rows)));
         if (profile != null) tracker.setLabel("timers", book.save());
         changes.forEach(this::fire);
     }

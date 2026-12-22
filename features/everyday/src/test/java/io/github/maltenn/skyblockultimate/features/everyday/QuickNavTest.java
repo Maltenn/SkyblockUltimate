@@ -17,6 +17,21 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class QuickNavTest {
+    @Test void cachedWarpFollowsSettingsAndIsland(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, Instant::now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        var registry = game.services().menuButtons();
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        var first = registry.buttons(Optional.empty());
+        assertTrue(first.stream().anyMatch(b -> b.id().equals("garden") && b.confirm()));
+        game.kernel().settings().set(QuickNav.CONFIRM, false);
+        assertTrue(registry.buttons(Optional.empty()).stream().anyMatch(b -> b.id().equals("garden") && !b.confirm()));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        assertTrue(registry.buttons(Optional.empty()).stream().noneMatch(b -> b.id().equals("garden")));
+        assertTrue(first.stream().anyMatch(b -> b.id().equals("garden") && b.confirm()));
+        assertTrue(game.errors().isEmpty());
+    }
+
     @Test void lifecycle(@TempDir Path folder) {
         var game = ReplayHarness.withServices(folder, Instant::now,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
