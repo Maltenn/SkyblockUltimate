@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
@@ -317,5 +318,19 @@ class HotspotsTest {
         location("mini4", "mining_1");
         assertTrue(values.get(Hotspots.COUNT).isEmpty());
         assertTrue(watched.isEmpty());
+    }
+
+    @Test
+    void learnedSpotsFollowTheProfile() {
+        var tracker = game.services().trackers().tracker(Id.of("fishing.hotspots"));
+        rod();
+        read(0, tag(1, 18), bonus(1, 18));
+        String early = tracker.label("spots.backwater_bayou").orElseThrow();
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16"), false));
+        read(0);
+        read(0, tag(9, 60), bonus(9, 60));
+        String own = tracker.label("spots.backwater_bayou").orElseThrow();
+        assertEquals(1, own.chars().filter(c -> c == ';').count(), own);
+        assertNotEquals(early, own);
     }
 }
