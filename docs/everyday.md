@@ -2687,3 +2687,44 @@ Use the optional Hub Carnival recording step. Check the Fisherman greeting, fish
 title, Fruits fraction, yearly reset, armor slots, lamp transitions, head height, estimated
 counts, score conversion and Carnival result box. The two wiki-only messages and speculative
 variants are listed in [game state](game-state.md#carnival).
+
+## Rabbit collection (`everyday.hoppity_collection`)
+
+Open /cf to learn the collection total and production boosts from Hoppity's Collection.
+Page through the collection to fill in individual duplicate counts. Each menu reading replaces
+the corresponding counts silently. A live new rabbit adds one until the next summary reading.
+The card shows the last reading plus that increase. A duplicate adds one to the known count,
+which is a lower bound until that rabbit's page has been read. The default cap follows the lore
+“+10% extra Chocolate per duplicate, up to +100%!” Beyond ten, chocolate payouts still count.
+
+The rabbit line supplies its name and rarity in plain text. A meal or Hitman egg within the
+preceding two seconds supplies the source. A Garden visitor also supplies context for two
+seconds. A matching purchase before the result sets `bought`. Without context, a factory or
+milestones menu open now or within three seconds gives `factory` (strays, milestones and Side
+Dish together). Otherwise the source is `other`. A new, duplicate or matching barn crush
+within three seconds resolves the find. Another rabbit or a timeout leaves the outcome
+unknown. Warping drops an unfinished find. A crushed rabbit does not increase the collection.
+
+The per-profile history separates each SkyBlock year's spring Hunt from finds outside it.
+The Rabbits card appears only after a find during the current Hunt. Hold HUD details for
+rarities, sources, meal eggs, boosts, cap counts and previous totals. “Of seen” covers learned
+rarities only. Hunt numbers use the year minus 345.
+
+Settings under `everyday.hoppity_collection.` are `card` (on), `hide_islands` (dungeon,kuudra),
+`new_line` (off), `cap` (10, range 1–50) and `history_hunts` (5, range 1–20).
+[Widget values and triggers](customization.md#rabbit-collection) include collection progress,
+boosts, Hunt totals, cap count, latest rabbit, each find, new rabbits and first live completion.
+Menu reads never send notices or fire rules.
+
+### Not verified yet
+
+Record two collection pages, the summary, requirements and last lore line. Only the possible
+`COMMON RABBIT` style line lacks a reference. Check chat order for strays, milestones, Side Dish,
+Hitman, shop and Abiphone purchases and Garden visitors. Capture special perks, barn crushes
+and any chocolate icons. Use the optional Rabbit collection playtest.
+
+### Not done yet
+
+No complete rarity table, Resident, Hotspot or location helper, menu overlay, missing-rabbit dyes,
+compact chat, duplicate chat numbering, leaderboard change or factory duration. The chat filter
+can run before queued rabbit facts arrive, so a duplicate number there could name the wrong count.

@@ -6176,6 +6176,30 @@
           "optional": true
         },
         {
+          "id": "hoppity_collection",
+          "title": "Rabbit collection",
+          "where": "Any island during Hoppity's Hunt (Spring)",
+          "todo": [
+            "Record with /sbu record",
+            "Open /cf and hover Hoppity's Collection",
+            "Open Hoppity's Collection and page through two pages",
+            "Find one Chocolate egg",
+            "Catch a stray rabbit in /cf",
+            "Warp to another island and back, open /cf again"
+          ],
+          "judge": [
+            "No card before your first rabbit",
+            "After a find the card shows new or dupe and the right rarity",
+            "Found/total matches the /cf button",
+            "No trigger or line after the warp",
+            "Note the last lore line of a rabbit in Hoppity's Collection (is there a COMMON RABBIT style rarity line?)",
+            "Note the chat lines for a stray, a milestone and a Side Dish rabbit, and whether an egg line comes first"
+          ],
+          "features": ["hoppity-collection"],
+          "enable": ["everyday.hoppity_collection"],
+          "optional": true
+        },
+        {
           "id": "hoppity_eggs",
           "title": "Hoppity eggs",
           "where": "Hub or any egg island during Hoppity's Hunt (Spring)",

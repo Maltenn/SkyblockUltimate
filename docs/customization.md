@@ -1619,3 +1619,25 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | `dungeon.copilot_text` | Current instruction (string) |
 | `dungeons.copilot_card` | HUD element while visible |
 | `dungeons.copilot_step` | New action trigger with `step`, `text` and `previous`. Silent on distance updates and a restored action. |
+
+## Rabbit collection
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `everyday.rabbits_found` | Long | Last menu found count plus live additions |
+| `everyday.rabbits_total` | Long | Collection size from menu |
+| `everyday.rabbits_found_percent` | Double | Percent collected |
+| `everyday.rabbit_boost_per_second` | Long | Collection chocolate per second |
+| `everyday.rabbit_boost_multiplier` | Double | Collection multiplier |
+| `everyday.hunt_rabbits_new` | Long | New this Hunt, positive only |
+| `everyday.hunt_rabbits_duplicate` | Long | Duplicates this Hunt, positive only |
+| `everyday.hunt_duplicate_chocolate` | Long | Duplicate payouts this Hunt, positive only |
+| `everyday.rabbits_capped` | Long | At or above cap when counts are known |
+| `everyday.rabbit_last` | String | Name · Rarity · outcome |
+| `everyday.hunt_year` | Long | SkyBlock year during the Hunt |
+
+| Trigger | Fields | When |
+| --- | --- | --- |
+| `everyday.rabbit_found` | `name`, `rarity`, `source`, `outcome`, `chocolate`, `multiplier`, `duplicate_number`, `capped` | One live result, including crushed and unknown |
+| `everyday.rabbit_new` | `name`, `rarity` | Confirmed new rabbit |
+| `everyday.rabbit_collection_complete` | None | First live completion per profile. A complete menu baseline stays silent |
