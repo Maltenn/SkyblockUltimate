@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -91,6 +92,14 @@ public final class MiningDailies implements Feature {
     private DailyState state;
     private long day;
     private long carried;
+    private record Gourmand(long left, long yours) {}
+    private final TextMemo<Gourmand> readings = new TextMemo<>(raw -> {
+        String line = raw.strip();
+        var remaining = DailyPatterns.REMAINING.compiled().matcher(line);
+        var personal = DailyPatterns.YOURS.compiled().matcher(line);
+        long left = !remaining.matches() ? -1 : remaining.group("full") == null ? number(remaining.group("left")) : 0;
+        return new Gourmand(left, personal.matches() ? number(personal.group("yours")) : -1);
+    });
     private boolean cultRunning;
     private int arrivalSeconds;
 
@@ -322,18 +331,11 @@ public final class MiningDailies implements Feature {
 
     private void sidebar(Sidebar sidebar) {
         if (!gourmand()) return;
+        readings.begin(DailyPatterns.REMAINING.compiled(), DailyPatterns.YOURS.compiled());
         for (String raw : sidebar.lines()) {
-            String line = raw.strip();
-            var remaining = DailyPatterns.REMAINING.compiled().matcher(line);
-            if (remaining.matches()) {
-                long left = remaining.group("full") == null ? number(remaining.group("left")) : 0;
-                if (left >= 0) gourmandLeft.set(left);
-            }
-            var personal = DailyPatterns.YOURS.compiled().matcher(line);
-            if (personal.matches()) {
-                long yours = number(personal.group("yours"));
-                if (yours >= 0) gourmandYours.set(yours);
-            }
+            var reading = readings.get(raw);
+            if (reading.left() >= 0) gourmandLeft.set(reading.left());
+            if (reading.yours() >= 0) gourmandYours.set(reading.yours());
         }
     }
 

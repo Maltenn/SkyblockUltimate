@@ -12,6 +12,19 @@ class PityModelTest {
     private final PityModel model = new PityModel();
 
     @Test
+    void estimatesFollowWeightsDirectionAndProfileRestore() {
+        model.weights(PityModel.parseWeights("ore=2"));
+        model.restore(20, 100, 0, "up");
+        assertEquals(40L, model.snapshot(0).blocksLeft().get("Ore"));
+        model.weights(PityModel.parseWeights("ore=4"));
+        assertEquals(20L, model.snapshot(1).blocksLeft().get("Ore"));
+        model.direction("remaining");
+        assertEquals(5L, model.snapshot(2).blocksLeft().get("Ore"));
+        model.restore(60, 100, 3, "down");
+        assertEquals(10L, model.snapshot(3).blocksLeft().get("Ore"));
+    }
+
+    @Test
     void blocksAndPerks() {
         model.reading(new Reading(1340, 2000), 0);
         var s = model.snapshot(0);

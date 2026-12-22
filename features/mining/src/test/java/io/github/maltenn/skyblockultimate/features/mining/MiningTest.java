@@ -359,6 +359,35 @@ class MiningTest {
     }
 
     @Test
+    void hiddenChestRowDoesNotSubscribeToCounts() {
+        List<String> reads = new ArrayList<>();
+        ValueReader reader = new ValueReader() {
+            @Override
+            public <T> Optional<T> get(io.github.maltenn.skyblockultimate.api.value.ValueKey<T> key) {
+                if (key.equals(TreasureChests.OPEN)) reads.add("open");
+                if (key.equals(Commissions.PER_HOUR)) reads.add("rate");
+                if (key.equals(Commissions.SESSION)) return Optional.of(key.type().cast(1L));
+                return Optional.empty();
+            }
+        };
+        MiningHud.content(reader);
+        assertEquals(List.of("rate"), reads);
+    }
+
+    @Test
+    void emptyForgeClearsCountdownAndResumesAfterRefill() {
+        tab("Forges:\n 1) Refined Diamond: 1m 30s");
+        tab("Forges:\n 1) EMPTY");
+        later(100);
+        assertEquals(Optional.of(""), values.get(Forge.SLOTS));
+        assertEquals(Optional.of(0L), values.get(Forge.READY));
+        assertTrue(values.get(Forge.NEXT).isEmpty());
+        tab("Forges:\n 1) Refined Diamond: 1m 30s");
+        later(10);
+        assertEquals(Optional.of(80L), values.get(Forge.NEXT));
+    }
+
+    @Test
     void forgeCountsDownAlertsOnceAndRemembers() {
         tab("Forges:\n 1) Refined Diamond: 1m 30s\n 2) EMPTY\n 3) Refined Mithril: Ready!");
         assertEquals(Optional.of("Refined Diamond: 1m 30s\nRefined Mithril: Ready"), values.get(Forge.SLOTS));

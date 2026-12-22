@@ -224,8 +224,8 @@ public final class MiningHud implements Feature {
                 rows.add(Ui.row("Compass", values.get(WishingCompass.HINT).orElse("Tracing…"), Tone.WARNING));
             }
         });
-        long open = values.get(TreasureChests.OPEN).orElse(0L);
-        if (values.get(TreasureChests.SHOW).orElse(false) && open > 0) {
+        long open = values.get(TreasureChests.SHOW).orElse(false) ? values.get(TreasureChests.OPEN).orElse(0L) : 0;
+        if (open > 0) {
             long next = values.get(TreasureChests.NEXT).orElse(0L);
             Tone tone = values.get(TreasureChests.ENDING).orElse(false) ? Tone.WARNING : Tone.INFO;
             rows.add(Ui.row("Treasure chests", open + " open · next ends in " + next + "s", tone));
@@ -294,8 +294,10 @@ public final class MiningHud implements Feature {
                 } else values.get(Mineshafts.CHANCE).ifPresent(chance -> {
                     String odds = "1/" + Double.toString(chance).replaceFirst("\\.0$", "")
                             + (values.get(Mineshafts.PARTIAL).orElse(false) ? "?" : "");
-                    String eta = values.get(Mineshafts.ETA).map(s -> " · ~"
-                            + MiningTab.duration(s).replaceFirst(" 0s$", "")).orElse("");
+                    String eta = values.get(Mineshafts.ETA).map(s -> {
+                        String duration = MiningTab.duration(s);
+                        return " · ~" + (duration.endsWith(" 0s") ? duration.substring(0, duration.length() - 3) : duration);
+                    }).orElse("");
                     rows.add(Ui.row("Shaft chance", odds + eta
                             + (values.get(Mineshafts.VISION).orElse(false) ? " · Tunnel Vision" : "")));
                 });
@@ -375,9 +377,11 @@ public final class MiningHud implements Feature {
             rows.add(Ui.row("Don Expresso", text, need > 0 ? Tone.WARNING : Tone.SUCCESS));
         }
         goblinRows(values, rows);
-        values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Commissions done",
-                Span.of(Long.toString(n), ThemeTokens.TEXT), Span.of(Ui.perHour(values.get(Commissions.PER_HOUR).orElse(0L),
-                        Long.toString(values.get(Commissions.PER_HOUR).orElse(0L))), ThemeTokens.HUD_LABEL))));
+        values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> {
+            long rate = values.get(Commissions.PER_HOUR).orElse(0L);
+            rows.add(Ui.row("Commissions done", Span.of(Long.toString(n), ThemeTokens.TEXT),
+                    Span.of(Ui.perHour(rate, Long.toString(rate)), ThemeTokens.HUD_LABEL)));
+        });
         for (Powder.Type type : Powder.Type.values()) {
             values.get(type.amount()).ifPresent(amount -> {
                 long rate = values.get(type.perHour()).orElse(0L);

@@ -62,6 +62,36 @@ to the drop listener. The party cooldown cleanup has no comparable active-party 
 | Active effects, tick | 0.53 µs, 122 B | 0.35 µs, 88 B | Select rows and next timer together, skip empty timer streams |
 | Rare drops and collection log, busy chat | 16.63 µs, 7453 B | 12.98 µs, 2144 B | Size the history buffer once per save, reuse slot keys, empty rows and name lookups |
 
+### Mining results (Windows, JDK 25, 2026-12-21)
+
+The full replay prints only eight owners per workload. A separate local probe isolated
+one feature at a time in ReplayHarness, or called the named helper for the last three rows.
+Each cell gives **mean µs / worst µs / bytes per operation**. Three paired runs used 10,000
+warmups and 10,000 measured calls each. Means and allocations are medians across runs.
+Worst is the single slowest call across all runs, including pauses on a busy machine.
+
+| Work | Before | After | Why |
+| --- | --- | --- | --- |
+| Goblins idle | 1.606 / 3017.7 / 2880 | 0.421 / 969.8 / 2 | Reuse primitive IDs, defer membership checks until a spawn |
+| Goblin Raid sidebar | 4.905 / 10838.4 / 11464 | 0.772 / 2232.3 / 624 | Reuse the five pattern results per line |
+| Raid highlights | 8.286 / 10063.5 / 11281 | 3.589 / 11576.7 / 688 | Reuse name matches while reading current boxes |
+| Raid plus personal goblin search | 6.868 / 6751.7 / 20360 | 3.225 / 23475.4 / 1064 | Reuse goblin kinds and index only the previous IDs |
+| Two open kill commissions | 3.346 / 3717.6 / 1448 | 2.739 / 3295.5 / 477 | Reuse name matches until the jobs or progress change |
+| Mithril Gourmand sidebar | 2.303 / 5600.2 / 4832 | 1.306 / 4349.4 / 583 | Remember remaining and personal counts per line |
+| Cold sidebar | 0.913 / 1567.5 / 2305 | 0.552 / 5069.6 / 560 | Remember levels and misses per line |
+| Empty Forge over 20 ticks | 1.039 / 999.6 / 1008 | 0.737 / 3296.4 / 320 | Skip updates until the widget changes |
+| Ruby price advice | 5.852 / 35950.4 / 2816 | 3.475 / 24295.9 / 1038 | Reuse labels and the formatter, refresh quotes |
+| Unchanged pity snapshot | 0.293 / 54.1 / 640 | 0.122 / 26.2 / 112 | Reuse ordered block estimates until weights or remaining pity change |
+| One chest, scan and queries | 1.711 / 7605.1 / 1533 | 0.336 / 1428 / 282 | Share the active list and scan it directly for nearest and soonest |
+
+The mob update repeated 60 bodies with 11 distinct names including one Superprotectron.
+Sidebar events repeated 15 unrelated lines. The chest had no known block. These cases
+measure steady reuse. Unique text and changing targets still cost a fresh read.
+In the all-feature replay, bytes per tick went from 1,722 to 1,680 and bytes per scoreboard
+from 14,989 to 15,128. Those totals include other modules.
+
+### Screen results
+
 What one frame asks of the game, 1920 x 1080 with software rendering (`-PsbuCost`, 2026-12-21).
 Times are layout plus vertices and noisy, because other work ran on the machine:
 

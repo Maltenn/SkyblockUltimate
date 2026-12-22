@@ -322,6 +322,7 @@ public final class GemProfit implements Feature {
         var unknown = new ArrayList<String>();
         var hints = new ArrayList<String>();
         var ranked = new ArrayList<Row>();
+        String tier = settings.get(SELL_TIER);
         for (Type type : Type.values()) {
             var out = outputs.get(type);
             long count = (long) tracker.session(type.counter());
@@ -332,7 +333,7 @@ public final class GemProfit implements Feature {
                 out.coins().clear();
                 continue;
             }
-            var choice = prices.choose(type, source, settings.get(SELL_TIER));
+            var choice = prices.choose(type, source, tier);
             if (choice.isEmpty()) {
                 out.coins().clear();
                 unknown.add(type.label());

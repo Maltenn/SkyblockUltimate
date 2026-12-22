@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -50,6 +51,10 @@ public final class Cold implements Feature {
     private record Sample(long time, long level) {}
 
     private final ArrayDeque<Sample> samples = new ArrayDeque<>();
+    private final TextMemo<Long> levels = new TextMemo<>(line -> {
+        Matcher matcher = LINE.compiled().matcher(line);
+        return matcher.matches() ? Long.valueOf(matcher.group("level")) : null;
+    });
     private InstantSource clock;
     private Values values;
     private Alerts alerts;
@@ -117,10 +122,11 @@ public final class Cold implements Feature {
             return;
         }
         long next = 0;
+        levels.begin(LINE.compiled());
         for (String line : lines) {
-            Matcher matcher = LINE.compiled().matcher(line);
-            if (matcher.matches()) {
-                next = Long.parseLong(matcher.group("level"));
+            Long reading = levels.get(line);
+            if (reading != null) {
+                next = reading;
                 break;
             }
         }

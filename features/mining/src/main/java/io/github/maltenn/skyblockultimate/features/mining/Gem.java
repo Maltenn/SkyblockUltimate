@@ -13,9 +13,13 @@ final class Gem {
     enum Type {
         RUBY, AMETHYST, JADE, SAPPHIRE, AMBER, TOPAZ, JASPER, OPAL, ONYX, AQUAMARINE, CITRINE, PERIDOT;
 
-        String id() { return name().toLowerCase(Locale.ROOT); }
-        String label() { return name().charAt(0) + id().substring(1); }
-        String counter() { return "gem." + id(); }
+        private final String id = name().toLowerCase(Locale.ROOT);
+        private final String label = name().charAt(0) + id.substring(1);
+        private final String counter = "gem." + id;
+
+        String id() { return id; }
+        String label() { return label; }
+        String counter() { return counter; }
     }
 
     enum Tier {
@@ -26,7 +30,8 @@ final class Gem {
         Tier(long units) { rough = OptionalLong.of(units); }
         Tier() { rough = OptionalLong.empty(); }
         OptionalLong rough() { return rough; }
-        String label() { return name().charAt(0) + name().substring(1).toLowerCase(Locale.ROOT); }
+        private final String label = name().charAt(0) + name().substring(1).toLowerCase(Locale.ROOT);
+        String label() { return label; }
     }
 
     record Hit(Type type, Tier tier) {

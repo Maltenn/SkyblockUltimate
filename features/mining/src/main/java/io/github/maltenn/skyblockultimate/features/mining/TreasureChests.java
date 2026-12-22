@@ -298,16 +298,23 @@ public final class TreasureChests implements Feature {
     }
 
     private void draw(long now) {
+        boolean outline = settings.get(OUTLINE);
+        boolean label = settings.get(LABEL);
+        if (!outline && !label) {
+            shapes.set(List.of());
+            return;
+        }
+        boolean throughWalls = settings.get(THROUGH_WALLS);
         List<Shape> output = new ArrayList<>();
         for (var chest : book.locked().stream().filter(book::visible)
                 .sorted(Comparator.comparingDouble(c -> c.distance(player))).limit(settings.get(MAX_MARKED)).toList()) {
             var p = chest.block().orElseThrow();
             var box = Box.block((int) p.x(), (int) p.y(), (int) p.z());
-            boolean walls = !chest.guessed() && settings.get(THROUGH_WALLS);
+            boolean walls = !chest.guessed() && throughWalls;
             long left = ChestBook.left(chest, now, seconds);
             int color = left <= threshold ? 0x90FF514E : left * 2 <= seconds ? 0x90FFBC45 : 0x90449AFF;
-            if (settings.get(OUTLINE)) output.add(new Shape.Outline(box.grow(0.02), color, false, walls));
-            if (settings.get(LABEL)) {
+            if (outline) output.add(new Shape.Outline(box.grow(0.02), color, false, walls));
+            if (label) {
                 output.add(new Shape.Label(box.center().add(0, 1.2, 0), left + "s", color, walls, false));
             }
         }

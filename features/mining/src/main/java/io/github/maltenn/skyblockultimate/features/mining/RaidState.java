@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -14,6 +15,22 @@ final class RaidState {
     // The sidebar clock alone changes about every 8.3 s, so a shorter wait could end a quiet raid.
     private static final long QUIET = 30_000;
     private final EnumSet<Edge> sent = EnumSet.noneOf(Edge.class);
+    private final TextMemo<Reading> sidebar = new TextMemo<>(RaidState::parse);
+
+    private record Reading(boolean raid, String zone, Long remaining, Long kills) {}
+
+    private static Reading parse(String raw) {
+        String line = raw.strip();
+        var event = GoblinPatterns.EVENT_NAME.compiled().matcher(line);
+        boolean raid = event.matches() && "GOBLIN RAID".equals(event.group("event"))
+                || GoblinPatterns.RAID_HINT.compiled().matcher(line).matches();
+        var area = GoblinPatterns.EVENT_ZONE.compiled().matcher(line);
+        var count = GoblinPatterns.RAID_REMAINING.compiled().matcher(line);
+        var mine = GoblinPatterns.RAID_KILLS.compiled().matcher(line);
+        return new Reading(raid, area.matches() ? area.group("zone") : null,
+                count.matches() ? MiningTab.number(count.group("left")).orElse(-1) : null,
+                mine.matches() ? MiningTab.number(mine.group("kills")).orElse(-1) : null);
+    }
     private boolean active;
     private boolean fromChat;
     private long start;
@@ -86,17 +103,15 @@ final class RaidState {
         long left = -1;
         long personal = -1;
         boolean raid = false;
+        sidebar.begin(GoblinPatterns.EVENT_NAME.compiled(), GoblinPatterns.RAID_HINT.compiled(),
+                GoblinPatterns.EVENT_ZONE.compiled(), GoblinPatterns.RAID_REMAINING.compiled(),
+                GoblinPatterns.RAID_KILLS.compiled(), MiningPatterns.NUMBER.compiled());
         for (String raw : lines) {
-            String line = raw.strip();
-            var event = GoblinPatterns.EVENT_NAME.compiled().matcher(line);
-            if (event.matches() && "GOBLIN RAID".equals(event.group("event"))) raid = true;
-            if (GoblinPatterns.RAID_HINT.compiled().matcher(line).matches()) raid = true;
-            var area = GoblinPatterns.EVENT_ZONE.compiled().matcher(line);
-            if (area.matches()) location = area.group("zone");
-            var count = GoblinPatterns.RAID_REMAINING.compiled().matcher(line);
-            if (count.matches()) left = MiningTab.number(count.group("left")).orElse(-1);
-            var mine = GoblinPatterns.RAID_KILLS.compiled().matcher(line);
-            if (mine.matches()) personal = MiningTab.number(mine.group("kills")).orElse(-1);
+            var reading = sidebar.get(raw);
+            raid |= reading.raid();
+            if (reading.zone() != null) location = reading.zone();
+            if (reading.remaining() != null) left = reading.remaining();
+            if (reading.kills() != null) personal = reading.kills();
         }
         if (raid || active && (personal >= 0 || left >= 0)) signal(time, false);
         if (active) {

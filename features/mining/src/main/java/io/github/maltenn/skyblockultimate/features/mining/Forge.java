@@ -67,11 +67,24 @@ public final class Forge implements Feature {
         slots.putAll(decode(settings.get(SAVED)));
 
         Runnable tick = () -> {
+            if (slots.isEmpty()) {
+                text.set("");
+                ready.set(0L);
+                next.clear();
+                return;
+            }
             long now = clock.instant().getEpochSecond();
             boolean changed = false;
+            long finished = 0;
+            long earliest = Long.MAX_VALUE;
             for (Map.Entry<Integer, Slot> e : slots.entrySet()) {
                 Slot slot = e.getValue();
-                if (slot.readyAt() <= now && !slot.alerted()) {
+                if (slot.readyAt() > now) {
+                    earliest = Math.min(earliest, slot.readyAt());
+                    continue;
+                }
+                finished++;
+                if (!slot.alerted()) {
                     e.setValue(new Slot(slot.item(), slot.readyAt(), true));
                     changed = true;
                     triggers.fire(Id.of("mining.forge_ready"), Map.of("item", slot.item()));
@@ -85,9 +98,9 @@ public final class Forge implements Feature {
                 settings.set(SAVED, encode(slots));
             }
             text.set(text(now));
-            ready.set(slots.values().stream().filter(s -> s.readyAt() <= now).count());
-            slots.values().stream().mapToLong(Slot::readyAt).filter(t -> t > now).min()
-                    .ifPresentOrElse(t -> next.set(t - now), next::clear);
+            ready.set(finished);
+            if (finished == slots.size()) next.clear();
+            else next.set(earliest - now);
         };
         MiningTab.watch(context, "Forges", widget -> {
             if (widget.isPresent() && read(widget.get(), clock.instant())) {
@@ -95,8 +108,10 @@ public final class Forge implements Feature {
             }
             tick.run();
         });
-        context.scheduler().every(20, tick);
-        tick.run();
+        // watch publishes the initial snapshot, including an empty forge.
+        context.scheduler().every(20, () -> {
+            if (!slots.isEmpty()) tick.run();
+        });
 
         context.own(context.service(Hud.class).add(HudWidget.builder("mining.forge")
                 .name("hud.mining.forge")

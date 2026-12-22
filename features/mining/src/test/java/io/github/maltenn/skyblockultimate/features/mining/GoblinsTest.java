@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
@@ -123,6 +124,40 @@ class GoblinsTest {
         assertTrue(values.get(RAID_LEFT_SECONDS).isEmpty());
         assertEquals(1L, values.get(RAIDS_SESSION).orElseThrow());
         assertEquals(26L, values.get(RAID_LAST_KILLS).orElseThrow());
+    }
+
+    @Test
+    void repeatedTagRespectsRemoteDisableAndRestore() {
+        chat("GOBLIN RAID STARTED!");
+        var body = mob(200, "Superprotectron", false, false, true);
+        read(body);
+        assertFalse(shapes().isEmpty());
+        try {
+            TextPattern.applyRemote(Map.of(), GoblinPatterns.SUPERPROTECTRON.key()::equals);
+            read(body);
+            assertTrue(shapes().isEmpty());
+        } finally {
+            TextPattern.applyRemote(Map.of(), ignored -> false);
+        }
+        read(body);
+        assertFalse(shapes().isEmpty());
+    }
+
+    @Test
+    void repeatedRaidNameUsesCurrentBodyAndHighlightSetting() {
+        chat("GOBLIN RAID STARTED!");
+        read(mob(200, "Superprotectron", false, false, true));
+        var before = shapes().getFirst();
+        read(mob(201, "Superprotectron", false, false, true));
+        assertNotEquals(before, shapes().getFirst());
+        game.kernel().settings().set(SUPERPROTECTRON, false);
+        assertTrue(shapes().isEmpty());
+        game.kernel().settings().set(SUPERPROTECTRON, true);
+        read(mob(201, "Superprotectron", false, false, true));
+        assertEquals(1L, values.get(RAID_SUPERPROTECTRONS).orElseThrow());
+        island(MiningTab.CRYSTAL_HOLLOWS);
+        read(mob(201, "Superprotectron", false, false, true));
+        assertTrue(shapes().isEmpty());
     }
 
     @Test

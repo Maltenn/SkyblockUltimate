@@ -14,6 +14,17 @@ class OwnGoblinTest {
     private final Mob gold = mob(1, "Golden Goblin", false, false, true);
 
     @Test
+    void smallerReadDropsOldIdsAndSameNameDoesNotFixIdentity() {
+        var old = mob(300, gold.name(), false, false, true);
+        own.read(List.of(gold, old), player, 0);
+        own.read(List.of(gold), player, 100);
+        own.spawned("Golden", 200);
+        assertEquals(300, own.read(List.of(gold, old), player, 300).orElseThrow());
+        own.spawned("Diamond", 400);
+        assertTrue(own.read(List.of(mob(400, gold.name(), false, false, true)), player, 500).isEmpty());
+    }
+
+    @Test
     void nearestNewOfRightKind() {
         own.read(List.of(gold), player, 0);
         own.spawned("Golden", 100);
