@@ -53,7 +53,8 @@ final class SkillReaders {
 
     static Skill action(SkillXpGained xp, Skill old) {
         double pct = xp.percent().orElseGet(() -> ratio(xp.progress().orElse(-1), xp.needed().orElse(0)));
-        return new Skill(xp.skill(), old == null ? -1 : old.level, pct, old != null && old.max);
+        // At a level cap the bar runs past 100%.
+        return new Skill(xp.skill(), old == null ? -1 : old.level, Math.min(100, pct), old != null && old.max);
     }
 
     private static double fraction(Matcher m) {

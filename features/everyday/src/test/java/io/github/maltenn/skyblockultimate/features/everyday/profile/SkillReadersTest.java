@@ -32,6 +32,9 @@ class SkillReadersTest {
         var xp = new SkillXpGained("Mining", 2, OptionalDouble.of(5), OptionalDouble.of(10), OptionalDouble.empty());
         assertEquals(-1, SkillReaders.action(xp, null).level());
         assertEquals(50, SkillReaders.action(xp, menu("Mining II")).percent());
+        // Taming at its cap reads 6,428.9% in the live recording of 2026-12-14
+        var capped = new SkillXpGained("Taming", 2, OptionalDouble.empty(), OptionalDouble.empty(), OptionalDouble.of(6428.9));
+        assertEquals(100, SkillReaders.action(capped, menu("Taming LI")).percent());
         var skills = new HashMap<String, SkillReaders.Skill>();
         skills.put("Social", menu("Social X"));
         for (String name : SkillReaders.COUNTED) {
