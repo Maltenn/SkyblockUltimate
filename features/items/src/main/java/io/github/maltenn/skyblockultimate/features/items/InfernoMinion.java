@@ -121,7 +121,11 @@ public final class InfernoMinion implements Feature, ItemGuard.Guard {
         context.on(PricesUpdated.class, ignored -> refreshOpen());
         context.own(values.observe(MinionStorage.TURBO, ignored -> refreshOpen()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> changeProfile()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            changeProfile();
+            // The tracker's session outlives a warp: show its profit again.
+            if (id.isPresent()) refresh();
+        }));
         context.on(ProfileChanged.class, event -> { if (event.previous().isPresent()) changeProfile(); });
         context.on(MenuChanged.class, event -> read(event.menu().orElse(null)));
         refresh();

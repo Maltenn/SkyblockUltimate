@@ -2303,6 +2303,37 @@ with Respiration in Moonglade Marsh and Torrhus Canyon.
 
 Vanilla row placement, Respiration-aware air timing and Rift-specific Speed caps.
 
+## Time away
+
+Time away (`everyday.away`) runs across Hypixel by default. After at least 30 seconds away,
+one quiet line appears for four seconds when you return to SkyBlock and your profile is known.
+For example, “In Limbo 1m · 2 times this session”. A new personal best replaces the count
+with “longest yet”. The first visit sets the baseline. Short visits still count. Visits
+of the same kind add up before a return, but the record measures a single stay.
+
+A kick means a SkyBlock kick to a lobby or a failed join. A message on SkyBlock waits
+up to 15 seconds for departure. Reaching SkyBlock again within five seconds of a new connection
+is a retry that worked, not a kick. Repeated messages leave the clock alone. If a kick overlaps
+Limbo, both count and only the kick gets a line. At 30 minutes the kick ends silently.
+Full disconnects do not start a timer. We cannot distinguish quitting from connection loss
+or a transfer. Limbo resuming within ten seconds of a stop continues the same visit,
+excluding the stopped interval. Otherwise the visit ended at the stop.
+
+Counts, seconds and longest Limbo stay go to the profile you return to. Closing the game
+before the profile ID arrives loses unsaved visits. Turning off the feature forgets
+pending stays and session counts. Saved totals remain.
+
+Under `everyday.away.`, `enabled` and `line` default on. Set `min_seconds` from 5 to 600.
+Optional `retry_line` defaults off and shows “Try SkyBlock again” once after a minute
+if you are still away. [Values and triggers](customization.md#time-away) support a live timer.
+
+### Not verified yet
+
+Needs recording. Existing recordings lack locations outside SkyBlock. The optional Hub
+step `away` checks whether Limbo sends a location named `limbo` and opens a new connection.
+Without that packet Limbo stays silent. A naturally occurring kick is needed to check
+current chat wording and whether the line precedes or follows the move.
+
 ## Recent servers (`everyday.server_history`)
 
 When you return to a public SkyBlock server, a four-second line shows how long ago you left
@@ -2635,7 +2666,7 @@ small card above the action bar shows the exact line, where it goes and the key.
 | Feature | What waits on the key | How long |
 | --- | --- | --- |
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Your Vanquisher, or one nearby your party does not know about | while seen in the last minute |
-| [Diana sharing](combat-fishing.md#diana-sharing-542) | The rare mob you dug up | while it lives |
+| [Diana sharing](combat-fishing.md#diana-sharing-542) | The rare mob you dug up | while it lives, seen in the last minute |
 | [Diana fight timers](combat-fishing.md#diana-fight-timers-653) | Your measured kill time | 20 s |
 | [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | A rare catch | 60 s |
 

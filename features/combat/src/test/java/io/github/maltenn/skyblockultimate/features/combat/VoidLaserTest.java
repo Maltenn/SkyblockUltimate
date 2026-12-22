@@ -120,6 +120,17 @@ class VoidLaserTest {
     }
 
     @Test
+    void leavingMidLaserIsNotItsEnd() {
+        read("Me", "175M", seat(10));
+        assertEquals(List.of("start"), events);
+        game.accept(new Facts.Connection(true));
+        assertEquals(List.of("start"), events);
+        assertTrue(game.alerts().stream().noneMatch(a -> a.contains("over")));
+        location("combat_3");
+        assertEquals(0L, values.get(VoidLaser.SESSION).orElseThrow());
+    }
+
+    @Test
     void tierFourWarningAndEstimatedPhase() {
         game.session().mobs().ridingAvailable(false);
         read("Me", "109M/210M");

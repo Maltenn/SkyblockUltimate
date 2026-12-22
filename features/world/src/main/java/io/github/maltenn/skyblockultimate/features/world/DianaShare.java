@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
@@ -176,6 +177,10 @@ public final class DianaShare implements Feature {
         listeners.add(triggers.listen(Id.of("world.chat_marker_added"), this::marker));
         listeners.add(context.service(TextInputs.class).add(id, this::hint));
         listeners.add(context.on(MobsUpdated.class, this::scan));
+        listeners.add(context.on(MobDied.class, death -> {
+            book.killed(death.id());
+            refresh();
+        }));
     }
 
     private void stop() {
@@ -212,8 +217,8 @@ public final class DianaShare implements Feature {
         refresh();
     }
 
-    private void offer(ShareBook.Target live) {
-        if (live == null || !settings.get(SHARE) || (!live.own() && book.alreadyShared(live))) {
+    private void offer(ShareBook.Target live, long now) {
+        if (live == null || !settings.get(SHARE) || !book.fresh(now) || (!live.own() && book.alreadyShared(live))) {
             offers.clear();
             return;
         }
@@ -320,7 +325,7 @@ public final class DianaShare implements Feature {
             timer = null;
         }
 
-        offer(live);
+        offer(live, now);
         if (live == null) target.clear();
         else target.set(live.kind().value);
         if (live == null || p == null) distance.clear();

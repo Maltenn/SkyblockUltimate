@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -54,6 +55,7 @@ final class CrowdGameTest {
         world.getServer().runCommand("tp @a 0.5 -60 0.5 0 0");
         context.runOnClient(c -> mod.session().accept(
                 new Facts.Location("gametest", "SKYBLOCK", null, "hub", "Hub")));
+        check.accept("smart skip hooks applied", context.computeOnClient(c -> UnseenWork.available()));
         String part = System.getProperty("sbu.gametest.crowd.part", "");
         if (part.isEmpty() || part.equals("stands")) stands();
         if (part.isEmpty() || part.equals("kinds")) kinds();
@@ -63,7 +65,6 @@ final class CrowdGameTest {
     private void stands() {
         world.getServer().runOnServer(server -> spawn(server.overworld()));
         context.waitTicks(60);
-        check.accept("smart skip hooks applied", context.computeOnClient(c -> UnseenWork.available()));
         smartSkip(false);
         measure("smart skip off");
         smartSkip(true);
@@ -128,7 +129,10 @@ final class CrowdGameTest {
         context.waitTicks(45);
     }
 
-    /** Everything held still, with and without: not one pixel may differ. */
+    /**
+     * Everything held still, with and without: not one pixel may differ. Only models may, by a few single pixels:
+     * along an edge the game now and then draws a dot of the skin's neighbouring area or of the side behind.
+     */
     private void samePictures(List<String> views) {
         var server = world.getServer();
         context.runOnClient(c -> {
@@ -144,14 +148,19 @@ final class CrowdGameTest {
             BufferedImage on = shot("sbu-crowd-on");
             String skipped = context.computeOnClient(c -> UnseenWork.status());
             int left = context.computeOnClient(c -> mod.services().renderLimits().unseenEntities()
-                    + UnseenWork.blocksPerFrame() + UnseenWork.facesPerFrame());
+                    + UnseenWork.blocksPerFrame() + UnseenWork.facesPerFrame() + UnseenWork.partsPerFrame());
+            UnseenWork.buildAllParts(true);
+            context.waitTicks(2);
+            BufferedImage parts = shot("sbu-crowd-on-all-parts");
+            UnseenWork.buildAllParts(false);
             smartSkip(false);
             BufferedImage off = shot("sbu-crowd-off");
             BufferedImage again = shot("sbu-crowd-off-again");
             check.accept("the scene stands still from " + view, differing(off, again) == 0);
             int changed = differing(on, off);
             report.accept("CROWD picture from " + view + ": " + changed + " pixels differ, " + skipped);
-            check.accept("smart skip changes no pixel from " + view, changed == 0 && left > 0);
+            check.accept("smart skip changes no pixel from " + view, differing(parts, off) == 0 && left > 0);
+            check.accept("smaller models change stray dots at most from " + view, strayDots(on, off));
         }
         server.runCommand("tick unfreeze");
         smartSkip(true);
@@ -173,6 +182,14 @@ final class CrowdGameTest {
             }
             level.addFreshEntity(stand);
         }
+        // The server may let a name be seen from farther than the usual 64 blocks.
+        ArmorStand far = new ArmorStand(level, 0.5, -58, 75);
+        far.setInvisible(true);
+        far.setNoGravity(true);
+        far.setCustomName(Component.literal("Seen from afar").withStyle(ChatFormatting.GOLD));
+        far.setCustomNameVisible(true);
+        far.getAttribute(Attributes.NAME_TAG_DISTANCE).setBaseValue(128);
+        level.addFreshEntity(far);
     }
 
     /** With a minecart in the world, stands search and push again. */
@@ -195,6 +212,33 @@ final class CrowdGameTest {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** At most twenty pixels differ, and no two of them touch. */
+    private static boolean strayDots(BufferedImage a, BufferedImage b) {
+        int dots = 0;
+        for (int y = 0; y < a.getHeight(); y++) {
+            for (int x = 0; x < a.getWidth(); x++) {
+                if (!otherColour(a, b, x, y)) continue;
+                dots++;
+                if (otherColour(a, b, x + 1, y) || otherColour(a, b, x - 1, y + 1) || otherColour(a, b, x, y + 1)
+                        || otherColour(a, b, x + 1, y + 1)) {
+                    return false;
+                }
+            }
+        }
+        return dots <= 20;
+    }
+
+    /** More than one step of 255: particles still change by one between two shots, whatever is skipped. */
+    private static boolean otherColour(BufferedImage a, BufferedImage b, int x, int y) {
+        if (x < 0 || x >= a.getWidth() || y >= a.getHeight()) return false;
+        int one = a.getRGB(x, y);
+        int two = b.getRGB(x, y);
+        for (int shift = 0; shift < 24; shift += 8) {
+            if (Math.abs((one >> shift & 255) - (two >> shift & 255)) > 1) return true;
+        }
+        return false;
     }
 
     private static int differing(BufferedImage a, BufferedImage b) {

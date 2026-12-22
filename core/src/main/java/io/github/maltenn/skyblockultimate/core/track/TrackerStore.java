@@ -113,6 +113,16 @@ public final class TrackerStore implements Trackers {
         sessions.clear();
     }
 
+    /** For tests: every saved label holds text no feature wrote, as in a file damaged or edited by hand. */
+    public void damageLabels() {
+        for (var tracker : labels.entrySet()) {
+            JsonObject group = tracker.getValue().getAsJsonObject();
+            for (String key : Set.copyOf(group.keySet())) {
+                group.addProperty(key, "damaged");
+            }
+        }
+    }
+
     /** The profile counters currently go to. */
     public String profile() {
         return profile;

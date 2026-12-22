@@ -8,7 +8,7 @@ import org.slf4j.LoggerFactory;
 /** A key that is not bound by default, where only a new physical press counts, never a held key. */
 final class SinglePress {
     private KeyMapping key;
-    private boolean held;
+    private final PressOnce once = new PressOnce();
 
     SinglePress(String name, KeyMapping.Category category) {
         try {
@@ -28,18 +28,23 @@ final class SinglePress {
         return key == null || key.isUnbound() ? null : key.getTranslatedKeyMessage().getString();
     }
 
-    /** Whether the key went down since the last tick. Call it every tick. */
-    boolean fresh() {
+    /**
+     * Whether the key went down since the last tick. Call it every tick.
+     *
+     * @param screenOpen whether a screen takes the keyboard: a key held from there is typing, not a press
+     */
+    boolean fresh(boolean screenOpen) {
         if (key == null) return false;
         boolean pressed = false;
         while (key.consumeClick()) pressed = true;
-        boolean fresh = pressed && !held;
-        if (held || pressed) {
-            // A screen clears the mapping, so ask the keyboard itself: a held key must never count twice.
-            var binding = KeyMappingHelper.getBoundKeyOf(key);
-            held = binding.getType() == InputConstants.Type.KEYBOARD
-                    ? InputConstants.isKeyDown(binding.getValue()) : key.isDown();
-        }
-        return fresh;
+        return once.fresh(pressed, screenOpen, this::down);
+    }
+
+    /** A screen clears the mapping, so ask the keyboard itself: a held key must never count twice. */
+    private boolean down() {
+        if (key.isUnbound()) return false;
+        var binding = KeyMappingHelper.getBoundKeyOf(key);
+        return binding.getType() == InputConstants.Type.KEYBOARD
+                ? InputConstants.isKeyDown(binding.getValue()) : key.isDown();
     }
 }

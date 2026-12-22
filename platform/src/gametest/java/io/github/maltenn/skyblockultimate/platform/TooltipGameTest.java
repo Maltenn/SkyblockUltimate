@@ -372,12 +372,15 @@ final class TooltipGameTest {
             var make = snapshotType.getDeclaredConstructors()[0];
             make.setAccessible(true);
             Object snapshot = make.newInstance(table, Instant.now());
-            for (var entry : Map.of("snapshot", snapshot, "nextRefresh", Instant.MAX, "cacheLoaded", true)
-                    .entrySet()) {
+            for (var entry : Map.of("snapshot", snapshot, "cacheLoaded", true).entrySet()) {
                 var field = feed.getClass().getDeclaredField(entry.getKey());
                 field.setAccessible(true);
                 field.set(feed, entry.getValue());
             }
+            // Without a schedule the feed never downloads (since #1020).
+            var schedule = feed.getClass().getDeclaredField("schedule");
+            schedule.setAccessible(true);
+            schedule.set(feed, null);
             var changed = feed.getClass().getDeclaredField("changed");
             changed.setAccessible(true);
             ((AtomicBoolean) changed.get(feed)).set(true);

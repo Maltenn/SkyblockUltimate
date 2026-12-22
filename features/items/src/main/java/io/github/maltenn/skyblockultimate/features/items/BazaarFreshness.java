@@ -1,0 +1,36 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.price.Prices.Refresh;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import java.time.Duration;
+import java.time.Instant;
+
+record BazaarFreshness(Long minutes, Long seconds, Display display) {
+    record Display(String chip, Tone chipTone, String row, Tone rowTone) {}
+
+    static BazaarFreshness at(Instant updated, Refresh refresh, Instant now) {
+        Duration age = updated == null ? null : Duration.between(updated, now);
+        Long minutes = age == null ? null : Math.max(0, age.toMinutes());
+        String chip = minutes == null ? "" : minutes == 0 ? "<1m" : minutes < 60 ? minutes + "m"
+                : minutes < 1440 ? minutes / 60 + "h" : "1d+";
+        Tone chipTone = age != null && age.compareTo(Duration.ofMinutes(15)) > 0 ? Tone.WARNING : Tone.NEUTRAL;
+        Long seconds = null;
+        String row = "";
+        Tone rowTone = Tone.NEUTRAL;
+        if (refresh != null) {
+            row = "Now";
+            if (!refresh.downloading()) {
+                // Round up so a fraction of a second left is still waiting.
+                seconds = Math.max(0, -Duration.between(refresh.next(), now).getSeconds());
+                if (seconds > 0) {
+                    row = seconds / 60 + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+                    if (refresh.failed()) {
+                        row = "Retry " + row;
+                        rowTone = Tone.WARNING;
+                    }
+                }
+            }
+        }
+        return new BazaarFreshness(minutes, seconds, new Display(chip, chipTone, row, rowTone));
+    }
+}

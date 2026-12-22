@@ -491,7 +491,8 @@
             "Buy and sell one cheap item instantly",
             "Fill a small buy order, claim it, sell it by offer",
             "Claim the coins and compare with your purse",
-            "Open a busy product, hold Shift on it later"
+            "Open a busy product, hold Shift on it later",
+            "Keep a product open until Refresh reaches 0:00"
           ],
           "judge": [
             "Quick amounts and Max work",
@@ -505,7 +506,9 @@
             "Sell claim coins are after tax; note the tax line",
             "Market panel: prices, chart, buy orders, offers",
             "Depth levels match the order buttons' lore",
-            "Your order shows You in the ladder"
+            "Your order shows You in the ladder",
+            "Age chip shows beside live orders too",
+            "Refresh counts down, then the age drops to <1m"
           ],
           "features": [
             "price-bazaar",
@@ -516,7 +519,8 @@
             "bz-order-history",
             "bz-limit",
             "bz-flip",
-            "bz-graph"
+            "bz-graph",
+            "bz-refresh"
           ],
           "enable": [
             "items.bazaar_quantity",
@@ -1604,6 +1608,30 @@
           ],
           "enable": [
             "everyday.chat_format"
+          ],
+          "optional": true
+        },
+        {
+          "id": "away",
+          "title": "Time in Limbo",
+          "where": "Hub, then Limbo",
+          "todo": [
+            "Record with /sbu record before you start",
+            "Type /limbo and wait one minute",
+            "Go back to SkyBlock, then warp once more",
+            "Do it a second time"
+          ],
+          "judge": [
+            "Nothing extra on screen while in Limbo",
+            "One small line with the right time after you return",
+            "No second line after the next warp",
+            "The second visit shows 2 times this session"
+          ],
+          "features": [
+            "qol-limbo"
+          ],
+          "enable": [
+            "everyday.away"
           ],
           "optional": true
         },
@@ -5137,6 +5165,31 @@
           ]
         },
         {
+          "id": "room_done",
+          "title": "Room done line",
+          "where": "Dungeon, any floor",
+          "todo": [
+            "Clear a room and stay in it",
+            "Find all secrets in a room",
+            "Leave a room just as its last mob dies",
+            "Let a teammate finish a room without you",
+            "Rejoin the run while in a finished room"
+          ],
+          "judge": [
+            "One small line when your room gets its check",
+            "White says cleared, green says all secrets",
+            "Room name is right when shown",
+            "No line for rooms you are not in",
+            "No line right after the rejoin"
+          ],
+          "features": [
+            "dungeon-room-clear"
+          ],
+          "enable": [
+            "dungeons.map"
+          ]
+        },
+        {
           "id": "rooms",
           "title": "Dungeon room names",
           "where": "Dungeon, any floor",
@@ -6570,6 +6623,28 @@
           ],
           "features": ["diana-rates"],
           "enable": ["world.diana_rates", "world.diana_mobs", "world.diana_magic_find", "everyday.griffin_check"],
+          "optional": true
+        },
+        {
+          "id": "diana_gear",
+          "title": "Diana gear",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Turn every page of /attributemenu",
+            "Open Pets, then Stats & Equipment",
+            "Open Magic Find, then Flat Bonuses there",
+            "Hover Golden Fleece, crown and blade",
+            "Swap one equipment piece and open the menu again"
+          ],
+          "judge": [
+            "Worn pieces and Griffin are right",
+            "Nothing you own is listed as an upgrade",
+            "Prices look like the Auction House or craft cost",
+            "Panel does not cover the tooltip",
+            "No card or message on arrival"
+          ],
+          "features": ["diana-gear"],
+          "enable": ["world.diana_gear", "foraging.attributes", "world.diana_rates"],
           "optional": true
         },
         {

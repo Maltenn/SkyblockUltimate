@@ -117,6 +117,7 @@ class AttributesTest {
     @Test void recordedProfileAndStock() {
         box();
         for (int tick : AttributeReadTest.TICKS) AttributeReadTest.replay(game, tick);
+        assertEquals(10, values.get(TABLE).orElseThrow().byShard().get("SHARD_SPHINX").level());
         assertEquals(317, values.get(FOUND).orElseThrow());
         assertEquals(314, values.get(MAXED).orElseThrow());
         assertEquals(325, values.get(TOTAL).orElseThrow());
@@ -192,6 +193,7 @@ class AttributesTest {
         assertFalse(panel().contains("Attributes"));
         page(4);
         profile(2);
+        assertTrue(values.get(TABLE).isEmpty());
         assertTrue(values.get(LEVELS).isEmpty());
         assertFalse(panel().contains("Attributes"));
         page(3);

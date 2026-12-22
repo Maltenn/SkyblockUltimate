@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.price;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import io.github.maltenn.skyblockultimate.api.price.Prices.Refresh;
 import io.github.maltenn.skyblockultimate.core.data.DataFetcher;
 import java.io.IOException;
 import java.net.URI;
@@ -13,7 +14,9 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayDeque;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -22,6 +25,46 @@ class PriceFeedTest {
 
     @TempDir
     Path dir;
+
+    @Test
+    void scheduleTracksCacheDownloadFailureAndRecovery() throws IOException {
+        var now = new AtomicReference<>(NOW);
+        Clock clock = ((java.time.InstantSource) now::get).withZone(ZoneOffset.UTC);
+        var jobs = new ArrayDeque<Runnable>();
+        Path cache = Files.writeString(dir.resolve("cache"), "old");
+        Files.setLastModifiedTime(cache, FileTime.from(NOW.minusSeconds(200)));
+        DataFetcher fetcher = (uri, etag, max) -> {
+            if (now.get().equals(NOW.plusSeconds(400))) throw new IOException("offline");
+            return new DataFetcher.Response(200, new byte[]{1}, Optional.empty());
+        };
+        var feed = new PriceFeed<>("test", URI.create("https://example.com"), fetcher, bytes -> "ok",
+                "", cache, jobs::add, clock, Duration.ofMinutes(5), Duration.ofMinutes(1), 1000);
+        assertEquals(Optional.empty(), feed.schedule());
+        feed.tick(true);
+        assertEquals(Optional.empty(), feed.schedule());
+        jobs.remove().run();
+        assertEquals(Optional.of(new Refresh(NOW.plusSeconds(100), false, false)), feed.schedule());
+
+        now.set(NOW.plusSeconds(100));
+        feed.tick(false);
+        assertEquals(0, jobs.size());
+        feed.tick(true);
+        assertEquals(Optional.of(new Refresh(now.get(), true, false)), feed.schedule());
+        jobs.remove().run();
+        assertEquals(Optional.of(new Refresh(NOW.plusSeconds(400), false, false)), feed.schedule());
+        feed.takeChanged();
+
+        now.set(NOW.plusSeconds(400));
+        feed.tick(true);
+        jobs.remove().run();
+        assertEquals(Optional.of(new Refresh(NOW.plusSeconds(460), false, true)), feed.schedule());
+        assertEquals(false, feed.takeChanged());
+        now.set(NOW.plusSeconds(460));
+        feed.tick(true);
+        assertEquals(Optional.of(new Refresh(now.get(), true, true)), feed.schedule());
+        jobs.remove().run();
+        assertEquals(Optional.of(new Refresh(NOW.plusSeconds(760), false, false)), feed.schedule());
+    }
 
     private PriceFeed<String> feed(Path cache) {
         DataFetcher fetcher = (uri, etag, max) ->

@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -201,8 +202,8 @@ public final class ShardTracker implements Feature {
             String suffix = counter.substring(2);
             String id = suffix.toUpperCase(Locale.ROOT);
             String name = tracker.label("name_" + suffix).orElse(id);
-            long start = tracker.label("first_" + suffix).map(Long::parseLong).orElse(0L);
-            long end = tracker.label("last_" + suffix).map(Long::parseLong).orElse(0L);
+            long start = tracker.label("first_" + suffix).flatMap(SavedNumbers::whole).orElse(0L);
+            long end = tracker.label("last_" + suffix).flatMap(SavedNumbers::whole).orElse(0L);
             Gain newest = latest.length == 3 && latest[0].equals(id)
                     ? new Gain(name, Integer.parseInt(latest[2]), Source.valueOf(latest[1].toUpperCase(Locale.ROOT))) : null;
             book.restore(new ShardBook.Entry(name, id, (long) tracker.session(counter), start, end,

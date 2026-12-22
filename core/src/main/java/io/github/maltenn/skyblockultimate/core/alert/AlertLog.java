@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.alert;
 
 import java.util.ArrayDeque;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
 /**
@@ -20,6 +21,8 @@ public final class AlertLog {
 
     private final ArrayDeque<Entry> entries = new ArrayDeque<>();
     private final LongSupplier millis;
+    private Consumer<Entry> listener = entry -> {
+    };
 
     AlertLog(LongSupplier millis) {
         this.millis = millis;
@@ -30,10 +33,17 @@ public final class AlertLog {
         if (last != null && last.feature().equals(feature) && last.kind().equals(kind) && last.text().equals(text)) {
             entries.removeLast(); // said again: one entry, at its newest time
         }
-        entries.addLast(new Entry(millis.getAsLong(), feature, kind, text));
+        Entry entry = new Entry(millis.getAsLong(), feature, kind, text);
+        entries.addLast(entry);
+        listener.accept(entry);
         if (entries.size() > LIMIT) {
             entries.removeFirst();
         }
+    }
+
+    /** Tells tests of every single call, also when the same words are said again. */
+    public void listen(Consumer<Entry> next) {
+        listener = next;
     }
 
     /** The entries at or after a time, newest first. */

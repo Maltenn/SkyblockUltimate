@@ -18,6 +18,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.features.combat.BroodCycle.Source;
 import io.github.maltenn.skyblockultimate.features.combat.BroodCycle.Window;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.*;
@@ -52,6 +53,8 @@ public final class Broodmother implements Feature {
     public static final ValueKey<Long> LAST_KILL_AGO_SECONDS = ValueKey.of("broodmother.last_kill_ago_seconds", Long.class);
 
     private final List<Consumer<Instant>> publishers = new ArrayList<>();
+    private static final Told TOLD = new Told(Duration.ofMinutes(5));
+    private Told.News news;
     private Values values;
     private Settings settings;
     private Alerts alerts;
@@ -78,6 +81,7 @@ public final class Broodmother implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        news = TOLD.open(context);
         this.context = context;
         values = context.service(Values.class);
         settings = context.service(Settings.class);
@@ -323,6 +327,8 @@ public final class Broodmother implements Feature {
         if (reading().stage() != IMMINENT && window.latest() > settings.get(AreaBosses.REMIND)) return;
         cycle.warn();
         tracker.setLabel("lobbies", cycle.save(now));
+        // The saved lobby is only read once the profile is known, a moment after the tab list.
+        if (news.again(server + " soon")) return;
         triggers.fire(Id.of("broodmother.soon"), Map.of("earliest", window.earliest(),
                 "latest", window.latest(), "precise", window.precise()));
         if (!settings.get(AreaBosses.BROODMOTHER)) return;
@@ -337,15 +343,17 @@ public final class Broodmother implements Feature {
         }
     }
 
-    private boolean anonymous() { return server.isBlank() && values.get(SkyblockValues.PROFILE_ID).isEmpty(); }
+    private boolean anonymous() { return values.get(SkyblockValues.PROFILE_ID).isEmpty(); }
 
     private void arrival() {
+        // The saved visits come with the profile: wait, or the line would not know them.
+        if (anonymous()) return;
         arrived = true;
+        if (news.again(server + " " + reading().stage())) return;
         boolean restored = reading().source() == Source.RESTORED;
         triggers.fire(Id.of("broodmother.arrived"), Map.of("stage", reading().stage().id(), "restored", restored,
                 "earliest", window == null ? 0L : window.earliest(), "latest", window == null ? 0L : window.latest()));
-        // Avoid announcing a temporary, unidentified lobby while the sidebar/profile is loading.
-        if (!settings.get(ARRIVAL) || anonymous()) return;
+        if (!settings.get(ARRIVAL)) return;
         String detail = window != null ? " · " + range(window) : health(values.get(HP), values.get(MAX_HP));
         alerts.chat("Broodmother · " + reading().stage().label() + detail + (restored ? " · from your last visit" : ""),
                 "Server " + (server.isBlank() ? "unknown" : server) + (window != null && window.precise()

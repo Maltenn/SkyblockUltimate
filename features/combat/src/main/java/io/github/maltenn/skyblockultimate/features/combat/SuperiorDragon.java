@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -58,6 +59,8 @@ public final class SuperiorDragon implements Feature {
         public void setLabel(String key, String value) { tracker.setLabel(key, value); }
     }
 
+    private static final Told TOLD = new Told(Duration.ofMinutes(10));
+    private Told.News news;
     private Altar altar = new Altar();
     private final List<Runnable> publishers = new ArrayList<>();
     private DragonBook book;
@@ -70,6 +73,7 @@ public final class SuperiorDragon implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        news = TOLD.open(context);
         this.context = context;
         values = context.service(Values.class);
         settings = context.service(Settings.class);
@@ -170,8 +174,14 @@ public final class SuperiorDragon implements Feature {
         triggers.fire(Id.of("dragon.eye_placed"), Map.of("player", player, "eyes", eyes, "mine", mine));
     }
 
+    /** The fight as one word, to know it again after a warp back to the same server. */
+    private String fight(DragonKind kind) {
+        return values.get(SkyblockValues.SERVER).orElse("") + " " + kind;
+    }
+
     private void down() {
         var fight = altar.current();
+        if (fight != null) news.over(fight(fight.kind()));
         Instant started = altar.started();
         altar.down();
         refresh();
@@ -184,6 +194,10 @@ public final class SuperiorDragon implements Feature {
     private void spawn(DragonKind kind, boolean late) {
         Instant now = time.instant();
         altar.spawned(kind, now, late).ifPresent(fight -> {
+            if (news.again(fight(kind)) && late) {
+                refresh();
+                return;
+            }
             long since = book.sinceSuperior();
             book.record(fight, now);
             refresh();

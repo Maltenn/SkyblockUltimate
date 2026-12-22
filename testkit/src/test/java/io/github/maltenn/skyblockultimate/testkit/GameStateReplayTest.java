@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +42,19 @@ class GameStateReplayTest {
         bus.subscribe(TEST, MenuChanged.class, EventPriority.NORMAL,
                 e -> events.add("menu " + e.menu().map(m -> m.type() + "/" + m.items().size()).orElse("closed")));
         bus.subscribe(TEST, SidebarChanged.class, EventPriority.NORMAL, e -> events.add("sidebar"));
+    }
+
+    @Test
+    void limboIsPresentOnlyForThatLocation() {
+        var limbo = new Facts.Location("LiMbO", null, null, null, null);
+        harness.accept(new Facts.HypixelHello("PRODUCTION")).accept(limbo);
+        assertEquals(Optional.of(true), values.get(SkyblockValues.LIMBO));
+        harness.accept(new Facts.Location("lobby1", null, null, null, null));
+        assertTrue(values.get(SkyblockValues.LIMBO).isEmpty());
+        harness.accept(limbo).accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        assertTrue(values.get(SkyblockValues.LIMBO).isEmpty());
+        harness.accept(limbo).accept(new Facts.Connection(false));
+        assertTrue(values.get(SkyblockValues.LIMBO).isEmpty());
     }
 
     private void playUntil(Recording recording, long lastTick) {

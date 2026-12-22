@@ -158,7 +158,7 @@ public final class ProfileViewer implements Feature {
         boolean nameOnly = key.equals(fallback);
         book.select(key, name, nameOnly ? ProfileSheet.empty("", "")
                 : ProfileSheetCodec.load(tracker.label(key).orElse("")), nameOnly);
-        net.select(key, identifying, book.current().mode());
+        net.select(key, identifying, book.current().mode(), nameOnly);
         restore(early);
         if (first) present();
         save();

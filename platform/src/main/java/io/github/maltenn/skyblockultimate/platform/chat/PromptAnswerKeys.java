@@ -40,7 +40,8 @@ public final class PromptAnswerKeys {
 
     public void tick(Minecraft client) {
         // Always read both, so a press made over a screen or without a question is gone, not kept for later.
-        boolean accept = yes.fresh(), decline = no.fresh();
+        boolean screen = client.gui.screen() != null;
+        boolean accept = yes.fresh(screen), decline = no.fresh(screen);
         var asking = prompts.asking();
         boolean seen = asking.isPresent() && client.player != null && client.gui.screen() == null
                 && !client.gui.hud.isHidden() && cardShown.test(asking.get());

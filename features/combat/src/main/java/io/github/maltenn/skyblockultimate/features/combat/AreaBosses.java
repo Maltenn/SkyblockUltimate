@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
@@ -26,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -118,6 +120,8 @@ public final class AreaBosses implements Feature {
     static final TextPattern DEAD = TextPattern.anchored("chat.combat.arachne_down", "ARACHNE DOWN!",
             "\\s*ARACHNE DOWN!\\s*", "ARACHNE DOWN!", "                              ARACHNE DOWN!");
 
+    private static final Told TOLD = new Told(Duration.ofMinutes(5));
+    private Told.News news;
     private BossClock clock = new BossClock();
     private InstantSource time;
     private Values values;
@@ -128,6 +132,7 @@ public final class AreaBosses implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        news = TOLD.open(context);
         time = context.service(InstantSource.class);
         values = context.service(Values.class);
         settings = context.service(Settings.class);
@@ -240,6 +245,9 @@ public final class AreaBosses implements Feature {
         publishers.forEach(p -> p.accept(now));
         if (change == null) return;
         String boss = change.boss();
+        String warning = values.get(SkyblockValues.SERVER).orElse("") + " " + boss;
+        if (change.edge() != BossClock.Edge.SPAWNING) news.over(warning);
+        else if (news.again(warning)) return;
         switch (change.edge()) {
             case KILLED -> {
                 triggers.fire(Id.of("area_boss.killed"), Map.of("boss", boss, "seconds_alive", change.seconds()));

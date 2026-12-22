@@ -36,11 +36,11 @@ public final class ShareOfferKey {
 
     public void tick(Minecraft client) {
         if (!key.registered()) return;
-        boolean fresh = key.fresh();
+        boolean fresh = key.fresh(client.gui.screen() != null);
         if (fresh || ticks++ % 10 == 0) {
             offers.setKey(active.getAsBoolean() ? key.name() : null);
         }
-        if (!fresh || client.gui.screen() != null || client.player == null || client.gui.hud.isHidden()
+        if (!fresh || client.player == null || client.gui.hud.isHidden()
                 || !active.getAsBoolean()) return;
         switch (offers.press(cardShown.getAsBoolean(), command -> sender.send(command, "Share key", ""))) {
             case LOOK -> offers.next().ifPresent(next -> alerts.line(next.key() + " again sends to "

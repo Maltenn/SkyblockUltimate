@@ -29,7 +29,6 @@ class AlphaNoticeTest {
     }
 
     @AfterEach void quiet() {
-        AlphaNotice.resetForTests();
         assertTrue(game.errors().isEmpty(), game.errors().toString());
         assertTrue(game.alerts().isEmpty(), game.alerts().toString());
         assertTrue(game.session().values().get(Id.of("sbu.alert.title")).isEmpty());

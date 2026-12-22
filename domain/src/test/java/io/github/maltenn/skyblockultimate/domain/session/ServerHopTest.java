@@ -27,7 +27,7 @@ class ServerHopTest {
 
     @Test void theNewServerIsKnownBeforeItsSidebar() {
         location("mini1A", "SKYBLOCK");
-        assertTrue(session.values().get(SkyblockValues.SERVER).isEmpty());
+        assertEquals("m1A", session.values().get(SkyblockValues.SERVER).orElseThrow());
         board("m1A");
         var changes = new ArrayList<Optional<String>>();
         session.values().observe(SkyblockValues.SERVER, changes::add);
