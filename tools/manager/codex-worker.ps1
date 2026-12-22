@@ -18,11 +18,15 @@
 .PARAMETER Id         Parity id from docs/parity.md (kebab-case). Names the worktree and branch.
 .PARAMETER PromptFile The brief for Codex (markdown).
 .PARAMETER Model      Optional Codex model; default comes from ~\.codex\config.toml.
+.PARAMETER PrepareOnly Make the worktree and full-prompt.md, mark the worker state "claude" and stop
+                      without starting Codex: the manager hands the prompt to a Claude worker instead
+                      (docs/guides/manager.md, step 5, when Codex usage runs out).
 #>
 param(
   [Parameter(Mandatory)][string]$Id,
   [Parameter(Mandatory)][string]$PromptFile,
   [string]$Model = "",
+  [switch]$PrepareOnly,
   [string]$Repo = "G:\SkyblockUltimate",
   [string]$Home_ = "G:\sbu-manager"
 )
@@ -52,7 +56,7 @@ try {
   Copy-Item $PromptFile (Join-Path $dir "prompt.md") -Force
   $brief = Get-Content -Raw $PromptFile
   $preamble = @"
-You are a Codex worker on Skyblock Ultimate, a Hypixel SkyBlock client mod. Read AGENTS.md and
+You are a worker on Skyblock Ultimate, a Hypixel SkyBlock client mod. Read AGENTS.md and
 CLAUDE.md in this folder first, then docs/architecture.md before writing code.
 You are in a git worktree on branch $branch. Rules for this run:
 - Do the job below completely: code, unit tests, and the docs it touches (docs/<area>.md, and
@@ -90,6 +94,13 @@ You are in a git worktree on branch $branch. Rules for this run:
 ## The job
 "@
   $full = $preamble + "`n" + $brief
+  if ($PrepareOnly) {
+    $promptPath = Join-Path $dir "full-prompt.md"
+    [System.IO.File]::WriteAllText($promptPath, $full, (New-Object System.Text.UTF8Encoding $false))
+    Write-Status @{ id = $Id; state = "claude"; worktree = $wt; branch = $branch; started = $started; prompt = $promptPath }
+    Write-Output $promptPath
+    return
+  }
   Write-Status @{ id = $Id; state = "running"; pid = $PID; worktree = $wt; branch = $branch; started = $started }
 
   $codex = Join-Path (Get-AppxPackage -Name OpenAI.Codex).InstallLocation "app\resources\codex.exe"
