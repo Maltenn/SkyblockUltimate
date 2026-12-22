@@ -54,6 +54,14 @@ class TabWidgetsTest {
     }
 
     @Test
+    void fireSalesPointsToDedicatedCard() {
+        location("hub");
+        tab("Fire Sales: (1)", " Starts in: 45h");
+        var sales = game.hud().widget(id("fire_sales"));
+        assertTrue(sales.content().apply(sales.previewReader()).toString().contains("Also shown by Fire Sale card"));
+    }
+
+    @Test
     void replayWarpAndSilentBaseline() {
         location("hub");
         tab("Skills: 55.3", " Farming: 50", "Profile: Apple", "Bank: 25M");

@@ -19,6 +19,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.ClickFaces;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
@@ -57,6 +59,22 @@ class DianaBurrowsTest {
     private Vec3 feet = new Vec3(.5, 70, .5);
     private Vec3 target = new Vec3(12.5, 70, .5);
     private final List<Map<String, Object>> found = new ArrayList<>(), cleared = new ArrayList<>();
+
+    private final List<Vec3> reads = new ArrayList<>();
+    private int open = 16;
+
+    private void sight() {
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            public boolean available() { return true; }
+
+            public Optional<ClickFaces> clickFaces(Vec3 corner) {
+                reads.add(corner);
+                if (open < 0) return Optional.empty();
+                var patch = new Box(corner.add(0, 1.004, 0), corner.add(.25, 1.004, 1));
+                return Optional.of(new ClickFaces(corner, 64, open, open == 0 ? List.of() : List.of(patch)));
+            }
+        });
+    }
 
     private void start(boolean available) {
         game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
@@ -607,6 +625,131 @@ class DianaBurrowsTest {
         return canvas.toString();
     }
 
+    private void noCover() {
+        assertTrue(values.get(BurrowFaces.COVERED).isEmpty());
+        assertTrue(values.get(BurrowFaces.PERCENT).isEmpty());
+        assertFalse(shapes().toString().contains("step aside"));
+        assertFalse(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.box().min().y() == o.box().max().y()));
+    }
+
+    @Test void patchesReplaceOnlyTheFillUntilTheBodyGoes() {
+        start(true);
+        sight();
+        settings.set(THROUGH_WALLS, true);
+        settings.set(FILLED, true);
+        target = feet.add(3, 0, 0);
+        treasure();
+        assertEquals(new Vec3(3, 69, 0), reads.getFirst());
+        var marker = Box.block(3, 69, 0).grow(.02);
+        int colour = BurrowKind.TREASURE.colour;
+        assertTrue(shapes().contains(new Shape.Outline(marker, colour, false, true)));
+        var patch = new Box(new Vec3(3, 70.004, 0), new Vec3(3.25, 70.004, 1));
+        assertTrue(shapes().contains(new Shape.Outline(patch, colour, true, false)));
+        assertTrue(values.get(BurrowFaces.COVERED).orElseThrow());
+        assertEquals(25L, values.get(BurrowFaces.PERCENT).orElseThrow());
+        assertFalse(shapes().toString().contains("step aside"));
+        open = 0;
+        game.ticks(1);
+        assertTrue(shapes().toString().contains("Treasure · step aside"));
+        assertEquals(0L, values.get(BurrowFaces.PERCENT).orElseThrow());
+        assertTrue(shapes().contains(new Shape.Outline(marker, colour, false, true)));
+        open = -1;
+        game.ticks(1);
+        noCover();
+        assertTrue(shapes().contains(new Shape.Outline(marker, colour, true, true)));
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test void onlyChecksNearHeldEnabledRitualBurrows() {
+        start(true);
+        sight();
+        target = feet.add(8, 0, 0);
+        treasure();
+        game.ticks(5);
+        held.clear();
+        feet = target;
+        game.ticks(5);
+        assertTrue(reads.isEmpty());
+        equip();
+        assertFalse(reads.isEmpty());
+        held.clear();
+        noCover();
+        equip();
+        settings.set(OPEN_FACES, false);
+        noCover();
+        reads.clear();
+        game.ticks(5);
+        assertTrue(reads.isEmpty());
+        settings.set(OPEN_FACES, true);
+        assertTrue(values.get(BurrowFaces.COVERED).isPresent());
+        values.publish(RITUAL).set(false);
+        noCover();
+        assertTrue(shapes().isEmpty());
+    }
+
+    @Test void exactGuessUsesItsBlockAndColour() {
+        start(true);
+        sight();
+        target = feet.add(60, 0, 0);
+        cast();
+        feet = target.add(-3, 0, 0);
+        game.ticks(5);
+        assertEquals(new Vec3(60, 69, 0), reads.getFirst());
+        assertTrue(shapes().stream().anyMatch(s -> s instanceof Shape.Outline o && o.filled()
+                && o.argb() == BurrowKind.GUESS.colour && !o.throughWalls()));
+    }
+
+    @Test void diggingClearsImmediately() {
+        start(true);
+        sight();
+        target = feet.add(2, 0, 0);
+        treasure();
+        assertTrue(values.get(BurrowFaces.COVERED).isPresent());
+        feet = target;
+        dig();
+        noCover();
+        reads.clear();
+        game.ticks(5);
+        assertTrue(reads.isEmpty());
+    }
+
+    @Test void onlyThreeNearestAndNoCoverSurvivesWarp() {
+        start(true);
+        sight();
+        for (int x : List.of(6, 4, -4, 2)) {
+            target = feet.add(x, 0, 0);
+            treasure();
+        }
+        reads.clear();
+        game.ticks(1);
+        assertEquals(3, reads.size());
+        assertEquals(2, reads.getFirst().x());
+        assertFalse(reads.contains(new Vec3(6, 69, 0)));
+        assertTrue(values.get(BurrowFaces.COVERED).isPresent());
+        String id = "00000000-0000-0000-0000-000000000001";
+        game.warp("mini2B", "mining_3", "Apple", id);
+        noCover();
+        assertTrue(shapes().isEmpty());
+        game.warp("mini3C", "hub", "Apple", id);
+        game.ticks(5);
+        noCover();
+        assertTrue(shapes().isEmpty());
+        assertTrue(game.alerts().isEmpty());
+        assertTrue(game.errors().isEmpty());
+    }
+
+    @Test void otherLiveModesNeverCheck() {
+        start(true);
+        sight();
+        target = feet.add(3, 0, 0);
+        for (String mode : List.of("foraging_1", "combat_1")) {
+            location("mini2B", mode);
+            treasure();
+            game.ticks(5);
+        }
+        assertTrue(reads.isEmpty());
+    }
+
     @Test
     void markersSettingsAndDig() {
         start(true);
@@ -778,6 +921,11 @@ class DianaBurrowsTest {
         assertEquals(new Shape.Outline(Box.around(feet.add(60, 0, 0), 4, 0), 0xFFB18CFF, false, false),
                 shapes().getFirst());
         assertTrue(shapes().get(2).toString().contains("Guess ~2"));
+        sight();
+        feet = feet.add(57, 0, 0);
+        game.ticks(5);
+        assertTrue(values.get(SpadeGuesser.RADIUS).isPresent());
+        assertTrue(reads.isEmpty());
     }
 
     @Test

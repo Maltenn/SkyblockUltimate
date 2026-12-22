@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.world.BlockCube;
 import io.github.maltenn.skyblockultimate.api.world.BlockLine;
+import io.github.maltenn.skyblockultimate.api.world.ClickFaces;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.FacePlane;
 import io.github.maltenn.skyblockultimate.api.world.PathHit;
@@ -25,6 +26,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
@@ -39,6 +43,43 @@ final class ClientVisibleBlocks implements VisibleBlocks {
     private static final VisibleCube.Cell UNLOADED = new VisibleCube.Cell(null, false);
     private static final Id COST = Id.of("reading.survey");
     private boolean failed;
+
+    @Override
+    public Optional<ClickFaces> clickFaces(Vec3 corner) {
+        if (failed) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            var level = client.level;
+            var player = client.player;
+            if (level == null || player == null) return Optional.empty();
+            var eye = player.getEyePosition();
+            double reach = player.blockInteractionRange();
+            var pos = BlockPos.containing(corner.x(), corner.y(), corner.z());
+            var block = new AABB(pos);
+            if (block.distanceToSqr(eye) > reach * reach
+                    || !level.getChunkSource().hasChunk(pos.getX() >> 4, pos.getZ() >> 4)) return Optional.empty();
+            var area = block.minmax(new AABB(eye, eye)).inflate(1);
+            var dying = level.getEntities(player, area, e -> e instanceof LivingEntity living
+                    && !(living instanceof ArmorStand) && living.isDeadOrDying()
+                    && living.isPickable() && !living.isInvisible());
+            if (dying.isEmpty()) return Optional.empty();
+            List<Box> bodies = new ArrayList<>(dying.size());
+            for (var entity : dying) {
+                var box = entity.getBoundingBox().inflate(entity.getPickRadius());
+                bodies.add(new Box(new Vec3(box.minX, box.minY, box.minZ), new Vec3(box.maxX, box.maxY, box.maxZ)));
+            }
+            return ClickCover.read(new Vec3(eye.x, eye.y, eye.z), new Vec3(pos.getX(), pos.getY(), pos.getZ()),
+                    reach, bodies, (end, face) -> {
+                        var hit = level.clip(new ClipContext(eye, new net.minecraft.world.phys.Vec3(end.x(), end.y(), end.z()),
+                                ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+                        return hit.getType() == HitResult.Type.BLOCK && pos.equals(hit.getBlockPos())
+                                && face.equals(hit.getDirection().getName());
+                    });
+        } catch (RuntimeException | LinkageError failure) {
+            disable(failure);
+            return Optional.empty();
+        }
+    }
 
     @Override public boolean available() { return !failed; }
 

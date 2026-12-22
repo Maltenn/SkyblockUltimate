@@ -3624,6 +3624,38 @@ Record each menu in the table, including Create Auction, Create BIN Auction and 
 title on page 2 if it exists. Check co-op soulbound items in a co-op trade, the type suffix on
 dungeon and enriched accessories, and whether the Bazaar accepts clicks on any non-product.
 
+## Tidy inventory (`items.inventory_tidy`)
+
+On SkyBlock, hide the vanilla recipe book and its button to keep your inventory centred.
+The crafting table keeps its book. The separate SkyBlock recipes in `/sbu recipe` still work.
+The inventory reads the choice when it opens or rebuilds on resize. Changing the setting
+while browsing waits until then. There is no card or alert.
+
+The screen reads a temporary closed state both at setup and on every tick. This avoids
+the vanilla setter that saves the choice and sends a settings packet. Outside SkyBlock
+the inventory reads the player's saved choice. If the book stays open, its button stays too.
+
+### Settings
+
+`items.inventory_tidy.enabled` defaults off. With it enabled, `items.inventory_tidy.recipe_book`
+defaults on and hides both the book and the button.
+
+### Values and triggers
+
+`items.inventory_tidy_active` is true when hiding is requested. `items.inventory_tidy_available`
+reports hook health, also shown as **Inventory parts** in diagnostics. Both are Boolean.
+No trigger.
+
+### Not verified yet
+
+Check whether Hypixel resets the saved preference on join or warp. Check the centred
+layout and side panels with REI, JEI and Skyblocker installed.
+
+### Not done yet
+
+Skysoft can also hide the 2×2 crafting grid. We are behind there. The grid and all slots
+stay unchanged.
+
 ## Fame rank (#874, `items.fame`)
 
 Hover Fame Rank in `/boostercookie` or the Community Shop icon in Elizabeth's shop.

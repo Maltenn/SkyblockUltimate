@@ -51,6 +51,7 @@ import java.util.StringJoiner;
 public final class DianaBurrows implements Feature {
     private static final String PREFIX = "world.diana_burrows.";
     public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
+    public static final Setting<Boolean> OPEN_FACES = Setting.toggle(PREFIX + "open_faces", true);
     public static final Setting<Boolean> FILLED = Setting.toggle(PREFIX + "filled", false);
     public static final Setting<Boolean> BEAMS = Setting.toggle(PREFIX + "beams", true);
     public static final Setting<Long> BEAM_DISTANCE = Setting.wholeNumber(PREFIX + "beam_distance", 8, 0, 64);
@@ -123,6 +124,7 @@ public final class DianaBurrows implements Feature {
     private Vec3 scanOrigin;
     private InstantSource clock;
     private Subscription watch, timer, widget;
+    private BurrowFaces faces;
     private WorldShapes.Handle shapes;
     private List<Shape> drawn = List.of();
     private ValuePublisher<Long> known, start, mob, treasure, distance;
@@ -183,6 +185,7 @@ public final class DianaBurrows implements Feature {
         chains = kept.chains;
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.DIANA);
+        faces = new BurrowFaces(context, values);
         drawn = List.of();
         travel = context.service(Trackers.class).tracker(Id.of("diana_travel"));
         seconds = context.own(values.publish(ROUTE_SECONDS));
@@ -283,7 +286,7 @@ public final class DianaBurrows implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
-        for (var setting : List.of(OUTLINE, FILLED, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, THROUGH_WALLS,
+        for (var setting : List.of(OUTLINE, FILLED, OPEN_FACES, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, THROUGH_WALLS,
                 CAST_ADVICE, MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, GUESS_COLOR,
                 CHAIN_STEP, CHAIN_END, COLOR_CHAIN_END, ROUTE, ROUTE_WARPS, ROUTE_WARP_LIST, ROUTE_WARP_COST,
                 ROUTE_COST, LEARN_TRAVEL, ROUTE_AGE, ROUTE_AGE_FREE, ROUTE_AGE_DOUBLE,
@@ -397,6 +400,7 @@ public final class DianaBurrows implements Feature {
     }
 
     private void reset() {
+        faces.clear();
         abortTrip();
         chains.forgetLobby();
         advice.reset();
@@ -528,6 +532,13 @@ public final class DianaBurrows implements Feature {
             next.set(first.kind().value);
             distance.set(Math.round(first.centre().distanceTo(player)));
         }
+        if (held && settings.get(OPEN_FACES) && !all.isEmpty()) {
+            var markers = order;
+            faces.refresh(all, player, guess == null ? 0 : guesser.radius(), b -> {
+                var step = chains.stepAt(b);
+                return colour(b.kind(), step != null && step.end());
+            }, () -> draw(markers, player));
+        } else faces.clear();
         draw(order, player);
         updateWidget(settings.get(HUD) && (failed || held || !all.isEmpty() || (grace && chains.active() == 0)),
                 failed ? "Use the spade" : !available ? "Particles unavailable" : !held && all.isEmpty() ? "Hold the spade to scan" : "");
@@ -680,7 +691,8 @@ public final class DianaBurrows implements Feature {
             int radius = guess ? guesser.radius() : 0;
             if (settings.get(OUTLINE)) {
                 Box box = radius > 0 ? Box.around(top, 2 * radius, 0) : Box.block(b.x(), b.y(), b.z());
-                output.add(new Shape.Outline(guess ? box : box.grow(.02), colour, !guess && settings.get(FILLED), walls));
+                output.add(new Shape.Outline(guess ? box : box.grow(.02), colour,
+                        !guess && settings.get(FILLED) && !faces.covered(b), walls));
             }
             if (settings.get(BEAMS) && top.distanceTo(player) > settings.get(BEAM_DISTANCE))
                 output.add(new Shape.Beam(top, colour));
@@ -690,6 +702,7 @@ public final class DianaBurrows implements Feature {
                 if (step != null && settings.get(CHAIN_STEP)) label += " · " + step.step() + "/" + step.length();
                 if (radius > 0) label += " ~" + radius;
                 if (number == 1 && firstWarp != null) label += " · /warp " + firstWarp;
+                if (faces.stepAside(b)) label += " · step aside";
                 output.add(new Shape.Label(top.add(0, 1.5, 0), label, colour, walls, true));
             }
             if (number == 1 && settings.get(LINE))

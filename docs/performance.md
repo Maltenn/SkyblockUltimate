@@ -614,6 +614,52 @@ while off? That decision stays with Marc. Custom icons, duration bars, effect
 names as values or triggers, island rules and night vision brightness are
 outside this feature.
 
+## Dropped item size (`performance.drop_size`)
+
+Off by default. On any SkyBlock island, resize the item model on the ground
+around its lowest point. The usual bob, shadow, name tag, hitbox, pickup and
+drawing distance stay the same. Hidden items stay hidden. No glow, label,
+card, alert, sound or trigger.
+
+### Settings
+
+Use whole percentages from 50 to 300. Set a rarity to 100 for vanilla size.
+The upper limit reduces screen-edge clipping with the original culling box.
+
+| Under `performance.drop_size.` | Default | Rarity |
+| --- | ---: | --- |
+| `common` | 100 | Common |
+| `uncommon` | 100 | Uncommon |
+| `rare` | 100 | Rare |
+| `epic` | 125 | Epic |
+| `legendary` | 150 | Legendary |
+| `mythic` | 175 | Mythic |
+| `divine` | 200 | Divine |
+| `special` | 150 | Special and Very Special |
+| `ultimate` | 150 | Ultimate and Admin |
+
+### Values
+
+- `performance.drop_size_active` (Boolean) means at least one setting differs from 100.
+- `performance.drop_size_available` (Boolean) reports the renderer and state hooks,
+  checked every 20 ticks. A hook failure restores vanilla drawing.
+
+### Cost
+
+A changed plan builds one scale table. With no rules, extraction just resets
+the scale. Otherwise each entity caches its stack reference and rarity, including
+unknowns. A replacement stack gets a fresh read. A recognised
+`hypixel_skyblock` tooltip style wins, then ItemBridge checks lore for stacks
+with a SkyBlock ID. Unreadable items keep vanilla size. The cache clears on a
+world change, when rules end or above 2,048 entries.
+
+### Not verified yet
+
+Check boss drops, dungeon secrets, fishing and other players' drops live.
+Count how many lack usable rarity data. Check shop and island displays,
+screen-edge popping at 300% and whether the defaults feel right.
+`/sbu record` does not capture dropped items.
+
 ## Night Vision (`performance.night_vision`)
 
 Off by default. Open `/sbu settings night` to change how much brightness an existing

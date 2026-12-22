@@ -188,6 +188,28 @@
           ]
         },
         {
+          "id": "fire_sale",
+          "title": "Fire Sale",
+          "where": "Hub, when /tab lists Fire Sales",
+          "optional": true,
+          "todo": [
+            "Show the Fire Sale card in /sbu hud (H)",
+            "Hold the details key and compare with /tab",
+            "Warp to the Garden and hold it again",
+            "Type an item on sale into the watch setting",
+            "Record the tab in the last hour before a start"
+          ],
+          "judge": [
+            "Time or stock matches the tab",
+            "The countdown goes on in the Garden",
+            "One small alert for the watched item",
+            "No alert after a warp",
+            "Card stays away the rest of the time"
+          ],
+          "features": ["hud-fire-sale"],
+          "enable": ["everyday.fire_sale"]
+        },
+        {
           "id": "craft_cost",
           "title": "Craft cost and sale profit",
           "todo": [
@@ -853,6 +875,29 @@
           ],
           "enable": [
             "items.menu_focus"
+          ]
+        },
+        {
+          "id": "inventory_tidy",
+          "title": "Tidy inventory",
+          "where": "Hub, then the main lobby",
+          "optional": true,
+          "todo": [
+            "Open the recipe book in your inventory, close the screen",
+            "Turn on items.inventory_tidy, open the inventory",
+            "Move, split and shift-click a few items",
+            "Go to /lobby and open the inventory again"
+          ],
+          "judge": [
+            "No recipe book and no button on SkyBlock",
+            "The inventory is centred, panels beside it fit",
+            "In the lobby the recipe book is open as before"
+          ],
+          "features": [
+            "qol-hide-recipe"
+          ],
+          "enable": [
+            "items.inventory_tidy"
           ]
         },
         {
@@ -2156,6 +2201,27 @@
           "optional": true,
           "features": ["item-gui-scale"],
           "enable": ["items.gui_scale"]
+        },
+        {
+          "id": "drop_size",
+          "title": "Dropped item size",
+          "where": "Private island, then any dungeon or slayer",
+          "todo": [
+            "Turn on performance.drop_size",
+            "Drop a common, an epic and a legendary item",
+            "Set legendary to 300 and look from near and far",
+            "Look at item displays in shops and on islands",
+            "Look at a rare drop from a boss or a chest"
+          ],
+          "judge": [
+            "Rarer items are larger and rest on the ground",
+            "Name tags and pickup are unchanged",
+            "Shop displays do not look broken",
+            "Note items that kept the normal size"
+          ],
+          "optional": true,
+          "features": ["qol-dropped-scale"],
+          "enable": ["performance.drop_size"]
         }
       ]
     },
@@ -3493,6 +3559,32 @@
           ],
           "enable": [
             "fishing.hotspots"
+          ],
+          "optional": true
+        },
+        {
+          "id": "wormholes",
+          "title": "Fishing wormholes",
+          "where": "Lotus Atoll",
+          "todo": [
+            "Hold a rod and walk along the water",
+            "Find a wormhole by its particles",
+            "Cast into it, then just outside it",
+            "Fish until it closes",
+            "Warp to the Hub and back"
+          ],
+          "judge": [
+            "The ring sits on the edge of the particles",
+            "Card says In only with the bobber inside",
+            "One small line when yours closes",
+            "No ring where there is no wormhole",
+            "Nothing is announced after the warp"
+          ],
+          "features": [
+            "fish-wormholes"
+          ],
+          "enable": [
+            "fishing.wormholes"
           ],
           "optional": true
         }
@@ -7320,6 +7412,27 @@
             "Cast hint names a warp that really helps"
           ],
           "features": ["diana-spade"],
+          "enable": ["world.diana_burrows"],
+          "optional": true
+        },
+        {
+          "id": "diana_faces",
+          "title": "Burrow behind a dying mob",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Kill a Diana mob on top of the next burrow",
+            "Look at the burrow while the mob falls over",
+            "Dig on the marked part at once",
+            "Stand inside the dying mob and look down"
+          ],
+          "judge": [
+            "Only reachable parts are filled",
+            "Digging a marked part works",
+            "Label says step aside when nothing is left",
+            "Marks go away with the mob",
+            "Nothing shows through the ground"
+          ],
+          "features": ["diana-faces"],
           "enable": ["world.diana_burrows"],
           "optional": true
         },

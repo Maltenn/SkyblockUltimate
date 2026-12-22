@@ -281,6 +281,7 @@ public final class TabWidgets implements Feature {
     }
 
     private static final Map<String, String> DEDICATED = Map.ofEntries(
+            Map.entry("Fire Sales", "Fire Sale"),
             Map.entry("Stats", "Extra stats"), Map.entry("Pet", "Pet"), Map.entry("Election", "Mayor"),
             Map.entry("Active Effects", "Active effects"), Map.entry("Bestiary", "Bestiary"),
             Map.entry("Essence", "Essence"), Map.entry("Minions", "Minion helper"),
