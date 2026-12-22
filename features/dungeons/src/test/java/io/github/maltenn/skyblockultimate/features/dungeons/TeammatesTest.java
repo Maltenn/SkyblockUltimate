@@ -10,14 +10,22 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PathHit;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -123,6 +131,66 @@ class TeammatesTest {
         hp("20k");
         assertTrue(values.get(SIZE).isEmpty());
         assertEquals(Element.EMPTY, TeamCard.render(values));
+    }
+
+    private static List<SeenEntity> player(int id, String name, int x) {
+        return List.of(new SeenEntity(id, SeenEntity.PLAYER, null, x, 64, 0, .6, 1.8),
+                new SeenEntity(id, SeenEntity.BODY, "minecraft:player", x, 64, 0, .6, 1.8, "real", null),
+                new SeenEntity(id, SeenEntity.PLAYER_PROFILE, name, x, 64, 0, .6, 1.8,
+                        "00000000-0000-4000-8000-00000000000" + id, null));
+    }
+
+    @SafeVarargs
+    private void around(List<SeenEntity>... players) {
+        var rows = new ArrayList<SeenEntity>();
+        for (var one : players) rows.addAll(one);
+        // The number follows every second read.
+        for (int i = 0; i < 2; i++) game.accept(new Facts.Entities("Sun", 0, 64, 0, rows));
+    }
+
+    private List<Integer> outlines() {
+        return game.services().worldShapes().shapes().stream().map(s -> {
+            var outline = (Shape.Outline) s;
+            assertFalse(outline.throughWalls());
+            return outline.argb();
+        }).toList();
+    }
+
+    @Test
+    void outlinesTeammatesAndMeasuresOnlyThoseInSight() {
+        var walls = new HashSet<Double>(Set.of(20.0));
+        game.services().setVisibleBlocks(new VisibleBlocks() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<PathHit> pathHit(List<Vec3> points) {
+                return walls.contains(points.getLast().x())
+                        ? Optional.of(new PathHit(0, points.getFirst(), new Vec3(1, 64, 0))) : Optional.empty();
+            }
+        });
+        assertFalse(game.session().mobs().watchedBodies().contains("minecraft:player"));
+        tab("Healer");
+        hp("20k");
+        assertTrue(game.session().mobs().watchedBodies().contains("minecraft:player"));
+        around(player(1, "Ash", 7), player(2, "Bay", 20), player(3, "Stranger", 3));
+        assertEquals(List.of(0xFF000000 | DungeonClass.MAGE.tint, 0xFF000000 | DungeonClass.TANK.tint), outlines());
+        assertTrue(card().contains(" · 7 m"), card());
+        assertFalse(card().contains("20 m"), card());
+        assertFalse(card().contains("Stranger"), card());
+        walls.clear();
+        around(player(1, "ASH", 8), player(2, "Bay", 20));
+        assertTrue(card().contains(" · 8 m") && card().contains(" · 20 m"), card());
+        chat(" ☠ Bay was killed by Zombie and became a ghost.");
+        around(player(1, "Ash", 8), player(2, "Bay", 20));
+        assertEquals(1, outlines().size());
+        assertFalse(card().contains("20 m"), card());
+        settings.set(Teammates.OUTLINE, false);
+        around(player(1, "Ash", 9));
+        assertTrue(outlines().isEmpty());
+        assertTrue(card().contains(" · 9 m"), card());
+        settings.set(Teammates.DISTANCE, false);
+        assertFalse(game.session().mobs().watchedBodies().contains("minecraft:player"));
+        assertFalse(card().contains(" m"), card());
+        location("hub");
+        assertFalse(game.session().mobs().watchedBodies().contains("minecraft:player"));
     }
 
     @Test

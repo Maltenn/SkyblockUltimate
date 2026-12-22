@@ -23,11 +23,11 @@ import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.stream.Collectors;
 
-record TeamCard(List<Mate> mates, List<Long> ages, String missing, String doubled,
+record TeamCard(List<Mate> mates, List<Long> ages, List<Integer> metres, String missing, String doubled,
                 boolean chips, boolean levels, boolean meters, boolean showSelf, boolean deaths) {
     static final ValueKey<TeamCard> KEY = ValueKey.of("dungeon.team_card", TeamCard.class);
 
-    static TeamCard snapshot(List<Mate> mates, TeamBook book, boolean started, Settings settings, long now) {
+    static TeamCard snapshot(List<Mate> mates, TeamBook book, TeamSight sight, boolean started, Settings settings, long now) {
         boolean hints = settings.get(CLASS_HINT) && !started && !book.seenHealth();
         String missing = hints ? book.missingClasses().stream().map(c -> c.display)
                 .collect(Collectors.joining(", ")) : "";
@@ -36,7 +36,8 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         boolean timer = settings.get(DEATH_TIMER);
         var ages = mates.stream().map(m -> timer && m.deadSince().isPresent()
                 ? Math.max(0, now - m.deadSince().getAsLong()) / 1000 : -1L).toList();
-        return new TeamCard(mates, ages, missing, doubled, settings.get(CHIPS), settings.get(LEVELS),
+        var metres = mates.stream().map(m -> sight.distance(m.name()).orElse(-1)).toList();
+        return new TeamCard(mates, ages, metres, missing, doubled, settings.get(CHIPS), settings.get(LEVELS),
                 settings.get(METERS), settings.get(SHOW_SELF), settings.get(DEATHS));
     }
 
@@ -46,7 +47,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
                 sample("Dusk", DungeonClass.TANK, 38, 52000, 88, State.ALIVE),
                 sample("Frost_9", DungeonClass.MAGE, 45, 9100, 22, State.LOW),
                 sample("Ash", DungeonClass.ARCHER, 40, 0, 0, State.DEAD)),
-                List.of(-1L, -1L, -1L, 14L), "", "", true, true, false, true, true);
+                List.of(-1L, -1L, -1L, 14L), List.of(-1, 9, 23, -1), "", "", true, true, false, true, true);
         return HudWidget.builder("dungeons.teammates").name("Teammates")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_LEFT, Anchor.TOP_RIGHT, -6, 0, 1f))
@@ -78,7 +79,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         for (int i = 0; i < mates.size(); i++) {
             Mate m = mates.get(i);
             if (m.self() && !showSelf) continue;
-            rows.add(row(m, ages.get(i)));
+            rows.add(row(m, ages.get(i), metres.get(i)));
             if (meters && m.living() && m.percent().isPresent()) {
                 rows.add(Ui.meter(m.percent().getAsInt() / 100f, m.state() == State.LOW ? Tone.WARNING : Tone.ACCENT));
             }
@@ -86,7 +87,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
         return Ui.card(Ui.header("Team", Ui.value(alive + "/" + mates.size() + " alive", tone)), rows);
     }
 
-    private Element row(Mate m, long age) {
+    private Element row(Mate m, long age, int metres) {
         var spans = new ArrayList<Span>();
         String role = m.cls().map(c -> c.display).orElse("?");
         if (levels && m.level().isPresent()) role += " " + m.level().getAsInt();
@@ -103,6 +104,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, String missing, String double
             if (m.percent().isPresent()) amount += " · " + m.percent().getAsInt() + "%";
             spans.add(Span.of(" · " + amount, (m.state() == State.LOW ? Tone.WARNING : Tone.NEUTRAL).text()));
         }
+        if (metres >= 0) spans.add(Span.of(" · " + metres + " m", Tone.NEUTRAL.text()));
         if (deaths && m.deaths() > 0) spans.add(Span.of(" · " + m.deaths() + (m.deaths() == 1 ? " death" : " deaths"), Tone.NEUTRAL.text()));
         if (m.revives() > 0) spans.add(Span.of(" · " + m.revives() + (m.revives() == 1 ? " revive" : " revives"), Tone.NEUTRAL.text()));
         if (m.ult().filter("ready"::equalsIgnoreCase).isPresent()) spans.add(Span.of(" · Ult ready", Tone.SUCCESS.text()));

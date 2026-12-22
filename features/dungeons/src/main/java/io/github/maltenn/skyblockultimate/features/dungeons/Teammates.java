@@ -43,6 +43,8 @@ public final class Teammates implements Feature {
     public static final Setting<Boolean> DEATH_TIMER = Setting.toggle("dungeons.teammates.death_timer", true);
     public static final Setting<Boolean> DEATHS = Setting.toggle("dungeons.teammates.deaths", true);
     public static final Setting<Boolean> CLASS_HINT = Setting.toggle("dungeons.teammates.class_hint", true);
+    public static final Setting<Boolean> OUTLINE = Setting.toggle("dungeons.teammates.outline", true);
+    public static final Setting<Boolean> DISTANCE = Setting.toggle("dungeons.teammates.distance", true);
     public static final Setting<String> SORT = Setting.choice("dungeons.teammates.sort", "class", "class", "health", "tab");
     public static final Setting<String> LOW_ALERT = Setting.choice("dungeons.teammates.low_alert", "healer", "healer", "always", "off");
     public static final Setting<Long> LOW_PERCENT = Setting.wholeNumber("dungeons.teammates.low_percent", 35, 5, 90);
@@ -62,6 +64,8 @@ public final class Teammates implements Feature {
 
     private final LeapRoster roster = new LeapRoster();
     private final TeamBook book = new TeamBook();
+    private TeamSight sight;
+    private List<Mate> shown = List.of();
     private RunClock run;
     private TabList lastTab;
     private Sidebar lastSide;
@@ -102,6 +106,7 @@ public final class Teammates implements Feature {
 
         roster.reset();
         book.reset();
+        sight = new TeamSight(context, this::show);
         run = new RunClock();
         timer = null;
         lastTab = null;
@@ -122,7 +127,7 @@ public final class Teammates implements Feature {
         context.own(chat.on(context.featureId(), TeamPatterns.REVIVED, match ->
                 update(book.revived(match.group("player"), Optional.ofNullable(match.group("by")), clock.millis()))));
         for (var setting : List.of(HUD, CHIPS, LEVELS, METERS, SHOW_SELF, DEATH_TIMER, DEATHS, CLASS_HINT,
-                SORT, LOW_PERCENT, LOW_COOLDOWN)) {
+                OUTLINE, DISTANCE, SORT, LOW_PERCENT, LOW_COOLDOWN)) {
             context.own(settings.onChange(setting, ignored -> update(configure())));
         }
     }
@@ -169,6 +174,8 @@ public final class Teammates implements Feature {
         var tabOrder = book.mates(TeamBook.Sort.TAB);
         mapRoster.set(new MapMarks.Roster(tabOrder));
         var mates = TeamBook.sorted(tabOrder, TeamBook.Sort.valueOf(settings.get(SORT).toUpperCase(Locale.ROOT)));
+        shown = mates;
+        sight.look(mates);
         DungeonClass mine = null;
         if (mates.isEmpty()) {
             for (var value : List.of(size, alive, dead, low, lowest, lowestPercent, deaths, missing, myClass, card)) {
@@ -204,8 +211,7 @@ public final class Teammates implements Feature {
             String absent = book.missingClasses().stream().map(c -> c.id).collect(Collectors.joining(","));
             if (absent.isEmpty()) missing.clear();
             else missing.set(absent);
-            if (settings.get(HUD)) card.set(TeamCard.snapshot(mates, book, run.started(), settings, clock.millis()));
-            else card.clear();
+            show();
         }
         for (var change : changes) fire(change, mine == DungeonClass.HEALER);
         boolean pending = book.pending();
@@ -218,6 +224,13 @@ public final class Teammates implements Feature {
             timer.close();
             timer = null;
         }
+    }
+
+    /** Only the card: distances change far more often than the team does. */
+    private void show() {
+        if (settings.get(HUD) && !shown.isEmpty()) {
+            card.set(TeamCard.snapshot(shown, book, sight, run.started(), settings, clock.millis()));
+        } else card.clear();
     }
 
     private void fire(Change change, boolean healer) {
