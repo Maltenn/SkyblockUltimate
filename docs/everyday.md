@@ -1045,7 +1045,7 @@ Existing settings carry over. Changes apply to the next line.
 | `cooldowns` | Cooldowns and blocks in the way | Any | No |
 | `lobby_joins` | Players joining a lobby | Any | Yes |
 | `logins` | Friend and guild joins and leaves | Any | No |
-| `kill_combo` | Kill combos and expiry | Any | Yes |
+| `kill_combo` | Kill combos and expiry, including comma- or dot-grouped counts as in ability folding | Any | Yes |
 | `transactions` | Bank, Bazaar and auction progress ending in `...` | Any | Yes |
 | `autopet` | Autopet swaps, including the view-rule link | Any | No |
 | `heals` | Self heals and incoming heals | Any | No |

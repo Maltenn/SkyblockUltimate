@@ -1472,7 +1472,8 @@ profit, plus rates per active hour for kills, coins, profit and Combat XP. Enabl
 MAX and widget update frequency. Capture all four drops with and without Magic Find, the icon
 (U+E01A or ✯), and whether sacked Sorrow, Plasma and Volta still print chat. Compare purse
 gains with and without Scavenger against the cap, match the bag line to its purse jump, check
-single and rapid Combat XP gains, and record a comma-separated Kill Combo expiry.
+single and rapid Combat XP gains, and record a grouped Kill Combo expiry.
+The tracker reads both `1,187` and `1.187` as 1187 kills.
 
 ### Bestiary (#654, `combat.bestiary`)
 
