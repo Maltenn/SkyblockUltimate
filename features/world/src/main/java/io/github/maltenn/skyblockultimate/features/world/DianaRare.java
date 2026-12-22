@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
@@ -96,6 +97,7 @@ public final class DianaRare implements Feature {
     private ValuePublisher<Long> damage, progress;
     private ValuePublisher<Boolean> secured, contested;
 
+    private static final Kept<RareBook.Counts> COUNTS = new Kept<>(RareBook.Counts::new);
     private final RareNames names = new RareNames();
     private final RareBook book = new RareBook(names::kind);
     private final Set<Integer> alerted = new HashSet<>();
@@ -140,6 +142,11 @@ public final class DianaRare implements Feature {
         secured = context.own(values.publish(SECURED));
         contested = context.own(values.publish(CONTESTED));
         context.own(this::stop);
+        book.count(COUNTS.open(context));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            book.count(COUNTS.of(values));
+            refresh();
+        }));
         context.own(settings.onChange(FISHING, ignored -> clearResults()));
         context.own(triggers.listen(Id.of("fishing.lootshare_received"), ignored -> {
             if (attacks == null || !settings.get(FISHING)) return;

@@ -4840,7 +4840,8 @@ saves tags and chat but omits attacks.
 The nearest displayed open encounter supplies `diana.rare_kind` (`minos_inquisitor`,
 `sphinx`, `manticore`, `king_minos` or `other_rare`), `diana.rare_owner` (`own`,
 `maybe` or `other`), `diana.rare_health` when known and `diana.rare_distance` in
-rounded blocks. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`.
+rounded blocks. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`. They survive
+warps and start over with another profile or when the feature is turned off.
 
 Rules can use `diana.rare_dug` (kind), `diana.rare_seen` (kind, owner, distance and
 optional health), `diana.rare_owner` (kind and owner on decision or change) and
