@@ -38,10 +38,13 @@ listener guard wrapped it per activation, which would have wiped that memory on 
 - Packet hook fallbacks, bounded caches, share-string and key import limits, text input state, recording format.
 - Style codes, conditions and templates, Discord link, update notices.
 
+- **#959, second half:** the game test still found overlapping combat cards after the `CardFlow` fix, because one page held
+  more cards than fit. Kuudra is now its own activity, and the Rift's cards moved to the Rift. Checked in game with
+  `:platform:runClientGameTest -PsbuEditor` (about 90 seconds). The full test passed otherwise on the state before this
+  change, except the NPC portrait skins, which need a skin server the cloud cannot reach.
+
 ## Needs a live check or a decision
 
-- **#959:** reproduced in a unit test at GUI scale 3 with other cards (`combat.melon`, `combat.void_heads`), not with the
-  three named in the issue. Run `:platform:runClientGameTest` ("no combat cards overlap") before closing it.
 - **Exit and tick guards, #159:** run `:platform:runClient -PsbuSelfTest`, then quit once with the HUD editor open and once
   while recording, and check that both files are complete.
 - `HudEditorScreen` builds its picture outside its try/catch, so an error there can still crash the game. No such error is
