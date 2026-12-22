@@ -62,6 +62,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Visitor markers](garden.md#visitor-markers-635-gardenvisitor_world) | Visitor status and rare reward warnings | `garden.visitor_world` with `enabled`, `labels`, `outline`, `hide_click`, `rewards`, `use_value`, `alert`, `refuse_tint`, `panel`, `first_offer` |
 | [Shopping list](garden.md#visitor-stock-gardenvisitor_stock) | Missing visitor items and Bazaar cost | `garden.visitor_stock` with `enabled`, `panel`, `hud`, `where`, `rows`, `cost`, `count_inventory`, `stale_hours`, `skip`, `covered_alert`, `sound` |
 | [Contest rewards](garden.md#contest-rewards-gardencontest_rewards) | Waiting rewards, estimated medals and crop history | `garden.contest_rewards` with `enabled`, `panel`, `hover`, `tint`, `slot_text`, `rows`, `guess` |
+| [Contest medal pace](garden.md#contest-medal-pace-gardencontest_medals) | Live placement, projected bracket, required pace and saved targets | `garden.contest_medals` with `enabled`, `card`, `target`, `reached_line`, `panel`, `history` |
 | [Visitor log](garden.md#visitor-log-gardenvisitor_log) | Confirmed profit, visitor history and logbook totals | `garden.visitor_log` with `enabled`, `panel`, `hover`, `mark_never`, `scope` |
 | [Composter upgrades](garden.md#composter-upgrades-gardencomposter_upgrade) | Next tier by payback, optional HUD and purchase trigger | `garden.composter_upgrade` with `enabled`, `refill_hours`, `count_brass`, `panel`, `hover`, `tooltip`, `slot_text`, `tint` |
 | [Garden shops](garden.md#garden-shops-gardenshops) | Best trades per currency and wallet worth, optional HUD | `garden.shops` with `enabled`, `panel`, `rows`, `others`, `price`, `stale_days` |
@@ -321,6 +322,8 @@ and `world.guide_line_eta` (seconds when closing fast enough). Only the active f
 Garden shops exposes rates, best items, balance values and affordability under `garden.shop_`, medal counts under `garden.medals_` and the triggers `garden.shop_read` and `garden.shop_best_changed`.
 
 [Contest rewards](garden.md#contest-rewards-gardencontest_rewards) publishes `garden.contest_unclaimed`, waiting medals, likely entries, history and claimed totals, with triggers `garden.contest_rewards_waiting`, `garden.contest_claimed`, `garden.contest_personal_best` and `garden.contest_likely`.
+
+[Contest medal pace](garden.md#contest-medal-pace-gardencontest_medals) publishes `garden.contest_now_` values `crop`, `seconds_left`, `collected`, `placement`, `top_percent`, `pace`, `projected`, `projected_bracket`, `target`, `target_score`, `to_target`, `need_per_min`, `card` and fires `garden.contest_bracket_reached`.
 
 For the Shopping list, `garden.visitor_stock_missing` counts kinds, `garden.visitor_stock_items` counts units
 and `garden.visitor_stock_cost` appears only for complete totals. `garden.visitors_covered`

@@ -3722,6 +3722,30 @@
           "optional": true
         },
         {
+          "id": "contest_medals",
+          "title": "Contest medal pace",
+          "where": "Your Garden during a Jacob's contest",
+          "todo": [
+            "Open Your Contests at Jacob once before",
+            "Farm a contest crop for two minutes",
+            "Hold the HUD details key",
+            "Keep farming past one bracket number",
+            "Change island and come back"
+          ],
+          "judge": [
+            "Card shows only once you farm the crop",
+            "Pace and time left look right",
+            "Bracket numbers match your past contests",
+            "One small line when a bracket is reached",
+            "No line again after the island change",
+            "Note the sidebar Collected and bracket lines",
+            "Note the tab Top % line"
+          ],
+          "features": ["farm-medal"],
+          "enable": ["garden.contest_medals", "garden.farming"],
+          "optional": true
+        },
+        {
           "id": "wand_preview",
           "title": "Builder's Wand preview",
           "where": "Private Island or Garden",

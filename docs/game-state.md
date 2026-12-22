@@ -3066,6 +3066,19 @@ Key | Confidence | Source · example
 | `chat.garden.contest_best_old` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: Your previous Personal Best was 1,176,372.` |
 | `chat.garden.contest_best_fortune` | OBSERVED | SkyHanni FarmingPersonalBestGain.kt · `[NPC] Jacob: Your Personal Bests perk is now granting you +46.69 Potato Fortune!` |
 
+### Contest pace
+
+Only the Jacob's Contest sidebar section and the matching tab widget are read during the calendar window.
+The sidebar crop time comes from examples. The tab examples are constructed from Skyblocker's pattern.
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `sidebar.garden.contest_title` | OBSERVED | SkyHanni ScoreboardPattern.kt farming.jacobscontest and Skyblocker GardenGlowAdder.java · `Jacob's Contest` |
+| `sidebar.garden.contest_crop` | OBSERVED | SkyHanni FarmingContestApi.kt sidebarcrop.colorless and ScoreboardEventJacobContest.kt, Skyblocker GardenGlowAdder.java · ` ○ Cocoa Beans 15m14s`, cleaned glyph variant `  Wheat 18m17s` |
+| `sidebar.garden.contest_collected` | UNVERIFIED | no reference · SkyHanni ScoreboardEventJacobContest.kt display sample only · ` Collected 8,264` |
+| `sidebar.garden.contest_bracket` | UNVERIFIED | no reference · constructed · ` GOLD with 1,240,000` |
+| `tab.garden.contest_top` | OBSERVED | Skyblocker JacobsContestWidget.java CROP_PATTERN · `○ Wheat ◆ Top 1.5%` |
+
 ## Composter upgrade costs
 
 | Key | Confidence | Source · example |
