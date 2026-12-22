@@ -109,6 +109,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Farm start](garden.md#farm-start-and-last-stop-gardenfarm_start) | Last stop and farm start per crop and plot, distance and age | `garden.farm_start` (hidden by default) with `enabled`, `show`, `beam`, `through_walls`, `hud`, `all_plots`, `min_blocks`, `near_blocks`, `keep_hours`, `pin_start`, `unpin`, `forget` |
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
+| [Sky](performance.md#sky) | Clouds and Night Vision in air fog by island | `performance.sky` (off by default) with `cloud_islands`, `night_islands` and `night_brightness` (0 to 100) |
 | [Night Vision](performance.md#night-vision-performancenight_vision) | Brightness of an existing effect and how it ends | `performance.night_vision` (off by default) with `strength`, `dark_strength`, `dark_islands`, `fade`, `fade_seconds` |
 | [Smart skip](performance.md#smart-skip-performancesmart_skip) | Skips work for armor stands, item faces and blocks that cannot be seen, hides nothing | `performance.smart_skip` (on by default) |
 | [Sludge crowds](performance.md#sludge-crowds-performancesludge) | Hide distant Sludges and their tags in Crystal Hollows crowds | `performance.sludge` (off by default) |
@@ -1111,6 +1112,10 @@ To keep a warning when hiding the flames, use
 (Boolean, render hook working), `performance.sludge_near` (Long, confirmed bodies counted)
 and `performance.sludge_hidden` (Long, bodies hidden by this feature, absent at zero).
 No built-in card, triggers, alerts or sounds.
+
+[Sky](performance.md#sky) publishes three Booleans. `performance.sky_clouds_hidden` and
+`performance.sky_darkened` indicate the rules selected here. `performance.sky_available`
+means both hooks report healthy.
 
 [Night Vision](performance.md#night-vision-performancenight_vision) publishes
 `performance.night_vision_active` (rule applies here) and `performance.night_vision_available`

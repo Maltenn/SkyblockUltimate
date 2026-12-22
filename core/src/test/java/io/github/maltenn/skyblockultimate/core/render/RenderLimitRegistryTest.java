@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.render;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Armor;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Clutter;
@@ -21,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Props;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.EndScene;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.NightVision;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stale;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Sky;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -49,6 +51,35 @@ class RenderLimitRegistryTest {
                 FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
                 Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE, Props.NONE,
                 EndScene.NONE, Armor.NONE, NightVision.NONE, rule);
+    }
+
+    private static Limits sky(Sky rule) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE, Props.NONE,
+                EndScene.NONE, Armor.NONE, NightVision.NONE, Stale.NONE, rule);
+    }
+
+    @Test
+    void mergesSkyAndReportsHooksIndependently() {
+        assertFalse(Sky.NONE.active());
+        assertThrows(IllegalArgumentException.class, () -> new Sky(false, -1));
+        assertThrows(IllegalArgumentException.class, () -> new Sky(true, 101));
+        var clouds = sky(new Sky(true, 75));
+        var fog = sky(new Sky(false, 0));
+        assertEquals(clouds, RenderLimitRegistry.strictest(clouds, Limits.NONE));
+        assertEquals(fog, RenderLimitRegistry.strictest(Limits.NONE, fog));
+        assertEquals(new Sky(true, 0), RenderLimitRegistry.strictest(clouds, fog).sky());
+        assertEquals(new Sky(true, 0), RenderLimitRegistry.strictest(fog, clouds).sky());
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new RenderLimitRegistry(thread);
+        registry.reportSky(true, false);
+        assertTrue(registry.cloudsAvailable());
+        assertFalse(registry.skyFogAvailable());
+        registry.reportSky(false, true);
+        assertFalse(registry.cloudsAvailable());
+        assertTrue(registry.skyFogAvailable());
     }
 
     @Test

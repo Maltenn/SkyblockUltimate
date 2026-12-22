@@ -69,6 +69,21 @@ public final class RenderLimitRegistry implements RenderLimits {
         staleNow = now;
     }
 
+    private boolean cloudsAvailable;
+    private boolean skyFogAvailable;
+
+    @Override
+    public boolean cloudsAvailable() { return cloudsAvailable; }
+
+    @Override
+    public boolean skyFogAvailable() { return skyFogAvailable; }
+
+    public void reportSky(boolean clouds, boolean fog) {
+        thread.check("RenderLimits.reportSky");
+        cloudsAvailable = clouds;
+        skyFogAvailable = fog;
+    }
+
     private boolean nightVisionAvailable;
     private int nightVisionShown = -1;
 
@@ -259,7 +274,9 @@ public final class RenderLimitRegistry implements RenderLimits {
                 merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()), merge(a.fire(), b.fire()),
                 merge(a.statusIcons(), b.statusIcons()), merge(a.lava(), b.lava()),
                 merge(a.treeDebris(), b.treeDebris()), merge(a.props(), b.props()), merge(a.endScene(), b.endScene()),
-                merge(a.armor(), b.armor()), merge(a.nightVision(), b.nightVision()), merge(a.stale(), b.stale()));
+                merge(a.armor(), b.armor()), merge(a.nightVision(), b.nightVision()), merge(a.stale(), b.stale()),
+                new Sky(a.sky().hideClouds() || b.sky().hideClouds(),
+                        Math.min(a.sky().nightVisionPercent(), b.sky().nightVisionPercent())));
     }
 
     private static Stale merge(Stale a, Stale b) {

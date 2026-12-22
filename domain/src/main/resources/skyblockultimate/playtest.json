@@ -5785,6 +5785,27 @@
       "minutes": 20,
       "steps": [
         {
+          "id": "sky",
+          "title": "Clouds and Crimson sky",
+          "where": "Dwarven Mines, then Crimson Isle",
+          "todo": [
+            "Turn clouds on in Video Settings",
+            "Look up in the Dwarven Mines, then warp to the Hub",
+            "Get Night Vision and warp to the Crimson Isle",
+            "Set night_brightness 0, 25, then 100",
+            "Let the Night Vision end"
+          ],
+          "judge": [
+            "No clouds in the mines, clouds back in the Hub",
+            "Sky is darker, blocks stay as bright",
+            "100 looks like vanilla",
+            "Sky fades without a jump"
+          ],
+          "features": ["qol-island-clouds", "crimson-sky"],
+          "enable": ["performance.sky"],
+          "optional": true
+        },
+        {
           "id": "volcano",
           "title": "Volcano and Gusher",
           "optional": true,

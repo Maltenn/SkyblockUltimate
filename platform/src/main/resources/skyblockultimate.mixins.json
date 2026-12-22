@@ -61,6 +61,8 @@
     "MultiPlayerGameModeMixin",
     "NameTagWidthMixin",
     "NightVisionMixin",
+    "CloudsMixin",
+    "SkyFogMixin",
     "StandLayersMixin",
     "RenderTypeAccessor",
     "ItemFacesMixin",

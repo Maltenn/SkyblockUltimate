@@ -360,6 +360,23 @@ public interface RenderLimits {
     /** Whether the Night Vision intensity hook applied. */
     default boolean nightVisionAvailable() { return false; }
 
+    default boolean cloudsAvailable() { return false; }
+    default boolean skyFogAvailable() { return false; }
+
+    /** Cloud visibility and the share of Night Vision retained in air fog. */
+    @Experimental
+    record Sky(boolean hideClouds, int nightVisionPercent) {
+        public static final Sky NONE = new Sky(false, 100);
+
+        public Sky {
+            if (nightVisionPercent < 0 || nightVisionPercent > 100) {
+                throw new IllegalArgumentException("Invalid sky brightness");
+            }
+        }
+
+        public boolean active() { return hideClouds || nightVisionPercent < 100; }
+    }
+
     /** Last drawn percent, or -1 without an effect or active rule. */
     default int nightVisionShown() { return -1; }
 
@@ -429,13 +446,27 @@ public interface RenderLimits {
      * @param armor player equipment layers to skip
      * @param nightVision brightness and ending of an existing Night Vision effect
      * @param stale stale entity drawing rules
+     * @param sky cloud and fog rules
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
             FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
             Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris,
+            Props props, EndScene endScene, Armor armor, NightVision nightVision, Stale stale, Sky sky) {
+        /** Creates limits that preserve the vanilla sky. */
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+            int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+            int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
+            Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris,
             Props props, EndScene endScene, Armor armor, NightVision nightVision, Stale stale) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, particles, dying, clutter, fire, statusIcons, lava,
+                    treeDebris, props, endScene, armor, nightVision, stale, Sky.NONE);
+        }
+
         /** Creates limits that leave stale entities visible. */
         public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
@@ -594,6 +625,7 @@ public interface RenderLimits {
             Objects.requireNonNull(armor, "armor");
             Objects.requireNonNull(nightVision, "nightVision");
             Objects.requireNonNull(stale, "stale");
+            Objects.requireNonNull(sky, "sky");
             Objects.requireNonNull(treeDebris, "treeDebris");
             Objects.requireNonNull(lava, "lava");
             Objects.requireNonNull(fire, "fire");

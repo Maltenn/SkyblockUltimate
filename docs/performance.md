@@ -629,8 +629,46 @@ one effect lookup and allocation-free arithmetic.
 
 **Not in this run**
 
-Fullbright without an effect, light-level detection, a dedicated command, Crimson Isle
-sky changes (`crimson-sky`), Conduit Power and water vision are outside this feature.
+Fullbright without an effect, light-level detection, a dedicated command, [Crimson Isle sky changes](#sky), Conduit Power and water vision are outside this feature.
+
+## Sky
+
+Enable `performance.sky` to hide clouds or reduce the sky brightening from an existing
+Night Vision effect. Both controls start off with the feature disabled.
+
+| Under `performance.sky.` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | false | Apply the two lists on SkyBlock. |
+| `cloud_islands` | `dwarven_mines, crystal_hollows, glacite_mineshafts, dungeon, dungeon_hub, kuudras_hollow` | Skip vanilla clouds here. Elsewhere your video setting stands. |
+| `night_islands` | `crimson_isle` | Reduce Night Vision in sky and fog here. |
+| `night_brightness` | 25 | Percentage of sky brightening kept, from 0 to 100. At 100 Sky leaves it unchanged. |
+
+Use comma-separated island IDs or live modes such as `mining_3`. Case and surrounding
+spaces do not matter. Use `all` for every known SkyBlock island or clear either list
+to disable that part. Unknown islands keep vanilla drawing.
+
+Sky multiplies the current Night Vision intensity in air fog only. It follows the
+effect through expiry and composes with [Night Vision](#night-vision-performancenight_vision).
+For example, 60% strength and 25% sky brightness give 15% in fog and leave blocks at
+60%. Water, lava and the lightmap are untouched. SkyOcean's sky adjustment also
+multiplies with ours when both apply. Shader packs can draw their own clouds or sky
+outside these hooks.
+
+The Boolean values `performance.sky_clouds_hidden` and `performance.sky_darkened`
+show which rules apply here, even without an effect. `performance.sky_available`
+requires both hooks. Diagnostics lists Clouds (seen in a frame) and Sky fog (mixin
+applied, since the call needs Night Vision) separately. A missed hook leaves that
+part vanilla. There is no polling substitute for a draw call.
+
+**Cost.** Lists are read on activation, island changes and edits. Only a changed
+rule updates the handle. Health is checked every 20 ticks. Rendering reads cached
+primitives without allocations. No FPS gain has been measured.
+
+**Not verified yet.** Check which default islands actually show clouds, whether 25
+looks right and whether Kuudra's Hollow needs darker fog too. A Nether-style Crimson
+Isle would change across the whole sky. An overworld sky disc has its own colour,
+so only the horizon may change. Check Sodium and Iris on 26.4 with shaders. Only
+26.2 compatibility was inspected. Use the optional Crimson playtest step.
 
 ## Particle filter (#457, `performance.particles`)
 
