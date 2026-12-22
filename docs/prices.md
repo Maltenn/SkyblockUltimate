@@ -1926,7 +1926,7 @@ the rest of the pin working and adds a hint.
 IDs take priority over keys, exact names and unique parts of names. Unmatched or
 ambiguous pins stay visible. Open the item's sack to teach the card its contents.
 There is no online sack list. A plain count comes from a menu, ↻ tracks changes since
-that reading, ≥ is a lower bound from chat alone and ~ means the amount is in doubt.
+that reading, a trailing + means at least this much (chat alone) and ~ means the amount is in doubt.
 Missing or truncated hover details can leave counts uncertain until a fresh reading.
 
 ### Settings
@@ -1953,7 +1953,7 @@ Use `items.sack_pins_value` (absent with pricing off), `items.sack_pins_count` (
 `items.sack_pins_unresolved`, `items.sack_pins_low`, `items.sack_pins_goals_done`,
 `items.sack_pins_text` (resolved counts in order) and `items.sack_pins_last_change`.
 Each moved pin fires `items.sack_pin_changed` with `item`, `item_id` (empty if unknown),
-`amount`, signed `delta`, `goal` (−1 if absent) and `certain` (false for ≥ or ~).
+`amount`, signed `delta`, `goal` (−1 if absent) and `certain` (false for + or ~).
 `items.sack_pin_goal` and `items.sack_pin_low` carry `item`, `item_id`, `amount` and
 the crossed `goal` or `low` even with alerts muted.
 
@@ -1994,7 +1994,7 @@ Plain gains alert by default. Combine these modifiers in any order.
 - `+10k` marks each 10,000 gained this session. One batch reports the highest multiple crossed.
 - `=1.5k` marks a rise from below 1,500 stored to at least that much. The read-only mirror
   starts from saved Sack contents and updates from menus and summaries. Menu readings are
-  silent. Open the sack once for a baseline. A lower bound (≥) can cross a goal, and ~
+  silent. Open the sack once for a baseline. A lower bound (+) can cross a goal, and ~
   marks a doubtful total. Missing or truncated hovers count as unseen once per summary.
   Only visible rows contribute gains.
 - `<20k/h` warns once when the rate falls below 20,000 per hour after reaching that pace.
@@ -2599,8 +2599,8 @@ Craft plan targets after yours, merging amounts by ID up to 12 distinct targets.
 
 The core NEU catalogue works without REI or JEI. For each goal in order, `RecipePlan` compares
 buying with crafting at every level, rounds up batches and reserves inventory and sack stock
-once. Open sacks to refresh counts. The marks ~, ≥ and ? describe estimated, lower-bound and
-unknown stock. The meter tracks reserved units as a share of reserved plus missing units.
+once. Open sacks to refresh counts. On a missing amount, ~ means the stock behind it is an estimate and
+? means the sacks are unknown, so you may need less. The meter tracks reserved units as a share of reserved plus missing units.
 Ready means no materials are missing. Done means the finished items are in hand.
 
 The most expensive purchases come first. Set `price` to `instant` (default) or `order`.
@@ -2655,9 +2655,8 @@ buy cost. Hover a missing item for its total shortage and first target, or a
 collection tier for the target it unlocks.
 
 The open recipe's counts win, then inventory plus sacks. A `~` marks an inexact
-sack or a recent recipe count with its age. With only inventory, `≥` marks a
-lower bound. Unknown stock (`?`) counts as zero for planning. Neither a lower
-bound nor an unknown material can make a target ready. Ironman, Stranded and
+sack or a recent recipe count with its age. `?` means the sacks are unknown:
+only the inventory counts, so you may need less. Such a material cannot make a target ready. Ironman, Stranded and
 Bingo show counts without coins. A missing price hides the total.
 
 Set **Amounts** to `64, 160, 1k` for up to four preset numbers of **crafts**.

@@ -37,8 +37,8 @@ test that failed before it. Nothing here was checked on the live server.
 - **Accessory helper**: the gain from an upgrade ignores that a recombobulated accessory keeps its
   recombobulator, so some upgrades show no gain. Resale of the old accessory ignores tax.
 - **Craft plan**: leftovers from recipes that make several items were not reused. Fixed in the second pass.
-- **Shopping list and craft plan**: the "≥" sign on missing amounts can mislead. When stock is "at
-  least", what is missing is "at most".
+- **Shopping list and craft plan**: the "≥" sign on missing amounts could mislead. Already gone from the
+  code (the marks are `~` and `?`, which claim no direction). Only the docs still named it. Corrected.
 
 ## Second pass: warps
 
