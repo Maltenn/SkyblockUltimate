@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.core;
 
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.item.MenuScale;
+import io.github.maltenn.skyblockultimate.core.item.MenuScaleRegistry;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
 import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
@@ -114,6 +116,7 @@ public final class StandardServices {
     private final ItemGuardRegistry itemGuard;
     private final WorldShapeRegistry worldShapes;
     private final MarkerLookRegistry markerLooks;
+    private final MenuScaleRegistry menuScale;
     private final RenderLimitRegistry renderLimits;
     private final PresenceRegistry richPresence;
     private final CameraLockRegistry cameraInput;
@@ -322,6 +325,8 @@ public final class StandardServices {
         markerLooks = new MarkerLookRegistry(kernel.clientThread());
         services.register(WorldShapes.class, worldShapes);
         services.register(MarkerLooks.class, markerLooks);
+        menuScale = new MenuScaleRegistry(kernel.clientThread());
+        services.register(MenuScale.class, menuScale);
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         services.register(RenderLimits.class, renderLimits);
@@ -446,6 +451,8 @@ public final class StandardServices {
     public ItemGuardRegistry itemGuard() {
         return itemGuard;
     }
+
+    public MenuScaleRegistry menuScale() { return menuScale; }
 
     public RenderLimitRegistry renderLimits() {
         return renderLimits;

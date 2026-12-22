@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.core.data.GameData;
 import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
@@ -115,6 +116,8 @@ final class DiagnosticsGather {
             watch(result, watch);
         }
         read("completion", () -> watch(result, CommandCompletion.HOOK), false);
+        flag(result, "Menu scale", MenuScaleHook::menusApplied);
+        flag(result, "Tooltip scale", MenuScaleHook::tooltipsApplied);
         flag(result, "Item guard", () -> ItemGuardHook.applied());
         flag(result, "Use guard", () -> ItemGuardHook.useHookApplied());
         flag(result, "Slot key", mod::slotKeyAvailable);

@@ -378,6 +378,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             motion(context, world, mod);
             new TooltipGameTest(context, world, mod, this::check).run(false);
             new TooltipScrollGameTest(context, world, mod, this::check).run();
+            new MenuScaleGameTest(context, world, mod, this::check).run();
         }
         write();
         if (!failures.isEmpty()) {
@@ -515,6 +516,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(60);
             new TooltipGameTest(context, world, mod, this::check).run(true);
             new TooltipScrollGameTest(context, world, mod, this::check).run();
+            new MenuScaleGameTest(context, world, mod, this::check).run();
         }
         write();
         if (!failures.isEmpty()) {

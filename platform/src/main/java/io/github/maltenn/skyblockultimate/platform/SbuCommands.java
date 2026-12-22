@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.features.items.GuiScale;
 import io.github.maltenn.skyblockultimate.features.dungeons.PracticeCommand;
 import io.github.maltenn.skyblockultimate.features.dungeons.TermPractice;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasCommand;
@@ -95,6 +96,24 @@ final class SbuCommands {
                         .then(ClientCommands.literal("retry").executes(ctx -> {
                             mod.services().richPresence().retry();
                             return reply(ctx, "Trying Discord again.");
+                        })))
+                .then(ClientCommands.literal("guiscale").executes(ctx -> {
+                    say(ctx, GuiScale.command(mod.kernel().settings(), mod.services().menuScale(), ""));
+                    return 1;
+                }).then(ClientCommands.argument("size", StringArgumentType.greedyString())
+                        .suggests((ctx, builder) -> {
+                            String input = builder.getRemainingLowerCase();
+                            for (String prefix : List.of("", "last ", "tooltip ")) {
+                                for (String size : List.of("0.75", "1", "1.25", "1.5")) {
+                                    if ((prefix + size).startsWith(input)) builder.suggest(prefix + size);
+                                }
+                            }
+                            if ("last reset".startsWith(input)) builder.suggest("last reset");
+                            return builder.buildFuture();
+                        }).executes(ctx -> {
+                            say(ctx, GuiScale.command(mod.kernel().settings(), mod.services().menuScale(),
+                                    StringArgumentType.getString(ctx, "size")));
+                            return 1;
                         })))
                 .then(ClientCommands.literal("mouselock").executes(ctx -> {
                     if (!CameraLock.toggle("command")) {

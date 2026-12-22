@@ -1452,6 +1452,28 @@
             "social.discord"
           ],
           "optional": true
+        },
+        {
+          "id": "gui_scale",
+          "title": "Menu and tooltip size",
+          "where": "Hub; Bazaar, Storage and your inventory",
+          "todo": [
+            "Set menu size 0.75 in /sbu settings gui_scale",
+            "Open the Bazaar, then /sbu guiscale last 1.25",
+            "Open Storage and your inventory, click items",
+            "Set tooltip size 1.5, hover long lore items",
+            "Turn on fit and hover the longest lore you have"
+          ],
+          "judge": [
+            "Clicks always hit the slot under the cursor",
+            "Bazaar bigger, other menus smaller, HUD unchanged",
+            "Menus and tooltips never leave the window",
+            "Icons and text look sharp enough at each size",
+            "Player model in the inventory sits in its box"
+          ],
+          "optional": true,
+          "features": ["item-gui-scale"],
+          "enable": ["items.gui_scale"]
         }
       ]
     },

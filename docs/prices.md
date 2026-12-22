@@ -3081,3 +3081,52 @@ and whether any Hypixel or mod screen needs input while a tall tooltip is open.
 The plain-lines renderer in Overhaul and Lite still needs positioning support. Widget help and
 other mods with custom positioners are outside this hook. There is no free movement of fitting
 tooltips, inverted direction, reset key or Home/End shortcut.
+
+## Menu and tooltip size (`items.gui_scale`)
+
+SAFE, on by default everywhere. At the defaults everything keeps its normal size. The feature
+changes how containers and tooltips are drawn and maps the mouse to the same slots. It never
+moves the pointer, clicks or sends anything. The HUD, chat layout, toasts, creative tabs and
+SBU screens keep their normal size.
+
+Use `/sbu guiscale` to see both sizes. Try `/sbu guiscale 0.75` and
+`/sbu guiscale tooltip 1.5`. Open a Bazaar item, close it and run
+`/sbu guiscale last 1.25` to enlarge just that type. Use `/sbu guiscale last reset` to
+remove its override. Unknown titles, including Storage and backpacks, use the general size.
+Check both hooks in `/sbu diagnostics`.
+
+Factors multiply Minecraft's GUI scale in 0.05 steps. The panel is limited to the available
+space with four GUI units around it, down to 0.5x. Tooltip fit uses the game component heights
+and leaves four units per edge. If a tooltip still overflows, `items.tooltip_scroll` lets you
+read the rest with the wheel or page keys.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `enabled` | on | Turn off to restore vanilla sizes. |
+| `menu` | 1.0 | Container size from 0.5 to 2.0. |
+| `menus` | empty | Up to 64 overrides such as `bazaar_item=1.25;player_inventory=0.75`. |
+| `tooltip` | 1.0 | Independent tooltip size from 0.5 to 2.0. |
+| `tooltip_where` | menus | Choose `everywhere` to include chat hovers and other screens. |
+| `fit` | off | Shrink tall tooltips before scrolling. |
+| `fit_min` | 0.6 | Smallest fitted factor from 0.5 to 1.0. |
+| `whole_pixels` | off | Snap towards the next whole pixel scale in the chosen direction before fitting. |
+
+Layout runs on open, resize or a settings change. It caches the last title lookup. One render
+pass uses up to two temporary transforms. Only fit sums tooltip heights. Mouse mapping divides
+by the stored layout factor. Minecraft's scale option and item atlas stay unchanged.
+
+### Not verified yet
+
+- Check clicks, overlay placement and the inventory portrait in the client test screenshots.
+  Check the recipe book separately because it can widen the inventory beyond the panel.
+- Check icons and pixel fonts at 0.75 and 1.5 with whole pixels on and off in Classic and
+  Overhaul. The card uses the tooltip transform and keeps the window's font raster scale.
+- Check MenuExtras, MenuButtonsHost quick navigation, menu focus tints and slot text at both
+  sizes, including side-panel clicks and tooltip overlap.
+- A title changed in place keeps its size until the next layout. Check live Hypixel updates.
+- Skysoft's separate sizes could stack or conflict. Consider yielding when another scaler is active.
+
+### Not done yet
+
+Pixel-exact item atlases for each scale, loom banner and enchanting-book previews, and
+Ctrl+wheel resizing are outside this version.
