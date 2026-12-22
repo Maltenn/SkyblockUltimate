@@ -31,14 +31,15 @@ final class Exceptions {
     }
 
     static Set<Integer> keepIds(List<Mob> mobs, Rules rules, boolean keepBosses) {
-        Set<Integer> ids = new HashSet<>();
+        Set<Integer> ids = null;
         for (Mob mob : mobs) {
             if ((keepBosses && mob.boss()) || mob.ownedByPlayer() || mob.spawnedBy().isPresent()
                     || starred(mob.lines()) || named(mob.name(), rules.names())) {
+                if (ids == null) ids = new HashSet<>();
                 ids.add(mob.id());
             }
         }
-        return Set.copyOf(ids);
+        return ids == null ? Set.of() : Set.copyOf(ids);
     }
 
     private static boolean starred(List<String> lines) {

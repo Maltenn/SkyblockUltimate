@@ -1,0 +1,60 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import static io.github.maltenn.skyblockultimate.features.mining.TunnelsMapModel.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.features.mining.TunnelsFootprint.Area;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class TunnelsMapModelTest {
+    private final TunnelsFootprint map = new TunnelsFootprint();
+    private final List<Pin> veins = new ArrayList<>(), places = new ArrayList<>(), landmarks = new ArrayList<>();
+
+    private Pin pin(int x, Gem.Type type) {
+        return new Pin(type == null ? "Place" : type.label(), new Vec3(6 * x, 100, 0), type);
+    }
+
+    private TunnelsMapModel model(boolean cold) {
+        return build(map, new Vec3(0, 100, 0), Area.TUNNELS, "↑", "normal", 3, cold,
+                new Layers(veins, places, landmarks, List.of("Onyx"), pin(1, null)));
+    }
+
+    @Test void prioritiesAndLevelBoundary() {
+        for (int i = 0; i <= 7; i++) {
+            map.mark(i, 0, Area.TUNNELS, i == 7 ? 87 : 112);
+            if (i < 6) places.add(pin(i, null));
+            if (i < 5) veins.add(pin(i, Gem.Type.RUBY));
+            if (i < 4) veins.add(pin(i, Gem.Type.ONYX));
+            if (i < 3) landmarks.add(pin(i, null));
+        }
+        var m = model(false);
+        assertEquals(m, model(false));
+        assertEquals(List.of(ThemeTokens.TEXT, Tone.WARNING.color(), LANDMARK,
+                ColorRef.rgb(TunnelGems.rgb(Gem.Type.ONYX)), ColorRef.argb(0x66000000 | TunnelGems.rgb(Gem.Type.RUBY)),
+                Tone.ACCENT.color(), ColorRef.argb(0x8c8fe6ff), ColorRef.argb(0x308fe6ff), ColorRef.argb(0)),
+                m.local().colors().subList(336, 345));
+        assertEquals(7, LANDMARKS.size());
+    }
+
+    @Test void fitAndCaption() {
+        map.mark(-40, -10, Area.CAMP, 120);
+        map.mark(39, 37, Area.LAKE, 90);
+        var m = model(false);
+        assertNull(m.caption());
+        assertEquals("not seen yet", m.gems().getFirst().text());
+        assertEquals(2, m.fitted().scale());
+        assertEquals(40, m.fitted().cols());
+        assertEquals(24, m.fitted().rows());
+        assertNotEquals(UNKNOWN, m.fitted().colors().getFirst());
+        assertNotEquals(UNKNOWN, m.fitted().colors().getLast());
+        veins.add(pin(3, Gem.Type.ONYX));
+        assertEquals("Onyx", model(false).caption().name());
+        assertEquals("Camp", model(true).caption().name());
+    }
+}

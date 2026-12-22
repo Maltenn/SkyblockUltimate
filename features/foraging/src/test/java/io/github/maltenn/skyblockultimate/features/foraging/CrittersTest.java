@@ -88,6 +88,22 @@ class CrittersTest {
         assertTrue(game.session().mobs().watchedBodies().isEmpty());
     }
 
+    @Test void repeatedNameRespectsSettingsAndIsland() {
+        var body = new SeenEntity(4, SeenEntity.MOB, null, 9, 64, 0, 1, 1);
+        var tag = new SeenEntity(5, SeenEntity.NAME_TAG, "[Lv5] Hideonleaf 20/20❤", 9, 65, 0, 1, 1);
+        read(body, tag);
+        assertEquals(1L, values.get(Critters.NEARBY).orElseThrow());
+        game.kernel().settings().set(Critters.HIDEONLEAF, false);
+        read(body, tag);
+        assertEquals(0L, values.get(Critters.NEARBY).orElseThrow());
+        game.kernel().settings().set(Critters.HIDEONLEAF, true);
+        read(body, tag);
+        assertEquals(1L, values.get(Critters.NEARBY).orElseThrow());
+        location("foraging_3");
+        read(body, tag);
+        assertEquals(0L, values.get(Critters.NEARBY).orElseThrow());
+    }
+
     @Test void namedMobAndIslandChanges() {
         read(new SeenEntity(4, SeenEntity.MOB, null, 9, 64, 0, 1, 1),
                 new SeenEntity(5, SeenEntity.NAME_TAG, "[Lv5] Hideonleaf 20/20❤", 9, 65, 0, 1, 1));

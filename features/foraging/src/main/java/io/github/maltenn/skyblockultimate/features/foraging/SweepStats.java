@@ -105,6 +105,7 @@ public final class SweepStats implements Feature {
     private ValuePublisher<Long> hotf;
     private ValuePublisher<Long> hotfNextCost;
     private ValuePublisher<Long> swingsSession;
+    private long publishedSwings;
     private ValuePublisher<Long> styleMisses;
     private ValuePublisher<Long> throwsCount;
     private ValuePublisher<Long> cleanPercent;
@@ -201,12 +202,13 @@ public final class SweepStats implements Feature {
                 settings.get(COMPACT_CHAT) && matches(line) ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
         context.scheduler().every(1, () -> {
             long now = clock.millis();
-            block.expire(now).ifPresent(this::finish);
+            var expired = block.expire(now);
+            if (expired.isPresent()) finish(expired.get());
             if (recent != null && now - recent.at() >= 10_000) {
                 recent = null;
                 refresh();
             }
-            if (count("swings") != values.get(SWINGS).orElse(0L)) session();
+            if (count("swings") != publishedSwings) session();
         });
         travel();
         profile(values.get(SkyblockValues.PROFILE_ID));
@@ -462,11 +464,14 @@ public final class SweepStats implements Feature {
     }
 
     private double count(String key) {
-        return profile == null ? pending.getOrDefault(key, 0.0) : tracker.session(key);
+        if (profile != null) return tracker.session(key);
+        Double amount = pending.get(key);
+        return amount == null ? 0 : amount;
     }
 
     private void session() {
-        swingsSession.set((long) count("swings"));
+        publishedSwings = (long) count("swings");
+        swingsSession.set(publishedSwings);
         throwsCount.set((long) count("throws"));
         styleMisses.set((long) count("style"));
         logsLost.set(count("lost"));

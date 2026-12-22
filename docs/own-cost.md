@@ -302,6 +302,43 @@ Concurrent builds affected timings, so these figures describe allocation savings
 Full replay rows use all events of that kind, including time outside the Garden. The second
 measurement used the same recordings with all owners listed via `Bench.shares` after two warmups.
 
+### Foraging results (Windows, JDK 25, 2026-12-22)
+
+Cells give **mean µs / worst µs / bytes** per owner per operation. A local foraging-only
+ReplayHarness probe used CostMeter with four active processors, 3,000 warmups and 3,000
+measured calls per island. Each update repeated 60 Zombies with ten distinct health tags,
+no plants and no active hunt. Sweep used idle Galatea ticks before profile detection.
+These are repeated misses. The worst single call includes pauses and rose for Queen Ant.
+
+| Work | Before | After | Why |
+| --- | --- | --- | --- |
+| Critters, Galatea mob update | 13.094 / 2384.8 / 13885 | 2.910 / 195.6 / 490 | Reuse name readings and skip sorting empty sightings and spots |
+| Tree progress, Galatea mob update | 3.161 / 154.7 / 9640 | 1.742 / 98.9 / 365 | Remember progress text and misses while checking cutters and distance live |
+| Plants, Galatea mob update | 3.642 / 187.6 / 1664 | 1.414 / 140.4 / 232 | Skip empty scans, sorting, drawing and totals maps |
+| Queen Ant, Torrhus mob update | 1.939 / 27.9 / 8160 | 1.000 / 84.7 / 105 | Classify each distinct name once while refreshing spawn IDs |
+| Safari, mob update | 2.007 / 1852.0 / 10632 | 1.219 / 29.1 / 445 | Reuse label readings independently of entity IDs and expiry |
+| Sweep, idle tick | 0.317 / 10.2 / 56 | 0.142 / 5.1 / 0 | Compare the last published count directly and avoid boxing missing counters |
+
+### Performance pack results (Windows, JDK 25, 2026-12-22)
+
+Full replay with two warmups and temporary per-owner reporting in `Bench.shares`. Bytes are
+averages over all 35,460 ticks, 8,451 entity updates or 22 connection events, including time outside active islands.
+The last row is a separate one-hour simulation at two samples per second, alternating 10 and
+20 hooks every 30 seconds so that one phase never qualifies.
+
+| Work | Before | After | Why |
+| --- | ---: | ---: | --- |
+| Render presets per tick | 946.9 B | 0.8 B | Skip the registry merge when the preset is unchanged, including off. |
+| Distance limits per entity update | 127.3 B | 0 B | Reuse the plan while protected IDs and inputs match. |
+| Distance limits per tick | 6.6 B | 0.8 B | The island check reuses the same plan. |
+| Dying mobs per entity update | 96.1 B | 0 B | Allocate a set only for exceptions and reuse unchanged rules. |
+| Dying mobs per tick | 7.0 B | 2.4 B | Skip unchanged rules and value updates during island checks. |
+| Distance limits per connection event | 379.6 B | 0 B | Skip rebuilding when the reset leaves the same protected IDs. |
+| Dying mobs per connection event | 45.8 B | 0 B | The same empty reset can reuse the existing rule. |
+| World clutter per tick | 4.6 B | 2.3 B | Poll status only. Island and setting changes already refresh the rule. |
+| Particles per tick | 14.8 B | 10.2 B | Publish the profile label when rebuilding rules. |
+| Fishing FPS trial, retained hook counts | 3,240 entries | 1 frequency | Store the number of occurrences of each accepted count for the median. |
+
 ### Rendering results
 
 What one frame asks of the game, 1920 x 1080 with software rendering (`-PsbuCost`, 2026-12-21).

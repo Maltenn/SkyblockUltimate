@@ -55,7 +55,7 @@ public final class WorldClutter implements Feature {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
-        context.scheduler().every(20, this::refresh);
+        context.scheduler().every(20, this::publishStatus);
         refresh();
     }
 
@@ -75,9 +75,13 @@ public final class WorldClutter implements Feature {
                     RenderLimits.ParticleRules.NONE, RenderLimits.Dying.NONE, next) : Limits.NONE);
             applied = next;
         }
+        active.set(next.active());
+        publishStatus();
+    }
+
+    private void publishStatus() {
         var stats = render.stats();
         boolean flash = render.flashAvailable();
-        if (values.get(ACTIVE).orElse(!next.active()) != next.active()) active.set(next.active());
         if (values.get(HIDDEN).orElse(-1L) != stats.clutterHidden()) hidden.set(stats.clutterHidden());
         if (values.get(AVAILABLE).orElse(!stats.available()) != stats.available()) available.set(stats.available());
         if (values.get(FLASH_AVAILABLE).orElse(!flash) != flash) flashAvailable.set(flash);

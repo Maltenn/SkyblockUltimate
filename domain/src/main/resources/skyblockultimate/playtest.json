@@ -3173,6 +3173,29 @@
           "optional": true
         },
         {
+          "id": "tunnels-map",
+          "title": "Tunnels map",
+          "where": "Glacite Tunnels",
+          "todo": [
+            "Walk from Base Camp through the Tunnels to the Lake",
+            "Walk a tunnel above another one",
+            "Stand at Dulin, Dr. Stone and Grandpa Wolf",
+            "Mine until Cold passes 50, then read the card",
+            "Leave to the Dwarven Mines, come back, rejoin"
+          ],
+          "judge": [
+            "Dot and arrow match where you face",
+            "Area colours change where the sidebar does",
+            "Other level is dimmed, yours is bright",
+            "Landmark cells sit on the NPCs (wiki values)",
+            "Camp distance points the right way home",
+            "Map is still there after a restart"
+          ],
+          "features": ["mine-glacite-map"],
+          "enable": ["mining.tunnels_map", "mining.tunnel_gems", "mining.cold", "mining.mineshaft"],
+          "optional": true
+        },
+        {
           "id": "fetchur",
           "title": "Fetchur",
           "where": "Dwarven Mines, at Fetchur",

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -77,6 +78,8 @@ public final class QueenAnt implements Feature {
     private ValuePublisher<Long> distance, health, anthills, queens;
     private ValuePublisher<String> bearing;
 
+    private final TextMemo<Boolean> queensByName = new TextMemo<>(
+            name -> AntPatterns.QUEEN.compiled().matcher(name.strip()).matches());
     private final Set<Integer> known = new HashSet<>();
     private List<Shape> drawn = List.of();
     private QueenSearch search;
@@ -195,9 +198,10 @@ public final class QueenAnt implements Feature {
         known.clear();
         List<Mob> candidates = search == null ? null : new ArrayList<>();
         Mob current = null;
+        queensByName.begin(AntPatterns.QUEEN.compiled());
         for (Mob mob : read) {
             // An unpaired stand has its own id and could look like a second spawn.
-            if (mob.box().isEmpty() || !AntPatterns.QUEEN.compiled().matcher(mob.name().strip()).matches()) continue;
+            if (mob.box().isEmpty() || !queensByName.get(mob.name())) continue;
             known.add(mob.id());
             if (candidates != null) candidates.add(mob);
             if (queen != null && mob.id() == queen.id()) current = mob;

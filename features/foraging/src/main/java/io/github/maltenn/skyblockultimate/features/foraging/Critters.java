@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -61,6 +62,7 @@ public final class Critters implements Feature {
     private final Set<CritterKind> enabled = EnumSet.noneOf(CritterKind.class);
     private final Map<CritterKind, Long> alerted = new EnumMap<>(CritterKind.class);
     private final Map<CritterKind, Integer> colors = new EnumMap<>(CritterKind.class);
+    private final TextMemo<CritterKind> names = new TextMemo<>(name -> CritterKind.byName(name).orElse(null));
     private CritterSight sight = new CritterSight();
     private String island = "";
     private Subscription watch;
@@ -159,7 +161,8 @@ public final class Critters implements Feature {
         long now = clock.millis();
         var current = new ArrayList<Sighting>();
         var feet = feet();
-        if (feet.isPresent()) {
+        names.begin(ForagingPatterns.CRITTER.compiled());
+        if (feet.isPresent() && !enabled.isEmpty()) {
             Vec3 here = feet.get();
             long range = settings.get(RANGE);
             for (var body : mobs.bodies()) {
@@ -169,12 +172,15 @@ public final class Critters implements Feature {
             }
             for (var mob : mobs.nearby()) {
                 if (mob.position().distanceTo(here) > range) continue;
-                CritterKind.byName(mob.name(), island).filter(enabled::contains).ifPresent(kind ->
-                        current.add(new Sighting(mob.id(), kind, mob.position(), mob.box())));
+                var kind = names.get(mob.name());
+                // subscribe() restricts enabled to this island, even for a cached name.
+                if (kind != null && enabled.contains(kind)) {
+                    current.add(new Sighting(mob.id(), kind, mob.position(), mob.box()));
+                }
             }
         }
         var fresh = sight.update(current, now);
-        if (feet.isPresent()) fresh.stream().sorted(Comparator.comparingDouble(s -> s.position().distanceTo(feet.get())))
+        if (!fresh.isEmpty() && feet.isPresent()) fresh.stream().sorted(Comparator.comparingDouble(s -> s.position().distanceTo(feet.get())))
                 .forEach(s -> seen(s, feet.get(), now));
         if (settings.get(SPOTS) && feet.isPresent()) {
             var visible = sight.visible();

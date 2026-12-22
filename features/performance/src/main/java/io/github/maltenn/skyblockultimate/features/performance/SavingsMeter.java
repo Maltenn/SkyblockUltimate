@@ -4,9 +4,7 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stats;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.TreeMap;
 
 final class SavingsMeter {
     record Result(long on, long off, long gain) {}
@@ -97,7 +95,13 @@ final class SavingsMeter {
     private static final class Trial {
         private final Bucket on = new Bucket();
         private final Bucket off = new Bucket();
-        private final List<Integer> counts = new ArrayList<>();
+        // One phase can reject every sample indefinitely. Keep frequencies for the exact median.
+        private static final class Frequency {
+            long samples;
+        }
+
+        private final TreeMap<Integer, Frequency> counts = new TreeMap<>();
+        private long accepted;
         private Instant start;
         private Instant last;
         private boolean enabled = true;
@@ -127,16 +131,23 @@ final class SavingsMeter {
         }
 
         private boolean stable(int count) {
-            int n = counts.size();
-            if (n > 0) {
-                double median = (counts.get((n - 1) / 2) + counts.get(n / 2)) / 2.0;
+            if (accepted > 0) {
+                double median = (at((accepted - 1) / 2) + at(accepted / 2)) / 2.0;
                 if (Math.abs(count - median) > median * 0.30) {
                     return false;
                 }
             }
-            int index = Collections.binarySearch(counts, count);
-            counts.add(index < 0 ? -index - 1 : index, count);
+            counts.computeIfAbsent(count, ignored -> new Frequency()).samples++;
+            accepted++;
             return true;
+        }
+
+        private int at(long rank) {
+            for (var entry : counts.entrySet()) {
+                rank -= entry.getValue().samples;
+                if (rank < 0) return entry.getKey();
+            }
+            throw new AssertionError("Missing accepted hook count");
         }
     }
 }

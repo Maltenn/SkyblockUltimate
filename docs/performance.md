@@ -15,6 +15,12 @@ Garden. Record the numbers here. Issue: see the milestone 6 follow-up.
 
 ## How it works
 
+Presets check the island every 20 ticks and respond to settings immediately. Only a changed
+preset result asks the registry to merge all limits again. Distance and dying mob filters
+still check each new mob read, but reuse their rules when the protected IDs and island rules
+match. Settings edits invalidate those results. World clutter polls counters every second
+and updates its selection on island and setting changes. See [client costs](own-cost.md#performance-pack-results-windows-jdk-25-2026-12-22).
+
 - `api.render.RenderLimits`: features hand in `Limits`; when several do, the strictest of each wins.
 - `OtherHooks` adds crowd watching, owner exceptions and positional particle filtering. `Stats` reports hook and entity counts, fishing drops, thinned sounds, FPS and hook health.
 - `core.render.RenderPlan`: sorts loaded entities into roles (decorative stand, name tag, damage
@@ -113,7 +119,8 @@ All names below start with `performance.fishing_`.
 Turn on `measure` (default off) in a steady crowd. At or above `crowd` it alternates 30 seconds
 on with 30 seconds off. It skips the first three seconds of each phase and rejects samples whose hook count
 differs by more than 30% from the median accepted count. Falling below the threshold restarts the trial.
-After at least 60 sampled seconds each way, it reports the percentage change from off to on
+The median uses a frequency per accepted hook count so repeated samples take constant
+space even when one phase stalls. After at least 60 sampled seconds each way, it reports the percentage change from off to on
 and turns measurement off. Keep your view steady. Other features’ limits remain in force,
 so this field measurement can include their effects and differs from the replay benchmark.
 

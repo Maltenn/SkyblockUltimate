@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -167,6 +168,15 @@ class SweepStatsTest {
         assertEquals(100, values.get(SweepStats.BEST).orElseThrow());
         lines(HEADER, TREE, "done");
         assertEquals("details", values.get(SweepStats.SOURCE).orElseThrow());
+    }
+
+    @Test
+    void tickDetectsExternalSessionReset() {
+        lines(HEADER, TREE, "done", A);
+        assertEquals(1L, values.get(SweepStats.SWINGS).orElseThrow());
+        game.kernel().services().get(Trackers.class).tracker(Id.of("foraging_sweep")).resetSession();
+        game.ticks(1);
+        assertEquals(0L, values.get(SweepStats.SWINGS).orElseThrow());
     }
 
     @Test

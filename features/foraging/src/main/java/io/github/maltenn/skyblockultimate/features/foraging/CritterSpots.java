@@ -19,7 +19,9 @@ final class CritterSpots {
     private final Map<Spot, Long> checked = new HashMap<>();
 
     long count(String island) {
-        return spots.stream().filter(s -> s.island.equals(island)).count();
+        long count = 0;
+        for (var spot : spots) if (spot.island.equals(island)) count++;
+        return count;
     }
 
     void learn(String island, CritterKind kind, Vec3 point, long now) {
@@ -72,6 +74,7 @@ final class CritterSpots {
 
     List<Spot> next(String island, Vec3 feet, Set<CritterKind> kinds, int limit, double range,
             long recheckMs, long now) {
+        if (spots.isEmpty()) return List.of();
         return spots.stream().filter(s -> s.island.equals(island) && kinds.contains(s.kind))
                 .filter(s -> !checked.containsKey(s) || now - checked.get(s) >= recheckMs)
                 .filter(s -> s.position().distanceTo(feet) <= range)
