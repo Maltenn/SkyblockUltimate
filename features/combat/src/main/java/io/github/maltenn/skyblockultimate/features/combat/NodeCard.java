@@ -33,13 +33,15 @@ final class NodeCard {
 
     private static String number(long n) { return CompactNumber.format(n, 3); }
 
+    private static String hourly(long rate) { return Ui.perHour(rate, number(rate)); }
+
     static Element content(ValueReader values) {
         View view = values.get(CARD).orElse(null);
         long mined = values.get(EnderNodes.MINED).orElse(0L);
         if (view == null || mined == 0) return Element.EMPTY;
         var rows = new ArrayList<Element>();
-        rows.add(Ui.row("Mined", number(mined) + " · "
-                + number(Math.round(values.get(EnderNodes.PER_HOUR).orElse(0.0))) + "/h"));
+        rows.add(Ui.row("Mined", number(mined)
+                + hourly(Math.round(values.get(EnderNodes.PER_HOUR).orElse(0.0)))));
         long nests = values.get(EnderNodes.NESTS).orElse(0L);
         if (nests > 0) rows.add(Ui.row("Nests", number(nests)));
         String hint = values.get(EnderNodes.NPC).orElse(false) ? "NPC prices" : "";
@@ -50,8 +52,8 @@ final class NodeCard {
             String price = row.coins > 0 ? number(Math.round(row.coins)) + (row.missing ? "+" : "") : "unpriced";
             rows.add(Ui.row(row.name, "x" + number(row.count) + " · " + price));
         }
-        rows.add(Ui.row("Profit", number(values.get(EnderNodes.PROFIT).orElse(0L)) + " · "
-                + number(values.get(EnderNodes.PROFIT_PER_HOUR).orElse(0L)) + "/h", Tone.ACCENT));
+        values.get(EnderNodes.PROFIT).filter(coins -> coins > 0).ifPresent(coins -> rows.add(Ui.row("Profit",
+                number(coins) + hourly(values.get(EnderNodes.PROFIT_PER_HOUR).orElse(0L)), Tone.ACCENT)));
         if (near > 0) rows.add(Ui.row("Near", near + " · "
                 + Math.round(values.get(EnderNodes.NEAREST).orElse(0.0)) + " blocks"));
         if (!hint.isEmpty()) rows.add(Ui.value(hint, Tone.INFO));

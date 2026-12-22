@@ -241,7 +241,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.alignment_received` | observed | `Skirtwearer casted Cells Alignment on you!` · Coleweight gyroGui.js · optional rank |
 | `chat.combat.alignment_others` | observed | `You aligned 3 other players!` · Coleweight gyroGui.js · subject inferred |
 | `chat.combat.alignment_self` | observed | `You aligned yourself!` · Coleweight gyroGui.js · subject inferred |
-| `chat.combat.alignment_singular` | unverified | `You aligned 1 other player!` · no reference · record one target |
+| `chat.combat.alignment_singular` | observed | `You aligned 1 other player!` · SkyHanni ItemAbilityCooldown.kt (`players?`) |
 | `chat.combat.ragnarock_cancelled` | observed | `You were hit! Your Ragnarock cast was cancelled.`, `Cast canceled after a hit! Ragnarok failed.` · SkyHanni ItemAbilityCooldown.kt · matched · Retained and tested |
 | `chat.combat.fire_freeze_professor` | observed | `[BOSS] The Professor: Oh? You found my Guardians' one weakness?` · SkyHanni MobFinder.kt · matched · Retained and tested |
 | `tab.mining.mineshaft_pity` | observed | `Glacite Mineshafts: 640/2,000`, `Glacite Mineshafts: 1,999/2,000` in Pity tab or menu lore · SkyHanni MineshaftPityDisplay.kt |
@@ -2892,7 +2892,7 @@ Key | Confidence | Source · example
 | `menu.garden.contest_crop` | OBSERVED | SkyHanni FarmingContestApi.kt · `Carrot Contest` |
 | `menu.garden.contest_score` | UNVERIFIED | no reference · shape from the reference, example constructed · SkyHanni JacobFarmingContestsInventory.kt · `Your score: 1,240,000` |
 | `menu.garden.contest_placed` | OBSERVED | SkyHanni JacobFarmingContestsInventory.kt and Skyblocker JacobMedalBackground.java · `You placed in the BRONZE bracket!` |
-| `menu.garden.contest_threshold` | UNVERIFIED | no reference · shape from the reference, example constructed · SkyHanni ContestBracket.kt · `GOLD (Top 5%): 123,000` |
+| `menu.garden.contest_threshold` | OBSERVED | SkyHanni ContestBracket.kt · example built from its pattern · `GOLD (Top 5%): 123,000` |
 | `menu.garden.contest_claim` | OBSERVED | SkyHanni JacobFarmingContestsInventory.kt · `Click to claim reward!` |
 | `chat.garden.contest_claim_open` | OBSERVED | SkyHanni CompactJacobClaim.kt · `  FARMING CONTEST REWARDS CLAIMED` |
 | `chat.garden.contest_claim_contest` | OBSERVED | SkyHanni CompactJacobClaim.kt · `   » Melon Slice Contest on Early Spring 17th, Year 473` |

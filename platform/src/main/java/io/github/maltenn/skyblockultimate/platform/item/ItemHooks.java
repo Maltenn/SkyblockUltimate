@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
@@ -53,6 +54,7 @@ import org.slf4j.LoggerFactory;
  * Only active on SkyBlock. Drawing failures are logged once and leave vanilla drawing intact.
  */
 public final class ItemHooks {
+    private static final Id COST = Id.of("drawing.slot_marks");
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     private static ItemHooks installed;
 
@@ -342,6 +344,15 @@ public final class ItemHooks {
     }
 
     private void drawSlots(Screen screen, GuiGraphicsExtractor graphics) {
+        Id before = CostMeter.enter(COST);
+        try {
+            drawSlotsMeasured(screen, graphics);
+        } finally {
+            CostMeter.leave(before);
+        }
+    }
+
+    private void drawSlotsMeasured(Screen screen, GuiGraphicsExtractor graphics) {
         if (overlays.isEmpty() || !onSkyblock.getAsBoolean()) {
             return;
         }

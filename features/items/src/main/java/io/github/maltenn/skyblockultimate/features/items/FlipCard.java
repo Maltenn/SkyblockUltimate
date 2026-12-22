@@ -38,21 +38,24 @@ record FlipCard(double locked, double stock, double profit, double total, Double
         var rows = new ArrayList<Element>();
         String session = (approximate ? "≈" : "") + Format.coins(profit);
         rows.add(Ui.row("Invested", Format.coins(locked + stock)));
-        rows.add(Ui.hint(Format.coins(locked) + " orders · " + Format.coins(stock) + " stock"));
-        rows.add(Ui.row("Profit", session + (percent == null ? "" : " · " + Format.shortNumber(percent) + "%"),
+        if (locked > 0 && stock > 0) {
+            rows.add(Ui.hint(Format.coins(locked) + " orders · " + Format.coins(stock) + " stock"));
+        }
+        // Nothing sold yet: the rows about results would all say 0.
+        if (percent != null) rows.add(Ui.row("Profit", session + " · " + Format.shortNumber(percent) + "%",
                 tone(profit)));
-        rows.add(Ui.row("Total", Format.coins(total), tone(total)));
-        rows.add(Ui.row("Expected", Format.coins(expected), tone(expected)));
+        if (total != 0) rows.add(Ui.row("Total", Format.coins(total), tone(total)));
+        if (expected != 0) rows.add(Ui.row("Expected", Format.coins(expected), tone(expected)));
         rows.add(Ui.row("Tax", (unknownTax ? "?" : Format.coins(tax)) + " · " + taxRate()));
-        rows.add(Ui.row("Per hour", Format.coins(hourly)));
+        if (hourly != 0) rows.add(Ui.row("Per hour", Format.coins(hourly)));
         double gain = quote.now() - quote.basis();
-        rows.add(Ui.row("Stock now", quote.missing() > 0 && quote.basis() == 0 ? "?"
+        if (stock > 0) rows.add(Ui.row("Stock now", quote.missing() > 0 && quote.basis() == 0 ? "?"
                 : Format.coins(quote.now()) + " · " + signed(gain), tone(gain)));
         if (quote.missing() > 0) rows.add(Ui.hint(Format.shortNumber(quote.missing()) + " unpriced"));
         for (var item : items) rows.add(Ui.row(item.item(), signed(item.profit()), tone(item.profit())));
         if (kept > 0) rows.add(Ui.row("Kept", Format.coins(kept)));
         if (noCost > 0) rows.add(Ui.row("No cost", Format.shortNumber(noCost) + (noCost == 1 ? " sale" : " sales")));
         if (unsure) rows.add(Ui.hint("Check orders"));
-        return Ui.card(Ui.header("Flips", Ui.value(session, tone(profit))), rows);
+        return Ui.card(percent == null ? Ui.header("Flips") : Ui.header("Flips", Ui.value(session, tone(profit))), rows);
     }
 }

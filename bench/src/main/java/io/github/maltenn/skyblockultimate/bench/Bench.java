@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
@@ -50,10 +51,15 @@ public final class Bench {
     private static final int MEASURED = 3;
     private static final int FRAMES_PER_TICK = 3;
     private static final int MOBS = 60;
+    private static final int OWNERS = 8;
+    private static final int MEMORY_ROUNDS = 8;
+    private static CostMeter meter;
+    /** Changes every made-up mob and player, so a round never sees the ones before it again. */
+    private static int strangers;
     private static final ThreadMXBean THREAD = (ThreadMXBean) ManagementFactory.getThreadMXBean();
 
     /** Lines most features do not care about, which is what most chat is. */
-    private static final List<Fact> CHAT = Stream.of(
+    private static final List<Facts.Chat> CHAT = Stream.of(
             "[MVP+] SomePlayer: selling hyperion, visit me",
             "[245] ♫ [VIP] Another_One: lf party f7 need tank",
             "Party > [MVP++] Leader: ready in a minute",
@@ -69,7 +75,7 @@ public final class Bench {
             "[NPC] Jerry: Your Skyblock Profile is not looking so good.",
             "-----------------------------------------------------",
             "Warping...",
-            "").<Fact>map(t -> new Facts.Chat(new GameText(t, t), false)).toList();
+            "").map(t -> new Facts.Chat(new GameText(t, t), false)).toList();
     private static final Logger ROOT = Logger.getLogger("");
 
     private Bench() {
@@ -80,10 +86,7 @@ public final class Bench {
         long start = System.nanoTime();
         List<ModuleDescriptor> loaded = modules();
         long descriptors = System.nanoTime();
-        List<Recording> recordings;
-        try (Stream<Path> files = Files.list(Path.of(args[0]))) {
-            recordings = files.sorted().map(Recording::read).toList();
-        }
+        List<Recording> recordings = recordings(Path.of(args[0]));
         Path folder = Files.createTempDirectory("sbu-bench");
         try {
             long before = System.nanoTime();
@@ -98,6 +101,12 @@ public final class Bench {
             try (Stream<Path> files = Files.walk(folder)) {
                 files.sorted(Comparator.reverseOrder()).forEach(f -> f.toFile().delete());
             }
+        }
+    }
+
+    static List<Recording> recordings(Path folder) throws IOException {
+        try (Stream<Path> files = Files.list(folder)) {
+            return files.sorted().map(Recording::read).toList();
         }
     }
 
@@ -125,13 +134,78 @@ public final class Bench {
             for (Recording recording : recordings) {
                 replay(harness, recording, painter, costs);
             }
+
             if (!harness.errors().isEmpty()) {
                 System.out.println("ERRORS " + harness.errors().size() + ": " + harness.errors().getFirst());
             }
         }
+        Shares shares = shares(recordings, folder.resolve("metered"), 0);
+        shares.print();
+        for (String over : Budget.over(shares)) {
+            System.out.println("OVER BUDGET " + over);
+        }
+        memory(recordings, folder.resolve("memory"));
         System.out.printf(Locale.ROOT, "%n%-18s %8s %10s %10s %10s%n", "work", "count", "mean us", "worst us", "bytes");
         costs.forEach((name, cost) -> System.out.printf(Locale.ROOT, "%-18s %8d %10.2f %10.0f %10d%n", name,
                 cost.count / MEASURED, cost.nanos / 1e3 / cost.count, cost.worst / 1e3, cost.bytes / cost.count));
+    }
+
+    /** Who each kind of work was for: how often it happened, and what every owner took of it. */
+    record Shares(Map<String, Long> counts, Map<String, List<CostMeter.Cost>> owners) {
+        private void print() {
+            System.out.printf("%n%-18s %-38s %9s %9s%n", "work", "costliest", "mean us", "bytes");
+            owners.forEach((work, list) -> list.stream()
+                    .sorted(Comparator.comparingLong((CostMeter.Cost c) -> -c.bytes() / 4 - c.nanos())).limit(OWNERS)
+                    .forEach(cost -> System.out.printf(Locale.ROOT, "%-18s %-38s %9.2f %9d%n", work, cost.owner(),
+                            cost.nanos() / 1e3 / counts.get(work), cost.bytes() / counts.get(work))));
+        }
+    }
+
+    /** Replays everything {@code warmup} times, then once with the meter on, which slows the round down. */
+    static Shares shares(List<Recording> recordings, Path folder, int warmup) {
+        Counter painter = new Counter();
+        for (int i = 0; i < warmup; i++) {
+            ReplayHarness harness = harness(folder, i);
+            recordings.forEach(recording -> replay(harness, recording, painter, new TreeMap<>()));
+        }
+        ReplayHarness harness = harness(folder, warmup);
+        Map<String, Cost> table = new TreeMap<>();
+        meter = CostMeter.start();
+        try {
+            recordings.forEach(recording -> replay(harness, recording, painter, table));
+            Map<String, Long> counts = new TreeMap<>();
+            Map<String, List<CostMeter.Cost>> owners = new TreeMap<>();
+            table.forEach((work, cost) -> {
+                counts.put(work, cost.count);
+                owners.put(work, meter.costs(work));
+            });
+            return new Shares(counts, owners);
+        } finally {
+            CostMeter.stop();
+            meter = null;
+        }
+    }
+
+    /** Plays the same hours over and over in one game, each time with new mobs and players: what is kept must level off. */
+    private static void memory(List<Recording> recordings, Path folder) {
+        ReplayHarness harness = harness(folder, 0);
+        Counter painter = new Counter();
+        StringBuilder line = new StringBuilder("Memory kept after each round, MB:");
+        for (int round = 1; round <= MEMORY_ROUNDS; round++) {
+            strangers = round;
+            for (Recording recording : recordings) {
+                replay(harness, recording, painter, new TreeMap<>());
+            }
+            System.gc();
+            Runtime runtime = Runtime.getRuntime();
+            line.append(String.format(Locale.ROOT, " %.1f", (runtime.totalMemory() - runtime.freeMemory()) / 1e6));
+        }
+        strangers = 0;
+        System.out.println();
+        System.out.println(line);
+        if (harness.hud() == null) {
+            throw new AssertionError(); // keeps the harness alive until the last measurement
+        }
     }
 
     private static void replay(ReplayHarness harness, Recording recording, Painter painter, Map<String, Cost> costs) {
@@ -143,7 +217,7 @@ public final class Bench {
             for (; tick < timed.tick(); tick++) {
                 measure(costs, "tick", () -> harness.ticks(1));
                 if (tick % 20 == 0) {
-                    Fact line = CHAT.get((int) (tick / 20 % CHAT.size()));
+                    Fact line = chat(tick);
                     measure(costs, "fact chat, busy", () -> harness.accept(line));
                 }
                 if (tick % 4 == 0 && harness.session().context().onSkyblock()) {
@@ -211,13 +285,24 @@ public final class Bench {
         return slot.skyblockId().flatMap(id -> ItemReader.read(Map.of("id", id), slot.name(), slot.lore(), slot.count()));
     }
 
+    private static Fact chat(long tick) {
+        Facts.Chat line = CHAT.get((int) (tick / 20 % CHAT.size()));
+        if (strangers == 0) {
+            return line;
+        }
+        String text = line.text().plain().replaceFirst("(?<=] )\\w+", "Stranger" + strangers + "_" + tick);
+        return new Facts.Chat(new GameText(text, text), false);
+    }
+
     private static Facts.Entities crowd(long tick) {
         List<Facts.SeenEntity> seen = new ArrayList<>();
+        // A new crowd every ten seconds while strangers come by.
+        int id = 1000 + (strangers == 0 ? 0 : (int) ((strangers * 100_000L + tick / 200) * MOBS * 2));
         for (int i = 0; i < MOBS; i++) {
             double x = i % 10 * 3 + Math.sin((tick + i) / 20.0);
             double z = i / 10 * 3.0;
-            seen.add(new Facts.SeenEntity(1000 + i, "mob", "Zombie", x, 70, z, 0.6, 1.95));
-            seen.add(new Facts.SeenEntity(2000 + i, "name_tag",
+            seen.add(new Facts.SeenEntity(id + i, "mob", "Zombie", x, 70, z, 0.6, 1.95));
+            seen.add(new Facts.SeenEntity(id + MOBS + i, "name_tag",
                     "[Lv15] Zombie " + (100 + (tick / 20 + i) % 100) + "/200❤", x, 72, z, 0, 0));
         }
         return new Facts.Entities("Player", 10, 70, 10, seen);
@@ -225,6 +310,9 @@ public final class Bench {
 
     private static void measure(Map<String, Cost> costs, String name, Runnable work) {
         Cost cost = costs.computeIfAbsent(name, n -> new Cost());
+        if (meter != null) {
+            meter.work(name);
+        }
         long bytes = THREAD.getCurrentThreadAllocatedBytes();
         long start = System.nanoTime();
         work.run();

@@ -205,8 +205,9 @@ public final class CorpseProfit implements Feature {
         var rows = new ArrayList<Element>();
         long net = values.get(PROFIT).orElse(0L);
         Tone tone = net > 0 ? Tone.SUCCESS : net < 0 ? Tone.DANGER : Tone.NEUTRAL;
+        long hourly = values.get(RATE).orElse(0L);
         rows.add(Ui.row("Profit", Span.of(signed(net), tone.text()),
-                Span.of("  " + compact(values.get(RATE).orElse(0L)) + "/h", ThemeTokens.HUD_LABEL)));
+                Span.of(Ui.perHour(hourly, compact(hourly)), ThemeTokens.HUD_LABEL)));
         for (CorpseType type : CorpseType.values()) {
             long count = values.get(key(type, "count")).orElse(0L);
             if (count > 0) rows.add(Ui.row(type.label() + " ×" + count,

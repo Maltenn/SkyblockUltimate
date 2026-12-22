@@ -21,7 +21,7 @@ final class RareCropCard {
         var lines = new ArrayList<Element>();
         for (Row row : panel.crops()) {
             lines.add(counts(row));
-            if (row.name().equals(panel.last())) {
+            if (row.name().equals(panel.last()) && row.since().millis() >= 60000) {
                 lines.add(Ui.hint(row.since().millis() / 60000 + "m · "
                         + GardenHud.compact(row.since().breaks()) + " breaks ago"));
             }
@@ -30,7 +30,7 @@ final class RareCropCard {
             lines.add(Ui.hint("Bonus drops"));
             panel.tiers().forEach(row -> lines.add(counts(row)));
         }
-        if (!panel.crops().isEmpty()) {
+        if (!panel.crops().isEmpty() && panel.crops().getFirst().average() > 0) {
             lines.add(Ui.row("Avg gap", GardenHud.compact(panel.crops().getFirst().average()) + " breaks", Tone.ACCENT));
         }
         if (lines.isEmpty()) lines.add(Ui.hint("No rare crops yet"));

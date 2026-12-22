@@ -186,7 +186,8 @@ class CorpseProfitTest {
         var card = CorpseProfit.content(values);
         assertTrue(hasTone(card, Tone.SUCCESS));
         String text = MiningTest.plain(card);
-        assertTrue(text.contains("Profit +412k  0/h"), text);
+        assertTrue(text.contains("Profit +412k"), text);
+        assertFalse(text.contains("/h"), "no rate before it is measured: " + text);
         assertTrue(text.contains("Lapis ×1 +225k"), text);
         assertTrue(text.contains("Umber ×1 +187k"), text);
         assertTrue(text.contains("Key cost -38k · 0 saved"), text);

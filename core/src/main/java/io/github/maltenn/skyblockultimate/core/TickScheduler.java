@@ -59,10 +59,13 @@ public final class TickScheduler {
         for (int i = 0; i < tasks.size(); i++) {
             Task task = tasks.get(i);
             if (!task.cancelled && task.dueAt <= now) {
+                Id before = CostMeter.enter(task.owner);
                 try {
                     task.runnable.run();
                 } catch (RuntimeException | LinkageError | AssertionError e) {
                     errors.report(task.owner, "scheduled task", e);
+                } finally {
+                    CostMeter.leave(before);
                 }
                 if (task.period > 0) {
                     task.dueAt = now + task.period;

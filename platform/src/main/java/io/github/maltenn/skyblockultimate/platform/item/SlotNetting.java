@@ -61,7 +61,8 @@ final class SlotNetting {
             for (int i = 0; i < 36; i++) {
                 if (slots[i] != null) items.put(i, slots[i]);
             }
-            post.accept(new InventorySnapshot(items));
+            // Right after a server switch the slots are still empty; the menu star means a real inventory never is.
+            if (!items.isEmpty()) post.accept(new InventorySnapshot(items));
         }
         if (paused) {
             paused = false;

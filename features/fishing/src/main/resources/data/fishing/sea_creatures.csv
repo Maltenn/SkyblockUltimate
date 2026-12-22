@@ -24,7 +24,7 @@ grinch,Grinch,winter,rare,false,The Grinch stole Jerry's Gifts...get them back!
 nurse_shark,Nurse Shark,festival,common,false,A tiny fin emerges from the water, you've caught a Nurse Shark.|A tiny fin emerges from the water, you've caught a Nurse Shark...
 blue_shark,Blue Shark,festival,rare,false,You spot a fin as blue as the water it came from, it's a Blue Shark.
 tiger_shark,Tiger Shark,festival,epic,false,A striped beast bounds from the depths, the wild Tiger Shark!
-scarecrow,Scarecrow,spooky,common,false,Phew! It's only a Scarecrow.|Phew! It's only a scarecrow.
+scarecrow,Scarecrow,spooky,uncommon,false,Phew! It's only a Scarecrow.|Phew! It's only a scarecrow.
 nightmare,Nightmare,spooky,rare,false,You hear trotting from beneath the waves, you caught a Nightmare.|You hear trotting from beneath the waves, you caught a Nightmare
 werewolf,Werewolf,spooky,epic,false,It must be a full moon, a Werewolf appears.|It must be a full moon, it's a Werewolf!
 trash_gobbler,Trash Gobbler,bayou,common,false,A Trash Gobbler is attracted to the trash you're fishing.|The Trash Gobbler is hungry for you!
@@ -37,14 +37,14 @@ poisoned_water_worm,Poisoned Water Worm,hollows,rare,false,A Poisoned Water Worm
 flaming_worm,Flaming Worm,hollows,rare,false,A Flaming Worm surfaces from the depths!
 lava_blaze,Lava Blaze,hollows,epic,false,A Lava Blaze has surfaced from the depths!
 lava_pigman,Lava Pigman,hollows,epic,false,A Lava Pigman arose from the depths!
-water_hydra,Water Hydra,water,legendary,true,The Water Hydra has come to test your strength.|The Water Hydra has come to test your Strength.
+water_hydra,Water Hydra,water,mythic,true,The Water Hydra has come to test your strength.|The Water Hydra has come to test your Strength.
 sea_emperor,Sea Emperor,water,legendary,true,The Sea Emperor arises from the depths.|The Sea Emperor arises from the depths...
 great_white_shark,Great White Shark,festival,legendary,true,Hide no longer, a Great White Shark has tracked your scent to the shore.|Hide no longer, a Great White Shark has tracked your scent and thirsts for your blood!
 phantom_fisher,Phantom Fisher,spooky,legendary,true,The spirit of a long lost Phantom Fisher has come to haunt you.
-grim_reaper,Grim Reaper,spooky,legendary,true,This can't be! The manifestation of death himself!
+grim_reaper,Grim Reaper,spooky,mythic,true,This can't be! The manifestation of death himself!
 yeti,Yeti,winter,legendary,true,What is this creature!?
 reindrake,Reindrake,winter,mythic,true,A Reindrake forms from the depths.
-thunder,Thunder,crimson,mythic,true,You hear a massive rumble as Thunder emerges.
+thunder,Thunder,crimson,legendary,true,You hear a massive rumble as Thunder emerges.
 lord_jawbus,Lord Jawbus,crimson,mythic,true,You have angered a legendary creature... Lord Jawbus has arrived.
 plhlegblast,Plhlegblast,crimson,mythic,true,WOAH! A Plhlegblast appeared.
 ragnarok,Ragnarok,hotspot,mythic,true,The sky darkens and the air thickens. The end times are upon us: Ragnarok is here.
