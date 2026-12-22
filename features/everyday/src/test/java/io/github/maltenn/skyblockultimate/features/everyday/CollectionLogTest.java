@@ -195,8 +195,10 @@ class CollectionLogTest {
 
     @Test
     void killCountsAndEditsSurviveAReload() {
-        fire("dungeon.run_finished", Map.of("floor", "M7", "score", 300, "rank", "S+", "seconds", 400, "best", false));
-        fire("dungeon.run_finished", Map.of("floor", "F6", "score", 300, "rank", "S+", "seconds", 400, "best", false));
+        // Fires for every run, also a failed one: no kill.
+        fire("dungeon.run_finished", Map.of("floor", "F7", "score", 104, "rank", "C", "seconds", 400, "best", false));
+        fire("dungeon.boss_defeated", Map.of("floor", "M7"));
+        fire("dungeon.boss_defeated", Map.of("floor", "F6"));
         fire(CollectionLog.EDIT.value(), Map.of("action", "kc", "source", "revenant", "value", 1500));
         fire(CollectionLog.EDIT.value(), Map.of("action", "add", "item", "Warden Heart"));
         var view = values.get(CollectionView.VIEW).orElseThrow();
