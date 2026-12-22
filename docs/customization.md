@@ -186,6 +186,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | Alpha notice | Small line once per launch on the Alpha Network | `everyday.alpha_notice.enabled`, `everyday.alpha_notice.line` |
 | [Held HUD layer](everyday.md#held-hud-layer-everydayhud_layer) | Bind Held HUD layer in Controls. Hold or toggle a second layout | `everyday.hud_layer` · `enabled`, `key`, `mode` |
 | [Camera zoom](everyday.md#camera-zoom-everydayzoom) | Bind Zoom in Controls or toggle with `/sbu zoom`. Wheel adjusts magnification | `everyday.zoom` · `enabled`, `mode`, `level`, `scroll`, `step`, `transition_ms`, `mouse`, `remember` |
+| [Camera views](everyday.md#camera-views-everydaycamera_views) | Skip one third-person view with the perspective key on SkyBlock | `everyday.camera_views` · `enabled` (off), `skip` (`front` by default or `back`) |
 | [Chat peek](everyday.md#chat-peek-everydaychat_peek) | Bind Peek at chat in Controls. Hold or toggle to read history while moving | `everyday.chat_peek` · `enabled`, `mode`, `scroll` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
@@ -470,6 +471,9 @@ try `/sbu rule add held trigger everyday.hud_layer if shown == true do sound bel
 
 Camera zoom publishes `everyday.zoomed` and `everyday.zoom_available`. While zoomed,
 `everyday.zoom_level` gives the target rounded to tenths. Try `/sbu widget add Zoom {everyday.zoom_level}x`.
+
+Camera views publishes `everyday.camera_views_available` (Boolean) while active. True means
+the perspective key hook is available. Pressing the key does not fire a rule trigger.
 
 Chat peek publishes `everyday.chat_peek_open` and `everyday.chat_peek_available` for rules and widgets.
 

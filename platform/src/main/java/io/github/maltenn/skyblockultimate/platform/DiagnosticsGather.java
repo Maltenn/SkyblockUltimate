@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
+import io.github.maltenn.skyblockultimate.platform.render.CameraViewHook;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
@@ -159,6 +160,7 @@ final class DiagnosticsGather {
         flag(result, "Mouse lock", CameraLock::hookApplied);
         flag(result, "Zoom FOV", ZoomHook::fovHookApplied);
         flag(result, "Zoom mouse", ZoomHook::mouseHookApplied);
+        flag(result, "Camera views", CameraViewHook::applied);
         flag(result, "Chat peek", ChatPeekHook::available);
         flag(result, "Inventory parts", InventoryPartsHook::available);
         flag(result, "Shulker colours", ShulkerLookHook::available);

@@ -11,6 +11,8 @@
   "key.skyblockultimate.plot_borders": "Show or hide plot borders",
   "key.skyblockultimate.zoom": "Zoom",
   "key.skyblockultimate.chat_peek": "Peek at chat (hold)",
+  "skyblockultimate.feature.everyday.camera_views": "Camera views",
+  "skyblockultimate.feature.everyday.camera_views.desc": "Skip the front or back view when switching perspective.",
   "skyblockultimate.feature.everyday.chat_peek": "Chat peek",
   "skyblockultimate.feature.everyday.chat_peek.desc": "Read chat while moving. Bind Peek at chat in Controls.",
   "skyblockultimate.setting.everyday.chat_peek.mode": "Hold or toggle",

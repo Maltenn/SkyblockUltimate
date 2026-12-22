@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
+import io.github.maltenn.skyblockultimate.api.render.CameraViews;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.text.ChatPeek;
 import io.github.maltenn.skyblockultimate.api.render.SteadyBlocks;
@@ -35,6 +36,7 @@ import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockLookRegistry;
+import io.github.maltenn.skyblockultimate.core.render.CameraViewRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
 import io.github.maltenn.skyblockultimate.core.render.SteadyBlockRegistry;
@@ -173,6 +175,7 @@ public final class StandardServices {
     private final PresenceRegistry richPresence;
     private final CameraLockRegistry cameraInput;
     private final BlockLookRegistry blockLooks;
+    private final CameraViewRegistry cameraViews;
     private final ZoomRegistry cameraZoom;
     private final ChatPeekRegistry chatPeek;
     private final SteadyBlockRegistry steadyBlocks;
@@ -454,6 +457,7 @@ public final class StandardServices {
         services.register(HudLayer.class, hudLayer);
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         blockLooks = new BlockLookRegistry(kernel.clientThread());
+        cameraViews = new CameraViewRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         chatPeek = new ChatPeekRegistry(kernel.clientThread());
         steadyBlocks = new SteadyBlockRegistry(kernel.clientThread());
@@ -468,6 +472,7 @@ public final class StandardServices {
         cameraInput = new CameraLockRegistry(kernel.clientThread(), kernel.events()::post);
         services.register(CameraInput.class, cameraInput);
         services.register(BlockLooks.class, blockLooks);
+        services.register(CameraViews.class, cameraViews);
         services.register(CameraZoom.class, cameraZoom);
         services.register(ChatPeek.class, chatPeek);
         services.register(SteadyBlocks.class, steadyBlocks);
@@ -638,6 +643,8 @@ public final class StandardServices {
     public ChatPeekRegistry chatPeek() { return chatPeek; }
 
     public BlockLookRegistry blockLooks() { return blockLooks; }
+
+    public CameraViewRegistry cameraViews() { return cameraViews; }
 
     public ZoomRegistry cameraZoom() {
         return cameraZoom;

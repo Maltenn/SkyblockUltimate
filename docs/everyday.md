@@ -2740,6 +2740,27 @@ The camera advances once per frame and only uses logarithms and exponentials whi
 
 - Hide hand, overlay or vignette, and special handling for a spyglass.
 
+## Camera views (`everyday.camera_views`)
+
+Off by default. Turn it on in SkyBlock to switch between first person and the view from
+behind with the usual perspective key (F5 by default). The `skip` setting starts at `front`.
+Choose `back` to switch between first person and the view facing you instead.
+
+Only the next key press uses this choice. If you're already in the skipped view when you
+enable the feature, change the setting or warp, you stay there until you press the key.
+From the front you go to first person. From behind you go to the front.
+
+The hook leaves other callers alone. It adds no input, sends nothing and changes neither
+rotation nor camera distance. Shoulder offsets and distance controls are outside this feature.
+Outside SkyBlock or if the hook fails, the normal cycle applies.
+
+While active, `everyday.camera_views_available` reports hook health. Check **Camera views**
+in `/sbu diagnostics` too. There is no key trigger, alert or HUD card.
+
+### Not verified yet
+
+Check how switching feels on Hypixel and test alongside another mod that changes the same key.
+
 ## Chat peek (`everyday.chat_peek`)
 
 Bind **Peek at chat (hold)** in Controls under Skyblock Ultimate. The feature starts on with

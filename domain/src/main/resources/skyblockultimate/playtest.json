@@ -2110,6 +2110,25 @@
           "enable": ["everyday.zoom"]
         },
         {
+          "id": "camera_views",
+          "title": "Skip a camera view",
+          "where": "Hub",
+          "todo": [
+            "Turn on everyday.camera_views",
+            "Press F5 four times",
+            "Set skip to back and press F5 four times",
+            "Warp to another island and press F5"
+          ],
+          "judge": [
+            "The skipped view never shows",
+            "Every press changes the view",
+            "The view does not change by itself after a warp"
+          ],
+          "features": ["qol-camera"],
+          "enable": ["everyday.camera_views"],
+          "optional": true
+        },
+        {
           "id": "hud_layer",
           "title": "Held HUD layer",
           "where": "Hub; key bound in Controls",

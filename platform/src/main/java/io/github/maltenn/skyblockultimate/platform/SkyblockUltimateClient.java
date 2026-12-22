@@ -145,6 +145,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import io.github.maltenn.skyblockultimate.platform.render.ItemFlourishHook;
 import io.github.maltenn.skyblockultimate.platform.render.ScreenEffectHook;
+import io.github.maltenn.skyblockultimate.platform.render.CameraViewHook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -583,6 +584,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> session.context().onSkyblock());
         UnseenWork.install(services.renderLimits(), () -> session.context().onSkyblock());
         ZoomHook.install(services.cameraZoom(), () -> session.context().onSkyblock());
+        CameraViewHook.install(services.cameraViews(), () -> session.context().onSkyblock());
         ChatPeekHook.install(services.chatPeek(), () -> session.context().onSkyblock());
     }
 
@@ -695,6 +697,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             UnseenWork.tick(client);
             ZoomHook.tick(client);
             InventoryPartsHook.tick(client, services.inventoryParts(), session.context().onSkyblock());
+            CameraViewHook.tick();
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
             ScreenEffectHook.tick(client, services.screenEffects(), session.context().onSkyblock());
