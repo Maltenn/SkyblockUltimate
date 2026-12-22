@@ -55,6 +55,10 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      `net.fabricmc` or `gametest`, ours included: other sessions run game tests on this PC too,
      and only one Minecraft may run at a time). Never stop or touch his game. A
      skipped game test holds back only the features that need it; the rest of the batch merges.
+     **A test game left hanging:** a game test started by our runs (its command line names a folder
+     under `G:\sbu-manager\wt\`) that has run for more than 45 minutes, or whose Gradle run already
+     ended, is stuck: stop that process by its id and say so in the run log. Never stop any other
+     Minecraft. Workers do not run the game test themselves (codex-worker.ps1 preamble, 2026-12-22).
    - Build in the worktree: `.\gradlew.bat build -PskipPlatform` (JDK: G:\sbu-manager\jdk25; add --no-daemon),
      plus `:platform:build` when platform changed.
      `BudgetTest` in it fails when a feature costs too much time or memory; make the feature cheaper
@@ -96,12 +100,49 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      `Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','G:\SkyblockUltimate\tools\manager\codex-worker.ps1','-Id','<id>','-PromptFile','G:\sbu-manager\briefs\<id>.md'`
    - Set the row to `codex` with the issue number.
 4. **Keep the queue full.** If fewer than 10 rows are `next`, promote the best `todo` rows
-   (value high first, then effort S/M) and say why in the run log.
+   (value high first, then effort S/M) and say why in the run log. When the backlog has few `todo`
+   rows left, add rows from open GitHub issues (`todo` label, unassigned, not `for-lucas`, not
+   progression or the visual overhaul) and from `docs/better-than.md` items that are still behind.
 5. **Usage limits.** If a worker's `err.txt` shows a Codex usage or rate limit, lower the slot
    count in parity.md by one and note when; raise it again (max 6) after two clean runs.
    `err.txt` is UTF-16, so a plain `grep` misses the message: strip the null bytes first
    (`tr -d '\0' < err.txt | grep -i 'try again'`), or read the last `rate_limits` entry
    (`used_percent`, `resets_at`) in the newest file under `~/.codex/sessions/`.
+   **Claude workers when Codex is out (Marc, 2026-12-22, before his Christmas trip):** when the weekly
+   Codex limit is spent (`used_percent` 100, or every new worker stops on the limit), do not fall back
+   to reviews and merges only. Keep building the queue with Claude workers until Codex resets
+   (`resets_at`; the 2026-12-22 window resets 2026-12-28 12:52), then go back to Codex. Each run:
+   - First read the live limit (the last `rate_limits` entry under `~/.codex/sessions/`, or a small
+     test worker): a reset can come before `resets_at` (Marc expects one around Christmas), so go back
+     to Codex in the first run that finds `used_percent` below 100, not on a fixed date.
+   - Marc set Codex to allow a usage reset on request (2026-12-22). If the limit message or the Codex
+     CLI offers a free reset, take it and say so in the run log; never one that costs money or uses
+     paid credits. If it can only be requested in the Codex app, Claude workers cover the gap.
+   - Pick up to 3 `next` rows (same module rule as step 3), make or claim their issues with
+     `--agent "Claude (manager)"`, and write their briefs as usual.
+   - Prepare each one without Codex:
+     `powershell -NoProfile -ExecutionPolicy Bypass -File tools\manager\codex-worker.ps1 -Id <id> -PromptFile G:\sbu-manager\briefs\<id>.md -PrepareOnly`
+     makes the worktree and branch `codex/<id>` and prints the path of `full-prompt.md`.
+   - Start one Agent per row in a single message (they run in parallel), and no `isolation`, since
+     the worktree already exists. Model: Opus 5.6 (`claude-opus-5-6`, on this PC since 2026-12-22;
+     Marc asked for it). Leave `model` out so the worker inherits the manager's model, and check the
+     model the first worker reports; effort stays at the default (medium). Its prompt: "Work only in
+     `G:\sbu-manager\wt\<id>`. Your instructions are in `<full-prompt.md>`: read and follow them. Run
+     Gradle there with `.\gradlew.bat` and `-Dorg.gradle.java.home=G:\sbu-manager\jdk25`. Do not commit
+     if git refuses; leave the work in the tree. Never start Minecraft (`runClient`,
+     `runClientGameTest`): the manager runs the game test. Run the tests for what you changed, once,
+     and the module's build once at the end. Don't benchmark, compare old and new, or re-run passing
+     tests (except for a performance item, where measuring before and after is the job). Do what the
+     job asks; list other work worth doing at the end and leave it alone. Aim for about 60 minutes."
+     Three workers share one PC, so the extra checking Opus 5.6 does by default costs everyone time.
+     The batch gate, game test and CI stay as they are. A worker can stop early: check its tree for
+     unfinished work before harvesting.
+   - Briefs for Opus 5.6 workers: give the goal, the limits, how the result is judged and how to check
+     it yourself, rather than a list of steps. Keep the exact reference files, pattern keys and example
+     strings: those cannot be guessed.
+   - Wait for them in this run (the lock allows 3 hours), write each agent's final message to
+     `G:\sbu-manager\workers\<id>\result.md`, set its `status.json` state to `finished`, and harvest
+     them as in step 2, in this run or the next. Set the row to `claude` with the issue while it runs.
 6. **Write down and push.** Update parity.md (states, the Log section: one line per run with what
    landed and what started), `docs/better-than.md` rows that changed, CLAUDE.md Status when an area
    changes; commit to main (docs only) and push.

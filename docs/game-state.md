@@ -256,6 +256,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.kuudra_run_start` | observed | `Okay adventurers, I will go and fish up Kuudra!` · Odin KuudraUtils.kt and SupplyHelper.kt runStartRegex · Record `kuudra` |
 | `chat.combat.kuudra_pre_window` | observed | `Head over to the main platform, I will join you when I get a bite!` · Odin NoPre.kt preRegex · Record `kuudra` |
 | `chat.combat.kuudra_crates_fell` | observed | `Not again!` · Odin NoPre.kt startRegex · Record `kuudra` |
+| `chat.combat.kuudra_fresh_self` | observed | `Your Fresh Tools Perk bonus doubles your building speed for the next 10 seconds!` · Odin KuudraUtils.kt and FreshTools.kt ownFreshRegex · Record `kuudra` |
+| `chat.combat.kuudra_fresh_party` | observed | `Party > [MVP+] Alex: FRESH` · Odin KuudraUtils.kt partyFreshRegex · Record `kuudra` |
 | `chat.combat.kuudra_no_pre` | observed | `Party > [MVP+] Alex: No Triangle!` · Odin NoPre.kt partyRegex · Record `kuudra` |
 | `chat.combat.alignment_received` | observed | `Skirtwearer casted Cells Alignment on you!` · Coleweight gyroGui.js · optional rank |
 | `chat.combat.alignment_others` | observed | `You aligned 3 other players!` · Coleweight gyroGui.js · subject inferred |
@@ -453,6 +455,16 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.equipment_and_stats` | verified | testkit recordings/live · `(1/2) Equipment Sets`, `Stats & Equipment`, `Your Equipment` · SBO EquipmentReader.kt |
 | `menu.profile_management` | verified | testkit recordings/live · `Profile Management` |
 | `menu.skyblock_leveling` | verified | testkit recordings/live · `SkyBlock Leveling` |
+| `menu.items.museum_page_title` | observed prefix | SkyHanni EstimatedItemValue.kt, SkyOcean MuseumDonationHelper.kt · `Museum ➜ Weapons`, `(2/5) Museum ➜ Armor Sets`, `Museum Rarities`. Page syntax needs confirmation. |
+| `menu.items.museum_confirm_title` | observed | Skyblocker MuseumItemCache.java · `Confirm Donation` |
+| `menu.items.museum_items_donated` | observed percentage, verified fraction | SkyHanni MuseumCategoryHighlighter.kt · `Items Donated: 100%`, 2026-12-14_09-51-05 · `Items Donated: 12/647` |
+| `menu.items.museum_special_donated` | verified | 2026-12-14_09-51-05 · `Special Items Donated: 1` |
+| `menu.items.museum_rewards_name` | observed | SkyHanni BitsApi.kt · `Museum Rewards` |
+| `menu.items.museum_milestone` | observed | SkyHanni BitsApi.kt · `Milestone: 11/30` and `Milestone: 20/40` |
+| `menu.items.museum_task_title` | verified | 2026-12-14_09-51-05 · `Tasks ➜ Core` |
+| `menu.items.museum_task_name` | verified | 2026-12-14_09-51-05 · `Museum Donations` |
+| `menu.items.museum_xp_task` | verified | 2026-12-14_09-51-05 · `Total Progress: 54.5%`, `2,016/3,698 XP` |
+| `menu.items.museum_armor_set` | observed | SkyHanni EstimatedItemValue.kt · lore containing `Armor Set` |
 | `menu.museum` | verified | testkit recordings/live · `Your Museum` |
 | `menu.fairy_souls` | verified | testkit recordings/live · `Fairy Souls Guide` |
 | `menu.enchant_item` | verified | testkit recordings/live · `Enchant Item` |

@@ -107,6 +107,8 @@ public final class KuudraBuild implements Feature {
                 .preview(VISIBLE, true).preview(PERCENT, 45L).preview(ESTIMATE, false)
                 .preview(PILES_LEFT, 2L).preview(PILES_TOTAL, 6L).preview(HELPERS, 3L)
                 .preview(RATE, 1.2).preview(ETA, 46L).preview(PILE_DISTANCE, 4.2)
+                .preview(KuudraSupplies.PHASE, "build").preview(KuudraFresh.VISIBLE, true)
+                .preview(KuudraFresh.SECONDS, 7L).preview(KuudraFresh.LIST, "You 7s · Alex 4s")
                 .preview(STUN_TARGET, 60L).build()));
     }
 
@@ -341,7 +343,12 @@ public final class KuudraBuild implements Feature {
                 .map(total -> reader.get(PILES_LEFT).orElse(0L) + "/" + total).orElse("-")));
         rows.add(Ui.row("Players building", reader.get(HELPERS).map(Object::toString).orElse("-")));
         var speed = reader.get(RATE);
-        rows.add(Ui.row("Build speed", speed.map(v -> "+" + v + "%/s").orElse("-")));
+        boolean building = reader.get(KuudraSupplies.PHASE).orElse("").equals("build");
+        boolean own = building && reader.get(KuudraFresh.SECONDS).isPresent();
+        rows.add(Ui.row("Build speed", speed.map(v -> "+" + v + "%/s").orElse("-") + (own ? " ×2" : "")));
+        if (building && reader.get(KuudraFresh.VISIBLE).orElse(false)) {
+            reader.get(KuudraFresh.LIST).ifPresent(text -> rows.add(freshRow(text, own)));
+        }
         rows.add(Ui.row("Done in", reader.get(ETA).map(v -> v + "s").orElse("-")));
         rows.add(Ui.row("Nearest pile", reader.get(PILE_DISTANCE).map(v -> v + " m").orElse("-")));
         long target = reader.get(STUN_TARGET).orElse(0L);
@@ -351,5 +358,14 @@ public final class KuudraBuild implements Feature {
             rows.add(Ui.row("Go stun", "at " + target + "%" + wait));
         }
         return Ui.card(header, rows);
+    }
+
+    private static Element freshRow(String text, boolean own) {
+        if (!own) return Ui.row("Fresh", text);
+        int split = text.indexOf(" · ");
+        if (split < 0) return Ui.row("Fresh", text, Tone.ACCENT);
+        return Ui.row("Fresh",
+                io.github.maltenn.skyblockultimate.api.ui.Span.of(text.substring(0, split), Tone.ACCENT.text()),
+                io.github.maltenn.skyblockultimate.api.ui.Span.of(text.substring(split), Tone.NEUTRAL.text()));
     }
 }

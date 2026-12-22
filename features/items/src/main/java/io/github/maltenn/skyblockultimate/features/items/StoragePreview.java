@@ -101,12 +101,7 @@ public final class StoragePreview implements Feature {
         if (id.equals(profile)) return;
         reset();
         profile = id;
-        for (Kind kind : Kind.values()) {
-            for (int n = 1; n <= kind.limit; n++) {
-                PageId page = new PageId(kind, n);
-                tracker.label(page.key()).flatMap(text -> StorageCodec.decode(page, text)).ifPresent(cache::put);
-            }
-        }
+        cache = StorageCache.load(tracker);
         publish();
     }
 

@@ -18,11 +18,15 @@
 .PARAMETER Id         Parity id from docs/parity.md (kebab-case). Names the worktree and branch.
 .PARAMETER PromptFile The brief for Codex (markdown).
 .PARAMETER Model      Optional Codex model; default comes from ~\.codex\config.toml.
+.PARAMETER PrepareOnly Make the worktree and full-prompt.md, mark the worker state "claude" and stop
+                      without starting Codex: the manager hands the prompt to a Claude worker instead
+                      (docs/guides/manager.md, step 5, when Codex usage runs out).
 #>
 param(
   [Parameter(Mandatory)][string]$Id,
   [Parameter(Mandatory)][string]$PromptFile,
   [string]$Model = "",
+  [switch]$PrepareOnly,
   [string]$Repo = "G:\SkyblockUltimate",
   [string]$Home_ = "G:\sbu-manager"
 )
@@ -52,7 +56,7 @@ try {
   Copy-Item $PromptFile (Join-Path $dir "prompt.md") -Force
   $brief = Get-Content -Raw $PromptFile
   $preamble = @"
-You are a Codex worker on Skyblock Ultimate, a Hypixel SkyBlock client mod. Read AGENTS.md and
+You are a worker on Skyblock Ultimate, a Hypixel SkyBlock client mod. Read AGENTS.md and
 CLAUDE.md in this folder first, then docs/architecture.md before writing code.
 You are in a git worktree on branch $branch. Rules for this run:
 - Do the job below completely: code, unit tests, and the docs it touches (docs/<area>.md, and
@@ -81,7 +85,9 @@ You are in a git worktree on branch $branch. Rules for this run:
   you test).
 - Input handling (key binds, text fields, signs, clicks in screens, chat input) must be covered
   by the client game test in platform (:platform:runClientGameTest); add or extend a test there
-  and say so. A panel drawn beside a menu must never cover the item tooltip.
+  and say so, but do not run it yourself: it opens a Minecraft window, only one may run on this
+  PC at a time, and the manager runs it in the batch gate. Compile it (:platform:compileGametestJava
+  or :platform:build). A panel drawn beside a menu must never cover the item tooltip.
 - Do not change UI styling/themes (another team owns the visual overhaul) or progression
   (quests, achievements, mod levels).
 - Your final message: what you built, what is better than SkyHanni/Skyblocker/SBO, test results,
@@ -90,6 +96,13 @@ You are in a git worktree on branch $branch. Rules for this run:
 ## The job
 "@
   $full = $preamble + "`n" + $brief
+  if ($PrepareOnly) {
+    $promptPath = Join-Path $dir "full-prompt.md"
+    [System.IO.File]::WriteAllText($promptPath, $full, (New-Object System.Text.UTF8Encoding $false))
+    Write-Status @{ id = $Id; state = "claude"; worktree = $wt; branch = $branch; started = $started; prompt = $promptPath }
+    Write-Output $promptPath
+    return
+  }
   Write-Status @{ id = $Id; state = "running"; pid = $PID; worktree = $wt; branch = $branch; started = $started }
 
   $codex = Join-Path (Get-AppxPackage -Name OpenAI.Codex).InstallLocation "app\resources\codex.exe"
