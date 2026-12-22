@@ -4940,6 +4940,30 @@
           ]
         },
         {
+          "id": "rooms",
+          "title": "Dungeon room names",
+          "where": "Dungeon, any floor",
+          "todo": [
+            "Turn on dungeons.rooms.hud",
+            "Walk into a 1x1, a long room and an L room",
+            "Visit a puzzle, trap and miniboss room",
+            "Note any room that shows no name"
+          ],
+          "judge": [
+            "Name matches the room you stand in",
+            "Map names only rooms you entered",
+            "Unknown rooms show nothing",
+            "No line in the start room, no sound"
+          ],
+          "features": [
+            "dungeon-rooms"
+          ],
+          "enable": [
+            "dungeons.rooms"
+          ],
+          "optional": true
+        },
+        {
           "id": "rare-room",
           "title": "Possible Trinity",
           "where": "Inside a dungeon",

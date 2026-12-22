@@ -292,6 +292,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Ice Fill](dungeons.md#ice-fill-dungeonsice_fill-issue) | Board, cells left, route status and unread obstacles | `dungeons.ice_fill.enabled`, `.hud`, `.route`, `.ahead`, `.full_route`, `.turn_marks`, `.color_route`, `.color_next` |
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
+| [Dungeon rooms](#dungeon-rooms) | Entered room names and optional line | `dungeons.rooms.enabled` and `.map_names` on, `.hud` off |
 | [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6â€“16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
 | [Dungeon copilot](dungeons.md#dungeon-copilot-dungeonscopilot) | One next action | `dungeons.copilot.enabled`, `.hud`, `.alert`, `.ready_up`, `.keys_and_doors`, `.puzzles`, `.blood_everyone`, `.score_check`, `.target_score`, `.boss`, `.chests`, `.distances` |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
@@ -1613,6 +1614,21 @@ Zero numbers and unavailable readings are absent. No trigger fires on baseline.
 | `carnival.game_ended` | game, score, tokens, best (Boolean) |
 | `carnival.goal_done` | goal, game |
 | `carnival.tickets_ready` | None, fires with reminder |
+
+## Dungeon rooms
+
+| Value or trigger | Meaning |
+| --- | --- |
+| `dungeon.room`, `dungeon.room_shape` | Current identified name and shape (1x1 through 1x4, L or 2x2) |
+| `dungeon.room_type` | entrance, normal, rare, puzzle, trap, miniboss, fairy or blood |
+| `dungeon.room_rotation` | Degrees clockwise from northwest, absent until known |
+| `dungeon.room_secrets`, `dungeon.room_crypts` | Positive catalogue totals only, UNVERIFIED |
+| `dungeon.room_core` | Signed hash of the confirmed current cell, including unknown names |
+| `dungeon.rooms_identified` | Distinct names this run, absent at zero |
+| `dungeon.room_info` | Name, type, shape, confirmed cells and nullable frame |
+| `dungeon.rooms_table` | Internal cell names for discovered map labels when enabled |
+| `dungeons.rooms_card` | Optional HUD element, hidden in entrance and unknown rooms |
+| `dungeons.room_entered` | Once per new name per run, excluding the initial room after activation or reset. Fields are `room`, `type`, `rotation` (−1 until known) and `previous` (empty if unknown) |
 
 ## Dungeon map (#954)
 
