@@ -176,7 +176,25 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         host.advanceClocks();
-        boolean animating = opening != null && !opening.isDone();
+        frames++;
+        try {
+            record();
+            var painter = host.painter().begin(graphics);
+            view.replay(opening != null && !opening.isDone() ? fader.wrap(painter, opening.value()) : painter);
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            // A drawing bug must not take the game down; the rest of the screen still works.
+            view.clear(); // it may be half recorded, so the next frame builds it again
+            dirty = true;
+            if (drawFailures++ < 3) {
+                LOG.error("Skyblock Ultimate could not draw the HUD editor", e);
+            }
+        } finally {
+            host.painter().end();
+        }
+    }
+
+    /** Builds the picture again when something in it changed. */
+    private void record() {
         // Recorded again until the drawer has been drawn at its end, so its rows become clickable.
         boolean sliding = drawer != null && drawer.value() != recordedSlide;
         float toast = toastOpacity();
@@ -205,18 +223,6 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             recordedRevision = host.layout().revision();
             recordedSlide = chrome.slide();
             dirty = false;
-        }
-        frames++;
-        try {
-            var painter = host.painter().begin(graphics);
-            view.replay(animating ? fader.wrap(painter, opening.value()) : painter);
-        } catch (RuntimeException e) {
-            // A drawing bug must not take the game down; the rest of the screen still works.
-            if (drawFailures++ < 3) {
-                LOG.error("Skyblock Ultimate could not draw the HUD editor", e);
-            }
-        } finally {
-            host.painter().end();
         }
     }
 
