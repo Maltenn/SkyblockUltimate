@@ -238,6 +238,8 @@
   "skyblockultimate.feature.items.price_history.desc": "Look up prices on Coflnet with a key or /sbu history.",
   "skyblockultimate.setting.items.price_history.open": "Confirmation screen or chat link",
   "key.skyblockultimate.item_wiki": "Look up hovered item on wiki",
+  "key.skyblockultimate.tooltip_up": "Scroll tooltip up",
+  "key.skyblockultimate.tooltip_down": "Scroll tooltip down",
   "skyblockultimate.feature.items.wiki": "Wiki lookup",
   "skyblockultimate.feature.items.wiki.desc": "Look up a hovered or held item with a key or /sbu wiki.",
   "skyblockultimate.setting.items.wiki.destination": "Wiki",

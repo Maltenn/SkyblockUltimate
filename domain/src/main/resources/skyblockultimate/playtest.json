@@ -1288,6 +1288,50 @@
             "everyday.extra_stats"
           ],
           "optional": true
+        },
+        {
+          "id": "alpha_network",
+          "title": "Alpha Network data",
+          "where": "alpha.hypixel.net, when it is open",
+          "todo": [
+            "Note a tracker total on the main network",
+            "Join alpha.hypixel.net and enter SkyBlock",
+            "Gain some coins or a drop, run /sbu status",
+            "Rejoin the main network, check the total"
+          ],
+          "judge": [
+            "One small line on Alpha, no chat message",
+            "Alpha trackers start empty",
+            "Status shows the Alpha network",
+            "Main totals unchanged after Alpha"
+          ],
+          "optional": true,
+          "features": [
+            "qol-alpha"
+          ],
+          "enable": [
+            "everyday.alpha_notice"
+          ]
+        },
+        {
+          "id": "tooltip_scroll",
+          "title": "Tall tooltips",
+          "where": "Hub, GUI scale 4 or a small window",
+          "todo": [
+            "Open /sbmenu, hover an icon with long lore",
+            "Wheel down and up, then Page Down and Page Up",
+            "Hover another icon, then the first again",
+            "Hover a short item and use the wheel"
+          ],
+          "judge": [
+            "Tall tooltips open with the name visible",
+            "Wheel and keys move only the tall tooltip",
+            "Each new hover starts at the top again",
+            "Short tooltips never move"
+          ],
+          "optional": true,
+          "features": ["item-tooltip-scroll"],
+          "enable": ["items.tooltip_scroll"]
         }
       ]
     },
@@ -3317,6 +3361,29 @@
             "foraging.sweep"
           ],
           "optional": true
+        },
+        {
+          "id": "park_quests",
+          "title": "Park access quests",
+          "where": "Hub Foraging Camp, then The Park (a new profile)",
+          "todo": [
+            "On a profile without the Park, walk to the Park gate",
+            "Talk to the quest NPC, then cut the logs it asks for",
+            "Open SkyBlock Leveling tasks and /quests",
+            "Hand in the logs, change island and come back"
+          ],
+          "judge": [
+            "Card names the right quest and NPC",
+            "Log count matches inventory plus sacks",
+            "One small line when the logs are enough",
+            "Card closes after the hand-in",
+            "Nothing shows on a profile that did the Park",
+            "Note the gate tag, gate chat and objective text",
+            "Note the /quests menu title and lore"
+          ],
+          "features": ["forage-quests"],
+          "enable": ["foraging.quests"],
+          "optional": true
         }
       ]
     },
@@ -3958,11 +4025,14 @@
           "where": "Inside a dungeon, F3 or higher",
           "todo": [
             "Note TNT, blessings, orbs and skulls lying around",
-            "F3+: kill the boss with clean_end on"
+            "Turn on clean_end and boss_splashes",
+            "Boss room: damage numbers hidden",
+            "Kill the boss: effects stop at its death"
           ],
           "judge": [
             "Props and orbs gone, pickups still work",
-            "After the boss: team and chests visible"
+            "After the boss: team and chests visible",
+            "No flash, booms or death sounds after the kill"
           ],
           "features": [
             "dungeon-cleanup"
@@ -4828,6 +4898,29 @@
           ],
           "features": ["rift-timite"],
           "enable": ["world.rift_timite"]
+        },
+        {
+          "id": "crafting",
+          "title": "Punchcard and Craft Room",
+          "where": "Rift, Mirrorverse Craft Room",
+          "optional": true,
+          "todo": [
+            "Carry the Punchcard Artifact and punch two players",
+            "Punch one of them again",
+            "Open the tab list beside the card",
+            "Walk into the Mirrorverse Craft Room",
+            "Hit a mob at its marked spot on your side"
+          ],
+          "judge": [
+            "No card before the first punch",
+            "Count, Rift Time and names left look right",
+            "Second punch of the same player not counted",
+            "Marks sit where hits land, sizes match",
+            "Note the punch line's Rift Time icon",
+            "Note the room edges and the mirror line"
+          ],
+          "features": ["rift-crafting"],
+          "enable": ["world.rift_crafting"]
         }
       ]
     },

@@ -38,6 +38,7 @@
     "LavaFogMixin",
     "FontAccessor",
     "GuiGraphicsExtractorMixin",
+    "DefaultTooltipPositionerMixin",
     "GuiMessageMixin",
     "GuiRenderStateMixin",
     "HudMixin",

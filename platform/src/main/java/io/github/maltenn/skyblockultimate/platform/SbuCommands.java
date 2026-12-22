@@ -880,6 +880,9 @@ final class SbuCommands {
     private static int status(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
         var session = mod.session();
         say(ctx, "Context: " + session.context());
+        String profile = mod.services().trackers().profile();
+        say(ctx, "Network: " + session.networkStatus() + " | profile " + profile.substring(0,
+                Math.min(profile.length(), profile.startsWith("alpha-") ? 14 : 8)));
         say(ctx, "Mod API location: " + session.location().map(Facts.Location::toString).orElse("none yet"));
         say(ctx, "Sidebar: " + session.scoreboard().title().plain() + " (" + session.scoreboard().lines().size()
                 + " lines)");

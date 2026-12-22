@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.QuiverHistory;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -82,13 +83,20 @@ public final class Quiver implements Feature {
         rate = context.own(values.publish(RATE));
         eta = context.own(values.publish(ETA));
         identifiedById = values.get(SkyblockValues.PROFILE_ID).isPresent();
-        values.get(SkyblockValues.PROFILE_ID).or(() -> values.get(SkyblockValues.PROFILE)).ifPresent(this::restore);
+        Profiles.key(values).ifPresent(this::restore);
         context.on(ProfileChanged.class, change -> {
+            String networkKey = Profiles.nameKey(values, change.current());
             if (change.previous().isPresent()) {
                 identifiedById = false;
-                restore(change.current());
-            } else if (profile == null) identify(change.current());
+                restore(networkKey);
+            } else if (profile == null) identify(networkKey);
         });
+        // A late network signal can change the fallback before the ID arrives.
+        context.own(values.observe(SkyblockValues.ALPHA, network -> {
+            if (network.orElse(false) && values.get(SkyblockValues.PROFILE_ID).isEmpty()) {
+                Profiles.key(values).ifPresent(this::restore);
+            }
+        }));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(key -> {
             if (identifiedById) restore(key);
             else identify(key);

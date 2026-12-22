@@ -13,6 +13,12 @@ All through `api`, never by reading Minecraft or raw text:
   gems, fairy souls, bank (tab list and chat); the open menu's type. Present only on SkyBlock and
   only once the game has shown them; a line missing from one update keeps its last value, because
   the sidebar flickers while Hypixel rewrites it.
+- **Network** values survive island and lobby changes until disconnect. The Hypixel hello sets
+  `skyblock.environment` to `production`, `beta` or `test`. Any non-production environment sets
+  `skyblock.alpha` true. An Alpha footer can also set it true without changing the reported environment.
+- **Profile keys** use the plain UUID on main and `alpha-<uuid>` on Alpha. A late hello updates
+  `SkyblockValues.PROFILE_ID` immediately. Use `Profiles.key(values)` for a profile-name fallback
+  with the same prefix while waiting for the ID.
 - **Sack stock** (`SackStock.STOCK`, `items.sack_stock`) exposes per-profile counts,
   certainty and sack read times through `Values`. A missing entry means unknown.
 - **Store** (`SkyblockState` service): the current `Sidebar` (lines, blank-line sections, unparsed
@@ -216,6 +222,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.north_stars` | verified | testkit recordings/live · `North Stars: 1,539` |
 | `sidebar.objective` | verified | testkit recordings/live · `Objective` |
 | `sidebar.footer` | verified | testkit recordings/live · `www.hypixel.net` |
+| `sidebar.footer_alpha` | observed | SkyHanni ScoreboardPattern.kt footer and Feesh WorldUtils.kt readIsOnAlpha · `alpha.hypixel.net` |
 | `sidebar.combat.slayer_progress` | observed | `(1,777/10k) Combat` (live, 2026-12-14-guide-1.jsonl), `(1,200/2,400) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) · SkyHanni SlayerApi.kt, SlayerBossSpawnSoon.kt · fixed 2026-12-21: unit `Combat(?: XP)?` (#507) |
 | `sidebar.combat.kuudra_tier` | observed | `Kuudra's Hollow (T5)` (T1 to T5 in parentheses anywhere in the area line) · SkyHanni KuudraApi.kt · matched · Retained and tested |
 | `mob.combat.hellion_shield` | observed | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) · Skyblocker AttunementColors.java, SkyHanni DamageIndicatorManager.kt · matched · Retained and tested |
@@ -449,6 +456,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.dungeon.bat_killed` | observed | Skyblocker DungeonScore.java · `A Bat has been slain. +1 Bonus Score`. Check whether both Prince and Bat appear on every floor. |
 | `chat.dungeon.mimic_hypixel` | unverified | `Mimic Killed!` without a channel prefix. Check whether Hypixel announces this at all. |
 | `chat.dungeon.party_bonus` | observed | Skyblocker DungeonScore.java · `Party > [MVP+] Player1: Mimic dead!`, `Party > Player2: Bat Killed!`. Capture ranked and unranked senders and Prince calls. |
+| `chat.dungeon.boss_death` | observed | SkyHanni damageindicator/MobFinder.kt (handleChat) · Record Bonzo, Scarf, Professor and Sadan dialogue timing against reward chests. |
 | `chat.dungeon.weirdos.npc` | observed | Skyblocker ThreeWeirdos.java · Capture all three speakers and complete sentences, including punctuation. |
 | `chat.dungeon.weirdos.solved` | observed | SkyHanni DungeonChatFilter.kt · Player and NPC in the “wasn't fooled” message. · Confirm player and NPC in the “wasn't fooled” message. |
 | `chat.dungeon.weirdos.failed` | observed | Odin PuzzleSolvers.kt (any puzzle fail) · Confirm “was fooled” and whether the NPC identifies the opened chest. |
@@ -1674,6 +1682,16 @@ requires registration in the domain catalogue.
 | `tab.rift.motes_widget` | observed | SkyHanni TabWidget.kt — Good to know: or Rift Info. |
 | `sidebar.rift.motes_present` | observed | SkyHanni ScoreboardPattern.kt — Motes: line present. The verified sidebar.motes reader supplies the value. |
 
+## Punchcard and Craft Room
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.rift.punchcard` | observed | SkyHanni PunchcardHighlight.kt — `PUNCHCARD! You punched [MVP+] ThorQOM and both regained +25 Rift Time!` Optional rank and optional ф, U+E020 or s after the amount. |
+| `chat.rift.punchcard_repeat` | observed | SkyHanni PunchcardHighlight.kt — `AWKWARD! This player has already been punched by you... somehow!` |
+| `chat.rift.punchcard_limit` | observed | SkyHanni PunchcardHighlight.kt — `UH OH! You reached the limit of 20 players you can punch in one session!` |
+
+The Craft Room uses visible bodies and existing mob data only. The room box and mirror wall from SkyHanni CraftRoomHolographicMob.kt remain unverified.
+
 ## Blood Effigies (#483)
 
 | Pattern | Confidence | Expected text or form |
@@ -1768,6 +1786,19 @@ These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns ca
 
 `FusionPatterns.ALL` supplies these feature patterns. Names, owned counts and fusion gains reuse
 `menu.hunting_box.name`, `menu.hunting_box.owned` and `foraging.shards.fusion`.
+
+## Park quests
+
+| Key | Confidence | Source | Plain example |
+| --- | --- | --- | --- |
+| `foraging.quest.gate_chat` | OBSERVED | SkyHanni ForagingTutorialQuest.kt onChat | `You must complete the The Rebuild Quest to use this!` |
+| `foraging.quest.gate_tag` | OBSERVED | SkyHanni ForagingTutorialQuest.kt onPlayerSpawn | `Requires The Campfire Cult Quest` |
+| `foraging.quest.task_done` | UNVERIFIED | no reference | ` ✔ Into the Woods` |
+| `foraging.quest.task_open` | UNVERIFIED | no reference | ` ✖ Into the Woods` |
+| `foraging.quest.objective_progress` | OBSERVED | SkyHanni ScoreboardPattern.kt thirdobjectiveline | `  (1/100)` |
+
+The existing `sidebar.objective` reader supplies the objective. Only the same
+section can supply progress. The task symbols need a fresh Park recording.
 
 ## Honeyhives (#589)
 

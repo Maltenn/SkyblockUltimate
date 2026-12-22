@@ -16,6 +16,15 @@ import org.junit.jupiter.api.Test;
 
 class RenderPlanTest {
     @Test
+    void decoratedDamage() {
+        assertTrue(RenderPlan.damageNumber("✧12,345✧"));
+        assertTrue(RenderPlan.damageNumber("1,234"));
+        assertTrue(RenderPlan.damageNumber("133,972⚔"));
+        assertFalse(RenderPlan.damageNumber("Bonzo"));
+        assertFalse(RenderPlan.damageNumber("[Lv5] Zombie"));
+    }
+
+    @Test
     void statusIconsRespectExplicitListsBeforeExemptionsAndExpiry() {
         var rule = new StatusIcons(30, true, Set.of("speed"), Set.of("speed"), true);
         assertTrue(RenderPlan.showIcon(true, false, true, true, -1, StatusIcons.NONE));

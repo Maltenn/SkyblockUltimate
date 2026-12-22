@@ -126,6 +126,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |
 | [Recent servers](everyday.md#recent-servers-everydayserver_history) | Time here and recent public servers. Expand for stay lengths. Hidden by default | `everyday.server_history.show_id`, `.card_rows` |
+| Alpha notice | Small line once per launch on the Alpha Network | `everyday.alpha_notice.enabled`, `everyday.alpha_notice.line` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Mayor and election](everyday.md#mayor-and-election) | Perks, vote leaders, special elections and Jerry's rotation | `everyday.mayor.enabled` |
@@ -156,6 +157,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Plants](foraging.md#plants-638-foragingplants) | Mark Lushlilac, Sea Lumies and Ruby Veilshroom | `foraging.plants.enabled` with lushlilac, sea_lumies, sea_lumies_min, veilshroom, range, memory_range, labels, beam, card, lushlilac_color, sea_lumies_color, veilshroom_color |
 | [Desert Temple](foraging.md#desert-temple-foragingdesert_temple) | Button order and the next button in the Desert Temple, plus statue directions | `foraging.desert_temple.enabled` with floor, progress, statues, range |
 | [Forest Temple terracotta](foraging.md#forest-temple-terracotta-foragingterracotta) | Click directions on wrong floor blocks | `foraging.terracotta.enabled` with labels, reverse |
+| [Park access quests](foraging.md#park-access-quests-foragingquests) | Quest, NPC, logs and objective | `foraging.quests.enabled` with card, marker, ready_line, count_sacks |
 | [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud |
 | [Frozen Treasure](everyday.md#frozen-treasure-820-everydayfrozen_treasure) | Treasures dug in the Glacial Cave with measured amounts, coin value and rare-find title | `everyday.frozen_treasure` with `.hud`, `.cave_only`, `.rows`, `.rare_title`, `.rare_items` and `.chat` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
@@ -192,6 +194,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Kloon terminals](combat-fishing.md#kloon-terminals-worldrift_kloon) | Hacking marks, colour hints, profile count and visor markers | `world.rift_kloon.enabled`, `.solver`, `.color_guide`, `.markers`, `.hud`, `.done_alert` |
 | [Wilted Berberis](combat-fishing.md#wilted-berberis-worldrift_berberis) | Bush marks, learned routes, session rate and donkey sounds | `world.rift_berberis.enabled`, `.marker`, `.order`, `.order_alert`, `.mute_sounds`, `.hud`, `.tracker` |
 | [Timite mining](combat-fishing.md#timite-mining-worldrift_timite) | Time Gun cues, expiry and mining totals | `world.rift_timite.enabled`, `.hud`, `.countdown`, `.target`, `.expiry`, `.warn`, `.range`, `.own_tool`, `.highlite_line`, `.forget` |
+| [Punchcard and Craft Room](combat-fishing.md#punchcard-and-craft-room-worldrift_crafting) | Punches, time gained, names left and mirrored hit spots | `world.rift_crafting.enabled`, `.card`, `.left_here`, `.full_line`, `.craft_room`, `.craft_names`, `.craft_health` |
 | [Motes](combat-fishing.md#rift-motes-474) | Balance, visit earnings and rate, spending, sources, inventory and sell bonus | `world.rift_motes` with `.tooltip`, `.stack_total`, `.menu_panel`, `.menu_rows`, `.hud`, `.summary`, `.learn_bonus` and `.bonus_percent` |
 | [Beacon](everyday.md#island-beacon-408) | Island power remaining, boosted stat and empty status | `everyday.beacon` with `hud`, `show_stat`, `warn_hours`, `low_alert`, `empty_alert`, `empty_remind`, `title`, `sound`, `chat` |
 | [Weather](everyday.md#weather-478) | Island weather, time left and next forecast with source. Click to cycle islands | `everyday.weather` with `hud`, `types`, `start_alert`, `start_minutes`, `alert_learned`, `started_alert`, `end_alert`, `end_minutes`, `ended_alert`, `title`, `sound`, `chat`, `warp_hint`, `warp_minutes` |
@@ -207,6 +210,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Bazaar market panel](prices.md#bazaar-market-panel-itemsbazaar_graph) | Instant prices, local chart, live depth, weekly volume and a Shift line | `items.bazaar_graph` with `enabled`, `panel`, `history`, `own_orders`, `volume` and `tooltip` on, `window` (6h, default 24h, 7d), `series` (default sell, buy), `depth_rows` (5, 0–10), `fresh_minutes` (15, 1–60) |
 | [Builder's Wand preview](prices.md#builders-wand-preview-itemswand_preview) | Boxes where the wand would place blocks, with a count | `items.wand_preview` with `boxes`, `count` and `opacity` |
 | [Menu focus](prices.md#menu-focus-itemsmenu_focus) | Dims your items a menu can't take, with the reason | `items.menu_focus` with `auction`, `bazaar`, `trade`, `accessory_bag`, `sack_of_sacks`, `reason` and `strength` |
+| [Tooltip scroll](prices.md#tooltip-scroll-itemstooltip_scroll) | Tall tooltips start at the top and move with the wheel and Page Up / Page Down | `items.tooltip_scroll` with `step` and `in_chat` |
 | [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | [Superpairs memory](prices.md#superpairs-memory-559-itemssuperpairs) | Remembered cards and pair letters in Superpairs | `items.superpairs.enabled`, `.marks`, `.letters`, `.match_hint`, `.dim_collected`, `.panel`, `.hover`, `.advice` |
 | [Chronomatron](prices.md#chronomatron-itemschronomatron) | Colour sequence, progress and bonus goal | `items.chronomatron.enabled`, `.panel`, `.mark_next`, `.look_ahead`, `.follow`, `.goal_line` |
@@ -790,7 +794,7 @@ Goldor tasks supplies `dungeon.p3_section`, `dungeon.p3_done`, `dungeon.p3_total
 Devices supplies `dungeon.device_at`, `dungeon.device_state`, `dungeon.target_hits`, `dungeon.target_up` and `dungeon.lights_left`. Rules can use `dungeon.target_hit` (hits, seconds), `dungeon.device_done` (device, by_you, how, seconds, hits for Target Practice) and `dungeon.device_reset` (device, hits).
 King relics supplies `dungeon.relic_current`, `dungeon.relic_seconds`, `dungeon.relic_last`, `dungeon.relic_last_seconds`, `dungeon.relic_last_ticks`, `dungeon.relic_best` and `dungeon.relic_delta`. Rules can use `dungeon.relic_picked`, `dungeon.relic_placed` and `dungeon.relic_lost`.
 
-[Clean dungeon view](dungeons.md#clean-dungeon-view-dungeonscleanup) publishes `dungeons.cleanup_active` (Boolean, any limit requested), `dungeons.cleanup_hidden` (Long, props hidden since startup), `dungeons.cleanup_end` (Boolean, clean end running) and `dungeons.cleanup_available` (Boolean, entity hook working). Values refresh every second and clear on stop.
+[Clean dungeon view](dungeons.md#clean-dungeon-view-dungeonscleanup) publishes `dungeons.cleanup_active` (Boolean, any limit requested), `dungeons.cleanup_hidden` (Long, props and splashes hidden since startup), `dungeons.cleanup_end` (Boolean, clean end running) and `dungeons.cleanup_available` (Boolean, entity hook working). These refresh every second. `dungeons.boss_defeated` (Boolean) turns true at the floor’s death cue or run summary even with clean end off and resets on transfer. All clear on stop.
 
 [Blessings](dungeons.md#blessings-dungeonsblessings) supplies `dungeon.blessing_power`, `dungeon.blessing_time`, `dungeon.blessing_life`, `dungeon.blessing_stone`, `dungeon.blessing_wisdom`, `dungeon.blessings` and `dungeon.blessings_estimate`. Rules can use `dungeon.blessing_gained` (`type`, `level`, `total`, `player`, `source`).
 
@@ -839,6 +843,8 @@ count when known). `plant_picked` carries kind and amount when the count drop is
 `temple_next`, `temple_pressed`, `temple_ties`, `temple_other_glass` and `temple_open` under
 `foraging.`. Its triggers are `temple_wrong` (expected, pressed), `temple_done` (presses)
 and `temple_open` (seconds when known) under the same prefix.
+
+Park access quests publish `foraging.quest_` values name, index, npc, area, item, have, need, ready, objective, done_count and card. Rules can use `foraging.quest_gate`, `foraging.quest_ready` and `foraging.quest_done`.
 
 [Forest Temple terracotta](foraging.md#forest-temple-terracotta-foragingterracotta)
 publishes `foraging.terracotta_available` (Boolean) in reach. Complete boards also publish
@@ -890,6 +896,8 @@ Timite mining supplies `world.timite_` values `active`, `evolving`, `at_target` 
 `youngite`, `timite`, `obsolite`, `motes`, `highlite`, `motes_per_hour`, `ores_per_hour`,
 `evolve_left_tenths`, `expiring`, `next_expiry` (seconds), `timite_ms` and `obsolite_ms`
 (Long). Zero totals and unmeasured rates are absent.
+
+Punchcard and Craft Room supply `world.punch_count`, `world.punch_max`, `world.punch_seconds`, `world.punch_left_here` and `world.craft_mobs` (Long), `world.punch_full` (Boolean) and `world.punch_card` (HUD record).
 
 ### Rules
 
@@ -1139,11 +1147,15 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | [Profile icons](everyday.md#profile-icons-609-everydayprofile_icons) | Tab profile icons beside chat names | `everyday.profile_icons` · `enabled`, `ironman`, `bingo`, `stranded`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `hover`, `remember_minutes` |
 | [Compact chat](everyday.md#compact-chat-594-everydaychat_compact) | Short potion and bestiary lines, shortened coin amounts, originals on hover | `everyday.chat_compact` · `enabled`, `potions`, `potion_by`, `bestiary`, `coins` (off), `coins_min`, `hover` |
 
+Network values include `skyblock.alpha` (true on Alpha) and `skyblock.environment`
+(the reported `production`, `beta` or `test`). They work in lobbies too.
+
 Profile icons publish lobby counts `chat.profile_icons_ironman`, `chat.profile_icons_bingo`,
 `chat.profile_icons_stranded` and session insert count `chat.profile_icons_decorated`.
 The first sighting per name fires `chat.profile_mode_seen` with `name` and `mode`.
 
-Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
+Triggers so far: `everyday.alpha_entered` (`environment`, or `sidebar` without a hello),
+`event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `chat_compact.bestiary` (`line`, `from`, `to`, `closed_by`),
 `skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, clean `item`, `magic_find`, `rarity`,
 `count`, `bonus`, `item_id`, `price`, `value`, `total`, `ls_total`, `session`, `lootshare`, `first`,
@@ -1185,6 +1197,7 @@ Mirrorverse parkour supplies `world.mirror_start` (room, source), `world.mirror_
 Kloon terminals supply `world.kloon_aligned` (`row` from 1 to 5), `world.kloon_terminal` (`color`, `done`, `left`) and `world.kloon_all_done` (no fields).
 Wilted Berberis supplies `world.berberis_order_learned` (`spots`, `confirmed`) and `world.berberis_gathered` (`count`, `session`).
 Timite mining supplies `world.timite_evolved` (`to`, `ms`, `learned`), `world.timite_mined` (`ore`, `count`, `session`) and `world.timite_highlite` (`craftable`).
+Punchcard supplies `world.punched` (`name`, `count`, `max`, `seconds`), `world.punch_full` (`count`, `seconds`) and `world.punch_repeat` (`count`).
 Crux and Volt supply `world.crux_tier_up` (`kind`, `tier`, `left_next`), `world.crux_tier_likely` (`kind`, `tier`), `world.crux_maxed` (`kinds`), `world.volt_charging` (`distance`, `seconds`, `guessed`), `world.volt_state` (`from`, `to`, `distance`), `world.volt_strike` (`distance`, `inside`) and `world.volt_learned` (`texture`, `votes`).
 Shy supplies `world.shy_warning` (`distance`, `cues`), `world.shy_stole` (`seconds`) and `world.shy_dodged` (no fields).
 Larva and Odonata marks supply `world.creature_learned` (`kind`, `texture`) and `world.odonata_held` (`seconds`).

@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import java.util.ArrayList;
@@ -138,6 +139,7 @@ final class DiagnosticsGather {
                 + RenderLimitHook.stats().blockEffectsDropped() + " block effects dropped")), false);
         detail(result, "Name tags", () -> NameTagTextHook.status());
         detail(result, "Slot backgrounds", () -> ItemHooks.backgroundStatus());
+        detail(result, "Tooltip scroll", TooltipScrollHost::status);
         detail(result, "Hotbar marks", () -> ItemHooks.markStatus());
         detail(result, "Rectangle batches", () -> io.github.maltenn.skyblockultimate.platform.ui.QuadBatch.status());
         read("vanilla HUD", () -> {

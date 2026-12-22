@@ -40,7 +40,11 @@ final class SplitCues {
                 .map(s -> s.endsWith("...") ? s.substring(0, s.length() - 3) : s)
                 .map(Pattern::quote).collect(Collectors.joining("|"));
         String capture = key.equals("boss_entry") ? "(?=\\[BOSS] (?<boss>[^:]+):)" : "";
-        return TextPattern.of("chat.dungeon." + key, "^" + capture + "(?:" + prefixes + ").*", examples);
+        String regex = "^" + capture + "(?:" + prefixes + ").*";
+        if (key.equals("boss_entry") || key.equals("phase.necron")) {
+            return TextPattern.anchored("chat.dungeon." + key, "[BOSS] ", regex, examples);
+        }
+        return TextPattern.of("chat.dungeon." + key, regex, examples);
     }
 
     record Step(String name, TextPattern cue) {}

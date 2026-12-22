@@ -93,7 +93,11 @@ public final class SidebarPatterns {
     private SidebarPatterns() {
     }
 
+    public static final TextPattern FOOTER_ALPHA = TextPattern.of(
+            "sidebar.footer_alpha", "alpha\\.hypixel\\.net", "alpha.hypixel.net");
+
     public static void register(PatternCatalog catalog) {
+        catalog.observed("SkyHanni ScoreboardPattern.kt footer; Feesh WorldUtils.kt readIsOnAlpha", FOOTER_ALPHA);
         catalog.observed("SBO World.kt", PLAIN_TITLE);
         catalog.observed(REFERENCE, SERVER, DATE, TIME, AREA, AREA_AFTER_TIME, PROFILE_MODE,
                 PURSE, BITS, COPPER, MOTES, NORTH_STARS, OBJECTIVE, FOOTER);

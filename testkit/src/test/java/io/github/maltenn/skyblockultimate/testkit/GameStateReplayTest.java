@@ -73,7 +73,7 @@ class GameStateReplayTest {
 
         harness.play(new Recording(recording.facts().stream().filter(f -> f.tick() > 81).toList()));
         assertTrue(state.menu().isEmpty());
-        assertTrue(values.published().isEmpty(), "everything is withdrawn in the lobby: " + values.published());
+        assertEquals(java.util.Set.of(SkyblockValues.ALPHA.id(), SkyblockValues.ENVIRONMENT.id()), values.published(), "only the network values stay in the lobby");
         assertTrue(state.sidebar().lines().isEmpty());
 
         assertEquals(List.of(

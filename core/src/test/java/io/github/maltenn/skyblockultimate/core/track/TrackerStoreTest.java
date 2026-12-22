@@ -32,6 +32,36 @@ class TrackerStoreTest {
     }
 
     @Test
+    void alphaStartsEmptyAndBothNetworksResumeTheirOwnTotals() throws Exception {
+        TrackerStore store = store();
+        Tracker coins = store.tracker(Id.of("coins"));
+        store.setProfile(Optional.of("A"));
+        coins.add("net", 100);
+        store.setNetwork(true);
+        String main = Files.readString(folder.resolve("A.json"));
+        assertEquals(0, coins.total("net"));
+        coins.add("net", 3);
+        store.setProfile(Optional.of("alpha-A"));
+        assertTrue(Files.exists(folder.resolve("alpha-unknown.json")));
+        assertEquals(0, coins.total("net"));
+        coins.add("net", 7);
+        store.setProfile(Optional.of("A"));
+        assertEquals("alpha-A", store.profile());
+        assertEquals(7, coins.session("net"));
+        store.setNetwork(false);
+        assertEquals("A", store.profile());
+        assertEquals(100, coins.total("net"));
+        assertEquals(0, coins.session("net"));
+        assertEquals(main, Files.readString(folder.resolve("A.json")));
+        assertTrue(Files.exists(folder.resolve("alpha-A.json")));
+        store.setNetwork(true);
+        assertEquals(3, coins.total("net"));
+        store.setProfile(Optional.of("alpha-A"));
+        assertEquals(7, coins.total("net"));
+        assertTrue(problems.isEmpty());
+    }
+
+    @Test
     void labelsFollowProfilesWithoutStartingTheClock() {
         TrackerStore store = store();
         Tracker meter = store.tracker(Id.of("rng.slayer"));

@@ -227,9 +227,16 @@ public interface RenderLimits {
 
     default long treeDebrisHidden() { return 0; }
 
-    /** Explicit ids, invisible stand head textures and dropped item ids. */
+    /** Explicit ids, invisible stand head textures and dropped item ids.
+     * @param damageNumbers hide floating damage numbers
+     */
     @Experimental
-    record Props(Set<Integer> ids, Set<String> wornHeads, Set<String> heldHeads, Set<String> groundItems) {
+    record Props(Set<Integer> ids, Set<String> wornHeads, Set<String> heldHeads, Set<String> groundItems,
+            boolean damageNumbers) {
+        public Props(Set<Integer> ids, Set<String> wornHeads, Set<String> heldHeads, Set<String> groundItems) {
+            this(ids, wornHeads, heldHeads, groundItems, false);
+        }
+
         public static final Props NONE = new Props(Set.of(), Set.of(), Set.of(), Set.of());
 
         public Props {
@@ -250,7 +257,7 @@ public interface RenderLimits {
         }
 
         public boolean active() {
-            return !ids.isEmpty() || !wornHeads.isEmpty() || !heldHeads.isEmpty() || !groundItems.isEmpty();
+            return !ids.isEmpty() || !wornHeads.isEmpty() || !heldHeads.isEmpty() || !groundItems.isEmpty() || damageNumbers;
         }
     }
 

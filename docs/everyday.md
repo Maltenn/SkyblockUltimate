@@ -2336,3 +2336,31 @@ island `Chest` and `Large Chest` titles. The December 14 recording confirms +51 
 
 Year-specific prices need `NEW_YEAR_CAKE+<year>` in the prices release. Reading all
 years without opening the bag needs support for compressed `new_year_cake_bag_data`.
+
+## Alpha Network (everyday.alpha_notice)
+
+Alpha copies can share your main profile UUID. We keep trackers, records, collection log slots,
+quiver and pet history, and learned commands under separate profile keys. Alpha starts empty.
+Before the ID arrives, Alpha trackers use `alpha-unknown`. Returning to main restores your main totals.
+Chat history uses a separate host for `alpha.hypixel.net`. Settings, layouts, widgets, rules,
+waypoints, prices and the election stay shared.
+
+The Hypixel hello identifies the network. Any environment other than production counts as Alpha.
+An Alpha sidebar footer also switches the connection to Alpha, even if the hello is missing or
+reports production. Check `/sbu status` for the network, footer override count and tracker key.
+
+On Alpha entry, `everyday.alpha_entered` supplies `{environment}` from the hello, or `sidebar`
+if none arrived. The first SkyBlock visit shows “Alpha Network: stats kept apart” for five seconds.
+Turn off `everyday.alpha_notice.line` to hide the line. Separation always stays on.
+
+### Not verified yet
+
+- Confirm Alpha reports `BETA` and the hello arrives before the profile ID.
+- Confirm Alpha sends `Profile ID:` with the same UUID as main.
+- Check that the footer reads `alpha.hypixel.net`.
+
+### Not done yet
+
+- Viewing or clearing Alpha data from main, including an Alpha-only reset.
+- Prefixing profile-name fallbacks in Invincibility, FishingBait, DianaRates and RiftDance.
+- Older installs may already contain mixed totals. Those records cannot be untangled automatically.

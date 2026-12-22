@@ -3047,3 +3047,37 @@ differs by more than 1%, when the game wins. That fallback needs a live check.
 
 Gem spending and City Project Fame are untracked. Project and upgrade reminders and
 the mayor election vote-weight line are separate features.
+
+## Tooltip scroll (items.tooltip_scroll)
+
+On by default in singleplayer and on every server. A tall game tooltip opens with its name
+visible. Scroll down to read the rest. For an unusually wide tooltip, use Shift with the wheel
+or scroll horizontally. Only the oversized axis moves. The frame and text stay unchanged.
+Fitting tooltips leave both placement and input alone.
+
+The wheel stays with an overflowing tooltip even at the end, so one extra notch cannot scroll
+the list underneath. The item card keeps its own body scroll. Both the card and game tooltip
+use **Page Up** and **Page Down** (rebind them in Controls). Chat always keeps those keys.
+For game tooltips, `step` sets GUI pixels per notch (20 by default, 5–60) and `in_chat`
+allows the wheel over a tooltip in chat (on by default).
+
+Changing screen, slot or first-line text resets the position, as does leaving the tooltip for
+more than 200 ms. A timer changing farther down the lore keeps your place. Slot overlays use
+the moved rectangle. Check hook health and movement counts in `/sbu status`.
+
+The scroll host registers before bundled data loads. Loading data starts always-on features,
+so the first hover must work without toggling scrolling. A burst of wheel input accumulates
+while the tooltip moves. At the bottom the last line leaves four GUI pixels for the frame,
+even when the remaining distance is shorter than one notch.
+
+### Not verified yet
+
+Try long icons in `/sbmenu` in Classic at GUI scale 4, then compare common scales. If all fit,
+try a maxed weapon with long lore in Classic. Check auction or Bazaar refreshes, slot changes,
+and whether any Hypixel or mod screen needs input while a tall tooltip is open.
+
+### Not done yet
+
+The plain-lines renderer in Overhaul and Lite still needs positioning support. Widget help and
+other mods with custom positioners are outside this hook. There is no free movement of fitting
+tooltips, inverted direction, reset key or Home/End shortcut.

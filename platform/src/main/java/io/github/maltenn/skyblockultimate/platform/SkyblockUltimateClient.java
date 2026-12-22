@@ -46,6 +46,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
+import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.api.link.Links;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
 import io.github.maltenn.skyblockultimate.platform.item.MenuButtonsHost;
@@ -284,6 +285,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
         new WorldShapeRenderer(services.worldShapes(), () -> session.context().onSkyblock()).register();
+        // Applying bundled data refreshes ALWAYS features synchronously. Their first
+        // subscription must already reach the host, even before joining a world.
+        services.setTooltipScroll(TooltipScrollHost.register(keyCategory, hud.clock()));
         startData();
         startItems();
         itemKeys = new ItemKeys(itemHooks.bridge(), () -> session.context().onSkyblock()

@@ -26,6 +26,12 @@ import org.junit.jupiter.api.Test;
 
 class RenderLimitsTest {
     @Test
+    void damageNumbersAloneActivateProps() {
+        assertFalse(new Props(Set.of(), Set.of(), Set.of(), Set.of()).damageNumbers());
+        assertTrue(new Props(Set.of(), Set.of(), Set.of(), Set.of(), true).active());
+    }
+
+    @Test
     void armorNeedsBothATargetAndAPiece() {
         assertFalse(Armor.NONE.active());
         assertFalse(new Armor(true, true, false, false, false, false, false, false).active());

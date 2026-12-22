@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ElectionUpdated;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetHistory;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Profiles;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
@@ -106,14 +107,21 @@ public final class GriffinCheck implements Feature {
         extraSpades(settings.get(EXTRA_SPADES));
         server = values.get(SkyblockValues.SERVER).orElse(null);
         identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
-        values.get(SkyblockValues.PROFILE_ID).or(() -> values.get(SkyblockValues.PROFILE))
+        Profiles.key(values)
                 .ifPresent(key -> identify(key, false));
         context.on(ProfileChanged.class, change -> {
+            String networkKey = Profiles.nameKey(values, change.current());
             if (change.previous().isPresent()) {
                 identified = false;
-                identify(change.current(), true);
-            } else if (profile == null) identify(change.current(), false);
+                identify(networkKey, true);
+            } else if (profile == null) identify(networkKey, false);
         });
+        // A late network signal can change the fallback before the ID arrives.
+        context.own(values.observe(SkyblockValues.ALPHA, network -> {
+            if (network.orElse(false) && values.get(SkyblockValues.PROFILE_ID).isEmpty()) {
+                Profiles.key(values).ifPresent(key -> identify(key, true));
+            }
+        }));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(key -> {
             identify(key, identified && !key.equals(profile));
             identified = true;

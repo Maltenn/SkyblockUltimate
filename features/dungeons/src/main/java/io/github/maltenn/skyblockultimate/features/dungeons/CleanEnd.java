@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.dungeons;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Clutter;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.EndScene;
 import java.util.Map;
 import java.util.Set;
@@ -16,13 +17,40 @@ final class CleanEnd {
             "imitate.wither_skeleton", "imitate.piglin")
             .collect(Collectors.toUnmodifiableMap(id -> "minecraft:block.note_block." + id, id -> 0));
 
+    static final Map<String, Integer> SOUNDS = Stream.of("generic.explode", "lightning_bolt.thunder",
+            "lightning_bolt.impact", "wither.death", "wither.spawn", "ender_dragon.death",
+            "firework_rocket.blast", "firework_rocket.large_blast", "firework_rocket.twinkle")
+            .collect(Collectors.toUnmodifiableMap(id -> "minecraft:entity." + id, id -> 0));
+    static final Map<String, Integer> ALL = Stream.concat(MUSIC.entrySet().stream(), SOUNDS.entrySet().stream())
+            .collect(Collectors.toUnmodifiableMap(Map.Entry::getKey, Map.Entry::getValue));
+    private static final Clutter FLASHES = new Clutter(false, true, true, false);
+
+    private boolean early;
     private boolean defeated;
     private boolean scored;
     private boolean third;
 
     void defeat(String floor) {
+        if (defeated) return;
         defeated = true;
-        third |= floor.equals("F3") || floor.equals("M3");
+        third = floor.equals("F3") || floor.equals("M3");
+    }
+
+    void death(String floor) {
+        if (!defeated) early = true;
+        defeat(floor);
+    }
+
+    boolean early() {
+        return early;
+    }
+
+    boolean defeated() {
+        return defeated;
+    }
+
+    static Clutter clutter(EndScene scene) {
+        return scene.hide() ? FLASHES : Clutter.NONE;
     }
 
     void score() {
@@ -39,6 +67,7 @@ final class CleanEnd {
     }
 
     void reset() {
+        early = false;
         defeated = false;
         scored = false;
         third = false;

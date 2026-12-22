@@ -493,7 +493,7 @@ public final class RenderLimitHook {
 
     public static String cleanupStatus() {
         return "Dungeon props and clean end " + (propsAvailable() ? "applied" : "unavailable")
-                + ", " + propsHidden + " props and " + sceneHidden + " ending entities hidden";
+                + ", " + propsHidden + " props and splashes, " + sceneHidden + " ending entities hidden";
     }
 
     private static void clearCleanup() {
@@ -509,7 +509,8 @@ public final class RenderLimitHook {
         cleanup = p.active() || end.hide();
         if (!cleanup) clearCleanup();
         // Label and skull movement changes only individual ids. Keep other texture reads warm.
-        if (!scene.equals(end) || !props.wornHeads().equals(p.wornHeads())
+        if (!scene.equals(end) || props.damageNumbers() != p.damageNumbers()
+                || !props.wornHeads().equals(p.wornHeads())
                 || !props.heldHeads().equals(p.heldHeads()) || !props.groundItems().equals(p.groundItems())) {
             VERDICTS.clear();
         } else {
@@ -544,7 +545,7 @@ public final class RenderLimitHook {
         int id = entity.getId();
         byte verdict = VERDICTS.get(id);
         if (verdict != 0) return verdict == 2;
-        boolean prop = PROP_IDS.contains(id) || isProp(entity);
+        boolean prop = damageSplash(entity) || PROP_IDS.contains(id) || isProp(entity);
         boolean ending = !prop && scene.hide() && !KEEP_IDS.contains(id) && !KEEP_TYPES.contains(entity.getType())
                 && !(scene.keepPlayers() && entity instanceof RemotePlayer)
                 && !(entity instanceof ArmorStand && !entity.hasCustomName());
@@ -558,6 +559,12 @@ public final class RenderLimitHook {
     private static boolean first(IntOpenHashSet counted, int id) {
         if (counted.size() >= CLUTTER_CAP && !counted.contains(id)) counted.clear();
         return counted.add(id);
+    }
+
+    private static boolean damageSplash(Entity entity) {
+        if (!props.damageNumbers() || !(entity instanceof ArmorStand stand) || !stand.isInvisible()) return false;
+        Component name = stand.getCustomName();
+        return name != null && RenderPlan.damageNumber(name.getString());
     }
 
     private static boolean isProp(Entity entity) {

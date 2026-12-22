@@ -32,6 +32,10 @@ public final class RenderPlan {
     /** Digits with Hypixel's damage decorations around them ({@code ✧12,345✧}, {@code 1,234}). */
     private static final Pattern DAMAGE = Pattern.compile("^[^\\p{L}\\d]*[\\d][\\d,.]*[kKmMbB]?[^\\p{L}\\d]*$");
 
+    public static boolean damageNumber(String plain) {
+        return DAMAGE.matcher(plain.strip()).matches();
+    }
+
     // Unverified until a crowded fishing session is recorded.
     private static final TextPattern TITLE = TextPattern.of("fishing.chum.title",
             ".*'s Chum(cap)? Bucket", "Alex's Chum Bucket", "Sam's Chumcap Bucket");
@@ -87,7 +91,7 @@ public final class RenderPlan {
                 if (!e.nameVisible() || e.name().isBlank()) {
                     yield Role.DECORATIVE;
                 }
-                yield DAMAGE.matcher(e.name().strip()).matches() ? Role.DAMAGE_NUMBER : Role.NAME_TAG;
+                yield damageNumber(e.name()) ? Role.DAMAGE_NUMBER : Role.NAME_TAG;
             }
             case FISHING_HOOK -> e.realPlayer() ? Role.OTHER_BOBBER : Role.OTHER;
             case ITEM -> Role.GROUND_ITEM;

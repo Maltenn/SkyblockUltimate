@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.item.TooltipScroll;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText;
 import io.github.maltenn.skyblockultimate.core.world.NameTagTextRegistry;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -83,6 +84,7 @@ public final class StandardServices {
     private final TrackerStore trackers;
     private Particles particles;
     private Sounds sounds;
+    private TooltipScroll tooltipScroll;
     private Party party;
     private BlockChanges blockChanges;
     private PlayerPosition position;
@@ -211,6 +213,17 @@ public final class StandardServices {
                 return particles != null && particles.sentAvailable();
             }
         });
+        services.register(TooltipScroll.class, new TooltipScroll() {
+            @Override
+            public boolean available() {
+                return tooltipScroll != null && tooltipScroll.available();
+            }
+
+            @Override
+            public Subscription allow(Rules rules) {
+                return tooltipScroll == null ? () -> {} : tooltipScroll.allow(rules);
+            }
+        });
         services.register(Sounds.class, new Sounds() {
             @Override
             public boolean available() {
@@ -267,6 +280,7 @@ public final class StandardServices {
         pets = new PetStore(configDir.resolve("pets.json"), io, problems);
         services.register(PetHistory.class, pets);
         // Trackers are per profile: follow the profile id from the tab list and chat.
+        values.observe(SkyblockValues.ALPHA, network -> network.ifPresent(trackers::setNetwork));
         values.observe(SkyblockValues.PROFILE_ID, id -> {
             if (id.isPresent()) {
                 trackers.setProfile(id);
@@ -322,6 +336,10 @@ public final class StandardServices {
 
     public void setParticles(Particles source) {
         particles = Objects.requireNonNull(source);
+    }
+
+    public void setTooltipScroll(TooltipScroll source) {
+        tooltipScroll = Objects.requireNonNull(source);
     }
 
     public void setSounds(Sounds source) {

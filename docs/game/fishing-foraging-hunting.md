@@ -166,6 +166,15 @@ Odger (NPC at -374,207,-811 in Odger's Hut) rewards: Novice (15 trophy fish at B
 
 ### Foraging
 
+**Park access quests** (hypixelskyblock.minecraft.wiki The_Park and Quests, 2026-12-22). Amounts are wiki-only.
+
+- Foraging Tutorial — Lumber Jack, 20 Oak Logs for Birch Park.
+- Into the Woods — Charlie, 64 Birch Logs for Spruce Woods and the Park Travel Scroll.
+- A Helping Hand — Kelly, 128 Spruce Logs for Dark Thicket.
+- The Campfire Cult — Ryan, Trial of Fire I then 256 Dark Oak Logs for Savanna Woodland.
+- The Rebuild — Worker Xavier then Melody, 512 Acacia Logs for Jungle Island.
+- Mole Problems — Molbert, Galatea at Foraging XII. The wiki lists 512 Jungle Logs but SkyHanni tracks traps, so the helper omits the amount.
+
 **Skill**: levels 1-50, plus 4 extra (cap 54): Fig Log and Mangrove Log collection IX (150,000 each) give one level each; Agatha milestone IV sells two more (250 coupons + 2 Starlyn Prize, then 500 coupons + 5 Starlyn Prize). Logger gives +4 Foraging Fortune per level (216 total at 54). Cumulative rewards: level 25 = 36 Strength, 100 FrF, 1,334,100 coins, 200 SB XP; level 50 = 86 Strength, 200 FrF, 17,259,100 coins; level 54 = 94 Str, 216 FrF, 27,259,100 coins, 820 SB XP. Early levels unlock Birch Park (1), Spruce Woods (2), Dark Thicket (3), Savanna Woodland (4), Jungle Island (5); Galatea needs Foraging 12 (travel scroll to Galatea / Murkwater Loch).
 
 **XP per block**: flowers 1; Oak/Birch/Spruce/Jungle/Acacia/Dark Oak logs 6 each (Forest, Birch Park, Spruce Woods, Jungle Island, Savanna Woodland, Dark Thicket); Fig Log 15; Mangrove Log 20. Boosts: Ocelot pet +30 wisdom, potion/God potion +20, Booster Cookie +25, Moonglade reforge +1-6, Efficient Forager and Forest Training perks. XP from Starlyn Contest rewards ignores Foraging Wisdom.

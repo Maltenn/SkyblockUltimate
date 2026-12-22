@@ -5,6 +5,8 @@ SkyBlock-aware limits on what the game draws (roadmap area 14, architecture §18
 we can. **Rendering only:** an entity we limit stays in the world and is only not drawn; a
 particle we filter is not created. Nothing reaches the server.
 
+[Clean dungeon view](dungeons.md#clean-dungeon-view-dungeonscleanup) controls boss-room damage numbers, post-kill flashes, particles and sound separately from presets.
+
 **Off by default until measured** (§18.2 rule 5). Marc's rule (2026-12-15): once measured, `light`
 becomes the default if it gains at least 10 % FPS and keeps every name tag visible. To measure on Marc's PC: stand in the hub
 square, note the FPS with `performance.preset off`, then `light` and `strong`
