@@ -346,7 +346,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Thunder Sparks](combat-fishing.md#thunder-sparks-633-fishingthunder_sparks) | Highlight sparks and estimate pickups on Crimson Isle | `fishing.thunder_sparks.enabled`, `.color`, `.labels`, `.label_range`, `.pickup_range`, `.alert`, `.sound`, `.textures` |
 | [Short catch lines with Double Hook merged](combat-fishing.md#short-catch-lines-578-fishingcompact_catch) | Rarity colours, optional rare sentences and originals on hover | `fishing.compact_catch.enabled`, `.double_hook`, `.shorten`, `.keep_rare`, `.hover` |
 | [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) | Double Hook, treasure, Great+ and Outstanding streaks, sharks per Fishing Festival | `fishing.records.enabled`, `.hud`, `.alert`, `.sound`, `.chat`, `.min_alert`, `.festival_summary` |
-| [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | Review a catch or waypoint draft before sending | `fishing.share_key.enabled`, `.catch_token`, `.spot_token`, `.catch_template`, `.spot_template`, `.channel`, `.min_catch`, `.catch_minutes`, `.gap_seconds` |
+| [Share key](everyday.md#share-key-everydayshare) | The line your Share key sends, its channel and the key | `everyday.share.enabled`, and per feature `combat.vanquisher.share_channel`, `world.diana_share.channel`, `world.diana_times.share`, `world.diana_times.share_channel`, `fishing.share_key.channel` |
+| [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | One press shares a fresh catch, or review a catch or waypoint draft | `fishing.share_key.enabled`, `.catch_token`, `.spot_token`, `.catch_template`, `.spot_template`, `.channel`, `.min_catch`, `.catch_minutes`, `.gap_seconds` |
 | [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) | Pile age, own cap meter, nearby total, despawn estimate and clear history | `fishing.barn_timer.show`, `.show_from`, `.alert_seconds`, `.own_cap`, `.total_cap`, `.learn_cap`, `.forget_minutes` and `.despawn_warn_seconds` |
 | [Golden Fish timer](combat-fishing.md#golden-fish-timer-fishinggolden_fish-517) | Lava clock, spawn window, recast deadline, hooks, reel cue, despawn and wait history | `fishing.golden_fish.hud`, `.earliest_minutes`, `.latest_minutes`, `.gold_bait_level`, `.bait_step_seconds`, `.recast_limit_seconds`, `.recast_warn_seconds`, `.despawn_seconds`, `.despawn_warn_seconds`, `.spawn_alert`, `.weak_alert`, `.window_alert`, `.title`, `.sound`, `.stranded` and `.keep_on_server` |
 | [Volcano](combat-fishing.md#volcano-fishingvolcano) | Crimson Isle status, age, previous status and estimated Gusher window | `fishing.volcano.hud`, `.show`, `.change_alert`, `.gusher`, `.gusher_alert`, `.sound` |
@@ -812,6 +813,7 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) publishes `fishing.double_hook_streak`, `fishing.double_hook_best`, `fishing.treasure_catch_streak`, `fishing.treasure_catch_best`, `fishing.great_streak`, `fishing.great_best`, `fishing.outstanding_streak`, `fishing.outstanding_best`, `fishing.festival_sharks`, `fishing.festival_sharks_best`, `fishing.festival_great_whites`, `fishing.festival_great_whites_best`, `fishing.festival_active`, `fishing.festival_sharks_detail` with triggers `fishing.record`, `fishing.streak_ended` and `fishing.festival_ended`.
 
 [Fishing hotspots](combat-fishing.md#fishing-hotspots-fishinghotspots) publishes `fishing.hotspot_count`, `fishing.hotspot_in`, `fishing.hotspot_bonus`, `fishing.hotspot_stat`, `fishing.hotspot_nearest_bonus`, `fishing.hotspot_nearest_distance`, `fishing.hotspot_guess_distance`, `fishing.hotspot_guess_source` and `fishing.hotspot_card`. Listen for `fishing.hotspot_seen`, `fishing.hotspot_entered` and `fishing.hotspot_gone`.
+[Share key](everyday.md#share-key-everydayshare) publishes `share.label` and `share.channel` while something is waiting. Listen for `share.sent` with `owner`, `label` and `channel`.
 [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) publishes `fishing.share_last` and `fishing.share_fills`. Listen for `fishing.share_filled` with `kind`, `channel` and `name`.
 
 [Fetchur](mining.md#fetchur-582-miningfetchur) publishes `mining.fetchur_item`, `mining.fetchur_key`, `mining.fetchur_amount`, `mining.fetchur_have`, `mining.fetchur_missing`, `mining.fetchur_cost`, `mining.fetchur_source`, `mining.fetchur_done`, `mining.fetchur_riddle`, `mining.fetchur_reset_seconds`, `mining.fetchur_reward` and `mining.fetchur_show`. Triggers are `mining.fetchur_request`, `mining.fetchur_ready`, `mining.fetchur_done`, `mining.fetchur_reset`, `mining.fetchur_unknown` and `mining.fetchur_mismatch`.
@@ -1149,7 +1151,7 @@ For Diana, bind Command key 1 in Controls and use
 One press sends at most one warp. The value clears on landing and a missing
 value sends nothing. No repeats or retries.
 
-The two fishing share keys open chat for a local fill and never send. Review the draft before pressing Enter again.
+The [Share key](everyday.md#share-key-everydayshare) sends the line on its card. The two fishing share keys open chat for a local fill and never send. Review the draft before pressing Enter again.
 
 Bind Command key 1 through 10 in Options â†’ Controls â†’ Skyblock Ultimate. Each press
 checks up to eight conditions in order and sends only the first match. If none matches,
@@ -1568,6 +1570,7 @@ Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback th
 
 - Experimental `SkyblockValues` keys `skyblock.armor_helmet`, `skyblock.armor_chestplate`, `skyblock.armor_leggings` and `skyblock.armor_boots` expose worn `SkyblockItem` values and are absent for empty or vanilla slots.
 - Experimental `ModCommands` gives a feature its own `/sbu <word>`: `add(featureId, "route", command)` returns the one line to show, throws `IllegalArgumentException` for wrong input and offers whole lines while typing. It lives as long as the feature, works on command keys and never sends anything. The words in `SbuCommands` win.
+- Experimental `ShareOffers` prepares one chat line for the player's Share key ([how](everyday.md#for-add-on-authors-shareoffers)). A feature can offer, update and withdraw, never send.
 - Experimental `Party` queues official requests and looks up lobby names, UUIDs and visible positions. `SkyblockState.party()` returns the latest `PartyInfo` with `PartyMember` and `PartyRole` entries. Listen for `PartyChanged` to receive answers.
 - **Services** (`core/StandardServices`, built by the platform and by
   `ReplayHarness.withServices`): `InstantSource` (real time; tests pass a fixed clock),

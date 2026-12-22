@@ -2707,13 +2707,14 @@
           "title": "Share catch and spot",
           "where": "Any fishing spot, in a party",
           "todo": [
-            "Bind Share last catch and Share fishing spot",
+            "Bind Share, Share last catch and Share fishing spot",
             "Catch a rare creature or a GREAT treasure",
+            "Read the Share card, then press Share once",
             "Press Share last catch, Enter, read, Enter",
             "Press Share fishing spot, Enter, read, Enter"
           ],
           "judge": [
-            "The key only opens chat; nothing is sent by itself",
+            "Share sends its card once; the other keys only open chat",
             "Filled line names the catch, rarity and area",
             "Party mods turn the spot line into a waypoint",
             "Pressing twice fast shows the wait hint"

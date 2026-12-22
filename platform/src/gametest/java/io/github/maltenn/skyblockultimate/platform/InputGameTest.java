@@ -36,7 +36,7 @@ import net.minecraft.world.level.block.entity.SignTextSlot;
 /**
  * Player input through the real keys and mouse (audit 2026-12-21, input-and-live.md): the slot
  * lock key on the hotbar and over a menu slot, a locked slot keeping a drop and a click, a command
- * key reaching the shared command gate (and staying quiet with a screen open), the wiki key over a
+ * key and the Share key reaching the shared command gate (and staying quiet with a screen open), the wiki key over a
  * menu item, the menu search box typed from key presses (a click to focus, letters, the inventory key kept
  * from the menu), the chat and sign calculators on Enter, and copying a chat line with a right
  * click. Each step restores what it changed.
@@ -68,6 +68,7 @@ final class InputGameTest {
         try {
             slotLock();
             commandKey();
+            new ShareKeyGameTest(context, mod, check).run();
             itemWiki();
             menuSearch();
             chatCalculator();

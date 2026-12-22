@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
+import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -42,6 +44,8 @@ public final class DianaShare implements Feature {
     public static final Setting<Boolean> SHARE = Setting.toggle(PREFIX + "share", true);
     public static final Setting<String> TOKEN = Setting.text(PREFIX + "token", "!inq");
     public static final Setting<Boolean> SHARE_OTHERS = Setting.toggle(PREFIX + "share_others", false);
+    public static final Setting<String> CHANNEL = Setting.choice(PREFIX + "channel", "party",
+            "party", "guild", "co-op", "all");
     public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", true);
     public static final Setting<Boolean> RECEIVE = Setting.toggle(PREFIX + "receive", true);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
@@ -73,6 +77,7 @@ public final class DianaShare implements Feature {
     private Set<String> extras;
     private String self = "";
     private Offer pending, echo;
+    private ShareOffers.Handle offers;
     private Subscription timer, demand;
     private WorldShapes.Handle shapes;
     private List<Shape> drawn = List.of();
@@ -100,14 +105,20 @@ public final class DianaShare implements Feature {
         seconds = context.own(values.publish(NEAREST_SECONDS));
         card = context.own(values.publish(CARD));
         context.own(context.service(Hud.class).add(widget()));
+        offers = context.own(context.service(ShareOffers.class).open(context.featureId(), this::sent));
         context.own(this::stop);
         context.own(values.observe(SkyblockValues.SERVER, ignored -> {
             stop();
             configure();
         }));
+        // The sidebar names the new server a moment late; an old point must not be shared until then.
+        context.on(ServerChanged.class, ignored -> {
+            stop();
+            configure();
+        });
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> configure()));
         context.own(values.observe(RITUAL, ignored -> configure()));
-        for (var setting : List.of(SHARE, TOKEN, SHARE_OTHERS, NOTIFY, RECEIVE, TITLE, SOUND,
+        for (var setting : List.of(SHARE, TOKEN, CHANNEL, SHARE_OTHERS, NOTIFY, RECEIVE, TITLE, SOUND,
                 LABELS, SECONDS, HUD, DianaRare.EXTRA_NAMES))
             context.own(settings.onChange(setting, ignored -> configure()));
         configure();
@@ -117,7 +128,7 @@ public final class DianaShare implements Feature {
         return HudWidget.builder("world.diana_share")
                 .name("Rare shares").happening(reader -> true)
                 .content(reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY))
-                .preview(CARD, new Card(2, "Inquisitor", false, "!inq", List.of(
+                .preview(CARD, new Card(2, "Inquisitor", false, "type !inq", List.of(
                         new Row("Bob", "Sphinx", 84, 42), new Row("Alice", "King Minos", 21, 8)))).build();
     }
 
@@ -184,10 +195,31 @@ public final class DianaShare implements Feature {
         Vec3 point = feet();
         if (point == null) return;
         book.dug(kind, point, clock.millis());
-        if (settings.get(NOTIFY)) alerts.chat(kind.word + "! Type " + token.token + " in chat to share it.",
-                "Enter fills the coordinates locally. Check and send it yourself.");
         refresh();
+        if (settings.get(NOTIFY)) alerts.chat(kind.word + "! "
+                + offers.key().map(key -> "Press " + key + " to share it, or type " + token.token + " in chat.")
+                        .orElse("Type " + token.token + " in chat to share it."),
+                "Enter fills the coordinates locally. Check and send it yourself.");
         triggers.fire(Id.of("diana.share_ready"), Map.of("kind", kind.value, "own", true, "approximate", true));
+    }
+
+    /** Same bookkeeping as a filled line: the repeat warning and the echo that confirms it. */
+    private void sent(ShareOffers.Offer offer) {
+        var live = book.target(clock.millis());
+        if (live == null || !live.key().equals(offer.key())) return;
+        echo = new Offer(offer.text(), live.kind(), offer.channel().id(), live.point());
+        book.filled(echo.text, clock.millis());
+        refresh();
+    }
+
+    private void offer(ShareBook.Target live) {
+        if (live == null || !settings.get(SHARE) || (!live.own() && book.alreadyShared(live))) {
+            offers.clear();
+            return;
+        }
+        offers.set(new ShareOffers.Offer(live.key(), shortName(live.kind()),
+                ShareOffers.Channel.of(settings.get(CHANNEL)).orElse(ShareOffers.Channel.PARTY),
+                ShareToken.fill(live.kind(), live.point()), 60_000, true));
     }
 
     private void scan(MobsUpdated update) {
@@ -288,6 +320,7 @@ public final class DianaShare implements Feature {
             timer = null;
         }
 
+        offer(live);
         if (live == null) target.clear();
         else target.set(live.kind().value);
         if (live == null || p == null) distance.clear();
@@ -324,15 +357,16 @@ public final class DianaShare implements Feature {
         }
         if (settings.get(HUD) && (own || !entries.isEmpty()))
             card.set(new Card(entries.size(), own ? shortName(live.kind()) : null,
-                    own && live.approximate(), token.token, List.copyOf(rows)));
+                    own && live.approximate(), offers.key().map(key -> "press " + key).orElse("type " + token.token),
+                    List.copyOf(rows)));
         else card.clear();
     }
 
     private record Row(String sender, String mob, long distance, long seconds) {}
-    private record Card(int count, String own, boolean approximate, String token, List<Row> received) {
+    private record Card(int count, String own, boolean approximate, String action, List<Row> received) {
         Element render() {
             var rows = new ArrayList<Element>();
-            if (own != null) rows.add(Ui.row("Yours", own + " · type " + token,
+            if (own != null) rows.add(Ui.row("Yours", own + " · " + action,
                     approximate ? Tone.WARNING : Tone.SUCCESS));
             for (var row : received) {
                 String range = row.distance < 0 ? "" : row.distance + " m · ";

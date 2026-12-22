@@ -817,7 +817,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | diana-faces | Identify unobstructed burrow surfaces | SBO | missing | med | L | todo | Show accessible visible surfaces around dying mobs. |
 | diana-spade-sound | Suppress bugged spade sounds | SH/SBO | missing | low | S | todo | Filter specific repetitive sound events. |
 | diana-rare | Inquisitor and rare mythological mob alerts | SH/SBO | partial | high | M | done | PR #426. #417. Worker started 2026-12-17 13:10. |
-| diana-share | Share rare mythological mob coordinates | SH/SBO | missing | high | M | done | #542, PR #549 (batch, local gate + CI). No automatic chat; one-key share is a follow-up. |
+| diana-share | Share rare mythological mob coordinates | SH/SBO | missing | high | M | done | #542, PR #549 (batch, local gate + CI). No automatic chat; one-key share through the Share key (#995). |
 | diana-lootshare | Personal lootshare damage progress | SBO | missing | high | L | codex | #1001, started 2026-12-22 13:12 in `world.diana_rare`: melee estimate toward the unverified 1% threshold. Adds api `EntityAttacked`, moves `DamageSplash` to `api.world`. |
 | diana-mob-info | Mythological boss health and phase details | SBO | missing | high | M | done | #440, PR #454. Needs recording. |
 | diana-kill-time | Rare mob fight timers | SBO | missing | med | M | done | PR #662 (#653). `world.diana_times`. Needs recording. |

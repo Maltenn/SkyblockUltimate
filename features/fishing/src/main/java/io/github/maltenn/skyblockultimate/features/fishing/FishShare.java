@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.ShareOffers;
 import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -27,7 +28,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-/** Fills a party line about the last catch or the fishing spot. Nothing is sent. */
+/** Prepares a line about the last catch or the fishing spot: for the chat box, and a fresh catch for the Share key. */
 @RegisterFeature(id = "fishing.share_key")
 public final class FishShare implements Feature {
     private static final String PREFIX = "fishing.share_key.";
@@ -48,6 +49,9 @@ public final class FishShare implements Feature {
     private static final Map<String, String> CHANNELS = Map.of(
             "/pc", "party", "/gc", "guild", "/ac", "all", "/cc", "co-op");
 
+    /** How long a fresh catch waits for the Share key. The chat fill keeps it for {@link #CATCH_MINUTES}. */
+    private static final long OFFER_MILLIS = 60_000;
+
     private record Offer(String line, String channel, String kind, String name) {}
     private Settings settings;
     private InstantSource clock;
@@ -64,11 +68,13 @@ public final class FishShare implements Feature {
         private ShareCatch last;
         private String filled;
         private long filledAt;
+        private long catches;
     }
     private static final AcrossWarps<Session> SESSION = new AcrossWarps<>(Session::new);
     private Session session;
     private boolean hookLine, doubled, outsideParty;
     private Offer pending;
+    private ShareOffers.Handle offers;
 
     @Override
     public void activate(FeatureContext context) {
@@ -86,6 +92,16 @@ public final class FishShare implements Feature {
         fills.set(session.total);
         for (var setting : List.of(CATCH_TOKEN, SPOT_TOKEN, CATCH_TEMPLATE, SPOT_TEMPLATE,
                 CHANNEL, MIN_CATCH, CATCH_MINUTES, GAP_SECONDS)) settings.get(setting);
+        offers = context.own(context.service(ShareOffers.class).open(context.featureId(), sent -> {
+            session.filled = "/" + switch (sent.channel()) {
+                case PARTY -> "pc ";
+                case GUILD -> "gc ";
+                case ALL -> "ac ";
+                case COOP -> "cc ";
+            } + sent.text();
+            session.filledAt = clock.millis();
+        }));
+        context.own(settings.onChange(CHANNEL, ignored -> offers.clear()));
         context.on(PartyChanged.class, event -> outsideParty = !event.party().inParty());
         var chat = context.service(ChatPatterns.class);
         var owner = context.featureId();
@@ -127,6 +143,36 @@ public final class FishShare implements Feature {
     private void remember(ShareCatch caught) {
         session.last = caught;
         refresh();
+        offer();
+    }
+
+    /** The line as it reads at the catch: the creature is here, wherever you walk next. */
+    private void offer() {
+        var channel = ShareOffers.Channel.of(settings.get(CHANNEL)).orElse(null);
+        String body = position.feet().isEmpty() ? "" : fill(settings.get(CATCH_TEMPLATE), session.last);
+        if (channel == null || body.isEmpty()) offers.clear();
+        else offers.set(new ShareOffers.Offer("catch" + ++session.catches, title(session.last.name()), channel, body, OFFER_MILLIS, true));
+    }
+
+    private static String title(String name) {
+        return name.length() > 40 ? name.substring(0, 39) + "…" : name;
+    }
+
+    /** @param caught null for the spot alone */
+    private String fill(String template, ShareCatch caught) {
+        Map<String, Object> fields = new HashMap<>();
+        position.feet().ifPresent(point -> {
+            fields.put("x", (long) Math.floor(point.x()));
+            fields.put("y", (long) Math.floor(point.y()));
+            fields.put("z", (long) Math.floor(point.z()));
+        });
+        String island = values.get(SkyblockValues.ISLAND).orElse("");
+        fields.put("island", island);
+        fields.put("server", values.get(SkyblockValues.SERVER).orElse(""));
+        fields.put("area", values.get(FishingAreas.NAME).filter(s -> !s.isBlank())
+                .or(() -> values.get(SkyblockValues.AREA).filter(s -> !s.isBlank())).orElse(island));
+        if (caught != null) fields.putAll(caught.fields(clock.millis()));
+        return ShareTemplate.fill(template, fields);
     }
 
     private void refresh() {
@@ -170,24 +216,7 @@ public final class FishShare implements Feature {
         if (!spot && !token.equalsIgnoreCase(catchToken)) return Optional.empty();
 
         refresh();
-        if (!spot && session.last == null) return warning("No recent catch");
-        long wait = settings.get(GAP_SECONDS) * 1000 - (now - session.filledAt);
-        if (session.filled != null && wait > 0) return warning("Wait " + (wait + 999) / 1000 + "s before sharing again");
-        var feet = position.feet();
-        if (spot && feet.isEmpty()) return warning("No fishing position");
-        Map<String, Object> fields = new HashMap<>();
-        feet.ifPresent(point -> {
-            fields.put("x", (long) Math.floor(point.x()));
-            fields.put("y", (long) Math.floor(point.y()));
-            fields.put("z", (long) Math.floor(point.z()));
-        });
-        String island = values.get(SkyblockValues.ISLAND).orElse("");
-        fields.put("island", island);
-        fields.put("server", values.get(SkyblockValues.SERVER).orElse(""));
-        fields.put("area", values.get(FishingAreas.NAME).filter(s -> !s.isBlank())
-                .or(() -> values.get(SkyblockValues.AREA).filter(s -> !s.isBlank())).orElse(island));
-        if (!spot) fields.putAll(session.last.fields(now));
-        String body = ShareTemplate.fill(settings.get(spot ? SPOT_TEMPLATE : CATCH_TEMPLATE), fields);
+    private ShareOffers.Handle offers;
         if (body.isEmpty() || body.length() > 252) return warning("Check share length (1–252 characters)");
         String prefix = switch (channel) {
             case "party" -> "/pc ";
@@ -200,8 +229,7 @@ public final class FishShare implements Feature {
         pending = new Offer(line, channel, spot ? "spot" : "catch", spot ? "" : session.last.name());
         boolean repeat = line.equals(session.filled);
         boolean absent = outsideParty && channel.equals("party");
-        String title = spot ? "Fishing spot" : session.last.name();
-        if (title.length() > 40) title = title.substring(0, 39) + "…";
+    private ShareOffers.Handle offers;
         String label = repeat ? "Same as last share: Hypixel may refuse it" : title + " · Enter fills · " + channel;
         if (absent) label += " · not in a party";
         return Optional.of(new Hint(label, repeat || absent ? Tone.WARNING : Tone.SUCCESS, Optional.of(line)));
