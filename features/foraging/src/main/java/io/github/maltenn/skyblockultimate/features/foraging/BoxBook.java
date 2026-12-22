@@ -90,6 +90,12 @@ final class BoxBook {
         }
     }
 
+    /** Whether our copy of this shard comes from another page than the one just read. */
+    boolean elsewhere(String id, Object page) {
+        var entry = entries.get(id);
+        return entry != null && page instanceof Long read && entry.shard.page() != read;
+    }
+
     Coverage coverage(long now) {
         long oldest = reads.values().stream().mapToLong(Long::longValue).min().orElse(searching ? lastSearch : now);
         return new Coverage(reads.size(), pages, Math.max(0, now - oldest) / 60000, searching, skipped);

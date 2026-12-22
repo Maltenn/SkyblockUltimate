@@ -95,10 +95,10 @@ public final class Attributes implements Feature {
             settings.get(setting);
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
-        context.own(triggers.listen(Id.of("foraging.box_read"), ignored -> {
+        context.own(triggers.listen(Id.of("foraging.box_read"), read -> {
             if (profile == null) return;
             loadBox();
-            book.boxRead();
+            book.boxRead(id -> box.elsewhere(id, read.get("page")));
             save();
             refresh();
         }));

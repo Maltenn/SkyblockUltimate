@@ -97,10 +97,10 @@ public final class Fusion implements Feature {
                 publish();
             }));
         }
-        context.own(triggers.listen(Id.of("foraging.box_read"), ignored -> {
+        context.own(triggers.listen(Id.of("foraging.box_read"), read -> {
             if (profile == null) return;
             box = BoxBook.decode(boxTracker::label);
-            book.boxRead();
+            book.boxRead(id -> box.elsewhere(id, read.get("page")));
             save();
         }));
         context.own(triggers.listen(Id.of("foraging.fusion_reset"), ignored -> {

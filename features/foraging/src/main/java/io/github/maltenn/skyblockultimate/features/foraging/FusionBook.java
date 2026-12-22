@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.foraging;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 /** Profile-local. Session counters live only for this run. */
 final class FusionBook {
@@ -30,7 +31,8 @@ final class FusionBook {
     void resume(Log previous) { session = previous; }
     Log total() { return total; }
     void reset() { session = new Log(); }
-    void boxRead() { changes.clear(); }
+    /** Keep the changes of shards the box still shows as they were before (on a page not read now). */
+    void boxRead(Predicate<String> old) { changes.keySet().removeIf(old.negate()); }
     long delta(String id) { return changes.getOrDefault(id, 0L); }
     long required(String id) { return learned.getOrDefault(id, 0L); }
     long size() { return learned.size(); }

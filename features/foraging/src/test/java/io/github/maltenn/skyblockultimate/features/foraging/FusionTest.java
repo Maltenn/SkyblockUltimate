@@ -160,6 +160,18 @@ class FusionTest {
         assertEquals(7, values.get(REPEATS).orElseThrow());
     }
 
+    @Test void readingOneBoxPageKeepsTheOthersAdjusted() {
+        open("(1/2) Hunting Box", icon(7, "Cinderbat Shard", "Agility IV (Combat)", "Owned: 37 Shards"));
+        open("(2/2) Hunting Box", icon(8, "Birries", "Wisdom X [Foraging]", "Owned: 16 Shards"));
+        confirm();
+        chat(LINE);
+        open("(2/2) Hunting Box", icon(8, "Birries", "Wisdom X [Foraging]", "Owned: 14 Shards"));
+        confirm();
+        String view = draw(-1, false);
+        assertTrue(view.contains("5 of 32"), view);
+        assertTrue(view.contains("2 of 14"), view);
+    }
+
     @Test void profilesAndSettings() {
         box();
         confirm();
