@@ -58,19 +58,26 @@ public final class CropFever implements Feature {
     private ValuePublisher<String> drops;
     private ValuePublisher<Boolean> unpriced;
     private ValuePublisher<Panel> panel;
-    private final FeverLedger ledger = new FeverLedger();
-    private final Map<String, Long> missing = new LinkedHashMap<>();
+    /** "This session" goes on after a warp. {@code since} moves along by the time spent elsewhere. */
+    private static final class Session {
+        final FeverLedger ledger = new FeverLedger();
+        final Map<String, Long> missing = new LinkedHashMap<>();
+        long coins;
+        long since = Long.MIN_VALUE;
+        long leftAt;
+        String summary = "";
+    }
+
+    private static final Kept<Session> KEPT = new Kept<>(Session::new);
+    private Session session;
     private Settings settings;
     private InstantSource clock;
     private Prices prices;
     private Alerts alerts;
     private Triggers triggers;
     private Values values;
-    private long coins;
     private long feverCoins;
     private long visibleUntil = Long.MIN_VALUE;
-    private long since;
-    private String summary = "";
 
     @Override
     public void activate(FeatureContext context) {
@@ -80,7 +87,15 @@ public final class CropFever implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         values = context.service(Values.class);
-        since = clock.millis();
+        enter(KEPT.open(context));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            var next = KEPT.of(values);
+            if (next == session) return;
+            feverCoins = 0;
+            visibleUntil = Long.MIN_VALUE;
+            enter(next);
+            refresh();
+        }));
         settings.get(ALERT);
         settings.get(END_ALERT);
         settings.get(FarmingRate.PRICE_SOURCE);
@@ -95,20 +110,23 @@ public final class CropFever implements Feature {
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), FarmEventPatterns.START, this::start));
         context.own(chat.on(context.featureId(), FarmEventPatterns.END, ignored -> {
-            finish(ledger.end(clock.millis()));
+            finish(session.ledger.end(clock.millis()));
             refresh();
         }));
         context.own(chat.on(context.featureId(), FarmEventPatterns.DROP, this::drop));
         context.on(BlockBroken.class, event -> CropBlocks.crop(event.block()).ifPresent(name ->
-                ledger.broke(CropBlocks.resolve(name, values.get(FarmingRate.CROP).orElse("")), event.atMillis())));
+                session.ledger.broke(CropBlocks.resolve(name, values.get(FarmingRate.CROP).orElse("")), event.atMillis())));
         context.own(values.observe(SkyblockValues.HEALTH, hp -> {
             if (hp.orElse(-1L) == 0) {
-                finish(ledger.interrupt(clock.millis()));
+                finish(session.ledger.interrupt(clock.millis()));
                 refresh();
             }
         }));
         context.own(settings.onChange(ALWAYS, ignored -> refresh()));
-        context.own(() -> finish(ledger.interrupt(clock.millis())));
+        context.own(() -> {
+            finish(session.ledger.interrupt(clock.millis()));
+            session.leftAt = clock.millis();
+        });
         context.scheduler().every(20, this::refresh);
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.crop_fever")
                 .name("hud.garden.crop_fever").placement(Placement.below(Id.of("garden.hud"), 5))
@@ -119,9 +137,16 @@ public final class CropFever implements Feature {
         refresh();
     }
 
+    private void enter(Session next) {
+        long now = clock.millis();
+        next.since = next.since == Long.MIN_VALUE ? now : next.since + Math.max(0, now - next.leftAt);
+        next.leftAt = now;
+        session = next;
+    }
+
     private void start(TextMatch line) {
         String crop = values.get(FarmingRate.CROP).filter(s -> !s.isBlank()).orElse(FeverLedger.UNKNOWN);
-        finish(ledger.start(crop, line.number("seconds"), clock.millis()));
+        finish(session.ledger.start(crop, line.number("seconds"), clock.millis()));
         refresh();
         if (settings.get(ALERT)) alerts.notice("minecraft:glistering_melon_slice", "Crop Fever - " + crop, 2);
         triggers.fire(Id.of("garden.fever_start"), Map.of("crop", crop));
@@ -155,17 +180,17 @@ public final class CropFever implements Feature {
 
     private void drop(TextMatch line) {
         long now = clock.millis();
-        finish(ledger.expire(now));
+        finish(session.ledger.expire(now));
         String item = line.group("item");
         String tier = line.group("tier");
         long amount = line.number("amount");
         var price = quote(item);
         long value = Math.round(price.orElse(0) * amount);
-        if (price.isEmpty()) missing.merge(item, amount, Long::sum);
-        coins += value;
-        if (ledger.active(now)) feverCoins += value;
-        ledger.drop(tier.charAt(0) + tier.substring(1).toLowerCase(Locale.ROOT), item, amount, now);
-        summary = ledger.tiers().entrySet().stream().map(e -> e.getKey() + " x" + e.getValue())
+        if (price.isEmpty()) session.missing.merge(item, amount, Long::sum);
+        session.coins += value;
+        if (session.ledger.active(now)) feverCoins += value;
+        session.ledger.drop(tier.charAt(0) + tier.substring(1).toLowerCase(Locale.ROOT), item, amount, now);
+        session.summary = session.ledger.tiers().entrySet().stream().map(e -> e.getKey() + " x" + e.getValue())
                 .collect(Collectors.joining(", "));
         refresh();
         triggers.fire(Id.of("garden.fever_drop"), Map.of("tier", tier, "item", item, "amount", amount, "value", value));
@@ -179,23 +204,23 @@ public final class CropFever implements Feature {
 
     private void refresh() {
         long now = clock.millis();
-        finish(ledger.expire(now));
-        boolean running = ledger.active(now);
-        long left = (ledger.remainingMillis(now) + 999) / 1000;
-        long n = ledger.count();
-        long outside = ledger.outside();
+        finish(session.ledger.expire(now));
+        boolean running = session.ledger.active(now);
+        long left = (session.ledger.remainingMillis(now) + 999) / 1000;
+        long n = session.ledger.count();
+        long outside = session.ledger.outside();
         update(ACTIVE, active, running);
         update(SECONDS_LEFT, secondsLeft, running ? left : null);
         update(COUNT, count, n);
         update(BREAKS_AVG, breaksAvg, n == 0 ? null : outside / n);
-        update(PROFIT, profit, coins);
-        update(DROPS, drops, summary);
-        update(UNPRICED, unpriced, !missing.isEmpty());
-        long rate = now <= since ? 0 : Math.round(coins * 3600000.0 / (now - since));
+        update(PROFIT, profit, session.coins);
+        update(DROPS, drops, session.summary);
+        update(UNPRICED, unpriced, !session.missing.isEmpty());
+        long rate = now <= session.since ? 0 : Math.round(session.coins * 3600000.0 / (now - session.since));
         update(PANEL, panel, running || now < visibleUntil || settings.get(ALWAYS)
-                ? new Panel(running ? left : -1, ledger.duration() / 1000, n, outside, ledger.during(),
-                        ledger.elapsed(now) / 1000, ledger.tiers(), Map.copyOf(missing),
-                        ledger.unknownCount(), coins, rate) : null);
+                ? new Panel(running ? left : -1, session.ledger.duration() / 1000, n, outside, session.ledger.during(),
+                        session.ledger.elapsed(now) / 1000, session.ledger.tiers(), Map.copyOf(session.missing),
+                        session.ledger.unknownCount(), session.coins, rate) : null);
     }
 
     private static Element card(Panel p) {

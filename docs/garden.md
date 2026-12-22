@@ -1630,8 +1630,8 @@ bundled table and appears in details. `milestone_step` defaults to 100 (0–1000
 
 Each profile keeps inputs and daily closing hundredths. The first score with crops
 starts the session and local day. Warps preserve the session. A profile switch starts
-a new session. Menu corrections affect session and day changes. Only live tool gains
-feed the hourly rate. [Values and triggers](customization.md#farming-weight) expose
+a new session. A menu that corrects the score moves both baselines along, so it is neither
+a gain nor a milestone. Only live tool gains feed the hourly rate. [Values and triggers](customization.md#farming-weight) expose
 the score, subtotals, gains, top crop and missing steps. Milestones and first completion
 fire once per profile, with no trigger on baseline.
 

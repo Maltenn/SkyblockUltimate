@@ -3,11 +3,19 @@ package io.github.maltenn.skyblockultimate.features.garden;
 import java.util.OptionalLong;
 
 final class VacuumNotice {
-    private final long earliest;
+    private long earliest;
     private boolean sent;
     private boolean pending;
 
+    VacuumNotice() {}
+
     VacuumNotice(long arrivalMillis) {
+        arrived(arrivalMillis);
+    }
+
+    /** Gives the bag and the bonus time to load. Whether the notice was sent stays. */
+    void arrived(long arrivalMillis) {
+        pending = false;
         earliest = arrivalMillis + 5000;
     }
 

@@ -85,9 +85,9 @@ public final class MiningWeight implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> load(id.orElse(""))));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
             balances.clear();
-            refresh(false, false);
+            refresh(Change.NONE);
         }));
-        context.own(values.observe(Hotm.TIER, ignored -> refresh(false, false)));
+        context.own(values.observe(Hotm.TIER, ignored -> refresh(Change.NONE)));
         for (var type : Powder.Type.values()) {
             var spent = ValueKey.of("mining.hotm_spent_" + type.counter(), Long.class);
             values.get(type.amount()).ifPresent(n -> powder(type, true, n));
@@ -105,13 +105,13 @@ public final class MiningWeight implements Feature {
                 var old = inputs.get("xp");
                 if (xp.amount() == old.amount() && old.state() == xp.state()) return;
                 inputs.put("xp", xp);
-                changed(old.present(), true);
+                changed(old.present() ? Change.LIVE : Change.CORRECTION);
             });
         });
         for (var setting : List.of(CARD, MISC, COLLECTIONS, STEP, DAYS, ISLANDS, COSTS)) {
             context.own(settings.onChange(setting, ignored -> {
                 configure();
-                refresh(false, false);
+                refresh(Change.NONE);
             }));
         }
         context.own(() -> {
@@ -156,7 +156,7 @@ public final class MiningWeight implements Feature {
                     new Reading((long) tracker.total("nucleus"), State.APPROX, clock.millis()));
             if (pending != null) tracker.setLabel("inputs", inputs.encode());
         }
-        refresh(false, false);
+        refresh(Change.NONE);
     }
 
     private void powder(Powder.Type type, boolean held, long amount) {
@@ -165,7 +165,8 @@ public final class MiningWeight implements Feature {
         boolean first = held && balances.add(id);
         boolean known = inputs.get(id).present();
         inputs.powder(id, held, amount, clock.millis());
-        changed(held && !first && known, !first);
+        changed(!known ? first ? Change.QUIET : Change.CORRECTION
+                : first ? Change.NONE : held ? Change.LIVE : Change.GAIN);
     }
 
     private void follow(FeatureContext context, String id, ValueKey<Long> key) {
@@ -181,7 +182,7 @@ public final class MiningWeight implements Feature {
                 if (!known.present()) return;
                 inputs.put(id, new Reading(known.amount() + delta, State.APPROX, clock.millis()));
             }
-            changed(false, true);
+            changed(Change.GAIN);
         })));
     }
 
@@ -205,15 +206,21 @@ public final class MiningWeight implements Feature {
             }
             default -> { return; }
         }
-        changed(false, true);
+        changed(Change.CORRECTION);
     }
 
-    private void changed(boolean live, boolean notify) {
+    /**
+     * Why the weight moved. A menu or a first reading corrects the score: the difference was not
+     * mined now. QUIET is the same without the "complete" trigger, for the first powder of a visit.
+     */
+    private enum Change { NONE, QUIET, CORRECTION, GAIN, LIVE }
+
+    private void changed(Change change) {
         if (attached()) tracker.setLabel("inputs", inputs.encode());
-        refresh(live, notify);
+        refresh(change);
     }
 
-    private void refresh(boolean live, boolean notify) {
+    private void refresh(Change change) {
         boolean coop = settings.get(COLLECTIONS).equals("profile");
         boolean misc = settings.get(MISC);
         var score = WeightMath.score(inputs, costs, misc, coop);
@@ -239,10 +246,12 @@ public final class MiningWeight implements Feature {
         var gains = new WeightHistory.Gains(0, 0, 0);
         if (score.ready() && attached()) {
             boolean active = before != null && before.ready();
-            long delta = live && active ? score.total() - before.total() : 0;
+            long delta = active ? score.total() - before.total() : 0;
+            if (change == Change.QUIET || change == Change.CORRECTION) history.correct(delta);
             gains = history.update(clock.instant().atZone(ZoneId.systemDefault()).toLocalDate(), clock.millis(),
-                    score.total(), settings.get(DAYS).intValue(), delta);
-            milestones(score, notify && active, weight);
+                    score.total(), settings.get(DAYS).intValue(),
+                    change == Change.LIVE ? delta : 0);
+            milestones(score, active ? change : Change.NONE, weight);
         }
         positive("session", gains.session() / 100.0);
         positive("today", gains.today() / 100.0);
@@ -260,19 +269,20 @@ public final class MiningWeight implements Feature {
         else outputs.get(name).clear();
     }
 
-    private void milestones(WeightMath score, boolean notify, double weight) {
+    private void milestones(WeightMath score, Change change, double weight) {
         long step = settings.get(STEP);
         if (step > 0) {
             long reached = score.total() / (100 * step) * step;
             long prior = MiningTab.number(tracker.label("milestone").orElse("0")).orElse(0);
             if (reached > prior) {
                 tracker.setLabel("milestone", Long.toString(reached));
-                if (notify) triggers.fire(Id.of(ID + "_milestone"), Map.of("weight", weight, "step", reached));
+                if (change == Change.GAIN || change == Change.LIVE)
+                    triggers.fire(Id.of(ID + "_milestone"), Map.of("weight", weight, "step", reached));
             }
         }
         if (score.complete() && tracker.label("complete").isEmpty()) {
             tracker.setLabel("complete", "true");
-            if (notify) triggers.fire(Id.of(ID + "_complete"), Map.of("weight", weight));
+            if (change.compareTo(Change.QUIET) > 0) triggers.fire(Id.of(ID + "_complete"), Map.of("weight", weight));
         }
     }
 }

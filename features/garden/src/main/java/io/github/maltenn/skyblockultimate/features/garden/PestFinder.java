@@ -203,7 +203,8 @@ public final class PestFinder implements Feature {
     private void profile(Optional<String> id) {
         String key = id.orElse("");
         Session session = SESSIONS.get(values);
-        if (session == null || !session.profile.equals(key)) {
+        // A warp hides the profile id for a moment: that is no other profile.
+        if (session == null || !key.isEmpty() && !session.profile.equals(key)) {
             session = new Session(key, new PlotGrid());
             SESSIONS.put(values, session);
         }

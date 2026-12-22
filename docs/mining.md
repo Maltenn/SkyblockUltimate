@@ -687,7 +687,8 @@ Set `bestiary_names` in Scatha,Worm order. Leave `costs` blank for bundled costs
 give positive integer overrides such as `xp=2400000,INK_SACK:4=1000000`, one per line
 or comma separated. Invalid overrides show the offending id in details and use defaults.
 
-Session and local-day gains compare with the first usable score and include menu updates.
+Session and local-day gains compare with the first usable score. A menu or a first reading
+that corrects the score moves both baselines along, so it is neither a gain nor a milestone.
 Warps preserve the session. Only positive live XP and tab powder changes feed the hourly
 rate. The first powder balance after a warp is a baseline. Each profile keeps
 `history_days` daily closes (30 by default, 7–90). Changing scoring settings can
