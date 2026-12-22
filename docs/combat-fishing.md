@@ -3967,6 +3967,64 @@ Check the server sends dead bush to air and the item reaches inventory as
 First visits rely on sparks until a burst is seen. No shipped field data,
 particle hiding, Agaricus Cap or wooden button helper.
 
+## Timite mining (world.rift_timite)
+
+On the Mountaintop, aim the Time Gun at Youngite or Timite. Repeated uses
+within 400 ms keep the countdown running. Stop appears on the actual block
+change. Auto aims for Timite unless your inventory contains a Chrono Pickaxe.
+Passing Timite with that target shows the Chrono requirement.
+
+Only an evolution the client saw starts an expiry clock, even for another
+player's ore. A pane already evolved on arrival has unknown age. Each stage
+starts its own clock. The last seconds show a label and outline, both
+occluded by walls. Nothing controls the gun or sends messages.
+
+Hold estimates start at 2.0 and 1.8 seconds, expiry at 31 seconds. Each uses
+the median of nine recent samples (holds 0.5–6 seconds, reversion 10–60).
+The hidden `learned` setting saves medians and counts to seed the next visit.
+Times appear on the card after three observations per stage.
+
+Hold a mining tool or mine within the last two minutes to see available rows.
+Only inventory gains within two seconds of your own pane break count.
+The tracker keeps session and lifetime totals across area changes. Motes
+use the NPC price and Rift Motes bonus at pickup. Unpriced drops still
+count toward Highlite. Rates appear after 20 active seconds.
+
+| Setting under `world.rift_timite.` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | on | Run in the eight Mountaintop areas |
+| `hud` | on | Show the session card |
+| `countdown` | on | Show the hold label |
+| `target` | auto | Auto, timite or obsolite |
+| `expiry` | on | Show expiring ores |
+| `warn` | 6 | Last 1–30 seconds |
+| `range` | 16 | Watch within 6–32 blocks |
+| `own_tool` | on | Hide Obsolite marks without Chrono |
+| `highlite_line` | on | Two-second line when craftable increases |
+| `forget` | off | All clears learned times and returns to off |
+
+Under `world.timite_`, values are `active`, `youngite`, `timite`, `obsolite`,
+`motes`, `motes_per_hour`, `ores_per_hour`, `highlite`, `evolving`,
+`evolve_left_tenths`, `at_target`, `expiring`, `next_expiry`, `timite_ms`
+and `obsolite_ms`. Triggers are `evolved` (to, ms, learned), `mined`
+(ore, count, session) and `highlite` (craftable).
+
+Cost is one three-ID watch, no scans and at most 32 nearest marks.
+One task runs every two ticks during a hold or every second with marks.
+Otherwise only a pending card timeout can wake the feature.
+
+**Not verified yet**
+
+Record the light-blue, blue and provisional purple panes, four-tick use
+repeats, actual stage durations, expiry and whether Obsolite restarts it.
+Check inventory versus sacks, the 32/32/16 Highlite recipe and any chat
+for evolution, expiry, wrong tools or Rift time from Timite.
+
+**Not done yet**
+
+No Rift-time estimate, reset command, whole-Rift card, sacks, scan for
+pre-existing ores or automatic stop.
+
 ## World text checks (2026-12-17)
 
 The [pattern tables](game-state.md) identify the reference for each plain-text match.

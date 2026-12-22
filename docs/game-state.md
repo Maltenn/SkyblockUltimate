@@ -685,6 +685,21 @@ Rare alerts use the same messages under `chat.fishing.<species>` without the spe
 | `chat.fishing.species.bloated_mithril_grubber` | observed | Skyblocker SeaCreature.java | `A leech of the mines surfaces... you've caught a Bloated Mithril Grubber.` |
 | `chat.fishing.creature_cap` | unverified | no reference | `You have reached your Sea Creature limit!`, `You already have the maximum number of sea creatures alive!` |
 
+### Fame rank
+
+| Key | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `menu.items.fame_rank` | observed and verified | SkyHanni BitsApi.kt sbmenufamerank and SBU 2026-12-14-menus | `Your rank: Councilor` |
+| `menu.items.fame_shop_rank` | observed | SkyHanni BitsApi.kt communityshopfamerank | `Fame Rank: Attaché` |
+| `menu.items.fame_total` | verified | SBU 2026-12-14-menus | `Your total: 86,820,000 Fame` |
+| `menu.items.fame_next` | verified | SBU 2026-12-14-menus | `Next rank: Minister` |
+| `menu.items.fame_progress` | verified M, unverified k, decimals and B | SBU 2026-12-14-menus, no reference for variants | `86,820,000/100M` |
+| `menu.items.fame_multiplier` | verified | SBU 2026-12-14-menus | `Bits Multiplier: 2.592x` |
+| `menu.items.fame_votes` | verified | SBU 2026-12-14-menus | `Election Votes: 100` |
+| `menu.items.fame_per_cookie` | verified | SBU 2026-12-14-menus | `Per Cookie: +12,442 bits available` |
+| `chat.items.fame_rank_up` | observed | SkyHanni BitsApi.kt data.bits.chat.rankup.rank | `  FAME RANK UP Statesperson` |
+| `menu.items.bits_shop_title` | observed Community Shop, unverified Bits Shop | Skyblocker BitsHelper.java TITLE_PATTERN, no Bits Shop example | `Community Shop` |
+
 ### Bazaar quantities (#331)
 
 | Key | Confidence | Example |
@@ -3208,3 +3223,16 @@ Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
 | `lore.raffle.task_state` | OBSERVED | Skyblocker RaffleTaskHighlight.java, SkyHanni SkyblockGuideHighlightFeature.kt (century.condition) | `COMPLETE`, `INCOMPLETE` |
 | `lore.raffle.prize_claimed` | OBSERVED | Skyblocker RaffleRewardHighlight.java | `You claimed your prize!`, `You've claimed this raffle!` |
 | `lore.raffle.prize_waiting` | OBSERVED | Skyblocker RaffleRewardHighlight.java | `Click to reveal your prize!` |
+
+## Timite mining
+
+| Area or signal | Confidence | Source |
+| --- | --- | --- |
+| Continuum, The Mountaintop, Trial Grounds, Time-Torn Isles, Wizardman Bureau, Wizard Brawl, Walk of Fame, Time Chamber | OBSERVED | SkyHanni RiftApi.kt inMountainTop, Skysoft SkyBlockLocationCatalog.kt |
+| `TIME_GUN` | OBSERVED | SkyHanni TimiteHelper.kt, Skysoft items.json |
+| `ANTI_SENTIENT_PICKAXE` through Youngite, `EON_PICKAXE` through Timite, `CHRONO_PICKAXE` through Obsolite | OBSERVED IDs | SkyHanni TimiteTracker.kt timiteItems, reach from Skysoft items.json lore |
+| `YOUNGITE`, `TIMITE`, `OBSOLITE` | OBSERVED | SkyHanni TimiteTracker.kt validItems, Skysoft items.json |
+| `minecraft:light_blue_stained_glass_pane` (Youngite), `minecraft:blue_stained_glass_pane` (Timite) | OBSERVED | SkyHanni TimiteHelper.kt |
+| `minecraft:purple_stained_glass_pane` (Obsolite) | UNVERIFIED | no reference, check in Timite mining |
+| Highlite from 32 Youngite, 32 Timite and 16 Obsolite | UNVERIFIED | no reference in code, check recipe |
+| Holds 2000 and 1800 ms, expiry 31000 ms | OBSERVED defaults, learned locally | SkyHanni TimiteHelper.kt |
