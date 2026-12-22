@@ -1,0 +1,108 @@
+package io.github.maltenn.skyblockultimate.platform.render;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Random;
+import java.util.Set;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.core.Direction;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
+import org.junit.jupiter.api.Test;
+
+class SolidBoxTest {
+    private static final Set<Direction> ALL = EnumSet.allOf(Direction.class);
+
+    private static SolidBox.Maker maker(float depth, boolean mirror) {
+        return sides -> new ModelPart.Cube(0, 0, -4, 0, -2, 8, 12, depth, 0.25f, 0.25f, 0.25f, mirror, 64, 64, sides);
+    }
+
+    private static SolidBox box(SolidBox.Maker maker, Set<Direction> sides) {
+        return SolidBox.of(maker.with(sides).polygons, maker);
+    }
+
+    private static ModelPart.Cube seen(SolidBox.Maker maker, ModelPart.Cube all, Matrix4fc pose) {
+        return SolidBox.of(all.polygons, maker).seen(pose, all, new Matrix4f(), new Vector3f());
+    }
+
+    @Test
+    void onlyClosedBoxesWithRoomInside() {
+        assertNotNull(box(maker(4, false), ALL));
+        assertNotNull(box(maker(4, true), ALL));
+        assertNull(box(maker(4, false), EnumSet.complementOf(EnumSet.of(Direction.UP))));
+        assertNull(box(maker(-0.5f, false), ALL));
+    }
+
+    @Test
+    void aBoxChangedAfterwardsIsLeftAlone() {
+        SolidBox.Maker maker = maker(4, false);
+        ModelPart.Polygon[] twice = maker.with(ALL).polygons;
+        twice[0] = twice[1];
+        assertNull(SolidBox.of(twice, maker));
+        ModelPart.Polygon[] repainted = maker.with(ALL).polygons;
+        ModelPart.Vertex[] corners = repainted[0].vertices().clone();
+        corners[0] = corners[0].remap(0.5f, 0.5f);
+        repainted[0] = new ModelPart.Polygon(corners, repainted[0].normal());
+        assertNull(SolidBox.of(repainted, maker));
+    }
+
+    @Test
+    void fromACornerThreeSidesAreLeft() {
+        SolidBox.Maker maker = maker(4, false);
+        assertEquals(3, seen(maker, maker.with(ALL), new Matrix4f().translation(5, 5, -5)).polygons.length);
+    }
+
+    @Test
+    void insideOrCloseByEverythingIsBuilt() {
+        SolidBox.Maker maker = maker(4, false);
+        ModelPart.Cube all = maker.with(ALL);
+        assertSame(all, seen(maker, all, new Matrix4f()));
+        assertSame(all, seen(maker, all, new Matrix4f().translation(0, -0.375f, -0.4f)));
+        assertSame(all, seen(maker, all, new Matrix4f().translation(0, 0, -9).scale(1, 0, 1)));
+    }
+
+    /** From wherever the box is looked at, no side is missing that an eye within the margin could see. */
+    @Test
+    void neverLeavesOutASideTowardsTheEye() {
+        Random random = new Random(1022);
+        int left = 0;
+        for (int i = 0; i < 20_000; i++) {
+            SolidBox.Maker maker = maker(4, i % 2 == 0);
+            ModelPart.Cube all = maker.with(ALL);
+            Matrix4f pose = new Matrix4f()
+                    .translation(random.nextFloat() * 8 - 4, random.nextFloat() * 8 - 4, random.nextFloat() * 8 - 4)
+                    .rotateXYZ(random.nextFloat() * 7, random.nextFloat() * 7, random.nextFloat() * 7)
+                    .scale(0.5f + random.nextFloat(), 0.5f + random.nextFloat(), random.nextFloat() - 1.2f);
+            Set<Vector3fc> seen = new HashSet<>();
+            for (ModelPart.Polygon side : seen(maker, all, pose).polygons) seen.add(side.normal());
+            Vector3f eye = new Vector3f(random.nextFloat() - 0.5f, random.nextFloat() - 0.5f, random.nextFloat() - 0.5f)
+                    .normalize(BackFaces.EYE_MOVES * random.nextFloat());
+            Vector3f middle = pose.transformPosition(new Vector3f(0, 0.375f, 0));
+            for (ModelPart.Polygon side : all.polygons) {
+                if (seen.contains(side.normal())) continue;
+                left++;
+                Vector3f[] corners = new Vector3f[4];
+                for (int c = 0; c < 4; c++) {
+                    ModelPart.Vertex corner = side.vertices()[c];
+                    corners[c] = pose.transformPosition(new Vector3f(corner.worldX(), corner.worldY(), corner.worldZ()));
+                }
+                Vector3f normal = new Vector3f(corners[1]).sub(corners[0])
+                        .cross(new Vector3f(corners[2]).sub(corners[0]));
+                float inside = normal.dot(new Vector3f(middle).sub(corners[0]));
+                float towardsEye = normal.dot(new Vector3f(eye).sub(corners[0]));
+                assertTrue(inside * towardsEye > 0, "the eye is on the inner side of a left out side");
+            }
+            assertFalse(seen.isEmpty());
+        }
+        assertTrue(left > 20_000);
+    }
+}
