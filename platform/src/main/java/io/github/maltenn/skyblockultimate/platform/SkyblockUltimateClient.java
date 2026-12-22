@@ -311,7 +311,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 new SoundPickerScreen(hud, kernel.settings(), services.alerts(), "", back)));
         kernel.services().register(Links.class, new PlatformLinks());
         kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
-                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon));
+                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost(this::menuIcon, hud));
         KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         ZoomHook.register(keyCategory);
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",

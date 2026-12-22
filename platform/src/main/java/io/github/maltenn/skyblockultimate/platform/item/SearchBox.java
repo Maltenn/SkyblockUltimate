@@ -1,0 +1,43 @@
+package io.github.maltenn.skyblockultimate.platform.item;
+
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import net.minecraft.client.Minecraft;
+
+/** The one look of the search boxes over chest menus. */
+public final class SearchBox {
+    public static final int HEIGHT = 14;
+
+    private SearchBox() {}
+
+    /** @param count shown on the right while there is text, may be empty */
+    public static void draw(MinecraftPainter painter, Theme theme, int x, int y, int width, String text,
+                            boolean focused, String placeholder, String count) {
+        int border = focused ? theme.color(ThemeTokens.ACCENT) : theme.color(ThemeTokens.BORDER);
+        if (Surfaces.blocky(theme)) {
+            Surfaces.fill(painter, theme, Surfaces.Kind.SUNKEN, x, y, width, HEIGHT, 0,
+                    theme.color(ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
+            painter.strokeRect(x - 1, y - 1, width + 2, HEIGHT + 2, 1, 0,
+                    focused ? border : theme.color(ThemeTokens.PIXEL_OUTLINE));
+        } else {
+            painter.fillRect(x, y, width, HEIGHT, 4, theme.color(ThemeTokens.SURFACE));
+            painter.strokeRect(x, y, width, HEIGHT, 1, 4, border);
+        }
+        var font = Minecraft.getInstance().font;
+        float textY = y + 3;
+        if (text.isEmpty()) {
+            painter.text(focused ? "" : placeholder, x + 5, textY, 1,
+                    theme.color(ThemeTokens.TEXT_MUTED), false, TextShadow.NONE);
+        } else {
+            painter.text(text, x + 5, textY, 1, theme.color(ThemeTokens.TEXT), false, TextShadow.NONE);
+            painter.text(count, x + width - 5 - font.width(count), textY, 1, theme.color(ThemeTokens.ACCENT_TEXT),
+                    false, TextShadow.NONE);
+        }
+        if (focused && (System.currentTimeMillis() / 500) % 2 == 0) {
+            painter.fillRect(x + 5 + font.width(text) + 1, y + 3, 1, 8, 0, theme.color(ThemeTokens.ACCENT));
+        }
+    }
+}

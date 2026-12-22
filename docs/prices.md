@@ -3677,8 +3677,27 @@ in a display name or ID, with prefix matches first. A unique exact match opens d
 The optional **Show hovered item recipes** key is unbound by default. It reads the item ID,
 including pet tier or book enchantment, and falls back to uses for raw ingredients.
 
+**Search inside.** The box above the menu searches as you type. Start typing, click it or press
+Ctrl+F. From an item it starts a new search and Back returns to the item. The inventory key closes the
+menu until the box has focus, then it types. Right click clears.
+
+**Where to get it.** An item without a recipe opens on its **Sources**: every mob that drops it, best chance
+first, with chance, amount, place, level and needs such as a Fishing level, then trades. A recipe with
+sources has a **sources** button. Click a mob for all its drops, what each is worth per kill and the sum.
+That sum is before Magic Find and leaves out drops without a known chance or price. Mobs are found by
+name too (`/sbu recipe zealot`), and `@drop` or **Kind: Drop** lists only items that drop, and mobs.
+
+**Shop NPCs.** A shop recipe has **Mark**: it saves the NPC as your waypoint on its island, also from
+another island, and **Unmark** removes it. The place stands in its tooltip. Nothing is sent.
+
+Drops, trades and places are in `features/items/src/main/resources/data/items/sources.tsv` (516 mobs,
+538 NPCs), built by `python3 -I tools/recipes/build_sources.py <NEU checkout>` from
+NotEnoughUpdates-REPO (MIT, notice beside the file). They are community data: chances can be old.
+A mob's place comes from the picture NEU shows behind it, so for a mob that lives on several islands it
+names one. Not included: chests, gifts and other sources without a drop table.
+
 The bottom bar pages through results or alternative recipes. Switch between Makes and Uses,
-or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`). Click a craftable
+or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`, `@drop`). Click a craftable
 ingredient or a Uses output to follow it. Back restores up to 32 pages of history.
 Add to buy list saves one output batch if the list is enabled and has room. A tilde escapes
 the tier separator in list targets such as `FROG~1:1`. Variant IDs use `%3A` for a literal colon.

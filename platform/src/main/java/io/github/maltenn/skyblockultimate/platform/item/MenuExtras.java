@@ -12,7 +12,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
-import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.item.ItemSearch;
@@ -22,6 +21,7 @@ import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
+import io.github.maltenn.skyblockultimate.platform.menu.ClientMenuScreen;
 import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.KeyText;
@@ -66,7 +66,7 @@ public final class MenuExtras {
     private static final Id COST = Id.of("drawing.menu_extras");
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     private static final int SLOT = 16;
-    private static final int BOX_HEIGHT = 14;
+    private static final int BOX_HEIGHT = SearchBox.HEIGHT;
     private static final int BOX_GAP = 4;
     private static final int PANEL_GAP = PanelSpot.FRAME_GAP;
     private static final double TOOLTIP_HOLD_MS = 400;
@@ -140,7 +140,8 @@ public final class MenuExtras {
     }
 
     public boolean searchFocused() {
-        return boxShown && searching() && search.focused();
+        return boxShown && searching() && search.focused()
+                || Minecraft.getInstance().gui.screen() instanceof ClientMenuScreen menu && menu.searching();
     }
 
     /** What the search box holds, for the client game test. */
@@ -478,32 +479,7 @@ public final class MenuExtras {
             boxY = Math.max(2, frameY);
         }
         boxShown = true;
-        int surface = theme.color(ThemeTokens.SURFACE);
-        int border = search.focused() ? theme.color(ThemeTokens.ACCENT) : theme.color(ThemeTokens.BORDER);
-        if (Surfaces.blocky(theme)) {
-            Surfaces.fill(painter, theme, Surfaces.Kind.SUNKEN, boxX, boxY, boxWidth, BOX_HEIGHT, 0,
-                    theme.color(ThemeTokens.SURFACE_SUNKEN) | 0xFF000000);
-            painter.strokeRect(boxX - 1, boxY - 1, boxWidth + 2, BOX_HEIGHT + 2, 1, 0,
-                    search.focused() ? border : theme.color(ThemeTokens.PIXEL_OUTLINE));
-        } else {
-            painter.fillRect(boxX, boxY, boxWidth, BOX_HEIGHT, 4, surface);
-            painter.strokeRect(boxX, boxY, boxWidth, BOX_HEIGHT, 1, 4, border);
-        }
-        String text = search.text();
-        float textY = boxY + 3;
-        if (text.isEmpty()) {
-            painter.text(search.focused() ? "" : "Search  (Ctrl+F)", boxX + 5, textY, 1,
-                    theme.color(ThemeTokens.TEXT_MUTED), false, TextShadow.NONE);
-        } else {
-            painter.text(text, boxX + 5, textY, 1, theme.color(ThemeTokens.TEXT), false, TextShadow.NONE);
-            String count = Integer.toString(matches);
-            float countWidth = Minecraft.getInstance().font.width(count);
-            painter.text(count, boxX + boxWidth - 5 - countWidth, textY, 1, theme.color(ThemeTokens.ACCENT_TEXT), false,
-                    TextShadow.NONE);
-        }
-        if (search.focused() && (System.currentTimeMillis() / 500) % 2 == 0) {
-            float caretX = boxX + 5 + Minecraft.getInstance().font.width(text) + 1;
-            painter.fillRect(caretX, boxY + 3, 1, 8, 0, theme.color(ThemeTokens.ACCENT));
-        }
+        SearchBox.draw(painter, theme, boxX, boxY, boxWidth, search.text(), search.focused(), "Search  (Ctrl+F)",
+                Integer.toString(matches));
     }
 }
