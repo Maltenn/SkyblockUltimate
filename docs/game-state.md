@@ -306,6 +306,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.fetchur_riddle` | observed | `[NPC] Fetchur: theyre yellow and see through` gives `riddle` · 13 riddles in data/mining/fetchur.csv · Skyblocker Fetchur.java, SkyOcean fetchur.json |
 | `chat.mining.fetchur_thanks` | observed | `[NPC] Fetchur: thanks thats probably what i needed` · SkyOcean FetchurHelper.kt |
 | `chat.mining.fetchur_tomorrow` | unverified | `[NPC] Fetchur: come back another time, maybe tmrw` (no reference) |
+| `chat.mining.muncher_riddle` | observed | `[NPC] Fossil Muncher: the fossil i want is a hint` gives `riddle` · eight clues in data/mining/fossil_muncher.csv · Skyblocker FossilMuncher.java and FossilMuncherTest.java |
+| `chat.mining.muncher_ate` | unverified | `[NPC] Fossil Muncher: mmm quite tasty.` (no reference) |
+| `chat.mining.muncher_reward` | unverified | `You received +25,000 Glacite Powder and +100 Fossil Essence!` gives `powder` and `essence` (no reference) |
+| `chat.mining.muncher_full` | unverified | `[NPC] Fossil Muncher: hmmm me no hungry` or `come back l8r.` with the same prefix (no reference) |
 | `chat.mining.monolith` | observed | Coins, Mithril Powder or both, with optional ᠅. Unknown rewards kept as text. SkyHanni DarkMonolithFeatures.kt `mining.dwarves.darkmonolith.drop.chat.colorless`. Rock the Fish wording UNVERIFIED (no reference). |
 | `chat.mining.puzzler_clue` | observed | `[NPC] Puzzler: ◀▲◀▲▲▶▶◀▲▼` gives `arrows` · Skyblocker Puzzler.java, PuzzlerTest.java |
 | `chat.mining.king_talisman` | observed | `You have received a King Talisman!` · SkyHanni KingTalismanHelper.kt |

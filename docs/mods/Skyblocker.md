@@ -212,6 +212,7 @@ Paths are under `skyblock/`. This is condensed from the code and cross-checked a
 ### 4.4 Mining: Dwarven Mines, Crystal Hollows, Glacite (`dwarven/`, `dwarven/fossil/`, `dwarven/profittrackers/`)
 - Commission HUD (tab widget `CommsWidget`), commission highlights and labels/waypoints (`CommissionHighlight`, `CommissionLabels`), powder HUD and powder mining tracker (`PowderMiningWidget`, `profittrackers/`), corpse finder and corpse profit tracker (`CorpseFinder`, `profittrackers/corpse`), Glacite cold overlay.
 - Crystal Hollows: map HUD (`CrystalsHudWidget`), locations manager with chat-parsed and shared waypoints (`CrystalsLocationsManager`, shared over WebSocket), metal detector solver, wishing compass triangulation, nucleus waypoints, treasure chest highlighter.
+- Fossil Muncher (`mine-muncher`, our `mining.fossil_muncher`). Skyblocker's `fossil/FossilMuncher.java` replaces the NPC line with the answer to one of eight clues. Unknown clues keep their wording.
 - Solvers: Fetchur, Puzzler, Fossil Muncher, fossil excavator solver (`fossil/FossilSolver`), unbreakable carpet highlighter, Pickobulus helper and HUD, **block break prediction** (`BlockBreakPrediction`), "redial on bad signal" (abiphone), `CallMismyla`.
 
 ### 4.5 Garden and farming (`garden/`, `garden/visitor/`, `barn/`)

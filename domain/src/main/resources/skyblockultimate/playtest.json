@@ -3659,6 +3659,33 @@
           "optional": true
         },
         {
+          "id": "fossil_muncher",
+          "title": "Fossil Muncher",
+          "where": "Glacite Tunnels, near the Onyx",
+          "todo": [
+            "Start /sbu record",
+            "Talk to the Fossil Muncher",
+            "Hand in the fossil if you have it",
+            "Talk to him again",
+            "Warp away and come back"
+          ],
+          "judge": [
+            "Our line names the right fossil and your count",
+            "The row shows it, and goes away once he is fed",
+            "The marker sits on him while you carry the fossil",
+            "Nothing is said twice after the warp",
+            "Tomorrow: the row has the right fossil with a ?"
+          ],
+          "features": [
+            "mine-muncher"
+          ],
+          "enable": [
+            "mining.fossil_muncher",
+            "mining.hud"
+          ],
+          "optional": true
+        },
+        {
           "id": "mining_weight",
           "title": "Mining weight",
           "where": "Any island, then the Dwarven Mines",
