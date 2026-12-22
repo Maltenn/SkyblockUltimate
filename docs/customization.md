@@ -807,7 +807,7 @@ for their comma-separated names, nearest first. Empty values disappear.
 [Bestiary](combat-fishing.md#bestiary-654-combatbestiary) publishes focus, pace, closest tier, family totals and milestone under `bestiary.*` and fires `bestiary.tier_up` and `bestiary.near`.
 
 [Summons](combat-fishing.md#summons-632-combatsummons) publishes `summons.count`,
-`summons.lowest_percent`, `summons.lowest` (for example “Tank Zombie 18%â€),
+`summons.lowest_percent`, `summons.lowest` (for example “Tank Zombie 18%”),
 `summons.total_health`, `summons.souls`, `summons.deaths` this session and `summons.mana`
 for the last spawn. Rules receive `summons.low` (`name`, `percent`, `max_health`),
 `summons.died` (`name`, `max_health`, `valuable`), `summons.spawned` (`name`, `mana`)
@@ -1346,7 +1346,7 @@ Damaged entries are reported and extra variants after eight are dropped.
 - On Hypixel with 26.4, clear key 1, set `warp garden` and add
   `island == "garden" do warp hub`. Check one send each way on the Hub and Garden,
   none while held or in chat or inventory, and one total for simultaneous keys.
-- Check island IDs, plot text (including whether it says “Plotâ€), dungeon class IDs
+- Check island IDs, plot text (including whether it says “Plot”), dungeon class IDs
   and mayor spelling with `/sbu values` before treating the examples as confirmed.
 - Check whether Minecraft still fires a binding with Shift, Ctrl or Alt down.
 - Check that clicking copies the full share string.
