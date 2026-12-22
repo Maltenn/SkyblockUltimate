@@ -1663,6 +1663,32 @@
           "optional": true
         },
         {
+          "id": "tarantula",
+          "title": "Tarantula hatchlings and Egg Sacs",
+          "where": "Spider's Den, tier IV or V Spider quest",
+          "todo": [
+            "Start a tier V Spider quest and /sbu record start",
+            "Keep hitting the boss while hatchlings are alive",
+            "Shoot one Egg Sac, leave one alone",
+            "Fight on into the Conjoined Brood"
+          ],
+          "judge": [
+            "Kill hatchlings shows on the first blocked hit",
+            "Invulnerable row ends when the boss can be hit",
+            "Only Egg Sacs of your boss get outlines",
+            "Outline sits on the sac, not above it",
+            "Note what the sac timer numbers mean"
+          ],
+          "features": [
+            "slayer-spider"
+          ],
+          "enable": [
+            "combat.tarantula",
+            "combat.slayer"
+          ],
+          "optional": true
+        },
+        {
           "id": "slayer_cleanup",
           "title": "Slayer fight cleanup",
           "where": "Spider's Den or Crimson Isle, slayer quest",

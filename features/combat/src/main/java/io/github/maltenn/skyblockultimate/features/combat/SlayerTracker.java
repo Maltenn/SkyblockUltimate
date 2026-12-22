@@ -387,6 +387,7 @@ public final class SlayerTracker implements Feature {
         }
         Bloodfiend.rows(rows, values);
         Revenant.rows(rows, values);
+        Tarantula.rows(rows, values);
         if (shield.isPresent()) {
             String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n + (n == 1 ? " hit" : " hits")).orElse("");
             rows.add(Ui.row("Shield", shield.get().toUpperCase(Locale.ROOT) + count,
