@@ -1,0 +1,22 @@
+# Bug hunt, 2026-12-22
+
+Marc asked on 2026-12-22 to keep testing the mod while he is away (#985). Every feature module was read for real bugs,
+the features merged since PR 817 first. Each fix has a test that fails without it unless its report says otherwise.
+Nothing here was checked on the live server.
+
+| Area | Report |
+| --- | --- |
+| Combat, Kuudra | [combat.md](combat.md) |
+| Dungeons | [dungeons.md](dungeons.md) |
+| Everyday, social, performance | [everyday.md](everyday.md) |
+| Items and prices | [items.md](items.md) |
+| World, Rift, Diana, fishing | [world-fishing.md](world-fishing.md) |
+| Garden, mining, foraging | [garden-mining-foraging.md](garden-mining-foraging.md) |
+
+## The lesson for every feature: a warp is a restart
+
+The live recording of 2026-12-14 shows a new connection on every island change. All values are withdrawn and every
+feature starts again with empty fields. So a "warned once" flag, a running timer or a session kept in a field is gone
+after each warp, and alerts repeat. Keep such state in the profile's `Tracker`, or in a static `AcrossWarps`
+(`api.feature`) when it only has to last until the game closes. In a test use `ReplayHarness.warp(...)`: a bare
+`Facts.Location` does not restart anything, which is why the old tests missed this.

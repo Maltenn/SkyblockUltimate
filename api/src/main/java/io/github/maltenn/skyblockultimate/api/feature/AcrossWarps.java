@@ -1,5 +1,6 @@
-package io.github.maltenn.skyblockultimate.features.everyday;
+package io.github.maltenn.skyblockultimate.api.feature;
 
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.Collections;
 import java.util.Map;
@@ -10,17 +11,19 @@ import java.util.function.Supplier;
  * State that outlives a feature restart, until the game closes. Hypixel opens a new connection on
  * every island change (docs/playtests/2026-12-21.md), which withdraws all values and starts every
  * feature again with fresh fields. "Warn once" memory and running clocks belong here instead.
+ * Keep one in a static field; key what belongs to a profile by the profile yourself.
  */
-final class AcrossWarps<T> {
+@Experimental
+public final class AcrossWarps<T> {
     private final Map<Values, T> kept = Collections.synchronizedMap(new WeakHashMap<>());
     private final Supplier<T> fresh;
 
-    AcrossWarps(Supplier<T> fresh) {
+    public AcrossWarps(Supplier<T> fresh) {
         this.fresh = fresh;
     }
 
     /** One instance per running game, so replays and tests stay apart. */
-    T of(Values values) {
+    public T of(Values values) {
         return kept.computeIfAbsent(values, ignored -> fresh.get());
     }
 }

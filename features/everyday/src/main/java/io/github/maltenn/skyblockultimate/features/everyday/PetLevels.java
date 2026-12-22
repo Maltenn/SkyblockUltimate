@@ -29,11 +29,14 @@ final class PetLevels {
         };
     }
 
-    /** XP from this level to the next. The level-200 dragons repeat the final cost. */
+    /** XP from this level to the next. A dragon hatches into level 101, pays little for
+     * level 102 and then repeats the final cost (same curve as {@code PetLeveling} in api). */
     static int cost(String name, Rarity tier, int level) {
         if (level < 1 || level >= cap(name)) {
             return 0;
         }
+        if (level == 100) return 0;
+        if (level == 101) return 5_555;
         int offset = name.equals("Bingo") ? 0 : switch (tier) {
             case COMMON -> 0;
             case UNCOMMON -> 6;
