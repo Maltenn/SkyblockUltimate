@@ -41,7 +41,7 @@ record MinionMenuReading(String name, int tier, Stats current, Stats next, Optio
                 var action = MinionPatterns.ACTION_TIME.compiled().matcher(line);
                 var capacity = MinionPatterns.MAX_STORAGE.compiled().matcher(line);
                 if (action.matches()) {
-                    double seconds = Double.parseDouble(action.group("seconds"));
+                    double seconds = Double.parseDouble(action.group("seconds").replace(",", ""));
                     if (seconds > 0 && Double.isFinite(seconds)) time = OptionalDouble.of(seconds);
                 }
                 if (capacity.matches()) {

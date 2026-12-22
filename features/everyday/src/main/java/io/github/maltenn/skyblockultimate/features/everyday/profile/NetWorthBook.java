@@ -1,0 +1,195 @@
+package io.github.maltenn.skyblockultimate.features.everyday.profile;
+
+import static io.github.maltenn.skyblockultimate.features.everyday.profile.NetWorth.Category.*;
+import com.google.gson.Gson;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.features.everyday.profile.NetWorth.*;
+import io.github.maltenn.skyblockultimate.features.everyday.profile.NetWorth.Stack;
+import java.util.*;
+
+final class NetWorthBook {
+    private static final Gson JSON = new Gson();
+    private record Page(Category category, int index) {
+        Page { Objects.requireNonNull(category); }
+    }
+    private record Reading(Page page, Holding data) {}
+    private final Map<Page, Holding> pages = new LinkedHashMap<>();
+    private final Prices prices;
+    private int worn;
+    private NetWorthPrices live;
+
+    void pricing(NetWorthPrices pricer) { live = pricer; }
+    private record Saved(int worn, List<Reading> readings) {}
+
+    NetWorthBook(Prices prices) { this.prices = prices; }
+
+    static NetWorthBook load(Prices prices, String json) {
+        var book = new NetWorthBook(prices);
+        if (json.isBlank()) return book;
+        try {
+            var saved = JSON.fromJson(json, Saved.class);
+            book.worn = saved.worn;
+            for (var r : saved.readings) {
+                book.pages.put(Objects.requireNonNull(r.page), Objects.requireNonNull(r.data));
+            }
+            return book;
+        } catch (RuntimeException malformed) {
+            return new NetWorthBook(prices);
+        }
+    }
+
+    void merge(NetWorthBook early) {
+        early.pages.forEach((page, reading) -> pages.merge(page, reading,
+                (saved, recent) -> saved.seen() > recent.seen() ? saved : recent));
+        if (early.worn > 0) worn = early.worn;
+    }
+
+    String save(Sheet sheet) {
+        var names = new HashSet<Stack>();
+        for (var part : sheet.parts()) part.top().forEach(r -> names.add(r.stack()));
+        var readings = new ArrayList<Reading>();
+        pages.forEach((page, h) -> {
+            var compact = h.items().stream().map(s -> names.contains(s) || s.key().isEmpty() ? s :
+                    new Stack(s.key(), s.uuid(), null, s.count(), s.soulbound())).toList();
+            readings.add(new Reading(page, new Holding(h.seen(), compact, h.lump())));
+        });
+        return JSON.toJson(new Saved(worn, readings));
+    }
+
+    Map<Category, Holding> holdings() {
+        var items = new EnumMap<Category, List<Stack>>(Category.class);
+        var seen = new EnumMap<Category, Long>(Category.class);
+        var lumps = new EnumMap<Category, Double>(Category.class);
+        pages.forEach((page, h) -> {
+            Category c = page.category;
+            if (h.items().isEmpty() && h.lump() == null) return;
+            var list = items.computeIfAbsent(c, ignored -> new ArrayList<>());
+            if (c != WARDROBE || page.index != worn) list.addAll(h.items());
+            seen.merge(c, h.seen(), Math::min);
+            if (h.lump() != null) lumps.put(c, h.lump());
+        });
+        var result = new EnumMap<Category, Holding>(Category.class);
+        items.forEach((c, list) -> result.put(c, new Holding(seen.get(c), list, lumps.get(c))));
+        return result;
+    }
+
+    private boolean put(Category c, int index, long now, List<Stack> stacks, Double lump) {
+        var page = new Page(c, index);
+        var old = pages.get(page);
+        if (old != null && old.items().equals(stacks) && Objects.equals(old.lump(), lump)
+                && (c != SACKS || old.seen() == now)) return false;
+        pages.put(page, new Holding(now, stacks, lump));
+        return true;
+    }
+
+    private static String hash(String id) {
+        long hash = 0xcbf29ce484222325L;
+        for (int i = 0; i < id.length(); i++) hash = (hash ^ id.charAt(i)) * 0x100000001b3L;
+        return Long.toUnsignedString(hash, 36);
+    }
+
+    private Stack stack(SkyblockItem item) {
+        String key = prices.priceKey(item);
+        if (live != null) live.observe(key, item);
+        return new Stack(key, item.uuid().filter(s -> !s.isBlank()).map(NetWorthBook::hash)
+                .orElse(null), item.name(), Math.max(1, item.count()), NetWorthPatterns.bound(item));
+    }
+
+    boolean inventory(InventorySnapshot snapshot, long now) {
+        return put(INVENTORY, 0, now, new TreeMap<>(snapshot.slots()).values().stream().map(this::stack).toList(), null);
+    }
+
+    boolean value(String id, Object value, long now) {
+        if (id.startsWith("skyblock.armor_")) {
+            int i = ProfileCapture.ARMOR.indexOf(id.substring("skyblock.armor_".length()));
+            if (i < 0) return false;
+            if (value == null) return pages.remove(new Page(ARMOR, i)) != null;
+            return put(ARMOR, i, now, List.of(stack((SkyblockItem) value)), null);
+        }
+        if (value == null) {
+            if (id.equals("wardrobe.slot")) {
+                boolean changed = worn != 0;
+                worn = 0;
+                return changed;
+            }
+            if (id.equals("wardrobe.value")) return pages.remove(new Page(ARMOR, -1)) != null;
+            if (id.equals("items.museum_value")) return pages.remove(new Page(MUSEUM, -1)) != null;
+            return false;
+        }
+        if (id.startsWith("items.equipment_")) {
+            int i = ProfileCapture.EQUIPMENT.indexOf(id.substring("items.equipment_".length()));
+            String name = value.toString();
+            if (name.isBlank() || name.equals("Empty")) return pages.remove(new Page(EQUIPMENT, i)) != null;
+            return put(EQUIPMENT, i, now, List.of(new Stack(prices.idForName(name).orElse(""), null, name, 1, false)), null);
+        }
+        if (value instanceof SackStock stock) {
+            long seen = now;
+            var stacks = new ArrayList<Stack>();
+            for (var entry : stock.entries()) {
+                if (entry.amount() <= 0) continue;
+                if (entry.readMillis() > 0) seen = Math.min(seen, entry.readMillis());
+                stacks.add(new Stack(entry.itemId().or(() -> prices.idForName(entry.name())).orElse(""),
+                        null, entry.name(), entry.amount(), false));
+            }
+            return put(SACKS, 0, seen, stacks, null);
+        }
+        if (id.equals("wardrobe.slot")) {
+            int next = ((Number) value).intValue();
+            boolean changed = next != worn;
+            worn = next;
+            return changed && pages.keySet().stream().anyMatch(p -> p.category == WARDROBE);
+        }
+        if (id.equals("skyblock.bank")) {
+            var bank = NetWorth.bank(value.toString());
+            return bank.isPresent() ? put(BANK, 0, now, List.of(), bank.getAsDouble())
+                    : pages.remove(new Page(BANK, 0)) != null;
+        }
+        Category c = switch (id) {
+            case "skyblock.purse" -> PURSE;
+            case "items.storage_base_value" -> STORAGE;
+            case "items.museum_value" -> MUSEUM;
+            case "wardrobe.value" -> ARMOR;
+            default -> null;
+        };
+        return c != null && put(c, -1, now, List.of(), ((Number) value).doubleValue());
+    }
+
+    boolean menu(MenuContents contents, long now) {
+        var menu = contents.menu().orElseThrow();
+        Category c = switch (menu.type()) {
+            case "wardrobe" -> WARDROBE;
+            case "accessory_bag" -> ACCESSORIES;
+            case "pets" -> PETS;
+            default -> null;
+        };
+        if (menu.items().isEmpty() || c == null || c == PETS && menu.title().contains("\"")) return false;
+        String detail = menu.titleDetail().orElse("1/1");
+        int slash = detail.indexOf('/');
+        int page, count;
+        try {
+            page = Integer.parseInt(detail.substring(0, slash));
+            count = Integer.parseInt(detail.substring(slash + 1));
+        } catch (IllegalArgumentException | IndexOutOfBoundsException invalid) { return false; }
+        if (page < 1 || page > count || count > 99) return false;
+        int width = c == WARDROBE ? 9 : 1;
+        var columns = new ArrayList<List<Stack>>();
+        for (int i = 0; i < width; i++) columns.add(new ArrayList<>());
+        // Full items omit empty slots. Pair in slot order and ignore transitional frames.
+        var full = contents.items().iterator();
+        for (var slot : menu.items()) {
+            if (slot.skyblockId().isEmpty()) continue;
+            if (!full.hasNext()) return false;
+            var item = full.next();
+            if (!slot.skyblockId().get().equals(item.id())) return false;
+            if (c == WARDROBE && slot.slot() >= 36 || c == PETS && item.pet().isEmpty()) continue;
+            if (slot.slot() < menu.slots() - 9) columns.get(slot.slot() % width).add(stack(item));
+        }
+        if (full.hasNext()) return false;
+        boolean changed = pages.keySet().removeIf(p -> p.category == c && p.index > count * width);
+        for (int i = 0; i < width; i++) {
+            changed |= put(c, (page - 1) * width + i + 1, now, columns.get(i), null);
+        }
+        return changed;
+    }
+}

@@ -41,6 +41,7 @@ worst case matters more than its average.
 | 60 mobs with name tags, 5 times a second | 499 µs, 215 KB | 131 µs, 106 KB | each tag text is matched once while it shows (`TextMemo`) |
 | Island change | 21.8 ms, 9.5 MB | 11.5 ms, 2.3 MB | the chat pattern list was rebuilt per pattern (hundreds of times); the collection log's data was parsed again |
 | Joining or leaving | 8.1 ms, 3.0 MB | 3.5 ms, 0.5 MB | same |
+| Inferno minion | New | No polling | Read storage and fuel on Inferno menu changes. Reprice on relevant updates while open. One delayed task hides the collection card after 200 ticks. Non-menu guard checks return immediately. |
 | Wardrobe overview | — | 1 parse for 100 identical snapshots (replay) | At most 36 pieces on a changed page. Cache panel, buttons and piece stats. Pair full items on contents or price changes. Worn changes scan stored armor only. |
 | HUD frame with nothing changed | 1.2 µs, 0 bytes | same | already cached |
 | Slot marks in an open menu, nothing changed | 6.7 µs, 6.7 KB | 1.6 µs, 0.9 KB | answers are kept per item stack |
@@ -389,6 +390,12 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 
 ## Rules that keep it fast
 
+**Sludge crowds** requests no mob reads while off or outside the Crystal Hollows.
+Until the crowd gate opens, each shared four-tick read only counts confirmed Sludges.
+While active it keeps a rolling second of distances per present Sludge and drops missing
+IDs each read. Only a hidden body warrants checking tags. Render IDs and values update
+only on change. No per-frame feature scan. FPS not measured.
+
 | Feature | Chat filters | Scheduled work |
 | --- | --- | --- |
 | Kuudra Fresh Tools | `Your Fresh` and `Party > ` | Every 20 ticks while timers run. No idle ticker or entity scan. |
@@ -449,6 +456,7 @@ also checks one decode over 100 ticks with a fixed picture.
 
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
+| Profile viewer · Net worth | 400 stacks, 100 distinct keys, 100 warmups then 500 computations averaged 0.05–0.18 ms across two local runs. 75% cold hits, 100% warm hits. Prices and mode changes invalidate the cache. | No tick work or requests |
 | `everyday.profile` | Reads published changes and relevant snapshots. Prices changed holdings locally. Builds chest pages only while open. Saves dirty sheets after 600 ticks and on profile or lifecycle transitions. | No tick listener or network |
 
 ### Farming weight
@@ -464,8 +472,15 @@ also checks one decode over 100 ticks with a fixed picture.
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
 | `dungeons.breaker` | Held item and inventory changes check the id before scanning short lore lines. Chat anchored on `You don't have enough charges`. Median over at most eight samples. | No tick listener. Slot numbers cached by item identity for inventory and hotbar. |
+
 ### Museum donations
 
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
 | `items.museum` | Read first contents by menu type or title, check profile slot 34 only for paired counters. Index the daily catalogue once. Rank on Museum reads using inventory and saved storage. Cache the panel. Tooltip checks the id map and donation flag. | Dirty tracker save every 1,200 ticks and on deactivate. No requests. |
+
+### Diana loot share
+
+| Feature | Work on change | Idle work |
+| --- | --- | --- |
+| `world.diana_rare` | Snapshot visible ids on the first pending attack. Parse only new nearby tags while matching hits. Reuse the mob read and encounter timer for results. | Empty check without hits or damage. No parsing without a rare. No attack subscription when disabled. |

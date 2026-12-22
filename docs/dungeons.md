@@ -2854,3 +2854,24 @@ The first picture on activation or recalibration sets a silent baseline.
 Compare video with the vanilla item on low and high floors and Master Mode. Check slot and ID,
 frame versus player, marker order, floor offsets, 18 px checks, fairy doors, puzzle labels,
 crowded rooms and removal or replacement in the boss. Recordings currently omit map pixels.
+
+## Dungeonbreaker (`dungeons.breaker`)
+
+Hold a Dungeonbreaker in the Catacombs to see **Breaker 17/20**. By default, the
+card sits four HUD pixels to the right of the dungeon map at 60% size, with
+their bottom edges aligned. It stays visible alongside puzzle and boss cards.
+The slot number is yellow while partly charged and red at zero. Both displays
+disappear at full charge. Turn on `show_full` to keep the card at full charge. Putting the pickaxe
+away hides the card. Toggle `card` and `slot` independently. Enable `slot_everywhere`
+to use the `dungeons.breaker_slots` overlay on other SkyBlock islands too.
+
+After two rises, **full in** estimates remaining seconds from the median time per
+charge over the last eight increases up to 60 seconds apart. The estimate updates
+with the count. Nothing is saved to disk.
+
+Insufficient-charge chat sets the held pickaxe to zero until fresh lore arrives.
+Enable `empty_line` for a quiet "Breaker empty" when charges drop to zero.
+The first reading after changing islands stays quiet.
+
+Use `/sbu record` to capture the full lore, glyph, any recharge line, mining at
+zero, the chat response and the timing of lore updates during mining and refill.

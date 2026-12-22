@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.world.DamageSplash;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -27,7 +28,7 @@ import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText.Edit;
 import io.github.maltenn.skyblockultimate.api.world.NameTagText.Tag;
-import io.github.maltenn.skyblockultimate.features.combat.DamageSplash.Splash;
+import io.github.maltenn.skyblockultimate.api.world.DamageSplash.Splash;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;

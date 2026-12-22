@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -21,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.EntityAttacked;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
@@ -29,11 +31,13 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.world.DamageShareBook.Estimate;
 import io.github.maltenn.skyblockultimate.features.world.RareBook.Encounter;
 import io.github.maltenn.skyblockultimate.features.world.RareBook.Outcome;
 import io.github.maltenn.skyblockultimate.features.world.RareBook.Owner;
 import io.github.maltenn.skyblockultimate.features.world.RareBook.Transition;
 import java.time.InstantSource;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -74,6 +78,24 @@ public final class DianaRare implements Feature {
     static final Id DECIDED = Id.of("diana.rare_owner");
     static final Id ENDED = Id.of("diana.rare_ended");
 
+    public static final Setting<Boolean> LOOTSHARE = Setting.toggle(PREFIX + "lootshare", true);
+    public static final Setting<Boolean> LOOTSHARE_ALERT = Setting.toggle(PREFIX + "lootshare_alert", true);
+    public static final Setting<Double> LOOTSHARE_PERCENT = Setting.number(PREFIX + "lootshare_percent", 1, .1, 10);
+    static final Setting<Boolean> FISHING = Setting.toggle("fishing.lootshare.enabled", true);
+    static final ValueKey<Long> DAMAGE = ValueKey.of("diana.lootshare_damage", Long.class);
+    static final ValueKey<Long> PROGRESS = ValueKey.of("diana.lootshare_progress", Long.class);
+    static final ValueKey<Boolean> SECURED = ValueKey.of("diana.lootshare_secured", Boolean.class);
+    static final ValueKey<Boolean> CONTESTED = ValueKey.of("diana.lootshare_contested", Boolean.class);
+    static final Id REACHED = Id.of("diana.lootshare_secured");
+    static final Id RESULT = Id.of("diana.lootshare_result");
+    private final DamageShareBook shares = new DamageShareBook();
+    private record Kill(String kind, Estimate estimate, long at) {}
+    private final ArrayDeque<Kill> waiting = new ArrayDeque<>();
+    private final ArrayDeque<Long> receipts = new ArrayDeque<>();
+    private Subscription attacks;
+    private ValuePublisher<Long> damage, progress;
+    private ValuePublisher<Boolean> secured, contested;
+
     private final RareNames names = new RareNames();
     private final RareBook book = new RareBook(names::kind);
     private final Set<Integer> alerted = new HashSet<>();
@@ -89,7 +111,7 @@ public final class DianaRare implements Feature {
     private Triggers triggers;
     private Subscription demand, chat, timer, widget;
     private WorldShapes.Handle shapes;
-    private record Mark(RareKind kind, Owner owner, Box box, Vec3 label, long hp, long max, int colour) {}
+    private record Mark(RareKind kind, Owner owner, Box box, Vec3 label, long hp, long max, int colour, Long share) {}
     private final List<Mark> marks = new ArrayList<>();
     private List<Mark> drawn = List.of();
     private Vec3 player;
@@ -113,13 +135,27 @@ public final class DianaRare implements Feature {
         distance = context.own(values.publish(DISTANCE));
         own = context.own(values.publish(OWN));
         kills = context.own(values.publish(KILLS));
+        damage = context.own(values.publish(DAMAGE));
+        progress = context.own(values.publish(PROGRESS));
+        secured = context.own(values.publish(SECURED));
+        contested = context.own(values.publish(CONTESTED));
         context.own(this::stop);
+        context.own(settings.onChange(FISHING, ignored -> clearResults()));
+        context.own(triggers.listen(Id.of("fishing.lootshare_received"), ignored -> {
+            if (attacks == null || !settings.get(FISHING)) return;
+            long now = clock.millis();
+            settle(now);
+            if (waiting.isEmpty()) receipts.addLast(now);
+            else report(waiting.removeFirst(), true);
+        }));
         context.on(MobsUpdated.class, update -> {
             if (demand != null) mobs.player().ifPresent(p -> scan(update.mobs(), p));
         });
         context.on(MobDied.class, death -> {
             if (demand != null && book.get(death.id()) != null) {
                 long now = clock.millis();
+                // MobState has captured the final tags before posting the death.
+                readDamage(now);
                 act(book.died(death.id(), now), now);
                 refresh();
             }
@@ -128,10 +164,10 @@ public final class DianaRare implements Feature {
             stop();
             refresh();
         }));
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> { stop(); refresh(); }));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(ALERT_OWN, TITLE, SOUND, ALERT_OTHER, SOUND_OTHER, ALERT_END,
-                OUTLINE, LABELS, OTHERS, RANGE, HUD, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
+                OUTLINE, LABELS, OTHERS, RANGE, HUD, LOOTSHARE, LOOTSHARE_PERCENT, COLOR_OWN, COLOR_MAYBE, COLOR_OTHER))
             context.own(settings.onChange(setting, ignored -> refresh()));
         extras = RareKind.extras(settings.get(EXTRA_NAMES));
         context.own(settings.onChange(EXTRA_NAMES, ignored -> {
@@ -146,12 +182,13 @@ public final class DianaRare implements Feature {
     }
 
     private boolean active() {
-        return values.get(SkyblockValues.ISLAND).filter("hub"::equals).isPresent()
+        return Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("hub")
                 && values.get(RITUAL).orElse(true);
     }
 
     private void stop() {
         if (demand == null) return;
+        stopDamage();
         demand.close();
         chat.close();
         if (timer != null) timer.close();
@@ -176,6 +213,7 @@ public final class DianaRare implements Feature {
         for (Mob mob : read) if (names.visible(mob)) visible.add(mob);
         long now = clock.millis();
         var changes = book.seen(visible, player, now);
+        readDamage(now);
         if (changes.isEmpty() && visible.isEmpty() && !book.busy() && subject == null && drawn.isEmpty()) return;
         act(changes, now);
         refresh();
@@ -195,6 +233,7 @@ public final class DianaRare implements Feature {
     private void tick() {
         long now = clock.millis();
         if (player != null) player = position.feet().orElse(player);
+        settle(now);
         act(book.tick(player, now), now);
         refresh();
     }
@@ -211,8 +250,13 @@ public final class DianaRare implements Feature {
                     e.health().ifPresent(h -> fields.put("health", h));
                     triggers.fire(SEEN, fields);
                 }
-                case OWNER -> triggers.fire(DECIDED, fields);
+                case OWNER -> {
+                    if (e.owner() == Owner.OWN) shares.remove(e.id());
+                    triggers.fire(DECIDED, fields);
+                }
                 case ENDED -> {
+                    if (e.outcome() == Outcome.KILLED) killed(e, now);
+                    shares.remove(e.id());
                     fields.put("outcome", e.outcome().name().toLowerCase(Locale.ROOT));
                     fields.put("seconds", (now - e.firstSeen()) / 1000);
                     triggers.fire(ENDED, fields);
@@ -225,6 +269,56 @@ public final class DianaRare implements Feature {
         }
     }
 
+    private Estimate estimate(Encounter e) {
+        return shares.estimate(e, settings.get(LOOTSHARE_PERCENT));
+    }
+
+    private void readDamage(long now) {
+        if (attacks == null || shares.idle()) return;
+        for (Encounter e : shares.read(book.encounters(), mobs.nearby(), mobs.nameTags(), now,
+                settings.get(LOOTSHARE_PERCENT))) {
+            Estimate total = estimate(e);
+            if (settings.get(LOOTSHARE_ALERT)) alerts.line("Loot share ~secured", 2);
+            triggers.fire(REACHED, Map.of("kind", e.kind().value, "damage", total.damage(), "percent", total.percent()));
+        }
+    }
+
+    private void clearResults() {
+        receipts.clear();
+        waiting.clear();
+    }
+
+    private void stopDamage() {
+        if (attacks != null) attacks.close();
+        attacks = null;
+        shares.clear();
+        clearResults();
+    }
+
+    private void killed(Encounter e, long now) {
+        Estimate total = estimate(e);
+        if (total == null || !settings.get(FISHING)) return;
+        settle(now);
+        Kill kill = new Kill(e.kind().value, total, now);
+        if (receipts.isEmpty()) waiting.addLast(kill);
+        else {
+            receipts.removeFirst();
+            report(kill, true);
+        }
+    }
+
+    private void settle(long now) {
+        while (!receipts.isEmpty() && now - receipts.getFirst() > 5000) receipts.removeFirst();
+        while (!waiting.isEmpty() && now - waiting.getFirst().at > 5000) report(waiting.removeFirst(), false);
+    }
+
+    private void report(Kill kill, boolean received) {
+        if (!settings.get(FISHING)) return;
+        Estimate total = kill.estimate;
+        triggers.fire(RESULT, Map.of("kind", kill.kind, "damage", total.damage(), "percent", total.percent(),
+                "secured", total.secured(), "contested", total.contested(), "received", received));
+    }
+
     private void refresh() {
         if (!active()) {
             stop();
@@ -235,15 +329,22 @@ public final class DianaRare implements Feature {
             chat = context.service(ChatPatterns.class).on(context.featureId(), RarePatterns.DUG,
                     match -> RareKind.match(match.group("name"), extras).ifPresent(this::dug));
         }
-        if (book.busy() && timer == null) timer = context.scheduler().every(10, this::tick);
-        if (!book.busy() && timer != null) {
+        if (!settings.get(LOOTSHARE)) {
+            if (attacks != null) stopDamage();
+        } else if (attacks == null) {
+            attacks = context.on(EntityAttacked.class, event -> shares.attacked(event.id(), event.position(),
+                    event.atMillis(), book.encounters(), mobs.nearby(), mobs.nameTags()));
+        }
+        boolean busy = book.busy() || !waiting.isEmpty();
+        if (busy && timer == null) timer = context.scheduler().every(10, this::tick);
+        if (!busy && timer != null) {
             timer.close();
             timer = null;
         }
         Encounter nearest = null;
         double best = Double.POSITIVE_INFINITY;
         for (Encounter e : book.encounters()) {
-            if (!shown(e)) continue;
+            if (!shown(e) || shares.replaced(e.id())) continue;
             double blocks = e.lastPosition().distanceTo(player);
             if (blocks < best) {
                 nearest = e;
@@ -280,6 +381,11 @@ public final class DianaRare implements Feature {
     }
 
     private void publish(Encounter e) {
+        Estimate total = estimate(e);
+        set(DAMAGE, damage, total == null ? null : total.damage());
+        set(PROGRESS, progress, total == null ? null : total.progress());
+        set(SECURED, secured, total == null || total.progress() == null ? null : total.secured());
+        set(CONTESTED, contested, total == null ? null : total.contested());
         set(KIND, kind, e == null ? null : e.kind().value);
         set(OWNER, owner, e == null ? null : e.owner().name().toLowerCase(Locale.ROOT));
         set(HEALTH, health, e == null || e.health().isEmpty() ? null : e.health().getAsLong());
@@ -302,6 +408,8 @@ public final class DianaRare implements Feature {
                 case OTHER -> " · nearby";
             };
             if (mark.hp >= 0) text += " · " + hp(mark.hp, mark.max);
+            if (mark.share != null && mark.share > 0)
+                text += " · share ~" + (mark.share == 100 ? "ok" : mark.share + "%");
             output.add(new Shape.Label(mark.label, text, mark.colour, false, false));
         }
         shapes.set(List.copyOf(output));
@@ -318,8 +426,10 @@ public final class DianaRare implements Feature {
         };
         Vec3 feet = mob.position();
         double top = mob.box().isPresent() ? mob.box().get().max().y() : feet.y();
+        Estimate total = estimate(e);
         marks.add(new Mark(e.kind(), e.owner(), box, label ? new Vec3(feet.x(), top + .6, feet.z()) : null,
-                label ? e.health().orElse(-1) : -1, label ? e.maxHealth().orElse(-1) : -1, colour));
+                label ? e.health().orElse(-1) : -1, label ? e.maxHealth().orElse(-1) : -1, colour,
+                total == null ? null : total.progress()));
     }
 
     private int colour(Setting<String> setting, int fallback) {
@@ -368,12 +478,12 @@ public final class DianaRare implements Feature {
         widget = next == null ? null : context.service(Hud.class).add(HudWidget.builder("world.diana_rare")
                 .name("Rare mob").happening(reader -> true).content(this::card)
                 .preview(PREVIEW, true).preview(HEALTH, 12_400_000L).preview(DISTANCE, 8L)
-                .preview(OWN, 2L).preview(KILLS, 1L).build());
+                .preview(PROGRESS, 64L).preview(OWN, 2L).preview(KILLS, 1L).build());
     }
 
     private Element card(ValueReader reader) {
         Subject s = reader.get(PREVIEW).orElse(false)
-                ? new Subject(RareKind.INQUISITOR, Owner.OWN, 40_000_000, null) : subject;
+                ? new Subject(RareKind.INQUISITOR, Owner.OTHER, 40_000_000, null) : subject;
         Tone tone = s.owner != Owner.OWN ? Tone.ACCENT : s.outcome == Outcome.KILLED ? Tone.SUCCESS
                 : s.outcome == null ? Tone.WARNING : Tone.ACCENT;
         String chip = switch (s.owner) {
@@ -393,6 +503,9 @@ public final class DianaRare implements Feature {
         } else if (reader.get(DISTANCE).isEmpty()) {
             rows.add(Ui.hint("Waiting for mob"));
         } else {
+            reader.get(PROGRESS).filter(p -> p > 0).ifPresent(p -> rows.add(p == 100
+                    ? Ui.row("Loot share", "~Secured", Tone.SUCCESS)
+                    : Ui.row("Loot share", "~" + p + "%", tone)));
             reader.get(HEALTH).ifPresent(h -> rows.add(Ui.row("Health", hp(h, s.max), tone)));
             rows.add(Ui.row("Distance", reader.get(DISTANCE).orElseThrow() + " m", tone));
         }

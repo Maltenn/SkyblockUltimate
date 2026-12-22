@@ -2370,7 +2370,7 @@ Confirm the slot milestones against the game. The tests use synthetic readings.
 
 Outside this run are recipes for unseen tiers (need a permitted source), sack and inventory
 amounts (need API values including the sack book), storage XP and production estimates
-(`qol-minion-storage`), Inferno fuel profit and guard (`qol-inferno`), daily hopper coins,
+(`qol-minion-storage`), daily hopper coins,
 last-emptied markers in the world and a Bazaar shortcut.
 
 ## Minion storage XP and production (#514, `items.minion_storage`)
@@ -2431,8 +2431,59 @@ Expanders. We assume the menu already includes speed effects from fuel, upgrades
 crystals and pets.
 
 Outside #514 are data-repo XP seeds, per-minion drop and mob loot tables, attached chest
-contents, Inferno profit, daily hopper or shipping coins, in-world markers and an island-wide
+contents, daily hopper or shipping coins, in-world markers and an island-wide
 income overview, which would need readings from every minion.
+
+## Inferno minion
+
+Open an Inferno Minion on your Private Island to see the fuel stack, cheapest cost of one fuel
+and estimated net coins per 24 hours. **None** warns that no Inferno fuel was recognized.
+The ordinary storage panel omits coins/hour here because one main item cannot represent the mix.
+
+SkyHanni MinionFeatures.kt identifies fuel slot 19, pickup slot 53 and the eyedrops exhaustion
+message. We prefer the SkyBlock fuel ID. Only an ID-less Inferno Minion Fuel can fall back to its
+speed and specialty lore. Skysoft items.json supplies the 15 fuels, yields and tier times in
+`features/items/src/main/resources/data/items/inferno_minion.tsv`. Each fuel lasts a day.
+If tier base seconds divided by displayed seconds is below six, apply the fuel's 10x, 15x or
+20x speed once. Otherwise assume the displayed time includes fuel. This split is provisional.
+Rising Celsius adds 18% per minion up to 180%.
+
+[Two actions](game/economy-minions.md) give one harvest. Four fifths produce the specialty,
+keeping both endpoints for variable amounts. One fifth produces Crude Gabagool at
+`items.minion_storage.items_per_action` (default one). Subtract one fuel quote from the
+combined value. Missing inputs or Turbo Minions hide the estimate. Hypergolic's separate Rare
+row shows Vertex/day. The independent wiki revisions in Skysoft obtain_sources.json give
+Chili and Vertex per harvest, Reaper and Apex per item (double Apex at X and XI), and one
+Ceramics at expiry. These rates are unverified live. None contributes to Expected. No eyedrop
+boost is assumed without evidence of active charges. Gabagool the Fish has no known rate here.
+
+The first snapshot with pickup present sets a baseline. Only a new stack high for each fuel ID
+in that opening incurs a cost, frozen at the cheapest craft or purchase quote for each added
+unit. Decreases give no refund. Running out of eyedrops on the island charges one
+`CAPSAICIN_EYEDROPS_NO_CHARGES`. Loot comes from decreases by ID in the minion's own
+storage. Close, tier change, profile change and island change break the comparison.
+Session profit revalues loot at current prices and subtracts recorded expenses. Per fuel divides
+by the number added, since actual burn time is unknown. Missing expense quotes stay unpriced
+and suppress profit. NPC valuation hides costs, estimates and profit. Reset with
+`/sbu tracker reset inferno_minion`. The next refresh reads the reset counters.
+
+Under `items.inferno_minion`, `panel`, `expected`, `rare` and `after_collect` default on.
+A priced collection uses the Minions HUD position for ten seconds, even with Minion Helper off.
+It shows value and known profit without sound or banner.
+The [values and triggers](customization.md#other-feature-triggers) expose fuel ID, count,
+unit cost and the daily net range while open, plus session profit and fuel count.
+
+**Guard defaults off.** The [2021 admin guidance](research/hypixel-rules.md#1-mod-rules)
+names cancelled vanilla clicks as disallowed. Its drop and salvage exception does not clearly
+cover menu clicks. With `guard` on, `guard_grade` sets the minimum (any by default, epic or
+legendary). It stops only the player's first local fuel or pickup click and shows the stack
+cost when known. Repeat within three seconds to proceed. It sends nothing, changes no packets
+and never moves items. Collect All, cursor placement and shift-clicks from inventory pass.
+
+**Recording needed.** Use the optional Inferno playtest step. Capture both slots' names, IDs,
+lore and remaining time, the storage layout and Collect All update order. Compare action times
+with fuel and Rising Celsius, verify regular yield, removal returns, Derpy timing and the
+eyedrops message. The grouped action time comes from item lore and remains unverified in menus.
 
 ## Superpairs memory (#559, `items.superpairs`)
 

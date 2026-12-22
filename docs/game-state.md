@@ -416,7 +416,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.crafted_minions` | verified | testkit recordings/live · `(1/3) Crafted Minions` |
 | `menu.minion` | verified | testkit recordings/live · `Cobblestone Minion I`, `Inferno Minion 1` · SkyHanni InfernoMinionFeatures.kt |
 | `menu.minion.need_more` | observed | SkyHanni MinionUpgradeHelper.kt · `You need 64 more Enchanted Cobblestone.` |
-| `menu.minion.action_time` | unverified | no reference · `Time Between Actions: 12.5s` |
+| `menu.minion.action_time` | unverified | no reference for menu · `Time Between Actions: 14s`, `12.5s`, `1,013s` (Skysoft items.json item lore) |
+| `menu.minion.fuel_speed` | observed | Skysoft items.json · `Speed multiplier: 20x` |
+| `menu.minion.fuel_specialty` | observed | Skysoft items.json · `Specialty: Nether Wart` |
+| `chat.items.eyedrops_empty` | observed | SkyHanni MinionFeatures.kt · `You applied the eyedrops on the minion and ran out!` |
 | `menu.minion.max_storage` | unverified | no reference · `Max Storage: 1,024` |
 | `menu.crafted_minions.tier` | observed | Skyblocker profileviewer2/widgets/MinionWidget.java (rebuilds the Crafted Minions lore line "✔ Tier I" / "✖ Tier II"), SkyOcean MinionStorage.kt (counts the ✔ lines of each Crafted Minions head) (audit 2026-12-21) · `✔ Tier I`, `✖ Tier XI` |
 | `tab.minions.entry` | observed | Skyblocker tabhud/widget/MinionWidget.java (MINION_PATTERN, icons keyed by the bare name) (audit 2026-12-21) · `2x Snow Minion XI [BLOCKED]` |
@@ -1493,7 +1496,7 @@ a dungeon recording: both should advance by 20 per world-time packet, also under
 
 | Key | Confidence | Source | Synthetic examples |
 | --- | --- | --- | --- |
-| `combat.damage_splash` | observed | Visible floating name, independent stars, grouped or compact amount, optional source glyphs | `12,345`, `987`, `✧1,234,567✧`, `✯98,765,432✯`, `5,000❤`, `✧45,210✧♞` · SBO LootshareDisplay.kt, Skyblocker CompactDamage.java, SkyHanni DamageIndicatorManager.kt · fixed · Parse k/M/B, independent stars and stacked source glyphs |
+| `combat.damage_splash` | observed | Shared `api.world.DamageSplash`. Visible floating name, independent stars, grouped or compact amount, optional source glyphs | `12,345`, `987`, `✧1,234,567✧`, `✯98,765,432✯`, `5,000❤`, `✧45,210✧♞` · SBO LootshareDisplay.kt, Skyblocker CompactDamage.java, SkyHanni DamageIndicatorManager.kt · fixed · Parse k/M/B, independent stars and stacked source glyphs |
 
 A hit may produce a drifting invisible armour stand for about a second. Normal text may be
 grey, crits may run from white through yellow to red, and abilities may have distinct colours.
@@ -3687,6 +3690,15 @@ Garden bestiary. Numeric Farming and the Garden-specific bestiary layout need a 
 | `menu.garden.weight_pest` | OBSERVED | SkyHanni BestiaryApi.kt, PestType.kt · `Beetle` |
 | `menu.garden.weight_kills` | OBSERVED | SkyHanni BestiaryApi.kt · `Kills: 1,234` |
 
+## Dungeonbreaker
+
+Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 characters.
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `lore.dungeons.breaker_charges` | OBSERVED | Odin BreakerDisplay.kt chargesRegex · `Charges: 17/20⸕`. Also accepts U+E015, either glyph spaced, or no glyph. |
+| `chat.dungeons.breaker_empty` | OBSERVED | Skyblocker DungeonBreakerFilter.java · `You don't have enough charges to break this block right now!` |
+| `lore.dungeons.breaker_recharge` | UNVERIFIED | no reference · `Regains 1 charge every 2s` is a recording candidate only. |
 ## Rabbit collection
 
 | Key | Confidence | Source and plain example |
@@ -3707,3 +3719,9 @@ Garden bestiary. Numeric Farming and the Garden-specific bestiary layout need a 
 | `menu.everyday.hoppity_boost` | VERIFIED | Recording 2026-12-14_09-51-05 · `+854 Chocolate per second` |
 | `menu.everyday.hoppity_rarity` | UNVERIFIED | no reference · `COMMON RABBIT` |
 | `menu.everyday.hoppity_milestones` | OBSERVED | SkyHanni HoppityApi.kt inventory.misc · `Chocolate Factory Milestones` |
+
+### Profile net worth
+
+| Pattern | Confidence | Source and examples |
+| --- | --- | --- |
+| `everyday.networth.soulbound` | OBSERVED | SkyHanni ItemUtils.kt (isSoulbound, isCoopSoulbound) · `* Soulbound *`, `* Co-op Soulbound *` |
