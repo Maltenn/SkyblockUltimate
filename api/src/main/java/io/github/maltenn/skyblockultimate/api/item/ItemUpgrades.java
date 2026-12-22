@@ -12,4 +12,9 @@ public interface ItemUpgrades {
     Optional<Prestige> prestige(String id);
 
     Optional<String> previousTier(String id);
+
+    @Experimental
+    default Optional<CatalogFacts> facts(String id) {
+        return Optional.empty();
+    }
 }

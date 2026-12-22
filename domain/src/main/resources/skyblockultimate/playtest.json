@@ -1108,6 +1108,34 @@
           "optional": true
         },
         {
+          "id": "accessories",
+          "title": "Accessory helper",
+          "where": "Anywhere, /accessorybag",
+          "todo": [
+            "Open /accessorybag and page through every page",
+            "Read the card beside the bag",
+            "Hover a grey missing accessory",
+            "Hover an accessory with an upgrade line",
+            "Change the bag sort, reopen page 1",
+            "In the Auction House, hover an owned accessory"
+          ],
+          "judge": [
+            "Rows go from cheapest MP per coin up",
+            "Missing count matches the grey items",
+            "With purse fits the coins you carry",
+            "Slots 1 to 5 match the card's order",
+            "Owned accessory says Already owned"
+          ],
+          "features": [
+            "item-accessories"
+          ],
+          "enable": [
+            "items.accessories",
+            "items.menu_value"
+          ],
+          "optional": false
+        },
+        {
           "id": "power_stones",
           "title": "Power comparison and stones",
           "where": "The Hub, Maxwell; then the Power Stones Guide",

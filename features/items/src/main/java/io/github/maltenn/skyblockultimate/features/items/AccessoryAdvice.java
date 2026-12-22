@@ -1,0 +1,168 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static io.github.maltenn.skyblockultimate.features.items.AccessoryBag.*;
+
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import java.util.*;
+
+/** One snapshot per bag or market revision. Unknown costs never enter the plan. */
+final class AccessoryAdvice {
+    static final String RECOMBOBULATOR = "RECOMBOBULATOR_3000";
+    enum Kind { MISSING, UPGRADE, HINT_ONLY, RECOMB, DUPLICATE }
+    record Position(int page, int slot) {}
+    record Candidate(Position position, Kind kind, String target, String label, int gain,
+                     OptionalDouble coins, String hint) {
+        boolean needsSlot() { return kind == Kind.MISSING; }
+        double rate() { return coins.orElse(Double.POSITIVE_INFINITY) / gain; }
+    }
+    record Plan(int mp, double coins, List<Candidate> steps) {}
+    private static final Comparator<Candidate> ORDER = Comparator.comparingDouble(Candidate::rate)
+            .thenComparing(Comparator.comparingInt(Candidate::gain).reversed()).thenComparing(Candidate::label);
+
+    final Map<String, Owned> owned = new HashMap<>();
+    final List<Candidate> ranked = new ArrayList<>();
+    final List<Candidate> duplicates = new ArrayList<>();
+    final Map<Position, List<Candidate>> details = new HashMap<>();
+    final boolean npc;
+    int missing;
+    int upgradable;
+    private final Prices prices;
+    private final ItemUpgrades items;
+    private final AccessoryChains chains = AccessoryChains.bundled();
+
+    AccessoryAdvice(AccessoryBook book, Prices prices, ItemUpgrades items, boolean recombs) {
+        this.prices = prices;
+        this.items = items;
+        npc = prices.valuation() == Valuation.NPC;
+        for (var page : book.pages.values()) {
+            for (var item : page.owned()) owned.put(item.id(), item);
+        }
+        var seen = new HashSet<String>();
+        for (var page : book.pages.values()) {
+            for (var item : page.owned()) {
+                if (!item.hint().isEmpty()) upgradable++;
+                evaluate(new Position(page.page(), item.slot()), item, recombs);
+            }
+            for (var dye : page.missing()) {
+                missing++;
+                var pos = new Position(page.page(), dye.slot());
+                var choices = new ArrayList<Candidate>();
+                String resolved = dye.id().isEmpty() ? prices.idForName(dye.name()).orElse("") : dye.id();
+                if (!resolved.isEmpty()) {
+                    var family = chains.family(resolved);
+                    for (String id : family) {
+                        int mp = AccessoryPower.forecast(items, id);
+                        if (mp > 0) choices.add(new Candidate(pos, Kind.MISSING, id,
+                                id.equals(resolved) ? dye.name() : name(id), mp,
+                                cost(null, id, new HashSet<>()), dye.howTo()));
+                    }
+                    if (!seen.contains(resolved) && Collections.disjoint(owned.keySet(), family)) rank(choices);
+                    seen.addAll(family);
+                }
+                if (choices.isEmpty()) choices.add(new Candidate(pos, Kind.HINT_ONLY, dye.id(), dye.name(),
+                        0, OptionalDouble.empty(), dye.howTo()));
+                details.put(pos, choices);
+            }
+        }
+        ranked.sort(ORDER);
+    }
+
+    private void rank(List<Candidate> choices) {
+        Candidate best = null;
+        for (var c : choices) {
+            if (c.gain() > 0 && (best == null || ORDER.compare(c, best) < 0)) best = c;
+        }
+        if (best != null) ranked.add(best);
+    }
+
+    private void evaluate(Position pos, Owned item, boolean recombs) {
+        String id = item.id();
+        var higher = chains.higher(id);
+        if (!Collections.disjoint(owned.keySet(), higher)) {
+            duplicates.add(new Candidate(pos, Kind.DUPLICATE, id, name(id), 0, sell(id), item.hint()));
+            return;
+        }
+        var choices = new ArrayList<Candidate>();
+        if (!item.hint().isEmpty()) {
+            for (String target : higher) {
+                int gain = AccessoryPower.forecast(items, target) - item.mp();
+                if (gain > 0 && (!item.estimated() || item.mp() > 0)) {
+                    choices.add(new Candidate(pos, Kind.UPGRADE, target, name(target), gain,
+                            cost(id, target, new HashSet<>()), item.hint()));
+                }
+            }
+            if (choices.isEmpty()) choices.add(new Candidate(pos, Kind.HINT_ONLY, id, name(id), 0,
+                    OptionalDouble.empty(), item.hint()));
+            details.put(pos, choices);
+        }
+        if (recombs && !item.recomb() && !id.equals("RIFT_PRISM")
+                && items.facts(id).flatMap(CatalogFacts::recombobulatable).orElse(true)) {
+            int gain = item.rarity().map(r -> AccessoryPower.recomb(r, id)).orElse(0);
+            if (gain > 0) choices.add(new Candidate(pos, Kind.RECOMB, id, "Recomb " + name(id),
+                    gain, buy(RECOMBOBULATOR), item.hint()));
+        }
+        rank(choices);
+    }
+
+    private String name(String id) {
+        var known = prices.nameForId(id);
+        if (known.isPresent()) return known.get();
+        var words = new StringJoiner(" ");
+        for (String word : id.split("_")) {
+            if (!word.isEmpty()) words.add(word.charAt(0) + word.substring(1).toLowerCase(Locale.ROOT));
+        }
+        return words.toString();
+    }
+
+    OptionalDouble buy(String id) {
+        if (npc) return OptionalDouble.empty();
+        var price = prices.bazaarBuy(id);
+        return price.isPresent() ? price : prices.lowestBin(id);
+    }
+
+    private OptionalDouble sell(String id) { return npc ? OptionalDouble.empty() : prices.worthOf(id); }
+
+    private OptionalDouble craft(AccessoryChains.Step step) {
+        if (step.coins() == 0 && step.inputs().isEmpty()) return OptionalDouble.empty();
+        double total = step.coins();
+        for (var input : step.inputs().entrySet()) {
+            var price = buy(input.getKey());
+            if (price.isEmpty()) return OptionalDouble.empty();
+            total += price.getAsDouble() * input.getValue();
+        }
+        return OptionalDouble.of(total);
+    }
+
+    // Walk backwards to the owned item or a purchasable root, rejecting cycles.
+    private OptionalDouble cost(String from, String to, Set<String> path) {
+        if (npc || !path.add(to)) return OptionalDouble.empty();
+        double best = Double.POSITIVE_INFINITY;
+        if (path.size() == 1 || (from == null && chains.previous(to).isEmpty())) {
+            var sale = from == null ? OptionalDouble.of(0) : sell(from);
+            if (sale.isPresent()) best = Math.max(0, buy(to).orElse(best) - sale.getAsDouble());
+        }
+        for (String prev : chains.previous(to)) {
+            double step = craft(chains.step(prev, to)).orElse(Double.POSITIVE_INFINITY);
+            if (step >= best) continue;
+            double before = prev.equals(from) ? 0 : cost(from, prev, path).orElse(Double.POSITIVE_INFINITY);
+            best = Math.min(best, before + step);
+        }
+        path.remove(to);
+        return Double.isFinite(best) ? OptionalDouble.of(best) : OptionalDouble.empty();
+    }
+
+    Optional<Plan> plan(long budget, int free) {
+        var steps = new ArrayList<Candidate>();
+        double coins = 0;
+        int mp = 0;
+        for (var c : ranked) {
+            if (c.coins().isEmpty() || c.needsSlot() && free <= 0 || coins + c.coins().getAsDouble() > budget) continue;
+            steps.add(c);
+            coins += c.coins().getAsDouble();
+            mp += c.gain();
+            if (c.needsSlot()) free--;
+        }
+        return steps.isEmpty() ? Optional.empty() : Optional.of(new Plan(mp, coins, List.copyOf(steps)));
+    }
+}

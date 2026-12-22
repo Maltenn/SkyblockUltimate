@@ -464,6 +464,8 @@ Check Magical vs Accessory Power on the bag and breakdown, the Redstone lock, th
 marker, tuning button and stat lines, both power chat messages, auto-assignment and whether
 dungeon doubling appears in the menus. See [the pattern list](game-state.md#magical-power).
 
+[What to buy next: items.accessories](prices.md#accessory-helper-926-itemsaccessories)
+
 ## Bits
 
 With `everyday.bits.enabled`, open the SkyBlock Menu, Community Shop or Booster Cookie menu

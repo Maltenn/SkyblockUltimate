@@ -24,7 +24,7 @@ class ItemPatternAuditTest {
         var patterns = new ArrayList<>(EssencePatterns.ALL);
         patterns.addAll(List.of(SackPatterns.SUMMARY, SackPatterns.HEADER, SackPatterns.ROW, SackPatterns.MORE));
         for (Class<?> holder : List.of(
-                AnvilPatterns.class, AuctionComparePatterns.class, BazaarMenus.class, CompactorPatterns.class, ConsumeHints.class, CraftPlanPatterns.class,
+                AccessoryPatterns.class, AnvilPatterns.class, AuctionComparePatterns.class, BazaarMenus.class, CompactorPatterns.class, ConsumeHints.class, CraftPlanPatterns.class,
                 EnchantBlock.class, EquipmentPatterns.class, FamePatterns.class, FillPatterns.class, FlipPatterns.class, GeorgePatterns.class,
                 ChocolatePatterns.class, RabbitPatterns.class, ItemPatterns.class, LoadoutPatterns.class, MenuFocusPatterns.class, MinionPatterns.class,
                 MinionStorageReading.class, NpcShopPatterns.class, OrderPatterns.class, PetLevelingPatterns.class, SackContentPatterns.class,

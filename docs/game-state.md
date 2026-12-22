@@ -2058,6 +2058,12 @@ Stat points and the unassigned count reuse `menu.slot_label.tuning_stat` and `me
 | `menu.tuning.template_selected` | observed | SkyHanni StatsTuning.kt: `Currently selected!` |
 | `menu.tuning.load_button` | observed | SkyHanni StatsTuning.kt: `Load` |
 | `menu.tuning.button` | observed | SkyHanni StatsTuning.kt, Skyblocker StatsTuningAdder.java: `Stats Tuning` |
+| `menu.accessory_bag.item_power` | unverified | no reference, recording 2026-12-14, `Accessory Power: +19`. Playtest `accessories`. |
+| `menu.accessory_bag.slots` | unverified | no reference, recording 2026-12-14, `Current Accessory Bag Slots: 129/142`. Playtest `accessories`. |
+| `menu.accessory_bag.stage` | unverified | no reference, recording 2026-12-14, `Master Game Stage`. Playtest `accessories`. |
+| `menu.accessory_bag.spacer` | unverified | no reference, recording 2026-12-14, 34 spaces in item lore. Playtest `accessories`. |
+| `menu.accessory_bag.click` | unverified | no reference, recording 2026-12-14, `Left-click to remove!`. Playtest `accessories`. |
+| `menu.accessory_bag.sort` | unverified | no reference, recording 2026-12-14, `▶ Game Stage`. Playtest `accessories`. |
 
 ## Power Stones (#626)
 

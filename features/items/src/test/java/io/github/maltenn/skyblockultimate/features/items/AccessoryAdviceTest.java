@@ -1,0 +1,101 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static io.github.maltenn.skyblockultimate.features.items.AccessoryBag.*;
+
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+
+class AccessoryAdviceTest {
+    static final String WITHER = "WITHER_ARTIFACT", TAL = "SCAVENGER_TALISMAN", RING = "SCAVENGER_RING";
+    final FixedPrices prices = new FixedPrices();
+    static final ItemUpgrades ITEMS = new ItemUpgrades() {
+        public List<List<UpgradeCost>> starCosts(String id) { return List.of(); }
+        public Optional<Prestige> prestige(String id) { return Optional.empty(); }
+        public Optional<String> previousTier(String id) { return Optional.empty(); }
+        public Optional<CatalogFacts> facts(String id) {
+            Rarity tier = switch (id) {
+                case WITHER, "EPIC" -> Rarity.EPIC;
+                case "WITHER_RELIC" -> Rarity.LEGENDARY;
+                case "MASTER_SKULL_TIER_2", RING -> Rarity.UNCOMMON;
+                case "SCAVENGER_ARTIFACT" -> Rarity.RARE;
+                default -> null;
+            };
+            return Optional.of(new CatalogFacts("ACCESSORY", Optional.ofNullable(tier), Optional.empty(),
+                    false, Optional.of(!id.equals("LOCKED"))));
+        }
+    };
+
+    static Owned owned(int slot, String id, Rarity rarity) {
+        return new Owned(slot, id, Optional.of(rarity), false, AccessoryPower.of(rarity, id).orElseThrow(), false, "Hint");
+    }
+
+    static Missing dye(int slot, String id) { return new Missing(slot, id, id, "", "Get it"); }
+
+    static AccessoryBook book(List<Owned> owned, Missing... missing) {
+        var book = new AccessoryBook();
+        book.put(new Page(owned, List.of(missing), Optional.of(new Slots(2, 3)), 1, 1, ""), 10);
+        return book;
+    }
+
+    @Test void onlyOneBaseCopyIsAlreadyPaidFor() {
+        String base = "MASTER_SKULL_TIER_1";
+        var book = book(List.of(owned(10, base, Rarity.COMMON)));
+        prices.lowestBin(base, 50000);
+        var advice = new AccessoryAdvice(book, prices, ITEMS, false);
+        assertEquals(150000, advice.ranked.getFirst().coins().orElseThrow());
+        assertTrue(advice.plan(100000, 2).isEmpty());
+    }
+
+    @Test void bestTierAndCraft() {
+        prices.lowestBin(WITHER, 40e6).lowestBin("WITHER_RELIC", 60e6).lowestBin(RING, 300000)
+                .bazaar(TAL, 60000, 50000).bazaar("BLOOD_STAINED_COINS", 10000, 1)
+                .bazaar("FRESHLY_MINTED_COINS", 20000, 1);
+        var book = book(List.of(owned(12, TAL, Rarity.COMMON)), dye(10, WITHER));
+        var advice = new AccessoryAdvice(book, prices, ITEMS, false);
+        assertEquals(3, AccessoryPower.forecast(ITEMS, TAL));
+        assertEquals(2, advice.ranked.size());
+        assertEquals(RING, advice.ranked.getFirst().target());
+        assertEquals(100000, advice.ranked.getFirst().rate());
+        assertEquals(WITHER, advice.ranked.getLast().target());
+        assertEquals(40e6 / 12, advice.ranked.getLast().rate());
+        prices.lowestBin(RING, 150000);
+        assertEquals(50000, new AccessoryAdvice(book, prices, ITEMS, false).ranked.getFirst().rate());
+        prices.valuation(Valuation.NPC);
+        advice = new AccessoryAdvice(book, prices, ITEMS, false);
+        assertEquals("WITHER_RELIC", advice.ranked.getFirst().target());
+        assertTrue(advice.ranked.stream().allMatch(c -> c.coins().isEmpty()));
+        assertTrue(advice.plan(100000000, 5).isEmpty());
+    }
+
+    @Test void recombsAndSlots() {
+        prices.lowestBin("RECOMBOBULATOR_3000", 6e6).lowestBin("A", 1e6).lowestBin("B", 2e6);
+        var book = book(List.of(owned(11, "EPIC", Rarity.EPIC), owned(12, "HEGEMONY_ARTIFACT", Rarity.LEGENDARY),
+                owned(13, "LOCKED", Rarity.COMMON), owned(14, "RIFT_PRISM", Rarity.RARE)), dye(15, "A"), dye(16, "B"));
+        var advice = new AccessoryAdvice(book, prices, ITEMS, true);
+        assertEquals(4, advice.ranked.size());
+        assertEquals(4, advice.ranked.getLast().gain());
+        assertEquals(1.5e6, advice.ranked.getLast().rate());
+        assertEquals(12, advice.ranked.get(1).gain());
+        var plan = advice.plan(10000000, 1).orElseThrow();
+        assertEquals(15, plan.mp());
+        assertEquals(7e6, plan.coins());
+        assertEquals(2, plan.steps().size());
+    }
+
+    @Test void duplicatesAndUnknownCost() {
+        prices.lowestBin(RING, 300000).lowestBin("A", 1).bazaar("BLOOD_STAINED_COINS", 10000, 1);
+        var duplicate = new AccessoryAdvice(book(List.of(owned(10, RING, Rarity.UNCOMMON),
+                owned(11, "SCAVENGER_ARTIFACT", Rarity.RARE))), prices, ITEMS, false);
+        assertEquals(300000, duplicate.duplicates.getFirst().coins().orElseThrow());
+        assertTrue(duplicate.ranked.isEmpty());
+        assertTrue(duplicate.plan(500, 1).isEmpty());
+        var advice = new AccessoryAdvice(book(List.of(owned(12, TAL, Rarity.COMMON)), dye(10, "A")), prices, ITEMS, false);
+        assertEquals(2, advice.ranked.size());
+        assertTrue(advice.ranked.getLast().coins().isEmpty());
+    }
+}

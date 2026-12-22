@@ -934,6 +934,77 @@ Loadouts' `Your tuning:` block, an optimiser based on player goals and API profi
 tuning are outside this feature. It uses a HUD card in place of scoreboard lines. It is
 display only and will never click or spend points. Magical Power and Slot Text are unchanged.
 
+## Accessory helper (#926, `items.accessories`)
+
+Open `/accessorybag` and visit each page. The side card ranks ways to add Magical Power (MP).
+Numbers on slots match the ranking. Hover a grey dye or an upgrade to compare tiers and
+read Hypixel’s instructions. A × marks a lower tier owned alongside a higher one. The card
+shows their combined sale value when all prices are known. Outside the bag, tooltips flag
+ownership and higher tiers, or show the gain and purchase rate for a new item or upgrade.
+Partial scans can miss ownership. Changing the sort or page count starts a fresh scan.
+
+Skyblocker’s AccessoriesHelper.java confirms the grey dye rule. Hypixel supplies the missing
+names (including transferable Rift items), upgrade hints after the long spacer, per-item
+`Accessory Power: +N` and used/total slots. The public item list resolves names, tiers,
+origin, transfer and recombination flags. An omitted accessory tier counts as COMMON.
+Owned power takes priority over rarity estimates. Forecasts double Hegemony and fix Rift Prism at 11.
+
+`accessory-upgrades.json` derives from the MIT NEU recipes in `recipes.json` (notice kept)
+and Hypixel’s public item list. Rebuild with
+`python3 -I tools/recipes/build_accessories.py <items.json>`. Keep the NEU revision in the
+generator and the 180-edge test in sync with the snapshot. Chains only price known steps.
+
+For each missing family compare every direct purchase with buying a base and crafting up.
+For an owned item with a hint compare crafting with buying higher and selling the old one.
+Buy at Bazaar instant buy, then lowest BIN. Sell at `worthOf`. Craft costs include coins
+and every other input. The generated `extraCopies` map prices additional copies of the starting
+item for 20 recipes, including Master Skulls. Eligible recombs compete per item at the Recombobulator 3000 price.
+The cheapest coins per MP wins. Unpriced gains follow by descending MP. NPC profiles
+(Ironman, Stranded and Bingo) see MP and how-to text without market prices.
+The plan takes affordable steps in order, reserving a free slot per missing family.
+Without a slot reading it only plans upgrades and recombs. This greedy estimate assumes
+the old item sells at its quoted value.
+
+| Setting under `items.accessories` | Default | Effect |
+| --- | --- | --- |
+| enabled | on | Read the bag and offer advice |
+| panel | on | Side and hover cards |
+| tooltip | on | Status outside the bag |
+| marks | 5 | Rank count, 0–10, zero hides marks |
+| rows | 6 | Candidate rows, 3–12 |
+| budget | 0 | Coins up to 100 billion, zero uses the purse |
+| include_recomb | on | Compare recombobulation |
+| alert_per_mp | 0 | Whole coins per MP, zero disables alerts |
+
+| Value under `accessory.` | Meaning |
+| --- | --- |
+| missing | Grey dyes after a complete scan |
+| upgradable | Owned items with hints |
+| duplicates, pages_unread | Positive counts only |
+| free_slots | Capacity less used slots |
+| best, best_mp | Top label and gain |
+| best_cost, best_coins_per_mp | Top price and rate when priced |
+| plan_mp, plan_cost | Gain and coins when a plan fits |
+
+| Trigger | Fields | When |
+| --- | --- | --- |
+| `accessory.cheap_mp` | name, mp, coins_per_mp | A market refresh takes the best rate across the threshold from above, once per candidate per hour. First readings and world or profile changes stay quiet. |
+
+### Not verified yet
+
+- Are all missing items grey dyes on one-page bags and in other sorts? Does Hypixel show the lowest tier or its suggested next tier?
+- Does every hint indicate an upgrade, including Organ Donor and `No-hints-here!`?
+- Does an inactive duplicate show positive power, zero or no power line?
+- Does crafting carry over recombobulation? Estimates use the base target rarity.
+- Does the slot counter always exclude dyes? The recording shows 129 owned, 129 used and 34 dyes.
+- Is the Abicase +19 contact-based?
+
+### Not done yet
+
+No full-screen search, filters, wiki actions, milestone pricing, contact forecasts,
+enrichment or reforge advice. Power Stones belong to `items.power_stones`.
+Follow up by sharing the MP table through the API and letting everyday read the bag header total.
+
 ## Power Stones (#626, `items.power_stones`)
 
 At Maxwell, hover a power to see gains in green and losses in red against your selected power.
