@@ -213,6 +213,15 @@ class GardenWarpTest {
         assertEquals(0L, values.get(CropFever.COUNT).orElseThrow());
     }
 
+    @Test void repellentWarningIsNotRepeatedByAnEarlyTabList() {
+        tab("Pests:", " Alive: 0", " Repellent: MAX (1m 40s)");
+        game.ticks(20);
+        long first = game.alerts().stream().filter(a -> a.contains("Repellent ends")).count();
+        assertEquals(1, first, game.alerts().toString());
+        hubAndBack("Pests:", " Alive: 0", " Repellent: MAX (1m 10s)");
+        assertEquals(1, game.alerts().stream().filter(a -> a.contains("Repellent ends")).count());
+    }
+
     @Test void composterLowIsNotRepeatedByAnEarlyTabList() {
         var low = listen("garden.composter_running_low");
         String[] tab = {"Composter:", " Organic Matter: 2k", " Fuel: 2k", " Time Left: 5m", " Stored Compost: 60"};
