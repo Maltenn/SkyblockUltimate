@@ -3990,8 +3990,8 @@ away, moving out of range, changing targets or putting the bottle away resets th
 Without a look reading there is no timer.
 
 Marks respect walls. Putting the tool away removes them and releases the entity request.
-There is no card, alert, aiming, clicking or sending. Blobbercysts need the NPC player's
-profile name, which our entity read does not yet supply.
+There is no card, alert, aiming, clicking or sending. The Bacte fight has its own marks:
+[Blobbercysts](#blobbercysts-worldrift_blobbercysts).
 
 ### Settings
 
@@ -4022,28 +4022,47 @@ Record both tools in the Wyld Woods. Check both hashes, catalogue item matches, 
 visibility and names, and the box lifts (`HEAD_LIFT` 1.4 and `HAND_LIFT` 0.6 blocks).
 If Rift cocoons share the Larva skin, the hook will mark them too. Check Odonata speed,
 distance, centring and server timer resets against the local estimate. Capture any harvest
-or bottling chat lines for review. None are read. For the Blobbercyst follow-up, verify
-the player name, any tag and the Colosseum and Bacte context.
+or bottling chat lines for review. None are read.
+
+## Blobbercysts (`world.rift_blobbercysts`)
+
+In the Colosseum, every Blobbercyst in sight gets an outline. The nearest one is brighter and
+its label says how many are left. Walls hide the marks. No card, no alert.
+
+Blobbercysts are NPCs drawn as players, so they carry no name tag. The entity read now supplies
+the name on an NPC's own profile (`Mobs.npcName`), never the name of a real player. The name comes from SkyHanni
+BlobbercystsHighlight.kt and Skyblocker RiftGlowAdder.java, the area from SkyHanni.
+
+`enabled` and `label` start on, `range` is 32 blocks (8–48). Values are `world.blobbercysts` and
+`world.blobbercyst_distance`. Triggers are `world.blobbercysts_appeared` (count) and
+`world.blobbercysts_cleared` (most seen at once). The group counts as gone after two reads without any.
+Leaving the area ends it without a trigger.
+
+**Not verified yet:** the profile name, its trailing space and the sidebar area during the Bacte fight.
 
 ## Living Metal and defense blocks (world.rift_metal)
 
 In the Living Cave and Living Stillness, an outline shows where Living Metal went.
-A short line joins the old and new block centres. Up to six hops can show at once,
-including teammates' hits. There is no slide animation yet. The mark ends early
+The box slides there in 0.4 s and a short line joins the old and new block centres.
+Up to six hops can show at once, including teammates' hits. The mark ends early
 if the destination stops being lapis.
 
 In the Living Cave, a new defense block gets a **Break** label and outline.
-The nearest outline is brighter. A line points from the nearest visibly hurt
-NPC player body within 15 blocks when client health and maximum are known.
-This estimates ownership because capture lacks profile names. We ignore the
+The nearest outline is brighter. Before it lands, the block flies as a trail of enchanted hit
+sparks from a hurt Autonull, Autocap, Autochest, Autopants or Autoboots. A box slides along with
+the sparks, and the line then points to exactly that mob. Up to four can fly at once.
+Without a trail the line points to the nearest visibly hurt NPC within 15 blocks.
+Sparks and names are an idea from SkyHanni LivingCaveDefenseBlocks.kt. We ignore the
 Living Metal title because its meaning is unclear.
+
+Particles within 3 blocks of a flying or placed block are not drawn, since the mark says the same.
 
 All shapes are depth-tested. There are no alerts or cards. Nothing appears
 until a nearby server block change, or if block changes are unavailable.
 
 ### Settings
 
-Under `world.rift_metal`, `metal`, `defense` and `owner_line` start on.
+Under `world.rift_metal`, `metal`, `defense`, `owner_line` and `hide_particles` start on.
 `range` covers both helpers (16 blocks, 6–32). `max_marks` limits defense
 outlines to the nearest 8 (1–16). `show_seconds` keeps hops visible for
 4 seconds (1–15).
@@ -4063,8 +4082,23 @@ hop distance (assumed at most two blocks), possible hops elsewhere such as the
 Mountaintop, and what the Living Metal title means. Check defense block IDs,
 glass colour, whether a block can replace anything besides air and its lifetime
 (`DEFENSE_MAX_SECONDS` 60 is a safety limit). Check whether hit Auto mobs appear
-as `npc` player bodies with health below maximum and how often several hurt
-mobs make ownership ambiguous.
+as `npc` player bodies with health below maximum, their profile names, and how far apart
+the sparks of one block are (`STEP` 1.5 blocks).
+
+## Living Metal suit (`world.rift_suit`)
+
+Worn armor turns into Living Metal piece by piece. The card shows the whole suit in percent and each
+piece you wear. It wakes when a piece moves on and is gone for good once all four are full.
+A piece you see reaching 100% gives one small line. Putting on a finished piece says nothing.
+Other armor shows nothing.
+
+The percentage is the item field `lm_evo`, 0 to 100 (SkyHanni LivingMetalSuitProgress.kt). An empty slot
+or a piece that has not started counts as nothing in the total.
+
+`enabled`, `hud` and `full_line` start on. Values are `world.suit_percent` and `world.suit_full` (pieces).
+The trigger `world.suit_piece_full` gives `item` and `full`.
+
+**Not verified yet:** the field on a real piece, and whether it exists before the first progress.
 
 ## Living Metal Snake (`world.rift_snake`)
 
@@ -4088,10 +4122,16 @@ On resuming, the time beyond that threshold counts as a sample if 0.3–30 secon
 After three samples the card estimates time left from the median of the last
 12 across snakes this visit. At 70% the solo tail turns amber with **switch soon**.
 
+Head and tail marks slide to their next block. The blocks around the nearest snake (up to 1024) are read
+to see whether each of its blocks touches air. If one does not, the label turns red with
+**Not touching air**, the card shows **No air** and the tail mark goes until it does again.
+A snake whose shape is not known yet, or a side outside the read, counts as open. The state is SkyHanni's
+(LivingMetalSnakeHelper), the wording ours.
+
 * `enabled`, `marks`, `card`, `solo` and `cleared_line` start on. Only your final
   break gets a cleared line. `moving_line` starts off. `range` defaults to 24
   (8–32), `max_snakes` to 3 (1–6).
-* Values under `world.snake_` are `count`, nearest `state` (new, moving, calm),
+* Values under `world.snake_` are `count`, nearest `state` (new, moving, calm, no_air),
   `blocks`, `distance` in metres, median `calm_ms`, learned `body` and `card`.
   Triggers under the same prefix are `calmed` (blocks, distance) while participating,
   `moving` (blocks, calm_ms) with a pickaxe and `cleared` (blocks, by_you).
@@ -4110,8 +4150,7 @@ mark from `world.rift_metal`. Capture the Living Metal Heart message for rare dr
 
 ### Not in this run
 
-No touching-air check, head or tail animation, heart chat reader, Living Metal
-suit progress (`lm_evo`) or changes to `world.rift_metal`.
+No heart chat reader.
 
 ## Blood Effigies (#483)
 
@@ -4200,10 +4239,21 @@ Rules can listen for `world.dance_start(attempt)`, `world.dance_fail(step, attem
 
 ### Settings
 
-Under `world.rift_dance`, `enabled`, `hud`, `countdown`, `sounds` and `learn` default
-to on. Set `ahead` to 0–8 (default 3). Turn on `alert_fail` for a brief “Back to start”
+Under `world.rift_dance`, `enabled`, `hud`, `countdown`, `sounds`, `learn`, `hide_title` and
+`hide_players` default to on. Set `ahead` to 0–8 (default 3). Turn on `alert_fail` for a brief “Back to start”
 alert. Turning off the HUD keeps rule values active. Turning off learning hides predictions
 and stops saving. The `learned` text holds pipe-separated labels by profile.
+
+### Clean-up
+
+`hide_title` leaves out the big title while the card is on screen, and only when every line of the
+title is a move, the start or a cheer. Any other title shows, and with the card off or hidden every title does.
+`hide_players` leaves other players in the room undrawn, within x −267 to −260, y 32 to 40, z −110 to −102
+(SkyHanni DanceRoomHelper.kt).
+
+The Dance Room, the parkour and the Craft Room share one rule. Party members and NPCs always stay.
+On entering, the mod asks Hypixel's Mod API once for your party (no command, no chat) and hides nobody until
+the answer or two seconds have passed. Leaving brings everyone back.
 
 ### Not verified yet
 
@@ -4215,8 +4265,7 @@ across attempts and players.
 
 ### Not in this run
 
-Hiding vanilla titles or other players needs separate platform hooks. This feature does
-not check the player's movement, sneaking, jumps or punches, draw a floor marker, ship
+This feature does not check the player's movement, sneaking, jumps or punches, draw a floor marker, ship
 a sequence in the data repository or solve other Mirrorverse rooms.
 
 ## Mirrorverse parkour (#561)
@@ -4243,7 +4292,9 @@ up to 200 blocks per room across profiles and takes priority over bundled points
 
 ### Settings and rules
 
-Under `world.mirror_routes.`, `enabled`, `hud`, `line`, `learn` and `bundled` default on.
+Under `world.mirror_routes.`, `enabled`, `hud`, `line`, `learn`, `bundled` and `hide_players` default on.
+During a run other players around the route are not drawn, or within 20 blocks of you while no route is known.
+Your party stays (see [Clean-up](#clean-up)).
 `ahead` defaults to 3 (0–10), `radius` to 2 blocks (1–4), `color_target` to `FF5B8CFF` and
 `color_ahead` to `FF9AB8FF`. Choose `off` (default), `lava_maze`, `upside_down` or `tubulator` for `record`.
 
@@ -4265,7 +4316,7 @@ recorded route to check marker alignment and resets.
 ### Not done yet
 
 The manager will fill the CSV after the playtest. Other work outside this run includes
-hiding players (a render hook with unclear rules), levers, crafting, the Big Brain mirror
+levers, crafting, the Big Brain mirror
 puzzle, the skip-button hint, Gunther's race, Wizardman trials and data-repository overrides.
 
 ## Kloon terminals (world.rift_kloon)
@@ -4346,7 +4397,8 @@ donkey signals come from SkyHanni's RiftWiltedBerberisHelper.kt.
   Infested House while outside the gathering activity. No farmland check.
 
 Under `world.rift_berberis.`, `enabled`, `marker`, `order`, `order_alert`,
-`mute_sounds`, `hud` and `tracker` default on. The hidden `learned` setting
+`mute_sounds`, `hide_particles`, `hud` and `tracker` default on. Particles go once a box marks
+a bush: the firework sparks near you and everything within 2.8 blocks of the box. Until then they show. The hidden `learned` setting
 stores up to eight fields across visits. Only the first order per field gets
 a two-second line. No chat, input changes or outbound messages.
 
@@ -4364,8 +4416,9 @@ Check the server sends dead bush to air and the item reaches inventory as
 
 **Not done yet**
 
-First visits rely on sparks until a burst is seen. No shipped field data,
-particle hiding, Agaricus Cap or wooden button helper.
+First visits rely on sparks until a burst is seen. No shipped field data:
+the only known positions are in SkyHanni's data repository, which we do not copy. No Agaricus Cap or
+wooden button helper.
 
 ## Timite mining (world.rift_timite)
 
@@ -4453,7 +4506,8 @@ to tenths or label. Leaving drops the marks and watch.
 
 All settings default on under `world.rift_crafting.`. Use `enabled` for the feature,
 `card` for the HUD, `left_here` for lobby names and count, `full_line` for the alert,
-`craft_room` for marks and `craft_names` and `craft_health` for label parts.
+`craft_room` for marks, `craft_names` and `craft_health` for label parts and `hide_players` to leave
+other players in the Craft Room undrawn, never your party (see [Clean-up](#clean-up)).
 
 Values under `world.` are `punch_max`, `punch_count`, `punch_seconds`, `punch_left_here`
 (when known), `punch_full`, `punch_card` and `craft_mobs` (in the room only).
@@ -4469,7 +4523,7 @@ and whether mobs carry SkyBlock name tags.
 
 ### Not in this run
 
-No player tint, hidden players, mob models, Tiny Hammer steps or ingredient counts.
+No player tint, mob models, Tiny Hammer steps or ingredient counts.
 No reference reads the recipe text. There is no manual reset command.
 
 ## Treasure Hunter and Hungry Hiker (`world.barn_clues`)

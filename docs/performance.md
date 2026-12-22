@@ -632,6 +632,18 @@ one effect lookup and allocation-free arithmetic.
 Fullbright without an effect, light-level detection, a dedicated command, Crimson Isle
 sky changes (`crimson-sky`), Conduit Power and water vision are outside this feature.
 
+## One room only (`RenderLimits.Local`)
+
+Not a setting of this pack: features ask for it where a puzzle needs it (Dance Room, Mirrorverse parkour,
+Craft Room, Wilted Berberis, Living Metal). `Limits.of(Local...)` takes boxes whose other players are not drawn
+with names that always stay, points whose particles are not created, and whole titles a card already shows.
+Rules of several features add up; a kept name wins over every box. Players are planned every five ticks with the
+other entity rules. A title is judged once, not each frame. A particle costs one distance check per point, and only
+while there are points. Particle readers (`ParticleSent`) still see everything.
+
+The title hook (`TitleMixin`) is optional: without it titles are drawn as usual. `/sbu status` and
+`/sbu diagnostics` show **Room cleanup**. Check: `:platform:runClientGameTest -PsbuSlots`.
+
 ## Particle filter (#457, `performance.particles`)
 
 **SAFE, off by default** on all SkyBlock islands until measured in game. Filtering skips
