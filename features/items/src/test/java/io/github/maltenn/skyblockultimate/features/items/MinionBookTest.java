@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.Id;
-import io.github.maltenn.skyblockultimate.features.items.MinionCosts.Requirement;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.InstantSource;
@@ -18,24 +17,18 @@ class MinionBookTest {
         var book = new MinionBook(tracker);
         for (int i = 0; i <= 128; i++) {
             String name = "Example " + i;
-            book.learn(new Requirement(name, 2, "COAL", "Coal", 64, i));
             book.merge(CraftedMinionsTest.page(1, name, "✔ Tier I", "✖ Tier II"));
         }
         var restored = new MinionBook(tracker);
-        assertEquals(book.learned(), restored.learned());
         assertEquals(book.crafted().icons(), restored.crafted().icons());
         assertTrue(restored.crafted().seen().isEmpty());
-        assertEquals(128, restored.learned().size());
         assertEquals(128, restored.crafted().uniqueCrafts());
-        assertTrue(tracker.label("req.example_0").isEmpty());
         assertTrue(tracker.label("crafted.example_0").isEmpty());
-        tracker.setLabel("req.example_1", "broken");
+        tracker.setLabel("req", "example_1");
+        tracker.setLabel("req.example_1", "from an older version");
         tracker.setLabel("crafted.example_2", "Example 2\t3\t1");
         restored = new MinionBook(tracker);
-        assertEquals(127, restored.learned().size());
+        assertTrue(tracker.label("req").isEmpty() && tracker.label("req.example_1").isEmpty());
         assertEquals(127, restored.crafted().uniqueCrafts());
-        assertTrue(MinionCodec.requirement("Snow\t2\t\tCoal\t-1\t0").isEmpty());
-        var ready = new Requirement("Snow", 2, "", "", 0, 10);
-        assertEquals(ready, MinionCodec.requirement(MinionCodec.encode(ready)).orElseThrow());
     }
 }

@@ -2391,20 +2391,32 @@ The replay fixtures use synthetic examples.
 ## Minion helper (#481, `items.minion_helper`)
 
 Open a minion to see what its next tier still needs and what those materials cost now. The
-helper prices only the remaining materials. A minion has no market price. Unknown names and
-missing quotes show **no price**. The cost turns amber above your purse. The menu's action
+helper prices only the remaining materials, less what your sacks hold. The game's own "You need X
+more" already leaves out your inventory. A minion has no market price. Unknown names and
+missing quotes show **no price**. If the menu does not say what is missing, the recipe does. The cost turns amber above your purse. The menu's action
 times give the increase in actions per hour, calculated as `100 × (current seconds / next seconds − 1)`.
 The panel shows storage gains and the cost per percentage point of extra speed when available.
 A next-tier stats slot without a remaining requirement is treated as ready. Reopen after crafting
 to refresh. Tier XII is treated as an NPC exchange and excluded from the craft ranking.
 
 In **Crafted Minions**, each recognized icon shows its first uncrafted tier or a green ✔.
-Hover for crafted ranges, the age of the last reading and its cost at current prices.
-The panel ranks learned upgrades across pages, with unpriced entries last. A **+** on the
+Hover for crafted ranges, the recipe's materials, how many you hold and what the rest costs now.
+Hold Shift to see what to buy and the storage gain. Every tier is priced from the first look, opened before or not:
+
+- Recipes come from the mod's catalogue (NotEnoughUpdates-REPO, see [Recipe viewers](#recipe-viewers-921-itemsrecipes)).
+- Items in sacks and inventory are free, also in a lower form: 1,600 cobblestone counts as 10
+  enchanted cobblestone. Missing materials are bought in their cheapest form, also from an NPC.
+- Tier XII shows its NPC, coin fee and upgrade stone materials. It is not part of the ranking.
+- On Ironman, Stranded and Bingo only NPC shop prices count. Without a price the list ranks by the
+  share of materials you hold.
+
+**Slot cost** is the cheapest set of crafts up to your next minion slot, using each held item once.
+It appears once every page has been read, because the count is too low before that.
+The panel ranks upgrades across pages, with unpriced entries last. A **+** on the
 unique count means some pages have yet to be seen this session. Previously seen ticks still
 count. The [slot ladder](game/economy-minions.md) covers crafts alone, from five slots at zero
-crafts to 26 at 650. Profile upgrades are separate. The tracker keeps up to 128 requirements
-and 128 crafted records per identified profile, dropping the oldest first.
+crafts to 26 at 650. Profile upgrades are separate. The tracker keeps up to 128 crafted
+records per identified profile, dropping the oldest first.
 
 On your private island the **Minions** card reads placed and total slots from the tab widget.
 It shows up to four problems with HUD details held. A line without a status does not raise an
@@ -2413,7 +2425,8 @@ All advice is local. The helper never clicks or sends a command.
 
 ### Settings
 
-Under `items.minion_helper.`, the feature, `panel`, `crafted_labels`, `cheapest` and `hud` start on.
+Under `items.minion_helper.`, the feature, `panel`, `crafted_labels`, `cheapest`, `sacks` and `hud` start on.
+`sacks` counts what your sacks hold.
 `cheapest_rows` defaults to 5 (1–12). `price` defaults to `insta_buy` for instant Bazaar buys.
 `buy_order` estimates an order using the instant-sell price. Both fall back to lowest BIN.
 `bin` uses only lowest BIN. `ok_statuses` is a comma-separated list, case insensitive, initially
@@ -2423,6 +2436,7 @@ Under `items.minion_helper.`, the feature, `panel`, `crafted_labels`, `cheapest`
 
 - `items.minion_next_cost` and `items.minion_next_ready` clear on menu close or unknown readings.
   `items.minion_ready` fires once per minion and target tier during activation with `minion` and `tier`.
+- `items.minion_slot_cost` is the slot cost while a Crafted Minions page is open.
 - `items.minion_unique_crafts` counts seen ticks. `items.minion_crafts_to_next_slot` clears at the cap.
 - `items.minions_placed`, `items.minion_slots` and `items.minions_attention` clear away from the
   island or without the widget. Attention includes grouped counts. `items.minion_status` carries
@@ -2436,10 +2450,8 @@ and the island tab list. Check the requirement wording, wrapping and slot, both 
 the upgrade icon name, tier marks, whether icons carry IDs, widget lines and status words.
 Confirm the slot milestones against the game. The tests use synthetic readings.
 
-Outside this run are recipes for unseen tiers (need a permitted source), sack and inventory
-amounts (need API values including the sack book), storage XP and production estimates
-(`qol-minion-storage`), daily hopper coins,
-last-emptied markers in the world and a Bazaar shortcut.
+Not included: daily hopper coins and last-emptied markers in the world. The Bazaar key works on
+the materials of the [shopping list](#shopping-list).
 
 ## Minion storage XP and production (#514, `items.minion_storage`)
 
