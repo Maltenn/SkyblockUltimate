@@ -72,4 +72,26 @@ class BreakMeterTest {
         for (int i = 0; i < 21; i++) hit(2000 + i);
         assertTrue(meter.overCap());
     }
+
+    @Test
+    void oneCactusHitTakesTheColumnAboveInAnyOrder() {
+        assertTrue(meter.add("Cactus", 5, 71, 0, 0, true));
+        assertFalse(meter.add("Cactus", 5, 72, 0, 0, true));
+        assertFalse(meter.add("Cactus", 5, 73, 0, 50, true));
+        assertTrue(meter.add("Cactus", 6, 72, 0, 100, true));
+        assertFalse(meter.add("Cactus", 6, 71, 0, 100, true));
+        assertTrue(meter.add("Cactus", 5, 72, 0, 5000, true));
+        assertEquals(3, meter.runBlocks());
+        assertEquals(0, meter.ghosts());
+        assertTrue(meter.add("Melon", 9, 70, 0, 5100));
+        assertTrue(meter.add("Melon", 9, 71, 0, 5100)); // only cactus falls
+    }
+
+    @Test
+    void lagMayBunchServerUpdatesButNotForThreeSeconds() {
+        for (int i = 0; i < 40; i++) meter.add("Cactus", i, 70, 0, 1000 + i / 10 * 500, true);
+        assertFalse(meter.overCap());
+        for (int i = 40; i < 110; i++) meter.add("Cactus", i, 70, 0, 3000 + i, true);
+        assertTrue(meter.overCap());
+    }
 }
