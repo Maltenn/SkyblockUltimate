@@ -81,6 +81,8 @@ public final class CrystalNucleus implements Feature {
     private Alerts alerts;
     private WorldShapes.Handle shapes;
     private boolean compassChanged;
+    /** The next tab reading is the first of this lobby: what it says happened before we arrived. */
+    private boolean arriving = true;
     private SkyblockState state;
     private String server;
     private Visit visit;
@@ -125,6 +127,7 @@ public final class CrystalNucleus implements Feature {
             closeMarkers();
             if (server.isEmpty()) session.locations.forget(server);
             server = id.orElse("");
+            arriving = true;
             session.locations.book.arrive(server, clock.millis());
             reset();
         }));
@@ -227,13 +230,20 @@ public final class CrystalNucleus implements Feature {
         updates.forEach((c, s) -> {
             if (run.status(c) != s && (tab || run.status(c) != Status.PLACED)) changed.put(c, s);
         });
-        if (changed.isEmpty()) return;
+        if (changed.isEmpty()) {
+            if (tab && !updates.isEmpty()) arriving = false;
+            return;
+        }
         if (tab) run.fromTab(changed);
         else changed.forEach((c, s) -> {
             if (s == Status.PLACED) run.placed(c);
             else run.found(c);
         });
         publish();
+        if (tab && arriving) {
+            arriving = false;
+            return;
+        }
         changed.forEach((c, s) -> {
             if (s == Status.MISSING) return;
             String action = s == Status.FOUND ? "found" : "placed";
