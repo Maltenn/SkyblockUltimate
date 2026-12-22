@@ -132,4 +132,15 @@ class DungeonsTest {
         assertTrue(harness.alerts().contains("chat [SBU] New best on F7: 6:30"));
         assertEquals(Optional.of(2L), values.get(DungeonStats.RUNS));
     }
+
+    @Test
+    void clockUsesPlainDigitsInEveryLanguage() {
+        var before = java.util.Locale.getDefault();
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar-EG-u-nu-arab"));
+            assertEquals("6:05", DungeonRun.clock(365));
+        } finally {
+            java.util.Locale.setDefault(before);
+        }
+    }
 }
