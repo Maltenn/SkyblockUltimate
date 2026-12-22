@@ -224,6 +224,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.combat.vampire_mania` | observed | `MANIA` · Skyblocker ManiaIndicator.java · matched · Retained and tested |
 | `mob.combat.vampire_steak` | observed | `Bloodfiend III 312/1,800❤ ҉`, `☠ Bloodfiend V 580/3,000❤ ҉` · SkyHanni VampireSlayerFeatures.kt (steak-health), Skyblocker StakeIndicator.java · matched · Retained and tested |
 | `mob.combat.atoned_boom` | observed | `Boom!` · SkyHanni DamageIndicatorManager.kt · matched · Retained and tested |
+| `chat.combat.tarantula_hatchlings` | observed | `You need to kill the Broodfather's hatchlings before it can be damaged again!` · SkyHanni SlayerSpiderFeatures.kt · matched · Whole line |
+| `mob.combat.tarantula_sac_shoot` | observed | `SHOOT ME!`, `Shoot me!` · SkyHanni SpiderEggSacHighlighter.kt · matched · Whole tag, case-insensitive |
+| `mob.combat.tarantula_sac_timer` | observed | `5s 1/3`, `12s 3/4` · SkyHanni SpiderEggSacHighlighter.kt · matched · Whole tag, meaning of the a/b numbers unverified |
 | `mob.combat.fire_pillar` | observed | `7s 8 hits`, `3s 2 hits`, `1s 1 hit` (seconds and hits left) · SkyHanni FirePillarDisplay.kt · fixed · Read fractional seconds |
 | `mob.combat.kuudra_drop_open` | unverified | `Place a supply chest here!` · no reference · Record `kuudra` |
 | `mob.combat.kuudra_drop_done` | observed | Odin KuudraUtils.kt (drop spot name tag) (audit 2026-12-21) · `Supply received!`, `✔` · Record `kuudra` |

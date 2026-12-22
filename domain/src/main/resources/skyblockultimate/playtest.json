@@ -508,14 +508,16 @@
             "Clear, type /warp and a space, press Tab",
             "Right-click a message",
             "Run /warp nowhere, /ping, then /warp nowhere",
-            "If your guild has a Discord bot, set its name"
+            "If your guild has a Discord bot, set its name",
+            "Type /crypt, then /hub, then /sbu alias list"
           ],
           "judge": [
             "Answer 625,000 shows while typing",
             "Tab suggests /warp names",
             "Right-click copies the message",
             "The repeat is hidden; readers still fire",
-            "Bot lines read Guild > Discord [name]"
+            "Bot lines read Guild > Discord [name]",
+            "/crypt warps or says locked; /hub is untouched"
           ],
           "features": [
             "qol-calculator",
@@ -523,14 +525,16 @@
             "chat-copy",
             "chat-channel",
             "chat-repeat",
-            "chat-bridge"
+            "chat-bridge",
+            "qol-warp-alias"
           ],
           "enable": [
             "everyday.calculator",
             "everyday.chat_channel",
             "everyday.chat_filter",
             "everyday.chat_repeat",
-            "everyday.chat_bridge"
+            "everyday.chat_bridge",
+            "everyday.warp_alias"
           ]
         },
         {
@@ -1658,6 +1662,32 @@
           ],
           "enable": [
             "combat.revenant",
+            "combat.slayer"
+          ],
+          "optional": true
+        },
+        {
+          "id": "tarantula",
+          "title": "Tarantula hatchlings and Egg Sacs",
+          "where": "Spider's Den, tier IV or V Spider quest",
+          "todo": [
+            "Start a tier V Spider quest and /sbu record start",
+            "Keep hitting the boss while hatchlings are alive",
+            "Shoot one Egg Sac, leave one alone",
+            "Fight on into the Conjoined Brood"
+          ],
+          "judge": [
+            "Kill hatchlings shows on the first blocked hit",
+            "Invulnerable row ends when the boss can be hit",
+            "Only Egg Sacs of your boss get outlines",
+            "Outline sits on the sac, not above it",
+            "Note what the sac timer numbers mean"
+          ],
+          "features": [
+            "slayer-spider"
+          ],
+          "enable": [
+            "combat.tarantula",
             "combat.slayer"
           ],
           "optional": true

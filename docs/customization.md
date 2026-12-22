@@ -90,6 +90,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
 | [Healing Melon](combat-fishing.md#healing-melon-combatmelon) | Low hearts, best heal and total melons | `combat.melon` with `enabled`, `hearts`, `where`, `title`, `sound`, `without_melon`, `repeat_seconds` |
 | [Atoned Horror explosion](combat-fishing.md#atoned-horror-explosion-combatrevenant) | Charge countdown, blast ring and back-off warning | `combat.revenant` with `enabled`, `title`, `sound`, `back_off`, `label`, `ring`, `radius`, `boom_tenths`, `learn`, `color_danger`, `color_safe` |
+| [Tarantula](combat-fishing.md#tarantula-broodfather-combattarantula) | Invulnerable phase, your Egg Sacs and the tier V phase | `combat.tarantula` with `enabled`, `title`, `sound`, `outline`, `egg_sacs`, `sac_alert`, `sac_range` |
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
@@ -158,6 +159,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
 | [Gifts](everyday.md#gifts-812-everydaygifts) | Automatic gift costs, rewards, net and unique players | `everyday.gifts.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
+| Short warp commands | [Short commands](#short-commands) | `everyday.warp_alias.enabled`, `.built_in`, `.custom`, `.off`, `.hint` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
@@ -979,6 +981,13 @@ with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact J
 Rules can read `everyday.quicknav_current` (tab id, absent when none) and `everyday.quicknav_count`
 (number shown, zero when closed). `everyday.quicknav_used` carries `id` and `command` after a successful send.
 
+### Short commands
+
+Use `/sbu alias list` to see destinations and conflicts. Try `/sbu alias add zz warp garden`
+and type `/zz`. After `/sbu alias`, use `off <name>`, `on <name>`, `remove <name>` or `reset`.
+Rules can read `everyday.warp_alias_count` and `everyday.warp_alias_last`.
+The trigger `everyday.warp_alias_used` carries `alias` and `command`.
+
 ### Extra stats
 
 Use `extra_stats.speed`, `extra_stats.speed_cap`, `extra_stats.air_tenths`, `extra_stats.air_percent`,
@@ -1129,6 +1138,7 @@ with commas. Leave both lists empty to allow guesses.
 | `effect` | First appearance in a group, with nearest `kind` (`spring`, `ichor` or `effect`), total `count` and `guessed` |
 
 Under `slayer.revenant_`, read `state`, `booms`, `boom_seconds`, `boom_length`, `boom_learned`, `boom_distance`, `boom_inside`, `boom_last` and `boom_gap`. Triggers are `boom` (`seconds`, `distance`, `inside`, `index`) and `boom_end` (`lasted`, `measured`, `inside`).
+Under `slayer.tarantula_`, read `tier`, `phase`, `invulnerable`, `invulnerable_seconds`, `last_invulnerable`, `egg_sacs` and `egg_sac_seconds`. Triggers are `invulnerable` (`tier`), `vulnerable` (`lasted`, `reason`), `egg_sac` (`count`, `total`, `seconds`) and `conjoined` (`tier`).
 
 ### Healing Melon rules
 

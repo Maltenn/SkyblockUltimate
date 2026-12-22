@@ -1689,6 +1689,41 @@ reads early enough to warn.
 **Not done yet.** Advance predictions, TNT circles (no TNT entity read), a TNT-safe spot,
 tier III/IV Enrage, other players’ bosses and party messages.
 
+#### Tarantula Broodfather (`combat.tarantula`)
+
+In Spider’s Den or the Crimson Isle, the Slayer card adds rows only during your own
+Spider fight. The first blocked hit gives a “Kill hatchlings” title, a yellow outline
+and an Invulnerable row with elapsed seconds. Repeated messages keep the original start.
+Horizontal movement over 0.75 blocks, health loss, death, Conjoined Brood or a 60-second
+limit ends the warning. Tier V shows both phases in order. A missing boss gets three
+seconds to return or change form. Hatchlings themselves have no known reference names
+so we leave them unmarked.
+
+Egg sacs shows the count and lowest visible seconds. A `SHOOT ME!` tag pairs with a
+timer within two blocks. Their midpoint must be in horizontal range of your boss.
+Nearby head stands get orange outlines, otherwise we estimate the position below the tag.
+Both colours respect walls. Overlapping fights can share the same range. Sacs visible
+on the first read stay quiet. Later arrivals give one small “Egg sac” line per read.
+
+**Settings** under `combat.tarantula` default to on for `enabled`, `title`, `outline`,
+`egg_sacs` (sac outlines) and `sac_alert`. The `sound` ping defaults off.
+`sac_range` defaults to 16 blocks (6–32).
+
+**Values and triggers** are scoped to the fight. Read `slayer.tarantula_tier`,
+`slayer.tarantula_phase` (tier V only, `broodfather` or `conjoined`),
+`slayer.tarantula_invulnerable`, `slayer.tarantula_invulnerable_seconds`,
+`slayer.tarantula_last_invulnerable` (seconds), `slayer.tarantula_egg_sacs` and
+`slayer.tarantula_egg_sac_seconds`. Triggers are `slayer.tarantula_invulnerable` (`tier`),
+`slayer.tarantula_vulnerable` (`lasted`, `reason`), `slayer.tarantula_egg_sac` (`count` new,
+`total`, `seconds` lowest or -1) and `slayer.tarantula_conjoined` (`tier`).
+
+**Not verified yet** — Record a tier V fight for the exact hatchlings message and how
+often it repeats, whether the boss stays still, and the movement and timeout limits
+(`MOVE`, `MAX_MS`). Check the sac tiers, range (`sac_range`), exact `SHOOT ME!` and timer
+tags, what a/b means, heads versus plain stands and the estimated 1.4-block drop
+(`SAC_DROP`). Capture hatchling names, the death-to-Conjoined gap (`GONE_MS`) and
+whether the new boss carries `Spawned by:`.
+
 #### Slayer level (#306)
 
 **Slayer level** (`combat.slayer_level`) tracks Zombie, Spider, Wolf, Enderman, Blaze and

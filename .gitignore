@@ -11,6 +11,7 @@ decompiled/
 build/
 out/
 run/
+/platform/logs/
 bin/
 .kotlin/
 

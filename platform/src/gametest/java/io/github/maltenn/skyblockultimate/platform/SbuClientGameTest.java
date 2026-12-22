@@ -41,6 +41,8 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Slider;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
+import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
+import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Set;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
@@ -272,6 +274,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             roundTwo(context, mod);
             quickNav(context, world, mod, false);
             pestWarpKey(context, mod);
+            warpAliases(context, mod);
             huntrapGuard(context, world, mod);
             signPrice(context, mod);
             priceHistory(context, world, mod);
@@ -2145,6 +2148,76 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 client.gui.setScreen(screen);
             }
         });
+    }
+
+    private void warpAliases(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
+        var custom = context.computeOnClient(c -> settings.get(WarpAlias.CUSTOM));
+        var off = context.computeOnClient(c -> settings.get(WarpAlias.OFF));
+        var builtIn = context.computeOnClient(c -> settings.get(WarpAlias.BUILT_IN));
+        var sent = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        var hook = context.computeOnClient(c -> AliasHost.observeForTest(sent::add));
+        try {
+            context.runOnClient(c -> {
+                settings.set(WarpAlias.CUSTOM, "");
+                settings.set(WarpAlias.OFF, "");
+                settings.set(WarpAlias.BUILT_IN, true);
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "hub", "Hub"));
+            });
+            context.waitTicks(3);
+            enterAlias(context, "/crypt");
+            check("one warp for /crypt " + sent, sent.equals(List.of("warp crypt")));
+            enterAlias(context, "/sbu alias add zz warp garden");
+            sent.clear();
+            enterAlias(context, "/zz");
+            check("custom alias " + sent, sent.equals(List.of("warp garden")));
+            enterAlias(context, "/sbu alias add help warp garden");
+            check("declared alias saved", context.computeOnClient(c -> AliasHost.declared("help")
+                    && settings.get(WarpAlias.CUSTOM).contains("help warp garden")));
+            sent.clear();
+            enterAlias(context, "/help");
+            check("server command wins " + sent, sent.equals(List.of("help")));
+
+            context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
+            context.getInput().typeChars("/cry");
+            context.waitTicks(3);
+            context.getInput().pressKey(InputConstants.KEY_TAB);
+            context.waitTicks(2);
+            check("Tab completes /cry", context.computeOnClient(c ->
+                    c.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen chat
+                            && chat.getFocused() instanceof net.minecraft.client.gui.components.EditBox field
+                            && field.getValue().equals("/crypt")));
+            context.setScreen(() -> null);
+            enterAlias(context, "/sbu status");
+            check("status still runs", context.computeOnClient(c ->
+                    c.gui.hud.getChat() instanceof ChatStyle.View view && view.sbu$messages().stream()
+                            .anyMatch(m -> m.content().getString().contains("[SBU] HUD: "))));
+            context.runOnClient(c -> mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "gametest", "BEDWARS", null, null, null)));
+            context.waitTicks(3);
+            sent.clear();
+            enterAlias(context, "/crypt");
+            check("off SkyBlock " + sent, sent.equals(List.of("crypt")));
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(c -> {
+                hook.close();
+                settings.set(WarpAlias.CUSTOM, custom);
+                settings.set(WarpAlias.OFF, off);
+                settings.set(WarpAlias.BUILT_IN, builtIn);
+                mod.session().accept(previous);
+            });
+            context.waitTicks(3);
+        }
+    }
+
+    private static void enterAlias(ClientGameTestContext context, String text) {
+        context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
+        context.getInput().typeChars(text);
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitTicks(3);
     }
 
     /**
