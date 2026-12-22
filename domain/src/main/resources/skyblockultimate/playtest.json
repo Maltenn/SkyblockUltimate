@@ -8,6 +8,33 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "dark_auction",
+          "title": "Dark Auction",
+          "where": "Hub wilderness, Sirius, minute :55, 400k purse",
+          "todo": [
+            "Record with /sbu record before you enter",
+            "Go in and stay for the whole auction",
+            "Hold the details key after the second item",
+            "Bid on a cheap item if you like, and win it",
+            "Leave, then visit the next auction"
+          ],
+          "judge": [
+            "No card until the first item is named",
+            "Each winning bid line names its item",
+            "Card lists every item with the right price",
+            "Only your own win gives a Won line",
+            "Usual bid shows after three sales of an item",
+            "Card is gone after you leave"
+          ],
+          "features": [
+            "ah-dark"
+          ],
+          "enable": [
+            "items.dark_auction"
+          ],
+          "optional": true
+        },
+        {
           "id": "museum",
           "title": "Museum donations",
           "where": "Hub Museum (talk to the Curator)",

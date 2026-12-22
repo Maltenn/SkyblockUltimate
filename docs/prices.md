@@ -3123,6 +3123,45 @@ The cap is a setting. There is no repository update or account-wide total. No re
 the confirmation total, so there is no advance check for a proposed order. This display never
 blocks trades or reads a server limit message. The separate NPC sell limit is outside its scope.
 
+## Dark Auction (items.dark_auction)
+
+On the Dark Auction island, the card takes the event clock's place when the first item
+appears. Sirius supplies the name and starting bid. If you missed the announcement, the
+line below Current Item supplies just the name. A stale sidebar cannot reopen the same
+lot. Hold details for this auction's results, newest first, with your wins highlighted and
+a Spent row when you won something. The card clears three minutes after the last result
+or when you leave. The feature never bids, clicks or suggests a bid.
+
+Usual bid is the median of the last 20 winning amounts you saw for that item, once you
+have seen three. The profile keeps the 60 most recently seen items in a single `da1`
+tracker label, with sale times and a separate no-bids count. Unknown items stay out of
+history. Results can wait two minutes for the profile ID during a visit. Changing profiles
+clears the current auction. Bidder names stay in the original chat line.
+
+Value uses Bazaar instant sell, then one-day average BIN, then lowest BIN. Book levels
+map to enchantment prices. Unpriced items, pets without rarity, Midas' Sword and Midas
+Staff omit value, as does NPC valuation.
+
+A win needs a matching item gain or an exact drop from the opening purse by the winning
+amount, checked at the result and for ten seconds afterward. Without an opening purse,
+only an item gain qualifies. The first proof counts once. A disconnect can leave a paid
+win unrecorded.
+
+### Settings
+
+`enabled`, `hud`, `chat_item`, `usual`, `value` and `win_line` start on. The grey item
+suffix preserves chat styles and clicks. Compact chat's optional `coins` replacement
+takes precedence over the suffix. The card still names the item. `sound` adds a ping
+to the win line and starts off. `reset_history` clears profile history and win totals,
+then switches off. See [customization](customization.md) for values and triggers.
+
+### Not verified yet
+
+Needs recording. Check the live mode first. If it differs from `dark_auction`, the feature
+will never activate. Capture Sirius and Scorpius rounds, speaker names, icon glyphs, book,
+pet and final lot wording, the plain sidebar block, purse deductions and refunds, delivery
+timing and any winner-only message. Check whether delivery produces an `ItemGained`.
+
 ## Bazaar flips (items.bazaar_flip)
 
 Flips follows your Bazaar chat on every island. It only displays information. Invested coins

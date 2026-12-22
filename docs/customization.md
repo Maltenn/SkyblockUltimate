@@ -262,6 +262,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Fill](prices.md#bazaar-order-fill-estimate-498-itemsbazaar_fill) | Bazaar fill ranges, price and reading ages and time left per order | `items.bazaar_fill` with `.hud`, `.rows`, `.fresh_seconds`, `.rate_low_percent`, `.rate_high_percent` and `.depth_max_hours` |
 | [Cancelled Bazaar orders](prices.md#cancelled-bazaar-orders-itemsbazaar_reorder) | Search and restore the amount and unit price on Tab | `items.bazaar_reorder` with `panel`, `button`, `sign_amount`, `sign_price` and `keep_minutes` |
 | [Daily Bazaar limit](prices.md#daily-bazaar-limit-itemsbazaar_limit) | Seen today, coins left and reset time. Hold details for buys, sales and excess | `items.bazaar_limit` with `panel`, `panel_from`, `hud`, `limit_billions`, `warn_percent` and `sound` |
+| [Dark Auction](prices.md#dark-auction-itemsdark_auction) | Current item and prices. Hold details for results and spending | `items.dark_auction` with `enabled`, `hud`, `chat_item`, `usual`, `value`, `win_line`, `sound` and `reset_history` |
 | [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) | Invested coins and session profit. Hold details for the split. The Bazaar panel adds total profit, offers, tax, hourly rate and top items | `items.bazaar_flip` with `hud`, `panel`, `rows`, `instant_sales`, `instant_buys`, `stock_days`, `sale_line`, `sound`, `reset_session` and `reset_all` |
 | [Bazaar market panel](prices.md#bazaar-market-panel-itemsbazaar_graph) | Instant prices, local chart, live depth, weekly volume and a Shift line | `items.bazaar_graph` with `enabled`, `panel`, `history`, `own_orders`, `volume` and `tooltip` on, `window` (6h, default 24h, 7d), `series` (default sell, buy), `depth_rows` (5, 0â€“10), `fresh_minutes` (15, 1â€“60) |
 | [Builder's Wand preview](prices.md#builders-wand-preview-itemswand_preview) | Boxes where the wand would place blocks, with a count | `items.wand_preview` with `boxes`, `count` and `opacity` |
@@ -529,6 +530,13 @@ even during cooldown or with alerts off. Threshold events are `items.sack_watch_
 `items.bazaar_fill_likely_filled`, `items.bazaar_fill_filling`, `items.bazaar_fill_queued`,
 `items.bazaar_fill_price_age_minutes`, `items.bazaar_fill_next_eta_minutes` and `items.bazaar_fill_text`.
 Rules receive `items.bazaar_fill_likely_filled` and `items.bazaar_fill_status` on state changes.
+
+[Dark Auction](prices.md#dark-auction-itemsdark_auction) publishes strings `items.dark_auction_item`
+and `items.dark_auction_last_item`. Whole numbers under the same `items.dark_auction_` prefix
+are `start`, `usual`, `value`, `last_bid`, `sold` this auction, and profile totals `spent_total`
+and `wins_total`. Unknown values are absent. Rules receive `items.dark_auction_lot` (item,
+start when announced), `items.dark_auction_result` (item, sold, bid on sales and previous
+usual when known) and `items.dark_auction_won` (item, bid). No bidder names are included.
 
 [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) publishes `items.bazaar_flip_invested`,
 `items.bazaar_flip_locked`, `items.bazaar_flip_stock`, `items.bazaar_flip_expected`, `items.bazaar_flip_stock_now`,

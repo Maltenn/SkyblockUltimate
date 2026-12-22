@@ -1973,6 +1973,10 @@ Hives are `minecraft:bee_nest` blocks without a `minecraft:birch_fence` above (S
 | `chat.bazaar.filled` | observed | Skysoft BazaarTrackerChat.kt · `[Bazaar] Your Buy Order for 64x Wheat was filled!` |
 | `chat.bazaar.claimed_buy` | observed | SkyHanni BazaarOrderApi.kt · `[Bazaar] Claimed 64x Wheat worth 320 coins bought at 5 coins each!` |
 | `chat.bazaar.claimed_sell` | observed | Skysoft BazaarTrackerChat.kt · `[Bazaar] Claimed 150 coins from selling 5x Clay at 30 each!` |
+| `chat.items.dark_auction_item` | observed | SkyHanni DarkAuctionItemDisplay.kt chat.darkauction.itemdisplay.next-item · first or next item and starting bid |
+| `chat.items.dark_auction_sold` | observed | SkyHanni DarkAuctionItemDisplay.kt highest-bid and ShortenCoins.kt · winning amount |
+| `chat.items.dark_auction_unsold` | observed | SkyHanni DarkAuctionItemDisplay.kt highest-bid · no bids, with or without a following sentence |
+| `sidebar.items.dark_auction_item` | observed | SkyHanni ScoreboardPattern.kt darkauction.currentitem and ScoreboardEventDarkAuction.kt · `Current Item:` followed by `Travel Scroll to Sirius` |
 | `items.bazaar_tax` | observed | SkyHanni BazaarApi.kt and Skysoft BazaarTrackerParsing.kt · `Current tax: 1%` |
 | `chat.bazaar.cancelled_buy` | observed | SkyHanni BazaarOrderApi.kt · `[Bazaar] Buy Order Cancelled! Refunded 320 coins!` |
 | `chat.bazaar.cancelled_sell` | observed | SkyHanni ChatFilter.kt · `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
