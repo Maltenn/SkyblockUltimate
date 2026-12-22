@@ -309,20 +309,21 @@ final class SlotMarksGameTest {
             server.runCommand("fill -4 -60 0 4 -52 12 air");
             server.runCommand("fill -2 -60 2 2 -60 6 oak_slab");
             server.runCommand("setblock 1 -59 4 stone");
-            look("0.5 -60 0.5 0 55");
+            server.runCommand("setblock 0 -59 0 stone");
+            look("0.5 -58 0.5 0 45");
             hold("BUILDERS_WAND", "§6Builder's Wand");
-            shapes("a slab floor", "sbu-wand-slabs", true);
+            shapes("a slab floor", "sbu-wand-slabs", 20, 24, 1);
             server.runCommand("setblock 1 -59 4 air");
             server.runCommand("fill -2 -60 2 2 -60 6 oak_stairs");
-            shapes("a stair floor", "sbu-wand-stairs", true);
+            shapes("a stair floor", "sbu-wand-stairs", 25, 25, 2);
             server.runCommand("fill -2 -60 2 2 -60 6 stone");
             hold("BUILDERS_RULER", "§6Builder's Ruler");
-            shapes("the ruler's free line", "sbu-ruler-place", true);
+            shapes("the ruler's free line", "sbu-ruler-place", 45, 45, 1);
             context.getInput().holdKey(options -> options.keyShift);
-            shapes("the ruler's line to collect", "sbu-ruler-collect", true);
+            shapes("the ruler's line to collect", "sbu-ruler-collect", 5, 5, 1);
             context.getInput().releaseKey(options -> options.keyShift);
             island("hub", "Hub");
-            shapes("the ruler outside the Garden", null, false);
+            shapes("the ruler outside the Garden", null, 0, 0, 1);
         } finally {
             server.runCommand("fill -4 -60 0 4 -52 12 air");
             server.runCommand("clear @a");
@@ -345,12 +346,19 @@ final class SlotMarksGameTest {
         context.waitTicks(5);
     }
 
-    private void shapes(String what, String picture, boolean wanted) {
+    /** The count the preview publishes and its own boxes, told from plot borders and pests by their size. */
+    private void shapes(String what, String picture, int least, int most, int parts) {
         context.waitTicks(10);
-        int drawn = context.computeOnClient(c -> (int) mod.services().worldShapes().shapes().stream()
-                .filter(io.github.maltenn.skyblockultimate.api.world.Shape.Outline.class::isInstance).count());
-        if (picture != null) context.takeScreenshot(picture);
-        check.accept(what + (wanted ? " is marked" : " is not marked") + " (" + drawn + " boxes)", drawn > 0 == wanted);
+        var key = io.github.maltenn.skyblockultimate.api.value.ValueKey.of("items.wand_preview_blocks", Long.class);
+        long blocks = context.computeOnClient(c -> mod.session().values().get(key).orElse(0L));
+        long boxes = context.computeOnClient(c -> mod.services().worldShapes().shapes().stream()
+                .filter(io.github.maltenn.skyblockultimate.api.world.Shape.Outline.class::isInstance)
+                .map(s -> ((io.github.maltenn.skyblockultimate.api.world.Shape.Outline) s).box())
+                .filter(b -> b.max().x() - b.min().x() < 1.1 && b.max().z() - b.min().z() < 1.1
+                        && b.max().y() - b.min().y() < 1.1).count());
+        if (picture != null) SbuClientGameTest.frameShot(context, picture);
+        check.accept(what + " marks " + least + " to " + most + " blocks (" + blocks + " blocks, " + boxes + " boxes)",
+                blocks >= least && blocks <= most && boxes == blocks * parts);
     }
 
     private void island(String mode, String map) {
