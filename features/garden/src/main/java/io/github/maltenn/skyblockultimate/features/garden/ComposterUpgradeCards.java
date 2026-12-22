@@ -82,7 +82,7 @@ record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
         for (var ingredient : r.ingredients()) {
             var p = ingredient.part();
             var price = ingredient.price();
-            rows.add(Ui.row(p.name() + " x" + p.amount(), price.isPresent()
+            rows.add(Ui.row(p.name() + " ×" + p.amount(), price.isPresent()
                     ? coins(price.getAsDouble()) : "Unpriced", price.isPresent() ? Tone.NEUTRAL : Tone.WARNING));
         }
         if (r.brass() > 0) {

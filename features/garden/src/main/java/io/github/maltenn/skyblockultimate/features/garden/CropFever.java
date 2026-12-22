@@ -206,13 +206,13 @@ public final class CropFever implements Feature {
         }
         rows.add(Ui.row("Fevers this session", Long.toString(p.count)));
         rows.add(Ui.row("Breaks per fever", p.count == 0 ? "-" : Long.toString(p.outside / p.count)));
-        rows.add(Ui.row("Breaks", p.during + " in fever · " + p.outside + " outside"));
+        rows.add(Ui.row("Breaks", String.format(Locale.US, "%,d in fever · %,d outside", p.during, p.outside)));
         rows.add(Ui.row("Fever time", p.seconds + "s"));
         rows.add(Ui.hint("Drops"));
         p.tiers.forEach((tier, total) -> rows.add(Ui.row(tier, total + (p.count == 0 ? "" :
                 String.format(Locale.ROOT, " · %.2f per fever", (double) total / p.count)))));
         if (p.unknown > 0) rows.add(Ui.hint("Unknown fever x" + p.unknown));
-        p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " x" + amount, "Unpriced", Tone.WARNING)));
+        p.missing.forEach((item, amount) -> rows.add(Ui.row(item + " ×" + amount, "Unpriced", Tone.WARNING)));
         rows.add(Ui.row("Profit", GardenHud.compact(p.profit), Tone.SUCCESS));
         rows.add(Ui.row("Profit/h", GardenHud.compact(p.rate)));
         return Ui.card("Crop Fever", rows.toArray(Element[]::new));

@@ -138,12 +138,15 @@ public final class Ui {
         return row(label, valueSpan(value, tone.text()));
     }
 
-    /** A label and a value made of several spans (for example "1.2k" plus a quiet "/h"). */
+    /**
+     * A label and a value made of several spans (for example "1.2k" plus a quiet "/h"). The parts in
+     * another colour than the label's get the value weight, so such a row looks like its neighbours.
+     */
     public static Element row(String label, Span... value) {
         return new Element.Flow(true, List.of(
                 flat(Span.of(label, ThemeTokens.HUD_LABEL)),
                 new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
-                flat(value)), 0, Align.CENTER);
+                flat(weighted(value))), 0, Align.CENTER);
     }
 
     /**
@@ -152,6 +155,11 @@ public final class Ui {
      */
     public static String perHour(double rate, String shown) {
         return rate == 0 ? "" : " · " + shown + "/h";
+    }
+
+    private static Span[] weighted(Span... value) {
+        return Arrays.stream(value).map(s -> s.bold() || s.color() == null || ThemeTokens.HUD_LABEL.equals(s.color())
+                ? s : new Span(s.text(), s.color(), true)).toArray(Span[]::new);
     }
 
     /** A value run: Medium weight, so the value leads its label by colour and weight. */
@@ -180,7 +188,7 @@ public final class Ui {
                 new Element.Spacer(3, 0),
                 flat(Span.of(label, ThemeTokens.HUD_LABEL)),
                 new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
-                flat(value)), 0, Align.CENTER);
+                flat(weighted(value))), 0, Align.CENTER);
     }
 
     /** {@link #itemRow(String, String, Span...)} with one value in a tone's colour. */

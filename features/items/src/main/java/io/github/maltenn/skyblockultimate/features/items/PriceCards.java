@@ -69,7 +69,7 @@ final class PriceCards implements Tooltips.PriceProvider {
             pet.skin().ifPresent(skin -> row(rows, "Skin", "not counted",
                     prices.lowestBin("PET_SKIN_" + skin.toUpperCase(Locale.ROOT)), 1));
         });
-        return Optional.of(new PriceCard(main.label(), main.coins(), count > 1 ? "x" + count : "", false, rows,
+        return Optional.of(new PriceCard(main.label(), main.coins(), count > 1 ? "×" + count : "", false, rows,
                 List.of(), notes));
     }
 

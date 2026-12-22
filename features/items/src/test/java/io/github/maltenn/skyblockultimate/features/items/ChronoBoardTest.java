@@ -87,7 +87,7 @@ class ChronoBoardTest {
         assertTrue(whole.contains("+1"));
         assertFalse(remaining.contains(RED.iconId()));
         assertFalse(remaining.contains("+1"));
-        assertTrue(remaining.contains("Blue x24"));
+        assertTrue(remaining.contains("Blue ×24"));
     }
 
     @Test void openedLate() {

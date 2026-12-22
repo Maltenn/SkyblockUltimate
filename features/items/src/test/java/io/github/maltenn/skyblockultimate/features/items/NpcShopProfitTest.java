@@ -135,7 +135,7 @@ class NpcShopProfitTest {
     void stack() {
         game.prices().npc("A", 5000);
         var stack = item("{\"id\":\"A\"}", "Stack", 8, "1,000 Coins");
-        assertTrue(panel(menu(Menu.UNKNOWN, "Shop", stack)).contains("Stack x8"));
+        assertTrue(panel(menu(Menu.UNKNOWN, "Shop", stack)).contains("Stack ×8"));
         assertTrue(lines(stack, false).contains("Resale 40k · profit +39k"));
     }
 
@@ -224,7 +224,7 @@ class NpcShopProfitTest {
     void tooltip() {
         assertTrue(lines(ring, false).containsAll(List.of("Resale 696k · profit +600k",
                 "Per Green Candy: 8.7k · sells 1.2k")));
-        assertTrue(lines(ring, true).containsAll(List.of("Green Candy x80: 96k", "Sells for 696k (NPC)")));
+        assertTrue(lines(ring, true).containsAll(List.of("Green Candy ×80: 96k", "Sells for 696k (NPC)")));
         var copper = trade("CANDY_RING", "Ring", "250 Copper");
         assertTrue(lines(copper, false).contains("Per Copper: 2.8k"));
         assertFalse(lines(copper, false).stream().anyMatch(s -> s.startsWith("Resale")));

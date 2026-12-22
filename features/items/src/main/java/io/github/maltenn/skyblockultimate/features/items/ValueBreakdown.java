@@ -77,7 +77,7 @@ final class ValueBreakdown implements Tooltips.ShiftProvider, Tooltips.PriceProv
             int count = Math.max(1, item.count());
             if (each.isPresent()) {
                 double total = each.getAsDouble() * count;
-                var row = new PriceCard.Row("NPC sell", count > 1 ? "x" + count : "", total, false);
+                var row = new PriceCard.Row("NPC sell", count > 1 ? "×" + count : "", total, false);
                 card = Optional.of(new PriceCard("Value", total, "NPC", true, List.of(row), List.of(), List.of()));
             } else {
                 card = Optional.empty();

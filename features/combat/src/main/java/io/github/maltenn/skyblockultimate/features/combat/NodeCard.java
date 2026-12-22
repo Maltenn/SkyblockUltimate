@@ -50,7 +50,7 @@ final class NodeCard {
         int space = 7 - rows.size() - 1 - (near > 0 ? 1 : 0) - (hint.isEmpty() ? 0 : 1);
         for (Row row : view.drops.stream().limit(space).toList()) {
             String price = row.coins > 0 ? number(Math.round(row.coins)) + (row.missing ? "+" : "") : "unpriced";
-            rows.add(Ui.row(row.name, "x" + number(row.count) + " · " + price));
+            rows.add(Ui.row(row.name, "×" + number(row.count) + " · " + price));
         }
         values.get(EnderNodes.PROFIT).filter(coins -> coins > 0).ifPresent(coins -> rows.add(Ui.row("Profit",
                 number(coins) + hourly(values.get(EnderNodes.PROFIT_PER_HOUR).orElse(0L)), Tone.ACCENT)));

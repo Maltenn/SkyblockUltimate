@@ -37,7 +37,7 @@ final class ChocolateCards {
             if (!p.readable()) unread++;
             else if (row.value().isEmpty()) unsold++;
             if (lines.size() >= limit) continue;
-            String label = p.name() + (p.count() > 1 ? " x" + p.count() : "");
+            String label = p.name() + (p.count() > 1 ? " ×" + p.count() : "");
             if (row.rate().isPresent()) {
                 double rate = row.rate().getAsDouble();
                 var tone = row == best ? Tone.SUCCESS : rate < 0 ? Tone.DANGER : Tone.NEUTRAL;

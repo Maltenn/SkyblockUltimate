@@ -75,7 +75,7 @@ class GardenShopsTest {
         board("Brass: 260");
         var sky = menu("SkyMart Pests", a, b);
         String text = panel(sky);
-        assertTrue(text.contains("Garden shops") && text.contains("x26") && text.contains("open Phillip"), text);
+        assertTrue(text.contains("Garden shops") && text.contains("×26") && text.contains("open Phillip"), text);
         assertEquals(10d, values.get(rate(BRASS)).orElseThrow());
         assertEquals("A", values.get(best(BRASS)).orElseThrow());
         assertEquals("skymart", values.get(OPEN).orElseThrow());
@@ -85,7 +85,7 @@ class GardenShopsTest {
         assertTrue(game.services().slotOverlays().menuSlotDecoration(menu.items().getFirst(), menu).isEmpty());
         assertTrue(game.services().tooltips().lines(a, false).isEmpty());
         settings.set(ROWS, 1L);
-        assertFalse(panel(sky).contains("x13"));
+        assertFalse(panel(sky).contains("×13"));
         settings.set(PANEL, false);
         assertFalse(panel(sky).contains("Garden shops"));
         assertEquals("A", values.get(best(BRASS)).orElseThrow());

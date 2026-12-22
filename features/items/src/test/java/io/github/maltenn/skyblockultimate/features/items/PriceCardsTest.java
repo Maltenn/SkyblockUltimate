@@ -41,7 +41,7 @@ class PriceCardsTest {
         var card = cards.card(item("{\"id\":\"WHEAT\"}", 64)).orElseThrow();
         assertEquals("Sell offer", card.label());
         assertEquals(384, card.coins());
-        assertEquals("x64", card.tag());
+        assertEquals("×64", card.tag());
         assertEquals(List.of("Each 6", "Insta-sell 256", "NPC sell 64"), rows(card));
         settings.set(PriceTooltips.STACK, false);
         cards.refresh();

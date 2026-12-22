@@ -328,7 +328,7 @@ public final class TrophyFrogs implements Feature {
                 rows.add(TrophyMenus.row(name, i < masks.length() ? Character.digit(masks.charAt(i), 16) : 0, Rank.NONE));
             });
         }
-        v.get(LAST_NEW).ifPresent(text -> rows.add(Ui.row("Last new · " + text, "")));
+        v.get(LAST_NEW).ifPresent(text -> rows.add(Ui.row("Last new", VolcanoCard.tierWords(text))));
         if (!v.get(SYNCED).orElse(false)) rows.add(Ui.hint("Open the frog collection to sync"));
         return Ui.card(Ui.header("Frogs", Ui.value(v.get(FOUND).orElse(0L) + "/12 found")), rows);
     }

@@ -60,7 +60,7 @@ final class FusionCard {
         p.value().used().ifPresent(n -> lines.add(Ui.row("Used", number(n))));
         p.value().made().ifPresent(n -> lines.add(Ui.row("Made", number(n))));
         p.value().profit().ifPresent(n -> lines.add(coins("Profit", n)));
-        p.repeats().ifPresent(n -> lines.add(Ui.row("Repeats", "x" + number(n))));
+        p.repeats().ifPresent(n -> lines.add(Ui.row("Repeats", "×" + number(n))));
         p.all().ifPresent(n -> {
             if (!hints.isEmpty() && lines.size() == 7) {
                 lines.removeLast();
@@ -91,7 +91,7 @@ final class FusionCard {
                     var s = i.stock();
                     if (box) {
                         var set = plan.setValue(i);
-                        lines.add(Ui.row(s.icon().name(), "x" + amount(i.repeats())
+                        lines.add(Ui.row(s.icon().name(), "×" + amount(i.repeats())
                                 + (set.isPresent() ? " · " + amount(set) : "")));
                         if (!s.age().isEmpty()) hints.add(s.age());
                     } else {

@@ -19,7 +19,7 @@ record CraftPlanCard(List<Row> rows) {
     static CraftPlanCard preview() {
         return new CraftPlanCard(List.of(
                 new Row("Enchanted Cookie", "short 2 items", Tone.DANGER),
-                new Row("Enchanted Hay Bale", "ready x14", Tone.SUCCESS),
+                new Row("Enchanted Hay Bale", "ready ×14", Tone.SUCCESS),
                 new Row("Frozen Scythe", "locked · Ice X 70.8%", Tone.WARNING),
                 new Row("Missing", "2.1k Enchanted Cocoa Beans", Tone.DANGER),
                 new Row("Cost", "1.4M", Tone.NEUTRAL)));
@@ -45,7 +45,7 @@ record CraftPlanCard(List<Row> rows) {
         var stock = t.weakest();
         if (t.ready()) {
             String first = t.first().isEmpty() ? "" : " · craft first " + t.first().size();
-            return new Row(name, stock.mark() + "ready x" + t.crafts() + first + stock.suffix(), Tone.SUCCESS);
+            return new Row(name, stock.mark() + "ready ×" + t.crafts() + first + stock.suffix(), Tone.SUCCESS);
         }
         String status = t.missing().isEmpty() ? "check stock" : "short " + Format.shortNumber(units(t.missing())) + " items";
         return new Row(name, stock.mark() + status + stock.suffix(), stock.uncertain() ? Tone.WARNING : Tone.DANGER);
@@ -75,7 +75,7 @@ record CraftPlanCard(List<Row> rows) {
         var rows = new ArrayList<Row>();
         Element heading = Ui.header("Presets");
         if (target != null) {
-            heading = Ui.header("Plan", Ui.value(Format.shortNumber(target.goal()) + " · x" + target.crafts() + " crafts"));
+            heading = Ui.header("Plan", Ui.value(Format.shortNumber(target.goal()) + " · " + target.crafts() + " crafts"));
             if (!target.locks().isEmpty()) {
                 rows.add(new Row(unlock.isEmpty() ? "Locked" : "Unlock", target.locks().getFirst(), Tone.WARNING));
             }
@@ -87,7 +87,7 @@ record CraftPlanCard(List<Row> rows) {
             }
             if (!target.first().isEmpty()) {
                 var first = target.first().entrySet().iterator().next();
-                rows.add(new Row("Craft first", cut(first.getKey()) + " x" + first.getValue(), Tone.NEUTRAL));
+                rows.add(new Row("Craft first", cut(first.getKey()) + " ×" + first.getValue(), Tone.NEUTRAL));
             }
             for (var m : target.missing().stream().limit(3).toList()) {
                 rows.add(new Row(cut(m.item().name()), m.stock().mark() + "short " + Format.shortNumber(m.units())
@@ -101,7 +101,7 @@ record CraftPlanCard(List<Row> rows) {
         var body = new ArrayList<Element>();
         rows.stream().limit(6 - presets.rows().size()).map(Row::draw).forEach(body::add);
         for (var p : presets.rows()) {
-            body.add(Ui.row("x" + p.crafts(), p.status(),
+            body.add(Ui.row("×" + p.crafts(), p.status(),
                     p.ready() ? Tone.SUCCESS : p.status().contains("?") ? Tone.WARNING : Tone.DANGER));
         }
         int invalid = errors + presets.errors();
