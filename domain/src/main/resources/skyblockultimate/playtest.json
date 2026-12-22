@@ -473,6 +473,7 @@
             "Use its ability three times",
             "If you have a bow, shoot it",
             "If owned, cast Fire Freeze and Ragnarock",
+            "If owned, cast Fire Veil and aim the Gyro wand",
             "Hover the Ragnarock Axe for its full lore"
           ],
           "judge": [
@@ -480,10 +481,12 @@
             "Cooldown card matches the timer",
             "Quiver card counts arrows",
             "Check freeze timer and axe Strength gain",
+            "Rings match the flames and where Gyro lands",
             "Note the action bar text of each cast (Mana, CASTING)"
           ],
           "features": [
             "hud-cooldowns",
+            "combat-area-effects",
             "item-cooldown",
             "hud-quiver"
           ],
@@ -492,6 +495,7 @@
             "items.cooldown_slots",
             "everyday.quiver",
             "combat.fire_freeze",
+            "combat.ability_areas",
             "combat.ragnarock"
           ]
         },

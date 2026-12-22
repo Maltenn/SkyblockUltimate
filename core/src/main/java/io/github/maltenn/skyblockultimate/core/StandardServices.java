@@ -139,6 +139,16 @@ public final class StandardServices {
             }
 
             @Override
+            public boolean aimAvailable() {
+                return position != null && position.aimAvailable();
+            }
+
+            @Override
+            public Optional<Vec3> aim(double reach) {
+                return aimAvailable() ? position.aim(reach) : Optional.empty();
+            }
+
+            @Override
             public boolean targetAvailable() {
                 return position != null && position.targetAvailable();
             }

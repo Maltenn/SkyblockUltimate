@@ -171,6 +171,16 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 long flaps = sounds.quieted(Set.of(flap));
                 long cries = sounds.quieted(Set.of(ambient));
                 var player = client.player;
+                var view = mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.PlayerPosition.class);
+                float pitch = player.getXRot();
+                try {
+                    player.setXRot(90);
+                    check("aim hits ground at feet", view.aim(24).orElseThrow().distanceTo(view.feet().orElseThrow()) < .01);
+                    player.setXRot(-90);
+                    check("aim misses sky", view.aim(24).isEmpty());
+                } finally {
+                    player.setXRot(pitch);
+                }
                 Runnable beat = () -> client.getSoundManager().play(new SimpleSoundInstance(
                         SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 1, 1, player.getRandom(),
                         player.getX(), player.getY(), player.getZ()));

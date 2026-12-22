@@ -1252,6 +1252,54 @@ Other players' circles need recorded sound IDs and `Sounds.watch`. Hiding or rep
 Hypixel's particles needs a platform hook. Frozen mobs get labels only, without boxes
 or glow. Item tooltips and slot cooldown text belong to `features/items`.
 
+### Ability areas (`combat.ability_areas`)
+
+Enabled by default across SkyBlock. Right-click the Fire Veil Wand to start a ring
+that follows your feet even after you swap items. A faint ring and **~Burning**
+mean the cast is an estimate. The Fire Veil mana line confirms it. A covered action
+bar leaves the estimate running. A second click during a confirmed burn only restarts
+the timer if confirmed. A mana line alone can start a burn while you hold the wand.
+
+Hold the Gyrokinetic Wand to preview a flat ring just above the first surface you
+aim at. A miss clears it. A known cooldown dims it to grey. Both rings respect walls.
+The card below Fire Freeze shows the remaining burn time and separate visible mob
+counts. Gyro appears on the card when at least one mob is in range. Counts use the
+nearest point of each body or its feet when only a name tag is available.
+
+#### Settings
+
+All keys use `combat.ability_areas.` and apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `veil`, `gyro` | on, on | Switch each preview independently |
+| `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
+| `gyro_radius`, `gyro_reach` | 10, 24 | Radius (2–20 blocks) and aim range (4–48 blocks) |
+| `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
+| `veil_color`, `veil_ending_color`, `gyro_color` | FFFFA340, FFFF4646, FF62D6FF | RGB or ARGB hex for the burn, final second and Gyro. Invalid entries use the default |
+| `hide_flames` | off | Suppress **all** `minecraft:flame` particles during the burn, including boss effects. Always disabled in Dungeons and Kuudra’s Hollow (`kuudra` / `kuudras_hollow`) |
+
+#### Values and triggers
+
+`combat.fire_veil_tenths`, `combat.fire_veil_confirmed` and `combat.fire_veil_mobs`
+describe the burn. `combat.gyro_mobs` and `combat.gyro_distance` describe the target,
+with distance from your feet in tenths of a block (e.g. 12.3 blocks). Inactive
+values disappear. Turning off counting also removes both counts.
+`combat.fire_veil_cast` carries `confirmed` (true) and `island` once per confirmation.
+`combat.fire_veil_ended` carries `seconds` on expiry. Island, server and profile
+changes clear the preview silently.
+
+#### Not verified yet
+
+Record both radii, Fire Veil duration and the exact `Fire Veil` mana line
+(SkyHanni `ItemAbility.kt`, `FireVeilWandParticles.kt`). Check Gyro reach,
+whether it centres on a block or the surface hit, and whether a wall hit drops
+to the ground (Skyblocker `GyroOverlay.java`).
+
+#### Not in this run
+
+Filled discs, spheres and filtering just your own flame particles.
+
 ### Armor stacks and Ferocity (#629, `combat.stacks`)
 
 Enabled by default across SkyBlock. The card below Fire Freeze appears while stacks

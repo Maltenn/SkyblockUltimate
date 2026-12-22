@@ -21,6 +21,31 @@ final class ClientPosition implements PlayerPosition {
     private boolean vitalsFailed;
     private boolean targetFailed;
 
+    private boolean aimFailed;
+
+    @Override
+    public boolean aimAvailable() {
+        return !aimFailed;
+    }
+
+    @Override
+    public Optional<Vec3> aim(double reach) {
+        if (aimFailed || !Double.isFinite(reach)) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            var camera = client.getCameraEntity();
+            if (client.player == null || camera == null || client.level == null) return Optional.empty();
+            var hit = camera.pick(Math.clamp(reach, 1, 48), 1.0f, false);
+            if (hit.getType() != HitResult.Type.BLOCK) return Optional.empty();
+            var point = hit.getLocation();
+            return Optional.of(new Vec3(point.x(), point.y(), point.z()));
+        } catch (RuntimeException | LinkageError e) {
+            aimFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Block aim disabled", e);
+            return Optional.empty();
+        }
+    }
+
     @Override
     public boolean targetAvailable() {
         return !targetFailed;

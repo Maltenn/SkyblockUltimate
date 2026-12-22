@@ -2157,6 +2157,7 @@ shapes against the [recording checklist](prices.md#estimated-value-parts-itemsva
 | `tab.mining.speed` | observed | Stats line such as `Mining Speed: ⸕1,234` or `Mining Speed: 1234`, optional glyph on either side (Skyblocker BlockBreakPrediction.java) |
 | `item.mining.breaking_power` | observed | Held tool lore such as `Breaking Power 9` or `Breaking Power: 7` (Skyblocker BlockBreakPrediction.java) |
 | `PlayerPosition.target()` | unverified | Vanilla crosshair block registry id and integer corner within reach. Check server reach and the [block mappings](mining.md#block-table). |
+| `PlayerPosition.aim(reach)` | unverified | First block surface along the view ray within 1–48 blocks. Compare with the Gyro landing point on floors and walls. |
 
 ## Fishing areas (#475)
 
