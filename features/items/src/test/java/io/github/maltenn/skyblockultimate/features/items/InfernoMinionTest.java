@@ -219,6 +219,21 @@ class InfernoMinionTest {
         assertEquals(-20.0, values.get(PROFIT).orElseThrow());
     }
 
+    /** The session goes on after a warp, so its profit must show again without opening a minion. */
+    @Test void profitIsBackAfterAWarp() {
+        String id = "00000000-0000-0000-0000-000000000001";
+        open();
+        contents(HOT, 1, 5);
+        contents(HOT, 3, 2);
+        assertEquals(-188.0, values.get(PROFIT).orElseThrow());
+        game.warp("mini2", "hub", "Profile1", id);
+        game.warp("mini3", "dynamic", "Profile1", id);
+        assertEquals(-188.0, values.get(PROFIT).orElseThrow());
+        assertEquals(2L, values.get(USED).orElseThrow());
+        profile(2);
+        assertTrue(values.get(PROFIT).isEmpty());
+    }
+
     @Test void optInRepeatAndOnlyMenu() {
         var guard = game.services().itemGuard();
         var fuel = ItemReader.read(Map.of("id", HOT), "Fuel", List.of(), 1).orElseThrow();
