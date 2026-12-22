@@ -932,6 +932,15 @@ whether the countdown and `!!!` share an entity ID or a stand respawns, and sepa
 from neighbouring markers on crowded Crimson Isle and Backwater Bayou casts. Compare
 bite disappearance and hook removal tick by tick (roughly 50 ms resolution).
 
+## Frozen Treasure (#820)
+
+| Key | Plain chat examples | Confidence · source |
+| --- | --- | --- |
+| `chat.frozen_treasure.found` | `FROZEN TREASURE! You found White Gift!`, `FROZEN TREASURE! You found Enchanted Packed Ice!`, `FROZEN TREASURE! You found Glowy Chum Bait!`, `FROZEN TREASURE! You found Einary's Red Hoodie!` | OBSERVED · SkyHanni FrozenTreasure.kt `event.jerry.frozentreasure.item.*` |
+| `chat.frozen_treasure.compact` | `COMPACT! You found an Enchanted Ice!`, `COMPACT! You found an Enchanted Hard Stone!` | OBSERVED · SkyHanni FrozenTreasureTracker.kt `event.jerry.frozentreasure.compact` and PowderTracker.kt, Skysoft ProfitDropMessages.kt |
+
+UNVERIFIED variants include outer spaces and a treasure article or amount (`a`, `an`, `2,048x`, `x32`). Check these and the Glacial Cave sidebar in the optional `events` step `frozen_treasure`.
+
 ## Hidden Jerries (#332)
 
 | Key | Plain chat examples | Confidence |
@@ -2826,6 +2835,11 @@ The larva head texture is unverified. It is learned or configured outside the te
 
 Our singular forms `Vermin Bin: 1 Spider` and `You have 1 Grubber Stack`, the accepted 0–5 range
 and our mapping of `mosquito` to Fly in vacuum data still need live verification.
+
+Larva and Odonata marks use head skin hashes and held item IDs outside the text catalogue.
+SkyHanni RiftLarva.kt and RiftOdonata.kt and Skysoft items.json identify `LARVA_HOOK` and
+`EMPTY_ODONATA_BOTTLE`. The Larva skin defaults to Skysoft mobs.json `LARVA_MONSTER` and the
+Odonata skin is learned. Both skins remain unverified until a recording.
 
 ## Chronomatron
 

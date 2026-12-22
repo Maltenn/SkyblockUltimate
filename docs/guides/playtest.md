@@ -34,9 +34,9 @@ You can split it by area, over several days or between Marc and Lucas. Progress 
 | `dungeons`: Dungeon Hub, one run (puzzles and terminals optional) | Dungeon Hub | 18 to 35 |
 | `crimson`: miniboss timers (Kuudra optional) | Crimson Isle | 10 to 20 |
 | `rift`: Rift time, Rift Guide, Enigma Souls | The Rift | 15 |
-| `events`: Diana, Chocolate Factory, Strays and Hitman, Hidden Jerry, Island Beacon, effects, winter gifts (all optional) | depends | 0 to 20 |
+| `events`: Diana, Chocolate Factory, Strays and Hitman, Hidden Jerry, Frozen Treasure, Island Beacon, effects, winter gifts (all optional) | depends | 0 to 20 |
 
-That is about **2.3 hours** for the required steps (41 of the 169 steps) and **4.0 hours** with every optional one.
+That is about **2.3 hours** for the required steps (41 of the 172 steps) and **4.0 hours** with every optional one.
 The optional secret chime checks fit inside the same 18 to 35 minute dungeon run.
 **A run only holds the required steps** (since the first walkthrough, 2026-12-21): `/sbu playtest start hub full`
 adds the optional ones, and `events` has nothing else, so it always shows them. Fewer steps also switch on

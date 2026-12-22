@@ -1909,6 +1909,58 @@ No source shows live progress between steps. No class or Catacombs XP tracking,
 teammate milestones, hiding or rewriting chat, sending `/showextrastats` or other
 commands, API additions, domain catalogue migration or progression changes.
 
+## Spring Boots (dungeons.spring_boots)
+
+Wear Spring Boots in a dungeon and sneak to charge. The first pling opens a card with
+the step count and a meter. After a jump, the same step also shows your highest measured
+rise on this profile, in blocks. The card stays for one second after charging ends.
+The feature is on by default, rated SAFE and display only.
+
+The API has no sneak read. While the boots are equipped, each relative pling or pling
+within two blocks of your body centre (one block above your feet) counts once. That
+filters distant teammates, though another sound close enough can still count. The same
+rule applies to the firework launch and eating sounds. Eating, silence or taking the
+boots off cancels the charge. A launch starts sampling your feet every tick until you
+fall one block from the peak or three seconds pass. Missing feet or a rise below one
+block gives no measurement. The tracker saves each best rise in tenths of a block.
+
+On F7 and M7, Maxor's greeting opens the **Crystals** window even if the floor is still
+unknown. Storm's “Pathetic Maxor” closes it. By default, crossing the mark during that
+window shows **Boots ready** once for 1.5 seconds. Entering the phase already charged
+stays silent. Run end closes both alert windows. Changing worlds clears live state.
+
+### Settings
+
+All settings start with `dungeons.spring_boots.`.
+
+- `enabled` and `hud` default on. Hiding the card keeps alerts and measurements active.
+- `alert_where` defaults to `maxor`. Choose `boss` for the whole F7/M7 boss fight
+  or `never` to disable ready calls. `title` defaults on and `sound` (a ping) defaults off.
+- `ready_steps` ranges from 1 to 40. The default 5 follows SkyHanni pending a recording.
+  Set `ready_height` to 1–80 blocks to use the smallest measured step that reaches that
+  height. Zero (default) or no qualifying jump uses the step setting.
+- `gap_ms` allows 200–2000 ms between plings, default 700.
+- `forget` clears this profile's measurements and switches itself off. Use it to
+  recalibrate if the boots change and old best heights are too high.
+
+### Values and triggers
+
+`dungeon.spring_charging`, `dungeon.spring_steps`, `dungeon.spring_height` (when measured)
+and `dungeon.spring_ready` describe the current charge. `dungeon.spring_last_jump` is the
+last valid rise in blocks. `dungeon.spring_window` tracks Maxor's crystal phase.
+
+`dungeon.spring_ready` fires on an eligible crossing with `steps` and, when known,
+`height`. `dungeon.spring_jump` fires for each measured jump and `dungeon.spring_record`
+for a new best at that step. Both give `steps` and `height` in blocks.
+
+### Not verified yet
+
+- Record the pling, launch and eating sound IDs, positions or relative flags, plings
+  per step and maximum charge. Check whether every jump launches audibly and what eating means.
+- Check that `SoundHeard` still arrives with game sounds turned down.
+- Measure heights by step and tune `ready_steps` to reach the F7 crystals.
+- Confirm Maxor's entry and “Pathetic Maxor” bracket the crystal phase on F7 and M7.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.

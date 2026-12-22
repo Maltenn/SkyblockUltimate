@@ -3781,6 +3781,30 @@
           "optional": true
         },
         {
+          "id": "spring_boots",
+          "title": "Spring Boots charge",
+          "where": "Floor 7 or Master 7, Maxor",
+          "todo": [
+            "Wear Spring Boots, sneak to charge, then jump",
+            "Do it twice at the same charge",
+            "Charge once during Maxor up to the crystals"
+          ],
+          "judge": [
+            "Card shows only while charging",
+            "Steps rise with each pling, not a teammate's",
+            "Height after one jump matches the jump",
+            "Boots ready only during Maxor",
+            "Note plings per step and the crystal charge"
+          ],
+          "features": [
+            "dungeon-boots"
+          ],
+          "enable": [
+            "dungeons.spring_boots"
+          ],
+          "optional": true
+        },
+        {
           "id": "goldor_tasks",
           "title": "Goldor's sections",
           "where": "Floor 7 or Master 7, Goldor's room",
@@ -4172,6 +4196,31 @@
           ]
         },
         {
+          "id": "creatures",
+          "title": "Larva and Odonata marks",
+          "where": "Wyld Woods, Rift",
+          "optional": true,
+          "todo": [
+            "Hold a Larva Hook near the larva trees",
+            "Harvest one marked larva, then put the hook away",
+            "Hold an Empty Odonata Bottle near Odonatas",
+            "Stand close, look at one until it is bottled"
+          ],
+          "judge": [
+            "Marks sit on the larva and odonata heads",
+            "Nothing shows with another item in hand",
+            "Hold label reaches 3.0s as it is bottled",
+            "Note world.odonata_texture if it was learned",
+            "Check marks through walls: there must be none"
+          ],
+          "features": [
+            "rift-creatures"
+          ],
+          "enable": [
+            "world.rift_creatures"
+          ]
+        },
+        {
           "id": "dance",
           "title": "Dance Room",
           "where": "Mirrorverse, Rift",
@@ -4396,6 +4445,31 @@
           ],
           "enable": [
             "everyday.jerry"
+          ],
+          "optional": true
+        },
+        {
+          "id": "frozen_treasure",
+          "title": "Frozen Treasure tracker",
+          "where": "Glacial Cave, Jerry's Workshop",
+          "todo": [
+            "Mine out three Frozen Treasures",
+            "One with sacks on, one with a free inventory slot",
+            "Mine ice with a Compact pickaxe until a proc"
+          ],
+          "judge": [
+            "Each find counted once, with its item",
+            "Amount matches what you got; sack find unmeasured",
+            "Coins look right for the items",
+            "Card shows only in the cave, only after a find",
+            "Note the exact found line: article, amount",
+            "Check chat.frozen_treasure.found and .compact"
+          ],
+          "features": [
+            "event-frozen"
+          ],
+          "enable": [
+            "everyday.frozen_treasure"
           ],
           "optional": true
         },
