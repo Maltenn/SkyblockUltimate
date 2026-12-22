@@ -338,7 +338,8 @@ Master floors share the following routes but keep their own records.
 
 The injected clock measures milliseconds between cues. A discrepancy over two seconds
 resets elapsed time to the sidebar. The defeat line commits the sidebar total. Leaving,
-changing profile or reaching Team Score without victory discards provisional times.
+changing profile or reaching Team Score without victory discards provisional times. The
+defeat line may come up to a second after the score.
 Missing boundaries leave gaps in segment records. Per-profile tracker `dungeons.splits`
 keeps `<floor>.segments`, `<floor>.cumulative` (last entry is the run PB) and
 `<floor>.history` (ten most recent wins, newest first). Each line holds comma-separated

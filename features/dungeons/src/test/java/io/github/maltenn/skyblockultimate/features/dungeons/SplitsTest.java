@@ -201,4 +201,22 @@ class SplitsTest {
         replay.services().trackers().setProfile(Optional.of("apple"));
         assertEquals(15000, new SplitRecords(tracker, "E", 2).sum());
     }
+
+    @Test
+    void scoreBeforeTheDefeatLineKeepsTheRun() {
+        begin("E");
+        cue(10, "[BOSS] The Watcher: Ah, we meet again...");
+        now += 10000;
+        sidebar(20);
+        chat("Team Score: 287 (S)");
+        chat(" ☠ Defeated The Watcher in 20s");
+        assertArrayEquals(new long[]{10250, 20000}, new SplitRecords(tracker, "E", 2).cumulative);
+        begin("E");
+        cue(5, "[BOSS] The Watcher: Ah, we meet again...");
+        cue(8, "Team Score: 100 (D)");
+        replay.ticks(21);
+        assertTrue(values.get(DungeonSplits.SPLIT).isEmpty());
+        chat(" ☠ Defeated The Watcher in 8s");
+        assertArrayEquals(new long[]{10250, 20000}, new SplitRecords(tracker, "E", 2).cumulative);
+    }
 }
