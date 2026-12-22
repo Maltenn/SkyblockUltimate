@@ -2827,6 +2827,11 @@ The larva head texture is unverified. It is learned or configured outside the te
 Our singular forms `Vermin Bin: 1 Spider` and `You have 1 Grubber Stack`, the accepted 0–5 range
 and our mapping of `mosquito` to Fly in vacuum data still need live verification.
 
+Larva and Odonata marks use head skin hashes and held item IDs outside the text catalogue.
+SkyHanni RiftLarva.kt and RiftOdonata.kt and Skysoft items.json identify `LARVA_HOOK` and
+`EMPTY_ODONATA_BOTTLE`. The Larva skin defaults to Skysoft mobs.json `LARVA_MONSTER` and the
+Odonata skin is learned. Both skins remain unverified until a recording.
+
 ## Chronomatron
 
 | Key | Confidence | Source · example |

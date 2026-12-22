@@ -4196,6 +4196,31 @@
           ]
         },
         {
+          "id": "creatures",
+          "title": "Larva and Odonata marks",
+          "where": "Wyld Woods, Rift",
+          "optional": true,
+          "todo": [
+            "Hold a Larva Hook near the larva trees",
+            "Harvest one marked larva, then put the hook away",
+            "Hold an Empty Odonata Bottle near Odonatas",
+            "Stand close, look at one until it is bottled"
+          ],
+          "judge": [
+            "Marks sit on the larva and odonata heads",
+            "Nothing shows with another item in hand",
+            "Hold label reaches 3.0s as it is bottled",
+            "Note world.odonata_texture if it was learned",
+            "Check marks through walls: there must be none"
+          ],
+          "features": [
+            "rift-creatures"
+          ],
+          "enable": [
+            "world.rift_creatures"
+          ]
+        },
+        {
           "id": "dance",
           "title": "Dance Room",
           "where": "Mirrorverse, Rift",
