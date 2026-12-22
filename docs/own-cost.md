@@ -41,6 +41,7 @@ worst case matters more than its average.
 | 60 mobs with name tags, 5 times a second | 499 µs, 215 KB | 131 µs, 106 KB | each tag text is matched once while it shows (`TextMemo`) |
 | Island change | 21.8 ms, 9.5 MB | 11.5 ms, 2.3 MB | the chat pattern list was rebuilt per pattern (hundreds of times); the collection log's data was parsed again |
 | Joining or leaving | 8.1 ms, 3.0 MB | 3.5 ms, 0.5 MB | same |
+| Wardrobe overview | — | 1 parse for 100 identical snapshots (replay) | At most 36 pieces on a changed page. Cache panel, buttons and piece stats. Pair full items on contents or price changes. Worn changes scan stored armor only. |
 | HUD frame with nothing changed | 1.2 µs, 0 bytes | same | already cached |
 | Slot marks in an open menu, nothing changed | 6.7 µs, 6.7 KB | 1.6 µs, 0.9 KB | answers are kept per item stack |
 | Slot marks after a tick | 18.4 µs, 16.8 KB | 12.2 µs, 10.8 KB | same |

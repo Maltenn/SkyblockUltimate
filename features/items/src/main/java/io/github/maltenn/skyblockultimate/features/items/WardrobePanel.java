@@ -1,0 +1,80 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.features.items.SetBook.Kind;
+import io.github.maltenn.skyblockultimate.features.items.SetBook.State;
+import io.github.maltenn.skyblockultimate.features.items.WardrobeBook.StoredSet;
+import java.util.*;
+
+final class WardrobePanel {
+    private WardrobePanel() {}
+
+    static Element overview(WardrobeBook book, Kind kind, int page, SetBook favourites, Settings settings) {
+        var sets = new ArrayList<>(book.known(kind));
+        if (!settings.get(Wardrobe.PANEL) || sets.stream().noneMatch(StoredSet::usable)) return Element.EMPTY;
+        if (settings.get(Wardrobe.HIDE_EMPTY)) sets.removeIf(s -> s.state() == State.EMPTY);
+        if (settings.get(Wardrobe.HIDE_LOCKED)) sets.removeIf(s -> s.state() == State.LOCKED);
+        if (settings.get(Wardrobe.FAVOURITES_FIRST)) {
+            sets.sort(Comparator.comparing(s -> !favourites.favourite(kind, s.number())));
+        }
+        int limit = settings.get(Wardrobe.PANEL_ROWS).intValue();
+        List<Element> rows = new ArrayList<>();
+        for (var set : sets) {
+            if (rows.size() == limit) break;
+            boolean favourite = favourites.favourite(kind, set.number());
+            boolean equipped = set.state() == State.EQUIPPED;
+            Tone tone = equipped ? Tone.SUCCESS : favourite ? Tone.WARNING : Tone.NEUTRAL;
+            String tag = set.number() + (equipped ? " ✓" : "") + (favourite ? " ★" : "")
+                    + (page == set.page() ? "" : " p" + set.page());
+            var parts = new ArrayList<Element>();
+            parts.add(Ui.value(tag, tone));
+            if (set.usable()) {
+                for (var piece : set.pieces()) {
+                    parts.add(piece.empty() ? Ui.hint("–") : new Element.ItemIcon(piece.skyblockId(), Ui.ICON_SIZE));
+                }
+                parts.add(Element.flex(Ui.value(shorten(set.label(), 15), tone)));
+                if (settings.get(Wardrobe.VALUES)) parts.add(Ui.value(total(set), tone));
+            } else parts.add(Ui.hint(set.state() == State.LOCKED ? "Locked" : "Empty"));
+            rows.add(Element.row(Ui.ROW_GAP, parts.toArray(Element[]::new)));
+        }
+        if (sets.size() > limit) rows.add(Ui.hint("+" + (sets.size() - limit) + " more"));
+        return Ui.card(Ui.header(kind == Kind.ARMOR ? "Armor sets" : "Equipment sets"), rows);
+    }
+
+    private static String shorten(String text, int limit) {
+        return text.codePointCount(0, text.length()) > limit ? text.substring(0, text.offsetByCodePoints(0, limit - 1)) + "…" : text;
+    }
+
+    private static String total(StoredSet set) {
+        return set.total() <= 0 ? "+" : Format.coins(set.total()) + (set.complete() ? "" : "+");
+    }
+
+    static Element hover(StoredSet set, Optional<StoredSet> equipped, boolean shift, Settings settings) {
+        if (set == null || !set.usable() || !settings.get(Wardrobe.HOVER)) return Element.EMPTY;
+        List<Element> rows = new ArrayList<>();
+        boolean values = settings.get(Wardrobe.VALUES);
+        for (var piece : set.pieces()) {
+            if (piece.empty()) rows.add(Ui.hint("–"));
+            else rows.add(Ui.itemRow(piece.skyblockId(), shorten(piece.name(), 24),
+                    !values ? "" : piece.value().isEmpty() ? "+" : Format.coins(piece.value().getAsDouble())));
+        }
+        if (values) rows.add(Ui.row("Total", total(set)));
+        if (settings.get(Wardrobe.STATS)) {
+            var stats = WardrobeStats.sum(set.pieces());
+            var against = equipped.filter(s -> s.number() != set.number() && s.usable());
+            var base = against.map(s -> WardrobeStats.sum(s.pieces())).orElse(Map.of());
+            for (String key : WardrobeStats.keys(stats, base, shift)) {
+                double delta = against.isEmpty() ? 0 : WardrobeStats.delta(key, stats, base);
+                String unit = key.endsWith("%") ? "%" : key.endsWith(" s") ? "s" : "";
+                String label = key.substring(0, key.length() - unit.length()).strip();
+                String change = delta == 0 ? "" : "  " + (delta > 0 ? "+" : "−") + Format.shortNumber(Math.abs(delta)) + unit;
+                rows.add(Ui.row(label, Format.shortNumber(stats.getOrDefault(key, 0d)) + unit + change,
+                        delta > 0 ? Tone.SUCCESS : delta < 0 ? Tone.DANGER : Tone.NEUTRAL));
+            }
+        }
+        return Ui.card(Ui.header("Set " + set.number()), rows);
+    }
+}

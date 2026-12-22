@@ -1,0 +1,256 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.*;
+import static io.github.maltenn.skyblockultimate.features.items.SetBook.Kind.*;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.features.items.SetBook.Kind;
+import java.util.*;
+
+@RegisterFeature(id = "items.wardrobe")
+public final class Wardrobe implements Feature, MenuButtons.Provider {
+    private static final String ID = "items.wardrobe";
+    static final Setting<Boolean> ENABLED = Setting.toggle(ID + ".enabled", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
+    public static final Setting<Long> PANEL_ROWS = Setting.wholeNumber(ID + ".panel_rows", 12, 4, 27);
+    public static final Setting<Boolean> HIDE_EMPTY = Setting.toggle(ID + ".hide_empty", true);
+    public static final Setting<Boolean> HIDE_LOCKED = Setting.toggle(ID + ".hide_locked", true);
+    public static final Setting<Boolean> FAVOURITES_FIRST = Setting.toggle(ID + ".favourites_first", false);
+    public static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true);
+    public static final Setting<Boolean> STATS = Setting.toggle(ID + ".stats", true);
+    public static final Setting<Boolean> VALUES = Setting.toggle(ID + ".values", true);
+    public static final Setting<Boolean> PAGE_BUTTONS = Setting.toggle(ID + ".page_buttons", true);
+    public static final Setting<Boolean> WORN_CHECK = Setting.toggle(ID + ".worn_check", true);
+
+    public static final ValueKey<Long> SETS = ValueKey.of("wardrobe.sets", Long.class);
+    public static final ValueKey<Long> VALUE = ValueKey.of("wardrobe.value", Long.class);
+    public static final ValueKey<Long> WORN = ValueKey.of("wardrobe.worn", Long.class);
+    public static final ValueKey<String> WORN_LABEL = ValueKey.of("wardrobe.worn_label", String.class);
+    public static final ValueKey<Boolean> WORN_MIXED = ValueKey.of("wardrobe.worn_mixed", Boolean.class);
+    private static final List<ValueKey<SkyblockItem>> ARMOR_KEYS =
+            List.of(ARMOR_HELMET, ARMOR_CHESTPLATE, ARMOR_LEGGINGS, ARMOR_BOOTS);
+
+    private Settings settings;
+    private Values values;
+    private Tracker tracker;
+    private Triggers triggers;
+    private Prices prices;
+    private ItemUpgrades upgrades;
+    private MenuButtons controls;
+    private MenuPanels panels;
+    private io.github.maltenn.skyblockultimate.api.event.Subscription hoverRegistration;
+    private ValuePublisher<Long> sets, value, worn;
+    private ValuePublisher<String> label;
+    private ValuePublisher<Boolean> mixed;
+    private String profile;
+    private Integer previous;
+    private WardrobeBook book = new WardrobeBook();
+    private final SetBook favourites = new SetBook();
+    private Menu current, lastRead;
+    private Kind kind;
+    private List<SkyblockItem> priced;
+    private Element panel;
+    private List<MenuButton> buttons;
+    private int reads;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        tracker = context.service(Trackers.class).tracker(context.featureId());
+        triggers = context.service(Triggers.class);
+        prices = context.service(Prices.class);
+        upgrades = ItemValue.upgrades(context);
+        controls = context.service(MenuButtons.class);
+        sets = context.own(values.publish(SETS));
+        value = context.own(values.publish(VALUE));
+        worn = context.own(values.publish(WORN));
+        label = context.own(values.publish(WORN_LABEL));
+        mixed = context.own(values.publish(WORN_MIXED));
+        context.own(this::save);
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isEmpty()) return;
+            save();
+            closeHover();
+            profile = null;
+            current = lastRead = null;
+            previous = null;
+            book = new WardrobeBook();
+            changed();
+        });
+        context.own(values.observe(PROFILE_ID, id -> id.ifPresent(this::identify)));
+        values.get(PROFILE_ID).ifPresent(this::identify);
+        // An island transfer may retain all four armor values without publishing them again.
+        context.own(values.observe(ISLAND, ignored -> previous = values.get(WORN).map(Long::intValue).orElse(null)));
+        for (var key : ARMOR_KEYS) context.own(values.observe(key, ignored -> match(true)));
+        context.own(settings.onChange(WORN_CHECK, ignored -> {
+            previous = null;
+            match(false);
+        }));
+        favourites();
+        for (var setting : List.of(Loadouts.FAV_ARMOR, Loadouts.FAV_EQUIPMENT)) {
+            context.own(settings.onChange(setting, ignored -> favourites()));
+        }
+        for (var setting : List.of(PANEL, HIDE_EMPTY, HIDE_LOCKED, FAVOURITES_FIRST, VALUES, PAGE_BUTTONS)) {
+            context.own(settings.onChange(setting, ignored -> invalidate()));
+        }
+        context.own(settings.onChange(PANEL_ROWS, ignored -> invalidate()));
+        panels = context.service(MenuPanels.class);
+        context.own(this::closeHover);
+        context.on(MenuChanged.class, event -> read(event.menu().orElse(null)));
+        context.own(settings.onChange(ItemValue.STARS, ignored -> priced = null));
+        context.on(PricesUpdated.class, ignored -> priced = null);
+        context.service(SkyblockState.class).menu().ifPresent(this::read);
+        context.own(panels.add(context.featureId(), this::panel));
+        context.own(controls.add(context.featureId(), this));
+    }
+
+    private void favourites() {
+        favourites.favourites(ARMOR, settings.get(Loadouts.FAV_ARMOR));
+        favourites.favourites(EQUIPMENT, settings.get(Loadouts.FAV_EQUIPMENT));
+        invalidate();
+    }
+
+    private void identify(String id) {
+        if (id.equals(profile)) return;
+        var stored = WardrobeBook.load(tracker.label("wardrobe_pieces").orElse(""));
+        if (profile == null) stored.merge(book);
+        else {
+            current = lastRead = null;
+            closeHover();
+        }
+        book = stored;
+        previous = null;
+        profile = id;
+        changed();
+    }
+
+    private void save() {
+        if (profile != null) tracker.setLabel("wardrobe_pieces", book.save());
+    }
+
+    private void invalidate() {
+        panel = null;
+        buttons = null;
+        controls.invalidate();
+    }
+
+    private void changed() {
+        invalidate();
+        save();
+        long count = book.known(ARMOR).stream().filter(WardrobeBook.StoredSet::usable).count();
+        if (count == 0) sets.clear();
+        else sets.set(count);
+        book.equipped(ARMOR).filter(WardrobeBook.StoredSet::complete).map(s -> Math.round(s.total()))
+                .filter(n -> n > 0).ifPresentOrElse(value::set, value::clear);
+        match(false);
+    }
+
+    private void match(boolean wornChange) {
+        var result = settings.get(WORN_CHECK)
+                ? WardrobeMatch.find(book, ARMOR_KEYS.stream().map(values::get).toList())
+                : new WardrobeMatch(Optional.empty(), false);
+        if (result.mixed()) mixed.set(true);
+        else mixed.clear();
+        if (result.set().isEmpty()) {
+            worn.clear();
+            label.clear();
+            return;
+        }
+        int number = result.set().get();
+        String name = book.known(ARMOR).stream().filter(s -> s.number() == number).findFirst().orElseThrow().label();
+        worn.set((long) number);
+        if (name.isBlank()) label.clear();
+        else label.set(name);
+        Integer from = previous;
+        previous = number;
+        if (wornChange && from != null && from != number) {
+            triggers.fire(Id.of("wardrobe.worn_changed"), Map.of("from", from.longValue(), "to", (long) number, "label", name));
+        }
+    }
+
+    int reads() { return reads; }
+
+    private void closeHover() {
+        if (hoverRegistration != null) hoverRegistration.close();
+        hoverRegistration = null;
+    }
+
+    private void read(Menu menu) {
+        Kind next = menu == null ? null : Loadouts.kind(menu);
+        if ((next != ARMOR && next != EQUIPMENT) || menu.items().isEmpty()) {
+            current = null;
+            closeHover();
+            return;
+        }
+        if (menu.equals(current)) return;
+        closeHover();
+        hoverRegistration = panels.addHover(Id.of(ID), this::hover);
+        current = menu;
+        kind = next;
+        if (menu.equals(lastRead)) return;
+        lastRead = menu;
+        priced = null;
+        reads++;
+        book.read(kind, menu, new MenuContents(Optional.of(menu), List.of()), SetBook.page(menu), this::estimate);
+        changed();
+    }
+
+    private OptionalDouble estimate(SkyblockItem item) {
+        var price = prices.valuation() == Valuation.NPC ? prices.worth(item)
+                : ItemValue.estimate(item, prices, settings.get(ItemValue.STARS) ? upgrades : null);
+        return price.orElse(0) > 0 ? price : OptionalDouble.empty();
+    }
+
+    Element panel(MenuContents contents) {
+        if (current == null || !current.equals(contents.menu().orElse(null))) return Element.EMPTY;
+        if (!contents.items().equals(priced)) {
+            // MenuExtras may ask for hover before the first panel. Drop its unpriced cached card.
+            closeHover();
+            hoverRegistration = panels.addHover(Id.of(ID), this::hover);
+            priced = contents.items();
+            book.enrich(kind, current, contents, this::estimate);
+            changed();
+        }
+        if (panel == null) panel = WardrobePanel.overview(book, kind, SetBook.page(current), favourites, settings);
+        return panel;
+    }
+
+    Element hover(Menu menu, MenuItem item, boolean shift) {
+        if (!menu.equals(current) || item.slot() < 0 || item.slot() >= WardrobeBook.NAV) return Element.EMPTY;
+        var set = book.column(kind, item.slot() % WardrobeBook.WIDTH);
+        return WardrobePanel.hover(set, book.equipped(kind), shift, settings);
+    }
+
+    @Override public String layout() { return "side"; }
+
+    @Override
+    public List<MenuButton> buttons(Optional<Menu> menu) {
+        if (current == null || kind != ARMOR || !current.equals(menu.orElse(null))
+                || !settings.get(PAGE_BUTTONS)) return List.of();
+        if (buttons != null) return buttons;
+        List<MenuButton> result = new ArrayList<>();
+        int pages = SetBook.pages(current);
+        for (int page = 1; page <= pages; page++) {
+            int p = page;
+            boolean favourite = book.known(ARMOR).stream().anyMatch(s -> s.page() == p && favourites.favourite(ARMOR, s.number()));
+            boolean equipped = book.equipped(ARMOR).filter(s -> s.page() == p).isPresent();
+            String text = page + (equipped ? " ✓" : "") + (favourite ? " ★" : "");
+            result.add(new MenuButton("wardrobe_" + page, text, "minecraft:leather_chestplate", "wd " + page,
+                    page == SetBook.page(current) ? MenuButtons.State.CURRENT : MenuButtons.State.NORMAL, false));
+        }
+        buttons = List.copyOf(result);
+        return buttons;
+    }
+}

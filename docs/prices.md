@@ -164,6 +164,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.essence` | Star investment, next and remaining costs, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
+| [`items.wardrobe`](#wardrobe-overview-itemswardrobe) | Armor and equipment overview, hover comparison, armor page buttons and worn check | `panel`, `panel_rows`, `hide_empty`, `hide_locked`, `favourites_first`, `hover`, `stats`, `values`, `page_buttons`, `worn_check` |
 | [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `hud`, `favourites.*` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
@@ -304,14 +305,44 @@ Use `/sbu record`, open `/wd`, visit all three pages, equip a different set and 
 Visit all Loadouts pages, equip one and reopen. Visit both Equipment Sets pages and try
 `/wd 2`. See the [pattern list](game-state.md#wardrobe-and-loadouts-337).
 
-**Outside this run.** In-menu number keys need feature-owned Controls bindings and a
-consumable menu key event so the hotbar stays put. A click service would need to check
-the open title and allow one left click per press with about a 200 ms cooldown, subject
-to [Hypixel rules review](research/hypixel-rules.md). Features also lack a command sender
-limited to one command per press. Inventory snapshots omit armor slots 36–39, so worn gear
-cannot confirm the selection outside these menus. A replacement wardrobe and additional
-set valuation remain separate work. Equipment beside the inventory now has
-[its own section](#equipment-beside-the-inventory-445-itemsequipment).
+**Outside this run.** The overview below covers set previews and values beside the real menu.
+A replacement screen remains out of scope. Number keys that click slots stay excluded under
+[the menu interaction rules](research/hypixel-rules.md).
+
+## Wardrobe overview (items.wardrobe)
+
+Visit each Armor Sets and Equipment Sets page once. The mod remembers four pieces per column
+on each profile across restarts. It reads selectors through SetBook and pairs SkyBlock items in
+slot order, accepting only matching IDs. The side list shows icons, a short name, estimated coins,
+a green check for equipped sets, a star for favourites and page tags. It takes over both lists from
+`items.loadouts`. Disable the feature to restore those lists. Loadouts retains its own menu list,
+slot numbers, tint, HUD, completions and menu triggers.
+
+Hover a dye or piece to compare the column with the equipped set. The card lists piece prices,
+total, Health, Defense, Strength, Crit Damage, Intelligence and two more stats by magnitude.
+Hold Shift for all stats. Signed lore values already include bonuses. NPC valuation applies on
+Ironman, Stranded and Bingo. A trailing + means a partial estimate. A lone + means no quote.
+Revisit other pages to refresh stored prices.
+
+Armor page buttons use the platform rate limit. One deliberate left click sends at most one
+`wd <n>`. The current page sends nothing. Nothing clicks a menu slot or moves gear.
+Equipment Sets has no known page command.
+
+Outside the menu, four worn armor values are compared by UUID when both sides have one,
+otherwise by ID and name. All four positions must match. The lower number wins a tie.
+`wardrobe.sets` counts usable armor sets, `wardrobe.value` requires four equipped prices,
+and `wardrobe.worn` and `wardrobe.worn_label` identify a full match. `wardrobe.worn_mixed`
+appears only for a partial match. Zero and unknown readings stay absent.
+`wardrobe.worn_changed` reports `from`, `to` and `label` between known sets, ignoring
+intermediate mixes and establishing a fresh baseline after activation, profile or island changes.
+
+Under `items.wardrobe`, `panel`, `hide_empty`, `hide_locked`, `hover`, `stats`, `values`,
+`page_buttons` and `worn_check` default on. `panel_rows` defaults to 12 (4–27).
+`favourites_first` defaults off and uses `items.loadouts.favourites.armor` and
+`items.loadouts.favourites.equipment`.
+
+**Not verified yet.** Check direct page commands, Empty and Locked names, Equipment Sets contents,
+price and stat accuracy, hand swaps and tooltip clearance in the Hub wardrobe playtest.
 
 ## Equipment beside the inventory (#445, `items.equipment`)
 

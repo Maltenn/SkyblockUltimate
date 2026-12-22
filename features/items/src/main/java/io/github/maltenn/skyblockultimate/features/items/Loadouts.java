@@ -159,7 +159,7 @@ public final class Loadouts implements Feature, CompletionSource {
         if (profile != null) tracker.setLabel("sets", book.save());
     }
 
-    private static Kind kind(Menu menu) {
+    static Kind kind(Menu menu) {
         return switch (menu.type()) {
             case "wardrobe" -> ARMOR;
             case "equipment_and_stats" -> ItemPatterns.EQUIPMENT_SETS.compiled().matcher(menu.title()).matches() ? EQUIPMENT : null;
@@ -244,6 +244,7 @@ public final class Loadouts implements Feature, CompletionSource {
         if (menu == null || !settings.get(PANEL)) return Element.EMPTY;
         Kind kind = kind(menu);
         if (kind == null || book.known(kind).isEmpty()) return Element.EMPTY;
+        if (kind != LOADOUTS && settings.get(Wardrobe.ENABLED)) return Element.EMPTY;
         int page = SetBook.page(menu);
         var entries = book.known(kind).values();
         List<Element> rows = new ArrayList<>();

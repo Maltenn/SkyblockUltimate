@@ -103,21 +103,24 @@ final class SetBook {
         return Math.max(1, positive(menu.titleDetail().orElse("").split("/", 2)[0]));
     }
 
+    static int pages(Menu menu) {
+        String[] detail = menu.titleDetail().orElse("").split("/", 2);
+        int total = detail.length == 2 ? positive(detail[1]) : 0;
+        return total >= page(menu) && total <= 99 ? total : 0;
+    }
+
     Change read(Kind kind, Menu menu) {
         modified = false;
         var before = equipped(kind);
         var sets = kinds.get(kind);
         int page = page(menu);
-        String[] detail = menu.titleDetail().orElse("").split("/", 2);
+        int total = pages(menu);
         for (MenuItem item : menu.items()) {
             SetInfo info = parse(kind, menu, item, page);
             if (info == null) continue;
-            if (detail.length == 2) {
-                int total = positive(detail[1]);
-                if (total >= page && total <= 99 && sets.pages != total) {
-                    sets.pages = total;
-                    modified = true;
-                }
+            if (total > 0 && sets.pages != total) {
+                sets.pages = total;
+                modified = true;
             }
             put(kind, info, kind == Kind.LOADOUTS ? petName(item) : "");
         }
@@ -234,7 +237,7 @@ final class SetBook {
         return match.matches() ? match.group("pet") : pet;
     }
 
-    private static String shorten(String text) {
+    static String shorten(String text) {
         return text.codePointCount(0, text.length()) <= 40 ? text : text.substring(0, text.offsetByCodePoints(0, 39)) + "…";
     }
 

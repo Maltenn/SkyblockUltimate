@@ -108,7 +108,8 @@ public final class MenuTypes {
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("pets", paged("Pets(?:: \"[^\"]*\")?"), "Pets", "Pets (1/3)", "Pets: \"e\" (1/2)"),
             /* Source: live recording 2026-12-14; VERIFIED */
-            verified("wardrobe", paged("(?:Wardrobe|Armor Sets)"), "Wardrobe (1/2)"),
+            // live/2026-12-14-guide-1.jsonl
+            verified("wardrobe", paged("(?:Wardrobe|Armor Sets)"), "Wardrobe (1/2)", "(1/3) Armor Sets", "(3/3) Armor Sets"),
             /* Source: live recording 2026-12-14; VERIFIED */
             verified("accessory_bag", paged("Accessory Bag"), "Accessory Bag", "Accessory Bag (2/3)"),
             /* Source: SkyHanni MaxwellApi.kt; OBSERVED */
