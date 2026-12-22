@@ -88,12 +88,10 @@ public final class SuperiorDragon implements Feature {
         publish(WITH_EYES_TOTAL, book::withEyes);
         publish(RECENT, () -> String.join(",", book.recent()));
         refresh();
-        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND, SkyblockValues.PROFILE_ID)) {
-            context.own(values.observe(key, ignored -> {
-                altar = new Altar();
-                refresh();
-            }));
+        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND)) {
+            context.own(values.observe(key, ignored -> restart()));
         }
+        WarpMemory.onProfile(context, this::refresh, this::restart);
         listen(AreaBosses.EYE, match -> {
             altar.total(match.number("eyes"));
             refresh();
@@ -121,6 +119,11 @@ public final class SuperiorDragon implements Feature {
             if (value == null) publisher.clear();
             else publisher.set(value);
         });
+    }
+
+    private void restart() {
+        altar = new Altar();
+        refresh();
     }
 
     private void refresh() {

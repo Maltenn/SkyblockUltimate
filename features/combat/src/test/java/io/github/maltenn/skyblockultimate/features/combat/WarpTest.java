@@ -1,21 +1,26 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalLong;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,6 +64,11 @@ class WarpTest {
     private void quest(String boss, String progress) {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
                 Stream.of("12/14/26 m1A", "Slayer Quest", boss, progress).map(GameText::of).toList()));
+    }
+
+    private void tab(String... lines) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                Stream.concat(Stream.of("Info"), Stream.of(lines)).map(GameText::of).toList()));
     }
 
     private void seconds(int count) {
@@ -197,6 +207,89 @@ class WarpTest {
         }
         quest(BOSS, "(500/1,000) Combat XP");
         assertEquals(1, alerts("to Zombie LVL 7"), game.alerts().toString());
+    }
+
+    @Test
+    void vanquisherPityKeepsEveryKill() {
+        warp("mini2A", "crimson_isle");
+        for (int i = 0; i < 7; i++) {
+            game.kernel().events().post(new MobDied(i, "Bezal", OptionalLong.empty(), List.of(), true));
+        }
+        assertEquals(7L, value("vanquisher.kills_since"));
+        warp("mini3A", "hub");
+        warp("mini4A", "crimson_isle");
+        assertEquals(7L, value("vanquisher.kills_since"));
+    }
+
+    @Test
+    void anEggOnArrivalIsNoKill() {
+        var killed = listen("area_boss.killed");
+        warp("mini2A", "combat_3");
+        tab("Egg respawning!");
+        assertEquals(0, killed.size());
+    }
+
+    /** The profile line comes a second or two after the location, often after the tab list. */
+    private void warpWithTab(String mode, String... lines) {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini9A", "SKYBLOCK", null, mode, null));
+        tab(lines);
+        game.ticks(20);
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: " + ONE);
+        game.ticks(20);
+    }
+
+    @Test
+    void theTabListBeforeTheProfileLineStays() {
+        warpWithTab("combat_3", "Protector: 3");
+        assertEquals("3", value("area_boss.protector_stage"));
+        assertEquals(3L, value("protector.stage"));
+        warpWithTab("combat_3", "Dragon: (Wise)");
+        assertEquals("Wise", value("dragon.kind"));
+        warpWithTab("hub", "Stats:", " Ferocity: 90");
+        assertEquals(90.0, value("combat.ferocity"));
+        warpWithTab("crimson_isle", "Mage Reputation:");
+        chat(RescuePatterns.RECRUITER.examples().getFirst());
+        assertEquals("mage", values.get(Rescue.FACTION).orElseThrow());
+    }
+
+    @Test
+    void theBroodmotherArrivalLineComesOnce() {
+        game.kernel().settings().set(Broodmother.ARRIVAL, true);
+        warpWithTab("combat_1", "Broodmother: Soon");
+        assertEquals(1, alerts("chat [SBU] Broodmother"), game.alerts().toString());
+        assertEquals("soon", value("area_boss.broodmother_stage"));
+    }
+
+    private void hit(int id, String splash) {
+        game.accept(new Facts.Entities("Me", 0, 64, 0,
+                List.of(new SeenEntity(id, SeenEntity.NAME_TAG, splash, 2, 65, 0, 0.5, 2))));
+    }
+
+    @Test
+    void sessionCountersSurviveAWarpOnly() {
+        chat("CAUGHT! You cocooned a Crypt Ghoul!");
+        hit(1, "1,200");
+        assertEquals(1200L, value("combat.damage_session"));
+        warp("mini2A", "combat_1");
+        assertEquals(1L, value("cocoon.session"));
+        assertEquals(1200L, value("combat.damage_session"));
+        assertEquals(1200L, value("combat.damage_biggest"));
+        hit(2, "300");
+        assertEquals(1500L, value("combat.damage_session"));
+
+        game.kernel().settings().set(Setting.toggle("combat.cocoon.enabled", true), false);
+        game.kernel().features().refresh();
+        game.kernel().settings().set(Setting.toggle("combat.cocoon.enabled", true), true);
+        game.kernel().features().refresh();
+        assertEquals(0L, value("cocoon.session"));
+
+        chat("CAUGHT! You cocooned a Crypt Ghoul!");
+        game.warp("mini3A", "combat_1", "Banana", ONE.replace('6', '7'));
+        assertEquals(0L, value("cocoon.session"));
+        assertNull(value("combat.damage_session"));
     }
 
     @Test

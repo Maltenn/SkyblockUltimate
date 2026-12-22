@@ -122,9 +122,10 @@ public final class EndProtector implements Feature {
                 .preview(CARD, new Card(4_600_000L, 5_000_000, 439753.6, 27, null)).build()));
 
         context.own((Subscription) this::release);
-        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND, SkyblockValues.PROFILE_ID)) {
+        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND)) {
             context.own(values.observe(key, ignored -> reset()));
         }
+        WarpMemory.onProfile(context, this::refresh, this::reset);
         context.own(values.observe(Zealots.KILLS, kills -> {
             if (inEnd()) {
                 kills.ifPresent(fight::zealots);
