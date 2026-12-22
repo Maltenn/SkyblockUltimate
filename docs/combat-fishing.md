@@ -5194,7 +5194,8 @@ reads the name after the bar and SBO expects the name to end the line.
 The nearest matching mob within 12 blocks of the dig in the first five seconds
 becomes the target. New hints use its current block, rounded down. Until matched,
 the dig position is marked approximate and expires after the configured timeout.
-Three consecutive missing reads within 20 blocks end a tracked target.
+Its death or three consecutive missing reads within 20 blocks end a tracked target. The Share key
+stops offering one that nobody has seen for a minute; `!inq` still fills its last point.
 Minos Inquisitor, Sphinx, Manticore and King Minos have their own names.
 Names in `world.diana_rare.extra_names` share the generic “Rare creature” kind.
 

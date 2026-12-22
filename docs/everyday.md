@@ -2594,7 +2594,7 @@ small card above the action bar shows the exact line, where it goes and the key.
 | Feature | What waits on the key | How long |
 | --- | --- | --- |
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Your Vanquisher, or one nearby your party does not know about | while seen in the last minute |
-| [Diana sharing](combat-fishing.md#diana-sharing-542) | The rare mob you dug up | while it lives |
+| [Diana sharing](combat-fishing.md#diana-sharing-542) | The rare mob you dug up | while it lives, seen in the last minute |
 | [Diana fight timers](combat-fishing.md#diana-fight-timers-653) | Your measured kill time | 20 s |
 | [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | A rare catch | 60 s |
 

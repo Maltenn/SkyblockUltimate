@@ -39,7 +39,7 @@ final class ShareBook {
     private final List<Entry> entries = new ArrayList<>();
     private Target target;
     private Integer bound;
-    private long dugAt;
+    private long dugAt, seenAt;
     private int missing;
     private long lifetime = 60_000;
     private Set<String> extras = Set.of();
@@ -65,7 +65,17 @@ final class ShareBook {
     void dug(RareKind kind, Vec3 feet, long now) {
         forgetTarget();
         target = new Target(kind, feet, true, true, "own@" + now);
-        dugAt = now;
+        dugAt = seenAt = now;
+    }
+
+    /** It died: from further away than {@link #seen} trusts an empty spot, only this tells. */
+    void killed(int id) {
+        if (target != null && bound != null && bound == id) forgetTarget();
+    }
+
+    /** Whether the target was read within the last minute, so its point is still worth sending. */
+    boolean fresh(long now) {
+        return now - seenAt < 60_000;
     }
 
     Target target(long now) {
@@ -86,6 +96,7 @@ final class ShareBook {
                         .min(Comparator.comparingDouble(m -> m.position().distanceTo(target.point)))
                         .ifPresent(m -> {
                             bound = m.id();
+                            seenAt = now;
                             target = new Target(target.kind, m.position(), false, true, target.key);
                         });
                 return;
@@ -93,6 +104,7 @@ final class ShareBook {
             for (Mob mob : mobs) {
                 if (mob.id() != bound || kind(mob) != target.kind) continue;
                 missing = 0;
+                seenAt = now;
                 target = new Target(target.kind, mob.position(), false, true, target.key);
                 return;
             }
@@ -108,6 +120,8 @@ final class ShareBook {
             RareKind type = kind(mob);
             if (type == null) continue;
             best = distance;
+            bound = mob.id();
+            seenAt = now;
             target = new Target(type, mob.position(), false, false, "other" + mob.id());
         }
     }
