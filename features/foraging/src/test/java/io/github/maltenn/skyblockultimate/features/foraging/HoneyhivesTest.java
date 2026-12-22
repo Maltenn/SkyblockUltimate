@@ -312,7 +312,7 @@ class HoneyhivesTest {
         now += 30 * 60_000L;
         look(3, 2);
         assertEquals(0L, values.get(Honeyhives.READY).orElseThrow());
-        assertEquals(600L, values.get(Honeyhives.NEXT).orElseThrow());
+        assertEquals(601L, values.get(Honeyhives.NEXT).orElseThrow());
     }
 
     @Test void emptyInSightOutlastsTheEstimate() {

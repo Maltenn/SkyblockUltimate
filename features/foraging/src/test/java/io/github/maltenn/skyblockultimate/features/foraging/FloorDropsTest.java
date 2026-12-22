@@ -25,6 +25,7 @@ class FloorDropsTest {
     private long now;
     private boolean available = true;
     private int watches;
+    private final Set<Integer> strung = new TreeSet<>();
     private final List<Map<String, Object>> seen = new ArrayList<>();
     private final List<Map<String, Object>> found = new ArrayList<>();
 
@@ -60,7 +61,25 @@ class FloorDropsTest {
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, mode, null));
     }
 
+    /** A sparkle with the three strings of a Floor Drop in it. */
     private void spark(int x) {
+        sparkle(x);
+        strung.add(x);
+        read();
+    }
+
+    private void read() {
+        var rows = new ArrayList<Facts.SeenEntity>();
+        for (int x : strung) {
+            for (int i = 0; i < 3; i++) {
+                rows.add(new Facts.SeenEntity(x * 10 + i, Facts.SeenEntity.ITEM_DISPLAY, "minecraft:string",
+                        x + .3 * i, 64.2, .5, 0, 0));
+            }
+        }
+        game.accept(new Facts.Entities("Me", 0, 64, 0, rows));
+    }
+
+    private void sparkle(int x) {
         game.kernel().events().post(new ParticleSeen("minecraft:happy_villager", new Vec3(x + .3, 65.2, .3), now));
     }
 
@@ -79,6 +98,41 @@ class FloorDropsTest {
         assertEquals(3.3, values.get(DISTANCE).orElseThrow());
         spark(3);
         assertEquals(List.of(Map.of("x", 3L, "y", 64L, "z", 0L, "distance", 3.3)), seen);
+    }
+
+    @Test void sparklesWithoutStringsStayUnmarked() {
+        island("safari");
+        assertTrue(game.session().mobs().watchedShown().isEmpty());
+        sparkle(3);
+        assertEquals(Set.of("minecraft:string"), game.session().mobs().watchedShown());
+        read();
+        assertTrue(shapes().isEmpty());
+        assertTrue(seen.isEmpty());
+        spark(3);
+        assertEquals(2, shapes().size());
+        assertEquals(1, seen.size());
+        // No more sparkles, but the drop still lies there.
+        now = 60_000;
+        read();
+        game.ticks(10);
+        assertEquals(2, shapes().size());
+        strung.clear();
+        read();
+        assertTrue(shapes().isEmpty());
+        assertTrue(game.session().mobs().watchedShown().isEmpty());
+        assertFalse(game.session().mobs().wanted());
+        game.kernel().settings().set(CONFIRM, false);
+        sparkle(5);
+        assertEquals(2, shapes().size());
+        assertTrue(game.session().mobs().watchedShown().isEmpty());
+    }
+
+    @Test void sparklesAloneWithoutTheDisplayReader() {
+        island("safari");
+        game.session().mobs().shownItemsAvailable(false);
+        sparkle(3);
+        assertEquals(2, shapes().size());
+        assertEquals(1, seen.size());
     }
 
     @Test void islandScopeAndCleanup() {

@@ -261,10 +261,11 @@ public final class Honeyhives implements Feature {
                 if (!full) empty.add(hive.position());
                 continue;
             }
+            // Ready news only for a hive whose timer was still running.
+            boolean running = hive.confirmed() && new HiveTimer(base(), book.percent(hive)).remaining(hive, now) > 0;
             if (!hive.full()) observe(hive, now - age * 50, full);
             if (full) {
-                // Ready news only for a hive whose timer was still running.
-                silent |= !hive.confirmed() || new HiveTimer(base(), book.percent(hive)).remaining(hive, now) == 0;
+                silent |= !running;
                 dirty |= book.seenFull(hive, now);
             } else {
                 dirty |= book.seenEmpty(hive, now);
