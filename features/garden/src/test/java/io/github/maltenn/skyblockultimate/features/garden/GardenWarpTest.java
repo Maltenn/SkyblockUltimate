@@ -148,4 +148,18 @@ class GardenWarpTest {
         assertTrue(values.get(VisitorStock.TEXT).isEmpty());
     }
 
+    @Test void rareRewardIsAnnouncedOnceWhileTheVisitorWaits() {
+        var rare = listen("garden.visitor_rare_found");
+        tab("Visitors: (1)", " Sam", " Next Visitor: 5m");
+        visitor("Enchanted Hay Bale x28", "Space Helmet");
+        assertEquals(1, rare.size());
+        hubAndBack("Visitors: (1)", " Sam", " Next Visitor: 4m");
+        visitor("Enchanted Hay Bale x28", "Space Helmet");
+        assertEquals(1, rare.size());
+        hubAndBack("Visitors: (1)", " Spaceman", " Next Visitor: 4m");
+        hubAndBack("Visitors: (1)", " Sam", " Next Visitor: 4m");
+        visitor("Enchanted Hay Bale x28", "Space Helmet");
+        assertEquals(2, rare.size(), "a new visit");
+    }
+
 }

@@ -43,6 +43,7 @@ public final class VisitorWorld implements Feature {
     public static final ValueKey<Long> UNMARKED = ValueKey.of("garden.visitor_unmarked", Long.class);
     public static final ValueKey<String> RARE = ValueKey.of("garden.visitor_rare", String.class);
 
+    private static final Kept<Map<String, Set<String>>> TOLD = new Kept<>(VisitorBook::told);
     private final VisitorBook book = new VisitorBook();
     private final VisitorMarks marks = new VisitorMarks();
     private Settings settings;
@@ -58,6 +59,7 @@ public final class VisitorWorld implements Feature {
     private ValuePublisher<Long> fresh, readyCount, unmarked;
     private ValuePublisher<String> rare;
     private boolean widgetRead;
+    private boolean listed;
     private Optional<Menu> menu = Optional.empty();
     private VisitorOffer current;
     private Element panel = Element.EMPTY;
@@ -67,6 +69,9 @@ public final class VisitorWorld implements Feature {
     public void activate(FeatureContext context) {
         var values = context.service(Values.class);
         settings = context.service(Settings.class);
+        listed = false;
+        book.announced(TOLD.open(context));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> book.announced(TOLD.of(values))));
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         prices = context.service(Prices.class);
@@ -130,6 +135,10 @@ public final class VisitorWorld implements Feature {
         var next = Arrays.stream(names.orElse("").split(",")).map(String::strip).filter(s -> !s.isEmpty()).toList();
         if (current != null && book.names().contains(current.name()) && !next.contains(current.name())) {
             current = null;
+        }
+        if (widgetRead && !listed) {
+            listed = true;
+            book.onlyStill(next);
         }
         book.waiting(next);
         refresh();
