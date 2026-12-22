@@ -28,4 +28,25 @@ class CommandKeysTest {
         assertEquals("pt", CommandKeys.normalize("pt"));
         assertEquals("", CommandKeys.normalize(null));
     }
+
+    @Test
+    void aKeyHeldThroughItsOwnWarpSendsOnce() {
+        var once = CommandKeys.presses();
+        var clicked = new boolean[CommandKeys.COUNT];
+        clicked[2] = true;
+        assertEquals(3, CommandKeys.pick(0, once, clicked, false, i -> i == 2));
+        assertEquals(0, CommandKeys.pick(0, once, clicked, false, i -> i == 2), "the keyboard repeats");
+        // The loading screen clears the game's own key state and takes the presses.
+        assertEquals(0, CommandKeys.pick(0, once, new boolean[CommandKeys.COUNT], true, i -> i == 2));
+        assertEquals(0, CommandKeys.pick(0, once, clicked, false, i -> i == 2), "still the same press");
+        assertEquals(0, CommandKeys.pick(0, once, new boolean[CommandKeys.COUNT], false, i -> false));
+        assertEquals(3, CommandKeys.pick(0, once, clicked, false, i -> i == 2), "a new press");
+    }
+
+    @Test
+    void aCombinationLeavesOutThePlainKey() {
+        var clicked = new boolean[CommandKeys.COUNT];
+        clicked[0] = true;
+        assertEquals(5, CommandKeys.pick(5, CommandKeys.presses(), clicked, false, i -> true));
+    }
 }

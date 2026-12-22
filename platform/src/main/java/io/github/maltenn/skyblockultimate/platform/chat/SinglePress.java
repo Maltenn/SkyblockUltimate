@@ -37,16 +37,8 @@ final class SinglePress {
         if (key == null) return false;
         boolean pressed = false;
         while (key.consumeClick()) pressed = true;
-        return once.fresh(pressed, screenOpen, this::down);
+        return once.fresh(pressed, screenOpen, () -> PressOnce.down(key));
     }
 
-    boolean held() { return key != null && down(); }
-
-    /** A screen clears the mapping, so ask the keyboard itself: a held key must never count twice. */
-    private boolean down() {
-        if (key.isUnbound()) return false;
-        var binding = KeyMappingHelper.getBoundKeyOf(key);
-        return binding.getType() == InputConstants.Type.KEYBOARD
-                ? InputConstants.isKeyDown(binding.getValue()) : key.isDown();
-    }
+    boolean held() { return key != null && PressOnce.down(key); }
 }
