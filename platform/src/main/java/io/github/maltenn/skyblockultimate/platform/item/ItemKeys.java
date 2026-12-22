@@ -110,7 +110,7 @@ public final class ItemKeys {
                     || stack.is(net.minecraft.world.item.Items.GLASS_PANE)) return false;
             var plain = ItemBridge.plain(stack);
             post.accept(new ItemKeyPressed("wiki", bridge.read(stack), plain.name(), plain.lore(),
-                    Optional.of(GameTexts.of(screen.getTitle()).plain())));
+                    Optional.of(GameTexts.plain(screen.getTitle()))));
             return false;
         } catch (RuntimeException | LinkageError missing) {
             available = false;

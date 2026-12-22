@@ -407,7 +407,7 @@ font. I want something looking very clean and professional." Research:
 > **Round 5 (Marc, 2026-12-16): the UI font is Space Grotesk, option A** (Medium body plus a soft
 > edge; [font-candidates.md](font-candidates.md), "Round 5"). Inter is gone. Read "Inter" below
 > as "the UI font": the rules (exact-size raster, no scaling, per-character fallback, escape
-> hatch) are unchanged; the font ids are `ui_<r|m|sb><size>_x<scale>`, each weight draws one cut
+> hatch) are unchanged; the font ids are `ui_<r|m><size>_x<scale>`, each weight draws one cut
 > heavier (Regular uses Medium, Medium and SemiBold use SemiBold), digits are tabular through
 > `tools/fonts/bake.py spacegrotesk`, and text on our surfaces gets the soft edge (3.3).
 
@@ -438,8 +438,8 @@ font. I want something looking very clean and professional." Research:
 
 - **The game's TrueType font provider, rasterised at the exact screen size.** One font definition
   per weight, size and GUI scale: `skyblockultimate:inter_<r|m|sb><size>_x<scale>`, a `ttf`
-  provider with `size` = the size in gp and `oversample` = the GUI scale, followed by a `reference`
-  to `minecraft:default`. The definitions are generated, never written by hand (scales 1 to 6). At
+  provider with `size` = the size in gp and `oversample` = the GUI scale, and nothing
+  else. The definitions are generated, never written by hand (scales 1 to 6). At
   oversample = GUI scale the text is hinted, sharp and grayscale anti-aliased, like a desktop app.
   At oversample 1 under a higher scale (what a plain resource pack does) it is worse than the
   bitmap font, so that combination is never used.
@@ -452,8 +452,9 @@ font. I want something looking very clean and professional." Research:
   cached draw lists are kept per GUI scale. `MinecraftTextMeasurer` stays as the measurer for the
   `GAME` role.
 - **Fallback, per character.** Characters Inter lacks (Hypixel's private-use icons for stats,
-  skills and mobs, `❤`, `✦`, other scripts) come from `minecraft:default` through the reference in
-  each definition, inside the same line. They keep their pixel look; drawn replacements for the
+  skills and mobs, `❤`, `✦`, other scripts) are kept in the game's font by `StyledText`
+  (`FontCoverage` knows what our font holds), inside the same line. No `reference` in the
+  definitions: it loaded the game's whole character set once per definition. They keep their pixel look; drawn replacements for the
   most common icons are a later task.
 - **Where the game font stays** (role `GAME`): chat (its scale is the player's free setting, so it
   cannot be rasterised at an exact size; a "Smooth chat font" option is offered later, off by

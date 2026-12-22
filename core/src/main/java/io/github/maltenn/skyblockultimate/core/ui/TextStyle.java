@@ -15,7 +15,8 @@ import java.util.Objects;
 public record TextStyle(Weight weight, float size) {
     /** The three UI font weights (section 3.1; Oxanium draws each one step heavier, round 5). */
     public enum Weight {
-        REGULAR("r"), MEDIUM("m"), SEMIBOLD("sb");
+        REGULAR("r"), MEDIUM("m"), /** The same cut as Medium in Oxanium, so it shares its font. */
+        SEMIBOLD("m");
 
         private final String code;
 

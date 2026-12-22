@@ -323,7 +323,7 @@ public final class EntityCapture {
                                     "Name-tag colours unavailable this session", failure);
                         }
                     }
-                    seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.NAME_TAG, GameTexts.of(name).plain(),
+                    seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.NAME_TAG, GameTexts.plain(name),
                             stand.getX(), stand.getY(), stand.getZ(), stand.getBbWidth(), stand.getBbHeight(),
                             texture, (long) stand.tickCount));
                 } else {
@@ -335,7 +335,7 @@ public final class EntityCapture {
                 Component name = living.hasCustomName() && living.isCustomNameVisible() ? living.getCustomName() : null;
                 seen.add(new Facts.SeenEntity(living.getId(),
                         living instanceof Player ? Facts.SeenEntity.PLAYER : Facts.SeenEntity.MOB,
-                        name == null ? null : GameTexts.of(name).plain(),
+                        name == null ? null : GameTexts.plain(name),
                         living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight()));
                 if (!types.isEmpty() && mobs.bodiesAvailable()) captureBody(living, types, seen);
                 if (mobs.ridingAvailable()) captureRide(living, seen);

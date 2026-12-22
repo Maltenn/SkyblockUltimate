@@ -11,6 +11,12 @@ worst time and the allocated bytes per kind of work. `-PsbuJfr` also writes `ben
 a Java Flight Recorder file that shows which feature the time went to. The numbers depend on the
 machine: compare two runs on the same one, and never copy them as FPS claims.
 
+`./gradlew :platform:runClientGameTest -PsbuCost` (a few minutes, needs a display) puts the HUD,
+pause menu, chat, a tooltip and a SkyBlock menu on screen in every look and writes `COST` lines to
+`sbu-gametest.txt`: the time to sort the frame's elements into layers and to build their vertices,
+with the element, text and vertex counts. The counts do not depend on the machine, so compare those
+first. `-PsbuJfr` records the client game test with Java Flight Recorder.
+
 A frame at 144 FPS has 7 ms. Work that comes with a packet or a tick lands in one frame, so its
 worst case matters more than its average.
 
@@ -22,6 +28,31 @@ worst case matters more than its average.
 | Island change | 21.8 ms, 9.5 MB | 11.5 ms, 2.3 MB | the chat pattern list was rebuilt per pattern (hundreds of times); the collection log's data was parsed again |
 | Joining or leaving | 8.1 ms, 3.0 MB | 3.5 ms, 0.5 MB | same |
 | HUD frame with nothing changed | 1.2 µs, 0 bytes | same | already cached |
+| Slot marks in an open menu, nothing changed | 6.7 µs, 6.7 KB | 1.6 µs, 0.9 KB | answers are kept per item stack |
+| Slot marks after a tick | 18.4 µs, 16.8 KB | 12.2 µs, 10.8 KB | same |
+
+What one frame asks of the game, 1920 x 1080 with software rendering (`-PsbuCost`, 2026-12-21).
+Times are layout plus vertices and noisy, because other work ran on the machine:
+
+| Screen | Elements before | after | Vertices before | after | Time before | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| Overhaul SkyBlock menu | 1,531 | 270 | 1,236,296 | 6,332 | 19.2 ms | 1.1 ms |
+| Overhaul tooltip | 974 | 119 | 1,043,196 | 4,224 | 14.4 ms | 1.3 ms |
+| Overhaul pause menu | 715 | 176 | 804,512 | 3,652 | 10.7 ms | 0.9 ms |
+| Overhaul HUD | 262 | 22 | 1,068 | 1,068 | 0.8 ms | 0.8 ms |
+| Lite SkyBlock menu | 4,319 | 72 | 17,276 | 17,276 | 45.6 ms | 1.2 ms |
+| Lite pause menu | 2,269 | 80 | 9,076 | 9,132 | 14.7 ms | 0.6 ms |
+| Classic SkyBlock menu | 1,315 | 91 | 5,260 | 5,260 | 4.1 ms | 0.4 ms |
+
+- **Shadows:** the soft card shadow repeated its 2 x 2 pixel middle over the whole card, tens of
+  thousands of quads. It is stretched now (`stretch_inner`), one quad, the same pixels.
+- **Layers:** the game compares each element with those before it. `QuadBatch` hands consecutive
+  rectangles over as one element, whoever draws them, and keeps the drawing order.
+- **Fonts:** each of our fonts pulled in the game's whole character set as a fallback, and the game
+  walks every character of every font while loading (about 6 s of one core here, in the profile before). Our fonts now hold
+  only their own characters; `FontCoverage` reads which those are, and `StyledText` leaves the rest
+  in the game's font.
+- **Scoreboard:** read at most 20 times a second, and laid out again only when it changed.
 
 ## Rules that keep it fast
 
@@ -33,3 +64,8 @@ worst case matters more than its average.
   island change.
 - Never compile a `Pattern` or call `String.matches`, `replaceAll` or `String.format` in code that
   runs per tick, per frame or per item.
+- **Draw through `MinecraftPainter`.** Its rectangles are batched; `graphics.fill` is not. Drawing
+  all rectangles of a panel before its texts and items keeps the batches long.
+- **A nine-slice texture needs `"stretch_inner": true`** in its `.mcmeta`, unless its middle is a
+  pattern that must repeat.
+- Never add `minecraft:default` as a reference in a font of ours.

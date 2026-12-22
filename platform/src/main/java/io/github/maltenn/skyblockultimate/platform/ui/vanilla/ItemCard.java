@@ -1254,8 +1254,8 @@ final class ItemCard {
 
     private FormattedCharSequence text(String text, TextStyle style, int argb) {
         Style s = Style.EMPTY.withColor(argb & 0xFFFFFF);
-        return Component.literal(text).withStyle(smooth ? s.withFont(UiFonts.font(style, UiFonts.guiScale())) : s)
-                .getVisualOrderText();
+        return (smooth ? UiFonts.styled(text, s, UiFonts.font(style, UiFonts.guiScale()))
+                : Component.literal(text).withStyle(s)).getVisualOrderText();
     }
 
     /** A line of one of our features: its one colour through the same table as the lore. */

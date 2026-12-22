@@ -129,7 +129,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             cardsOnly(context, mod);
             return;
         }
-        if (Boolean.getBoolean("sbu.gametest.website")) {
+        if (COST || Boolean.getBoolean("sbu.gametest.website")) {
             websiteShots(context, mod);
             return;
         }
@@ -580,14 +580,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 server.runCommand("title @a actionbar \"§c1450/1450❤     §a612❈ Defense     §b1290/1290✎ Mana\"");
                 context.waitTicks(15);
                 clearToasts(context);
-                context.takeScreenshot("sbu-website-" + look + "-hud");
+                shot(context, look, "hud");
                 context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
                 context.getInput().setCursorPos(0, 0);
                 context.waitTicks(15);
-                context.takeScreenshot("sbu-website-" + look + "-pause");
+                shot(context, look, "pause");
                 context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
                 context.waitTicks(15);
-                context.takeScreenshot("sbu-website-" + look + "-chat");
+                shot(context, look, "chat");
                 context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
                 context.waitTicks(8);
                 double[] sword = slotCentre(context, 1, true);
@@ -595,12 +595,30 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     context.getInput().setCursorPos(sword[0], sword[1]);
                 }
                 context.waitTicks(15);
-                context.takeScreenshot("sbu-website-" + look + "-tooltip");
+                shot(context, look, "tooltip");
+                if (COST) {
+                    context.getInput().setCursorPos(0, 0);
+                    open(context, world, skyblockMenu(), 6, "SkyBlock Menu");
+                    context.waitTicks(15);
+                    shot(context, look, "menu");
+                    server.runOnServer(s -> s.getPlayerList().getPlayers().getFirst().closeContainer());
+                    context.waitTicks(5);
+                }
                 context.setScreen(() -> null);
                 context.waitTicks(5);
             }
         }
         write();
+    }
+
+    private static final boolean COST = Boolean.getBoolean("sbu.gametest.cost");
+
+    /** The website's picture, or with {@code -PsbuCost} what a frame of it costs. */
+    private void shot(ClientGameTestContext context, String look, String scene) {
+        if (COST) {
+            UiCost.measure(context, look + " " + scene, report);
+        }
+        context.takeScreenshot("sbu-website-" + look + "-" + scene);
     }
 
     private static void island(ClientGameTestContext context, String mode, String map) {

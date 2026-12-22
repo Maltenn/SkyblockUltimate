@@ -841,6 +841,7 @@ final class SbuCommands {
         say(ctx, "UI text: " + io.github.maltenn.skyblockultimate.platform.ui.UiFonts.status());
         say(ctx, "Menu look: " + io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.status());
         say(ctx, "Game menus: " + io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin.status());
+        say(ctx, "Rectangle batches: " + io.github.maltenn.skyblockultimate.platform.ui.QuadBatch.status());
         mod.prices().status().forEach(line -> say(ctx, "Prices: " + line));
         say(ctx, io.github.maltenn.skyblockultimate.platform.item.ItemHooks.backgroundStatus());
         say(ctx, "Item protection hook: " + (io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.applied()

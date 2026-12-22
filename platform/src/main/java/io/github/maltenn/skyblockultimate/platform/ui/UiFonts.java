@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
@@ -8,6 +9,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -38,6 +40,8 @@ public final class UiFonts {
 
     private static final FontDescription[][][] FONTS =
             new FontDescription[TextStyle.Weight.values().length][SIZES.length][MAX_OVERSAMPLE];
+    /** What Oxanium has. Both weights have the same characters. */
+    private static final BitSet COVERED = FontCoverage.read("/assets/skyblockultimate/font/oxanium/oxanium-medium.ttf");
     private static final Map<FontDescription, Map<String, Component>> COMPONENTS = new HashMap<>();
     private static final int COMPONENT_CACHE = 512;
 
@@ -188,6 +192,34 @@ public final class UiFonts {
         return found;
     }
 
+    /** Whether the UI font has this character; any other is drawn in the game's font. */
+    public static boolean covers(int codepoint) {
+        return COVERED.get(codepoint);
+    }
+
+    /** {@code text} in {@code style} and {@code font}, with the characters the font lacks in the game's. */
+    public static Component styled(String text, Style style, FontDescription font) {
+        Style ui = style.withFont(font);
+        if (text.codePoints().allMatch(UiFonts::covers)) {
+            return Component.literal(text).withStyle(ui);
+        }
+        // Through the character sequence, so a legacy code inside the text still reaches what follows it.
+        MutableComponent out = Component.empty();
+        StringBuilder run = new StringBuilder();
+        Style[] current = {ui};
+        Component.literal(text).withStyle(ui).getVisualOrderText().accept((index, each, codepoint) -> {
+            Style wanted = covers(codepoint) ? each : each.withFont(FontDescription.DEFAULT);
+            if (!wanted.equals(current[0]) && !run.isEmpty()) {
+                out.append(Component.literal(run.toString()).setStyle(current[0]));
+                run.setLength(0);
+            }
+            current[0] = wanted;
+            run.appendCodePoint(codepoint);
+            return true;
+        });
+        return out.append(Component.literal(run.toString()).setStyle(current[0]));
+    }
+
     /** {@code text} in that font, cached so drawing a cached draw list every frame allocates nothing. */
     static Component component(String text, FontDescription font) {
         Map<String, Component> byText = COMPONENTS.computeIfAbsent(font, f -> new HashMap<>());
@@ -196,7 +228,7 @@ public final class UiFonts {
             if (byText.size() >= COMPONENT_CACHE) {
                 byText.clear();
             }
-            found = Component.literal(text).withStyle(Style.EMPTY.withFont(font));
+            found = styled(text, Style.EMPTY, font);
             byText.put(text, found);
         }
         return found;
