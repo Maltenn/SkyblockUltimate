@@ -2977,6 +2977,28 @@ Key | Confidence | Source · example
 | `menu.chocolate_factory.balance` | VERIFIED | Recording 2026-12-14_09-51-05 slot 13, Skyblocker ChocolateFactorySolver.java and SkyHanni CFDataLoader.kt · `55,517,206,796 Chocolate` |
 | `menu.chocolate_factory.rate` | VERIFIED | Recording 2026-12-14_09-51-05 slot 13 and SkyHanni CFDataLoader.kt chocolate.persecond · `31,737.78 per second` |
 | `chat.chocolate_shop.bought` | OBSERVED | SkyHanni CFShopPrice.kt shop.bought · `You bought Supreme Chocolate Bar x5!` |
+| `menu.chocolate_factory.all_time` | VERIFIED | recording 2026-12-14_09-51-05 slot 13 and SkyHanni CFDataLoader.kt chocolate.alltime · `All-time Chocolate: 379,343,228,937` |
+| `menu.chocolate_factory.stray` | OBSERVED | SkyHanni CFDataLoader.kt rabbit.clickme and Skyblocker ChocolateFactorySolver.java getStrayRabbitHighlight · `CLICK ME!` |
+| `menu.chocolate_factory.stray_golden` | OBSERVED | SkyHanni CFDataLoader.kt rabbit.clickme.golden, SkyHanni HoppityApi.kt rabbit.sidedish and Skyblocker ChocolateFactorySolver.java getStrayRabbitHighlight · `Golden Rabbit - Stampede` |
+| `menu.chocolate_factory.stray_caught` | OBSERVED | SkyHanni CFStrayTracker.kt stray.caught · `Zero CAUGHT!` |
+| `menu.chocolate_factory.stray_reward` | OBSERVED | SkyHanni CFStrayTracker.kt stray.loreinfo · `You caught a stray Mandy and gained +283,574 Chocolate!` |
+| `menu.chocolate_factory.stray_golden_reward` | OBSERVED | SkyHanni CFStrayTracker.kt stray.goldenrawchoc · `You caught a stray Golden Rabbit! You gained +13,566,571 Chocolate!` |
+| `menu.chocolate_factory.stray_dorado` | OBSERVED | SkyHanni CFStrayTracker.kt stray.dorado · `You caught a stray Golden Rabbit! You caught a glimpse of El Dorado, but he escaped and left behind 313,780 Chocolate!` |
+| `menu.chocolate_factory.stray_hoard` | OBSERVED | SkyHanni CFStrayTracker.kt stray.hoard · `You caught a stray Golden Rabbit! A hoard of Stray Rabbits has appeared!` |
+| `menu.chocolate_factory.stray_golden_click` | OBSERVED | SkyHanni CFStrayTracker.kt stray.goldenclick · `You caught a stray Golden Rabbit! You gained +5 Chocolate until the end of the SkyBlock year!` |
+| `menu.chocolate_factory.stray_fish` | OBSERVED | SkyHanni CFStrayTracker.kt stray.fish · `You caught a stray Fish the Rabbit! You have already found Fish the Rabbit, so you received 55,935,257 Chocolate!` |
+| `menu.chocolate_factory.hitman_eggs` | VERIFIED | recording 2026-12-14_09-51-05 slot 51 and SkyHanni CFDataLoader.kt hitman.availableeggs and Skyblocker ChocolateFactorySolver.java AVAILABLE_EGGS_PATTERN · `Available eggs: 15` |
+| `menu.chocolate_factory.hitman_slots` | VERIFIED | recording 2026-12-14_09-51-05 slot 51 and SkyHanni CFDataLoader.kt hitman.purchasedslots and Skyblocker ChocolateFactorySolver.java PURCHASED_SLOTS_PATTERN · `Purchased slots: 15/28` |
+| `menu.chocolate_factory.hitman_slot_cooldown` | OBSERVED | SkyHanni CFDataLoader.kt hitman.slotcooldown · `Slot cooldown: 8m 6s` |
+| `menu.chocolate_factory.hitman_all_slots` | OBSERVED | SkyHanni CFDataLoader.kt hitman.allslotscooldown · `All slots in: 8h 8m 6s` |
+| `menu.rabbit_hitman.title` | OBSERVED | SkyHanni HoppityApi.kt hitman.inventory · `Rabbit Hitman` |
+| `menu.rabbit_hitman.slot_cost` | OBSERVED | SkyHanni HitmanSlots.kt hitman.slotcost · `Hitman can store more eggs you miss! Cost 20,000,000 Coins Click to purchase!` |
+| `chat.hoppity.hitman_egg` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.found.hitman · `HOPPITY'S HUNT You found a Hitman Egg!` |
+| `menu.chocolate_milestones.title` | OBSERVED | SkyHanni HoppityApi.kt inventory.misc and CFApi.kt inventory.name · `Chocolate Factory Milestones` |
+| `menu.chocolate_milestones.name` | OBSERVED | SkyHanni HoppityApi.kt rabbit.milestone · `1st Chocolate Milestone` |
+| `menu.chocolate_milestones.all_time` | OBSERVED | SkyHanni HoppityApi.kt milestone.alltime · `Reach 300B Chocolate all-time to` |
+| `menu.chocolate_milestones.shop` | OBSERVED | SkyHanni HoppityApi.kt milestone.shop · `Spend 150B Chocolate in the` |
+| `menu.chocolate_milestones.claimable` | OBSERVED | SkyHanni HoppityApi.kt milestone.claimable · `Click to claim!` |
 
 ## Ultrasequencer
 

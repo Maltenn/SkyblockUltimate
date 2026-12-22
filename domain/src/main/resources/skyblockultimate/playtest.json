@@ -4358,6 +4358,30 @@
           "optional": true
         },
         {
+          "id": "hoppity_rabbits",
+          "title": "Strays and Hitman",
+          "where": "Anywhere: /cf (Hitman needs Hoppity's Hunt)",
+          "todo": [
+            "Record with /sbu record, then type /cf and wait for strays",
+            "Click one stray, let another run away",
+            "Hover the Rabbit Hitman item, then open it",
+            "Open Chocolate Factory Milestones",
+            "From the shop, open Chocolate Shop Milestones"
+          ],
+          "judge": [
+            "One sound per stray, a different one for golden",
+            "Catch counted once with the right chocolate",
+            "A stray that ran away is counted as ran",
+            "Hitman slot text matches the lore",
+            "Note how long a stray stays and how it leaves",
+            "Note the shop milestone names and a claimed milestone's lore",
+            "Note the Hitman slot cost lines word for word"
+          ],
+          "features": ["hoppity-rabbits"],
+          "enable": ["items.hoppity_rabbits"],
+          "optional": true
+        },
+        {
           "id": "jerry",
           "title": "Hidden Jerry",
           "where": "Jerry's Workshop or Mayor Jerry",
