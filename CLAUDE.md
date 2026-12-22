@@ -141,7 +141,9 @@ Read the last one before picking up anything the other side started.
 - **Bug hunt (#985, 2026-12-22):** every module and the engine read for bugs, about 160 fixes; reports in
   [docs/audits/2026-12-22/](docs/audits/2026-12-22/README.md). Its lesson for every feature: **a warp is a restart.** Hypixel opens a new
   connection on each island change, so fields are gone and "warned once" flags forget. Keep such state in the `Tracker` or in
-  `api.feature.Kept`, treat the first reading after a start as a baseline (no alert), and test with `ReplayHarness.warp(...)`.
+  `api.feature.Kept`, treat the first reading after a start as a baseline (no alert), and test with `ReplayHarness.warp(...)`. Every feature test
+  now also ends with a warp and a damaged save (`AfterEveryTest`): what a failure means and how to fix it is in
+  **[docs/testing.md](docs/testing.md)**.
 
 - #48 local replay added three scrubbed sessions and 30 newly verified keys. See docs/game-state.md for remaining gaps.
 

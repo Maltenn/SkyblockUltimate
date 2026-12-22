@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
@@ -82,6 +83,8 @@ public final class EndProtector implements Feature {
     private ProtectorFight fight;
     private ProtectorFight closing;
     private ProtectorFight.Result last;
+    private static final Told TOLD = new Told(Duration.ofMinutes(5));
+    private Told.News news;
     private Instant resultAt;
     private Instant spawned;
     private long secondsAlive;
@@ -93,6 +96,7 @@ public final class EndProtector implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        news = TOLD.open(context);
         this.context = context;
         time = context.service(InstantSource.class);
         values = context.service(Values.class);
@@ -316,10 +320,12 @@ public final class EndProtector implements Feature {
                     "source", source));
         }
         if (change.phase().equals(change.oldPhase())) return;
+        if (!change.phase().equals("imminent")) news.over(values.get(SkyblockValues.SERVER).orElse(""));
         if (change.phase().equals("alive")) {
             spawned = time.instant();
             triggers.fire(Id.of("protector.spawned"), Map.of("location", location));
         } else if (change.phase().equals("imminent")) {
+            if (news.again(values.get(SkyblockValues.SERVER).orElse(""))) return;
             Map<String, Object> fields = new HashMap<>();
             fields.put("location", location);
             values.get(X).ifPresent(x -> fields.put("x", x));

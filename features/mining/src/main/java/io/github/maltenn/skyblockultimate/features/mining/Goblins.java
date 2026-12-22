@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.Told;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
@@ -26,6 +27,7 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HexFormat;
@@ -95,6 +97,8 @@ public final class Goblins implements Feature {
     private Mobs mobs;
     private WorldShapes.Handle shapes;
     private Subscription need;
+    private static final Told TOLD = new Told(Duration.ofMinutes(10));
+    private Told.News news;
     private RaidState raid;
     private OwnGoblin own;
     private List<Mob> nearby = List.of();
@@ -106,6 +110,7 @@ public final class Goblins implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
+        news = TOLD.open(context);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         triggers = context.service(Triggers.class);
@@ -239,6 +244,8 @@ public final class Goblins implements Feature {
         for (var edge : edges) {
             long kills = Math.max(0, raid.kills());
             long goal = settings.get(GOAL_KILLS);
+            String raidNews = values.get(SkyblockValues.SERVER).orElse("") + " ";
+            if (edge != RaidState.Edge.ENDED && news.again(raidNews + edge)) continue;
             switch (edge) {
                 case STARTED -> {
                     String zone = raid.zone().isEmpty() ? "" : " · " + raid.zone();

@@ -193,7 +193,7 @@ class FarmLaneTest {
     void serverChangeDropsThePass() {
         learn();
         row(3, 26, 84);
-        values.publish(SkyblockValues.SERVER).set("m2B");
+        game.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "garden", null));
         clear();
         row(26, 28, 84);
         assertEquals(0L, values.get(PASSES).orElseThrow());

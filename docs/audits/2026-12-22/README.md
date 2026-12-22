@@ -26,3 +26,16 @@ after each warp, and alerts repeat. Keep such state in the profile's `Tracker`, 
 (`api.feature`) when it only has to last until the game closes, or in `Kept`
 (`api.feature`), which also starts over on a profile switch and when the feature is turned off. In a test use `ReplayHarness.warp(...)`: a bare
 `Facts.Location` does not restart anything, which is why the old tests missed this.
+
+## Now checked by the build
+
+Every feature test ends with a warp and with a damaged save ([docs/testing.md](../../testing.md)). The first run over
+7,209 tests found more of the same:
+
+- After a warp the server had no name until the sidebar arrived, because its name was only read from the location while
+  the old one was still known. Features that remember things per server now know it from the start.
+- News told again after a warp to the same server: Superior Dragon, area bosses, End Stone Protector, Broodmother,
+  Healing Melon, Glacite cold, Goblin Raids and the low quiver.
+- Leaving the End during a Voidgloom laser said "Laser over" and counted it. A possible Trinity was announced again after a
+  rejoin in the first minute.
+- Shards and the lasso stopped when their saved numbers were damaged.

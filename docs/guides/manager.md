@@ -44,6 +44,9 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
    - **Island check (#663):** scopes and comparisons use Hypixel's live mode (`dynamic`, `combat_3`,
      `kuudra`, `foraging_1`), not only our data ids: list both names in `islands`, compare through
      `Islands.id`, and the tests feed the live mode. Every brief says so.
+   - **Warp check:** the build warps after every feature test and fails on news told twice or a
+     damaged save that breaks a feature ([docs/testing.md](../testing.md)). A `@NoWarpAfter` in the
+     diff needs a reason you believe; "the test fails without it" is a reject.
    - **Input check:** a change to key binds, text fields, signs, screen clicks or chat input must
      come with a client game test, and the batch gate then also runs
      `.\gradlew.bat :platform:runClientGameTest --no-daemon` (it opens a game window; run it in

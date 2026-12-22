@@ -101,6 +101,7 @@ public final class VoidLaser implements Feature {
     private Mob boss;
     private long missingSince = -1;
     private long nextSound;
+    private boolean leaving;
 
     @Override
     public void activate(FeatureContext context) {
@@ -135,8 +136,8 @@ public final class VoidLaser implements Feature {
         session = SESSIONS.computeIfAbsent(values, ignored -> new Session());
         profile(values.get(SkyblockValues.PROFILE_ID));
         context.own(values.observe(SkyblockValues.PROFILE_ID, this::profile));
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
-        context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> leave()));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> leave()));
         context.on(MobDied.class, event -> {
             if (boss != null && boss.id() == event.id()) reset();
         });
@@ -144,7 +145,7 @@ public final class VoidLaser implements Feature {
     }
 
     private void profile(Optional<String> id) {
-        reset();
+        leave();
         if (id.isPresent() && !id.get().equals(session.profile)) {
             session = new Session();
             session.profile = id.get();
@@ -153,6 +154,13 @@ public final class VoidLaser implements Feature {
         ended.set(session.ended);
         if (session.last == null) lastSeconds.clear();
         else lastSeconds.set(session.last);
+    }
+
+    /** Walking away from a laser is not its end: nothing is said or counted. */
+    private void leave() {
+        leaving = true;
+        reset();
+        leaving = false;
     }
 
     private void reset() {
@@ -210,7 +218,8 @@ public final class VoidLaser implements Feature {
 
     private void publish(LaserPhase.Snapshot current) {
         snapshot = current;
-        for (var event : current.events()) {
+        var events = leaving ? List.<LaserPhase.Event>of() : current.events();
+        for (var event : events) {
             if (event instanceof LaserPhase.Ended e) {
                 ended.set(++session.ended);
                 if (e.measured()) {
@@ -249,7 +258,7 @@ public final class VoidLaser implements Feature {
                 state.set("soon");
             } else state.clear();
         }
-        for (var event : current.events()) handle(event);
+        for (var event : events) handle(event);
     }
 
     private void refresh() {

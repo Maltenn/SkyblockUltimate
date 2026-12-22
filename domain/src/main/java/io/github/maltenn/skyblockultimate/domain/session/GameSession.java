@@ -312,10 +312,10 @@ public final class GameSession {
                     guard(TAB, "tab list", () -> tab.forgetWidget("Crystals"));
                     guard(TAB, "tab list", () -> tab.forgetWidget("Frozen Corpses"));
                 }
-                boolean moved = location != null && !location.serverName().equals(newLocation.serverName());
+                boolean moved = location == null || !location.serverName().equals(newLocation.serverName());
                 location = newLocation;
                 updateContext();
-                if (moved) {
+                if (moved && context.onSkyblock()) {
                     guard(SIDEBAR, "sidebar", () -> sidebar.changeServer(newLocation.serverName()));
                 }
             }
