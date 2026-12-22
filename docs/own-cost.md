@@ -427,3 +427,9 @@ also checks one decode over 100 ticks with a fixed picture.
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
 | `garden.weight` | First menu contents only, gated by type or Anita title, then crop id or item name before lore. Farming XP checks skill first. Held items check tool mapping before counters. Recompute on changes, update the HUD through values, save closes at most once a minute and on deactivate. | No tick listener or network |
+
+### Dungeonbreaker
+
+| Feature | Work on change | Idle work |
+| --- | --- | --- |
+| `dungeons.breaker` | Held item and inventory changes check the id before scanning short lore lines. Chat anchored on `You don't have enough charges`. Median over at most eight samples. | No tick listener. Slot numbers cached by item identity for inventory and hotbar. |

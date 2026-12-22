@@ -275,6 +275,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Water Board](dungeons.md#water-board-dungeonswater_board) | `dungeon.water_board_` values `state`, `next`, `next_in`, `steps_left`, `finish`, `gates` | `dungeons.water_board.enabled`, `.marks`, `.path`, `.preview`, `.hud`, `.color_next`, `.color_later` |
 | [Ice Fill](dungeons.md#ice-fill-dungeonsice_fill-issue) | Board, cells left, route status and unread obstacles | `dungeons.ice_fill.enabled`, `.hud`, `.route`, `.ahead`, `.full_route`, `.turn_marks`, `.color_route`, `.color_next` |
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
+| [Dungeonbreaker](dungeons.md#dungeonbreaker-dungeonsbreaker) | Charges and refill estimate | `dungeons.breaker.enabled`, `.card`, `.slot`, `.slot_everywhere`, `.show_full`, `.empty_line` |
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
 | [Dungeon map](#dungeon-map-954) | Magical Map grid and legend | `dungeons.map.enabled`, `.hud`, `.cell` (6â€“16, default 10), `.legend`, `.players`, `.own_arrow`, `.checkmarks`, `.unopened`, `.puzzle_names`, `.hide_in_boss` (switches default on) |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
@@ -1600,3 +1601,15 @@ Zero counts, false flags and unknown values are absent. The initial picture fire
 | --- | --- | --- |
 | `garden.weight_milestone` | `weight`, `step` | Crosses a new configured multiple |
 | `garden.weight_complete` | `weight` | First complete score on this profile after baseline |
+
+### Dungeonbreaker
+
+| Value | Type | Available when |
+| --- | --- | --- |
+| `dungeons.breaker_charges` | Long | Known count in a dungeon, including zero from chat |
+| `dungeons.breaker_max` | Long | Capacity known from lore |
+| `dungeons.breaker_full_seconds` | Long | Below full with at least two measured increases |
+
+| Trigger | Fields | When |
+| --- | --- | --- |
+| `dungeons.breaker_empty` | `max`, `source` (lore or chat) | Positive count falls to zero, never on a baseline |
