@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.text.ChatPeek;
+import io.github.maltenn.skyblockultimate.api.render.SteadyBlocks;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
@@ -30,6 +31,7 @@ import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
+import io.github.maltenn.skyblockultimate.core.render.SteadyBlockRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -162,6 +164,7 @@ public final class StandardServices {
     private final BlockLookRegistry blockLooks;
     private final ZoomRegistry cameraZoom;
     private final ChatPeekRegistry chatPeek;
+    private final SteadyBlockRegistry steadyBlocks;
     private final WaypointStore waypoints;
 
     /**
@@ -414,6 +417,7 @@ public final class StandardServices {
         blockLooks = new BlockLookRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         chatPeek = new ChatPeekRegistry(kernel.clientThread());
+        steadyBlocks = new SteadyBlockRegistry(kernel.clientThread());
         services.register(RenderLimits.class, renderLimits);
         richPresence = new PresenceRegistry(kernel.clientThread(), values, kernel.settings(), clock, errors);
         services.register(RichPresence.class, richPresence);
@@ -422,6 +426,7 @@ public final class StandardServices {
         services.register(BlockLooks.class, blockLooks);
         services.register(CameraZoom.class, cameraZoom);
         services.register(ChatPeek.class, chatPeek);
+        services.register(SteadyBlocks.class, steadyBlocks);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
         services.register(Waypoints.class, waypoints);
@@ -587,6 +592,10 @@ public final class StandardServices {
 
     public ZoomRegistry cameraZoom() {
         return cameraZoom;
+    }
+
+    public SteadyBlockRegistry steadyBlocks() {
+        return steadyBlocks;
     }
 
     public WorldShapeRegistry worldShapes() {

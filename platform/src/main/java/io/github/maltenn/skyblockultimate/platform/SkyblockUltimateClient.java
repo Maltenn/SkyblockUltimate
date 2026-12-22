@@ -129,6 +129,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
 import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.SteadyBlockHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
 import io.github.maltenn.skyblockultimate.platform.radial.RadialHost;
 import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
@@ -674,6 +675,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             BlockLookHook.tick(services.blockLooks(),
                     client.level != null && client.player != null && session.context().onSkyblock());
             if (visibleBlocks != null) visibleBlocks.tick(client);
+            SteadyBlockHook.tick(services.steadyBlocks(), session.context().onSkyblock());
             RenderLimitHook.tick(client);
             UnseenWork.tick(client);
             ZoomHook.tick(client);

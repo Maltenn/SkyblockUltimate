@@ -5123,6 +5123,27 @@
           "optional": true
         },
         {
+          "id": "steady_crops",
+          "title": "Straight crops",
+          "where": "Your Garden, a sunflower or wild rose plot",
+          "todo": [
+            "Look along a row of sunflowers or wild roses",
+            "Turn on garden.steady_crops, look again",
+            "Aim at one plant, then break a few",
+            "Warp to the Hub and back"
+          ],
+          "judge": [
+            "Plants stand in line, in the middle of the block",
+            "Outline and plant match",
+            "Breaking works as before",
+            "Poppies and grass look as before",
+            "Note any long stutter when it switches"
+          ],
+          "features": ["farm-crop-rotation"],
+          "enable": ["garden.steady_crops"],
+          "optional": true
+        },
+        {
           "id": "farm_start",
           "title": "Farm start and last stop",
           "where": "Your Garden, a plot with a farm",

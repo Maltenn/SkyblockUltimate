@@ -43,6 +43,7 @@
     "GuiEntityPreviewMixin",
     "BlockLookMixin",
     "LavaViewMixin",
+    "SteadyBlockMixin",
     "LavaFogMixin",
     "FontAccessor",
     "GuiGraphicsExtractorMixin",

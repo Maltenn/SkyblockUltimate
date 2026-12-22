@@ -134,6 +134,7 @@ final class DiagnosticsGather {
         flag(result, "Block effects", () -> RenderLimitHook.blockEffectsHookApplied());
         flag(result, "Block looks", BlockLookHook::available);
         flag(result, "Lava view", RenderLimitHook::lavaHookApplied);
+        flag(result, "Steady blocks", () -> mod.services().steadyBlocks().available());
         flag(result, "Lava fog", RenderLimitHook::lavaFogHookApplied);
         flag(result, "Fire overlay", () -> RenderLimitHook.fireHookApplied());
         detail(result, "Discord presence", () -> mod.services().richPresence().status().name().toLowerCase(java.util.Locale.ROOT));
