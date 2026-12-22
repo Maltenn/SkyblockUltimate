@@ -1441,6 +1441,17 @@ server confirmation. See the [lane checks](garden.md#blocks-per-second-352-garde
 | --- | --- | --- |
 | `PlayerPosition.walkSpeed()` | unverified | Divide movement speed by the vanilla sprint multiplier when present, multiply by 1000 and round. Compare with menu Speed and boots caps 155 and 400. |
 
+## Lottery and Beekeeper
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `chat.foraging.daily_perk_new_day` | observed | Skyblocker LotteryFilter.java and BeekeeperFilter.java, SkyHanni ChatFilter.kt, live | New day! Your Lottery buff changed! |
+| `chat.foraging.daily_perk_buff` | observed | SkyHanni HotxPatterns.kt misc.hotx.perk.generic, live | New buff: Gain +10\uE023 Sweep. |
+| `foraging.lottery_kind` | observed | SkyHanni HotfApi.kt LotteryPerk, Skyblocker LotteryFilterTest.java | Gain +50☘ Mangrove Fortune. |
+| `foraging.beekeeper_kind` | observed | SkyHanni HotfApi.kt BeekeeperPerk | Honeyhives refill 20% faster. |
+| `menu.foraging.daily_perk_current` | observed | SkyHanni HotxPatterns.kt misc.hotx.perk.item.before | Your Current Effect |
+| `menu.foraging.daily_perk_bullet` | observed | SkyHanni HotxPatterns.kt misc.hotx.perk.generic | ■ Gain +5% ∮ Sweep. |
+
 ## Sweep (#349)
 
 Both ∮ and U+E023 are accepted. Match the indented Stats entry after the tab reader strips indentation.

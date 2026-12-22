@@ -196,6 +196,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Hollows map](mining.md#crystal-hollows-map-mininghollows_map) | North-up zones, lobby pins, walked cells and crystal search | `mining.hollows_map.show`, `.cell`, `.places`, `.explored`, `.compass`, `.search` |
 | [Discord status](social.md#discord-status-socialdiscord) | Two lines on your Discord profile | `social.discord.details`, `social.discord.state`, `social.discord.privacy`, `social.discord.timer` |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
+| [Lottery](foraging.md#lottery) | Daily Lottery and Beekeeper rolls | `foraging.lottery.enabled` with hud, beekeeper and arrival_line |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
 | [Throwing Axe](foraging.md#throwing-axe-foragingthrowing_axe) | Where a throw lands, the logs it cuts, logs a recent throw is cutting | `foraging.throwing_axe.enabled` |
 | [Moonglade Beacon](foraging.md#moonglade-beacon-361) | Dial steps, cooldown and ready cue | `foraging.beacon.enabled` |
@@ -991,6 +992,15 @@ King relics supplies `dungeon.relic_current`, `dungeon.relic_seconds`, `dungeon.
 [Clean dungeon view](dungeons.md#clean-dungeon-view-dungeonscleanup) publishes `dungeons.cleanup_active` (Boolean, any limit requested), `dungeons.cleanup_hidden` (Long, props and splashes hidden since startup), `dungeons.cleanup_end` (Boolean, clean end running) and `dungeons.cleanup_available` (Boolean, entity hook working). These refresh every second. `dungeons.boss_defeated` (Boolean) turns true at the floorâ€™s death cue or run summary even with clean end off and resets on transfer. All clear on stop.
 
 [Blessings](dungeons.md#blessings-dungeonsblessings) supplies `dungeon.blessing_power`, `dungeon.blessing_time`, `dungeon.blessing_life`, `dungeon.blessing_stone`, `dungeon.blessing_wisdom`, `dungeon.blessings` and `dungeon.blessings_estimate`. Rules can use `dungeon.blessing_gained` (`type`, `level`, `total`, `player`, `source`).
+
+[Lottery](foraging.md#lottery) publishes these values under `foraging.`.
+`lottery_state` and `beekeeper_state` are active, stale, off, locked or unknown.
+While active, read `lottery` and `beekeeper` for display text, `lottery_left` for seconds,
+`lottery_kind` for sweep, fig, mangrove, helix or unknown and `beekeeper_kind` for refill,
+critter_speed, honeycomb, second_critter or unknown. `lottery_here` marks a useful roll.
+`lottery_show` marks an active or stale row enabled on a foraging island.
+`foraging.lottery_changed` fires on a new day or kind with `kind`, `text`, `here`
+and `source` (chat or menu).
 
 [Honeyhives](foraging.md#honeyhives-589) publishes these values under `foraging.`
 for widgets and rules â€” `honeyhives_known`, `honeyhives_ready`, `honeyhives_unknown`,

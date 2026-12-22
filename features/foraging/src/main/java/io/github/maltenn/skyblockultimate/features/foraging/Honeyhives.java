@@ -350,6 +350,9 @@ public final class Honeyhives implements Feature {
             var hint = new StringJoiner(" · ");
             if (session > 0) hint.add("Looted " + session);
             if (procs > 0) hint.add("Queen Bee " + procs);
+            boolean dailyHint = values.get(Lottery.BEE_STATE).isPresent() && settings.get(Lottery.BEEKEEPER);
+            if (dailyHint) values.get(Lottery.BEE).ifPresent(hint::add);
+            int percent = dailyHint ? 0 : this.percent;
             if (percent > 0) hint.add("Beekeeper +" + percent + "%");
             String direction = closest == null ? "" : CritterCard.direction(here, closest.hive.position(), player.look());
             card.set(new HiveCard(count, size, direction, first == Long.MAX_VALUE ? 0 : first,

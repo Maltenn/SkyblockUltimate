@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
@@ -20,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -30,6 +32,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Duration;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -515,6 +518,11 @@ public final class SweepStats implements Feature {
                 .preview(LOGS_BASE, 12.8).preview(LOGS, 6.4).preview(PENALTY, "style").preview(TIP, sample.tip())
                 .preview(EXPECTED_FIG, 12.8).preview(EXPECTED_MANGROVE, 6.9).preview(NEXT_FIG, 151.2)
                 .preview(HOTF, 13L).preview(HOTF_NEXT_COST, 3375L).preview(SWINGS, 214L)
+                .preview(SkyblockValues.HELD_ITEM, new SkyblockItem("AXE", Optional.empty(), "Axe", List.of(),
+                        1, Optional.empty(), "AXE", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(),
+                        List.of(), Optional.empty(), Map.of()))
+                .preview(Lottery.SHOW, true).preview(Lottery.HERE, true).preview(Lottery.STATE, "active")
+                .preview(Lottery.LABEL, "+50 Fig Fortune").preview(Lottery.LEFT, 742L)
                 .preview(CLEAN_PERCENT, 92L).preview(LOGS_LOST, 38.4).build();
     }
 
@@ -529,6 +537,17 @@ public final class SweepStats implements Feature {
         r.get(HOTF).ifPresent(level -> rows.add(Ui.hint("Heart of the Forest +" + level + r.get(HOTF_NEXT_COST)
                 .map(cost -> " · +1 for ~" + (cost >= 1000 ? fmt(cost / 1000.0) + "k" : cost) + " Whispers")
                 .orElse(""))));
+        if (r.get(Lottery.SHOW).orElse(false) && axe(r)) {
+            if (r.get(Lottery.STATE).orElse("").equals("stale")) {
+                rows.add(Ui.row("Lottery", "New day · /hotf", Tone.NEUTRAL));
+            } else {
+                r.get(Lottery.LABEL).ifPresent(label -> r.get(Lottery.LEFT).ifPresent(seconds -> {
+                    String time = SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
+                    rows.add(Ui.row("Lottery", label + " · " + time + " left",
+                            r.get(Lottery.HERE).orElse(false) ? Tone.SUCCESS : Tone.NEUTRAL));
+                }));
+            }
+        }
         var last = card.recent();
         if (last != null && last.logs() != null) {
             String base = last.baseLogs() == null ? "?" : fmt(last.baseLogs());

@@ -4055,6 +4055,33 @@
           "optional": true
         },
         {
+          "id": "lottery",
+          "title": "Lottery roll",
+          "where": "Galatea",
+          "todo": [
+            "Record with /sbu record before you start",
+            "Open /hotf, hover Lottery and Beekeeper",
+            "Hold an axe on Galatea and look at the Sweep card",
+            "Wait for the next SkyBlock day (up to 20 minutes)",
+            "Warp to Torrhus Canyon and hold the axe again"
+          ],
+          "judge": [
+            "The Lottery row matches the /hotf text",
+            "The row changes with the new day",
+            "Green only where the roll helps",
+            "Nothing pops up after a warp"
+          ],
+          "features": [
+            "forage-lottery"
+          ],
+          "enable": [
+            "foraging.lottery",
+            "foraging.sweep",
+            "foraging.honeyhive"
+          ],
+          "optional": true
+        },
+        {
           "id": "honeyhive",
           "title": "Honeyhives",
           "where": "Torrhus Canyon",
