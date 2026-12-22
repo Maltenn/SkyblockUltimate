@@ -979,7 +979,15 @@ final class SbuCommands {
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> soundCommands(SkyblockUltimateClient mod) {
-        return ClientCommands.literal("sound")
+        return ClientCommands.literal("sound").executes(ctx -> {
+                    mod.requestSounds("");
+                    return 1;
+                })
+                .then(ClientCommands.literal("find").then(ClientCommands.argument("words", StringArgumentType.greedyString())
+                        .executes(ctx -> {
+                            mod.requestSounds(StringArgumentType.getString(ctx, "words"));
+                            return 1;
+                        })))
                 .then(ClientCommands.literal("list").executes(ctx -> {
                     var library = mod.services().alerts();
                     library.rescan(() -> {

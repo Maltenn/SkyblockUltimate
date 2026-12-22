@@ -1375,8 +1375,11 @@ the guild rank brackets. Both stay in the Guild tab and avoid folding. A closing
 
 The `short` style shows `Discord > Alex: hello` under System. This follows the look
 described in [SkyOcean](mods/SkyOcean.md). Its source was unavailable, so its
-separator and matching rules are unknown. Both styles use plain white text. The
-chat filter loses the original colours, hover details and click actions on replacement.
+separator and matching rules are unknown.
+
+Both styles are in colour: the channel as in guild chat, Discord in its own blue, and each
+author in one colour that stays the same in every session. Hover the line for the original.
+Web addresses stay clickable when the server made them links. We never make a link ourselves.
 
 Only a configured sender in Guild or an enabled Officer channel qualifies. The filter
 removes one leading `Discord > ` or `[Discord] ` using your label, then splits at the
@@ -1395,6 +1398,8 @@ Under `everyday.chat_bridge.`, changes take effect on the next line.
 | `bots` | empty | Idle until set. Separate account names with commas or spaces. Case is ignored. |
 | `officer` | on | Also handle Officer chat. |
 | `style` | `guild` | Choose `guild` for the Guild tab or `short` for System. |
+| `colour` | on | Off shows plain white text. |
+| `name_colours` | on | Off gives every author the same colour. |
 | `label` | `Discord` | After trimming, use 1–16 ASCII letters, digits or underscores. Invalid labels fall back to Discord. |
 
 ### Values and rules
@@ -1415,9 +1420,8 @@ arrive, including spaces, dots and emoji.
 ### Not done yet
 
 No automatic bot detection, cross-guild parsing (`[OtherGuild] name: ...`), reply
-handling beyond the plain split (`Alex replying to Sam: ...`), emoji shortcode
-conversion or coloured output. Styled replacements need support from the chat
-overhaul. The feature sends nothing to chat or Discord.
+handling beyond the plain split (`Alex replying to Sam: ...`) or emoji shortcode
+conversion. The feature sends nothing to chat or Discord.
 
 ## Connection (#346)
 
@@ -1699,18 +1703,37 @@ hotbar spacing at GUI scales 2, 3 and 4 with the offhand on each side.
 
 `everyday.chat_confirm` is SAFE and on throughout SkyBlock by default. A title and
 ping draw attention to an offer even with chat closed. The movable **Confirm** card
-under the crosshair shows the caller or question, up to six choices in order and a
+at the top of the screen, clear of the chat, shows the caller or question, up to six choices in order and a
 countdown. When the question is missing, it uses the latest NPC name and text from
 the last four non-prompt lines, shortened to 48 characters, or the offer type.
 A newer prompt replaces the card and alerts again. An identical line within three
-seconds of opening leaves the timer and count alone.
+seconds of opening, after the same question, leaves the timer and count alone.
 
-**Answer in the original chat line.** Clicking the card only dismisses it. The
-feature never sends anything to the server, writes a chat note, hides the prompt
-or replaces its text. A plain `ChatFilter` replacement would lose the click actions.
+Answer in the original chat line or with a key. Clicking the card only dismisses
+it. The feature writes no chat note and never hides the prompt or replaces its text.
 We infer offers from keyed text shapes and sender prefixes, rejecting player chat.
-Hover text can help exclude invitations. The API captures no bracket command, so
-a matching system line alone cannot prove that a choice is clickable.
+Hover text can help exclude invitations.
+
+### Answer with a key
+
+Bind **Answer Yes** and **Answer No** in Controls under Skyblock Ultimate. Both start
+unbound. The card then shows each key beside its choice, such as `Y · YES` and `N · NO`,
+and one press answers. An Abiphone call uses the Yes key for the first 20 seconds.
+
+- **Two keys, no guessing.** Yes only ever accepts and No only ever declines. Choices that are
+  neither, such as `[Forest] [Caves]`, get no key and stay a click. The same key for both does nothing.
+- **It is the server's own command.** The platform reads it from the bracket's click in the chat
+  packet itself and runs it once. A line written by a player, this mod or another mod has no answer.
+  Only `/chatprompt`, `/selectnpcoption` and `/cb` count, so party invites, trades and payments never do.
+- **Nothing you have not seen.** The card must have been in view for 0.4 s, with no screen open. That
+  starts over when the question, its commands or your key binds change. A held key counts once.
+- **Yes twice when it can cost you.** If the question, its hover text or the last NPC lines mention coins, a
+  trade, a price, a loss and the like, or no question was found, the card turns to the warning colour and says
+  `Check first · Y twice`. The first press shows `Press Y again` for 5 s. No always takes one press.
+- Any answer closes the card, also a click in chat. The command keys' `keybinds.min_gap_ms` gap applies.
+
+Rules, timers and features cannot answer. A feature only names the line and which labels mean
+yes and no (`api.command.PromptKeys`, experimental). It never sees a command.
 
 ### Settings
 
@@ -1733,7 +1756,7 @@ activation). While open, `chat_prompt.kind` is `yes_no`, `options`, `call` or
 
 - `chat_prompt.shown` carries `kind`, `subject`, `choices` and the boolean `replaced`.
 - `chat_prompt.closed` carries `kind`, `subject`, `open_seconds` and `reason`.
-  Reasons are `expired`, `replaced`, `dismissed`, `world_change` (island, server
+  Reasons are `answered` (by key or click), `expired`, `replaced`, `dismissed`, `world_change` (island, server
   or profile switch) and `disabled`. Replacement closes the old offer first.
 
 ### Not verified yet
@@ -1741,13 +1764,12 @@ activation). While open, `chat_prompt.kind` is `yes_no`, `options`, `call` or
 Run `/sbu record` while taking a Trevor hunt, talking to an NPC with options,
 receiving an Abiphone call and finishing a dungeon as party leader. Also check
 Kuudra requeue. Capture each exact choices line, whether the question shares it,
-bracket hover text, validity time, whether calm chat merges repeats and whether
-an answer produces a confirmation line. Closing on answer needs that recording.
+bracket hover text, validity time and whether calm chat merges repeats. With both
+keys bound, answer each kind once by key. If a choice shows no key, its click is
+not one of the three commands, or it is a custom click packet, which Skyblocker
+handles and we leave to the mouse. Requeue commands are unknown, so requeue has no key.
 
-Answering by key, anywhere in chat or on the card would need an API for a single
-player-initiated command and Marc's decision on Hypixel rules. Marking the line
-itself needs a platform filter that preserves the original component and click
-actions. Party, trade and duel invites stay separate. Calm chat already keeps them.
+Marking the chat line itself is not done. Party, trade and duel invites stay separate. Calm chat already keeps them.
 
 ## Timers (#497)
 
@@ -2000,6 +2022,24 @@ and FLOOR DROP! shards, totem effects, a history browser, a `/sbu drops` command
 
 ## Sounds (#551, `everyday.sounds`)
 
+### Sound picker
+
+Run `/sbu sound`, or press **Sounds** in `/sbu settings` under Everyday or after searching for sounds.
+`/sbu sound find bell` opens it with a search.
+
+- Choose an alert on the left (ping, level up, bell, rare drop, huge drop, mob, coins, warning). It shows
+  what it plays now.
+- Type to search every game sound, the built-in ones and your files, by id or by the game's subtitle
+  (`experience gained`). Click one to hear it. The arrow keys walk the list and play each.
+- Set volume and pitch, then **Use** (or Enter). **Default** gives the alert its own sound back.
+- **My sounds** opens your sound folder. New files show up when you open the picker.
+
+A new preview stops the last one, and closing the picker stops it too. Previews use the volume alerts have
+and play even while alert sounds are off, with a note that says so. For one feature or
+rule use `routes` below.
+
+### Files and commands
+
 Put short Ogg Vorbis or WAV clips in `.minecraft/config/skyblockultimate/sounds/`.
 Run `/sbu sound list` to rescan and see files, skips and active routes. The library accepts up to
 200 regular files of at most 4 MiB each. Links and subfolders are skipped. Use 1–64 characters
@@ -2041,7 +2081,7 @@ Search for sounds in `/sbu settings`. All keys start with `everyday.sounds.`.
 
 - `enabled` defaults on. Disabling restores normal defaults with no overrides.
 - `mode` defaults to `normal`. `volume` defaults to 100 (0–100).
-- `ping`, `level_up`, `bell`, `rare` and `warning` accept a spec. Leave blank for the original.
+- `ping`, `level_up`, `bell`, `rare`, `huge`, `mob`, `coins` and `warning` accept a spec. Leave blank for the original.
 - `routes` accepts semicolon-separated assignments such as
   `dungeons.quiz=file:quiz.ogg 0.7; rule:drop=game:entity.player.levelup`.
   Invalid entries are skipped and named in chat.
@@ -2050,13 +2090,14 @@ Search for sounds in `/sbu settings`. All keys start with `everyday.sounds.`.
 ### Not verified yet
 
 On Marc's PC check Ogg and WAV loudness against both Minecraft sliders, pitch for both formats,
-and stutter during bursts. Confirm `entity.experience_orb.pickup` plays, an unknown id falls back
+and stutter during bursts. Click through the sound picker with game sounds and files, and check that each preview stops the last.
+Confirm `entity.experience_orb.pickup` plays, an unknown id falls back
 with one chat line, and no output device disables file playback without crashing. Check the
 readability of `/sbu sound list` and `/sbu sound play`.
 
 ### Not in this run
 
-MP3 needs another decoder. A picker or browser awaits the settings overhaul. Game sound muting
+MP3: neither Java nor Minecraft can decode it, and we add no library for it. Convert to Ogg. Game sound muting
 and replacement belong to fish-mute and performance. No repeats, positional sounds, pack sharing,
 bundled audio or audio downloads.
 

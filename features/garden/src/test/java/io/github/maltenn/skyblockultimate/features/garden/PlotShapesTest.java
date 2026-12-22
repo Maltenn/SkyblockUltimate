@@ -90,4 +90,18 @@ class PlotShapesTest {
         assertEquals(0xffabcdef, PlotBorders.color("abcdef", PlotBorders.COLOR));
         assertEquals(0x80223344, PlotBorders.color("80223344", PlotBorders.COLOR));
     }
+
+    @Test
+    void buildLimitOnlyWithAFullOutline() {
+        for (String borders : List.of("edge", "off", "current", "all")) {
+            var view = new View(borders, 6, 12, "off", false, true, false, 0xff5599ff, 0xffffaa00, 0xff777777, true);
+            var line = PlotShapes.draw(book, book.at(-96, 0), view, 66, -96, 0).stream().map(Outline.class::cast)
+                    .filter(o -> o.argb() == PlotShapes.LIMIT_COLOR).toList();
+            assertEquals(borders.equals("current") || borders.equals("all") ? 1 : 0, line.size(), borders);
+            if (line.isEmpty()) continue;
+            assertEquals(77, line.getFirst().box().min().y());
+            assertEquals(77, line.getFirst().box().max().y());
+            assertFalse(line.getFirst().throughWalls());
+        }
+    }
 }

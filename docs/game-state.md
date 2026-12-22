@@ -2211,6 +2211,11 @@ domain catalogue and are not remotely correctable yet.
 | `chat.prompt.options` | observed | SkyHanni TrevorFeatures.kt · Click or select an option followed by two or more bracketed `choices` separated by spaces or dashes. |
 | `chat.prompt.yes_no` | observed | Skyblocker ConfirmationPromptHelper.java · Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
 | `chat.prompt.call` | observed | SkyHanni AbiphoneFeatures.kt (ring line) (audit 2026-12-21) · Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |
+| `chat.prompt.answer_yes` | observed | Skyblocker ConfirmationPromptHelper.java, SkyHanni AbiphoneFeatures.kt · Label the Yes key stands for: `YES`, `Aye sure do!`, `You guessed it!`, `Sure thing, partner!`, `PICK UP`. |
+| `chat.prompt.answer_no` | observed | SkyHanni TrevorFeatures.kt · Label the No key stands for: `NO`. |
+| `chat.prompt.answer_yes_guess` | unverified | no reference · `Accept`, `Confirm`, `Answer`, `Click to answer`. |
+| `chat.prompt.answer_no_guess` | unverified | no reference · `Decline`, `Cancel`. |
+| `chat.prompt.costly` | unverified | no reference · Words that make Yes take two presses: coins, trade, price, buy, sell, amounts such as `500k`. |
 | `chat.prompt.requeue` | unverified | After-run queue offer with optional `what`, e.g. `Requeue for The Catacombs? [Click here]`. |
 
 ## Tuning (#587)
@@ -2617,6 +2622,7 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | --- | --- | --- |
 | `chat.bridge.guild_line` | observed | SkyHanni PlayerChatManager.kt · `Guild > [MVP+] lrg89 [Iron]: h` |
 | `chat.bridge.body` | unverified (no reference) | `Alex: hello`, `Alex » hello`, `Alex > hello` |
+| `chat.bridge.link` | unverified (no reference, any web address) | `https://example.com/a?b=c` |
 
 ## Profile icons (#609)
 

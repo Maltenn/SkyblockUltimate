@@ -6,11 +6,13 @@ import com.mojang.serialization.JsonOps;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import java.util.List;
@@ -37,6 +39,7 @@ import net.minecraft.world.item.component.ItemLore;
 final class SlotMarksGameTest {
     private static final Setting<Boolean> TIMERS = Setting.toggle("everyday.cooldowns.enabled", true);
     private static final ValueKey<String> TIMER_B = ValueKey.of("timers.b_state", String.class);
+    private static final Setting<Long> CRAFT_MINIMUM = io.github.maltenn.skyblockultimate.features.items.QuickCraftGuard.MIN_VALUE;
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;
     private final SkyblockUltimateClient mod;
@@ -83,7 +86,9 @@ final class SlotMarksGameTest {
             });
             superpairs();
             equipment();
+            garden();
             previews();
+            shops();
             commands();
         } finally {
             context.runOnClient(c -> {
@@ -201,6 +206,321 @@ final class SlotMarksGameTest {
             world.getServer().runCommand("gamemode creative @a");
             context.waitTicks(5);
         }
+    }
+
+    /** Essence and NPC shops, quick craft, menu focus and the Bazaar key, with fixed prices. */
+    private void shops() {
+        context.runOnClient(c -> TooltipGameTest.prices(mod));
+        context.waitTicks(5);
+        world.getServer().runCommand("clear @a");
+        world.getServer().runCommand("gamemode survival @a");
+        var sent = new java.util.ArrayList<String>();
+        var sink = context.computeOnClient(c -> {
+            var before = mod.commandKeys().sender.sink;
+            mod.commandKeys().sender.sink = sent::add;
+            return before;
+        });
+        try {
+            carry(0, SbuClientGameTest.skyblockItem(Items.IRON_SWORD, "HYPERION", "§6Hyperion", "§6§lLEGENDARY DUNGEON SWORD"));
+            carry(1, SbuClientGameTest.skyblockItem(Items.POTION, "POTION", "§fSpeed VIII Potion", "§f§lCOMMON"));
+            carry(2, SbuClientGameTest.skyblockItem(Items.DIAMOND_BLOCK, "ENCHANTED_DIAMOND_BLOCK",
+                    "§9Enchanted Diamond Block", "§9§lRARE"));
+            carry(9, SbuClientGameTest.skyblockItem(Items.IRON_CHESTPLATE, "NECRON_CHESTPLATE", "§6Necron's Chestplate",
+                    "§6§lLEGENDARY DUNGEON CHESTPLATE"));
+            for (int gui : List.of(2, 3, 4)) {
+                context.runOnClient(c -> {
+                    c.options.guiScale().set(gui);
+                    c.resizeGui();
+                });
+                essenceShop(gui, sent);
+                npcShop(gui);
+                craft(gui);
+                focus(gui);
+            }
+            bazaarKey(sent);
+        } finally {
+            context.runOnClient(c -> mod.commandKeys().sender.sink = sink);
+            world.getServer().runCommand("clear @a");
+            world.getServer().runCommand("gamemode creative @a");
+            context.waitTicks(5);
+        }
+    }
+
+    private void carry(int slot, ItemStack stack) {
+        world.getServer().runOnServer(server ->
+                server.getPlayerList().getPlayers().getFirst().getInventory().setItem(slot, stack.copy()));
+        context.waitTicks(2);
+    }
+
+    private void essenceShop(int gui, List<String> sent) {
+        var chest = new SimpleContainer(54);
+        chest.setItem(4, plain(Items.NETHER_STAR, "§dWither Essence Shop", "§7Your Wither Essence: §d2,275"));
+        String[][] perks = {{"Forbidden Health III", "500"}, {"Forbidden Defense II", "250"}, {"Forbidden Speed II", "250"},
+                {"Forbidden Intelligence V", "1,500"}, {"Forbidden Strength I", "100"}, {"Forbidden Blessing IV", "800"},
+                {"Echos of the Lost II", "500"}};
+        for (int i = 0; i < perks.length; i++) {
+            chest.setItem(10 + i, plain(Items.ENCHANTED_BOOK, "§a" + perks[i][0], "§7Grants a permanent bonus.", "",
+                    "§7Cost", "§d" + perks[i][1] + " Wither Essence", "", "§eClick to unlock!"));
+        }
+        openMenu(chest, "Wither Essence Shop");
+        hover(10, false);
+        context.takeScreenshot("sbu-essence-shop-" + gui);
+        if (gui == 3) {
+            Rect card = context.computeOnClient(c -> mod.menuExtras().panelBounds().orElse(null));
+            check.accept("the essence card stands beside the shop", card != null);
+            if (card != null) {
+                sent.clear();
+                // Header, Owned, Next tiers, All tiers, then Instant buy.
+                context.getInput().setCursorPos((card.x() + 30) * gui, (card.y() + card.height() * 0.37) * gui);
+                context.waitTicks(6);
+                context.takeScreenshot("sbu-essence-shop-buy");
+                context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                context.waitTicks(4);
+                check.accept("one click on the price sends one search " + sent, sent.equals(List.of("bz Wither Essence")));
+            }
+        }
+        close();
+    }
+
+    private void npcShop(int gui) {
+        var chest = new SimpleContainer(54);
+        chest.setItem(10, SbuClientGameTest.skyblockItem(Items.PLAYER_HEAD, "RECOMBOBULATOR_3000", "§6Recombobulator 3000",
+                "§6§lLEGENDARY", "", "§7Cost", "§d1,000 Wither Essence", "", "§eClick to trade!"));
+        chest.setItem(11, SbuClientGameTest.skyblockItem(Items.BOOK, "HOT_POTATO_BOOK", "§5Hot Potato Book",
+                "§5§lEPIC", "", "§7Cost", "§d5,000 Wither Essence", "", "§eClick to trade!"));
+        chest.setItem(49, plain(Items.HOPPER, "§aSell Item", "§7Click items in your inventory to", "§7sell",
+                "§7them to this Shop!"));
+        openMenu(chest, "Test Merchant");
+        hover(10, false);
+        context.takeScreenshot("sbu-npc-shop-" + gui);
+        close();
+    }
+
+    private void craft(int gui) {
+        var chest = new SimpleContainer(54);
+        for (int row = 1; row < 4; row++) for (int column = 1; column < 4; column++) chest.setItem(row * 9 + column, pane());
+        chest.setItem(16, SbuClientGameTest.skyblockItem(Items.PLAYER_HEAD, "RECOMBOBULATOR_3000", "§6Recombobulator 3000",
+                "§6§lLEGENDARY", "", "§eClick to craft!"));
+        chest.setItem(25, SbuClientGameTest.skyblockItem(Items.BOOK, "HOT_POTATO_BOOK", "§5Hot Potato Book",
+                "§5§lEPIC", "", "§eClick to craft!"));
+        chest.setItem(34, plain(Items.BARRIER, "§cQuick Crafting Slot"));
+        context.runOnClient(c -> mod.kernel().settings().override(CRAFT_MINIMUM, 1_000_000L));
+        openMenu(chest, "Craft Item");
+        hover(16, false);
+        context.takeScreenshot("sbu-quick-craft-" + gui);
+        String marks = context.computeOnClient(c -> {
+            var menu = mod.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+            var out = new StringBuilder();
+            for (int slot : new int[] {16, 25, 34}) {
+                out.append(mod.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu)
+                        .filter(mark -> mark.highlight().isPresent()).isPresent() ? 'x' : '-');
+            }
+            return out.toString();
+        });
+        check.accept("only the dear quick craft result is dark at GUI scale " + gui + " " + marks, marks.equals("x--"));
+        context.runOnClient(c -> mod.kernel().settings().clearOverride(CRAFT_MINIMUM));
+        close();
+    }
+
+    private void focus(int gui) {
+        for (String title : List.of("Potion Bag", "Stats & Equipment", "Attribute Fusion")) {
+            openMenu(new SimpleContainer(54), title);
+            hover(0, true);
+            if (gui == 3) context.takeScreenshot("sbu-menu-focus-" + title.toLowerCase(java.util.Locale.ROOT)
+                    .replaceAll("[^a-z]+", "-"));
+            close();
+        }
+    }
+
+    /** One press of the key sends one command, also when the key is held into the next menu. */
+    private void bazaarKey(List<String> sent) {
+        context.runOnClient(c -> {
+            c.options.guiScale().set(3);
+            c.resizeGui();
+        });
+        openMenu(new SimpleContainer(54), "Large Chest");
+        sent.clear();
+        context.waitTicks(20);
+        hover(2, true);
+        context.getInput().holdKey(InputConstants.KEY_F8);
+        context.waitTicks(30);
+        check.accept("a held Bazaar key sends one command " + sent, sent.equals(List.of("bz Enchanted Diamond Block")));
+        close();
+        openMenu(new SimpleContainer(54), "Large Chest");
+        hover(2, true);
+        check.accept("and nothing more in the next menu " + sent, sent.size() == 1);
+        context.getInput().releaseKey(InputConstants.KEY_F8);
+        context.waitTicks(20);
+        hover(0, true);
+        context.getInput().pressKey(InputConstants.KEY_F8);
+        context.waitTicks(5);
+        check.accept("an item without a Bazaar page goes to the auctions " + sent,
+                sent.equals(List.of("bz Enchanted Diamond Block", "auctionsearch Hyperion")));
+        close();
+    }
+
+    /** The Garden: the plot map beside the inventory, and what a Builder's Wand and Ruler would do. */
+    private void garden() {
+        island("garden", "Garden");
+        var plots = new SimpleContainer(54);
+        String[][] table = {{"21", "13", "9", "14", "22"}, {"15", "5", "1", "6", "16"}, {"10", "2", "", "3", "11"},
+            {"17", "7", "4", "8", "18"}, {"23", "19", "12", "20", "24"}};
+        var icons = java.util.Map.of("13", Items.EMERALD, "5", Items.EMERALD, "2", Items.EMERALD, "9", Items.IRON_INGOT,
+                "14", Items.RED_MUSHROOM_BLOCK, "6", Items.RED_MUSHROOM_BLOCK, "11", Items.POTATO, "4", Items.ROSE_BUSH);
+        for (int row = 0; row < 5; row++) {
+            for (int col = 0; col < 5; col++) {
+                String number = table[row][col];
+                if (number.isEmpty()) continue;
+                boolean locked = List.of("21", "22", "17", "23", "24").contains(number);
+                Item icon = locked ? Items.OAK_BUTTON : icons.getOrDefault(number, Items.STAINED_GLASS_PANE.lime());
+                plots.setItem(row * 9 + col + 2, locked ? plain(icon, "§ePlot §7- §b" + number, "§7Cost:", "§fCompost Bundle")
+                        : plain(icon, "§aPlot §7- §b" + (number.equals("5") ? "CLEARED" : number), "§7Preset: §aFarm"));
+            }
+        }
+        openMenu(plots, "Configure Plots");
+        close();
+        context.runOnClient(c -> {
+            mod.session().accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, java.util.stream.Stream.of(
+                    "               Info", "Area: Garden", " Server: mini70CE", "Pests:", " Alive: 7", " Plots: 5, 11, 15",
+                    " Spray: None").map(GameText::of).toList()));
+            mod.session().accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("8:50am"),
+                    GameText.of("Plot - 6"))));
+            mod.session().accept(new Facts.Chat(GameText.of("SPRAYONATOR! You sprayed Plot - 6 with Compost!"), false));
+        });
+        world.getServer().runCommand("gamemode survival @a");
+        context.waitTicks(25);
+        var sent = new java.util.ArrayList<String>();
+        var sink = context.computeOnClient(c -> {
+            var before = mod.commandKeys().sender.sink;
+            mod.commandKeys().sender.sink = sent::add;
+            return before;
+        });
+        try {
+            for (int gui : List.of(2, 3, 4)) {
+                context.runOnClient(c -> {
+                    c.options.guiScale().set(gui);
+                    c.resizeGui();
+                });
+                context.getInput().setCursorPos(0, 0);
+                context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+                context.waitTicks(6);
+                context.takeScreenshot("sbu-plot-map-" + gui);
+                double[] at = plot(gui, "CLEARED");
+                check.accept("the plot map stands beside the inventory at GUI scale " + gui, at != null);
+                if (at == null) continue;
+                context.getInput().setCursorPos(at[0], at[1]);
+                context.waitTicks(6);
+                context.takeScreenshot("sbu-plot-map-hover-" + gui);
+                check.accept("a plot shows its tooltip at GUI scale " + gui,
+                        context.computeOnClient(c -> TooltipStyle.lastShown(100) != null));
+                if (gui == 3) {
+                    context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                    context.waitTicks(4);
+                    check.accept("one click on a plot sends one teleport " + sent, sent.equals(List.of("tptoplot CLEARED")));
+                    double[] locked = plot(gui, "Plot 21");
+                    context.waitTicks(20); // past the shared pause between commands
+                    context.getInput().setCursorPos(locked[0], locked[1]);
+                    context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                    context.waitTicks(4);
+                    check.accept("a locked plot sends nothing " + sent, sent.size() == 1);
+                }
+                context.setScreen(() -> null);
+            }
+            context.runOnClient(c -> {
+                c.options.guiScale().set(3);
+                c.resizeGui();
+            });
+            wand();
+        } finally {
+            context.runOnClient(c -> mod.commandKeys().sender.sink = sink);
+            world.getServer().runCommand("gamemode creative @a");
+            island("hub", "Hub");
+        }
+    }
+
+    /** The middle of the tile whose tooltip title holds this text, in window pixels. */
+    private double[] plot(int gui, String title) {
+        return context.computeOnClient(c -> {
+            Rect card = mod.menuExtras().panelBounds().orElse(null);
+            if (card == null) return null;
+            for (float y = 0; y < card.height(); y += 4) {
+                for (float x = 0; x < card.width(); x += 4) {
+                    var part = mod.services().menuPanels().partAt(x, y);
+                    if (part.flatMap(p -> p.tip()).filter(tip -> tip.name().contains(title)).isPresent()) {
+                        return new double[] {(card.x() + x + 2) * gui, (card.y() + y + 2) * gui};
+                    }
+                }
+            }
+            return null;
+        });
+    }
+
+    private void wand() {
+        var server = world.getServer();
+        boolean anywhere = io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer.drawAnywhere;
+        io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer.drawAnywhere = true;
+        try {
+            server.runCommand("fill -4 -60 0 4 -52 12 air");
+            server.runCommand("fill -2 -60 2 2 -60 6 oak_slab");
+            server.runCommand("setblock 1 -59 4 stone");
+            server.runCommand("setblock 0 -59 0 stone");
+            look("0.5 -58 0.5 0 45");
+            hold("BUILDERS_WAND", "§6Builder's Wand");
+            shapes("a slab floor", "sbu-wand-slabs", 20, 24, 1);
+            server.runCommand("setblock 1 -59 4 air");
+            server.runCommand("fill -2 -60 2 2 -60 6 oak_stairs");
+            shapes("a stair floor", "sbu-wand-stairs", 25, 25, 2);
+            server.runCommand("fill -2 -60 2 2 -60 6 stone");
+            hold("BUILDERS_RULER", "§6Builder's Ruler");
+            shapes("the ruler's free line", "sbu-ruler-place", 45, 45, 1);
+            context.getInput().holdKey(options -> options.keyShift);
+            shapes("the ruler's line to collect", "sbu-ruler-collect", 5, 5, 1);
+            context.getInput().releaseKey(options -> options.keyShift);
+            island("hub", "Hub");
+            shapes("the ruler outside the Garden", null, 0, 0, 1);
+        } finally {
+            server.runCommand("fill -4 -60 0 4 -52 12 air");
+            server.runCommand("clear @a");
+            io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer.drawAnywhere = anywhere;
+            context.waitTicks(5);
+        }
+    }
+
+    private void look(String at) {
+        world.getServer().runCommand("tp @a " + at);
+        context.waitTicks(5);
+    }
+
+    private void hold(String id, String name) {
+        world.getServer().runOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            player.getInventory().setItem(player.getInventory().getSelectedSlot(),
+                    SbuClientGameTest.skyblockItem(Items.BLAZE_ROD, id, name, "§6§lLEGENDARY"));
+        });
+        context.waitTicks(5);
+    }
+
+    /** The count the preview publishes and its own boxes, told from plot borders and pests by their size. */
+    private void shapes(String what, String picture, int least, int most, int parts) {
+        context.waitTicks(10);
+        var key = io.github.maltenn.skyblockultimate.api.value.ValueKey.of("items.wand_preview_blocks", Long.class);
+        long blocks = context.computeOnClient(c -> mod.session().values().get(key).orElse(0L));
+        long boxes = context.computeOnClient(c -> mod.services().worldShapes().shapes().stream()
+                .filter(io.github.maltenn.skyblockultimate.api.world.Shape.Outline.class::isInstance)
+                .map(s -> ((io.github.maltenn.skyblockultimate.api.world.Shape.Outline) s).box())
+                .filter(b -> b.max().x() - b.min().x() < 1.1 && b.max().z() - b.min().z() < 1.1
+                        && b.max().y() - b.min().y() < 1.1).count());
+        if (picture != null) SbuClientGameTest.frameShot(context, picture);
+        check.accept(what + " marks " + least + " to " + most + " blocks (" + blocks + " blocks, " + boxes + " boxes)",
+                blocks >= least && blocks <= most && boxes == blocks * parts);
+    }
+
+    private void island(String mode, String map) {
+        context.runOnClient(c -> {
+            mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, mode, map));
+            mod.kernel().features().refresh();
+        });
+        context.waitTicks(5);
     }
 
     /** A tall preview, a standing panel and a wide tooltip share the screen at every GUI scale. */

@@ -10,7 +10,8 @@ final class PromptState {
     private long window;
 
     Result open(Prompt prompt, long now, long windowMillis) {
-        if (current != null && current.line().equals(prompt.line()) && now - started < 3000) {
+        if (current != null && current.line().equals(prompt.line())
+                && current.subject().equals(prompt.subject()) && now - started < 3000) {
             return Result.REPEAT;
         }
         Result result = current == null ? Result.OPENED : Result.REPLACED;
@@ -24,7 +25,9 @@ final class PromptState {
 
     void resize(long windowMillis) { window = windowMillis; }
 
-    long openSeconds(long now) { return Math.max(0, now - started) / 1000; }
+    long age(long now) { return Math.max(0, now - started); }
+
+    long openSeconds(long now) { return age(now) / 1000; }
 
     long secondsLeft(long now) {
         return current == null ? 0 : Math.max(0, window - (now - started) + 999) / 1000;

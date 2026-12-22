@@ -55,6 +55,14 @@ class ChatBridgeTest {
         assertTrue(filter.decide(line).keeps());
         settings.set(ChatBridge.BOTS, "GuildBot");
         assertEquals("Guild > Discord [Alex]: hello", filter.decide(line).replacement().orElseThrow());
+        assertEquals(java.util.Optional.of(line), filter.decide(line).hover());
+        settings.set(ChatBridge.COLOUR, false);
+        assertTrue(filter.decide(line).spans().isEmpty());
+        assertEquals("Guild > Discord [Alex]: hello", filter.decide(line).replacement().orElseThrow());
+        settings.set(ChatBridge.COLOUR, true);
+        events.clear();
+        settings.set(ChatBridge.BOTS, "GuildBot");
+        filter.decide(line);
         harness.accept(new Facts.Chat(GameText.of(line), false));
         assertEquals(List.of(line), seen);
         assertEquals(List.of(Map.of("name", "Alex", "message", "hello", "bot", "GuildBot", "channel", "guild")), events);
@@ -62,7 +70,7 @@ class ChatBridgeTest {
         filter.decide("Officer > GuildBot: Sam » " + message);
         assertEquals("Sam", values.get(ChatBridge.LAST_NAME).orElseThrow());
         assertEquals("x".repeat(119), values.get(ChatBridge.LAST_MESSAGE).orElseThrow());
-        assertEquals(2L, values.get(ChatBridge.COUNT).orElseThrow());
+        assertEquals(6L, values.get(ChatBridge.COUNT).orElseThrow());
         assertEquals(message, events.getLast().get("message"));
         assertEquals("officer", events.getLast().get("channel"));
         settings.set(Setting.toggle("everyday.chat_bridge.enabled", true), false);

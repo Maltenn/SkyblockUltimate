@@ -1,5 +1,11 @@
 package io.github.maltenn.skyblockultimate.domain.menu;
 
+import static io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns.CRAFT_CLICK;
+import static io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns.CRAFT_EMPTY;
+import static io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns.CRAFT_ITEM_SLOTS;
+import static io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns.OFFER;
+import static io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns.SHOP;
+
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -9,7 +15,6 @@ import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 /** Match live container slots only. An item in the player's inventory cannot identify a shop. */
 public final class GuardMenus {
@@ -25,17 +30,6 @@ public final class GuardMenus {
     static final TextPattern CRAFT_ITEM = TextPattern.of("menu.craft_item", "Craft Item", "Craft Item");
     /** Source: SkyHanni QuickCraftFeatures.kt; OBSERVED */
     static final TextPattern QUICK_CRAFTING = TextPattern.of("menu.quick_crafting", "Quick Crafting", "Quick Crafting");
-    private static final Set<Integer> CRAFT_ITEM_SLOTS = Set.of(16, 25, 34);
-    /** Item name of an empty suggestion slot. Source: SkyHanni QuickCraftFeatures.kt; OBSERVED */
-    private static final TextPattern CRAFT_EMPTY = TextPattern.of("menu.quick_craft_empty",
-            "Quick Crafting Slot", "Quick Crafting Slot");
-    /**
-     * An NPC shop: the sell slot's name, or a lore line of the sell slot ("Click to buyback!" once something was
-     * sold, "...them to this Shop!" before). Source: Skyblocker ItemProtection.java, SkyHanni ShiftClickNpcSell.kt; OBSERVED
-     */
-    private static final TextPattern SHOP = TextPattern.of("menu.npc_shop",
-            "(?i)(?:Sell Items?|Sell (?:All(?: Items)?|Inventory)|.*\\bbuy ?back\\b.*|.*\\bthem to this Shop!)",
-            "Sell Item", "Sell Inventory", "Click to buyback!", "them to this Shop!");
     /** Source: Skyblocker ItemProtection.java ("Sell Inventory"; "Sell All" has no reference); OBSERVED */
     private static final TextPattern ALL = TextPattern.of("menu.sell_all",
             "(?i)Sell (?:Inventory|All(?: Items)?)", "Sell Inventory", "Sell All");
@@ -45,11 +39,6 @@ public final class GuardMenus {
     /** Our own exclusion of Rift and visitor menus by title word. Source: no reference; UNVERIFIED */
     private static final TextPattern EXCLUDED = TextPattern.of("menu.protection_excluded",
             "(?i).*\\b(?:Rift|Visitors?)\\b.*", "Rift Shop", "Garden Visitor");
-    /** Garden visitor buttons. Source: SkyHanni VisitorRewardWarning.kt, VisitorListener.kt; OBSERVED ("Decline" has no reference) */
-    private static final TextPattern OFFER = TextPattern.of("menu.visitor_offer_button",
-            "(?i)(?:Accept|Refuse|Decline) Offer",
-            "Accept Offer", "Refuse Offer");
-
     public record Icon(String name, List<String> lore) {
     }
 
@@ -60,7 +49,7 @@ public final class GuardMenus {
         catalog.observed("Skyblocker ItemProtection.java / SkyHanni ShiftClickNpcSell.kt", SHOP);
         catalog.observed("Skyblocker ItemProtection.java", ALL);
         catalog.observed("SkyHanni VisitorRewardWarning.kt, VisitorListener.kt", OFFER);
-        catalog.observed("SkyHanni QuickCraftFeatures.kt", ItemReader.CRAFT_CLICK, CRAFT_EMPTY);
+        catalog.observed("SkyHanni QuickCraftFeatures.kt", CRAFT_CLICK, CRAFT_EMPTY);
         catalog.observed("SkyHanni UtilsPatterns.kt", ItemReader.RARITY_LINE);
         catalog.observed("SkyHanni PetStoragePatterns.kt", ItemReader.PET_LEVEL);
         catalog.unverified(SALVAGE_BUTTON, EXCLUDED);
@@ -91,7 +80,7 @@ public final class GuardMenus {
         boolean suggestion = matches(catalog, QUICK_CRAFTING, title)
                 || CRAFT_ITEM_SLOTS.contains(slot) && matches(catalog, CRAFT_ITEM, title);
         return suggestion && !matches(catalog, CRAFT_EMPTY, icon.name())
-                && icon.lore().stream().anyMatch(line -> matches(catalog, ItemReader.CRAFT_CLICK, line));
+                && icon.lore().stream().anyMatch(line -> matches(catalog, CRAFT_CLICK, line));
     }
 
     public static SkyblockItem iconItem(Icon icon, int count) {

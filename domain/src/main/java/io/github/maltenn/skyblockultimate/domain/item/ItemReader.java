@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.domain.item;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
+import io.github.maltenn.skyblockultimate.api.item.MenuItemPatterns;
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -30,12 +31,6 @@ import java.util.regex.Matcher;
  * {@link SkyblockItem#attributes()}.
  */
 public final class ItemReader {
-    /**
-     * A quick-craft prompt can follow the rarity line on both real and id-less menu stacks.
-     * Source: SkyHanni QuickCraftFeatures.kt; OBSERVED
-     */
-    public static final TextPattern CRAFT_CLICK = TextPattern.of("menu.quick_craft_click",
-            "(?i)(?:(?:Ctrl|Cmd) ?\\+ ?)?Click to craft!?", "Click to craft!");
     private static final Gson GSON = new Gson();
     private static final Set<String> KNOWN = Set.of("id", "uuid", "modifier", "rarity_upgrades", "upgrade_level",
             "dungeon_item_level", "hot_potato_count", "art_of_war_count", "enchantments", "gems", "petInfo");
@@ -44,11 +39,7 @@ public final class ItemReader {
      * ({@code a LEGENDARY DUNGEON SWORD a}), the rarity, then the item type.
      * Source: SkyHanni UtilsPatterns.kt; OBSERVED
      */
-    public static final TextPattern RARITY_LINE = TextPattern.of("item.rarity_line",
-            "^(?:Rarity: )?(?:\\S )?(?:SHINY )?(?<rarity>VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)"
-                    + "(?: (?<type>[A-Z][A-Z ]*?))?(?: \\S)?(?: \\(ID \\w\\d+\\))?$",
-            "a SHINY MYTHIC DUNGEON CHESTPLATE a", "Rarity: RARE", "COMMON COMBAT SHARD (ID C9)", "a MYTHIC DRILL a",
-            "RARE COSMETIC", "SPECIAL HATCESSORY", "EPIC FARMING TOOL");
+    public static final TextPattern RARITY_LINE = MenuItemPatterns.RARITY_LINE;
     /** The level in a pet's name. Source: SkyHanni PetStoragePatterns.kt; OBSERVED */
     public static final TextPattern PET_LEVEL = TextPattern.of("item.pet_level",
             "^\\[Lvl (?<level>\\d{1,3}(?:,\\d{3}){0,2})].*", "[Lvl 200] [122✦] Golden Dragon", "[Lvl 100] Wither Skeleton",

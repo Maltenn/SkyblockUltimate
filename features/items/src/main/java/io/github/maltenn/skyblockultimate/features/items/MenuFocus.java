@@ -10,8 +10,10 @@ import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -23,6 +25,7 @@ import io.github.maltenn.skyblockultimate.features.items.MenuFocusRules.Reason;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
 @RegisterFeature(id = "items.menu_focus")
@@ -32,6 +35,13 @@ public final class MenuFocus implements Feature {
     public static final Setting<Boolean> TRADE = Setting.toggle("items.menu_focus.trade", true);
     public static final Setting<Boolean> ACCESSORY_BAG = Setting.toggle("items.menu_focus.accessory_bag", true);
     public static final Setting<Boolean> SACK_OF_SACKS = Setting.toggle("items.menu_focus.sack_of_sacks", true);
+    public static final Setting<Boolean> NPC_SHOP = Setting.toggle("items.menu_focus.npc_shop", true);
+    public static final Setting<Boolean> SALVAGE = Setting.toggle("items.menu_focus.salvage", true);
+    public static final Setting<Boolean> STORAGE = Setting.toggle("items.menu_focus.storage", true);
+    public static final Setting<Boolean> BAGS = Setting.toggle("items.menu_focus.bags", true);
+    public static final Setting<Boolean> EQUIPMENT = Setting.toggle("items.menu_focus.equipment", true);
+    public static final Setting<Boolean> RIFT = Setting.toggle("items.menu_focus.rift", true);
+    public static final Setting<Boolean> STATIONS = Setting.toggle("items.menu_focus.stations", true);
     public static final Setting<Boolean> REASON = Setting.toggle("items.menu_focus.reason", true);
     public static final Setting<Long> STRENGTH = Setting.wholeNumber("items.menu_focus.strength", 55, 20, 85);
     private static final int BLACK = 0x000000;
@@ -42,6 +52,7 @@ public final class MenuFocus implements Feature {
     private final IdentityHashMap<SkyblockItem, Reason> dimmed = new IdentityHashMap<>();
     private Settings settings;
     private SkyblockState state;
+    private Values values;
     private PriceFacts prices;
     private Group active = Group.OTHER;
     private Menu current;
@@ -66,22 +77,40 @@ public final class MenuFocus implements Feature {
         @Override public String key(SkyblockItem item) {
             return prices.priceKey(item);
         }
+
+        @Override public boolean listed(String id) {
+            return prices.nameForId(id).isPresent();
+        }
+
+        @Override public OptionalDouble npc(String id) {
+            return prices.npcSell(id);
+        }
+
+        @Override public OptionalDouble motes(String id) {
+            return prices.motesSell(id);
+        }
+
+        @Override public OptionalDouble market(SkyblockItem item) {
+            return prices.valuation() == Valuation.MARKET ? prices.bazaarSell(key(item)) : OptionalDouble.empty();
+        }
     }
 
     @Override
     public void activate(FeatureContext context) {
         settings = context.service(Settings.class);
         state = context.service(SkyblockState.class);
+        values = context.service(Values.class);
         if (prices == null) prices = new Market(context.service(Prices.class));
-        for (var setting : List.of(AUCTION, BAZAAR, TRADE, ACCESSORY_BAG, SACK_OF_SACKS, REASON)) {
+        for (var setting : List.of(AUCTION, BAZAAR, TRADE, ACCESSORY_BAG, SACK_OF_SACKS, NPC_SHOP, SALVAGE,
+                STORAGE, BAGS, EQUIPMENT, RIFT, STATIONS, REASON)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(settings.onChange(STRENGTH, ignored -> refresh()));
         context.on(MenuChanged.class, event -> refresh());
         context.on(GameContextChanged.class, event -> refresh());
-        context.own(context.service(Values.class).observe(SkyblockValues.SERVER, ignored -> refresh()));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> refresh()));
         context.on(PricesUpdated.class, event -> {
-            if (event.source() == PricesUpdated.Source.BAZAAR) refresh();
+            if (event.source() != PricesUpdated.Source.LOWEST_BIN) refresh();
         });
         refresh();
         context.own(context.service(SlotOverlays.class).addPlayerSlotTints(context.featureId(), this::tint));
@@ -96,19 +125,30 @@ public final class MenuFocus implements Feature {
         Arrays.fill(reasons, null);
         dimmed.clear();
         current = state.menu().orElse(null);
-        Group group = current == null ? Group.OTHER : MenuFocusRules.group(current.type(), current.title());
+        Group group = current == null ? Group.OTHER : MenuFocusRules.group(current, island());
         boolean enabled = switch (group) {
             case AUCTION -> settings.get(AUCTION);
             case BAZAAR -> settings.get(BAZAAR);
             case TRADE -> settings.get(TRADE);
             case ACCESSORY_BAG -> settings.get(ACCESSORY_BAG);
             case SACK_OF_SACKS -> settings.get(SACK_OF_SACKS);
+            case NPC_SHOP -> settings.get(NPC_SHOP);
+            case SALVAGE -> settings.get(SALVAGE);
+            case STORAGE, ISLAND_CHEST -> settings.get(STORAGE);
+            case POTION_BAG, SEED_BASKET, WART_POUCH, CANDY_BAG -> settings.get(BAGS);
+            case EQUIPMENT -> settings.get(EQUIPMENT);
+            case MOTES, RIFT_CHEST -> settings.get(RIFT);
+            case FUSION, COMPOSTER, EXCAVATOR, RESEARCH, BIRDFEEDER -> settings.get(STATIONS);
             case OTHER -> false;
         };
         active = enabled ? group : Group.OTHER;
         showReason = settings.get(REASON);
         int alpha = (int) ((settings.get(STRENGTH) * 255 + 50) / 100);
         colour = OptionalInt.of((alpha << 24) | BLACK);
+    }
+
+    private String island() {
+        return Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
     }
 
     private OptionalInt tint(int slot, SkyblockItem item, Menu menu) {

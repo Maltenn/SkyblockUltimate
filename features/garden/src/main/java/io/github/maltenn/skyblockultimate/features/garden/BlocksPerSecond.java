@@ -23,7 +23,12 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
+import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -31,6 +36,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 
@@ -63,6 +69,12 @@ public final class BlocksPerSecond implements Feature {
     private static final Map<String, String> ICONS = FarmingRate.TOOLS.values().stream()
             .collect(Collectors.toUnmodifiableMap(FarmingRate.Crop::name, FarmingRate.Crop::icon));
     private final Map<String, Double> records = new TreeMap<>();
+    private static final String CACTUS = "minecraft:cactus";
+    /** Skyblocker FarmingHud counts server cactus updates up to this far from the player. */
+    private static final double CACTUS_REACH = 8;
+    private BlockChanges changes;
+    private PlayerPosition position;
+    private Subscription cactus;
     private Values values;
     private Settings settings;
     private InstantSource clock;
@@ -133,6 +145,9 @@ public final class BlocksPerSecond implements Feature {
         bests = new Output<>(context, BESTS);
         state = new Output<>(context, STATE);
         newBest = new Output<>(context, NEW_BEST);
+        changes = context.service(BlockChanges.class);
+        position = context.service(PlayerPosition.class);
+        context.own(this::stopCactus);
         warned = false;
         reset();
         hold(values.get(SkyblockValues.HELD_ITEM));
@@ -148,7 +163,9 @@ public final class BlocksPerSecond implements Feature {
             else if (positiveSince < 0) positiveSince = clock.millis();
             refresh(clock.millis());
         }));
-        context.on(BlockBroken.class, e -> CropBlocks.crop(e.block()).ifPresent(name -> hit(e, resolve(name))));
+        context.on(BlockBroken.class, e -> CropBlocks.crop(e.block())
+                .ifPresent(name -> hit(e.position(), e.atMillis(), resolve(name), false)));
+        context.on(BlockChanged.class, this::cactusGone);
         context.scheduler().every(10, () -> {
             if (meter.runBlocks() > 0 || positiveSince >= 0 || newBest.current != null) refresh(clock.millis());
         });
@@ -192,6 +209,10 @@ public final class BlocksPerSecond implements Feature {
 
     private void hold(Optional<SkyblockItem> held) {
         var tool = held.flatMap(FarmingRate::crop);
+        // Watching costs a lookup per changed block nearby, so only while the knife is out.
+        boolean knife = tool.filter(t -> t.name().equals("Cactus")).isPresent();
+        if (!knife) stopCactus();
+        else if (cactus == null) cactus = changes.watch(Set.of(CACTUS));
         String key = held.flatMap(i -> i.number("farmed_cultivating")).isPresent()
                 ? "farmed_cultivating" : FarmingRate.COUNTER;
         var counter = held.flatMap(i -> i.number(key));
@@ -205,19 +226,33 @@ public final class BlocksPerSecond implements Feature {
         publishDrops();
     }
 
+    private void stopCactus() {
+        if (cactus != null) cactus.close();
+        cactus = null;
+    }
+
+    /**
+     * The Cactus Knife breaks nothing on the client: the server replaces the block with air (Skyblocker
+     * FarmingHud.java). Everything the player breaks on the client is air already and never comes here.
+     */
+    private void cactusGone(BlockChanged e) {
+        if (cactus == null || !e.from().equals(CACTUS) || !e.to().equals("minecraft:air")) return;
+        var feet = position.feet();
+        if (feet.isEmpty() || feet.get().distanceTo(e.position()) > CACTUS_REACH) return;
+        hit(e.position(), e.atMillis(), "Cactus", true);
+    }
+
     private void publishDrops() {
         OptionalDouble ratio = drops.ratio();
         dropsValue.update(meter.runBlocks() > 0 && !finished && ratio.isPresent()
                 ? Math.round(ratio.getAsDouble() * 100) / 100.0 : null);
     }
 
-    private void hit(BlockBroken e, String name) {
-        long now = e.atMillis();
+    private void hit(Vec3 p, long now, String name, boolean fromServer) {
         finishIfDue(now);
         if (finished) clearRun();
         if (meter.expired(now, 1000)) lowSince = -1;
-        var p = e.position();
-        if (!meter.add(name, (long) p.x(), (long) p.y(), (long) p.z(), now)) {
+        if (!meter.add(name, (long) p.x(), (long) p.y(), (long) p.z(), now, fromServer)) {
             ghosts.update(meter.ghosts());
             return;
         }
@@ -266,7 +301,7 @@ public final class BlocksPerSecond implements Feature {
         if (finished && meter.expired(now, width)) clearRun();
         String reported = values.get(FarmingRate.CROP).orElse("");
         boolean missing = positiveSince >= 0 && (now - positiveSince >= 10_000
-                || (reported.equals("Cactus") && meter.runBlocks() == 0));
+                || (!changes.available() && reported.equals("Cactus") && meter.runBlocks() == 0));
         boolean live = !missing && meter.runBlocks() > 0;
         String name = live ? meter.runCrop() : null;
         boolean sustained = live && meter.runBps().isPresent();
