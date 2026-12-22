@@ -74,6 +74,21 @@ class MiningWarpTest {
         return new SlotItem(slot, "minecraft:stone", id, 1, GameText.of(name), List.of(GameText.of(line)));
     }
 
+    @Test void forgeReadyIsNotRepeatedByAnEarlyTabList() {
+        tab("Forges:", " 1) Refined Mithril: Ready!");
+        assertEquals(1, said("title Refined Mithril ready"));
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "mining_3", null));
+        tab("Forges:", " 1) Refined Mithril: Ready!");
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: " + ONE);
+        wait(30);
+        assertEquals(1, said("title Refined Mithril ready"));
+        tab("Forges:", " 1) Refined Diamond: Ready!");
+        assertEquals(1, said("title Refined Diamond ready"), "a new item still counts");
+    }
+
     @Test void abilityReadyComesOnceFromChatAndTab() {
         chat("You used your Mining Speed Boost Pickaxe Ability!");
         tab("Pickaxe Ability:", " Mining Speed Boost: 3s");

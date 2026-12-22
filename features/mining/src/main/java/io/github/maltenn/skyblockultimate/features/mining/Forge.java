@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -29,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 
 /**
@@ -55,6 +57,11 @@ public final class Forge implements Feature {
     record Slot(String item, long readyAt, boolean alerted) {
     }
 
+    /** After a warp the tab list can be read before the profile, whose saved slots say what was announced. */
+    private static final long PROFILE_WAIT = 15;
+    /** Whether this game has seen a profile, so that another one can be expected after a warp. */
+    private static final AcrossWarps<AtomicBoolean> IDENTIFIED = new AcrossWarps<>(AtomicBoolean::new);
+
     private final Map<Integer, Slot> slots = new TreeMap<>();
     private boolean known;
 
@@ -73,12 +80,15 @@ public final class Forge implements Feature {
         slots.clear();
         slots.putAll(decode(settings.get(SAVED)));
         known = false;
+        AtomicBoolean identified = IDENTIFIED.of(values);
+        long quietUntil = identified.get() ? clock.instant().getEpochSecond() + PROFILE_WAIT : 0;
         Runnable save = () -> {
             if (known) tracker.setLabel("slots", encode(slots));
             else settings.set(SAVED, encode(slots));
         };
         Runnable load = () -> {
             known = true;
+            identified.set(true);
             String saved = tracker.label("slots").orElseGet(() -> settings.get(SAVED));
             slots.clear();
             slots.putAll(decode(saved));
@@ -107,7 +117,7 @@ public final class Forge implements Feature {
                     continue;
                 }
                 finished++;
-                if (!slot.alerted()) {
+                if (!slot.alerted() && (known || now >= quietUntil)) {
                     e.setValue(new Slot(slot.item(), slot.readyAt(), true));
                     changed = true;
                     triggers.fire(Id.of("mining.forge_ready"), Map.of("item", slot.item()));
