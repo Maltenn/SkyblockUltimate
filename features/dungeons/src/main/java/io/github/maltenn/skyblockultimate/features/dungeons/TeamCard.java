@@ -18,16 +18,17 @@ import io.github.maltenn.skyblockultimate.features.dungeons.TeamBook.State;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.stream.Collectors;
 
-record TeamCard(List<Mate> mates, List<Long> ages, List<Integer> metres, String missing, String doubled,
+record TeamCard(List<Mate> mates, List<Long> ages, String missing, String doubled,
                 boolean chips, boolean levels, boolean meters, boolean showSelf, boolean deaths) {
     static final ValueKey<TeamCard> KEY = ValueKey.of("dungeon.team_card", TeamCard.class);
 
-    static TeamCard snapshot(List<Mate> mates, TeamBook book, TeamSight sight, boolean started, Settings settings, long now) {
+    static TeamCard snapshot(List<Mate> mates, TeamBook book, boolean started, Settings settings, long now) {
         boolean hints = settings.get(CLASS_HINT) && !started && !book.seenHealth();
         String missing = hints ? book.missingClasses().stream().map(c -> c.display)
                 .collect(Collectors.joining(", ")) : "";
@@ -36,8 +37,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, List<Integer> metres, String 
         boolean timer = settings.get(DEATH_TIMER);
         var ages = mates.stream().map(m -> timer && m.deadSince().isPresent()
                 ? Math.max(0, now - m.deadSince().getAsLong()) / 1000 : -1L).toList();
-        var metres = mates.stream().map(m -> sight.distance(m.name()).orElse(-1)).toList();
-        return new TeamCard(mates, ages, metres, missing, doubled, settings.get(CHIPS), settings.get(LEVELS),
+        return new TeamCard(mates, ages, missing, doubled, settings.get(CHIPS), settings.get(LEVELS),
                 settings.get(METERS), settings.get(SHOW_SELF), settings.get(DEATHS));
     }
 
@@ -47,11 +47,13 @@ record TeamCard(List<Mate> mates, List<Long> ages, List<Integer> metres, String 
                 sample("Dusk", DungeonClass.TANK, 38, 52000, 88, State.ALIVE),
                 sample("Frost_9", DungeonClass.MAGE, 45, 9100, 22, State.LOW),
                 sample("Ash", DungeonClass.ARCHER, 40, 0, 0, State.DEAD)),
-                List.of(-1L, -1L, -1L, 14L), List.of(-1, 9, 23, -1), "", "", true, true, false, true, true);
+                List.of(-1L, -1L, -1L, 14L), "", "", true, true, false, true, true);
         return HudWidget.builder("dungeons.teammates").name("Teammates")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.TOP_LEFT, Anchor.TOP_RIGHT, -6, 0, 1f))
                 .content(TeamCard::render).activity(KEY).preview(KEY, preview)
+                // Not in the activity: a teammate walking about is no reason to show the card.
+                .preview(TeamSight.SEEN, new TeamSight.Seen(Map.of("Dusk", 9, "Frost_9", 23)))
                 .preview(SIZE, 4L).preview(ALIVE, 3L).preview(DEAD, 1L).preview(LOW, 1L)
                 .preview(LOWEST, "Frost_9").preview(LOWEST_PERCENT, 22L).preview(TEAM_DEATHS, 1L)
                 .preview(MISSING_CLASSES, "berserk").preview(MY_CLASS, "healer").build();
@@ -66,10 +68,11 @@ record TeamCard(List<Mate> mates, List<Long> ages, List<Integer> metres, String 
     }
 
     static Element render(ValueReader values) {
-        return values.get(KEY).map(TeamCard::card).orElse(Element.EMPTY);
+        return values.get(KEY).map(card -> card.card(values.get(TeamSight.SEEN)
+                .map(TeamSight.Seen::metres).orElse(Map.of()))).orElse(Element.EMPTY);
     }
 
-    private Element card() {
+    private Element card(Map<String, Integer> metres) {
         long alive = mates.stream().filter(Mate::living).count();
         Tone tone = mates.stream().anyMatch(m -> m.state() == State.DEAD) ? Tone.DANGER
                 : mates.stream().anyMatch(m -> m.state() == State.LOW) ? Tone.WARNING : Tone.NEUTRAL;
@@ -79,7 +82,7 @@ record TeamCard(List<Mate> mates, List<Long> ages, List<Integer> metres, String 
         for (int i = 0; i < mates.size(); i++) {
             Mate m = mates.get(i);
             if (m.self() && !showSelf) continue;
-            rows.add(row(m, ages.get(i), metres.get(i)));
+            rows.add(row(m, ages.get(i), metres.getOrDefault(m.name(), -1)));
             if (meters && m.living() && m.percent().isPresent()) {
                 rows.add(Ui.meter(m.percent().getAsInt() / 100f, m.state() == State.LOW ? Tone.WARNING : Tone.ACCENT));
             }

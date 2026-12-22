@@ -65,7 +65,6 @@ public final class Teammates implements Feature {
     private final LeapRoster roster = new LeapRoster();
     private final TeamBook book = new TeamBook();
     private TeamSight sight;
-    private List<Mate> shown = List.of();
     private RunClock run;
     private TabList lastTab;
     private Sidebar lastSide;
@@ -106,7 +105,7 @@ public final class Teammates implements Feature {
 
         roster.reset();
         book.reset();
-        sight = new TeamSight(context, this::show);
+        sight = new TeamSight(context);
         run = new RunClock();
         timer = null;
         lastTab = null;
@@ -174,7 +173,6 @@ public final class Teammates implements Feature {
         var tabOrder = book.mates(TeamBook.Sort.TAB);
         mapRoster.set(new MapMarks.Roster(tabOrder));
         var mates = TeamBook.sorted(tabOrder, TeamBook.Sort.valueOf(settings.get(SORT).toUpperCase(Locale.ROOT)));
-        shown = mates;
         sight.look(mates);
         DungeonClass mine = null;
         if (mates.isEmpty()) {
@@ -211,7 +209,8 @@ public final class Teammates implements Feature {
             String absent = book.missingClasses().stream().map(c -> c.id).collect(Collectors.joining(","));
             if (absent.isEmpty()) missing.clear();
             else missing.set(absent);
-            show();
+            if (settings.get(HUD)) card.set(TeamCard.snapshot(mates, book, run.started(), settings, clock.millis()));
+            else card.clear();
         }
         for (var change : changes) fire(change, mine == DungeonClass.HEALER);
         boolean pending = book.pending();
@@ -224,13 +223,6 @@ public final class Teammates implements Feature {
             timer.close();
             timer = null;
         }
-    }
-
-    /** Only the card: distances change far more often than the team does. */
-    private void show() {
-        if (settings.get(HUD) && !shown.isEmpty()) {
-            card.set(TeamCard.snapshot(shown, book, sight, run.started(), settings, clock.millis()));
-        } else card.clear();
     }
 
     private void fire(Change change, boolean healer) {

@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import io.github.maltenn.skyblockultimate.features.dungeons.TeamBook.Mate;
 import java.util.*;
@@ -14,32 +15,29 @@ import java.util.*;
 final class TeamSight {
     private static final String PLAYER = "minecraft:player";
     private static final double EYES = 1.62;
+    /** Whole blocks to each teammate in sight, by name. */
+    record Seen(Map<String, Integer> metres) {}
+    static final ValueKey<Seen> SEEN = ValueKey.of("dungeon.team_in_sight", Seen.class);
 
     private final Settings settings;
     private final Mobs mobs;
     private final VisibleBlocks blocks;
     private final WorldShapes.Handle shapes;
-    private final Runnable changed;
+    private final ValuePublisher<Seen> seen;
     private final Map<String, Mate> mates = new HashMap<>();
     private Subscription need, bodies;
     private List<Shape> drawn = List.of();
     private Map<String, Integer> metres = Map.of();
     private int reads;
 
-    TeamSight(FeatureContext context, Runnable changed) {
-        this.changed = changed;
+    TeamSight(FeatureContext context) {
+        seen = context.own(context.service(Values.class).publish(SEEN));
         settings = context.service(Settings.class);
         mobs = context.service(Mobs.class);
         blocks = context.service(VisibleBlocks.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         context.own((Subscription) this::release);
         context.on(MobsUpdated.class, event -> read());
-    }
-
-    /** Whole blocks to a teammate in sight. */
-    OptionalInt distance(String name) {
-        var found = metres.get(name);
-        return found == null ? OptionalInt.empty() : OptionalInt.of(found);
     }
 
     /** The people to look for. Nobody else is looked up, and nothing is read without them. */
@@ -64,7 +62,7 @@ final class TeamSight {
         boolean distance = measure && settings.get(Teammates.DISTANCE) && blocks.available();
         var feet = mobs.player().orElse(null);
         var next = new ArrayList<Shape>(4);
-        Map<String, Integer> seen = Map.of();
+        Map<String, Integer> near = Map.of();
         for (var body : mobs.bodies()) {
             if (!body.type().equals(PLAYER) || !body.variant().equals("real")) continue;
             var profile = mobs.profile(body.id()).orElse(null);
@@ -76,17 +74,20 @@ final class TeamSight {
             if (!distance || feet == null) continue;
             var eyes = feet.add(0, EYES, 0);
             if (blocks.pathHit(List.of(eyes, body.position().add(0, EYES, 0))).isPresent()) continue;
-            if (seen.isEmpty()) seen = new HashMap<>();
-            seen.put(mate.name(), (int) Math.round(feet.distanceTo(body.position())));
+            if (near.isEmpty()) near = new HashMap<>();
+            near.put(mate.name(), (int) Math.round(feet.distanceTo(body.position())));
         }
         if (!next.equals(drawn)) {
             drawn = List.copyOf(next);
             shapes.set(drawn);
         }
-        if (measure && !seen.equals(metres)) {
-            metres = seen;
-            changed.run();
-        }
+        if (measure && !near.equals(metres)) measured(near);
+    }
+
+    private void measured(Map<String, Integer> next) {
+        metres = next;
+        if (next.isEmpty()) seen.clear();
+        else seen.set(new Seen(next));
     }
 
     private void release() {
@@ -94,7 +95,7 @@ final class TeamSight {
         bodies.close();
         need.close();
         bodies = need = null;
-        metres = Map.of();
+        measured(Map.of());
         if (!drawn.isEmpty()) shapes.set(List.of());
         drawn = List.of();
     }

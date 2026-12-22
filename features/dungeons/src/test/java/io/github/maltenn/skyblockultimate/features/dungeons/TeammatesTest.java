@@ -103,6 +103,8 @@ class TeammatesTest {
         assertEquals(Element.EMPTY, TeamCard.render(values));
         var widget = TeamCard.widget();
         assertTrue(text(widget.content().apply(widget.previewReader())).contains("Dead 14s"));
+        assertTrue(text(widget.content().apply(widget.previewReader())).contains(" · 9 m"));
+        assertFalse(widget.activity().contains(TeamSight.SEEN.id()), "walking about does not wake the card");
         tab("Mage XL");
         score("The Catacombs (F3)", "[M] Ash [Lvl42]", "[T] Bay [Lv40]", "[A] Oak");
         assertEquals(4L, values.get(SIZE).orElseThrow());
@@ -173,11 +175,13 @@ class TeammatesTest {
         around(player(1, "Ash", 7), player(2, "Bay", 20), player(3, "Stranger", 3));
         assertEquals(List.of(0xFF000000 | DungeonClass.MAGE.tint, 0xFF000000 | DungeonClass.TANK.tint), outlines());
         assertTrue(card().contains(" · 7 m"), card());
+        var quiet = values.get(TeamCard.KEY).orElseThrow();
         assertFalse(card().contains("20 m"), card());
         assertFalse(card().contains("Stranger"), card());
         walls.clear();
         around(player(1, "ASH", 8), player(2, "Bay", 20));
         assertTrue(card().contains(" · 8 m") && card().contains(" · 20 m"), card());
+        assertEquals(quiet, values.get(TeamCard.KEY).orElseThrow());
         chat(" ☠ Bay was killed by Zombie and became a ghost.");
         around(player(1, "Ash", 8), player(2, "Bay", 20));
         assertEquals(1, outlines().size());
