@@ -136,6 +136,7 @@ public final class CardIcons {
             Map.entry("everyday.party", new Icon("minecraft:player_head", 0xFF8EE0)),
             Map.entry("everyday.pet", new Icon("minecraft:bone", 0xFFB547)),
             Map.entry("everyday.pickup_log", new Icon("minecraft:hopper", 0xC9CDEA)),
+            Map.entry("everyday.queue", new Icon("minecraft:oak_door", 0x7AA7FF)),
             Map.entry("everyday.quiver", new Icon("minecraft:arrow", 0xDFE4FF)),
             Map.entry("everyday.server_history", new Icon("minecraft:map", 0x7AA7FF)),
             Map.entry("everyday.share", new Icon("minecraft:bell", 0x7AA7FF)),

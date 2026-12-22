@@ -2388,6 +2388,32 @@ step `away` checks whether Limbo sends a location named `limbo` and opens a new 
 Without that packet Limbo stays silent. A naturally occurring kick is needed to check
 current chat wording and whether the line precedes or follows the move.
 
+## Server queue
+
+On Hypixel or Alpha, `everyday.queue` watches for “You are #12 in the queue!” in a title
+or subtitle. After two changes and at least 20 seconds, the Queue card shows the estimated
+wait under the title. Hold the details key for places per minute and time already spent
+waiting. The card stays hidden without net progress or when the estimate exceeds three hours.
+
+Speed uses the last five minutes, up to 40 changes, keeping at least three when movement
+is slow. After twice the usual gap without a change, the estimate includes the stall and
+grows. A rise above the starting number in that window resets only the speed measurement.
+
+Entering SkyBlock ends the wait immediately. A reconnect within 30 seconds followed by
+five seconds without queue text counts as a lobby arrival. Queue text returning in under
+60 seconds from disconnect can continue the wait if the number rose by at most ten.
+Two minutes without queue text on the same connection ends tracking silently.
+By default, waits of at least 30 seconds end with one line and a bell.
+[Settings and rules](customization.md#server-queue) let you change the alerts.
+The feature never sends anything or reconnects for you.
+
+### Not verified yet
+
+No recording contains a server queue. Use the optional Hub step `queue` to check the
+title or subtitle packet, repeat interval, comma grouping, estimate accuracy, whether
+arrival opens a new connection and any differences on Alpha. Without a Hypixel Mod API
+hello or location while queued, the feature stays silent.
+
 ## Recent servers (`everyday.server_history`)
 
 When you return to a public SkyBlock server, a four-second line shows how long ago you left

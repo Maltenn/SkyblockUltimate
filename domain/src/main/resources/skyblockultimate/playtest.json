@@ -1799,6 +1799,30 @@
           "optional": true
         },
         {
+          "id": "queue",
+          "title": "Server queue",
+          "where": "Hypixel or Alpha when it is full",
+          "todo": [
+            "Record with /sbu record before you join",
+            "Join while there is a queue and wait",
+            "Note your place and the time every minute",
+            "Stay until you are in, then warp once"
+          ],
+          "judge": [
+            "No card until it can tell the time",
+            "The wait shown is close to the real one",
+            "In a stall the time grows, it never sticks at zero",
+            "One line and one sound when you are in, not again later"
+          ],
+          "features": [
+            "hud-queue"
+          ],
+          "enable": [
+            "everyday.queue"
+          ],
+          "optional": true
+        },
+        {
           "id": "server_history",
           "title": "Servers you were on before",
           "where": "Hub, then any public island",

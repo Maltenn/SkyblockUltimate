@@ -1911,6 +1911,19 @@ completed duration across warps. With a profile, `away.limbo_count`, `away.limbo
 Each confirmed stay fires `everyday.away_started` with `kind` and `everyday.away_ended`
 with `kind`, `seconds` and `count` (this session for that kind). A warp never repeats them.
 
+## Server queue
+
+[Server queue](everyday.md#server-queue) uses `everyday.queue.` settings. The feature,
+`card`, `ready_line` and `ready_sound` default on. The line and bell work independently.
+`min_wait` sets the minimum wait for either alert in seconds (default 30, range 0–600).
+Switching the feature off forgets the wait.
+
+While queued, `queue.position` and `queue.waited_seconds` are whole numbers (Long).
+`queue.per_minute` is the recent net speed (Double, one decimal).
+`queue.eta_seconds` (Long) appears only with a usable estimate, even with the card off.
+`everyday.queue_started` gives `position`. On arrival, `everyday.queue_done` gives
+`waited` in seconds and `first_position`, even for short waits. A timeout fires no arrival.
+
 ## Rabbit collection
 
 | Value | Type | Meaning |
