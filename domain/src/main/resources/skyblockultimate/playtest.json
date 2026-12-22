@@ -6046,6 +6046,30 @@
           "optional": true
         },
         {
+          "id": "diana_route",
+          "title": "Diana burrow route",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Find three or more burrows with the spade",
+            "Follow the numbers 1, 2, 3",
+            "Stand far from all burrows near a warp",
+            "Fly a little and watch the line"
+          ],
+          "judge": [
+            "Numbers visit near groups before far ones",
+            "Line to 1 does not flip while flying",
+            "Warp row only when the warp is faster",
+            "Chain end comes after nearby burrows"
+          ],
+          "features": [
+            "diana-routing"
+          ],
+          "enable": [
+            "world.diana_burrows"
+          ],
+          "optional": true
+        },
+        {
           "id": "diana",
           "title": "Diana burrows",
           "where": "Hub, while Diana is mayor",

@@ -4533,10 +4533,52 @@ after three seconds. Silence counts only within 28 blocks after three continuous
 seconds holding the spade and four seconds without enchant particles. Changing
 lobbies or leaving the Hub clears the list.
 
-Follow the line to number one. Each subsequent number picks the nearest remaining
-burrow from the previous stop. To keep the line steady a challenger must be both
-three blocks and 15% closer. The Burrows card shows the next kind and distance
-and counts all known burrows by kind, including those beyond the marker limit.
+Follow the line to number one. The Burrows card shows the next kind and direct
+distance and counts every confirmed burrow by kind. The marker limit only
+controls how much of the route you see.
+
+### Route
+
+With two or more stops, the numbers include every known burrow and the current
+guess. The card shows stop count and total cost in metres. If a warp helps on
+leg one, its command appears on the first label and the card. Type it yourself.
+This feature never sends commands or clicks.
+
+Under `world.diana_burrows.`, `route` defaults to `planned`. It minimises the
+sum of arrival distances, so a nearby group can come before a closer isolated
+stop. The search is exact through nine stops before stability and chain
+preferences. Larger sets use up to three passes of reversals and single-stop
+moves. `nearest` restores the old greedy 3D order without warps and its
+three-block and 15% switch thresholds.
+
+- `ignore_height` defaults on. The guess costs its uncertainty radius extra.
+  `chain_end_last` defaults on and can move an end behind up to five following
+  stops within 100 blocks if the route grows by at most 30 blocks.
+- `route_warps` defaults on. `route_warp_list` starts at
+  `hub,castle,da,wizard_tower` and accepts comma-separated Hub aliases.
+  Every flight longer than `route_warp_min` (60) can use a cheaper warp.
+  Cost is `route_warp_cost` (100) plus distance from landing and 10 more for
+  Crypt. Both settings allow 0–300 blocks. Locked destinations are excluded.
+  [Warp suggestions](#warp-suggestions-worldwarp_suggest-464) supplies manual
+  and learned landings, in that order. SBO coordinates fill gaps except for
+  Elizabeth and Carnival, which need a known landing.
+- A new first stop must improve mean arrival distance by both `route_gain`
+  (10%, range 0–50) and `route_min_gain` (10 blocks, range 0–100). The same
+  margins apply to a competing warp on the first leg. Missing stops and
+  unusable warps release immediately. The tail can change independently.
+  Movement under three blocks reuses the plan while inputs stay the same and the suggested warp remains useful.
+
+`diana.burrow_next` and `diana.burrow_next_distance` track stop one.
+`diana.route_stops` and `diana.route_length` give stop count and rounded total
+leg cost. `diana.route_warp` and `diana.route_saving` give the first warp id
+and blocks saved only when suggested. All four route values clear below two
+stops, off the Hub or outside the ritual. `diana.route_warp_suggested` gives
+`warp`, `kind`, `saving` and `distance` once per stop and warp. The first
+multi-stop plan after activation, server or island change is silent. Optional
+`alert` and `sound` use the existing throttle. Both default off.
+
+Live check pending. Record Castle, DA, Wizard Tower, Crypt and Museum landings
+in the current Hub and time flights and warps to tune both cost settings.
 
 ### Settings
 
@@ -4682,8 +4724,8 @@ and chain completion messages, whether combat crits or the spade trail reach
 clusters, and how vanilla particle settings affect detection.
 
 Spade trails (`diana-spade`, #952) now supplement nearby detection. Outside
-#405 are triangulation and echo lines, grouping, chain ends last and warp advice
-(`diana-routing`, `diana-travel`), open faces around dying mobs (`diana-faces`),
+#405 are triangulation and echo lines, learned travel times
+(`diana-travel`), open faces around dying mobs (`diana-faces`),
 rare mob alerts and sharing (`diana-rare`, `diana-share`), spade sound filtering
 (`diana-spade-sound`), marker persistence across lobbies and any key to warp or dig.
 
