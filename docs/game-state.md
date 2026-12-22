@@ -2965,6 +2965,12 @@ sidebar area Living Cave or Living Stillness. SkyHanni `LivingCaveLivingMetalHel
 `LivingCaveDefenseBlocks.kt` and `RiftApi.kt` inform these reads. No new text
 pattern is needed. Block IDs and hurt NPC ownership await a recording.
 
+Living Metal Snake uses the existing sidebar area Living Cave or Living Stillness,
+placed `minecraft:lapis_block` heads and changes to a learned body block (initial
+watch `minecraft:blue_stained_glass` from the independent wiki). SkyHanni
+`LivingCaveSnakeFeatures.kt` and the wiki inform these reads. No new text pattern.
+Block IDs and timing await a recording.
+
 ## Chronomatron
 
 | Key | Confidence | Source · example |

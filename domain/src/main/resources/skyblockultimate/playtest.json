@@ -4685,6 +4685,33 @@
           ]
         },
         {
+          "id": "snake",
+          "title": "Living Metal Snake",
+          "where": "Living Cave, Rift",
+          "optional": true,
+          "todo": [
+            "Hold the Frozen Water Pungi near a snake",
+            "Calm it, then switch to a Living Metal pickaxe",
+            "Break the tail until the head goes",
+            "Let one calm snake move again, note when",
+            "Walk away and come back"
+          ],
+          "judge": [
+            "Head mark with pungi, tail mark with pickaxe",
+            "Tail mark only while the snake is still",
+            "Blocks left counts down as you break",
+            "One small line when the snake is cleared",
+            "Nothing shows without pungi or pickaxe",
+            "Note the body block and how long calm lasts"
+          ],
+          "features": [
+            "rift-snake"
+          ],
+          "enable": [
+            "world.rift_snake"
+          ]
+        },
+        {
           "id": "dance",
           "title": "Dance Room",
           "where": "Mirrorverse, Rift",
