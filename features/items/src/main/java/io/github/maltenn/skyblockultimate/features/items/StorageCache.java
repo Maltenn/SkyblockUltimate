@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.features.items.StorageLayout.Kind;
 import io.github.maltenn.skyblockultimate.features.items.StorageLayout.PageId;
 import java.util.Collection;
 import java.util.HashMap;
@@ -9,6 +11,17 @@ import java.util.Optional;
 
 final class StorageCache {
     private final Map<PageId, StoragePage> pages = new HashMap<>();
+
+    static StorageCache load(Tracker tracker) {
+        var cache = new StorageCache();
+        for (Kind kind : Kind.values()) {
+            for (int n = 1; n <= kind.limit; n++) {
+                PageId page = new PageId(kind, n);
+                tracker.label(page.key()).flatMap(text -> StorageCodec.decode(page, text)).ifPresent(cache::put);
+            }
+        }
+        return cache;
+    }
 
     /** Refresh the in-memory observation time even if no disk write is needed. */
     boolean put(StoragePage page) {

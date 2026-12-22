@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
+import io.github.maltenn.skyblockultimate.api.item.MuseumEntry;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.Prestige;
 import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
@@ -43,6 +44,8 @@ public final class ItemCatalog {
     final Map<String, Prestige> prestiges;
     final Map<String, CatalogFacts> facts;
     final Map<String, String> previous;
+    final List<MuseumEntry> memberships;
+    final Map<String, MuseumEntry> museum;
     private final long lastUpdated;
     private final int skipped;
     private volatile Map<String, String> byName;
@@ -58,6 +61,13 @@ public final class ItemCatalog {
         this.lastUpdated = lastUpdated;
         stars = Map.copyOf(upgrades.stars);
         prestiges = Map.copyOf(upgrades.prestiges);
+        memberships = List.copyOf(upgrades.memberships);
+        Map<String, MuseumEntry> index = new HashMap<>();
+        for (var entry : memberships) {
+            index.putIfAbsent(entry.id(), entry);
+            entry.mapped().forEach(alias -> index.putIfAbsent(alias, entry));
+        }
+        museum = Map.copyOf(index);
         facts = Map.copyOf(upgrades.facts);
         previous = Map.copyOf(upgrades.previous);
         this.skipped = skipped + upgrades.skipped;
@@ -151,7 +161,39 @@ public final class ItemCatalog {
         final Map<String, String> previous = new HashMap<>();
         int skipped;
 
+        final List<MuseumEntry> memberships = new ArrayList<>();
+
+        private void museum(String id, JsonObject item) {
+            boolean bound = item.has("soulbound") && !"false".equals(string(item, "soulbound"));
+            if (!item.has("museum_data")) {
+                if (bool(item, "museum")) {
+                    memberships.add(new MuseumEntry(id, "", "", 0, Optional.empty(), Optional.empty(),
+                            List.of(), true, bound));
+                }
+                return;
+            }
+            JsonObject data = item.getAsJsonObject("museum_data");
+            JsonObject parents = data.getAsJsonObject("parent");
+            JsonObject sets = data.getAsJsonObject("armor_set_donation_xp");
+            List<String> mapped = new ArrayList<>();
+            if (data.has("mapped_item_ids")) {
+                data.getAsJsonArray("mapped_item_ids").forEach(value -> mapped.add(value.getAsString()));
+            }
+            for (String key : sets == null ? List.of(id) : sets.keySet()) {
+                int xp = (sets == null ? data.get("donation_xp") : sets.get(key)).getAsInt();
+                memberships.add(new MuseumEntry(id, data.get("category").getAsString(),
+                        Optional.ofNullable(string(data, "game_stage")).orElse(""), xp,
+                        sets == null ? Optional.empty() : Optional.of(key),
+                        Optional.ofNullable(parents == null ? null : string(parents, key)), mapped, false, bound));
+            }
+        }
+
         void read(String key, JsonObject item) {
+            try {
+                museum(key, item);
+            } catch (RuntimeException malformedMuseumData) {
+                skipped++;
+            }
             String category = string(item, "category");
             if (category != null) {
                 facts.put(key, new CatalogFacts(category,
