@@ -76,6 +76,7 @@ public final class CardIcons {
             Map.entry("combat.zealots", new Icon("minecraft:ender_pearl", 0xB04FE0)),
             Map.entry("dungeons.arrow_align", new Icon("minecraft:item_frame", 0xC98D4E)),
             Map.entry("dungeons.blessings", new Icon("minecraft:enchanting_table", 0xB58CFF)),
+            Map.entry("dungeons.breaker", new Icon("minecraft:diamond_pickaxe", 0x8FE6FF)),
             Map.entry("dungeons.blood", new Icon("minecraft:redstone_block", 0xE0525F)),
             Map.entry("dungeons.boulder", new Icon("minecraft:cobblestone", 0xC9CDEA)),
             Map.entry("dungeons.class_milestone", new Icon("minecraft:experience_bottle", 0x7AA2F7)),

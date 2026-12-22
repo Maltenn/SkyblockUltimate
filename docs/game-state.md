@@ -3659,6 +3659,15 @@ Garden bestiary. Numeric Farming and the Garden-specific bestiary layout need a 
 | `menu.garden.weight_pest` | OBSERVED | SkyHanni BestiaryApi.kt, PestType.kt · `Beetle` |
 | `menu.garden.weight_kills` | OBSERVED | SkyHanni BestiaryApi.kt · `Kills: 1,234` |
 
+## Dungeonbreaker
+
+Read only `DUNGEONBREAKER` lore, stopping at the first charge line under 100 characters.
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `lore.dungeons.breaker_charges` | OBSERVED | Odin BreakerDisplay.kt chargesRegex · `Charges: 17/20⸕`. Also accepts U+E015, either glyph spaced, or no glyph. |
+| `chat.dungeons.breaker_empty` | OBSERVED | Skyblocker DungeonBreakerFilter.java · `You don't have enough charges to break this block right now!` |
+| `lore.dungeons.breaker_recharge` | UNVERIFIED | no reference · `Regains 1 charge every 2s` is a recording candidate only. |
 ## Rabbit collection
 
 | Key | Confidence | Source and plain example |

@@ -466,6 +466,7 @@ also checks one decode over 100 ticks with a fixed picture.
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
 | `dungeons.breaker` | Held item and inventory changes check the id before scanning short lore lines. Chat anchored on `You don't have enough charges`. Median over at most eight samples. | No tick listener. Slot numbers cached by item identity for inventory and hotbar. |
+
 ### Museum donations
 
 | Feature | Work on change | Idle work |

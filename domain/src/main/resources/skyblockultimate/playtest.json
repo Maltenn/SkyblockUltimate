@@ -5430,6 +5430,29 @@
           "optional": true
         },
         {
+          "id": "breaker",
+          "title": "Dungeonbreaker charges",
+          "where": "Any dungeon floor, Dungeonbreaker",
+          "todo": [
+            "Record with /sbu record",
+            "Hold it, mine until charges drop",
+            "Mine with 0 charges, then wait"
+          ],
+          "judge": [
+            "Slot number and card show charges",
+            "Card shows full in once it refills",
+            "Card and number gone when full",
+            "Note any recharge line in its lore"
+          ],
+          "features": [
+            "dungeon-breaker"
+          ],
+          "enable": [
+            "dungeons.breaker"
+          ],
+          "optional": true
+        },
+        {
           "id": "term_practice",
           "title": "Terminal practice",
           "where": "Anywhere, e.g. the Hub",
