@@ -1,15 +1,21 @@
 package io.github.maltenn.skyblockultimate.core;
 
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.item.MenuScale;
+import io.github.maltenn.skyblockultimate.core.item.MenuScaleRegistry;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
+import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
+import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
@@ -109,7 +115,10 @@ public final class StandardServices {
     private final TextInputRegistry textInputs;
     private final ItemGuardRegistry itemGuard;
     private final WorldShapeRegistry worldShapes;
+    private final MarkerLookRegistry markerLooks;
+    private final MenuScaleRegistry menuScale;
     private final RenderLimitRegistry renderLimits;
+    private final PresenceRegistry richPresence;
     private final CameraLockRegistry cameraInput;
     private final ZoomRegistry cameraZoom;
     private final WaypointStore waypoints;
@@ -313,10 +322,16 @@ public final class StandardServices {
         itemGuard = new ItemGuardRegistry(kernel.clientThread(), errors, clock);
         services.register(ItemGuard.class, itemGuard);
         worldShapes = new WorldShapeRegistry(kernel.clientThread());
+        markerLooks = new MarkerLookRegistry(kernel.clientThread());
         services.register(WorldShapes.class, worldShapes);
+        services.register(MarkerLooks.class, markerLooks);
+        menuScale = new MenuScaleRegistry(kernel.clientThread());
+        services.register(MenuScale.class, menuScale);
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         services.register(RenderLimits.class, renderLimits);
+        richPresence = new PresenceRegistry(kernel.clientThread(), values, kernel.settings(), clock, errors);
+        services.register(RichPresence.class, richPresence);
         cameraInput = new CameraLockRegistry(kernel.clientThread(), kernel.events()::post);
         services.register(CameraInput.class, cameraInput);
         services.register(CameraZoom.class, cameraZoom);
@@ -371,6 +386,7 @@ public final class StandardServices {
     /** Call once per client tick. */
     public void tick() {
         alerts.pollSounds();
+        richPresence.tick();
         trackers.tick();
         pets.tick();
         quivers.tick();
@@ -436,9 +452,13 @@ public final class StandardServices {
         return itemGuard;
     }
 
+    public MenuScaleRegistry menuScale() { return menuScale; }
+
     public RenderLimitRegistry renderLimits() {
         return renderLimits;
     }
+
+    public PresenceRegistry richPresence() { return richPresence; }
 
     public CameraLockRegistry cameraInput() {
         return cameraInput;
@@ -450,6 +470,10 @@ public final class StandardServices {
 
     public WorldShapeRegistry worldShapes() {
         return worldShapes;
+    }
+
+    public MarkerLookRegistry markerLooks() {
+        return markerLooks;
     }
 
     public WaypointStore waypoints() {

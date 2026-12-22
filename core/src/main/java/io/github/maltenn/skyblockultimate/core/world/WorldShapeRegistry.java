@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.world;
 
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -21,6 +22,14 @@ public final class WorldShapeRegistry implements WorldShapes {
     private final Set<Group> groups = new LinkedHashSet<>();
     private List<Shape> snapshot = List.of();
     private boolean dirty;
+    private List<Tagged> tagged = List.of();
+
+    public record Tagged(String category, List<Shape> shapes) {}
+
+    public List<Tagged> tagged() {
+        shapes();
+        return tagged;
+    }
 
     public WorldShapeRegistry(ClientThread thread) {
         this.thread = Objects.requireNonNull(thread);
@@ -39,13 +48,17 @@ public final class WorldShapeRegistry implements WorldShapes {
     public List<Shape> shapes() {
         if (dirty) {
             List<Shape> all = new ArrayList<>();
+            List<Tagged> next = new ArrayList<>();
             for (Group group : groups) {
-                for (Shape shape : group.shapes) {
-                    if (all.size() < MAX_SHAPES) {
-                        all.add(shape);
-                    }
-                }
+                int remaining = MAX_SHAPES - all.size();
+                if (remaining == 0) break;
+                if (group.shapes.isEmpty()) continue;
+                List<Shape> batch = group.shapes.size() <= remaining ? group.shapes
+                        : List.copyOf(group.shapes.subList(0, remaining));
+                all.addAll(batch);
+                next.add(new Tagged(group.category, batch));
             }
+            tagged = List.copyOf(next);
             snapshot = List.copyOf(all);
             dirty = false;
         }
@@ -55,6 +68,17 @@ public final class WorldShapeRegistry implements WorldShapes {
     private final class Group implements Handle {
         private List<Shape> shapes;
         private boolean closed;
+        private String category;
+
+        @Override
+        public void category(String next) {
+            thread.check("WorldShapes.category");
+            if (next != null && !MarkerLook.category(next)) throw new IllegalArgumentException(next);
+            if (!closed && !Objects.equals(category, next)) {
+                category = next;
+                dirty = true;
+            }
+        }
 
         Group(List<Shape> shapes) {
             this.shapes = shapes;

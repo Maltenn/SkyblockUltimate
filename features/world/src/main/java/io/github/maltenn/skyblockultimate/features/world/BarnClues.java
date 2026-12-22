@@ -77,6 +77,7 @@ public final class BarnClues implements Feature {
         player = context.service(PlayerPosition.class);
         triggers = context.service(Triggers.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.HELPERS);
         place = context.own(values.publish(PLACE));
         target = context.own(values.publish(TARGET));
         distance = context.own(values.publish(DISTANCE));

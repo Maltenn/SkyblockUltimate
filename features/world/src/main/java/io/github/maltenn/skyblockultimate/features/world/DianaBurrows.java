@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Burrow;
 import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Event;
@@ -95,6 +96,7 @@ public final class DianaBurrows implements Feature {
         position = context.service(PlayerPosition.class);
         clock = context.service(InstantSource.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.DIANA);
         drawn = List.of();
         known = context.own(values.publish(KNOWN));
         start = context.own(values.publish(START));

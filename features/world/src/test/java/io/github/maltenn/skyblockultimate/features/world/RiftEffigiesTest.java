@@ -88,6 +88,7 @@ class RiftEffigiesTest {
         for (var key : List.of(KNOWN, BROKEN, NEXT_INDEX)) assertEquals(1L, values.get(key).orElseThrow());
         assertEquals(65L, values.get(NEXT_SECONDS).orElseThrow());
         var shapes = game.services().worldShapes().shapes();
+        assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "helpers".equals(group.category())));
         assertEquals(2, shapes.size());
         assertTrue(shapes.getFirst() instanceof Shape.Outline o && !o.throughWalls() && !o.filled());
         assertTrue(shapes.getLast() instanceof Shape.Label l && !l.throughWalls() && l.showDistance()

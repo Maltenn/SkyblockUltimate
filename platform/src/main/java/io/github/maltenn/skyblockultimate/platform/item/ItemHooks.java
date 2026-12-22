@@ -352,6 +352,15 @@ public final class ItemHooks {
         }
     }
 
+    // Fabric's afterExtract runs in menu space. The last card rectangle is in tooltip space.
+    private static boolean tooltipCovers(int x, int y, double ratio) {
+        if (ratio == 1) return TooltipStyle.covers(x, y, 18, 18);
+        int left = (int) Math.floor(x * ratio);
+        int top = (int) Math.floor(y * ratio);
+        return TooltipStyle.covers(left, top, (int) Math.ceil((x + 18) * ratio) - left,
+                (int) Math.ceil((y + 18) * ratio) - top);
+    }
+
     private void drawSlotsMeasured(Screen screen, GuiGraphicsExtractor graphics) {
         if (overlays.isEmpty() || !onSkyblock.getAsBoolean()) {
             return;
@@ -360,8 +369,9 @@ public final class ItemHooks {
             Optional<Menu> menu = screen instanceof InventoryScreen ? Optional.empty() : state.menu();
             Font font = Minecraft.getInstance().font;
             var player = Minecraft.getInstance().player;
+            double toTooltip = MenuScaleHook.frame() / MenuScaleHook.lastTooltipFactor();
             for (SlotWidget widget : SlotWidgets.of(screen)) {
-                if (TooltipStyle.covers(widget.getX(), widget.getY(), 18, 18)) {
+                if (tooltipCovers(widget.getX(), widget.getY(), toTooltip)) {
                     continue; // these are drawn after the tooltip and would show through it
                 }
                 ItemStack stack = widget.slot().getItem();

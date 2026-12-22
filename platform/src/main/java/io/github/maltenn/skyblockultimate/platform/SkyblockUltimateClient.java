@@ -46,6 +46,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
+import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.api.link.Links;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
@@ -288,9 +289,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         fishingWatch = new FishingWatch(session.values(), session.patterns(), () -> session.context().onSkyblock());
         session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
-        new WorldShapeRenderer(services.worldShapes(), () -> session.context().onSkyblock()).register();
+        new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> session.context().onSkyblock()).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.
+        MenuScaleHook.install(services.menuScale(), session.patterns());
         services.setTooltipScroll(TooltipScrollHost.register(keyCategory, hud.clock()));
         startData();
         startItems();
@@ -351,6 +353,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             playtest.shutdown();
+            services.richPresence().shutdown();
             kernel.features().shutdown();
             settingsFile.flush();
             Styles.flush(kernel.settings());

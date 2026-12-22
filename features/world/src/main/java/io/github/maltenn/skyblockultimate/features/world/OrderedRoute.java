@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.world.RouteBook.Route;
 import io.github.maltenn.skyblockultimate.features.world.RouteWalker.Outcome;
@@ -129,6 +130,7 @@ public final class OrderedRoute implements Feature {
         clock = context.service(InstantSource.class);
         waypoints = context.service(Waypoints.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.ROUTE);
         card = context.own(values.publish(CARD));
         routes = context.own(values.publish(ROUTES));
         name = context.own(values.publish(NAME));

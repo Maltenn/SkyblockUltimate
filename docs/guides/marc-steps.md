@@ -122,3 +122,10 @@ values in #102 when it is picked up).
 ## 6. Ko-fi and GitHub Sponsors (#82, decision 2.2, at first beta)
 
 Marc holds both, set up at the first beta. Not now.
+
+## 7. Discord application for Rich Presence (qol-discord)
+
+1. Create **Skyblock Ultimate** at the [Discord Developer Portal](https://discord.com/developers/applications). Avoid using Hypixel or SkyBlock alone as the app name.
+2. Copy the public Application ID into `DiscordApp.ID` or send it to the assistant. No token or secret is needed.
+3. Under Rich Presence > Art Assets, upload a 512 x 512 image called `logo`.
+4. Later, upload artwork named after our island ids and add those ids to `DiscordApp.IMAGES`.

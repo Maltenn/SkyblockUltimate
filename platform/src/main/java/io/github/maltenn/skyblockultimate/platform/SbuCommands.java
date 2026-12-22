@@ -1,8 +1,10 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.features.items.GuiScale;
 import io.github.maltenn.skyblockultimate.features.dungeons.PracticeCommand;
 import io.github.maltenn.skyblockultimate.features.dungeons.TermPractice;
 import io.github.maltenn.skyblockultimate.features.everyday.AliasCommand;
+import io.github.maltenn.skyblockultimate.features.world.WaypointStyleCommand;
 import io.github.maltenn.skyblockultimate.features.everyday.WarpAlias;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
@@ -82,6 +84,37 @@ final class SbuCommands {
     static LiteralArgumentBuilder<FabricClientCommandSource> build(SkyblockUltimateClient mod) {
         return ClientCommands.literal("sbu")
                 .then(ClientCommands.literal("status").executes(ctx -> status(ctx, mod)))
+                .then(ClientCommands.literal("discord")
+                        .executes(ctx -> reply(ctx, switch (mod.services().richPresence().status()) {
+                            case OFF -> "Discord status is off. Turn on social.discord in /sbu settings.";
+                            case NO_APP -> "Discord status: no app id yet.";
+                            case WAITING -> "Discord status: Discord not found, trying again.";
+                            case CONNECTING -> "Discord status: connecting.";
+                            case CONNECTED -> "Discord status: connected.";
+                            case REJECTED -> "Discord status: Discord refused the app id.";
+                        }))
+                        .then(ClientCommands.literal("retry").executes(ctx -> {
+                            mod.services().richPresence().retry();
+                            return reply(ctx, "Trying Discord again.");
+                        })))
+                .then(ClientCommands.literal("guiscale").executes(ctx -> {
+                    say(ctx, GuiScale.command(mod.kernel().settings(), mod.services().menuScale(), ""));
+                    return 1;
+                }).then(ClientCommands.argument("size", StringArgumentType.greedyString())
+                        .suggests((ctx, builder) -> {
+                            String input = builder.getRemainingLowerCase();
+                            for (String prefix : List.of("", "last ", "tooltip ")) {
+                                for (String size : List.of("0.75", "1", "1.25", "1.5")) {
+                                    if ((prefix + size).startsWith(input)) builder.suggest(prefix + size);
+                                }
+                            }
+                            if ("last reset".startsWith(input)) builder.suggest("last reset");
+                            return builder.buildFuture();
+                        }).executes(ctx -> {
+                            say(ctx, GuiScale.command(mod.kernel().settings(), mod.services().menuScale(),
+                                    StringArgumentType.getString(ctx, "size")));
+                            return 1;
+                        })))
                 .then(ClientCommands.literal("mouselock").executes(ctx -> {
                     if (!CameraLock.toggle("command")) {
                         say(ctx, "Mouse lock works on the Garden with garden.mouse_lock on.");
@@ -592,6 +625,23 @@ final class SbuCommands {
         return 1;
     }
 
+    private static int waypointStyle(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod,
+                                     String args) {
+        var result = WaypointStyleCommand.run(mod.kernel().settings(), args);
+        for (var change : result.changes()) {
+            applyStyle(mod, change);
+            if (change.setting().kind() == Setting.Kind.TOGGLE) mod.kernel().features().refresh();
+        }
+        say(ctx, result.message());
+        return 1;
+    }
+
+    private static <T> void applyStyle(SkyblockUltimateClient mod, WaypointStyleCommand.Change<T> change) {
+        var settings = mod.kernel().settings();
+        if (change.value() == null) settings.reset(change.setting());
+        else settings.set(change.setting(), change.value());
+    }
+
     private static LiteralArgumentBuilder<FabricClientCommandSource> waypointCommands(SkyblockUltimateClient mod) {
         var paste = ClientCommands.literal("import")
                 .executes(ctx -> importWaypoints(ctx, mod, ""))
@@ -607,6 +657,10 @@ final class SbuCommands {
         }
         return ClientCommands.literal("waypoint")
                 .executes(ctx -> listWaypoints(ctx, mod))
+                .then(ClientCommands.literal("style")
+                        .executes(ctx -> waypointStyle(ctx, mod, ""))
+                        .then(ClientCommands.argument("args", StringArgumentType.greedyString())
+                                .executes(ctx -> waypointStyle(ctx, mod, StringArgumentType.getString(ctx, "args")))))
                 .then(ClientCommands.literal("list").executes(ctx -> listWaypoints(ctx, mod)))
                 .then(paste)
                 .then(copy)

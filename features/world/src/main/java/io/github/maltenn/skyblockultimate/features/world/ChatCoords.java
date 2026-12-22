@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.world.ChatMarkers.Marker;
 import io.github.maltenn.skyblockultimate.features.world.CoordinateParser.Found;
@@ -85,6 +86,7 @@ public final class ChatCoords implements Feature {
         ignore(settings.get(IGNORE));
         context.own(settings.onChange(IGNORE, this::ignore));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.SHARED);
         markers = new ChatMarkers(settings.get(SECONDS), settings.get(MAX_MARKERS).intValue());
         Values values = context.service(Values.class);
         count = context.own(values.publish(COUNT));

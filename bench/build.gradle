@@ -7,7 +7,7 @@ plugins {
 dependencies {
     implementation project(':testkit')
     for (area in ['everyday', 'items', 'combat', 'fishing', 'world', 'garden', 'dungeons', 'performance',
-                  'mining', 'foraging']) {
+                  'mining', 'foraging', 'social']) {
         implementation project(":features:${area}")
     }
     runtimeOnly "com.google.code.gson:gson:${gson_version}"

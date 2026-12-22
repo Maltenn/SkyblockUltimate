@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.features.world.GuideLineInput.Target;
 import java.time.InstantSource;
@@ -215,7 +216,10 @@ public final class GuideLine implements Feature {
         if (lastStart != null && start.distanceTo(lastStart) < .05) return;
         lastStart = start;
         var drawing = style.draw(track.target, start);
-        if (shapes == null) shapes = context.service(WorldShapes.class).add(drawing);
+        if (shapes == null) {
+            shapes = context.service(WorldShapes.class).add(drawing);
+            shapes.category(MarkerLook.SHARED);
+        }
         else shapes.set(drawing);
     }
 

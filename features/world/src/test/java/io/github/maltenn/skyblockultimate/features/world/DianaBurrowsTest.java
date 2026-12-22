@@ -127,6 +127,7 @@ class DianaBurrowsTest {
         assertTrue(((Shape.Outline) shapes().getFirst()).throughWalls());
         settings.set(BEAMS, false);
         assertEquals(3, shapes().size());
+        assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "diana".equals(group.category())));
         settings.set(LINE, false);
         assertEquals(2, shapes().size());
         settings.set(OUTLINE, false);

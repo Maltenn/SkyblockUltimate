@@ -18,7 +18,8 @@
       "io.github.maltenn.skyblockultimate.features.dungeons.GeneratedModule",
       "io.github.maltenn.skyblockultimate.features.performance.GeneratedModule",
       "io.github.maltenn.skyblockultimate.features.mining.GeneratedModule",
-      "io.github.maltenn.skyblockultimate.features.foraging.GeneratedModule"]
+      "io.github.maltenn.skyblockultimate.features.foraging.GeneratedModule",
+      "io.github.maltenn.skyblockultimate.features.social.GeneratedModule"]
   },
   "mixins": ["skyblockultimate.mixins.json"],
   "depends": {

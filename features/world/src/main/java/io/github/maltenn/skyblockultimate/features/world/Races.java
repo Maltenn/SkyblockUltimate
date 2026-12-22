@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.InstantSource;
 import java.util.HashMap;
@@ -95,6 +96,7 @@ public final class Races implements Feature {
         settings = context.service(Settings.class);
         waypoints = context.service(Waypoints.class);
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.RACE);
         clock = context.service(InstantSource.class);
         triggers = context.service(Triggers.class);
         history = new RaceHistory(context.service(Trackers.class).tracker(Id.of("world_races")));

@@ -199,6 +199,7 @@ class GuideLineTest {
         settings.set(WALLS, false);
         settings.set(COLOR, "#112233");
         assertEquals(2, shapes().size());
+        assertTrue(game.services().worldShapes().tagged().stream().anyMatch(group -> "shared".equals(group.category())));
         assertFalse(line().throughWalls());
         assertEquals(0xff112233, line().argb());
         settings.set(COLOR, "oops");

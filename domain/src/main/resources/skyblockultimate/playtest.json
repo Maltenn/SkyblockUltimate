@@ -691,6 +691,30 @@
           ]
         },
         {
+          "id": "waypoint_style",
+          "title": "Waypoint look",
+          "where": "Hub, open ground, one saved waypoint",
+          "todo": [
+            "Type /sbu waypoint add look, walk 50 blocks away",
+            "Type /sbu waypoint style personal beam_height 12",
+            "Type /sbu waypoint style personal opacity 40",
+            "Type /sbu waypoint style all fade_far 20",
+            "Type /sbu waypoint style all max_distance 40",
+            "Walk toward it, then stand on it",
+            "Type /sbu waypoint style all reset, then personal reset"
+          ],
+          "judge": [
+            "Beam height and opacity change at once",
+            "It fades in from 40 blocks, no pop",
+            "Label stays readable at every distance",
+            "Typo in a key is named, nothing changes",
+            "Reset brings back the normal look"
+          ],
+          "features": ["nav-style"],
+          "enable": ["world.waypoint_style", "world.waypoints"],
+          "optional": true
+        },
+        {
           "id": "settings",
           "title": "Settings switch",
           "where": "Anywhere",
@@ -1402,6 +1426,54 @@
           "optional": true,
           "features": ["qol-zoom"],
           "enable": ["everyday.zoom"]
+        },
+        {
+          "id": "discord",
+          "title": "Discord status",
+          "where": "Hub with the Discord app open, then a warp (app ID needed)",
+          "todo": [
+            "Open Discord, check your profile's activity",
+            "Warp to the Dwarven Mines and wait 20 seconds",
+            "Set privacy to streamer, wait 20 seconds",
+            "Quit Discord, wait a minute, start it again",
+            "Run /sbu discord"
+          ],
+          "judge": [
+            "Island and second line show, timer counts up",
+            "Island updates, timer keeps running",
+            "Streamer shows only Playing SkyBlock",
+            "Status comes back without any chat line",
+            "No names, server id or purse unless chosen"
+          ],
+          "features": [
+            "qol-discord"
+          ],
+          "enable": [
+            "social.discord"
+          ],
+          "optional": true
+        },
+        {
+          "id": "gui_scale",
+          "title": "Menu and tooltip size",
+          "where": "Hub; Bazaar, Storage and your inventory",
+          "todo": [
+            "Set menu size 0.75 in /sbu settings gui_scale",
+            "Open the Bazaar, then /sbu guiscale last 1.25",
+            "Open Storage and your inventory, click items",
+            "Set tooltip size 1.5, hover long lore items",
+            "Turn on fit and hover the longest lore you have"
+          ],
+          "judge": [
+            "Clicks always hit the slot under the cursor",
+            "Bazaar bigger, other menus smaller, HUD unchanged",
+            "Menus and tooltips never leave the window",
+            "Icons and text look sharp enough at each size",
+            "Player model in the inventory sits in its box"
+          ],
+          "optional": true,
+          "features": ["item-gui-scale"],
+          "enable": ["items.gui_scale"]
         }
       ]
     },

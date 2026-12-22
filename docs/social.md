@@ -1,0 +1,46 @@
+# Social
+
+| Feature | Islands | What appears |
+| --- | --- | --- |
+| [Discord status](#discord-status-socialdiscord) (`social.discord`) | All SkyBlock islands | Two lines, a logo and an optional elapsed timer on Discord |
+
+## Discord status (`social.discord`)
+
+Off by default. Enable it in settings after [app setup](guides/marc-steps.md#7-discord-application-for-rich-presence-qol-discord).
+The mod writes only to the local Discord desktop app over IPC. Discord can display that
+activity publicly. Nothing goes to Hypixel. The advanced `app_id` override accepts digits only.
+
+- `details` defaults to island and `state` to activity. Either can show island, activity, area,
+  purse, bits, level, custom or none. Activity uses the dungeon floor, then slayer boss, then
+  area. Without the publishing features those values are absent. Island names use Mod API modes.
+- `custom_details` and `custom_state` use widget templates such as `{skyblock.purse:short} coins`.
+  Hidden or missing inputs suppress a line. Treat your own text and chosen values as public.
+- `privacy` defaults to `normal`. Server, party and player identifiers are excluded. Private islands
+  and Gardens omit the raw area. `no_coins` hides purse, bits, bank, gems, coins and prices.
+  `no_location` hides island, area, dungeon and slayer values. `streamer` shows only Playing SkyBlock.
+- `timer` defaults to `session`, retained across Discord restarts and gaps under ten minutes.
+  `island` resets when the canonical island changes. `off` and streamer mode omit the timer.
+
+Run `/sbu discord` for status or `/sbu discord retry` to reset retries. Diagnostics and
+`social.discord_status` show the connection state. `social.discord_connected` is a Boolean.
+Missing app IDs prevent connection. A refused ID waits for a retry or a new ID.
+
+Observers rebuild changed choices. Every 20 ticks core renders cached templates and compares
+the JSON. A dedicated daemon sends immediately on connect, then only the newest change at
+15-second intervals or longer. Allow up to 15 seconds for privacy changes. Quiet retries wait
+5, 10, 20, 40, 80 and then 120 seconds indefinitely. Leaving starts a 10-second grace before
+clearing at the next allowed send. During idle periods the worker checks for a missing pipe
+or a replaced socket every five seconds. If the OS hides that change, use `/sbu discord retry`. The pipe closes after 60 seconds away.
+
+### Not verified yet
+
+- Windows named pipe access through RandomAccessFile, sequential replies and shutdown within
+  500 ms with a frozen Discord client.
+- Linux and macOS socket discovery, including Flatpak and Snap on Linux.
+- Visible lines, logo, timer, updates within about 15 seconds and silent recovery on restart.
+- Readability of `dungeon.floor` and `slayer.boss` and a flicker-free Hub lobby hop.
+
+### Not done yet
+
+Island artwork, AFK, crop milestone and stacking enchant activity, and Flatpak diagnosis.
+Profile links, invites and join or spectate secrets are deliberately omitted.

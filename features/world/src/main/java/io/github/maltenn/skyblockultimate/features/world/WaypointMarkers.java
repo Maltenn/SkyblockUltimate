@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +34,7 @@ public final class WaypointMarkers implements Feature {
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         WorldShapes.Handle shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        shapes.category(MarkerLook.PERSONAL);
         Runnable redraw = () -> shapes.set(shapes(values.get(SkyblockValues.ISLAND), waypoints,
                 settings.get(BEAMS), values.get(OrderedRoute.ROUTES).isPresent()));
         redraw.run();
