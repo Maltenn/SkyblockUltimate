@@ -80,6 +80,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
 | [Night Vision](performance.md#night-vision-performancenight_vision) | Brightness of an existing effect and how it ends | `performance.night_vision` (off by default) with `strength`, `dark_strength`, `dark_islands`, `fade`, `fade_seconds` |
+| [Stale entities](performance.md#stale-entities-performancestale) | Hide frozen mob tags, tagless models and brief bare stands | `performance.stale` (off by default) with `tags`, `models`, `flash_stands`, `grace` |
 | [Kuudra supplies](combat-fishing.md#kuudra-supplies-373-combatkuudra_supplies) | Phase, supply progress or fuel count, carrying and nearest target | `combat.kuudra_supplies` with `markers`, `show`, `drop_spots`, `fuel`, `line`, `hud`, `alert_done`, `color_pile`, `color_target`, `color_drop` |
 | [Kuudra health](combat-fishing.md#kuudra-health-448-combatkuudra_health) | Health meter, DPS, time left, phase and tier | `combat.kuudra_health` with `box`, `label`, `hud`, `style`, `alert_percent`, `color` |
 | [Kuudra danger](combat-fishing.md#kuudra-danger-468-combatkuudra_danger) | Floor level, overhead Dropship distance and Kuudra gap | `combat.kuudra_danger` with `floor`, `min_level`, `tiles`, `tile_range`, `floor_scan`, `dropship`, `dropship_range`, `title_dropship`, `kuudra_close`, `kuudra_range`, `sound`, `hud`, `color_low`, `color_high`, `color_dropship` |
@@ -861,6 +862,12 @@ with `seconds` since the first complete unsolved read of that run.
 (area rule applies) and `performance.dead_available` (render hooks available) as Booleans.
 `performance.dead_hidden` counts deaths skipped since startup and `performance.dead_kept`
 counts nearby protected IDs. Both counts are Long values.
+
+[Stale entities](performance.md#stale-entities-performancestale) publishes Booleans
+`performance.stale_active` (any check selected) and `performance.stale_available` (hook ready).
+The Long values `performance.stale_hidden` and `performance.stale_now` count entities hidden
+since startup and tags and models hidden at the last scan respectively. The latter is absent
+at zero. Try `/sbu widget add Stale {performance.stale_hidden}`.
 
 [World clutter](performance.md#world-clutter-performanceclutter) publishes three Booleans.
 `performance.clutter_active` means a switch applies here, `performance.clutter_available`

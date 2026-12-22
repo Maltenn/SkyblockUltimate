@@ -21,6 +21,26 @@ public final class RenderLimitRegistry implements RenderLimits {
     private long version;
     private Stats stats = Stats.NONE;
 
+    private boolean staleAvailable;
+    private long staleHidden;
+    private int staleNow;
+
+    @Override
+    public boolean staleAvailable() { return staleAvailable; }
+
+    @Override
+    public long staleHidden() { return staleHidden; }
+
+    @Override
+    public int staleNow() { return staleNow; }
+
+    public void reportStale(boolean available, long hidden, int now) {
+        thread.check("RenderLimits.reportStale");
+        staleAvailable = available;
+        staleHidden = hidden;
+        staleNow = now;
+    }
+
     private boolean nightVisionAvailable;
     private int nightVisionShown = -1;
 
@@ -211,7 +231,14 @@ public final class RenderLimitRegistry implements RenderLimits {
                 merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()), merge(a.fire(), b.fire()),
                 merge(a.statusIcons(), b.statusIcons()), merge(a.lava(), b.lava()),
                 merge(a.treeDebris(), b.treeDebris()), merge(a.props(), b.props()), merge(a.endScene(), b.endScene()),
-                merge(a.armor(), b.armor()), merge(a.nightVision(), b.nightVision()));
+                merge(a.armor(), b.armor()), merge(a.nightVision(), b.nightVision()), merge(a.stale(), b.stale()));
+    }
+
+    private static Stale merge(Stale a, Stale b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        return new Stale(a.tags() || b.tags(), a.models() || b.models(), a.flashStands() || b.flashStands(),
+                Math.max(a.graceTicks(), b.graceTicks()));
     }
 
     private static NightVision merge(NightVision a, NightVision b) {

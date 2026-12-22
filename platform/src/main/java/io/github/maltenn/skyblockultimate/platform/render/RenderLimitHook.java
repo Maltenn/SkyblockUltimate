@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.NightVision;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stale;
+import io.github.maltenn.skyblockultimate.core.render.StaleLinks;
 import io.github.maltenn.skyblockultimate.core.render.NightVisionRule;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.effect.MobEffects;
@@ -113,6 +115,14 @@ public final class RenderLimitHook {
     private static boolean hideDeaths;
     private static long dyingHidden;
     private static final int CLUTTER_CAP = 4096;
+    private static final IntOpenHashSet COUNTED_STALE = new IntOpenHashSet(CLUTTER_CAP);
+    private static final StaleLinks STALE = new StaleLinks(id -> first(COUNTED_STALE, id));
+    private static final IntOpenHashSet STALE_IDS = new IntOpenHashSet(CLUTTER_CAP);
+    private static final EquipmentSlot[] STAND_SLOTS = EquipmentSlot.values();
+    private static Stale stale = Stale.NONE;
+    private static boolean hideStale;
+    private static long staleHidden;
+    private static int staleNow;
     private static final IntOpenHashSet COUNTED = new IntOpenHashSet(CLUTTER_CAP + 1);
     private static boolean hideClutter;
     private static final int TREE_CAP = 4096;
@@ -347,13 +357,25 @@ public final class RenderLimitHook {
                 COUNTED.clear();
                 TREE_SHAPES.clear();
                 DYING.clear();
+                clearStale();
                 renderWorld = new WeakReference<>(client.level);
             }
             if (!DYING.isEmpty()) {
                 if (hideDeaths) DYING.prune(ticks);
                 else DYING.clear();
             }
+            Stale rule = inGame ? registry.current().stale() : Stale.NONE;
+            if (!rule.equals(stale)) {
+                if (!rule.active()) clearStale();
+                STALE_IDS.clear();
+                staleNow = 0;
+                if (!rule.tags() && !rule.models()) STALE.clear();
+                stale = rule;
+                hideStale = rule.active();
+            }
             if (ticks % EVERY != 0) return;
+            if ((rule.tags() || rule.models()) && staleAvailable()) scanStale(client, rule);
+            registry.reportStale(staleAvailable(), staleHidden, staleNow);
             registry.reportProps(propsAvailable(), propsHidden, sceneHidden);
             registry.reportTreeDebris(treeDebrisAvailable(), treeDebrisHidden);
             if (failed) {
@@ -481,6 +503,7 @@ public final class RenderLimitHook {
             if (hideTrees && entity instanceof Display.BlockDisplay display && skipTree(display)) return false;
             if (hideClutter && skipEffect(entity)) return false;
             if (hideDeaths && hideDying(entity)) return false;
+            if (hideStale && skipStale(entity)) return false;
         } catch (RuntimeException | LinkageError e) {
             fail(e);
             return true;
@@ -494,6 +517,63 @@ public final class RenderLimitHook {
         }
         Set<Integer> now = hidden;
         return now.isEmpty() || !now.contains(entity.getId());
+    }
+
+    public static boolean staleAvailable() {
+        return !failed && entityHookApplied();
+    }
+
+    private static void clearStale() {
+        hideStale = false;
+        stale = Stale.NONE;
+        STALE.clear();
+        STALE_IDS.clear();
+        COUNTED_STALE.clear();
+        staleNow = 0;
+    }
+
+    private static void scanStale(Minecraft client, Stale rule) {
+        STALE.begin(ticks);
+        for (Entity entity : client.level.entitiesForRendering()) {
+            if (!(entity instanceof LivingEntity living) || entity instanceof LocalPlayer || entity.isRemoved()) continue;
+            int id = entity.getId();
+            double x = entity.getX(), y = entity.getY(), z = entity.getZ();
+            if (entity instanceof ArmorStand stand) {
+                if (stand.isInvisible() && stand.isCustomNameVisible() && stand.hasCustomName()) {
+                    STALE.tag(id, x, y, z);
+                }
+                continue;
+            }
+            float health = living.getHealth();
+            STALE.body(id, x, y, z, Math.sqrt(entity.distanceToSqr(client.player)), health <= 0);
+            if (rule.models() && entity instanceof Player && entity.getUUID().version() != 4
+                    && entity.getVehicle() == null) {
+                float max = living.getMaxHealth();
+                STALE.model(id, x, y, z, max > 0 && max <= 40 && health >= 1000 && health > 10 * max);
+            }
+        }
+        STALE.end(rule);
+        STALE_IDS.clear();
+        STALE.forEachHidden(STALE_IDS::add);
+        staleHidden += STALE.newlyHidden();
+        staleNow = STALE.hiddenNow();
+    }
+
+    private static boolean skipStale(Entity entity) {
+        if (entity instanceof Player) {
+            return stale.models() && !(entity instanceof LocalPlayer) && entity.getUUID().version() != 4
+                    && entity.getVehicle() == null && STALE_IDS.contains(entity.getId());
+        }
+        if (!(entity instanceof ArmorStand stand)) return false;
+        if (stand.isInvisible()) {
+            return stale.tags() && STALE_IDS.contains(stand.getId()) && stand.isCustomNameVisible() && stand.hasCustomName();
+        }
+        if (!stale.flashStands() || stand.tickCount >= 10 || stand.isMarker() || stand.hasCustomName()) return false;
+        for (EquipmentSlot slot : STAND_SLOTS) {
+            if (!stand.getItemBySlot(slot).isEmpty()) return false;
+        }
+        if (first(COUNTED_STALE, stand.getId())) staleHidden++;
+        return true;
     }
 
     public static boolean propsAvailable() {
@@ -1005,6 +1085,7 @@ public final class RenderLimitHook {
         COUNTED.clear();
         hideDeaths = false;
         DYING.clear();
+        clearStale();
         hiddenHooks = EMPTY;
         hidden = Set.of();
         limits = Limits.NONE;

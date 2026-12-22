@@ -1472,6 +1472,28 @@
           ]
         },
         {
+          "id": "stale_entities",
+          "title": "Stale entities",
+          "where": "Hub Diana burrows, Crimson Isle or a dungeon",
+          "todo": [
+            "Turn on performance.stale",
+            "Kill mobs in a crowd, watch for tags left in the air",
+            "Dig Diana burrows until a rare mob spawns and dies",
+            "Walk 60 blocks away from a mob, then come back",
+            "Turn it off and look at the same spot"
+          ],
+          "judge": [
+            "Tags left without a mob vanish after 2 s",
+            "Frozen player-model mobs vanish",
+            "No white armor stand flashes",
+            "Holograms, NPC names, damage numbers stay",
+            "Far mobs' tags come back as you return"
+          ],
+          "features": ["perf-ghost"],
+          "enable": ["performance.stale"],
+          "optional": true
+        },
+        {
           "id": "slayer_wrong",
           "title": "Wrong slayer warnings",
           "where": "Hub Graveyard, then Spider's Den",

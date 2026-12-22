@@ -128,6 +128,7 @@ final class DiagnosticsGather {
         flag(result, "Fire overlay", () -> RenderLimitHook.fireHookApplied());
         flag(result, "Armor hide", () -> RenderLimitHook.armorHookApplied());
         flag(result, "Night vision", RenderLimitHook::nightVisionHookApplied);
+        flag(result, "Stale entities", RenderLimitHook::staleAvailable);
         flag(result, "Dungeon props", RenderLimitHook::propsAvailable);
         flag(result, "Clean end", RenderLimitHook::propsAvailable);
         detail(result, "Dungeon cleanup", RenderLimitHook::cleanupStatus);

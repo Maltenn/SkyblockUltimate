@@ -20,11 +20,37 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.TreeDebris;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Props;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.EndScene;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.NightVision;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stale;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitRegistryTest {
+    @Test
+    void mergesStaleRulesAndReportsCounts() {
+        assertEquals(Stale.NONE, vision(NightVision.NONE).stale());
+        var tags = stale(new Stale(true, false, false, 20));
+        var models = stale(new Stale(false, true, true, 100));
+        assertEquals(tags, RenderLimitRegistry.strictest(tags, Limits.NONE));
+        assertEquals(tags, RenderLimitRegistry.strictest(Limits.NONE, tags));
+        assertEquals(new Stale(true, true, true, 100), RenderLimitRegistry.strictest(models, tags).stale());
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new RenderLimitRegistry(thread);
+        assertFalse(registry.staleAvailable());
+        registry.reportStale(true, 123, 3);
+        assertTrue(registry.staleAvailable());
+        assertEquals(123, registry.staleHidden());
+        assertEquals(3, registry.staleNow());
+    }
+
+    private static Limits stale(Stale rule) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE, Props.NONE,
+                EndScene.NONE, Armor.NONE, NightVision.NONE, rule);
+    }
+
     @Test
     void combinesNightVisionAndReportsDrawnStrength() {
         assertEquals(NightVision.NONE, armor(Armor.NONE).nightVision());

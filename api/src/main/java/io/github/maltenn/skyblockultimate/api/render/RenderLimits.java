@@ -306,6 +306,36 @@ public interface RenderLimits {
         public boolean active() { return !equals(NONE); }
     }
 
+    /**
+     * Drawing rules for entities left behind on SkyBlock.
+     * @param tags hide frozen labels after nearby or dead bodies disappear
+     * @param models hide frozen player-model mobs without their labels
+     * @param flashStands hide newly loaded bare stands
+     * @param graceTicks minimum stationary time without a partner, 20 to 200 ticks
+     */
+    @Experimental
+    record Stale(boolean tags, boolean models, boolean flashStands, int graceTicks) {
+        /** Draw all entities. */
+        public static final Stale NONE = new Stale(false, false, false, 40);
+
+        /** Reject grace times outside one to ten seconds. */
+        public Stale {
+            if (graceTicks < 20 || graceTicks > 200) throw new IllegalArgumentException("Invalid stale grace");
+        }
+
+        /** Whether any stale entity filter is enabled. */
+        public boolean active() { return tags || models || flashStands; }
+    }
+
+    /** Whether the entity drawing hook is available. */
+    default boolean staleAvailable() { return false; }
+
+    /** Entities hidden since startup, counted once each. */
+    default long staleHidden() { return 0; }
+
+    /** Frozen entities hidden at the last scan. */
+    default int staleNow() { return 0; }
+
     /** Whether the Night Vision intensity hook applied. */
     default boolean nightVisionAvailable() { return false; }
 
@@ -377,13 +407,27 @@ public interface RenderLimits {
      * @param endScene ending scene and exemptions
      * @param armor player equipment layers to skip
      * @param nightVision brightness and ending of an existing Night Vision effect
+     * @param stale stale entity drawing rules
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
             FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
             Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris,
+            Props props, EndScene endScene, Armor armor, NightVision nightVision, Stale stale) {
+        /** Creates limits that leave stale entities visible. */
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+            int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+            int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
+            Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris,
             Props props, EndScene endScene, Armor armor, NightVision nightVision) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, particles, dying, clutter, fire, statusIcons, lava,
+                    treeDebris, props, endScene, armor, nightVision, Stale.NONE);
+        }
+
         /** Creates limits with vanilla Night Vision. */
         public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
@@ -528,6 +572,7 @@ public interface RenderLimits {
             Objects.requireNonNull(endScene, "endScene");
             Objects.requireNonNull(armor, "armor");
             Objects.requireNonNull(nightVision, "nightVision");
+            Objects.requireNonNull(stale, "stale");
             Objects.requireNonNull(treeDebris, "treeDebris");
             Objects.requireNonNull(lava, "lava");
             Objects.requireNonNull(fire, "fire");

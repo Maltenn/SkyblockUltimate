@@ -247,6 +247,57 @@ may disappear before reaching zero. Look for living mobs reporting zero in the R
 and check the Dungeons and Kuudra exclusions. Measure FPS on and off in the same dense
 fight before claiming a gain.
 
+## Stale entities (`performance.stale`)
+
+Off by default. On SkyBlock, this stops drawing leftovers without removing anything
+from the world or sending anything to the server. Dying mobs covers the body and its
+tags during the 40 ticks around death. Stale entities waits for a partner to disappear.
+
+| Under `performance.stale.` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | off | Enable these checks across SkyBlock |
+| `tags` | on | Hide a frozen name or health tag after its body disappears |
+| `models` | on | Hide a frozen player-model mob without a tag |
+| `flash_stands` | on | Hide a visible, unnamed, unequipped non-marker armor stand under 10 ticks old |
+| `grace` | 2 | Seconds a tag or model must stay unpaired and still (1 to 10) |
+
+A tag is an invisible armor stand with a visible custom name. We first need to see
+it 1 to 4 IDs above a living entity, within 1.5 blocks horizontally and 0 to 4 blocks
+above it. The smallest ID gap wins. When that body disappears, its last sighting must
+have been within 40 blocks or at zero health or less. This protects tags when distant
+mobs leave tracking range. Never-paired holograms, NPC labels and damage numbers stay.
+
+Models qualify after losing a paired tag. Even without a previous pair, a model can
+qualify with maximum health above 0 and at most 40, and health of at least 1,000 and
+over ten times its maximum. Riders, the local player and real players (version 4 UUID)
+are excluded. Movement over 0.05 blocks from the starting point restarts the wait.
+A new pair restores drawing at the next scan. Flash stands have no grace period.
+
+One scan every five ticks reuses an ID map capped at 4,096 entries when tags or models
+are enabled. Overflow discards the scan. Drawing checks the prepared ID set and checks
+equipment only for young flash candidates. Hook failure restores normal drawing.
+
+### Values
+
+Once a second, changed values report the selected rule (`performance.stale_active`),
+hook availability (`performance.stale_available`), total entities hidden since startup
+including flashes (`performance.stale_hidden`) and tags and models hidden at the last
+scan (`performance.stale_now`, absent at zero). There is no automatic HUD or alert.
+
+### Not verified yet
+
+Use the optional Stale entities playtest on Diana, dungeon and Crimson Isle mobs.
+Check the ID gaps, frozen stands and whether two seconds covers respawns. Check for
+bodies leaving tracking range before their tags inside 40 blocks. Compare stale
+model health with live NPCs to catch false positives. Check whether 26.4 still flashes
+bare stands and watch Garden scarecrows, minion displays and museum exhibits on arrival.
+Compare FPS in the same crowd with the feature on and off and check `/sbu cost`.
+
+### Not in this run
+
+No packet-order guesses, Bleeds or Diana name matching, world removal or hiding
+outside SkyBlock. Already orphaned tags and ordinary-health models need a witnessed pair.
+
 ## World clutter (performance.clutter)
 
 Off by default. Choose which effects to hide on SkyBlock. Switches affect entities
