@@ -160,6 +160,13 @@ public interface Mobs {
         return List.of();
     }
 
+    /** Box of a stand from {@link #heads()} or {@link #heldHeads()} in the latest read.
+     * Empty for a marker stand with no size, an unknown id or an unreported stand. */
+    @Experimental
+    default Optional<Box> headBox(int standId) {
+        return Optional.empty();
+    }
+
     /** Read frames holding these vanilla item ids while holding {@link #need()}. Close to release. */
     @Experimental
     default Subscription watchFrames(Set<String> itemIds) {

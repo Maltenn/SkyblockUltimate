@@ -239,6 +239,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
 | [Matriarch](combat-fishing.md#matriarch-combatmatriarch) | Heavy Pearl piles and route in the Belly, when pearls are ready again | `combat.matriarch.enabled`, `.outline`, `.route`, `.near`, `.done_title`, `.sound`, `.lair_line`, `.ready_line`, `.death_cooldown_minutes`, `.pearl_textures` |
+| [Atoms](combat-fishing.md#atoms-combatatoms) | Mystic Marsh outlines, harvest labels and merge guide | `combat.atoms.enabled`, `.tool_only`, `.exe`, `.wai`, `.zee`, `.labels`, `.labels_gives`, `.pair`, `.color_exe`, `.color_wai`, `.color_zee` |
 | [Dojo](combat-fishing.md#dojo-combatdojo) | Live rank, test guides and Challenges summary | `combat.dojo.enabled`, `.card`, `.menu_panel`, `.rank_line`, `.sound`, `.force`, `.stamina`, `.mastery`, `.discipline`, `.swiftness`, `.control`, `.tenacity`, `.mastery_arrow_speed`, `.force_life_tenths`, `.mastery_life_tenths`, `.result_seconds` |
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
 | [Sack contents](prices.md#sack-contents-394) | Known sack value, fill, full items and a filtered item list, per profile | `items.sack_contents` with `hud`, `rows`, `sort`, `filter`, `price`, `near_full_percent` |
@@ -1224,6 +1225,8 @@ Rescue missions fire `combat.rescue_start` (faction, tier, source), `combat.resc
 caught) and `combat.rescue_learned` (faction, tier, stops, how).
 
 Under `combat.matriarch_`, Matriarch publishes `in_belly`, `piles`, `pile_source`, `belly_seconds`, `state`, `ready_in`, `pearls_today`, `pearls_session` and `value_session` when known and fires `entered`, `pearl`, `bonus`, `done`, `died` and `ready`.
+
+`combat.atom_nearest` (String, e.g. `Exe`) and `combat.atom_distance` (Double, blocks to one decimal) are absent beyond six blocks. Head reads lack a line-of-sight check, so there are no counts or triggers.
 
 Dojo values use the prefix `combat.dojo_`. Numeric zero and unknown readings are absent.
 

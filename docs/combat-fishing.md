@@ -1244,6 +1244,39 @@ those messages drive detection. Record a death and confirm reset time and zone.
 No exit route, profile API lookup, Perfume item or menu detection, price card,
 commands, clicks, camera movement or automatic actions.
 
+### Atoms (`combat.atoms`)
+
+In the Mystic Marsh, hold an Atominizer, Charminizer or any lasso to outline Exes
+(green), Wais (orange) and Zees (purple). The marks stay for five seconds when
+you switch away. An Atominizer adds the harvest to each name, for example
+`Exe · X`. A Charminizer joins the closest matching pair with a line and names
+the result at its midpoint. Two Exes make a Wai and two Wais make a Zee.
+The guide considers pairs over one and up to twelve blocks apart. It keeps a
+valid pair until another is at least one block closer.
+
+The shared scan checks worn skins every four ticks within 48 blocks. Same-type
+stands linked by gaps of at most one block share a label above their highest
+box. Each stand keeps its own outline, using normal stand size if dimensions
+are missing. Only the nearest 24 groups are marked. Blocks hide the marks.
+
+Under `combat.atoms`, `enabled`, `tool_only`, `exe`, `wai`, `zee`, `labels`,
+`labels_gives` and `pair` start on. Turn off `tool_only` for continuous marking
+on the Crimson Isle. Set `color_exe`, `color_wai` and `color_zee` to change the
+colours. Invalid entries use the defaults.
+
+The nearest selected type (`combat.atom_nearest`) and distance in blocks
+(`combat.atom_distance`, one decimal) are available only within six blocks.
+The head read cannot check line of sight, so even this short range can include
+a stand behind a wall. There are no counts, triggers or onscreen distances.
+
+#### Not verified yet
+
+Needs a recording on 26.4. Check all three skins, whether visible name tags
+exclude stands from the read, how many stands belong together and their spacing.
+Check whether clicks hit the stand or another entity with different dimensions.
+Measure the actual merge distance and test merging with another player's charmed
+atom. The guide's distance limits are estimates.
+
 ### Trevor hunts (`combat.trevor`)
 
 On the Farming Islands, Trevor's chat starts a hunt and gives its rarity and zone.

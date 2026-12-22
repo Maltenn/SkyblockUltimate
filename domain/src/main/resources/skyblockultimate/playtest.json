@@ -6197,6 +6197,28 @@
           "optional": true
         },
         {
+          "id": "atoms",
+          "title": "Exe, Wai and Zee",
+          "where": "Crimson Isle, Mystic Marsh",
+          "todo": [
+            "Walk to the atoms with no tool, then hold an Atominizer",
+            "Click one at the edge of its box, harvest it twice",
+            "Lure two Exes together with a Charminizer",
+            "Walk behind a wall while one is marked",
+            "Put the tool away for 10 seconds"
+          ],
+          "judge": [
+            "Each atom has one label with the right type",
+            "Clicks count anywhere inside the box",
+            "Line joins the pair, the new one is called Wai",
+            "Nothing shows through walls or without a tool",
+            "Note any name tag or chat line, with symbols"
+          ],
+          "features": ["crimson-hitboxes"],
+          "enable": ["combat.atoms"],
+          "optional": true
+        },
+        {
           "id": "rescue",
           "title": "Rescue mission",
           "where": "Crimson Isle, your faction town",
