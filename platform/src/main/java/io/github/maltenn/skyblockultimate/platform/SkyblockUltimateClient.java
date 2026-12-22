@@ -90,6 +90,8 @@ import io.github.maltenn.skyblockultimate.platform.radial.RadialHost;
 import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.item.InventoryPartsHook;
+import io.github.maltenn.skyblockultimate.platform.render.DropSizeHook;
 import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
 import io.github.maltenn.skyblockultimate.platform.render.SteadyBlockHook;
 import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
@@ -689,7 +691,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             RenderLimitHook.tick(client);
             UnseenWork.tick(client);
             ZoomHook.tick(client);
+            InventoryPartsHook.tick(client, services.inventoryParts(), session.context().onSkyblock());
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
+            DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
             dialogue.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             // Reading the game must never take the game down, whatever another mod did to it.

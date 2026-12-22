@@ -10,6 +10,14 @@ import java.util.OptionalInt;
 /** Blocks the player can see right now. Client thread only. */
 @Experimental
 public interface VisibleBlocks {
+    /**
+     * Parts of this block's faces the crosshair can reach past a dying mob.
+     * Empty if no dying mob covers an otherwise visible part, the block is unloaded
+     * or outside block reach, or there is no player or service.
+     */
+    @Experimental
+    default Optional<ClickFaces> clickFaces(Vec3 corner) { return Optional.empty(); }
+
     /** Matching blocks within 1..8 blocks (clamped) of the eyes with a clear ray to an open
      * face, nearest first, at most 200. Counts include unseen neighbours of any requested id.
      * Empty without a player or when unavailable. */

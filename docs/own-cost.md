@@ -82,6 +82,7 @@ misses. It does not exercise a crowded sea creature fight.
 | Bait, menu open | 1.17 / 388 | 0.97 / 0 | Skip menus without items |
 | Ready to fish, menu contents | 0.71 / 716 | 1.56 / 25 | Reuse the storage matcher and one toggle matcher per sack |
 | Ready to fish, menu open | 0.70 / 393 | 0.18 / 0 | Skip menus without items |
+| Wormholes, server packets | Unmeasured | Unmeasured | Check type, count and speed first. Four buffers of 96 samples, geometry at most twice per second, unchanged shapes reused. Packet watch, timer and scan demand only while fishing. |
 
 **Everyday results (Windows, JDK 25, 2026-12-21).** Mean client time and allocated bytes per
 work item in the same replay, all features enabled. The owner report was expanded locally for
@@ -342,12 +343,17 @@ The last row is a separate one-hour simulation at two samples per second, altern
 | Dying mobs per connection event | 45.8 B | 0 B | The same empty reset can reuse the existing rule. |
 | World clutter per tick | 4.6 B | 2.3 B | Poll status only. Island and setting changes already refresh the rule. |
 | Particles per tick | 14.8 B | 10.2 B | Publish the profile label when rebuilding rules. |
+| Diana burrow faces | Synthetic coverage tests | No live timing | One tick timer only with a held spade and nearby candidates. At most three local entity queries per tick. No block rays until a dying body crosses a cell, then at most 192 per block. Publish only changes. |
 | Diana travel | Synthetic time mode, 10 and 30 stops | 10.5–17.4 µs and 307–365 µs per plan, 2–7 ns per stationary sample | Three warm batches of 2,000 plans (seed 405, default warps, 240 s old, alternating origins three blocks apart) and two million samples per batch, excluding position lookup and scheduling. Cache weights and landing delays per plan. Every two ticks during a trip, write into 100 preallocated slots for up to 20 s. Only jumps scan landings. Check arrival each tick while a warp is suggested. No live timings yet. |
 | Diana route | Synthetic, 10 and 30 stops | 8–12 µs and 161–212 µs per plan | Three warm batches of 2,000 plans, seed 405, default warps, moving three blocks each time. At most 378 and 3,828 candidate scores per fresh plan. Three passes of relocations and reversals. At most one extra search with the held first stop fixed. Reuse 9 of 10 calls (90%) in the 0.3-block movement test, then replan at three blocks. No live route recording. |
 | Diana chains | No chain recording | Synthetic tests only | Seven timers, one arrow list and one spade prediction per chain. Every four ticks during scanning, prune against shown stops and cache a step per route marker (up to 30). Indexed scans add no allocation on unchanged refreshes. One expiry wake-up while idle. |
 | Diana arrow guess | No arrow in recordings | Synthetic tests only | Watch dust for four seconds after a non-final dig. Cap at 64 nearby packets, one linear scan per plausible tip and one ray walk up to 600 steps per arrow. Check up to 32 two-block columns every four ticks while showing a chain. No allocation for unchanged chain pruning. |
 | Diana spade guess | No trail in recordings | 30 fits under 20 ms in a unit micro-check | Three-second packet watch per cast. Filter before fitting, then validate a settled block without scanning again unless contradicted. No per-frame work. |
 | Fishing FPS trial, retained hook counts | 3,240 entries | 1 frequency | Store the number of occurrences of each accepted count for the median. |
+
+Dropped item size reuses the model bounds and one scratch pose. A known drop
+needs a primitive entity-ID lookup and a stack identity check. Unknown rarities
+are cached too. The cache clears above 2,048 entries. Frame cost is unmeasured.
 
 ### Rendering results
 
@@ -406,6 +412,7 @@ only on change. No per-frame feature scan. FPS not measured.
 
 | Feature | Chat filters | Scheduled work |
 | --- | --- | --- |
+| Fire Sale | None | Parse only on activation and Fire Sales changes. One 20-tick task while a reading is retained. No disk access or island scan. |
 | Kuudra Fresh Tools | `Your Fresh` and `Party > ` | Every 20 ticks while timers run. No idle ticker or entity scan. |
 
 | Feature | Idle work | Active limit |

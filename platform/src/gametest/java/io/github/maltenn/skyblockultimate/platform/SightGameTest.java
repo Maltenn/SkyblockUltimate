@@ -22,6 +22,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -59,6 +60,8 @@ final class SightGameTest {
         });
         context.waitTicks(20);
         try {
+            clickFaces(false);
+            clickFaces(true);
             survey();
             displays();
             aim();
@@ -76,6 +79,41 @@ final class SightGameTest {
             });
             context.waitTicks(20);
         }
+    }
+
+    private void clickFaces(boolean invisible) {
+        // From (.5, 151.62, .5) to the floor at x=3 the ray crosses the pig near its feet.
+        var corner = new Vec3(3, 149, 0);
+        summon("pig 2.9 150 0.85", "NoAI:1b,Silent:1b");
+        String pig = "@e[type=pig,tag=sbu_sight,limit=1]";
+        if (invisible) run("effect give " + pig + " invisibility 30 0 true");
+        context.waitTicks(10);
+        run("damage " + pig + " 100 minecraft:generic");
+        boolean observed = false;
+        for (int i = 0; i < 18 && !observed; i++) {
+            context.waitTicks(1);
+            observed = client(() -> {
+                var level = net.minecraft.client.Minecraft.getInstance().level;
+                for (Entity e : level.entitiesForRendering()) {
+                    if (!(e instanceof Pig living) || Math.abs(e.getX() - 2.9) > .1
+                            || !living.isDeadOrDying() || e.isInvisible() != invisible) continue;
+                    var result = service(VisibleBlocks.class).clickFaces(corner);
+                    return invisible ? result.isEmpty() : result.filter(f -> f.open() < f.inView()).isPresent();
+                }
+                return false;
+            });
+        }
+        check.accept(invisible ? "invisible dying pig ignored" : "dying pig covers the floor", observed);
+        context.waitTicks(25);
+        check.accept("cover clears after the pig is removed", client(() -> {
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            for (Entity e : level.entitiesForRendering()) {
+                if (e instanceof Pig && Math.abs(e.getX() - 2.9) < .1)
+                    return false;
+            }
+            var sight = service(VisibleBlocks.class);
+            return sight.clickFaces(corner).isEmpty() && sight.available();
+        }));
     }
 
     private void survey() {

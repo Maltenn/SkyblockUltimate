@@ -333,6 +333,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             new PracticeGameTest(context, world, mod, this::check).run();
             new ProfileGameTest(context, mod, this::check).run();
             new RecipeBookGameTest(context, world, mod, this::check).run();
+            new InventoryTidyGameTest(context, world, mod, this::check).run();
             new ItemsHelpGameTest(context, world, mod, this::check).run();
             new InputGameTest(context, world, mod, this::check, report::add).run();
             new RoomCleanupGameTest(context, world, mod, this::check).run();
@@ -342,6 +343,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             DungeonMapGameTest.run(context, world, mod, this::check);
             SteadyCropsGameTest.run(context, world, mod, this::check);
             ShulkerColorsGameTest.run(context, world, mod, this::check);
+            DropSizeGameTest.run(context, world, mod, this::check);
             new HudLayerGameTest(context, world, mod, this::check, report::add).run();
             new RadialGameTest(context, world, mod, this::check, report::add).run();
             new NotesGameTest(context, world, mod, this::check).run();

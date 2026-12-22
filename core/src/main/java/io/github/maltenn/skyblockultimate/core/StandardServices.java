@@ -24,7 +24,10 @@ import io.github.maltenn.skyblockultimate.api.render.BlockLooks;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
 import io.github.maltenn.skyblockultimate.api.text.ChatPeek;
 import io.github.maltenn.skyblockultimate.api.render.SteadyBlocks;
+import io.github.maltenn.skyblockultimate.api.item.InventoryParts;
+import io.github.maltenn.skyblockultimate.core.item.InventoryPartRegistry;
 import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
+import io.github.maltenn.skyblockultimate.api.render.DropSizes;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
@@ -34,6 +37,7 @@ import io.github.maltenn.skyblockultimate.core.render.ZoomRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatPeekRegistry;
 import io.github.maltenn.skyblockultimate.core.render.SteadyBlockRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ShulkerLookRegistry;
+import io.github.maltenn.skyblockultimate.core.render.DropSizeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -98,6 +102,7 @@ import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlock;
 import io.github.maltenn.skyblockultimate.api.world.BlockLine;
+import io.github.maltenn.skyblockultimate.api.world.ClickFaces;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
 import io.github.maltenn.skyblockultimate.api.world.DungeonMaps;
 import io.github.maltenn.skyblockultimate.api.world.MapPicture;
@@ -167,7 +172,9 @@ public final class StandardServices {
     private final ZoomRegistry cameraZoom;
     private final ChatPeekRegistry chatPeek;
     private final SteadyBlockRegistry steadyBlocks;
+    private final InventoryPartRegistry inventoryParts;
     private final ShulkerLookRegistry shulkerLooks;
+    private final DropSizeRegistry dropSizes;
     private final WaypointStore waypoints;
 
     /**
@@ -197,6 +204,9 @@ public final class StandardServices {
             @Override public boolean available() { return visible.available(); }
             @Override public Optional<TargetBlock> aimed(double raise, int reach) {
                 return available() ? visible.aimed(raise, reach) : Optional.empty();
+            }
+            @Override public Optional<ClickFaces> clickFaces(Vec3 corner) {
+                return available() ? visible.clickFaces(corner) : Optional.empty();
             }
             @Override public Optional<BlockLine> line(int max) {
                 return available() ? visible.line(max) : Optional.empty();
@@ -441,7 +451,9 @@ public final class StandardServices {
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         chatPeek = new ChatPeekRegistry(kernel.clientThread());
         steadyBlocks = new SteadyBlockRegistry(kernel.clientThread());
+        inventoryParts = new InventoryPartRegistry(kernel.clientThread());
         shulkerLooks = new ShulkerLookRegistry(kernel.clientThread());
+        dropSizes = new DropSizeRegistry(kernel.clientThread());
         services.register(RenderLimits.class, renderLimits);
         richPresence = new PresenceRegistry(kernel.clientThread(), values, kernel.settings(), clock, errors);
         services.register(RichPresence.class, richPresence);
@@ -451,7 +463,9 @@ public final class StandardServices {
         services.register(CameraZoom.class, cameraZoom);
         services.register(ChatPeek.class, chatPeek);
         services.register(SteadyBlocks.class, steadyBlocks);
+        services.register(InventoryParts.class, inventoryParts);
         services.register(ShulkerLooks.class, shulkerLooks);
+        services.register(DropSizes.class, dropSizes);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
         services.register(Waypoints.class, waypoints);
@@ -623,8 +637,16 @@ public final class StandardServices {
         return steadyBlocks;
     }
 
+    public InventoryPartRegistry inventoryParts() {
+        return inventoryParts;
+    }
+
     public ShulkerLookRegistry shulkerLooks() {
         return shulkerLooks;
+    }
+
+    public DropSizeRegistry dropSizes() {
+        return dropSizes;
     }
 
     public WorldShapeRegistry worldShapes() {
