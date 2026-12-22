@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
@@ -33,6 +34,27 @@ class ItemOverlaysTest {
     private static SkyblockItem item(String id) {
         return new SkyblockItem(id, Optional.empty(), id, List.of(), 1, Optional.empty(), "", false,
                 Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    @Test
+    void playerTintsSkipFailuresAndFollowRegistrationOrderUntilClosed() {
+        var overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(owner.toString()));
+        var menu = new Menu("test", "Test", Optional.empty(), 54, List.of());
+        var stack = item("X");
+        var broken = overlays.addPlayerSlotTints(Id.of("broken"), (slot, i, m) -> { throw new AssertionError(); });
+        var first = overlays.addPlayerSlotTints(Id.of("first"), (slot, i, m) ->
+                slot == 35 && i == stack && m == menu ? OptionalInt.of(1) : OptionalInt.empty());
+        var last = overlays.addPlayerSlotTints(Id.of("last"), (slot, i, m) -> OptionalInt.of(2));
+        assertTrue(overlays.hasPlayerSlotTints() && !overlays.isEmpty());
+        assertEquals(1, overlays.playerSlotTint(35, stack, menu).orElseThrow());
+        assertEquals(List.of("broken"), errors);
+        broken.close();
+        assertEquals(2, overlays.playerSlotTint(0, stack, menu).orElseThrow());
+        first.close();
+        assertEquals(2, overlays.playerSlotTint(35, stack, menu).orElseThrow());
+        last.close();
+        assertTrue(overlays.playerSlotTint(35, stack, menu).isEmpty());
+        assertTrue(!overlays.hasPlayerSlotTints() && overlays.isEmpty());
     }
 
     @Test

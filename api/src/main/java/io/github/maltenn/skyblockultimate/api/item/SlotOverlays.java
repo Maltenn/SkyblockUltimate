@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /**
  * Text and highlights over item slots while a menu is open, in the menu's slots and the player's
@@ -30,6 +31,22 @@ public interface SlotOverlays {
     @FunctionalInterface
     interface PlayerSlotProvider {
         Optional<SlotDecoration> decorate(int slot, Optional<SkyblockItem> item, SlotSurface surface);
+    }
+
+    /**
+     * A colour (0xAARRGGBB) laid over a player inventory slot 0..35 holding a SkyBlock item
+     * while a menu is open, drawn after that slot's decoration so it never replaces another mark.
+     * Asked every frame, uncached: answer in constant time. First non-empty answer wins.
+     */
+    @Experimental
+    default Subscription addPlayerSlotTints(Id owner, PlayerTintProvider provider) {
+        return () -> { };
+    }
+
+    @Experimental
+    @FunctionalInterface
+    interface PlayerTintProvider {
+        OptionalInt tint(int slot, SkyblockItem item, Menu menu);
     }
 
     Subscription add(Id owner, Provider provider);

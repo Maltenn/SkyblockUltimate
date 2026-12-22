@@ -375,27 +375,32 @@ public final class ItemHooks {
                     }
                 }
                 Optional<SkyblockItem> item = bridge.read(stack);
-                if (player != null && overlays.hasPlayerSlotProviders() && widget.slot().container == player.getInventory()) {
-                    int slot = widget.slot().getContainerSlot();
-                    if (slot >= 0 && slot < 36) {
-                        var mark = overlays.playerSlotDecoration(slot, item, SlotSurface.INVENTORY);
-                        if (mark.isPresent()) {
-                            draw(graphics, font, widget, stack.getCount(), mark.get());
-                            continue;
-                        }
-                    }
-                }
-                if (item.isEmpty()) {
+                int slot = player != null && widget.slot().container == player.getInventory()
+                        ? widget.slot().getContainerSlot() : -1;
+                boolean playerSlot = slot >= 0 && slot < 36;
+                var mark = playerSlot && overlays.hasPlayerSlotProviders()
+                        ? overlays.playerSlotDecoration(slot, item, SlotSurface.INVENTORY)
+                        : Optional.<SlotDecoration>empty();
+                if (mark.isPresent()) {
+                    draw(graphics, font, widget, stack.getCount(), mark.get());
+                } else if (item.isEmpty()) {
                     if (!stack.isEmpty() && menu.isPresent() && overlays.hasIconProviders()) {
                         ItemBridge.Plain plain = bridge.plainOf(stack);
                         overlays.iconDecoration(plain.name(), plain.lore(), menu)
                                 .ifPresent(d -> draw(graphics, font, widget, stack.getCount(), d));
                     }
-                    continue;
+                } else {
+                    Optional<SlotDecoration> decoration = overlays.decoration(item.get(), menu);
+                    if (decoration.isPresent()) {
+                        draw(graphics, font, widget, item.get().count(), decoration.get());
+                    }
                 }
-                Optional<SlotDecoration> decoration = overlays.decoration(item.get(), menu);
-                if (decoration.isPresent()) {
-                    draw(graphics, font, widget, item.get().count(), decoration.get());
+                if (playerSlot && menu.isPresent() && item.isPresent() && overlays.hasPlayerSlotTints()) {
+                    var tint = overlays.playerSlotTint(slot, item.get(), menu.get());
+                    if (tint.isPresent()) {
+                        int x = widget.getX() + 1, y = widget.getY() + 1;
+                        graphics.fill(x, y, x + 16, y + 16, tint.getAsInt());
+                    }
                 }
             }
         } catch (RuntimeException | LinkageError e) {

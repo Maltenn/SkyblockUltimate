@@ -465,6 +465,31 @@
           ]
         },
         {
+          "id": "menu_focus",
+          "title": "Menu focus",
+          "where": "Hub",
+          "optional": true,
+          "todo": [
+            "Carry a soulbound item, a sack and an accessory",
+            "Open the Auction House, then the Bazaar",
+            "Open your Accessory Bag and Sack of Sacks",
+            "Open the Sack of Sacks with more than one page of sacks",
+            "Note the exact title of page 2",
+            "Hover a dimmed item"
+          ],
+          "judge": [
+            "Only items the menu can't take are dimmed",
+            "Hover shows one short reason",
+            "Clicks still work, other slot marks still show"
+          ],
+          "features": [
+            "item-menu-focus"
+          ],
+          "enable": [
+            "items.menu_focus"
+          ]
+        },
+        {
           "id": "abilities",
           "title": "Ability cooldowns",
           "todo": [
