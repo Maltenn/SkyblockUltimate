@@ -2396,3 +2396,43 @@ echo, ranks, a/an, shiny and starred names, and Kuudra paid chest lines.
 
 Kuudra chests, RNG meter progress, hiding chat, sharing to party, full-screen
 item animation and per-floor history.
+
+## Rare rooms (`dungeons.rare_room`)
+
+Watch for Trinity while clearing if you see **Possible Trinity · 5 puzzles**.
+The number comes from the Tab puzzle header, even when the rooms still show
+as unknown. Five or more puzzles is a clue from SkyHanni's
+`DungeonTrinityHelper.kt`, which cites [this forum discussion](https://hypixel.net/threads/best-way-to-get-trinitys-number-instead-of-acquiring-actual-friends.5489159/).
+We cannot confirm the room. Only Trinity has a known puzzle-count clue.
+
+The feature checks changes to Puzzles and checks Tab every ten ticks. It can
+warn once before the timer starts or through 60 seconds, including when the
+header arrives late. A first timer above 60 seconds marks a late join and
+suppresses the hint for that run. A tab that arrives before any timer can
+still look fresh on reconnect. A floor change, timer rollback or profile
+change clears the values and ignores the old tab until it changes.
+
+Both `dungeons.rare_room.enabled` and `dungeons.rare_room.alert` default to on.
+Turn off `alert` to mute the four-second line and keep widgets and rules.
+Leaving the dungeon or disabling the feature clears the values immediately.
+An existing line can finish its four seconds.
+
+- `dungeon.puzzles_declared` holds the count (Long) once seen. Tab checks
+  stop at the hint, so the count then stays fixed for the run.
+- `dungeon.rare_room_possible` holds `Trinity` (String) after the hint.
+  The trigger of the same name fires once with `room`, `puzzles` (Long),
+  `floor` (empty if unknown) and `seconds` (Long, zero before the timer).
+
+### Not verified yet
+
+Record which floors show five puzzles, how often Trinity appears on those
+runs and when the header appears relative to the timer on entry and rejoin.
+Capture NPCs, name tags, fairy souls and chat in Trinity, Tomioka and Duncan
+rooms to check whether visible cues alone can identify them.
+
+### Not in this run
+
+No room recognition, party matches, Tomioka or Duncan alerts, or outgoing
+chat. Map reading or block scans need new API and platform support and our
+own room data. Skyblocker's room data derives from GPL-3.0 DungeonRoomsMod
+and cannot be included in this LGPL project. We use no Odin room data.

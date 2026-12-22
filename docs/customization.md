@@ -234,6 +234,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
 | [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
+| [Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) | Early hint for a possible Trinity room | `dungeons.rare_room.enabled`, `.alert` |
 | [Arrow Align](dungeons.md#arrow-align-dungeonsarrow_align-545) | Clicks per frame, clicks left | `dungeons.arrow_align.enabled`, `.hud`, `.marks`, `.show_done`, `.learn`, `.color_next`, `.color_unsure` |
 | [Boulder](dungeons.md#boulder-dungeonsboulder-512) | Next press, presses left, open path | `dungeons.boulder.enabled`, `.hud`, `.marks`, `.ahead`, `.path`, `.color_next`, `.color_later` |
 | [Creeper Beams](dungeons.md#creeper-beams-dungeonscreeper-539) | Beam pairs, next beam, beams done | `dungeons.creeper.enabled`, `.hud`, `.marks`, `.show_done`, `.color_next`, `.color_later` |
@@ -697,6 +698,11 @@ second tier, `dungeon.chest_open_profit` while the open cost is known, and the f
 `dungeon.chest_profit_ready` fires once when the run icons are read (`best`, `profit`, `chests`,
 `floor`). Without a winner the name is empty and profit is zero. `dungeon.chest_valuable`
 fires once per qualifying drop per run (`name`, `value`) when the alert threshold is positive.
+
+[Rare rooms](dungeons.md#rare-rooms-dungeonsrare_room) publishes `dungeon.puzzles_declared`
+(Long) and, after the hint, `dungeon.rare_room_possible` (String, `Trinity`).
+The `dungeon.rare_room_possible` trigger carries `room`, `puzzles`, `floor` and
+`seconds` even when the line is muted.
 
 [Rare rewards](dungeons.md#rare-rewards-dungeonsrare_rewards) publishes your
 `dungeon.rare_rewards_session`, `dungeon.rare_reward_last` and `dungeon.rare_reward_value_session`.

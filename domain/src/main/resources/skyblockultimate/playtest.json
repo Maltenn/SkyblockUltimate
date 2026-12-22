@@ -3772,6 +3772,25 @@
           ]
         },
         {
+          "id": "rare-room",
+          "title": "Possible Trinity",
+          "where": "Inside a dungeon",
+          "optional": true,
+          "todo": [
+            "Start runs until Tab shows Puzzles: (5)",
+            "Leave and rejoin that run once",
+            "If you find Trinity, Tomioka or Duncan, note it"
+          ],
+          "judge": [
+            "One small line Possible Trinity, no banner",
+            "Nothing on runs with fewer puzzles",
+            "No repeat after rejoining",
+            "Note whether Trinity was really there"
+          ],
+          "features": ["dungeon-rare-room"],
+          "enable": ["dungeons.rare_room"]
+        },
+        {
           "id": "cleanup",
           "title": "Clean dungeon view",
           "where": "Inside a dungeon, F3 or higher",
