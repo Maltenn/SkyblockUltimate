@@ -941,9 +941,7 @@ final class SbuCommands {
         String name = StringArgumentType.getString(ctx, "name").strip();
         var pos = ctx.getSource().getPlayer().blockPosition();
         try {
-            mod.services().waypoints().put(island.get(),
-                    new io.github.maltenn.skyblockultimate.api.world.Waypoint(name, pos.getX(), pos.getY(), pos.getZ(),
-                            WAYPOINT_COLOR));
+            mod.services().waypoints().place(island.get(), name, pos.getX(), pos.getY(), pos.getZ(), WAYPOINT_COLOR);
         } catch (IllegalArgumentException e) {
             say(ctx, e.getMessage());
             return 0;

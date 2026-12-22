@@ -118,6 +118,14 @@ class AuctionSearchTest {
     }
 
     @Test
+    void theCountSurvivesAWarp() {
+        open("Auctions: \"hyperion\"");
+        close();
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(Optional.of(1L), game.session().values().get(ValueKey.of("items.ah_search_count", Long.class)));
+    }
+
+    @Test
     void truncatedRequiresFreshMatchingDraft() {
         open("Auctions: \"aspect of");
         assertEquals("", settings.get(RECENT));

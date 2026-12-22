@@ -263,6 +263,52 @@ class EssenceCostsTest {
         assertTrue(values.get(ShoppingListSign.ESSENCE).isEmpty());
     }
 
+    private static final io.github.maltenn.skyblockultimate.api.skyblock.Menu PRODUCT =
+            new io.github.maltenn.skyblockultimate.api.skyblock.Menu("bazaar_item", "Combat ➜ Wither Essence",
+                    Optional.of("Wither Essence"), 54, List.of());
+    private static final io.github.maltenn.skyblockultimate.api.skyblock.Menu AMOUNT =
+            new io.github.maltenn.skyblockultimate.api.skyblock.Menu("unknown", "How many do you want?",
+                    Optional.empty(), 54, List.of());
+
+    private String offered() {
+        var sign = values.get(ShoppingListSign.ESSENCE).orElse(null);
+        if (sign == null) return "";
+        sign.menu(PRODUCT, prices);
+        sign.menu(AMOUNT, prices);
+        return sign.suggest(List.of()).map(s -> s.text()).orElse("");
+    }
+
+    @Test
+    void theMissingAmountSurvivesTheWarpToTheBazaar() throws Exception {
+        start(true);
+        prices.name("ESSENCE_WITHER", "Wither Essence");
+        String id = "00000000-0000-0000-0000-000000000001";
+        harness.warp("mini1A", "dungeon_hub", "Apple", id);
+        harness.accept(new Facts.MenuOpened(1, GameText.of("Wither Essence Shop"), 54));
+        shop("2,275");
+        harness.accept(new Facts.MenuClosed(1));
+        harness.warp("mini2B", "hub", "Apple", id);
+        assertEquals("125", offered());
+        // Some of it bought already.
+        harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                List.of(GameText.of("Info"), GameText.of("Essence:"), GameText.of(" Wither: 2,300"))));
+        assertEquals("100", offered());
+        harness.warp("mini3C", "hub", "Pear", "00000000-0000-0000-0000-000000000002");
+        assertEquals("", offered());
+    }
+
+    @Test
+    void nothingIsOfferedOnceEveryPerkIsBought() throws Exception {
+        start(true);
+        prices.name("ESSENCE_WITHER", "Wither Essence");
+        harness.accept(new Facts.MenuOpened(1, GameText.of("Wither Essence Shop"), 54));
+        shop("2,275");
+        assertEquals("125", offered());
+        harness.accept(new Facts.MenuContents(1, List.of(slot(0, "Header", "Your Wither Essence: 5"),
+                slot(3, "Done", "Cost", "10 Wither Essence", "MAXED OUT!"))));
+        assertEquals("", offered());
+    }
+
     @Test
     void absentService() throws Exception {
         start(false);

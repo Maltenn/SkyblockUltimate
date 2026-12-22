@@ -51,10 +51,10 @@ class MuncherTest {
     @BeforeEach
     void start() {
         var module = new GeneratedModule().modules().getFirst();
-        var feature = module.features().stream().filter(f -> f.id().equals(Id.of("mining.fossil_muncher")))
-                .findFirst().orElseThrow();
+        var features = module.features().stream().filter(f -> f.id().equals(Id.of("mining.fossil_muncher"))
+                || f.id().equals(Id.of("mining.hud"))).toList();
         game = ReplayHarness.withServices(folder, () -> now,
-                new ModuleDescriptor(module.id(), module.dependsOn(), List.of(feature)));
+                new ModuleDescriptor(module.id(), module.dependsOn(), features));
         values = game.session().values();
         game.services().setPlayerPosition(new PlayerPosition() {
             @Override public boolean available() { return true; }
@@ -325,5 +325,12 @@ class MuncherTest {
         assertTrue(mismatch.isEmpty());
         assertEquals("asked", get(SOURCE));
         assertTrue(get(SHOW));
+    }
+
+    @Test
+    void aMovingPriceDoesNotWakeTheMiningCard() {
+        var activity = game.hud().widget(Id.of("mining.hud")).activity();
+        assertTrue(activity.contains(HAVE.id()));
+        assertFalse(activity.contains(COST.id()));
     }
 }

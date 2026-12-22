@@ -64,8 +64,9 @@ public final class TextEditState {
         String clean = filter(input);
         int start = selectionStart();
         int end = selectionEnd();
-        int room = maxLength - (text.length() - (end - start));
-        if (room <= 0 && clean.length() > 0) {
+        // A saved text can be longer than the limit: it can only shrink then.
+        int room = Math.max(0, maxLength - (text.length() - (end - start)));
+        if (room == 0 && clean.length() > 0) {
             return;
         }
         if (clean.length() > room) {

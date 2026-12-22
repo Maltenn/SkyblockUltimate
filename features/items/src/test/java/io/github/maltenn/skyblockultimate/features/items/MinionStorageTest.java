@@ -316,4 +316,35 @@ class MinionStorageTest {
         open();
         assertTrue(text(-1).contains("Open its chest"));
     }
+
+    @Test
+    void theChestIsRememberedOnTheWayBackFromAnotherPage() {
+        clickMinion("minecraft:chest");
+        open();
+        now += 20_000;
+        game.accept(new Facts.MenuOpened(1, GameText.of("Minion Skins"), 54));
+        open();
+        assertTrue(text(-1).contains("Open its chest"), text(-1));
+        game.accept(new Facts.MenuClosed(1));
+        open();
+        assertFalse(text(-1).contains("Open its chest"), "opened without a click on a minion");
+    }
+
+    @Test
+    void stacksTakenByHandLeaveTheChestOut() {
+        var learned = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("items.minion_xp_learned"), learned::add);
+        chest("Minion Chest", stack(0, "COBBLESTONE", 64), stack(1, "COBBLESTONE", 64));
+        game.accept(new Facts.MenuClosed(1));
+        clickMinion("minecraft:chest");
+        open();
+        for (int left = 2; left >= 0; left--) {
+            contents(left);
+            game.accept(new Facts.Chat(GameText.of("+16 Mining (1,234/5,000)"), true));
+            now += 400;
+        }
+        now += 3000;
+        game.ticks(20);
+        assertTrue(learned.stream().allMatch(e -> e.get("xp_per_item").equals(0.25)), learned.toString());
+    }
 }

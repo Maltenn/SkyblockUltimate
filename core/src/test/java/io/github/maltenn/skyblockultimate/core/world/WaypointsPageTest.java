@@ -62,6 +62,15 @@ class WaypointsPageTest {
     }
 
     @Test
+    void placingASavedNameMovesItAndKeepsItsLook() {
+        store.place("hub", "forge", 9, 61, 9, 0xFF7AA2F7);
+        store.place("hub", "New", 2, 3, 4, 0xFF7AA2F7);
+        assertEquals(List.of(new Waypoint("Bank", 1, 70, -3, 0xFF55FFFF),
+                new Waypoint("forge", 9, 61, 9, 0x80FF0000, Waypoint.Mark.OUTLINE),
+                new Waypoint("New", 2, 3, 4, 0xFF7AA2F7)), store.savedOn("hub"));
+    }
+
+    @Test
     void openingAndLookingChangesNothing() {
         int[] changes = {0};
         store.onChange(() -> changes[0]++);

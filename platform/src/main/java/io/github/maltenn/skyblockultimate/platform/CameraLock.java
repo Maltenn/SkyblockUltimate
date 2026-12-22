@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.world.CameraInput.Lock;
 import io.github.maltenn.skyblockultimate.api.world.CameraLockToggled;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
+import io.github.maltenn.skyblockultimate.platform.chat.PressOnce;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -21,6 +22,7 @@ public final class CameraLock {
     private static CameraLockRegistry registry;
     private static SkyblockUltimateClient mod;
     private static KeyMapping key;
+    private static final PressOnce ONCE = new PressOnce();
     private static Lock effective = Lock.NONE;
     private static Screen previous;
     private static boolean failed;
@@ -53,9 +55,10 @@ public final class CameraLock {
     static void tick(Minecraft client) {
         try {
             Screen screen = client.gui.screen();
-            while (key != null && key.consumeClick()) {
-                if (screen == null) toggle("key");
-            }
+            boolean pressed = false;
+            while (key != null && key.consumeClick()) pressed = true;
+            // The keyboard repeats a held key: without this the lock would switch on and off until it is let go.
+            if (key != null && ONCE.fresh(pressed, screen != null, () -> PressOnce.down(key))) toggle("key");
             Lock lock = registry.current();
             if (screen != null && screen != previous && !(screen instanceof ChatScreen)
                     && lock.active() && lock.releaseOnMenu()) {

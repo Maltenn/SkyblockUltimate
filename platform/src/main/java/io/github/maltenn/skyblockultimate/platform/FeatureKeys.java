@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.platform;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
+import io.github.maltenn.skyblockultimate.platform.chat.PressOnce;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -18,6 +20,8 @@ final class FeatureKeys {
     private static final Map<String, Id> KEYS = Map.of("plot_borders", Id.of("garden.plots"));
 
     private final Map<KeyMapping, Id> keys = new LinkedHashMap<>();
+    /** These switch something on and off, so a held key that the keyboard repeats must count once. */
+    private final Map<KeyMapping, PressOnce> once = new HashMap<>();
     private final Predicate<Id> active;
     private final Consumer<FeatureKeyPressed> post;
 
@@ -32,13 +36,15 @@ final class FeatureKeys {
                 LoggerFactory.getLogger("skyblockultimate").warn("Key {} unavailable", name, e);
             }
         });
+        keys.keySet().forEach(key -> once.put(key, new PressOnce()));
     }
 
     void tick(Minecraft client) {
         keys.forEach((key, feature) -> {
             boolean pressed = false;
             while (key.consumeClick()) pressed = true;
-            if (pressed && client.gui.screen() == null && active.test(feature)) post.accept(new FeatureKeyPressed(feature));
+            boolean fresh = once.get(key).fresh(pressed, client.gui.screen() != null, () -> PressOnce.down(key));
+            if (fresh && active.test(feature)) post.accept(new FeatureKeyPressed(feature));
         });
     }
 }

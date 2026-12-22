@@ -28,9 +28,11 @@ import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.Items;
 
@@ -131,6 +133,19 @@ final class BarsGameTest {
             chord(alt, InputConstants.KEY_E);
             check.accept("a combination on a game key runs instead of it " + sent, sent.equals(List.of("sbutest three"))
                     && client(() -> screen() == null));
+            // Longer than the pause between two commands.
+            context.waitTicks(30);
+            sent.clear();
+            context.getInput().holdKey(alt);
+            context.getInput().holdKey(InputConstants.KEY_E);
+            context.waitTicks(3);
+            repeat(InputConstants.KEY_E);
+            check.accept("holding a combination does not reach the game key " + sent, sent.equals(List.of("sbutest three"))
+                    && client(() -> screen() == null));
+            context.getInput().releaseKey(InputConstants.KEY_E);
+            context.getInput().releaseKey(alt);
+            context.waitTicks(8);
+            heldThroughAScreen();
             press(InputConstants.KEY_E);
             check.accept("the game keeps the key without the modifier", client(() -> screen() instanceof AbstractContainerScreen<?>));
             context.setScreen(() -> null);
@@ -159,6 +174,46 @@ final class BarsGameTest {
             });
             context.setScreen(() -> null);
             context.waitTicks(5);
+        }
+    }
+
+    /** A warp's loading screen comes and goes while the finger is still on the key. */
+    private void heldThroughAScreen() {
+        sent.clear();
+        bind(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_H));
+        try {
+            context.getInput().holdKey(InputConstants.KEY_H);
+            context.waitTicks(3);
+            check.accept("a held command key sends once " + sent, sent.equals(List.of("sbutest one")));
+            context.setScreen(() -> new ChatScreen("", false));
+            repeat(InputConstants.KEY_H);
+            context.setScreen(() -> null);
+            context.waitTicks(30);
+            repeat(InputConstants.KEY_H);
+            check.accept("and not again after a screen came and went " + sent, sent.size() == 1);
+            context.getInput().releaseKey(InputConstants.KEY_H);
+            context.waitTicks(30);
+            press(InputConstants.KEY_H);
+            check.accept("a new press sends again " + sent, sent.size() == 2);
+        } finally {
+            bind(InputConstants.UNKNOWN);
+            context.waitTicks(8);
+        }
+    }
+
+    private void bind(InputConstants.Key key) {
+        context.runOnClient(c -> {
+            KeyMapping.get("key.skyblockultimate.command_1").setKey(key);
+            KeyMapping.resetMapping();
+        });
+    }
+
+    /** What the keyboard sends while a key stays down; the test input only knows down and up. */
+    private void repeat(int key) {
+        for (int i = 0; i < 5; i++) {
+            context.runOnClient(c -> c.keyboardHandler.keyPress(c.getWindow().handle(), InputConstants.REPEAT,
+                    new KeyEvent(key, 0, 0, true)));
+            context.waitTicks(1);
         }
     }
 

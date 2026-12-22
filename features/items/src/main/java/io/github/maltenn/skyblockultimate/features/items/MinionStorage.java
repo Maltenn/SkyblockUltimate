@@ -92,6 +92,7 @@ public final class MinionStorage implements Feature {
     private final Map<String, RawForm> forms = new HashMap<>();
     private long catalogue;
     private Menu menu;
+    private boolean open;
     private MinionStorageReading reading;
     private boolean identified;
 
@@ -179,6 +180,8 @@ public final class MinionStorage implements Feature {
     }
 
     private void read(Menu next) {
+        boolean follows = open;
+        open = next != null;
         var inside = next == null || !home() ? null : chests.read(next, clock.millis()).orElse(null);
         if (inside != null || chest != null) {
             menu = inside == null ? null : next;
@@ -193,7 +196,7 @@ public final class MinionStorage implements Feature {
             if (menu == null) return;
             next = null;
         }
-        if (menu == null) chests.minionOpened(clock.millis());
+        if (menu == null) chests.minionOpened(clock.millis(), follows);
         var snapshot = next == null ? null : MinionStorageReading.read(next).orElse(null);
         long now = clock.millis();
         // On close only an already elapsed window is safe to settle. Drop unfinished samples.

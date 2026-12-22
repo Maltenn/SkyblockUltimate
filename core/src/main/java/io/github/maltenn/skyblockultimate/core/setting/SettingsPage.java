@@ -80,6 +80,8 @@ public final class SettingsPage {
     /** An area name over search results. */
     static final float SECTION_STEP = 24;
     static final float RESULTS_STEP = 20;
+    /** Lists of names can start near 300 characters and must leave room for more. */
+    private static final int MAX_TEXT = 4096;
     static final float SHEET_W = 448;
     static final float SHEET_H = 238;
     static final float WIDE_W = 544;
@@ -1049,7 +1051,7 @@ public final class SettingsPage {
                         }
                     });
                 }
-                yield field(label, settings.get(s), 256, c -> c >= ' ', v -> change(s, v));
+                yield field(label, settings.get(s), MAX_TEXT, c -> c >= ' ', v -> change(s, v));
             }
         };
     }

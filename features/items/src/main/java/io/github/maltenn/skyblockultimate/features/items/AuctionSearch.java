@@ -84,7 +84,7 @@ public final class AuctionSearch implements Feature {
         session = COUNTS.of(values);
         last = context.own(values.publish(ValueKey.of("items.ah_search_last", String.class)));
         count = context.own(values.publish(ValueKey.of("items.ah_search_count", Long.class)));
-        count.set(0L);
+        count.set(session.count);
         refresh();
         for (Setting<?> setting : List.of(SIGN, PREFILL, SHORTHAND, NAMES, PRICES, PANEL,
                 PANEL_ROWS, COMMANDS, HISTORY, SAVED, RECENT,
