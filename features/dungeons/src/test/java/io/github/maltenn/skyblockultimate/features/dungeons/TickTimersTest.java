@@ -27,7 +27,7 @@ class TickTimersTest {
     private ReplayHarness game;
     private Values values;
     private Settings settings;
-    private long now, world;
+    private long now, world, count;
 
     @BeforeEach
     void setup(@TempDir Path folder) {
@@ -220,6 +220,62 @@ class TickTimersTest {
     void freshSession() {
         chat(DEATH);
         network(20);
+        cleared();
+    }
+
+    private void beats(int n) {
+        for (int i = 0; i < n; i++) game.accept(new Facts.Heartbeat(++count, 0));
+        game.ticks(1);
+    }
+
+    private String card() { return content(values).toString(); }
+
+    @Test
+    void heartbeatsMakeEveryTimerTickExact() {
+        var ends = listen("phase_end");
+        beats(3);
+        chat(DEATH);
+        assertEquals("exact", values.get(SOURCE).orElseThrow());
+        now += 9000;
+        beats(99);
+        assertEquals(1L, values.get(NEXT).orElseThrow());
+        assertTrue(card().contains("1 tick · "), card());
+        assertFalse(card().contains("~"), card());
+        assertTrue(game.alerts().isEmpty());
+        beats(1);
+        assertEquals("goldor", values.get(PHASE).orElseThrow());
+        assertEquals(60L, values.get(NEXT).orElseThrow());
+        assertEquals("exact", ends.getFirst().get("source"));
+        beats(59);
+        assertEquals(0L, values.get(CYCLES).orElseThrow());
+        beats(1);
+        assertEquals(1L, values.get(CYCLES).orElseThrow());
+        assertEquals(List.of("title Goldor ticking", "sound PING"), game.alerts());
+    }
+
+    @Test
+    void estimatesKeepTheirMark() {
+        network(20);
+        network(20);
+        chat(GREETING);
+        network(20);
+        assertEquals("server", values.get(SOURCE).orElseThrow());
+        assertTrue(card().contains("~20 ticks"), card());
+        beats(1);
+        chat(GOLD);
+        assertEquals("exact", values.get(SOURCE).orElseThrow());
+        assertTrue(card().contains("~60 ticks"), "the late line is still a guess: " + card());
+    }
+
+    @Test
+    void islandChangeDropsTheCountSilently() {
+        beats(3);
+        chat(DEATH);
+        beats(90);
+        game.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "hub", null));
+        beats(50);
+        game.accept(new Facts.Location("m78CK", "SKYBLOCK", null, "dungeon", null));
+        beats(200);
         cleared();
     }
 

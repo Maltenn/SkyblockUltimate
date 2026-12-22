@@ -90,6 +90,7 @@ public final class Relics implements Feature {
             sampled = true;
             if (RelicWatch.eligible(floor())) clock.accept(sample, time.millis());
         });
+        context.on(ServerHeartbeat.class, beat -> clock.accept(beat, time.millis()));
         context.on(InventorySnapshot.class, this::inventory);
         context.on(BlockUsed.class, use -> watch.use(use, clock));
     }

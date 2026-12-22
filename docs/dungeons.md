@@ -1160,7 +1160,8 @@ Kuudra and other border uses are outside this feature.
 The Blood card starts on the door or the Watcher's greeting. A greeting within five seconds
 replaces the door timestamp. Each summon counts once, including “Let's see how you can handle
 this.” That line starts the kill countdown. We measure the delay from the greeting in server
-ticks, using the world counter first and heartbeat windows second. The card shows lag above
+ticks: a count of every [heartbeat](game-state.md#server-heartbeats-503) since then, or the
+world counter and heartbeat windows when that is not available. The card shows lag above
 0.2 s. A `~` on Move means we had to use client time.
 
 The first visit to each floor says **Learning**. Stay near the room so the client can see the
@@ -1852,8 +1853,12 @@ damage pulse, platform break or the precise server tick that sent the line.
 | Goldor tick | Countdown ends | Meter repeats every 60 ticks until the core opens. If Storm's death was missed, use Goldor's greeting directly. |
 | Necron in | Necron's “Finally” intro, falling back to “You went further” | Count down 60 ticks and keep zero visible for three seconds. |
 
-The round defaults are player estimates. A `~` marks a fallback line or client time.
-**Server** uses interpolated world time (up to two seconds of extrapolation) or fully
+The round defaults are player estimates. **Exact** counts the server's per-tick
+[heartbeats](game-state.md#server-heartbeats-503) one by one from the boss line, in packet
+order, so lag never moves the count and it stands still while the server does. A `~` marks
+everything else: a fallback line, or one of the three estimates below, used when no heartbeat
+came before the line, one was missed, or heartbeats and world time disagree by more than two
+seconds. **Server** uses interpolated world time (up to two seconds of extrapolation) or fully
 covered heartbeat windows. **Projected** adds up to two seconds at 20 ticks per second
 after a closed window. A heartbeat age over 250 ms stops projection at the last beat.
 New samples can correct the meter in either direction. A rewind of at least three ticks
@@ -1868,7 +1873,7 @@ the feature off clears the run silently.
 
 - `dungeon.tick_phase` is `storm`, `goldor_start`, `goldor` or `necron_start`.
   `dungeon.tick_next`, `dungeon.tick_count` and `dungeon.tick_cycles` give ticks remaining,
-  ticks elapsed and cycles passed. `dungeon.tick_source` is `server`, `projected` or `client`.
+  ticks elapsed and cycles passed. `dungeon.tick_source` is `exact`, `server`, `projected` or `client`.
 - `dungeon.tick_lag` and `dungeon.tick_lag_run` give seconds to one decimal when measured.
   Only the run total persists between phases.
 - `dungeon.tick_phase_start` supplies `phase`, `estimated` and `floor` (empty if unknown).
@@ -1904,7 +1909,8 @@ tick-based split records and PBs, and learning offsets from health drops are out
 
 Use `/sbu record` through three F7 or M7 boss fights, ideally including one laggy server.
 Check the exact Storm death and Necron intro wording and order, whether world time arrives
-about once a second and whether heartbeats arrive every server tick in the boss room.
+about once a second and whether heartbeats arrive every server tick in the boss room
+(the card should say `exact time` and count without `~`).
 Measure the pad period and offset from Storm's greeting, the delay from Storm's death
 and the Goldor cycle against health drops in a forbidden spot. Confirm the Necron line
 and delay to the platform break. Compare M7 and replace the defaults with measured
@@ -1918,7 +1924,8 @@ In `dungeon` (both live mode and island id), Sadan's greeting starts the F6 or M
 The card shows elapsed time, how many Terracottas are waiting and when the next returns.
 Each new flower pot gets a countdown above it, visible only in line of sight. Green turns
 amber at five seconds and red at two. A removed pot clears early. A `~` marks projected
-or client-clock countdowns. If block updates are unavailable, the phase clock still runs.
+or client-clock countdowns. Counted heartbeats time the phase when available. Pots are seen as
+soon as the block changes, up to a tick or two before the heartbeats of the same client tick. If block updates are unavailable, the phase clock still runs.
 
 The timer shares the observed boss entry, Terracottas and run-end cues with Dungeon Splits.
 At “ENOUGH!” the labels disappear and the final time stays for three seconds. Run end,
@@ -1945,7 +1952,7 @@ gives fractional seconds when a pot is pending. Time uses 20 ticks per second.
 - `dungeon.terracotta_start` gives `floor` (empty if unknown).
 - `dungeon.terracotta_respawn` gives `waiting` after each deadline reached.
 - `dungeon.terracotta_end` gives `floor`, `seconds`, `ticks`, `respawns` (including early
-  removals) and `source` (`server`, `projected` or `client`).
+  removals) and `source` (`exact`, `server`, `projected` or `client`).
 
 ### Not verified yet
 
@@ -2258,8 +2265,9 @@ Per profile, F7 and M7 share each type's fastest real time, fastest available se
 tick estimate and last 20 real times. Only 0.30–120 seconds enter these records.
 Section bests are separate per floor. The first result establishes a baseline.
 The signed difference uses the previous best. Expand the card for ticks alongside
-seconds, the updated median, your run count and finished sections. Tick readings
-can include short projections. Client-only readings are omitted.
+seconds, the updated median, your run count and finished sections. Counted
+[heartbeats](game-state.md#server-heartbeats-503) give whole ticks. A `~` marks an estimate from
+world time or a short projection. Client-only readings are omitted.
 
 Enabled by default. Under `dungeons.term_times`, `hud`, `line` (one local line),
 `sections` and `ticks` default on. `best_sound` defaults off. Display settings leave

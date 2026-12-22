@@ -44,6 +44,15 @@ public final class Facts {
         }
     }
 
+    /**
+     * One server tick, in packet order with chat. Only captured while a feature listens or a recording
+     * runs; recordings from before it have none.
+     * @param count heartbeats since joining, consecutive duplicate ids excluded
+     * @param atMillis arrival, on the clock of {@link Network#atMillis()}
+     */
+    public record Heartbeat(long count, long atMillis) implements Fact {
+    }
+
     /** Joined ({@code connected}) or left a server. */
     public record Connection(boolean connected) implements Fact {
     }

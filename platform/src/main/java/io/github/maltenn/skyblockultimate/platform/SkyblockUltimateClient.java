@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.api.Id;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
@@ -147,7 +148,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     private final FactQueue queue = new FactQueue();
     private final GameCapture capture = new GameCapture(queue);
-    private final NetworkCapture network = new NetworkCapture(queue);
+    private final NetworkCapture network = new NetworkCapture(queue, this::heartbeatsWanted);
     private Kernel kernel;
     private GameSession session;
     private FactRecorder recorder;
@@ -715,6 +716,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     void requestHudEditor() {
         openHudEditor = true;
+    }
+
+    private boolean heartbeatsWanted() {
+        return kernel != null && kernel.events().hasSubscribers(ServerHeartbeat.class)
+                || recorder != null && recorder.isRecording();
     }
 
     private void apply(Fact fact) {
