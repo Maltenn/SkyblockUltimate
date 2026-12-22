@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.world;
 
+import io.github.maltenn.skyblockultimate.api.world.BlockArea;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
 import io.github.maltenn.skyblockultimate.api.world.BodySeen;
@@ -51,6 +52,43 @@ public final class MobState implements Mobs {
     private final Map<Vec3, String> facings = new HashMap<>();
     private boolean facingAvailable = true;
     private final Map<Vec3, Boolean> powered = new HashMap<>();
+    private boolean areaAvailable = true;
+    private final List<AreaRequest> requests = new ArrayList<>();
+    private List<BlockArea> areas = List.of();
+
+    public record AreaRequest(Vec3 min, int x, int y, int z) {
+        boolean matches(BlockArea area) {
+            return min.equals(area.min()) && x == area.sizeX() && y == area.sizeY() && z == area.sizeZ();
+        }
+    }
+
+    private static int length(double lo, double hi) {
+        return lo == (int) lo && hi == (int) hi && hi >= lo && hi - lo < 1024 ? (int) (hi - lo) + 1 : 0;
+    }
+
+    @Override
+    public Subscription watchArea(Vec3 min, Vec3 max) {
+        var box = new AreaRequest(min, length(min.x(), max.x()), length(min.y(), max.y()), length(min.z(), max.z()));
+        int cells = box.x * box.y * box.z;
+        if (cells == 0 || cells > 1024) return () -> {};
+        for (var other : requests) cells += other.x * other.y * other.z;
+        if (cells > 2048) return () -> {};
+        requests.add(box);
+        return () -> {
+            if (requests.removeIf(item -> item == box) && !requests.contains(box)) {
+                areas = areas.stream().filter(a -> !box.matches(a)).toList();
+            }
+        };
+    }
+
+    public List<AreaRequest> areaRequests() { return List.copyOf(requests); }
+    @Override public List<BlockArea> areas() { return areas; }
+    @Override public boolean areasAvailable() { return areaAvailable; }
+    public void areasAvailable(boolean enabled) {
+        areaAvailable = enabled;
+        if (!enabled) areas = List.of();
+    }
+
     private boolean poweredAvailable = true;
 
     @Override
@@ -407,6 +445,7 @@ public final class MobState implements Mobs {
         powered.clear();
         bodies = List.of();
         rides.clear();
+        areas = List.of();
         blocks = List.of();
         frames = List.of();
         items = List.of();
@@ -469,7 +508,18 @@ public final class MobState implements Mobs {
         var switches = new ArrayList<Vec3>();
         rides.clear();
         List<Facts.SeenEntity> deadBodies = null;
+        List<BlockArea> reads = null;
         for (var e : seen.entities()) {
+            if (Facts.SeenEntity.BLOCK_AREA.equals(e.kind())) {
+                if (areaAvailable && !requests.isEmpty()) {
+                    var area = AreaFact.decode(e);
+                    if (requests.stream().anyMatch(box -> box.matches(area))) {
+                        if (reads == null) reads = new ArrayList<>();
+                        reads.add(area);
+                    }
+                }
+                continue;
+            }
             if (Facts.SeenEntity.DEAD.equals(e.kind())) {
                 if (bodiesAvailable && !bodyWatches.isEmpty()) {
                     if (deadBodies == null) deadBodies = new ArrayList<>();
@@ -554,6 +604,7 @@ public final class MobState implements Mobs {
             worn = List.copyOf(equipment);
         }
         found.sort(Comparator.comparingDouble(b -> b.position().distanceTo(player.orElseThrow())));
+        areas = reads == null ? List.of() : List.copyOf(reads);
         blocks = List.copyOf(found);
         visible.sort(Comparator.comparingDouble(b -> b.position().distanceTo(player.orElseThrow())));
         if (!profiles.isEmpty()) {

@@ -28,6 +28,21 @@ public interface Mobs {
         return () -> {};
     }
 
+    /** Request every vanilla block id, air included, in min..max (inclusive integer corners)
+     * while holding need(). At most 1024 cells per request and 2048 in all. Larger requests
+     * are ignored. Boxes centred over 40 blocks away or touching unloaded chunks are omitted
+     * from that read, never partial. Close to release. */
+    @Experimental
+    default Subscription watchArea(Vec3 min, Vec3 max) { return () -> {}; }
+
+    /** Latest reads of the requested areas. */
+    @Experimental
+    default List<BlockArea> areas() { return List.of(); }
+
+    /** Whether complete area reads are supported. */
+    @Experimental
+    default boolean areasAvailable() { return false; }
+
     /** Like {@link #watchBlocks(Set)}, also requesting placed blocks of these ids within
      * horizontal blocks sideways (clamped to 12..32) and vertical blocks up or down
      * (clamped to 0..12) from the player. Older readers retain their normal range. */

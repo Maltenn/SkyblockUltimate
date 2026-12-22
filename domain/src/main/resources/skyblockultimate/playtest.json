@@ -4650,6 +4650,32 @@
           "optional": true
         },
         {
+          "id": "water_board",
+          "title": "Water Board",
+          "where": "Dungeon Water Board room",
+          "todo": [
+            "Run /sbu record start before entering the room",
+            "Stand at the levers, wait for the card",
+            "Look at a gold block, compare the preview",
+            "Follow the plan; note any lever label that is wrong",
+            "Pull the water lever and watch the countdown",
+            "Stop the recording after the chest opens"
+          ],
+          "judge": [
+            "Lever labels match the blocks they move",
+            "Predicted path matched the real water",
+            "Flips on time opened exactly the closed gates",
+            "No chat lines from the mod"
+          ],
+          "features": [
+            "dungeon-water"
+          ],
+          "enable": [
+            "dungeons.water_board"
+          ],
+          "optional": true
+        },
+        {
           "id": "terminals",
           "title": "Terminals",
           "where": "Floor 7 or Master 7",

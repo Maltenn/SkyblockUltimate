@@ -1,5 +1,9 @@
 package io.github.maltenn.skyblockultimate.platform.world;
 
+import io.github.maltenn.skyblockultimate.api.world.BlockArea;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.domain.world.AreaFact;
+import java.util.ArrayList;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
 import io.github.maltenn.skyblockultimate.domain.world.MobState;
 import java.util.IdentityHashMap;
@@ -30,6 +34,44 @@ final class BlockScan {
     private boolean facing = true;
     private boolean powered = true;
     private boolean wide = true;
+    private boolean area = true;
+
+    void areas(ClientLevel level, double px, double py, double pz, List<SeenEntity> seen, MobState mobs) {
+        if (!area) return;
+        int start = seen.size();
+        try {
+            var requests = mobs.areaRequests();
+            if (requests.isEmpty()) return;
+            var names = new IdentityHashMap<Block, String>();
+            var cursor = new BlockPos.MutableBlockPos();
+            var player = new Vec3(px, py, pz);
+            boxes: for (var box : requests) {
+                var min = box.min();
+                if (min.add(box.x() * .5, box.y() * .5, box.z() * .5).distanceTo(player) > 40) continue;
+                int x = (int) min.x(), y = (int) min.y(), z = (int) min.z();
+                for (int cx = x >> 4; cx <= (x + box.x() - 1) >> 4; cx++) {
+                    for (int cz = z >> 4; cz <= (z + box.z() - 1) >> 4; cz++) {
+                        if (!level.getChunkSource().hasChunk(cx, cz)) continue boxes;
+                    }
+                }
+                var ids = new ArrayList<String>(box.x() * box.y() * box.z());
+                for (int k = 0; k < box.z(); k++) {
+                    for (int j = 0; j < box.y(); j++) {
+                        for (int i = 0; i < box.x(); i++) {
+                            var state = level.getBlockState(cursor.set(x + i, y + j, z + k));
+                            ids.add(state.isAir() ? "minecraft:air" : names.computeIfAbsent(state.getBlock(), BlockScan::id));
+                        }
+                    }
+                }
+                seen.add(AreaFact.encode(new BlockArea(min, box.x(), box.y(), box.z(), ids)));
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            seen.subList(start, seen.size()).clear();
+            area = false;
+            mobs.areasAvailable(false);
+            warn("Area", failure);
+        }
+    }
 
     void placed(ClientLevel level, BlockPos center, Set<String> ids, List<SeenEntity> seen, MobState mobs,
                 Optional<MobState.Wide> reach) {
