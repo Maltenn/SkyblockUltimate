@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
@@ -170,6 +171,7 @@ final class DiagnosticsGather {
         flag(result, "Dropped item size", DropSizeHook::available);
         flag(result, "Item animation", ItemFlourishHook::available);
         flag(result, "Screen effects", ScreenEffectHook::available);
+        flag(result, "Head icon size", HeadSizeHook::available);
         flag(result, "Shortcut wheel key", mod::radialRegistered);
         flag(result, "Share key", mod::shareRegistered);
         flag(result, "Yes and No keys", mod::promptKeysRegistered);

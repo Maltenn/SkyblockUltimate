@@ -79,6 +79,7 @@ import io.github.maltenn.skyblockultimate.platform.chat.SignChoices;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryWatch;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
 import io.github.maltenn.skyblockultimate.platform.item.MenuButtonsHost;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
@@ -705,6 +706,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             ShulkerLookHook.tick(client, services.shulkerLooks(), session.context().onSkyblock());
             DropSizeHook.tick(client, services.dropSizes(), session.context().onSkyblock());
             ScreenEffectHook.tick(client, services.screenEffects(), session.context().onSkyblock());
+            HeadSizeHook.tick(services.headSizes(), client.player != null && session.context().onSkyblock());
             dialogue.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             // Reading the game must never take the game down, whatever another mod did to it.

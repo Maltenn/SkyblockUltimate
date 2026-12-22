@@ -33,6 +33,7 @@ import io.github.maltenn.skyblockultimate.api.render.ShulkerLooks;
 import io.github.maltenn.skyblockultimate.api.render.BlockOutlines;
 import io.github.maltenn.skyblockultimate.api.render.DropSizes;
 import io.github.maltenn.skyblockultimate.api.render.ItemFlourish;
+import io.github.maltenn.skyblockultimate.api.render.HeadSizes;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLooks;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
@@ -48,6 +49,7 @@ import io.github.maltenn.skyblockultimate.core.render.ShulkerLookRegistry;
 import io.github.maltenn.skyblockultimate.core.render.BlockOutlineRegistry;
 import io.github.maltenn.skyblockultimate.core.render.DropSizeRegistry;
 import io.github.maltenn.skyblockultimate.core.render.ItemFlourishQueue;
+import io.github.maltenn.skyblockultimate.core.render.HeadSizeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -190,6 +192,7 @@ public final class StandardServices {
     private final BlockOutlineRegistry blockOutlines;
     private final DropSizeRegistry dropSizes;
     private final ItemFlourishQueue itemFlourish;
+    private final HeadSizeRegistry headSizes;
     private final WaypointStore waypoints;
 
     /**
@@ -474,6 +477,7 @@ public final class StandardServices {
         blockOutlines = new BlockOutlineRegistry(kernel.clientThread(), values.publish(BlockOutlines.AVAILABLE));
         dropSizes = new DropSizeRegistry(kernel.clientThread());
         itemFlourish = new ItemFlourishQueue(kernel.clientThread());
+        headSizes = new HeadSizeRegistry(kernel.clientThread());
         services.register(RenderLimits.class, renderLimits);
         richPresence = new PresenceRegistry(kernel.clientThread(), values, kernel.settings(), clock, errors);
         services.register(RichPresence.class, richPresence);
@@ -491,6 +495,7 @@ public final class StandardServices {
         services.register(BlockOutlines.class, blockOutlines);
         services.register(DropSizes.class, dropSizes);
         services.register(ItemFlourish.class, itemFlourish);
+        services.register(HeadSizes.class, headSizes);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
         services.register(Waypoints.class, waypoints);
@@ -690,6 +695,10 @@ public final class StandardServices {
 
     public ItemFlourishQueue itemFlourish() {
         return itemFlourish;
+    }
+
+    public HeadSizeRegistry headSizes() {
+        return headSizes;
     }
 
     public WorldShapeRegistry worldShapes() {

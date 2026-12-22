@@ -2259,6 +2259,24 @@
           "optional": true
         },
         {
+          "id": "head_size",
+          "title": "Head icon size",
+          "where": "Hub with stacked heads and a normal item",
+          "todo": [
+            "Compare 60%, 115% and 140% with menu scaling",
+            "Toggle menus and hotbar separately",
+            "Hover and click both items"
+          ],
+          "judge": [
+            "Only head icons change on the chosen surface",
+            "Check edges, counts, marks and click targets",
+            "Tooltip and held model keep their normal size"
+          ],
+          "optional": true,
+          "features": ["item-head-size"],
+          "enable": ["items.head_size"]
+        },
+        {
           "id": "gui_scale",
           "title": "Menu and tooltip size",
           "where": "Hub; Bazaar, Storage and your inventory",

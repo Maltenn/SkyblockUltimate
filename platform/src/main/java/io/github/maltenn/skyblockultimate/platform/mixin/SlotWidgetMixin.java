@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.render.HeadSizeHook;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -29,7 +30,9 @@ abstract class SlotWidgetMixin implements ContainerStyle.Applied, ItemHooks.Menu
     }, require = 0)
     private boolean sbu$background(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int seed) {
         ItemHooks.slotBackground((SlotWidget) (Object) this, stack, graphics, x, y);
-        return !ItemHooks.picture((SlotWidget) (Object) this, stack, graphics, x, y, seed);
+        SlotWidget widget = (SlotWidget) (Object) this;
+        if (ItemHooks.picture(widget, stack, graphics, x, y, seed)) return false;
+        return widget.slot().isFake() || !HeadSizeHook.draw(graphics, null, stack, x, y, seed);
     }
 
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"), cancellable = true)
