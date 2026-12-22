@@ -22,6 +22,7 @@
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 | [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
 | [Shard fusion](#shard-fusion-foragingfusion) (`foraging.fusion`) | All SkyBlock islands | Learned input counts, output progress, profit, repeats and fusion log |
+| [Attribute levels](#attribute-levels-foragingattributes) (`foraging.attributes`) | All SkyBlock islands | Levels, box coverage and cheapest upgrades in the Attribute Menu and Bazaar |
 
 ## Tree progress (303)
 
@@ -681,7 +682,66 @@ insufficient stock wording. Capture the full `PURE REPTILE` tail and order relat
 No shipped recipes or guessed family costs. Skysoft's wiki-derived table is CC BY-NC-SA 3.0
 and unsuitable for this distribution. Build a future planner from our own recorded input
 pairs and results in SkyblockUltimate-Data under our own licence. Machine muting through
-`Sounds.quiet` and Attribute Menu levels are separate work. No automated keys or loss guard.
+`Sounds.quiet` is separate work. No automated keys or loss guard.
+
+## Attribute levels (foraging.attributes)
+
+Open your Hunting Box, then turn every page of `/attributemenu` (`/am`) with Advanced
+Mode on and no filter. The feature is SAFE and on by default. Nothing is clicked, bought
+or syphoned for you. Each profile learns its attributes and source shards from the menu.
+There is no shipped attribute list.
+
+The overview shows progress, remaining purchases, levels covered by your box and the
+cheapest next levels. It also appears beside Oddities ➜ Shards in the Bazaar. Hover an
+attribute for its category, rarity, level, stock, next and maximum costs and disabled state.
+Icons carry their level and a tint when ready. Reptiloid cannot be syphoned and is excluded
+from totals. Disabled attributes keep their levels.
+
+### Values and rules
+
+The menu supplies profile totals and remaining shards, including partial progress. The
+12-page replay matches all 3,154 levels and all eleven remaining costs in the shard table.
+Syphon chat updates levels between reads. Unknown names and an omitted batch within three
+seconds of a syphon mark the copy stale until a full unfiltered read. Filtered pages can
+update individual entries. Menu reads never announce gains.
+
+Owned counts include pending transfers in the Hunting Box copy, less shards syphoned since
+the last box read. Without a copy, costs assume no stock. Costs use gross Bazaar prices
+at the chosen source, without tax. Totals cover known entries and priced purchases only.
+A plus marks a subtotal with missing prices. Ironman, Stranded and Bingo show counts only.
+
+All keys below start with `foraging.`. Unknown values are absent.
+
+- `attr_found`, `attr_maxed`, `attr_total`, `attr_levels`, `attr_levels_max` and `attr_ready`
+  give progress and the number of next levels already covered.
+- `attr_shards_to_max`, `attr_cost_to_max`, `attr_unpriced`, `attr_cheapest` and
+  `attr_cheapest_cost` give purchases and the first name and cost under the current sort.
+- `attr_open` appears only in the Attribute Menu. `attr_pages_unread`, `attr_read_age_minutes`
+  (oldest page at refresh) and `attr_stale` describe coverage.
+- `attr_read` carries page, pages, found, maxed and complete. `attr_levelled` carries name,
+  shard, id, level, from and need. `attr_maxed` carries name, shard and id. Fire
+  `attr_forget` to clear the current profile's copy.
+
+### Settings
+
+Under `foraging.attributes.`, panel, hover, slot_text, bazaar_panel, use_box and hide_maxed
+default on. require_shift defaults off. rows defaults to 5 (1–12), subject to nine lines
+including the header and hint. sort defaults to next, with max, level and name available.
+price_source defaults to insta_buy. buy_order uses the instant sell quote and none hides
+coins. stale_hours defaults to 24 (1–720) for the box age hint.
+
+### Not verified yet
+
+Record single, maxed and mass syphons, any leading icon, whether each attribute gets a
+line and the `and N more...` suffix. Capture a real attribute toggle, active Search lore
+(currently tried with the Hunting Box query pattern), the Bazaar title and page counter,
+Advanced Mode off and locked below 30 unique attributes. Check tooltip clearance beside
+both menus. Kysha's permanent unlock message, Bazaar shard item names and any requirement
+lines still need examples.
+
+### Not done yet
+
+Open buy orders, click to buy, planning by stat goal and per-shard Bazaar hover cards.
 
 ## Honeyhives (#589)
 

@@ -1792,6 +1792,34 @@ These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns ca
 `FusionPatterns.ALL` supplies these feature patterns. Names, owned counts and fusion gains reuse
 `menu.hunting_box.name`, `menu.hunting_box.owned` and `foraging.shards.fusion`.
 
+## Attribute Menu
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.attribute_menu.title` | verified | SBU 2026-12-14-menus tick 16874, 16990, 17127; SkyHanni AttributeShardsData.kt attribute-menu, Skyblocker AttributeLevelHelper.java, SBO AttributeMenuReader.kt |
+| `menu.attribute_menu.name` | verified | SBU 2026-12-14-menus tick 16874, 16937, 16990; SkyHanni AttributeShardsData.kt name.colorless, Skyblocker AttributeLevelHelper.java, SBO AttributeMenuReader.kt NAME_LEVEL |
+| `menu.attribute_menu.category` | verified | SBU 2026-12-14-menus tick 16874 through 16990 |
+| `menu.attribute_menu.source` | verified | SBU 2026-12-14-menus tick 16874; SkyHanni UtilsPatterns.kt attribute.shard.source, Skyblocker AttributesDebug.java SOURCE_PATTERN, Skysoft AttributeShardItemReader.kt |
+| `menu.attribute_menu.level` | verified | SBU 2026-12-14-menus tick 16874, 16937; SBO AttributeMenuReader.kt LEVEL_LINE |
+| `menu.attribute_menu.to_max` | verified | SBU 2026-12-14-menus tick 16927, 16937, 16990 |
+| `menu.attribute_menu.enabled` | verified | SBU 2026-12-14-menus tick 16874; SkyHanni AttributeShardsData.kt state.colorless, Skysoft AttributeShardItemReader.kt (No observed) |
+| `menu.attribute_menu.no_syphon` | verified | SBU 2026-12-14-menus tick 16981 |
+| `menu.attribute_menu.summary` | verified | SBU 2026-12-14-menus tick 16874 |
+| `menu.attribute_menu.filter` | verified | SBU 2026-12-14-menus tick 16874, 17127 |
+| `menu.attribute_menu.advanced` | verified | SBU 2026-12-14-menus tick 16874; SBO MenuGuide.kt (OFF inferred) |
+| `menu.attribute_menu.advanced_locked` | observed | SkyHanni AttributeShardsData.kt advanced.mode.colorless, Skysoft AttributeShardCatalog.kt |
+| `menu.bazaar_shards.title` | observed | SkyHanni AttributeShardsData.kt inventory.attributeshards.bazaar.shards.inventory |
+| `chat.attribute.syphoned` | observed | SkyHanni AttributeShardsData.kt chat.syphoned.colorless, Skysoft AttributeShardCatalog.kt, SBO AttributeMenuReader.kt SYPHONED |
+| `chat.attribute.syphoned_maxed` | observed | SkyHanni AttributeShardsData.kt chat.syphoned.maxed.colorless, Skysoft AttributeShardCatalog.kt |
+| `chat.attribute.more` | observed | SkyHanni AttributeShardsData.kt chat.and.more.colorless, SBO AttributeMenuReader.kt MORE |
+| `chat.attribute.enabled` | observed | SkyHanni AttributeShardsData.kt chat.enabled.colorless, Skysoft AttributeShardCatalog.kt |
+| `chat.attribute.disabled` | observed | SkyHanni AttributeShardsData.kt chat.disabled.colorless, Skysoft AttributeShardCatalog.kt |
+
+`AttributePatterns.ALL` supplies these keys. Next level, rarity and search reuse
+`menu.hunting_box.syphon`, `menu.hunting_box.rarity` and `menu.hunting_box.search`.
+C14 reads Bogged in the recording and Sea Archer in an older example. The visible
+shard name determines the product.
+
 ## Park quests
 
 | Key | Confidence | Source | Plain example |

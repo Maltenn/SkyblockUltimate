@@ -1,0 +1,293 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import static io.github.maltenn.skyblockultimate.features.foraging.Attributes.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class AttributesTest {
+    private ReplayHarness game;
+    private Settings settings;
+    private Values values;
+    private Instant now = Instant.EPOCH;
+    private final List<Map<String, Object>> reads = new ArrayList<>();
+    private final List<Map<String, Object>> gains = new ArrayList<>();
+    private final List<Map<String, Object>> maxes = new ArrayList<>();
+
+    @BeforeEach void start(@TempDir Path folder) {
+        var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(),
+                m.dependsOn(), m.features().stream().filter(f -> f.id().equals(Id.of("foraging.hunting_box")) || f.id().equals(Id.of("foraging.attributes"))).toList()));
+        game = ReplayHarness.withServices(folder, () -> now, modules.toArray(ModuleDescriptor[]::new));
+        settings = game.kernel().settings();
+        values = game.session().values();
+        game.services().triggers().listen(Id.of("foraging.attr_read"), reads::add);
+        game.services().triggers().listen(Id.of("foraging.attr_levelled"), gains::add);
+        game.services().triggers().listen(Id.of("foraging.attr_maxed"), maxes::add);
+        game.prices().bazaar("SHARD_MOLTHORN", 20, 10).bazaar("SHARD_STARBORN", 5, 4);
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        profile(1);
+    }
+
+    @AfterEach void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void chat(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), false));
+    }
+
+    private void profile(int id) {
+        chat("You are playing on profile: " + (id == 1 ? "Apple" : "Pear"));
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private SlotItem icon(int slot, String name, String... lore) {
+        return new SlotItem(slot, "minecraft:player_head", null, 1, GameText.of(name),
+                List.of(lore).stream().map(GameText::of).toList());
+    }
+
+    private void open(String title, SlotItem... items) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(1, List.of(items)));
+    }
+
+    private Menu menu() {
+        return game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+    }
+
+    private Optional<SlotDecoration> mark(int slot) {
+        return game.services().slotOverlays().menuSlotDecoration(menu().item(slot).orElseThrow(), menu());
+    }
+
+    private String draw(int slot, boolean shift) {
+        var panels = game.services().menuPanels();
+        var layout = new ElementLayout(new FixedWidthMeasurer());
+        var canvas = new TextCanvas(120, 80);
+        if (slot < 0) {
+            panels.update(new MenuContents(Optional.of(menu()), List.of()), Themes.MODERN, layout);
+            panels.drawList().replay(canvas);
+        } else {
+            panels.hover(menu(), menu().item(slot).orElseThrow(), shift, Themes.MODERN, layout);
+            panels.hoverDrawList().replay(canvas);
+        }
+        return canvas.toString();
+    }
+
+    private void box() {
+        open("Hunting Box", icon(7, "Molthorn Shard", "Almighty Echo V (Global)", "Owned: 3 Shards"));
+    }
+
+    private void page(int level) {
+        open("Attribute Menu", icon(9, "Almighty Echo " + AttributeEntry.ROMAN.get(level), "Global",
+                "Source: Molthorn Shard (L42)", "Enabled: Yes", "Attribute Level: " + level,
+                "Syphon 2 shards to level up!"), icon(12, "Echo of Elemental III", "Combat",
+                "Source: Starborn Shard (L44)", "Attribute Level: 3", "Syphon 2 shards to level up!"),
+                icon(13, "Nature Elemental X", "Global", "Source: Grove Shard (C1)", "Attribute Level: 10 (MAX!)"));
+    }
+
+    private String panel() { return draw(-1, false); }
+
+    @Test void recordedProfileAndStock() {
+        box();
+        for (int tick : AttributeReadTest.TICKS) AttributeReadTest.replay(game, tick);
+        assertEquals(317, values.get(FOUND).orElseThrow());
+        assertEquals(314, values.get(MAXED).orElseThrow());
+        assertEquals(325, values.get(TOTAL).orElseThrow());
+        assertEquals(3154, values.get(LEVELS).orElseThrow());
+        assertEquals(3250, values.get(LEVELS_MAX).orElseThrow());
+        assertEquals(0, values.get(PAGES_UNREAD).orElseThrow());
+        assertEquals(12, reads.size());
+        assertEquals(true, reads.getLast().get("complete"));
+        assertTrue(gains.isEmpty());
+        String panel = panel();
+        assertTrue(panel.contains("314/325 maxed"), panel);
+        assertTrue(panel.contains("no price:"), panel);
+        assertFalse(panel.contains("Almighty Echo"));
+        assertEquals(1, values.get(READY).orElseThrow());
+        assertEquals("Echo of Elemental", values.get(CHEAPEST).orElseThrow());
+        assertEquals(10, values.get(CHEAPEST_COST).orElseThrow());
+        assertEquals(385, values.get(COST_TO_MAX).orElseThrow());
+        assertEquals(9, values.get(UNPRICED).orElseThrow());
+        var card = draw(19, false);
+        assertTrue(card.contains("Almighty Echo V"), card);
+        assertTrue(card.contains("3 of 2 in box"), card);
+        assertTrue(card.contains("17 · 14 to buy"), card);
+        assertEquals("5", mark(19).orElseThrow().text().orElseThrow());
+        assertTrue(mark(19).orElseThrow().highlight().isPresent());
+        assertEquals("10", mark(10).orElseThrow().text().orElseThrow());
+        assertEquals("0", mark(11).orElseThrow().text().orElseThrow());
+        AttributeReadTest.replay(game, 16981);
+        assertTrue(mark(10).isEmpty());
+        assertTrue(draw(10, false).contains("cannot syphon"));
+        AttributeReadTest.replay(game, 17127);
+        assertEquals(3, values.get(PAGES_UNREAD).orElseThrow());
+        assertTrue(panel().contains("filter on"), panel());
+    }
+
+    @Test void chatAndBoxReset() {
+        box();
+        page(5);
+        chat("Flatten Stats Menu is now enabled!");
+        chat("Flatten Stats Menu is now disabled!");
+        assertFalse(draw(9, false).contains("off"));
+        chat("almighty echo is now disabled!");
+        assertTrue(draw(9, false).contains("off"));
+        chat("Almighty Echo is now enabled!");
+        assertFalse(draw(9, false).contains("off"));
+        chat("+2 Almighty Echo Attribute (Level 6) - 3 more to upgrade!");
+        assertEquals(1, gains.size());
+        assertEquals(5L, gains.getFirst().get("from"));
+        assertEquals(0, values.get(READY).orElseThrow());
+        assertTrue(draw(9, false).contains("1 of 3 in box"), draw(9, false));
+        now = now.plusSeconds(4);
+        chat("and 7 more...");
+        assertFalse(values.get(STALE).orElseThrow());
+        box();
+        assertEquals(1, values.get(READY).orElseThrow());
+        chat("+15 Almighty Echo Attribute (Level 10) MAXED");
+        assertEquals(1, maxes.size());
+        assertEquals(2, gains.size());
+        assertEquals(2, values.get(MAXED).orElseThrow());
+        now = now.plusSeconds(3);
+        chat("and 7 more...");
+        assertTrue(values.get(STALE).orElseThrow());
+        page(6);
+        assertFalse(values.get(STALE).orElseThrow());
+        var levels = values.get(LEVELS);
+        chat("+1 Unknown Attribute (Level 1) - 2 more to upgrade!");
+        assertTrue(values.get(STALE).orElseThrow());
+        assertEquals(levels, values.get(LEVELS));
+        assertTrue(panel().contains("open the Attribute Menu"));
+    }
+
+    @Test void profilesAndBaseline() {
+        open("Oddities ➜ Shards");
+        assertFalse(panel().contains("Attributes"));
+        page(4);
+        profile(2);
+        assertTrue(values.get(LEVELS).isEmpty());
+        assertFalse(panel().contains("Attributes"));
+        page(3);
+        profile(1);
+        assertEquals(17, values.get(LEVELS).orElseThrow());
+        page(5);
+        game.accept(new Facts.MenuClosed(1));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "foraging_2", null));
+        page(6);
+        assertTrue(panel().contains("Attributes"), panel());
+        assertTrue(gains.isEmpty());
+        game.services().triggers().fire(Id.of("foraging.attr_forget"), Map.of());
+        assertTrue(values.get(LEVELS).isEmpty());
+        assertFalse(panel().contains("Attributes"));
+        profile(2);
+        assertEquals(16, values.get(LEVELS).orElseThrow());
+        profile(1);
+        assertTrue(values.get(LEVELS).isEmpty());
+    }
+
+    @Test void liveSettingsAndValuation() {
+        box();
+        page(5);
+        settings.set(USE_BOX, false);
+        assertFalse(mark(9).orElseThrow().highlight().isPresent());
+        settings.set(SORT, "name");
+        assertEquals("Almighty Echo", values.get(CHEAPEST).orElseThrow());
+        settings.set(ROWS, 1L);
+        assertFalse(panel().contains("Echo of Elemental"));
+        settings.set(ROWS, 5L);
+        settings.set(HIDE_MAXED, false);
+        assertTrue(panel().contains("Nature Elemental"), panel());
+        settings.set(REQUIRE_SHIFT, true);
+        assertFalse(draw(9, false).contains("Next"));
+        assertTrue(draw(9, true).contains("Next"));
+        settings.set(HOVER, false);
+        assertFalse(draw(9, true).contains("Next"));
+        settings.set(SLOT_TEXT, false);
+        assertTrue(mark(9).isEmpty());
+        settings.set(PRICE_SOURCE, "buy_order");
+        assertEquals(20, values.get(CHEAPEST_COST).orElseThrow());
+        settings.set(PRICE_SOURCE, "none");
+        assertTrue(values.get(CHEAPEST_COST).isEmpty());
+        assertTrue(values.get(COST_TO_MAX).isEmpty());
+        settings.set(PRICE_SOURCE, "insta_buy");
+        game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        assertTrue(values.get(COST_TO_MAX).isEmpty());
+        assertTrue(panel().contains("no market"), panel());
+        settings.set(PANEL, false);
+        assertFalse(panel().contains("Attributes"));
+        settings.set(PANEL, true);
+        open("(1/3) Oddities ➜ Shards");
+        assertTrue(values.get(OPEN).isEmpty());
+        assertTrue(panel().contains("Attributes"));
+        settings.set(BAZAAR_PANEL, false);
+        assertFalse(panel().contains("Attributes"));
+        page(5);
+        settings.set(Setting.toggle("foraging.attributes.enabled", true), false);
+        game.kernel().features().refresh();
+        for (var key : List.of(FOUND, MAXED, TOTAL, LEVELS, LEVELS_MAX, READY, SHARDS_TO_MAX, COST_TO_MAX,
+                UNPRICED, CHEAPEST, CHEAPEST_COST, PAGES_UNREAD, READ_AGE_MINUTES, STALE, OPEN))
+            assertTrue(values.get(key).isEmpty());
+        assertFalse(panel().contains("Attributes"));
+    }
+
+    @Test void quietOnEmptyAndUnrelatedMenus() {
+        settings.set(Setting.toggle("foraging.hunting_box.enabled", true), false);
+        game.kernel().features().refresh();
+        open("Attribute Menu", icon(5, "Attribute Menu", "Attributes Found: 1/3"));
+        assertTrue(reads.isEmpty());
+        assertFalse(panel().contains("Attributes"));
+        page(5);
+        assertTrue(panel().contains("box not read"), panel());
+        assertEquals(445, values.get(COST_TO_MAX).orElseThrow());
+        open("Attribute Transfer", icon(9, "A X", "Source: Grove Shard (C1)", "Attribute Level: 10 (MAX!)"));
+        assertTrue(mark(9).isEmpty());
+        assertTrue(values.get(OPEN).isEmpty());
+        assertEquals(1, reads.size());
+    }
+
+    @Test void ageAndCompleteProfile() {
+        box();
+        now = now.plusSeconds(10800);
+        settings.set(STALE_HOURS, 2L);
+        page(5);
+        assertTrue(panel().contains("box 3h ago"), panel());
+        now = now.plusSeconds(60);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        assertEquals(1, values.get(READ_AGE_MINUTES).orElseThrow());
+        profile(2);
+        open("Attribute Menu", icon(2, "Nature Elemental X", "Global",
+                "Source: Grove Shard (C1)", "Attribute Level: 10 (MAX!)"));
+        assertTrue(panel().contains("1/1 maxed"), panel());
+        assertFalse(panel().contains("Levels"));
+        assertFalse(panel().contains("box not read"));
+        assertTrue(draw(2, false).contains("maxed"));
+    }
+}

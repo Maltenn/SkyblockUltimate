@@ -1,0 +1,211 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import io.github.maltenn.skyblockultimate.features.foraging.AttributeRead.Advanced;
+import io.github.maltenn.skyblockultimate.features.foraging.AttributeRead.Page;
+import io.github.maltenn.skyblockultimate.features.foraging.AttributeRead.Total;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.function.Function;
+import java.util.zip.CRC32;
+
+/** One profile. Page coverage and stock deductions have independent reset points. */
+final class AttributeBook {
+    private static final int LIMIT = 400;
+    record Coverage(int read, int pages, long minutes, boolean stale, boolean filtered, Advanced advanced) {
+        boolean complete() { return pages > 0 && read == pages && !filtered && !stale; }
+    }
+    record Saved(AttributeEntry entry, long time, boolean chat, long spent) {}
+    private final Map<String, Saved> entries = new TreeMap<>();
+    private final Map<Integer, Long> reads = new TreeMap<>();
+    private int pages, unmapped;
+    private Advanced advanced = Advanced.UNKNOWN;
+    private boolean stale, filtered;
+    private long lastSyphon = -1;
+    private long totalsAt = -1;
+    private Optional<Total> found = Optional.empty(), maxed = Optional.empty(), xp = Optional.empty();
+
+    Collection<Saved> entries() { return Collections.unmodifiableCollection(entries.values()); }
+    Optional<Total> found() { return found; }
+    Optional<Total> maxed() { return maxed; }
+    Optional<Total> xp() { return xp; }
+    int unmapped() { return unmapped; }
+
+    boolean preferLead(long known) {
+        return found.filter(t -> t.all() > known).isPresent()
+                || entries.values().stream().noneMatch(s -> s.time > totalsAt);
+    }
+
+    void merge(Page page, long now) {
+        if (pages != page.pages() || advanced != page.advanced()) reads.clear();
+        pages = page.pages();
+        advanced = page.advanced();
+        filtered = page.filtered();
+        boolean partial = page.skipped() > 0;
+        for (var entry : page.entries()) {
+            var old = entries.get(entry.id());
+            if (old == null && entries.size() >= LIMIT) {
+                partial = true;
+                continue;
+            }
+            entries.put(entry.id(), new Saved(entry, now, false, old == null ? 0 : old.spent));
+        }
+        if (!filtered) {
+            if (partial) reads.remove(page.page());
+            else reads.put(page.page(), now);
+            if (reads.size() == pages) stale = false;
+        }
+        if (page.found().isPresent() || page.maxed().isPresent() || page.xp().isPresent()) {
+            found = page.found().or(() -> found);
+            maxed = page.maxed().or(() -> maxed);
+            xp = page.xp().or(() -> xp);
+            totalsAt = now;
+        }
+    }
+
+    Coverage coverage(long now) {
+        long oldest = reads.values().stream().mapToLong(Long::longValue).min().orElse(now);
+        return new Coverage(reads.size(), pages, reads.isEmpty() ? -1 : Math.max(0, now - oldest) / 60000,
+                stale, filtered, advanced);
+    }
+
+    private void missed() {
+        stale = true;
+        reads.clear();
+    }
+
+    boolean more(long now) {
+        if (lastSyphon < 0 || now < lastSyphon || now - lastSyphon > 3000) return false;
+        missed();
+        return true;
+    }
+
+    Optional<AttributeEntry> named(String name) {
+        return entries.values().stream().map(Saved::entry)
+                .filter(e -> e.syphonable() && e.name().equalsIgnoreCase(name)).findFirst();
+    }
+
+    private static Total adjust(Total total, int delta) {
+        return new Total(Math.clamp((long) total.have() + delta, 0, total.all()), total.all());
+    }
+
+    OptionalInt syphon(String name, int count, int level, int need, long now) {
+        lastSyphon = now;
+        var known = named(name);
+        if (known.isEmpty()) {
+            unmapped++;
+            missed();
+            return OptionalInt.empty();
+        }
+        var e = known.get();
+        int remaining = ShardLevels.maxed(level) ? 0 : need;
+        int total = ShardLevels.maxed(level) ? 0 : e.rarity()
+                .map(r -> ShardLevels.toMax(r, level, remaining).orElse(-1)).orElse(-1);
+        var next = e.update(level, remaining, total, e.enabled());
+        entries.put(e.id(), new Saved(next, now, true, entries.get(e.id()).spent + count));
+        // Keep the lead useful even when only one page has been seen.
+        found = found.map(t -> adjust(t, Integer.signum(level) - Integer.signum(e.level())));
+        maxed = maxed.map(t -> adjust(t, Boolean.compare(next.maxed(), e.maxed())));
+        xp = xp.map(t -> adjust(t, level - e.level()));
+        return OptionalInt.of(e.level());
+    }
+
+    boolean toggle(String name, boolean enabled, long now) {
+        var known = named(name);
+        if (known.isEmpty()) return false;
+        var e = known.get();
+        entries.put(e.id(), new Saved(e.update(e.level(), e.need(), e.toMax(), Optional.of(enabled)),
+                now, true, entries.get(e.id()).spent));
+        return true;
+    }
+
+    void boxRead() {
+        entries.replaceAll((id, s) -> new Saved(s.entry, s.time, s.chat, 0));
+    }
+
+    // One field per line. Names come from a bounded single-line alphabet.
+    private static String seal(String body) {
+        var crc = new CRC32();
+        crc.update(body.getBytes(StandardCharsets.UTF_8));
+        return crc.getValue() + "\n" + body;
+    }
+
+    private static Iterator<String> fields(String label) {
+        String body = label.substring(label.indexOf('\n') + 1);
+        if (!seal(body).equals(label)) throw new IllegalArgumentException("Bad attribute checksum");
+        return body.lines().iterator();
+    }
+
+    private static String total(Optional<Total> total) {
+        return total.map(t -> t.have() + "\n" + t.all()).orElse("-");
+    }
+
+    private static Optional<Total> total(Iterator<String> fields) {
+        String have = fields.next();
+        return have.equals("-") ? Optional.empty() : Optional.of(new Total(Integer.parseInt(have), integer(fields)));
+    }
+
+    private static int integer(Iterator<String> fields) { return Integer.parseInt(fields.next()); }
+    private static long number(Iterator<String> fields) { return Long.parseLong(fields.next()); }
+
+    Map<String, String> encode() {
+        Map<String, String> labels = new TreeMap<>();
+        StringJoiner index = new StringJoiner("\n");
+        index.add("v1").add("" + pages).add(advanced.name()).add("" + filtered).add("" + stale)
+                .add("" + unmapped).add("" + totalsAt).add(total(found)).add(total(maxed)).add(total(xp))
+                .add("" + reads.size());
+        reads.forEach((page, time) -> index.add(page.toString()).add(time.toString()));
+        entries.forEach((id, saved) -> {
+            index.add(id);
+            var e = saved.entry;
+            labels.put(id, seal(String.join("\n", e.name(), e.shard(), e.rarity().map(Enum::name).orElse(""),
+                    "" + e.number(), e.category().orElse(""), "" + e.level(), "" + e.need(), "" + e.toMax(),
+                    e.enabled().map(String::valueOf).orElse(""), "" + e.syphonable(), "" + e.slot(),
+                    "" + saved.time, "" + saved.chat, "" + saved.spent)));
+        });
+        labels.put("index", seal(index.toString()));
+        return labels;
+    }
+
+    static AttributeBook decode(Function<String, Optional<String>> labels) {
+        var book = new AttributeBook();
+        try {
+            var index = labels.apply("index");
+            if (index.isEmpty()) return book;
+            var f = fields(index.get());
+            if (!f.next().equals("v1")) return book;
+            book.pages = integer(f);
+            book.advanced = Advanced.valueOf(f.next());
+            book.filtered = Boolean.parseBoolean(f.next());
+            book.stale = Boolean.parseBoolean(f.next());
+            book.unmapped = integer(f);
+            book.totalsAt = number(f);
+            book.found = total(f);
+            book.maxed = total(f);
+            book.xp = total(f);
+            int size = integer(f);
+            if (size < 0 || size > book.pages || book.pages > 999) return new AttributeBook();
+            for (int i = 0; i < size; i++) book.reads.put(integer(f), number(f));
+            for (int i = 0; i < LIMIT && f.hasNext(); i++) {
+                String id = f.next();
+                try {
+                    book.entries.put(id, restore(id, fields(labels.apply(id).orElseThrow())));
+                } catch (RuntimeException damaged) {
+                    book.missed();
+                }
+            }
+            return book;
+        } catch (RuntimeException damagedIndex) {
+            return new AttributeBook();
+        }
+    }
+
+    private static Saved restore(String id, Iterator<String> f) {
+        var e = new AttributeEntry(f.next(), f.next(), id, ShardLevels.Rarity.fromWord(f.next()), integer(f),
+                Optional.of(f.next()).filter(s -> !s.isEmpty()), integer(f), integer(f), integer(f),
+                Optional.of(f.next()).filter(s -> !s.isEmpty()).map(Boolean::valueOf),
+                Boolean.parseBoolean(f.next()), integer(f));
+        if (!id.equals(ShardIds.productId(e.shard())) || e.level() > 10 || e.level() < (e.syphonable() ? 0 : -1))
+            throw new IllegalArgumentException("Invalid attribute");
+        return new Saved(e, number(f), Boolean.parseBoolean(f.next()), number(f));
+    }
+}

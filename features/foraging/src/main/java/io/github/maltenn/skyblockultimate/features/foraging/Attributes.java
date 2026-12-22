@@ -1,0 +1,289 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.*;
+import io.github.maltenn.skyblockultimate.api.track.*;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.InstantSource;
+import java.util.*;
+
+@RegisterFeature(id = "foraging.attributes")
+public final class Attributes implements Feature {
+    private static final String PREFIX = "foraging.attributes.";
+    public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
+    public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
+    public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(PREFIX + "require_shift", false);
+    public static final Setting<Boolean> SLOT_TEXT = Setting.toggle(PREFIX + "slot_text", true);
+    public static final Setting<Boolean> BAZAAR_PANEL = Setting.toggle(PREFIX + "bazaar_panel", true);
+    public static final Setting<Boolean> USE_BOX = Setting.toggle(PREFIX + "use_box", true);
+    public static final Setting<Boolean> HIDE_MAXED = Setting.toggle(PREFIX + "hide_maxed", true);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 5, 1, 12);
+    public static final Setting<Long> STALE_HOURS = Setting.wholeNumber(PREFIX + "stale_hours", 24, 1, 720);
+    public static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "next", "next", "max", "level", "name");
+    public static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "insta_buy",
+            "insta_buy", "buy_order", "none");
+
+    static final ValueKey<Long> FOUND = ValueKey.of("foraging.attr_found", Long.class);
+    static final ValueKey<Long> MAXED = ValueKey.of("foraging.attr_maxed", Long.class);
+    static final ValueKey<Long> TOTAL = ValueKey.of("foraging.attr_total", Long.class);
+    static final ValueKey<Long> LEVELS = ValueKey.of("foraging.attr_levels", Long.class);
+    static final ValueKey<Long> LEVELS_MAX = ValueKey.of("foraging.attr_levels_max", Long.class);
+    static final ValueKey<Long> READY = ValueKey.of("foraging.attr_ready", Long.class);
+    static final ValueKey<Long> SHARDS_TO_MAX = ValueKey.of("foraging.attr_shards_to_max", Long.class);
+    static final ValueKey<Long> COST_TO_MAX = ValueKey.of("foraging.attr_cost_to_max", Long.class);
+    static final ValueKey<Long> UNPRICED = ValueKey.of("foraging.attr_unpriced", Long.class);
+    static final ValueKey<Long> CHEAPEST_COST = ValueKey.of("foraging.attr_cheapest_cost", Long.class);
+    static final ValueKey<Long> PAGES_UNREAD = ValueKey.of("foraging.attr_pages_unread", Long.class);
+    static final ValueKey<Long> READ_AGE_MINUTES = ValueKey.of("foraging.attr_read_age_minutes", Long.class);
+    static final ValueKey<Boolean> OPEN = ValueKey.of("foraging.attr_open", Boolean.class);
+    static final ValueKey<Boolean> STALE = ValueKey.of("foraging.attr_stale", Boolean.class);
+    static final ValueKey<String> CHEAPEST = ValueKey.of("foraging.attr_cheapest", String.class);
+
+    private final Map<ValueKey<Long>, ValuePublisher<Long>> numbers = new HashMap<>();
+    private ValuePublisher<Boolean> open, stale;
+    private ValuePublisher<String> cheapest;
+    private final List<Subscription> views = new ArrayList<>();
+    private final AttributeRead reader = new AttributeRead(TextPattern::compiled);
+    private Id owner;
+    private Settings settings;
+    private Tracker tracker, boxTracker;
+    private Triggers triggers;
+    private MenuPanels panels;
+    private SlotOverlays overlays;
+    private Prices prices;
+    private InstantSource clock;
+    private String profile;
+    private AttributeBook book;
+    private final Set<String> saved = new HashSet<>();
+    private BoxBook box;
+    private final Map<String, Long> amounts = new HashMap<>();
+    private Menu menu;
+    private AttributeRead.Page page;
+
+    @Override
+    public void activate(FeatureContext context) {
+        owner = context.featureId();
+        settings = context.service(Settings.class);
+        tracker = context.service(Trackers.class).tracker(owner);
+        boxTracker = context.service(Trackers.class).tracker(Id.of("foraging.hunting_box"));
+        triggers = context.service(Triggers.class);
+        panels = context.service(MenuPanels.class);
+        overlays = context.service(SlotOverlays.class);
+        prices = context.service(Prices.class);
+        clock = context.service(InstantSource.class);
+        var values = context.service(Values.class);
+        for (var key : List.of(FOUND, MAXED, TOTAL, LEVELS, LEVELS_MAX, READY, SHARDS_TO_MAX, COST_TO_MAX,
+                UNPRICED, CHEAPEST_COST, PAGES_UNREAD, READ_AGE_MINUTES))
+            numbers.put(key, context.own(values.publish(key)));
+        open = context.own(values.publish(OPEN));
+        stale = context.own(values.publish(STALE));
+        cheapest = context.own(values.publish(CHEAPEST));
+        context.own(this::reset);
+        for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, BAZAAR_PANEL, USE_BOX,
+                HIDE_MAXED, ROWS, STALE_HOURS, SORT, PRICE_SOURCE)) {
+            settings.get(setting);
+            context.own(settings.onChange(setting, ignored -> refresh()));
+        }
+        context.own(triggers.listen(Id.of("foraging.box_read"), ignored -> {
+            if (profile == null) return;
+            loadBox();
+            book.boxRead();
+            save();
+            refresh();
+        }));
+        context.own(triggers.listen(Id.of("foraging.attr_forget"), ignored -> {
+            if (profile == null) return;
+            saved.forEach(tracker::removeLabel);
+            String id = profile;
+            reset();
+            load(id);
+        }));
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isPresent()) reset();
+        });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::load, this::reset)));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::load);
+        context.on(PricesUpdated.class, ignored -> refresh());
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(owner, AttributePatterns.SYPHONED, this::syphon));
+        context.own(chat.on(owner, AttributePatterns.SYPHONED_MAXED, this::syphon));
+        context.own(chat.on(owner, AttributePatterns.MORE, ignored -> {
+            if (profile != null && book.more(clock.millis())) changed();
+        }));
+        context.own(chat.on(owner, AttributePatterns.CHAT_ENABLED, m -> toggle(m, true)));
+        context.own(chat.on(owner, AttributePatterns.CHAT_DISABLED, m -> toggle(m, false)));
+        context.on(MenuChanged.class, event -> {
+            if (!event.menu().equals(event.previous())) read(event.menu().orElse(null));
+        });
+        context.service(SkyblockState.class).menu().ifPresent(this::read);
+    }
+
+    private void reset() {
+        profile = null;
+        menu = null;
+        page = null;
+        saved.clear();
+        closeViews();
+        numbers.values().forEach(ValuePublisher::clear);
+        open.clear();
+        stale.clear();
+        cheapest.clear();
+    }
+
+    private void load(String id) {
+        if (id.equals(profile)) return;
+        reset();
+        profile = id;
+        book = AttributeBook.decode(key -> {
+            saved.add(key);
+            return tracker.label(key);
+        });
+        loadBox();
+        refresh();
+    }
+
+    private void loadBox() {
+        box = BoxBook.decode(boxTracker::label);
+        amounts.clear();
+        var totals = box.totals(id -> OptionalDouble.empty(), new BoxBook.Rules(0, "", false, true));
+        for (var row : totals.rows()) amounts.put(row.shard().id(), row.amount());
+    }
+
+    private void save() {
+        var labels = book.encode();
+        for (String key : saved) if (!labels.containsKey(key)) tracker.removeLabel(key);
+        labels.forEach((key, text) -> {
+            if (tracker.label(key).filter(text::equals).isEmpty()) tracker.setLabel(key, text);
+        });
+        saved.clear();
+        saved.addAll(labels.keySet());
+    }
+
+    private void changed() {
+        save();
+        refresh();
+    }
+
+    private void toggle(TextMatch match, boolean enabled) {
+        if (profile != null && book.toggle(match.group("name"), enabled, clock.millis())) changed();
+    }
+
+    private void syphon(TextMatch match) {
+        if (profile == null) return;
+        String name = match.group("name");
+        int level = (int) match.number("level");
+        int need = ShardLevels.maxed(level) ? 0 : (int) match.number("need");
+        var previous = book.syphon(name, (int) match.number("count"), level, need, clock.millis());
+        changed();
+        if (previous.isEmpty() || previous.getAsInt() >= level) return;
+        var e = book.named(name).orElseThrow();
+        triggers.fire(Id.of("foraging.attr_levelled"), Map.of("name", e.name(), "shard", e.shard(), "id", e.id(),
+                "from", (long) previous.getAsInt(), "level", (long) level, "need", (long) need));
+        if (e.maxed()) triggers.fire(Id.of("foraging.attr_maxed"),
+                Map.of("name", e.name(), "shard", e.shard(), "id", e.id()));
+    }
+
+    // Menus establish a baseline. Only an explicit chat gain can announce a level.
+    private void read(Menu next) {
+        if (profile == null || Objects.equals(next, menu)) return;
+        closeViews();
+        menu = null;
+        page = null;
+        if (next == null) {
+            open.clear();
+            return;
+        }
+        page = reader.page(next).orElse(null);
+        if (page == null) open.clear();
+        if (page == null && !AttributePatterns.BAZAAR.compiled().matcher(next.title()).matches()) return;
+        menu = next;
+        if (page == null) {
+            refresh();
+            return;
+        }
+        long now = clock.millis();
+        book.merge(page, now);
+        save();
+        open.set(true);
+        var plan = refresh();
+        triggers.fire(Id.of("foraging.attr_read"), Map.of("page", (long) page.page(), "pages", (long) page.pages(),
+                "found", plan.found(), "maxed", plan.maxed(), "complete", book.coverage(now).complete()));
+    }
+
+    private void number(ValueKey<Long> key, long value) {
+        if (value < 0) numbers.get(key).clear();
+        else numbers.get(key).set(value);
+    }
+
+    private AttributePlan refresh() {
+        if (profile == null) return null;
+        long now = clock.millis();
+        var coverage = book.coverage(now);
+        if (coverage.stale() || !book.entries().isEmpty()) stale.set(coverage.stale());
+        if (book.entries().isEmpty()) return null;
+        var stock = box.coverage(now);
+        var plan = AttributePlan.build(book, amounts, stock.read() == 0 && amounts.isEmpty() ? -1 : stock.minutes(),
+                prices, settings.get(PRICE_SOURCE), settings.get(USE_BOX), settings.get(SORT), settings.get(HIDE_MAXED));
+        number(FOUND, plan.found());
+        number(MAXED, plan.maxed());
+        number(TOTAL, plan.all());
+        number(LEVELS, plan.levels());
+        number(LEVELS_MAX, plan.levelsMax());
+        number(READY, plan.usingBox() && plan.boxRead() ? plan.ready() : -1);
+        number(SHARDS_TO_MAX, plan.shardsToMax());
+        number(COST_TO_MAX, plan.costToMax());
+        number(UNPRICED, plan.pricing() ? plan.unpriced().size() : -1);
+        number(PAGES_UNREAD, coverage.pages() - coverage.read());
+        number(READ_AGE_MINUTES, coverage.minutes());
+        if (plan.ranked().isEmpty() || plan.ranked().getFirst().maxed()) {
+            cheapest.clear();
+            numbers.get(CHEAPEST_COST).clear();
+        } else {
+            var first = plan.ranked().getFirst();
+            cheapest.set(first.entry().name());
+            number(CHEAPEST_COST, first.costNext());
+        }
+        closeViews();
+        if (menu != null) show(plan, coverage);
+        return plan;
+    }
+
+    private void closeViews() {
+        views.forEach(Subscription::close);
+        views.clear();
+    }
+
+    private void show(AttributePlan plan, AttributeBook.Coverage coverage) {
+        Menu current = menu;
+        if (settings.get(PANEL) && (page != null || settings.get(BAZAAR_PANEL))) {
+            var panel = AttributeCard.overview(plan, coverage, settings.get(ROWS), settings.get(STALE_HOURS));
+            views.add(panels.add(owner, contents -> contents.menu().filter(current::equals).isPresent()
+                    ? panel : Element.EMPTY));
+        }
+        if (page == null) return;
+        Map<Integer, Element> cards = new HashMap<>();
+        Map<Integer, SlotDecoration> marks = new HashMap<>();
+        for (var entry : page.entries()) {
+            var row = plan.byId().get(entry.id());
+            if (row == null) continue;
+            if (settings.get(HOVER)) cards.put(entry.slot(), AttributeCard.hover(row));
+            if (settings.get(SLOT_TEXT)) AttributeCard.mark(row).ifPresent(mark -> marks.put(entry.slot(), mark));
+        }
+        boolean shift = settings.get(REQUIRE_SHIFT);
+        if (!cards.isEmpty()) views.add(panels.addHover(owner, (shown, item, held) ->
+                current.equals(shown) && (!shift || held) ? cards.getOrDefault(item.slot(), Element.EMPTY) : Element.EMPTY));
+        if (!marks.isEmpty()) views.add(overlays.addMenuSlots(owner, (item, shown) -> current.equals(shown)
+                ? Optional.ofNullable(marks.get(item.slot())) : Optional.empty()));
+    }
+}
