@@ -148,6 +148,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Pickobulus](mining.md#pickobulus-preview-miningpickobulus) | Visible blocks, materials, tunnel pity and last throw | `mining.pickobulus.hud` |
 | [Spread map](mining.md#spread-map-miningspread_map) | Target and best neighbour counts, measured extra blocks per break | `mining.spread_map.hud` |
 | [Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) | Nearest Crystal Hollows zone, distance and direction, highlighted for open commissions | `mining.area_walls.hud` |
+| [Discord status](social.md#discord-status-socialdiscord) | Two lines on your Discord profile | `social.discord.details`, `social.discord.state`, `social.discord.privacy`, `social.discord.timer` |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
 | [Throwing Axe](foraging.md#throwing-axe-foragingthrowing_axe) | Where a throw lands, the logs it cuts, logs a recent throw is cutting | `foraging.throwing_axe.enabled` |
@@ -1336,6 +1337,12 @@ These keep the last count and heal between dips and refresh once a second while 
 `rift.hearts_low` fires once per dip with `hearts`, `max`, `melons`, `heal` (0 with none)
 and `where`. Above the threshold plus half a heart, `rift.hearts_safe` fires with `hearts`.
 Alert settings and repeats don’t change these events.
+
+### Discord status
+
+Discord status accepts the `/sbu widget` template syntax in `social.discord.custom_details` and
+`social.discord.custom_state`. Select `custom` for that line and try `{skyblock.purse:short} coins`.
+Widgets can read `social.discord_status` and `social.discord_connected`.
 
 ## For developers
 

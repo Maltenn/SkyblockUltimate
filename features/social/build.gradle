@@ -1,0 +1,7 @@
+// Optional social integrations.
+dependencies {
+    implementation project(':api')
+    annotationProcessor project(':processor')
+    testImplementation project(':testkit')
+    testImplementation "com.google.code.gson:gson:${gson_version}"
+}

@@ -56,6 +56,8 @@ dependencies {
     include project(':features:mining')
     implementation project(':features:foraging')
     include project(':features:foraging')
+    implementation project(':features:social')
+    include project(':features:social')
 }
 
 // JOML (the game's matrix library, used by the GUI pose stack) ships class files that make javac

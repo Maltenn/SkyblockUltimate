@@ -127,6 +127,7 @@ final class DiagnosticsGather {
         flag(result, "Lava view", RenderLimitHook::lavaHookApplied);
         flag(result, "Lava fog", RenderLimitHook::lavaFogHookApplied);
         flag(result, "Fire overlay", () -> RenderLimitHook.fireHookApplied());
+        detail(result, "Discord presence", () -> mod.services().richPresence().status().name().toLowerCase(java.util.Locale.ROOT));
         flag(result, "Armor hide", () -> RenderLimitHook.armorHookApplied());
         flag(result, "Night vision", RenderLimitHook::nightVisionHookApplied);
         flag(result, "Stale entities", RenderLimitHook::staleAvailable);

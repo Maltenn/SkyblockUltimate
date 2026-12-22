@@ -1426,6 +1426,32 @@
           "optional": true,
           "features": ["qol-zoom"],
           "enable": ["everyday.zoom"]
+        },
+        {
+          "id": "discord",
+          "title": "Discord status",
+          "where": "Hub with the Discord app open, then a warp (app ID needed)",
+          "todo": [
+            "Open Discord, check your profile's activity",
+            "Warp to the Dwarven Mines and wait 20 seconds",
+            "Set privacy to streamer, wait 20 seconds",
+            "Quit Discord, wait a minute, start it again",
+            "Run /sbu discord"
+          ],
+          "judge": [
+            "Island and second line show, timer counts up",
+            "Island updates, timer keeps running",
+            "Streamer shows only Playing SkyBlock",
+            "Status comes back without any chat line",
+            "No names, server id or purse unless chosen"
+          ],
+          "features": [
+            "qol-discord"
+          ],
+          "enable": [
+            "social.discord"
+          ],
+          "optional": true
         }
       ]
     },

@@ -351,6 +351,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             playtest.shutdown();
+            services.richPresence().shutdown();
             kernel.features().shutdown();
             settingsFile.flush();
             Styles.flush(kernel.settings());

@@ -243,3 +243,5 @@ Links: [#159](https://github.com/Maltenn/SkyblockUltimate/issues/159)
 Test build, client split, monetization, launcher, first QoL features and mod study threads still show as waiting, but their questions were answered or moved here.
 
 **Recommended:** Resolve them; this sheet replaces them.
+
+- [ ] Set up the [Discord application and logo](guides/marc-steps.md#7-discord-application-for-rich-presence-qol-discord).

@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.core;
 
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.presence.RichPresence;
+import io.github.maltenn.skyblockultimate.core.presence.PresenceRegistry;
 import io.github.maltenn.skyblockultimate.api.world.CameraInput;
 import io.github.maltenn.skyblockultimate.core.world.CameraLockRegistry;
 import io.github.maltenn.skyblockultimate.api.render.CameraZoom;
@@ -113,6 +115,7 @@ public final class StandardServices {
     private final WorldShapeRegistry worldShapes;
     private final MarkerLookRegistry markerLooks;
     private final RenderLimitRegistry renderLimits;
+    private final PresenceRegistry richPresence;
     private final CameraLockRegistry cameraInput;
     private final ZoomRegistry cameraZoom;
     private final WaypointStore waypoints;
@@ -322,6 +325,8 @@ public final class StandardServices {
         renderLimits = new RenderLimitRegistry(kernel.clientThread());
         cameraZoom = new ZoomRegistry(kernel.clientThread(), kernel.events());
         services.register(RenderLimits.class, renderLimits);
+        richPresence = new PresenceRegistry(kernel.clientThread(), values, kernel.settings(), clock, errors);
+        services.register(RichPresence.class, richPresence);
         cameraInput = new CameraLockRegistry(kernel.clientThread(), kernel.events()::post);
         services.register(CameraInput.class, cameraInput);
         services.register(CameraZoom.class, cameraZoom);
@@ -376,6 +381,7 @@ public final class StandardServices {
     /** Call once per client tick. */
     public void tick() {
         alerts.pollSounds();
+        richPresence.tick();
         trackers.tick();
         pets.tick();
         quivers.tick();
@@ -444,6 +450,8 @@ public final class StandardServices {
     public RenderLimitRegistry renderLimits() {
         return renderLimits;
     }
+
+    public PresenceRegistry richPresence() { return richPresence; }
 
     public CameraLockRegistry cameraInput() {
         return cameraInput;

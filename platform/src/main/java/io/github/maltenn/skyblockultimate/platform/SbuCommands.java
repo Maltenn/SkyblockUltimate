@@ -83,6 +83,19 @@ final class SbuCommands {
     static LiteralArgumentBuilder<FabricClientCommandSource> build(SkyblockUltimateClient mod) {
         return ClientCommands.literal("sbu")
                 .then(ClientCommands.literal("status").executes(ctx -> status(ctx, mod)))
+                .then(ClientCommands.literal("discord")
+                        .executes(ctx -> reply(ctx, switch (mod.services().richPresence().status()) {
+                            case OFF -> "Discord status is off. Turn on social.discord in /sbu settings.";
+                            case NO_APP -> "Discord status: no app id yet.";
+                            case WAITING -> "Discord status: Discord not found, trying again.";
+                            case CONNECTING -> "Discord status: connecting.";
+                            case CONNECTED -> "Discord status: connected.";
+                            case REJECTED -> "Discord status: Discord refused the app id.";
+                        }))
+                        .then(ClientCommands.literal("retry").executes(ctx -> {
+                            mod.services().richPresence().retry();
+                            return reply(ctx, "Trying Discord again.");
+                        })))
                 .then(ClientCommands.literal("mouselock").executes(ctx -> {
                     if (!CameraLock.toggle("command")) {
                         say(ctx, "Mouse lock works on the Garden with garden.mouse_lock on.");
