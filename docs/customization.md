@@ -262,6 +262,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Kuudra splits](dungeons.md#kuudra-splits-dungeonskuudra_splits) | Phase and run times against your bests per tier, pace, server ticks and lag | `dungeons.kuudra_splits` with `enabled`, `hud`, `lines`, `summary`, `ticks`, `best_sound`, `result_seconds` |
 | [Kuudra history](dungeons.md#kuudra-history-dungeonskuudra_records) | Runs, times, trend, unfinished attempts and paid chest offers per tier | `dungeons.kuudra_records` with `enabled`, `hud`, `on_isle`, `result_seconds`, `chest` |
 | [Terminal times](dungeons.md#terminal-times-dungeonsterm_times) | F7/M7 personal times, median and section bests | `dungeons.term_times.enabled`, `.hud`, `.line`, `.sections`, `.ticks`, `.best_sound` |
+| [Terminal practice](dungeons.md#terminal-practice-dungeonsterm_practice) | `/sbu practice` opens six local boards or a four-board section | `dungeons.term_practice.enabled`, `.ping`, `.jitter`, `.melody_speed`, `.best_line` |
 | [Goldor tasks](dungeons.md#goldor-tasks-dungeonsterminal_hud-758) | Section, counter, device, gate, nearest open task and player tally | `dungeons.terminal_hud.enabled`, `.hud`, `.compact`, `.tally`, `.nearest`, `.marks`, `.mark_terminals`, `.mark_levers`, `.mark_devices`, `.max_marks`, `.alert_last`, `.sound` |
 | [Target Practice and Lights On](dungeons.md#devices-dungeonsdevices-870) | Live target, hits and off levers at the device | `dungeons.devices.enabled`, `.hud`, `.targets`, `.lights`, `.marks_hit`, `.color_target`, `.color_hit`, `.color_lever` |
 | [King relics](dungeons.md#king-relics-dungeonsrelics) | Marks the cauldron for the relic you carry in M7 and times its placement | `dungeons.relics.enabled`, `.beam`, `.outline`, `.timer`, `.guide_line`, `.line`, `.best_sound` |
@@ -791,6 +792,8 @@ and `dungeon.my_share` (percent). Rules can use `dungeon.milestone_reached`,
 
 Terminal times supplies `dungeon.term_last`, `dungeon.term_seconds`, `dungeon.term_ticks`, `dungeon.term_best`, `dungeon.term_delta`, `dungeon.term_mine`, `dungeon.term_section` and `dungeon.term_section_seconds`. Rules can use `dungeon.term_done` and `dungeon.term_section_done`.
 
+Terminal practice supplies `dungeon.practice_open`, `dungeon.practice_last`, `dungeon.practice_seconds`, `dungeon.practice_misses` and `dungeon.practice_best_` followed by `order`, `panes`, `starts_with`, `color`, `same_color`, `melody` or `section`. Triggers are `dungeons.term_practice_open`, `dungeon.practice_done` and `dungeon.practice_best` (improvements only).
+
 Goldor tasks supplies `dungeon.p3_section`, `dungeon.p3_done`, `dungeon.p3_total`, `dungeon.p3_left`, `dungeon.p3_terminals_left`, `dungeon.p3_levers_left`, `dungeon.p3_device_done`, `dungeon.p3_gate`, `dungeon.p3_state`, `dungeon.p3_nearest` and `dungeon.p3_nearest_distance`. Rules can use `dungeon.p3_task_done`, `dungeon.p3_last_task`, `dungeon.p3_gate_destroyed`, `dungeon.p3_section_done` and `dungeon.p3_phase_done`.
 
 Devices supplies `dungeon.device_at`, `dungeon.device_state`, `dungeon.target_hits`, `dungeon.target_up` and `dungeon.lights_left`. Rules can use `dungeon.target_hit` (hits, seconds), `dungeon.device_done` (device, by_you, how, seconds, hits for Target Practice) and `dungeon.device_reset` (device, hits).
@@ -1155,6 +1158,7 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | [Chat repeats](everyday.md#chat-repeats-547-everydaychat_repeat) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_repeat` · `enabled` (off), `window`, `adjacent`, `blank_lines`, `keep_hover`, `min_length`, `burst` |
 | [Guild bridge](everyday.md#guild-bridge-553-everydaychat_bridge) | Discord bridge lines shown with the real author | `everyday.chat_bridge` · `enabled`, `bots`, `officer`, `style`, `label` |
 | [Profile icons](everyday.md#profile-icons-609-everydayprofile_icons) | Tab profile icons beside chat names | `everyday.profile_icons` · `enabled`, `ironman`, `bingo`, `stranded`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `hover`, `remember_minutes` |
+| [Chat format](everyday.md#chat-format-everydaychat_format) | Reorder chat parts and choose name colour | `everyday.chat_format` · `enabled`, `order`, `level_brackets`, `name_colour`, `keep_youtube`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `prefix`, `preview` |
 | [Compact chat](everyday.md#compact-chat-594-everydaychat_compact) | Short potion and bestiary lines, shortened coin amounts, originals on hover | `everyday.chat_compact` · `enabled`, `potions`, `potion_by`, `bestiary`, `coins` (off), `coins_min`, `hover` |
 
 Network values include `skyblock.alpha` (true on Alpha) and `skyblock.environment`
@@ -1163,6 +1167,9 @@ Network values include `skyblock.alpha` (true on Alpha) and `skyblock.environmen
 Profile icons publish lobby counts `chat.profile_icons_ironman`, `chat.profile_icons_bingo`,
 `chat.profile_icons_stranded` and session insert count `chat.profile_icons_decorated`.
 The first sighting per name fires `chat.profile_mode_seen` with `name` and `mode`.
+
+Chat format publishes `chat.format_preview` when the sample layout changes and
+`chat.format_changed` for the session count of lines requested in the new layout.
 
 Triggers so far: `everyday.alpha_entered` (`environment`, or `sidebar` without a hello),
 `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),

@@ -270,6 +270,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services.setOutput(new PlayerOutput());
         diagnostics = new DiagnosticsSession(this);
         kernel.services().register(Links.class, new PlatformLinks());
+        kernel.services().register(io.github.maltenn.skyblockultimate.api.item.ClientMenus.class,
+                new io.github.maltenn.skyblockultimate.platform.menu.ClientMenuHost());
         KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
                 InputConstants.UNKNOWN.getValue(), keyCategory));

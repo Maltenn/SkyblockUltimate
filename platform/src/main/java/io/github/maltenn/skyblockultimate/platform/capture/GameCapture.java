@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.platform.menu.ClientOnlyScreen;
 import io.github.maltenn.skyblockultimate.platform.mixin.PlayerTabOverlayAccessor;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -97,6 +98,7 @@ public final class GameCapture {
             queue.offer(new Facts.Connection(false));
         });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen instanceof ClientOnlyScreen) return;
             if (screen instanceof AbstractContainerScreen<?> container) {
                 menuOpened(client, container);
                 ScreenEvents.remove(screen).register(removed -> menuClosed(container));
@@ -141,6 +143,7 @@ public final class GameCapture {
         if (CaptureHooks.menuChanged || CaptureHooks.MENU.pollDue(ticks)) {
             CaptureHooks.menuChanged = false;
             if (client.gui.screen() instanceof AbstractContainerScreen<?> container
+                    && !(container instanceof ClientOnlyScreen)
                     && container.getMenu().containerId == openMenuId) {
                 Facts.MenuContents contents = readMenu(client, container);
                 if (!contents.equals(lastMenuContents)) {
@@ -213,6 +216,7 @@ public final class GameCapture {
     }
 
     private void menuClosed(AbstractContainerScreen<?> screen) {
+        if (screen instanceof ClientOnlyScreen) return;
         int id = screen.getMenu().containerId;
         if (id != openMenuId) {
             return;

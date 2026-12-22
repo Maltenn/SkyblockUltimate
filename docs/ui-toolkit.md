@@ -407,6 +407,14 @@ search box of ours took any typing):
 - SDL only sends typed characters (`charTyped`) while a vanilla `EditBox` has asked for text input.
   A text box we draw ourselves turns key presses into characters with `platform.ui.KeyText.typed`.
 
+## Client-only chest menus
+
+Experimental `api.item.ClientMenus` opens a feature-owned chest model on the client thread.
+The host reads the title, rows and item snapshot when the version changes, forwards plain
+chest clicks and ticks, and calls `closed()` once. Closing the subscription dismisses it.
+The vanilla container skin applies as configured. These screens bypass live menu capture
+and have no server inventory actions.
+
 ## Menu buttons
 
 The experimental `MenuButtons` service accepts owned providers of declarative tabs. Providers get

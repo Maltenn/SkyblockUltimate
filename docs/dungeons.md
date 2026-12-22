@@ -2226,6 +2226,59 @@ Melody tracking, party messages, hidden names, changed titles or sounds, gate
 countdown or API changes. Times and the separate early-device issue in
 `TermSections` stay with `dungeons.term_times`.
 
+## Terminal practice (`dungeons.term_practice`)
+
+Run `/sbu practice` anywhere with a player, including singleplayer. Pick a board or use
+`/sbu practice <order|panes|starts_with|color|same_color|melody|random|section> [ping]`.
+For example, `/sbu practice panes 100` delays each click by two ticks. Random picks one board.
+Each new board ignores presses until its first client tick. Timing starts on the first
+playable click (including a miss), before simulated ping. Section keeps that clock running
+across four distinct random boards until the final solve.
+Esc abandons the run and drops pending clicks.
+
+- **Order** uses 14 shuffled stacks across two rows. Click the lowest red number first.
+- **Panes** toggles one of 15 panes. Turn all of them lime.
+- **Starts With** uses 21 names and one of A B C D G M N R S T W. Select each match once.
+  A naturally shiny target changes to a glinting book when selected.
+- **Color** uses 28 items. SILVER means light gray. Select each matching item once.
+- **Same color** cycles nine panes forward on left click and backward on right click.
+- **Melody** advances when a button click takes effect while lime is aligned with the target.
+  There are four playable rows between two marker rows.
+
+The first five use the live readers on local `Menu` snapshots. Order uses the next stack,
+Panes uses `PaneSolver` with `SINGLE`, the two selection boards use remaining matches and
+Same color uses the shortest two-way `ColorCycle` plan. Generation rejects solved boards and
+requires a plan. Melody checks alignment locally and needs four hits. The start menu shows
+last, best, median and the latest clicks used versus optimal in this session. Wrong clicks
+stay quiet. Click Reset bests twice within three seconds to clear practice history.
+
+Under `dungeons.term_practice`, `enabled` defaults on. `ping` (0–500 ms) and `jitter` (0–100 ms)
+default to zero. Each click samples ping ± jitter, floored at zero and rounded up to ticks.
+Clicks apply in order and never spill into the next board. `melody_speed` is 4–20 ticks per
+step (default 10). `best_line` defaults on for one short line on an improvement. The first
+time sets the baseline silently. Hidden `practice_times` stores a separate TermBook-format
+history for each board and section, with a best and up to 20 recent times. Live
+`dungeons.term_times` records are untouched.
+
+Values are `dungeon.practice_open`, `dungeon.practice_last` (kind), `dungeon.practice_seconds`,
+`dungeon.practice_misses` (last finished run) and `dungeon.practice_best_<kind>` in seconds
+for the six command words and section. Stored bests load silently. The command fires
+`dungeons.term_practice_open` (terminal, optional ping). Completion fires `dungeon.practice_done`
+(terminal, seconds, clicks, best_clicks, misses, ping). Only beating a prior time fires
+`dungeon.practice_best` (terminal, seconds, previous).
+
+The experimental `ClientMenus` service shows a local vanilla chest. Its screen is excluded
+from menu capture. No inventory transfers or server clicks occur. Only the open trigger
+listener runs while idle. The screen ticks the model while open and reads items on version changes.
+
+**Not verified yet.** Compare Melody speed, row count and button column 7 with live play.
+Check the letters and match counts, single-pane toggles, backward right clicks and queued
+click order under lag. Check the container look in the game test screenshots and then in game.
+
+**Not in this run.** Hints (the existing slot painter is private), an opening key bind,
+custom click sounds, Lights On and Target Practice devices, online leaderboards and movement
+through Goldor's full phase.
+
 ## Devices (`dungeons.devices`, #870)
 
 In F7/M7 phase 3, Storm's defeat or Goldor's greeting starts observation even before the floor
