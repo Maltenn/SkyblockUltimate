@@ -149,7 +149,7 @@ public final class McGrubber implements Feature {
         if (previous == current) return;
         context.service(Triggers.class).fire(Id.of("world.mcgrubber_changed"),
                 Map.of("stacks", current, "previous", previous, "source", book.source().name()));
-        if (settings.get(ALERT)) context.service(Alerts.class).line("McGrubber " + current + " / 5", 3);
+        if (settings.get(ALERT)) context.service(Alerts.class).line("McGrubber " + current + "/5", 3);
     }
 
     private void hud() {
@@ -166,7 +166,7 @@ public final class McGrubber implements Feature {
         if (count < 0) return Ui.card("McGrubber", Ui.hint(hint));
         Tone tone = count == 5 ? Tone.SUCCESS : Tone.ACCENT;
         long missing = 5 - count;
-        return Ui.card("McGrubber", Ui.row("Burgers eaten", count + " / 5", tone), Ui.meter(count / 5f, tone),
+        return Ui.card("McGrubber", Ui.row("Burgers eaten", count + "/5", tone), Ui.meter(count / 5f, tone),
                 Ui.row("Left to eat", missing + " · +" + 12 * missing + "s Rift Time · +" + 5 * missing + "% Motes", tone),
                 Ui.hint(hint));
     }

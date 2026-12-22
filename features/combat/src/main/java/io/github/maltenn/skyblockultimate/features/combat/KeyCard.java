@@ -43,9 +43,9 @@ final class KeyCard {
             if (p.missingCoins() == null) rows.add(Ui.row("Coins", "?", Tone.WARNING));
             else if (p.missingCoins() > 0) rows.add(Ui.row("Coins", "-" + compact(p.missingCoins()) + p.mark(), Tone.WARNING));
             if (p.faction() != null && p.missingMaterial() > 0)
-                rows.add(Ui.row(material(p), p.material().mark() + " / " + p.offer().material() + p.mark(), Tone.WARNING));
+                rows.add(Ui.row(material(p), p.material().mark() + "/" + p.offer().material() + p.mark(), Tone.WARNING));
             if (p.missingStars() > 0)
-                rows.add(Ui.row("Stars", p.stars().mark() + " / " + p.offer().stars() + p.mark(), Tone.WARNING));
+                rows.add(Ui.row("Stars", p.stars().mark() + "/" + p.offer().stars() + p.mark(), Tone.WARNING));
             if (cost && p.buyCost() != null && p.buyCost() > 0) rows.add(rest(p));
         }
         if (p.repShort() != null && p.repShort() > 0) rows.add(Ui.row("Rep", rep(p), Tone.WARNING));

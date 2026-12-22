@@ -122,4 +122,17 @@ class HudCardsTest {
         }));
         assertEquals(List.of(), bad, "rates without a name");
     }
+
+    /** One way to write a number on every card: "3/4", "40s", "2.3M" and "×12", never "3 / 4", "40 s", "2.3m" or "x12". */
+    @Test
+    void numbersAreWrittenOneWay() {
+        Pattern other = Pattern.compile("\\b\\d[\\d.,]*[kMB]? / ~?\\d|\\d s\\b|\\d\\.\\d+m\\b|(?<![\\w!])x\\d");
+        List<String> bad = new ArrayList<>();
+        cards.forEach((id, widget) -> lines(widget).forEach(line -> {
+            if (other.matcher(ICON.matcher(line).replaceAll("")).find()) {
+                bad.add(id + ": " + line);
+            }
+        }));
+        assertEquals(List.of(), bad, "numbers written another way");
+    }
 }
