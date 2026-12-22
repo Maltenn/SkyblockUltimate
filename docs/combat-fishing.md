@@ -3990,6 +3990,51 @@ Record the Diana playtest step to check the exact Magic Find suffix with or with
 the percent sign and icon, which rewards print it, whether shares include a reading
 and whether the loot share notice arrives before or after the drop line.
 
+## Crown of Avarice (world.diana_crown)
+
+In the Hub with the Mythological Ritual active or unknown, wear a Crown of Avarice
+or its Celebration version. You can switch away from the spade without losing gains.
+The tracker compares the helmet's `collected_coins` attribute (field name from
+SkyHanni `SkyBlockItemModifierUtils.kt`). If absent, it reads the full Coins Consumed
+number from lore. It takes the first Magic Find bonus below that line, so a reforge
+above it cannot change the reading. Both patterns use SBO `CrownOfAvarice.kt` and
+`GearScan.kt` (Apache-2.0) and examples from Skysoft `item_list/items.json`.
+
+The first update after activation, an island, server or profile change, the Ritual
+starting or a helmet swap sets a baseline. A different UUID or lower count starts
+a new baseline too. Missing UUIDs share one key. A missing counter on a crown
+leaves the previous baseline alone. Only increases up to 1B count.
+
+The card appears after the first session gain. It shows the current crown, active
+hourly rate, next digit and time to 1B when known. After ten quiet minutes use
+details to see it. Details also show term and profile coins and profile crowns
+maxed. At Late Spring 27, `MythTerm` advances the election year and clears only
+the term counters. Moving the clock back cannot reopen a term. Use
+`/sbu tracker reset` to reset the session. Reaching 1B shows one local line for
+four seconds suggesting a swap. Equipping a full crown stays quiet.
+
+### Settings
+
+Under `world.diana_crown`, `hud` and `maxed_line` start on. The level-up
+`sound` for that line starts off. The tracker is enabled by default and display only (SAFE).
+
+### Values and triggers
+
+The worn crown supplies `diana.crown_coins`, `diana.crown_percent` and
+`diana.crown_magic_find`. Tracking supplies `diana.crown_session`, `diana.crown_per_hour`,
+`diana.crown_term`, `diana.crown_total`, `diana.crown_maxed` (this term),
+`diana.crown_next_digit_seconds` and `diana.crown_maxed_seconds`. Zero and unknown
+values stay absent. The HUD uses `diana.crown_card` and `diana.crown_recent`.
+Rules can listen for `diana.crown_gain` (`coins`, `crown`, `session`, `term`),
+`diana.crown_digit` (`digits`, `crown`) and `diana.crown_maxed` (`maxed`).
+
+### Not verified yet
+
+- Is `collected_coins` present, what numeric type is it, and does every gain update it or do packets combine gains?
+- Record both lore lines, including the glyph after the number, the Mythological suffix and trailing spaces.
+- Does the id change to `CROWN_OF_AVARICE_CELEBRATION` at 1B and does the count keep growing?
+- How often does the first helmet update after a warp already include a real gain that the baseline skips?
+
 ## Diana lobby
 
 `world.diana_lobby` is on by default in the Hub during a confirmed Mythological Ritual.

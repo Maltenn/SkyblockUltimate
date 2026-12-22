@@ -4488,6 +4488,26 @@
           "optional": true
         },
         {
+          "id": "diana_crown",
+          "title": "Crown of Avarice",
+          "where": "Hub, while Diana is mayor, Crown of Avarice worn",
+          "todo": [
+            "Record with /sbu record, Crown of Avarice on",
+            "Dig burrows and kill Mythological mobs",
+            "Warp to another Hub lobby and keep digging"
+          ],
+          "judge": [
+            "Gained matches the Coins Consumed change",
+            "No gain counted right after the warp",
+            "Card hidden until the first gain",
+            "Note whether lore updates after every gain",
+            "Note the Magic Find line under Coins Consumed"
+          ],
+          "features": ["diana-crown"],
+          "enable": ["world.diana_crown"],
+          "optional": true
+        },
+        {
           "id": "hoppity",
           "title": "Chocolate Factory",
           "todo": [

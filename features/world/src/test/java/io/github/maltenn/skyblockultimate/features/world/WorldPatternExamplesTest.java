@@ -21,6 +21,7 @@ class WorldPatternExamplesTest {
                 VerminPatterns.ALL.stream(), DianaSharePatterns.ALL.stream(), PadPatterns.ALL.stream(),
                 ShyPatterns.ALL.stream(),
                 SphinxPatterns.ALL.stream(),
+                DianaCrownPatterns.ALL.stream(),
                 TimePatterns.ALL.stream(),
                 Stream.of(EffigyPatterns.TIME, EffigyPatterns.RESPAWN, EffigyPatterns.STANDING, EffigyPatterns.SIDEBAR,
                         EffigyPatterns.AREA,

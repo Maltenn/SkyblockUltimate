@@ -2131,6 +2131,16 @@ option with the given text. Surrounding spaces are allowed.
 | `q_junker_joel` / `a_junker_joel` | observed | What does Junker Joel collect? → `Junk` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
 | `q_titanoboa` / `a_titanoboa` | observed | Where is the Titanoboa found? → `Backwater Bayou` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
 
+## Crown of Avarice
+
+The counter first reads the custom-data attribute `collected_coins` (SkyHanni
+`SkyBlockItemModifierUtils.kt`), which is independent of game text.
+
+| Key | Confidence | Examples and source |
+| --- | --- | --- |
+| `lore.diana.crown_coins` | observed | `Coins Consumed: 0`, `Coins Consumed: 1,000,000,000`, `Coins Consumed: 482,113,950` — SBO `overlays/CrownOfAvarice.kt` getCurrentCoins and Skysoft `item_list/items.json` |
+| `lore.diana.crown_magic_find` | observed | `  +0\uE01A Magic Find \uE07E`, `  +25\uE01A Magic Find \uE07E`, also without the suffix, `  +0 Magic Find`, `  +25 Magic Find `, `+9✯ Magic Find` — SBO `diana/guide/GearScan.kt` LORE_MAGIC_FIND and Skysoft `item_list/items.json` |
+
 ## Simon Says (#446)
 
 | Pattern | Confidence | Expected text or form |
