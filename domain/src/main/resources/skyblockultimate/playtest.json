@@ -5652,6 +5652,27 @@
           ],
           "features": ["kuudra-crate-priority"],
           "enable": ["combat.kuudra_priority", "combat.kuudra_supplies"]
+        },
+        {
+          "id": "kuudra_fresh",
+          "title": "Fresh Tools timers",
+          "where": "Kuudra, build phase",
+          "optional": true,
+          "todo": [
+            "Buy Fresh Tools in a Kuudra run",
+            "Build until the Fresh Tools line shows",
+            "Ask a party member to type FRESH",
+            "Watch the Ballista card until it ends"
+          ],
+          "judge": [
+            "Fresh row shows You with the right seconds",
+            "Party member's name appears with 10s",
+            "Row goes away when timers end",
+            "Note the exact Fresh Tools chat line",
+            "Note the party line, rank and symbol"
+          ],
+          "features": ["kuudra-fresh"],
+          "enable": ["combat.kuudra_build", "combat.kuudra_fresh"]
         }
       ]
     },

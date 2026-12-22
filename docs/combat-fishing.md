@@ -299,9 +299,30 @@ expressions. Live corrections from the data repository would need catalogue supp
 
 Sidebar, title and boss bar readings need a recording and domain reader. Colour-only bars need
 spans in the read API. Players aren't readable as mobs, so there are no occupancy or free-pile
-hints. This excludes stunner roles and perks, stomach pods and stun detection, fresh tools timers
-(`kuudra-fresh`), crate priority (`kuudra-crate-priority`), safe spots and pearls (`kuudra-safe`)
+hints. This excludes stunner roles and perks, stomach pods and stun detection,
+crate priority (`kuudra-crate-priority`), safe spots and pearls (`kuudra-safe`)
 and party sharing of build progress.
+
+### Kuudra Fresh Tools (`combat.kuudra_fresh`)
+
+The Ballista card adds **Fresh** while a builder has double speed. Your timer comes first
+in the accent colour. The build speed row marks your bonus with **×2**. The measured team
+rate and ETA already reflect progress, so the bonus does not multiply those estimates.
+The next timers to expire come first after yours. Three names fit, then a count like
+**+2**. Seconds round up and the row disappears when the last timer ends.
+
+Your perk message sets the duration. Party members have to call **FRESH** in party chat.
+Their timers use your last duration this run or 10 seconds by default. Mixed case, one
+exclamation mark and a profile symbol are accepted. Calls from the same player within
+two seconds count once, including your own echo. Later calls restart that player's timer.
+We never send chat or commands.
+
+Timers can start anywhere in Kuudra's Hollow. Only the build phase shows the row.
+Leaving build or changing islands clears timers silently. The feature, row and party
+reading start on. The optional personal alert is a small silent line and starts off.
+
+Record the exact perk line at different perk levels, any glyphs, a ranked party call
+with a profile symbol and any activation outside build.
 
 ### Cells Alignment (combat.cells_alignment)
 

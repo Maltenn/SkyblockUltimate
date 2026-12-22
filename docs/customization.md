@@ -89,7 +89,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Kuudra health](combat-fishing.md#kuudra-health-448-combatkuudra_health) | Health meter, DPS, time left, phase and tier | `combat.kuudra_health` with `box`, `label`, `hud`, `style`, `alert_percent`, `color` |
 | [Kuudra danger](combat-fishing.md#kuudra-danger-468-combatkuudra_danger) | Floor level, overhead Dropship distance and Kuudra gap | `combat.kuudra_danger` with `floor`, `min_level`, `tiles`, `tile_range`, `floor_scan`, `dropship`, `dropship_range`, `title_dropship`, `kuudra_close`, `kuudra_range`, `sound`, `hud`, `color_low`, `color_high`, `color_dropship` |
 | [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) | Alignment meter, caster timers and players aligned | `combat.cells_alignment` with `hud`, `casters`, `only_kuudra`, `duration_seconds`, `cooldown_seconds`, `warn`, `warn_seconds`, `title`, `sound` |
-| [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile and stun countdown | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
+| [Kuudra Fresh Tools](combat-fishing.md#kuudra-fresh-tools-combatkuudra_fresh) | Fresh row in Ballista and personal ×2 indicator | `combat.kuudra_fresh.enabled`, `row` and `party` on, `duration_seconds` 10 (3–30), `alert_self` off |
+| [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile, stun countdown and Fresh timers | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
 | [Kuudra pearl](combat-fishing.md#kuudra-spots-and-pearls-combatkuudra_spots) | Pile distance, pitch, turn, flight time, landing countdown and miss | `combat.kuudra_spots` with `hud`, `arc`, `target`, `min_distance`, `supplies_only`, `pitch_offset`, `tolerance_degrees`, `tolerance` |
 | [Kuudra crate priority](combat-fishing.md#kuudra-crate-priority-combatkuudra_priority) | Which supply crate to take next from your pre spot and the missing crate | `combat.kuudra_priority` with `hud`, `title`, `sound`, `markers`, `advanced`, `pre`, `use_calls`, `infer` |
 | [Kuudra keys](combat-fishing.md#kuudra-keys-768-combatkuudra_keys) | Held keys, short resources, reputation and cost to buy the rest | `combat.kuudra_keys` with `hud`, `panel`, `tier`, `keep`, `count_sacks`, `cost`, `run_warning`, `sound` |
@@ -637,6 +638,13 @@ and `during` (the operation that failed).
 `sbu.update_channel`, `sbu.update_latest` (when offered) and `sbu.update_important` (compatible
 updates only). `sbu.update_found` fires once per version per session even with chat off,
 with `version`, `running`, `channel`, `important`, `minecraft` and `same_minecraft`.
+
+[Kuudra Fresh Tools](combat-fishing.md#kuudra-fresh-tools-combatkuudra_fresh) publishes
+`combat.kuudra_fresh_count` (active players including you), `combat.kuudra_fresh_seconds`
+(yours), `combat.kuudra_fresh_party_seconds` (longest other timer) and
+`combat.kuudra_fresh_list` (row text). Numbers are whole and values disappear when
+their timers end. Rules can use `combat.kuudra_fresh_started` (self, seconds) and
+`combat.kuudra_fresh_ended` (self) without player names.
 
 [Cells Alignment](combat-fishing.md#cells-alignment-combatcells_alignment) publishes
 `combat.alignment_active` (boolean), `combat.alignment_tenths`, `combat.alignment_by` (name),

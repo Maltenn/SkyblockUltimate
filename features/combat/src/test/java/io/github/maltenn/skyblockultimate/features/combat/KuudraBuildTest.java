@@ -65,6 +65,25 @@ class KuudraBuildTest {
         assertTrue(game.session().mobs().watchedBlocks().isEmpty());
     }
 
+    @Test
+    void freshRowAndPersonalSpeed() {
+        build();
+        assertFalse(content(values).toString().contains("Fresh"));
+        chat("Party > Alex: FRESH");
+        assertTrue(content(values).toString().contains("Alex 10s"));
+        assertFalse(content(values).toString().contains("×2"));
+        chat(KuudraFreshPatternsTest.OWN);
+        String card = content(values).toString();
+        assertTrue(card.contains("Fresh") && card.contains("You 10s") && card.contains("×2"));
+        settings.set(KuudraFresh.ROW, false);
+        assertFalse(content(values).toString().contains("Fresh"));
+        settings.set(KuudraFresh.ROW, true);
+        seconds = 10;
+        game.ticks(20);
+        assertFalse(content(values).toString().contains("×2"));
+        assertFalse(content(values).toString().contains("Fresh"));
+    }
+
     private void scan(String... tags) {
         var rows = new ArrayList<SeenEntity>();
         for (int i = 0; i < tags.length; i++) {
