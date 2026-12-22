@@ -2930,6 +2930,13 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 
 Reuses `chat.dungeon.p3_progress`, `chat.dungeon.phase.storm`, `chat.dungeon.f7.storm_defeated`, `chat.dungeon.phase.terminals`, `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
 
+## King relics
+
+No new text patterns. Reuses `sidebar.dungeon.floor`, `chat.dungeon.boss_entry` and
+`chat.dungeon.run_end`. The five relic item IDs and [cauldron corners](dungeons.md#king-relics-dungeonsrelics)
+come from Odin `KingRelics.kt` (BSD-3-Clause). A block use followed by the item leaving inventory
+indicates placement. All relic observations remain unverified until an M7 recording.
+
 ## Cancelled Bazaar orders
 
 Key | Confidence | Source · example

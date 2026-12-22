@@ -3885,6 +3885,30 @@
           "optional": true
         },
         {
+          "id": "relics",
+          "title": "King relics",
+          "where": "Master Mode 7, Wither King phase",
+          "todo": [
+            "Pick up a relic after Necron dies",
+            "Walk it to its cauldron and place it",
+            "Pick up a second relic if one is free"
+          ],
+          "judge": [
+            "Beam and outline stand on the right cauldron",
+            "Label counts up from the pickup",
+            "Marks go the moment it is placed",
+            "One line with the time, nothing in party chat",
+            "Note the relic's slot and the cauldron block"
+          ],
+          "features": [
+            "dungeon-relics"
+          ],
+          "enable": [
+            "dungeons.relics"
+          ],
+          "optional": true
+        },
+        {
           "id": "sadan",
           "title": "Sadan's Terracottas",
           "where": "Floor 6 or Master 6 boss room",
