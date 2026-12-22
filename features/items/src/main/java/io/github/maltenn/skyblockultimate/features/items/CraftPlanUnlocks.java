@@ -31,8 +31,9 @@ final class CraftPlanUnlocks {
     static List<Tier> tiers(Menu menu) {
         if (!menu.type().equals("collection")) return List.of();
         var result = new ArrayList<Tier>();
+        var match = TIER.compiled().matcher("");
         for (var item : menu.items()) {
-            var match = TIER.compiled().matcher(item.name());
+            match.reset(item.name());
             if (!match.matches() || !match.group("collection").equalsIgnoreCase(menu.titleDetail().orElse(""))) continue;
             result.add(new Tier(item.lore(), rewards(item.lore(), match.group("collection"), match.group("tier"))));
         }
@@ -45,19 +46,21 @@ final class CraftPlanUnlocks {
         String count = "";
         boolean rewards = false;
         String previous = null;
+        var progress = PROGRESS.compiled().matcher("");
+        var counts = COUNT.compiled().matcher("");
+        var recipe = RECIPE.compiled().matcher("");
         for (String line : lore) {
             if (!rewards) {
-                var progress = PROGRESS.compiled().matcher(line);
-                if (progress.matches()) percent = OptionalDouble.of(Double.parseDouble(progress.group("percent")));
-                if (COUNT.compiled().matcher(line).matches()) count = line.strip();
-                rewards = REWARDS.compiled().matcher(line).matches();
+                if (progress.reset(line).matches()) percent = OptionalDouble.of(Double.parseDouble(progress.group("percent")));
+                if (counts.reset(line).matches()) count = line.strip();
+                rewards = ItemMatches.matches(REWARDS, line, REWARDS.examples().getFirst());
                 continue;
             }
             if (line.isBlank()) break;
-            var recipe = RECIPE.compiled().matcher(line);
+            recipe.reset(line);
             String name;
             if (recipe.matches()) name = recipe.group("item").strip();
-            else if (WRAP.compiled().matcher(line).matches()) name = previous;
+            else if (ItemMatches.matches(WRAP, line, "Recipe")) name = previous;
             else {
                 previous = line.strip();
                 continue;

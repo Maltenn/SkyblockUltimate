@@ -5,6 +5,13 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 final class KuudraPatterns {
     private KuudraPatterns() {}
 
+    enum Drop { OPEN, FILLED, OTHER }
+
+    static Drop drop(String text) {
+        if (DONE.compiled().matcher(text).matches()) return Drop.FILLED;
+        return OPEN.compiled().matcher(text).matches() ? Drop.OPEN : Drop.OTHER;
+    }
+
     /** Source: SkyHanni KuudraApi.kt (scoreboard.tier), Odin KuudraUtils.kt (tierRegex); OBSERVED */
     static final TextPattern TIER = TextPattern.of("sidebar.combat.kuudra_tier",
             ".*\\(T(?<tier>[1-5])\\).*", "Kuudra's Hollow (T5)", " ⏣ Kuudra's Hollow (T5)", " ⏣ Kuudra's Hollow (T2)");

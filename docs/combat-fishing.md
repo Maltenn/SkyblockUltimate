@@ -6,6 +6,19 @@ lists the reference file and recording status for every combat text key. Fishing
 against SkyHanni, Skyblocker and SBO on 2026-12-17; [the fishing pattern table](game-state.md#sea-creature-species-276)
 lists its sources. A live recording is still needed to verify wording and timing.
 
+## Combat client cost (2026-12-21)
+
+The [cost results](own-cost.md) cover the combat replay and a separate Kuudra scan.
+Mob highlights parse the name list when it changes. Health labels look up tags by text
+within the current update, using distance and original order to resolve duplicates.
+Individual readings still expire after ten seconds. The normal health lookup resets with
+its island, server and profile history.
+
+Bestiary reuses matchers only within a page. Slayer slot marks remember the menu title
+and active pattern, then check the current item and reward state. Kuudra readers use
+`TextMemo` for tag meanings only. Pattern changes invalidate the memo, and each scan
+uses current positions, even when many crates or piles share the same text.
+
 ## Combat text audit (2026-12-17)
 
 - Slayer keeps the same quest history for Atoned Horror, Conjoined Brood and Bloodfiend.
@@ -5371,3 +5384,40 @@ interval. Check whether servers share a volcano. We assume each has its own.
 
 Eruption forecasts, levels or danger colours, geyser boxes, Sulphur Skitter,
 particles, sharing and Trophy Fish Chance.
+
+## Lava view (`fishing.lava_view`)
+
+See the bobber, creatures and floor through warm-tinted lava on the Crimson Isle and
+in the Crystal Hollows. The Mod API supplies the island. This is a local visual change.
+It starts **off** because clear lava can be mistaken for safe water. Lava still burns.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `when` | `rod` | Hold a lava rod or land a bobber in lava. The view lasts 30 seconds after both signals stop, enough to switch weapons. Island changes reset it. Choose `island` for the whole island. |
+| `see` | on | Use translucent water sprites for still and flowing lava. |
+| `opacity` | 45 | Colour opacity from 10 to 100 percent. |
+| `tint` | `ember` | Warm orange, `red`, `blue` or `water` for the biome water colour. |
+| `fog` | on | Push lava fog to render distance while retaining the lava colour. Works independently of the surface. |
+
+`fishing.lava_view_active` reports whether an available effect is selected.
+`fishing.lava_view_available` and `fishing.lava_view_fog_available` report the liquid
+and fog hooks separately. Missing hooks silently leave their part vanilla. Check
+`/sbu status` for hook health. There is no card, sound or chat output.
+
+Each surface change requests one chunk rebuild. Changes within two seconds share
+a deferred rebuild using the latest look. Fog alone costs no rebuild. Rendering
+checks cached values each frame.
+
+### Not verified yet
+
+- Transparency sorting against water, stained glass and particles, and floor depth at each opacity.
+- Golden Fish, Trophy Fish and lava sea creature visibility under `ember`.
+- Rebuild hitch at full Crimson Isle render distance and interaction with the island's fog.
+- Magma Fields and Precursor lava in the Crystal Hollows.
+- Shader packs and resource packs with custom water sprites.
+
+### Not in this run
+
+Nether-style Crimson Isle fog darkening, a custom colour picker, other islands
+(including Kuudra and private islands), changes to lava physics or bobbers,
+and hiding fire particles in lava.

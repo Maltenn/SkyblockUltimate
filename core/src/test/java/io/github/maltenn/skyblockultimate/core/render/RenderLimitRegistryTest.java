@@ -14,11 +14,35 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.OtherHooks;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ParticleRules;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Lava;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitRegistryTest {
+    private static Limits lava(Lava lava) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,
+                OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, Clutter.NONE, Fire.NONE, StatusIcons.NONE, lava);
+    }
+
+    @Test
+    void mergesLavaInHandleOrder() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new RenderLimitRegistry(thread);
+        assertEquals(Lava.NONE, registry.current().lava());
+        var a = lava(new Lava(false, 80, "red", true));
+        var b = lava(new Lava(true, 30, "blue", false));
+        var first = registry.apply(a);
+        var second = registry.apply(b);
+        assertEquals(new Lava(true, 30, "red", true), registry.current().lava());
+        first.close();
+        assertEquals(b, registry.current());
+        second.close();
+        assertEquals(Limits.NONE, registry.current());
+        assertEquals(new Lava(true, 30, "blue", true), RenderLimitRegistry.strictest(b, a).lava());
+    }
+
     private static Limits icons(StatusIcons rule) {
         return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,
                 OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, Clutter.NONE, Fire.NONE, rule);

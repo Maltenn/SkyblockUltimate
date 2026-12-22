@@ -2330,6 +2330,9 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `menu.croesus.expiry` | unverified | no reference |
 | `menu.croesus.floor` | observed | SkyHanni CroesusChestTracker.kt |
 | `menu.croesus.free` | observed | SkyHanni InstanceChestProfit.kt croesuscost |
+| `chat.dungeon.rare_reward_own` | observed | Skyblocker DungeonsSpecialEffects.java |
+| `chat.dungeon.chest_reward_line` | observed | Skyblocker DungeonsSpecialEffects.java |
+| `chat.dungeon.rare_reward_party` | observed | SkyHanni ChatFilter.kt |
 | `menu.chest_profit.chest_name` | observed | Skyblocker CroesusProfit.java |
 | `menu.chest_profit.chest_title` | observed | Skyblocker ChestValue.java |
 | `menu.chest_profit.cost_header` | observed | SkyOcean CroesusImpl.kt |

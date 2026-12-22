@@ -6,6 +6,12 @@ import java.util.Locale;
 
 /** Number formats shared by this module's widgets. */
 final class Format {
+    // Features format on the client thread. DecimalFormat itself is mutable.
+    private static final ThreadLocal<DecimalFormat> ONE = ThreadLocal.withInitial(
+            () -> new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(Locale.ROOT)));
+    private static final String[] UNITS = {"k", "M", "B", "T"};
+    private static final String[] ROMAN = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"};
+
     private Format() {
     }
 
@@ -16,35 +22,33 @@ final class Format {
         if (abs < 1_000) {
             return sign + one(abs);
         }
-        String[] units = {"k", "M", "B", "T"};
         double scaled = abs;
         int unit = -1;
-        while (scaled >= 1_000 && unit < units.length - 1) {
+        while (scaled >= 1_000 && unit < UNITS.length - 1) {
             scaled /= 1_000;
             unit++;
         }
-        if (scaled >= 999.95 && unit < units.length - 1) {
+        if (scaled >= 999.95 && unit < UNITS.length - 1) {
             scaled /= 1_000;
             unit++;
         }
-        return sign + one(scaled) + units[unit];
+        return sign + one(scaled) + UNITS[unit];
     }
 
     /** Coins: one decimal below 1,000 (170.5), otherwise short (1.2M). */
     static String coins(double value) {
         if (Math.abs(value) < 1_000) {
-            return new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(value);
+            return one(value);
         }
         return shortNumber(value);
     }
 
     /** 1 to I, 5 to V, up to 12 (the highest minion tier); other numbers stay digits. */
     static String roman(int value) {
-        String[] numerals = {"", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"};
-        return value >= 1 && value <= 12 ? numerals[value] : Integer.toString(value);
+        return value >= 1 && value <= 12 ? ROMAN[value] : Integer.toString(value);
     }
 
     private static String one(double value) {
-        return new DecimalFormat("0.#", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(value);
+        return ONE.get().format(value);
     }
 }

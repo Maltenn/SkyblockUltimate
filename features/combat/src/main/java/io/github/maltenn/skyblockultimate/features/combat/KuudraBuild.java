@@ -64,6 +64,7 @@ public final class KuudraBuild implements Feature {
     private ValuePublisher<Boolean> visible;
     private ValuePublisher<Long> stunTarget;
     private List<Shape> previous = List.of();
+    private final BuildSite buildSite = new BuildSite();
     private List<BuildSite.Pile> piles = List.of();
     private String phase = "";
     private boolean building, finished;
@@ -165,7 +166,7 @@ public final class KuudraBuild implements Feature {
         }
         if (!phase.isEmpty() && !phase.equals("build")) return;
         long now = clock.millis();
-        var site = BuildSite.read(mobs.nameTags());
+        var site = buildSite.scan(mobs.nameTags());
         var reading = site.percent();
         if (phase.isEmpty()) {
             if (reading.isPresent()) lastSeen = now;

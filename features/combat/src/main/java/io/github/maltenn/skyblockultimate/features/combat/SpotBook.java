@@ -1,10 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.*;
 
 final class SpotBook {
+    private final TextMemo<KuudraPatterns.Drop> drops = new TextMemo<>(KuudraPatterns::drop);
     private static final int CAP = 12;
     private final Map<Vec3, Integer> misses = new LinkedHashMap<>();
     private final Set<Vec3> filled = new HashSet<>(), confirmed = new HashSet<>(), visited = new HashSet<>();
@@ -17,9 +19,10 @@ final class SpotBook {
     }
 
     void learn(List<NameTag> tags) {
+        drops.begin(KuudraPatterns.DONE.compiled(), KuudraPatterns.OPEN.compiled());
         for (var tag : tags) {
-            boolean done = KuudraPatterns.DONE.compiled().matcher(tag.text()).matches();
-            if (!done && !KuudraPatterns.OPEN.compiled().matcher(tag.text()).matches()) continue;
+            var drop = drops.get(tag.text());
+            if (drop == KuudraPatterns.Drop.OTHER) continue;
             var pos = tag.position();
             var rounded = new Vec3(Math.round(pos.x()), Math.round(pos.y()), Math.round(pos.z()));
             var point = misses.keySet().stream().filter(p -> p.distanceTo(rounded) <= 2)
@@ -27,7 +30,7 @@ final class SpotBook {
             if (misses.size() == CAP && !misses.containsKey(point)) continue;
             misses.put(point, 0);
             confirmed.add(point);
-            if (done) filled.add(point);
+            if (drop == KuudraPatterns.Drop.FILLED) filled.add(point);
             else filled.remove(point);
         }
     }

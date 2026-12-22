@@ -393,6 +393,25 @@ class CombatTest {
     }
 
     @Test
+    void highlightFiltersFollowEditsAndClearWithoutAnotherMobUpdate() {
+        Settings settings = harness.kernel().services().get(Settings.class);
+        var pack = new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(1, Facts.SeenEntity.MOB, null, 3, 64, 3, 0.6, 2),
+                new Facts.SeenEntity(2, Facts.SeenEntity.NAME_TAG, "[Lv15] Zombie 200/200❤", 3, 66, 3, 0, 0)));
+        settings.set(MobHighlight.NAMES, " Enderman, ZOMB ");
+        harness.accept(pack);
+        assertEquals(1, harness.services().worldShapes().shapes().size());
+        settings.set(MobHighlight.NAMES, "Enderman");
+        harness.accept(pack);
+        assertEquals(List.of(), harness.services().worldShapes().shapes());
+        settings.set(MobHighlight.NAMES, "Zombie");
+        harness.accept(pack);
+        assertEquals(1, harness.services().worldShapes().shapes().size());
+        settings.set(MobHighlight.NAMES, " , ");
+        assertEquals(List.of(), harness.services().worldShapes().shapes());
+    }
+
+    @Test
     void slayerHudShowsShortBossHealth() {
         assertEquals("2.4M", SlayerTracker.shortNumber(2_400_000));
         assertEquals("950", SlayerTracker.shortNumber(950));

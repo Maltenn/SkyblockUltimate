@@ -28,6 +28,16 @@ class NormalHealthTest {
     }
 
     @Test
+    void sameFamilyAfterIslandChangeStartsWithoutAnEstimate() {
+        normal.observe("Zombie", level, 100);
+        assertEquals(4, normal.ratio("Zombie", level, 400).orElseThrow());
+        normal.clear();
+        assertTrue(normal.ratio("Zombie", level, 400).isEmpty());
+        normal.observe("Zombie", level, 400);
+        assertEquals(3, normal.ratio("Zombie", level, 1200).orElseThrow());
+    }
+
+    @Test
     void insertionOrderAndClear() {
         for (int i = 0; i <= 512; i++) {
             normal.observe("Mob" + i, level, 100);

@@ -32,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @RegisterFeature(id = "combat.slayer_wrong")
@@ -69,6 +70,9 @@ public final class SlayerWrong implements Feature {
     private Id owner;
     private SlotOverlays overlays;
     private Subscription marks;
+    private String lastTitle;
+    private Pattern titlePattern;
+    private boolean bossMenu;
     private ValuePublisher<String> state, where, areaLine;
     private ValuePublisher<Boolean> areaOk;
     private ValuePublisher<Long> streak, wrongKills;
@@ -294,7 +298,13 @@ public final class SlayerWrong implements Feature {
                 .anyMatch(WrongPatterns.NOT_SPAWNABLE.compiled().asMatchPredicate())) {
             return Optional.of(SlotDecoration.highlight(0x60F7768E));
         }
-        if (SlayerLevelMenus.TITLE.compiled().matcher(menu.title()).matches()
+        var pattern = SlayerLevelMenus.TITLE.compiled();
+        if (pattern != titlePattern || !menu.title().equals(lastTitle)) {
+            lastTitle = menu.title();
+            titlePattern = pattern;
+            bossMenu = pattern.matcher(lastTitle).matches();
+        }
+        if (bossMenu
                 && SlayerLevels.Tier.parse(item.name()) != null && item.lore().stream().map(String::strip)
                 .anyMatch(SlayerLevelMenus.LOCK.compiled().asMatchPredicate())) {
             return Optional.of(SlotDecoration.highlight(0x60565F89));

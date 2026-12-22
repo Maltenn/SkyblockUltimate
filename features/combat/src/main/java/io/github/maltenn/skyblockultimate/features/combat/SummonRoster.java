@@ -20,6 +20,8 @@ final class SummonRoster {
     record Read(List<Summon> live, List<Gone> gone) {}
     enum Reason { DIED, DESPAWNED, RECALLED, LOST }
 
+    private static final Read EMPTY = new Read(List.of(), List.of());
+
     private record Seen(Summon summon, double distance, boolean valuable) {}
 
     private Map<Integer, Seen> previous = Map.of();
@@ -45,7 +47,7 @@ final class SummonRoster {
     Read update(List<NameTag> tags, String self, Vec3 player, long now) {
         if (self.isEmpty()) {
             clear();
-            return new Read(List.of(), List.of());
+            return EMPTY;
         }
         Map<Integer, Seen> next = new HashMap<>();
         for (NameTag tag : tags) {
@@ -64,6 +66,7 @@ final class SummonRoster {
             Summon summon = new Summon(id, name, health, max, tag.position());
             next.put(id, new Seen(summon, player.distanceTo(tag.position()), valuable(summon)));
         }
+        if (next.isEmpty() && previous.isEmpty() && pending.isEmpty()) return EMPTY;
         for (Seen seen : previous.values()) {
             Summon s = seen.summon;
             if (!next.containsKey(s.tagId)) {

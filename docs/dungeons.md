@@ -2294,3 +2294,43 @@ server, what a failed run prints and whether `KUUDRA DOWN!` can appear twice.
 
 Key costs and profit, Vesuvius, free chests, rerolls, a history screen, party statistics
 or messages, and changes to KuudraSplits, SplitRecords or Croesus.
+
+## Rare rewards (`dungeons.rare_rewards`)
+
+On by default in the dungeon and Dungeon Hub. Opening a chest alone stays quiet.
+A personal `RARE REWARD!` chat line qualifies even if the menu was missed. A plain
+item line qualifies only while a reward chest is open or for three seconds after
+it closes, and only if listed or worth at least the threshold. Island and server
+changes clear the window, recent matches and floor. The first matching line wins
+for two seconds per item. A party announcement for the same item within three
+seconds of your claim is treated as an echo. This can suppress a teammate's
+simultaneous find.
+
+Under `dungeons.rare_rewards.`, `own` defaults to a three-second icon `notice`
+with a rare sound (`sound`), with `line` and `off` alternatives. `party` defaults
+to a quiet `line` and can be `off`. `show_value` includes known prices by default
+and respects NPC valuation. Edit the 18 comma-separated `items` without regard
+to case or a leading Shiny. Set `min_value` (default 5,000,000 coins) to zero
+to use only the list and server flags. Changes apply to the next chat line.
+
+Your first claim starts `dungeon.rare_rewards_session` (count),
+`dungeon.rare_reward_last` (item) and `dungeon.rare_reward_value_session`
+(known coins). Repeats show the item's session count as “2nd today” and so on.
+Values clear when the feature stops. Both personal and party rewards fire
+`dungeon.rare_reward` even with display off. Its fields are `item`, `item_id`,
+`tier`, `floor` (last finished run, empty in the hub), `player` (empty for you),
+`own`, `flagged` (server prefix), `value` and `count_session` (your count of
+that item). Unknown text is empty and unknown value is zero. Chest profit
+previews are independent. A first collection log unlock may also show its
+banner. This feature never fires `drop.rare` or credits the log.
+
+### Not verified yet
+
+Record claim indentation, which items get a prefix, headers, separators and
+glyphs. Compare Croesus claims in the Dungeon Hub. Check for your own party
+echo, ranks, a/an, shiny and starred names, and Kuudra paid chest lines.
+
+### Not in this run
+
+Kuudra chests, RNG meter progress, hiding chat, sharing to party, full-screen
+item animation and per-floor history.

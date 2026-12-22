@@ -319,7 +319,7 @@ public final class SupercraftPresets implements Feature, Tooltips.ShiftProvider 
         ids.clear();
         names.clear();
         icons.clear();
-        if (!settings.get(TOOLTIP)) return;
+        if (!settings.get(TOOLTIP) || plan.targets().isEmpty()) return;
         for (var m : plan.missing()) {
             var forTargets = plan.targets().stream().filter(t -> t.missing().stream()
                     .anyMatch(leaf -> leaf.item().key().equals(m.item().key()))).toList();

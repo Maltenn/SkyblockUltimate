@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -159,13 +160,14 @@ public final class MinionHelper implements Feature {
             if (home()) visibility();
             else update(null);
         }));
+        var entries = new TextMemo<>(MinionStatus::entry);
         context.on(TabWidgetChanged.class, e -> {
-            if (e.name().equals("Minions") && home()) update(e.widget().flatMap(MinionStatus::read).orElse(null));
+            if (e.name().equals("Minions") && home()) update(e.widget().flatMap(widget -> MinionStatus.read(widget, entries)).orElse(null));
         });
         reset(values.get(SkyblockValues.PROFILE_ID).isPresent());
         var state = context.service(SkyblockState.class);
         state.menu().filter(m -> m.type().equals("minion") || m.type().equals("crafted_minions")).ifPresent(this::read);
-        if (home()) state.tabList().widget("Minions").flatMap(MinionStatus::read).ifPresent(this::update);
+        if (home()) state.tabList().widget("Minions").flatMap(widget -> MinionStatus.read(widget, entries)).ifPresent(this::update);
     }
 
     private void reset(boolean identified) {
@@ -263,8 +265,9 @@ public final class MinionHelper implements Feature {
         }
         if (page == null || page.icons().isEmpty()) return;
         if (settings.get(CHEAPEST)) show(MinionCards.overview(book, prices, source, settings.get(ROWS).intValue()));
+        var learned = book.learned();
         page.icons().forEach((slot, icon) -> {
-            var r = book.learned().get(icon.name());
+            var r = learned.get(icon.name());
             cards.put(slot, MinionCards.hover(book.crafted().icons().getOrDefault(icon.name(), icon), r,
                     r == null ? OptionalDouble.empty() : r.cost(prices, source), clock.millis()));
         });

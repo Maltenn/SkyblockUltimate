@@ -13,6 +13,16 @@ class BuildSiteTest {
     }
 
     @Test
+    void matchingTextDoesNotKeepOldPositionsOrCounts() {
+        var site = new BuildSite();
+        var first = site.scan(List.of(tag(1, 0, "Progress 45%"), tag(5, 0, "Complete!")));
+        assertEquals(2, first.piles().size());
+        var moved = site.scan(List.of(tag(10, 0, "Progress 45%")));
+        assertEquals(List.of(new BuildSite.Pile(new Vec3(10, 0, 0), OptionalInt.of(45), false)), moved.piles());
+        assertEquals(100, site.scan(List.of(tag(10, 0, "Progress 100%"))).percent().orElseThrow());
+    }
+
+    @Test
     void stacksAndEstimates() {
         String prompt = "Sneak and punch to build!";
         var site = BuildSite.read(List.of(tag(1, 3, prompt), tag(0, 0, "Progress 45%"),

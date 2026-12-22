@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -24,15 +25,25 @@ final class SupplyRun {
     static final class Arena {
         private final Map<Vec3, Boolean> open = new LinkedHashMap<>();
         private Vec3 ballista;
+        private final TextMemo<KuudraPatterns.Drop> drops = new TextMemo<>(KuudraPatterns::drop);
+        private final TextMemo<Boolean> builds = new TextMemo<>(
+                text -> KuudraPatterns.BUILD.compiled().matcher(text).matches());
+
+        private void learn(List<NameTag> tags) {
+            drops.begin(KuudraPatterns.DONE.compiled(), KuudraPatterns.OPEN.compiled());
+            builds.begin(KuudraPatterns.BUILD.compiled());
+            for (var tag : tags) learn(tag);
+        }
 
         private void learn(NameTag tag) {
             Vec3 p = tag.position();
             String text = tag.text();
-            if (ballista == null && KuudraPatterns.BUILD.compiled().matcher(text).matches()) {
+            if (ballista == null && builds.get(text)) {
                 ballista = rounded(p);
             }
-            boolean filled = KuudraPatterns.DONE.compiled().matcher(text).matches();
-            if (!filled && !KuudraPatterns.OPEN.compiled().matcher(text).matches()) return;
+            var drop = drops.get(text);
+            if (drop == KuudraPatterns.Drop.OTHER) return;
+            boolean filled = drop == KuudraPatterns.Drop.FILLED;
             Vec3 key = rounded(p);
             for (Vec3 known : open.keySet()) {
                 if (known.distanceTo(key) <= 2) {
@@ -119,7 +130,7 @@ final class SupplyRun {
 
     void scan(List<BlockSeen> blocks, List<NameTag> tags, Vec3 player, Instant now) {
         if (phase == Phase.BOSS || phase == Phase.DONE) return;
-        tags.forEach(arena::learn);
+        arena.learn(tags);
         if (delivered == total) arena.open.replaceAll((spot, open) -> false);
         Map<Integer, Vec3> seen = new LinkedHashMap<>();
         for (var block : blocks) {

@@ -23,7 +23,16 @@ public final class RenderLimitRegistry implements RenderLimits {
 
     private boolean flashAvailable;
     private boolean fireAvailable;
+    private boolean lavaAvailable;
+    private boolean lavaFogAvailable;
     private boolean burning;
+
+    @Override
+    public boolean lavaAvailable() { return lavaAvailable; }
+
+    @Override
+    public boolean lavaFogAvailable() { return lavaFogAvailable; }
+
     private boolean iconsAvailable;
     private int iconsShown;
     private int iconsHidden;
@@ -68,7 +77,14 @@ public final class RenderLimitRegistry implements RenderLimits {
     }
 
     public void report(Stats report, boolean flashAvailable, boolean fireAvailable, boolean burning) {
+        report(report, flashAvailable, fireAvailable, burning, false, false);
+    }
+
+    public void report(Stats report, boolean flashAvailable, boolean fireAvailable, boolean burning,
+            boolean lavaAvailable, boolean lavaFogAvailable) {
         thread.check("RenderLimits.report");
+        this.lavaAvailable = lavaAvailable;
+        this.lavaFogAvailable = lavaFogAvailable;
         stats = Objects.requireNonNull(report);
         this.flashAvailable = flashAvailable;
         this.fireAvailable = fireAvailable;
@@ -129,7 +145,7 @@ public final class RenderLimitRegistry implements RenderLimits {
                 merge(a.fishingFocus(), b.fishingFocus()), merge(a.otherHooks(), b.otherHooks()),
                 merge(a.distances(), b.distances()), merge(a.particles(), b.particles()),
                 merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()), merge(a.fire(), b.fire()),
-                merge(a.statusIcons(), b.statusIcons()));
+                merge(a.statusIcons(), b.statusIcons()), merge(a.lava(), b.lava()));
     }
 
     private static StatusIcons merge(StatusIcons a, StatusIcons b) {
@@ -141,6 +157,11 @@ public final class RenderLimitRegistry implements RenderLimits {
         keep.addAll(b.keep());
         return new StatusIcons(min(a.lastingSeconds(), b.lastingSeconds()), a.keepHarmful() || b.keepHarmful(),
                 hide, keep, a.inventory() || b.inventory());
+    }
+
+    private static Lava merge(Lava a, Lava b) {
+        return new Lava(a.see() || b.see(), Math.min(a.opacity(), b.opacity()),
+                a.tint().isEmpty() ? b.tint() : a.tint(), a.clearFog() || b.clearFog());
     }
 
     private static Fire merge(Fire a, Fire b) {

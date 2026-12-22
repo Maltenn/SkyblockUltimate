@@ -157,7 +157,7 @@ public final class CookieAndBits implements Feature {
     static List<TooltipLine> coinsPerBit(SkyblockItem item, Prices prices) {
         List<String> lore = item.lore();
         for (int i = 0; i + 1 < lore.size(); i++) {
-            if (!EssencePatterns.LABEL.compiled().matcher(lore.get(i).strip()).matches()) {
+            if (!ItemMatches.matches(EssencePatterns.LABEL, lore.get(i).strip(), "Cost")) {
                 continue;
             }
             Matcher cost = ItemPatterns.BITS_COST.compiled().matcher(lore.get(i + 1).strip());

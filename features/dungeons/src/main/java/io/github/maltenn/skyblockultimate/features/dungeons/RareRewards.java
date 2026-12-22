@@ -1,0 +1,174 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
+import java.util.Locale;
+import java.util.Map;
+import java.util.OptionalDouble;
+
+@RegisterFeature(id = "dungeons.rare_rewards", islands = {"dungeon", "dungeon_hub"})
+public final class RareRewards implements Feature {
+    private static final String PREFIX = "dungeons.rare_rewards.";
+    public static final Setting<String> OWN = Setting.choice(PREFIX + "own", "notice", "notice", "line", "off");
+    public static final Setting<String> PARTY = Setting.choice(PREFIX + "party", "line", "line", "off");
+    public static final Setting<Long> MIN_VALUE = Setting.wholeNumber(PREFIX + "min_value", 5_000_000, 0, 10_000_000_000L);
+    public static final Setting<String> ITEMS = Setting.text(PREFIX + "items", RareRewardList.DEFAULTS);
+    public static final Setting<Boolean> SHOW_VALUE = Setting.toggle(PREFIX + "show_value", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+
+    public static final ValueKey<Long> SESSION = ValueKey.of("dungeon.rare_rewards_session", Long.class);
+    public static final ValueKey<String> LAST = ValueKey.of("dungeon.rare_reward_last", String.class);
+    public static final ValueKey<Long> VALUE = ValueKey.of("dungeon.rare_reward_value_session", Long.class);
+    private static final Id REWARD = Id.of("dungeon.rare_reward");
+
+    private final RewardWindow window = new RewardWindow();
+    private final RewardBook book = new RewardBook();
+    private RareRewardList list;
+    private InstantSource clock;
+    private Settings settings;
+    private Alerts alerts;
+    private Prices prices;
+    private Triggers triggers;
+    private ValuePublisher<Long> session;
+    private ValuePublisher<String> last;
+    private ValuePublisher<Long> value;
+    private String floor = "";
+    private Subscription plain;
+    private Subscription expiry;
+
+    @Override
+    public void activate(FeatureContext context) {
+        clock = context.service(InstantSource.class);
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
+        prices = context.service(Prices.class);
+        triggers = context.service(Triggers.class);
+        var values = context.service(Values.class);
+        session = context.own(values.publish(SESSION));
+        last = context.own(values.publish(LAST));
+        value = context.own(values.publish(VALUE));
+        list = new RareRewardList(settings.get(ITEMS));
+        context.own(settings.onChange(ITEMS, items -> list = new RareRewardList(items)));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> reset()));
+        context.own(triggers.listen(Id.of("dungeon.run_finished"), fields -> {
+            if (Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("dungeon")) {
+                floor = fields.getOrDefault("floor", "").toString();
+            }
+        }));
+
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), RareRewardPatterns.OWN,
+                m -> reward(m.group("item"), "", window.tier(clock.millis()), true)));
+        context.own(chat.on(context.featureId(), RareRewardPatterns.PARTY,
+                m -> reward(m.group("item"), m.group("player"), m.group("tier"), true)));
+        context.own((Subscription) this::reset);
+        var state = context.service(SkyblockState.class);
+        context.on(MenuChanged.class, event -> menu(context, state));
+        menu(context, state);
+    }
+
+    private void reset() {
+        floor = "";
+        book.clearRecent();
+        window.reset();
+        stopListening();
+    }
+
+    private void stopListening() {
+        if (plain != null) plain.close();
+        if (expiry != null) expiry.close();
+        plain = null;
+        expiry = null;
+    }
+
+    private void menu(FeatureContext context, SkyblockState state) {
+        long now = clock.millis();
+        window.menu(state.menu().map(Menu::title).orElse(""), now);
+        if (window.tier(now).isEmpty()) {
+            stopListening();
+        } else if (plain == null) {
+            plain = context.service(ChatPatterns.class).on(context.featureId(), RareRewardPatterns.PLAIN, m -> {
+                String tier = window.tier(clock.millis());
+                if (!tier.isEmpty()) reward(m.group("item"), "", tier, false);
+            });
+        }
+        // Tick speed can drift. The handler checks wall time even before cleanup runs.
+        if (plain != null && expiry == null) {
+            expiry = context.scheduler().every(60, () -> {
+                if (window.tier(clock.millis()).isEmpty()) stopListening();
+            });
+        }
+    }
+
+    private void reward(String item, String player, String tier, boolean flagged) {
+        boolean own = player.isEmpty();
+        String id = itemId(item);
+        OptionalDouble worth = id.isEmpty() ? OptionalDouble.empty() : prices.worthOf(id);
+        if (!flagged && !list.rare(item, worth, settings.get(MIN_VALUE))) return;
+        long coins = Math.round(worth.orElse(0));
+        if (!book.accept(item, own, coins, clock.millis())) return;
+        if (own) {
+            last.set(book.last());
+            value.set(book.coins());
+            session.set(book.total());
+        }
+        int count = book.count(item);
+        triggers.fire(REWARD, Map.of("item", item, "item_id", id, "tier", tier, "floor", floor,
+                "player", player, "own", own, "flagged", flagged, "value", coins, "count_session", (long) count));
+
+        String mode = settings.get(own ? OWN : PARTY);
+        if (mode.equals("off")) return;
+        String text = own ? item + (tier.isEmpty() ? "" : " · " + tier) : player + ": " + item + " (" + tier + ")";
+        if (settings.get(SHOW_VALUE) && worth.isPresent()) {
+            text += " · " + ChestProfitCard.number(worth.getAsDouble()).toUpperCase(Locale.ROOT);
+        }
+        if (own && count > 1) text += " · " + ordinal(count) + " today";
+        if (mode.equals("line")) {
+            alerts.line(text, 3);
+        } else {
+            alerts.notice(id.isEmpty() ? "minecraft:chest" : id, text, 3);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.RARE);
+        }
+    }
+
+    private String itemId(String item) {
+        var bookName = ChestProfitPatterns.BOOK.compiled().matcher(item);
+        if (!bookName.matches()) return prices.idForName(item).orElse("");
+        int level = Roman.parse(bookName.group("level")).orElse(0);
+        if (level == 0) return "";
+        String name = bookName.group("name").toUpperCase(Locale.ROOT).replace(' ', '_');
+        String key = "ENCHANTMENT_" + name + "_" + level;
+        if (prices.worthOf(key).isPresent()) return key;
+        String ultimate = "ENCHANTMENT_ULTIMATE_" + name + "_" + level;
+        return prices.worthOf(ultimate).isPresent() ? ultimate : key;
+    }
+
+    private static String ordinal(int count) {
+        if (count % 100 >= 11 && count % 100 <= 13) return count + "th";
+        return count + switch (count % 10) {
+            case 1 -> "st";
+            case 2 -> "nd";
+            case 3 -> "rd";
+            default -> "th";
+        };
+    }
+}

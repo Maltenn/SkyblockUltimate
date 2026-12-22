@@ -2083,17 +2083,21 @@
           "todo": [
             "Lava fish on the Crimson Isle",
             "Talk to Odger and inspect Fillet Trophy Fish",
-            "Hover rewards for Trophy Fisher names and Caught totals"
+            "Hover rewards for Trophy Fisher names and Caught totals",
+            "Turn on lava view, cast into lava, look at the bobber"
           ],
           "judge": [
-            "Trophy counts match Odger"
+            "Trophy counts match Odger",
+            "Lava see-through, bobber and creatures visible"
           ],
           "features": [
             "fish-trophy-tracker",
-            "fish-trophy-collection"
+            "fish-trophy-collection",
+            "fish-lava-view"
           ],
           "enable": [
-            "fishing.trophy_collection"
+            "fishing.trophy_collection",
+            "fishing.lava_view"
           ],
           "optional": true
         },
@@ -3634,22 +3638,26 @@
             "Open an unclaimed run, hover each chest",
             "Open one chest, then go back to the run",
             "Hover timed and free chests for expiry units and cost",
-            "Press Tab and note the Essence widget lines"
+            "Press Tab and note the Essence widget lines",
+            "Claim a chest with a rare item, record the chat lines"
           ],
           "judge": [
             "Unopened chests counted right",
             "Best chest and profit look right",
-            "Key and Kismet show as costs"
+            "Key and Kismet show as costs",
+            "Rare reward notice once, with chest and value"
           ],
           "features": [
             "dungeon-croesus",
             "dungeon-profit",
-            "dungeon-records"
+            "dungeon-records",
+            "dungeon-rare-drop"
           ],
           "enable": [
             "dungeons.croesus",
             "dungeons.chest_profit",
-            "dungeons.stats"
+            "dungeons.stats",
+            "dungeons.rare_rewards"
           ]
         },
         {

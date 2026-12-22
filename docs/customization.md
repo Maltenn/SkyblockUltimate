@@ -608,6 +608,9 @@ flag. Rules receive `cocoon.caught` (`name`), `cocoon.slayer` and `cocoon.hatche
 `fishing.barn_last_cleared` and `fishing.barn_cycles`. Rules can use `fishing.barn_alarm`
 and `fishing.barn_cleared`.
 
+[Lava view](combat-fishing.md#lava-view-fishinglava_view) publishes `fishing.lava_view_active`,
+`fishing.lava_view_available` (liquid hook) and `fishing.lava_view_fog_available` (fog hook).
+
 [Golden Fish timer](combat-fishing.md#golden-fish-timer-fishinggolden_fish-517) publishes
 `fishing.golden_state`, `fishing.golden_seconds`, `fishing.golden_earliest_in`, `fishing.golden_latest_in`,
 `fishing.golden_window_share`, `fishing.golden_cast_left`, `fishing.golden_hooks`, `fishing.golden_despawn_in`,
@@ -684,6 +687,11 @@ second tier, `dungeon.chest_open_profit` while the open cost is known, and the f
 `dungeon.chest_profit_ready` fires once when the run icons are read (`best`, `profit`, `chests`,
 `floor`). Without a winner the name is empty and profit is zero. `dungeon.chest_valuable`
 fires once per qualifying drop per run (`name`, `value`) when the alert threshold is positive.
+
+[Rare rewards](dungeons.md#rare-rewards-dungeonsrare_rewards) publishes your
+`dungeon.rare_rewards_session`, `dungeon.rare_reward_last` and `dungeon.rare_reward_value_session`.
+`dungeon.rare_reward` fires even when silent (`item`, `item_id`, `tier`, `floor`, `player`,
+`own`, `flagged`, `value`, `count_session`). Party finds leave your per-item count unchanged.
 
 [Spirit Leap](dungeons.md#spirit-leap-dungeonsleap-380) supplies `dungeon.leap_targets`
 (ready count while open) and `dungeon.last_leap` (last target this run). Rules can use

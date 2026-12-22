@@ -188,10 +188,9 @@ public final class NpcShopProfit implements Feature {
     }
 
     private List<TooltipLine> tooltip(SkyblockItem item, boolean shift) {
-        if (ChocolateRead.paysChocolate(item)) return List.of();
         if (!settings.get(TOOLTIP) || rift()) return List.of();
         var trade = ShopTrade.read(item, prices::idForName);
-        if (trade.isEmpty()) return List.of();
+        if (trade.isEmpty() || ChocolateRead.paysChocolate(item)) return List.of();
         var q = pricer().quote(trade.get());
         var lines = new ArrayList<TooltipLine>();
         String resale = q.value().isPresent() ? Format.coins(q.value().getAsDouble()) : "no price";
