@@ -206,4 +206,26 @@ class IslandBeaconTest {
         assertEquals(3, events.size());
         assertTrue(game.alerts().isEmpty());
     }
+
+    /** Hypixel opens a new connection on every island change. */
+    private void warp() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "mining_3", null));
+        profile("Apple", 1);
+    }
+
+
+    @Test
+    void warpDoesNotRepeatTheJoinReminder() {
+        power("1s");
+        advance(5);
+        restart(100);
+        String reminder = "chat [SBU] Island Beacon has no power";
+        assertEquals(1, game.alerts().stream().filter(reminder::equals).count());
+        warp();
+        advance(1);
+        assertEquals("empty", values.get(IslandBeacon.STATE).orElseThrow());
+        assertEquals(1, game.alerts().stream().filter(reminder::equals).count());
+    }
 }

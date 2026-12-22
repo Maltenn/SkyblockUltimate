@@ -29,7 +29,9 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.InstantSource;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 @RegisterFeature(id = "everyday.beacon")
 public final class IslandBeacon implements Feature {
@@ -55,6 +57,7 @@ public final class IslandBeacon implements Feature {
     private static final ValueKey<Boolean> SHOW = ValueKey.of(ID + "_show", Boolean.class);
     private static final ValueKey<Boolean> INCLUDE_STAT = ValueKey.of(ID + "_include_stat", Boolean.class);
 
+    private static final AcrossWarps<Set<String>> JOINED = new AcrossWarps<>(HashSet::new);
     private final Map<String, BeaconClock> profiles = new HashMap<>();
     private BeaconClock beacon = new BeaconClock();
     private String profile;
@@ -136,7 +139,7 @@ public final class IslandBeacon implements Feature {
         BeaconClock pending = profile == null ? beacon : new BeaconClock();
         profile = id;
         clear();
-        joinReminder = !profiles.containsKey(id);
+        joinReminder = JOINED.of(values).add(id);
         beacon = profiles.computeIfAbsent(id, key -> tracker.label(LABEL).map(BeaconClock::load).orElseGet(BeaconClock::new));
         // Merge early contents with the saved clock so a late ID cannot re-arm a warning.
         if (pending.known()) {
