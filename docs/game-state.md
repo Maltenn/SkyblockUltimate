@@ -1325,6 +1325,8 @@ Additional plain labels used by the foraging readers follow. Observed rows inclu
 | `item.foraging.hunting_toolkit` | unverified | no reference | Hunting Toolkit in the held item name |
 | `menu.hunting_toolkit.title` | observed | SkyHanni HuntrapMisclickPrevention.kt, Skyblocker HuntingMenu.java | Hunting Toolkit menu title |
 | `menu.hunting_toolkit.trap_empty` | observed | SkyHanni HuntrapMisclickPrevention.kt | Status: EMPTY lore line on a huntrap |
+| `foraging.critter.name` (Lotum) | observed | Skysoft LotumHelper.kt and Bazaar recording 2026-12-14_09-51-05 | Whole name `Lotum` or `Lotum Shard` with the usual plural support |
+| `foraging.critter.lotum_tag` | observed | Skysoft LotumHelper.kt | Word `Lotum` inside a tag, excluding shard names. Full format unknown. |
 | `foraging.critter.name` | observed | SkyHanni ShulkerFinder.kt, SkyHanni BirriesHighlighter.kt | Birries, Hideonleaf, Hideonsun with optional shard suffix |
 | `foraging.wood.name` | unverified | no reference | Fig Log, Enchanted Oak Wood and other wood aliases |
 | `foraging.lasso.stamina` | observed | Skyblocker LassoHud.java | 20 spaces in two coloured runs, accepts 8–64 |
@@ -1644,6 +1646,8 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 
 | Signal | Confidence | Notes |
 | --- | --- | --- |
+| Lotum on `lotus_atoll` | observed | Skysoft LotumHelper.kt. Prefer a named mob with a box. Otherwise pair each Lotum tag to one visible frog below it, closest pairs first within 1.5 blocks horizontally and six overall. |
+| Lotum hops and catches | needs recording | Verify mode, tag height, stable body ID, left and right clicks, shard line and where the exhausted message appears. Only local left-clicks are observable. |
 | Tadpole body | unverified | Check Birries in Galatea ponds and Moonglade Marsh. |
 | Green shulker | unverified | Check Hideonleaf in the Galatea canopy and whether sites repeat. |
 | Yellow shulker | unverified | Check Hideonsun in Torrhus Canyon. |

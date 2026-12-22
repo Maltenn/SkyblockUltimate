@@ -14,6 +14,28 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 class ForagingPatternsTest {
+    @Test void lotumCatalogue() {
+        var catalog = new io.github.maltenn.skyblockultimate.domain.text.PatternCatalog();
+        catalog.observed("SkyHanni ShulkerFinder.kt, SkyHanni BirriesHighlighter.kt, Skysoft LotumHelper.kt",
+                ForagingPatterns.CRITTER);
+        catalog.observed("Skysoft LotumHelper.kt", ForagingPatterns.LOTUM_TAG);
+        var name = catalog.compiled(ForagingPatterns.CRITTER);
+        var tag = catalog.compiled(ForagingPatterns.LOTUM_TAG);
+        assertTrue(name.matcher("Lotum").matches());
+        assertTrue(name.matcher("Lotum Shard").matches());
+        assertTrue(tag.matcher("Lotum").matches());
+        assertFalse(tag.matcher("Lotum Shard").matches());
+        // Our guess from the wiki's level and health. Skysoft confirms only the word.
+        String guessed = "[Lv1] Lotum 4/4\u2764";
+        assertTrue(tag.matcher(guessed).matches());
+        assertFalse(name.matcher(guessed).matches());
+        for (String other : List.of("Lotus Guardian", "Lotusfish", "Lotus", "Silver Lotus",
+                "Atoll Croaker", "Frog Prince", "Lotums")) {
+            assertFalse(name.matcher(other).matches(), other);
+            assertFalse(tag.matcher(other).matches(), other);
+        }
+    }
+
     @TestFactory
     Stream<DynamicTest> plainServerExamples() {
         return Stream.of(

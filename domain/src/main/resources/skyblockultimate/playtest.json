@@ -3068,6 +3068,31 @@
           "optional": true
         },
         {
+          "id": "lotum",
+          "title": "Lotum frogs",
+          "where": "Lotus Atoll, near the lotus flowers",
+          "todo": [
+            "Find a frog named Lotum",
+            "Left-click it and follow it until it gives a shard",
+            "Try one with right-click too",
+            "Walk behind a wall while one is marked"
+          ],
+          "judge": [
+            "Only Lotums are marked, not other frogs",
+            "Line follows the one you hit",
+            "No mark or line shows through walls",
+            "Critters card counts the catch"
+          ],
+          "features": [
+            "hunt-lotum"
+          ],
+          "enable": [
+            "foraging.critters",
+            "foraging.shards"
+          ],
+          "optional": true
+        },
+        {
           "id": "consumables",
           "title": "Moby-Duck and Salts",
           "where": "Anywhere, with a Moby-Duck, a Collector's Edition or a Salt",
