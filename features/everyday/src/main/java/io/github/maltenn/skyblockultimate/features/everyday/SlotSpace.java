@@ -28,6 +28,17 @@ final class SlotSpace {
         pendingSince = lastLow = lastFull = null;
     }
 
+    /** Hypixel reconnects on a warp: the count is unknown again, the armed state stays. */
+    void reconnect() {
+        if (pendingSince != null && muted) {
+            lowArmed = false;
+            if (full()) fullArmed = false;
+        }
+        empty = -1;
+        cleared = false;
+        cancel();
+    }
+
     void configure(Config next, long nowMillis) {
         boolean wasLow = low();
         config = next;
