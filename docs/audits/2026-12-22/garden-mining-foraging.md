@@ -33,14 +33,51 @@ Pattern files were only read where a feature raised a question; the 2026-12-21 a
 
 ## Needs a live check or a decision
 
-- **Weights:** a menu reading that corrects the farming or mining weight shows as "+N today" and can pass a
-  milestone though nothing was farmed. Documented, so left alone. Decision: should corrections count?
 - **Contest pace:** with a confirmed Gold the "next" line still counts from the projected bracket.
 - **Phantomleaf:** its patterns and sound values have not been seen live.
 - **Mining event end:** "Not announced" and the event lengths come from SkyHanni only.
-- **Contest alert:** leaving and re-entering the Garden inside the warning window repeats it.
 - **Plot borders:** right after a plot teleport the sidebar can still name the old plot, which can be learned
   for the new one for a moment. It corrects itself.
-- **Pickaxe ability:** if the tab list says ready before the chat line, the ready alert can come twice.
-- **Hunting Box search:** a search result page is told apart from a normal page only by its number, so after a
-  search the stock of a fused shard on the same page number can be off until its page is read again.
+
+## Second pass: warps
+
+A warp is a new connection: every feature starts again and the profile is unknown for a moment. Each
+feature class of the three modules was checked for what must survive that. Every fix has a test that
+fails without it. Kept state goes when another profile arrives or the feature is turned off.
+
+| Where | What was wrong | Now |
+| --- | --- | --- |
+| `garden.visitor_stock` | The shopping list was gone in the Hub, where you buy the items | The list comes along; the first inventory and sack readings after a warp raise no alert |
+| `garden.visitor_world` | A rare reward already announced was announced again after every return | Once while that visitor waits |
+| `garden.contest` | Coming back inside the warning window repeated the contest warning | Once per contest |
+| `garden.pests` | Trap alerts came again on every return | Once until the trap changes |
+| `garden.vacuum` | The "ready" notice came again on every return | Once until the vacuum is used |
+| `garden.sprays` | A tab list read before the profile repeated the "ends in" warning | Waits for the profile (15 s at most) and its saved warning |
+| `garden.composter_cost` | The same, for the low and at-a-loss warnings | Once per refill, also with an early tab list |
+| `garden.crop_fever` | A trip away ended the session and its summary | The session goes on; time away does not count |
+| `garden.pest_finder` | The plot grid learned from the menu was forgotten | Kept until another profile arrives |
+| `garden.weight`, `mining.weight` | A menu correcting the score showed as "+N today" and could pass a milestone | A correction is no gain and no milestone. This was documented behaviour; the docs are changed |
+| `mining.forge` | A tab list read before the profile repeated "X ready" | Waits for the profile (15 s at most) and its saved slots |
+| `mining.ability` | Chat and tab list could both send the ready alert | Once per use |
+| `mining.goblins` | `raids_session` went back to zero | Kept for the session |
+| `mining.gem_profit` | With a powder price set, the session's powder fired its coin milestones again | Only newly mined powder does |
+| `foraging.queen_ant` | Anthill and queen counts went back to zero (the docs said "on activation") | Kept for the session; the docs are changed |
+| `foraging.hotf` | "Upgrade affordable" came again at the first balance reading | Once, until Whispers are spent, the tree is reset or another upgrade is next |
+| `foraging.fusion` | The session went back to zero | Kept for the session |
+| `foraging.hunting_box` | A search result page was confused with the normal page of that number (not a warp fault) | Search results have a page of their own |
+
+**Checked, nothing to fix:** the sessions of pest, corpse, fossil, Nucleus and gemstone profit, rare
+crops, shards, scrap, Mineshafts and treasure chests live in the tracker and survive a warp. Hollows
+places, crystals and the explored map survive per lobby. All other feature classes were read too.
+
+**Needs a live check or a decision**
+
+- **Pickaxe ability:** without the tab widget the countdown is lost at a warp. We do not know if the
+  server keeps the cooldown.
+- **Goblin Raid:** returning from a mineshaft during a raid can show its start and bonus titles again. We do
+  not know if another Dwarven Mines server has the same raid.
+- **Nucleus run:** a warp in the middle of a run loses that run's clock and costs.
+- **Sweep:** the low Sweep warning (off by default) comes once per visit. A test expects that.
+- **Honeyhives:** the reminder can come again after a warp, at most every five minutes.
+- **Floor Drops, Huntrap guard:** counts start again at a warp. Documented for Floor Drops.
+- **Forge after a restart:** if the tab list comes before the profile, "ready" can be said once more.
