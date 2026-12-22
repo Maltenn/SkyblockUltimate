@@ -16,11 +16,26 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ParticleRules;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import java.util.HashSet;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Lava;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.TreeDebris;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitsTest {
+    @Test
+    void treeDebris() {
+        var blocks = new HashSet<>(Set.of(" Oak_LEAVES ", "custom:LOG"));
+        var rule = new TreeDebris(true, false, blocks);
+        blocks.clear();
+        assertEquals(Set.of("minecraft:oak_leaves", "custom:log"), rule.blocks());
+        assertThrows(UnsupportedOperationException.class, () -> rule.blocks().clear());
+        assertThrows(IllegalArgumentException.class, () -> new TreeDebris(true, true, Set.of(" ")));
+        assertFalse(new TreeDebris(true, true, Set.of()).active());
+        assertEquals(TreeDebris.NONE, new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE).treeDebris());
+    }
+
     @Test
     void validatesLavaAndDefaultsOldRequestsToVanilla() {
         assertEquals(Lava.NONE, new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,

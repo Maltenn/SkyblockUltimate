@@ -125,6 +125,7 @@ final class DiagnosticsGather {
         flag(result, "Lava view", RenderLimitHook::lavaHookApplied);
         flag(result, "Lava fog", RenderLimitHook::lavaFogHookApplied);
         flag(result, "Fire overlay", () -> RenderLimitHook.fireHookApplied());
+        flag(result, "Tree debris", RenderLimitHook::treeDebrisAvailable);
         flag(result, "Status icons", () -> RenderLimitHook.statusIconsHookApplied());
         flag(result, "Status icon list", () -> RenderLimitHook.statusIconListHookApplied());
         read("render limits", () -> result.add(new HookLine("Render limits",

@@ -13,6 +13,12 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Fire;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stats;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.TreeDebris;
+import io.github.maltenn.skyblockultimate.core.render.TreeDebrisShape;
+import it.unimi.dsi.fastutil.ints.Int2ByteOpenHashMap;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.level.block.Block;
 import io.github.maltenn.skyblockultimate.core.render.DyingLinks;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan;
@@ -90,6 +96,15 @@ public final class RenderLimitHook {
     private static final int CLUTTER_CAP = 4096;
     private static final IntOpenHashSet COUNTED = new IntOpenHashSet(CLUTTER_CAP + 1);
     private static boolean hideClutter;
+    private static final int TREE_CAP = 4096;
+    private static final Int2ByteOpenHashMap TREE_SHAPES = new Int2ByteOpenHashMap(TREE_CAP);
+    private static final byte BREAK = 1;
+    private static final byte RUNE = 2;
+    private static final byte SEEN_HIDDEN = 4;
+    private static final Set<Block> TREE_BLOCKS = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static TreeDebris trees = TreeDebris.NONE;
+    private static boolean hideTrees;
+    private static long treeDebrisHidden;
     private static StatusIcons icons = StatusIcons.NONE;
     private static Set<MobEffect> hiddenIcons = Set.of();
     private static Set<MobEffect> keptIcons = Set.of();
@@ -267,11 +282,13 @@ public final class RenderLimitHook {
             cacheLava(inGame ? registry.current().lava() : Lava.NONE);
             rebuildLava(client);
             cacheFire(inGame ? registry.current().fire() : Fire.NONE);
+            cacheTrees(inGame ? registry.current().treeDebris() : TreeDebris.NONE);
             cacheIcons(inGame ? registry.current().statusIcons() : StatusIcons.NONE);
             reportIcons(client.player);
             if (!hideClutter && !COUNTED.isEmpty()) COUNTED.clear();
             if (renderWorld.get() != client.level) {
                 COUNTED.clear();
+                TREE_SHAPES.clear();
                 DYING.clear();
                 renderWorld = new WeakReference<>(client.level);
             }
@@ -280,6 +297,7 @@ public final class RenderLimitHook {
                 else DYING.clear();
             }
             if (ticks % EVERY != 0) return;
+            registry.reportTreeDebris(treeDebrisAvailable(), treeDebrisHidden);
             if (failed) {
                 registry.report(Stats.NONE);
                 return;
@@ -401,6 +419,7 @@ public final class RenderLimitHook {
     /** False when the entity should not be drawn this frame. */
     public static boolean mayRender(Entity entity) {
         try {
+            if (hideTrees && entity instanceof Display.BlockDisplay display && skipTree(display)) return false;
             if (hideClutter && skipEffect(entity)) return false;
             if (hideDeaths && hideDying(entity)) return false;
         } catch (RuntimeException | LinkageError e) {
@@ -416,6 +435,51 @@ public final class RenderLimitHook {
         }
         Set<Integer> now = hidden;
         return now.isEmpty() || !now.contains(entity.getId());
+    }
+
+    public static boolean treeDebrisAvailable() {
+        return !failed && entityHookApplied();
+    }
+
+    private static void cacheTrees(TreeDebris next) {
+        if (trees == next) return;
+        hideTrees = next.active();
+        if (!hideTrees) TREE_SHAPES.clear();
+        if (!trees.blocks().equals(next.blocks())) {
+            TREE_BLOCKS.clear();
+            for (String name : next.blocks()) {
+                Identifier id = Identifier.tryParse(name);
+                if (id != null) BuiltInRegistries.BLOCK.getOptional(id).ifPresent(TREE_BLOCKS::add);
+            }
+        }
+        trees = next;
+    }
+
+    private static boolean skipTree(Display.BlockDisplay display) {
+        if (!TREE_BLOCKS.contains(display.getBlockState().getBlock())) return false;
+        int id = display.getId();
+        // Keep the counted bit beside the shape so a warm frame needs just one lookup.
+        byte cached = TREE_SHAPES.get(id);
+        byte shape = cached;
+        if (cached == 0) {
+            var state = display.renderState();
+            if (state == null) return false;
+            var scale = state.transformation().get(1f).scale();
+            shape = switch (TreeDebrisShape.classify(display.getXRot(), scale.x(), scale.y(), scale.z())) {
+                case BREAK -> BREAK;
+                case RUNE -> RUNE;
+                case UNKNOWN -> 0;
+            };
+            if (shape == 0) return false;
+            if (TREE_SHAPES.size() >= TREE_CAP) TREE_SHAPES.clear();
+        }
+        boolean hide = (shape & BREAK) != 0 ? trees.breaking() : trees.runes();
+        if (hide && (shape & SEEN_HIDDEN) == 0) {
+            treeDebrisHidden++;
+            shape |= SEEN_HIDDEN;
+        }
+        if (shape != cached) TREE_SHAPES.put(id, shape);
+        return hide;
     }
 
     private static boolean skipEffect(Entity entity) {
@@ -667,6 +731,10 @@ public final class RenderLimitHook {
     public static void fail(Throwable e) {
         failed = true;
         hideClutter = false;
+        hideTrees = false;
+        trees = TreeDebris.NONE;
+        TREE_SHAPES.clear();
+        TREE_BLOCKS.clear();
         cacheLava(Lava.NONE); // Next client tick also rebuilds after failure.
         cacheFire(Fire.NONE);
         icons = StatusIcons.NONE;

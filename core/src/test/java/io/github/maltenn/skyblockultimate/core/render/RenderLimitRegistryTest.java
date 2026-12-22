@@ -15,11 +15,38 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.ParticleRules;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Lava;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.TreeDebris;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitRegistryTest {
+    @Test
+    void treeDebris() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new RenderLimitRegistry(thread);
+        assertEquals(TreeDebris.NONE, registry.current().treeDebris());
+        assertFalse(registry.treeDebrisAvailable());
+        assertEquals(0, registry.treeDebrisHidden());
+        var first = registry.apply(trees(new TreeDebris(true, false, Set.of("a"))));
+        var second = registry.apply(trees(new TreeDebris(false, true, Set.of("b"))));
+        assertEquals(new TreeDebris(true, true, Set.of("a", "b")), registry.current().treeDebris());
+        first.close();
+        assertEquals(new TreeDebris(false, true, Set.of("b")), registry.current().treeDebris());
+        second.close();
+        assertEquals(Limits.NONE, registry.current());
+        registry.reportTreeDebris(true, 42);
+        assertTrue(registry.treeDebrisAvailable());
+        assertEquals(42, registry.treeDebrisHidden());
+    }
+
+    private static Limits trees(TreeDebris rule) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE, rule);
+    }
+
     private static Limits lava(Lava lava) {
         return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false, FishingFocus.NONE,
                 OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE, Clutter.NONE, Fire.NONE, StatusIcons.NONE, lava);

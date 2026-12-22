@@ -26,6 +26,20 @@ public final class RenderLimitRegistry implements RenderLimits {
     private boolean lavaAvailable;
     private boolean lavaFogAvailable;
     private boolean burning;
+    private boolean treeDebrisAvailable;
+    private long treeDebrisHidden;
+
+    @Override
+    public boolean treeDebrisAvailable() { return treeDebrisAvailable; }
+
+    @Override
+    public long treeDebrisHidden() { return treeDebrisHidden; }
+
+    public void reportTreeDebris(boolean available, long hidden) {
+        thread.check("RenderLimits.reportTreeDebris");
+        treeDebrisAvailable = available;
+        treeDebrisHidden = hidden;
+    }
 
     @Override
     public boolean lavaAvailable() { return lavaAvailable; }
@@ -145,7 +159,16 @@ public final class RenderLimitRegistry implements RenderLimits {
                 merge(a.fishingFocus(), b.fishingFocus()), merge(a.otherHooks(), b.otherHooks()),
                 merge(a.distances(), b.distances()), merge(a.particles(), b.particles()),
                 merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()), merge(a.fire(), b.fire()),
-                merge(a.statusIcons(), b.statusIcons()), merge(a.lava(), b.lava()));
+                merge(a.statusIcons(), b.statusIcons()), merge(a.lava(), b.lava()),
+                merge(a.treeDebris(), b.treeDebris()));
+    }
+
+    private static TreeDebris merge(TreeDebris a, TreeDebris b) {
+        if (a.equals(TreeDebris.NONE)) return b;
+        if (b.equals(TreeDebris.NONE)) return a;
+        var blocks = new java.util.HashSet<>(a.blocks());
+        blocks.addAll(b.blocks());
+        return new TreeDebris(a.breaking() || b.breaking(), a.runes() || b.runes(), blocks);
     }
 
     private static StatusIcons merge(StatusIcons a, StatusIcons b) {

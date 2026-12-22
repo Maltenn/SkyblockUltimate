@@ -2772,21 +2772,25 @@
             "Go to Galatea",
             "Cut down one big tree",
             "Hover the sack summary to show log names",
-            "If you can, cut Fig and Mangrove and hover the sack rows"
+            "If you can, cut Fig and Mangrove and hover the sack rows",
+            "Watch where each cut block goes"
           ],
           "judge": [
             "Tree card tracks progress to 100%",
-            "Wood card counts logs and rate"
+            "Wood card counts logs and rate",
+            "No floating blocks after a cut, tree stays visible"
           ],
           "features": [
             "forage-tree",
             "forage-rate",
-            "forage-sweep"
+            "forage-sweep",
+            "forage-clean"
           ],
           "enable": [
             "foraging.tree_progress",
             "foraging.wood_rate",
-            "foraging.sweep"
+            "foraging.sweep",
+            "foraging.clean_trees"
           ]
         },
         {

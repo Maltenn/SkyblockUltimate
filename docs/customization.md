@@ -783,6 +783,10 @@ distance when known) and `floor_drop_found` (shard).
 `capsule_escaped_session` and `capsule_catch_rate` under `foraging.` and fires
 `capsule_thrown`, `capsule_caught`, `capsule_escaped` and `capsules_low` under the same prefix.
 
+[Clean tree view](foraging.md#clean-tree-view-foragingclean_trees) publishes
+`foraging.clean_trees_active` (Boolean, a switch applies here), `foraging.clean_trees_hidden`
+(Long, displays hidden since startup) and `foraging.clean_trees_available` (Boolean, entity hook working).
+
 [Plants](foraging.md#plants-638-foragingplants) publishes `plants_nearby`, `lushlilacs_nearby`,
 `sea_lumies_nearby` and `veilshrooms_nearby` under `foraging.` for the marks shown.
 `plant_distance` is the nearest distance to one decimal and absent with no marks.

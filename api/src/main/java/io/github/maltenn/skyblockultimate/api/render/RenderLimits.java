@@ -203,6 +203,30 @@ public interface RenderLimits {
         }
     }
 
+    /** Floating tree block displays, filtered by shape. */
+    @Experimental
+    record TreeDebris(boolean breaking, boolean runes, Set<String> blocks) {
+        public static final TreeDebris NONE = new TreeDebris(false, false, Set.of());
+
+        public TreeDebris {
+            var ids = new HashSet<String>();
+            for (String block : blocks) {
+                if (block == null || block.isBlank()) throw new IllegalArgumentException("Missing block id");
+                String id = block.strip().toLowerCase(Locale.ROOT);
+                ids.add(id.contains(":") ? id : "minecraft:" + id);
+            }
+            blocks = Set.copyOf(ids);
+        }
+
+        public boolean active() {
+            return (breaking || runes) && !blocks.isEmpty();
+        }
+    }
+
+    default boolean treeDebrisAvailable() { return false; }
+
+    default long treeDebrisHidden() { return 0; }
+
     /** Changed limits of one feature. */
     interface Handle extends Subscription {
         void set(Limits limits);
@@ -251,12 +275,23 @@ public interface RenderLimits {
      * @param statusIcons filter for HUD icons and optionally inventory effects
      * @param lava liquid appearance and fog distance
      * @param fire first-person flame adjustments
+     * @param treeDebris floating tree block display rules
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
             FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
+            Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris) {
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+            int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+            int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
             Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, particles, dying, clutter, fire, statusIcons, lava, TreeDebris.NONE);
+        }
+
         public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
@@ -351,6 +386,7 @@ public interface RenderLimits {
 
         public Limits {
             Objects.requireNonNull(statusIcons, "statusIcons");
+            Objects.requireNonNull(treeDebris, "treeDebris");
             Objects.requireNonNull(lava, "lava");
             Objects.requireNonNull(fire, "fire");
             Objects.requireNonNull(clutter, "clutter");

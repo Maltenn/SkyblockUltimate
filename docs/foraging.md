@@ -3,6 +3,7 @@
 | Feature | Islands | What appears |
 | --- | --- | --- |
 | [Tree progress](#tree-progress-303) (`foraging.tree_progress`) | Galatea (`foraging_2`), Torrhus Canyon (`foraging_3`) | Progress, speed, estimated time left, shared cuts and completion alerts |
+| [Clean tree view](#clean-tree-view-foragingclean_trees) (`foraging.clean_trees`) | Galatea and Torrhus Canyon | Clears floating debris from the next cut |
 | [Wood](#wood-and-foraging-rates-323) (`foraging.wood_rate`) | Hub, The Park, private island, Galatea and Torrhus Canyon (including both raw modes) | Logs by wood, live and active rates, coins, Foraging XP and goal ETA |
 | [Heart of the Forest](#heart-of-the-forest-341) (`foraging.hotf`) | Any island | Perk levels, states, tokens, upgrade costs and affordable upgrades |
 | [Sweep](#sweep-349) (`foraging.sweep`) | Hub, The Park, Galatea, Torrhus Canyon (including both raw modes), Garden and private island | Expected logs, next log, penalties, session and perk |
@@ -1113,3 +1114,45 @@ on Galatea, summary intervals and the row limit before “and N other items”.
 Check action-bar Foraging XP per log in The Park and Galatea and how Tree Gift XP
 appears. Gift logs entering inventory during chopping count today. Check whether
 they do and whether to separate them. Dedicated Tree Gift loot tracking remains open.
+
+## Clean tree view (`foraging.clean_trees`)
+
+On Galatea (`foraging_2`) and Torrhus Canyon (`foraging_3`), floating wood and leaves can
+cover the next cut. This SAFE feature defaults on because it targets short-lived block
+displays. Real blocks, mobs, name tags and sounds stay intact. Nothing is clicked or sent.
+Rune cosmetics stay visible by default.
+
+| Setting under `foraging.clean_trees.` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | On | Enable the filter on the two islands |
+| `debris` | On | Hide floating blocks from cuts |
+| `runes` | Off | Hide rune-shaped tree blocks, including suspected Barkshatter effects |
+
+The filter covers log and wood variants for Fig, Mangrove and both Helix trees, plus
+mangrove, azalea and oak leaves. Break debris must be level (absolute pitch at most
+0.000001), with all three scales in 0.4–1.0 inclusive and at most 0.0001 apart.
+Other finite shapes count as runes. Missing render state or nonfinite geometry stays
+visible and is retried, even with both switches on.
+
+The feature updates its plan on island or setting changes. The client tick picks it up
+for the next frame without rebuilding chunks or scanning the world. Block IDs resolve
+when the set changes. After a type and block identity check, a single primitive lookup
+reuses the shape and counted flag. The cache clears on disable, world change or before
+exceeding 4,096 IDs. A surviving display could be counted again after a reset.
+
+`foraging.clean_trees_active` says a switch applies here. Every 20 ticks the feature checks
+`foraging.clean_trees_hidden` (displays hidden since startup) and `foraging.clean_trees_available`
+(entity hook health), publishing only changes. A missing hook leaves vanilla drawing in
+place silently. Check `/sbu status` or `/sbu diagnostics`. Stopping clears all three values.
+
+### Not verified yet
+
+Check the level and scale rule on Fig, Mangrove and both Helix trees, whether log variants
+appear, and whether Barkshatter and other runes classify correctly. Watch for Throwing Axe
+flight logs and Moonglade or Galatea decorations using these same displays. Measure FPS
+at a busy tree.
+
+### Not in this run
+
+Throwing Axe ghost logs (`forage-axe-clean`), fading, thinning real leaves (requires a
+chunk rebuild), muting tree breaks and The Park (`foraging_1`) are outside this feature.
