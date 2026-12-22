@@ -110,6 +110,8 @@ Read the last one before picking up anything the other side started.
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
+  Pictures of every screen in every look at one size: `:platform:runClientGameTest -PsbuCritique=<GUI scale>`
+  ([self-critique](docs/design/overhaul/self-critique.md)); add new screens to `CritiqueSheets`.
 
 - **Setup tour (#691, 2026-12-21):** three looks, then an optional self-guided tour with a live sample
   screen (`WelcomeScreen`, `TourPanel`, `TourStage`). Every new look setting goes into `Looks.known()` and
