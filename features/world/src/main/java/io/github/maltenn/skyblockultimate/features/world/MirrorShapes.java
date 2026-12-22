@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +18,21 @@ final class MirrorShapes {
 
     private static Shape label(Waypoint point, String text, Style style) {
         return new Shape.Label(point.center().add(0, 1.5, 0), text, style.target(), false, true);
+    }
+
+    /** The route with room to jump around it. */
+    static Box bounds(RouteBook.Route route) {
+        double x = Double.POSITIVE_INFINITY, y = x, z = x, a = -x, b = -x, c = -x;
+        for (var stop : route.stops()) {
+            var p = stop.waypoint();
+            x = Math.min(x, p.x());
+            y = Math.min(y, p.y());
+            z = Math.min(z, p.z());
+            a = Math.max(a, p.x() + 1);
+            b = Math.max(b, p.y() + 1);
+            c = Math.max(c, p.z() + 1);
+        }
+        return new Box(new Vec3(x, y, z), new Vec3(a, b, c)).grow(8);
     }
 
     static List<Shape> start(RouteBook.Route route, Style style) {

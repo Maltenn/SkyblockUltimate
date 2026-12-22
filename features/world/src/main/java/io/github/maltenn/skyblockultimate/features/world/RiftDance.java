@@ -10,6 +10,9 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Local;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns;
@@ -27,8 +30,11 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +51,10 @@ public final class RiftDance implements Feature {
     public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
     static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
     public static final Setting<Boolean> ALERT_FAIL = Setting.toggle(PREFIX + "alert_fail", false);
+    public static final Setting<Boolean> HIDE_TITLE = Setting.toggle(PREFIX + "hide_title", true);
+    public static final Setting<Boolean> HIDE_PLAYERS = Setting.toggle(PREFIX + "hide_players", true);
+    /** The room, from SkyHanni DanceRoomHelper.kt. */
+    static final Box ROOM = new Box(new Vec3(-267, 32, -110), new Vec3(-260, 40, -102));
 
     static final ValueKey<String> STATE = ValueKey.of("world.dance_state", String.class);
     static final ValueKey<String> NOW = ValueKey.of("world.dance_now", String.class);
@@ -91,6 +101,10 @@ public final class RiftDance implements Feature {
     private String profile, status;
     private boolean saving;
     private long flashUntil;
+    private RoomPlayers others;
+    private RenderLimits.Handle titles;
+    private Subscription roomPoll;
+    private boolean onScreen;
 
     @Override
     public void activate(FeatureContext context) {
@@ -115,7 +129,13 @@ public final class RiftDance implements Feature {
                 .placement(Placement.screen(Anchor.TOP_CENTER, 0, 40)).show(Show.ALWAYS)
                 .content(reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY))
                 .preview(CARD, new Card("4/32", "Sneak + Jump", .6f, List.of("Stand", "Punch"),
-                        "Dancing", Tone.ACCENT)).build()));
+                        "Dancing", Tone.ACCENT)).build(), visible -> {
+                    onScreen = visible;
+                    hideTitles();
+                }));
+        titles = context.own(context.service(RenderLimits.class).apply(Limits.NONE));
+        others = new RoomPlayers(context, HIDE_PLAYERS);
+        context.own(settings.onChange(HIDE_TITLE, ignored -> hideTitles()));
         context.own(this::leave);
         for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.AREA, SkyblockValues.PROFILE_ID,
                 SkyblockValues.PROFILE, SkyblockValues.ALPHA)) context.own(values.observe(key, ignored -> location()));
@@ -144,13 +164,30 @@ public final class RiftDance implements Feature {
         var saved = DanceMemory.parse(DanceMemory.read(settings.get(LEARNED), profile));
         dance = new DanceSequence(saved, (int) tracker.total("best"));
         feedback("waiting");
+        roomPoll = context.scheduler().every(10, this::room);
+        room();
+    }
+
+    private void room() {
+        if (context.service(PlayerPosition.class).feet().filter(ROOM::contains).isPresent()) others.enter(ROOM);
+        else others.leave();
+    }
+
+    /** Only while the card is really on screen, so a move is never lost. */
+    private void hideTitles() {
+        titles.set(dance != null && onScreen && settings.get(HIDE_TITLE) ? Limits.of(Local.titles(Set.of(
+                skyblock.compiled(DancePatterns.STEP).pattern(), skyblock.compiled(DancePatterns.START).pattern(),
+                skyblock.compiled(DancePatterns.CHEER).pattern()))) : Limits.NONE);
     }
 
     private void leave() {
         if (dance == null) return;
+        roomPoll.close();
+        others.leave();
         if (dance.running()) save();
         stop();
         dance = null;
+        hideTitles();
         for (var publisher : List.of(state, current, next, step, total, beat, attempts, best, card))
             publisher.clear();
     }

@@ -5,14 +5,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.TitleShown;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.render.RenderPlan;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -21,7 +26,9 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -82,6 +89,59 @@ class RiftDanceTest {
                 RiftDance.NOW, RiftDance.NEXT, RiftDance.BEAT, RiftDance.TOTAL, RiftDance.CARD))
             assertTrue(values.get(key).isEmpty(), key.toString());
         assertEquals(0, watches);
+    }
+
+    private RenderLimits.Local local() { return game.services().renderLimits().current().local(); }
+
+    private void frame() {
+        game.hud().frame(new TextCanvas(200, 100), new HudSpace(1200, 900, 1, 1), Map.of(), null);
+    }
+
+    @Test void titlesGoOnlyWhileTheCardShowsThem() {
+        assertTrue(local().titles().isEmpty());
+        title("Stand!");
+        assertTrue(local().titles().isEmpty(), "the card has not been drawn yet");
+        frame();
+        var shown = local().titles().stream().map(Pattern::compile).toList();
+        for (String text : List.of("Stand!", "Sneak + Jump!", "It's happening!", "Keep it up!"))
+            assertTrue(RenderPlan.hidesTitle(shown, text, ""), text);
+        assertFalse(RenderPlan.hidesTitle(shown, "Your server restarts soon", ""));
+        settings.set(RiftDance.HIDE_TITLE, false);
+        assertTrue(local().titles().isEmpty());
+        settings.set(RiftDance.HIDE_TITLE, true);
+        assertFalse(local().titles().isEmpty());
+        settings.set(RiftDance.HUD, false);
+        frame();
+        assertTrue(local().titles().isEmpty(), "no card, so the title stays");
+        settings.set(RiftDance.HUD, true);
+        title("Jump!");
+        frame();
+        assertFalse(local().titles().isEmpty());
+        area("Wyld Woods");
+        assertTrue(local().titles().isEmpty());
+    }
+
+    @Test void othersGoOnlyInsideTheRoom() {
+        var feet = new Vec3[] {new Vec3(-240, 33, -106)};
+        game.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.of(feet[0]); }
+        });
+        game.ticks(10);
+        assertTrue(local().players().isEmpty());
+        feet[0] = new Vec3(-264, 33, -106);
+        game.ticks(10);
+        assertEquals(Set.of(RiftDance.ROOM), local().players());
+        settings.set(RiftDance.HIDE_PLAYERS, false);
+        assertTrue(local().players().isEmpty());
+        settings.set(RiftDance.HIDE_PLAYERS, true);
+        feet[0] = new Vec3(-240, 33, -106);
+        game.ticks(10);
+        assertTrue(local().players().isEmpty());
+        feet[0] = new Vec3(-264, 33, -106);
+        game.ticks(10);
+        island("hub");
+        assertEquals(RenderLimits.Local.NONE, local());
     }
 
     @Test void gatedAndReleased() {
