@@ -17,7 +17,10 @@ public final class PauseCommand {
             if (!text.matches("[0-9]{1,3}") || Integer.parseInt(text) > 240) {
                 return "Use /sbu pause, /sbu pause <0-240 minutes> or /sbu pause off";
             }
-            settings.set(PauseGate.MINUTES, Long.parseLong(text));
+            long minutes = Long.parseLong(text);
+            // The countdown starts over when the number changes, so the same number again needs a change too.
+            if (paused && settings.get(PauseGate.MINUTES) == minutes) settings.set(PauseGate.MINUTES, 0L);
+            settings.set(PauseGate.MINUTES, minutes);
         }
         settings.set(PauseGate.SWITCH, true);
         if (!settings.get(PauseGate.SWITCH)) return "Pause is not available";
