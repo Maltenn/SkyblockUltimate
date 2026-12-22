@@ -283,6 +283,35 @@ public interface RenderLimits {
         }
     }
 
+    /**
+     * Brightness of an existing Night Vision effect.
+     * @param strength percent of full brightness (0 to 100)
+     * @param fade smooth, hold or vanilla ending
+     * @param fadeSeconds duration of the smooth fade (0 to 10)
+     */
+    @Experimental
+    record NightVision(int strength, String fade, int fadeSeconds) {
+        /** Leave the vanilla intensity unchanged. */
+        public static final NightVision NONE = new NightVision(100, "vanilla", 0);
+
+        /** Reject invalid percentages, modes and fade lengths. */
+        public NightVision {
+            if (strength < 0 || strength > 100 || fadeSeconds < 0 || fadeSeconds > 10
+                    || !("smooth".equals(fade) || "hold".equals(fade) || "vanilla".equals(fade))) {
+                throw new IllegalArgumentException("Invalid Night Vision rule");
+            }
+        }
+
+        /** Whether the renderer should adjust Night Vision. */
+        public boolean active() { return !equals(NONE); }
+    }
+
+    /** Whether the Night Vision intensity hook applied. */
+    default boolean nightVisionAvailable() { return false; }
+
+    /** Last drawn percent, or -1 without an effect or active rule. */
+    default int nightVisionShown() { return -1; }
+
     /** Whether the player armor layer hook applied. */
     default boolean armorAvailable() { return false; }
 
@@ -347,13 +376,27 @@ public interface RenderLimits {
      * @param props dungeon props to skip
      * @param endScene ending scene and exemptions
      * @param armor player equipment layers to skip
+     * @param nightVision brightness and ending of an existing Night Vision effect
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
             FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
             Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris,
+            Props props, EndScene endScene, Armor armor, NightVision nightVision) {
+        /** Creates limits with vanilla Night Vision. */
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+            int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+            int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
+            Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris,
             Props props, EndScene endScene, Armor armor) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, particles, dying, clutter, fire, statusIcons, lava,
+                    treeDebris, props, endScene, armor, NightVision.NONE);
+        }
+
         public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
@@ -484,6 +527,7 @@ public interface RenderLimits {
             Objects.requireNonNull(props, "props");
             Objects.requireNonNull(endScene, "endScene");
             Objects.requireNonNull(armor, "armor");
+            Objects.requireNonNull(nightVision, "nightVision");
             Objects.requireNonNull(treeDebris, "treeDebris");
             Objects.requireNonNull(lava, "lava");
             Objects.requireNonNull(fire, "fire");

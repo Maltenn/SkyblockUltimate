@@ -1,5 +1,9 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.NightVision;
+import io.github.maltenn.skyblockultimate.core.render.NightVisionRule;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.world.effect.MobEffects;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Armor;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.EndScene;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Props;
@@ -236,6 +240,7 @@ public final class RenderLimitHook {
     }
 
     public interface FireApplied {}
+    public interface NightVisionApplied {}
     public interface ArmorApplied {}
     public interface HeadsApplied {}
     public interface IconsApplied {}
@@ -327,6 +332,10 @@ public final class RenderLimitHook {
             boolean armorAvailable = armorHookApplied();
             int players = cacheArmor(client, inGame && armorAvailable ? registry.current().armor() : Armor.NONE);
             registry.reportArmor(armorAvailable, players);
+            cacheNightVision(inGame ? registry.current().nightVision() : NightVision.NONE);
+            if (nightVisionShown >= 0 && !client.player.hasEffect(MobEffects.NIGHT_VISION)) nightVisionShown = -1;
+            registry.reportNightVision(nightVisionHookApplied(), nightVisionShown);
+            nightVisionShown = -1;
             cacheCleanup(inGame ? registry.current() : Limits.NONE);
             cacheTrees(inGame ? registry.current().treeDebris() : TreeDebris.NONE);
             cacheIcons(inGame ? registry.current().statusIcons() : StatusIcons.NONE);
@@ -725,6 +734,34 @@ public final class RenderLimitHook {
         registry.reportStatusIcons(available, shown, suppressed);
     }
 
+    private static NightVision vision = NightVision.NONE;
+    private static int nightVisionShown = -1;
+
+    public static boolean nightVisionHookApplied() {
+        return !failed && NightVisionApplied.class.isAssignableFrom(GameRenderer.class);
+    }
+
+    private static void cacheNightVision(NightVision rule) {
+        if (!rule.equals(vision)) nightVisionShown = -1;
+        vision = rule.active() ? rule : NightVision.NONE;
+    }
+
+    public static float nightVision(LivingEntity entity, float partial, float vanilla) {
+        if (vision == NightVision.NONE) return vanilla;
+        try {
+            if (entity != Minecraft.getInstance().player) return vanilla;
+            var effect = entity.getEffect(MobEffects.NIGHT_VISION);
+            if (effect == null) return vanilla;
+            float intensity = NightVisionRule.scale(vision, vanilla, effect.isInfiniteDuration(),
+                    effect.getDuration() - partial);
+            nightVisionShown = Math.round(100 * intensity);
+            return intensity;
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return vanilla;
+        }
+    }
+
     private static int cacheArmor(Minecraft client, Armor rule) {
         if (!rule.active()) {
             hideArmor = false;
@@ -958,6 +995,7 @@ public final class RenderLimitHook {
         TREE_BLOCKS.clear();
         cacheLava(Lava.NONE); // Next client tick also rebuilds after failure.
         cacheFire(Fire.NONE);
+        cacheNightVision(NightVision.NONE);
         hideArmor = false;
         ARMOR_PLAYERS.clear();
         icons = StatusIcons.NONE;

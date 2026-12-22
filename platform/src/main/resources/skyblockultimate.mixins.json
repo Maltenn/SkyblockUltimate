@@ -47,6 +47,7 @@
     "KeyboardHandlerMixin",
     "MouseHandlerMixin",
     "MultiPlayerGameModeMixin",
+    "NightVisionMixin",
     "ParticleEngineMixin",
     "SignSoundMixin",
     "SliderSoundMixin",
