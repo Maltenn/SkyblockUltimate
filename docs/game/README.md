@@ -44,7 +44,8 @@ Written so far: [Abiphone contacts](guides/abiphone-contacts.md), [SkyBlock Leve
 [islands and travel scrolls](guides/islands-and-travel-scrolls.md), [skills](guides/skills.md), [slayers](guides/slayers.md),
 [dungeons](guides/dungeons.md), [mining chapters](guides/mining-chapters.md), [the Garden](guides/garden.md),
 [accessories](guides/accessories.md), [making money](guides/making-money.md), [collections](guides/collections.md),
-[Heart of the Mountain](guides/heart-of-the-mountain.md), [commissions](guides/commissions.md), [Crystal Hollows](guides/crystal-hollows.md) and [Glacite Tunnels](guides/glacite-tunnels.md). Sources there include the second community wiki,
+[Heart of the Mountain](guides/heart-of-the-mountain.md), [commissions](guides/commissions.md), [Crystal Hollows](guides/crystal-hollows.md), [Glacite Tunnels](guides/glacite-tunnels.md)
+and [fishing](guides/fishing.md). Sources there include the second community wiki,
 <https://hypixelskyblock.minecraft.wiki/>.
 
 ## Cross-cutting findings for the mod
