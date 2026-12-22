@@ -1791,10 +1791,12 @@ this session. Party, guild, co-op and private message copies are ignored.
 
 A cooling mask shows a refill bar and seconds (minutes above 99 seconds). The tooltip
 shows time left and flags a settings-only estimate. Ready masks have clean slots and
-a Ready tooltip. The last mask to save you gets a **worn** chip. This is an inference.
-It clears when the mask reappears in your carried inventory. Removing a mask from
-inventory tells us nothing about what you equipped. If another carried mask is ready
-when a mask saves you, a local line suggests swapping helmets.
+a Ready tooltip. The mask in your helmet slot gets a **worn** chip, amber while it is cooling
+and cannot save you. It follows every swap at once, counts as ready without being carried and
+teaches its cooldown lore from your head. If another carried mask is ready
+when a mask saves you, a local line suggests swapping helmets, never the one already on.
+When the helmet slot is empty, vanilla or cannot be read, the last mask to save you counts as
+worn until it reappears in your carried inventory.
 
 We read cooldown lore once per item UUID, falling back to the item id. Lore overrides
 the configured base. Dungeon reduction applies next. An earlier repeat save caps
@@ -1802,16 +1804,14 @@ future estimates at the observed gap rounded down to whole seconds (minimum one)
 Timers and learned limits survive server and island changes and reset on profile change.
 
 Nothing goes to the server. No automatic swaps, party announcements, teammate tracking
-or save animation (`combat-saved-anim`). A future copy button would be opt-in only.
-Direct helmet detection needs the separate platform/API follow-up **Platform: read worn
-armour slots**. Other savers such as Remnant of the Eye, Gravity Talisman-style items
+or save animation (`combat-saved-anim`). A future copy button would be opt-in only. Other savers such as Remnant of the Eye, Gravity Talisman-style items
 and Spirit pet need recordings before inclusion.
 
 ### Values and rules
 
 - `dungeon.saver_invincible_tenths` clears when protection ends. `dungeon.saver_worn` is `bonzo` or `spirit` and clears when unknown.
-- `dungeon.saver_bonzo_seconds`, `dungeon.saver_spirit_seconds` and `dungeon.saver_phoenix_seconds` give whole seconds left, zero when ready and carried or active. Otherwise they clear once cooling ends.
-- `dungeon.saver_ready_count` counts ready carried masks and the ready active Phoenix. `dungeon.saver_procs` counts saves this session.
+- `dungeon.saver_bonzo_seconds`, `dungeon.saver_spirit_seconds` and `dungeon.saver_phoenix_seconds` give whole seconds left, zero when ready and worn, carried or active. Otherwise they clear once cooling ends.
+- `dungeon.saver_ready_count` counts ready worn and carried masks and the ready active Phoenix. `dungeon.saver_procs` counts saves this session.
 - `dungeon.saver_proc` gives `saver` (`bonzo`, `spirit` or `phoenix`), `island`, `invincible_tenths`, `cooldown_seconds` and `learned`. `dungeon.saver_ready` gives `saver` once per cooldown. `dungeon.saver_learned` gives `saver` and `seconds` when a gap shortens the estimate.
 
 ### Settings
@@ -1834,7 +1834,8 @@ Use `/sbu record` for both masks as Mage and another class in dungeons and for a
 Phoenix save anywhere, for example from Glacite cold. Check all three messages,
 the starred symbol, whether others' saves reach us, both lore lines and whether they
 include Mage reduction. Measure cooldowns and protection lengths, Phoenix level
-scaling and server-switch behaviour. Confirm Spirit Mask still works after its
+scaling and server-switch behaviour. Swap masks by hand and from the wardrobe and check that
+the worn chip follows. Confirm Spirit Mask still works after its
 2026-02-24 removal from the Dark Auction and Mort's requests.
 
 <a id="tick-timers-dungeonstick_timers-issue"></a>

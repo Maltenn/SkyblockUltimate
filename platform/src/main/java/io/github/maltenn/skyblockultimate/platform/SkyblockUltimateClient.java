@@ -557,20 +557,32 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 if (ninth == null) quiverItem.clear();
                 else quiverItem.set(ninth);
             }
-            for (var entry : armor.entrySet()) {
-                var slot = entry.getKey();
-                SkyblockItem worn = client.player == null ? null
-                        : itemHooks.bridge().read(client.player.getItemBySlot(slot)).orElse(null);
-                if (java.util.Objects.equals(worn, lastArmor.get(slot))) continue;
-                lastArmor.put(slot, worn);
-                if (worn == null) entry.getValue().clear();
-                else entry.getValue().set(worn);
+        } catch (RuntimeException | LinkageError e) {
+            if (captureFailures++ < 3) {
+                LOG.error("Skyblock Ultimate could not read the held or quiver item", e);
+            }
+        }
+        for (var entry : armor.entrySet()) {
+            publishArmor(client, entry.getKey(), entry.getValue());
+        }
+    }
+
+    /** A slot that cannot be read is unknown, never the piece that was in it before. */
+    private void publishArmor(Minecraft client, EquipmentSlot slot, ValuePublisher<SkyblockItem> value) {
+        SkyblockItem worn = null;
+        try {
+            if (client.player != null) {
+                worn = itemHooks.bridge().read(client.player.getItemBySlot(slot)).orElse(null);
             }
         } catch (RuntimeException | LinkageError e) {
             if (captureFailures++ < 3) {
-                LOG.error("Skyblock Ultimate could not read the held, quiver or armor item", e);
+                LOG.error("Skyblock Ultimate could not read the worn {} item", slot.getName(), e);
             }
         }
+        if (java.util.Objects.equals(worn, lastArmor.get(slot))) return;
+        lastArmor.put(slot, worn);
+        if (worn == null) value.clear();
+        else value.set(worn);
     }
 
     private void onEndTick(Minecraft client) {
