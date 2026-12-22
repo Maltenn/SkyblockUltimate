@@ -166,27 +166,34 @@ public final class Plants implements Feature {
         spots.filter(enabled, settings.get(SEA_LUMIES_MIN).intValue());
         var feet = player.feet().or(mobs::player);
         var marks = feet.map(p -> spots.visible(p, settings.get(MEMORY_RANGE).intValue(), 48)).orElse(List.of());
+        if (marks.isEmpty()) {
+            counts.set(mobs.blockCountAvailable());
+            shapes.set(List.of());
+            nearby.set(0L);
+            lush.set(0L);
+            sea.set(0L);
+            ruby.set(0L);
+            distance.clear();
+            card.clear();
+            return;
+        }
         counts.set(mobs.blockCountAvailable() && marks.stream()
                 .noneMatch(s -> s.kind() == PlantKind.SEA_LUMIES && s.count().isEmpty()));
         var totals = new EnumMap<PlantKind, Long>(PlantKind.class);
         var nearest = new LinkedHashMap<PlantKind, Vec3>();
         var draw = new ArrayList<Shape>();
+        long labels = settings.get(LABELS);
         int rank = 0;
         for (var spot : marks) {
             totals.merge(spot.kind(), 1L, Long::sum);
             nearest.putIfAbsent(spot.kind(), spot.center());
-            draw(draw, spot, ++rank);
+            draw(draw, spot, ++rank, labels);
         }
         shapes.set(draw);
         nearby.set((long) marks.size());
         lush.set(totals.getOrDefault(PlantKind.LUSHLILAC, 0L));
         sea.set(totals.getOrDefault(PlantKind.SEA_LUMIES, 0L));
         ruby.set(totals.getOrDefault(PlantKind.RUBY_VEILSHROOM, 0L));
-        if (marks.isEmpty()) {
-            distance.clear();
-            card.clear();
-            return;
-        }
         var here = feet.orElseThrow();
         distance.set(Math.round(here.distanceTo(marks.getFirst().center()) * 10) / 10.0);
         if (settings.get(CARD)) {
@@ -211,7 +218,7 @@ public final class Plants implements Feature {
         triggers.fire(Id.of("foraging.plant_seen"), fields);
     }
 
-    private void draw(List<Shape> draw, PlantSpots.Spot spot, int rank) {
+    private void draw(List<Shape> draw, PlantSpots.Spot spot, int rank, long labels) {
         int color = colors.computeIfAbsent(spot.kind(), kind -> switch (kind) {
             case LUSHLILAC -> color(LUSHLILAC_COLOR, 0xFFFF55FF);
             case SEA_LUMIES -> color(SEA_LUMIES_COLOR, 0xFF55FFFF);
@@ -220,7 +227,7 @@ public final class Plants implements Feature {
         int fill = 0x55000000 | (color & 0xFFFFFF);
         draw.add(new Shape.Outline(Box.block(spot.x(), spot.y(), spot.z()).grow(.002), fill, true, false));
         // The Lushlilac's outline says enough (Marc, playtest 2026-12-21).
-        if (rank <= settings.get(LABELS) && spot.kind() != PlantKind.LUSHLILAC) {
+        if (rank <= labels && spot.kind() != PlantKind.LUSHLILAC) {
             String suffix = spot.count().isPresent() ? " ×" + spot.count().getAsInt() : "";
             draw.add(new Shape.Label(spot.center().add(0, .8, 0), spot.kind().display() + suffix, color, false, true));
         }

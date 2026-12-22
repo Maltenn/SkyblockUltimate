@@ -34,6 +34,7 @@ final class PlantSpots {
     void scan(List<BlockSeen> rows, Function<Vec3, OptionalInt> counts, Vec3 feet,
               int range, int vertical, int min, long now) {
         minimum = min;
+        if (known.isEmpty() && rows.isEmpty()) return;
         var missing = new HashSet<Vec3>();
         for (var pos : known.keySet()) {
             if (inside(pos, feet, range, vertical)) missing.add(pos);
@@ -90,6 +91,7 @@ final class PlantSpots {
     }
 
     List<Pick> expire(long now) {
+        if (pending.isEmpty() && confirmed.isEmpty()) return List.of();
         pending.values().removeIf(p -> now >= p.deadline);
         var result = List.copyOf(confirmed);
         confirmed.clear();
@@ -99,6 +101,10 @@ final class PlantSpots {
     List<Spot> visible(Vec3 feet, int memoryRange, int cap) {
         known.values().removeIf(s -> s.center().distanceTo(feet) > memoryRange);
         pending.keySet().retainAll(known.keySet());
+        if (known.isEmpty()) {
+            shown = List.of();
+            return shown;
+        }
         shown = known.values().stream()
                 .filter(s -> enabled.contains(s.kind) && s.count.orElse(4) >= minimum)
                 .filter(s -> !pending.containsKey(s.corner()))

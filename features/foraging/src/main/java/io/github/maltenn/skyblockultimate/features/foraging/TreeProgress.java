@@ -94,6 +94,7 @@ public final class TreeProgress implements Feature {
     private ValuePublisher<Double> speed, share, rate;
     private ValuePublisher<Card> card;
     private TreeRun run;
+    private TreeScan scan;
     private Fell completed;
     private boolean awaitingGift;
     private boolean pendingGift;
@@ -147,6 +148,7 @@ public final class TreeProgress implements Feature {
     }
 
     private void reset() {
+        scan = null;
         finishGift();
         run = null;
         completed = null;
@@ -176,13 +178,15 @@ public final class TreeProgress implements Feature {
         long now = clock.millis();
         var player = mobs.player().orElseThrow();
         var tags = mobs.nameTags();
-        var scan = new TreeScan(state.compiled(TreePatterns.PROGRESS), state.compiled(TreePatterns.CUTTERS));
+        var progress = state.compiled(TreePatterns.PROGRESS);
+        var cutterPattern = state.compiled(TreePatterns.CUTTERS);
+        if (scan == null || !scan.uses(progress, cutterPattern)) scan = new TreeScan(progress, cutterPattern);
         if (lingering != null && tags.stream().noneMatch(t -> t.id() == lingering)) lingering = null;
         var seen = scan.read(tags, player, event.self(), settings.get(ANY_TREE), lingering).orElse(null);
         if (run != null && run.active() && (seen == null || seen.id() != run.last().id())) {
             // A closer tree winning or a missing cutter line does not mean the old tag vanished.
             boolean present = tags.stream().anyMatch(t -> t.id() == run.last().id()
-                    && scan.progress().matcher(t.text()).matches());
+                    && progress.matcher(t.text()).matches());
             if (present) run = null;
             else if (run.gone(player)) complete("tag", run.last().type(), run.seconds(now));
             clearLive();

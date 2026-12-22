@@ -7,6 +7,16 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class SafariSightTest {
+    @Test void repeatedLabelTracksMovementAndNewIds() {
+        var sight = new SafariSight();
+        var near = new Vec3(1, 0, 0);
+        var far = new Vec3(8, 0, 0);
+        String text = "\uE087 Hideyho";
+        sight.update(List.of(new NameTag(1, text, near)), 0);
+        assertTrue(sight.update(List.of(new NameTag(1, text, far), new NameTag(2, text, near)), 1));
+        assertEquals(List.of(2, 1), sight.nearest(near).stream().map(SafariSight.Tag::id).toList());
+    }
+
     @Test void nearestAndExpiryPerId() {
         var sight = new SafariSight();
         var player = new Vec3(0, 0, 0);

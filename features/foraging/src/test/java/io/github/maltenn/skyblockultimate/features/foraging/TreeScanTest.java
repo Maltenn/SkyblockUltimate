@@ -24,6 +24,15 @@ class TreeScanTest {
     }
 
     @Test
+    void repeatedTextUsesCurrentPlayerPositionAndFallbackSetting() {
+        var tags = List.of(tag(1, "FIG TREE 88%", 1, 0), tag(2, "Alex", 1, 1));
+        assertTrue(scan.read(tags, player, "Alex", false, null).orElseThrow().own());
+        assertTrue(scan.read(tags, player, "Me", false, null).isEmpty());
+        assertFalse(scan.read(tags, player, "Me", true, null).orElseThrow().own());
+        assertTrue(scan.read(tags, player.add(10, 0, 0), "Me", true, null).isEmpty());
+    }
+
+    @Test
     void nearestOwnWinsEvenWithFallback() {
         var seen = read(true, tag(1, "FIG TREE 88%", 1, 0), tag(2, "Alex", 1, 1),
                 tag(3, "MANGROVE TREE 5%", 10, 0), tag(4, "Me", 10, 1),

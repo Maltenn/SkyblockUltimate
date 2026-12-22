@@ -1,5 +1,10 @@
 # Foraging
 
+Tree progress, Critters, Queen Ant and Safari keep text readings from the current and
+previous scans. A pattern change invalidates the readings. Each scan still checks live
+positions, IDs and filters. See [foraging costs](own-cost.md#foraging-results-windows-jdk-25-2026-12-22)
+for the measurements and workloads.
+
 | Feature | Islands | What appears |
 | --- | --- | --- |
 | [Park access quests](#park-access-quests-foragingquests) (`foraging.quests`) | Hub and The Park | Current gate, NPC, logs held and objective |
