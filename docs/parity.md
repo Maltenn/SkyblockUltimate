@@ -1,4 +1,4 @@
-﻿# Feature parity: SkyHanni, Skyblocker and SBO, done better
+# Feature parity: SkyHanni, Skyblocker and SBO, done better
 
 The backlog for the always-on manager runs ([how they work](guides/manager.md)). Every useful
 feature of SkyHanni 9.8.0 (SH), Skyblocker main (SB) and SkyblockOverhaul (SBO) has a row, and since
@@ -66,7 +66,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 41 | dungeon-relics | M7 relic cauldron guidance and placement time | #828 | done: PR #838 |
 | 42 | kuudra-crate-priority | Supply crate priority by pre spot | #836 | codex 2026-12-21 21:33 |
 | 43 | item-wand-preview | Builder's Wand placement preview | #834 | codex 2026-12-21 21:25 |
-| 44 | diana-crown | Crown of Avarice event statistics | #835 | codex 2026-12-21 21:28 |
+| 44 | diana-crown | Crown of Avarice event statistics | #835 | codex: relaunched 2026-12-21 21:45 with glyph fix |
 
 ## Milestones
 
@@ -777,7 +777,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | diana-loot | Mythological loot and profit tracker | SH/SBO | missing | high | L | todo | Combine sack, chat and pickup data with prices. Beyond this: docs/mods/Skysoft.md. |
 | diana-mobs | Mythological mob counts and dry streaks | SH/SBO | missing | high | M | done | PR #435 (#429). |
 | diana-magic-find | Magic Find history on drops | SBO | missing | med | M | done | PR #739 (issue #731), merged 2026-12-21: `world.diana_magic_find`. Needs recording. #731. Started 2026-12-21 14:00. Promoted 2026-12-18 02:23 to keep 10 queued. Show best observed Magic Find per reward. Brief ready (G:\sbu-manager\briefs\diana-magic-find.md). |
-| diana-crown | Crown of Avarice event statistics | SBO | missing | med | M | codex | #835, started 2026-12-21 21:28 (subagent brief: `world.diana_crown`, helmet custom data with lore fallback, no api change; no profit figure: the maxed crown price is SBO-only). Promoted 2026-12-21 19:25 to keep 10 queued (med, M, no input handling); brief still to write. Track session and mayor-wide progress. |
+| diana-crown | Crown of Avarice event statistics | SBO | missing | med | M | codex | #835, relaunched 2026-12-21 21:45 (first run stopped correctly: the lore lines end in icon glyph U+E07E; fix brief allows it through the shared glyph handling). Started 21:28 (subagent brief: `world.diana_crown`, helmet custom data with lore fallback, no api change; no profit figure: the maxed crown price is SBO-only). Promoted 2026-12-21 19:25 to keep 10 queued (med, M, no input handling); brief still to write. Track session and mayor-wide progress. |
 | diana-history | Archived Diana events and profit charts | SBO | missing | med | L | todo | Compare previous mayor periods and earnings. |
 | diana-rates | Drop and spawn chance calculators | SBO | missing | med | M | todo | Estimate rates using supplied player statistics. |
 | diana-gear | Personalized Diana gear and upgrade guide | SBO | missing | high | L | todo | Compare equipment, shards, pets and upgrade prices. |
