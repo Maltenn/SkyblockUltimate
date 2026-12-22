@@ -3,13 +3,16 @@ package io.github.maltenn.skyblockultimate.platform;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.SightedBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.VisibleBlocks;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.features.foraging.CapsuleAimer;
 import io.github.maltenn.skyblockultimate.features.foraging.CapsuleFilter;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -42,6 +45,8 @@ final class SightGameTest {
     }
 
     void run() {
+        boolean anywhere = WorldShapeRenderer.drawAnywhere;
+        WorldShapeRenderer.drawAnywhere = true;
         var back = client(() -> net.minecraft.client.Minecraft.getInstance().player.position());
         run("fill -3 149 -14 60 149 14 smooth_stone");
         run("time set noon");
@@ -59,6 +64,7 @@ final class SightGameTest {
             aim();
             filter();
         } finally {
+            WorldShapeRenderer.drawAnywhere = anywhere;
             run("kill @e[tag=sbu_sight]");
             run("clear @a");
             run("fill -3 149 -14 60 160 14 air");
@@ -127,6 +133,7 @@ final class SightGameTest {
         });
         context.runOnClient(c -> c.player.getInventory().setSelectedSlot(0));
         context.waitTicks(20);
+        int failures = WorldShapeRenderer.failures();
         String target = "";
         for (int pitch = 0; pitch >= -40 && target.isEmpty(); pitch--) {
             int up = pitch;
@@ -135,14 +142,18 @@ final class SightGameTest {
             target = client(() -> mod.session().values().get(CapsuleAimer.AIM).orElse(""));
         }
         check.accept("aiming a little above finds the critter: " + target, target.equals("Rockmite"));
-        context.takeScreenshot("sbu-capsule-target");
+        SbuClientGameTest.frameShot(context, "sbu-capsule-target");
         context.runOnClient(c -> {
             c.player.setXRot(4);
             c.player.setYRot(-78);
         });
         context.waitTicks(6);
         check.accept("aiming past it finds none", client(() -> mod.session().values().get(CapsuleAimer.AIM)).isEmpty());
-        context.takeScreenshot("sbu-capsule-landing");
+        var line = client(() -> service(WorldShapes.class).add(List.of(new Shape.Lead(new Vec3(14.5, 151.5, .5), 0xFFFFAA00))));
+        context.waitTicks(3);
+        SbuClientGameTest.frameShot(context, "sbu-capsule-landing");
+        context.runOnClient(c -> line.close());
+        check.accept("the shapes drew without a failure", WorldShapeRenderer.failures() == failures);
         run("kill @e[tag=sbu_sight]");
         run("clear @a");
         context.waitTicks(20);
@@ -174,7 +185,10 @@ final class SightGameTest {
             int near = 0, far = 0, ground = 0;
             for (Entity e : net.minecraft.client.Minecraft.getInstance().level.entitiesForRendering()) {
                 if (!RenderLimitHook.mayRender(e)) continue;
-                if (e instanceof ItemEntity) ground++;
+                if (e instanceof ItemEntity item) {
+                    // Broken plants and the critter drop things of their own.
+                    if (item.getItem().is(Items.PLAYER_HEAD)) ground++;
+                }
                 else if (e instanceof Display.ItemDisplay) {
                     if (e.getX() < 5) near++;
                     else far++;
