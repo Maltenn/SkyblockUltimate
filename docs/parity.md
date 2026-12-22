@@ -43,15 +43,15 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 28 | rift-shy | Shy encounter warning | #805 | done: PR #822 |
 | 29 | crimson-matriarch | Matriarch encounter helper | #808 | done: PR #822 |
 | 30 | dungeon-boots | Spring Boots charge and F7 timing | #821 | done: PR #826 |
-| 31 | dungeon-rare-drop | Special dungeon reward notifications |  |  |
+| 31 | dungeon-rare-drop | Special dungeon reward notifications | #841 | codex 2026-12-21 21:46 |
 | 32 | rift-creatures | Larva, Odonata and Blobbercyst identification | #823 | done: PR #826 |
 | 33 | rift-metal | Living Metal and defense-block guidance | #829 | done: PR #838 |
 | 34 | cost-items | Own-cost review of features/items (Marc, 2026-12-21: optimizations overnight; brief cost-items.md, one per run at most two) |  |  |
 | 35 | cost-combat | Own-cost review of features/combat (Marc, 2026-12-21: optimizations overnight; brief cost-combat.md, one per run at most two) |  |  |
 | 36 | cost-dungeons | Own-cost review of features/dungeons (Marc, 2026-12-21: optimizations overnight; brief cost-dungeons.md, one per run at most two) |  |  |
-| 37 | cost-everyday | Own-cost review of features/everyday (Marc, 2026-12-21: optimizations overnight; brief cost-everyday.md, one per run at most two) |  |  |
+| 37 | cost-everyday | Own-cost review of features/everyday (Marc, 2026-12-21: optimizations overnight; brief cost-everyday.md, one per run at most two) | #839 | codex 2026-12-21 21:37 |
 | 38 | cost-world | Own-cost review of features/world (Marc, 2026-12-21: optimizations overnight; brief cost-world.md, one per run at most two) |  |  |
-| 39 | cost-mining | Own-cost review of features/mining (Marc, 2026-12-21: optimizations overnight; brief cost-mining.md, one per run at most two) |  |  |
+| 39 | cost-mining | Own-cost review of features/mining (Marc, 2026-12-21: optimizations overnight; brief cost-mining.md, one per run at most two) | #840 | codex 2026-12-21 21:36 |
 | 40 | cost-garden | Own-cost review of features/garden (Marc, 2026-12-21: optimizations overnight; brief cost-garden.md, one per run at most two) |  |  |
 | 41 | cost-fishing | Own-cost review of features/fishing (Marc, 2026-12-21: optimizations overnight; brief cost-fishing.md, one per run at most two) |  |  |
 | 42 | cost-foraging | Own-cost review of features/foraging (Marc, 2026-12-21: optimizations overnight; brief cost-foraging.md, one per run at most two) |  |  |
@@ -64,9 +64,9 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 39 | forage-temple | Desert Temple puzzle guidance | #825 | done: PR #830 |
 | 40 | slayer-spider | Tarantula egg sacs and invulnerability | #824 | done: PR #832 |
 | 41 | dungeon-relics | M7 relic cauldron guidance and placement time | #828 | done: PR #838 |
-| 42 | kuudra-crate-priority | Supply crate priority by pre spot | #836 | codex 2026-12-21 21:33 |
-| 43 | item-wand-preview | Builder's Wand placement preview | #834 | codex 2026-12-21 21:25 |
-| 44 | diana-crown | Crown of Avarice event statistics | #835 | codex: relaunched 2026-12-21 21:45 with glyph fix |
+| 42 | kuudra-crate-priority | Supply crate priority by pre spot | #836 | done: PR #842 |
+| 43 | item-wand-preview | Builder's Wand placement preview | #834 | done: PR #842 |
+| 44 | diana-crown | Crown of Avarice event statistics | #835 | done: PR #842 |
 
 ## Milestones
 
@@ -102,6 +102,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-21 22:05: landed item-wand-preview (#834), diana-crown (#835) and kuudra-crate-priority (#836) in batch PR #842 (local gate 6,670 tests, node 23, quest validation and GitHub CI green; merged by the manager; 335 merged). Started cost-everyday (#839) and cost-mining (#840), the first own-cost reviews Marc asked for, and dungeon-rare-drop (#841, subagent brief). No game test needed. Workers still cannot commit (index.lock); two workers started at once raced on git and one was relaunched.
 - 2026-12-21 21:35: landed forage-temple (#825, PR #830, merged once CI was green), slayer-spider (#824) and qol-warp-alias (#798) in batch PR #832 (local gate 6,593 tests, client game test 623/623, node 23, CI green; one game-test conflict resolved by keeping both sections; the stray platform/logs/latest.log is gone). Then dungeon-relics (#828) and rift-metal (#829) in batch PR #838 (local gate 6,618 tests, CI green). Started item-wand-preview (#834), diana-crown (#835) and kuudra-crate-priority (#836) on subagent briefs. qol-menu-switch (#831) stopped at its brief's stop condition (vanilla already closes the menus): blocked. Opened #837 (Kuudra pile block id). 332 merged, next milestone 340.
 - 2026-12-21 21:05: built forage-temple (#825) into batch PR #830 (local gate 6,560 tests, node 23, quest validation and GitHub CI green; the manager committed the uncommitted worker output); the merge call was blocked by the session permission mode, so #830 waits for Marc. qol-warp-alias (#798) fixed and built green but held: a Minecraft client was running, so no game test. Relaunched slayer-spider (#824, over-strict preflight), started dungeon-relics (#828) and rift-metal (#829) on subagent briefs. Promoted item-wand-preview and item-menu-focus. Codex weekly 25%.
 - 2026-12-21 20:40: landed dungeon-boots (#821), rift-creatures (#823) and event-frozen (#820) in batch PR #826 (local gate 6,548 tests, node 23, quest validation and GitHub CI green; the manager committed the workers' uncommitted output and resolved doc conflicts in combat-fishing, customization, the playtest guide and `EverydayPatternsTest`). 327 merged, next milestone 330. Started slayer-spider (#824) and forage-temple (#825) on new briefs by subagents (one pattern per brief spot-checked against SkyHanni / Skyblocker), relaunched qol-warp-alias (#798) with a fix brief. Promoted dungeon-relics and kuudra-crate-priority. Codex weekly 24%.
@@ -310,7 +311,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-crafting | Improved crafting interface | SB | missing | med | L | todo | Clear ingredient requirements and recipe selection. |
 | item-recipes | Searchable SkyBlock recipe book | SB | missing | high | L | todo | Includes forging, NPC purchases and Kat upgrades. Beyond this: docs/mods/Skysoft.md. |
 | item-recipe-integration | REI and JEI recipe integration | SB | missing | med | M | todo | Depends on normalized recipe data. |
-| item-wand-preview | Builder's Wand placement preview | SB | missing | med | M | codex | #834, started 2026-12-21 21:25 (subagent brief: `items.wand_preview`, adds the experimental `VisibleBlocks.facePlane` with a platform `FaceWalk`; no game test needed). Builder's Ruler left as a follow-up. Promoted 2026-12-21 20:55 to keep 10 queued (med, M, display only, no UI styling); brief still to write. Show intended placement area before use. |
+| item-wand-preview | Builder's Wand placement preview | SB | missing | med | M | done | #834, PR #842 (`items.wand_preview`); needs recording. |
 | item-sacks | Sack contents and capacity overview | SH/SB | partial | high | M | done | PR #402. Needs recording (menus, capacity). |
 | item-supercraft | Supercraft ingredient reminders and presets | SH/SB | missing | med | M | done | Merged in PR #791 (2026-12-21). Batch PR #791 (2026-12-21 17:58, stacked on #784): local gate green; waits for Marc after #781 and #784. #785, `items.supercraft_presets`, started 2026-12-21 17:35 on a brief studied by a subagent (builds on Supercraft max; display-only presets, no sign typing). Promoted 2026-12-21 16:40 to keep 10 queued (no input handling, no UI styling); brief still to write. Show saved recipes, missing materials and prerequisites. Beyond this: docs/mods/Skysoft.md. |
 | item-quick-craft | Quick Craft confirmation | SH | missing | high | S | done | #272, PR #278. Needs recording. Prevent expensive accidental crafting selections. |
@@ -675,7 +676,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-profit | Chest profit and best reward selection | SH/SB | missing | high | L | done | PR #739 (issue #734), merged 2026-12-21: `dungeons.chest_profit`, twelve chest patterns OBSERVED. Needs recording. #734. Started 2026-12-21 14:00. Promoted 2026-12-21 13:20 to keep 10 queued (Croesus chests (#225) and item prices are in); brief still to write. Include opening cost, item pricing and Kismet usage. Beyond this: docs/mods/Odin.md. |
 | dungeon-salvage | Salvage and sellable item identification | SB | missing | high | M | done | #546, PR #554 (2026-12-17). Museum donation status scoped out (follow-up). |
 | dungeon-cleanup | Reduce dungeon clutter and ending effects | SH | partial | med | M | todo | General render limits exist without encounter-specific cleanup. |
-| dungeon-rare-drop | Special dungeon reward notifications | SB | partial | med | M | next | Promoted 2026-12-21 18:45 to keep 10 startable rows queued (med, M, no input handling, no UI styling); brief still to write. General rare-drop alerts lack chest-specific reward detection. |
+| dungeon-rare-drop | Special dungeon reward notifications | SB | partial | med | M | codex | #841, started 2026-12-21 21:46 (subagent brief: `dungeons.rare_rewards`, Skyblocker DungeonsSpecialEffects is the only alerting reference; editable item list plus value threshold, alerts only around a reward chest claim). |
 | dungeon-invincibility | Bonzo Mask, Spirit Mask and Phoenix procs and cooldowns | Odin | missing | high | M | done | #488, PR #495. Done 2026-12-17. Needs recording. `dungeons.invincibility`; worn mask inferred (worn-armour api is #494). Proc alert, cooldowns on HUD and item, equipped-mask marker. No party announce. Promoted 2026-12-17 15:00 to keep 10 queued. |
 | dungeon-blessings | Active dungeon blessings display | Odin | missing | med | S | done | PR #662 (#651). Wizard line unverified. Needs recording. |
 | dungeon-breaker | Dungeonbreaker charges display | Odin | missing | low | S | todo | Charges from lore, on HUD and slot. |
@@ -718,7 +719,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | crimson-ashfang | Ashfang orbs, souls and underling timers | SH | missing | high | L | todo | Distinguish blaze types and active mechanics. |
 | crimson-hitboxes | Exe, Wai and Zee target indicators | SH | missing | low | M | todo | Improve identification of visible targets. |
 | kuudra-build | Ballista build progress and unfinished piles | Odin | missing | high | M | done | PR #485 (#477). Per-pile %, Ballista card with rate and ETA, stun and loss alerts. Needs recording. |
-| kuudra-crate-priority | Supply crate priority by pre spot | Odin | missing | med | M | codex | #836, started 2026-12-21 21:33 (subagent brief: `combat.kuudra_priority`, Odin is the only reference; spot names and advice table taken as game facts with Odin named). Follow-up #837: supply pile block id may be wrong in SupplyRun. Promoted 2026-12-21 20:40 to keep 10 queued (med, M, display only; no party alert); brief still to write.  Display only; Odin's automatic party alert excluded. |
+| kuudra-crate-priority | Supply crate priority by pre spot | Odin | missing | med | M | done | #836, PR #842 (`combat.kuudra_priority`); needs recording. |
 | kuudra-splits | Kuudra phase splits and personal bests | Odin | missing | med | M | done | #668, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
 | kuudra-fresh | Party Fresh Tools timers | Odin | missing | low | S | todo | From party messages; never send our own automatically. |
 | kuudra-perks | Dim other roles' perks in the Perk Menu | Odin | missing | low | S | todo | Dims only (Odin blocks clicks). |
@@ -777,7 +778,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | diana-loot | Mythological loot and profit tracker | SH/SBO | missing | high | L | todo | Combine sack, chat and pickup data with prices. Beyond this: docs/mods/Skysoft.md. |
 | diana-mobs | Mythological mob counts and dry streaks | SH/SBO | missing | high | M | done | PR #435 (#429). |
 | diana-magic-find | Magic Find history on drops | SBO | missing | med | M | done | PR #739 (issue #731), merged 2026-12-21: `world.diana_magic_find`. Needs recording. #731. Started 2026-12-21 14:00. Promoted 2026-12-18 02:23 to keep 10 queued. Show best observed Magic Find per reward. Brief ready (G:\sbu-manager\briefs\diana-magic-find.md). |
-| diana-crown | Crown of Avarice event statistics | SBO | missing | med | M | codex | #835, relaunched 2026-12-21 21:45 (first run stopped correctly: the lore lines end in icon glyph U+E07E; fix brief allows it through the shared glyph handling). Started 21:28 (subagent brief: `world.diana_crown`, helmet custom data with lore fallback, no api change; no profit figure: the maxed crown price is SBO-only). Promoted 2026-12-21 19:25 to keep 10 queued (med, M, no input handling); brief still to write. Track session and mayor-wide progress. |
+| diana-crown | Crown of Avarice event statistics | SBO | missing | med | M | done | #835, PR #842 (`world.diana_crown`); needs recording. |
 | diana-history | Archived Diana events and profit charts | SBO | missing | med | L | todo | Compare previous mayor periods and earnings. |
 | diana-rates | Drop and spawn chance calculators | SBO | missing | med | M | todo | Estimate rates using supplied player statistics. |
 | diana-gear | Personalized Diana gear and upgrade guide | SBO | missing | high | L | todo | Compare equipment, shards, pets and upgrade prices. |
