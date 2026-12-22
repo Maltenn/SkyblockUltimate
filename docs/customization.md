@@ -154,6 +154,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Critter Safari](foraging.md#critter-safari-foragingsafari) | Hideyho search, new and Sparkling critters in sight, captures this run | `foraging.safari.enabled` with mark, range, max_marks, sparkling, sound, hideyho, spot_markers, spots_through_walls, search_minutes, hud |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
+| [Gifts](everyday.md#gifts-812-everydaygifts) | Automatic gift costs, rewards, net and unique players | `everyday.gifts.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |

@@ -951,6 +951,24 @@ Record a Jerry term to check the examples and the five-second duplicate window.
 | `tab.spooky.candy` | `Your Candy: 1 Green, 0 Purple (1 pts.)` | OBSERVED prefix · SkyHanni ScoreboardEventSpooky.kt, counts from its display sample only |
 | `chat.spooky.result` | `                   Your Candy: 4,036 (Position #342)` | OBSERVED · SkyHanni SpookyAchievement.kt, spooky-candy |
 
+## Gifts (#812)
+
+| Key | Plain example | Confidence |
+| --- | --- | --- |
+| `chat.gift.reward` | `COMMON! +500 Combat XP gift with [VIP] sn0wfxll!` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.* and SkillApi.kt chat.gift.skillxp (book partners supplied here, Santa also works without TIER) |
+| `chat.gift.reward_coins` | `+5,000 Coins` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.coins |
+| `chat.gift.reward_xp` | `+500 Enchanting XP` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.skillxp |
+| `chat.gift.reward_potion` | `Foraging XP Boost III Potion` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.boostpotion |
+| `chat.gift.reward_book` | `Looting IV` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.enchantmentbook |
+| `chat.gift.reward_rune` | `◆ Ice Rune` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.generic |
+| `chat.gift.reward_stack` | `2x Cryopowder Shard`, `Cryopowder Shard x2` | UNVERIFIED · no reference |
+| `chat.gift.north_stars` | `EXTRA! +1 North Star` | OBSERVED · SkyHanni GiftProfitTracker.kt misc.gifting.reward.northstars |
+| `chat.gift.unique` | `+1 Unique Gift given! To oBlazin!` | OBSERVED · SkyHanni UniqueGiftingOpportunitiesFeatures.kt event.winter.uniquegifts.gifted.colorless |
+| `chat.gift.refunded` | `oBlazin disconnected, gift refunded!` | OBSERVED · SkyHanni GiftProfitTracker.kt spamPatterns (our example name) |
+| `chat.gift.wrong_player` | `This gift is for oBlazin, sorry!` | OBSERVED · SkyHanni GiftProfitTracker.kt spamPatterns (our example name) |
+| `menu.gift.generow` | `Generow` | OBSERVED · SkyHanni UniqueGiftCounter.kt event.winter.uniqugifts.counter.amount |
+| `menu.gift.unique_players` | `Unique Players Gifted: 123`, `Unique Players Gifted: 1,234` | OBSERVED · SkyHanni UniqueGiftCounter.kt event.winter.uniqugifts.counter.amount (our comma variant) |
+
 ## Mayor and election (#218)
 
 The [Everyday card](everyday.md#mayor-and-election) uses these feature-local

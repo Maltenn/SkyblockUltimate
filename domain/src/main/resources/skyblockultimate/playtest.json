@@ -4222,8 +4222,32 @@
       "id": "events",
       "name": "Events",
       "where": "Depends on the event",
-      "minutes": 15,
+      "minutes": 20,
       "steps": [
+        {
+          "id": "gifts",
+          "title": "Winter gifts",
+          "where": "Hub, Season of Jerry or December, stack of White Gifts",
+          "todo": [
+            "Open Generow's menu once",
+            "Gift one new player and one you gifted before",
+            "Let someone open your gift and open one meant for you",
+            "Try to place a gift near spawn and next to an NPC",
+            "Place one and let the player leave before opening"
+          ],
+          "judge": [
+            "Used rises once per placement and falls on refund",
+            "Check each reward, rarity, item value and net",
+            "Unique matches Generow and rises only for the new player",
+            "Does the giver get a reward line too?",
+            "Note exact item amount text (2x …)",
+            "Note the goal shown in Generow's lore",
+            "No card outside gifting"
+          ],
+          "features": ["event-gifts"],
+          "enable": ["everyday.gifts"],
+          "optional": true
+        },
         {
           "id": "diana",
           "title": "Diana burrows",

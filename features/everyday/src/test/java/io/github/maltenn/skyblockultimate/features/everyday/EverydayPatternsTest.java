@@ -64,6 +64,7 @@ class EverydayPatternsTest {
                 BridgePatterns.class, CalcSigns.class, ChatAlerts.class, ChatChannelPatterns.class, PartyPatterns.class, ProfileIconPatterns.class,
                 CompactPatterns.class, CooldownPatterns.class, EffectPatterns.class, ElectionReadings.class,
                 ExtraStatPatterns.class, FilterPatterns.class, GriffinPatterns.class, JerryPatterns.class, SpookyPatterns.class,
+                GiftPatterns.class,
                 LevelBarPatterns.class, MagicalPowerPatterns.class, PromptPatterns.class,
                 QuiverPatterns.class, TowerPatterns.class, WeatherPatterns.class,
                 XpPatterns.class)) {
