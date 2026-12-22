@@ -24,7 +24,7 @@ record FarmWeightCard(String score, FarmWeightHistory.Gains gains, List<String> 
         var rows = new ArrayList<Element>();
         if (gains.session() > 0) rows.add(Ui.hint("+" + format(gains.session()) + " session"));
         if (gains.today() > 0 && gains.session() != gains.today()) rows.add(Ui.hint("+" + format(gains.today()) + " today"));
-        if (gains.hourly() > 0) rows.add(Ui.hint(Ui.perHour(gains.hourly(), format(gains.hourly())).replace(" · ", "")));
+        if (gains.hourly() > 0) rows.add(Ui.hint(Ui.perHour(gains.hourly(), "Weight " + format(gains.hourly())).replace(" · ", "")));
         if (expanded) details.forEach(line -> rows.add(Ui.hint(line)));
         return Ui.card(Ui.header("Farming weight", Ui.value(score, Tone.ACCENT)), rows);
     }
