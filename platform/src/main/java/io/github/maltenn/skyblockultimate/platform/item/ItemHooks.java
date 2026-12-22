@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import java.util.regex.Pattern;
@@ -42,6 +43,7 @@ import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -348,9 +350,12 @@ public final class ItemHooks {
             LoreMarks marks = markLines && !markingFailed ? new LoreMarks(recoloured, includeAdded) : null;
             if (item.isPresent()) {
                 var lore = item.get().lore();
-                var edits = tooltips.ownedEdits(item.get(), shift);
+                var dye = stack.get(DataComponents.DYED_COLOR);
+                var edits = tooltips.ownedEdits(item.get(), shift,
+                        dye == null ? OptionalInt.empty() : OptionalInt.of(dye.rgb() & 0xFFFFFF));
                 if (!edits.isEmpty()) {
-                    int start = LoreSplice.locate(lines, lore, Component::getString);
+                    int start = lore.isEmpty() && dye != null ? lines.size()
+                            : LoreSplice.locate(lines, lore, Component::getString);
                     if (start >= 0) {
                         var originals = List.copyOf(lines.subList(start, start + lore.size()));
                         LoreSplice.apply(lines, start, edits, originals::get, (owned, line) -> {

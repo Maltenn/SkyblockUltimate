@@ -738,6 +738,26 @@
           "optional": true
         },
         {
+          "id": "armor_color",
+          "title": "Armour colours",
+          "where": "Anywhere, Auction House for samples",
+          "todo": [
+            "Hover a normal coloured armour piece, then hold Shift",
+            "Hover a dyed piece and hold Shift",
+            "Search the Auction House for exotic armour and hover it",
+            "Hover Crystal and Fairy armour"
+          ],
+          "judge": [
+            "Normal pieces show nothing extra without Shift",
+            "The hex matches the colour you see",
+            "An exotic piece names its kind, Shift shows the original",
+            "Normal Crystal and Fairy pieces are not called exotic"
+          ],
+          "features": ["item-exotic"],
+          "enable": ["items.armor_color"],
+          "optional": true
+        },
+        {
           "id": "tooltips",
           "title": "Tooltips and slot labels",
           "where": "Anywhere",

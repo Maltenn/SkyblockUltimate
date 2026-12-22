@@ -73,6 +73,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.component.DataComponents;
@@ -98,6 +99,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.DyedItemColor;
 
 /**
  * World-based client game test: {@code gradlew :platform:runClientGameTest} creates a singleplayer
@@ -413,6 +415,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             looks(context, world, mod);
             motion(context, world, mod);
             new TooltipGameTest(context, world, mod, this::check).run(false);
+            armorColor(context, mod);
             new TooltipScrollGameTest(context, world, mod, this::check).run();
             new MenuScaleGameTest(context, world, mod, this::check).run();
         }
@@ -568,6 +571,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             new TooltipGameTest(context, world, mod, this::check).run(true);
+            armorColor(context, mod);
             new TooltipScrollGameTest(context, world, mod, this::check).run();
             new MenuScaleGameTest(context, world, mod, this::check).run();
         }
@@ -2079,6 +2083,28 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     // ---- Inventory, chests and SkyBlock menus (design-language.md 9.4 and 9.5) ----------------------
 
     private static final String PANE = " ";
+
+    private void armorColor(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        check("one armour swatch reads the stack colour", context.computeOnClient(client -> {
+            var inventory = client.player.getInventory();
+            var saved = inventory.getItem(9);
+            var settings = mod.kernel().settings();
+            var hex = Setting.choice("items.armor_color.hex", "shift", "shift", "always", "off");
+            var previous = settings.get(hex);
+            try {
+                settings.set(hex, "always");
+                var stack = skyblockItem(Items.LEATHER_CHESTPLATE, "FAIRY_CHESTPLATE", "Fairy Chestplate",
+                        "RARE CHESTPLATE");
+                stack.set(DataComponents.DYED_COLOR, new DyedItemColor(0x1F0030));
+                inventory.setItem(9, stack);
+                return Screen.getTooltipFromItem(client, inventory.getItem(9)).stream()
+                        .filter(line -> line.getString().contains("#1F0030")).count() == 1;
+            } finally {
+                inventory.setItem(9, saved);
+                settings.set(hex, previous);
+            }
+        }));
+    }
 
     /** A SkyBlock item: custom data with its id, a name and the rarity line as the last lore line. */
     static ItemStack skyblockItem(Item item, String id, String name, String... lore) {

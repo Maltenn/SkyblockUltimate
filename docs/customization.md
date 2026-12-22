@@ -154,6 +154,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Sea creature species](combat-fishing.md#sea-creature-species-276) | Session leaders and categories, rare drought and profile collection | `/sbu tracker reset sea_creature_species` clears session counts and rates, keeping profile totals |
 | [Sea creature fights](combat-fishing.md#sea-creature-fights-449-fishingfights) | Live health, fight timers, session kills and profile averages and bests | `/sbu tracker reset sea_creature_fights` clears session counts and rates, keeping profile totals and times |
 | [Item details](prices.md#item-details-itemsdetails) | On by default | `items.details.enabled`, `obtained` (shift, always, off), `drill`, `midas`, `pet_candy`, `egg` |
+| [Armour colours](prices.md#armour-colours-itemsarmor_color) | On by default | `items.armor_color.enabled`, `unusual` (on), `hex` (shift, always, off). Hover only, no values or triggers. |
 | `items.held_age_days` | Long | Calendar days since acquisition when the date is available and enabled |
 | `items.held_egg_blocks` | Long | Recorded blocks walked with the held Prehistoric Egg, including zero |
 | `items.held_egg_to_next` | Long | Blocks to the next listed step, absent after the last one |

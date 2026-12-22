@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 /** The {@link Tooltips} service: asks each provider in order, a failing one is reported and skipped. */
 public final class TooltipRegistry implements Tooltips {
@@ -28,7 +29,7 @@ public final class TooltipRegistry implements Tooltips {
     private final ErrorSink errors;
     private final List<Entry> providers = new ArrayList<>();
 
-    private record Writer(Id owner, LoreRewriter rewriter) { }
+    private record Writer(Id owner, boolean needsColor, ColorRewriter rewriter) { }
 
     private final List<Writer> writers = new ArrayList<>();
     private final java.util.Set<Id> reported = new java.util.HashSet<>();
@@ -41,27 +42,48 @@ public final class TooltipRegistry implements Tooltips {
     @Override
     public Subscription rewriteLore(Id owner, LoreRewriter rewriter) {
         thread.check("Tooltips.rewriteLore");
-        Writer writer = new Writer(Objects.requireNonNull(owner), Objects.requireNonNull(rewriter));
+        Objects.requireNonNull(rewriter);
+        Writer writer = new Writer(Objects.requireNonNull(owner), false, (item, rgb, shift) -> rewriter.edit(item, shift));
+        writers.add(writer);
+        return () -> writers.remove(writer);
+    }
+
+    @Experimental
+    @Override
+    public Subscription rewriteColored(Id owner, ColorRewriter rewriter) {
+        thread.check("Tooltips.rewriteColored");
+        Writer writer = new Writer(Objects.requireNonNull(owner), true, Objects.requireNonNull(rewriter));
         writers.add(writer);
         return () -> writers.remove(writer);
     }
 
     @Experimental
     public List<LoreEdit> loreEdits(SkyblockItem item, boolean shiftDown) {
-        var edits = ownedEdits(item, shiftDown);
+        return loreEdits(item, shiftDown, OptionalInt.empty());
+    }
+
+    @Experimental
+    public List<LoreEdit> loreEdits(SkyblockItem item, boolean shiftDown, OptionalInt color) {
+        var edits = ownedEdits(item, shiftDown, color);
         return edits.isEmpty() ? List.of() : edits.stream().map(OwnedEdit::edit).toList();
     }
 
     @Experimental
     public List<OwnedEdit> ownedEdits(SkyblockItem item, boolean shiftDown) {
+        return ownedEdits(item, shiftDown, OptionalInt.empty());
+    }
+
+    @Experimental
+    public List<OwnedEdit> ownedEdits(SkyblockItem item, boolean shiftDown, OptionalInt color) {
         thread.check("Tooltips.loreEdits");
         if (writers.isEmpty()) return List.of();
         List<OwnedEdit> accepted = new ArrayList<>();
         int size = item.lore().size();
         for (Writer writer : List.copyOf(writers)) {
+            if (writer.needsColor() && color.isEmpty()) continue;
             Id before = CostMeter.enter(writer.owner());
             try {
-                var result = writer.rewriter().edit(item, shiftDown);
+                var result = writer.rewriter().edit(item, color.orElse(0), shiftDown);
                 if (result.isEmpty()) continue;
                 LoreEdit edit = result.get();
                 if (edit.to() > size || edit.lines().size() > 80
