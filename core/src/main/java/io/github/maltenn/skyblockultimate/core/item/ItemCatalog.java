@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import io.github.maltenn.skyblockultimate.api.item.CatalogFacts;
 import io.github.maltenn.skyblockultimate.api.item.MuseumEntry;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
@@ -148,8 +149,7 @@ public final class ItemCatalog {
                 skipped++;
             }
         }
-        long lastUpdated = root.has("lastUpdated") && root.get("lastUpdated").isJsonPrimitive()
-                ? root.get("lastUpdated").getAsLong() : 0;
+        long lastUpdated = root.get("lastUpdated") instanceof JsonPrimitive when && when.isNumber() ? when.getAsLong() : 0;
         return new ItemCatalog(Map.copyOf(items), Map.copyOf(npcPrices), motesPrices, Map.copyOf(names), textures,
                 upgrades, lastUpdated, skipped);
     }

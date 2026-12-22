@@ -125,6 +125,14 @@ class WaypointCodecTest {
         fails("confirm", "Tried: sbu, skyblocker, skytils, coleweight, text");
     }
 
+    @Test
+    void aSemicolonInANameSurvivesTheTextFormat() {
+        var points = List.of(new Point("gold; left", 1, 2, 3, BLUE), new Point("exit", 4, 5, 6, BLUE));
+        String text = WaypointCodec.write(WaypointFormat.TEXT, List.of(new Group("Mine", MINE, false, points)), ISLANDS);
+        assertEquals(List.of(new Point("gold, left", 1, 2, 3, BLUE), points.getLast()),
+                read(text, "text").groups().getFirst().points());
+    }
+
     private static String export(WaypointFormat format) {
         return WaypointCodec.write(format, sample(format), ISLANDS);
     }
