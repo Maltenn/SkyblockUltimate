@@ -52,4 +52,36 @@ class NameTagTextRegistryTest {
         assertThrows(IllegalArgumentException.class, () -> Edit.text(List.of(new Span("a".repeat(65), 0, false))));
         assertThrows(IllegalArgumentException.class, () -> new Tag(1, "2", tag.spans()));
     }
+
+    @Test
+    void playerPipelineIsIndependentOrderedAndGuarded() {
+        var thread = new ClientThread();
+        var errors = new AtomicInteger();
+        var registry = new NameTagTextRegistry(thread, (id, during, e) -> errors.incrementAndGet());
+        var player = new PlayerTag(1, "Name", "uuid", "1", tag.spans());
+        var owner = Id.of("test");
+        assertThrows(IllegalStateException.class, () -> registry.addPlayers(owner, t -> Optional.empty()));
+        thread.bindToCurrentThread();
+        assertThrows(IllegalArgumentException.class, () -> new PlayerTag(1, "Name", "uuid", "2", tag.spans()));
+        var stands = new AtomicInteger();
+        registry.add(owner, t -> { stands.incrementAndGet(); return Optional.empty(); });
+        var bad = registry.addPlayers(owner, t -> { throw new AssertionError(); });
+        var first = registry.addPlayers(owner, t -> Optional.of(Edit.hide()));
+        var last = registry.addPlayers(owner, t -> Optional.of(Edit.text(t.spans())));
+        assertEquals(3, registry.playerSize());
+        assertTrue(registry.editPlayer(player).orElseThrow().hidden());
+        assertEquals(0, stands.get());
+        assertTrue(registry.edit(tag).isEmpty());
+        long version = registry.version();
+        first.refresh();
+        assertEquals(++version, registry.version());
+        first.close();
+        assertEquals(++version, registry.version());
+        assertEquals(Edit.text(tag.spans()), registry.editPlayer(player).orElseThrow());
+        assertEquals(1, errors.get());
+        bad.close();
+        last.close();
+        assertTrue(registry.playersEmpty());
+        assertEquals(1, registry.size());
+    }
 }

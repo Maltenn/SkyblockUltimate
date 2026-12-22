@@ -99,6 +99,8 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
+| [Mob highlight](combat-fishing.md#for-players) | `/sbu highlight <names>` or `/sbu highlight off` | `combat.mob_highlight` with `names`, `color` |
+| [Player tags](combat-fishing.md#player-tags-combatplayer_tags) | `/sbu tag Friend carry` adds a private note. `/sbu tag` lists tags. | `combat.player_tags` (off by default) with `entries`, `highlight`, `lobby_alert` |
 | [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) | Types of your target and the damage enchant for them | `combat.mob_types` (hidden by default) with `tags`, `names`, `keep_icon`, `colors`, `dungeons`, `values`, `range` |
 | [Ghosts](combat-fishing.md#ghosts-619-combatghosts) | Ghost kills, drops, coins, profit and XP per hour in The Mist | `combat.ghosts` with `kill_source`, `coins`, `coins_cap`, `sack_loot`, `alert_value`, `bag_alert` |
 | [Bestiary](combat-fishing.md#bestiary-654-combatbestiary) | Family tier, remaining kills, pace and ETA | `combat.bestiary` with `hud`, `panel`, `rows`, `sort`, `hide_locked`, `near`, `tier_line` |
@@ -611,6 +613,10 @@ even when local alerts are off.
 `combat.runic_near`, `combat.corrupted_near`, `combat.special_nearest`, `combat.special_distance`,
 `combat.runic_kills`, `combat.corrupted_kills` and `combat.runes_dropped`. Rules can use
 `combat.special_spotted`, `combat.special_killed` and `combat.rune_drop`.
+
+Player tags publish `combat.player_tags_count` for saved entries and `combat.player_tags_nearby`
+for the nearest 30 tagged players in view. Use `/sbu widget add Tagged {combat.player_tags_names}`
+for their comma-separated names, nearest first. Empty values disappear.
 
 [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) publishes `combat.target_types`,
 `combat.target_type_ids` and `combat.target_enchant` for the current target. Use

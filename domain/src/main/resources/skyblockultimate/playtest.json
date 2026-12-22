@@ -619,6 +619,28 @@
           "optional": true
         },
         {
+          "id": "player_tags",
+          "title": "Player tags",
+          "where": "Hub, with a friend",
+          "todo": [
+            "/sbu tag <friend> carry, then /sbu tag <friend> colour aqua",
+            "Walk up to them, then have them sneak",
+            "Have them change lobby, then join yours",
+            "Turn on combat.player_tags.lobby_alert, repeat the join",
+            "Tag a Hub NPC's name, look at the NPC"
+          ],
+          "judge": [
+            "Note shows after their name, in aqua",
+            "Sneaking hides it, as the vanilla name",
+            "Outline only on them, not through walls",
+            "One lobby line on join, none on arrival",
+            "NPCs never get a tag"
+          ],
+          "features": ["qol-player-tags"],
+          "enable": ["combat.player_tags"],
+          "optional": true
+        },
+        {
           "id": "warp_lore",
           "title": "Fast Travel lore",
           "todo": [

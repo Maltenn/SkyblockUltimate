@@ -84,4 +84,64 @@ public final class NameTagTextRegistry implements NameTagText {
         }
         return Optional.empty();
     }
+
+    private final List<PlayerEntry> playerEntries = new ArrayList<>();
+
+    private final class PlayerEntry implements Handle {
+        final Id owner;
+        final PlayerRewriter writer;
+
+        PlayerEntry(Id owner, PlayerRewriter writer) {
+            this.owner = Objects.requireNonNull(owner);
+            this.writer = Objects.requireNonNull(writer);
+        }
+
+        @Override
+        public void close() {
+            thread.check("NameTagText.close");
+            if (playerEntries.remove(this)) {
+                version++;
+            }
+        }
+
+        @Override
+        public void refresh() {
+            thread.check("NameTagText.refresh");
+            version++;
+        }
+    }
+
+    @Override
+    public Handle addPlayers(Id owner, PlayerRewriter writer) {
+        thread.check("NameTagText.addPlayers");
+        PlayerEntry entry = new PlayerEntry(owner, writer);
+        playerEntries.add(entry);
+        version++;
+        return entry;
+    }
+
+    public boolean playersEmpty() {
+        return playerEntries.isEmpty();
+    }
+
+    public int playerSize() {
+        return playerEntries.size();
+    }
+
+    public Optional<Edit> editPlayer(PlayerTag tag) {
+        thread.check("NameTagText.editPlayer");
+        for (PlayerEntry entry : playerEntries) {
+            try {
+                var edit = entry.writer.rewrite(tag);
+                if (edit.isPresent()) {
+                    return edit;
+                }
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                if (reported.add(entry.owner)) {
+                    errors.report(entry.owner, "name tag", e);
+                }
+            }
+        }
+        return Optional.empty();
+    }
 }

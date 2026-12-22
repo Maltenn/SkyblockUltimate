@@ -161,6 +161,9 @@ final class SbuCommands {
                 .then(ClientCommands.literal("nav").executes(ctx -> nav(ctx, mod, "list"))
                         .then(ClientCommands.argument("edit", StringArgumentType.greedyString())
                                 .executes(ctx -> nav(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
+                .then(ClientCommands.literal("tag").executes(ctx -> tag(ctx, mod, ""))
+                        .then(ClientCommands.argument("edit", StringArgumentType.greedyString())
+                                .executes(ctx -> tag(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
                 .then(waypointCommands(mod))
                 .then(ClientCommands.literal("line").executes(ctx -> line(ctx, mod, ""))
                         .then(ClientCommands.argument("target", StringArgumentType.greedyString())
@@ -1048,5 +1051,19 @@ final class SbuCommands {
 
     private static void say(CommandContext<FabricClientCommandSource> ctx, String text) {
         ctx.getSource().sendFeedback(Component.literal("[SBU] " + text));
+    }
+
+    private static int tag(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String edit) {
+        var settings = mod.kernel().settings();
+        var key = io.github.maltenn.skyblockultimate.features.combat.PlayerTags.ENTRIES;
+        try {
+            var result = io.github.maltenn.skyblockultimate.features.combat.PlayerTagCommand.run(settings.get(key), edit);
+            if (result.saved() != null) settings.set(key, result.saved());
+            say(ctx, result.message());
+            return 1;
+        } catch (IllegalArgumentException e) {
+            say(ctx, e.getMessage());
+            return 0;
+        }
     }
 }

@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
+import io.github.maltenn.skyblockultimate.api.world.PlayerProfile;
 import io.github.maltenn.skyblockultimate.api.world.Ride;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
@@ -190,6 +191,7 @@ public final class MobState implements Mobs {
             if (ids.isEmpty()) return;
             ids.forEach(id -> bodyWatches.computeIfPresent(id, (key, n) -> n == 1 ? null : n - 1));
             ids.clear();
+            if (!profilesAvailable()) profiles.clear();
             bodies = bodies.stream().filter(b -> bodyWatches.containsKey(b.type())).toList();
         };
     }
@@ -210,6 +212,7 @@ public final class MobState implements Mobs {
 
     public void bodiesAvailable(boolean available) {
         bodiesAvailable = available;
+        if (!available) profiles.clear();
         if (!available) bodies = List.of();
     }
 
@@ -392,6 +395,7 @@ public final class MobState implements Mobs {
     }
 
     private void reset() {
+        profiles.clear();
         colors.clear();
         above.clear();
         counts.clear();
@@ -451,6 +455,7 @@ public final class MobState implements Mobs {
         facings.clear();
         powered.clear();
         var visible = new ArrayList<BodySeen>();
+        profiles.clear();
         var names = new ArrayList<NameTag>();
         var skulls = new ArrayList<HeadStand>();
         var held = new ArrayList<HeadStand>();
@@ -465,6 +470,10 @@ public final class MobState implements Mobs {
                 continue;
             }
             if (e.name() == null || e.name().isBlank()) {
+                continue;
+            }
+            if (Facts.SeenEntity.PLAYER_PROFILE.equals(e.kind())) {
+                if (profilesAvailable()) readProfile(e);
                 continue;
             }
             var holder = holder(e.kind());
@@ -535,6 +544,11 @@ public final class MobState implements Mobs {
         found.sort(Comparator.comparingDouble(b -> b.position().distanceTo(player.orElseThrow())));
         blocks = List.copyOf(found);
         visible.sort(Comparator.comparingDouble(b -> b.position().distanceTo(player.orElseThrow())));
+        if (!profiles.isEmpty()) {
+            for (var body : visible) {
+                if (!"real".equals(body.variant())) profiles.remove(body.id());
+            }
+        }
         bodies = List.copyOf(visible);
         List<Mob> previous = nearby;
         colors.clear();
@@ -551,6 +565,7 @@ public final class MobState implements Mobs {
         for (var entity : seen.entities()) {
             if (Facts.SeenEntity.RIDE.equals(entity.kind())) continue;
             if (Facts.SeenEntity.BODY.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.PLAYER_PROFILE.equals(entity.kind())) continue;
             if (Facts.SeenEntity.ITEM_FRAME.equals(entity.kind())) continue;
             if (Facts.SeenEntity.WORN_ITEM.equals(entity.kind())) continue;
             if (holder(entity.kind()) != null || Facts.SeenEntity.BUTTON.equals(entity.kind()) || Facts.SeenEntity.MAP_FRAME.equals(entity.kind())) {
@@ -579,5 +594,25 @@ public final class MobState implements Mobs {
             reset();
             events.post(new MobsUpdated(nearby));
         }
+    }
+
+    private final Map<Integer, PlayerProfile> profiles = new HashMap<>();
+
+    private void readProfile(Facts.SeenEntity row) {
+        try {
+            profiles.put(row.id(), new PlayerProfile(row.id(), row.name(), row.texture()));
+        } catch (IllegalArgumentException ignored) {
+            // Ignore malformed profiles in recordings.
+        }
+    }
+
+    @Override
+    public Optional<PlayerProfile> profile(int entityId) {
+        return Optional.ofNullable(profiles.get(entityId));
+    }
+
+    @Override
+    public boolean profilesAvailable() {
+        return wanted() && bodiesAvailable && bodyWatches.containsKey("minecraft:player");
     }
 }

@@ -3235,6 +3235,51 @@ This covers name tags only. Chat, sidebar, menus (including bestiary), tab list,
 (name tags have no hover), type filters and type-based highlights are outside this feature.
 Adding types to `combat.mob_highlight` would be separate work.
 
+## Player tags (`combat.player_tags`)
+
+Turn on `combat.player_tags.enabled` (off by default) and use `/sbu tag Friend carry, owes 2m`.
+Your note follows Friend’s existing nameplate wherever vanilla draws it. If Hypixel hides
+that nameplate, the note disappears too. A colour-only tag shows ✦. A long nameplate
+leaves less room for the note, which shortens with … or disappears if the mark cannot fit.
+The feature never changes the entity, rewrites chat or tab text, or sends anything.
+
+| Command | Effect |
+| --- | --- |
+| `/sbu tag` or `/sbu tag list` | List tags and any broken entries |
+| `/sbu tag Friend` | Look up one tag |
+| `/sbu tag Friend <note>` | Add or replace a note, keeping its colour |
+| `/sbu tag Friend colour aqua` | Pick a vanilla chat colour, also accepts `color` |
+| `/sbu tag Friend off` | Remove one tag |
+| `/sbu tag * off` | Remove all tags |
+
+The local `entries` setting holds up to 100 tags. Notes allow 24 characters without § codes.
+New tags default to yellow. The command reserves `list`, so you cannot tag a player named
+`list`. Exact names ignore case until a real player is seen. The saved UUID then takes
+priority, follows renames silently and prevents another account inheriting a nameplate tag.
+
+- `highlight` defaults on. Outlines use each tag’s colour and never draw through walls.
+- `lobby_alert` defaults off. The first player list in each lobby is silent. Later arrivals
+  get one local line per name with the note on hover and fire `combat.player_tag_lobby`
+  with `name`. Tab rows give names only. A known conflicting player-list UUID suppresses the line.
+- `combat.player_tags_count` counts saved tags. `combat.player_tags_nearby` and
+  `combat.player_tags_names` cover up to 30 visible tagged bodies, nearest first. Empty values
+  disappear. Try `/sbu widget add Tagged {combat.player_tags_names}`.
+
+**Cost.** An empty book releases player capture and rewriting. Settings edits rebuild the
+indexes. Cached nameplates use profile lookups on a cache miss. Body reads batch UUID changes
+into one save. Lobby checks reuse parsed rows and skip unchanged tab snapshots.
+Recordings with player bodies include names and UUIDs. Scrub them before sharing.
+
+**Not verified yet.** Check team prefixes and suffixes reach vanilla player nameplates in the
+Hub, on private islands and in dungeons. Check sneaking, v4 UUIDs and list membership for
+real players, nicked players and Hub NPCs. Inspect 24 characters beside rank colours and
+levels. Record tab emblems, ♲, Ⓑ and dungeon classes. Check compatibility with Skyblocker
+and SkyHanni together.
+
+**Not in this run.** Chat highlighting or replacement (planned for `everyday.chat_format`),
+tab marks, extra lines, sharing or importing lists, command name suggestions, self tags and
+entity tints.
+
 ## For developers
 
 - #373 · While a block watch is active, `EntityCapture` checks live Giants within 128
