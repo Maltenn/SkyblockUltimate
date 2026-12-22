@@ -259,7 +259,15 @@ public final class RenderLimitRegistry implements RenderLimits {
                 merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()), merge(a.fire(), b.fire()),
                 merge(a.statusIcons(), b.statusIcons()), merge(a.lava(), b.lava()),
                 merge(a.treeDebris(), b.treeDebris()), merge(a.props(), b.props()), merge(a.endScene(), b.endScene()),
-                merge(a.armor(), b.armor()), merge(a.nightVision(), b.nightVision()), merge(a.stale(), b.stale()));
+                merge(a.armor(), b.armor()), merge(a.nightVision(), b.nightVision()), merge(a.stale(), b.stale()),
+                merge(a.local(), b.local()));
+    }
+
+    private static Local merge(Local a, Local b) {
+        if (a.equals(Local.NONE)) return b;
+        if (b.equals(Local.NONE)) return a;
+        return new Local(union(a.players(), b.players()), union(a.keepPlayers(), b.keepPlayers()),
+                union(a.particles(), b.particles()), union(a.titles(), b.titles()));
     }
 
     private static Stale merge(Stale a, Stale b) {

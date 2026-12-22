@@ -19,6 +19,33 @@ public sealed interface Shape {
         }
     }
 
+    /**
+     * A box that slides once from one place to another and then stays there, drawn at its exact place
+     * each frame. Blocks in front always hide it.
+     * @param startMillis wall clock time the slide begins
+     * @param millis how long it takes, above 0
+     */
+    @Experimental
+    record Slide(Box from, Box to, long startMillis, int millis, int argb, boolean filled) implements Shape {
+        public Slide {
+            Objects.requireNonNull(from, "from");
+            Objects.requireNonNull(to, "to");
+            if (millis <= 0) throw new IllegalArgumentException("A slide takes time: " + millis);
+        }
+
+        /** The box at this time: fast at first, then settling. */
+        public Box at(long nowMillis) {
+            if (nowMillis - startMillis >= millis) return to;
+            double left = 1 - Math.max(0, nowMillis - startMillis) / (double) millis;
+            double done = 1 - left * left * left;
+            return new Box(mix(from.min(), to.min(), done), mix(from.max(), to.max(), done));
+        }
+
+        private static Vec3 mix(Vec3 a, Vec3 b, double t) {
+            return new Vec3(a.x() + (b.x() - a.x()) * t, a.y() + (b.y() - a.y()) * t, a.z() + (b.z() - a.z()) * t);
+        }
+    }
+
     /** A line between two points. */
     record Line(Vec3 from, Vec3 to, int argb, boolean throughWalls) implements Shape {
         public Line {

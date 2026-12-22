@@ -3,8 +3,16 @@ package io.github.maltenn.skyblockultimate.features.world;
 import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.Test;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 
 class MirrorShapesTest {
+    @Test void boundsHoldTheWholeRoute() {
+        var route = MirrorBook.parse("lava_maze:0,64,0;2,70,-9").route(MirrorRoom.LAVA_MAZE).orElseThrow();
+        var box = MirrorShapes.bounds(route);
+        for (var stop : route.stops()) assertTrue(box.grow(-7).contains(stop.waypoint().center()));
+        assertFalse(box.contains(new Vec3(1, 64, 20)));
+    }
+
     @Test void depthAndLookAhead() {
         var route = MirrorBook.parse("lava_maze:0,64,0;2,64,0;4,64,0").route(MirrorRoom.LAVA_MAZE).orElseThrow();
         var walker = new RouteWalker(route, new RouteWalker.Rules(2, false, 3, true, false, false));
@@ -18,6 +26,7 @@ class MirrorShapesTest {
             case Shape.Outline outline -> outline.throughWalls();
             case Shape.Beam ignored -> true;
             case Shape.Round ignored -> false;
+            case Shape.Slide ignored -> false;
         });
         assertEquals(2, MirrorShapes.start(route, style).size());
         assertEquals(2, MirrorShapes.active(route, walker, new MirrorShapes.Style(1, 2, 0, true)).size());
