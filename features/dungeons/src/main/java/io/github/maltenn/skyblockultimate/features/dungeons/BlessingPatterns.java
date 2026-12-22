@@ -7,7 +7,7 @@ import java.util.List;
 final class BlessingPatterns {
     private BlessingPatterns() {}
 
-    private static final String ITEM = "Blessing of (?<type>[A-Za-z]+) (?<level>[IVXLCDM]+)";
+    private static final String ITEM = io.github.maltenn.skyblockultimate.api.world.DungeonTags.BLESSING_ITEM;
     private static final String PLAYER = "(?:\\[[^]]+] )?(?<player>[A-Za-z0-9_]+)";
 
     /** Source: SkyHanni DungeonApi.kt, Skyblocker DungeonBuffWidget.java; OBSERVED */

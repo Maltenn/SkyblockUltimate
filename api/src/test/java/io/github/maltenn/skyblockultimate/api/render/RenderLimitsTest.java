@@ -17,11 +17,31 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import java.util.HashSet;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Lava;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.TreeDebris;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Props;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.EndScene;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitsTest {
+    @Test
+    void cleanup() {
+        var props = new Props(Set.of(), Set.of(" AB "), Set.of("Cd"), Set.of("revive_stone", "Minecraft:Bone_Meal"));
+        assertTrue(props.active());
+        assertFalse(Props.NONE.active());
+        assertEquals(Set.of("ab"), props.wornHeads());
+        assertEquals(Set.of("cd"), props.heldHeads());
+        assertEquals(Set.of("REVIVE_STONE", "minecraft:bone_meal"), props.groundItems());
+        assertThrows(IllegalArgumentException.class, () -> new Props(Set.of(), Set.of(" "), Set.of(), Set.of()));
+        assertThrows(IllegalArgumentException.class, () -> new EndScene(true, true, Set.of(), Set.of("")));
+        assertEquals(Set.of("minecraft:guardian"), new EndScene(true, true, Set.of(), Set.of("Guardian")).keepTypes());
+        var old = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE);
+        assertEquals(Props.NONE, old.props());
+        assertEquals(EndScene.NONE, old.endScene());
+    }
+
     @Test
     void treeDebris() {
         var blocks = new HashSet<>(Set.of(" Oak_LEAVES ", "custom:LOG"));

@@ -228,6 +228,11 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.combat.tarantula_sac_shoot` | observed | `SHOOT ME!`, `Shoot me!` · SkyHanni SpiderEggSacHighlighter.kt · matched · Whole tag, case-insensitive |
 | `mob.combat.tarantula_sac_timer` | observed | `5s 1/3`, `12s 3/4` · SkyHanni SpiderEggSacHighlighter.kt · matched · Whole tag, meaning of the a/b numbers unverified |
 | `mob.combat.fire_pillar` | observed | `7s 8 hits`, `3s 2 hits`, `1s 1 hit` (seconds and hits left) · SkyHanni FirePillarDisplay.kt · fixed · Read fractional seconds |
+| `tag.dungeon.cleanup.superboom` | observed | `Superboom TNT` prefix · SkyHanni DungeonHideItems.kt |
+| `tag.dungeon.cleanup.blessing` | observed | `Blessing of Power V` · SkyHanni DungeonHideItems.kt |
+| `tag.dungeon.cleanup.revive_stone` | observed | `Revive Stone` · SkyHanni DungeonHideItems.kt |
+| `tag.dungeon.cleanup.premium_flesh` | observed | `Premium Flesh` · SkyHanni DungeonHideItems.kt |
+| `tag.dungeon.cleanup.healer_orb` | unverified | SkyHanni DungeonHideItems.kt checks DAMAGE, ABILITY DAMAGE and DEFENSE prefixes only. No reference for tails. Record `dungeons.cleanup`. |
 | `mob.combat.kuudra_drop_open` | unverified | `Place a supply chest here!` · no reference · Record `kuudra` |
 | `mob.combat.kuudra_drop_done` | observed | Odin KuudraUtils.kt (drop spot name tag) (audit 2026-12-21) · `Supply received!`, `✔` · Record `kuudra` |
 | `mob.combat.kuudra_build_spot` | observed | `Sneak and punch to build!` · Skyblocker KuudraWaypoints.java · matched · Retained and tested |
