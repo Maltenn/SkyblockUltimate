@@ -950,7 +950,7 @@ the menu totals and accents the current or last farmed crop. Hover **Farming Sta
 breakdown. The crop detail item's **Total Fortune** line can refine a rounded value.
 
 On the Garden the card appears while farming and for ten seconds after a change once you've farmed.
-It adds the Stats widget's universal and matching crop lines when both are under 30 seconds old.
+It adds the Stats widget's universal and matching crop lines while the tab list shows both.
 Otherwise it adds both numbers from the saved menu. The card labels the source and shows menu age
 after ten minutes. A missing crop line clears the live pair. Without a total, farming shows one
 setup hint. There are no chat reminders.

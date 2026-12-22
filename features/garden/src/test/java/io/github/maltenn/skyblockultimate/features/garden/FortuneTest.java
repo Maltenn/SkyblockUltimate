@@ -84,6 +84,24 @@ class FortuneTest {
         assertTrue(values.get(CARD).isEmpty());
     }
 
+    @Test void unchangedTabStaysLive() {
+        values.publish(SkyblockValues.HELD_ITEM).set(ToolCheckTest.tool("THEORETICAL_HOE_WHEAT_3", 1));
+        menu();
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Stats:"), GameText.of(" Farming Fortune: \uE051297"), GameText.of(" Wheat Fortune: \uE051123"))));
+        assertEquals("tab", values.get(SOURCE).orElseThrow());
+        changes.clear();
+        // The tab list posts changes only. Farming on with the same fortune is not a change.
+        for (int i = 0; i < 90; i++) {
+            now = now.plusSeconds(1);
+            game.ticks(20);
+        }
+        menu();
+        assertEquals("tab", values.get(SOURCE).orElseThrow());
+        assertEquals(420L, values.get(TOTAL).orElseThrow());
+        assertEquals(List.of(), changes);
+    }
+
     @Test void profileIsolationAndAnywhereMenu() {
         location("hub");
         menu();
