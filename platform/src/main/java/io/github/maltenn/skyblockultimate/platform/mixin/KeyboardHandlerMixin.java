@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.platform.ComboHook;
 import io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
@@ -14,7 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * The NPC dialogue box's keys (issue #179): while the box is on screen and no screen is open,
  * Escape closes the dialogue instead of pausing, and, with "Space advances dialogue" on and its
  * guards met, Space advances it instead of jumping. Every other press, and every press while a
- * screen is open, goes to the game untouched. Nothing is sent to the server. If this mixin does
+ * screen is open, goes to the game untouched. Nothing is sent to the server. The last key of a command key combination ({@link ComboHook}) goes to that
+ * key alone. If this mixin does
  * not apply, Escape pauses and Space jumps as always; the box still advances on its own.
  */
 @Mixin(KeyboardHandler.class)
@@ -22,6 +24,8 @@ abstract class KeyboardHandlerMixin {
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
     private void sbu$dialogueKeys(long window, int action, KeyEvent event, CallbackInfo ci) {
         NpcDialogueHost.keyHookApplied();
+        // First, and also with a screen open: there it only notes that the hook works.
+        boolean combo = action == InputConstants.PRESS && ComboHook.key(event);
         if (action != InputConstants.PRESS) {
             return;
         }
@@ -29,7 +33,7 @@ abstract class KeyboardHandlerMixin {
         if (client.gui.screen() != null) {
             return;
         }
-        if (NpcDialogueHost.onKey(event.key(), client.options.keyJump.matches(event))) {
+        if (NpcDialogueHost.onKey(event.key(), client.options.keyJump.matches(event)) || combo) {
             ci.cancel();
         }
     }

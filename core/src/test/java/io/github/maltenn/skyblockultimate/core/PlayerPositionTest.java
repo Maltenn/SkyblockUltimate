@@ -62,13 +62,16 @@ class PlayerPositionTest {
         var view = kernel.services().get(PlayerPosition.class);
         assertTrue(view.look().isEmpty());
         assertTrue(view.walkSpeed().isEmpty());
+        assertFalse(view.blinded());
         services.setPlayerPosition(new PlayerPosition() {
             public boolean available() { return true; }
             public Optional<Vec3> feet() { return Optional.empty(); }
             public Optional<Look> look() { return Optional.of(new Look(30, 10)); }
             public OptionalDouble walkSpeed() { return OptionalDouble.of(120); }
+            public boolean blinded() { return true; }
         });
         assertEquals(new Look(30, 10), view.look().orElseThrow());
         assertEquals(120, view.walkSpeed().orElseThrow());
+        assertTrue(view.blinded());
     }
 }

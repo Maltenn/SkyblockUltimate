@@ -4,22 +4,30 @@ import static io.github.maltenn.skyblockultimate.core.world.MarkerMath.withAlpha
 
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.MarkerLook;
+import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.world.BarMesh;
 import io.github.maltenn.skyblockultimate.core.world.MarkerLookRegistry;
 import io.github.maltenn.skyblockultimate.core.world.MarkerMath;
 import io.github.maltenn.skyblockultimate.core.world.RoundMesh;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.gizmos.GizmoPrimitives;
 import net.minecraft.gizmos.GizmoProperties;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionfc;
+import org.joml.Vector3f;
 
 /**
  * Draws the {@link WorldShapeRegistry}'s shapes with the game's own gizmos (boxes, lines, text), so
@@ -40,13 +48,15 @@ public final class WorldShapeRenderer {
     private final WorldShapeRegistry shapes;
     private final MarkerLookRegistry looks;
     private final BooleanSupplier active;
+    private final Supplier<Theme> theme;
 
     /** @param active true while shapes may be drawn (on SkyBlock) */
     public WorldShapeRenderer(WorldShapeRegistry shapes, BooleanSupplier active) {
-        this(shapes, null, active);
+        this(shapes, null, () -> Themes.MODERN, active);
     }
 
-    public WorldShapeRenderer(WorldShapeRegistry shapes, MarkerLookRegistry looks, BooleanSupplier active) {
+    public WorldShapeRenderer(WorldShapeRegistry shapes, MarkerLookRegistry looks, Supplier<Theme> theme, BooleanSupplier active) {
+        this.theme = theme;
         this.looks = looks;
         this.shapes = shapes;
         this.active = active;
@@ -65,14 +75,16 @@ public final class WorldShapeRenderer {
             if (all.isEmpty()) {
                 return;
             }
-            Vec3 camera = context.levelState().cameraRenderState.pos;
+            var view = context.levelState().cameraRenderState;
+            Vec3 camera = view.pos;
+            Facing facing = new Facing(view.orientation);
             for (int i = 0; i < all.size(); i++) {
                 var group = all.get(i);
                 MarkerLook look = looks == null ? MarkerLook.KEEP : looks.look(group.category());
                 var batch = group.shapes();
                 for (int k = 0; k < batch.size(); k++) {
-                    if (look == MarkerLook.KEEP) draw(batch.get(k), camera);
-                    else draw(batch.get(k), camera, look);
+                    if (look == MarkerLook.KEEP) draw(batch.get(k), camera, facing);
+                    else draw(batch.get(k), camera, facing, look);
                 }
             }
             frames++;
@@ -94,7 +106,60 @@ public final class WorldShapeRenderer {
         return failures;
     }
 
-    private static void draw(Shape shape, Vec3 camera) {
+    /** Where right, up and towards the player are on screen this frame, for shapes that face the player. */
+    private static final class Facing {
+        final Vec3 right, up, near;
+
+        Facing(Quaternionfc orientation) {
+            right = turned(orientation, 1, 0, 0);
+            up = turned(orientation, 0, 1, 0);
+            near = turned(orientation, 0, 0, 1);
+        }
+
+        private static Vec3 turned(Quaternionfc orientation, float x, float y, float z) {
+            var v = orientation.transform(new Vector3f(x, y, z));
+            return new Vec3(v.x(), v.y(), v.z());
+        }
+
+        Vec3 at(Vec3 from, double x, double y) {
+            return from.add(right.x * x + up.x * y, right.y * x + up.y * y, right.z * x + up.z * y);
+        }
+    }
+
+    /** One gizmo per bar. A pixel of the game font is a sixteenth of the text's scale in blocks. */
+    private void bar(Shape.Bar bar, Vec3 camera, Facing facing) {
+        Vec3 at = vec(bar.position());
+        double scale = BarMesh.scale(bar.marked(), at.distanceTo(camera));
+        float text = (float) (BarMesh.HEIGHT * scale * 2);
+        Theme colors = theme.get();
+        Gizmos.addGizmo((out, alpha) -> {
+            BarMesh.build(bar.fill(), bar.argb(), bar.marked(), colors, (left, bottom, right, top, argb) ->
+                    out.addQuad(facing.at(at, left * scale, top * scale), facing.at(at, left * scale, bottom * scale),
+                            facing.at(at, right * scale, bottom * scale), facing.at(at, right * scale, top * scale),
+                            afterSky(withAlpha(argb, alpha))));
+            if (bar.text().isEmpty()) return;
+            Vec3 start = facing.at(at, (BarMesh.WIDTH / 2 + 0.05) * scale, text / 16 * 3.5);
+            shadowed(out, start, bar.text(), new TextGizmo.Style(withAlpha(bar.argb() | 0xFF000000, alpha), text,
+                    OptionalDouble.of(0)), facing);
+        });
+    }
+
+    /** The game draws opaque quads before the sky, which then covers them. One step less than opaque goes after it. */
+    private static int afterSky(int argb) {
+        return argb >>> 24 == 0xFF ? argb & 0xFFFFFF | 0xFE000000 : argb;
+    }
+
+    /** The game's marker text has no shadow, so the same text goes one font pixel down and right behind it. */
+    private static void shadowed(GizmoPrimitives out, Vec3 at, String text, TextGizmo.Style style, Facing facing) {
+        double pixel = style.scale() / 16;
+        int color = style.color();
+        int dark = color & 0xFF000000 | (color >> 2 & 0x3F3F3F);
+        out.addText(facing.at(at, pixel, -pixel).subtract(facing.near.scale(pixel * .2)), text,
+                new TextGizmo.Style(dark, style.scale(), style.adjustLeft()));
+        out.addText(at, text, style);
+    }
+
+    private void draw(Shape shape, Vec3 camera, Facing facing) {
         switch (shape) {
             case Shape.Outline o -> {
                 GizmoStyle style = o.filled()
@@ -103,7 +168,7 @@ public final class WorldShapeRenderer {
                 onTop(Gizmos.cuboid(aabb(o.box()), style), o.throughWalls());
             }
             case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
-                    camera);
+                    camera, facing);
             case Shape.Line l -> onTop(Gizmos.line(vec(l.from()), vec(l.to()), l.argb(), LINE_WIDTH), l.throughWalls());
             case Shape.Beam b -> {
                 AABB column = new AABB(b.base().x() - BEAM_HALF_WIDTH, b.base().y(), b.base().z() - BEAM_HALF_WIDTH,
@@ -121,9 +186,10 @@ public final class WorldShapeRenderer {
                 TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(t.argb());
                 onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * scale)), t.throughWalls());
             }
-            case Shape.Round r -> round(r, r.argb());
-            case Shape.Arc a -> arc(a, a.argb());
-            case Shape.Lead l -> lead(l, l.argb());
+            case Shape.Round r -> round(r, r.argb(), LINE_WIDTH);
+            case Shape.Arc a -> arc(a, a.argb(), LINE_WIDTH);
+            case Shape.Lead l -> lead(l, l.argb(), LINE_WIDTH);
+            case Shape.Bar b -> bar(b, camera, facing);
         }
     }
 
@@ -131,7 +197,7 @@ public final class WorldShapeRenderer {
     private static final double ARC_STEP = 0.5, ARC_START = 2, ARC_SIDE = 0.12;
 
     /** From this frame's eyes and look, so the path does not trail behind a turning player. */
-    private static void arc(Shape.Arc arc, int color) {
+    private static void arc(Shape.Arc arc, int color, float width) {
         var client = Minecraft.getInstance();
         if (client.player == null || arc.reach() <= ARC_START) return;
         float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
@@ -147,23 +213,23 @@ public final class WorldShapeRenderer {
             if (previous != null) {
                 // Thinner and fainter with distance, so it does not cover what it points at.
                 float far = (float) (at / reach);
-                Gizmos.line(previous, next, withAlpha(color, 1 - .5f * far), LINE_WIDTH * (1.4f - .7f * far));
+                Gizmos.line(previous, next, withAlpha(color, 1 - .5f * far), width * (1.4f - .7f * far));
             }
             previous = next;
             if (at >= reach) return;
         }
     }
 
-    private static void lead(Shape.Lead lead, int color) {
+    private static void lead(Shape.Lead lead, int color, float width) {
         var client = Minecraft.getInstance();
         if (client.player == null) return;
         float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vec3 start = client.player.getEyePosition(partial).add(client.player.getViewVector(partial).scale(1.5));
-        Gizmos.line(start, vec(lead.to()), color, LINE_WIDTH);
+        Gizmos.line(start, vec(lead.to()), color, width);
     }
 
     /** One gizmo for the whole shape, so a sphere is not hundreds of them. */
-    private static void round(Shape.Round shape, int color) {
+    private static void round(Shape.Round shape, int color, float width) {
         Vec3 c = vec(shape.center());
         double r = shape.radius();
         if (shape.sphere()) {
@@ -174,7 +240,7 @@ public final class WorldShapeRenderer {
                     Vec3 previous = c.add(loop[0] * r, loop[1] * r, loop[2] * r);
                     for (int i = 3; i < loop.length; i += 3) {
                         Vec3 next = c.add(loop[i] * r, loop[i + 1] * r, loop[i + 2] * r);
-                        out.addLine(previous, next, stroke, LINE_WIDTH);
+                        out.addLine(previous, next, stroke, width);
                         previous = next;
                     }
                 }
@@ -188,7 +254,7 @@ public final class WorldShapeRenderer {
                 edge[i] = c.add(RoundMesh.edgeX(i) * r, 0, RoundMesh.edgeZ(i) * r);
             }
             out.addTriangleFan(edge, withAlpha(color, 0.25f * alpha));
-            for (int i = 1; i < edge.length; i++) out.addLine(edge[i - 1], edge[i], stroke, LINE_WIDTH);
+            for (int i = 1; i < edge.length; i++) out.addLine(edge[i - 1], edge[i], stroke, width);
         });
     }
 
@@ -214,7 +280,8 @@ public final class WorldShapeRenderer {
         return new Vec3(v.x(), v.y(), v.z());
     }
 
-    private static void draw(Shape shape, Vec3 camera, MarkerLook look) {
+    private void draw(Shape shape, Vec3 camera, Facing facing, MarkerLook look) {
+        float width = MarkerMath.width(look, LINE_WIDTH);
         switch (shape) {
             case Shape.Outline o -> {
                 if (!MarkerMath.boxShown(look)) return;
@@ -225,13 +292,13 @@ public final class WorldShapeRenderer {
                 int stroke = withAlpha(o.argb(), MarkerMath.alpha(look, d, false));
                 if ((stroke >>> 24) == 0) return;
                 GizmoStyle style = MarkerMath.filled(look, o.filled())
-                        ? GizmoStyle.strokeAndFill(stroke, LINE_WIDTH,
+                        ? GizmoStyle.strokeAndFill(stroke, width,
                                 withAlpha(o.argb(), .25f * MarkerMath.alpha(look, d, true)))
-                        : GizmoStyle.stroke(stroke, LINE_WIDTH);
+                        : GizmoStyle.stroke(stroke, width);
                 onTop(Gizmos.cuboid(aabb(box), style), MarkerMath.throughWalls(look, o.throughWalls()));
             }
             case Shape.Slide s -> draw(new Shape.Outline(s.at(System.currentTimeMillis()), s.argb(), s.filled(), false),
-                    camera, look);
+                    camera, facing, look);
             case Shape.Beam b -> {
                 var base = b.base();
                 double d = distance(camera, base.x(), base.y(), base.z());
@@ -241,38 +308,40 @@ public final class WorldShapeRenderer {
                 if ((stroke >>> 24) == 0) return;
                 AABB column = new AABB(base.x() - BEAM_HALF_WIDTH, base.y(), base.z() - BEAM_HALF_WIDTH,
                         base.x() + BEAM_HALF_WIDTH, MarkerMath.beamTop(look, base.y()), base.z() + BEAM_HALF_WIDTH);
-                onTop(Gizmos.cuboid(column, GizmoStyle.strokeAndFill(stroke, 1.5f,
+                onTop(Gizmos.cuboid(column, GizmoStyle.strokeAndFill(stroke, MarkerMath.width(look, 1.5f),
                         withAlpha(b.argb(), .35f * alpha))), true);
             }
             case Shape.Label t -> {
                 Vec3 at = vec(t.position());
                 double d = at.distanceTo(camera);
                 if (!MarkerMath.shown(look, d) || !MarkerMath.labelShown(look, d)) return;
-                int color = withAlpha(t.argb(), MarkerMath.alpha(look, d, false));
+                int color = withAlpha(t.argb(), MarkerMath.labelAlpha(look, d));
                 if ((color >>> 24) == 0) return;
                 String text = MarkerMath.distanceText(look, t.showDistance())
                         ? t.text() + " (" + Math.round(d) + "m)" : t.text();
                 TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(color);
-                onTop(Gizmos.billboardText(text, at, style.withScale(style.scale() * MarkerMath.labelScale(look, d))),
-                        MarkerMath.throughWalls(look, t.throughWalls()));
+                TextGizmo.Style sized = style.withScale(style.scale() * MarkerMath.labelScale(look, d));
+                onTop(look.labelShadow() ? Gizmos.addGizmo((out, alpha) -> shadowed(out, at, text, sized, facing))
+                        : Gizmos.billboardText(text, at, sized), MarkerMath.throughWalls(look, t.throughWalls()));
             }
             case Shape.Round r -> {
                 double d = distance(camera, r.center().x(), r.center().y(), r.center().z());
                 int color = withAlpha(r.argb(), MarkerMath.alpha(look, d, false));
-                if (MarkerMath.shown(look, d) && (color >>> 24) != 0) round(r, color);
+                if (MarkerMath.shown(look, d) && (color >>> 24) != 0) round(r, color, width);
             }
             case Shape.Arc a -> {
                 int color = withAlpha(a.argb(), MarkerMath.alpha(look, 0, false));
-                if ((color >>> 24) != 0) arc(a, color);
+                if ((color >>> 24) != 0) arc(a, color, width);
             }
             case Shape.Lead l -> {
                 int color = withAlpha(l.argb(), MarkerMath.alpha(look, 0, false));
-                if ((color >>> 24) != 0) lead(l, color);
+                if ((color >>> 24) != 0) lead(l, color, width);
             }
+            case Shape.Bar b -> bar(b, camera, facing);
             case Shape.Line l -> {
                 int color = withAlpha(l.argb(), MarkerMath.alpha(look, 0, false));
                 if ((color >>> 24) == 0) return;
-                onTop(Gizmos.line(vec(l.from()), vec(l.to()), color, LINE_WIDTH),
+                onTop(Gizmos.line(vec(l.from()), vec(l.to()), color, width),
                         MarkerMath.throughWalls(look, l.throughWalls()));
             }
         }

@@ -7,16 +7,22 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.core.keys.ComboMatcher;
 import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
+import io.github.maltenn.skyblockultimate.core.keys.KeyCombo;
 import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import io.github.maltenn.skyblockultimate.core.keys.KeyTemplate;
+import io.github.maltenn.skyblockultimate.core.keys.KeysPage;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 
 /** Unbound by default. Only a deliberate press can reach the shared command gate. */
 final class CommandKeys {
@@ -30,6 +36,10 @@ final class CommandKeys {
     final CommandSend sender;
     private final ValueReader values;
     private final Alerts alerts;
+    private final ComboMatcher combos = new ComboMatcher();
+    private final Set<String> down = new HashSet<>();
+    private boolean combosChanged = true;
+    private int combo;
 
     CommandKeys(Settings settings, KeyMapping.Category category, ValueReader values, Alerts alerts, CommandSend sender) {
         this.settings = settings;
@@ -37,6 +47,7 @@ final class CommandKeys {
         this.alerts = alerts;
         book = new KeyBook(settings);
         this.sender = sender;
+        book.onChange(() -> combosChanged = true);
         for (int n = 1; n <= COUNT; n++) {
             keys.add(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.command_" + n,
                     InputConstants.UNKNOWN.getValue(), category)));
@@ -51,9 +62,50 @@ final class CommandKeys {
         return KeyBook.commandSetting(n);
     }
 
+    /** One physical press, between two ticks. True when it completed a combination. Sends nothing itself. */
+    boolean combo(String key, boolean ctrl, boolean shift, boolean alt) {
+        if (combosChanged) {
+            combosChanged = false;
+            combos.set(book.combos());
+        }
+        if (combos.isEmpty() || KeyCombo.modifier(key)) return false;
+        var client = Minecraft.getInstance();
+        if (client.player == null || client.gui.screen() != null) {
+            combos.reset();
+            return false;
+        }
+        int found;
+        try {
+            found = combos.press(new KeyCombo.Step(ctrl, shift, alt, key), System.nanoTime() / 1_000_000,
+                    settings.get(KeyBook.SEQUENCE_MS));
+        } catch (IllegalArgumentException notForUs) {
+            combos.reset();
+            return false;
+        }
+        if (found > 0 && combo == 0) combo = found;
+        return found > 0;
+    }
+
+    /** Without the keyboard hook: which keys of our combinations went down since the last tick. */
+    private void poll() {
+        if (ComboHook.applied()) return;
+        for (KeyCombo wanted : book.combos().values()) {
+            for (var step : wanted.steps()) {
+                var key = ComboHook.byName(step.key());
+                if (key.getType() != InputConstants.Type.KEYBOARD || key == InputConstants.UNKNOWN) continue;
+                boolean pressed = InputConstants.isKeyDown(key.getValue());
+                if (!pressed) down.remove(step.key());
+                else if (down.add(step.key())) combo(step.key(), ComboHook.ctrl(), ComboHook.shift(), ComboHook.alt());
+            }
+        }
+    }
+
     /** Drain even blocked and simultaneous clicks so nothing can fire on a later tick. */
     void tick(Minecraft client) {
-        int first = 0;
+        poll();
+        // One press is one command: a combination leaves out the plain key it ends on.
+        int first = combo;
+        combo = 0;
         for (int i = 0; i < COUNT; i++) {
             KeyMapping key = keys.get(i);
             boolean pressed = false;
@@ -105,6 +157,38 @@ final class CommandKeys {
     /** The key's current binding as the player sees it, such as {@code G} or {@code Not bound}. */
     String binding(int n) {
         return keys.get(n - 1).getTranslatedKeyMessage().getString();
+    }
+
+    /** What the editor shows beside our own settings. */
+    KeysPage.Game game() {
+        return new KeysPage.Game() {
+            @Override
+            public String binding(int n) {
+                return keys.get(n - 1).isUnbound() ? "" : CommandKeys.this.binding(n);
+            }
+
+            @Override
+            public String keyName(String key) {
+                var known = ComboHook.byName(key);
+                return known == InputConstants.UNKNOWN ? key : known.getDisplayName().getString();
+            }
+
+            @Override
+            public String usedFor(String key) {
+                var known = ComboHook.byName(key);
+                for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
+                    if (!mapping.isUnbound() && KeyMappingHelper.getBoundKeyOf(mapping).equals(known)) {
+                        return Component.translatable(mapping.getName()).getString();
+                    }
+                }
+                return "";
+            }
+
+            @Override
+            public Function<String, Object> lookup() {
+                return CommandKeys.this.lookup(Minecraft.getInstance());
+            }
+        };
     }
 
     /** Strips spaces and one leading slash: the server expects a command without it. */

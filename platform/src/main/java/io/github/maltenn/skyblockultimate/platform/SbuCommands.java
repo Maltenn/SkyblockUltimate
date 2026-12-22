@@ -31,6 +31,7 @@ import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.custom.Expression;
 import io.github.maltenn.skyblockultimate.core.custom.RuleSpec;
 import io.github.maltenn.skyblockultimate.core.custom.Template;
+import io.github.maltenn.skyblockultimate.core.keys.KeyCombo;
 import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
 import io.github.maltenn.skyblockultimate.core.keys.KeyPlan;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
@@ -392,6 +393,10 @@ final class SbuCommands {
         var root = ClientCommands.literal("key")
                 .executes(ctx -> listKeys(ctx, mod))
                 .then(ClientCommands.literal("list").executes(ctx -> listKeys(ctx, mod)))
+                .then(ClientCommands.literal("edit").executes(ctx -> {
+                    mod.requestKeys();
+                    return 1;
+                }))
                 .then(ClientCommands.literal("share")
                         .executes(ctx -> shareKeys(ctx, mod.commandKeys(), ""))
                         .then(ClientCommands.argument("numbers", StringArgumentType.greedyString())
@@ -402,12 +407,12 @@ final class SbuCommands {
                         .then(ClientCommands.literal("cancel").executes(ctx -> importKeys(ctx, mod.commandKeys(), "cancel")))
                         .then(ClientCommands.argument("share", StringArgumentType.greedyString())
                                 .executes(ctx -> importKeys(ctx, mod.commandKeys(), StringArgumentType.getString(ctx, "share")))));
-        for (String action : List.of("set", "when", "remove", "move", "test", "clear")) {
+        for (String action : List.of("set", "combo", "when", "remove", "move", "test", "clear")) {
             var key = ClientCommands.argument("n", IntegerArgumentType.integer(1, CommandKeys.COUNT));
             com.mojang.brigadier.Command<FabricClientCommandSource> run =
                     ctx -> editKey(ctx, mod.commandKeys(), action, IntegerArgumentType.getInteger(ctx, "n"));
             switch (action) {
-                case "set", "when" -> key.then(ClientCommands.argument("text", StringArgumentType.greedyString())
+                case "set", "combo", "when" -> key.then(ClientCommands.argument("text", StringArgumentType.greedyString())
                         .executes(run));
                 case "remove" -> key.then(ClientCommands.argument("i", IntegerArgumentType.integer(1, KeyPlan.MAX_VARIANTS))
                         .executes(run));
@@ -439,6 +444,14 @@ final class SbuCommands {
                     say(ctx, "Key " + n + " (" + keys.binding(n) + ") otherwise /" + updated.otherwise()
                             + ". Bind it in Controls.");
                     warnKey(ctx, updated.otherwise());
+                }
+                case "combo" -> {
+                    String text = StringArgumentType.getString(ctx, "text");
+                    var combo = text.strip().equalsIgnoreCase("off") ? null : KeyCombo.parse(text);
+                    keys.book.combo(n, combo);
+                    int blocker = keys.book.blocker(n);
+                    say(ctx, combo == null ? "Key " + n + " has no combination now" : "Key " + n + " also on "
+                            + combo.label(keys.game()::keyName) + (blocker == 0 ? "" : ", but key " + blocker + " comes first"));
                 }
                 case "when" -> {
                     var variant = KeyVariant.parse(StringArgumentType.getString(ctx, "text"));
@@ -823,6 +836,15 @@ final class SbuCommands {
                         .then(ClientCommands.argument("args", StringArgumentType.greedyString())
                                 .executes(ctx -> waypointStyle(ctx, mod, StringArgumentType.getString(ctx, "args")))))
                 .then(ClientCommands.literal("list").executes(ctx -> listWaypoints(ctx, mod)))
+                .then(ClientCommands.literal("edit").executes(ctx -> {
+                    var island = mod.session().context().island();
+                    if (island.isEmpty()) {
+                        say(ctx, "Waypoints are kept per SkyBlock island; join SkyBlock first");
+                        return 0;
+                    }
+                    mod.requestWaypoints(island.get());
+                    return 1;
+                }))
                 .then(paste)
                 .then(copy)
                 .then(ClientCommands.literal("add")
@@ -967,7 +989,8 @@ final class SbuCommands {
     private static void showKey(CommandContext<FabricClientCommandSource> ctx, CommandKeys keys,
                                 int n, KeyPlan plan, int chosen) {
         var lookup = keys.lookup(Minecraft.getInstance());
-        say(ctx, "Key " + n + " [" + keys.binding(n) + "]");
+        say(ctx, "Key " + n + " [" + keys.binding(n) + "]"
+                + keys.book.combo(n).map(combo -> " or " + combo.label(keys.game()::keyName)).orElse(""));
         int i = 0;
         for (var variant : plan.variants()) {
             i++;

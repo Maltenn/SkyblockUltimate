@@ -110,6 +110,7 @@ public final class LassoHunt implements Feature {
     private ValuePublisher<LassoCard> card;
 
     private final LinkedHashSet<Integer> seen = new LinkedHashSet<>();
+    private final LassoOwner leash = new LassoOwner();
     private long lastFresh = -3000;
     private String held = "";
     private String lasso;
@@ -176,6 +177,7 @@ public final class LassoHunt implements Feature {
         }
         clear();
         seen.clear();
+        leash.clear();
         lastFresh = -3000;
         publishSession();
         arm();
@@ -209,6 +211,7 @@ public final class LassoHunt implements Feature {
         if (demand != null) demand.close();
         observer = demand = null;
         seen.clear();
+        leash.clear();
     }
 
     private void start(String id) {
@@ -247,6 +250,7 @@ public final class LassoHunt implements Feature {
         boolean fresh = first && bar.fraction() >= .75;
         boolean alone = now - lastFresh > 2500;
         if (fresh) lastFresh = now;
+        if (leash.foreign(bar.entityId()) || leash.offer(bar, fresh, !mobs.leashed().isEmpty(), now)) return;
         if (run == null) {
             if (settings.get(LASSO_ONLY) || !fresh || !alone) return;
             start(held);
@@ -256,10 +260,41 @@ public final class LassoHunt implements Feature {
         update(now);
     }
 
+    /** Settles whose bar it is from the player's own visible leash. */
+    private void settle(long now) {
+        var ends = mobs.leashed();
+        var own = leash.own(ends, mobs::tagPosition);
+        if (own.isPresent()) {
+            var bar = own.get();
+            if (run == null && !settings.get(LASSO_ONLY)) {
+                start(held);
+                run.begin(bar.at());
+            }
+            if (run != null) {
+                run.own(bar.first(), bar.last(), bar.at(), now);
+                update(now);
+            }
+        }
+        for (var bar : leash.unplaced(now)) {
+            if (run == null) continue;
+            run.bar(bar.first(), bar.at(), true);
+            run.bar(bar.last(), now, false);
+            update(now);
+        }
+        if (run == null) return;
+        if (run.bar().filter(leash::foreign).isPresent()) {
+            run.disown();
+            update(now);
+        }
+        run.leash(ends, mobs.nearby());
+    }
+
     private void read() {
-        if (run == null || run.outcome != null || mobs.player().isEmpty()) return;
+        if (mobs.player().isEmpty()) return;
         long now = clock.millis();
-        String name = run.name();
+        String name = run == null ? "" : run.name();
+        settle(now);
+        if (run == null || run.outcome != null) return;
         run.reelTag(mobs.nameTags(), mobs.player(), mobs.nearby(), reelPattern(), now);
         if (previous != run.state || !name.equals(run.name())) update(now);
     }

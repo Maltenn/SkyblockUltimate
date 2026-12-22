@@ -68,4 +68,20 @@ class MarkerMathTest {
         assertThrows(IllegalArgumentException.class, () -> new MarkerLook(100, 0, 0, 0, true, 0, 0,
                 "keep", true, "keep", Double.NaN, 64, 0, "keep"));
     }
+
+    @Test
+    void labelsAndLinesHaveTheirOwnLook() {
+        var look = new MarkerLook(20, 0, 20, 40, true, 0, 0, "keep", true, "keep", 1, 64, 0, "keep", 80, true, 5);
+        assertEquals(.8f, labelAlpha(look, 5));
+        assertEquals(.2f, alpha(look, 5, false));
+        assertEquals(0f, labelAlpha(look, 40));
+        assertEquals(1f, labelAlpha(KEEP, 500));
+        assertEquals(5f, width(look, 2.5f));
+        assertEquals(3f, width(look, 1.5f));
+        assertEquals(2.5f, width(KEEP, 2.5f));
+        for (double bad : new double[]{0.4, 9, Double.NaN}) {
+            assertThrows(IllegalArgumentException.class, () -> new MarkerLook(100, 0, 0, 0, true, 0, 0,
+                    "keep", true, "keep", 1, 64, 0, "keep", 100, false, bad));
+        }
+    }
 }

@@ -264,6 +264,26 @@ public interface Mobs {
         return false;
     }
 
+    /** What the player holds on a leash in the latest read, within 48 blocks. Other players' leashes
+     * are left out. Filled only while someone holds {@link #need()}. */
+    @Experimental
+    default List<LeashEnd> leashed() {
+        return List.of();
+    }
+
+    /** Whether leashes can be read this session. */
+    @Experimental
+    default boolean leashesAvailable() {
+        return false;
+    }
+
+    /** Place of a shown name tag by its entity id, also one whose text is only spaces and that
+     * {@link #nameTags()} therefore leaves out, such as a coloured bar. */
+    @Experimental
+    default Optional<Vec3> tagPosition(int entityId) {
+        return nameTags().stream().filter(tag -> tag.id() == entityId).map(NameTag::position).findFirst();
+    }
+
     /** Your own slayer boss, if one is near. */
     default Optional<Mob> ownBoss() {
         return nearby().stream().filter(m -> m.boss() && m.ownedByPlayer()).findFirst();

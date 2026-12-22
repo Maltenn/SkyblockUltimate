@@ -190,7 +190,7 @@ class DianaCrownTest {
         wear(1_000_000_000);
         assertTrue(values.get(LINE).isEmpty());
         wear(999_900_000);
-        assertEquals(99.9, new DianaCrownCard(999_999_999, 0, 1, 0, 0, 0, 0).percent());
+        assertEquals(99.9, new DianaCrownCard(999_999_999, 0, 1, 0, 0, 0, 0, 0, CrownWorth.UNKNOWN).percent());
         helmet.set(item(CROWN, "a", null));
         wear(1_000_050_000);
         assertEquals("Crown of Avarice maxed · swap to your next crown", values.get(LINE).orElseThrow());
@@ -230,5 +230,48 @@ class DianaCrownTest {
         wear(50);
         assertEquals(20L, value("total").orElseThrow());
         assertEquals(10L, value("term").orElseThrow());
+    }
+
+    private String command(String input) {
+        return game.services().modCommands().run("crown " + input).text();
+    }
+
+    @Test
+    void profitNeedsBothCrownsAndTheMarket() {
+        wear(1);
+        wear(100_000_001);
+        assertTrue(value("profit").isEmpty());
+        assertFalse(hud(true).contains("Profit"));
+        game.prices().lowestBin("CROWN_OF_AVARICE", 900_000_000);
+        game.ticks(20);
+        assertTrue(value("profit").isEmpty());
+        game.prices().lowestBin("CROWN_OF_AVARICE_CELEBRATION", 5_000_000_000d)
+                .averageBin("CROWN_OF_AVARICE_CELEBRATION", 0, 2_400_000_000d);
+        game.ticks(20);
+        assertEquals(150_000_000L, value("profit").orElseThrow());
+        assertTrue(hud(true).contains("150M"), hud(true));
+        game.prices().valuation(io.github.maltenn.skyblockultimate.api.price.Valuation.NPC);
+        game.ticks(20);
+        assertTrue(value("profit").isEmpty());
+    }
+
+    @Test
+    void everyViewResetsOnItsOwn() {
+        wear(100);
+        wear(150);
+        assertEquals("Crown term starts from zero", command("reset term"));
+        assertTrue(value("term").isEmpty());
+        assertEquals(50L, value("session").orElseThrow());
+        assertEquals(50L, value("total").orElseThrow());
+        command("reset profile");
+        assertTrue(value("total").isEmpty());
+        assertEquals(50L, value("session").orElseThrow());
+        wear(170);
+        assertEquals(20L, value("term").orElseThrow());
+        assertEquals(20L, value("total").orElseThrow());
+        command("reset session");
+        assertTrue(value("session").isEmpty());
+        assertEquals(20L, value("total").orElseThrow());
+        assertTrue(command("reset").startsWith("Use /sbu crown"));
     }
 }

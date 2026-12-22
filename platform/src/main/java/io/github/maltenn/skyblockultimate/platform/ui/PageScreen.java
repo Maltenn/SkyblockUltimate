@@ -1,0 +1,163 @@
+package io.github.maltenn.skyblockultimate.platform.ui;
+
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
+import io.github.maltenn.skyblockultimate.core.ui.input.Key;
+import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
+import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
+import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
+import io.github.maltenn.skyblockultimate.platform.MenuSounds;
+import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.narration.NarratedElementType;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** A screen that shows one page of {@code core} and hands it the input. The page is tested there. */
+abstract class PageScreen<P extends io.github.maltenn.skyblockultimate.core.ui.widget.Component> extends Screen {
+    private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
+
+    private final HudHost host;
+    private final Supplier<Screen> back;
+    private final P page;
+    private final UiRoot root;
+    private final AnimationClock clock = new AnimationClock();
+    private int drawFailures;
+
+    /** @param back the screen to return to, or null for the game */
+    PageScreen(String title, HudHost host, P page, Supplier<Screen> back) {
+        super(Component.literal(title));
+        this.host = host;
+        this.page = page;
+        this.back = back;
+        root = new UiRoot(page, new UiContext(new MinecraftTextMeasurer(), theme(), clock, new Clipboard() {
+            @Override
+            public String get() {
+                return Minecraft.getInstance().keyboardHandler.getClipboard();
+            }
+
+            @Override
+            public void set(String text) {
+                Minecraft.getInstance().keyboardHandler.setClipboard(text);
+            }
+        }));
+        root.onSound(MenuSounds::screen);
+    }
+
+    /** What has the focus when the screen opens, or null. */
+    io.github.maltenn.skyblockultimate.core.ui.widget.Component first() {
+        return null;
+    }
+
+    private Theme theme() {
+        return Themes.blocky(host.runtime().theme());
+    }
+
+    /** The page, for the game test. */
+    public P page() {
+        return page;
+    }
+
+    @Override
+    protected void init() {
+        root.resize(new Rect(0, 0, width, height));
+        if (root.focused() == null && first() != null) root.focus(first());
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void onClose() {
+        if (minecraft != null) minecraft.gui.setScreen(back.get());
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        graphics.fill(0, 0, width, height, theme().color(ThemeTokens.SCRIM_OPAQUE));
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        host.advanceClocks();
+        clock.advanceTo(System.nanoTime());
+        clock.setReducedMotion(host.clock().reducedMotion());
+        if (root.context().theme() != theme()) {
+            UiContext old = root.context();
+            root.setContext(new UiContext(old.measurer(), theme(), old.clock(), old.clipboard()));
+        }
+        try {
+            root.render(host.painter().begin(graphics));
+        } catch (RuntimeException e) {
+            if (drawFailures++ < 3) LOG.error("Skyblock Ultimate could not draw {}", title.getString(), e);
+        } finally {
+            host.painter().end();
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        return root.pointerDown(pointer(event));
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        root.pointerUp(pointer(event));
+        return true;
+    }
+
+    @Override
+    public void mouseMoved(double x, double y) {
+        root.pointerMove(new PointerEvent((float) x, (float) y, -1, 0));
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
+        return root.scroll((float) x, (float) y, (float) vertical);
+    }
+
+    @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        Key key = HudEditorScreen.key(event);
+        if (root.key(new KeyEvent(key, HudEditorScreen.modifiers(event)))) return true;
+        if (key == Key.ESCAPE) {
+            onClose();
+            return true;
+        }
+        // As in the settings screen: 26.4 sends characters only to vanilla text boxes.
+        int typed = KeyText.typed(event);
+        if (typed != 0) {
+            root.typed(typed);
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        return true;
+    }
+
+    @Override
+    protected void updateNarrationState(NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, getTitle());
+        output.add(NarratedElementType.HINT, Component.literal(page.label()));
+    }
+
+    private static PointerEvent pointer(MouseButtonEvent event) {
+        return new PointerEvent((float) event.x(), (float) event.y(), MouseButtons.toolkit(event), HudEditorScreen.modifiers(event));
+    }
+}

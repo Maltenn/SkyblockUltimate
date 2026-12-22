@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Button;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Component;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Marks;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Role;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Slider;
@@ -297,20 +298,6 @@ public final class SoundPickerPage extends Component {
         out.text(text, x, y + 3, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
     }
 
-    private static String fit(UiContext ctx, String text, float width, TextStyle style) {
-        if (ctx.measurer().width(text, style) <= width) return text;
-        String cut = text;
-        while (!cut.isEmpty() && ctx.measurer().width(cut + "…", style) > width) cut = cut.substring(0, cut.length() - 1);
-        return cut.isEmpty() ? "" : cut + "…";
-    }
-
-    private static void mark(DrawList out, Theme theme, Rect b, boolean selected, boolean hovered) {
-        if (!selected && !hovered) return;
-        Surfaces.fill(out, theme, selected ? Surfaces.Kind.SELECTED : Surfaces.Kind.ROW_HOVER, b.x() + 1, b.y() + 1,
-                b.width() - 2, b.height() - 2, 0, theme.color(selected ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE_HOVER));
-        if (selected) out.fillRect(b.x() + 1, b.y() + 1, 2, b.height() - 2, 0, theme.color(ThemeTokens.ACCENT));
-    }
-
     /** One alert, with what it plays now. */
     private final class TargetRow extends Component {
         private final int index;
@@ -366,14 +353,14 @@ public final class SoundPickerPage extends Component {
             Rect b = bounds();
             Theme theme = ctx.theme();
             boolean selected = index == target;
-            mark(out, theme, b, selected, isHovered() || focusVisible());
+            Marks.row(out, theme, b, selected, isHovered() || focusVisible());
             boolean two = b.height() >= 22;
             String value = valueText();
             float width = b.width() - 12;
-            float vw = ctx.measurer().width(fit(ctx, value, width / 2, TextStyle.CAPTION), TextStyle.CAPTION);
-            out.text(fit(ctx, label(), two ? width : width - vw - 4, TextStyle.BODY), b.x() + 7, b.y() + (two ? 3 : 4),
+            float vw = ctx.measurer().width(Marks.fit(ctx, value, width / 2, TextStyle.CAPTION), TextStyle.CAPTION);
+            out.text(Marks.fit(ctx, label(), two ? width : width - vw - 4, TextStyle.BODY), b.x() + 7, b.y() + (two ? 3 : 4),
                     TextStyle.BODY, theme.color(selected ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-            out.text(fit(ctx, value, two ? width : width / 2, TextStyle.CAPTION), two ? b.x() + 7 : b.right() - 5 - vw,
+            out.text(Marks.fit(ctx, value, two ? width : width / 2, TextStyle.CAPTION), two ? b.x() + 7 : b.right() - 5 - vw,
                     b.y() + (two ? 13 : 5), TextStyle.CAPTION,
                     theme.color(value.equals("Default") ? ThemeTokens.TEXT_MUTED : ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
         }
@@ -421,11 +408,11 @@ public final class SoundPickerPage extends Component {
             Rect b = bounds();
             Theme theme = ctx.theme();
             boolean selected = entry == picked;
-            mark(out, theme, b, selected, isHovered());
+            Marks.row(out, theme, b, selected, isHovered());
             float width = b.width() - 12;
-            String detail = fit(ctx, entry.detail(), width * 0.45f, TextStyle.CAPTION);
+            String detail = Marks.fit(ctx, entry.detail(), width * 0.45f, TextStyle.CAPTION);
             float dw = ctx.measurer().width(detail, TextStyle.CAPTION);
-            out.text(fit(ctx, entry.label(), width - dw - 6, TextStyle.BODY), b.x() + 7, b.y() + 4, TextStyle.BODY,
+            out.text(Marks.fit(ctx, entry.label(), width - dw - 6, TextStyle.BODY), b.x() + 7, b.y() + 4, TextStyle.BODY,
                     theme.color(selected ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
             out.text(detail, b.right() - 5 - dw, b.y() + 5, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
         }

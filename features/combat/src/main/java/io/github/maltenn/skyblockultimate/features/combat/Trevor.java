@@ -18,6 +18,8 @@ import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.InstantSource;
 import java.util.*;
 
@@ -32,6 +34,7 @@ public final class Trevor implements Feature {
     public static final Setting<Boolean> SPOT = Setting.toggle(ID + ".spot", true);
     public static final Setting<Boolean> SEEN_LINE = Setting.toggle(ID + ".seen_line", true);
     public static final Setting<Boolean> READY_LINE = Setting.toggle(ID + ".ready_line", true);
+    public static final Setting<Boolean> NPC = Setting.toggle(ID + ".npc", true);
     public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
     public static final Setting<Boolean> BUNDLED = Setting.toggle(ID + ".bundled", true);
     public static final Setting<Long> COOLDOWN = Setting.wholeNumber(ID + ".cooldown", 20, 0, 120);
@@ -39,6 +42,17 @@ public final class Trevor implements Feature {
     public static final Setting<String> FORGET = Setting.choice(ID + ".forget", "off", "off", "all");
     static final Setting<String> ZONES = Setting.text(ID + ".zones", "");
 
+    /** Vanilla blindness fog ends about here. */
+    private static final double BLIND_VIEW = 5;
+
+    /** The last hunt's start: Trevor's wait goes on while the player visits another server. */
+    private static final class Last {
+        private Instant start;
+    }
+    private static final AcrossWarps<Last> LAST = new AcrossWarps<>(Last::new);
+
+    private Last last;
+    private TrevorPost post;
     private Values values;
     private Settings settings;
     private InstantSource clock;
@@ -80,6 +94,10 @@ public final class Trevor implements Feature {
         guide = context.own(shapes.add(List.of()));
         outline = context.own(shapes.add(List.of()));
         context.own(this::release);
+        last = LAST.of(values);
+        post = new TrevorPost(mobs, context.own(shapes.add(List.of())));
+        context.own(post::close);
+        context.own(settings.onChange(NPC, ignored -> visit()));
         card = context.own(values.publish(CARD));
         active = publisher(context, "active", Boolean.class);
         inside = publisher(context, "in_zone", Boolean.class);
@@ -123,6 +141,7 @@ public final class Trevor implements Feature {
         travel();
         area = values.get(SkyblockValues.AREA).orElse("");
         scheduler.every(40, this::sample);
+        scheduler.every(20, this::visit);
         context.on(MobsUpdated.class, this::scan);
         context.on(TabWidgetChanged.class, event -> {
             if (event.name().equals("Trapper") && island()) tab(event.widget().map(TabWidget::lines).orElse(List.of()));
@@ -196,6 +215,18 @@ public final class Trevor implements Feature {
         redraw();
     }
 
+    /** Follows Trevor only near him. */
+    private void visit() {
+        post.near(settings.get(NPC) && island() ? player.feet().orElse(null) : null);
+        drawPost();
+    }
+
+    private void drawPost() {
+        long since = last.start == null ? Long.MAX_VALUE : Duration.between(last.start, clock.instant()).toSeconds();
+        long limit = settings.get(COOLDOWN);
+        post.draw(hunt.hunting(), since >= 0 && since < limit ? limit - since : 0);
+    }
+
     private void sample() {
         if (!TrevorZones.NAMES.contains(area) || !settings.get(LEARN) || !island()) return;
         player.feet().ifPresent(feet -> {
@@ -208,7 +239,8 @@ public final class Trevor implements Feature {
     private void start(TextMatch match) {
         if (!island()) return;
         clear();
-        hunt.begin(clock.instant(), match.group("rarity"), match.group("zone"));
+        last.start = clock.instant();
+        hunt.begin(last.start, match.group("rarity"), match.group("zone"));
         tracker.add("hunts", 1);
         tracker.add(hunt.rarity.toLowerCase(Locale.ROOT), 1);
         sync();
@@ -336,12 +368,16 @@ public final class Trevor implements Feature {
     }
 
     private void scan(MobsUpdated event) {
+        drawPost();
         if (!hunt.hunting() || hunt.baseline()) return;
         TrevorShapes.Target nearest = null;
+        // Fog hides what is farther away, so it is not in sight and gets no outline.
+        Vec3 blind = player.blinded() ? player.feet().orElse(null) : null;
         // MobsUpdated is nearest first. Keep looking for the previous id even
         // when another hunter brings a matching animal closer.
         for (Mob mob : event.mobs()) {
             if (mob.box().isEmpty() || !mob.name().startsWith(hunt.rarity)) continue;
+            if (blind != null && mob.position().distanceTo(blind) > BLIND_VIEW) continue;
             var match = TrevorPatterns.ANIMAL.compiled().matcher(mob.name());
             if (!match.matches() || !match.group("rarity").equals(hunt.rarity)) continue;
             boolean same = tracked != null && tracked == mob.id();

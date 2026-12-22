@@ -82,6 +82,22 @@ public sealed interface Shape {
     }
 
     /**
+     * A small bar that always faces the player, in the mod's own look, with an optional short text at
+     * its right end. For a mob in plain sight: blocks in front always hide it.
+     * @param fill how much of it is full, 0 to 1
+     * @param argb colour of the full part and the text
+     * @param marked larger, with an outline in the accent colour, for the one that matters now
+     */
+    @Experimental
+    record Bar(Vec3 position, double fill, int argb, String text, boolean marked) implements Shape {
+        public Bar {
+            Objects.requireNonNull(position, "position");
+            Objects.requireNonNull(text, "text");
+            if (!(fill >= 0 && fill <= 1)) throw new IllegalArgumentException("fill is from 0 to 1: " + fill);
+        }
+    }
+
+    /**
      * The path of something thrown from the eyes, worked out again every frame so it stays with the
      * crosshair while the player turns. {@code drops} holds how far the path has fallen after 0, 1, 2…
      * blocks along the look; it is drawn from block 2 up to {@code reach}. Blocks in front hide it.

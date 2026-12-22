@@ -23,6 +23,9 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.features.fishing.GoldenFishClock.Limits;
 import io.github.maltenn.skyblockultimate.features.fishing.GoldenFishClock.State;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
@@ -30,7 +33,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Local lava landing and chat clock. No rod or entity inference. */
+/** Local lava landing and chat clock, with a mark on the fish ({@link FishMark}). No rod inference. */
 @RegisterFeature(id = "fishing.golden_fish")
 public final class GoldenFish implements Feature {
     private static final String PREFIX = "fishing.golden_fish.";
@@ -48,6 +51,7 @@ public final class GoldenFish implements Feature {
     public static final Setting<Boolean> WINDOW_ALERT = Setting.toggle(PREFIX + "window_alert", false);
     public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
     public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> MARK = Setting.toggle(PREFIX + "mark", true);
     public static final Setting<Boolean> STRANDED = Setting.toggle(PREFIX + "stranded", true);
     public static final Setting<Boolean> KEEP_ON_SERVER = Setting.toggle(PREFIX + "keep_on_server", false);
 
@@ -97,6 +101,11 @@ public final class GoldenFish implements Feature {
     }
     private static final AcrossWarps<Session> SESSION = new AcrossWarps<>(Session::new);
 
+    /** Hooks before it is weak, SkyHanni GoldenFishTimer.kt. */
+    private static final int HOOKS_NEEDED = 3;
+    private static final int GOLD = 0xFFE0AF68, GREEN = 0xFF9ECE6A;
+
+    private FishMark mark;
     private Session session;
     private GoldenFishClock clock;
     private Limits limits;
@@ -127,6 +136,14 @@ public final class GoldenFish implements Feature {
         averageWait = context.own(values.publish(AVERAGE_WAIT));
         card = context.own(values.publish(CARD));
 
+        mark = new FishMark(context.service(Mobs.class),
+                context.own(context.service(WorldShapes.class).add(List.of())), settings);
+        context.own(mark::clear);
+        context.on(MobsUpdated.class, ignored -> {
+            Instant now = time.instant();
+            mark.read(now);
+            drawMark(now);
+        });
         session = SESSION.of(values);
         clock = session.clock;
         context.own(() -> {
@@ -173,7 +190,7 @@ public final class GoldenFish implements Feature {
 
         for (Setting<?> setting : List.of(HUD, EARLIEST_MINUTES, LATEST_MINUTES, GOLD_BAIT_LEVEL,
                 BAIT_STEP_SECONDS, RECAST_LIMIT_SECONDS, RECAST_WARN_SECONDS, DESPAWN_SECONDS,
-                DESPAWN_WARN_SECONDS, SPAWN_ALERT, WEAK_ALERT, WINDOW_ALERT, TITLE, SOUND, STRANDED, KEEP_ON_SERVER)) {
+                DESPAWN_WARN_SECONDS, SPAWN_ALERT, WEAK_ALERT, WINDOW_ALERT, TITLE, SOUND, MARK, STRANDED, KEEP_ON_SERVER)) {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         arrive();
@@ -203,8 +220,23 @@ public final class GoldenFish implements Feature {
         refresh();
     }
 
+    /** Heads are read only from the moment a fish can surface. */
+    private void follow(Instant now) {
+        State phase = clock.state(now, limits);
+        mark.follow(settings.get(MARK) && allowed()
+                && (clock.up() || phase == State.WINDOW || phase == State.OVERDUE));
+    }
+
+    private void drawMark(Instant now) {
+        if (!clock.up()) return;
+        boolean reel = clock.state(now, limits) == State.WEAK || clock.hooks() >= HOOKS_NEEDED;
+        mark.draw((reel ? "Reel in!" : "Golden Fish " + clock.hooks() + "/" + HOOKS_NEEDED)
+                + " · " + format(clock.despawnIn(now, limits)), reel ? GREEN : GOLD);
+    }
+
     private void reset() {
         clock.reset();
+        mark.clear();
         water = session.warnedCast = warnedFish = session.opened = false;
         fishWait = -1;
         shown = null;
@@ -237,6 +269,7 @@ public final class GoldenFish implements Feature {
         expire(now);
         fishWait = clock.elapsed(now);
         clock.spawned(now);
+        mark.spawned(now);
         publish(now);
         if (settings.get(SPAWN_ALERT)) announce("Golden Fish!", Alerts.Sound.MOB);
         triggers.fire(Id.of("fishing.golden_spawned"), Map.of("wait", fishWait));
@@ -270,6 +303,7 @@ public final class GoldenFish implements Feature {
             clock.escaped(now);
         }
         fishWait = -1;
+        mark.ended(now);
         water = session.warnedCast = warnedFish = session.opened = false;
         publish(now);
         triggers.fire(Id.of("fishing.golden_ended"), Map.of("reason", wasCaught ? "caught" : "escaped",
@@ -317,6 +351,8 @@ public final class GoldenFish implements Feature {
 
     private void publish(Instant now) {
         State phase = clock.state(now, limits);
+        follow(now);
+        drawMark(now);
         boolean here = allowed();
         boolean running = !clock.idle();
         boolean casting = running && !clock.up();

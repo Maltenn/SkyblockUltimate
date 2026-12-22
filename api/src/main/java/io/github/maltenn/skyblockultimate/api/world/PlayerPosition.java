@@ -47,6 +47,12 @@ public interface PlayerPosition {
         return Optional.empty();
     }
 
+    /** Whether blindness or darkness closes the player's view, so that far things are not drawn. */
+    @Experimental
+    default boolean blinded() {
+        return false;
+    }
+
     /** Movement speed without sprint times 1000, the estimated Speed stat (unverified on Hypixel). */
     @Experimental
     default OptionalDouble walkSpeed() {

@@ -1,110 +1,122 @@
 package io.github.maltenn.skyblockultimate.platform;
 
-import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
-import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
-import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.ItemStack;
-import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.api.item.ItemLost;
-import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
-import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
-import io.github.maltenn.skyblockultimate.platform.item.InventoryWatch;
-import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
-import io.github.maltenn.skyblockultimate.api.setting.Setting;
-import io.github.maltenn.skyblockultimate.core.FeatureState;
-import io.github.maltenn.skyblockultimate.core.diagnostics.RecentProblems;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.link.Links;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.api.skyblock.ServerHeartbeat;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
-import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
-import io.github.maltenn.skyblockultimate.core.StandardServices;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.StandardServices;
 import io.github.maltenn.skyblockultimate.core.data.BundledData;
 import io.github.maltenn.skyblockultimate.core.data.DataRepoClient;
 import io.github.maltenn.skyblockultimate.core.data.DataService;
 import io.github.maltenn.skyblockultimate.core.data.GameData;
 import io.github.maltenn.skyblockultimate.core.data.HttpDataFetcher;
-import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
+import io.github.maltenn.skyblockultimate.core.data.ModVersion;
+import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
+import io.github.maltenn.skyblockultimate.core.data.SignatureVerifier;
+import io.github.maltenn.skyblockultimate.core.diagnostics.RecentProblems;
 import io.github.maltenn.skyblockultimate.core.election.ElectionService;
-import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.core.item.CatalogItemUpgrades;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.price.PriceService;
 import io.github.maltenn.skyblockultimate.core.price.ValuationPolicy;
-import io.github.maltenn.skyblockultimate.api.value.ValueKey;
-import io.github.maltenn.skyblockultimate.api.price.Prices;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
-import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
-import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
-import io.github.maltenn.skyblockultimate.platform.ui.vanilla.BossBarStyle;
-import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
-import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
-import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
-import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
-import io.github.maltenn.skyblockultimate.platform.chat.SignChoices;
-import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
-import io.github.maltenn.skyblockultimate.platform.chat.PromptAnswerKeys;
-import io.github.maltenn.skyblockultimate.platform.chat.ShareOfferKey;
-import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
-import io.github.maltenn.skyblockultimate.features.items.BazaarKey;
-import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
-import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
-import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
-import io.github.maltenn.skyblockultimate.api.link.Links;
-import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
-import io.github.maltenn.skyblockultimate.platform.item.MenuButtonsHost;
-import io.github.maltenn.skyblockultimate.platform.item.PriceSign;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
-import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
-import io.github.maltenn.skyblockultimate.core.data.ModVersion;
-import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
-import io.github.maltenn.skyblockultimate.core.data.SignatureVerifier;
-import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsFeatureToggles;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence;
+import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
 import io.github.maltenn.skyblockultimate.core.world.WaypointImport;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
-import io.github.maltenn.skyblockultimate.domain.fact.Facts;
-import io.github.maltenn.skyblockultimate.platform.capture.PartyClient;
-import io.github.maltenn.skyblockultimate.platform.capture.PromptHook;
-import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
-import io.github.maltenn.skyblockultimate.features.everyday.Cakes;
-import io.github.maltenn.skyblockultimate.features.everyday.Raffle;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
+import io.github.maltenn.skyblockultimate.features.everyday.Cakes;
+import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
+import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
+import io.github.maltenn.skyblockultimate.features.everyday.Raffle;
+import io.github.maltenn.skyblockultimate.features.items.BazaarKey;
+import io.github.maltenn.skyblockultimate.features.items.RecipeBook;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
+import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
+import io.github.maltenn.skyblockultimate.platform.capture.DisplayMaskHook;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
+import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.NetworkCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.NetworkHooks;
-import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
-import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
-import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
-import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
+import io.github.maltenn.skyblockultimate.platform.capture.PartyClient;
+import io.github.maltenn.skyblockultimate.platform.capture.PromptHook;
 import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatPeekHook;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
+import io.github.maltenn.skyblockultimate.platform.chat.PromptAnswerKeys;
+import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
+import io.github.maltenn.skyblockultimate.platform.chat.ShareOfferKey;
+import io.github.maltenn.skyblockultimate.platform.chat.SignChoices;
+import io.github.maltenn.skyblockultimate.platform.item.InventoryWatch;
+import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
+import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
+import io.github.maltenn.skyblockultimate.platform.item.MenuButtonsHost;
+import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
+import io.github.maltenn.skyblockultimate.platform.item.MenuScaleHook;
+import io.github.maltenn.skyblockultimate.platform.item.PriceSign;
+import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
+import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
+import io.github.maltenn.skyblockultimate.platform.radial.RadialHost;
+import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
+import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
+import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
+import io.github.maltenn.skyblockultimate.platform.render.SteadyBlockHook;
+import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
+import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.KeysScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
+import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SoundPickerScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.Styles;
 import io.github.maltenn.skyblockultimate.platform.ui.StylesScreen;
-import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
-import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
-import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
-import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
-import io.github.maltenn.skyblockultimate.platform.ui.LevelPlate;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
-import io.github.maltenn.skyblockultimate.platform.ui.MenuSkin;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
-import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.platform.ui.WaypointsScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.BossBarStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.XpBarHook;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TabListStyle;
+import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
+import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
+import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import java.io.IOException;
 import java.net.URI;
 import java.time.Clock;
@@ -127,17 +139,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
-import io.github.maltenn.skyblockultimate.platform.render.BlockLookHook;
-import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
-import io.github.maltenn.skyblockultimate.platform.render.SteadyBlockHook;
-import io.github.maltenn.skyblockultimate.platform.render.UnseenWork;
-import io.github.maltenn.skyblockultimate.platform.radial.RadialHost;
-import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
-import io.github.maltenn.skyblockultimate.platform.render.ShulkerLookHook;
-import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
-import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
-import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
-import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -202,6 +205,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private String settingsQuery;
     private String collectionQuery;
     private String soundQuery;
+    private Runnable openPage;
     private ChatDispatcher chat;
     private DataService data;
     private UpdateNotifier notifier;
@@ -300,6 +304,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         Styles.install(FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         MenuSounds.install(kernel.settings(), session.values());
         LevelPlate.setValues(session::values);
+        XpBarHook.setValues(session::values);
         VanillaMenus.register(session::context, () -> requestSettings(""));
         guide = new GuideHost(session.patterns(), session.values(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
@@ -334,6 +339,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
         commandKeys = new CommandKeys(kernel.settings(), keyCategory, session.values(), services.alerts(),
                 new CommandSend(kernel.settings(), () -> session.context().onHypixel(), LOG));
+        ComboHook.install(commandKeys);
+        SettingsScreen.installKeys(back -> Minecraft.getInstance().gui.setScreen(
+                new KeysScreen(hud, commandKeys.book, commandKeys.game(), back)));
         radial = new RadialHost(keyCategory, services.radialMenus(), commandKeys.sender, hud, kernel.settings(),
                 () -> session.context().onSkyblock() && kernel.features().state(RADIAL_FEATURE) == FeatureState.ACTIVE,
                 commandKeys::lookup);
@@ -344,7 +352,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         fishingWatch = new FishingWatch(session.values(), session.patterns(), () -> session.context().onSkyblock());
         session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
-        new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> session.context().onSkyblock()).register();
+        new WorldShapeRenderer(services.worldShapes(), services.markerLooks(), () -> hud.runtime().theme(),
+                () -> session.context().onSkyblock()).register();
         // Applying bundled data refreshes ALWAYS features synchronously. Their first
         // subscription must already reach the host, even before joining a world.
         MenuScaleHook.install(services.menuScale(), session.patterns());
@@ -842,6 +851,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             settingsQuery = null;
             client.gui.setScreen(new SettingsScreen(kernel, hud, query));
         }
+        if (openPage != null && !(client.gui.screen() instanceof ChatScreen)) {
+            Runnable open = openPage;
+            openPage = null;
+            open.run();
+        }
         if (soundQuery != null && !(client.gui.screen() instanceof ChatScreen)) {
             String query = soundQuery;
             soundQuery = null;
@@ -853,6 +867,17 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             client.gui.setScreen(new io.github.maltenn.skyblockultimate.platform.ui.CollectionLogScreen(hud,
                     session.values(), query));
         }
+    }
+
+    /** Opens the command key editor on the next tick, once the chat is gone. */
+    void requestKeys() {
+        openPage = () -> Minecraft.getInstance().gui.setScreen(
+                new KeysScreen(hud, commandKeys.book, commandKeys.game(), () -> null));
+    }
+
+    /** Opens the editor for the waypoints of this island on the next tick. */
+    void requestWaypoints(String island) {
+        openPage = () -> Minecraft.getInstance().gui.setScreen(new WaypointsScreen(hud, services.waypoints(), island));
     }
 
     /** Opens the sound picker on the next tick, searching for {@code query} (may be empty). */

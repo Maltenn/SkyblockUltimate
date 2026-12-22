@@ -4,6 +4,8 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.*;
 import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.command.ModCommands;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
@@ -32,7 +34,7 @@ public final class DianaCrown implements Feature {
 
     private final DianaCrownWatch watch = new DianaCrownWatch();
     private final List<ValuePublisher<?>> outputs = new ArrayList<>();
-    private ValuePublisher<Long> coins, session, rate, term, total, maxed, nextSeconds, maxSeconds;
+    private ValuePublisher<Long> coins, session, rate, term, total, maxed, profit, profitRate, nextSeconds, maxSeconds;
     private ValuePublisher<Double> percent, magicFind;
     private ValuePublisher<DianaCrownCard> card;
     private ValuePublisher<Boolean> recent;
@@ -41,6 +43,7 @@ public final class DianaCrown implements Feature {
     private InstantSource clock;
     private Tracker tracker;
     private DianaCrownBook book;
+    private Prices prices;
     private Triggers triggers;
     private Alerts alerts;
     private DianaCrownReading worn;
@@ -61,6 +64,7 @@ public final class DianaCrown implements Feature {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         clock = context.service(InstantSource.class);
+        prices = context.service(Prices.class);
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
         tracker = context.service(Trackers.class).tracker(Id.of("diana_crown"));
@@ -71,6 +75,8 @@ public final class DianaCrown implements Feature {
         term = counter(context, "term");
         total = counter(context, "total");
         maxed = counter(context, "maxed");
+        profit = counter(context, "profit");
+        profitRate = counter(context, "profit_per_hour");
         nextSeconds = counter(context, "next_digit_seconds");
         maxSeconds = counter(context, "maxed_seconds");
         percent = output(context, ValueKey.of("diana.crown_percent", Double.class));
@@ -88,11 +94,42 @@ public final class DianaCrown implements Feature {
             context.own(values.observe(key, ignored -> reset()));
         context.own(values.observe(SkyblockValues.ARMOR_HELMET, ignored -> sample()));
         context.own(settings.onChange(HUD, ignored -> refresh()));
+        context.own(context.service(ModCommands.class).add(context.featureId(), "crown", new Resets()));
         context.scheduler().every(20, () -> {
             if (values.get(SESSION).isPresent()) refresh();
         });
         reset();
         if (active()) refresh();
+    }
+
+    /** Each view starts over on its own; the crown on your head keeps its baseline, so nothing is lost or counted twice. */
+    private final class Resets implements ModCommands.Command {
+        @Override
+        public String run(String input) {
+            if (!active()) throw new IllegalArgumentException("Open the Hub during the Mythological Ritual first");
+            String answer = switch (input.strip().toLowerCase(Locale.ROOT)) {
+                case "reset session" -> {
+                    tracker.resetSession();
+                    yield "Crown session starts from zero";
+                }
+                case "reset term" -> {
+                    book.resetTerm();
+                    yield "Crown term starts from zero";
+                }
+                case "reset profile" -> {
+                    book.resetTotal();
+                    yield "Crown profile total starts from zero";
+                }
+                default -> throw new IllegalArgumentException("Use /sbu crown reset session, term or profile");
+            };
+            refresh();
+            return answer;
+        }
+
+        @Override
+        public List<String> suggest(String typed) {
+            return List.of("reset session", "reset term", "reset profile");
+        }
     }
 
     private boolean active() {
@@ -154,13 +191,15 @@ public final class DianaCrown implements Feature {
         long earned = (long) tracker.session("coins");
         long hourly = Math.round(tracker.perHour("coins"));
         var view = new DianaCrownCard(worn == null ? 0 : worn.coins(), worn == null ? 0 : worn.magicFind().orElse(0),
-                earned, hourly, book.coins(), (long) tracker.total("coins"), book.totalMaxed());
+                earned, hourly, book.coins(), book.total(), book.totalMaxed(), book.lastTerm(), CrownWorth.read(prices));
         publish(coins, view.coins());
         publish(session, earned);
         publish(rate, hourly);
         publish(term, view.term());
         publish(total, view.total());
         publish(maxed, book.maxed());
+        publish(profit, view.worth().profit(earned));
+        publish(profitRate, view.worth().profit(hourly));
         boolean participating = worn != null && earned > 0;
         publish(percent, participating ? view.percent() : 0.0);
         publish(magicFind, view.magicFind());

@@ -36,4 +36,11 @@ class LookTextTest {
         assertEquals("opacity=100 fade_near=1 box=off", text);
         assertEquals("opacity=100 box=off", LookText.remove(text, "fade_near"));
     }
+
+    @Test
+    void labelsAndLinesRoundTrip() {
+        var look = LookText.apply(MarkerLook.KEEP, "opacity=30 label_opacity=80 label_shadow=ON line_width=20");
+        assertEquals(new MarkerLook(30, 0, 0, 0, true, 0, 0, "keep", true, "keep", 1, 64, 0, "keep", 80, true, 8), look);
+        assertEquals("opacity=30 label_opacity=80 label_shadow=on line_width=8.0", LookText.describe(look));
+    }
 }
