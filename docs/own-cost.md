@@ -52,7 +52,10 @@ Times are layout plus vertices and noisy, because other work ran on the machine:
   walks every character of every font while loading (about 6 s of one core here, in the profile before). Our fonts now hold
   only their own characters; `FontCoverage` reads which those are, and `StyledText` leaves the rest
   in the game's font.
-- **Scoreboard:** read at most 20 times a second, and laid out again only when it changed.
+- **Scoreboard and tab list:** read at most 20 times a second; the scoreboard is laid out again
+  only when it changed.
+- **Settings:** `SettingsStore.get` keeps the decoded value until any setting changes. It used to
+  look up and decode the saved JSON on every read, about 2 % of drawing the interface.
 
 ## Rules that keep it fast
 
