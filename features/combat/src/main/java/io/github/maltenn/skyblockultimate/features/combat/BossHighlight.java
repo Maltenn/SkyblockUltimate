@@ -57,8 +57,8 @@ public final class BossHighlight implements Feature {
         WorldShapes.Handle box = context.own(context.service(WorldShapes.class).add(List.of()));
         context.own(mobs.need());
         context.on(MobsUpdated.class, e -> {
-            Optional<Mob> boss = e.mobs().stream().filter(m -> m.boss() && m.ownedByPlayer()).findFirst();
-            if (boss.isEmpty()) {
+            Mob mob = ownedBoss(e.mobs());
+            if (mob == null) {
                 health.clear();
                 maxHealth.clear();
                 timer.clear();
@@ -69,7 +69,6 @@ public final class BossHighlight implements Feature {
                 box.set(List.of());
                 return;
             }
-            Mob mob = boss.get();
             mob.health().ifPresentOrElse(health::set, health::clear);
             if (mob.health().isPresent()) {
                 rate.sample(mob.id(), clock.instant(), mob.health().getAsLong());
@@ -91,6 +90,13 @@ public final class BossHighlight implements Feature {
                 box.set(List.of());
             }
         });
+    }
+
+    private static Mob ownedBoss(List<Mob> mobs) {
+        for (Mob mob : mobs) {
+            if (mob.boss() && mob.ownedByPlayer()) return mob;
+        }
+        return null;
     }
 
     /** The boss's current demand from its tags: {@code 12 hits} or an attunement word. */

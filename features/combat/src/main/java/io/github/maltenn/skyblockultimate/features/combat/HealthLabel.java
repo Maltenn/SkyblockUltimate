@@ -6,6 +6,11 @@ final class HealthLabel {
     static final String FILLED = "■";
     static final String EMPTY = "□";
 
+    private static final String[] BARS = new String[11];
+    static {
+        for (int i = 0; i <= 10; i++) BARS[i] = FILLED.repeat(i) + EMPTY.repeat(10 - i);
+    }
+
     private HealthLabel() {}
 
     static double percent(long health, MaxHealthBook.Estimate max) {
@@ -15,9 +20,9 @@ final class HealthLabel {
     static String text(long health, MaxHealthBook.Estimate max, String style) {
         double percent = percent(health, max);
         int count = (int) Math.round(percent / 10);
-        String bar = FILLED.repeat(count) + EMPTY.repeat(10 - count);
+        String bar = BARS[count];
+        if ("bar".equals(style)) return bar;
         return bar + switch (style) {
-            case "bar" -> "";
             case "numbers" -> " " + number(health) + "/" + maximum(max);
             default -> max.value() > 0 ? " " + Math.round(percent) + "%" : " ?";
         };

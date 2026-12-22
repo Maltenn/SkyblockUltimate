@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import static io.github.maltenn.skyblockultimate.features.combat.CrateSpot.*;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -14,6 +15,8 @@ final class PreWatch {
     static final double SEEN_RANGE = 40, DROP_SLACK = 2.5;
     static final Set<String> BLOCKS = Set.of("minecraft:chest", "minecraft:player_head");
 
+    private final TextMemo<Boolean> received = new TextMemo<>(
+            text -> KuudraPatterns.DONE.compiled().matcher(text).matches());
     private final Set<CrateSpot> present = EnumSet.noneOf(CrateSpot.class);
     private final Set<CrateSpot> near = EnumSet.noneOf(CrateSpot.class);
     private final Set<CrateSpot> filled = EnumSet.noneOf(CrateSpot.class);
@@ -91,8 +94,9 @@ final class PreWatch {
             var spot = nearest(block.position(), false);
             if (spot != null) visible.add(spot);
         }
+        received.begin(KuudraPatterns.DONE.compiled());
         for (var tag : tags) {
-            if (!KuudraPatterns.DONE.compiled().matcher(tag.text()).matches()) continue;
+            if (!received.get(tag.text())) continue;
             for (var spot : values()) {
                 if (spot.drop.isPresent() && distance(tag.position(), spot.drop.get()) <= DROP_SLACK) filled.add(spot);
             }

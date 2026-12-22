@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /** Local guidance only. Calling Maddox is always the player's decision. */
@@ -90,6 +91,10 @@ public final class SlayerRewards implements Feature {
     private SlotOverlays overlays;
     private Id owner;
     private Subscription marks;
+    private String lastTitle;
+    private Pattern titlePattern;
+    private SlayerLevels rewardLine;
+    private SlayerLevels bossLine;
     private int tint;
 
     @Override
@@ -224,9 +229,16 @@ public final class SlayerRewards implements Feature {
         if (!names.isEmpty()) alerts.line("Slayer rewards waiting: " + names, 4);
     }
 
-    private static SlayerLevels rewardsLine(Menu menu) {
-        var match = RewardPatterns.REWARDS.compiled().matcher(menu.title());
-        return match.matches() ? SlayerLevels.fromWord(match.group("word")) : null;
+    private SlayerLevels rewardsLine(Menu menu) {
+        var pattern = RewardPatterns.REWARDS.compiled();
+        if (pattern != titlePattern || !menu.title().equals(lastTitle)) {
+            lastTitle = menu.title();
+            titlePattern = pattern;
+            var match = pattern.matcher(lastTitle);
+            rewardLine = match.matches() ? SlayerLevels.fromWord(match.group("word")) : null;
+            bossLine = SlayerLevels.fromBoss(lastTitle);
+        }
+        return rewardLine;
     }
 
     private static boolean claimable(MenuItem item) {
@@ -276,17 +288,18 @@ public final class SlayerRewards implements Feature {
 
     private Optional<SlotDecoration> decorate(MenuItem item, Menu menu) {
         if (menu.type().equals("slayer")) {
-            for (var line : book.lines()) {
-                var bossName = SlayerLevelMenus.TITLE.compiled().matcher(item.name());
-                if (bossName.find() && SlayerLevels.fromBoss(bossName.group()) == line) {
+            if (book.pending() == 0) return Optional.empty();
+            var bossName = SlayerLevelMenus.TITLE.compiled().matcher(item.name());
+            if (bossName.find()) {
+                var line = SlayerLevels.fromBoss(bossName.group());
+                if (line != null && book.get(line).count() > 0) {
                     return Optional.of(new SlotDecoration(Optional.of("!"), 0x9ECE6A, OptionalInt.of(tint)));
                 }
             }
         } else if (rewardsLine(menu) != null) {
             if (claimable(item)) return Optional.of(SlotDecoration.highlight(tint));
-        } else if (leveling(item)) {
-            var line = SlayerLevels.fromBoss(menu.title());
-            if (line != null && book.get(line).count() > 0) return Optional.of(SlotDecoration.highlight(tint));
+        } else if (bossLine != null && book.get(bossLine).count() > 0 && leveling(item)) {
+            return Optional.of(SlotDecoration.highlight(tint));
         }
         return Optional.empty();
     }

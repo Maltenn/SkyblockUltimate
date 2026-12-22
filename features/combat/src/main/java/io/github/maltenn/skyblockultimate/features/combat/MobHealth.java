@@ -180,7 +180,7 @@ public final class MobHealth implements Feature {
         List<Mob> nearby = new ArrayList<>();
         Map<Integer, Fight> stillZero = new HashMap<>();
         for (Mob mob : event.mobs()) {
-            Fight pending = zeroHealth.remove(mob.id());
+            Fight pending = zeroHealth.isEmpty() ? null : zeroHealth.remove(mob.id());
             if (pending != null && mob.health().orElse(-1) == 0 && mob.box().isPresent()) {
                 stillZero.put(mob.id(), pending);
             }
@@ -194,9 +194,11 @@ public final class MobHealth implements Feature {
                 }
             }
         }
-        zeroHealth.values().forEach(fight -> kill(fight, now));
-        zeroHealth.clear();
-        zeroHealth.putAll(stillZero);
+        if (!zeroHealth.isEmpty()) {
+            zeroHealth.values().forEach(fight -> kill(fight, now));
+            zeroHealth.clear();
+        }
+        if (!stillZero.isEmpty()) zeroHealth.putAll(stillZero);
         boolean missing = picker.missing();
         boolean dead = picker.dead();
         Mob next = picker.finish(now);
@@ -274,50 +276,82 @@ public final class MobHealth implements Feature {
         // Resolve after the scan so even a farther sibling can supply this read's maximum.
         int limit = settings.get(MAX).intValue();
         boolean full = settings.get(FULL);
-        List<Shape.Label> result = new ArrayList<>();
+        var style = new LabelStyle(settings.get(STYLE), settings.get(COLOR_HIGH),
+                settings.get(COLOR_MID), settings.get(COLOR_LOW));
+        List<Shape.Label> result = new ArrayList<>(Math.min(limit, nearby.size()));
+        var tags = new TagIndex(mobs.nameTags());
         if (target != null && nearby.contains(target)) {
-            addLabel(result, target, full, true);
+            addLabel(result, target, full, true, style, tags);
         }
         for (Mob mob : nearby) {
             if (result.size() == limit) {
                 break;
             }
             if (mob != target) {
-                addLabel(result, mob, full, false);
+                addLabel(result, mob, full, false, style, tags);
             }
         }
         return result;
     }
 
-    private void addLabel(List<Shape.Label> result, Mob mob, boolean full, boolean selected) {
+    private record LabelStyle(String kind, String high, String mid, String low) {}
+
+    private void addLabel(List<Shape.Label> result, Mob mob, boolean full, boolean selected,
+                          LabelStyle style, TagIndex tags) {
         long hp = mob.health().orElseThrow();
         var max = book.max(mob);
         if (!full && hp >= max.value()) {
             return;
         }
-        String text = (selected ? "▶ " : "") + HealthLabel.text(hp, max, settings.get(STYLE));
-        int color = HealthLabel.color(HealthLabel.percent(hp, max), settings.get(COLOR_HIGH),
-                settings.get(COLOR_MID), settings.get(COLOR_LOW));
-        result.add(new Shape.Label(position(mob, mobs.nameTags()), text, color, false, false));
+        String text = (selected ? "▶ " : "") + HealthLabel.text(hp, max, style.kind);
+        int color = HealthLabel.color(HealthLabel.percent(hp, max), style.high, style.mid, style.low);
+        result.add(new Shape.Label(tags.position(mob), text, color, false, false));
     }
 
-    static Vec3 position(Mob mob, List<NameTag> tags) {
-        Vec3 head = new Vec3(mob.position().x(), mob.box().orElseThrow().max().y(), mob.position().z());
-        Vec3 best = null;
-        double nearest = Double.POSITIVE_INFINITY;
-        // Use the parsed name to distinguish the health line from timers and owner lines.
-        for (NameTag tag : tags) {
-            double distance = head.distanceTo(tag.position());
-            if (distance >= nearest) {
-                continue;
-            }
-            String line = tag.text().strip();
-            if (line.contains(mob.name()) && mob.lines().contains(line)) {
-                best = tag.position();
-                nearest = distance;
+    // Keep indices into this update only. Equal tag text can belong to several nearby mobs.
+    private static final class TagIndex {
+        private final List<NameTag> tags;
+        private int[] first;
+        private int[] next;
+
+        TagIndex(List<NameTag> tags) {
+            this.tags = tags;
+        }
+
+        private int bucket(String line) {
+            return (line.hashCode() & Integer.MAX_VALUE) % first.length;
+        }
+
+        private void index() {
+            first = new int[Math.max(1, tags.size())];
+            next = new int[tags.size()];
+            // One-based links leave zero as the end of a chain.
+            for (int i = tags.size() - 1; i >= 0; i--) {
+                int bucket = bucket(tags.get(i).text().strip());
+                next[i] = first[bucket];
+                first[bucket] = i + 1;
             }
         }
-        return best == null ? head.add(0, ABOVE_BODY, 0) : best.add(0, -BELOW_TAG, 0);
+
+        Vec3 position(Mob mob) {
+            if (first == null) index();
+            Vec3 head = new Vec3(mob.position().x(), mob.box().orElseThrow().max().y(), mob.position().z());
+            int best = -1;
+            double nearest = Double.POSITIVE_INFINITY;
+            for (String line : mob.lines()) {
+                if (!line.contains(mob.name())) continue;
+                for (int i = first[bucket(line)] - 1; i >= 0; i = next[i] - 1) {
+                    NameTag tag = tags.get(i);
+                    if (!line.equals(tag.text().strip())) continue;
+                    double distance = head.distanceTo(tag.position());
+                    if (distance < nearest || distance == nearest && i < best) {
+                        best = i;
+                        nearest = distance;
+                    }
+                }
+            }
+            return best < 0 ? head.add(0, ABOVE_BODY, 0) : tags.get(best).position().add(0, -BELOW_TAG, 0);
+        }
     }
 
     private void draw(List<Shape.Label> labels) {

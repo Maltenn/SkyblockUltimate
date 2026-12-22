@@ -9,7 +9,12 @@ import java.util.LinkedHashMap;
  * the player's melee target when several health readings fall together.
  */
 final class TargetPicker {
-    private record Reading(long health, Instant seen, Instant firstDrop, Instant dropped) {}
+    private static final class Reading {
+        long health;
+        Instant seen;
+        Instant firstDrop;
+        Instant dropped;
+    }
     private final LinkedHashMap<Integer, Reading> readings = new LinkedHashMap<>();
     private Mob target;
     private Mob nearestDrop;
@@ -41,17 +46,21 @@ final class TargetPicker {
             excluded |= current;
             return;
         }
-        Reading old = readings.get(mob.id());
+        Integer id = mob.id();
+        Reading reading = readings.get(id);
         long hp = mob.health().orElseThrow();
-        boolean recent = old != null && now.isBefore(old.seen().plusSeconds(10));
-        boolean drop = recent && hp < old.health();
-        Instant first = recent ? old.firstDrop() : null;
-        Instant last = recent ? old.dropped() : null;
-        if (drop) {
-            first = first == null ? now : first;
-            last = now;
+        if (reading == null || !now.isBefore(reading.seen.plusSeconds(10))) {
+            reading = new Reading();
+            reading.health = hp;
         }
-        readings.putLast(mob.id(), new Reading(hp, now, first, last));
+        boolean drop = hp < reading.health;
+        if (drop) {
+            if (reading.firstDrop == null) reading.firstDrop = now;
+            reading.dropped = now;
+        }
+        reading.health = hp;
+        reading.seen = now;
+        readings.putLast(id, reading);
         if (current) {
             target = mob;
             seen = true;
@@ -66,7 +75,7 @@ final class TargetPicker {
     }
 
     Instant firstDrop() {
-        return readings.get(target.id()).firstDrop();
+        return readings.get(target.id()).firstDrop;
     }
 
     boolean dead() {
@@ -75,15 +84,15 @@ final class TargetPicker {
 
     Mob finish(Instant now) {
         Reading old = target == null ? null : readings.get(target.id());
-        if (old == null || old.health() == 0 || old.dropped() == null
-                || !now.isBefore(old.seen().plusSeconds(1))
-                || !now.isBefore(old.dropped().plusSeconds(6))
-                || nearestDrop != null && !now.isBefore(old.dropped().plusMillis(1500))) {
+        if (old == null || old.health == 0 || old.dropped == null
+                || !now.isBefore(old.seen.plusSeconds(1))
+                || !now.isBefore(old.dropped.plusSeconds(6))
+                || nearestDrop != null && !now.isBefore(old.dropped.plusMillis(1500))) {
             target = nearestDrop;
         }
         Instant cutoff = now.minusSeconds(10);
         while (!readings.isEmpty() && (readings.size() > 4096
-                || !readings.firstEntry().getValue().seen().isAfter(cutoff))) {
+                || !readings.firstEntry().getValue().seen.isAfter(cutoff))) {
             readings.pollFirstEntry();
         }
         return target;

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.ArrayList;
@@ -7,7 +8,20 @@ import java.util.List;
 import java.util.OptionalInt;
 
 final class BuildSite {
-    private BuildSite() {}
+    private record Line(boolean overall, int percent, String helpers, boolean done) {}
+    private final TextMemo<Line> lines = new TextMemo<>(BuildSite::parse);
+
+    private static Line parse(String text) {
+        var overall = KuudraBuildPatterns.TOTAL.compiled().matcher(text);
+        if (overall.matches()) {
+            return new Line(true, Integer.parseInt(overall.group("percent")), overall.group("helpers"), false);
+        }
+        var progress = KuudraBuildPatterns.PILE.compiled().matcher(text);
+        boolean done = KuudraBuildPatterns.DONE.compiled().matcher(text).matches();
+        int value = progress.matches() ? Integer.parseInt(progress.group("percent")) : -1;
+        if (value < 0 && !done && !KuudraPatterns.BUILD.compiled().matcher(text).matches()) return null;
+        return new Line(false, value, null, done);
+    }
 
     record Pile(Vec3 position, OptionalInt percent, boolean done) {}
 
@@ -28,26 +42,24 @@ final class BuildSite {
     }
 
     static Reading read(List<NameTag> tags) {
+        return new BuildSite().scan(tags);
+    }
+
+    Reading scan(List<NameTag> tags) {
+        lines.begin(KuudraBuildPatterns.TOTAL.compiled(), KuudraBuildPatterns.PILE.compiled(),
+                KuudraBuildPatterns.DONE.compiled(), KuudraPatterns.BUILD.compiled());
         int total = -1;
         OptionalInt helpers = OptionalInt.empty();
         var piles = new ArrayList<Pile>();
         for (var tag : tags) {
-            String text = tag.text();
-            var overall = KuudraBuildPatterns.TOTAL.compiled().matcher(text);
-            if (overall.matches()) {
-                int value = Integer.parseInt(overall.group("percent"));
-                String count = overall.group("helpers");
-                if (value > total || (value == total && count != null)) {
-                    total = value;
-                    helpers = count == null ? OptionalInt.empty() : OptionalInt.of(Integer.parseInt(count));
-                }
-                continue;
+            Line line = lines.get(tag.text());
+            if (line == null) continue;
+            if (!line.overall) {
+                merge(piles, tag.position(), line.percent, line.done);
+            } else if (line.percent > total || (line.percent == total && line.helpers != null)) {
+                total = line.percent;
+                helpers = line.helpers == null ? OptionalInt.empty() : OptionalInt.of(Integer.parseInt(line.helpers));
             }
-            var progress = KuudraBuildPatterns.PILE.compiled().matcher(text);
-            boolean done = KuudraBuildPatterns.DONE.compiled().matcher(text).matches();
-            int value = progress.matches() ? Integer.parseInt(progress.group("percent")) : -1;
-            if (value < 0 && !done && !KuudraPatterns.BUILD.compiled().matcher(text).matches()) continue;
-            merge(piles, tag.position(), value, done);
         }
         return new Reading(optional(total), helpers, List.copyOf(piles));
     }

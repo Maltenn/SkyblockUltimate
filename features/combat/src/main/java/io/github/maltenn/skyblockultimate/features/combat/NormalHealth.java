@@ -9,11 +9,26 @@ final class NormalHealth {
 
     private final LinkedHashMap<Family, Long> minimum = new LinkedHashMap<>();
 
+    // Adjacent mobs often share a family. Keep only the last lookup, including misses.
+    private Family last;
+    private Long lastMinimum;
+
+    private Long lookup(String name, int level) {
+        if (last == null || last.level != level || !last.name.equals(name)) {
+            last = new Family(name, level);
+            lastMinimum = minimum.get(last);
+        }
+        return lastMinimum;
+    }
+
     void observe(String baseName, OptionalInt level, long maxHealth) {
         if (level.isEmpty() || maxHealth <= 0) {
             return;
         }
-        minimum.merge(new Family(baseName, level.getAsInt()), maxHealth, Math::min);
+        Long known = lookup(baseName, level.getAsInt());
+        if (known != null && known <= maxHealth) return;
+        lastMinimum = maxHealth;
+        minimum.put(last, lastMinimum);
         if (minimum.size() > 512) {
             minimum.pollFirstEntry();
         }
@@ -21,7 +36,7 @@ final class NormalHealth {
 
     OptionalInt ratio(String baseName, OptionalInt level, long maxHealth) {
         if (level.isPresent()) {
-            Long normal = minimum.get(new Family(baseName, level.getAsInt()));
+            Long normal = lookup(baseName, level.getAsInt());
             if (normal != null) {
                 double actual = (double) maxHealth / normal;
                 int nearest = (int) Math.round(actual);
@@ -36,5 +51,7 @@ final class NormalHealth {
 
     void clear() {
         minimum.clear();
+        last = null;
+        lastMinimum = null;
     }
 }

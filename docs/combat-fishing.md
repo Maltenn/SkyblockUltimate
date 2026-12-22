@@ -6,6 +6,19 @@ lists the reference file and recording status for every combat text key. Fishing
 against SkyHanni, Skyblocker and SBO on 2026-12-17; [the fishing pattern table](game-state.md#sea-creature-species-276)
 lists its sources. A live recording is still needed to verify wording and timing.
 
+## Combat client cost (2026-12-21)
+
+The [cost results](own-cost.md) cover the combat replay and a separate Kuudra scan.
+Mob highlights parse the name list when it changes. Health labels look up tags by text
+within the current update, using distance and original order to resolve duplicates.
+Individual readings still expire after ten seconds. The normal health lookup resets with
+its island, server and profile history.
+
+Bestiary reuses matchers only within a page. Slayer slot marks remember the menu title
+and active pattern, then check the current item and reward state. Kuudra readers use
+`TextMemo` for tag meanings only. Pattern changes invalidate the memo, and each scan
+uses current positions, even when many crates or piles share the same text.
+
 ## Combat text audit (2026-12-17)
 
 - Slayer keeps the same quest history for Atoned Horror, Conjoined Brood and Bloodfiend.

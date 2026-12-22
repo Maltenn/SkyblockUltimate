@@ -28,6 +28,8 @@ public final class MobHighlight implements Feature {
     public static final Setting<String> COLOR = Setting.text("combat.mob_highlight.color", "FF55FF55");
     static final int MAX = 30;
 
+    private List<String> wanted = List.of();
+
     @Override
     public void activate(FeatureContext context) {
         Settings settings = context.service(Settings.class);
@@ -36,10 +38,10 @@ public final class MobHighlight implements Feature {
         // Reading entities costs time: only while there is a name to look for.
         Subscription[] need = {null};
         Runnable refresh = () -> {
-            boolean wanted = !names(settings.get(NAMES)).isEmpty();
-            if (wanted && need[0] == null) {
+            wanted = names(settings.get(NAMES));
+            if (!wanted.isEmpty() && need[0] == null) {
                 need[0] = mobs.need();
-            } else if (!wanted && need[0] != null) {
+            } else if (wanted.isEmpty() && need[0] != null) {
                 need[0].close();
                 need[0] = null;
                 boxes.set(List.of());
@@ -53,7 +55,7 @@ public final class MobHighlight implements Feature {
             }
         });
         context.on(MobsUpdated.class, e -> {
-            List<String> wanted = names(settings.get(NAMES));
+            if (wanted.isEmpty()) return;
             int color = BossHighlight.color(settings.get(COLOR));
             List<Shape> shapes = new ArrayList<>();
             for (Mob mob : e.mobs()) {
@@ -75,6 +77,9 @@ public final class MobHighlight implements Feature {
 
     static boolean matches(Mob mob, List<String> wanted) {
         String name = mob.name().toLowerCase(Locale.ROOT);
-        return wanted.stream().anyMatch(name::contains);
+        for (String part : wanted) {
+            if (name.contains(part)) return true;
+        }
+        return false;
     }
 }

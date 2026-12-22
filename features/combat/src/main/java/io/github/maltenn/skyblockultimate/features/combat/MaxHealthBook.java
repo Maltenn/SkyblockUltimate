@@ -9,7 +9,10 @@ import java.util.OptionalInt;
 final class MaxHealthBook {
     record Estimate(long value, boolean exact) {}
     private record Family(String name, OptionalInt level) {}
-    private record Peak(long health, Instant seen) {}
+    private static final class Peak {
+        long health;
+        Instant seen;
+    }
 
     private static final class History {
         long highest;
@@ -26,13 +29,17 @@ final class MaxHealthBook {
 
     void prune(Instant now) {
         Instant cutoff = now.minusSeconds(10);
-        individuals.values().removeIf(peak -> !peak.seen().isAfter(cutoff));
+        individuals.values().removeIf(peak -> !peak.seen.isAfter(cutoff));
     }
 
     void observe(Mob mob, Instant now) {
         long hp = mob.health().orElseThrow();
-        Peak previous = individuals.get(mob.id());
-        individuals.putLast(mob.id(), new Peak(previous == null ? hp : Math.max(previous.health(), hp), now));
+        Integer id = mob.id();
+        Peak peak = individuals.get(id);
+        if (peak == null) peak = new Peak();
+        peak.health = Math.max(peak.health, hp);
+        peak.seen = now;
+        individuals.putLast(id, peak);
         if (individuals.size() > 4096) {
             individuals.pollFirstEntry();
         }
@@ -54,7 +61,7 @@ final class MaxHealthBook {
             return new Estimate(history.exact, true);
         }
         Peak peak = individuals.get(mob.id());
-        long highest = peak == null ? hp : Math.max(hp, peak.health());
+        long highest = peak == null ? hp : Math.max(hp, peak.health);
         return new Estimate(history == null ? highest : Math.max(highest, history.highest), false);
     }
 }

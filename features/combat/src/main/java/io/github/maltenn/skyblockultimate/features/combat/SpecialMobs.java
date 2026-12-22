@@ -200,18 +200,19 @@ public final class SpecialMobs implements Feature {
                 }
             }
             for (NameTag tag : mobs.nameTags()) {
+                if (!tag.text().contains("Corrupted")) continue;
                 String line = tag.text().strip();
                 if (attached.getOrDefault(line, 0) > 0) {
                     attached.merge(line, -1, Integer::sum);
                     continue;
                 }
                 double d = player.get().distanceTo(tag.position());
-                if (d <= range && line.contains("Corrupted")) {
+                if (d <= range) {
                     SpecialRead.readTag(tag).ifPresent(s -> near.add(new Nearby(s, d)));
                 }
             }
         }
-        near.sort(Comparator.comparingDouble(Nearby::distance));
+        if (near.size() > 1) near.sort(Comparator.comparingDouble(Nearby::distance));
         render(near, now);
     }
 

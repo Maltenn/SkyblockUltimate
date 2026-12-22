@@ -95,6 +95,21 @@ class MobHealthTest {
     }
 
     @Test
+    void identicalTagsUseNearestBodyAndFollowNewPositionsAndStyle() {
+        entities(body(3), body(6), tag(6, "1k/2k"), tag(3, "1k/2k"));
+        assertEquals(List.of(new Vec3(3, 66.7, 0), new Vec3(6, 66.7, 0)),
+                labels().stream().map(Shape.Label::position).toList());
+        settings.set(MobHealth.STYLE, "bar");
+        settings.set(MobHealth.COLOR_HIGH, "FF123456");
+        entities(body(4), tag(4, "1k/2k"));
+        assertEquals(1, labels().size());
+        var label = labels().getFirst();
+        assertEquals(new Vec3(4, 66.7, 0), label.position());
+        assertEquals(10, label.text().length());
+        assertEquals(0xff123456, label.argb());
+    }
+
+    @Test
     void sharedMaximumAndIslandReset() {
         settings.set(MobHealth.STYLE, "numbers");
         read("500");

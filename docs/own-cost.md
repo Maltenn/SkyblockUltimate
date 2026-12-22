@@ -107,6 +107,34 @@ from 14,989 to 15,128. Those totals include other modules.
 
 ### Screen results
 
+### Combat results (Windows, JDK 25, 2026-12-21)
+
+Mean per owner in the first and last replay, with the owner print limit temporarily expanded.
+The 60-mob replay has no configured highlight names, owned boss or summons. Allocations were
+consistent across repeats. Times varied under load, with some means higher in the last run.
+
+| Work | Before | After | Why |
+| --- | --- | --- | --- |
+| Mob health, 60 mobs | 28.00 µs, 13,925 B | 22.40 µs, 7,420 B | Reuse health readings and bar strings. Index tags once per update. |
+| Mob highlights, 60 mobs | 6.42 µs, 11,000 B | 0.46 µs, 0 B | Parse filters on edit and skip empty filters. |
+| Special mobs, 60 mobs | 7.10 µs, 7,641 B | 9.21 µs, 3,381 B | Reuse the last family minimum and skip unrelated tags. |
+| Boss highlight, 60 mobs | 2.54 µs, 192 B | 0.51 µs, 0 B | Find the first owned boss in one loop. |
+| Summons, 60 mobs | 2.87 µs, 576 B | 0.82 µs, 0 B | Skip sorting when there are no live or pending summons. |
+| Bestiary, menu contents | 47.88 µs, 112,248 B | 58.53 µs, 6,154 B | Reset matchers per line and read following counts only where needed. |
+| Slayer rewards, slots after tick | 1.53 µs, 1,427 B | 1.48 µs, 0 B | Classify the title once and skip unrelated slots. |
+| Wrong slayer, slots after tick | 1.12 µs, 676 B | 1.65 µs, 6 B | Reuse the title match while the title and pattern agree. |
+| Kuudra supplies scan* | 26,045 B | 3,950 B | Remember drop and ballista tag matches. |
+| Kuudra spots scan* | 17,280 B | 1,976 B | Remember open and filled tags. |
+| Kuudra crate priority scan* | 8,736 B | 2,091 B | Remember receipt tags after the fall. |
+| Kuudra build scan* | 36,984 B | 2,069 B | Remember progress and pile text, then merge current positions. |
+
+\* The replay misses these Kuudra phases. A separate local allocation probe used 60 distinct
+unchanged zombie tags (100–159 HP out of 200), 3,000 warmups and 10,000 scans per reader.
+It measured the client thread with `ThreadMXBean`, with no blocks present and the crate
+watch inside its spawn window. These are repeated negative matches, not a live boss fight.
+
+### Rendering results
+
 What one frame asks of the game, 1920 x 1080 with software rendering (`-PsbuCost`, 2026-12-21).
 Times are layout plus vertices and noisy, because other work ran on the machine:
 

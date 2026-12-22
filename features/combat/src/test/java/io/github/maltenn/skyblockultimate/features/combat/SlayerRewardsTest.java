@@ -94,6 +94,17 @@ class SlayerRewardsTest {
         return harness.kernel().services().get(SkyblockState.class).menu().orElseThrow();
     }
 
+    @Test
+    void marksFollowTitleAndClaimsWithoutCachingSlotState() {
+        var button = item(10, "Boss Leveling Rewards", "Click to view!");
+        open(LEVELS, item(10, "Wolf I", "Click to claim!"));
+        assertTrue(decoration(open("Sven Packmaster", button), 10).isPresent());
+        assertTrue(decoration(open("Revenant Horror", button), 10).isEmpty());
+        assertTrue(decoration(open("Sven Packmaster", button), 10).isPresent());
+        open(LEVELS, item(10, "Wolf I", ""));
+        assertTrue(decoration(open("Sven Packmaster", button), 10).isEmpty());
+    }
+
     private Optional<SlotDecoration> decoration(Menu menu, int slot) {
         return harness.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu);
     }
