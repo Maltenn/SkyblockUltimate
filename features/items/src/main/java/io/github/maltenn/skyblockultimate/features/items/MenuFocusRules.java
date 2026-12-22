@@ -9,6 +9,8 @@ final class MenuFocusRules {
     interface PriceFacts {
         boolean loaded();
         boolean product(String id);
+        /** The Bazaar product a stack sells as: books trade per enchantment and level, not by item id. */
+        default String key(SkyblockItem item) { return item.id(); }
     }
 
     enum Reason {
@@ -64,7 +66,8 @@ final class MenuFocusRules {
                 if (auction && prices.loaded() && prices.product(id)) return Optional.of(Reason.AUCTION_PRODUCT);
             }
             case BAZAAR -> {
-                if (prices.loaded() && !prices.product(id)) return Optional.of(Reason.NON_PRODUCT);
+                // A shard's item id does not say which product it is, so it stays unknown.
+                if (prices.loaded() && !id.equals("ATTRIBUTE_SHARD") && !prices.product(prices.key(item))) return Optional.of(Reason.NON_PRODUCT);
             }
             case ACCESSORY_BAG -> {
                 String type = item.type();
