@@ -42,6 +42,10 @@ class RecipeDataTest {
         assertTrue(data.notice().contains("Copyright (c) 2020 Moulberry"));
         assertEquals(0, data.skipped());
         assertEquals(SIZE, data.recipes().size());
+        assertEquals(java.util.Map.of(RecipeKind.CRAFTING, 2762L, RecipeKind.NPC_SHOP, 1112L,
+                RecipeKind.KAT_UPGRADE, 244L, RecipeKind.FORGE, 124L),
+                data.recipes().stream().collect(java.util.stream.Collectors.groupingBy(
+                        recipe -> recipe.kind(), java.util.stream.Collectors.counting())));
         assertEquals(SIZE, data.recipes().stream().map(r -> r.id()).distinct().count());
     }
 }

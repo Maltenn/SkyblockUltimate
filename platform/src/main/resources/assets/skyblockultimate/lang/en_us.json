@@ -349,6 +349,7 @@
   "skyblockultimate.feature.items.menu_value": "Menu value",
   "key.skyblockultimate.slot_lock": "Lock or unlock slot",
   "skyblockultimate.feature.items.menu_value.desc": "Shows the total value and top items in open storage.",
+  "key.skyblockultimate.item_recipe": "Show hovered item recipes",
   "key.skyblockultimate.item_history": "Look up hovered item price history",
   "skyblockultimate.feature.items.price_history": "Price history",
   "skyblockultimate.feature.items.price_history.desc": "Look up prices on Coflnet with a key or /sbu history.",

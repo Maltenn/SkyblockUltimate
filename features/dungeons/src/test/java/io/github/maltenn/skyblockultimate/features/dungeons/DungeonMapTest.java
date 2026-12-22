@@ -80,6 +80,23 @@ class DungeonMapTest {
         assertEquals(1, events.size());
     }
 
+    @Test void discoveredNamesRefreshWithoutDecodingOrRevealingUnopenedTiles() {
+        picture = f.tile(2, 85).picture(1);
+        game.ticks(5);
+        try (var table = values.publish(DungeonRooms.TABLE)) {
+            table.set(new DungeonRooms.Table(Map.of(1, "Altar Test", 2, "Hidden")));
+            game.ticks(5);
+            String card = values.get(DungeonMap.CARD).orElseThrow().toString();
+            assertTrue(card.contains("Altar"));
+            assertFalse(card.contains("Altar Test"));
+            assertFalse(card.contains("Hidden"));
+            table.clear(); // map_names off
+            game.ticks(5);
+            assertFalse(values.get(DungeonMap.CARD).orElseThrow().toString().contains("Altar"));
+            assertEquals(1, feature.decodes);
+        }
+    }
+
     @Test void quiet() {
         assertTrue(values.get(DungeonMap.CARD).isEmpty());
         assertTrue(values.get(DungeonMap.ROOMS).isEmpty());

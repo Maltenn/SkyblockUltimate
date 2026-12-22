@@ -430,6 +430,7 @@ together take about 1.5 ms of every second of recorded play, drawing not include
 
 | Work | Limit | Invalidation |
 | --- | --- | --- |
+| Dungeon rooms | One 129-block column per segment plus adjacent candidates, one hash after two equal reads. Four one-block probes per complete round (up to eight rounds). At most three columns and four probes held, ≤391 blocks. | Check cell every five ticks. One new request per ten ticks, retry missing reads after twenty. Settled rooms use cached cells. Release on exit or boss. |
 | Watched inventory | Slot 8 and one 16 KiB CRC32 every five ticks | No watch outside dungeons or while hidden in boss |
 | Picture | 36 tiles and up to 60 connections | Decode on new snapshot, retry a missing layout when the floor arrives |
 | HUD | 11×11 grid with equal fills joined into bars | Layout, labels, tile occupancy, heading octant or settings changes |

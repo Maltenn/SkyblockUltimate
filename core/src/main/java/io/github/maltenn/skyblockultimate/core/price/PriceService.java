@@ -34,6 +34,18 @@ import java.util.function.Supplier;
  * lookups in immutable tables.
  */
 public final class PriceService implements Prices {
+    private ItemCatalog namedCatalog;
+    private long nameRevision;
+
+    @Override public long catalogVersion() {
+        var current = catalog.get();
+        if (namedCatalog != current) {
+            namedCatalog = current;
+            nameRevision++;
+        }
+        return nameRevision;
+    }
+
     public static final URI BAZAAR = URI.create("https://api.hypixel.net/v2/skyblock/bazaar");
     public static final Set<String> HYPIXEL_HOSTS = Set.of("api.hypixel.net");
     public static final Duration BAZAAR_INTERVAL = Duration.ofMinutes(5);

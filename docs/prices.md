@@ -3380,6 +3380,33 @@ by the stored layout factor. Minecraft's scale option and item atlas stay unchan
 Pixel-exact item atlases for each scale, loom banner and enchanting-book previews, and
 Ctrl+wheel resizing are outside this version.
 
+## Recipe book
+
+Run `/sbu recipe` on SkyBlock to browse the bundled catalogue. Try `/sbu recipe hyperion`,
+`/sbu recipe @forge uses:golden plate` or `/sbu recipe @kat frog`. Search accepts all words
+in a display name or ID, with prefix matches first. A unique exact match opens directly.
+The optional **Show hovered item recipes** key is unbound by default. It reads the item ID,
+including pet tier or book enchantment, and falls back to uses for raw ingredients.
+
+The bottom bar pages through results or alternative recipes. Switch between Makes and Uses,
+or cycle All, Craft, Forge, NPC and Kat (`@craft`, `@forge`, `@npc`, `@kat`). Click a craftable
+ingredient or a Uses output to follow it. Back restores up to 32 pages of history.
+Add to buy list saves one output batch if the list is enabled and has room. A tilde escapes
+the tier separator in list targets such as `FROG~1:1`. Variant IDs use `%3A` for a literal colon.
+
+Hover the book for batch totals. Cost includes coins and ingredients at instant or buy-order
+prices, with craft graph estimates for unlisted ingredients. Sells uses the profile valuation.
+Profit deducts the same estimated Bazaar or auction fees as craft tooltips. Ironman, Bingo
+and Stranded use NPC values. A question mark means a price is missing. The stock check uses
+the selected recipe's immediate inputs, current inventory, last read sacks and purse. It cannot
+verify unlocks, open Forge slots or stale sack counts. Reopen the page to refresh.
+
+`items.recipe_book` defaults on, with `price` set to `instant` (also `order`) and `can_make`
+enabled. The local menu works independently of REI and JEI. No server command or container
+click is sent. The command and key fire `items.recipe_book.open` with `query`. Each detail
+view fires `items.recipe_book.viewed` with `item`, `kind`, known `cost`, `value` and `profit`,
+and `craftable` when stock checking is enabled.
+
 ## Recipe viewers (#921, `items.recipes`)
 
 On SkyBlock, hover an item and use REI or JEI's recipe and uses keys (normally R and U).

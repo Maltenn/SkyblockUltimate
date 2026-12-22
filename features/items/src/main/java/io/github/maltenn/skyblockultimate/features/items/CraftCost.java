@@ -107,6 +107,10 @@ public final class CraftCost implements Feature, Tooltips.ShiftProvider {
     }
 
     private double sale(String key, int count) {
+        return sale(prices, settings, key, count);
+    }
+
+    static double sale(Prices prices, Settings settings, String key, int count) {
         var sell = prices.bazaarSell(key);
         if (sell.isPresent()) return sell.getAsDouble() * count * (1 - settings.get(SellMethod.TAX_PERCENT) / 10000.0);
         var clean = prices.cleanBin(key);
