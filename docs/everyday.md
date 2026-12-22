@@ -271,6 +271,42 @@ Check the green and red ꤥ tags. Highlighting needs access to standalone tag co
 Gift chat filtering and collection log credit are follow-ups. Frozen Treasure and
 Reindrake tracking belong to separate features.
 
+## Jerry's Workshop (#856, `everyday.winter`)
+
+Event Timers reminds you before Late Winter 1. Its `event.jerrys_workshop.seconds` and
+`.active` follow Late Winter 1–31 only. On the island the tab countdown takes priority,
+including bonus openings. Without it we use the calendar end during Late Winter except
+in real December (UTC). Arriving inside the warning window stays quiet.
+
+The card shows closing time in the last 30 minutes, the latest Reindrake summoner for
+90 seconds and defense after your total damage becomes positive. A double counts twice.
+A catch line up to five seconds before the spawn suppresses your duplicate title.
+Set a key to return to island spawn with `/sbu key when 1 winter.reindrake_active do warp winter`.
+The mod never warps on its own. Outside the island, `everyday.season_locked.enabled` adds
+an opening countdown to seasonal lock messages at most once per name every 30 seconds.
+
+**Settings** under `everyday.winter.` apply immediately. `hud`, `defense_card`,
+`close_alert` and `reindrake_alert` start on. `wave_alert`, `sound` and `reindrake_own`
+start off. Set `close_card_minutes` (0–120), `close_alert_minutes` (1–60, default 5)
+and `reindrake_seconds` (15–600).
+
+**Values** under `winter.` include `workshop_closes_in` in seconds when known,
+`reindrake_active`, `reindrake_by`, `reindrake_double`, `reindrake_own` during the window,
+and `reindrakes_seen` for the visit. Sidebar values are `wave`, `next_wave` (seconds,
+zero for Soon), `magma_left`, `damage`, `cube_damage` and `event_start` (seconds).
+Triggers are `winter.closing` (seconds), `winter.reindrake` (player, double, own)
+and `winter.wave` (wave).
+
+[Sources by line](game-state.md#jerrys-workshop) include SkyHanni and Feesh for
+the tab and spawn, Skyblocker for the catch, and SkyHanni for defense and season locks.
+
+**Not verified yet** — Record the exact tab value and whether it appears in December,
+ranked and unranked spawns, catch versus WOAH order, all six defense lines and locks
+on other islands.
+
+**Not done yet** — Island open status, Yeti and Reindrake catch counters, New Year Cake
+reminders, Refined Jyrre timer and Frozen Treasure highlighting. Warp stays key-only.
+
 ## Active pet
 
 Enable the Pet widget in SkyBlock's tab settings for regular XP updates. Open `/pets` on the

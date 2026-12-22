@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.world.BorderWarning;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.PickobulusPatterns;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
+import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -255,6 +256,7 @@ public final class GameSession {
                 onHypixel = true;
                 if (location != null && !Objects.equals(location.serverName(), newLocation.serverName())) {
                     guard(MOBS, "mobs", mobs::clear);
+                    kernel.events().post(new ServerChanged());
                     guard(TAB, "tab list", () -> tab.forgetWidget("Commissions"));
                     guard(TAB, "tab list", () -> tab.forgetWidget("Crystals"));
                 }

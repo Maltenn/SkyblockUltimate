@@ -3,6 +3,50 @@
 Module `features/dungeons`. Run features activate in mode `dungeon`. Croesus runs across SkyBlock. Roadmap
 area 10. Game knowledge: [game/dungeons.md](game/dungeons.md).
 
+## Clean dungeon view (`dungeons.cleanup`)
+
+In Catacombs mode (`dungeon`), this SAFE feature hides decorations and pickup markers by default.
+Walking through drops still collects them. Nothing is removed from the world, clicked or sent.
+It has no card, chat output, alert or trigger. Leaving for the Dungeon Hub clears the limits.
+
+Settings under `dungeons.cleanup.` take effect on the next five-tick plan. All default on except
+`clean_end`, because players may still want boss-room cues.
+
+| Switch | Effect |
+| --- | --- |
+| `enabled` | Turn the whole feature on or off |
+| `props` | Hide Superboom TNT, Blessings, Revive Stones, Premium Flesh and Journal Entries |
+| `skulls` | Hide worn Skeleton Skulls at the same position in two consecutive samples |
+| `healer` | Hide Healer orbs and the fairy |
+| `soulweaver`, `tentacle` | Hide the corresponding worn heads |
+| `archer`, `explosions` | Hide dropped bone meal and suppress explosion particles and emitters independently |
+| `clean_end` | On the defeat line, suppress particles and hide the ending scene except you, unnamed chest stands and selected keeps |
+| `end_players`, `keep_guardians` | Keep teammates and F3/M3 Guardians visible without sneaking |
+| `end_music` | During clean end, mute note blocks until Team Score or a transfer |
+
+Unlike SkyHanni's formatted checks, keyed plain tags survive colour changes. A matching label
+also hides the closest unnamed head horizontally within half a block and up to 2.5 blocks below.
+Only Soulweaver, Tentacle and fairy detection needs texture hashes. Skyblocker covers Soulweaver
+and SBO has no equivalent. Odin removes entities. Our render hook leaves pickups and other readers intact.
+
+The shared mob reader runs for labels and skulls only when the entity hook works. TextMemo reuses
+tag matches. Skull history holds up to 4,096 positions per sample. The frame path checks one flag
+when off and reuses primitive verdicts by id when on. Each verdict and count cache holds 4,096 ids.
+Missing hooks leave vanilla drawing in place. Check counts and health in `/sbu status` or
+`/sbu diagnostics`. Rules can read `dungeons.cleanup_active`, `dungeons.cleanup_hidden` (props since
+startup), `dungeons.cleanup_end` and `dungeons.cleanup_available` (entity hook).
+
+### Not verified yet
+
+Record orb tails, tag offsets, current textures, the `JOURNAL_ENTRY` and `REVIVE_STONE` ids and
+the delay between boss death and the defeat line. In the cleanup playtest step turn on
+`dungeons.cleanup.clean_end` manually. Check pickups, teammates, Guardians, chests and music.
+
+### Not in this run
+
+Boss-room damage splashes, particles near hidden props, Livid or Blood mob clutter, mage beam
+and Kuudra. SkyHanni can start cleanup at zero boss health. We wait for the run-end chat line.
+
 ## Client cost, 2026-12-21
 
 The [dungeon measurements](own-cost.md#dungeon-results) cover a synthetic F7 run because the

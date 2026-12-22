@@ -61,6 +61,7 @@ public final class EventTimers implements Feature {
     public static final Setting<Long> SOON_MINUTES = Setting.wholeNumber("everyday.event_timers.soon_minutes", 5, 0, 30);
     /** Events reminded by default: the ones players plan around. */
     private static final Set<SkyblockEvent> REMINDED = Set.of(SkyblockEvent.DARK_AUCTION,
+            SkyblockEvent.JERRYS_WORKSHOP,
             SkyblockEvent.JACOBS_CONTEST, SkyblockEvent.SPOOKY_FESTIVAL, SkyblockEvent.SEASON_OF_JERRY,
             SkyblockEvent.NEW_YEAR, SkyblockEvent.TRAVELING_ZOO);
     static final Id STARTING_SOON = Id.of("event.starting_soon");

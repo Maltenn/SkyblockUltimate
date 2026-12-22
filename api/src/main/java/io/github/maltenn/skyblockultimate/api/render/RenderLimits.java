@@ -227,6 +227,50 @@ public interface RenderLimits {
 
     default long treeDebrisHidden() { return 0; }
 
+    /** Explicit ids, invisible stand head textures and dropped item ids. */
+    @Experimental
+    record Props(Set<Integer> ids, Set<String> wornHeads, Set<String> heldHeads, Set<String> groundItems) {
+        public static final Props NONE = new Props(Set.of(), Set.of(), Set.of(), Set.of());
+
+        public Props {
+            ids = Set.copyOf(ids);
+            wornHeads = normalize(wornHeads, false);
+            heldHeads = normalize(heldHeads, false);
+            groundItems = normalize(groundItems, true);
+        }
+
+        private static Set<String> normalize(Set<String> values, boolean items) {
+            var result = new HashSet<String>();
+            for (String value : values) {
+                if (value == null || value.isBlank()) throw new IllegalArgumentException("Missing prop id");
+                String id = value.strip();
+                result.add(items && !id.contains(":") ? id.toUpperCase(Locale.ROOT) : id.toLowerCase(Locale.ROOT));
+            }
+            return Set.copyOf(result);
+        }
+
+        public boolean active() {
+            return !ids.isEmpty() || !wornHeads.isEmpty() || !heldHeads.isEmpty() || !groundItems.isEmpty();
+        }
+    }
+
+    /** Hide the ending scene except the local player, unnamed armor stands and specified keeps. */
+    @Experimental
+    record EndScene(boolean hide, boolean keepPlayers, Set<Integer> keepIds, Set<String> keepTypes) {
+        public static final EndScene NONE = new EndScene(false, true, Set.of(), Set.of());
+
+        public EndScene {
+            keepIds = Set.copyOf(keepIds);
+            keepTypes = StatusIcons.ids(keepTypes);
+        }
+    }
+
+    default boolean propsAvailable() { return false; }
+
+    default long propsHidden() { return 0; }
+
+    default long endSceneHidden() { return 0; }
+
     /** Changed limits of one feature. */
     interface Handle extends Subscription {
         void set(Limits limits);
@@ -276,12 +320,26 @@ public interface RenderLimits {
      * @param lava liquid appearance and fog distance
      * @param fire first-person flame adjustments
      * @param treeDebris floating tree block display rules
+     * @param props dungeon props to skip
+     * @param endScene ending scene and exemptions
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
             FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
+            Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris,
+            Props props, EndScene endScene) {
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+            int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+            int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles, Dying dying,
             Clutter clutter, Fire fire, StatusIcons statusIcons, Lava lava, TreeDebris treeDebris) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, particles, dying, clutter, fire, statusIcons, lava,
+                    treeDebris, Props.NONE, EndScene.NONE);
+        }
+
         public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
@@ -386,6 +444,8 @@ public interface RenderLimits {
 
         public Limits {
             Objects.requireNonNull(statusIcons, "statusIcons");
+            Objects.requireNonNull(props, "props");
+            Objects.requireNonNull(endScene, "endScene");
             Objects.requireNonNull(treeDebris, "treeDebris");
             Objects.requireNonNull(lava, "lava");
             Objects.requireNonNull(fire, "fire");

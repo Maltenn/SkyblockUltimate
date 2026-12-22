@@ -3741,6 +3741,25 @@
           ]
         },
         {
+          "id": "cleanup",
+          "title": "Clean dungeon view",
+          "where": "Inside a dungeon, F3 or higher",
+          "todo": [
+            "Note TNT, blessings, orbs and skulls lying around",
+            "F3+: kill the boss with clean_end on"
+          ],
+          "judge": [
+            "Props and orbs gone, pickups still work",
+            "After the boss: team and chests visible"
+          ],
+          "features": [
+            "dungeon-cleanup"
+          ],
+          "enable": [
+            "dungeons.cleanup"
+          ]
+        },
+        {
           "id": "shadow_assassin",
           "title": "Shadow Assassin jumps",
           "where": "F3 or higher, rooms with Shadow Assassins",
@@ -4675,6 +4694,26 @@
           "enable": [
             "everyday.frozen_treasure"
           ],
+          "optional": true
+        },
+        {
+          "id": "winter",
+          "title": "Jerry's Workshop",
+          "where": "Jerry's Workshop",
+          "todo": [
+            "Stay until the tab shows Island closes in",
+            "Fish or wait for a Reindrake spawn line",
+            "Join a Season of Jerry defense"
+          ],
+          "judge": [
+            "Note the exact Island closes in text",
+            "Close warning once, not on arrival",
+            "Reindrake title names the player",
+            "Your own Reindrake: no second title",
+            "Defense card only after your first hit"
+          ],
+          "features": ["event-winter"],
+          "enable": ["everyday.winter"],
           "optional": true
         },
         {

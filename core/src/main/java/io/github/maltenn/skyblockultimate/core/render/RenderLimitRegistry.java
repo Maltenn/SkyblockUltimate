@@ -21,6 +21,26 @@ public final class RenderLimitRegistry implements RenderLimits {
     private long version;
     private Stats stats = Stats.NONE;
 
+    private boolean propsAvailable;
+    private long propsHidden;
+    private long endSceneHidden;
+
+    @Override
+    public boolean propsAvailable() { return propsAvailable; }
+
+    @Override
+    public long propsHidden() { return propsHidden; }
+
+    @Override
+    public long endSceneHidden() { return endSceneHidden; }
+
+    public void reportProps(boolean available, long props, long scene) {
+        thread.check("RenderLimits.reportProps");
+        propsAvailable = available;
+        propsHidden = props;
+        endSceneHidden = scene;
+    }
+
     private boolean flashAvailable;
     private boolean fireAvailable;
     private boolean lavaAvailable;
@@ -160,7 +180,27 @@ public final class RenderLimitRegistry implements RenderLimits {
                 merge(a.distances(), b.distances()), merge(a.particles(), b.particles()),
                 merge(a.dying(), b.dying()), merge(a.clutter(), b.clutter()), merge(a.fire(), b.fire()),
                 merge(a.statusIcons(), b.statusIcons()), merge(a.lava(), b.lava()),
-                merge(a.treeDebris(), b.treeDebris()));
+                merge(a.treeDebris(), b.treeDebris()), merge(a.props(), b.props()), merge(a.endScene(), b.endScene()));
+    }
+
+    private static <T> Set<T> union(Set<T> a, Set<T> b) {
+        var both = new HashSet<>(a);
+        both.addAll(b);
+        return both;
+    }
+
+    private static Props merge(Props a, Props b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        return new Props(union(a.ids(), b.ids()), union(a.wornHeads(), b.wornHeads()),
+                union(a.heldHeads(), b.heldHeads()), union(a.groundItems(), b.groundItems()));
+    }
+
+    private static EndScene merge(EndScene a, EndScene b) {
+        if (a.equals(EndScene.NONE)) return b;
+        if (b.equals(EndScene.NONE)) return a;
+        return new EndScene(a.hide() || b.hide(), a.keepPlayers() && b.keepPlayers(),
+                union(a.keepIds(), b.keepIds()), union(a.keepTypes(), b.keepTypes()));
     }
 
     private static TreeDebris merge(TreeDebris a, TreeDebris b) {

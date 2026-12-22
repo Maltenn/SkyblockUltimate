@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.api.world.DungeonTags;
 import io.github.maltenn.skyblockultimate.api.world.TreePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -115,6 +116,9 @@ public final class MobReader {
 
     public static void register(PatternCatalog catalog) {
         catalog.observed("SkyHanni Deployable.kt, Feesh DeployablesTimer.kt", DeployablePatterns.TIMER);
+        catalog.observed("SkyHanni DungeonHideItems.kt", DungeonTags.SUPERBOOM, DungeonTags.BLESSING,
+                DungeonTags.STONE, DungeonTags.FLESH);
+        catalog.unverified(DungeonTags.ORB); // SkyHanni gives only prefixes. Tails need recording.
         catalog.observed("SkyHanni TreeProgressDisplay.kt", TreePatterns.PROGRESS);
         catalog.observed("Skyblocker MetalDetector.java", KEEPER);
         catalog.observed("SkyHanni MobFilter.kt", NAME);

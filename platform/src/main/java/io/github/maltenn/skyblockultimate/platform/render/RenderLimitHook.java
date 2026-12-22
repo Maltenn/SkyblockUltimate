@@ -1,5 +1,15 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.EndScene;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Props;
+import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
+import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
+import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Lava;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -104,6 +114,19 @@ public final class RenderLimitHook {
     private static final Set<Block> TREE_BLOCKS = Collections.newSetFromMap(new IdentityHashMap<>());
     private static TreeDebris trees = TreeDebris.NONE;
     private static boolean hideTrees;
+    private static Props props = Props.NONE;
+    private static EndScene scene = EndScene.NONE;
+    private static boolean cleanup;
+    private static long propsHidden;
+    private static long sceneHidden;
+    private static final Int2ByteOpenHashMap VERDICTS = new Int2ByteOpenHashMap(CLUTTER_CAP);
+    private static final IntOpenHashSet PROP_IDS = new IntOpenHashSet();
+    private static final IntOpenHashSet KEEP_IDS = new IntOpenHashSet();
+    private static final IntOpenHashSet COUNTED_PROPS = new IntOpenHashSet();
+    private static final IntOpenHashSet COUNTED_SCENE = new IntOpenHashSet();
+    private static final Set<EntityType<?>> KEEP_TYPES = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final Set<Item> GROUND = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static ItemBridge items;
     private static long treeDebrisHidden;
     private static StatusIcons icons = StatusIcons.NONE;
     private static Set<MobEffect> hiddenIcons = Set.of();
@@ -282,11 +305,14 @@ public final class RenderLimitHook {
             cacheLava(inGame ? registry.current().lava() : Lava.NONE);
             rebuildLava(client);
             cacheFire(inGame ? registry.current().fire() : Fire.NONE);
+            cacheCleanup(inGame ? registry.current() : Limits.NONE);
             cacheTrees(inGame ? registry.current().treeDebris() : TreeDebris.NONE);
             cacheIcons(inGame ? registry.current().statusIcons() : StatusIcons.NONE);
             reportIcons(client.player);
             if (!hideClutter && !COUNTED.isEmpty()) COUNTED.clear();
             if (renderWorld.get() != client.level) {
+                clearCleanup();
+                items = null;
                 COUNTED.clear();
                 TREE_SHAPES.clear();
                 DYING.clear();
@@ -297,6 +323,7 @@ public final class RenderLimitHook {
                 else DYING.clear();
             }
             if (ticks % EVERY != 0) return;
+            registry.reportProps(propsAvailable(), propsHidden, sceneHidden);
             registry.reportTreeDebris(treeDebrisAvailable(), treeDebrisHidden);
             if (failed) {
                 registry.report(Stats.NONE);
@@ -419,6 +446,7 @@ public final class RenderLimitHook {
     /** False when the entity should not be drawn this frame. */
     public static boolean mayRender(Entity entity) {
         try {
+            if (cleanup && skipDungeon(entity)) return false;
             if (hideTrees && entity instanceof Display.BlockDisplay display && skipTree(display)) return false;
             if (hideClutter && skipEffect(entity)) return false;
             if (hideDeaths && hideDying(entity)) return false;
@@ -435,6 +463,106 @@ public final class RenderLimitHook {
         }
         Set<Integer> now = hidden;
         return now.isEmpty() || !now.contains(entity.getId());
+    }
+
+    public static boolean propsAvailable() {
+        return !failed && entityHookApplied();
+    }
+
+    public static String cleanupStatus() {
+        return "Dungeon props and clean end " + (propsAvailable() ? "applied" : "unavailable")
+                + ", " + propsHidden + " props and " + sceneHidden + " ending entities hidden";
+    }
+
+    private static void clearCleanup() {
+        VERDICTS.clear();
+        COUNTED_PROPS.clear();
+        COUNTED_SCENE.clear();
+    }
+
+    private static void cacheCleanup(Limits next) {
+        Props p = next.props();
+        EndScene end = next.endScene();
+        if (props == p && scene == end) return;
+        cleanup = p.active() || end.hide();
+        if (!cleanup) clearCleanup();
+        // Label and skull movement changes only individual ids. Keep other texture reads warm.
+        if (!scene.equals(end) || !props.wornHeads().equals(p.wornHeads())
+                || !props.heldHeads().equals(p.heldHeads()) || !props.groundItems().equals(p.groundItems())) {
+            VERDICTS.clear();
+        } else {
+            for (int id : props.ids()) if (!p.ids().contains(id)) VERDICTS.remove(id);
+            for (int id : p.ids()) if (!PROP_IDS.contains(id)) VERDICTS.remove(id);
+        }
+        PROP_IDS.clear();
+        PROP_IDS.addAll(p.ids());
+        if (!props.groundItems().equals(p.groundItems())) {
+            GROUND.clear();
+            for (String name : p.groundItems()) {
+                if (!name.contains(":")) continue;
+                Identifier id = Identifier.tryParse(name);
+                if (id != null) BuiltInRegistries.ITEM.getOptional(id).ifPresent(GROUND::add);
+            }
+        }
+        if (!scene.equals(end)) {
+            KEEP_IDS.clear();
+            KEEP_IDS.addAll(end.keepIds());
+            KEEP_TYPES.clear();
+            for (String name : end.keepTypes()) {
+                Identifier id = Identifier.tryParse(name);
+                if (id != null) BuiltInRegistries.ENTITY_TYPE.getOptional(id).ifPresent(KEEP_TYPES::add);
+            }
+        }
+        props = p;
+        scene = end;
+    }
+
+    private static boolean skipDungeon(Entity entity) {
+        if (entity instanceof LocalPlayer) return false;
+        int id = entity.getId();
+        byte verdict = VERDICTS.get(id);
+        if (verdict != 0) return verdict == 2;
+        boolean prop = PROP_IDS.contains(id) || isProp(entity);
+        boolean ending = !prop && scene.hide() && !KEEP_IDS.contains(id) && !KEEP_TYPES.contains(entity.getType())
+                && !(scene.keepPlayers() && entity instanceof RemotePlayer)
+                && !(entity instanceof ArmorStand && !entity.hasCustomName());
+        if (prop && first(COUNTED_PROPS, id)) propsHidden++;
+        if (ending && first(COUNTED_SCENE, id)) sceneHidden++;
+        if (VERDICTS.size() >= CLUTTER_CAP) VERDICTS.clear();
+        VERDICTS.put(id, (byte) (prop || ending ? 2 : 1));
+        return prop || ending;
+    }
+
+    private static boolean first(IntOpenHashSet counted, int id) {
+        if (counted.size() >= CLUTTER_CAP && !counted.contains(id)) counted.clear();
+        return counted.add(id);
+    }
+
+    private static boolean isProp(Entity entity) {
+        if (entity instanceof ArmorStand stand && stand.isInvisible()) {
+            return matchesHead(stand, EquipmentSlot.HEAD, props.wornHeads())
+                    || matchesHead(stand, EquipmentSlot.MAINHAND, props.heldHeads());
+        }
+        if (entity instanceof ItemEntity drop && !props.groundItems().isEmpty()) {
+            ItemStack stack = drop.getItem();
+            if (GROUND.contains(stack.getItem())) return true;
+            if (items == null) items = new ItemBridge();
+            var item = items.read(stack);
+            return item.isPresent() && props.groundItems().contains(item.get().id());
+        }
+        return false;
+    }
+
+    private static boolean matchesHead(ArmorStand stand, EquipmentSlot slot, Set<String> hashes) {
+        if (hashes.isEmpty()) return false;
+        ItemStack stack = stand.getItemBySlot(slot);
+        if (!stack.is(Items.PLAYER_HEAD)) return false;
+        var profile = stack.get(DataComponents.PROFILE);
+        if (profile == null) return false;
+        for (var property : profile.partialProfile().properties().get("textures")) {
+            return ItemCatalog.textureHash(property.value()).filter(hashes::contains).isPresent();
+        }
+        return false;
     }
 
     public static boolean treeDebrisAvailable() {
@@ -731,6 +859,8 @@ public final class RenderLimitHook {
     public static void fail(Throwable e) {
         failed = true;
         hideClutter = false;
+        cleanup = false;
+        clearCleanup();
         hideTrees = false;
         trees = TreeDebris.NONE;
         TREE_SHAPES.clear();

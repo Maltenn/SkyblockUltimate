@@ -486,3 +486,4 @@ Outside #457 are kill, named boss or item timing rules, proximity to a known hea
 fireworks (`createFireworks` bypasses the hook), data-repository profiles, a built-in FPS
 A/B trial, changes to the existing light or strong limits and other area hiders.
 Combat handles [Slayer fight cleanup](combat-fishing.md#slayer-fight-cleanup-combatslayer_cleanup).
+See [Clean dungeon view](dungeons.md#clean-dungeon-view-dungeonscleanup) for Catacombs props, explosions and the optional ending scene.

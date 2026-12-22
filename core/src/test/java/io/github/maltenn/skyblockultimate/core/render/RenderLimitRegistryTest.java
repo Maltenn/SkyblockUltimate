@@ -16,11 +16,44 @@ import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.StatusIcons;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Lava;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.TreeDebris;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Props;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.EndScene;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderLimitRegistryTest {
+    @Test
+    void cleanup() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var registry = new RenderLimitRegistry(thread);
+        assertFalse(registry.propsAvailable());
+        assertEquals(0, registry.propsHidden());
+        assertEquals(0, registry.endSceneHidden());
+        var first = registry.apply(cleanup(1, true, true));
+        var second = registry.apply(cleanup(2, false, false));
+        assertEquals(new Props(Set.of(1, 2), Set.of("w1", "w2"), Set.of("h1", "h2"), Set.of("A1", "A2")),
+                registry.current().props());
+        assertEquals(new EndScene(true, false, Set.of(1, 2), Set.of("t1", "t2")), registry.current().endScene());
+        second.close();
+        assertEquals(cleanup(1, true, true), registry.current());
+        first.close();
+        assertEquals(Limits.NONE, registry.current());
+        registry.reportProps(true, 5, 6);
+        assertTrue(registry.propsAvailable());
+        assertEquals(5, registry.propsHidden());
+        assertEquals(6, registry.endSceneHidden());
+    }
+
+    private static Limits cleanup(int id, boolean hide, boolean players) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, false, false,
+                FishingFocus.NONE, OtherHooks.NONE, Distances.NONE, ParticleRules.NONE, Dying.NONE,
+                Clutter.NONE, Fire.NONE, StatusIcons.NONE, Lava.NONE, TreeDebris.NONE,
+                new Props(Set.of(id), Set.of("w" + id), Set.of("h" + id), Set.of("a" + id)),
+                new EndScene(hide, players, Set.of(id), Set.of("t" + id)));
+    }
+
     @Test
     void treeDebris() {
         var thread = new ClientThread();

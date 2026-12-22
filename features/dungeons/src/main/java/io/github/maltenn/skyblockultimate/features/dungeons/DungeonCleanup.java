@@ -1,0 +1,165 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.ServerChanged;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
+import java.util.List;
+import java.util.Set;
+
+/** Drawing and sound only. No HUD or chat output. */
+@RegisterFeature(id = "dungeons.cleanup", islands = {"dungeon"})
+public final class DungeonCleanup implements Feature {
+    private static final String PREFIX = "dungeons.cleanup.";
+    public static final Setting<Boolean> PROPS = Setting.toggle(PREFIX + "props", true);
+    public static final Setting<Boolean> SKULLS = Setting.toggle(PREFIX + "skulls", true);
+    public static final Setting<Boolean> HEALER = Setting.toggle(PREFIX + "healer", true);
+    public static final Setting<Boolean> SOULWEAVER = Setting.toggle(PREFIX + "soulweaver", true);
+    public static final Setting<Boolean> TENTACLE = Setting.toggle(PREFIX + "tentacle", true);
+    public static final Setting<Boolean> ARCHER = Setting.toggle(PREFIX + "archer", true);
+    public static final Setting<Boolean> EXPLOSIONS = Setting.toggle(PREFIX + "explosions", true);
+    public static final Setting<Boolean> CLEAN_END = Setting.toggle(PREFIX + "clean_end", false);
+    public static final Setting<Boolean> END_PLAYERS = Setting.toggle(PREFIX + "end_players", true);
+    public static final Setting<Boolean> END_MUSIC = Setting.toggle(PREFIX + "end_music", true);
+    public static final Setting<Boolean> KEEP_GUARDIANS = Setting.toggle(PREFIX + "keep_guardians", true);
+
+    static final ValueKey<Boolean> ACTIVE = ValueKey.of("dungeons.cleanup_active", Boolean.class);
+    static final ValueKey<Long> HIDDEN = ValueKey.of("dungeons.cleanup_hidden", Long.class);
+    static final ValueKey<Boolean> END = ValueKey.of("dungeons.cleanup_end", Boolean.class);
+    static final ValueKey<Boolean> AVAILABLE = ValueKey.of("dungeons.cleanup_available", Boolean.class);
+
+    private final CleanEnd end = new CleanEnd();
+    private final CleanupPlan plan = new CleanupPlan();
+    private Settings settings;
+    private Values values;
+    private RenderLimits render;
+    private RenderLimits.Handle handle;
+    private Mobs mobs;
+    private Sounds sounds;
+    private Subscription reading;
+    private Subscription skulls;
+    private Subscription music;
+    private ValuePublisher<Boolean> active;
+    private ValuePublisher<Long> hidden;
+    private ValuePublisher<Boolean> ending;
+    private ValuePublisher<Boolean> available;
+    private Limits applied = Limits.NONE;
+    private boolean dirty = true;
+    private boolean hooked;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        render = context.service(RenderLimits.class);
+        mobs = context.service(Mobs.class);
+        sounds = context.service(Sounds.class);
+        handle = context.own(render.apply(Limits.NONE));
+        active = context.own(values.publish(ACTIVE));
+        hidden = context.own(values.publish(HIDDEN));
+        ending = context.own(values.publish(END));
+        available = context.own(values.publish(AVAILABLE));
+        context.own((Subscription) this::reset);
+        for (var option : List.of(PROPS, SKULLS, HEALER, SOULWEAVER, TENTACLE, ARCHER, EXPLOSIONS,
+                CLEAN_END, END_PLAYERS, END_MUSIC, KEEP_GUARDIANS)) {
+            context.own(settings.onChange(option, ignored -> dirty = true));
+        }
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), SplitCues.END, match -> {
+            end.defeat(values.get(DungeonRun.FLOOR).orElse(""));
+            dirty = true;
+            quiet(settings.get(CLEAN_END) && settings.get(END_MUSIC) && end.mute());
+        }));
+        context.own(chat.on(context.featureId(), DungeonStats.TEAM_SCORE, match -> {
+            end.score();
+            quiet(false);
+        }));
+        context.on(ServerChanged.class, ignored -> reset());
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
+        context.scheduler().every(5, this::refresh);
+        context.scheduler().every(20, this::publish);
+        refresh();
+        publish();
+    }
+
+    private void reset() {
+        end.reset();
+        plan.reset();
+        quiet(false);
+        read(false, false);
+        apply(Limits.NONE);
+        dirty = true;
+    }
+
+    private void read(boolean needed, boolean skull) {
+        if (needed && reading == null) reading = mobs.need();
+        if (skull && skulls == null) skulls = mobs.watchBlocks(Set.of(CleanupPlan.SKULL));
+        if (!skull && skulls != null) {
+            skulls.close();
+            skulls = null;
+        }
+        if (!needed && reading != null) {
+            reading.close();
+            reading = null;
+        }
+    }
+
+    private void quiet(boolean mute) {
+        if (mute && music == null) music = sounds.quiet(CleanEnd.MUSIC);
+        if (!mute && music != null) {
+            music.close();
+            music = null;
+        }
+    }
+
+    private void refresh() {
+        if (!dirty && reading == null && hooked == render.propsAvailable()) return;
+        hooked = render.propsAvailable();
+        String island = values.get(SkyblockValues.ISLAND).orElse("");
+        if (!Islands.id(island).equals("dungeon")) {
+            reset();
+            return;
+        }
+        dirty = false;
+        var options = new CleanupPlan.Options(settings.get(PROPS), settings.get(SKULLS), settings.get(HEALER),
+                settings.get(SOULWEAVER), settings.get(TENTACLE), settings.get(ARCHER), settings.get(EXPLOSIONS));
+        boolean need = options.readsMobs() && hooked;
+        read(need, need && options.skulls());
+        var scene = end.scene(settings.get(CLEAN_END), settings.get(END_PLAYERS), settings.get(KEEP_GUARDIANS));
+        quiet(scene.hide() && settings.get(END_MUSIC) && end.mute());
+        boolean labels = need && (options.props() || options.healer());
+        apply(plan.sample(island, options, labels ? mobs.nameTags() : List.of(), labels ? mobs.heads() : List.of(),
+                skulls != null ? mobs.blocks() : List.of(), scene));
+    }
+
+    private void apply(Limits next) {
+        if (!next.equals(applied)) {
+            handle.set(next);
+            applied = next;
+        }
+    }
+
+    private void publish() {
+        boolean on = !applied.none();
+        boolean clean = applied.endScene().hide();
+        boolean hooked = render.propsAvailable();
+        long count = render.propsHidden();
+        if (values.get(ACTIVE).orElse(!on) != on) active.set(on);
+        if (values.get(END).orElse(!clean) != clean) ending.set(clean);
+        if (values.get(AVAILABLE).orElse(!hooked) != hooked) available.set(hooked);
+        if (values.get(HIDDEN).orElse(-1L) != count) hidden.set(count);
+    }
+}
