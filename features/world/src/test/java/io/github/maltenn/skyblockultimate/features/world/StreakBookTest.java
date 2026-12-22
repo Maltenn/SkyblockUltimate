@@ -32,6 +32,12 @@ class StreakBookTest {
     }
 
     @Test
+    void aDamagedDigTimeReadsAsUnknown() {
+        labels.put("last.minos_inquisitor", "yesterday");
+        assertEquals(-1, book.seconds("last.minos_inquisitor", now));
+    }
+
+    @Test
     void scopeAndOldSpelling() {
         totals.put("creature.siamese_lynx", 1L);
         dig("Siamese Lynx");

@@ -82,6 +82,16 @@ class SeaCreatureFightsTest {
     }
 
     @Test
+    void aDamagedSavedTimeIsReplaced() {
+        tracker.setLabel("best.sea_walker", "fast");
+        tracker.setLabel("last_tenths", "fast");
+        kill(400);
+        game.ticks(20);
+        assertEquals(List.of(), game.errors());
+        assertEquals("400", tracker.label("best.sea_walker").orElseThrow());
+    }
+
+    @Test
     void catchDamageAndConfirmedDeath() {
         assertEquals(Element.EMPTY, SeaCreatureFights.content(values));
         caught("");

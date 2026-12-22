@@ -1,10 +1,11 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 
 record DianaCrownBook(Tracker tracker) {
     private long count(String key) {
-        return tracker.label(key).map(Long::parseLong).orElse(0L);
+        return tracker.label(key).flatMap(SavedNumbers::whole).orElse(0L);
     }
 
     long coins() { return count("term_coins"); }

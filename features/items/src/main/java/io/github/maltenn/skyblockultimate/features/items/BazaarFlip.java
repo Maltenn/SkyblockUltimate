@@ -19,6 +19,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.track.SavedNumbers;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -324,7 +325,7 @@ public final class BazaarFlip implements Feature {
     }
 
     private long lastTrade() {
-        return tracker.label("last_trade").map(Long::parseLong).orElse(0L);
+        return tracker.label("last_trade").flatMap(SavedNumbers::whole).orElse(0L);
     }
 
     private void schedule(boolean active) {
