@@ -197,6 +197,8 @@ public final class Facts {
          * width and height its size, texture is {@code rider:<rider entity id>}, age the seat's client ticks.
          */
         public static final String RIDE = "ride";
+        /** An entity on a leash that the local player holds, at its feet. Name is always "own". */
+        public static final String LEASH = "leash";
         /** Visible body. Name holds the vanilla type id. Texture carries the variant (null if absent),
          * including real or npc for players and own or null for fishing bobbers. */
         public static final String BODY = "body";

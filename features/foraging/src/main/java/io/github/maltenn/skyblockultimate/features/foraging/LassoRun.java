@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.LeashEnd;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
@@ -74,7 +75,8 @@ final class LassoRun {
     Outcome outcome;
     long started, finished;
     int stage = 1;
-    boolean ambiguous, confirmed;
+    /** The bar hangs at the player's own leash, so other bars cannot compete. */
+    boolean ambiguous, confirmed, proven;
     Long reaction;
     String how;
 
@@ -129,7 +131,7 @@ final class LassoRun {
             claim(bar, now);
         } else if (state == State.CAST && fresh && now - started <= 2500) {
             claim(bar, now);
-        } else if (state == State.HOLD && !ambiguous && fresh
+        } else if (state == State.HOLD && !ambiguous && !proven && fresh
                 && now - (stage == 1 ? started : claimed) <= 2500 && !barId.equals(bar.entityId())) {
             ambiguous = true;
             barId = null;
@@ -157,8 +159,57 @@ final class LassoRun {
         }
     }
 
+    /** The player's own leash proves this bar, first seen at {@code at}. */
+    void own(LassoBar first, LassoBar last, long at, long now) {
+        if (state == State.HOLD && proven && !Integer.valueOf(first.entityId()).equals(barId)) return;
+        if (barId == null || barId != first.entityId()) {
+            if (state == State.CAST || state == State.HOLD) {
+                ambiguous = false;
+                claim(first, at);
+            } else {
+                bar(first, at, true);
+            }
+            if (barId == null || barId != first.entityId()) return;
+            if (!last.equals(first)) bar(last, now, false);
+        }
+        ambiguous = false;
+        proven = true;
+    }
+
+    /** The claimed bar hangs on someone else's leash. */
+    void disown() {
+        if (state != State.HOLD || proven) return;
+        barId = null;
+        samples.clear();
+        ambiguous = stage > 1;
+        if (stage == 1) state = State.CAST;
+    }
+
+    /** The mob at the end of the player's leash replaces a wrong guess from the aim. */
+    void leash(List<LeashEnd> ends, List<Mob> mobs) {
+        if (state != State.CAST && state != State.HOLD) return;
+        Mob best = null;
+        double nearest = 4;
+        for (var end : ends) {
+            if (target != null && (target.id() == end.id() || target.position().distanceTo(end.position()) <= 4)) return;
+            for (Mob mob : mobs) {
+                double distance = mob.id() == end.id() ? 0 : mob.position().distanceTo(end.position());
+                if (distance <= nearest) {
+                    nearest = distance;
+                    best = mob;
+                }
+            }
+        }
+        if (best != null) target = best;
+    }
+
+    Optional<Integer> bar() {
+        return Optional.ofNullable(barId);
+    }
+
     private void claim(LassoBar bar, long now) {
         state = State.HOLD;
+        proven = false;
         barId = bar.entityId();
         claimed = now;
         start = fill = bar.fraction();

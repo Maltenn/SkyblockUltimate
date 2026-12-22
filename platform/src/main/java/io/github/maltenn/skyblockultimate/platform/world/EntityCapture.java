@@ -29,6 +29,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
@@ -277,6 +278,19 @@ public final class EntityCapture {
         }
     }
 
+    /** Only the local player's own leash: the client draws it from their hand to this entity. */
+    private void captureLeash(Leashable leashable, Entity entity, LocalPlayer player, List<Facts.SeenEntity> seen) {
+        try {
+            if (leashable.getLeashHolder() != player) return;
+            seen.add(new Facts.SeenEntity(entity.getId(), Facts.SeenEntity.LEASH, "own",
+                    entity.getX(), entity.getY(), entity.getZ(), entity.getBbWidth(), entity.getBbHeight()));
+        } catch (LinkageError | RuntimeException failure) {
+            mobs.leashesAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Leashes unavailable this session", failure);
+        }
+    }
+
     private void captureBody(LivingEntity living, Set<String> types, List<Facts.SeenEntity> seen) {
         try {
             String type = BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()).toString();
@@ -424,6 +438,9 @@ public final class EntityCapture {
                 continue;
             }
             if (!entity.isAlive()) continue;
+            if (entity instanceof Leashable leashable && mobs.leashesAvailable()) {
+                captureLeash(leashable, entity, player, seen);
+            }
             if (entity instanceof ArmorStand stand) {
                 Component name = stand.getCustomName();
                 if (name != null && stand.isCustomNameVisible()) {
