@@ -1,4 +1,4 @@
-# Feature parity: SkyHanni, Skyblocker and SBO, done better
+﻿# Feature parity: SkyHanni, Skyblocker and SBO, done better
 
 The backlog for the always-on manager runs ([how they work](guides/manager.md)). Every useful
 feature of SkyHanni 9.8.0 (SH), Skyblocker main (SB) and SkyblockOverhaul (SBO) has a row, and since
@@ -46,6 +46,16 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 31 | dungeon-rare-drop | Special dungeon reward notifications |  |  |
 | 32 | rift-creatures | Larva, Odonata and Blobbercyst identification | #823 | done: PR #826 |
 | 33 | rift-metal | Living Metal and defense-block guidance | #829 | done: PR #838 |
+| 34 | cost-items | Own-cost review of features/items (Marc, 2026-12-21: optimizations overnight; brief cost-items.md, one per run at most two) |  |  |
+| 35 | cost-combat | Own-cost review of features/combat (Marc, 2026-12-21: optimizations overnight; brief cost-combat.md, one per run at most two) |  |  |
+| 36 | cost-dungeons | Own-cost review of features/dungeons (Marc, 2026-12-21: optimizations overnight; brief cost-dungeons.md, one per run at most two) |  |  |
+| 37 | cost-everyday | Own-cost review of features/everyday (Marc, 2026-12-21: optimizations overnight; brief cost-everyday.md, one per run at most two) |  |  |
+| 38 | cost-world | Own-cost review of features/world (Marc, 2026-12-21: optimizations overnight; brief cost-world.md, one per run at most two) |  |  |
+| 39 | cost-mining | Own-cost review of features/mining (Marc, 2026-12-21: optimizations overnight; brief cost-mining.md, one per run at most two) |  |  |
+| 40 | cost-garden | Own-cost review of features/garden (Marc, 2026-12-21: optimizations overnight; brief cost-garden.md, one per run at most two) |  |  |
+| 41 | cost-fishing | Own-cost review of features/fishing (Marc, 2026-12-21: optimizations overnight; brief cost-fishing.md, one per run at most two) |  |  |
+| 42 | cost-foraging | Own-cost review of features/foraging (Marc, 2026-12-21: optimizations overnight; brief cost-foraging.md, one per run at most two) |  |  |
+| 43 | cost-performance | Own-cost review of features/performance (Marc, 2026-12-21: optimizations overnight; brief cost-performance.md, one per run at most two) |  |  |
 | 34 | forage-axe | Throwing Axe predicted and thrown log highlights | #809 | done: PR #822 |
 | 35 | event-gifts | Gift profit and unique gifting opportunities | #812 | done: PR #822 |
 | 36 | hoppity-rabbits | Stray rabbit and Hitman progress | #813 | done: PR #822 |
