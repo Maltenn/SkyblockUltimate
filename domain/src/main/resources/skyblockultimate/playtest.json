@@ -2628,6 +2628,31 @@
           "optional": true
         },
         {
+          "id": "shuriken",
+          "title": "Shuriken marks",
+          "where": "Any slayer area, or lava fishing",
+          "todo": [
+            "Carry a few Extremely Real Shurikens",
+            "Spawn a slayer boss or a rare sea creature",
+            "Wait two seconds, then hit it with a shuriken",
+            "Throw your last one and keep fighting"
+          ],
+          "judge": [
+            "No shuriken shows at the boss, not in the ground",
+            "It turns into a star right after the hit",
+            "Nothing shows without shurikens in the bag",
+            "No mark shows through a wall",
+            "Note the name line before and after the hit"
+          ],
+          "features": [
+            "combat-shuriken"
+          ],
+          "enable": [
+            "combat.shuriken"
+          ],
+          "optional": true
+        },
+        {
           "id": "mob_types",
           "title": "Mob type names",
           "where": "Hub Graveyard, Spider's Den, The End, a fishing spot",

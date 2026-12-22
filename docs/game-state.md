@@ -1561,6 +1561,7 @@ A nearby number alone cannot identify the attacker.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
+| `mob.combat.shuriken` | observed | Feesh EntityUtils.kt captured `[Lv600] ♆⚙♣ Lord Jawbus 6.3M/100M❤ ✯✯Ж`. SBO OverlayExamples.kt and DianaMobDetect.kt show U+E01A. Only stars after health or hits count. |
 | `mob.combat.type_icons` | observed | SkyHanni MobFilter.kt / HideMobNames.kt / DungeonLividFinder.kt, SBO OverlayExamples.kt: `[Lv1] \uE084 Graveyard Zombie 100/100❤`. |
 
 The glyph-to-type table is data in `MobType`, inferred from the resource pack's alphabetical order with three anchors. Playtest step `mob_types` checks the rest.

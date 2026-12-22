@@ -814,6 +814,11 @@ Player tags publish `combat.player_tags_count` for saved entries and `combat.pla
 for the nearest 30 tagged players in view. Use `/sbu widget add Tagged {combat.player_tags_names}`
 for their comma-separated names, nearest first. Empty values disappear.
 
+[Shuriken marks](combat-fishing.md#shuriken-marks) publishes `combat.shurikens` while carrying
+any and `combat.shuriken_tagged` for the nearest listed mob within 12 blocks. The trigger
+`combat.shuriken_applied` (`name`) fires once on a newly observed change within 12 blocks.
+It cannot tell who threw the shuriken. Set `combat.shuriken.names` to a comma-separated list.
+
 [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) publishes `combat.target_types`,
 `combat.target_type_ids` and `combat.target_enchant` for the current target. Use
 `combat.mob_types_unknown` to check unmapped glyphs and `combat.mob_types_bad_colors` to count invalid overrides.

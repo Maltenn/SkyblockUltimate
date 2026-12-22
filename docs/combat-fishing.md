@@ -3440,10 +3440,40 @@ Rules can read `combat.health_bars` and the `combat.target_` values `name`, `lev
 Deferred work includes a textured world bar (a future experimental
 `Shape.Bar(Vec3 position, float fraction, int fillArgb, int backArgb, float width, boolean throughWalls)`
 needs API and platform support), shortening or hiding vanilla numbers, boss phase splits and
-mechanics such as thorn hits (Voidgloom hits already use `slayer.boss_phase`), shuriken and
+mechanics such as thorn hits (Voidgloom hits already use `slayer.boss_phase`),
 twilight markers, and crosshair targeting, which needs look direction. See
 [Summons](#summons-632-combatsummons) for summon health and soul warnings.
 
+
+### Shuriken marks
+
+Carry an Extremely Real Shuriken (`FAKE_SHURIKEN`) to see **No shuriken** at a listed
+mob’s feet after one second. The delay gives the server time to load the mark. A trailing
+✯ or U+E01A after health or hits turns the label into a green ✯, even among other icons.
+Only that mob’s own line counts. The original line stays visible. There is no sound or card.
+
+Holding a shuriken also shows stars on unlisted mobs. Reminders skip other players’ slayer
+bosses and stop immediately when the bag runs out. Existing stars stay for the fight.
+A missing star on a later read cannot undo a tag. Two seconds without seeing the mob
+forgets it. A warp clears all marks. Dungeons stay quiet.
+
+| Setting under `combat.shuriken.` | Default and effect |
+| --- | --- |
+| `enabled`, `missing`, `tagged` | All on. Switch the feature, reminders or stars independently. |
+| `names` | 23 comma-separated names including Minos Champion, slayer bosses and rare sea creatures. Match the full name ignoring case, allowing one extra word in front and stripping corruption lettering. Diana mob info already covers Minos Inquisitor, Sphinx, Manticore and King Minos. Add them here to opt in. |
+| `range` | 24 blocks (4–48). Up to 12 labels, nearest first, hidden by walls. |
+| `color_missing`, `color_tagged` | ARGB hex. Invalid entries fall back to red `FFFF5555` and green `FF55FF55` respectively. |
+
+`combat.shurikens` is the carried count, absent at zero. `combat.shuriken_tagged` is true
+or false for the nearest listed living mob within 12 blocks, absent without one.
+`combat.shuriken_applied` supplies `name` once when a previously unmarked mob gains a star
+within 12 blocks. A first sighting with a star is silent. These reads have no sight check
+and cannot identify the thrower.
+
+**Not verified yet.** Check the icon and spacing on slayer and ﴾ … ﴿ names, what two
+stars mean, whether tags expire, whether a shielded Voidgloom accepts a tag during hits,
+and whether the label is readable at the feet of wide mobs. Use the optional Shuriken
+marks playtest step.
 
 ### Damage numbers (#355, `combat.damage`)
 
