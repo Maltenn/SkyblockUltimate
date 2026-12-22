@@ -257,6 +257,106 @@ class LividFinderTest {
         clear();
     }
 
+    /** Bodies as Hypixel names them, under tags the mob reader cannot pair (the live wording). */
+    private void named(Map<Integer, String> bodies) {
+        var rows = new ArrayList<SeenEntity>();
+        bodies.forEach((id, name) -> {
+            boolean npc = name.contains(" ");
+            rows.add(new SeenEntity(id, SeenEntity.PLAYER, null, id * 4, 64, 0, .6, 2));
+            rows.add(new SeenEntity(id, SeenEntity.BODY, "minecraft:player", id * 4, 64, 0, .6, 2, npc ? "npc" : "real", null));
+            rows.add(npc ? new SeenEntity(id, SeenEntity.NPC_NAME, name, id * 4, 64, 0, 0, 0)
+                    : new SeenEntity(id, SeenEntity.PLAYER_PROFILE, name, id * 4, 64, 0, .6, 2,
+                            "00000000-0000-4000-8000-000000000001", null));
+            if (npc) rows.add(new SeenEntity(id + 100, SeenEntity.NAME_TAG, "\ufd3e Livid 7M\u2764 \ufd3f", id * 4, 66, 0, 0, 0, null, 4L));
+        });
+        game.accept(new Facts.Entities("Me", 0, 64, 0, rows));
+    }
+
+    private Set<Integer> hidden() { return game.services().renderLimits().current().props().ids(); }
+
+    @Test
+    void hidesOnlyTheOtherLividsOnceSure() {
+        source();
+        game.services().renderLimits().reportProps(true, 0, 0);
+        game.accept(chat(ENTRY));
+        var all = Map.of(1, "Hockey Livid", 2, "Scream Livid", 3, "Arcade Livid", 7, "Livid", 8, "Bystander Bob");
+        named(all);
+        assertTrue(hidden().isEmpty());
+        signal("blue");
+        marked(8, 0xff5555ff);
+        assertEquals("found", values.get(STATE).orElseThrow());
+        assertEquals(Set.of(1, 3), hidden());
+        assertEquals(2L, values.get(HIDDEN).orElseThrow());
+        assertTrue(edit(0xff5555).orElseThrow().hidden());
+        assertFalse(edit(0x5555ff).orElseThrow().hidden());
+        // The picked body is out of view: nothing is certain any more.
+        named(Map.of(1, "Hockey Livid", 3, "Arcade Livid"));
+        assertTrue(hidden().isEmpty());
+        named(all);
+        assertEquals(Set.of(1, 3), hidden());
+        settings.set(HIDE_WRONG, false);
+        assertTrue(hidden().isEmpty());
+        assertTrue(edit(0xff5555).isEmpty());
+        settings.set(HIDE_WRONG, true);
+        game.accept(chat(LividPatterns.FOUND.examples().getFirst()));
+        assertTrue(hidden().isEmpty());
+        assertTrue(values.get(HIDDEN).isEmpty());
+    }
+
+    @Test
+    void anotherBodyAfterAMasterChangeIsNotCertain() {
+        source();
+        floor("M5", 1);
+        game.services().renderLimits().reportProps(true, 0, 0);
+        game.accept(chat(ENTRY));
+        named(Map.of(1, "Hockey Livid", 2, "Scream Livid", 3, "Arcade Livid"));
+        signal("red");
+        assertEquals(Set.of(2, 3), hidden());
+        signal("blue");
+        marked(8, 0xff5555ff);
+        assertTrue(hidden().isEmpty());
+        // The same body took the new colour.
+        named(Map.of(1, "Scream Livid", 2, "Hockey Livid", 3, "Arcade Livid"));
+        assertEquals(Set.of(2, 3), hidden());
+    }
+
+    @Test
+    void twoOfOneColourHideNobody() {
+        source();
+        game.services().renderLimits().reportProps(true, 0, 0);
+        game.accept(chat(ENTRY));
+        named(Map.of(1, "Hockey Livid", 2, "Hockey Livid", 3, "Arcade Livid"));
+        signal("red");
+        assertEquals("unsure", values.get(STATE).orElseThrow());
+        assertTrue(hidden().isEmpty());
+    }
+
+    @Test
+    void countsDownToTheFirstHit() {
+        game.accept(chat(ENTRY));
+        assertEquals(17L, values.get(HIT_IN).orElseThrow());
+        assertEquals(17L, values.get(CARD).orElseThrow().hitIn());
+        now = 4000;
+        game.accept(chat(LividPatterns.INTRO.examples().getFirst()));
+        game.ticks(5);
+        assertEquals(13L, values.get(HIT_IN).orElseThrow());
+        settings.set(HIT_TIMER, false);
+        assertTrue(values.get(HIT_IN).isEmpty());
+        settings.set(HIT_TIMER, true);
+        now = 17_000;
+        game.ticks(5);
+        assertTrue(values.get(HIT_IN).isEmpty());
+        assertEquals(0, values.get(CARD).orElseThrow().hitIn());
+    }
+
+    @Test
+    void theOrbLineAloneCountsThirteenSeconds() {
+        game.accept(chat(LividPatterns.INTRO.examples().getFirst()));
+        assertEquals(13L, values.get(HIT_IN).orElseThrow());
+        floor("F6", 1);
+        assertTrue(values.get(HIT_IN).isEmpty());
+    }
+
     @Test
     void floorAndIslandGates() {
         source();

@@ -31,7 +31,7 @@ class DungeonPatternTest {
                 DungeonText.SECRETS_PCT, DungeonText.SECRETS, DungeonText.CRYPTS, DungeonText.DEATHS,
                 DungeonText.ROOMS, DungeonText.PUZZLE, IcePatterns.PUZZLE, WaterPatterns.PUZZLE, LeapPatterns.TITLE,
                 LeapPatterns.UNAVAILABLE, LeapPatterns.TEAMMATE, LeapPatterns.LEAPED, LeapRoster.COLOR,
-                LeapRoster.TOKEN, LividPatterns.TAG, LividPatterns.FOUND, LividPatterns.WRONG,
+                LeapRoster.TOKEN, LividPatterns.TAG, LividPatterns.BODY, LividPatterns.FOUND, LividPatterns.WRONG,
                 LividPatterns.INTRO, MobKinds.STARRED, MobKinds.MINIBOSS, MobKinds.FEL, OrderPatterns.TITLE,
                 PanesPatterns.TITLE, PartyRoster.SIZE, PartyRoster.MEMBER, PersonalSecrets.SUMMARY,
                 PersonalSecrets.SEARCHED, PersonalSecrets.BAT, QuizYear.YEAR, SaverPatterns.BONZO,
