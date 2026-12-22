@@ -2256,7 +2256,9 @@ player name there is no personal time. Other players contribute only to counts.
 
 Section 1 starts at the greeting. Each full counter ends one section and starts the
 next, including the wait for the gate. We time counter to counter, independent of
-when the gate opens. A repeated or lower count indicates a missed boundary. Unknown
+when the gate opens. A lower count, or a terminal or lever that repeats one, indicates a missed
+boundary. A device that repeats the count was done ahead of its section and changes nothing (#761,
+as Odin assumes, not yet seen live). Unknown
 starts get no time or best. On a late join, /8 identifies section 2 and /7 alone
 leaves the section unidentified. An unknown floor permits timing without a section
 record. Timing stops after section 4 or at the core. The card hides eight seconds
