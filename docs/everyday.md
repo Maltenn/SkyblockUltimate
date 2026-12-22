@@ -2914,6 +2914,7 @@ default (`max_sections`, 16–80), dropping the oldest absent cards first. A fin
 evicted key prevents repeat discovery events without keeping its title or rows.
 
 Dedicated readers include `everyday.extra_stats`, `combat.stacks`, `foraging.sweep`,
+`everyday.fire_sale`,
 `everyday.pet`, `everyday.mayor`, `everyday.effects`, `combat.bestiary`, `items.essence`,
 `items.minion_helper`, `garden.composter_cost`, `garden.best_crop`, `garden.contest_medals`,
 `garden.pest_finder`, `mining.commissions`, `mining.powder` and `mining.events`.
@@ -2923,6 +2924,48 @@ Dedicated readers include `everyday.extra_stats`, `combat.stacks`, `foraging.swe
 Use the optional Hub playtest step `tab_widgets`. Record Hub, Dwarven Mines during a
 Mining Event, Garden with empty traps, a dungeon with masked party members and the Rift.
 Check indentation, timers, empty values, groups and quiet warps against the real tab.
+
+## Fire Sale (`everyday.fire_sale`)
+
+The reader is on by default. The card starts hidden and all alerts are opt-in.
+Show it with **H** in `/sbu hud`. It shares the Mayor card's place. Hold the details
+key to see the last reading outside the automatic window. This reads only the tab,
+independently of the chat filter. It never sends anything or opens a shop.
+
+The Hub and Private Island showed Fire Sales in recordings. The Garden, Crimson Isle,
+End and Spider's Den omitted them. The last reading stays in memory across islands
+and profiles until you turn the feature off or close the game. A fresh section wins.
+An hour reading ages as an estimate like **in ~44h**. At zero the card disappears.
+The estimate expires one displayed unit later. Only stock replacing a countdown
+confirms a start. The recorded countdown has no item names, so no reader can identify
+upcoming items from it.
+
+Each item shows remaining stock and total. A missing amount reads **?** without a
+meter. **+1 more** means the tab counted another item but omitted its line. Stock
+shows its age after ten minutes and expires after six hours without confirmation.
+
+Settings under `everyday.fire_sale` include the `enabled` switch and the following.
+
+- `watch` starts empty. Enter comma-separated parts of item names, ignoring case.
+  A match can give one quiet notice even on the first reading.
+- `low_percent` gives a second notice at or below 10% by default (0–50, 0 off).
+- `alert_start` defaults off. Enable it for a notice on any confirmed start.
+- `soon_minutes` defaults to 10 (0–60, 0 off). Only minute or second readings
+  open this window. The card also appears for two minutes after a confirmed start
+  or a watched or low notice.
+
+Values under `fire_sale` are `active`, `count`, estimated `starts_seconds`, and
+`item`, `left`, `total` for the first watched match or first listed item. Unknown
+values are absent. `unread` counts unrecognized lines only when positive.
+The `started` trigger carries `count` even with start alerts off. `watched` and
+`low` require a match and carry `item`, `total` and `left` when known. Each fires
+once per sale or matching item across warps.
+
+### Not verified yet
+
+Use the optional `fire_sale` playtest. Record the last hour and times above two days,
+hour rounding, sold-out lines, million totals, multiple items, any running end time
+and which other islands show the section.
 
 ## Carnival (everyday.carnival)
 

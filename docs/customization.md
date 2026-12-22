@@ -188,6 +188,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Chat peek](everyday.md#chat-peek-everydaychat_peek) | Bind Peek at chat in Controls. Hold or toggle to read history while moving | `everyday.chat_peek` · `enabled`, `mode`, `scroll` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
+| [Fire Sale](everyday.md#fire-sale-everydayfire_sale) | Last tab countdown and stock across islands, optional watched items | `everyday.fire_sale.enabled` |
 | [Mayor and election](everyday.md#mayor-and-election) | Perks, vote leaders, special elections and Jerry's rotation | `everyday.mayor.enabled` |
 | [Gemstone profit](mining.md#gemstone-profit-348) | Gem income, live rates, Pristine share and sell advice | `mining.gem_profit.enabled` |
 | [Nucleus profit](mining.md#crystal-nucleus-profit-571) | Profit per Crystal Nucleus run with real costs, run time and history | `mining.nucleus_profit.enabled` with `.chat`, `.hover_min`, `.cost_price`, `.jungle_key`, `.goblin_egg`, `.sapphire`, `.powder_coins`, `.valuable`, `.valuable_alert`, `.only_nucleus` |
@@ -439,6 +440,17 @@ Counts are whole numbers and absent when zero or unknown.
 | `everyday.tab_section_new` | First discovery of a card after the initial tab on each island. Fields are `key` and `title`. Remembered keys stay quiet across sessions. |
 
 Per-line template access in `/sbu widget` remains a follow-up.
+
+### Fire Sale
+
+| Value or trigger | Meaning |
+| --- | --- |
+| `fire_sale.active`, `fire_sale.count` | Running (boolean) and header count (whole number) when known |
+| `fire_sale.starts_seconds` | Estimated seconds remaining while positive |
+| `fire_sale.item`, `fire_sale.left`, `fire_sale.total` | First watched match or first item and known stock numbers |
+| `fire_sale.unread` | Number of unknown rows when positive |
+| `fire_sale.started` | Once when stock replaces a countdown, with `count` when known |
+| `fire_sale.watched`, `fire_sale.low` | First match and low threshold per watched item per sale, with `item`, `total` and known `left` |
 
 ### Your own widgets
 

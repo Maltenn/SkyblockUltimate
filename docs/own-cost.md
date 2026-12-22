@@ -410,6 +410,7 @@ only on change. No per-frame feature scan. FPS not measured.
 
 | Feature | Chat filters | Scheduled work |
 | --- | --- | --- |
+| Fire Sale | None | Parse only on activation and Fire Sales changes. One 20-tick task while a reading is retained. No disk access or island scan. |
 | Kuudra Fresh Tools | `Your Fresh` and `Party > ` | Every 20 ticks while timers run. No idle ticker or entity scan. |
 
 | Feature | Idle work | Active limit |

@@ -188,6 +188,28 @@
           ]
         },
         {
+          "id": "fire_sale",
+          "title": "Fire Sale",
+          "where": "Hub, when /tab lists Fire Sales",
+          "optional": true,
+          "todo": [
+            "Show the Fire Sale card in /sbu hud (H)",
+            "Hold the details key and compare with /tab",
+            "Warp to the Garden and hold it again",
+            "Type an item on sale into the watch setting",
+            "Record the tab in the last hour before a start"
+          ],
+          "judge": [
+            "Time or stock matches the tab",
+            "The countdown goes on in the Garden",
+            "One small alert for the watched item",
+            "No alert after a warp",
+            "Card stays away the rest of the time"
+          ],
+          "features": ["hud-fire-sale"],
+          "enable": ["everyday.fire_sale"]
+        },
+        {
           "id": "craft_cost",
           "title": "Craft cost and sale profit",
           "todo": [

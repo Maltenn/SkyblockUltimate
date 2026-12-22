@@ -391,6 +391,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `bossbar.passive_event` | observed | SkyHanni MiningEventsApi.kt · `PASSIVE EVENT 2X POWDER RUNNING FOR 06:34` |
 | `bossbar.event` | observed | SkyHanni MiningEventsApi.kt · `EVENT RAFFLE ACTIVE IN DIVAN'S GATEWAY for 01:06` |
 | `tab.known_widget` | verified | Live recordings and SkyHanni TabWidget.kt, including Good to know, spawn and egg headers. Mining Event extension observed in SkyHanni MiningEventsApi.kt and Skyblocker PlayerListManager.java. |
+| `tab.fire_sale.header` | verified | Live 2026-12-14, SkyHanni TabListRenderer.kt · `Fire Sales: (2)` |
+| `tab.fire_sale.stock` | verified | Live 2026-12-14, Skyblocker FireSaleWidget.java · `Sled Penguin: 1256/3k` |
+| `tab.fire_sale.starts` | verified for hours | Live 2026-12-17, Skyblocker FireSaleWidget.java · `Starts in: 45h` |
+| `tab.fire_sale.time` | observed for hours | `45h` · Days, minutes and seconds unverified (no reference) |
 | `tab.section.continuation` | observed | Skyblocker PlayerListManager.java, SkyHanni ScoreboardPattern.kt eventtime · `Ends in: 5m 30s` |
 | `tab.section.empty_value` | observed | SkyHanni TabWidget.kt FULL_TRAPS and MiningEventsApi.kt · `None` |
 | `tab.section.never` | observed | SkyHanni TabWidget.kt ADVERTISEMENT · `Advertisement` |

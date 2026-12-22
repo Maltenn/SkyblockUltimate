@@ -132,6 +132,7 @@ public final class CardIcons {
             Map.entry("everyday.jerry", new Icon("minecraft:villager_spawn_egg", 0xC98D4E)),
             Map.entry("everyday.jerry_marker", new Icon("minecraft:compass", 0x55FF55)),
             Map.entry("everyday.magical_power", new Icon("minecraft:gold_nugget", 0xB58CFF)),
+            Map.entry("everyday.fire_sale", new Icon("minecraft:blaze_powder", 0xFF9F43)),
             Map.entry("everyday.mayor", new Icon("minecraft:jungle_sign", 0x7AA7FF)),
             Map.entry("everyday.party", new Icon("minecraft:player_head", 0xFF8EE0)),
             Map.entry("everyday.pet", new Icon("minecraft:bone", 0xFFB547)),
