@@ -14,11 +14,14 @@ import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import io.github.maltenn.skyblockultimate.core.keys.KeyTemplate;
 import io.github.maltenn.skyblockultimate.core.keys.KeysPage;
+import io.github.maltenn.skyblockultimate.platform.chat.PressOnce;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -32,7 +35,7 @@ final class CommandKeys {
 
     private final Settings settings;
     private final List<KeyMapping> keys = new ArrayList<>();
-    private final boolean[] held = new boolean[COUNT];
+    private final PressOnce[] once = presses();
     final CommandSend sender;
     private final ValueReader values;
     private final Alerts alerts;
@@ -106,18 +109,14 @@ final class CommandKeys {
         // One press is one command: a combination leaves out the plain key it ends on.
         int first = combo;
         combo = 0;
+        boolean[] clicked = new boolean[COUNT];
         for (int i = 0; i < COUNT; i++) {
             KeyMapping key = keys.get(i);
-            boolean pressed = false;
             while (key.consumeClick()) {
-                pressed = true;
+                clicked[i] = true;
             }
-            if (first == 0 && pressed && !held[i]) {
-                first = i + 1;
-            }
-            // Ignore keyboard repeat until release, including for clicks dropped this tick.
-            held[i] = (held[i] || pressed) && key.isDown();
         }
+        first = pick(first, once, clicked, client.gui.screen() != null, i -> PressOnce.down(keys.get(i)));
         if (first == 0 || client.player == null || client.gui.screen() != null) {
             return;
         }
@@ -138,6 +137,25 @@ final class CommandKeys {
             }
             sender.send(filled.command(), "Command key " + first, " (variant " + selected.variant() + ")");
         }
+    }
+
+    static PressOnce[] presses() {
+        var presses = new PressOnce[COUNT];
+        Arrays.setAll(presses, i -> new PressOnce());
+        return presses;
+    }
+
+    /**
+     * The key to act on, 0 for none. Every key is asked each tick, so a key held since an earlier press, also one held
+     * through the loading screen of its own warp, does not count again before it is let go.
+     */
+    static int pick(int combo, PressOnce[] once, boolean[] clicked, boolean screenOpen, IntPredicate down) {
+        int first = combo;
+        for (int i = 0; i < once.length; i++) {
+            int key = i;
+            if (once[i].fresh(clicked[i], screenOpen, () -> down.test(key)) && first == 0) first = i + 1;
+        }
+        return first;
     }
 
     Function<String, Object> lookup(Minecraft client) {
