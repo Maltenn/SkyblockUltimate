@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -105,7 +106,9 @@ public final class OrderedRoute implements Feature {
     private ValuePublisher<Boolean> finished;
 
     private record Visit(String island, String server, String key) {}
-    private final LinkedHashMap<Visit, RouteWalker.Snapshot> memory = new LinkedHashMap<>(16, 0.75f, true);
+    private static final AcrossWarps<LinkedHashMap<Visit, RouteWalker.Snapshot>> MEMORY =
+            new AcrossWarps<>(() -> new LinkedHashMap<>(16, 0.75f, true));
+    private LinkedHashMap<Visit, RouteWalker.Snapshot> memory;
     private FeatureContext context;
     private Values values;
     private InstantSource clock;
@@ -126,6 +129,7 @@ public final class OrderedRoute implements Feature {
     public void activate(FeatureContext context) {
         this.context = context;
         values = context.service(Values.class);
+        memory = MEMORY.of(values);
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         waypoints = context.service(Waypoints.class);

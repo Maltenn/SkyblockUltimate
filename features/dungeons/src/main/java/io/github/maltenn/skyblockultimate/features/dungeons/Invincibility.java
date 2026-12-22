@@ -53,7 +53,24 @@ public final class Invincibility implements Feature {
     public static final ValueKey<String> WORN = ValueKey.of("dungeon.saver_worn", String.class);
     private static final ValueKey<Card> CARD = ValueKey.of("dungeon.saver_card", Card.class);
 
-    private final SaverClock clock = new SaverClock();
+    /** Cooldowns run on while the player changes islands. */
+    private static final class Kept {
+        final SaverClock clock = new SaverClock();
+        Saver helmet;
+        String profile = "";
+        long leftAt;
+
+        void forget() {
+            clock.clear();
+            helmet = null;
+        }
+    }
+
+    private static final Setting<Boolean> ENABLED = Setting.toggle(ID + ".enabled", true);
+    private static final long TRANSFER_MILLIS = 60_000;
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Kept kept;
+    private SaverClock clock;
     private final Set<Saver> carried = EnumSet.noneOf(Saver.class);
     private final Set<String> inspected = new HashSet<>();
     private final Map<Saver, ValuePublisher<Long>> seconds = new EnumMap<>(Saver.class);
@@ -80,6 +97,17 @@ public final class Invincibility implements Feature {
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         var values = context.service(Values.class);
+        kept = KEPT.of(values);
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
+        clock = kept.clock;
+        helmet = kept.helmet;
+        // Ready since long before the player came back is no news.
+        if (time.millis() - kept.leftAt > TRANSFER_MILLIS) clock.readyEdges(time.millis());
+        context.own(() -> {
+            kept.leftAt = time.millis();
+            kept.helmet = helmet;
+            if (!settings.get(ENABLED)) kept.forget();
+        });
         window = context.own(values.publish(INVINCIBLE_TENTHS));
         readyCount = context.own(values.publish(READY_COUNT));
         procs = context.own(values.publish(PROCS));
@@ -107,16 +135,20 @@ public final class Invincibility implements Feature {
         context.own(chat.on(context.featureId(), SaverPatterns.PHOENIX, match -> proc(PHOENIX)));
         context.on(InventorySnapshot.class, this::inventory);
         context.on(PetReading.class, this::pet);
-        context.on(ProfileChanged.class, event -> reset());
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> reset()));
+        context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> reset()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            if (id.isEmpty()) return;
+            if (identify(id.get())) reset();
+            // The pet was out before the ID arrived: no new reading is coming.
+            id.flatMap(context.service(PetHistory.class)::last).ifPresent(this::pet);
+        }));
         context.own(values.observe(SkyblockValues.ISLAND, id -> configure()));
         for (var setting : List.of(HUD, TRACK_PHOENIX, LEARN, MAGE_REDUCTION, BONZO_COOLDOWN,
                 SPIRIT_COOLDOWN, PHOENIX_COOLDOWN, BONZO_INVINCIBLE, SPIRIT_INVINCIBLE, PHOENIX_INVINCIBLE)) {
             context.own(settings.onChange(setting, ignored -> configure()));
         }
         configure();
-        values.get(SkyblockValues.PROFILE_ID).or(() -> values.get(SkyblockValues.PROFILE))
-                .flatMap(context.service(PetHistory.class)::last).ifPresent(this::pet);
+        Profiles.key(values).flatMap(context.service(PetHistory.class)::last).ifPresent(this::pet);
     }
 
     private void configure() {
@@ -129,8 +161,16 @@ public final class Invincibility implements Feature {
         tick();
     }
 
+    /** Returns true for another profile than the kept one. */
+    private boolean identify(String id) {
+        boolean other = !kept.profile.isEmpty() && !kept.profile.equals(id);
+        kept.profile = id;
+        if (other) kept.forget();
+        return other;
+    }
+
     private void reset() {
-        clock.clear();
+        kept.forget();
         inspected.clear();
         carried.clear();
         helmet = null;

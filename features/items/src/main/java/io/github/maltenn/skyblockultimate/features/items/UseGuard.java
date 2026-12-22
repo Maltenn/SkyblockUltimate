@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -46,8 +47,8 @@ public final class UseGuard implements Feature, ItemGuard.Guard {
     private ValuePublisher<Long> blocked;
     private ValuePublisher<String> last;
     private ValuePublisher<Double> kept;
-    private long count;
-    private double coins;
+    private static final AcrossWarps<GuardCount> COUNTS = new AcrossWarps<>(GuardCount::new);
+    private GuardCount session;
 
     @Override
     public void activate(FeatureContext context) {
@@ -58,10 +59,9 @@ public final class UseGuard implements Feature, ItemGuard.Guard {
         blocked = context.own(values.publish(BLOCKED));
         last = context.own(values.publish(LAST));
         kept = context.own(values.publish(KEPT));
-        count = 0;
-        coins = 0;
-        blocked.set(count);
-        kept.set(coins);
+        session = COUNTS.of(values);
+        blocked.set(session.count);
+        kept.set(session.coins);
         locks = ItemLocks.parse(settings.get(ItemLocks.LOCKED));
         allow = NameList.parse(settings.get(ALLOW));
         protect = NameList.parse(settings.get(PROTECT));
@@ -95,15 +95,15 @@ public final class UseGuard implements Feature, ItemGuard.Guard {
         SkyblockItem item = items.getFirst();
         double value = prices.value(item).orElse(-1);
         String reason = decide(item, value).orElseThrow();
-        double previous = coins;
-        coins += Math.max(0, value);
-        blocked.set(++count);
+        double previous = session.coins;
+        session.coins += Math.max(0, value);
+        blocked.set(++session.count);
         last.set(item.name());
-        kept.set(coins);
+        kept.set(session.coins);
         triggers.fire(STOPPED, Map.of("item", item.name(), "value", value, "reason", reason));
         return () -> {
-            coins = previous;
-            kept.set(coins);
+            session.coins = previous;
+            kept.set(session.coins);
         };
     }
 }

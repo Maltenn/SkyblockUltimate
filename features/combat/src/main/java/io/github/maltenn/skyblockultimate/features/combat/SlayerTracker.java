@@ -116,10 +116,18 @@ public final class SlayerTracker implements Feature {
     /** Kills with a known quest start, the ones the average time counts. */
     static final String TIMED = "timed_kills";
 
-    private Instant questStart;
+    private static final class Kept {
+        Instant questStart;
+        /** The current quest's kill is counted, so a later "QUEST COMPLETE" line does not count it again. */
+        boolean counted;
+        final SlayerSpawn.Warning warning = new SlayerSpawn.Warning();
+    }
+
+    private static final WarpMemory<Kept> MEMORY = new WarpMemory<>(Kept::new, WarpMemory.TRANSFER_MILLIS);
+    private Kept kept;
     private boolean bossUp;
-    /** The current quest's kill is counted, so a later "QUEST COMPLETE" line does not count it again. */
-    private boolean counted;
+    /** The quest was seen before its boss, so a boss is news and not a state found on arrival. */
+    private boolean beforeBoss;
 
     /** The quest as the sidebar shows it: boss with tier, and the line under it. */
     record Quest(String boss, String progress, Optional<Progress> amount) {
@@ -156,10 +164,15 @@ public final class SlayerTracker implements Feature {
         ValuePublisher<Long> session = context.own(values.publish(SESSION));
         ValuePublisher<Long> perHour = context.own(values.publish(PER_HOUR));
         ValuePublisher<Long> average = context.own(values.publish(AVERAGE));
-        questStart = null;
         bossUp = false;
+        beforeBoss = false;
         SlayerRng rng = new SlayerRng(context);
         SlayerSpawn spawn = new SlayerSpawn(context);
+        kept = MEMORY.open(context, fresh -> {
+            kept = fresh;
+            spawn.warning(fresh.warning);
+        });
+        spawn.warning(kept.warning);
 
         Runnable publishRates = () -> {
             double kills = tracker.session(KILLS);
@@ -184,11 +197,11 @@ public final class SlayerTracker implements Feature {
             }
             boss.set(quest.get().boss());
             progress.set(quest.get().progress());
-            if (questStart == null) {
-                questStart = clock.instant();
+            if (kept.questStart == null) {
+                kept.questStart = clock.instant();
             }
             boolean up = fighting(quest.get().progress());
-            if (up && !bossUp) {
+            if (up && !bossUp && beforeBoss) {
                 triggers.fire(Id.of("slayer.boss_spawned"), Map.of("boss", quest.get().boss()));
                 if (settings.get(SPAWN_ALERT)) {
                     alerts.title("Boss spawned!", 2);
@@ -196,32 +209,34 @@ public final class SlayerTracker implements Feature {
                 }
             }
             bossUp = up;
+            beforeBoss |= !up;
         });
         context.own(chat.on(context.featureId(), STARTED, m -> {
             spawn.reset();
-            questStart = clock.instant();
-            counted = false;
+            beforeBoss = true;
+            kept.questStart = clock.instant();
+            kept.counted = false;
         }));
         context.own(chat.on(context.featureId(), FAILED, m -> {
             spawn.reset();
-            questStart = null;
-            counted = false;
+            kept.questStart = null;
+            kept.counted = false;
         }));
         context.own(chat.on(context.featureId(), SLAIN, m -> {
-            if (counted) {
-                counted = false; // the claim line after a "SLAIN" line: same boss
+            if (kept.counted) {
+                kept.counted = false; // the claim line after a "SLAIN" line: same boss
                 return;
             }
-            counted = m.group("slain") != null;
+            kept.counted = m.group("slain") != null;
             spawn.reset();
-            long seconds = questStart == null ? 0 : Duration.between(questStart, clock.instant()).toSeconds();
+            long seconds = kept.questStart == null ? 0 : Duration.between(kept.questStart, clock.instant()).toSeconds();
             tracker.add(KILLS, 1);
             if (seconds > 0) {
                 tracker.add(SECONDS, seconds);
                 tracker.add(TIMED, 1);
             }
             triggers.fire(Id.of("slayer.boss_slain"), Map.of("boss", values.get(BOSS).orElse(""), "seconds", seconds));
-            questStart = null;
+            kept.questStart = null;
             bossUp = false;
             publishRates.run();
         }));

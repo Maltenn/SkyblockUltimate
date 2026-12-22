@@ -200,4 +200,28 @@ class SkyblockXpTest {
         assertTrue(gains.isEmpty());
         assertTrue(values.get(SkyblockXp.SESSION).isEmpty());
     }
+
+    private void connect(int profile) {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        enter();
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: P" + profile), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-00000000000" + profile), false));
+    }
+
+    @Test
+    void sessionSurvivesAWarpButNotAProfileSwitch() {
+        connect(1);
+        gain("+5 SkyBlock XP (Collections) (98/100)");
+        gain("+5 SkyBlock XP (Fairy Souls) (3/100)");
+        connect(1);
+        assertEquals(10L, values.get(SkyblockXp.SESSION).orElseThrow());
+        assertEquals(1L, values.get(SkyblockXp.LEVEL_UPS).orElseThrow());
+        gain("+2 SkyBlock XP (Pet Score) (5/100)");
+        assertEquals(12L, gains.getLast().get("session"));
+        connect(2);
+        assertTrue(values.get(SkyblockXp.SESSION).isEmpty());
+        gain("+1 SkyBlock XP (Pet Score) (6/100)");
+        assertEquals(1L, gains.getLast().get("session"));
+    }
 }

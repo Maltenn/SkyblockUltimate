@@ -97,9 +97,10 @@ public final class ArmorStacks implements Feature {
                 .activity(StackCard.CARD).happening(v -> v.get(StackCard.CARD).isPresent())
                 .content(StackCard::content).preview(StackCard.CARD, StackCard.PREVIEW).build()));
 
-        for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.SERVER, SkyblockValues.PROFILE_ID)) {
+        for (var key : List.of(SkyblockValues.ISLAND, SkyblockValues.SERVER)) {
             context.own(values.observe(key, ignored -> reset()));
         }
+        WarpMemory.onProfile(context, () -> { }, this::reset);
         for (var key : ARMOR) context.own(values.observe(key, ignored -> {
             if (active()) {
                 configure(set.symbol());

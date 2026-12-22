@@ -26,7 +26,7 @@ import java.util.function.LongSupplier;
  * Owns the lifecycle of every feature: decides which are active, creates and releases their
  * resources, and switches off a feature that keeps failing.
  */
-public final class FeatureManager implements ErrorSink {
+public final class FeatureManager implements ErrorSink, CallbackGuard {
     /** Errors after which a feature is switched off for the session. */
     public static final int MAX_ERRORS = 3;
 
@@ -43,6 +43,8 @@ public final class FeatureManager implements ErrorSink {
     private final List<Consumer<Id>> listeners = new ArrayList<>();
 
     private GameContext context = GameContext.NOWHERE;
+    /** The feature being activated or called back now: whose callbacks are registered. */
+    private ActiveContext running;
 
     public record LastError(String during, String type, String message) {}
     public record FeatureHealth(Id id, FeatureState state, int errors, Optional<LastError> lastError) {}
@@ -152,6 +154,12 @@ public final class FeatureManager implements ErrorSink {
         entries.values().stream().filter(e -> e.active != null).forEach(this::deactivate);
     }
 
+    /** Callbacks registered while no feature runs belong to the game side and stay as they are. */
+    @Override
+    public <T> Consumer<? super T> guard(String during, Consumer<? super T> callback) {
+        return running == null ? callback : running.<T>guarded(during, callback);
+    }
+
     /** Counts an error against its feature and switches the feature off when it keeps failing. */
     @Override
     public void report(Id owner, String during, Throwable error) {
@@ -195,6 +203,8 @@ public final class FeatureManager implements ErrorSink {
     private void activate(Entry entry) {
         ActiveContext active = new ActiveContext(entry.descriptor.id());
         entry.active = active;
+        ActiveContext outer = running;
+        running = active;
         try {
             Feature feature = Objects.requireNonNull(entry.descriptor.factory().get(), "factory returned null");
             feature.activate(active);
@@ -202,6 +212,8 @@ public final class FeatureManager implements ErrorSink {
             // A half-activated feature must not keep half of its listeners.
             errorLog.report(entry.descriptor.id(), "activation", e);
             recordError(entry, "activation", e, true);
+        } finally {
+            running = outer;
         }
     }
 
@@ -279,6 +291,28 @@ public final class FeatureManager implements ErrorSink {
             S service = services.get(type);
             if (type == Alerts.class && service instanceof AlertCenter center) return type.cast(center.forFeature(id));
             return service;
+        }
+
+        /**
+         * A feature's own callback: its error counts against this feature and stops nothing else.
+         * Unguarded it would skip the other observers and break off whatever changed the value.
+         */
+        private <T> Consumer<T> guarded(String during, Consumer<? super T> callback) {
+            Objects.requireNonNull(callback);
+            return value -> {
+                if (closed) {
+                    return; // switched off by an earlier observer of the same change
+                }
+                ActiveContext outer = running;
+                running = this;
+                try {
+                    callback.accept(value);
+                } catch (RuntimeException | LinkageError | AssertionError e) {
+                    report(id, during, e);
+                } finally {
+                    running = outer;
+                }
+            };
         }
 
         @Override

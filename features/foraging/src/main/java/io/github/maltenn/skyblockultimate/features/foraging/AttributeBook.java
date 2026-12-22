@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.features.foraging.AttributeRead.Total;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.zip.CRC32;
 
 /** One profile. Page coverage and stock deductions have independent reset points. */
@@ -118,8 +119,9 @@ final class AttributeBook {
         return true;
     }
 
-    void boxRead() {
-        entries.replaceAll((id, s) -> new Saved(s.entry, s.time, s.chat, 0));
+    /** Keep what was spent of shards the box still shows as they were before (on a page not read now). */
+    void boxRead(Predicate<String> old) {
+        entries.replaceAll((id, s) -> old.test(id) ? s : new Saved(s.entry, s.time, s.chat, 0));
     }
 
     // One field per line. Names come from a bounded single-line alphabet.

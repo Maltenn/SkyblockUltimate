@@ -130,6 +130,7 @@ public final class GemProfit implements Feature {
     private GemLedger ledger;
     private boolean running;
     private long lastProfit;
+    private boolean powderSeen;
 
     @Override
     public void activate(FeatureContext context) {
@@ -171,7 +172,12 @@ public final class GemProfit implements Feature {
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> travel()));
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> travel()));
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> tool()));
-        context.own(values.observe(Powder.Type.GEMSTONE.session(), ignored -> publish(true)));
+        powderSeen = values.get(Powder.Type.GEMSTONE.session()).isPresent();
+        context.own(values.observe(Powder.Type.GEMSTONE.session(), session -> {
+            // After a warp the powder of this session comes back in one piece: nothing was mined for it now.
+            publish(powderSeen);
+            powderSeen = session.isPresent();
+        }));
         context.own(values.observe(Powder.Type.GEMSTONE.perHour(), ignored -> publish(false)));
         context.own(settings.onChange(COUNT_INVENTORY, ignored -> ledger.forgetInventory()));
         for (var setting : List.of(TOOL_GUARD, GUARD_SECONDS, LIVE_SECONDS, PAUSE_SECONDS,

@@ -114,6 +114,23 @@ class MobReaderTest {
     }
 
     @Test
+    void statusIconsAfterTheHeartDoNotHideTheMob() {
+        for (String icons : List.of("", " ✯", " ✯✯Ж", " \uE01A")) {
+            var jawbus = read(tag(1, "[Lv600] ♆⚙♣ Lord Jawbus 6.3M/100M❤" + icons, 1, 66, 0)).getFirst();
+            assertEquals("Lord Jawbus", jawbus.name());
+            assertEquals(OptionalLong.of(6_300_000), jawbus.health());
+            assertEquals(OptionalLong.of(100_000_000), jawbus.maxHealth());
+            var minos = read(tag(1, "[Lv1250] \uE07E\uE07B\uE077 Empyrean King Minos 100M/100M\uE010" + icons, 1, 66, 0))
+                    .getFirst();
+            assertEquals("Empyrean King Minos", minos.name());
+            assertEquals(OptionalLong.of(100_000_000), minos.health());
+            var hits = read(tag(1, "[Lv1250] \uE07E\uE07B\uE077 Empyrean King Minos 75 Hits" + icons, 1, 66, 0)).getFirst();
+            assertEquals("Empyrean King Minos", hits.name());
+            assertTrue(hits.health().isEmpty());
+        }
+    }
+
+    @Test
     void possessiveOwnerAlsoExposesTheSharedPlayerCapture() {
         var owner = MobReader.SPAWNED_BY.compiled().matcher("cutelybarks' SLAYER BOSS");
         assertTrue(owner.matches());

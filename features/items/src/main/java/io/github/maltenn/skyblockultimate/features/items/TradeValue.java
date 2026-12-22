@@ -44,8 +44,9 @@ public final class TradeValue implements Feature {
     private Alerts alerts;
     private Instant lastAlert;
     private String name;
-    private long count;
-    private double sum;
+    private static final class Session { long count; double sum; }
+    private static final AcrossWarps<Session> SESSIONS = new AcrossWarps<>(Session::new);
+    private Session session = new Session();
 
     private <T> ValuePublisher<T> publish(FeatureContext context, String key, Class<T> type) {
         var publisher = context.own(context.service(Values.class).publish(ValueKey.of("trade." + key, type)));
@@ -74,9 +75,16 @@ public final class TradeValue implements Feature {
         giveCoins = publish(context, "give_coins", Long.class);
         getCoins = publish(context, "get_coins", Long.class);
         seconds = publish(context, "changed_seconds", Long.class);
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> session = SESSIONS.of(values, id));
         reset();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
-        context.on(ProfileChanged.class, event -> reset());
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            session = id.map(profile -> SESSIONS.of(values, profile)).orElseGet(Session::new);
+            reset();
+        }));
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isPresent()) session = new Session();
+            reset();
+        });
         context.on(MenuChanged.class, e -> {
             if (e.menu().filter(TradeValue::trade).isEmpty()) {
                 if (name != null) {
@@ -106,8 +114,8 @@ public final class TradeValue implements Feature {
     private void reset() {
         clear();
         watch.cancel();
-        sessionCount.set(count = 0);
-        sessionNet.set(sum = 0);
+        sessionCount.set(session.count);
+        sessionNet.set(session.sum);
     }
 
     private void start(Menu menu) {
@@ -121,8 +129,8 @@ public final class TradeValue implements Feature {
 
     private void log(TradeWatch.Completed completed) {
         var quote = completed.quote();
-        sessionCount.set(++count);
-        sessionNet.set(sum += quote.net());
+        sessionCount.set(++session.count);
+        sessionNet.set(session.sum += quote.net());
         triggers.fire(Id.of("trade.completed"), Map.of("partner", completed.partner(), "give", quote.you().amount(),
                 "get", quote.them().amount(), "net", quote.net(), "unpriced", quote.unpriced()));
     }

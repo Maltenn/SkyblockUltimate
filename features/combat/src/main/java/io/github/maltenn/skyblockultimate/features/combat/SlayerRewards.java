@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.combat;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -69,9 +70,17 @@ public final class SlayerRewards implements Feature {
     private static final ValueKey<Rows> ROWS = ValueKey.of("slayer.rewards_rows", Rows.class);
 
     private RewardBook book = new RewardBook();
-    private final QuestGap gap = new QuestGap();
-    private final PhoneCooldown phone = new PhoneCooldown();
-    private final Map<String, Set<SlayerLevels>> reminders = new HashMap<>();
+    private static final class Kept {
+        final QuestGap gap = new QuestGap();
+        final PhoneCooldown phone = new PhoneCooldown();
+    }
+
+    private static final WarpMemory<Kept> MEMORY = new WarpMemory<>(Kept::new, WarpMemory.TRANSFER_MILLIS);
+    /** The lines each profile was reminded of, once until the game closes. */
+    private static final AcrossWarps<Map<String, Set<SlayerLevels>>> REMINDERS = new AcrossWarps<>(HashMap::new);
+    private QuestGap gap;
+    private PhoneCooldown phone;
+    private Map<String, Set<SlayerLevels>> reminders;
     private Set<SlayerLevels> reminded = EnumSet.noneOf(SlayerLevels.class);
     private final Set<SlayerLevels> exact = EnumSet.noneOf(SlayerLevels.class);
     private final Map<SlayerLevels, Integer> deductions = new EnumMap<>(SlayerLevels.class);
@@ -113,6 +122,8 @@ public final class SlayerRewards implements Feature {
         seconds = context.own(values.publish(GAP));
         cooldown = context.own(values.publish(PHONE));
         rows = context.own(values.publish(ROWS));
+        reminders = REMINDERS.of(values);
+        keep(MEMORY.open(context, this::keep));
 
         context.own((Subscription) this::closeMarks);
         context.own(settings.onChange(MENU_MARKS, enabled -> renewMarks()));
@@ -168,9 +179,15 @@ public final class SlayerRewards implements Feature {
         deductions.clear();
         exact.clear();
         reminded = EnumSet.noneOf(SlayerLevels.class);
-        gap.reset();
         seconds.clear();
         publishBook();
+    }
+
+    private void keep(Kept kept) {
+        gap = kept.gap;
+        phone = kept.phone;
+        phone.secondsLeft(clock.instant()).filter(left -> left > 0)
+                .ifPresentOrElse(this::publishPhone, () -> remaining = -1);
     }
 
     private void attachProfile() {

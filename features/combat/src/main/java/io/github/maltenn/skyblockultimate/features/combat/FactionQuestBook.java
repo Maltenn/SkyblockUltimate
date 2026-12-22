@@ -67,11 +67,18 @@ final class FactionQuestBook {
             next.put(name, new FactionQuest(category, name, target, old == null ? 0 : old.progress(), state));
         }
         if (next.isEmpty()) return false;
-        boolean reset = !quests.isEmpty() && Collections.disjoint(next.keySet(), quests.keySet());
+        // Rescue Mission has the same name every day, so one kept name does not mean the same day.
+        // A half-loaded tab only loses names or only gains them.
+        boolean reset = !next.keySet().containsAll(quests.keySet()) && !quests.keySet().containsAll(next.keySet());
         if (reset) {
             runs.clear();
             kills.clear();
             today = 0;
+            quests.clear();
+            unchecked.clear();
+            confirmedAmounts.clear();
+            tab(lines, ignored -> {});
+            return true;
         }
         confirmedAmounts.retainAll(next.keySet());
         unchecked.clear();

@@ -117,6 +117,15 @@ class DianaRatesTest {
     }
 
     @Test
+    void lateAlphaSignalDropsTheMainReadings() {
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false));
+        menu("Miscellaneous Stats", "  Tracking 17.5");
+        assertEquals(17.5, values.get(TOTAL).orElseThrow());
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("alpha.hypixel.net"))));
+        assertEquals(0, values.get(TOTAL).orElseThrow());
+    }
+
+    @Test
     void onlyWhileHunting() {
         dig();
         location("hub");

@@ -123,13 +123,21 @@ public final class Fortune implements Feature {
         ctx.on(MenuChanged.class, event -> menu(event.menu()));
         menu(ctx.service(SkyblockState.class).menu());
         GardenTab.watch(ctx, "Stats", widget -> {
-            if (expiry != null) expiry.close();
-            book.clearTab();
-            if (garden() && widget.isPresent()) {
-                var read = FortuneRead.tab(widget.get().lines(), now());
-                book.accept(read);
-                if (!read.stats().isEmpty()) expiry = ctx.scheduler().after(20 * FortuneBook.FRESH, this::refresh);
-            }
+            tab(widget);
+            refresh();
+        });
+    }
+
+    private void tab(Optional<TabWidget> widget) {
+        if (expiry != null) expiry.close();
+        expiry = null;
+        book.clearTab();
+        if (!garden() || widget.isEmpty()) return;
+        var read = FortuneRead.tab(widget.get().lines(), now());
+        book.accept(read);
+        // Unchanged lines are not posted again, but they are still what the game shows.
+        if (!read.stats().isEmpty()) expiry = ctx.scheduler().after(20 * (FortuneBook.FRESH - 1), () -> {
+            tab(ctx.service(SkyblockState.class).tabList().widget("Stats"));
             refresh();
         });
     }
@@ -163,6 +171,8 @@ public final class Fortune implements Feature {
     }
 
     private void reset() {
+        if (expiry != null) expiry.close();
+        expiry = null;
         book.clearTab();
         open = null;
         lastFarmed = "";

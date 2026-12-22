@@ -153,12 +153,10 @@ public final class AreaBosses implements Feature {
         publish(context, ARACHNE_STATE, now -> clock.arachneState());
         publish(context, ARACHNE_SECONDS, now -> clock.arachneSeconds(now));
         publish(context, NEXT, now -> clock.next(now));
-        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND, SkyblockValues.PROFILE_ID)) {
-            context.own(values.observe(key, ignored -> {
-                clock = new BossClock();
-                update(now -> null);
-            }));
+        for (var key : List.of(SkyblockValues.SERVER, SkyblockValues.ISLAND)) {
+            context.own(values.observe(key, ignored -> restart()));
         }
+        WarpMemory.onProfile(context, () -> { }, this::restart);
         context.scheduler().every(20, () -> update(now -> clock.tick(now, settings.get(REMIND))));
         context.on(TabWidgetChanged.class, event -> event.widget().ifPresent(this::tab));
         context.service(SkyblockState.class).tabList().widgets().forEach(this::tab);
@@ -171,6 +169,11 @@ public final class AreaBosses implements Feature {
         listen(context, "combat_1", BOSS, (match, now) -> clock.arachneSpawn(now));
         listen(context, "combat_1", DEAD, (match, now) -> clock.arachneDown(now));
         hud(context);
+    }
+
+    private void restart() {
+        clock = new BossClock();
+        update(now -> null);
     }
 
     private <T> void publish(FeatureContext context, ValueKey<T> key, Function<Instant, T> read) {
@@ -196,7 +199,7 @@ public final class AreaBosses implements Feature {
         if (island.equals("combat_3")) {
             var state = EGG_STATE.compiled().matcher(widget.header());
             if (state.matches()) {
-                update(now -> state.group("alive") != null ? clock.dragonSpawn("", now, true) : clock.dragonDown(now));
+                update(now -> state.group("alive") != null ? clock.dragonSpawn("", now, true) : eggs(now));
                 return;
             }
         }
@@ -222,6 +225,13 @@ public final class AreaBosses implements Feature {
             case "Eyes placed" -> clock.eyes(Long.parseLong(match.group("eyes")));
             default -> clock.dragonSpawn(match.group("kind") == null ? "" : match.group("kind"), now, true);
         });
+    }
+
+    /** An egg found on arrival is no kill. */
+    private BossClock.Change eggs(Instant now) {
+        boolean first = clock.dragonState() == null;
+        var change = clock.dragonDown(now);
+        return first ? null : change;
     }
 
     private void update(Function<Instant, BossClock.Change> signal) {

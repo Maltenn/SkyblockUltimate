@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.track;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
@@ -12,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,6 +41,8 @@ import java.util.regex.Pattern;
 public final class TrackerStore implements Trackers {
     /** Ticks without further changes before a save starts (ten seconds). */
     public static final int SAVE_DELAY_TICKS = 200;
+    /** Farming or fishing never settles: save after a minute of changes at the latest, so a crash costs no more. */
+    static final int LONGEST_UNSAVED_TICKS = 1200;
     static final String UNKNOWN = "unknown";
     private static final Pattern SAFE_NAME = Pattern.compile("[A-Za-z0-9_-]{1,64}");
     private static final Gson GSON = new Gson();
@@ -46,7 +50,6 @@ public final class TrackerStore implements Trackers {
     private final ClientThread thread;
     private final InstantSource clock;
     private final Path folder;
-    private final Executor io;
     private final Consumer<String> problems;
     private final Map<Id, Handle> handles = new LinkedHashMap<>();
     private String profile = UNKNOWN;
@@ -55,8 +58,10 @@ public final class TrackerStore implements Trackers {
     private Map<String, Map<String, Double>> totals = new TreeMap<>();
     private JsonObject labels = new JsonObject();
     private final Map<Id, Session> sessions = new HashMap<>();
+    private final SaveSlot saves;
     private boolean dirty;
     private int quietTicks;
+    private int dirtyTicks;
 
     /**
      * @param folder where the per-profile files go
@@ -66,8 +71,9 @@ public final class TrackerStore implements Trackers {
         this.thread = Objects.requireNonNull(thread);
         this.clock = Objects.requireNonNull(clock);
         this.folder = Objects.requireNonNull(folder);
-        this.io = Objects.requireNonNull(io);
+        Objects.requireNonNull(io);
         this.problems = Objects.requireNonNull(problems);
+        saves = new SaveSlot(io, e -> problems.accept("Trackers could not be saved: " + e));
         totals = load(profile);
     }
 
@@ -114,36 +120,29 @@ public final class TrackerStore implements Trackers {
 
     /** Call once per client tick. Starts a save when changes have settled. */
     public void tick() {
-        if (dirty && ++quietTicks >= SAVE_DELAY_TICKS) {
-            String json = snapshot();
-            Path file = fileOf(profile);
-            io.execute(() -> write(file, json));
+        if (dirty && (++dirtyTicks >= LONGEST_UNSAVED_TICKS | ++quietTicks >= SAVE_DELAY_TICKS)) {
+            saves.later(fileOf(profile), snapshot());
         }
     }
 
     /** Saves pending changes now, on the calling thread. For shutdown and profile switches. */
     public void flush() {
         if (dirty) {
-            write(fileOf(profile), snapshot());
+            saves.now(fileOf(profile), snapshot());
+        } else {
+            saves.flush();
         }
     }
 
-    private String snapshot() {
+    private byte[] snapshot() {
         dirty = false;
         quietTicks = 0;
+        dirtyTicks = 0;
         JsonObject root = new JsonObject();
         root.addProperty("version", 1);
         root.add("totals", GSON.toJsonTree(totals));
         root.add("labels", labels);
-        return GSON.toJson(root);
-    }
-
-    private void write(Path file, String json) {
-        try {
-            AtomicFiles.write(file, json.getBytes(UTF_8));
-        } catch (IOException | RuntimeException e) {
-            problems.accept("Trackers could not be saved: " + e);
-        }
+        return GSON.toJson(root).getBytes(UTF_8);
     }
 
     private Map<String, Map<String, Double>> load(String name) {
@@ -164,9 +163,12 @@ public final class TrackerStore implements Trackers {
                 labels = root.getAsJsonObject("labels");
             }
             for (var tracker : all.entrySet()) {
+                if (!tracker.getValue().isJsonObject()) {
+                    continue; // one damaged entry must not lose the ones after it
+                }
                 Map<String, Double> counters = new TreeMap<>();
                 for (var counter : tracker.getValue().getAsJsonObject().entrySet()) {
-                    double value = counter.getValue().getAsDouble();
+                    double value = number(counter.getValue());
                     if (Double.isFinite(value)) {
                         counters.put(counter.getKey(), value);
                     }
@@ -177,6 +179,14 @@ public final class TrackerStore implements Trackers {
             problems.accept("Tracker file " + file.getFileName() + " could not be read: " + e);
         }
         return result;
+    }
+
+    private static double number(JsonElement value) {
+        try {
+            return value.isJsonPrimitive() ? value.getAsDouble() : Double.NaN;
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+        }
     }
 
     static boolean isReadable(byte[] bytes) {

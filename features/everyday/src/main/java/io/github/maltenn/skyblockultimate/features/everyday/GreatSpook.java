@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.everyday;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -95,6 +96,9 @@ public final class GreatSpook implements Feature {
     private Subscription expiry;
     private GreatSpookTimer timer;
     private GreatSpookCard previous;
+    // The last Fear counted as activity. A warp shows the same number again.
+    private static final AcrossWarps<long[]> LAST_FEAR = new AcrossWarps<>(() -> new long[1]);
+    private long[] lastFear;
     private OptionalLong stat = OptionalLong.empty();
     private boolean identified;
     private long count;
@@ -122,10 +126,14 @@ public final class GreatSpook implements Feature {
         mathAnswer = new Output<>(context, MATH_ANSWER);
         var values = context.service(Values.class);
         var sky = context.service(SkyblockState.class);
+        lastFear = LAST_FEAR.of(values);
         reset();
         if (values.get(SkyblockValues.PROFILE_ID).isPresent()) load();
         context.on(ProfileChanged.class, event -> {
-            if (event.previous().isPresent()) reset();
+            if (event.previous().isPresent()) {
+                lastFear[0] = 0;
+                reset();
+            }
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, profile -> profile.ifPresent(ignore -> load())));
         context.own(values.observe(SkyblockValues.ISLAND, island -> {
@@ -255,7 +263,8 @@ public final class GreatSpook implements Feature {
 
     private void stats(Optional<TabWidget> widget, boolean baseline) {
         OptionalLong next = read(widget);
-        boolean changed = !next.equals(stat);
+        boolean changed = next.isPresent() && next.getAsLong() != lastFear[0];
+        if (changed) lastFear[0] = next.getAsLong();
         stat = next;
         timer.fear(stat);
         if (baseline) timer.baseline(clock.instant());

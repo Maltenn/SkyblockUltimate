@@ -221,7 +221,7 @@ public final class DungeonRun implements Feature {
     }
 
     static String clock(long seconds) {
-        return seconds / 60 + ":" + String.format("%02d", seconds % 60);
+        return seconds / 60 + ":" + String.format(java.util.Locale.ROOT, "%02d", seconds % 60);
     }
 
     private static Element bonusRow(ValueReader values) {

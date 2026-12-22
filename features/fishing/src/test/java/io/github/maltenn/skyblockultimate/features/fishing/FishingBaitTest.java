@@ -255,4 +255,19 @@ class FishingBaitTest {
         replay.kernel().events().post(new ItemGained("FISH_BAIT", "FISH_BAIT", "Fish Bait", 7));
         assertEquals(10L, values.get(FishingBait.LEFT).orElseThrow());
     }
+
+    @Test
+    void lateAlphaSignalDropsTheMainSackCount() {
+        replay.accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false));
+        inventory(15);
+        rod();
+        replay.accept(new Facts.MenuOpened(1, GameText.of("Bait Sack"), 54));
+        replay.accept(new Facts.MenuContents(1, List.of(new SlotItem(0, "minecraft:cod", "FISH_BAIT", 1,
+                GameText.of("Fish Bait"), List.of(GameText.of("Stored: 1,200/20,160"))))));
+        replay.accept(new Facts.MenuClosed(1));
+        assertEquals(1215L, values.get(FishingBait.LEFT).orElseThrow());
+        replay.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("alpha.hypixel.net"))));
+        inventory(15);
+        assertEquals(15L, values.get(FishingBait.LEFT).orElseThrow());
+    }
 }

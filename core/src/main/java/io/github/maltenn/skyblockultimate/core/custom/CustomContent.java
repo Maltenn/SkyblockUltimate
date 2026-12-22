@@ -30,6 +30,7 @@ import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
 import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import io.github.maltenn.skyblockultimate.core.storage.SaveSlot;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -211,7 +212,6 @@ public final class CustomContent {
     private final InstantSource clock;
     private final ErrorSink errors;
     private final Path file;
-    private final Executor io;
     private final Consumer<String> problems;
     private final Map<String, CustomWidget> widgets = new LinkedHashMap<>();
     private final Map<String, Rule> rules = new LinkedHashMap<>();
@@ -221,6 +221,7 @@ public final class CustomContent {
     private Hud hud;
     private boolean paused;
     private Runnable subscribe;
+    private final SaveSlot saves;
     private boolean dirty;
     private int quietTicks;
 
@@ -232,8 +233,9 @@ public final class CustomContent {
         this.clock = Objects.requireNonNull(clock);
         this.errors = Objects.requireNonNull(errors);
         this.file = Objects.requireNonNull(file);
-        this.io = Objects.requireNonNull(io);
+        Objects.requireNonNull(io);
         this.problems = Objects.requireNonNull(problems);
+        saves = new SaveSlot(io, e -> problems.accept("Custom widgets and rules could not be saved: " + e));
     }
 
     /** Starts listening for chat and triggers and shows the widgets. Call once at startup. */
@@ -491,7 +493,7 @@ public final class CustomContent {
         if (dirty && ++quietTicks >= SAVE_DELAY_TICKS) {
             String json = toJson();
             dirty = false;
-            io.execute(() -> write(json));
+            saves.later(file, json.getBytes(UTF_8));
         }
     }
 
@@ -499,15 +501,9 @@ public final class CustomContent {
     public void flush() {
         if (dirty) {
             dirty = false;
-            write(toJson());
-        }
-    }
-
-    private void write(String json) {
-        try {
-            AtomicFiles.write(file, json.getBytes(UTF_8));
-        } catch (IOException | RuntimeException e) {
-            problems.accept("Custom widgets and rules could not be saved: " + e);
+            saves.now(file, toJson().getBytes(UTF_8));
+        } else {
+            saves.flush();
         }
     }
 

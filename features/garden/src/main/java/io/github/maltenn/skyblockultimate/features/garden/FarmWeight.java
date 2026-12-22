@@ -70,11 +70,11 @@ public final class FarmWeight implements Feature {
         context.own(values.observe(SkyblockValues.ISLAND, island -> {
             tool = null;
             visit = null;
-            refresh(false, false);
+            refresh(Change.NONE);
         }));
         for (String medal : FarmWeightTable.MEDALS) {
             context.own(values.observe(won(medal), amount -> {
-                if (current() && medals()) changed(false);
+                if (current() && medals()) changed(Change.CORRECTION);
             }));
         }
         context.own(values.observe(SkyblockValues.HELD_ITEM, this::held));
@@ -83,13 +83,14 @@ public final class FarmWeight implements Feature {
         context.on(SkillXpGained.class, event -> {
             int level = FarmWeightReaders.level(event);
             if (level < 0 || inputs.get("farming_level").present() && inputs.get("farming_level").value() == level) return;
+            boolean known = inputs.get("farming_level").present();
             inputs.put("farming_level", new Reading(level, KNOWN, clock.millis(), 0));
-            changed(false);
+            changed(known ? Change.GAIN : Change.CORRECTION);
         });
         for (var setting : List.of(CARD, PESTS, COLLECTIONS, STEP, DAYS, ISLANDS, COSTS)) {
             context.own(settings.onChange(setting, ignored -> {
                 configure();
-                refresh(false, false);
+                refresh(Change.NONE);
             }));
         }
         context.own(() -> {
@@ -119,9 +120,9 @@ public final class FarmWeight implements Feature {
         last = null;
         history = new FarmWeightHistory(tracker);
         inputs = id.isEmpty() ? new FarmWeightInputs() : FarmWeightInputs.decode(tracker.label("inputs").orElse(""));
+        refresh(Change.NONE);
         if (early != null) inputs.merge(early);
-        if ((medals() || early != null) && !id.isEmpty()) tracker.setLabel("inputs", inputs.encode());
-        refresh(false, false);
+        if ((medals() || early != null) && !id.isEmpty()) changed(Change.CORRECTION);
     }
 
     private static ValueKey<Long> won(String medal) {
@@ -163,7 +164,7 @@ public final class FarmWeight implements Feature {
                 reading = new Reading(reading.amount(), KNOWN, reading.seenAt(), 0);
             update |= inputs.put(row.getKey(), reading);
         }
-        if (update) changed(false);
+        if (update) changed(Change.CORRECTION);
     }
 
     private void held(Optional<SkyblockItem> held) {
@@ -192,15 +193,18 @@ public final class FarmWeight implements Feature {
         counter = next;
         if (delta <= 0) return;
         inputs.gain(id, delta);
-        changed(true);
+        changed(Change.LIVE);
     }
 
-    private void changed(boolean live) {
+    /** Why the weight moved. A menu reading corrects the score: the difference was not farmed now. */
+    private enum Change { NONE, CORRECTION, GAIN, LIVE }
+
+    private void changed(Change change) {
         if (!profile.isEmpty() && current()) tracker.setLabel("inputs", inputs.encode());
-        refresh(live, true);
+        refresh(change);
     }
 
-    private void refresh(boolean live, boolean notify) {
+    private void refresh(Change change) {
         var score = FarmWeightMath.score(inputs, table, settings.get(COLLECTIONS).equals("profile"), settings.get(PESTS));
         var before = last;
         last = score;
@@ -220,12 +224,14 @@ public final class FarmWeight implements Feature {
         var gains = new FarmWeightHistory.Gains(0, 0, 0);
         if (ready && !profile.isEmpty() && current()) {
             boolean active = before != null && !before.weights().isEmpty();
-            double delta = live && active ? score.total().subtract(before.total()).doubleValue() : 0;
+            var delta = active ? score.total().subtract(before.total()) : BigDecimal.ZERO;
+            if (change == Change.CORRECTION) history.correct(delta);
             var measured = history.update(LocalDate.ofInstant(clock.instant(), ZoneId.systemDefault()), clock.millis(),
-                    score.total(), settings.get(DAYS).intValue(), delta);
+                    score.total(), settings.get(DAYS).intValue(),
+                    change == Change.LIVE ? delta.doubleValue() : 0);
             gains = new FarmWeightHistory.Gains(positive("_session", measured.session()),
                     positive("_today", measured.today()), positive("_per_hour", measured.hourly()));
-            milestones(score, notify && active);
+            milestones(score, active ? change : Change.NONE);
         } else {
             for (String key : List.of("_session", "_today", "_per_hour")) numbers.get(key).clear();
         }
@@ -248,19 +254,20 @@ public final class FarmWeight implements Feature {
         return Math.max(0, shown);
     }
 
-    private void milestones(FarmWeightMath score, boolean notify) {
+    private void milestones(FarmWeightMath score, Change change) {
         long step = settings.get(STEP);
         double weight = round(score.total()).doubleValue();
         if (step > 0) {
             long reached = score.total().longValue() / step * step;
             if (reached > GardenTab.number(tracker.label("milestone").orElse("0")).orElse(0)) {
                 tracker.setLabel("milestone", Long.toString(reached));
-                if (notify) triggers.fire(Id.of(ID + "_milestone"), Map.of("weight", weight, "step", reached));
+                if (change == Change.GAIN || change == Change.LIVE)
+                    triggers.fire(Id.of(ID + "_milestone"), Map.of("weight", weight, "step", reached));
             }
         }
         if (score.complete() && tracker.label("complete").isEmpty()) {
             tracker.setLabel("complete", "true");
-            if (notify) triggers.fire(Id.of(ID + "_complete"), Map.of("weight", weight));
+            if (change != Change.NONE) triggers.fire(Id.of(ID + "_complete"), Map.of("weight", weight));
         }
     }
 }

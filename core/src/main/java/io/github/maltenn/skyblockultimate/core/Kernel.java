@@ -68,6 +68,7 @@ public final class Kernel {
         this.features = new FeatureManager(
                 clientThread, bus, scheduler, services, pause, errorLog, all);
         sink[0] = features;
+        settings.guardWith(features);
         settings.onChange(PauseGate.SWITCH, on -> features.refresh());
     }
 

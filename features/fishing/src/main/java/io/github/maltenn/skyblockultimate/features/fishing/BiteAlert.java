@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.fishing;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -54,7 +55,15 @@ public final class BiteAlert implements Feature {
     private Tracker tracker;
     private RenderLimits.Handle hiding;
     private ValuePublisher<Long> wait, waitAvg, reaction, reactionAvg, best, bites, missed;
-    private long biteCount, missedCount, totalWait, reactionCount, totalReaction;
+    private static final Setting<Boolean> ENABLED = Setting.toggle("fishing.bite.enabled", true);
+
+    /** This session's numbers. Every island change restarts the feature, so they live outside. */
+    private static final class Session {
+        private long bites, missed, totalWait, reactions, totalReaction;
+        private long wait = -1, reaction = -1;
+    }
+    private static final AcrossWarps<Session> SESSION = new AcrossWarps<>(Session::new);
+    private Session stats;
     private String liquid;
     private boolean alerted;
     private boolean biting;
@@ -76,10 +85,15 @@ public final class BiteAlert implements Feature {
         best = context.own(values.publish(BEST));
         bites = context.own(values.publish(BITES));
         missed = context.own(values.publish(MISSED));
-        bites.set(0L);
-        missed.set(0L);
+        context.own(() -> {
+            if (!settings.get(ENABLED)) SESSION.forget(values);
+        });
+        session(SESSION.of(values));
         publishBest();
-        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> publishBest()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            id.ifPresent(profile -> session(SESSION.of(values, profile)));
+            publishBest();
+        }));
 
         // The card rebuilds on value changes, including a stats toggle between casts.
         var show = context.own(values.publish(SHOW_STATS));
@@ -107,6 +121,21 @@ public final class BiteAlert implements Feature {
                 marker(active.orElse(false), elapsed.get());
             }
         }));
+    }
+
+    private void session(Session next) {
+        stats = next;
+        bites.set(next.bites);
+        missed.set(next.missed);
+        show(wait, next.wait);
+        show(waitAvg, next.bites == 0 ? -1 : Math.round((double) next.totalWait / next.bites));
+        show(reaction, next.reaction);
+        show(reactionAvg, next.reactions == 0 ? -1 : Math.round((double) next.totalReaction / next.reactions));
+    }
+
+    private static void show(ValuePublisher<Long> publisher, long number) {
+        if (number < 0) publisher.clear();
+        else publisher.set(number);
     }
 
     private void updateHiding(RenderLimits limits) {
@@ -157,17 +186,17 @@ public final class BiteAlert implements Feature {
         missDue = null;
         biteAt = now;
         alert();
-        wait.set(elapsed);
-        totalWait += elapsed;
-        bites.set(++biteCount);
-        waitAvg.set(Math.round((double) totalWait / biteCount));
+        stats.wait = elapsed;
+        stats.totalWait += elapsed;
+        stats.bites++;
+        session(stats);
         triggers.fire(Id.of("fishing.bite"), Map.of("liquid", liquid, "wait_tenths", elapsed));
     }
 
     private void checkMiss(long now) {
         if (missDue != null && now >= missDue) {
             missDue = null;
-            missed.set(++missedCount);
+            missed.set(++stats.missed);
             triggers.fire(Id.of("fishing.bite_missed"), Map.of("liquid", liquid));
         }
     }
@@ -188,10 +217,13 @@ public final class BiteAlert implements Feature {
     }
 
     private void reel(long ms) {
-        reaction.set(ms);
+        stats.reaction = ms;
         if (ms <= MAX_REACTION) {
-            totalReaction += ms;
-            reactionAvg.set(Math.round((double) totalReaction / ++reactionCount));
+            stats.totalReaction += ms;
+            stats.reactions++;
+        }
+        session(stats);
+        if (ms <= MAX_REACTION) {
             if (ms < savedBest()) {
                 tracker.setLabel("best", Long.toString(ms));
             }

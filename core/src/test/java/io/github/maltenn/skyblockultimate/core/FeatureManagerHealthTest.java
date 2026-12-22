@@ -58,4 +58,52 @@ class FeatureManagerHealthTest {
         assertEquals(List.of(id), calls);
         assertEquals("activation", manager.health().getFirst().lastError().orElseThrow().during());
     }
+
+    private static final io.github.maltenn.skyblockultimate.api.value.ValueKey<String> ZONE =
+            io.github.maltenn.skyblockultimate.api.value.ValueKey.of("test.zone", String.class);
+
+    @Test
+    void aFailingObserverCountsAgainstItsFeatureOnly() {
+        var descriptor = new FeatureDescriptor(id, Scope.islands("garden"), RulesRating.SAFE, true,
+                () -> ctx -> ctx.own(ctx.service(io.github.maltenn.skyblockultimate.api.value.Values.class)
+                        .observe(ZONE, zone -> { throw new IllegalStateException("bad zone"); })));
+        var kernel = new Kernel(List.of(new ModuleDescriptor(Id.of("garden"), Set.of(), List.of(descriptor))),
+                (owner, during, error) -> logged.add(owner));
+        var values = new io.github.maltenn.skyblockultimate.core.value.ValueRegistry(kernel.clientThread());
+        values.guardWith(kernel.features());
+        kernel.services().register(io.github.maltenn.skyblockultimate.api.value.Values.class, values);
+        kernel.features().setContext(GameContext.skyblock("garden"));
+        List<String> seen = new ArrayList<>();
+        values.observe(ZONE, zone -> seen.add(zone.orElse("")));
+        var zone = values.publish(ZONE);
+        zone.set("a");
+        zone.set("b");
+        zone.set("c");
+        zone.set("d");
+        assertEquals(List.of("a", "b", "c", "d"), seen, "the next observer still hears every change");
+        assertEquals(List.of(id, id, id), logged);
+        assertEquals(FeatureState.FAILED, kernel.features().health().getFirst().state());
+    }
+
+    /** What outlives a warp is keyed by the Values object (AcrossWarps), so it may never be a per-visit wrapper. */
+    @Test
+    void everyActivationGetsTheSameServices() {
+        var values = io.github.maltenn.skyblockultimate.api.value.Values.class;
+        List<Object> got = new ArrayList<>();
+        var descriptor = new FeatureDescriptor(id, Scope.islands("garden"), RulesRating.SAFE, true, () -> ctx -> {
+            got.add(ctx.service(values));
+            got.add(ctx.service(io.github.maltenn.skyblockultimate.api.setting.Settings.class));
+        });
+        var kernel = new Kernel(List.of(new ModuleDescriptor(Id.of("garden"), Set.of(), List.of(descriptor))),
+                (owner, during, error) -> logged.add(owner));
+        var registry = new io.github.maltenn.skyblockultimate.core.value.ValueRegistry(kernel.clientThread());
+        kernel.services().register(values, registry);
+        kernel.features().setContext(GameContext.skyblock("garden"));
+        kernel.features().setContext(GameContext.skyblock("hub"));
+        kernel.features().setContext(GameContext.skyblock("garden"));
+        assertEquals(4, got.size());
+        org.junit.jupiter.api.Assertions.assertSame(registry, got.get(0));
+        org.junit.jupiter.api.Assertions.assertSame(registry, got.get(2));
+        org.junit.jupiter.api.Assertions.assertSame(got.get(1), got.get(3));
+    }
 }

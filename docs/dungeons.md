@@ -313,7 +313,7 @@ both door types before and after opening. Pick up both keys yourself and watch a
 
 On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeons` (`runs`,
 `runs_f7`, `score_f7`, `s_plus_f7`), keeps the best time per floor in the setting
-`dungeons.stats.best.<floor>` (seconds) and says `New best on F7: 6:30` when it improves
+`dungeons.stats.best.<floor>` (seconds; a run ranked below S needs its `Defeated` line, so a failed run never counts) and says `New best on F7: 6:30` when it improves
 (`dungeons.stats.pb_alert`). Values `dungeon.best_seconds`, `dungeon.runs_session`,
 `dungeon.last_score`; trigger `dungeon.run_finished`.
 
@@ -338,7 +338,8 @@ Master floors share the following routes but keep their own records.
 
 The injected clock measures milliseconds between cues. A discrepancy over two seconds
 resets elapsed time to the sidebar. The defeat line commits the sidebar total. Leaving,
-changing profile or reaching Team Score without victory discards provisional times.
+changing profile or reaching Team Score without victory discards provisional times. The
+defeat line may come up to a second after the score.
 Missing boundaries leave gaps in segment records. Per-profile tracker `dungeons.splits`
 keeps `<floor>.segments`, `<floor>.cumulative` (last entry is the run PB) and
 `<floor>.history` (ten most recent wins, newest first). Each line holds comma-separated
@@ -2619,8 +2620,9 @@ Trend compares the median of the last five times with the previous five. Green m
 
 The first Paid Chest opened on the fight server supplies the offer from the first item
 with readable contents and cost. Missing prices leave it unknown. The amount subtracts
-the listed coin cost, excludes key cost and says nothing about whether you claimed it.
-Kuudra chest marks moved to `combat.kuudra_profit`, and the history offer stays coin-only until it reads `combat.kuudra_chest_value`.
+the listed cost and says nothing about whether you claimed it. A cost named as a Kuudra Key
+is priced by `combat.kuudra_profit` (trigger `combat.kuudra_chest_value`), so with that feature
+off those offers stay unknown. The Kuudra chest marks also live there.
 
 The feature, `hud` and `chest` start on. Turning off `chest` keeps past offers.
 `result_seconds` defaults to 30 (0–300). Turn on `on_isle` to keep the card visible

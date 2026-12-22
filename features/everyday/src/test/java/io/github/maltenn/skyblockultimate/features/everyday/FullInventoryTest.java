@@ -195,4 +195,31 @@ class FullInventoryTest {
         assertTrue(full.isEmpty());
         assertTrue(alerts().isEmpty());
     }
+
+    private void connect(int profile) {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: P" + profile), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-00000000000" + profile), false));
+    }
+
+    @Test
+    void newConnectionKeepsTheWarningUntilTheProfileChanges() {
+        connect(1);
+        occupied(36);
+        advance(10);
+        assertEquals(1, full.size());
+        now = now.plusSeconds(60);
+        connect(1);
+        unknown();
+        occupied(36);
+        advance(10);
+        assertEquals(1, full.size());
+        assertEquals(true, value("full"));
+        connect(2);
+        occupied(36);
+        advance(10);
+        assertEquals(2, full.size());
+    }
 }

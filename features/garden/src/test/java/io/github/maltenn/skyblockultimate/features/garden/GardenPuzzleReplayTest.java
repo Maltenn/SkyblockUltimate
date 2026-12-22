@@ -151,8 +151,11 @@ class GardenPuzzleReplayTest {
     private void start() { chat("[CROP] Phantomleaf: Poof! Try and find me!"); }
     private void read(Vec3 p) {
         feet = p;
-        now += 100;
-        game.kernel().events().post(drum(p, now));
+        // Drums repeat while the player stands still.
+        for (int i = 0; i < 2; i++) {
+            now += 100;
+            game.kernel().events().post(drum(p, now));
+        }
     }
 
     private Element card() { return game.hud().widget(HUD).content().apply(values); }
@@ -200,8 +203,10 @@ class GardenPuzzleReplayTest {
         settings.set(Phantomleaf.BEAM, false);
         assertEquals(1, game.services().worldShapes().shapes().size());
         feet = new Vec3(0.5, 74, 0.5);
-        now += 100;
-        game.kernel().events().post(drum(A, now));
+        for (int i = 0; i < 2; i++) {
+            now += 100;
+            game.kernel().events().post(drum(A, now));
+        }
         assertTrue(card().toString().contains("Starting over"));
         assertTrue(values.get(Phantomleaf.SPOT).isEmpty());
         now += 5000;

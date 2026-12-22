@@ -642,7 +642,7 @@ anywhere. The feature is SAFE and on by default. Nothing is clicked, sent or fus
 ### Values and rules
 
 An `Owned:` line wins. Otherwise we use the profile's Hunting Box copy, including pending
-transfers, adjusted for logged inputs and outputs since the last box read. Counts stop at
+transfers, adjusted for logged inputs and outputs since that page of the box was read. Counts stop at
 zero. An old copy shows its age using the Hunting Box stale threshold. Missing stock leaves
 repeats unknown. Only a complete copy can infer new shards from absence. The explicit
 `NEW SHARD` flag also counts. Locked attributes have no level projection.
@@ -711,7 +711,7 @@ seconds of a syphon mark the copy stale until a full unfiltered read. Filtered p
 update individual entries. Menu reads never announce gains.
 
 Owned counts include pending transfers in the Hunting Box copy, less shards syphoned since
-the last box read. Without a copy, costs assume no stock. Costs use gross Bazaar prices
+that page of the box was read. Without a copy, costs assume no stock. Costs use gross Bazaar prices
 at the chosen source, without tax. Totals cover known entries and priced purchases only.
 A plus marks a subtotal with missing prices. Ironman, Stranded and Bingo show counts only.
 
@@ -874,7 +874,8 @@ Values under `foraging.` include `queen_ant_active` (false when idle),
 `queen_ant_distance` in metres, `queen_ant_direction` (for example `6m ↗`) and
 `queen_ant_health` when shown. Divide `queen_ants_session` by `anthills_session`
 after the first break for your observed rate. Missed sightings can lower it.
-Counts reset on feature activation and when a different known profile appears.
+Counts survive a warp. They reset when the feature is turned off and when a different
+known profile appears.
 
 Triggers under `foraging.` are `anthill_destroyed`, `queen_ant_found` with
 `distance`, `seconds_after` to tenths and optional `health`, `queen_ant_missed`,

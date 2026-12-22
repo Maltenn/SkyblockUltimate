@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.Kept;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
@@ -99,7 +100,8 @@ public final class Goblins implements Feature {
     private List<Mob> nearby = List.of();
     private final TextMemo<Boolean> protectrons = new TextMemo<>(
             name -> GoblinPatterns.SUPERPROTECTRON.compiled().matcher(name).matches());
-    private long completed;
+    private static final Kept<long[]> COMPLETED = new Kept<>(() -> new long[1]);
+    private long[] completed;
     private String server;
 
     @Override
@@ -130,9 +132,13 @@ public final class Goblins implements Feature {
         goblinOwnSeconds = context.own(values.publish(GOBLIN_OWN_SECONDS));
         goblinOwnDistance = context.own(values.publish(GOBLIN_OWN_DISTANCE));
         goblinOwnShow = context.own(values.publish(GOBLIN_OWN_SHOW));
-        completed = 0;
-        raidsSession.set(0L);
+        completed = COMPLETED.open(context);
+        raidsSession.set(completed[0]);
         reset();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
+            completed = COMPLETED.of(values);
+            raidsSession.set(completed[0]);
+        }));
         server = values.get(SkyblockValues.SERVER).orElse(null);
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
             server = null;
@@ -251,7 +257,7 @@ public final class Goblins implements Feature {
                     triggers.fire(Id.of("mining.raid_ending"), Map.of("seconds", seconds, "kills", kills));
                 }
                 case ENDED -> {
-                    raidsSession.set(++completed);
+                    raidsSession.set(++completed[0]);
                     if (raid.kills() >= 0) {
                         raidLastKills.set(kills);
                         if (settings.get(SUMMARY)) alerts.chat("Goblin Raid over · " + kills + " kills · "

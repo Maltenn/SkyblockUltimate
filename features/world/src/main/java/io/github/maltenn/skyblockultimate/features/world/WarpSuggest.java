@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -78,7 +79,15 @@ public final class WarpSuggest implements Feature {
         }
     }
 
-    private final Map<Waypoint, Visit> visits = new IdentityHashMap<>();
+    /** Markers outlive a round trip, and a typed warp ends on another island. Both restart the feature. */
+    private static final class Kept {
+        private final Map<Waypoint, Visit> visits = new IdentityHashMap<>();
+        private Warp pending;
+        private long typedAt;
+    }
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Kept kept;
+    private Map<Waypoint, Visit> visits;
     private FeatureContext context;
     private InstantSource clock;
     private Settings settings;
@@ -113,8 +122,18 @@ public final class WarpSuggest implements Feature {
         known = context.own(values.publish(KNOWN));
         book = LandingBook.decode(settings.get(LEARNED));
         island = values.get(SkyblockValues.ISLAND).orElse("");
+        kept = KEPT.of(values);
+        visits = kept.visits;
+        // A named target counts again on every visit.
+        visits.entrySet().removeIf(e -> waypoints.savedOn(e.getValue().island).stream().anyMatch(w -> w == e.getKey()));
+        if (kept.pending != null) {
+            pending = kept.pending;
+            typedAt = kept.typedAt;
+            arrived = true;
+            learning = context.scheduler().every(2, this::learn);
+        }
         context.own(() -> {
-            stopLearning();
+            if (learning != null) learning.close();
             if (planning != null) planning.close();
             if (widget != null) widget.close();
         });
@@ -144,6 +163,8 @@ public final class WarpSuggest implements Feature {
         if (parsed.id().isPresent()) {
             pending = WarpList.BUNDLED.resolve(parsed.id().get()).orElseThrow();
             typedAt = clock.millis();
+            kept.pending = pending;
+            kept.typedAt = typedAt;
             sample = null;
             arrived = false;
             if (learning == null) learning = context.scheduler().every(2, this::learn);
@@ -156,7 +177,7 @@ public final class WarpSuggest implements Feature {
     private void stopLearning() {
         if (learning != null) learning.close();
         learning = null;
-        pending = null;
+        pending = kept.pending = null;
         sample = null;
         arrived = false;
     }
@@ -178,6 +199,7 @@ public final class WarpSuggest implements Feature {
             stopLearning();
             return;
         }
+        if (island.isEmpty()) return;
         Vec3 feet = context.service(PlayerPosition.class).feet().orElse(null);
         Vec3 before = sample;
         sample = feet;
@@ -218,7 +240,10 @@ public final class WarpSuggest implements Feature {
     }
 
     private void refused() {
+        // The refusal answers the warp the player typed, which can differ from the suggested one.
+        boolean other = pending != null && !pending.id().equals(lastShown);
         stopLearning();
+        if (other) return;
         if (lastShown == null || clock.millis() - shownAt > 10000 || book.learned(lastShown)) return;
         book.access(lastShown, Access.LOCKED);
         lastShown = null;

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -47,8 +48,8 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
     private Set<String> locks;
     private ValuePublisher<Long> blocked;
     private ValuePublisher<Double> saved;
-    private long count;
-    private double coins;
+    private static final AcrossWarps<GuardCount> COUNTS = new AcrossWarps<>(GuardCount::new);
+    private GuardCount session;
 
     @Override
     public void activate(FeatureContext context) {
@@ -58,8 +59,9 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
         Values values = context.service(Values.class);
         blocked = context.own(values.publish(BLOCKED));
         saved = context.own(values.publish(SAVED));
-        blocked.set(count);
-        saved.set(coins);
+        session = COUNTS.of(values);
+        blocked.set(session.count);
+        saved.set(session.coins);
         locks = ItemLocks.parse(settings.get(LOCKED));
         context.own(settings.onChange(LOCKED, text -> locks = ItemLocks.parse(text)));
         context.own(context.service(SlotOverlays.class).addFirst(context.featureId(), (item, menu) ->
@@ -118,7 +120,7 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
 
     @Override
     public Runnable blocked(List<SkyblockItem> items, Action action) {
-        blocked.set(++count);
+        blocked.set(++session.count);
         if (action != Action.SELL) {
             return () -> { };
         }
@@ -132,13 +134,13 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
             triggers.fire(SALE_BLOCKED, Map.of("item", item.name(), "npc_price", Math.max(0, npc),
                     "value", Math.max(0, value)));
         }
-        double previous = coins;
-        coins += loss;
-        saved.set(coins);
+        double previous = session.coins;
+        session.coins += loss;
+        saved.set(session.coins);
         // The registry holds only the most recent sale, so restoring also avoids rounding drift.
         return () -> {
-            coins = previous;
-            saved.set(coins);
+            session.coins = previous;
+            saved.set(session.coins);
         };
     }
 }

@@ -884,15 +884,16 @@ exchanged, whether ends move and whether the server accepts the proposed solutio
 
 ## Phantomleaf (garden.phantomleaf)
 
-In the Garden Greenhouse, Poof starts a hunt. Walk slowly to narrow the highlighted
-blocks. The card shows the count, a walking hint for several spots and distance for one.
+In the Garden Greenhouse, Poof starts a hunt. Walk a little and stand still
+for a moment to narrow the highlighted blocks. The card shows the count, a walking hint for several spots and distance for one.
 Found, failure, island change or inactivity clears the card, markers and sound watch.
 There are no chat announcements.
 
 From SkyHanni PhantomleafSolver.kt, unverified with us, the sound is
 `minecraft:block.note_block.basedrum` at pitch 0.61 through 0.62, horizontal distance
 is 30 times (1 minus volume) from player feet and the hiding block is at y = 74.
-We intersect rings of block centres across readings. Repeated drums in the same player
+The volume belongs to where the server last saw the player, so only a drum heard on the
+same spot as the previous one is used. We intersect rings of block centres across those readings. Repeated drums in the same player
 block within 80 ms are ignored. Contradictions restart from the latest ring with a
 five-second hint. The last reading retains both player and sound positions for debugging.
 
@@ -949,7 +950,7 @@ the menu totals and accents the current or last farmed crop. Hover **Farming Sta
 breakdown. The crop detail item's **Total Fortune** line can refine a rounded value.
 
 On the Garden the card appears while farming and for ten seconds after a change once you've farmed.
-It adds the Stats widget's universal and matching crop lines when both are under 30 seconds old.
+It adds the Stats widget's universal and matching crop lines while the tab list shows both.
 Otherwise it adds both numbers from the saved menu. The card labels the source and shows menu age
 after ten minutes. A missing crop line clears the live pair. Without a total, farming shows one
 setup hint. There are no chat reminders.
@@ -1629,8 +1630,8 @@ bundled table and appears in details. `milestone_step` defaults to 100 (0–1000
 
 Each profile keeps inputs and daily closing hundredths. The first score with crops
 starts the session and local day. Warps preserve the session. A profile switch starts
-a new session. Menu corrections affect session and day changes. Only live tool gains
-feed the hourly rate. [Values and triggers](customization.md#farming-weight) expose
+a new session. A menu that corrects the score moves both baselines along, so it is neither
+a gain nor a milestone. Only live tool gains feed the hourly rate. [Values and triggers](customization.md#farming-weight) expose
 the score, subtotals, gains, top crop and missing steps. Milestones and first completion
 fire once per profile, with no trigger on baseline.
 

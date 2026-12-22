@@ -77,4 +77,25 @@ class ItemGuardSlotsTest {
         last.close();
         assertTrue(overlays.isEmpty());
     }
+
+    @Test
+    void aFailingNoteDoesNotLetTheItemGo() {
+        var registry = new ItemGuardRegistry(thread, (id, where, error) -> errors.add(where),
+                InstantSource.fixed(Instant.EPOCH));
+        registry.add(Id.of("broken"), new ItemGuard.Guard() {
+            public Optional<String> reason(SkyblockItem item, Action action) {
+                return Optional.of("kept");
+            }
+
+            public Runnable blocked(List<SkyblockItem> items, Action action) {
+                throw new IllegalStateException();
+            }
+        });
+        String id = "STONE";
+        var stack = new SkyblockItem(id, Optional.empty(), id, List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+        assertEquals(Optional.of("kept"), registry.check(stack, Action.DROP));
+        assertEquals(List.of("item block"), errors);
+        assertTrue(registry.check(stack, Action.DROP).isEmpty(), "the same input again confirms");
+    }
 }

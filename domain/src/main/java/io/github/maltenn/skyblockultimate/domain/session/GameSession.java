@@ -135,6 +135,7 @@ public final class GameSession {
         this.chat = Objects.requireNonNull(chat);
         // The session provides the published game state, so it also provides the service for it.
         this.values = new ValueRegistry(kernel.clientThread());
+        values.guardWith(kernel.features());
         kernel.services().register(Values.class, values);
 
         SidebarPatterns.register(patterns);
@@ -305,8 +306,12 @@ public final class GameSession {
                     guard(TAB, "tab list", () -> tab.forgetWidget("Crystals"));
                     guard(TAB, "tab list", () -> tab.forgetWidget("Frozen Corpses"));
                 }
+                boolean moved = location != null && !location.serverName().equals(newLocation.serverName());
                 location = newLocation;
                 updateContext();
+                if (moved) {
+                    guard(SIDEBAR, "sidebar", () -> sidebar.changeServer(newLocation.serverName()));
+                }
             }
             case Facts.Title title -> {
                 if (onHypixel && !title.text().plain().isBlank() && kernel.events().hasSubscribers(TitleShown.class)) {

@@ -57,7 +57,9 @@ public final class Fusion implements Feature {
     private MenuPanels panels;
     private SlotOverlays overlays;
     private InstantSource clock;
-    private final Map<String, FusionBook.Log> sessions = new HashMap<>();
+    /** The session per profile. It goes on after a warp and starts again when the feature is turned off. */
+    private static final AcrossWarps<Map<String, FusionBook.Log>> SESSIONS = new AcrossWarps<>(HashMap::new);
+    private Map<String, FusionBook.Log> sessions;
     private String profile;
     private FusionBook book;
     private BoxBook box;
@@ -88,7 +90,12 @@ public final class Fusion implements Feature {
                 PROFIT_SESSION, UNPRICED_SESSION, REPTILES_SESSION, LEARNED)) {
             numbers.put(key, context.own(values.publish(key)));
         }
-        context.own(this::closeViews);
+        sessions = SESSIONS.of(values);
+        var enabled = Setting.toggle(owner + ".enabled", true);
+        context.own(() -> {
+            closeViews();
+            if (!settings.get(enabled)) sessions.clear();
+        });
         for (Setting<?> setting : List.of(PANEL, HOVER, REQUIRE_SHIFT, SLOT_TEXT, LOG, ROWS, PRICE_SOURCE,
                 HuntingBox.STALE_HOURS)) {
             settings.get(setting);
@@ -97,16 +104,17 @@ public final class Fusion implements Feature {
                 publish();
             }));
         }
-        context.own(triggers.listen(Id.of("foraging.box_read"), ignored -> {
+        context.own(triggers.listen(Id.of("foraging.box_read"), read -> {
             if (profile == null) return;
             box = BoxBook.decode(boxTracker::label);
-            book.boxRead();
+            book.boxRead(id -> box.elsewhere(id, read.get("page")));
             save();
         }));
         context.own(triggers.listen(Id.of("foraging.fusion_reset"), ignored -> {
             if (profile == null) return;
             pending = null;
             book.reset();
+            sessions.put(profile, book.session());
             publish();
         }));
         context.on(ProfileChanged.class, event -> {
@@ -128,7 +136,6 @@ public final class Fusion implements Feature {
     }
 
     private void reset() {
-        if (profile != null) sessions.put(profile, book.session());
         profile = null;
         menu = null;
         last = current = null;
@@ -146,6 +153,7 @@ public final class Fusion implements Feature {
         profile = id;
         book = FusionBook.decode(tracker::label);
         if (sessions.containsKey(id)) book.resume(sessions.get(id));
+        else sessions.put(id, book.session());
         box = BoxBook.decode(boxTracker::label);
         publish();
     }

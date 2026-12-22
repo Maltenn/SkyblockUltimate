@@ -130,6 +130,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             npcOnly(context);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.editor")) {
+            editorOnly(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.gametest.motion")) {
             motionOnly(context, mod);
             return;
@@ -482,6 +486,23 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(60);
             island(context, "hub", "Hub");
             npcDialogue(context, world);
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    private void editorOnly(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            sidebar(world, SIDEBAR);
+            island(context, "hub", "Hub");
+            context.waitTicks(20);
+            context.setScreen(() -> new HudEditorScreen(mod.hud()));
+            context.waitTicks(10);
+            activities(context, mod);
+            context.setScreen(() -> null);
         }
         write();
         if (!failures.isEmpty()) {
@@ -1708,7 +1729,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     private void activities(ClientGameTestContext context, SkyblockUltimateClient mod) {
         var group = io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.GROUP;
         var tab = io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.TAB;
-        for (String activity : new String[] {"farming", "mining", "combat"}) {
+        for (String activity : new String[] {"farming", "mining", "combat", "kuudra"}) {
             clickEditor(context, group, activity);
             check("opening " + activity + " in the list shows its cards", context.computeOnClient(client -> {
                 var e = editorScreen(client).editor();

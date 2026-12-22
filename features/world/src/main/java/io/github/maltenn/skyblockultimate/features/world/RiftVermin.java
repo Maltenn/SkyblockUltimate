@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -53,6 +54,9 @@ public final class RiftVermin implements Feature {
     public static final ValueKey<Long> BIN = ValueKey.of("world.vermin_bin", Long.class);
     public static final ValueKey<Long> LEFT = ValueKey.of("world.vermin_left", Long.class);
     public static final ValueKey<Long> RATE = ValueKey.of("world.vermin_per_hour", Long.class);
+    private static final Setting<Boolean> ENABLED = Setting.toggle("world.rift_vermin.enabled", true);
+    /** Session counts and the recent rate go on at the next visit. */
+    private static final AcrossWarps<VerminBook> BOOKS = new AcrossWarps<>(VerminBook::new);
     private record Count(long lifetime, long session) {}
     private record View(List<Count> counts, long bin, long goal, long left, String recent, boolean sync) {}
     private static final ValueKey<View> VIEW = ValueKey.of("world.vermin_card", View.class);
@@ -87,6 +91,7 @@ public final class RiftVermin implements Feature {
         context.own(() -> {
             if (widget != null) widget.close();
             if (timer != null) timer.close();
+            if (!settings.get(ENABLED)) BOOKS.of(values).forget();
         });
         start(false);
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> start(id.isEmpty())));
@@ -105,7 +110,8 @@ public final class RiftVermin implements Feature {
 
     private void start(boolean waiting) {
         this.waiting = waiting;
-        book = new VerminBook();
+        book = waiting ? new VerminBook() : values.get(SkyblockValues.PROFILE_ID)
+                .map(id -> BOOKS.of(values, id)).orElseGet(VerminBook::new);
         holding = false;
         seen = !waiting && tracker.label("vacuum_seen").isPresent();
         if (!waiting) {

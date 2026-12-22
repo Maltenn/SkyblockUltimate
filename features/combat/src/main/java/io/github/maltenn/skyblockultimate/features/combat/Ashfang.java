@@ -121,7 +121,7 @@ public final class Ashfang implements Feature {
         }));
         context.own(chat.on(context.featureId(), AshfangPatterns.FREEZE, match -> {
             if (need == null) return;
-            boolean started = fight.freeze(clock.millis());
+            boolean started = fight.freeze(clock.millis(), baseline);
             publish();
             if (!baseline && fight.active()) {
                 if (started) fire("started", Map.of());
@@ -225,8 +225,8 @@ public final class Ashfang implements Feature {
     }
 
     private String recap() {
-        return "Killed in " + AshfangCard.duration(fight.elapsed(now) / 1000)
-                + " · best " + AshfangCard.duration(fight.stats.bestMs / 1000);
+        return (fight.timed ? "Killed in " + AshfangCard.duration(fight.elapsed(now) / 1000) : "Killed")
+                + (fight.stats.timed == 0 ? "" : " · best " + AshfangCard.duration(fight.stats.bestMs / 1000));
     }
 
     private void publish() {
@@ -264,8 +264,8 @@ public final class Ashfang implements Feature {
         bind(c, RECENT, () -> fight.recent(now));
         bind(c, STATE, () -> fight.active() ? "on" : "done");
         bind(c, key("kills", Long.class), () -> fight.stats.kills);
-        bind(c, key("best_seconds", Long.class), () -> fight.stats.kills == 0 ? null : fight.stats.bestMs / 1000);
-        bind(c, key("average_seconds", Long.class), () -> fight.stats.kills == 0 ? null : fight.stats.averageMs() / 1000);
+        bind(c, key("best_seconds", Long.class), () -> fight.stats.timed == 0 ? null : fight.stats.bestMs / 1000);
+        bind(c, key("average_seconds", Long.class), () -> fight.stats.timed == 0 ? null : fight.stats.averageMs() / 1000);
         live(c, "health", Long.class, () -> fight.health > 0 ? fight.health : null);
         live(c, "max_health", Long.class, () -> fight.maximum > 0 ? fight.maximum : null);
         live(c, "fight_seconds", Long.class, () -> fight.elapsed(now) / 1000);

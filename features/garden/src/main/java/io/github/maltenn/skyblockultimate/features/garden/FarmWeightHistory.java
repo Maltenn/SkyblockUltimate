@@ -28,6 +28,15 @@ final class FarmWeightHistory {
         }));
     }
 
+    /** Moves both baselines along, so that a corrected reading is no gain. */
+    void correct(BigDecimal delta) {
+        if (delta.signum() == 0 || date == null) return;
+        sessionStart = sessionStart.add(delta);
+        tracker.setLabel("session_start", sessionStart.toPlainString());
+        start = start.add(delta);
+        tracker.setLabel("day", date + "=" + start.toPlainString());
+    }
+
     Gains update(LocalDate day, long now, BigDecimal total, int days, double live) {
         // The tracker session survives island restarts. Keep the unrounded decimal alongside it.
         if (tracker.session("baseline") == 0) {

@@ -206,6 +206,25 @@ class PlayerTagsTest {
     }
 
     @Test
+    void aListThatStartsWithOnlyYouIsNotTheWholeLobby() {
+        settings.set(ENTRIES, "Name||yellow|\nFriend||red|");
+        settings.set(LOBBY_ALERT, true);
+        settings.set(ENABLED, true);
+        game.kernel().features().refresh();
+        scan(new ArrayList<>());
+        game.accept(new Facts.Location("mini2A", "SKYBLOCK", null, "hub", null));
+        tab("Player1");
+        game.ticks(10);
+        tab("Player1", "Name");
+        assertTrue(events.isEmpty());
+        game.accept(new Facts.Location("mini3A", "SKYBLOCK", null, "hub", null));
+        tab("Player1");
+        game.ticks(60);
+        tab("Player1", "Friend");
+        assertEquals(List.of(Map.of("name", "Friend")), events);
+    }
+
+    @Test
     void taggingSomeonePresentAndTransferringWithinTheHubStayQuiet() {
         settings.set(ENTRIES, "Name||yellow|");
         settings.set(LOBBY_ALERT, true);

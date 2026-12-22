@@ -38,6 +38,17 @@ class DanceSequenceTest {
         assertEquals(DanceSequence.End.STOPPED, dance.timeout(8000));
     }
 
+    /** The live dance opens Move, Move, Move, Move, Sneak (Coleweight data/dance.txt). */
+    @Test void openingRepeatsAreNotARestart() {
+        var dance = new DanceSequence(List.of(), 0);
+        var opening = List.of(move, move, move, move, jump);
+        for (int i = 0; i < opening.size(); i++)
+            assertFalse(dance.onStep(opening.get(i), i * 1000).restarted());
+        assertEquals(opening, dance.learned());
+        assertEquals(1, dance.attempts());
+        assertTrue(dance.onStep(move, 5000).restarted());
+    }
+
     @Test void expectedFirstActionCanRecur() {
         var known = new DanceSequence(List.of(move, jump, move), 9);
         known.onStep(move, 0);

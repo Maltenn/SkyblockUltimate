@@ -12,7 +12,11 @@ import java.util.Optional;
 import java.util.Set;
 
 final class SupplyRun {
-    static final Set<String> PILE_BLOCKS = Set.of("minecraft:chest");
+    /** Supply Giants hold a head (Odin KuudraUtils.kt: the held item's name ends in "Head"). */
+    static final Set<String> PILE_BLOCKS = Set.of("minecraft:chest", "minecraft:player_head");
+    /** The Giants stand under the lava (Skyblocker KuudraWaypoints.java: below y 67) and hold the crate up to about y 75. */
+    private static final int GIANT_BELOW = 67;
+    private static final int CRATE_Y = 75;
 
     enum Phase {
         ARRIVAL, SUPPLIES, BUILD, FUEL, BOSS, DONE;
@@ -140,6 +144,11 @@ final class SupplyRun {
         return mine;
     }
 
+    private static Vec3 crate(Vec3 giant, Vec3 player) {
+        return giant.y() < GIANT_BELOW && player.y() >= GIANT_BELOW + 3
+                ? new Vec3(giant.x(), CRATE_Y, giant.z()) : giant;
+    }
+
     void scan(List<BlockSeen> blocks, List<NameTag> tags, Vec3 player, Instant now) {
         if (phase == Phase.BOSS || phase == Phase.DONE) return;
         arena.learn(tags);
@@ -147,7 +156,7 @@ final class SupplyRun {
         Map<Integer, Vec3> seen = new LinkedHashMap<>();
         for (var block : blocks) {
             if (block.holder() == BlockSeen.Holder.CARRIED && PILE_BLOCKS.contains(block.block())) {
-                block.entity().ifPresent(id -> seen.putIfAbsent(id, block.position()));
+                block.entity().ifPresent(id -> seen.putIfAbsent(id, crate(block.position(), player)));
             }
         }
         if (!seen.isEmpty()) {

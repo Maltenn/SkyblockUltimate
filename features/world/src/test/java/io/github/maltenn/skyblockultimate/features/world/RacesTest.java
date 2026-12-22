@@ -310,4 +310,17 @@ class RacesTest {
         quiet();
         assertTrue(lines.isEmpty());
     }
+
+    @Test
+    void attemptsAndLearnedRouteSurviveAWarp() {
+        bar(0);
+        walk(2);
+        assertEquals(1, learned.size());
+        game.warp("mini2B", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        game.warp("mini3C", "dungeon_hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        feet = new Vec3(.5, 70, .5);
+        bar(0);
+        assertEquals(2, card().runs());
+        assertEquals("learned", card().source());
+    }
 }

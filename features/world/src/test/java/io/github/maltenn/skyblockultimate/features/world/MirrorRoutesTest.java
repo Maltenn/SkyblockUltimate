@@ -188,4 +188,11 @@ class MirrorRoutesTest {
         assertTrue(values.get(MirrorRoutes.ROOM).isEmpty());
         assertTrue(values.get(MirrorRoutes.CARD).isEmpty());
     }
+
+    @Test void joiningPartwayNeverSetsTheBest() {
+        settings.set(MirrorRoutes.LEARNED, "tubulator:0,64,0;3,64,0;6,64,0;9,64,0;12,64,0");
+        for (int x : List.of(6, 9, 12)) visit(x, 6);
+        assertEquals(1L, values.get(MirrorRoutes.DONE_TOTAL).orElseThrow());
+        assertEquals(0, game.services().trackers().tracker(Id.of("world_mirror")).total("best_ms.tubulator"));
+    }
 }

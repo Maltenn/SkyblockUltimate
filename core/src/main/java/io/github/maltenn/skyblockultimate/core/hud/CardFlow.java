@@ -139,14 +139,15 @@ public final class CardFlow {
             }
             Rect box = own.stream().reduce(Rect::union).orElseThrow();
             Rect at = place(box, own, taken, upward(placements.apply(root)), rightSide(box, screen), screen);
-            if (own.size() > 1 && hit(at, box, own, taken) != null) {
+            if (own.size() > 1 && (!inside(at, screen) || hit(at, box, own, taken) != null)) {
                 // The stack fits nowhere in one piece (many cards of one activity in the editor): card by card.
+                // One that hangs off the screen would be pushed back over other cards when it is drawn.
                 for (Id id : stack) {
                     Rect r = rects.get(id);
                     if (solid(r)) {
                         Rect spot = nearestFree(r, taken, screen);
                         rects.put(id, spot);
-                        taken.add(spot);
+                        taken.add(PlacementResolver.clamp(spot, screen)); // where it is drawn
                     }
                 }
                 continue;
@@ -156,7 +157,7 @@ public final class CardFlow {
             for (Id id : stack) {
                 rects.computeIfPresent(id, (i, r) -> r.translate(dx, dy));
             }
-            own.forEach(r -> taken.add(r.translate(dx, dy)));
+            own.forEach(r -> taken.add(PlacementResolver.clamp(r.translate(dx, dy), screen)));
         }
     }
 
@@ -169,15 +170,22 @@ public final class CardFlow {
         if (firstHit(start, taken) == null) {
             return want;
         }
-        List<Float> xs = new ArrayList<>(List.of(start.x()));
-        List<Float> ys = new ArrayList<>(List.of(start.y()));
+        Rect spaced = nearestFree(start, taken, screen, GAP);
+        // On a full screen cards may touch: better than one on top of another.
+        Rect at = spaced != null ? spaced : nearestFree(start, taken, screen, 0);
+        return at != null ? at : want;
+    }
+
+    private static Rect nearestFree(Rect start, List<Rect> taken, Rect screen, float gap) {
+        List<Float> xs = new ArrayList<>(List.of(start.x(), screen.x(), screen.right() - start.width()));
+        List<Float> ys = new ArrayList<>(List.of(start.y(), screen.y(), screen.bottom() - start.height()));
         for (Rect r : taken) {
-            xs.add(r.x() - GAP - start.width());
-            xs.add(r.right() + GAP);
-            ys.add(r.y() - GAP - start.height());
-            ys.add(r.bottom() + GAP);
+            xs.add(r.x() - gap - start.width());
+            xs.add(r.right() + gap);
+            ys.add(r.y() - gap - start.height());
+            ys.add(r.bottom() + gap);
         }
-        Rect best = want;
+        Rect best = null;
         double least = Double.MAX_VALUE;
         for (float x : xs) {
             for (float y : ys) {
@@ -308,6 +316,11 @@ public final class CardFlow {
 
     private static boolean rightSide(Rect box, Rect screen) {
         return box.centerX() > screen.centerX() + screen.width() / 8;
+    }
+
+    private static boolean inside(Rect r, Rect screen) {
+        return r.x() >= screen.x() - 0.5f && r.y() >= screen.y() - 0.5f && r.right() <= screen.right() + 0.5f
+                && r.bottom() <= screen.bottom() + 0.5f;
     }
 
     private static boolean solid(Rect r) {

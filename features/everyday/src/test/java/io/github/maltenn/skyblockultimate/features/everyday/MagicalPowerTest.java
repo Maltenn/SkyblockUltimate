@@ -234,4 +234,23 @@ class MagicalPowerTest {
         game.kernel().settings().set(TOOLTIP, false);
         assertTrue(tooltip("A", "LEGENDARY ACCESSORY", 0).isEmpty());
     }
+
+    /** Hypixel opens a new connection on every island change. */
+    private void warp() {
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "mining_3", null));
+        profile("Apple", 1);
+    }
+
+
+    @Test
+    void warpDoesNotRepeatUnassignedPoints() {
+        menu("(1/2) Accessory Bag Thaumaturgy",
+                button(28, "Stats Tuning", "Tuning Points: 126", "", "Unassigned Points: 3!!"));
+        assertEquals(1, fired("tuning_unassigned"));
+        warp();
+        assertEquals(3L, values.get(UNASSIGNED).orElseThrow());
+        assertEquals(1, fired("tuning_unassigned"));
+    }
 }

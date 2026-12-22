@@ -200,6 +200,10 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuNpc')) {
         vmArg '-Dsbu.gametest.npc=true'
     }
+    // `-PsbuEditor`: only the HUD editor's activities and whether their cards cover each other (#959).
+    if (project.hasProperty('sbuEditor')) {
+        vmArg '-Dsbu.gametest.editor=true'
+    }
     // `-PsbuMotion`: the title and pause menus and the motion contact sheets (round 8).
     if (project.hasProperty('sbuMotion')) {
         vmArg '-Dsbu.gametest.motion=true'

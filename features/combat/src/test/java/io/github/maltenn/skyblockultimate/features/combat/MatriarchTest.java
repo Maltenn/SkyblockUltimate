@@ -221,6 +221,16 @@ class MatriarchTest {
     }
 
     @Test
+    void deathAfterTheLastPearlStillWaitsForTheDailyReset() {
+        clear();
+        Object wait = value("ready_in");
+        chat(DEATH);
+        assertEquals(1, events.get("died").size());
+        assertEquals("cleared", value("state"));
+        assertEquals(wait, value("ready_in"));
+    }
+
+    @Test
     void noAlertsOnArrivalOrWhileAway() {
         clear();
         location("mini2B", "crimson_isle");

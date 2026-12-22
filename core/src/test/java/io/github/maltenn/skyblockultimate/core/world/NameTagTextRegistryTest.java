@@ -84,4 +84,18 @@ class NameTagTextRegistryTest {
         assertTrue(registry.playersEmpty());
         assertEquals(1, registry.size());
     }
+
+    /** The kernel switches a feature off at its third error, which closes its rewriter during the loop. */
+    @Test
+    void aRewriterRemovedWhileItFailsDoesNotStopTheOthers() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var bad = new Handle[1];
+        var registry = new NameTagTextRegistry(thread, (id, during, e) -> bad[0].close());
+        bad[0] = registry.add(Id.of("bad"), t -> { throw new IllegalStateException(); });
+        registry.add(Id.of("silent"), t -> Optional.empty());
+        registry.add(Id.of("good"), t -> Optional.of(Edit.hide()));
+        assertTrue(registry.edit(tag).orElseThrow().hidden());
+        assertEquals(2, registry.size());
+    }
 }

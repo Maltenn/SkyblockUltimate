@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -88,6 +89,13 @@ final class FactRecorder {
             }
         });
         return count;
+    }
+
+    /** Finishes the file when the game quits: the writer is a daemon thread and would lose the end of it. */
+    void shutdown() throws InterruptedException {
+        stop();
+        writer.shutdown();
+        writer.awaitTermination(5, TimeUnit.SECONDS);
     }
 
     Path file() {

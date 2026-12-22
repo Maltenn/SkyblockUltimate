@@ -21,6 +21,8 @@ import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import java.nio.file.Path;
@@ -148,6 +150,18 @@ public final class ReplayHarness {
     public ReplayHarness accept(Fact fact) {
         session.accept(fact);
         return this;
+    }
+
+    /**
+     * A warp as the live recording of 2026-12-14 has it: a new connection, the location, then the
+     * profile lines. Every feature restarts, so use this and not a bare {@link Facts.Location}.
+     */
+    public ReplayHarness warp(String server, String mode, String profile, String profileId) {
+        accept(new Facts.Connection(true));
+        accept(new Facts.HypixelHello("PRODUCTION"));
+        accept(new Facts.Location(server, "SKYBLOCK", null, mode, null));
+        accept(new Facts.Chat(GameText.of("You are playing on profile: " + profile), false));
+        return accept(new Facts.Chat(GameText.of("Profile ID: " + profileId), false));
     }
 
     /** Advances time by {@code ticks} client ticks. */

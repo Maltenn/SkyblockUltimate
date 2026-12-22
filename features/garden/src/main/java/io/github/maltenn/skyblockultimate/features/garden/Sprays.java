@@ -73,6 +73,7 @@ public final class Sprays implements Feature {
     private InstantSource clock;
     private Tracker tracker;
     private SprayBook book;
+    private Instant entered;
     private boolean attached;
     private String plot = "";
     private String lastSpray = "";
@@ -100,6 +101,7 @@ public final class Sprays implements Feature {
         details = context.own(values.publish(DETAILS));
         ended = context.own(values.publish(ENDED));
         book = null;
+        entered = clock.instant();
         profile();
         area();
         context.on(ProfileChanged.class, event -> {
@@ -207,7 +209,8 @@ public final class Sprays implements Feature {
 
     private void tick(Instant now) {
         expire(now);
-        var soon = book.soon(now, settings.get(WARN_MINUTES) * 60);
+        // After a warp the profile comes a little later: until then an effect may be one it was already warned about.
+        var soon = attached || now.isAfter(entered.plusSeconds(15)) ? book.soon(now, settings.get(WARN_MINUTES) * 60) : Map.<String, SprayBook.Effect>of();
         if (!soon.isEmpty()) save();
         soon.forEach((name, effect) -> {
             long left = effect.left(now);

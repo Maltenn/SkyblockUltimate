@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.value.*;
 import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
 
 /** Your cocoons, what is inside and when they hatch. Read-only. */
 @RegisterFeature(id = "combat.cocoon")
@@ -61,7 +62,8 @@ public final class Cocoons implements Feature {
     private long armedUntil;
     private long slayerUntil;
     private long lastUntil;
-    private long catches;
+    private static final WarpMemory<AtomicLong> CATCHES = new WarpMemory<>(AtomicLong::new, WarpMemory.SESSION);
+    private AtomicLong catches;
     private String last = "";
     private long painted = -1;
     private double estimate;
@@ -83,8 +85,11 @@ public final class Cocoons implements Feature {
         card = context.own(values.publish(CARD));
         var session = context.own(values.publish(SESSION));
         var name = context.own(values.publish(LAST_NAME));
-        catches = 0;
-        session.set(0L);
+        catches = CATCHES.open(context, fresh -> {
+            catches = fresh;
+            session.set(0L);
+        });
+        session.set(catches.get());
         reset(values.get(SkyblockValues.ISLAND).orElse(""));
         textures = entries(settings.get(COCOON_TEXTURES));
         context.own(settings.onChange(COCOON_TEXTURES, csv -> textures = entries(csv)));
@@ -102,7 +107,7 @@ public final class Cocoons implements Feature {
             lastUntil = clock.millis() + 20_000;
             arm(last);
             name.set(last);
-            session.set(++catches);
+            session.set(catches.incrementAndGet());
             Set<String> targets = entries(settings.get(WARN_NAMES).toLowerCase(Locale.ROOT));
             if (targets.isEmpty() || targets.stream().anyMatch(last.toLowerCase(Locale.ROOT)::contains)) {
                 if (settings.get(OWN_TITLE)) alerts.title("Cocooned " + last, 1.5);

@@ -31,10 +31,16 @@ public final class PetLeveling {
         try (var input = PetLeveling.class.getResourceAsStream("/skyblockultimate/item/pet-xp.txt")) {
             String table = new String(Objects.requireNonNull(input).readAllBytes(), StandardCharsets.US_ASCII);
             int[] costs = Arrays.stream(table.strip().split("\\s+")).mapToInt(Integer::parseInt).toArray();
-            // Prefix sums shared across tiers. Dragons repeat the final cost through level 200.
+            // Prefix sums shared across tiers. A dragon hatches straight into level 101, pays little for
+            // level 102 and then repeats the final cost through level 200.
             int[] totals = new int[20 + 200];
             for (int i = 1; i < totals.length; i++) {
-                totals[i] = totals[i - 1] + costs[Math.min(i, costs.length) - 1];
+                int beyond = i - costs.length;
+                totals[i] = totals[i - 1] + switch (beyond) {
+                    case 1 -> 0;
+                    case 2 -> 5_555;
+                    default -> costs[Math.min(i, costs.length) - 1];
+                };
             }
             return totals;
         } catch (IOException e) {
