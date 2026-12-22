@@ -134,6 +134,23 @@ class PetPanelTest {
     }
 
     @Test
+    void anotherPetOfTheSameNameIsNoLevelUp() {
+        List<Object> levels = new ArrayList<>();
+        game.services().triggers().listen(Id.of("pet.level_up"), f -> levels.add(f.get("level")));
+        tab(60, "Rabbit", "10/20k XP");
+        chat("Autopet equipped your [Lvl 100] Rabbit! VIEW RULE");
+        tab(100, "Rabbit", "MAX LEVEL");
+        chat("Autopet equipped your [Lvl 60] Rabbit! VIEW RULE");
+        tab(60, "Rabbit", "10/20k XP");
+        chat("You summoned your Rabbit!");
+        assertTrue(values.get(PetPanel.LEVEL).isEmpty());
+        tab(100, "Rabbit", "MAX LEVEL");
+        assertEquals(100L, values.get(PetPanel.LEVEL).orElseThrow());
+        assertEquals(List.of(), levels);
+        assertEquals(List.of(), game.alerts());
+    }
+
+    @Test
     void aReconnectCannotSaveTheOldTabUnderANewProfile() {
         chat("You are playing on profile: Apple");
         tab(15, "Rabbit", "10/1k XP");

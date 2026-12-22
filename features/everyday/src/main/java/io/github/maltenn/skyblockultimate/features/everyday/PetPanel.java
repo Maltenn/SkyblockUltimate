@@ -142,8 +142,9 @@ public final class PetPanel implements Feature {
             return;
         }
         observed = true;
-        active = fresh.dismissed() ? null : PetProgress.merge(old, fresh);
-        boolean changed = old == null ? active != null : active == null || !old.name().equals(active.name());
+        boolean twin = old != null && another(old, fresh);
+        active = fresh.dismissed() ? null : PetProgress.merge(twin ? null : old, fresh);
+        boolean changed = twin || (old == null ? active != null : active == null || !old.name().equals(active.name()));
         if (changed) {
             progress.reset();
         }
@@ -163,6 +164,14 @@ public final class PetPanel implements Feature {
                 alerts.chat(active.name() + " reached max level. Switch pets to keep earning XP.");
             }
         }
+    }
+
+    /**
+     * Whether this is a second pet of the same name. Only an equip message has a bare name and level, and
+     * the summoned pet itself cannot be equipped again: a new level there is another pet, not a level-up.
+     */
+    private static boolean another(PetReading old, PetReading fresh) {
+        return !fresh.dismissed() && old.name().equals(fresh.name()) && fresh.level() != old.level() && fresh.equals(PetReading.identity(fresh.name(), fresh.level(), false));
     }
 
     private void publish() {
