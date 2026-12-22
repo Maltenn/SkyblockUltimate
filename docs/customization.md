@@ -159,6 +159,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Spooky Festival chests](everyday.md#spooky-festival-chests-754-everydayspooky) | Chest alerts, festival countdown, candy and final rank | `everyday.spooky.enabled` |
 | [Gifts](everyday.md#gifts-812-everydaygifts) | Automatic gift costs, rewards, net and unique players | `everyday.gifts.enabled` |
+| [Jerry's Workshop](everyday.md#jerrys-workshop-856-everydaywinter) | Closing warning, Reindrake titles, defense and locked-season countdown | `everyday.winter.enabled`, `everyday.season_locked.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | Short warp commands | [Short commands](#short-commands) | `everyday.warp_alias.enabled`, `.built_in`, `.custom`, `.off`, `.hint` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
@@ -912,6 +913,9 @@ A missing or unsafe argument stops the chosen command without trying another.
 Shared keys may fill values only for `plottp`, `warp` and `viewrecipe`.
 Local keys can use them with any command.
 
+To warp to Workshop spawn when you press a free key during a Reindrake alert, use
+`/sbu key when 1 winter.reindrake_active do warp winter`.
+
 On a free key, go to pests when a target exists and otherwise return to Garden spawn.
 
 ```
@@ -1122,6 +1126,10 @@ Crown of Avarice publishes `diana.crown_coins`, `diana.crown_percent`, `diana.cr
 `diana.magic_find_drop` fires once per matching line with `reward` (key), `name`, `magic_find` (line reading), `best`, `average`, `drops` (own quantity for this reward in scope), `lootshare` and `record` (improved an existing profile best). Missing readings, bests and averages use -1.
 Diana lobby publishes `diana.lobby_players` (present), `diana.lobby_strangers` (present outside your party, excluding you) and `diana.lobby_new` (strangers arriving within the window) while active. Its `diana.lobby_filling` trigger supplies `new`, `seconds` (actual arrival span), `players` and `strangers`, without names.
 Diana mob info supplies `diana.phase_started` (`kind`, `name`, `phase`, `hits`, `number`), `diana.phase_ended` (`kind`, `phase`, `seconds`), `diana.low_health` (`kind`, `health`, `max`, `percent`), `diana.no_shuriken` (`kind`, `distance`) and `diana.freeze_ending` (`kind`, `seconds_left`).
+
+Jerry's Workshop fires `winter.closing` (`seconds`) with the warning,
+`winter.reindrake` (`player`, `double`, `own`) even for muted catches and
+`winter.wave` (`wave`) on a wave increase while participating.
 
 Auction triggers work even with individual notices muted. They are `auction.outbid`
 (`item`, `bidder`, `by`, `top_bid` with 0 for unknown), `auction.ending_soon` (`item`,

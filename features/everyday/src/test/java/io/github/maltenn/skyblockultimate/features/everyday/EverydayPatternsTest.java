@@ -65,6 +65,7 @@ class EverydayPatternsTest {
                 CompactPatterns.class, CooldownPatterns.class, EffectPatterns.class, ElectionReadings.class,
                 ExtraStatPatterns.class, FilterPatterns.class, GriffinPatterns.class, JerryPatterns.class, SpookyPatterns.class,
                 FrozenTreasurePatterns.class, GiftPatterns.class,
+                WinterPatterns.class, SeasonLockedPatterns.class,
                 LevelBarPatterns.class, MagicalPowerPatterns.class, PromptPatterns.class,
                 QuiverPatterns.class, TowerPatterns.class, WeatherPatterns.class,
                 XpPatterns.class)) {

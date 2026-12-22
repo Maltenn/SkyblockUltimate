@@ -19,6 +19,8 @@ public enum SkyblockEvent {
     TRAVELING_ZOO("traveling_zoo", "Traveling Zoo", Cycle.TWICE_A_YEAR, 0, 3_600, Season.EARLY_SUMMER.ordinal(), 1),
     /** Autumn 29-31. */
     SPOOKY_FESTIVAL("spooky_festival", "Spooky Festival", Cycle.YEARLY, 0, 3_600, Season.AUTUMN.ordinal(), 29),
+    /** Late Winter 1-31. Real December and short bonus openings are not modelled. */
+    JERRYS_WORKSHOP("jerrys_workshop", "Jerry's Workshop", Cycle.YEARLY, 0, 31 * 1_200, Season.LATE_WINTER.ordinal(), 1),
     /** Late Winter 24-26. */
     SEASON_OF_JERRY("season_of_jerry", "Season of Jerry", Cycle.YEARLY, 0, 3_600, Season.LATE_WINTER.ordinal(), 24),
     /** Late Winter 29-31. */

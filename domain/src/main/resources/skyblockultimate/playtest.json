@@ -4697,6 +4697,26 @@
           "optional": true
         },
         {
+          "id": "winter",
+          "title": "Jerry's Workshop",
+          "where": "Jerry's Workshop",
+          "todo": [
+            "Stay until the tab shows Island closes in",
+            "Fish or wait for a Reindrake spawn line",
+            "Join a Season of Jerry defense"
+          ],
+          "judge": [
+            "Note the exact Island closes in text",
+            "Close warning once, not on arrival",
+            "Reindrake title names the player",
+            "Your own Reindrake: no second title",
+            "Defense card only after your first hit"
+          ],
+          "features": ["event-winter"],
+          "enable": ["everyday.winter"],
+          "optional": true
+        },
+        {
           "id": "beacon",
           "title": "Island Beacon",
           "where": "Your private island",

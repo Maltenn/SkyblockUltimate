@@ -3125,3 +3125,18 @@ Reuses `chat.dungeon.boss_entry`, `chat.dungeon.phase.guardians` and `chat.dunge
 | `chat.dungeon.no_milestone` | observed | Odin ExtraStats.kt cancel list · `+0 Experience (No Class Milestone Reached)` |
 
 Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
+
+## Jerry's Workshop
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.winter.reindrake` | OBSERVED | SkyHanni WinterApi.kt, Feesh ReindrakeSummonedPublisher.kt · `WOAH! [VIP] Georeek summoned a Reindrake from the depths!` |
+| `chat.winter.reindrake_caught` | OBSERVED | Skyblocker SeaCreature.java · `A Reindrake forms from the depths.` |
+| `chat.season_locked` | OBSERVED | SkyHanni SeasonLockedChat.kt · `Jerry's Workshop is only available during the season of Late Winter!` |
+| `tab.winter.closes_in` | OBSERVED label | SkyHanni TabWidget.kt, Feesh JerryWorkshopTracker.kt · `Island closes in: 1h` (sample time only) |
+| `sidebar.winter.event_start` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Event Start: 2:38` |
+| `sidebar.winter.next_wave` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Next Wave: Soon!`, `Next Wave: 0:32` |
+| `sidebar.winter.wave` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Wave 5` |
+| `sidebar.winter.magma_left` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Magma Cubes Left: -4` |
+| `sidebar.winter.total_damage` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Your Total Damage: 13,804 (#` |
+| `sidebar.winter.cube_damage` | OBSERVED | SkyHanni ScoreboardPattern.kt · `Your Cube Damage: 303` |
