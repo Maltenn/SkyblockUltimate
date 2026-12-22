@@ -2,12 +2,46 @@ package io.github.maltenn.skyblockultimate.api.world;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 /** Client-thread observations before rendering limits. Close the watch to release its ids. */
 @Experimental
 public interface Sounds {
+    /** SkyBlock leggings id, positional sound ids and radius in blocks from the wearer's feet. */
+    @Experimental
+    record WornSource(Set<String> ids, String leggings, double blocks, boolean others, boolean self) {
+        public WornSource {
+            if (leggings.isBlank() || !(blocks >= 1 && blocks <= 16)) {
+                throw new IllegalArgumentException("Expected leggings and a radius of 1 to 16 blocks");
+            }
+            var names = new HashSet<String>();
+            for (String id : ids) {
+                if (id.isBlank()) throw new IllegalArgumentException("Blank sound id");
+                String name = id.trim().toLowerCase(Locale.ROOT);
+                names.add(name.contains(":") ? name : "minecraft:" + name);
+            }
+            ids = Set.copyOf(names);
+        }
+    }
+
+    /**
+     * Stop local plays of these ids starting at a block centre near a player visibly wearing
+     * these leggings. The nearest wearer decides, ties play. Never exposes who or where they are.
+     */
+    @Experimental
+    default Subscription quietWorn(WornSource rule) { return () -> {}; }
+
+    /** Plays stopped since startup for this leggings id. */
+    @Experimental
+    default long quietedWorn(String leggings) { return 0; }
+
+    /** Whether the worn-source playback hook is installed and healthy. */
+    @Experimental
+    default boolean quietWornAvailable() { return false; }
+
     Subscription watch(Set<String> ids);
 
     boolean available();

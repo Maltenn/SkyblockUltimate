@@ -7,6 +7,9 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.price.Valuation;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.value.*;
@@ -219,6 +222,37 @@ class DianaLootTest {
     private void profile(String name, int id) {
         chat("You are playing on profile: " + name);
         chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    @Test
+    void worthSurvivesMissingPrices() {
+        var tracker = game.kernel().services().get(Trackers.class).tracker(TRACKER);
+        String key = StreakBook.term(now) + "worth";
+        dig();
+        pickup();
+        assertEquals("v1,500,market,0", tracker.label(key).orElseThrow());
+        game.prices().valuation(Valuation.NPC);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        pickup();
+        assertEquals("v1,500,market,0", tracker.label(key).orElseThrow());
+        game.prices().npc("GRIFFIN_FEATHER", 20);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        dig();
+        assertEquals("v1,40,npc,0", tracker.label(key).orElseThrow());
+    }
+
+    @Test
+    void electionStartsANewWorth() {
+        var tracker = game.kernel().services().get(Trackers.class).tracker(TRACKER);
+        now = SkyblockCalendar.startOf(421, new SkyblockDate(SkyblockDate.Season.LATE_SPRING, 27))
+                .toEpochMilli() - 1;
+        dig();
+        pickup();
+        now++;
+        dig();
+        chat("Wow! You dug out 750 coins!");
+        assertEquals("v1,500,market,0", tracker.label("t420.worth").orElseThrow());
+        assertEquals("v1,750,market,0", tracker.label("t421.worth").orElseThrow());
     }
 
     @Test
