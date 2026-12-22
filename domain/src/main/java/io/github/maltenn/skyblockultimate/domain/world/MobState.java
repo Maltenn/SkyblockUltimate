@@ -47,6 +47,22 @@ public final class MobState implements Mobs {
     private static final List<String> DIRECTIONS = List.of("north", "east", "south", "west");
     private final Map<Vec3, String> facings = new HashMap<>();
     private boolean facingAvailable = true;
+    private final Map<Vec3, Boolean> powered = new HashMap<>();
+    private boolean poweredAvailable = true;
+
+    @Override
+    public Optional<Boolean> blockPowered(Vec3 position) {
+        return blockPoweredAvailable() ? Optional.ofNullable(powered.get(position)) : Optional.empty();
+    }
+
+    @Override
+    public boolean blockPoweredAvailable() {
+        return poweredAvailable && available;
+    }
+
+    public void blockPoweredAvailable(boolean enabled) {
+        poweredAvailable = enabled;
+    }
 
     @Override
     public Optional<String> blockFacing(Vec3 position) {
@@ -108,6 +124,7 @@ public final class MobState implements Mobs {
                         above.remove(block.position());
                         counts.remove(block.position());
                         facings.remove(block.position());
+                        powered.remove(block.position());
                     }
                 }
                 blocks = blocks.stream().filter(b -> watches.containsKey(b.block())).toList();
@@ -343,6 +360,7 @@ public final class MobState implements Mobs {
         above.clear();
         counts.clear();
         facings.clear();
+        powered.clear();
         bodies = List.of();
         rides.clear();
         blocks = List.of();
@@ -394,6 +412,7 @@ public final class MobState implements Mobs {
         above.clear();
         counts.clear();
         facings.clear();
+        powered.clear();
         var visible = new ArrayList<BodySeen>();
         var names = new ArrayList<NameTag>();
         var skulls = new ArrayList<HeadStand>();
@@ -413,6 +432,10 @@ public final class MobState implements Mobs {
             var holder = holder(e.kind());
             if (holder != null) {
                 var position = new Vec3(e.x(), e.y(), e.z());
+                if (holder == BlockSeen.Holder.PLACED && e.maxHealth() != null && watches.containsKey(e.name())
+                        && (e.maxHealth() == 0 || e.maxHealth() == 1)) {
+                    powered.put(position, e.maxHealth() == 1);
+                }
                 if (holder == BlockSeen.Holder.PLACED && e.health() != null && watches.containsKey(e.name())) {
                     int index = e.health().intValue();
                     if (index >= 0 && index < DIRECTIONS.size() && index == e.health()) {

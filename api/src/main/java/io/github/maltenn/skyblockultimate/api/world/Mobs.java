@@ -59,6 +59,20 @@ public interface Mobs {
         return false;
     }
 
+    /** Powered state of a watched placed block at its integer corner, for blocks with a
+     * powered state such as {@code minecraft:lever}. Empty for other blocks, unreported
+     * positions or unavailable reads. */
+    @Experimental
+    default Optional<Boolean> blockPowered(Vec3 position) {
+        return Optional.empty();
+    }
+
+    /** Whether the placed scan can read powered states this session. */
+    @Experimental
+    default boolean blockPoweredAvailable() {
+        return false;
+    }
+
     /** Lowercase horizontal facing (north, east, south, west) of a watched placed block at its
      * integer corner, for blocks with a horizontal facing state such as glazed terracotta.
      * Empty for other blocks, unreported positions or unavailable reads. */

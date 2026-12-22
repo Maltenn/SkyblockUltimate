@@ -165,7 +165,8 @@ public final class Facts {
         public static final String BUTTON = "button";
         /** Vanilla block id in name, corner for placed blocks or feet for holders.
          * BLOCK rows reuse texture for the id above, age for count and health for the horizontal
-         * facing index (0 north, 1 east, 2 south, 3 west). Older recordings leave it null. */
+         * facing index (0 north, 1 east, 2 south, 3 west).
+         * maxHealth carries the powered state (1 or 0); older recordings leave it null. */
         public static final String BLOCK = "block";
         public static final String WORN_BLOCK = "worn_block";
         public static final String CARRIED_BLOCK = "carried_block";

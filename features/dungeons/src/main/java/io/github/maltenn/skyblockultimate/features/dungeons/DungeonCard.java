@@ -33,6 +33,7 @@ final class DungeonCard {
             v -> v.get(LividFinder.CARD).map(LividFinder.Card::render).orElse(Element.EMPTY),
             v -> v.get(SimonSays.CARD).map(SimonSays.Card::render).orElse(Element.EMPTY),
             v -> v.get(ArrowAlign.CARD).map(ArrowAlign.Card::render).orElse(Element.EMPTY),
+            v -> v.get(Devices.CARD).map(Devices.Card::render).orElse(Element.EMPTY),
             Boulder::part, CreeperBeams::part, SilverfishPath::part, TeleportMaze::part,
             v -> v.get(IceFill.CARD).map(IceFill.Card::render).orElse(Element.EMPTY),
             v -> v.get(Quiz.CARD).map(Quiz.Card::render).orElse(Element.EMPTY),

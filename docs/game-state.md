@@ -3002,6 +3002,7 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 | `chat.dungeon.f7.gate_destroyed` | observed | Skyblocker GoldorWaypointsManager.java, Odin TerminalsStatus.kt | The gate has been destroyed! |
 | `nametag.dungeon.f7.open_terminal` | observed | Odin TerminalsStatus.kt | Inactive Terminal |
 | `nametag.dungeon.f7.open_device` | observed | Odin TerminalsStatus.kt | Inactive |
+| `nametag.dungeon.f7.device_active` | observed | Odin ArrowsDevice.kt | Active |
 | `nametag.dungeon.f7.open_lever` | observed | Odin TerminalsStatus.kt | Not Activated |
 
 Reuses `chat.dungeon.p3_progress`, `chat.dungeon.phase.storm`, `chat.dungeon.f7.storm_defeated`, `chat.dungeon.phase.terminals`, `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.

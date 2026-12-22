@@ -1,0 +1,32 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.Devices.*;
+
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import java.util.*;
+
+record DeviceMarks(Vec3 target, Set<Vec3> hits, List<Vec3> left) {
+    static final DeviceMarks EMPTY = new DeviceMarks(null, Set.of(), List.of());
+
+    List<Shape> shapes(Settings settings) {
+        List<Shape> out = new ArrayList<>();
+        if (target != null) out.add(new Shape.Outline(box(target),
+                PuzzleSupport.color(settings.get(COLOR_TARGET), 0xFF9ECE6A), false, false));
+        if (settings.get(MARKS_HIT)) {
+            int color = PuzzleSupport.color(settings.get(COLOR_HIT), 0x80F7768E);
+            for (var p : hits) {
+                if (out.size() == 16) break;
+                if (!p.equals(target)) out.add(new Shape.Outline(box(p), color, true, false));
+            }
+        }
+        int color = PuzzleSupport.color(settings.get(COLOR_LEVER), 0xFFE0AF68);
+        for (var p : left) {
+            if (out.size() == 8) break;
+            out.add(new Shape.Outline(box(p), color, false, false));
+        }
+        return out;
+    }
+
+    private static Box box(Vec3 p) { return Box.block((int) p.x(), (int) p.y(), (int) p.z()); }
+}

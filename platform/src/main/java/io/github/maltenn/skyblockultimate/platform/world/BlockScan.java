@@ -28,6 +28,7 @@ final class BlockScan {
     private boolean above = true;
     private boolean count = true;
     private boolean facing = true;
+    private boolean powered = true;
     private boolean wide = true;
 
     void placed(ClientLevel level, BlockPos center, Set<String> ids, List<SeenEntity> seen, MobState mobs,
@@ -99,6 +100,18 @@ final class BlockScan {
                                 if (outer) throw failure;
                             }
                         }
+                        Double power = null;
+                        if (powered) {
+                            try {
+                                if (state.hasProperty(BlockStateProperties.POWERED)) {
+                                    power = state.getValue(BlockStateProperties.POWERED) ? 1.0 : 0.0;
+                                }
+                            } catch (RuntimeException | LinkageError failure) {
+                                powered = false;
+                                mobs.blockPoweredAvailable(false);
+                                warn("Powered", failure);
+                            }
+                        }
                         String upper = null;
                         if (above) {
                             try {
@@ -112,7 +125,7 @@ final class BlockScan {
                             }
                         }
                         seen.add(new SeenEntity(0, SeenEntity.BLOCK, id,
-                                cursor.getX(), cursor.getY(), cursor.getZ(), 0, 0, upper, amount, direction, null));
+                                cursor.getX(), cursor.getY(), cursor.getZ(), 0, 0, upper, amount, direction, power));
                     }
                 }
             }
