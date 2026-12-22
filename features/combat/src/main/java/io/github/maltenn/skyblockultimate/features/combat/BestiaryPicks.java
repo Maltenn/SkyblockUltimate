@@ -1,7 +1,9 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -14,12 +16,15 @@ final class BestiaryPicks {
     private static final Setting<Boolean> HIGHLIGHT = Setting.toggle("combat.mob_highlight.enabled", true);
 
     private final Settings settings;
-    /** Names on a family's own page that differ from the family's, this session. */
-    private final Map<String, List<String>> variants = new HashMap<>();
+    /** Kept over warps: the page is read on one island and the mob picked on another. */
+    private static final AcrossWarps<Map<String, List<String>>> VARIANTS = new AcrossWarps<>(HashMap::new);
+    /** Names on a family's own page that differ from the family's, until the game closes. */
+    private final Map<String, List<String>> variants;
     private Map<String, String> picked = Map.of();
 
-    BestiaryPicks(Settings settings) {
+    BestiaryPicks(Settings settings, Values values) {
         this.settings = settings;
+        variants = VARIANTS.of(values);
     }
 
     void reload() {

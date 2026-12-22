@@ -101,7 +101,7 @@ public final class Bestiary implements Feature {
         triggers = context.service(Triggers.class);
         memory = new BestiaryMemory(context.service(Trackers.class).tracker(Id.of("bestiary")));
         Values values = context.service(Values.class);
-        picks = new BestiaryPicks(settings);
+        picks = new BestiaryPicks(settings, values);
         buttons = context.service(MenuButtons.class);
         overlays = context.service(SlotOverlays.class);
         publish = publishers(context, values);
