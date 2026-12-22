@@ -150,4 +150,18 @@ abstract class VerminReplay {
     <T> T get(ValueKey<T> key) {
         return harness.session().values().get(key).orElseThrow();
     }
+
+    @Test
+    void sessionGoesOnAtTheNextVisit() {
+        harness.warp("mini1A", "rift", "Apple", "00000000-0000-0000-0000-000000000001");
+        chat("You vacuumed a Fly!");
+        chat("You vacuumed a Fly!");
+        harness.warp("mini2B", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        now += 60_000;
+        harness.warp("mini3C", "rift", "Apple", "00000000-0000-0000-0000-000000000001");
+        chat("You vacuumed a Fly!");
+        assertEquals(3L, get(RiftVermin.SESSION));
+        harness.warp("mini3C", "rift", "Pear", "00000000-0000-0000-0000-000000000002");
+        assertEquals(0L, get(RiftVermin.SESSION));
+    }
 }

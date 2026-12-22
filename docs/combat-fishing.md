@@ -3238,7 +3238,7 @@ Mining handles named Crystal Hollows structure shares matched by `chat.mining.co
 
 Markers keep counting down while you're away and reappear on return, even on another server
 for the same island. Leaving `dungeon`, `kuudra` or `mineshaft` discards that instance's markers.
-Disabling the feature or leaving SkyBlock clears everything.
+Disabling the feature clears everything.
 
 #### Formats
 

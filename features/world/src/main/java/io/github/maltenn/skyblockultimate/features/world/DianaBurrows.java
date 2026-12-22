@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -81,7 +82,15 @@ public final class DianaBurrows implements Feature {
     static final Id CHAIN_FINISHED = Id.of("diana.chain_finished");
     static final Id CHAIN_FAILED = Id.of("diana.chain_failed");
 
-    private final BurrowChains chains = new BurrowChains();
+    private static final Setting<Boolean> ENABLED = Setting.toggle("world.diana_burrows.enabled", true);
+    /** Chain progress survives a lobby change, which restarts this feature. */
+    private static final class Kept {
+        private final BurrowChains chains = new BurrowChains();
+        private String profile;
+    }
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Kept kept;
+    private BurrowChains chains;
     private final BurrowChains.Step[] routeSteps = new BurrowChains.Step[30];
     private ValuePublisher<Long> count, nextStep, nextLength;
     private ValuePublisher<Boolean> nextEnd;
@@ -147,6 +156,8 @@ public final class DianaBurrows implements Feature {
         particles = context.service(Particles.class);
         position = context.service(PlayerPosition.class);
         clock = context.service(InstantSource.class);
+        kept = KEPT.of(values);
+        chains = kept.chains;
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         shapes.category(MarkerLook.DIANA);
         drawn = List.of();
@@ -173,11 +184,14 @@ public final class DianaBurrows implements Feature {
             else chains.linkSpade(new SpadeCurve.Fit(b.x(), b.y(), b.z()), clock.millis());
         });
         context.own(() -> {
-            chains.clear();
+            if (!settings.get(ENABLED)) chains.clear();
             reset();
         });
-        context.on(ProfileChanged.class, ignored -> clearSession());
-        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> clearSession()));
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isPresent()) clearSession();
+        });
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(this::identify)));
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), RarePatterns.DUG, match -> {
             if (active()) position.feet().ifPresent(feet -> chains.mob(feet, clock.millis()));
@@ -263,6 +277,11 @@ public final class DianaBurrows implements Feature {
             triggers.fire(CHAIN_FINISHED, Map.of("length", length, "minutes", dig.minutes(), "active", dig.active()));
             notice("Chain done");
         }
+    }
+
+    private void identify(String id) {
+        if (kept.profile != null && !kept.profile.equals(id)) clearSession();
+        kept.profile = id;
     }
 
     private void clearSession() {
