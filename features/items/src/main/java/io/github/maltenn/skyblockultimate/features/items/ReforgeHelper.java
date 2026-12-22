@@ -192,7 +192,7 @@ public final class ReforgeHelper implements Feature {
             marks.put(reading.kind().button, SlotDecoration.highlight(0x60FF5555));
             var price = ReforgeAdvice.price(existing.orElseThrow(), prices);
             warning = Optional.of("Stone reforge: rolling replaces " + modifier
-                    + (price.isPresent() ? " (≈" + Format.shortNumber(price.getAsDouble()) + ")" : ""));
+                    + (price.isPresent() ? " (~" + Format.shortNumber(price.getAsDouble()) + ")" : ""));
             if (!warned) {
                 warned = true;
                 triggers.fire(Id.of("reforge.stone_overwrite"), Map.of("item", item.name(), "reforge", modifier));

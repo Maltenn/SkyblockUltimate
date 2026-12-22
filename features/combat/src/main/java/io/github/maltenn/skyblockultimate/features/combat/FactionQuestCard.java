@@ -25,7 +25,7 @@ final class FactionQuestCard {
                 if (next == null) summary.add(Ui.hint("Max"));
                 else {
                     summary.add(Ui.meter((float) rep / next.gate));
-                    summary.add(Ui.hint(number(next.gate - rep) + " to " + FactionTitles.title(next.gate)));
+                    summary.add(Ui.row("To " + FactionTitles.title(next.gate), number(next.gate - rep)));
                 }
             }
         }
@@ -80,7 +80,7 @@ final class FactionQuestCard {
     }
 
     static Element preview() {
-        return Ui.card("Mage", Ui.row("Reputation", "9,620"), Ui.hint("2,380 to Hero"),
+        return Ui.card("Mage", Ui.row("Reputation", "9,620"), Ui.row("To Hero", "2,380"),
                 Ui.row("Rescue", "Ready", Tone.SUCCESS), Ui.row("Kuudra", "Basic"));
     }
 }

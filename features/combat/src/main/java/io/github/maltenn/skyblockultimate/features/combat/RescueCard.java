@@ -16,6 +16,6 @@ record RescueCard(String faction, String tier, String place, int stop, int stops
         else if (learning) rows.add(Ui.row("Route", "learning", Tone.NEUTRAL));
         rows.add(Ui.row("Tier", tier.isEmpty() ? "open Rescue menu" : tier, Tone.NEUTRAL));
         if (caught > 0) rows.add(Ui.row("Caught", Long.toString(caught), Tone.WARNING));
-        return Ui.card(Ui.header("Rescue mission", Ui.value(faction, Tone.ACCENT)), rows);
+        return Ui.card(Ui.header("Rescue mission", Ui.value(faction.isEmpty() ? "" : Character.toUpperCase(faction.charAt(0)) + faction.substring(1), Tone.ACCENT)), rows);
     }
 }

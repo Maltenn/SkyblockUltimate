@@ -26,12 +26,12 @@ final class MinionStorageCard {
                     .map(e -> shortNumber(e.getValue()) + " " + e.getKey() + " XP")
                     .collect(Collectors.joining(", "));
             header = Ui.header("Storage", missing == 0 ? Ui.value(text, Tone.SUCCESS)
-                    : Ui.value("≈ " + text + "+", Tone.NEUTRAL));
+                    : Ui.value("~" + text + "+", Tone.NEUTRAL));
         }
         if (output.actionsPerHour() > 0) {
             rows.add(Ui.row("Actions", shortNumber(output.actionsPerHour()) + "/h"));
-            rows.add(Ui.row("Items", "≈ " + shortNumber(output.itemsPerHour()) + "/h"));
-            output.coinsPerHour().ifPresent(c -> rows.add(Ui.row("Coins", "≈ " + Format.coins(c) + "/h")));
+            rows.add(Ui.row("Items", "~" + shortNumber(output.itemsPerHour()) + "/h"));
+            output.coinsPerHour().ifPresent(c -> rows.add(Ui.row("Coins", "~" + Format.coins(c) + "/h")));
         }
         if (reading.full()) {
             rows.add(Ui.row("Full in", "Full", Tone.DANGER));
@@ -42,7 +42,7 @@ final class MinionStorageCard {
         }
         if (output.itemsPerHour() > 0) {
             mainRate.ifPresent(r -> rows.add(Ui.row("XP rate",
-                    "≈ " + shortNumber(output.itemsPerHour() * r.xpPerItem()) + " " + r.skill() + " XP/h")));
+                    "~" + shortNumber(output.itemsPerHour() * r.xpPerItem()) + " " + r.skill() + " XP/h")));
         }
         if (missing > 0) rows.add(Ui.hint(missing + (missing == 1 ? " item type" : " item types") + " not learned yet"));
         if (turbo) rows.add(Ui.hint("Derpy: output doubled"));
@@ -51,7 +51,7 @@ final class MinionStorageCard {
 
     static Element hover(MenuItem item, Optional<XpRates.Rate> rate) {
         return Ui.card(Ui.header(item.name()), rate.map(r ->
-                Ui.row(r.skill() + " XP", "≈ " + shortNumber(item.count() * r.xpPerItem())))
+                Ui.row(r.skill() + " XP", "~" + shortNumber(item.count() * r.xpPerItem())))
                 .orElseGet(() -> Ui.hint("XP not learned yet")));
     }
 }

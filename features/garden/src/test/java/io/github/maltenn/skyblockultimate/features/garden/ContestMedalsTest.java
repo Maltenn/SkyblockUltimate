@@ -86,7 +86,7 @@ class ContestMedalsTest {
         settings.set(TARGET, "next");
         history();
         assertTrue(panel().contains("Medal targets"));
-        assertTrue(panel().contains("Gold ≈123k"));
+        assertTrue(panel().contains("Gold ~123k"));
         assertFalse(panel().contains("/min"));
         farm("Collected 100");
         now = now.plusSeconds(60);
@@ -146,7 +146,7 @@ class ContestMedalsTest {
         assertEquals(6000, values.get(PACE).orElseThrow());
         assertEquals(1, reached.size());
         assertEquals(true, reached.getFirst().get("estimated"));
-        assertEquals(List.of("Gold reached (≈123k)"), lines);
+        assertEquals(List.of("Gold reached (~123k)"), lines);
         farm("GOLD with 123,001");
         location("mini2", "garden");
         farm("Collected 123,002");

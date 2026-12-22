@@ -185,7 +185,7 @@ class DeployablesTest {
         read(2, head(3, "ALERT_FLARE", null));
         advance(8);
         read(2, head(3, "ALERT_FLARE", null), head(4, "RADIANT_POWER_ORB", null));
-        assertEquals("Radiant · Alert Flare ≥2m 52s", values.get(Deployables.ACTIVE).orElseThrow());
+        assertEquals("Radiant · Alert Flare 2m 52s+", values.get(Deployables.ACTIVE).orElseThrow());
         assertTrue(values.get(Deployables.ORB_SECONDS).isEmpty());
     }
 

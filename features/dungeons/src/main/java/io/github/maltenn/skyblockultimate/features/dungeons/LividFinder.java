@@ -41,7 +41,7 @@ public final class LividFinder implements Feature {
     record Card(String color, String label, Tone tone, Long distance, long wrong, long changes) {
         Element render() {
             var rows = new ArrayList<Element>();
-            if (distance != null) rows.add(Ui.row("Distance", distance + " blocks"));
+            if (distance != null) rows.add(Ui.row("Distance", distance + " m"));
             rows.add(Ui.chip(label, tone));
             if (wrong > 0) rows.add(Ui.row("Wrong kills", Long.toString(wrong)));
             if (changes > 1) rows.add(Ui.row("Changes", Long.toString(changes)));

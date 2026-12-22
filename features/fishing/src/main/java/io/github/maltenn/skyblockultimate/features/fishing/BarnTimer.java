@@ -312,7 +312,7 @@ public final class BarnTimer implements Feature {
                 c.remaining >= 0 && c.remaining <= c.warn ? Tone.DANGER : Tone.NEUTRAL));
         if (c.last >= 0) rows.add(Ui.row("Last cleared at", time(c.last) + " · " + c.kills + " killed", Tone.NEUTRAL));
         if (c.average >= 0) rows.add(Ui.row("Avg time to clear", time(c.average), Tone.NEUTRAL));
-        if (c.lowerBound) rows.add(Ui.hint("≥ age: creatures were already alive"));
+        if (c.lowerBound) rows.add(Ui.hint("At least: creatures were already alive"));
         if (c.learned) rows.add(Ui.hint("cap learned from chat"));
         return Ui.card(Ui.header("Barn timer", Ui.value(time(c.age), age)), rows);
     }

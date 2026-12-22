@@ -112,7 +112,7 @@ class FarmStartTest {
         assertEquals(15L, values.get(STOP_DISTANCE).orElseThrow());
         assertEquals(6L, values.get(STOP_AGE).orElseThrow());
         String card = FarmStartCard.content(values).toString();
-        for (String text : List.of("Wheat", "Last stop", "15 blocks", "6s ago", "30 blocks")) {
+        for (String text : List.of("Wheat", "Last stop", "15 m", "6s ago", "30 blocks")) {
             assertTrue(card.contains(text), card);
         }
         settings.set(BEAM, false);

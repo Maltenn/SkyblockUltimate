@@ -14,12 +14,11 @@ record SafariCard(long captured, long kinds, String search, String sparkling, St
                 .activity(KEY).happening(r -> r.get(KEY).isPresent())
                 .placement(Placement.below(Id.of("foraging.shards"), 4)).content(SafariCard::render)
                 .preview(KEY, new SafariCard(14, 6, "hiding 1m 20s · 3 places left",
-                        "Gimmiegold · 12 blocks", "Strongarm · 9 blocks")).build();
+                        "Gimmiegold · 12 m", "Strongarm · 9 m")).build();
     }
 
-    static String blocks(double distance) {
-        long n = Math.round(distance);
-        return n + (n == 1 ? " block" : " blocks");
+    static String metres(double distance) {
+        return Math.round(distance) + " m";
     }
 
     static String hiding(long seconds, long places) {

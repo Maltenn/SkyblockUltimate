@@ -22,13 +22,11 @@ record BarnCard(String place, String hint, boolean positioned, Long distance, Hi
     Element render(boolean details) {
         var rows = new ArrayList<Element>();
         if (place != null) {
-            Element location = Ui.row("Treasure", place, Tone.ACCENT);
-            if (!positioned) rows.add(Element.row(5, location, Ui.hint("Position unknown")));
-            else if (distance != null) rows.add(Element.row(5, location, Ui.hint(distance + " m")));
-            else rows.add(location);
+            rows.add(Ui.row("Treasure", place + (!positioned ? " · spot unknown"
+                    : distance != null ? " · " + distance + " m" : ""), Tone.ACCENT));
         }
-        if (food != null) rows.add(Element.row(5, Ui.itemRow(food.icon, "Hiker wants", food.item, Tone.ACCENT),
-                carried ? Ui.chip("Carried", Tone.SUCCESS) : Ui.chip("Not carried", Tone.WARNING)));
+        if (food != null) rows.add(Ui.itemRow(food.icon, "Hiker wants",
+                food.item + (carried ? " · carried" : " · not carried"), carried ? Tone.SUCCESS : Tone.WARNING));
         if (details && hint != null) {
             var lines = new ArrayList<Element>();
             String rest = hint;
