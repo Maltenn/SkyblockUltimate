@@ -1232,6 +1232,14 @@ Same-rarity animals can still be confused. Only the first sighting and the end o
 a pending cooldown can give a small line. Reward, return and timeout messages end
 the hunt, as does losing the tab timer for ten seconds. Travel cancels reminders.
 
+Within 15 blocks Trevor himself shows what he offers: green **Ready**, blue
+**Ready in 12s** or red **Hunt running**. The wait goes on while you visit another
+server. We take the NPC body within four blocks of the place that NotEnoughUpdates-REPO
+gives for him (`TREVOR_NPC.json`) and read bodies only within 24 blocks of it.
+
+With blindness or darkness, an animal more than five blocks away is not in sight: no
+line, no outline and no trigger until the view clears, as the fog hides it.
+
 Walking in one of the six hunt zones teaches a mean position from up to 200 samples.
 The zone beacon disappears on arrival or sighting. Until the first visit the card
 still names the destination. No positions ship. The CSV accepts only our own
@@ -1250,6 +1258,7 @@ zone anchor breaking ties. The likely spot is an estimate and can be ambiguous.
 | `outline`, `zone` | on | Animal outline and label, zone pointer |
 | `rings`, `spot` | on | Latest range and estimated point |
 | `seen_line`, `ready_line` | on | Sighting and ready reminders |
+| `npc` | on | Outline and label on Trevor within 15 blocks |
 | `cooldown` | 20 | Estimated seconds from start, 0–120 |
 | `learn`, `bundled` | on | Sample positions and use recorded fallbacks |
 | `forget` | off | Choose all to erase learned anchors, then resets |
@@ -1264,8 +1273,8 @@ zone, how, pelts, seconds) and `ready`. End reasons are `killed`, `died`, `retur
 `timeout` and `gone`. Only chat starts count toward hunts and rarity totals.
 
 Cost stays island-scoped. Position sampling runs every 40 ticks, distance every
-10 ticks during hunts. Chat uses anchors, sidebar reads skip duplicate lines and
-only Trapper tab changes matter. Mob demand lasts one hunt. The 48 ring segments
+10 ticks during hunts, the distance to Trevor every 20 ticks. Chat uses anchors, sidebar reads skip duplicate lines and
+only Trapper tab changes matter. Mob demand lasts one hunt or a visit to Trevor. The 48 ring segments
 are retained across frames and animal movement.
 
 #### Not verified yet
@@ -1278,7 +1287,7 @@ abort lines, and Finnegan Pelt-pocalypse species.
 
 #### Not done yet
 
-No blindness check, Trevor colouring or stand hiding. No commands, automatic
+Trevor's `CLICK` stand is not hidden. No commands, automatic
 acceptance, clickable prompts or between-hunt card.
 
 ### Faction reputation and quests (`combat.crimson_quests`)
@@ -1660,6 +1669,9 @@ Each timed row has an icon and a meter. The strongest in-range tier wins within 
 leaves range. An orb head alone shows a name. A flare without a known age shows ≥ beside
 a countdown estimated from first sight. Check `/sbu status` for flare availability.
 The current cached Hypixel item list lacks all three flare skins, so live detection needs more data.
+Checked again on 2026-12-22: SkyHanni finds a flare by the head of its stand, but keeps the three
+skins in its own remote data, and NotEnoughUpdates-REPO lists the flares as fireworks without a skin.
+Nothing visible names the kind, so we do not guess. One recorded launch of each flare closes this.
 
 The card uses an owner line when available. Otherwise it guesses a placement is yours if first
 seen within four blocks and within two seconds of full time. For durations learned from tags,
@@ -1691,7 +1703,10 @@ shows a channel meter and “Don't get hit”. Losing health adds “hit taken�
 cancellation interrupts the cast, even if the line arrives up to half a second into Active.
 Cancelled stays visible for five seconds and the warning includes the time to recast.
 
-After the configured channel plus half a second of grace, the card counts down the buff.
+The action bar sets the phases when it shows them: its `CASTING IN 3s` countdown keeps the
+channel open and its bare `CASTING` starts the buff at that moment, not at the timer's guess.
+The words come from SkyHanni `ItemAbilityCooldown.kt`. Without them the timer decides:
+after the configured channel plus half a second of grace, the card counts down the buff.
 The success alert and card use the flat Strength gain in the ability description or its
 percentage of the displayed Strength stat. That first stat number already includes the
 displayed bonuses. We never add the bracketed figures or multiply by stars again. A tilde
@@ -1721,7 +1736,7 @@ and profile changes clear the session silently. Rules with the same prefix can u
 (after_seconds, ready_seconds) and `ended` (strength). Missing trigger numbers use -1.
 
 Feedback stays local. Rules can announce locally. Nothing sends party chat, clicks or draws
-in the world. Reading casting text needs a new action bar event. Confirming success by sound
+in the world. Confirming success by sound
 needs a recorded sound ID and `Sounds.watch`. Phase colours on hotbar slots belong to the
 items overlay. The API lacks total Strength. Wither Shield and other channels are outside #491.
 
@@ -1732,8 +1747,8 @@ taking hits, one without enough mana and one swap away mid-channel. Check the wo
 and timing of the mana spend at channel start, the exact cancellation line, whether
 cancelling consumes the cooldown, and whether swapping or putting the axe away cancels.
 Measure channel, buff and cooldown lengths with and without cooldown reductions.
-Check the gain description and how reforges and stars affect it. Look for a casting
-chat line that could replace the timer guess.
+Check the gain description and how reforges and stars affect it, and that the
+action bar shows `CASTING` for the whole buff.
 
 ### Fire Freeze (#516, `combat.fire_freeze`)
 
@@ -4736,6 +4751,19 @@ A failed cast leaves it alone. It expires after ten minutes and resets on
 island or lobby changes or when the perk ends. For 1.5 seconds after each
 trail point, lava within half a block of it cannot vote for Treasure.
 
+An exact guess is checked against the ground by itself, without an arrow: the same rule
+as below for the one block it names. Ground that cannot hold a burrow clears the guess with
+`diana.guess_cleared` reason `invalid` and the hint **Use the spade**. An unloaded column
+stays possible.
+
+With `cast_advice` (on), the card says where the next cast can still find something new:
+**New burrow: cast here** or **cast from /warp X**. It appears outside a chain, after a cast
+that pointed at a burrow you already had, or once nothing is left to dig. Outside a chain the
+spade points at the burrow nearest to you (measured by SBO), so each cast also rules out the
+ground closer to you. Only your own casts, the burrows already marked and the known warp
+landings count. Nothing is revealed or sent.
+`diana.cast_from` holds `here` or the warp.
+
 Under `world.diana_burrows.`, `guess` starts on and an empty `guess_color`
 uses pale purple. Existing display and alert settings apply. The optional
 notice shares the two-second throttle. While a guess exists, `diana.guess_distance`
@@ -4961,6 +4989,14 @@ creatures get a key from their full name. A later alternate can bring those coun
 Names added through `world.diana_rare.extra_names` have their own streaks and share the rule kind
 `other_rare`. Everything stays local. Chat stays intact and nothing goes to the server.
 
+### From your own cocoons
+
+A creature that hatches again from your own cocoon has no dig line. With `cocoons` (on) the
+cocoon chat line adds the creature you dug last, within ten minutes, to a separate count and the
+card row **From cocoons**. Dig counts, shares, averages and streaks stay untouched, so the
+numbers per dig remain honest. Rules get `diana.creature_cocooned` (`species`, `name`, `rare`,
+`session`, `term`, `profile`) and widgets `diana.creatures_cocooned`.
+
 ### Dry streaks
 
 Each rare tracks how many eligible creatures you dug before finding it again and the elapsed
@@ -5175,6 +5211,17 @@ the term counters. Moving the clock back cannot reopen a term. Use
 `/sbu tracker reset` to reset the session. Reaching 1B shows one local line for
 four seconds suggesting a swap. Equipping a full crown stays quiet.
 
+### Profit
+
+A full crown turns into the Celebration version, which the item lists of NotEnoughUpdates-REPO
+and Skysoft show at 1,000,000,000 coins. So each coin fed is worth its share of the
+difference between a full and an empty crown: the lower of the three-day average and the lowest
+BIN of each. The row shows **profit** next to the coins, before the auction fee. It stays away when either
+price is missing, when the full crown costs no more than the empty one, and on profiles that value
+items at NPC prices. Details show profit for session, term, the past term and the profile.
+
+`/sbu crown reset session|term|profile` clears one scope and leaves the others alone.
+
 ### Settings
 
 Under `world.diana_crown`, `hud` and `maxed_line` start on. The level-up
@@ -5186,7 +5233,8 @@ The worn crown supplies `diana.crown_coins`, `diana.crown_percent` and
 `diana.crown_magic_find`. Tracking supplies `diana.crown_session`, `diana.crown_per_hour`,
 `diana.crown_term`, `diana.crown_total`, `diana.crown_maxed` (this term),
 `diana.crown_next_digit_seconds` and `diana.crown_maxed_seconds`. Zero and unknown
-values stay absent. The HUD uses `diana.crown_card` and `diana.crown_recent`.
+values stay absent. `diana.crown_profit` (session) and `diana.crown_profit_per_hour` need both
+prices. The HUD uses `diana.crown_card` and `diana.crown_recent`.
 Rules can listen for `diana.crown_gain` (`coins`, `crown`, `session`, `term`),
 `diana.crown_digit` (`digits`, `crown`) and `diana.crown_maxed` (`maxed`).
 
@@ -6263,10 +6311,18 @@ session catches, the latest measured wait, the mean of up to five recent waits a
 bait reduction. A spawn with no known start still gets alerts and a countdown but adds
 no sample. The history survives island changes. Changing profile clears it.
 
-**What we lack.** This is chat and bobber driven. The fish is an unnamed armour stand
-wearing a skull. `api.world.Mobs` only exposes named mobs, so there is no entity view for
-the fish and no tag or highlight like SkyHanni's. That needs a separate API ticket.
-Nothing is drawn in the world or sent to the server. Automatic Gold Bait attribute
+**The mark.** A label above the fish shows **Golden Fish 1/3 · 0:42**, and a green
+**Reel in!** once it is weak or after the third hook. Blocks in front hide it. SkyHanni
+`GoldenFishTimer.kt` proves that the fish is a stand wearing a player head that appears
+within ten seconds of the spawn message, but its skin is only in SkyHanni's remote data.
+So the mark takes the one new, unknown head within 32 blocks, starting one second after
+the message. With several new heads there is no mark. If that head leaves within three
+seconds of the fish, its skin gets a confirmation. After two, the skin alone picks the
+fish at once, even in a crowd. Heads are read only from the start of the spawn window
+until the fish has left. The first marks are therefore an inference. Another
+player's pet that arrives alone in the same seconds could be taken for the fish.
+
+Nothing is sent to the server. Automatic Gold Bait attribute
 reading, saving the clock across sessions and cross-session wait history are out of scope.
 
 ### Settings
@@ -6282,6 +6338,8 @@ All keys start with `fishing.golden_fish.` and apply immediately.
 | `despawn_seconds`, `despawn_warn_seconds` | 60, 10 | Estimate 10 to 300, warning 0 to 60. Zero disables the warning |
 | `spawn_alert`, `weak_alert`, `window_alert` | on, on, off | Arrival, reel-in and window opening |
 | `title`, `sound` | on, on | Turn titles off for short lines. Sound controls the bell, ping and recast warning |
+| `mark` | on | Label on the surfaced fish |
+| `skin` | empty | Hidden: the learned skin and its confirmations |
 | `stranded` | on | Include lava on a Stranded private island |
 | `keep_on_server` | off | Keep the current clock on server changes while still on an allowed island |
 

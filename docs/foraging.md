@@ -369,9 +369,16 @@ Automating REEL is bannable under Hypixel rules.
 On Galatea and Torrhus Canyon the card picks the creature closest to your aim within
 10 degrees and 24 blocks. It watches for a fresh stamina bar in the next 2.5 seconds.
 If two qualify, it drops the bar estimate. A nearby REEL tag still gives a cue.
-Without a known target, only a single cue within 16 blocks qualifies. Timing can
-pick another player's bar. Exact ownership needs a later experimental read-only
-leash-holder API and corresponding domain and platform support.
+Without a known target, only a single cue within 16 blocks qualifies.
+
+Your own leash settles whose bar it is. The client knows which entity it draws your
+leash to (`Mobs.leashed()`, other players' leashes are left out). The bar closest to
+that end within four blocks, the distance Skyblocker's `LassoHud.java` uses, is yours:
+it is claimed even when two bars competed, and every other bar is ignored. While you hold
+a leash, a fresh bar waits for the next read, at most 0.2 seconds, and counts from when it
+appeared. The mob at the leash end replaces a wrong aim guess. Without a visible
+leash, or when a bar has no known place for half a second, the timing rules above apply
+and can still pick another player's bar.
 
 The meter measures progress **to REEL**. A tilde marks an estimate based on the
 initial 20% stamina guess or, without a readable bar, learned time. With neither
@@ -418,7 +425,8 @@ a deliberate early reel, an escape by walking away, a multi-bar Dreadwing or
 Cinderbat, a hold beside another player using a lasso and a Hunting Toolkit throw.
 Check the toolkit's held ID, whether `ItemUsed` fires on both clicks, the bar width,
 two coloured runs and which shrinks, stand IDs and positions when REEL appears,
-the learned fill per lasso and whether another player's fresh bar gets claimed.
+the learned fill per lasso, whether the lasso is a real leash on every creature and whether
+another player's fresh bar gets claimed.
 Check styled spans and local clicks separately if the recording omits them.
 Confirm the [capture wording](game-state.md#lasso-374) and correct
 `foraging.lasso.caught` in the data repo. The tag matcher uses the bundled
