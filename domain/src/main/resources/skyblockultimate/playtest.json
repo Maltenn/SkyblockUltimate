@@ -597,23 +597,27 @@
             "Type /pc !here, Enter once, check, Enter again",
             "Type /pc !wp test the same way",
             "Send the same share twice",
-            "Check party notes with colours, spaces and | separators"
+            "Check party notes with colours, spaces and | separators",
+            "Type /sbu line ~ ~ ~30 and walk to its end"
           ],
           "judge": [
             "The test waypoint shows a beam",
             "Party chat coords become a marker",
             "The filled line shows your block",
-            "A repeat is refused and explained"
+            "A repeat is refused and explained",
+            "The line leads there and clears on arrival"
           ],
           "features": [
             "nav-waypoints",
             "nav-chat",
-            "nav-share"
+            "nav-share",
+            "nav-line"
           ],
           "enable": [
             "world.waypoints",
             "world.chat_coords",
-            "world.coord_share"
+            "world.coord_share",
+            "world.guide_line"
           ]
         },
         {

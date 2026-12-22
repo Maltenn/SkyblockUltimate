@@ -4205,6 +4205,59 @@ needs platform work. Keeping leaves the temporary marker alone. Ground snapping 
 block reads. Use [waypoint export](#waypoint-import-and-export-537) for whole routes.
 There is no automatic sending, resending or retry tag.
 
+## Guide line (`world.guide_line`)
+
+Use `/sbu line` on any SkyBlock island to check your destination. Add a target to draw a
+straight line, a marker and a distance label. The command stays on your client. It never
+moves you, sends coordinates or changes saved waypoints.
+
+| After `/sbu line` | Destination |
+| --- | --- |
+| `120 -30` | A column. The line stays level as you climb. Only horizontal distance counts. |
+| `120 70 -30 vein` | The centre of that block, with a filled box. Either form takes an optional name of up to 24 characters. |
+| `120.9, 70, -30.2` | Spaces or commas work. Decimals round down to `120 70 -31`. |
+| `~ ~ ~20`, `~5 ~-3`, `~+2 70 ~` | Your current block on each relative axis, plus the offset. |
+| `x: -262, y: 58, z: 117`, `[120 70 -30]` | Paste any supported chat share, including SBO and Inquisitor lines. Its note becomes the name. |
+| `clipboard` | Read up to 200 characters from the clipboard as the target. |
+| `Blue vein` | A saved waypoint on this island, ignoring case. |
+| `off`, `stop`, `clear` | Remove the line. |
+
+Horizontal blocks run from −10,000 to 10,000 and y from −64 to 319. Zero is valid.
+A new destination replaces the old one. If you're already there, nothing draws.
+Leaving the island clears the line, including lobby changes that pass through no island.
+Switching the feature off or restarting also forgets the destination.
+
+Under `world.guide_line`, `enabled`, `clear_on_arrival`, `beam`, `through_walls` and
+`notify` start on. The arrival `radius` defaults to 3 blocks (1–16). Keep the line after
+arrival by turning off `clear_on_arrival`. To trigger another arrival, move more than
+two blocks beyond the radius first. `notify` shows a two-second message. `sound` adds
+a ping. Both `sound` and `follow_chat` start off. Following takes a newly accepted chat
+marker only when there's no active line. `color` accepts RGB or ARGB hex, default `FF7AA2F7`.
+
+For `/sbu widget`, `world.guide_line_active` is true while guiding. The other values share
+the `world.guide_line_` prefix. `target` holds the coordinates, `name` the optional name,
+`distance` whole blocks and `bearing` one of eight compass directions. `eta` estimates
+seconds remaining from the last three seconds of progress, sampled every ten ticks.
+It disappears below one block per second of progress or after a jump over 30 blocks.
+
+| Trigger | Fields |
+| --- | --- |
+| `world.guide_line_set` | x, y, z, has_y, name, distance (−1 if unknown), source (command, waypoint or chat) |
+| `world.guide_line_reached` | x, y, z, name, seconds since set |
+| `world.guide_line_cleared` | reason (arrived, command, island, replaced or off) |
+
+For columns, y is −1 and `has_y` is false on set.
+
+### Not verified yet
+
+Run the client command test. Check steadiness while sprinting and riding, visibility against
+bright sky and in caves with walls enabled, and clearing when leaving and re-entering an island.
+
+### Not done yet
+
+No routing around obstacles, per-frame camera tracer, simultaneous targets, waypoint name
+completion, dedicated HUD card or key bind. Use `/sbu waypoint add` to save a place.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival

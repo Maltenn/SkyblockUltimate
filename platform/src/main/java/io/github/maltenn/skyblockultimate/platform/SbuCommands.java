@@ -127,6 +127,9 @@ final class SbuCommands {
                         .then(ClientCommands.argument("edit", StringArgumentType.greedyString())
                                 .executes(ctx -> nav(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
                 .then(waypointCommands(mod))
+                .then(ClientCommands.literal("line").executes(ctx -> line(ctx, mod, ""))
+                        .then(ClientCommands.argument("target", StringArgumentType.greedyString())
+                                .executes(ctx -> line(ctx, mod, StringArgumentType.getString(ctx, "target")))))
                 .then(ClientCommands.literal("compass").then(ClientCommands.literal("reset").executes(ctx -> {
                     mod.services().triggers().fire(Id.of("mining.compass_reset"), java.util.Map.of());
                     return 1;
@@ -481,6 +484,23 @@ final class SbuCommands {
 
     private static int reply(CommandContext<FabricClientCommandSource> ctx, String text) {
         say(ctx, text);
+        return 1;
+    }
+
+    private static int line(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String text) {
+        if (mod.session().context().island().isEmpty()) {
+            say(ctx, "Join SkyBlock first");
+            return 0;
+        }
+        if (!mod.kernel().settings().get(Setting.toggle("world.guide_line.enabled", true))) {
+            say(ctx, "Guide line is off. /sbu settings guide line");
+            return 0;
+        }
+        if (text.strip().equalsIgnoreCase("clipboard")) {
+            String clipboard = Minecraft.getInstance().keyboardHandler.getClipboard().strip();
+            text = clipboard.substring(0, Math.min(200, clipboard.length()));
+        }
+        mod.services().triggers().fire(Id.of("world.guide_line_command"), java.util.Map.of("text", text));
         return 1;
     }
 

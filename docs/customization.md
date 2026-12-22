@@ -280,6 +280,11 @@ a break does not lower your rate.
 
 ### Your own widgets
 
+[Guide line](combat-fishing.md#guide-line-worldguide_line) exposes `world.guide_line_active`,
+`world.guide_line_target` (coordinates), optional `world.guide_line_name`,
+`world.guide_line_distance` (blocks), `world.guide_line_bearing` (eight compass directions)
+and `world.guide_line_eta` (seconds when closing fast enough). Only the active flag remains when idle.
+
 Garden shops exposes rates, best items, balance values and affordability under `garden.shop_`, medal counts under `garden.medals_` and the triggers `garden.shop_read` and `garden.shop_best_changed`.
 
 [Contest rewards](garden.md#contest-rewards-gardencontest_rewards) publishes `garden.contest_unclaimed`, waiting medals, likely entries, history and claimed totals, with triggers `garden.contest_rewards_waiting`, `garden.contest_claimed`, `garden.contest_personal_best` and `garden.contest_likely`.
@@ -1017,6 +1022,7 @@ Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone
 Warp suggestions supply `world.warp_suggested` (`warp`, `target`, `saving`, `distance`) and `world.warp_learned` (`warp`, `island`, `x`, `y`, `z`, `replaced`).
 Private Island teleport pads supply `world.pad_warped` (`from`, `to`) and `world.pad_unset` (no fields).
 Ordered routes supply `world.ordered_route_reached` (`route`, `stop`, `stops`, `lap`, `skipped`, `how`), `world.ordered_route_lap` (`route`, `lap`, `seconds`, `best`) and `world.ordered_route_finished` (`route`, `seconds`).
+Guide lines supply `world.guide_line_set` (`x`, `y`, `z`, `has_y`, `name`, `distance`, `source`), `world.guide_line_reached` (`x`, `y`, `z`, `name`, `seconds`) and `world.guide_line_cleared` (`reason`).
 
 Mirrorverse parkour supplies `world.mirror_start` (room, source), `world.mirror_fall` (room, stop, falls), `world.mirror_done` (room, seconds, falls, best) and `world.mirror_learned` (room, stops, how).
 Crux and Volt supply `world.crux_tier_up` (`kind`, `tier`, `left_next`), `world.crux_tier_likely` (`kind`, `tier`), `world.crux_maxed` (`kinds`), `world.volt_charging` (`distance`, `seconds`, `guessed`), `world.volt_state` (`from`, `to`, `distance`), `world.volt_strike` (`distance`, `inside`) and `world.volt_learned` (`texture`, `votes`).

@@ -263,6 +263,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             menus(context, world, mod);
             pauseMenu(context, mod);
             waypointTransfer(context, mod);
+            guideLine(context, mod);
 
             // World shapes (waypoint beam, box and label) a few blocks in front of the player.
             WorldShapeRenderer.drawAnywhere = true;
@@ -4143,6 +4144,48 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the menu backdrop and list separators drew in our look", VanillaSkin.fired(VanillaSkin.Hook.BACKDROP));
         context.setScreen(() -> new net.minecraft.client.gui.screens.TitleScreen(false));
         context.waitTicks(5);
+    }
+
+    private void guideLine(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
+        String clipboard = context.computeOnClient(c -> c.keyboardHandler.getClipboard());
+        var active = io.github.maltenn.skyblockultimate.api.value.ValueKey.of("world.guide_line_active", Boolean.class);
+        try {
+            var expected = context.computeOnClient(c -> {
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "hub", "Hub"));
+                var block = c.player.blockPosition();
+                c.getConnection().sendCommand("sbu line ~ ~ ~20");
+                return new io.github.maltenn.skyblockultimate.api.world.Vec3(
+                        block.getX() + .5, block.getY() + .5, block.getZ() + 20.5);
+            });
+            context.waitTicks(4);
+            check("guide line targets the block 20 south", context.computeOnClient(c ->
+                    mod.session().values().get(active).orElse(false) && mod.services().worldShapes().shapes().stream()
+                            .anyMatch(s -> s instanceof Shape.Line line && line.to().equals(expected))));
+            context.runOnClient(c -> {
+                c.keyboardHandler.setClipboard("x: 10, y: 70, z: 10");
+                c.getConnection().sendCommand("sbu line clipboard");
+            });
+            context.waitTicks(4);
+            var pasted = new io.github.maltenn.skyblockultimate.api.world.Vec3(10.5, 70.5, 10.5);
+            check("clipboard replaces the guide line", context.computeOnClient(c -> {
+                var shapes = mod.services().worldShapes().shapes();
+                return shapes.stream().anyMatch(s -> s instanceof Shape.Line line && line.to().equals(pasted))
+                        && shapes.stream().noneMatch(s -> s instanceof Shape.Line line && line.to().equals(expected));
+            }));
+            context.runOnClient(c -> c.getConnection().sendCommand("sbu line off"));
+            context.waitTicks(4);
+            check("line off removes guidance", context.computeOnClient(c ->
+                    !mod.session().values().get(active).orElse(true) && mod.services().worldShapes().shapes().stream()
+                            .noneMatch(s -> s instanceof Shape.Line line && line.to().equals(pasted))));
+        } finally {
+            context.runOnClient(c -> {
+                c.keyboardHandler.setClipboard(clipboard);
+                if (mod.session().values().get(active).orElse(false)) c.getConnection().sendCommand("sbu line off");
+                mod.session().accept(previous);
+            });
+        }
     }
 
     /**
