@@ -132,6 +132,30 @@ class DianaBurrowsTest {
         assertEquals(2L, values.get(TRAVEL_TRIPS).orElseThrow());
     }
 
+    @Test void aNewGuessSuggestsTheSameWarpAgain() {
+        start(true);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(WARP_SUGGESTED, events::add);
+        settings.set(ROUTE_COST, "blocks");
+        settings.set(ROUTE_WARP_COST, 1L);
+        settings.set(ROUTE_WARP_MIN, 0L);
+        settings.set(WarpSuggest.LANDINGS, "castle 60 70 0");
+        settings.set(ROUTE_WARP_LIST, "castle");
+        target = new Vec3(5.5, 70, .5);
+        treasure();
+        target = new Vec3(60.5, 70, .5);
+        feet = new Vec3(.5, 70, 30.5);
+        cast();
+        game.ticks(8);
+        int first = events.size();
+        target = new Vec3(75.5, 70, .5);
+        cast();
+        game.ticks(8);
+        assertEquals(2, guesses.size());
+        assertEquals("castle", values.get(ROUTE_WARP).orElseThrow());
+        assertEquals(first + 1, events.size());
+    }
+
     private void arrive() {
         now += 1500;
         feet = new Vec3(50.5, 70, .5);

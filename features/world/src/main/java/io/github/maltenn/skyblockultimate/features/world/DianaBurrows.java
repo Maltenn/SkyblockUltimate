@@ -207,6 +207,7 @@ public final class DianaBurrows implements Feature {
             if (guess.chain != null) chains.linkArrow(guess.chain.blocks(), clock.millis());
             else chains.linkSpade(new SpadeCurve.Fit(b.x(), b.y(), b.z()), clock.millis());
         });
+        guesser.onClear(() -> suggestions.removeIf(key -> key.startsWith("guess/")));
         context.own(() -> {
             if (!settings.get(ENABLED)) chains.clear();
             reset();

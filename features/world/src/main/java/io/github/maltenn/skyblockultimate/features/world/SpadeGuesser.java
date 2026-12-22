@@ -125,6 +125,11 @@ final class SpadeGuesser {
 
     void onInstall(Consumer<SpadeGuess> listener) { installed = listener; }
 
+    private Runnable cleared = () -> {};
+
+    /** Every guess has the same id, so whoever remembers it must forget it here. */
+    void onClear(Runnable listener) { cleared = listener; }
+
     private void install(SpadeGuess next) {
         display(next);
         installed.accept(next);
@@ -236,6 +241,7 @@ final class SpadeGuesser {
         if (trail != null && trail.owns(guess)) trail.answer();
         Burrow b = guess.stop;
         guess = null;
+        cleared.run();
         distance.clear();
         exact.clear();
         radius.clear();
