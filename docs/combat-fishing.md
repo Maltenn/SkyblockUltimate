@@ -3343,7 +3343,8 @@ See [Command keys](customization.md#command-keys) for combinations, the editor, 
   [Bestiary button](#highlight-a-bestiary-mob) writes those. Colour: `combat.mob_highlight.color`. Entities are read only while
   there is a name to look for.
 - **Waypoints** (`world.waypoints`, module `features/world`): `/sbu waypoint add <name>` marks the
-  block you stand on, on the island you are on; `/sbu waypoint list` and
+  block you stand on, on the island you are on (a name you already use moves that waypoint and keeps
+  its colour, opacity and mark); `/sbu waypoint list` and
   `/sbu waypoint remove <name>`. Each waypoint shows a beam, a box and its name with the distance,
   through walls (they mark places, not entities). Kept in `config/skyblockultimate/waypoints.json`.
   Setting `world.waypoints.beams`. Coordinates shared in chat become temporary markers: see Chat coordinates (#375).

@@ -92,6 +92,16 @@ public final class WaypointStore implements Waypoints {
         changed();
     }
 
+    /** Sets a place by hand. One that is already saved moves and keeps its colour, opacity and mark. */
+    public void place(String island, String name, int x, int y, int z, int argb) {
+        for (Waypoint old : savedOn(island)) {
+            if (!old.name().equalsIgnoreCase(name)) continue;
+            put(island, new Waypoint(name, x, y, z, old.argb(), old.mark()));
+            return;
+        }
+        put(island, new Waypoint(name, x, y, z, argb));
+    }
+
     @Override
     public boolean remove(String island, String name) {
         thread.check("Waypoints.remove");
