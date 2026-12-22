@@ -1,9 +1,11 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.platform.ComboHook;
 import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
+import net.minecraft.client.input.MouseButtonInfo;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,6 +24,12 @@ abstract class MouseHandlerMixin {
     @Shadow private double xpos;
     @Shadow private double ypos;
     @Shadow private boolean mouseGrabbed;
+
+    /** A side button can end a command key combination ({@link ComboHook}); without this only keys can. */
+    @Inject(method = "onButton", at = @At("HEAD"), cancellable = true, require = 0)
+    private void sbu$combo(long window, MouseButtonInfo button, int action, CallbackInfo ci) {
+        if (action == InputConstants.PRESS && ComboHook.mouse(button)) ci.cancel();
+    }
 
     @Inject(method = "grabMouse", at = @At("HEAD"))
     private void sbu$rememberCursor(CallbackInfo ci) {

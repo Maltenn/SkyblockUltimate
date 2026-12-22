@@ -58,11 +58,14 @@ public final class WaypointMarkers implements Feature {
         for (Waypoint w : saved) {
             if (RouteBook.parse(w.name()).map(p -> RouteBook.reserved(p.key())).orElse(false)) continue;
             if (!hidden.isEmpty() && hidden.contains(w.name().toLowerCase(Locale.ROOT))) continue;
-            shapes.add(new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), true, true));
-            if (beams) {
+            if (w.mark().box()) {
+                shapes.add(new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), w.mark() != Waypoint.Mark.OUTLINE, true));
+            }
+            if (beams && w.mark().beam()) {
                 shapes.add(new Shape.Beam(w.center().add(0, 0.5, 0), w.argb()));
             }
-            shapes.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name(), w.argb(), true, true));
+            shapes.add(new Shape.Label(w.center().add(0, 1.5, 0), // The opacity is the marker's. A faint box keeps a name you can read.
+                    w.name(), w.argb() | 0xFF000000, true, true));
         }
         return shapes;
     }

@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.OptionalLong;
 import java.util.Set;
 
@@ -23,6 +24,8 @@ import java.util.Set;
 public final class SkyblockLevelBar implements Feature {
     private static final String ID = "everyday.skyblock_level_bar";
     static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    /** Off by default: enchanting and anvils read the bar's own experience. */
+    static final Setting<Boolean> IN_XP_BAR = Setting.toggle(ID + ".in_xp_bar", false);
     static final Setting<Boolean> SAVED = Setting.toggle(ID + ".saved", true);
     static final Setting<Boolean> MENU = Setting.toggle(ID + ".menu", true);
     static final Setting<Boolean> NEXT_UNLOCK = Setting.toggle(ID + ".next_unlock", true);
@@ -36,6 +39,8 @@ public final class SkyblockLevelBar implements Feature {
     private record Panel(OptionalLong level, OptionalLong progress, boolean fresh, String unlock) {}
     private static final ValueKey<Panel> PANEL = ValueKey.of("skyblock_level_bar.panel", Panel.class);
     private static final Set<String> HIDDEN = Set.of("rift", "dungeon", "kuudra", "kuudras_hollow");
+    /** Menus that spend vanilla experience: the bar shows it while one is open. */
+    private static final Set<String> SPENDING = Set.of("enchant_item", "anvil");
     private static final String LABEL = "level";
 
     private final LevelBarState state = new LevelBarState();
@@ -47,7 +52,10 @@ public final class SkyblockLevelBar implements Feature {
     private ValuePublisher<Boolean> fresh;
     private ValuePublisher<String> source;
     private ValuePublisher<Panel> panel;
+    private ValuePublisher<XpBar> bar;
     private Panel shown;
+    private XpBar filled;
+    private boolean spending;
 
     @Override
     public void activate(FeatureContext context) {
@@ -61,8 +69,12 @@ public final class SkyblockLevelBar implements Feature {
         fresh = context.own(values.publish(FRESH));
         source = context.own(values.publish(SOURCE));
         panel = context.own(values.publish(PANEL));
+        bar = context.own(values.publish(XpBar.VALUE));
+        shown = null;
+        filled = null;
+        spending = sky.menu().filter(menu -> SPENDING.contains(menu.type())).isPresent();
 
-        for (var setting : List.of(HUD, NEXT_UNLOCK, HIDE_RIFT_DUNGEONS)) {
+        for (var setting : List.of(HUD, IN_XP_BAR, NEXT_UNLOCK, HIDE_RIFT_DUNGEONS)) {
             context.own(settings.onChange(setting, ignored -> display()));
         }
         context.own(settings.onChange(MENU, enabled -> {
@@ -87,7 +99,11 @@ public final class SkyblockLevelBar implements Feature {
             state.onGain(gain);
             publish(true);
         });
-        context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
+        context.on(MenuChanged.class, event -> {
+            spending = event.menu().filter(menu -> SPENDING.contains(menu.type())).isPresent();
+            event.menu().ifPresent(this::menu);
+            display();
+        });
         sky.menu().ifPresent(this::menu);
         publish(true);
 
@@ -183,8 +199,18 @@ public final class SkyblockLevelBar implements Feature {
 
     private void display() {
         var island = values.get(SkyblockValues.ISLAND);
-        if (state.source().equals("none") || !settings.get(HUD) || island.isEmpty()
-                || (settings.get(HIDE_RIFT_DUNGEONS) && HIDDEN.contains(island.get()))) {
+        boolean here = !state.source().equals("none") && island.isPresent()
+                && !(settings.get(HIDE_RIFT_DUNGEONS) && HIDDEN.contains(island.get()));
+        // The Rift counts its time in the experience level, whatever the setting says.
+        XpBar fill = here && settings.get(IN_XP_BAR) && !spending && !island.get().equals("rift")
+                && state.level().orElse(0) > 0 && state.progress().isPresent()
+                ? new XpBar((int) state.level().getAsLong(), state.progress().getAsLong() / 100f) : null;
+        if (!Objects.equals(fill, filled)) {
+            filled = fill;
+            if (fill == null) bar.clear();
+            else bar.set(fill);
+        }
+        if (!here || !settings.get(HUD)) {
             if (shown != null) panel.clear();
             shown = null;
             return;

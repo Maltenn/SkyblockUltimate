@@ -80,8 +80,15 @@ public final class WaypointStore implements Waypoints {
     public void put(String island, Waypoint waypoint) {
         thread.check("Waypoints.put");
         List<Waypoint> list = islands.computeIfAbsent(island, k -> new ArrayList<>());
-        list.removeIf(w -> w.name().equalsIgnoreCase(waypoint.name()));
-        list.add(waypoint);
+        int at = 0;
+        while (at < list.size() && !list.get(at).name().equalsIgnoreCase(waypoint.name())) at++;
+        // An edit keeps its place in the list.
+        if (at < list.size()) {
+            if (list.get(at).equals(waypoint)) return;
+            list.set(at, waypoint);
+        } else {
+            list.add(waypoint);
+        }
         changed();
     }
 
@@ -175,7 +182,7 @@ public final class WaypointStore implements Waypoints {
                 try {
                     JsonObject o = element.getAsJsonObject();
                     list.add(new Waypoint(o.get("name").getAsString(), o.get("x").getAsInt(), o.get("y").getAsInt(),
-                            o.get("z").getAsInt(), (int) Long.parseLong(o.get("color").getAsString(), 16)));
+                            o.get("z").getAsInt(), (int) Long.parseLong(o.get("color").getAsString(), 16), mark(o)));
                 } catch (RuntimeException e) {
                     problems.accept("A waypoint on " + island.getKey() + " was skipped: " + e.getMessage());
                 }
@@ -184,6 +191,16 @@ public final class WaypointStore implements Waypoints {
                 islands.put(island.getKey(), list);
             }
         }
+    }
+
+    /** A mark from a newer version shows in full instead of losing the place. */
+    private static Waypoint.Mark mark(JsonObject o) {
+        if (o.has("mark")) {
+            for (var mark : Waypoint.Mark.values()) {
+                if (mark.name().equalsIgnoreCase(o.get("mark").getAsString())) return mark;
+            }
+        }
+        return Waypoint.Mark.FULL;
     }
 
     String toJson() {
@@ -197,6 +214,7 @@ public final class WaypointStore implements Waypoints {
                 o.addProperty("y", w.y());
                 o.addProperty("z", w.z());
                 o.addProperty("color", String.format("%08X", w.argb()));
+                if (w.mark() != Waypoint.Mark.FULL) o.addProperty("mark", w.mark().name().toLowerCase(java.util.Locale.ROOT));
                 array.add(o);
             }
             all.add(island, array);

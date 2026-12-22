@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class BazaarHistoryTest {
-    private static final Duration FINE = Duration.ofHours(6), WEEK = Duration.ofDays(7);
+    private static final Duration FINE = Duration.ofHours(6), WEEK = Duration.ofDays(7), MONTH = Duration.ofDays(30);
     private Instant now = Instant.EPOCH;
     private final Clock clock = new Clock() {
         @Override public ZoneId getZone() { return ZoneOffset.UTC; }
@@ -41,7 +41,7 @@ class BazaarHistoryTest {
 
     private void add(long minute, double buy, double sell) {
         now = Instant.ofEpochSecond(60 * minute);
-        history.sample(Map.of("A", new double[]{buy, sell}), now);
+        history.sample(Map.of("A", new double[]{buy, sell}), Map.of(), now);
     }
 
     @Test void replacementGapsSidesAndClosedHourMedian() {
@@ -86,16 +86,16 @@ class BazaarHistoryTest {
     }
 
     @Test void retiredIndexOnlyReclaimedAfterLastSampleRollsOff() {
-        history.sample(Map.of("A", new double[]{1, 2}, "B", new double[]{3, 4}), now);
-        now = now.plusSeconds(3600);
-        history.sample(Map.of("B", new double[]{5, 6}), now);
-        assertEquals(1, history.read("A", WEEK).size());
-        now = now.plus(WEEK);
-        history.sample(Map.of("B", new double[]{7, 8}, "C", new double[]{9, 10}), now);
+        history.sample(Map.of("A", new double[]{1, 2}, "B", new double[]{3, 4}), Map.of(), now);
+        now = now.plus(Duration.ofDays(1));
+        history.sample(Map.of("B", new double[]{5, 6}), Map.of(), now);
+        assertEquals(1, history.read("A", MONTH).size());
+        now = now.plus(Duration.ofDays(30));
+        history.sample(Map.of("B", new double[]{7, 8}, "C", new double[]{9, 10}), Map.of(), now);
         assertTrue(history.status().contains("2 products"));
-        assertTrue(history.read("A", WEEK).isEmpty());
+        assertTrue(history.read("A", MONTH).isEmpty());
         assertTrue(history.read("C", WEEK).isEmpty());
-        assertEquals(6, history.read("B", WEEK).getFirst().sell());
+        assertEquals(6, history.read("B", MONTH).getFirst().sell());
     }
 
     @Test void corruptAndOldFilesIgnored() throws Exception {
@@ -118,7 +118,7 @@ class BazaarHistoryTest {
         for (int i = 0; i < 2300; i++) all.put("P" + i, new double[]{10, 9});
         for (int i = 0; i < 75; i++) {
             now = Instant.ofEpochSecond(i * 300L);
-            history.sample(all, now);
+            history.sample(all, Map.of(), now);
         }
         assertEquals(72, history.read("P2299", FINE).size());
         var writing = new CountDownLatch(1);
@@ -135,7 +135,7 @@ class BazaarHistoryTest {
             }
         };
         try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
-            var worker = pool.submit(() -> history.sample(paused, now));
+            var worker = pool.submit(() -> history.sample(paused, Map.of(), now));
             try {
                 assertTrue(writing.await(5, TimeUnit.SECONDS));
                 assertEquals(72, pool.submit(() -> history.read("P0", FINE).size()).get(2, TimeUnit.SECONDS));
@@ -145,7 +145,51 @@ class BazaarHistoryTest {
             worker.get();
         }
         now = now.plusSeconds(300);
-        history.sample(Map.of(), now);
+        history.sample(Map.of(), Map.of(), now);
         assertEquals(71, history.read("P0", FINE).size());
+    }
+
+    @Test void weekVolumesAndClosedDays() throws Exception {
+        for (int hour = 0; hour < 50; hour++) {
+            now = Instant.ofEpochSecond(hour * 3600L);
+            var book = new PackedBook(new double[0], 0, 700 + hour, hour < 24 ? 0 : 1400);
+            history.sample(Map.of("A", new double[]{hour < 24 ? 10 : 20, 5}), Map.of("A", book), now);
+        }
+        var days = history.read("A", MONTH);
+        assertEquals(2, days.size());
+        assertEquals(new PricePoint(Instant.EPOCH, 10, 5, Double.NaN, 711.5), days.getFirst());
+        assertEquals(new PricePoint(Instant.ofEpochSecond(86400), 20, 5, 1400, 735.5), days.getLast());
+        assertEquals(749, history.read("A", FINE).getLast().soldWeek());
+        now = now.plus(Duration.ofDays(20));
+        var copy = new BazaarHistory(file, clock);
+        copy.load();
+        assertTrue(copy.read("A", WEEK).isEmpty());
+        // The third day was open when the game stopped. Its hours still count.
+        assertEquals(3, copy.read("A", MONTH).size());
+        now = now.plus(Duration.ofDays(20));
+        copy.load();
+        assertTrue(copy.read("A", MONTH).isEmpty());
+    }
+
+    @Test void readsTheFirstFileFormat() throws Exception {
+        now = Instant.ofEpochSecond(7200);
+        try (var out = new DataOutputStream(new GZIPOutputStream(Files.newOutputStream(file)))) {
+            out.writeInt(1);
+            out.writeLong(3600);
+            out.writeInt(2);
+            out.writeUTF("A");
+            out.writeUTF("B");
+            for (int i = 0; i < 72 + 168; i++) {
+                boolean set = i == 12 || i == 72;
+                out.writeBoolean(set);
+                if (!set) continue;
+                out.writeLong(i == 12 ? 12 : 0);
+                for (float value : new float[]{1, 2, 3, Float.NaN}) out.writeFloat(value);
+            }
+        }
+        history.load();
+        assertEquals(List.of(new PricePoint(Instant.ofEpochSecond(3600), 3, Double.NaN)), history.read("B", FINE));
+        assertEquals(2, history.read("A", WEEK).size());
+        assertEquals(2, history.read("A", WEEK).getFirst().sell());
     }
 }

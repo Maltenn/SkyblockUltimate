@@ -396,6 +396,11 @@ public final class MenuExtras {
         }
     }
 
+    /** The last tooltip a part of a card showed. */
+    public Optional<ItemTip> shownTip() {
+        return Optional.ofNullable(shownTip);
+    }
+
     /** The tooltip a remembered item gets: a stand-in stack goes the way of every other tooltip. */
     private void showTip(GuiGraphicsExtractor graphics, ItemTip tip, Optional<MenuButton> click, Rect card) {
         var client = Minecraft.getInstance();

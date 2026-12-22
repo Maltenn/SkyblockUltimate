@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.PanelPart;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
@@ -26,6 +27,7 @@ import java.time.InstantSource;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @RegisterFeature(id = "items.bazaar_graph")
 public final class BazaarGraph implements Feature {
@@ -33,7 +35,7 @@ public final class BazaarGraph implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
     public static final Setting<Boolean> REFRESH = Setting.toggle(ID + ".refresh", true);
     public static final Setting<Boolean> HISTORY = Setting.toggle(ID + ".history", true);
-    public static final Setting<String> WINDOW = Setting.choice(ID + ".window", "24h", "6h", "24h", "7d");
+    public static final Setting<String> WINDOW = Setting.choice(ID + ".window", "24h", "6h", "24h", "7d", "30d");
     public static final Setting<String> SERIES = Setting.choice(ID + ".series", "sell", "sell", "buy");
     public static final Setting<Long> DEPTH_ROWS = Setting.wholeNumber(ID + ".depth_rows", 5, 0, 10);
     public static final Setting<Long> FRESH_MINUTES = Setting.wholeNumber(ID + ".fresh_minutes", 15, 1, 60);
@@ -83,7 +85,7 @@ public final class BazaarGraph implements Feature {
         buyDepth = context.own(values.publish(BUY_DEPTH));
         sellDepth = context.own(values.publish(SELL_DEPTH));
         context.own(context.service(MenuPanels.class).add(context.featureId(),
-                contents -> page == contents.menu().orElse(null) ? panel : Element.EMPTY));
+                contents -> page == contents.menu().orElse(null) ? panel : Element.EMPTY, this::part));
         context.own(context.service(Tooltips.class).add(context.featureId(), this::tooltip));
         context.on(MenuChanged.class, event -> menu(event.menu().orElse(null)));
         context.on(PricesUpdated.class, event -> {
@@ -105,6 +107,11 @@ public final class BazaarGraph implements Feature {
                     prices.bazaarRefresh().orElse(null), clock.instant()));
         });
         menu(context.service(SkyblockState.class).menu().orElse(null));
+    }
+
+    private Optional<PanelPart> part(Element element) {
+        return view == null ? Optional.empty() : Optional.ofNullable(view.tips().get(element))
+                .map(tip -> new PanelPart(Optional.of(tip), Optional.empty()));
     }
 
     private void menu(Menu next) {

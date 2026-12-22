@@ -65,4 +65,27 @@ class WorldTest {
         assertEquals(3, changes[0]);
         assertEquals(List.of(), problems);
     }
+
+    @Test
+    void anEditedWaypointKeepsItsPlaceAndItsMark(@TempDir Path dir) {
+        List<String> problems = new ArrayList<>();
+        Path file = dir.resolve("waypoints.json");
+        WaypointStore store = new WaypointStore(thread, file, Runnable::run, problems::add);
+        int[] changes = {0};
+        store.onChange(() -> changes[0]++);
+        store.put("hub", new Waypoint("Bank", 1, 70, -3, 0xFF55FFFF));
+        store.put("hub", new Waypoint("Desk", 0, 72, 0, 0xFFFF5555));
+        var edited = new Waypoint("Bank", 1, 70, -3, 0x8055FFFF, Waypoint.Mark.OUTLINE);
+        store.put("hub", edited);
+        store.put("hub", edited);
+        assertEquals(edited, store.on("hub").getFirst());
+        assertEquals(3, changes[0], "the same waypoint again is no change");
+        store.flush();
+        WaypointStore loaded = new WaypointStore(thread, file, Runnable::run, problems::add);
+        loaded.load();
+        assertEquals(store.on("hub"), loaded.on("hub"));
+        loaded.loadJson(store.toJson().replace("outline", "something newer"));
+        assertEquals(Waypoint.Mark.FULL, loaded.on("hub").getFirst().mark());
+        assertEquals(List.of(), problems);
+    }
 }

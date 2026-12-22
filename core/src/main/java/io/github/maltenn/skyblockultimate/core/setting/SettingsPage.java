@@ -267,6 +267,24 @@ public final class SettingsPage {
         sheet.relayout();
     }
 
+    /** Opens the command key editor from the Everyday area or from a search for keys. */
+    private Runnable keys;
+    private final QuietButton keysButton = new QuietButton("Keys", () -> {
+        if (keys != null) {
+            keys.run();
+        }
+    });
+
+    public void setKeys(Runnable value) {
+        keys = value;
+        sheet.relayout();
+    }
+
+    /** The button that opens the command key editor, for tests. */
+    public Component keysButton() {
+        return keysButton;
+    }
+
     /** The button that opens the sound picker, for tests. */
     public Component soundsButton() {
         return soundsButton;
@@ -1179,6 +1197,7 @@ public final class SettingsPage {
             kids.add(adopt(close));
             kids.add(adopt(tourButton));
             kids.add(adopt(soundsButton));
+            kids.add(adopt(keysButton));
         }
 
         @Override
@@ -1201,6 +1220,9 @@ public final class SettingsPage {
             }
             if (c == soundsButton) {
                 return showsSounds();
+            }
+            if (c == keysButton) {
+                return showsKeys();
             }
             return true;
         }
@@ -1236,6 +1258,11 @@ public final class SettingsPage {
                 tourW = soundsButton.measure(ctx, Constraints.UNBOUNDED).width();
                 soundsButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW, top + 1, tourW, 18), ctx);
                 tourW += 4;
+            }
+            if (showsKeys()) {
+                float keysW = keysButton.measure(ctx, Constraints.UNBOUNDED).width();
+                keysButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - keysW, top + 1, keysW, 18), ctx);
+                tourW += keysW + 4;
             }
             float undoW = undoButton.measure(ctx, Constraints.UNBOUNDED).width();
             undoButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW - undoW, top + 1, undoW, 18), ctx);
@@ -1279,6 +1306,11 @@ public final class SettingsPage {
         private boolean showsSounds() {
             return sounds != null && !showsTour()
                     && (query.isEmpty() ? "everyday".equals(area) : query.toLowerCase(java.util.Locale.ROOT).contains("sound"));
+        }
+
+        private boolean showsKeys() {
+            return keys != null && !showsTour()
+                    && (query.isEmpty() ? "everyday".equals(area) : query.toLowerCase(java.util.Locale.ROOT).contains("key"));
         }
 
         /** What the hovered setting (else the focused one) says about itself; nothing for a feature. */

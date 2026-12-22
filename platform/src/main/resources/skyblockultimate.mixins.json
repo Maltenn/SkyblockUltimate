@@ -36,6 +36,7 @@
     "EffectsInInventoryMixin",
     "EntityRenderDispatcherMixin",
     "EntityRendererNameMixin",
+    "ExperienceBarMixin",
     "FireOverlayMixin",
     "HumanoidArmorLayerMixin",
     "CustomHeadLayerMixin",

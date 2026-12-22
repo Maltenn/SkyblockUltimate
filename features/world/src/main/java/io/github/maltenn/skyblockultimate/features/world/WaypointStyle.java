@@ -29,6 +29,9 @@ public final class WaypointStyle implements Feature {
     public static final Setting<Long> LABEL_FAR = Setting.wholeNumber(PREFIX + "label_far", 64, 8, 256);
     public static final Setting<Long> LABEL_HIDE_NEAR = Setting.wholeNumber(PREFIX + "label_hide_near", 0, 0, 16);
     public static final Setting<String> THROUGH_WALLS = Setting.choice(PREFIX + "through_walls", "keep", "keep", "always", "never");
+    public static final Setting<Long> LABEL_OPACITY = Setting.wholeNumber(PREFIX + "label_opacity", 100, 0, 100);
+    public static final Setting<String> LABEL_SHADOW = Setting.choice(PREFIX + "label_shadow", "off", "off", "on");
+    public static final Setting<Double> LINE_WIDTH = Setting.number(PREFIX + "line_width", MarkerLook.LINE_WIDTH, 0.5, 8);
 
     public static final Setting<String> PERSONAL = Setting.text(PREFIX + "personal", "");
     public static final Setting<String> ROUTE = Setting.text(PREFIX + "route", "");
@@ -39,7 +42,7 @@ public final class WaypointStyle implements Feature {
 
     static final List<Setting<?>> GLOBAL = List.of(OPACITY, FADE_NEAR, FADE_FAR, MAX_DISTANCE, BEAM,
             BEAM_HEIGHT, BEAM_HIDE_NEAR, BOX, LABELS, DISTANCE_TEXT, LABEL_SIZE,
-            LABEL_FAR, LABEL_HIDE_NEAR, THROUGH_WALLS);
+            LABEL_FAR, LABEL_HIDE_NEAR, THROUGH_WALLS, LABEL_OPACITY, LABEL_SHADOW, LINE_WIDTH);
     static final Map<String, Setting<String>> OVERRIDES = Map.of(
             MarkerLook.PERSONAL, PERSONAL,
             MarkerLook.ROUTE, ROUTE,
@@ -84,7 +87,10 @@ public final class WaypointStyle implements Feature {
                 settings.get(LABEL_SIZE),
                 settings.get(LABEL_FAR).intValue(),
                 settings.get(LABEL_HIDE_NEAR).intValue(),
-                settings.get(THROUGH_WALLS));
+                settings.get(THROUGH_WALLS),
+                settings.get(LABEL_OPACITY).intValue(),
+                settings.get(LABEL_SHADOW).equals("on"),
+                settings.get(LINE_WIDTH));
     }
 
     private Map<String, MarkerLook> looks() {

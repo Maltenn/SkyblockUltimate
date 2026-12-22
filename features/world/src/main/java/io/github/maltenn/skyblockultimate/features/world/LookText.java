@@ -96,6 +96,9 @@ final class LookText {
         values.put(LABEL_FAR, (long) look.labelFar());
         values.put(LABEL_HIDE_NEAR, (long) look.labelHideNear());
         values.put(THROUGH_WALLS, look.throughWalls());
+        values.put(LABEL_OPACITY, (long) look.labelOpacity());
+        values.put(LABEL_SHADOW, look.labelShadow() ? "on" : "off");
+        values.put(LINE_WIDTH, look.lineWidth());
         return values;
     }
 
@@ -117,7 +120,10 @@ final class LookText {
                 (double) merged.get(LABEL_SIZE),
                 ((Long) merged.get(LABEL_FAR)).intValue(),
                 ((Long) merged.get(LABEL_HIDE_NEAR)).intValue(),
-                (String) merged.get(THROUGH_WALLS));
+                (String) merged.get(THROUGH_WALLS),
+                ((Long) merged.get(LABEL_OPACITY)).intValue(),
+                merged.get(LABEL_SHADOW).equals("on"),
+                (double) merged.get(LINE_WIDTH));
     }
 
     static String set(String text, String key, String value) {
