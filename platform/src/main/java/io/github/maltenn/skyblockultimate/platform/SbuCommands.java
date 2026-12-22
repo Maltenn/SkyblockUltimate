@@ -48,6 +48,25 @@ final class SbuCommands {
     private SbuCommands() {
     }
 
+    private static LiteralArgumentBuilder<FabricClientCommandSource> itemLookup(SkyblockUltimateClient mod,
+            String action) {
+        return ClientCommands.literal(action).executes(ctx -> {
+            var held = mod.itemHooks().bridge().read(ctx.getSource().getPlayer().getMainHandItem());
+            if (held.isEmpty()) {
+                say(ctx, "Hold or hover an item");
+                return 0;
+            }
+            var item = held.orElseThrow();
+            mod.kernel().events().post(new ItemKeyPressed(action, held, item.name(), item.lore(),
+                    Optional.empty()));
+            return 1;
+        }).then(ClientCommands.argument("name", StringArgumentType.greedyString()).executes(ctx -> {
+            mod.kernel().events().post(new ItemKeyPressed(action, Optional.empty(),
+                    StringArgumentType.getString(ctx, "name"), List.of(), Optional.empty()));
+            return 1;
+        }));
+    }
+
     static LiteralArgumentBuilder<FabricClientCommandSource> build(SkyblockUltimateClient mod) {
         return ClientCommands.literal("sbu")
                 .then(ClientCommands.literal("status").executes(ctx -> status(ctx, mod)))
@@ -57,21 +76,8 @@ final class SbuCommands {
                         .then(ClientCommands.literal("clear").executes(ctx ->
                                 io.github.maltenn.skyblockultimate.platform.chat.ChatHistory.command(
                                         true, text -> reply(ctx, text))))))
-                .then(ClientCommands.literal("wiki").executes(ctx -> {
-                    var held = mod.itemHooks().bridge().read(ctx.getSource().getPlayer().getMainHandItem());
-                    if (held.isEmpty()) {
-                        say(ctx, "Hold or hover an item");
-                        return 0;
-                    }
-                    var item = held.orElseThrow();
-                    mod.kernel().events().post(new ItemKeyPressed("wiki", held, item.name(), item.lore(),
-                            Optional.empty()));
-                    return 1;
-                }).then(ClientCommands.argument("name", StringArgumentType.greedyString()).executes(ctx -> {
-                    mod.kernel().events().post(new ItemKeyPressed("wiki", Optional.empty(),
-                            StringArgumentType.getString(ctx, "name"), List.of(), Optional.empty()));
-                    return 1;
-                })))
+                .then(itemLookup(mod, "wiki"))
+                .then(itemLookup(mod, "history"))
                 .then(ClientCommands.literal("protect").executes(ctx -> {
                     var held = mod.itemHooks().bridge().read(ctx.getSource().getPlayer().getMainHandItem());
                     if (held.isEmpty()) {

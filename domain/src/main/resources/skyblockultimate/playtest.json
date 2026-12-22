@@ -442,20 +442,25 @@
             "In any menu press Ctrl+F",
             "Type a word, e.g. sword",
             "Hover an item and press F4",
+            "In Controls, bind price history to F6 for this test",
+            "Hover an item and press F6",
             "Try wiki lookup on a name with a progress suffix"
           ],
           "judge": [
             "Only matching slots stay lit",
-            "F4 opens that item's wiki page"
+            "F4 opens that item's wiki page",
+            "F6 asks, then opens that item's price history"
           ],
           "features": [
             "item-search",
             "item-wiki",
+            "ah-history-link",
             "item-quick-craft"
           ],
           "enable": [
             "items.search",
             "items.wiki",
+            "items.price_history",
             "items.quick_craft"
           ]
         },

@@ -120,6 +120,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | [Enchantment lore](#enchantment-lore-345) | Level colours, compact lines, stacking progress and Shift upgrade cost | `enchant_lore.*` |
 | [Changed-line marks](#changed-line-marks) | A small star after rewritten lines and feature names on Shift | `modified_mark.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
+| `items.price_history` | Hover shortcut (bind in Controls), `/sbu history` or `/sbu history <name>` | `price_history.open` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
@@ -2763,3 +2764,28 @@ expired orders, insufficient funds and trade limits print. Those messages have n
 
 Ingredient cost does not follow crafts. Co-op accounting, Auction House flips, price advice,
 a clickable session switch and trade warnings are outside this feature.
+
+## Price history link (items.price_history)
+
+Bind **Look up hovered item price history** in Controls. It starts unbound because Minecraft
+26.4 uses F6 for debug options. Hover an item in any SkyBlock menu and press your key, or use
+`/sbu history` for the held item and `/sbu history <name>` to search by name. With no item
+under the cursor, the key uses the visible Auction House search term, which may be cut short.
+Inventory search takes priority while focused. If both shortcuts share a key, wiki wins.
+
+The default `confirm` mode asks in Minecraft. Cancel to return to the menu. Choose `chat`
+for a clickable link instead. Only after a click does the browser contact sky.coflnet.com.
+The address contains only the item ID or name. No player details, UUIDs or prices are added.
+
+- `/item/<ID>` opens an exact item. Pets share one page per type across rarities.
+  A single-enchantment book keeps its level. Empty and multi-enchantment books are skipped.
+- `/api/mod/open/<name>` searches by cleaned, encoded name for pet icons, runes, potions,
+  missing or unsafe IDs and typed searches. Coflnet chooses the closest match.
+
+Each address is offered at most once per second. `items.price_history_opened` fires on the
+prompt or chat offer with `name` and `id` (empty for searches).
+
+### Not verified yet
+
+Check rune and potion matches on Coflnet, whether other mods also use F6, and whether
+Coflnet keeps both addresses working.

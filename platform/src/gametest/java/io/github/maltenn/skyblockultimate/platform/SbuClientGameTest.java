@@ -258,6 +258,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             quickNav(context, world, mod, false);
             huntrapGuard(context, world, mod);
             signPrice(context, mod);
+            priceHistory(context, world, mod);
             new InputGameTest(context, world, mod, this::check, report::add).run();
             new NotesGameTest(context, world, mod, this::check).run();
             menus(context, world, mod);
@@ -1757,6 +1758,91 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         inv.setItem(25, skyblockItem(Items.BLAZE_ROD, "DRAGON_CLAW", "Dragon Claw", "MYTHIC"));
         inv.setItem(31, new ItemStack(Items.EMERALD, 9));
         inv.setItem(34, skyblockItem(Items.NETHER_STAR, "DIVAN_FRAGMENT", "Divan Fragment", "DIVINE"));
+    }
+
+    private void priceHistory(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
+        boolean creative = context.computeOnClient(c -> c.player.getAbilities().instabuild);
+        var mapping = context.computeOnClient(c -> net.minecraft.client.KeyMapping.get("key.skyblockultimate.item_history"));
+        var original = context.computeOnClient(c ->
+                net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(mapping));
+        try {
+            world.getServer().runCommand("gamemode survival @a");
+            context.runOnClient(c -> {
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "hub", "Hub"));
+                mapping.setKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F6));
+            });
+            var chest = new SimpleContainer(27);
+            chest.setItem(13, skyblockItem(Items.IRON_SWORD, "HYPERION", "Hyperion", "LEGENDARY SWORD"));
+            open(context, world, chest, 3, "Chest");
+            var menu = context.computeOnClient(c -> c.gui.screen());
+            var passed = new java.util.concurrent.atomic.AtomicBoolean();
+            context.runOnClient(c -> net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
+                    .beforeKeyPress(menu).register((screen, key) -> {
+                        if (mapping.matches(key)) passed.set(true);
+                    }));
+            double[] empty = slotCentre(context, 12, false);
+            double[] sword = slotCentre(context, 13, false);
+            context.getInput().setCursorPos(empty[0], empty[1]);
+            context.waitTicks(3);
+            context.getInput().pressKey(InputConstants.KEY_F6);
+            context.waitTicks(3);
+            check("history leaves an ordinary empty slot key alone", passed.get()
+                    && context.computeOnClient(c -> c.gui.screen() == menu));
+
+            double[] box = context.computeOnClient(c -> {
+                var bounds = mod.menuExtras().searchBox().orElseThrow();
+                double scale = c.getWindow().getGuiScale();
+                return new double[] {bounds.centerX() * scale, bounds.centerY() * scale};
+            });
+            context.getInput().setCursorPos(box[0], box[1]);
+            context.waitTicks(2);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            context.getInput().setCursorPos(sword[0], sword[1]);
+            context.waitTicks(3);
+            context.getInput().pressKey(InputConstants.KEY_F6);
+            context.waitTicks(4);
+            check("focused search blocks history", context.computeOnClient(c ->
+                    c.gui.screen() == menu && mod.menuExtras().searchFocused()));
+            context.getInput().pressKey(InputConstants.KEY_RETURN);
+            context.getInput().setCursorPos(empty[0], empty[1]);
+            context.waitTicks(3);
+            context.getInput().setCursorPos(sword[0], sword[1]);
+            context.waitTicks(4);
+            check("history has a hovered sword after leaving search", context.computeOnClient(c -> {
+                var hovered = ((io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker) menu)
+                        .sbu$hoveredSlot();
+                return !mod.menuExtras().searchFocused() && hovered != null && hovered.slot().getItem().is(Items.IRON_SWORD);
+            }));
+            context.getInput().pressKey(InputConstants.KEY_F6);
+            context.waitTicks(5);
+            String screen = context.computeOnClient(c -> c.gui.screen() == null ? "none"
+                    : c.gui.screen().getClass().getSimpleName() + " " + c.gui.screen().getNarrationMessage().getString());
+            check("history asks for the exact item (" + screen + ")", context.computeOnClient(c ->
+                    c.gui.screen() instanceof net.minecraft.client.gui.screens.ConfirmLinkScreen confirm
+                    && confirm.getNarrationMessage().getString().contains("https://sky.coflnet.com/item/HYPERION")));
+            context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            context.waitTicks(5);
+            check("cancelling history returns to the same menu", context.computeOnClient(c -> c.gui.screen() == menu));
+            context.getInput().setCursorPos(sword[0], sword[1]);
+            context.waitTicks(3);
+            context.getInput().pressKey(InputConstants.KEY_F4);
+            context.waitTicks(5);
+            check("F4 still opens the wiki", context.computeOnClient(c ->
+                    c.gui.screen() instanceof net.minecraft.client.gui.screens.ConfirmLinkScreen confirm
+                    && confirm.getNarrationMessage().getString().contains("Hyperion")));
+        } finally {
+            context.setScreen(() -> null);
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+            if (creative) world.getServer().runCommand("gamemode creative @a");
+            context.runOnClient(c -> {
+                mapping.setKey(original);
+                mod.session().accept(previous);
+            });
+            context.waitTicks(3);
+        }
     }
 
     private static void open(ClientGameTestContext context, TestSingleplayerContext world, SimpleContainer container,
