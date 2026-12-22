@@ -81,4 +81,20 @@ class ForagingWarpTest {
         assertEquals(2, events.size(), "spent and saved up again");
     }
 
+    @Test void fusionSessionSurvivesAWarp() {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Confirm Fusion"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(7, "minecraft:player_head", null, 1,
+                GameText.of("Cinderbat"), List.of(GameText.of("Required to fuse: 5"))))));
+        chat(FUSED);
+        long before = values.get(Fusion.UNPRICED_SESSION).orElseThrow().longValue();
+        assertEquals(1, before);
+        game.warp("mini2", "hub", "Apple", ONE);
+        assertEquals(1, values.get(Fusion.UNPRICED_SESSION).orElseThrow().longValue());
+        game.warp("mini3", "hub", "Pear", TWO);
+        assertEquals(0, values.get(Fusion.UNPRICED_SESSION).map(Number::longValue).orElse(0L));
+        game.warp("mini4", "hub", "Apple", ONE);
+        assertEquals(1, values.get(Fusion.UNPRICED_SESSION).orElseThrow().longValue());
+        toggle("foraging.fusion");
+        assertEquals(0, values.get(Fusion.UNPRICED_SESSION).map(Number::longValue).orElse(0L));
+    }
 }
