@@ -1380,6 +1380,28 @@
           "optional": true,
           "features": ["item-tooltip-scroll"],
           "enable": ["items.tooltip_scroll"]
+        },
+        {
+          "id": "zoom",
+          "title": "Camera zoom",
+          "where": "Hub, then the Crystal Hollows; key bound in Controls",
+          "todo": [
+            "Bind Zoom in Controls (SkyblockUltimate)",
+            "Hold it, scroll in and out, look around",
+            "Tap it once, open chat, then your inventory",
+            "Set mouse to cinematic and zoom again",
+            "Zoom in the Crystal Hollows, warp back, zoom"
+          ],
+          "judge": [
+            "Zoom eases in and out, no stutter while scrolling",
+            "Hotbar slot never changes while zoomed",
+            "Mouse feels steady at high zoom",
+            "Each island keeps its own zoom level",
+            "No chat lines, hand stays normal size"
+          ],
+          "optional": true,
+          "features": ["qol-zoom"],
+          "enable": ["everyday.zoom"]
         }
       ]
     },

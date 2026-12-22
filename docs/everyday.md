@@ -2398,3 +2398,44 @@ Turn off `everyday.alpha_notice.line` to hide the line. Separation always stays 
 - Viewing or clearing Alpha data from main, including an Alpha-only reset.
 - Prefixing profile-name fallbacks in Invincibility, FishingBait, DianaRates and RiftDance.
 - Older installs may already contain mixed totals. Those records cannot be untangled automatically.
+
+## Camera zoom (`everyday.zoom`)
+
+Bind **Zoom** in Controls under SkyblockUltimate. The feature is on across SkyBlock and the
+key starts unbound. Its SAFE rating covers a local change to the world field of view and the
+player's own mouse movement. The hand keeps its normal field of view. Zoom sends no packets,
+adds no input and never sets rotation.
+
+In `smart` mode, tap for less than 250 ms to stay zoomed and press again to leave. Hold longer
+and release to zoom out. Chat preserves a latch. Other screens cancel it. Choose `hold` for
+release only or `toggle` for press-to-switch. The silent `/sbu zoom` toggle works in all three
+modes, including from a command key.
+
+- `level` starts at 4× (2–16×). With `scroll` on, each wheel event multiplies or divides the
+  target by `step` (1.25 by default, 1.05–2). Only the in-world wheel action is consumed.
+- `transition_ms` defaults to 180 (0–1000). Zero snaps. Otherwise the camera eases from its
+  current magnification in log space, even when the target changes mid-frame.
+- `mouse` defaults to `scaled`, dividing movement by the animated magnification. `cinematic`
+  adds vanilla smoothing while engaged and leaves F8 alone. `vanilla` keeps normal sensitivity.
+- `remember` defaults to `island`. The profile tracker saves up to 64 island levels to tenths,
+  retaining full precision in memory. `session` shares one level until restart. `off` always
+  starts from `level`.
+
+Widgets and rules can read `everyday.zoomed`, `everyday.zoom_available` and, only during zoom,
+`everyday.zoom_level` (target to 0.1×). Check both hooks in `/sbu diagnostics`. Per tick the
+feature compares these values and publishes changes only. It saves at most once on release.
+The camera advances once per frame and only uses logarithms and exponentials while moving.
+
+### Not verified yet
+
+- Run the Hub playtest on Hypixel. Check for reactions to FOV changes and vanilla cinematic
+  smoothing, including anti-cheat feedback.
+- Check Skysoft alongside ours. Both modify FOV and turn deltas, so simultaneous zooms may stack.
+  Consider yielding when another zoom is active.
+- With mouse lock (#901), verify a locked axis stays locked.
+- Check spyglass stacking, death and water modifiers before division, and the 1° floor at
+  16× with a high FOV setting and in third person.
+
+### Not done yet
+
+- Hide hand, overlay or vignette, and special handling for a spyglass.

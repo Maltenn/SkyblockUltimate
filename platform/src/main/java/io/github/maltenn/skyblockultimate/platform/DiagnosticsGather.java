@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.TooltipScrollHost;
 import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.ZoomHook;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -136,6 +137,8 @@ final class DiagnosticsGather {
         flag(result, "Status icons", () -> RenderLimitHook.statusIconsHookApplied());
         flag(result, "Status icon list", () -> RenderLimitHook.statusIconListHookApplied());
         flag(result, "Mouse lock", CameraLock::hookApplied);
+        flag(result, "Zoom FOV", ZoomHook::fovHookApplied);
+        flag(result, "Zoom mouse", ZoomHook::mouseHookApplied);
         read("render limits", () -> result.add(new HookLine("Render limits",
                 RenderLimitHook.failed() ? "FAILED" : "WORKING", RenderLimitHook.hiddenCount() + " entities hidden, "
                 + RenderLimitHook.stats().particlesDropped() + " particles dropped, "
