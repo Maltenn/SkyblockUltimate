@@ -4,6 +4,17 @@ Built 2026-12-14 from the Garden's tab-list widgets. Their wording was checked a
 2026-12-14 (`testkit/src/test/resources/recordings/live/`), and `GardenTest` replays it. Display and
 alerts only, as Hypixel allows.
 
+## Client cost (2026-12-21)
+
+Visitor markers and the pest finder cache text readings from the current and previous scans.
+They still use current positions, entity IDs, the visitor queue and plot counts on each scan.
+A change to the active catalogue pattern invalidates the corresponding readings. Pest routing
+shares plot distances with the HUD and keeps the tab order separate from route order.
+
+The logbook records totals and history when the page arrives. It builds the panel and each
+hover card on demand, preserving the original observation time even if the player turns the
+card on later. See [the Garden measurements](own-cost.md#garden-results).
+
 ## For players (`features/garden`, Garden HUD and SkyBlock alerts)
 
 One HUD card, **Garden** (`garden.hud`, move it with `/sbu hud`), with no title and a line per part. On the HUD it shows two

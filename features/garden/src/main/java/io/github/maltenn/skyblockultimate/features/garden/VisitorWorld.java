@@ -141,15 +141,18 @@ public final class VisitorWorld implements Feature {
         if (current != null) {
             boolean ready = false, missing = false;
             OptionalInt accepted = OptionalInt.empty();
+            var button = VisitorOffer.ACCEPT.compiled().matcher("");
+            var count = OFFERS_ACCEPTED.compiled().matcher("");
+            var give = READY.compiled().matcher("");
+            var shortfall = MISSING_ALL.compiled().matcher("");
             for (var item : next.orElseThrow().items()) {
-                boolean accept = VisitorOffer.ACCEPT.compiled().matcher(item.name()).matches();
+                boolean accept = button.reset(item.name()).matches();
                 for (String raw : item.lore()) {
                     String line = raw.strip();
-                    var count = OFFERS_ACCEPTED.compiled().matcher(line);
-                    if (count.matches()) accepted = OptionalInt.of(Integer.parseInt(count.group("count")));
+                    if (count.reset(line).matches()) accepted = OptionalInt.of(Integer.parseInt(count.group("count")));
                     if (accept) {
-                        ready |= READY.compiled().matcher(line).matches();
-                        missing |= MISSING_ALL.compiled().matcher(line).matches();
+                        ready |= give.reset(line).matches();
+                        missing |= shortfall.reset(line).matches();
                     }
                 }
             }
@@ -249,15 +252,27 @@ public final class VisitorWorld implements Feature {
         List<VisitorMarks.Mark> visible = scanning == null ? List.of()
                 : marks.scan(book.names(), mobs.nearby(), mobs.nameTags());
         unmarked.set((long) book.names().size() - visible.size());
+        if (visible.isEmpty()) {
+            shapes.set(List.of());
+            if (!clickIds.isEmpty()) {
+                clickIds = Set.of();
+                hider.refresh();
+            }
+            return;
+        }
+        boolean hide = settings.get(HIDE_CLICK);
+        boolean outline = settings.get(OUTLINE);
+        boolean labels = settings.get(LABELS);
+        boolean first = settings.get(FIRST_OFFER);
         List<Shape> output = new ArrayList<>();
         Set<Integer> hidden = new HashSet<>();
         for (var mark : visible) {
             var entry = book.entry(mark.name());
             int color = entry.state.color;
-            if (settings.get(HIDE_CLICK)) hidden.addAll(mark.clickTags());
-            if (settings.get(OUTLINE)) mark.body().ifPresent(box ->
+            if (hide) hidden.addAll(mark.clickTags());
+            if (outline) mark.body().ifPresent(box ->
                     output.add(new Shape.Outline(box.grow(.1), color, false, false)));
-            if (!settings.get(LABELS)) continue;
+            if (!labels) continue;
             output.add(new Shape.Label(mark.top(), entry.state.label, color, false, false));
             double y = .5;
             for (Rare reward : entry.rares) {
@@ -265,7 +280,7 @@ public final class VisitorWorld implements Feature {
                         0xffff5555, false, false));
                 y += .25;
             }
-            if (entry.firstOffer && settings.get(FIRST_OFFER)) {
+            if (entry.firstOffer && first) {
                 output.add(new Shape.Label(mark.top().add(0, y, 0), "First offer", 0xff55ffff, false, false));
             }
         }

@@ -140,7 +140,7 @@ public final class GardenHud implements Feature {
         // price it counts at, and a click switches it.
         crop.flatMap(c -> values.get(FarmingRate.COINS_PER_HOUR)).ifPresent(c -> {
             Element profit = Ui.itemRow(COIN_ICON, "Profit/h", new Span(compact(c), ThemeTokens.TEXT, true));
-            if (values.get(HudWidget.HOVERED).orElse(false)) {
+            if (hovered) {
                 // One line with its strip under it, so the open card never folds the strip away.
                 int chosen = Math.max(0, FarmingRate.SOURCES.indexOf(values.get(FarmingRate.SOURCE).orElse("")));
                 profit = new Element.Flow(false, List.of(profit, new Element.Flow(true, List.of(
@@ -163,7 +163,9 @@ public final class GardenHud implements Feature {
         values.get(FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Fastest", hint)));
         values.get(Visitors.COUNT).ifPresent(n -> {
             lines.add(Ui.row("Visitors", n + "/" + Visitors.MAX, n >= Visitors.MAX ? Tone.WARNING : Tone.NEUTRAL));
-            values.get(Visitors.NEXT).filter(t -> n < Visitors.MAX).ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
+            if (n < Visitors.MAX) {
+                values.get(Visitors.NEXT).ifPresent(t -> lines.add(Ui.row("Next visitor in", t)));
+            }
         });
         values.get(PestFinder.NEXT_PLOT).ifPresentOrElse(name -> {
             long distance = values.get(PestFinder.NEXT_DISTANCE).orElse(0L);
@@ -181,7 +183,8 @@ public final class GardenHud implements Feature {
         // A standalone content reader has no HUD key state and shows the whole card.
         if (!expanded && values.get(HudWidget.EXPANDED).isEmpty()) sprayDetails(values, lines, true);
         values.get(Composter.TIME_LEFT).ifPresent(t -> {
-            lines.add(Ui.row("Composter", Composter.inactive(t) ? t : t + " left", Composter.inactive(t) ? Tone.WARNING : Tone.NEUTRAL));
+            boolean inactive = Composter.inactive(t);
+            lines.add(Ui.row("Composter", inactive ? t : t + " left", inactive ? Tone.WARNING : Tone.NEUTRAL));
             values.get(Composter.ORGANIC_MATTER).ifPresent(m -> lines.add(Ui.row("Organic matter", compact(m))));
             values.get(Composter.FUEL).ifPresent(f -> lines.add(Ui.row("Compost fuel", compact(f))));
         });
@@ -245,12 +248,15 @@ public final class GardenHud implements Feature {
     }
 
     static String compact(long n) {
-        if (n >= 1_000_000) {
+        if (n < 1_000) return Long.toString(n);
+        // Keep the original floating-point rounding where conversion can lose a unit.
+        if (n >= 1_000_000_000_000_000L) {
             return String.format(Locale.ROOT, "%.1fM", n / 1e6).replace(".0M", "M");
         }
-        if (n >= 1_000) {
-            return String.format(Locale.ROOT, "%.1fk", n / 1e3).replace(".0k", "k");
-        }
-        return Long.toString(n);
+        boolean millions = n >= 1_000_000;
+        long step = millions ? 100_000 : 100;
+        long tenths = (n + step / 2) / step;
+        String suffix = millions ? "M" : "k";
+        return tenths % 10 == 0 ? tenths / 10 + suffix : tenths / 10 + "." + tenths % 10 + suffix;
     }
 }

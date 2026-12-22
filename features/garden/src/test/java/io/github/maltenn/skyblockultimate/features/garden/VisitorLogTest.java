@@ -158,6 +158,22 @@ class VisitorLogTest {
         return canvas.toString();
     }
 
+    @Test void enablingCardsAfterReadingHiddenPagesUsesTheLatestPage() {
+        var settings = game.kernel().settings();
+        settings.set(VisitorLog.PANEL, false);
+        settings.set(VisitorLog.HOVER, false);
+        chat("OFFER ACCEPTED with Duke (UNCOMMON)");
+        show("(1/2) Visitor's Logbook", "Sam", "Times Visited: 2", "Offers Accepted: 0");
+        show("(2/2) Visitor's Logbook", "Duke", "Times Visited: 3", "Offers Accepted: 2");
+        settings.set(VisitorLog.PANEL, true);
+        settings.set(VisitorLog.HOVER, true);
+        assertTrue(panel(false).contains("40%"));
+        assertTrue(panel(true).contains("Last seen"));
+        show("(1/2) Visitor's Logbook", "Sam", "Times Visited: 7", "Offers Accepted: 0");
+        assertTrue(panel(false).contains("20%"));
+        assertFalse(panel(true).contains("Last seen"));
+    }
+
     @Test void bookAndSwitches() {
         chat("OFFER ACCEPTED with Duke (UNCOMMON)");
         var visited = ValueKey.of("garden.logbook_visited", Long.class);

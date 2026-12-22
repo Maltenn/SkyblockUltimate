@@ -103,6 +103,9 @@ public final class Greenhouse implements Feature {
     }
 
     private Optional<SlotDecoration> mark(MenuItem item, Menu menu) {
+        if (!item.itemId().equals("minecraft:beacon") && !item.itemId().equals("minecraft:water_bucket")) {
+            return Optional.empty();
+        }
         if (!GreenhouseRead.isDiagnostics(menu)) return Optional.empty();
         if (settings.get(HIGHLIGHT_HARVEST) && item.itemId().equals("minecraft:beacon")
                 && GreenhouseRead.beacon(menu).filter(b -> b.slot() == item.slot()).isPresent()) {

@@ -154,9 +154,9 @@ public final class VisitorStock implements Feature {
     private void refresh() {
         if (book.empty()) {
             closePanel();
-            boolean cleared = values.get(MISSING).isPresent();
+            if (values.get(MISSING).isEmpty()) return;
             for (var publisher : List.of(missing, items, total, covered, unread, text, next, card)) publisher.clear();
-            if (cleared) triggers.fire(Id.of(ID + "_changed"), Map.of("missing", 0L, "items", 0L, "cost", -1d));
+            triggers.fire(Id.of(ID + "_changed"), Map.of("missing", 0L, "items", 0L, "cost", -1d));
             return;
         }
         var result = book.calculate(settings.get(INVENTORY) ? inventory : Map.of(), sacks, prices,

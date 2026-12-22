@@ -79,6 +79,7 @@ public final class TrophyFrogs implements Feature {
     private ValuePublisher<Boolean> recent;
     private ValuePublisher<Boolean> synced;
     private ValuePublisher<Boolean> hudEnabled;
+    private final FrogMenus menus = new FrogMenus();
     private final Set<String> unknown = new HashSet<>();
     private final FrogBook book = new FrogBook();
     private FrogDedupe dedupe;
@@ -130,7 +131,7 @@ public final class TrophyFrogs implements Feature {
         context.own(chat.on(owner, FrogPatterns.DISCOVERY, match -> line(match, true)));
         context.own(context.service(ChatFilter.class).add(owner, this::filter));
         context.own(context.service(MenuPanels.class).add(owner, contents ->
-                settings.get(MENU_PANEL) && contents.menu().filter(FrogMenus::relevant).isPresent()
+                settings.get(MENU_PANEL) && contents.menu().filter(menus::relevant).isPresent()
                         ? FrogMenus.panel(book) : Element.EMPTY));
         context.own(context.service(Hud.class).add(widget()));
         context.scheduler().every(20, this::freshness);
@@ -250,7 +251,7 @@ public final class TrophyFrogs implements Feature {
     private void menu(MenuChanged change) {
         if (change.opened() || change.menu().isEmpty()) readThisOpen = firedThisOpen = false;
         if (change.menu().isEmpty()) return;
-        var rows = FrogMenus.read(change.menu().get());
+        var rows = menus.read(change.menu().get());
         if (rows.isEmpty()) return;
         int changed = 0;
         for (var entry : rows.entrySet()) {

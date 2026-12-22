@@ -16,8 +16,11 @@ final class ShopWallet {
 
     boolean medals(List<String> lines) {
         boolean changed = false;
+        var pattern = ShopPatterns.TOTAL.compiled();
+        boolean builtIn = pattern.pattern().equals(ShopPatterns.TOTAL.regex());
         for (String line : lines) {
-            var match = ShopPatterns.TOTAL.compiled().matcher(line.strip());
+            if (builtIn && !line.contains("medals:")) continue;
+            var match = pattern.matcher(line.strip());
             if (!match.matches()) continue;
             try {
                 changed |= set(Unit.valueOf(match.group("tier")), Optional.of(number(match.group("amount"))));

@@ -14,15 +14,20 @@ record LogbookRead(int page, int pages, List<Entry> entries) {
             int pages = title.group("pages") == null ? 1 : Integer.parseInt(title.group("pages"));
             if (page < 1 || page > pages) return Optional.empty();
             List<Entry> entries = new ArrayList<>();
+            var visits = VisitorLogPatterns.VISITED.compiled().matcher("");
+            var offers = VisitorWorldPatterns.OFFERS_ACCEPTED.compiled().matcher("");
+            var alternate = VisitorLogPatterns.COUNT.compiled().matcher("");
             for (var item : menu.items()) {
                 long visited = -1;
                 long accepted = -1;
                 for (String line : item.lore()) {
-                    var visits = VisitorLogPatterns.VISITED.compiled().matcher(line.strip());
-                    if (visits.matches()) visited = Long.parseLong(visits.group("count").replace(",", ""));
-                    var count = VisitorWorldPatterns.OFFERS_ACCEPTED.compiled().matcher(line.strip());
-                    if (!count.matches()) count = VisitorLogPatterns.COUNT.compiled().matcher(line.strip());
-                    if (count.matches()) accepted = Long.parseLong(count.group("count").replace(",", ""));
+                    String text = line.strip();
+                    if (visits.reset(text).matches()) visited = Long.parseLong(visits.group("count").replace(",", ""));
+                    if (offers.reset(text).matches()) {
+                        accepted = Long.parseLong(offers.group("count").replace(",", ""));
+                    } else if (alternate.reset(text).matches()) {
+                        accepted = Long.parseLong(alternate.group("count").replace(",", ""));
+                    }
                 }
                 String name = GardenTab.name(item.name());
                 if (visited >= 0 && accepted >= 0 && !name.isEmpty()) {

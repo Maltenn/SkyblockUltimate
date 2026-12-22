@@ -32,6 +32,18 @@ class VisitorMarksTest {
     }
 
     @Test
+    void sameTextUsesCurrentQueuePositionsAndClickIds() {
+        var click = new NameTag(7, "CLICK", feet.add(0, 1.7, 0));
+        assertEquals(Set.of(7), marks.scan(waiting, List.of(), List.of(desk, click)).getFirst().clickTags());
+        assertTrue(marks.scan(List.of("Sam"), List.of(), List.of(desk, click)).isEmpty());
+        var moved = new NameTag(2, "Jacob", visitor.position());
+        var next = new NameTag(8, "CLICK", feet.add(5, 1.7, 0));
+        var mark = marks.scan(waiting, List.of(), List.of(moved, click, next)).getFirst();
+        assertEquals(moved.position().add(0, .5, 0), mark.top());
+        assertEquals(Set.of(8), mark.clickTags());
+    }
+
+    @Test
     void ambiguousUntilLearned() {
         var tags = List.of(desk, visitor);
         assertTrue(marks.scan(waiting, List.of(), tags).isEmpty());

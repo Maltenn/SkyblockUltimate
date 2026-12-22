@@ -65,11 +65,13 @@ record VisitorOffer(String name, List<Item> requests, List<Item> rewards, long b
             "You don't have the required items!");
 
     static Optional<VisitorOffer> read(Menu menu, String waiting) {
+        if (menu.items().isEmpty()) return Optional.empty();
+        var required = REQUIRED.compiled().matcher("");
         for (MenuItem button : menu.items()) {
             try {
                 List<String> lore = button.lore();
                 for (int i = 0; i < lore.size(); i++) {
-                    if (REQUIRED.compiled().matcher(lore.get(i).strip()).matches()) {
+                    if (required.reset(lore.get(i).strip()).matches()) {
                         var offer = parse(visitor(menu, waiting), lore.subList(i + 1, lore.size()));
                         if (offer.isPresent()) {
                             return offer;

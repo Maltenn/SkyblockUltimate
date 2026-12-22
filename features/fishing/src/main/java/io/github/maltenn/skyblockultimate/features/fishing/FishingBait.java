@@ -123,9 +123,10 @@ public final class FishingBait implements Feature {
                 update(false);
             }
         });
+        var storage = new BaitReadings.Storage();
         context.on(MenuChanged.class, event -> {
-            event.menu().ifPresent(menu -> BaitReadings.read(menu, profile.bag, profile.sack));
             if (event.menu().isEmpty()) update(false);
+            else BaitReadings.read(event.menu().get(), storage, profile.bag, profile.sack);
         });
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> update(false)));
         context.own(values.observe(SkyblockValues.BOBBER_TENTHS, tenths -> {

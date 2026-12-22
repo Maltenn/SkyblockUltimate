@@ -8,8 +8,11 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 final class TrophyCatalog {
     record Fish(String key, String name, String idBase, String rarity, double baseChance,
@@ -20,6 +23,10 @@ final class TrophyCatalog {
     }
 
     private static final List<Fish> ALL = load();
+    private static final Map<String, Fish> KEYS = ALL.stream()
+            .collect(Collectors.toUnmodifiableMap(Fish::key, Function.identity()));
+    private static final Map<String, Fish> NAMES = ALL.stream()
+            .collect(Collectors.toUnmodifiableMap(f -> f.key().replace("_", ""), Function.identity()));
 
     private TrophyCatalog() {}
 
@@ -28,13 +35,13 @@ final class TrophyCatalog {
     }
 
     static Optional<Fish> byKey(String key) {
-        return ALL.stream().filter(f -> f.key().equals(key)).findFirst();
+        return Optional.ofNullable(KEYS.get(key));
     }
 
     /** Source: SkyHanni TrophyFishApi.kt, Skyblocker TrophySpecialEffects.java; OBSERVED */
     static Optional<Fish> byName(String name) {
         String compact = name.strip().toLowerCase(Locale.ROOT).replace(" ", "").replace("-", "").replace("_", "");
-        return ALL.stream().filter(f -> f.key().replace("_", "").equals(compact)).findFirst();
+        return Optional.ofNullable(NAMES.get(compact));
     }
 
     private static List<Fish> load() {
