@@ -2460,6 +2460,24 @@ The first collection teaches the feature how much XP **you** get per item. That 
 Wisdom, potion, cookie, pet, mayor and co-op effects in the observed gain. Changes in boosts
 take further collections to show up. A green total covers every stored type. An approximate
 total ending in `+` covers only the learned types. The panel lists how many are missing.
+One learned form tells the others: after collecting cobblestone, enchanted cobblestone counts
+as 160 of them. A total with such a share starts with `~` until that form was collected itself.
+No XP table with a licence we may use exists, so the very first collection of a material still
+has to happen once.
+
+**From the first look.** A new, empty minion already shows what it makes, items and coins per hour
+and when it is full. Product, tier speed and storage come from
+`features/items/src/main/resources/data/items/minions.tsv`, built by
+`python3 -I tools/recipes/build_minions.py <NEU checkout>` from NotEnoughUpdates-REPO (MIT, notice
+beside the file). The menu's own numbers always win, because they include every boost. When the
+table's speed is shown, the card says **Tier speed, without fuel**.
+
+**Storage chest.** Open the chest beside a minion and it shows the XP, items and free slots inside.
+Hover a stack for its share. For 20 minutes the minion's own panel counts that chest in its total and
+shows a **Chest** row. If a chest stands beside the minion and you have not opened it, the panel says
+so. Collect All takes the chest too, so its items count when learning a rate. A collection with an
+unopened chest, or one last seen over a minute ago, teaches nothing. The link comes from your own right
+clicks on the minion and the chest. A left-clicked minion shows no chest row.
 The feature is SAFE and on by default. It never clicks, collects or sends commands.
 
 When a stack shrinks, the feature adds up matching action-bar XP until the window after the
@@ -2472,7 +2490,9 @@ first. Closing early or switching minions discards a pending collection.
 
 The displayed seconds between actions cover half a production cycle, so 14 s means about
 128.6 actions/h. Multiply by the configured yield and double the output during Derpy's
-Turbo Minions perk. Coins/h and XP/h assume the most numerous stored item (ties by ID).
+Turbo Minions perk. Coins/h and XP/h assume the most numerous stored item (ties by ID). Behind a
+compactor that is the enchanted form: items/h stays in raw items, coins, XP and time to full use
+how many raw items one holds.
 The panel omits missing rates and prices. Time to full uses remaining item capacity divided
 by items/h, rounded up to minutes. Under an hour gets a warning. Full storage shows **Full**.
 
@@ -2483,7 +2503,7 @@ All settings use the `items.minion_storage.` prefix and apply immediately.
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `panel`, `hover`, `xp_rate` | on | Storage panel, stack XP card and hourly XP row respectively |
-| `items_per_action` | 1 | Set the average yield for the minion you are checking, from 0.1 to 64 |
+| `items_per_action` | 0 | 0 uses the usual drop: 4 for clay and snow, 6 for lapis, 5 for melon, 4.5 for redstone, 3 for glowstone and nether wart, else 1. Or set your own, up to 64 |
 | `price` | `bazaar_sell` | Also accepts `bazaar_buy` and `npc`. Both Bazaar choices fall back to lowest BIN |
 | `window_ms` | 2500 | Wait 500–10000 ms for collection XP |
 | `full_alert` | off | Show a local line on the first full reading per name and tier this session |
@@ -2510,8 +2530,10 @@ Check the default yield of one and compare `Time Between Actions` with fuel and 
 Expanders. We assume the menu already includes speed effects from fuel, upgrades, beacons,
 crystals and pets.
 
-Outside #514 are data-repo XP seeds, per-minion drop and mob loot tables, attached chest
-contents, daily hopper or shipping coins, in-world markers and an island-wide
+Check the chest's title (SkyHanni recognises `Minion …` without a Collect All button), that Collect All
+empties it, and the usual drops above.
+
+Outside #514 are XP before the first collection, second drops of mob minions, daily hopper or shipping coins, in-world markers and an island-wide
 income overview, which would need readings from every minion.
 
 ## Inferno minion

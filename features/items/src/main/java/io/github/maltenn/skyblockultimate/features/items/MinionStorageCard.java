@@ -14,22 +14,28 @@ import java.util.stream.Collectors;
 final class MinionStorageCard {
     private MinionStorageCard() {}
 
+    /**
+     * @param makes the product, while nothing is stored yet
+     * @param plain whether the speed is the tier's own, without boosts
+     * @param unread whether a chest beside the minion was not opened lately
+     */
+    record Around(Optional<String> makes, boolean plain, Optional<MinionChests.Chest> chest, boolean unread) {
+        static final Around NONE = new Around(Optional.empty(), false, Optional.empty(), false);
+    }
+
     static Element panel(MinionStorageReading reading, XpRates.Estimate xp, ProductionEstimate output,
-                         Optional<XpRates.Rate> mainRate, boolean turbo) {
+                         Optional<XpRates.Rate> mainRate, double units, boolean turbo, Around around) {
         var rows = new ArrayList<Element>();
         var header = Ui.header("Storage");
         int missing = xp.unknown().size();
         if (xp.totals().isEmpty()) {
-            rows.add(Ui.hint("Collect once to learn the XP"));
+            if (mainRate.isEmpty()) rows.add(Ui.hint("Collect once to learn the XP"));
         } else {
-            String text = xp.totals().entrySet().stream().sorted(Map.Entry.comparingByKey())
-                    .map(e -> shortNumber(e.getValue()) + " " + e.getKey() + " XP")
-                    .collect(Collectors.joining(", "));
-            header = Ui.header("Storage", missing == 0 ? Ui.value(text, Tone.SUCCESS)
-                    : Ui.value("~" + text + "+", Tone.NEUTRAL));
+            header = Ui.header("Storage", total(xp, around.unread()));
         }
+        around.makes().ifPresent(name -> rows.add(Ui.row("Makes", name)));
         if (output.actionsPerHour() > 0) {
-            rows.add(Ui.row("Actions", shortNumber(output.actionsPerHour()) + "/h"));
+            rows.add(Ui.row("Actions", (around.plain() ? "~" : "") + shortNumber(output.actionsPerHour()) + "/h"));
             rows.add(Ui.row("Items", "~" + shortNumber(output.itemsPerHour()) + "/h"));
             output.coinsPerHour().ifPresent(c -> rows.add(Ui.row("Coins", "~" + Format.coins(c) + "/h")));
         }
@@ -42,11 +48,37 @@ final class MinionStorageCard {
         }
         if (output.itemsPerHour() > 0) {
             mainRate.ifPresent(r -> rows.add(Ui.row("XP rate",
-                    "~" + shortNumber(output.itemsPerHour() * r.xpPerItem()) + " " + r.skill() + " XP/h")));
+                    "~" + shortNumber(output.itemsPerHour() / units * r.xpPerItem()) + " " + r.skill() + " XP/h")));
         }
+        around.chest().ifPresent(chest -> rows.add(chestRow(chest)));
+        if (around.unread()) rows.add(Ui.hint("Open its chest to count it"));
         if (missing > 0) rows.add(Ui.hint(missing + (missing == 1 ? " item type" : " item types") + " not learned yet"));
+        if (around.plain() && output.actionsPerHour() > 0) rows.add(Ui.hint("Tier speed, without fuel"));
         if (turbo) rows.add(Ui.hint("Derpy: output doubled"));
         return Ui.card(header, rows);
+    }
+
+    private static Element total(XpRates.Estimate xp, boolean unread) {
+        String text = xp.totals().entrySet().stream().sorted(Map.Entry.comparingByKey())
+                .map(e -> shortNumber(e.getValue()) + " " + e.getKey() + " XP")
+                .collect(Collectors.joining(", "));
+        boolean more = unread || !xp.unknown().isEmpty();
+        return xp.exact() && !more ? Ui.value(text, Tone.SUCCESS)
+                : Ui.value("~" + text + (more ? "+" : ""), Tone.NEUTRAL);
+    }
+
+    private static Element chestRow(MinionChests.Chest chest) {
+        return Ui.row("Chest", shortNumber(chest.total()) + " items · " + (chest.free() == 0 ? "full"
+                : chest.free() + " free"), chest.free() == 0 ? Tone.WARNING : Tone.NEUTRAL);
+    }
+
+    /** Beside an open storage chest. */
+    static Element chest(MinionChests.Chest chest, XpRates.Estimate xp) {
+        var rows = new ArrayList<Element>();
+        rows.add(chestRow(chest));
+        if (xp.totals().isEmpty() && chest.total() > 0) rows.add(Ui.hint("Collect once to learn the XP"));
+        return Ui.card(xp.totals().isEmpty() ? Ui.header("Minion chest")
+                : Ui.header("Minion chest", total(xp, false)), rows);
     }
 
     static Element hover(MenuItem item, Optional<XpRates.Rate> rate) {

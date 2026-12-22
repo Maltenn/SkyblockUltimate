@@ -1087,11 +1087,14 @@
           "todo": [
             "Check the Minions widget in Tab",
             "Open a minion and hover its next upgrade",
-            "Hover a locked storage slot and open Crafted Minions"
+            "Hover a locked storage slot and open Crafted Minions",
+            "Open a storage chest beside a minion, then the minion again"
           ],
           "judge": [
             "Counts, status and tiers match",
-            "Action time and storage match lore"
+            "Action time and storage match lore",
+            "The minion's Chest row matches the chest",
+            "Slot cost and cheapest upgrades look right"
           ],
           "features": [
             "qol-minion",

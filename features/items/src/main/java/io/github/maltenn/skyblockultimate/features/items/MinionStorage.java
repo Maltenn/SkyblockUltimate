@@ -8,12 +8,15 @@ import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.Recipes;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -25,13 +28,18 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
+import io.github.maltenn.skyblockultimate.api.world.EntityUsed;
 import java.time.InstantSource;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
+import java.util.function.Function;
 
 @RegisterFeature(id = "items.minion_storage")
 public final class MinionStorage implements Feature {
@@ -39,7 +47,7 @@ public final class MinionStorage implements Feature {
     public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
     public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
     public static final Setting<Boolean> XP_RATE = Setting.toggle(PREFIX + "xp_rate", true);
-    public static final Setting<Double> ITEMS_PER_ACTION = Setting.number(PREFIX + "items_per_action", 1, 0.1, 64);
+    public static final Setting<Double> ITEMS_PER_ACTION = Setting.number(PREFIX + "items_per_action", 0, 0, 64);
     public static final Setting<String> PRICE = Setting.choice(PREFIX + "price", "bazaar_sell",
             "bazaar_sell", "npc", "bazaar_buy");
     public static final Setting<Long> WINDOW = Setting.wholeNumber(PREFIX + "window_ms", 2500, 500, 10000);
@@ -56,6 +64,9 @@ public final class MinionStorage implements Feature {
     static final ValueKey<Boolean> TURBO = ValueKey.of("mayor.perk.turbo_minions.active", Boolean.class);
     private static final Id LEARN_EVENT = Id.of("items.minion_xp_learned");
     private static final Id FULL_EVENT = Id.of("items.minion_storage_full");
+
+    /** A chest seen longer ago may hold more by now, so the XP of a collection cannot be split. */
+    private static final long FRESH = 60_000;
 
     private final XpRates rates = new XpRates();
     private static final AcrossWarps<Set<String>> ANNOUNCED = new AcrossWarps<>(HashSet::new);
@@ -75,6 +86,11 @@ public final class MinionStorage implements Feature {
     private MenuPanels panels;
     private Subscription panel, hover;
     private CollectWatch watch;
+    private final MinionChests chests = new MinionChests();
+    private MinionChests.Chest chest;
+    private Recipes recipes;
+    private final Map<String, RawForm> forms = new HashMap<>();
+    private long catalogue;
     private Menu menu;
     private MinionStorageReading reading;
     private boolean identified;
@@ -85,6 +101,7 @@ public final class MinionStorage implements Feature {
         settings = context.service(Settings.class);
         values = context.service(Values.class);
         prices = context.service(Prices.class);
+        recipes = context.service(Recipes.class);
         tracker = context.service(Trackers.class).tracker(owner);
         triggers = context.service(Triggers.class);
         alerts = context.service(Alerts.class);
@@ -109,10 +126,10 @@ public final class MinionStorage implements Feature {
             context.own(settings.onChange(setting, ignored -> refresh()));
         }
         context.own(values.observe(TURBO, ignored -> {
-            if (reading != null) refresh();
+            if (menu != null) refresh();
         }));
         context.on(PricesUpdated.class, ignored -> {
-            if (reading != null) refresh();
+            if (menu != null) refresh();
         });
         values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> announced = ANNOUNCED.of(values, id));
         context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
@@ -123,6 +140,9 @@ public final class MinionStorage implements Feature {
             if (event.previous().isPresent()) reset(false);
         });
         reset(values.get(SkyblockValues.PROFILE_ID).isPresent());
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> chests.clear()));
+        context.on(EntityUsed.class, chests::use);
+        context.on(BlockUsed.class, chests::use);
         context.on(MenuChanged.class, e -> read(e.menu().orElse(null)));
         context.service(SkyblockState.class).menu().ifPresent(this::read);
         context.on(SkillXpGained.class, e -> {
@@ -146,18 +166,43 @@ public final class MinionStorage implements Feature {
         refresh();
     }
 
+    private RawForm form(String id) {
+        if (catalogue != recipes.version()) {
+            catalogue = recipes.version();
+            forms.clear();
+        }
+        return forms.computeIfAbsent(id, item -> RawForm.of(recipes, item));
+    }
+
+    private boolean home() {
+        return values.get(SkyblockValues.ISLAND).map(Islands::id).filter("private_island"::equals).isPresent();
+    }
+
     private void read(Menu next) {
+        var inside = next == null || !home() ? null : chests.read(next, clock.millis()).orElse(null);
+        if (inside != null || chest != null) {
+            menu = inside == null ? null : next;
+            chest = inside;
+            if (inside != null) {
+                refresh();
+                return;
+            }
+            closeCards();
+        }
         if (next == null || !next.type().equals("minion")) {
             if (menu == null) return;
             next = null;
         }
+        if (menu == null) chests.minionOpened(clock.millis());
         var snapshot = next == null ? null : MinionStorageReading.read(next).orElse(null);
         long now = clock.millis();
         // On close only an already elapsed window is safe to settle. Drop unfinished samples.
         if (snapshot == null || watch.sameMinion(snapshot)) settle(now);
         menu = next;
         if (Objects.equals(reading, snapshot)) return;
-        watch.onReading(snapshot, now);
+        var own = chests.own(now);
+        if (watch.onReading(snapshot, now, own.map(MinionChests.Chest::stored).orElse(Map.of()),
+                !chests.unread(now) && own.filter(c -> now - c.at() > FRESH).isEmpty())) chests.collected();
         reading = snapshot;
         refresh();
     }
@@ -182,6 +227,24 @@ public final class MinionStorage implements Feature {
         return price.isPresent() ? price : prices.lowestBin(id);
     }
 
+    private void refreshChest() {
+        if (settings.get(PANEL)) {
+            show(MinionStorageCard.chest(chest, rates.estimate(chest.stored(), this::form)));
+        }
+        hover(item -> item.skyblockId().filter(id -> !id.isBlank()));
+    }
+
+    private void show(Element card) {
+        panel = panels.add(owner, contents -> contents.menu().filter(view -> view.equals(menu)).isPresent() ? card : Element.EMPTY);
+    }
+
+    private void hover(Function<MenuItem, Optional<String>> stack) {
+        if (!settings.get(HOVER)) return;
+        hover = panels.addHover(owner, (view, item, shift) -> view.equals(menu)
+                ? stack.apply(item).map(id -> MinionStorageCard.hover(item, rates.rate(id, this::form)))
+                        .orElse(Element.EMPTY) : Element.EMPTY);
+    }
+
     private void closeCards() {
         if (panel != null) panel.close();
         if (hover != null) hover.close();
@@ -192,14 +255,31 @@ public final class MinionStorage implements Feature {
         closeCards();
         if (reading == null) {
             for (var publisher : List.of(xp, skill, known, actions, items, coins, minutes)) publisher.clear();
+            if (chest != null) refreshChest();
             return;
         }
+        long now = clock.millis();
         boolean turbo = values.get(TURBO).orElse(false);
-        var output = ProductionEstimate.of(reading, settings.get(ITEMS_PER_ACTION), turbo,
-                reading.name().equals("Inferno Minion") ? ignored -> OptionalDouble.empty() : this::unitPrice);
-        var estimate = rates.estimate(reading.stored());
-        var mainRate = reading.mainItem().flatMap(rates::rate);
-        known.set(!reading.stored().isEmpty() && estimate.unknown().isEmpty());
+        var table = MinionTable.find(reading.name());
+        var product = table.map(MinionTable.Minion::product);
+        // The menu's own numbers include every boost, so the table only stands in for missing ones.
+        var stats = table.map(m -> m.stats(reading.tier())).orElse(MinionMenuReading.Stats.EMPTY);
+        boolean plain = reading.actionSeconds().isEmpty() && stats.time().isPresent();
+        var shown = new MinionStorageReading(reading.name(), reading.tier(), reading.stored(), reading.storedTotal(),
+                reading.capacity().isPresent() ? reading.capacity() : stats.storage(),
+                plain ? stats.time() : reading.actionSeconds());
+        var main = shown.mainItem().or(() -> product);
+        double units = main.flatMap(id -> product.map(raw -> form(id).per(form(raw)).orElse(1))).orElse(1.0);
+        double yield = settings.get(ITEMS_PER_ACTION);
+        if (yield <= 0) yield = product.map(ProductionEstimate::yield).orElse(1.0);
+        var output = ProductionEstimate.of(shown, yield, turbo, reading.name().equals("Inferno Minion")
+                ? ignored -> OptionalDouble.empty() : this::unitPrice, main, units);
+        var beside = chests.own(now);
+        var stored = new HashMap<>(reading.stored());
+        beside.ifPresent(c -> c.stored().forEach((id, count) -> stored.merge(id, count, Long::sum)));
+        var estimate = rates.estimate(stored, this::form);
+        var mainRate = main.flatMap(id -> rates.rate(id, this::form));
+        known.set(!stored.isEmpty() && estimate.exact() && !chests.unread(now));
         if (estimate.totals().isEmpty()) xp.clear();
         else xp.set(estimate.total());
         mainRate.map(XpRates.Rate::skill).or(() -> MinionSkills.skillOf(reading.name()))
@@ -218,14 +298,11 @@ public final class MinionStorage implements Feature {
         else minutes.clear();
 
         if (settings.get(PANEL)) {
-            var card = MinionStorageCard.panel(reading, estimate, output, mainRate.filter(r -> settings.get(XP_RATE)), turbo);
-            panel = panels.add(owner, contents -> contents.menu().filter(menu::equals).isPresent() ? card : Element.EMPTY);
+            show(MinionStorageCard.panel(shown, estimate, output, mainRate.filter(r -> settings.get(XP_RATE)), units,
+                    turbo, new MinionStorageCard.Around(product.filter(id -> stored.isEmpty())
+                            .map(id -> ShoppingListBook.name(prices, id)), plain, beside, chests.unread(now))));
         }
-        if (settings.get(HOVER)) {
-            hover = panels.addHover(owner, (view, item, shift) -> view.equals(menu)
-                    ? MinionStorageReading.storageId(item).map(id -> MinionStorageCard.hover(item, rates.rate(id)))
-                            .orElse(Element.EMPTY) : Element.EMPTY);
-        }
+        hover(MinionStorageReading::storageId);
         if (reading.full()) {
             String label = reading.name() + " " + Format.roman(reading.tier());
             if (announced.add(label)) {
