@@ -198,6 +198,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Cancelled Bazaar orders](prices.md#cancelled-bazaar-orders-itemsbazaar_reorder) | Search and restore the amount and unit price on Tab | `items.bazaar_reorder` with `panel`, `button`, `sign_amount`, `sign_price` and `keep_minutes` |
 | [Daily Bazaar limit](prices.md#daily-bazaar-limit-itemsbazaar_limit) | Seen today, coins left and reset time. Hold details for buys, sales and excess | `items.bazaar_limit` with `panel`, `panel_from`, `hud`, `limit_billions`, `warn_percent` and `sound` |
 | [Bazaar flips](prices.md#bazaar-flips-itemsbazaar_flip) | Invested coins and session profit. Hold details for the split. The Bazaar panel adds total profit, offers, tax, hourly rate and top items | `items.bazaar_flip` with `hud`, `panel`, `rows`, `instant_sales`, `instant_buys`, `stock_days`, `sale_line`, `sound`, `reset_session` and `reset_all` |
+| [Bazaar market panel](prices.md#bazaar-market-panel-itemsbazaar_graph) | Instant prices, local chart, live depth, weekly volume and a Shift line | `items.bazaar_graph` with `enabled`, `panel`, `history`, `own_orders`, `volume` and `tooltip` on, `window` (6h, default 24h, 7d), `series` (default sell, buy), `depth_rows` (5, 0–10), `fresh_minutes` (15, 1–60) |
 | [Builder's Wand preview](prices.md#builders-wand-preview-itemswand_preview) | Boxes where the wand would place blocks, with a count | `items.wand_preview` with `boxes`, `count` and `opacity` |
 | [Menu focus](prices.md#menu-focus-itemsmenu_focus) | Dims your items a menu can't take, with the reason | `items.menu_focus` with `auction`, `bazaar`, `trade`, `accessory_bag`, `sack_of_sacks`, `reason` and `strength` |
 | [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
@@ -411,6 +412,10 @@ Rules receive `items.bazaar_fill_likely_filled` and `items.bazaar_fill_status` o
 `items.bazaar_flip_tax_total`, `items.bazaar_flip_per_hour`, `items.bazaar_flip_return_percent`,
 `items.bazaar_flip_tax_percent`, `items.bazaar_flip_sales` and `items.bazaar_flip_best_item`.
 Rules receive `items.bazaar_flip_bought` and `items.bazaar_flip_sold`.
+
+The market panel publishes `items.bazaar_graph_product`, `items.bazaar_graph_change_percent`,
+`items.bazaar_graph_spread_percent`, `items.bazaar_graph_buy_depth` and `items.bazaar_graph_sell_depth`
+while a product is open. Change needs three samples. Depth totals use the full downloaded book.
 
 Builder's Wand preview publishes `items.wand_preview_blocks`, `items.wand_preview_block` and `items.wand_preview_partial`; rules can use `items.wand_used`.
 

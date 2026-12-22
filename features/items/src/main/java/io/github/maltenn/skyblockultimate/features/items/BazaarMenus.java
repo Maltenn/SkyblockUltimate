@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -38,6 +39,11 @@ final class BazaarMenus {
             "(?i).*\\b(?:price|coins?|pay)\\b.*", "Enter price", "Coins per unit");
 
     private BazaarMenus() {}
+
+    static Optional<String> productId(Menu menu, Prices prices) {
+        return menu.titleDetail().flatMap(name -> prices.idForName(name)
+                .or(() -> menu.item(name).flatMap(i -> i.skyblockId()))).filter(id -> !id.isBlank());
+    }
 
     static View view(Menu menu) {
         var instant = INSTANT.compiled().matcher(menu.title());

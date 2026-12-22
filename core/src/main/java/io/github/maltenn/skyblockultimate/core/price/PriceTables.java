@@ -27,6 +27,13 @@ public final class PriceTables {
      * @return product id to {@code {buy, sell}}; a zero price (no orders) is left out
      */
     public static Map<String, double[]> bazaar(byte[] json) throws DataFormatException {
+        return bazaarTable(json).prices();
+    }
+
+    record BazaarTable(Map<String, double[]> prices, Map<String, PackedBook> books) {}
+
+    static BazaarTable bazaarTable(byte[] json) throws DataFormatException {
+        Map<String, PackedBook> books = new HashMap<>();
         JsonObject root = object(json, "bazaar");
         if (root.has("success") && !root.get("success").getAsBoolean()) {
             throw new DataFormatException("bazaar answered success=false");
@@ -42,6 +49,9 @@ public final class PriceTables {
             JsonObject product = entry.getValue().getAsJsonObject();
             JsonElement quick = product.get("quick_status");
             JsonObject status = quick != null && quick.isJsonObject() ? quick.getAsJsonObject() : new JsonObject();
+            String id = entry.getKey().toUpperCase(Locale.ROOT);
+            PackedBook book = PackedBook.read(product, status);
+            if (book != null) books.put(id, book);
             double buy = first(product, "buy_summary");
             if (buy <= 0) {
                 buy = number(status, "buyPrice");
@@ -54,7 +64,7 @@ public final class PriceTables {
                 prices.put(entry.getKey().toUpperCase(Locale.ROOT), new double[] {buy, sell});
             }
         }
-        return Map.copyOf(prices);
+        return new BazaarTable(Map.copyOf(prices), Map.copyOf(books));
     }
 
     /**
@@ -143,8 +153,10 @@ public final class PriceTables {
         return top.isJsonObject() ? number(top.getAsJsonObject(), "pricePerUnit") : 0;
     }
 
-    private static double number(JsonObject object, String key) {
+    static double number(JsonObject object, String key) {
         JsonElement value = object.get(key);
-        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() ? value.getAsDouble() : 0;
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) return 0;
+        double n = value.getAsDouble();
+        return Double.isFinite(n) ? n : 0;
     }
 }

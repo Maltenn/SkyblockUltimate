@@ -15,6 +15,8 @@ import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiConsumer;
 
 /**
  * One price file that is downloaded on a background executor at a fixed interval, kept in a disk
@@ -40,11 +42,19 @@ final class PriceFeed<T> {
     private final int maxBytes;
     private final AtomicBoolean inFlight = new AtomicBoolean();
     private final AtomicBoolean changed = new AtomicBoolean();
-    private volatile T table;
-    private volatile Instant updated;
+    record Snapshot<T>(T table, Instant updated) {}
+    private volatile Snapshot<T> snapshot;
     private volatile Instant nextRefresh = Instant.MIN;
     private volatile String lastResult = "not loaded yet";
     private boolean cacheLoaded;
+    private Runnable beforeCache = () -> {};
+    private BiConsumer<T, Instant> onDownload = (data, when) -> {};
+
+    /** Both hooks run in the feed's serialized background jobs, before notifying client listeners. */
+    void sampling(Runnable load, BiConsumer<T, Instant> sample) {
+        beforeCache = load;
+        onDownload = sample;
+    }
 
     PriceFeed(String name, URI uri, DataFetcher fetcher, Parser<T> parser, T empty, Path cacheFile, Executor background,
               Clock clock, Duration interval, Duration retry, int maxBytes) {
@@ -52,7 +62,7 @@ final class PriceFeed<T> {
         this.uri = Objects.requireNonNull(uri);
         this.fetcher = Objects.requireNonNull(fetcher);
         this.parser = Objects.requireNonNull(parser);
-        this.table = Objects.requireNonNull(empty);
+        snapshot = new Snapshot<>(Objects.requireNonNull(empty), null);
         this.cacheFile = Objects.requireNonNull(cacheFile);
         this.background = Objects.requireNonNull(background);
         this.clock = Objects.requireNonNull(clock);
@@ -79,11 +89,15 @@ final class PriceFeed<T> {
     }
 
     T table() {
-        return table;
+        return snapshot.table();
+    }
+
+    Snapshot<T> snapshot() {
+        return snapshot;
     }
 
     Optional<Instant> updated() {
-        return Optional.ofNullable(updated);
+        return Optional.ofNullable(snapshot.updated());
     }
 
     String status() {
@@ -110,17 +124,26 @@ final class PriceFeed<T> {
 
     void loadCache() {
         try {
-            Optional<byte[]> cached = AtomicFiles.read(cacheFile, this::parses);
+            beforeCache.run();
+            var parsed = new AtomicReference<T>();
+            Optional<byte[]> cached = AtomicFiles.read(cacheFile, content -> {
+                try {
+                    parsed.set(parser.parse(content));
+                    return true;
+                } catch (DataFormatException | RuntimeException e) {
+                    return false;
+                }
+            });
             if (cached.isPresent()) {
                 Instant written = Files.getLastModifiedTime(cacheFile).toInstant();
-                install(parser.parse(cached.get()), written);
+                install(parsed.get(), written);
                 lastResult = "cached copy from " + written;
                 Instant due = written.plus(interval);
                 nextRefresh = due.isAfter(clock.instant()) ? due : clock.instant();
                 return;
             }
             lastResult = "no cached copy";
-        } catch (IOException | DataFormatException | RuntimeException e) {
+        } catch (IOException | RuntimeException e) {
             lastResult = "cache unreadable: " + e.getMessage();
         }
         nextRefresh = clock.instant();
@@ -132,6 +155,7 @@ final class PriceFeed<T> {
             DataFetcher.Response response = fetcher.fetch(uri, Optional.empty(), maxBytes);
             T fresh = parser.parse(response.body());
             AtomicFiles.write(cacheFile, response.body());
+            onDownload.accept(fresh, now);
             install(fresh, now);
             lastResult = "updated at " + now;
             nextRefresh = now.plus(interval);
@@ -142,17 +166,7 @@ final class PriceFeed<T> {
     }
 
     private void install(T fresh, Instant when) {
-        table = fresh;
-        updated = when;
+        snapshot = new Snapshot<>(fresh, when);
         changed.set(true);
-    }
-
-    private boolean parses(byte[] content) {
-        try {
-            parser.parse(content);
-            return true;
-        } catch (DataFormatException | RuntimeException e) {
-            return false;
-        }
     }
 }

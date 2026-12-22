@@ -51,10 +51,16 @@ Use `worth` or `worthOf` for player-facing values. Use `value` or `valueOf` for 
 
 | Price | Source | Refresh |
 | --- | --- | --- |
-| Bazaar instant buy and sell | Hypixel's keyless `api.hypixel.net/v2/skyblock/bazaar` (`quick_status`) | every 5 min, only while on SkyBlock |
+| Bazaar instant buy and sell | Hypixel's keyless `api.hypixel.net/v2/skyblock/bazaar` (best summary prices with `quick_status` fallback) | every 5 min, only while on SkyBlock |
 | NPC sell price | Hypixel's keyless item list (`npc_sell_price`), already loaded for item icons | daily |
 | Lowest BIN | `SkyblockUltimate-Data`, release `prices`, file `lowest_bin.json` | every 10 min, only while on SkyBlock |
 | 1-day and 3-day BIN | same release, `averages.json`: median of hourly lowest BINs (`tools/bin-history.mjs`, history kept in `history.json`) | every 30 min |
+
+`Prices.bazaarBook(productId)` returns an optional immutable snapshot with up to 30 buy orders
+(highest first) and 30 sell offers (lowest first), weekly volumes and fetch time. The feed calls
+these sides `sell_summary` and `buy_summary` respectively. The parser packs the levels alongside
+prices and builds records only on lookup. `Prices.bazaarHistory(productId, span)` returns local
+instant buy and sell samples oldest first, with NaN for a missing side and no entry for a gap.
 
 `Prices.motesSell` reads `motes_sell_price` from the same cached keyless Hypixel item list.
 It returns the Grubber’s base price for one item before personal bonuses, or empty when unknown.
@@ -133,6 +139,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | [Enchantment lore](#enchantment-lore-345) | Level colours, compact lines, stacking progress and Shift upgrade cost | `enchant_lore.*` |
 | [Changed-line marks](#changed-line-marks) | A small star after rewritten lines and feature names on Shift | `modified_mark.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
+| [Bazaar market panel](#bazaar-market-panel-itemsbazaar_graph) | Product prices, history, depth, weekly volume and a Shift summary | `bazaar_graph.*` |
 | `items.price_history` | Hover shortcut (bind in Controls), `/sbu history` or `/sbu history <name>` | `price_history.open` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
@@ -721,11 +728,9 @@ reading and tune `rate_low_percent` and `rate_high_percent`.
 
 ### Not done yet
 
-The price API drops keyless summary depth and volumes. Proposed addition for a later API ticket,
-in `api.price`, `@Experimental default Optional<BazaarBook> bazaarBook(String productId)` on `Prices` (empty by default), with `@Experimental record BazaarBook(List<Level> buyOrders, List<Level> sellOffers, long instantSellsWeek, long instantBuysWeek, Instant fetched)` and `record Level(double pricePerUnit, long amount, int orders)` (buy orders highest first, sell offers lowest first, up to the 30 levels the feed gives; the weekly numbers from `quick_status`, whose exact meaning still needs checking), filled by `PriceTables.bazaar` from the same download, no extra request. With it, the queue ahead becomes live every 5 min and the rate comes from market volume instead of the player's own history.
+`Prices.bazaarBook` is available. Switching BazaarFill to it for five-minute queue updates is a follow-up.
 
-Also deferred are depth and price-history charts (`bz-graph`), flip profit (`bz-flip`),
-marking individual top-order lines (the tooltip adds a summary), estimating co-op
+Also deferred are marking individual top-order lines (the tooltip adds a summary), estimating co-op
 cancellations and a confidence score beyond the range.
 
 ## Best way to sell (284)
@@ -2837,6 +2842,54 @@ expired orders, insufficient funds and trade limits print. Those messages have n
 
 Ingredient cost does not follow crafts. Co-op accounting, Auction House flips, price advice,
 a clickable session switch and trade warnings are outside this feature.
+
+## Bazaar market panel (items.bazaar_graph)
+
+Open a Bazaar product on any island. Buy and Sell show instant prices. Spread shows the difference
+in coins and as a percentage of Buy. The graph compares the first and last available prices.
+It appears after three points on the selected side. Each column represents the median of its time
+bucket, and High and Low use those medians. Blank columns show gaps. Points counts available
+samples when coverage is incomplete. Hold Shift on a Bazaar item elsewhere for its 24-hour move
+and range.
+
+Buy orders start with the highest bid and sell offers with the lowest ask. The order buttons'
+lore takes priority. A fresh feed can supply deeper levels. With no live readings the panel uses
+the cached book and shows its age, warning after 15 minutes. Each bar includes all units down to
+that price, scaled to the larger visible side. The numbers give units and order count. You marks an
+open order on that side within 0.1 coin. Depth totals the entire downloaded summary on each side.
+Bought/week and Sold/week report the feed's moving volumes. Unknown rows stay hidden.
+
+Core samples the existing keyless Hypixel download every five minutes while on SkyBlock, even
+with the feature disabled. Viewing a product sends nothing. The six-hour ring holds 72 slots.
+The seven-day ring holds 168 completed hourly medians per side. Only online time contributes.
+There is no interpolation. The rings use about 5 MB for 2,300 products. Core saves a compressed
+cache in `prices/bazaar_history.bin` on the background worker. Check `/sbu status` for coverage.
+
+### Settings and values
+
+Under `items.bazaar_graph.`, `enabled`, `panel`, `history`, `own_orders`, `volume` and `tooltip`
+default on. Choose `window` from 6h, 24h (default) or 7d, and `series` from sell (default) or buy.
+`depth_rows` defaults to 5 per side (0 hides depth, maximum 10). `fresh_minutes` defaults to 15
+(range 1–60) for extending live levels.
+
+While the page is open, `items.bazaar_graph_` values include `product`, `change_percent` for the
+selected window and series, `spread_percent`, `buy_depth` and `sell_depth`. Percentages round to
+one decimal. Missing data stays unset. There are no triggers or alerts.
+
+### Not verified yet
+
+Record both order buttons and compare prices, counts and number of levels against a simultaneous
+feed snapshot. Measure feed lag for this panel and Fill. Check whether `buyMovingWeek` and
+`sellMovingWeek` count instant purchases and sales over seven days using a known trade.
+Check chart readability, width beside a six-row menu and tooltip clearance at GUI scales 2 and 3.
+
+### Not done yet
+
+- A SkyblockUltimate-Data hourly median job and core merge could fill offline gaps and reach 30 days.
+- Fill can switch to the book for five-minute queue estimates.
+- A trade-volume chart needs moving-week deltas.
+- Point hover, a clickable window switch and an any-item screen (`/sbu bazaar <item>`) need interactive panel or screen support.
+- Price-move alerts are a separate idea.
 
 ## Price history link (items.price_history)
 

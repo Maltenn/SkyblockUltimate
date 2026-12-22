@@ -246,7 +246,8 @@
             "Do the same with a sell offer",
             "Buy and sell one cheap item instantly",
             "Fill a small buy order, claim it, sell it by offer",
-            "Claim the coins and compare with your purse"
+            "Claim the coins and compare with your purse",
+            "Open a busy product, hold Shift on it later"
           ],
           "judge": [
             "Quick amounts and Max work",
@@ -257,7 +258,10 @@
             "Note an order's Expires in line",
             "Today's traded coins match your own trades",
             "Flips card: cost, profit and tax match your own sum",
-            "Sell claim coins are after tax; note the tax line"
+            "Sell claim coins are after tax; note the tax line",
+            "Market panel: prices, chart, buy orders, offers",
+            "Depth levels match the order buttons' lore",
+            "Your order shows You in the ladder"
           ],
           "features": [
             "price-bazaar",
@@ -267,7 +271,8 @@
             "bz-reorder",
             "bz-order-history",
             "bz-limit",
-            "bz-flip"
+            "bz-flip",
+            "bz-graph"
           ],
           "enable": [
             "items.bazaar_quantity",
@@ -277,7 +282,8 @@
             "items.bazaar_reorder",
             "items.price_tooltips",
             "items.bazaar_limit",
-            "items.bazaar_flip"
+            "items.bazaar_flip",
+            "items.bazaar_graph"
           ]
         },
         {
