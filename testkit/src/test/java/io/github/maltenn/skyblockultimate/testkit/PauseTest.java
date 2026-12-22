@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
+import io.github.maltenn.skyblockultimate.core.PauseCommand;
 import io.github.maltenn.skyblockultimate.core.PauseGate;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.custom.RuleSpec;
@@ -107,6 +108,23 @@ class PauseTest {
         assertEquals(List.of(), game.errors());
         assertEquals(List.of(), game.alerts());
         assertEquals(Optional.empty(), value("sbu.alert.toast_0"));
+    }
+
+    @Test
+    void typingTheSameMinutesAgainStartsTheCountdownOver() {
+        assertEquals("Paused for 30 min", PauseCommand.run(settings, "30"));
+        now = now.plusSeconds(20 * 60);
+        game.ticks(20);
+        assertEquals(Optional.of(10L), value(LEFT));
+        assertEquals("Paused for 30 min", PauseCommand.run(settings, "30"));
+        assertEquals(Optional.of(30L), value(LEFT));
+        now = now.plusSeconds(20 * 60);
+        game.ticks(20);
+        assertTrue(game.kernel().pause().paused());
+        game.warp("mini2", "garden", "Mango", "11111111-2222-3333-4444-555555555555");
+        game.ticks(20);
+        assertEquals(Optional.of(10L), value(LEFT), "a warp leaves the countdown alone");
+        assertEquals("Resumed", PauseCommand.run(settings, ""));
     }
 
     private Optional<Object> value(String key) {
