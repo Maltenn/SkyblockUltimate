@@ -94,6 +94,7 @@ class RiftMetalTest {
             case Shape.Arc ignored -> false;
             case Shape.Lead ignored -> false;
             case Shape.Slide s -> false;
+            case Shape.Bar s -> false;
         });
         return shapes;
     }

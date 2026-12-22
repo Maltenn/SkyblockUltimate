@@ -39,6 +39,7 @@ class MobHealthTest {
         values = game.kernel().services().get(Values.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("hub");
+        settings.set(MobHealth.STYLE, "percent");
     }
 
     private void location(String island) {
@@ -70,6 +71,29 @@ class MobHealthTest {
     private List<Shape.Label> labels() {
         return game.services().worldShapes().shapes().stream()
                 .filter(Shape.Label.class::isInstance).map(Shape.Label.class::cast).toList();
+    }
+
+    @Test
+    void drawsABarByDefault() {
+        settings.set(MobHealth.STYLE, MobHealth.STYLE.defaultValue());
+        entities(body(3), tag(3, "2k/2k"), body(6), tag(6, "500/2k"));
+        assertTrue(labels().isEmpty());
+        var bar = bars().getFirst();
+        assertEquals(1, bars().size());
+        assertEquals(0.25, bar.fill());
+        assertEquals("25%", bar.text());
+        assertEquals(6, bar.position().x());
+        assertFalse(bar.marked());
+        settings.set(MobHealth.NUMBER, "health");
+        entities(body(3), tag(3, "2k/2k"), body(6), tag(6, "400/2k"));
+        assertEquals("400/2k", bars().getFirst().text());
+        assertTrue(bars().getFirst().marked());
+        assertEquals(1L, values.get(MobHealth.HEALTH_BARS).orElseThrow());
+    }
+
+    private List<Shape.Bar> bars() {
+        return game.services().worldShapes().shapes().stream()
+                .filter(Shape.Bar.class::isInstance).map(Shape.Bar.class::cast).toList();
     }
 
     @Test

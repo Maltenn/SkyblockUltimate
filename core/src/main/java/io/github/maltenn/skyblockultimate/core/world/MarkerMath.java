@@ -15,7 +15,16 @@ public final class MarkerMath {
 
     public static float alpha(MarkerLook look, double d, boolean body) {
         if (Double.isNaN(d)) return 1;
-        double factor = look.opacity() / 100.0;
+        return faded(look, d, body, look.opacity());
+    }
+
+    /** Labels have an opacity of their own but fade out with distance like the rest. */
+    public static float labelAlpha(MarkerLook look, double d) {
+        return faded(look, d, false, look.labelOpacity());
+    }
+
+    private static float faded(MarkerLook look, double d, boolean body, int opacity) {
+        double factor = opacity / 100.0;
         int far = look.fadeFar();
         if (far > 0 && far < look.maxDistance() && d > far) {
             factor *= 1 - smooth((d - far) / (look.maxDistance() - far));
@@ -29,6 +38,11 @@ public final class MarkerMath {
     private static double smooth(double t) {
         t = Math.clamp(t, 0, 1);
         return t * t * (3 - 2 * t);
+    }
+
+    /** A width drawn at the usual thickness, in the chosen one. */
+    public static float width(MarkerLook look, float usual) {
+        return (float) (usual * look.lineWidth() / MarkerLook.LINE_WIDTH);
     }
 
     public static float labelScale(MarkerLook look, double d) {

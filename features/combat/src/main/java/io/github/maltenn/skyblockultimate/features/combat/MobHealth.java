@@ -41,10 +41,14 @@ import java.util.Map;
 @RegisterFeature(id = "combat.health")
 public final class MobHealth implements Feature {
     private static final double BELOW_TAG = 0.3;
+    /** Text hangs below its position, a drawn bar is centred on it. */
+    private static final double BAR_DROP = 0.1;
     private static final double ABOVE_BODY = 0.25;
     private static final String PREFIX = "combat.health.";
     public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
-    public static final Setting<String> STYLE = Setting.choice(PREFIX + "style", "percent", "bar", "percent", "numbers");
+    public static final Setting<String> STYLE = Setting.choice(PREFIX + "style", "shape", "shape", "percent", "numbers", "bar");
+    /** What stands beside the drawn bar. The text styles carry their own. */
+    public static final Setting<String> NUMBER = Setting.choice(PREFIX + "number", "percent", "percent", "health", "off");
     public static final Setting<Boolean> FULL = Setting.toggle(PREFIX + "full", false);
     public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 16, 4, 48);
     public static final Setting<Long> MAX = Setting.wholeNumber(PREFIX + "max", 12, 1, 40);
@@ -79,7 +83,7 @@ public final class MobHealth implements Feature {
     private Settings settings;
     private Triggers triggers;
     private WorldShapes.Handle shapes;
-    private List<Shape.Label> previous = List.of();
+    private List<Shape> previous = List.of();
     private Mob target;
     private MaxHealthBook.Estimate estimate;
     private Instant started;
@@ -269,16 +273,16 @@ public final class MobHealth implements Feature {
         }
     }
 
-    private List<Shape.Label> labels(List<Mob> nearby) {
+    private List<Shape> labels(List<Mob> nearby) {
         if (nearby.isEmpty()) {
             return List.of();
         }
         // Resolve after the scan so even a farther sibling can supply this read's maximum.
         int limit = settings.get(MAX).intValue();
         boolean full = settings.get(FULL);
-        var style = new LabelStyle(settings.get(STYLE), settings.get(COLOR_HIGH),
+        var style = new LabelStyle(settings.get(STYLE), settings.get(NUMBER), settings.get(COLOR_HIGH),
                 settings.get(COLOR_MID), settings.get(COLOR_LOW));
-        List<Shape.Label> result = new ArrayList<>(Math.min(limit, nearby.size()));
+        List<Shape> result = new ArrayList<>(Math.min(limit, nearby.size()));
         var tags = new TagIndex(mobs.nameTags());
         if (target != null && nearby.contains(target)) {
             addLabel(result, target, full, true, style, tags);
@@ -294,17 +298,23 @@ public final class MobHealth implements Feature {
         return result;
     }
 
-    private record LabelStyle(String kind, String high, String mid, String low) {}
+    private record LabelStyle(String kind, String number, String high, String mid, String low) {}
 
-    private void addLabel(List<Shape.Label> result, Mob mob, boolean full, boolean selected,
+    private void addLabel(List<Shape> result, Mob mob, boolean full, boolean selected,
                           LabelStyle style, TagIndex tags) {
         long hp = mob.health().orElseThrow();
         var max = book.max(mob);
         if (!full && hp >= max.value()) {
             return;
         }
+        double left = HealthLabel.percent(hp, max);
+        int color = HealthLabel.color(left, style.high, style.mid, style.low);
+        if (style.kind.equals("shape")) {
+            result.add(new Shape.Bar(tags.position(mob).add(0, -BAR_DROP, 0), left / 100, color,
+                    HealthLabel.beside(hp, max, style.number), selected));
+            return;
+        }
         String text = (selected ? "▶ " : "") + HealthLabel.text(hp, max, style.kind);
-        int color = HealthLabel.color(HealthLabel.percent(hp, max), style.high, style.mid, style.low);
         result.add(new Shape.Label(tags.position(mob), text, color, false, false));
     }
 
@@ -354,7 +364,7 @@ public final class MobHealth implements Feature {
         }
     }
 
-    private void draw(List<Shape.Label> labels) {
+    private void draw(List<Shape> labels) {
         if (!labels.equals(previous)) {
             previous = List.copyOf(labels);
             shapes.set(previous);
