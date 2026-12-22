@@ -20,6 +20,8 @@ Nothing here was checked on the live server.
 | Fourth pass: net worth, Inferno minion, coupons, Dark Auction, slot labels | [fourth-items.md](fourth-items.md) |
 | Fourth pass: damage share, Dungeonbreaker, Sludge, Monoliths, tick timing | [fourth-world-dungeons.md](fourth-world-dungeons.md) |
 | Fourth pass: Smart skip, commands, slot marks | [fourth-engine.md](fourth-engine.md) |
+| Fourth pass: share key, Bestiary highlights, Bazaar depth, equipment | [fourth-share-bazaar.md](fourth-share-bazaar.md) |
+| Fourth pass: Diana gear, room done, time away, Bazaar refresh | [fourth-gear-away.md](fourth-gear-away.md) |
 
 ## The lesson for every feature: a warp is a restart
 
