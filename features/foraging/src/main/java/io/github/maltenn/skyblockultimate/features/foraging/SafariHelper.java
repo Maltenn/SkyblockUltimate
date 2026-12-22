@@ -296,7 +296,7 @@ public final class SafariHelper implements Feature {
     }
 
     private String describe(Tag tag) {
-        return tag == null ? null : tag.name() + " · " + SafariCard.blocks(tag.position().distanceTo(drawnAt));
+        return tag == null ? null : tag.name() + " · " + SafariCard.metres(tag.position().distanceTo(drawnAt));
     }
 
     private static <T> void publish(ValuePublisher<T> publisher, T value) {
@@ -311,7 +311,7 @@ public final class SafariHelper implements Feature {
             displayedSecond = search.seconds(clock.millis());
             seconds.set(displayedSecond);
             status = liveDistance == null ? SafariCard.hiding(displayedSecond, search.left())
-                    : "in sight · " + SafariCard.blocks(liveDistance);
+                    : "in sight · " + SafariCard.metres(liveDistance);
         }
         if (!settings.get(HUD) || (status == null && rareRow == null && newRow == null)) card.clear();
         else card.set(new SafariCard(sidebar == null ? run.captures() : sidebar, run.kinds(), status, rareRow, newRow));

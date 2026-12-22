@@ -104,7 +104,7 @@ class SafariHelperTest {
         chat(CATCH);
         var rare = tag(7, "SPARKLING Strongarm", 12);
         read(0, rare);
-        assertEquals("Strongarm · 12 blocks", card().sparkling());
+        assertEquals("Strongarm · 12 m", card().sparkling());
         assertFalse(((Shape.Outline) marks().getFirst()).throughWalls());
         now = 3100;
         game.ticks(6);
@@ -139,7 +139,7 @@ class SafariHelperTest {
         read(5);
         assertEquals(0L, values.get(HIDEYHO_PLACES_LEFT).orElseThrow());
         read(10, tag(1, "Hideyho", 21));
-        assertEquals("in sight · 11 blocks", card().search());
+        assertEquals("in sight · 11 m", card().search());
         assertEquals(2, marks().size());
         chat(FOUND);
         chat("CAPTURE! You found Hideyho, and as a reward he gave you 4x Hideyho Shard!");

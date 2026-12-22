@@ -224,7 +224,7 @@ class SackContentsTest {
         assertEquals(0L, values.get(KNOWN).orElseThrow());
         assertEquals(1L, values.get(UNPRICED).orElseThrow());
         var names = new CompletionQuery("gfs", 0, "", List.of());
-        assertTrue(commands.get("gfs").candidates(names).getFirst().tooltip().orElseThrow().contains("≥17"));
+        assertTrue(commands.get("gfs").candidates(names).getFirst().tooltip().orElseThrow().contains("17+"));
         game.prices().npc("BLUE", 2);
         open("Mining Sack", icon(11, "BLUE", "Blue Ore", "Stored: 20/2,240"));
         assertEquals(20L, values.get(ITEMS).orElseThrow());

@@ -56,15 +56,15 @@ final class FarmStartCard {
         String crop = v.get(CROP).orElse("");
         var rows = new ArrayList<Element>();
         String trailing = v.get(CARD).orElse("").equals("at_start") ? "at start"
-                : v.get(STOP_DISTANCE).map(d -> d + " blocks").orElse("");
+                : v.get(STOP_DISTANCE).map(d -> d + " m").orElse("");
         v.get(STOP_PLOT).ifPresent(plot -> {
             long age = v.get(STOP_AGE).orElse(0L);
             String elapsed = age >= 86400 ? age / 86400 + "d" : age >= 3600 ? age / 3600 + "h"
                     : age >= 60 ? age / 60 + "m" : age + "s";
             rows.add(Ui.row("Last stop", plot + " · " + v.get(STOP_DISTANCE).orElse(0L)
-                    + " blocks · " + elapsed + " ago"));
+                    + " m · " + elapsed + " ago"));
         });
-        v.get(PLOT).ifPresent(plot -> rows.add(Ui.row("Start", plot + " · " + v.get(DISTANCE).orElse(0L) + " blocks")));
+        v.get(PLOT).ifPresent(plot -> rows.add(Ui.row("Start", plot + " · " + v.get(DISTANCE).orElse(0L) + " m")));
         v.get(LOOK).ifPresent(look -> rows.add(Ui.row("Start look", look)));
         v.get(STOP_BLOCKS).ifPresent(blocks -> rows.add(Ui.row("Last run", blocks + " blocks")));
         return Ui.card(Ui.header(ICONS.getOrDefault(crop, "blue_orchid"), crop, Ui.value(trailing, Tone.INFO)), rows);

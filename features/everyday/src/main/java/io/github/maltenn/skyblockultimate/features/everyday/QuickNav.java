@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
 import io.github.maltenn.skyblockultimate.api.item.MenuButtons.State;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -105,6 +106,9 @@ public final class QuickNav implements Feature, MenuButtons.Provider {
         }
         List<MenuButton> result = menu.isEmpty() && !settings.get(INVENTORY) ? List.of()
                 : prepared.buttons(menu, patterns);
+        // In a dungeon the other menus are terminals, devices and chests: no tab to hit by mistake there.
+        if (menu.isPresent() && Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("dungeon")
+                && result.stream().allMatch(b -> b.state() == State.NORMAL)) result = List.of();
         count.set((long) result.size());
         for (var button : result) {
             if (button.state() != State.NORMAL) {

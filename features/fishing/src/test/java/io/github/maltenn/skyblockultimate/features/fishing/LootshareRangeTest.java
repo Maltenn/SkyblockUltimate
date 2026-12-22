@@ -107,7 +107,7 @@ class LootshareRangeTest {
         advance(1);
         assertEquals(false, results.getFirst().get("received"));
         assertEquals(false, results.getFirst().get("in_range"));
-        assertEquals("Missed lootshare · Thunder 33 blocks", lines.getLast());
+        assertEquals("Missed lootshare · Thunder 33 m", lines.getLast());
         assertEquals(1, tracker.session("missed"));
     }
 

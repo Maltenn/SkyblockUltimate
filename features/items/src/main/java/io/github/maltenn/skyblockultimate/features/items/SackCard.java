@@ -62,11 +62,15 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
 
     private static String amount(SackBook book, SackBook.Entry e) {
         String prefix = book.inDoubt(e) ? "~" : switch (e.certainty()) {
-            case LOWER_BOUND -> "≥";
             case TRACKED -> "↻";
             default -> "";
         };
-        return prefix + number(e.amount());
+        return prefix + number(e.amount()) + more(book, e);
+    }
+
+    /** The "+" after an amount that is only known to be at least this much. */
+    static String more(SackBook book, SackBook.Entry e) {
+        return !book.inDoubt(e) && e.certainty() == SackBook.Certainty.LOWER_BOUND ? "+" : "";
     }
 
     private static String percent(double fill) {
@@ -74,7 +78,7 @@ record SackCard(String coins, String stored, List<Element> rows, String hint) {
     }
 
     private static String fill(SackBook.Entry e) {
-        return (e.approx() ? "≈" : "") + percent(e.fill());
+        return (e.approx() ? "~" : "") + percent(e.fill());
     }
 
     static TooltipLine tooltip(SackBook book, SackBook.Entry e) {

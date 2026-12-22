@@ -26,9 +26,9 @@ class ShoppingListPanelTest {
                 slot(23, "Crafting Table", null), slot(25, "Bale", "BALE"), slot(32, "Supercraft", null)));
         var panel = new ShoppingListPanel(f.inputs(6), f.plan("Bale:3"));
         String first = panel.draw(recipe, true, 1, true).toString();
-        assertTrue(first.contains("729× Wheat"));
+        assertTrue(first.contains("×729"));
         assertTrue(first.contains("On your list: 3 left"));
-        assertTrue(panel.draw(recipe, true, 2, true).toString().contains("1,458× Wheat"));
+        assertTrue(panel.draw(recipe, true, 2, true).toString().contains("×1,458"));
         String product = panel.draw(product("Wheat"), true, 1, true).toString();
         assertTrue(product.contains("Need 2,187") && product.contains("Instant") && product.contains("Order"));
         assertSame(Element.EMPTY, panel.draw(product("Carrot"), true, 1, true));

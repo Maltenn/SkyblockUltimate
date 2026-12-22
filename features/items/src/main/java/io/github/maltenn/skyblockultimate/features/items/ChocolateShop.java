@@ -98,7 +98,7 @@ public final class ChocolateShop implements Feature, ItemGuard.Guard {
                 .placement(Placement.below(Id.of("items.cookie_bits"), 4)).hiddenByDefault()
                 .show(Show.WHEN_ACTIVE).happening(r -> r.get(WORTH).isPresent())
                 .content(r -> r.get(WORTH).map(v -> ChocolateCards.hud(
-                        r.get(BALANCE).map(n -> wallet == null ? "≈" + Format.shortNumber(n)
+                        r.get(BALANCE).map(n -> wallet == null ? "~" + Format.shortNumber(n)
                                 : ChocolateCards.balance(estimate().orElseThrow())).orElse(""),
                         r.get(PRODUCTION), r.get(BEST).orElse(""), r.get(RATE).orElse(0.0), v)).orElse(Element.EMPTY))
                 .preview(BALANCE, 55500000000L).preview(PRODUCTION, 31700.0).preview(BEST, "Supreme Chocolate Bar")

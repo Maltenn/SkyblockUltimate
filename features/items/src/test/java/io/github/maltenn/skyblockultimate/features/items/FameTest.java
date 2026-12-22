@@ -72,7 +72,7 @@ class FameTest {
     void hoverAndLifecycle() {
         menu("Booster Cookie", LORE);
         assertEquals(List.of("Minister in 13,180,000 Fame", "= 13,180,000 Bits or 65,900 Gems",
-                "≈ 1,060 cookies of Bits", "Next: Bits ×2.640, +12,672 per cookie (+230)"), tips(LORE, false));
+                "~1,060 cookies of Bits", "Next: Bits ×2.640, +12,672 per cookie (+230)"), tips(LORE, false));
         assertEquals(7, tips(LORE, true).size());
         assertEquals("Premier · 135M · ×2.664", tips(LORE, true).get(4));
         assertTrue(tips(SHOP, false).isEmpty());
@@ -143,7 +143,7 @@ class FameTest {
             bits.set(6278L);
             assertEquals(86830000, values.get(Fame.TOTAL).orElseThrow());
             assertTrue(values.get(Fame.ESTIMATED).orElseThrow());
-            assertTrue(tips(SHOP, false).getFirst().contains("≈"));
+            assertTrue(tips(SHOP, false).getFirst().contains("~"));
             server.set("m1A");
             bits.set(5000L);
             chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b17");

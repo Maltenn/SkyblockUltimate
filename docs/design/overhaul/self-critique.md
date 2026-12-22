@@ -27,6 +27,9 @@ values. A new screen of ours or of the game gets a line in `CritiqueSheets`.
 | Settings search | The matched word was hard to see | On a soft accent mark |
 | Chat, small windows | A long chat reached the third card on the left | The closed chat shows fewer lines, never under three, so it ends below the cards (`ChatRoom`) |
 | Setup tour, small windows | Scoreboard over the cards; "Level ups and drops" touched its switch | Side by side; "Level ups, drops" |
+| New feature cards (2026-12-22) | Barn clues and Races ran out of their panel; Trevor lay on the slayer card; the rabbit card had no preview; `≈` and `≥` in the pixel font; "ttk", "DPS", "Per hour", "12 blocks" | Rows of their own, one shared place, a preview, `~12` and `12+`, "dies in", "Damage/s", "Profit/h", "12 m". `HudCardsTest` now fails on the first, third and fourth |
+| Shortcut wheel | The middle ring ran behind the picked name | The ring shows only while nothing is picked |
+| Dungeon terminals | Menu tabs around the board, one wrong click away | No tabs beside a dungeon menu they do not belong to, and none in terminal practice |
 
 ## Left as it is
 

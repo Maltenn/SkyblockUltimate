@@ -18,11 +18,17 @@ record AshfangCard(long hp, long max, long seconds, long recallMs, long frozenMs
         return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
     }
 
+    /** One decimal, and none when it is a zero: "800k", "32.1M". */
+    private static String shortened(double value) {
+        String text = decimal(value);
+        return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
+    }
+
     private static String decimal(double value) { return String.format(Locale.ROOT, "%.1f", value); }
 
     private static String amount(long n) {
-        if (n >= 1_000_000) return decimal(n / 1e6) + "M";
-        return n >= 1000 ? decimal(n / 1e3) + "k" : Long.toString(n);
+        if (n >= 1_000_000) return shortened(n / 1e6) + "M";
+        return n >= 1000 ? shortened(n / 1e3) + "k" : Long.toString(n);
     }
 
     static Element content(ValueReader reader) {
@@ -43,9 +49,9 @@ record AshfangCard(long hp, long max, long seconds, long recallMs, long frozenMs
         if (underlings > 0) kinds.add(underlings + " Underling");
         if (acolytes > 0) kinds.add(acolytes + " Acolyte");
         if (kinds.length() > 0) rows.add(Ui.row("Blazes", kinds.toString()));
-        if (seconds > 0) rows.add(Ui.row("Fight", duration(seconds) + (ttk > 0 ? " · ttk " + duration(ttk) : "")
+        if (seconds > 0) rows.add(Ui.row("Fight", duration(seconds) + (ttk > 0 ? " · dies in " + duration(ttk) : "")
                 + (deaths > 0 ? " · deaths " + deaths : "")));
-        if (dps > 0) rows.add(Ui.row("DPS", amount(dps)));
+        if (dps > 0) rows.add(Ui.row("Damage/s", amount(dps)));
         if (hourly > 0) rows.add(Ui.row("Kills", Ui.perHour(hourly, decimal(hourly)).substring(3)));
         return Ui.card(hp > 0 ? Ui.header("Ashfang", Ui.value(amount(hp))) : Ui.header("Ashfang"), rows);
     }

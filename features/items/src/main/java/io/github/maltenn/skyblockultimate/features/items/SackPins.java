@@ -272,11 +272,10 @@ public final class SackPins implements Feature {
 
     private String amount(SackBook.Entry e) {
         String prefix = book.inDoubt(e) ? "~" : switch (e.certainty()) {
-            case LOWER_BOUND -> "≥";
             case TRACKED -> "↻";
             default -> "";
         };
-        return prefix + SackCard.number(e.amount());
+        return prefix + SackCard.number(e.amount()) + SackCard.more(book, e);
     }
 
     private static String signed(long delta) {
@@ -346,7 +345,7 @@ public final class SackPins implements Feature {
     private String detail(PinBoard.Row row, SackBook.Entry e) {
         return switch (settings.get(DETAIL)) {
             case "value" -> Double.isFinite(row.value()) ? Format.coins(row.value()) + " coins" : "?";
-            case "fill" -> e.fill() < 0 ? "?" : (e.approx() ? "≈" : "") + Math.round(e.fill() * 100) + "% full";
+            case "fill" -> e.fill() < 0 ? "?" : (e.approx() ? "~" : "") + Math.round(e.fill() * 100) + "% full";
             default -> row.perHour().isEmpty() ? "-" : (row.perHour().getAsDouble() > 0 ? "+" : "")
                     + Format.shortNumber(row.perHour().getAsDouble()) + "/h";
         };

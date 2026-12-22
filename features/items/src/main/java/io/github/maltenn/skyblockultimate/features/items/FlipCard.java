@@ -36,7 +36,7 @@ record FlipCard(double locked, double stock, double profit, double total, Double
 
     Element draw() {
         var rows = new ArrayList<Element>();
-        String session = (approximate ? "≈" : "") + Format.coins(profit);
+        String session = (approximate ? "~" : "") + Format.coins(profit);
         rows.add(Ui.row("Invested", Format.coins(locked + stock)));
         if (locked > 0 && stock > 0) {
             rows.add(Ui.hint(Format.coins(locked) + " orders · " + Format.coins(stock) + " stock"));
@@ -47,7 +47,7 @@ record FlipCard(double locked, double stock, double profit, double total, Double
         if (total != 0) rows.add(Ui.row("Total", Format.coins(total), tone(total)));
         if (expected != 0) rows.add(Ui.row("Expected", Format.coins(expected), tone(expected)));
         rows.add(Ui.row("Tax", (unknownTax ? "?" : Format.coins(tax)) + " · " + taxRate()));
-        if (hourly != 0) rows.add(Ui.row("Per hour", Format.coins(hourly)));
+        if (hourly != 0) rows.add(Ui.row("Profit/h", Format.coins(hourly)));
         double gain = quote.now() - quote.basis();
         if (stock > 0) rows.add(Ui.row("Stock now", quote.missing() > 0 && quote.basis() == 0 ? "?"
                 : Format.coins(quote.now()) + " · " + signed(gain), tone(gain)));
