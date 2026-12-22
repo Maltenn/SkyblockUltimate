@@ -155,6 +155,9 @@ class CroesusTest {
                 ChestProfitLedger.market(prices, options), options);
         assertTrue(Croesus.decorate(ranking.rows().getFirst(), ranking, true).highlight().isPresent());
         assertTrue(Croesus.decorate("Stone", loss, menu, prices).isEmpty());
+        var rewards = new Menu("kuudra_rewards", "Kuudra - Hot", Optional.of("Hot"), 54, List.of());
+        assertTrue(Croesus.decorate("Paid Chest", List.of("Contents", "Reward", "", "Cost",
+                "Hot Kuudra Key"), rewards, prices).isEmpty());
         var unknown = Croesus.decorate(ranking.rows().getLast(), ranking, true);
         assertEquals(Optional.of("500+"), unknown.text());
         assertFalse(unknown.highlight().isPresent());

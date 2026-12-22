@@ -1,0 +1,292 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import static io.github.maltenn.skyblockultimate.features.combat.KuudraProfit.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.core.ui.*;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+
+class KuudraProfitTest {
+    private ReplayHarness game;
+    private Values values;
+    private ValuePublisher<String> profile;
+    private Settings settings;
+    private long time;
+    private final List<Map<String, Object>> claims = new ArrayList<>(), views = new ArrayList<>();
+    private static final String KEY = "KUUDRA_INFERNAL_TIER_KEY";
+
+    @BeforeEach
+    void setup(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochSecond(time),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().services().get(Settings.class);
+        game.services().triggers().listen(Id.of("combat.kuudra_run_profit"), claims::add);
+        game.services().triggers().listen(Id.of("combat.kuudra_chest_value"), views::add);
+        game.prices().bazaar(KeyFaction.BARBARIAN.id, 100, 90).lowestBin(KeyTier.STAR, 10)
+                .name("REWARD", "Reward").lowestBin("REWARD", 4_000_000).lowestBin("WHEEL_OF_FATE", 500);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("kuudra");
+        profile = values.publish(SkyblockValues.PROFILE_ID);
+        profile.set("first");
+    }
+
+    @AfterEach
+    void noErrors() { assertEquals(List.of(), game.errors()); }
+
+    private void location(String island) {
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 m1A"),
+                GameText.of(" ⏣ Kuudra's Hollow (T5)"))));
+    }
+
+    private SkyblockItem stack(String id, String name) {
+        return new SkyblockItem(id, Optional.empty(), name, List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    private void stock(boolean held) {
+        game.kernel().events().post(new InventorySnapshot(held ? Map.of(1, stack(KEY, KEY)) : Map.of()));
+    }
+
+    private SlotItem icon(int slot, String name, String drop, String cost, String status) {
+        return new SlotItem(slot, "minecraft:chest", null, 1, GameText.of(name),
+                List.of(GameText.of("Contents"), GameText.of(drop), GameText.EMPTY, GameText.of("Cost"),
+                        GameText.of(cost), GameText.of(status)));
+    }
+
+    private void menu(String title, SlotItem... items) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(1, List.of(items)));
+    }
+
+    private String open(String kind, String status) {
+        menu(kind + " Chest Chest", icon(31, "Open Reward Chest", "Unmapped", kind.equals("Paid")
+                ? "Infernal Kuudra Key" : "FREE", status));
+        return panel();
+    }
+
+    private String panel() {
+        var panels = game.services().menuPanels();
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        panels.update(new MenuContents(menu, List.of(stack("REWARD", "Unmapped"),
+                stack("WHEEL_OF_FATE", "Reroll Shard"), stack("WHEEL_OF_FATE", "Reroll Chest"))),
+                Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var text = new StringBuilder();
+        panels.drawList().replay(new Painter() {
+            public void text(String s, float x, float y, TextStyle style, int color, TextShadow shadow) { text.append(s); }
+            public void fillRect(float x, float y, float w, float h, float radius, int color) {}
+            public void strokeRect(float x, float y, float w, float h, float line, float radius, int color) {}
+            public void item(String id, float x, float y, float size) {}
+            public void pushClip(float x, float y, float w, float h) {}
+            public void popClip() {}
+            public void pushTransform(float x, float y, float scale) {}
+            public void popTransform() {}
+        });
+        return text.toString();
+    }
+
+
+    private SlotDecoration mark(int index) {
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        var item = menu.orElseThrow().items().get(index);
+        return game.services().slotOverlays().iconDecoration(item.name(), item.lore(), menu).orElseThrow();
+    }
+
+    @Test
+    void exactStacksClaimOnceAndBaselineAfterTravel() {
+        stock(true);
+        assertTrue(values.get(RECENT).isEmpty());
+        assertTrue(open("Paid", "Click to open!").contains("after key"), this::panel);
+        panel();
+        assertEquals(1, views.size());
+        assertEquals(4_000_000L, values.get(CHEST_VALUE).orElseThrow());
+        assertEquals(3_008_020L, values.get(COST_VALUE).orElseThrow());
+        assertEquals(991_980L, values.get(CHEST).orElseThrow());
+        assertTrue(values.get(RECENT).orElseThrow());
+        stock(false);
+        for (var key : List.of(LAST_RUN, SESSION, PER_RUN, TOTAL))
+            assertEquals(991_980L, values.get(key).orElseThrow());
+        assertEquals(1L, values.get(SESSION_RUNS).orElseThrow());
+        assertTrue(values.get(PER_HOUR).isEmpty());
+        assertEquals(991_980L, claims.getFirst().get("profit"));
+        open("Paid", "Already opened!");
+        location("crimson_isle");
+        stock(false);
+        assertTrue(values.get(RECENT).isEmpty());
+        assertEquals(1, claims.size());
+        location("hub");
+        location("kuudra");
+        stock(false);
+        assertEquals(1L, values.get(SESSION_RUNS).orElseThrow());
+        assertEquals(1, claims.size());
+    }
+
+    @Test
+    void cancelAndTimeout() {
+        stock(true);
+        open("Paid", "Click to open!");
+        game.accept(new Facts.Chat(GameText.of("You cannot afford this!"), false));
+        stock(false);
+        assertTrue(claims.isEmpty());
+        stock(true);
+        open("Paid", "Click to open!");
+        time = 11;
+        stock(false);
+        assertTrue(claims.isEmpty());
+        time = 31;
+        game.ticks(21);
+        assertTrue(values.get(RECENT).isEmpty());
+    }
+
+    @Test
+    void freeNeedsTransitionAndComparisonUsesBoth() {
+        open("Free", "Already opened!");
+        assertTrue(claims.isEmpty());
+        open("Free", "Click to open!");
+        assertTrue(open("Paid", "Click to open!").contains("Difference"));
+        open("Free", "Already opened!");
+        open("Free", "Already opened!");
+        assertEquals(1, claims.size());
+        assertEquals(5, claims.getFirst().get("tier"));
+        assertEquals(4_000_000L, values.get(SESSION).orElseThrow());
+    }
+
+    @Test
+    void vesuviusComparesNet() {
+        location("crimson_isle");
+        menu("Kuudra - Infernal Tier", icon(1, "Free Chest", "Reward", "FREE", ""),
+                icon(2, "Paid", "Reward", "Infernal Kuudra Key", ""));
+        assertEquals("4M", mark(0).text().orElseThrow());
+        assertEquals(0x403adf86, mark(0).highlight().orElseThrow());
+        assertEquals("991.98k", mark(1).text().orElseThrow());
+        assertTrue(mark(1).highlight().isEmpty());
+        assertTrue(panel().contains("Difference"));
+        assertTrue(values.get(RECENT).isEmpty());
+        settings.set(KEY_COST, "off");
+        assertTrue(mark(1).highlight().isPresent());
+        assertEquals(3, views.size());
+    }
+
+    @Test
+    void tiesLossesUnknownsRepricingAndMenuChanges() {
+        location("crimson_isle");
+        var book = new KeyBook();
+        book.learn(new KeyShop.Reading(KeyFaction.BARBARIAN, Map.of(
+                KeyTier.BASIC, new KeyShop.Offer(330, 2, 2, true),
+                KeyTier.HOT, new KeyShop.Offer(630, 4, 2, true))));
+        game.kernel().services().get(Trackers.class).tracker(Id.of("combat.kuudra_keys")).setLabel("book", book.encode());
+        game.prices().lowestBin("REWARD", 500).npc("REWARD", 100);
+        var one = icon(1, "Paid Chest", "Reward", "Kuudra Key", "");
+        var two = icon(2, "Paid", "Reward x2", "Hot Kuudra Key", "");
+        menu("Kuudra - Hot", one, two, icon(3, "Free", "Unknown", "FREE", ""));
+        assertEquals("−50", mark(0).text().orElseThrow());
+        assertTrue(mark(0).highlight().isPresent());
+        assertTrue(mark(1).highlight().isPresent());
+        assertTrue(mark(2).highlight().isEmpty());
+        assertEquals("?", mark(2).text().orElseThrow());
+        assertTrue(panel().contains("skip"));
+        game.prices().valuation(Valuation.NPC);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        assertTrue(mark(1).highlight().isEmpty());
+        game.prices().npc("REWARD", 600);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.VALUATION));
+        assertTrue(mark(0).highlight().isEmpty());
+        menu("Kuudra - Hot", one);
+        assertTrue(mark(0).highlight().isPresent());
+    }
+
+    @Test
+    void laterOpenedInSameVesuviusMenuCountsOnce() {
+        location("crimson_isle");
+        var opened = icon(1, "Free", "Reward", "FREE", "Already opened!");
+        menu("Kuudra - Infernal", opened);
+        assertTrue(claims.isEmpty());
+        menu("Kuudra - Infernal", icon(1, "Free", "Reward", "FREE", "Click to open!"));
+        game.accept(new Facts.MenuContents(1, List.of(opened)));
+        game.accept(new Facts.MenuContents(1, List.of(opened)));
+        assertEquals(1, claims.size());
+        assertTrue(values.get(RECENT).isEmpty());
+    }
+
+    @Test
+    void profileSwitchRestoresOnlyLifetime() {
+        stock(true);
+        open("Paid", "Click to open!");
+        stock(false);
+        assertEquals(1, claims.size());
+        profile.clear();
+        game.kernel().events().post(new ProfileChanged(Optional.of("Apple"), "Pear"));
+        assertTrue(values.get(TOTAL).isEmpty());
+        assertTrue(values.get(SESSION).isEmpty());
+        profile.set("second");
+        assertTrue(values.get(TOTAL).isEmpty());
+        assertTrue(values.get(SESSION).isEmpty());
+        profile.set("first");
+        assertTrue(values.get(SESSION).isEmpty());
+        assertEquals(991980L, values.get(TOTAL).orElseThrow());
+    }
+
+    @Test
+    void partialStacksDoNotArmOrUseLorePrice() {
+        stock(true);
+        menu("Paid Chest", new SlotItem(31, "minecraft:chest", null, 1, GameText.of("Open Reward Chest"),
+                List.of(GameText.of("Contents"), GameText.of("Unmapped"), GameText.of("Reward"),
+                        GameText.of("Cost"), GameText.of("Infernal Kuudra Key"))));
+        assertTrue(panel().contains("No price"));
+        assertTrue(values.get(INCOMPLETE).orElseThrow());
+        assertTrue(values.get(CHEST).isEmpty());
+        assertTrue(values.get(CHEST_VALUE).isEmpty());
+        stock(false);
+        assertTrue(claims.isEmpty());
+    }
+
+    @Test
+    void historyBonusAndSettingsRepriceVirtualEssenceWithoutRecounting() {
+        profile.set("pear");
+        game.kernel().services().get(PetHistory.class).remember("pear",
+                new PetReading("Kuudra", 100, Rarity.LEGENDARY, 0, 0, 0, null, true, false));
+        game.prices().lowestBin("ESSENCE_CRIMSON", 10);
+        menu("Free Chest", icon(31, "Open Reward Chest", "Crimson Essence x250", "FREE", ""),
+                new SlotItem(13, "minecraft:player_head", null, 1,
+                        new GameText("Crimson Essence x250", "§dCrimson Essence §8x250"), List.of()));
+        panel();
+        assertEquals(4_003_000L, values.get(CHEST).orElseThrow());
+        settings.set(EXTRA, 10L);
+        assertEquals(4_003_250L, values.get(CHEST).orElseThrow());
+        settings.set(PET_BONUS, false);
+        assertEquals(4_002_750L, values.get(CHEST).orElseThrow());
+        settings.set(ESSENCE, false);
+        assertEquals(4_000_000L, values.get(CHEST).orElseThrow());
+        assertTrue(claims.isEmpty());
+    }
+
+    @Test
+    void disabled() {
+        settings.set(Setting.toggle("combat.kuudra_profit.enabled", true), false);
+        game.kernel().features().refresh();
+        stock(true);
+        assertFalse(open("Paid", "Click to open!").contains("after key"));
+        stock(false);
+        assertTrue(views.isEmpty());
+        assertTrue(claims.isEmpty());
+        for (var key : List.of(CHEST, CHEST_VALUE, COST_VALUE, SESSION, LAST_RUN, TOTAL, INCOMPLETE, RECENT))
+            assertTrue(values.get(key).isEmpty());
+    }
+}

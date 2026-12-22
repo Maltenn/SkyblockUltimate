@@ -4950,6 +4950,30 @@
           "optional": true
         },
         {
+          "id": "kuudra_profit",
+          "title": "Kuudra chest profit",
+          "where": "Kuudra, then Vesuvius on the Crimson Isle",
+          "optional": true,
+          "todo": [
+            "Open your Emissary once so key prices are known",
+            "Finish a run holding the run's key",
+            "Open the Free Chest, then the Paid Chest",
+            "Claim the Paid Chest",
+            "Open Vesuvius and a run with unclaimed chests",
+            "Try a Paid Chest without its key if you can"
+          ],
+          "judge": [
+            "Key cost matches your shop price",
+            "Crimson Essence matches what you received",
+            "Free and Paid totals match the drops",
+            "Run counted once, session and per hour shown",
+            "Vesuvius marks match the chest panels",
+            "Note whether both chests can be opened"
+          ],
+          "features": ["kuudra-profit"],
+          "enable": ["combat.kuudra_profit", "combat.kuudra_keys", "everyday.pet"]
+        },
+        {
           "id": "kuudra_priority",
           "title": "Kuudra crate priority",
           "where": "Kuudra, supplies phase",
