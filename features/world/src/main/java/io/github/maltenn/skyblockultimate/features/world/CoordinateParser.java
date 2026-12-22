@@ -10,6 +10,12 @@ record CoordinateParser(boolean allowBare) {
     private record NumberAt(int block, int end) {}
 
     Optional<Found> parse(String message) {
+        // Every accepted form has three numbers. Removing formatting cannot add digits.
+        int digits = 0;
+        for (int i = 0; i < message.length() && digits < 3; i++) {
+            if (digit(message.charAt(i))) digits++;
+        }
+        if (digits < 3) return Optional.empty();
         String text = ChatCoordPatterns.SPACE.compiled().matcher(
                 ChatCoordPatterns.FORMAT.compiled().matcher(message).replaceAll("").replace('\u00a0', ' ')).replaceAll(" ");
         var sbo = ChatCoordPatterns.SBO.compiled().matcher(text);

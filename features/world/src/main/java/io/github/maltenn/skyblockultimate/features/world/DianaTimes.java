@@ -41,9 +41,8 @@ public final class DianaTimes implements Feature {
     static final Id STARTED = Id.of("diana.time_started");
     static final Id ENDED = Id.of("diana.time_ended");
 
-    private record Cached(String name, RareKind kind) {}
-    private final Map<Integer, Cached> names = new HashMap<>();
-    private final RareBook rare = new RareBook(m -> names.get(m.id()).kind);
+    private final RareNames names = new RareNames();
+    private final RareBook rare = new RareBook(names::kind);
     private final TimerBook timers = new TimerBook();
     private final List<Mob> visible = new ArrayList<>();
     private Set<String> extras;
@@ -129,31 +128,22 @@ public final class DianaTimes implements Feature {
         context.own(settings.onChange(DianaRare.EXTRA_NAMES, ignored -> {
             extras = RareKind.extras(settings.get(DianaRare.EXTRA_NAMES));
             if (demand == null) return;
-            names.replaceAll((id, old) -> classify(old.name));
+            names.begin(extras);
             long now = clock.millis();
-            timers.removeExtras(id -> names.get(id).kind == null);
-            apply(rare.removeExtras(id -> names.get(id).kind == null, now), List.of(), now);
+            timers.removeExtras(names::removed);
+            apply(rare.removeExtras(names::removed, now), List.of(), now);
             mobs.player().ifPresent(p -> scan(mobs.nearby(), p));
         }));
         refresh();
-    }
-
-    private Cached classify(String name) {
-        return new Cached(name, RareKind.match(name, extras).orElse(null));
     }
 
     private void scan(List<Mob> read, Vec3 feet) {
         boolean first = player == null;
         player = feet;
         visible.clear();
-        for (Mob mob : read) {
-            var cached = names.get(mob.id());
-            if (cached == null || !cached.name.equals(mob.name())) {
-                cached = classify(mob.name());
-                names.put(mob.id(), cached);
-            }
-            if (cached.kind != null) visible.add(mob);
-        }
+        names.begin(extras);
+        names.retain(id -> timers.tracks(id) || rare.remembers(id));
+        for (Mob mob : read) if (names.visible(mob)) visible.add(mob);
         // RareBook needs the initial snapshot even when the Hub is empty.
         if (!first && visible.isEmpty() && !rare.busy() && !timers.busy()) return;
         long now = clock.millis();

@@ -22,6 +22,20 @@ class ShareBookTest {
     }
 
     @Test
+    void editsReclassifyTheSameNearbyName() {
+        var nearby = List.of(mob(1000, "Special", 2));
+        book.configure(15, Set.of(), true);
+        book.seen(dig, nearby, 0);
+        assertNull(book.target(0));
+        book.configure(15, Set.of("special"), true);
+        book.seen(dig, nearby, 100);
+        assertEquals(OTHER_RARE, book.target(100).kind());
+        book.configure(15, Set.of(), true);
+        book.seen(dig, nearby, 200);
+        assertNull(book.target(200));
+    }
+
+    @Test
     void followsIdAndRequiresThreeNearbyMisses() {
         book.dug(INQUISITOR, dig, 0);
         book.seen(dig, List.of(mob(1, "Sphinx", 1), mob(2, "Minos Inquisitor", 13)), 100);

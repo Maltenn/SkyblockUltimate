@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
 import java.util.ArrayDeque;
-import java.util.Locale;
 import java.util.OptionalLong;
 
 /** One visit. Only intervals between actual readings contribute to the drain estimate. */
@@ -77,8 +76,6 @@ final class RiftClock {
     }
 
     static String format(long seconds) {
-        return seconds < 3600
-                ? String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)
-                : String.format(Locale.ROOT, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
+        return TimeText.clock(seconds);
     }
 }

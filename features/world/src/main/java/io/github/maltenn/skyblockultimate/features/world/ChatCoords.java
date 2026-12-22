@@ -28,6 +28,7 @@ import io.github.maltenn.skyblockultimate.features.world.CoordinateParser.Found;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -62,6 +63,8 @@ public final class ChatCoords implements Feature {
     private Settings settings;
     private InstantSource clock;
     private Waypoints waypoints;
+    private PlayerPosition position;
+    private String[] ignoredNames;
     private WorldShapes.Handle shapes;
     private ChatMarkers markers;
     private ValuePublisher<Long> count;
@@ -78,6 +81,9 @@ public final class ChatCoords implements Feature {
         settings = context.service(Settings.class);
         clock = context.service(InstantSource.class);
         waypoints = context.service(Waypoints.class);
+        position = context.service(PlayerPosition.class);
+        ignore(settings.get(IGNORE));
+        context.own(settings.onChange(IGNORE, this::ignore));
         shapes = context.own(context.service(WorldShapes.class).add(List.of()));
         markers = new ChatMarkers(settings.get(SECONDS), settings.get(MAX_MARKERS).intValue());
         Values values = context.service(Values.class);
@@ -126,11 +132,16 @@ public final class ChatCoords implements Feature {
         registered.clear();
     }
 
+    private void ignore(String csv) {
+        ignoredNames = csv.split(",");
+        for (int i = 0; i < ignoredNames.length; i++) ignoredNames[i] = ignoredNames[i].strip();
+    }
+
     private void accept(Channel channel, TextMatch match) {
         if (island.isBlank() || !settings.get(channel.setting)) return;
         String sender = match.group("sender");
-        for (String ignored : settings.get(IGNORE).split(",")) {
-            if (sender.equalsIgnoreCase(ignored.strip())) return;
+        for (String ignored : ignoredNames) {
+            if (sender.equalsIgnoreCase(ignored)) return;
         }
         if (island.equals("crystal_hollows") && NucleusPatterns.SHARE.compiled().matcher(match.text()).matches()) return;
         new CoordinateParser(settings.get(BARE)).parse(match.group("message"))
@@ -139,11 +150,17 @@ public final class ChatCoords implements Feature {
 
     private void share(Channel channel, String sender, Found point) {
         // Compare by identity so a saved waypoint with identical fields still blocks a share.
-        List<Waypoint> others = waypoints.on(island).stream()
-                .filter(w -> registered.values().stream().noneMatch(r -> r.waypoint == w)).toList();
+        List<Waypoint> others = waypoints.on(island);
+        if (!registered.isEmpty()) {
+            var own = new IdentityHashMap<Waypoint, Boolean>(registered.size());
+            for (Registration r : registered.values()) own.put(r.waypoint, true);
+            var remaining = new ArrayList<Waypoint>(others.size());
+            for (Waypoint w : others) if (!own.containsKey(w)) remaining.add(w);
+            others = remaining;
+        }
         long now = clock.millis();
         Optional<Marker> result = markers.add(island, sender, channel, point, others, now);
-        Optional<Vec3> feet = context.service(PlayerPosition.class).feet();
+        Optional<Vec3> feet = position.feet();
         update(now, feet, true);
         if (result.isEmpty()) return;
         Marker marker = result.get();
@@ -160,7 +177,7 @@ public final class ChatCoords implements Feature {
 
     private void refresh(boolean force) {
         long now = clock.millis();
-        Optional<Vec3> feet = context.service(PlayerPosition.class).feet();
+        Optional<Vec3> feet = position.feet();
         List<Marker> reached = markers.refresh(island, settings.get(CLEAR_ON_ARRIVAL) ? feet : Optional.empty(), now);
         update(now, feet, force);
         for (Marker m : reached) {

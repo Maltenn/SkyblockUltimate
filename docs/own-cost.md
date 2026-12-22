@@ -179,6 +179,48 @@ including pauses. Some worst times increased even where allocations fell.
 | Expanded Kuudra splits | 9.67 / 744.9 / 13920 | 6.93 / 909.7 / 8208 | Format clocks and millisecond deltas directly |
 | Five-row dungeon splits | 7.51 / 1305.8 / 20992 | 5.48 / 503.4 / 9977 | Format millisecond times and differences directly |
 
+### World results
+
+Windows, JDK 25, 2026-12-21. The full replay's owner report only lists the top eight
+per workload. A local probe measured individual features in ReplayHarness, including
+event dispatch, and called the clock, CSV, sharing search and fight selection helpers
+directly. Each cell gives **mean µs / worst µs / bytes per operation**. The mean and
+allocation are medians of three runs of 15,000 calls after 15,000 warmups. Worst is
+the slowest single call across runs, including pauses on a busy machine.
+
+Mob updates repeated 60 Zombies with ten different health tags. Sidebar events repeated
+15 unrelated lines. The changing-ID case cycled 50 groups of 60 mobs with ten different
+names, switching every five events, with 50,000 warmup and 50,000 measured calls.
+The Diana rare and timer scans traded about 0.2–0.3 µs per update for lower allocation
+and stopped keeping a name for every ordinary mob ID seen since joining the server.
+At five updates a second the two stable scans together saved about 8.7 KB per second.
+
+| Work | Before | After | Why |
+| --- | --- | --- | --- |
+| Volt, no target | 5.581 / 21313.3 / 8480 | 0.945 / 1173.2 / 83 | Reuse name matches and skip the empty result list |
+| Volt, one stationary charge | 4.045 / 2664.6 / 6090 | 1.943 / 846.8 / 2448 | Reuse the last ring until its center, radius or tint changes and collect countdown values in one pass |
+| Blood Effigies, Château tags | 5.917 / 14450.5 / 19824 | 1.374 / 1028.5 / 584 | Remember parsed tag text and misses while still locating each tag |
+| Blood Effigies, sidebar | 1.005 / 4525.3 / 2440 | 0.807 / 550.3 / 570 | Remember which lines contain glyphs |
+| Blood Effigies, bundled positions | 38.46 / 23646 / 21240 | 0.034 / 166.8 / 0 | Read the immutable CSV once, restore learned positions separately |
+| Motes, sidebar | 0.789 / 8218.7 / 2200 | 0.55 / 279.3 / 560 | Reuse balance-line matches while still processing flicker |
+| Shy, no cue | 4.021 / 11607.9 / 536 | 1.499 / 3902.8 / 456 | Skip empty streams and sublists, index visible episodes for expiry |
+| Rift Time, 1:02:03 | 1.379 / 12955.8 / 824 | 0.189 / 259 / 144 | Pad clock fields directly |
+| Diana boss info, tags | 1.226 / 1226.8 / 2424 | 0.466 / 597 / 0 | Avoid capturing callbacks for cached tags |
+| Diana rare mobs | 0.36 / 867.6 / 992 | 0.571 / 1731.9 / 121 | Classify by name, keep ID-to-name lookups only for custom encounters |
+| Diana kill timers, mob scan | 0.279 / 1265 / 960 | 0.461 / 570.9 / 88 | Use the same bounded name reader with separate fight state |
+| Diana kill timers, one fight | 0.607 / 622.3 / 691 | 0.108 / 61.7 / 59 | Select the preferred fight and count visible fights without streams |
+| Diana kill timers, 2:05 | 0.27 / 1051.6 / 608 | 0.126 / 1940.9 / 96 | Share clock formatting with Rift Time |
+| Diana sharing, nearby search | 3.161 / 5930.8 / 2064 | 0.411 / 658 / 128 | Reuse names and compare candidate distances in one pass |
+| Chat coordinates, plain party line | 4.666 / 24696.2 / 1322 | 1.372 / 1740.6 / 688 | Skip parsing without three digits and split ignored names on edits |
+| Chat coordinates, repeated share | 5.316 / 7221.3 / 5071 | 4.087 / 4571.8 / 4776 | Index temporary waypoints by identity instead of nesting streams |
+| Diana rare mobs, changing IDs | 0.616 / 3719.6 / 984 | 0.883 / 4925.6 / 344 | Reuse common names when the crowd changes |
+| Diana kill timers, changing IDs | 0.79 / 6871.4 / 960 | 1.018 / 4267.7 / 376 | Reuse common names when the crowd changes |
+
+In the standalone all-feature replay, the only world owner listed in both runs was
+`world.chat_coords` on busy chat. Its mean went from 2.03 µs to 0.96 µs and allocation
+from 188 to 36 bytes per busy line. The replay reports worst times for the whole
+workload only. The party-line probe above includes dispatch and uses a different mix.
+
 ### Screen results
 
 ### Combat results (Windows, JDK 25, 2026-12-21)

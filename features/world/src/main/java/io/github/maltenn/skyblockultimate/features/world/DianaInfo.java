@@ -198,9 +198,16 @@ public final class DianaInfo implements Feature {
         if (player == null) return;
         var read = new ArrayList<FightBook.Seen>();
         for (NameTag tag : mobs.nameTags()) {
-            var cached = cache.computeIfAbsent(tag.text(), this::classify);
-            if (cache.size() > 512) cache.pollFirstEntry();
-            cached.ifPresent(t -> read.add(new FightBook.Seen(tag.id(), tag.position(), t.parsed, t.species)));
+            var cached = cache.get(tag.text());
+            if (cached == null) {
+                cached = classify(tag.text());
+                cache.put(tag.text(), cached);
+                if (cache.size() > 512) cache.pollFirstEntry();
+            }
+            if (cached.isPresent()) {
+                Tag t = cached.get();
+                read.add(new FightBook.Seen(tag.id(), tag.position(), t.parsed, t.species));
+            }
         }
         if (read.isEmpty() && book.fights().isEmpty() && !freeze.busy() && timer == null) return;
         long now = clock.millis();

@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -33,7 +34,6 @@ import io.github.maltenn.skyblockultimate.features.world.EffigyBook.State;
 import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 @RegisterFeature(id = "world.rift_effigies", islands = {RiftTime.ISLAND})
@@ -174,8 +174,18 @@ public final class RiftEffigies implements Feature {
         refresh();
     }
 
+    private final TextMemo<Boolean> glyphs = new TextMemo<>(text -> EffigyPatterns.glyphs(text) > 0);
+
     private void sidebar(Sidebar sidebar) {
-        if (demand != null) line.set(sidebar.lines().stream().anyMatch(s -> EffigyPatterns.glyphs(s) > 0));
+        if (demand == null) return;
+        glyphs.begin(EffigyPatterns.SIDEBAR.compiled());
+        for (String text : sidebar.lines()) {
+            if (glyphs.get(text)) {
+                line.set(true);
+                return;
+            }
+        }
+        line.set(false);
     }
 
     private static boolean chateau(ValueReader reader) {
@@ -186,6 +196,7 @@ public final class RiftEffigies implements Feature {
         if (demand == null || !chateau(values) && !mobs.player().map(book::near).orElse(false)) return;
         long now = clock.millis();
         boolean changed = false;
+        book.beginScan();
         for (var tag : mobs.nameTags()) {
             var hit = book.observe(tag.text(), tag.position(), now);
             if (hit == null) continue;
@@ -270,7 +281,7 @@ public final class RiftEffigies implements Feature {
     }
 
     private static String time(long seconds) {
-        return String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60);
+        return TimeText.padded(seconds / 60) + ":" + TimeText.padded(seconds % 60);
     }
 
     private void marker(List<Shape> markers, Slot slot, Row row) {

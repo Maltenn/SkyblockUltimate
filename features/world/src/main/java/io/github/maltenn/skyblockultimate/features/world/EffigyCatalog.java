@@ -10,7 +10,11 @@ final class EffigyCatalog {
 
     private EffigyCatalog() {}
 
-    static List<Effigy> load() {
+    private static final List<Effigy> BUNDLED = read();
+
+    static List<Effigy> load() { return BUNDLED; }
+
+    private static List<Effigy> read() {
         try (var input = EffigyCatalog.class.getResourceAsStream("/data/world/blood_effigies.csv")) {
             return input == null ? List.of() : parse(new String(input.readAllBytes(), StandardCharsets.UTF_8));
         } catch (IOException ignored) {

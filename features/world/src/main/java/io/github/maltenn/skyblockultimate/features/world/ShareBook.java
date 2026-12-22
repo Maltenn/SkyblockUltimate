@@ -42,6 +42,7 @@ final class ShareBook {
     private int missing;
     private long lifetime = 60_000;
     private Set<String> extras = Set.of();
+    private final RareNames names = new RareNames();
     private boolean others;
     private String last;
     private long filledAt;
@@ -72,10 +73,11 @@ final class ShareBook {
     }
 
     private RareKind kind(Mob mob) {
-        return mob.health().orElse(1) <= 0 ? null : RareKind.match(mob.name(), extras).orElse(null);
+        return mob.health().orElse(1) <= 0 ? null : names.kind(mob);
     }
 
     void seen(Vec3 feet, List<Mob> mobs, long now) {
+        names.begin(extras);
         if (target(now) != null && target.own) {
             if (bound == null) {
                 if (now - dugAt <= 5000) mobs.stream()
@@ -97,9 +99,16 @@ final class ShareBook {
             if (missing < 3) return;
         }
         forgetTarget();
-        if (others && feet != null) mobs.stream().filter(m -> m.position().distanceTo(feet) <= 32 && kind(m) != null)
-                .min(Comparator.comparingDouble(m -> m.position().distanceTo(feet)))
-                .ifPresent(m -> target = new Target(kind(m), m.position(), false, false));
+        if (!others || feet == null) return;
+        double best = Double.POSITIVE_INFINITY;
+        for (Mob mob : mobs) {
+            double distance = mob.position().distanceTo(feet);
+            if (distance > 32 || distance >= best) continue;
+            RareKind type = kind(mob);
+            if (type == null) continue;
+            best = distance;
+            target = new Target(type, mob.position(), false, false);
+        }
     }
 
     List<Entry> entries() { return List.copyOf(entries); }
@@ -143,6 +152,8 @@ final class ShareBook {
     }
 
     List<Removal> checkArrival(Vec3 feet, List<Mob> mobs, long now) {
+        if (entries.isEmpty()) return List.of();
+        names.begin(extras);
         var removed = new ArrayList<Removal>();
         entries.removeIf(entry -> {
             Report r = entry.latest();

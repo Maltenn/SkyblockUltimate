@@ -26,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMemo;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -92,7 +93,7 @@ public final class RiftMotes implements Feature {
         // The switch may have been enabled mid-visit. Only seed from a visible balance.
         if (visit != null) {
             SkyblockState state = context.service(SkyblockState.class);
-            if (state.sidebar().lines().stream().anyMatch(line -> MotesPatterns.BALANCE.compiled().matcher(line).matches()))
+            if (hasBalance(state.sidebar().lines()))
                 balance(values.get(SkyblockValues.MOTES_EXACT));
             state.tabList().widgets().forEach(this::tab);
         }
@@ -125,7 +126,7 @@ public final class RiftMotes implements Feature {
         active.add(values.observe(SkyblockValues.MOTES_EXACT, this::balance));
         active.add(context.on(SidebarChanged.class, event -> {
             // The domain retains the last value across flicker, including an unchanged return.
-            if (event.sidebar().lines().stream().noneMatch(line -> MotesPatterns.BALANCE.compiled().matcher(line).matches()))
+            if (!hasBalance(event.sidebar().lines()))
                 visit.missing(clock.millis());
             else balance(values.get(SkyblockValues.MOTES_EXACT));
         }));
@@ -214,6 +215,15 @@ public final class RiftMotes implements Feature {
                 return;
             }
         }
+    }
+
+    private final TextMemo<Boolean> balances = new TextMemo<>(line ->
+            MotesPatterns.BALANCE.compiled().matcher(line).matches());
+
+    private boolean hasBalance(List<String> lines) {
+        balances.begin(MotesPatterns.BALANCE.compiled());
+        for (String line : lines) if (balances.get(line)) return true;
+        return false;
     }
 
     private void balance(Optional<Double> amount) {

@@ -19,6 +19,19 @@ and active pattern, then check the current item and reward state. Kuudra readers
 `TextMemo` for tag meanings only. Pattern changes invalidate the memo, and each scan
 uses current positions, even when many crates or piles share the same text.
 
+## World feature cost
+
+The [client-thread measurements](own-cost.md#world-results) cover the Hub and Rift scans.
+Volt, Blood Effigies, Motes and Diana reuse text matches across reads. Each scan still checks
+current positions, health and deadlines. Changing the configured names also invalidates misses.
+The Diana trackers keep names by ID only for custom encounters that may still need to be
+reclassified, including recent results and suspended fights. The server-local history of rare
+IDs remains separate so a trailing tag cannot start a second timer.
+
+Chat coordinates skip parsing lines with fewer than three digits. When comparing shares with
+existing waypoints, only the actual temporary markers are excluded. A separately saved waypoint
+with identical fields still prevents a duplicate.
+
 ## Combat text audit (2026-12-17)
 
 - Slayer keeps the same quest history for Atoned Horror, Conjoined Brood and Bloodfiend.
