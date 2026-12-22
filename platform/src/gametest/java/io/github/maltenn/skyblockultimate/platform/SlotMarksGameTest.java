@@ -6,6 +6,7 @@ import com.mojang.serialization.JsonOps;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -37,6 +38,7 @@ import net.minecraft.world.item.component.ItemLore;
 final class SlotMarksGameTest {
     private static final Setting<Boolean> TIMERS = Setting.toggle("everyday.cooldowns.enabled", true);
     private static final ValueKey<String> TIMER_B = ValueKey.of("timers.b_state", String.class);
+    private static final Setting<Long> CRAFT_MINIMUM = io.github.maltenn.skyblockultimate.features.items.QuickCraftGuard.MIN_VALUE;
     private final ClientGameTestContext context;
     private final TestSingleplayerContext world;
     private final SkyblockUltimateClient mod;
@@ -84,6 +86,7 @@ final class SlotMarksGameTest {
             superpairs();
             equipment();
             previews();
+            shops();
             commands();
         } finally {
             context.runOnClient(c -> {
@@ -201,6 +204,157 @@ final class SlotMarksGameTest {
             world.getServer().runCommand("gamemode creative @a");
             context.waitTicks(5);
         }
+    }
+
+    /** Essence and NPC shops, quick craft, menu focus and the Bazaar key, with fixed prices. */
+    private void shops() {
+        context.runOnClient(c -> TooltipGameTest.prices(mod));
+        context.waitTicks(5);
+        world.getServer().runCommand("clear @a");
+        world.getServer().runCommand("gamemode survival @a");
+        var sent = new java.util.ArrayList<String>();
+        var sink = context.computeOnClient(c -> {
+            var before = mod.commandKeys().sender.sink;
+            mod.commandKeys().sender.sink = sent::add;
+            return before;
+        });
+        try {
+            carry(0, SbuClientGameTest.skyblockItem(Items.IRON_SWORD, "HYPERION", "§6Hyperion", "§6§lLEGENDARY DUNGEON SWORD"));
+            carry(1, SbuClientGameTest.skyblockItem(Items.POTION, "POTION", "§fSpeed VIII Potion", "§f§lCOMMON"));
+            carry(2, SbuClientGameTest.skyblockItem(Items.DIAMOND_BLOCK, "ENCHANTED_DIAMOND_BLOCK",
+                    "§9Enchanted Diamond Block", "§9§lRARE"));
+            carry(9, SbuClientGameTest.skyblockItem(Items.IRON_CHESTPLATE, "NECRON_CHESTPLATE", "§6Necron's Chestplate",
+                    "§6§lLEGENDARY DUNGEON CHESTPLATE"));
+            for (int gui : List.of(2, 3, 4)) {
+                context.runOnClient(c -> {
+                    c.options.guiScale().set(gui);
+                    c.resizeGui();
+                });
+                essenceShop(gui, sent);
+                npcShop(gui);
+                craft(gui);
+                focus(gui);
+            }
+            bazaarKey(sent);
+        } finally {
+            context.runOnClient(c -> mod.commandKeys().sender.sink = sink);
+            world.getServer().runCommand("clear @a");
+            world.getServer().runCommand("gamemode creative @a");
+            context.waitTicks(5);
+        }
+    }
+
+    private void carry(int slot, ItemStack stack) {
+        world.getServer().runOnServer(server ->
+                server.getPlayerList().getPlayers().getFirst().getInventory().setItem(slot, stack.copy()));
+        context.waitTicks(2);
+    }
+
+    private void essenceShop(int gui, List<String> sent) {
+        var chest = new SimpleContainer(54);
+        chest.setItem(4, plain(Items.NETHER_STAR, "§dWither Essence Shop", "§7Your Wither Essence: §d2,275"));
+        String[][] perks = {{"Forbidden Health III", "500"}, {"Forbidden Defense II", "250"}, {"Forbidden Speed II", "250"},
+                {"Forbidden Intelligence V", "1,500"}, {"Forbidden Strength I", "100"}, {"Forbidden Blessing IV", "800"},
+                {"Echos of the Lost II", "500"}};
+        for (int i = 0; i < perks.length; i++) {
+            chest.setItem(10 + i, plain(Items.ENCHANTED_BOOK, "§a" + perks[i][0], "§7Grants a permanent bonus.", "",
+                    "§7Cost", "§d" + perks[i][1] + " Wither Essence", "", "§eClick to unlock!"));
+        }
+        openMenu(chest, "Wither Essence Shop");
+        hover(10, false);
+        context.takeScreenshot("sbu-essence-shop-" + gui);
+        if (gui == 3) {
+            Rect card = context.computeOnClient(c -> mod.menuExtras().panelBounds().orElse(null));
+            check.accept("the essence card stands beside the shop", card != null);
+            if (card != null) {
+                sent.clear();
+                // Header, Owned, Next tiers, All tiers, then Instant buy.
+                context.getInput().setCursorPos((card.x() + 30) * gui, (card.y() + card.height() * 0.37) * gui);
+                context.waitTicks(6);
+                context.takeScreenshot("sbu-essence-shop-buy");
+                context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                context.waitTicks(4);
+                check.accept("one click on the price sends one search " + sent, sent.equals(List.of("bz Wither Essence")));
+            }
+        }
+        close();
+    }
+
+    private void npcShop(int gui) {
+        var chest = new SimpleContainer(54);
+        chest.setItem(10, SbuClientGameTest.skyblockItem(Items.PLAYER_HEAD, "RECOMBOBULATOR_3000", "§6Recombobulator 3000",
+                "§6§lLEGENDARY", "", "§7Cost", "§d1,000 Wither Essence", "", "§eClick to trade!"));
+        chest.setItem(11, SbuClientGameTest.skyblockItem(Items.BOOK, "HOT_POTATO_BOOK", "§5Hot Potato Book",
+                "§5§lEPIC", "", "§7Cost", "§d5,000 Wither Essence", "", "§eClick to trade!"));
+        chest.setItem(49, plain(Items.HOPPER, "§aSell Item", "§7Click items in your inventory to", "§7sell",
+                "§7them to this Shop!"));
+        openMenu(chest, "Test Merchant");
+        hover(10, false);
+        context.takeScreenshot("sbu-npc-shop-" + gui);
+        close();
+    }
+
+    private void craft(int gui) {
+        var chest = new SimpleContainer(54);
+        for (int row = 1; row < 4; row++) for (int column = 1; column < 4; column++) chest.setItem(row * 9 + column, pane());
+        chest.setItem(16, SbuClientGameTest.skyblockItem(Items.PLAYER_HEAD, "RECOMBOBULATOR_3000", "§6Recombobulator 3000",
+                "§6§lLEGENDARY", "", "§eClick to craft!"));
+        chest.setItem(25, SbuClientGameTest.skyblockItem(Items.BOOK, "HOT_POTATO_BOOK", "§5Hot Potato Book",
+                "§5§lEPIC", "", "§eClick to craft!"));
+        chest.setItem(34, plain(Items.BARRIER, "§cQuick Crafting Slot"));
+        context.runOnClient(c -> mod.kernel().settings().override(CRAFT_MINIMUM, 1_000_000L));
+        openMenu(chest, "Craft Item");
+        hover(16, false);
+        context.takeScreenshot("sbu-quick-craft-" + gui);
+        String marks = context.computeOnClient(c -> {
+            var menu = mod.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+            var out = new StringBuilder();
+            for (int slot : new int[] {16, 25, 34}) {
+                out.append(mod.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu)
+                        .filter(mark -> mark.highlight().isPresent()).isPresent() ? 'x' : '-');
+            }
+            return out.toString();
+        });
+        check.accept("only the dear quick craft result is dark at GUI scale " + gui + " " + marks, marks.equals("x--"));
+        context.runOnClient(c -> mod.kernel().settings().clearOverride(CRAFT_MINIMUM));
+        close();
+    }
+
+    private void focus(int gui) {
+        for (String title : List.of("Potion Bag", "Stats & Equipment", "Attribute Fusion")) {
+            openMenu(new SimpleContainer(54), title);
+            hover(0, true);
+            if (gui == 3) context.takeScreenshot("sbu-menu-focus-" + title.toLowerCase(java.util.Locale.ROOT)
+                    .replaceAll("[^a-z]+", "-"));
+            close();
+        }
+    }
+
+    /** One press of the key sends one command, also when the key is held into the next menu. */
+    private void bazaarKey(List<String> sent) {
+        context.runOnClient(c -> {
+            c.options.guiScale().set(3);
+            c.resizeGui();
+        });
+        openMenu(new SimpleContainer(54), "Large Chest");
+        sent.clear();
+        context.waitTicks(20);
+        hover(2, true);
+        context.getInput().holdKey(InputConstants.KEY_F8);
+        context.waitTicks(30);
+        check.accept("a held Bazaar key sends one command " + sent, sent.equals(List.of("bz Enchanted Diamond Block")));
+        close();
+        openMenu(new SimpleContainer(54), "Large Chest");
+        hover(2, true);
+        check.accept("and nothing more in the next menu " + sent, sent.size() == 1);
+        context.getInput().releaseKey(InputConstants.KEY_F8);
+        context.waitTicks(20);
+        hover(0, true);
+        context.getInput().pressKey(InputConstants.KEY_F8);
+        context.waitTicks(5);
+        check.accept("an item without a Bazaar page goes to the auctions " + sent,
+                sent.equals(List.of("bz Enchanted Diamond Block", "auctionsearch Hyperion")));
+        close();
     }
 
     /** A tall preview, a standing panel and a wide tooltip share the screen at every GUI scale. */
