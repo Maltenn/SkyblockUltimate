@@ -108,9 +108,10 @@ public final class ItemCatalogService {
             if (cached.isPresent()) {
                 install(ItemCatalog.parse(cached.get()));
                 Instant written = Files.getLastModifiedTime(file).toInstant();
-                Instant due = written.plus(interval);
+                Instant now = clock.instant();
+                Instant due = written.isAfter(now) ? now : written.plus(interval); // a clock set back: age unknown
                 lastResult = "cached copy from " + written;
-                nextRefresh = due.isAfter(clock.instant()) ? due : clock.instant();
+                nextRefresh = due.isAfter(now) ? due : now;
                 return;
             }
             lastResult = "no cached copy";
@@ -133,10 +134,14 @@ public final class ItemCatalogService {
                 if (fresh.size() == 0) {
                     throw new DataFormatException("item list is empty");
                 }
-                AtomicFiles.write(cacheDir.resolve(CACHE), response.body());
-                writeEtag(response.etag());
                 install(fresh);
                 lastResult = "downloaded " + fresh.size() + " item(s) at " + now;
+                try {
+                    AtomicFiles.write(cacheDir.resolve(CACHE), response.body());
+                    writeEtag(response.etag());
+                } catch (IOException e) {
+                    lastResult += ", not cached: " + e.getMessage(); // the list still counts without a copy on disk
+                }
             }
             nextRefresh = now.plus(interval);
         } catch (IOException | DataFormatException | RuntimeException e) {

@@ -125,4 +125,51 @@ class TrackerStoreTest {
         store.setProfile(Optional.of("../../evil"));
         assertEquals(TrackerStore.UNKNOWN, store.profile());
     }
+
+    @Test
+    void countersThatNeverRestAreSavedEveryMinute() {
+        TrackerStore store = store();
+        store.setProfile(Optional.of("apple"));
+        Tracker crops = store.tracker(Id.of("crops"));
+        for (int tick = 0; tick < TrackerStore.LONGEST_UNSAVED_TICKS; tick++) {
+            crops.add("wheat", 1);
+            store.tick();
+        }
+        TrackerStore afterCrash = store();
+        afterCrash.setProfile(Optional.of("apple"));
+        assertEquals(TrackerStore.LONGEST_UNSAVED_TICKS, afterCrash.tracker(Id.of("crops")).total("wheat"));
+    }
+
+    @Test
+    void aQueuedSaveIsReadBackWhenTheProfileReturns() {
+        ClientThread thread = new ClientThread();
+        thread.bindToCurrentThread();
+        List<Runnable> queue = new ArrayList<>();
+        TrackerStore store = new TrackerStore(thread, clock, folder, queue::add, problems::add);
+        Tracker crops = store.tracker(Id.of("crops"));
+        store.setProfile(Optional.of("apple"));
+        crops.add("wheat", 5);
+        for (int tick = 0; tick < TrackerStore.SAVE_DELAY_TICKS; tick++) {
+            store.tick();
+        }
+        store.setProfile(Optional.of("pear"));
+        store.setProfile(Optional.of("apple"));
+        assertEquals(5, crops.total("wheat"));
+        crops.add("wheat", 1);
+        store.flush();
+        queue.forEach(Runnable::run);
+        store.setProfile(Optional.of("pear"));
+        store.setProfile(Optional.of("apple"));
+        assertEquals(6, crops.total("wheat"), "the old save must not come back");
+    }
+
+    @Test
+    void oneDamagedEntryKeepsTheOthers() throws Exception {
+        Files.writeString(folder.resolve("apple.json"),
+                "{\"version\":1,\"totals\":{\"a\":5,\"b\":{\"bad\":\"x\",\"n\":2},\"c\":{\"n\":3}}}");
+        TrackerStore store = store();
+        store.setProfile(Optional.of("apple"));
+        assertEquals(2, store.tracker(Id.of("b")).total("n"));
+        assertEquals(3, store.tracker(Id.of("c")).total("n"));
+    }
 }

@@ -9,6 +9,8 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 /**
  * {@link DataFetcher} over HTTPS with the JDK client: short timeouts, a size limit, and an
@@ -20,6 +22,8 @@ public final class HttpDataFetcher implements DataFetcher {
     /** GitHub, and the hosts its release downloads redirect to. */
     public static final Set<String> GITHUB_HOSTS =
             Set.of("github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com");
+
+    private static final Duration BODY_TIMEOUT = Duration.ofSeconds(90);
 
     private final HttpClient client;
     private final Set<String> allowedHosts;
@@ -45,6 +49,7 @@ public final class HttpDataFetcher implements DataFetcher {
         try {
             HttpResponse<InputStream> response = client.send(request.build(), HttpResponse.BodyHandlers.ofInputStream());
             checkHost(response.uri());
+            var limit = closeAfter(response.body(), BODY_TIMEOUT);
             try (InputStream body = response.body()) {
                 if (response.statusCode() == 304) {
                     return new Response(304, new byte[0], etag);
@@ -56,11 +61,27 @@ public final class HttpDataFetcher implements DataFetcher {
                     throw new IOException("response larger than " + maxBytes + " bytes");
                 }
                 return new Response(200, BundleCodec.readLimited(body, maxBytes), response.headers().firstValue("ETag"));
+            } finally {
+                limit.cancel(false);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IOException("interrupted", e);
         }
+    }
+
+    /**
+     * The request timeout ends with the headers, so a connection that dies in the middle of the
+     * body would block the download thread for good. Closing the stream makes its read fail.
+     */
+    static CompletableFuture<Void> closeAfter(InputStream body, Duration limit) {
+        return CompletableFuture.runAsync(() -> {
+            try {
+                body.close();
+            } catch (IOException e) {
+                // the reader notices either way
+            }
+        }, CompletableFuture.delayedExecutor(limit.toMillis(), TimeUnit.MILLISECONDS));
     }
 
     private void checkHost(URI uri) throws IOException {

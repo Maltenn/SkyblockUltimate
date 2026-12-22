@@ -84,6 +84,8 @@ public final class HudEditor {
     private Map<Id, Rect> heldRects = Map.of();
     private Map<Id, Rect> heldRaw = Map.of();
     private Set<Id> offCanvas = Set.of();
+    /** The cards {@link #rects} is for: a feature switched on or off changes them. */
+    private List<Id> resolvedIds = List.of();
     private int resolvedRevision = -1;
     private boolean screenChanged = true;
 
@@ -260,13 +262,14 @@ public final class HudEditor {
      */
     public Map<Id, Rect> rects() {
         Set<Id> off = new HashSet<>();
+        dropGone();
         List<Id> ids = widgets();
         for (Id id : ids) {
             if (!onCanvas(id)) {
                 off.add(id);
             }
         }
-        if (resolvedRevision != layout.revision() || screenChanged || !off.equals(offCanvas)) {
+        if (resolvedRevision != layout.revision() || screenChanged || !off.equals(offCanvas) || !ids.equals(resolvedIds)) {
             Map<Id, Size> sizes = new LinkedHashMap<>();
             for (Id id : ids) {
                 sizes.put(id, catalog.previewSize(catalog.place(id).equals(id) ? face(id) : id));
@@ -282,6 +285,7 @@ public final class HudEditor {
             resolvedRevision = layout.revision();
             screenChanged = false;
             offCanvas = off;
+            resolvedIds = ids;
         }
         return rects;
     }
@@ -441,6 +445,7 @@ public final class HudEditor {
     }
 
     public Set<Id> selection() {
+        dropGone();
         return Set.copyOf(selection);
     }
 
@@ -610,6 +615,10 @@ public final class HudEditor {
 
     /** The release, in real GUI pixels. Commits the drag or resize as one undoable edit. */
     public void pointerUp(PointerEvent gui) {
+        finishDrag();
+    }
+
+    private void finishDrag() {
         switch (mode) {
             case MOVE -> finishMove();
             case RESIZE -> commit("Resize");
@@ -1096,7 +1105,15 @@ public final class HudEditor {
 
     // ---- Helpers --------------------------------------------------------------------------------
 
+    /** A feature switched off while the editor is open takes its cards along. */
+    private void dropGone() {
+        if (!selection.isEmpty()) {
+            selection.retainAll(new HashSet<>(catalog.widgets()));
+        }
+    }
+
     private List<Id> unlockedSelection() {
+        dropGone();
         List<Id> out = new ArrayList<>();
         for (Id id : selection) {
             if (!entry(id).locked()) {
@@ -1179,6 +1196,9 @@ public final class HudEditor {
     }
 
     private void remember(Iterable<Id> ids) {
+        if (mode == Mode.MOVE || mode == Mode.RESIZE) {
+            finishDrag(); // the wheel or a key while the button is still down: two edits, not half of each
+        }
         clearDragState();
         Map<Id, Rect> r = rects();
         for (Id id : ids) {

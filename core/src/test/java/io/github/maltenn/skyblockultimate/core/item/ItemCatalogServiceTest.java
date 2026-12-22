@@ -116,4 +116,16 @@ class ItemCatalogServiceTest {
         assertEquals(2, requests.size());
         assertEquals(0, service.revision());
     }
+
+    @Test
+    void aFullDiskDoesNotCostTheDownload() throws IOException {
+        dir = Files.writeString(dir.resolve("a-file"), "x").resolve("below"); // no folder can be made here
+        ItemCatalogService service = service();
+        service.start();
+        answers.add(ok("\"v1\""));
+        service.tick();
+        assertEquals(5, service.catalog().size());
+        service.tick();
+        assertEquals(1, requests.size(), "the next download is due tomorrow, not in a retry");
+    }
 }

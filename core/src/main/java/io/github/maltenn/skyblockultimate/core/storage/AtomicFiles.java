@@ -1,8 +1,12 @@
 package io.github.maltenn.skyblockultimate.core.storage;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
@@ -46,14 +50,33 @@ public final class AtomicFiles {
     }
 
     /**
-     * Reads the file, falling back to the backup when the file is missing or {@code isValid}
+     * Reads the file, falling back to the backup when the file is missing, cannot be read or {@code isValid}
      * rejects its content (for example because it does not parse).
      *
      * @return the newest valid content, or empty if neither the file nor its backup is usable
      */
     public static Optional<byte[]> read(Path file, Predicate<byte[]> isValid) throws IOException {
-        Optional<byte[]> main = readIfValid(file, isValid);
+        Optional<byte[]> main;
+        try {
+            main = readIfValid(file, isValid);
+        } catch (IOException unreadable) {
+            Optional<byte[]> backup = readIfValid(backupOf(file), isValid);
+            if (backup.isPresent()) {
+                return backup;
+            }
+            throw unreadable;
+        }
         return main.isPresent() ? main : readIfValid(backupOf(file), isValid);
+    }
+
+    /** Whether the content is a JSON object or list, the check for {@link #read} when nothing stricter is needed. */
+    public static boolean isJson(byte[] content) {
+        try {
+            JsonElement root = JsonParser.parseString(new String(content, StandardCharsets.UTF_8));
+            return root.isJsonObject() || root.isJsonArray();
+        } catch (JsonParseException e) {
+            return false;
+        }
     }
 
     public static Path backupOf(Path file) {

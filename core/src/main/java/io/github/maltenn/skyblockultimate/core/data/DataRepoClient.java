@@ -92,7 +92,7 @@ public final class DataRepoClient {
             }
         } catch (NoSuchFileException e) {
             // nothing cached yet
-        } catch (IOException | DataFormatException e) {
+        } catch (IOException | DataFormatException | RuntimeException e) {
             // a damaged or stale cache is ignored; the next refresh replaces it
         }
         return current;
@@ -124,11 +124,15 @@ public final class DataRepoClient {
                     DataLimits.MAX_BUNDLE_DOWNLOAD).body();
             GameData data = GameDataParser.parse(BundleCodec.decode(index, bundle), index.sequence(),
                     GameData.Origin.DOWNLOAD, current);
-            // The index goes last: a crash between the writes leaves an index that does not match
-            // the bundle, which start() then ignores.
-            AtomicFiles.write(config.cacheDir().resolve(BUNDLE), bundle);
-            AtomicFiles.write(config.cacheDir().resolve(SIGNATURE), signature);
-            AtomicFiles.write(config.cacheDir().resolve(INDEX), indexBytes);
+            try {
+                // The index goes last: a crash between the writes leaves an index that does not match
+                // the bundle, which start() then ignores.
+                AtomicFiles.write(config.cacheDir().resolve(BUNDLE), bundle);
+                AtomicFiles.write(config.cacheDir().resolve(SIGNATURE), signature);
+                AtomicFiles.write(config.cacheDir().resolve(INDEX), indexBytes);
+            } catch (IOException e) {
+                // A full or read-only disk must not keep a kill switch from applying in this session.
+            }
             indexEtag = indexResponse.etag();
             current = data;
             return new Result.Updated(data);

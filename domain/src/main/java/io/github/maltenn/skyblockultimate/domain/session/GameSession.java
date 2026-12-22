@@ -135,6 +135,7 @@ public final class GameSession {
         this.chat = Objects.requireNonNull(chat);
         // The session provides the published game state, so it also provides the service for it.
         this.values = new ValueRegistry(kernel.clientThread());
+        values.guardWith(kernel.features());
         kernel.services().register(Values.class, values);
 
         SidebarPatterns.register(patterns);

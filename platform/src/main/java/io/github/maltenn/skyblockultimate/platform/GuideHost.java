@@ -64,7 +64,7 @@ final class GuideHost {
 
     private static List<Id> load(Path file) {
         try {
-            return AtomicFiles.read(file, bytes -> true)
+            return AtomicFiles.read(file, AtomicFiles::isJson)
                     .map(bytes -> {
                         List<String> keys = GSON.fromJson(new String(bytes, StandardCharsets.UTF_8),
                                 new TypeToken<List<String>>() { }.getType());
