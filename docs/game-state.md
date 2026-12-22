@@ -685,6 +685,21 @@ Rare alerts use the same messages under `chat.fishing.<species>` without the spe
 | `chat.fishing.species.bloated_mithril_grubber` | observed | Skyblocker SeaCreature.java | `A leech of the mines surfaces... you've caught a Bloated Mithril Grubber.` |
 | `chat.fishing.creature_cap` | unverified | no reference | `You have reached your Sea Creature limit!`, `You already have the maximum number of sea creatures alive!` |
 
+### Fame rank
+
+| Key | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `menu.items.fame_rank` | observed and verified | SkyHanni BitsApi.kt sbmenufamerank and SBU 2026-12-14-menus | `Your rank: Councilor` |
+| `menu.items.fame_shop_rank` | observed | SkyHanni BitsApi.kt communityshopfamerank | `Fame Rank: Attaché` |
+| `menu.items.fame_total` | verified | SBU 2026-12-14-menus | `Your total: 86,820,000 Fame` |
+| `menu.items.fame_next` | verified | SBU 2026-12-14-menus | `Next rank: Minister` |
+| `menu.items.fame_progress` | verified M, unverified k, decimals and B | SBU 2026-12-14-menus, no reference for variants | `86,820,000/100M` |
+| `menu.items.fame_multiplier` | verified | SBU 2026-12-14-menus | `Bits Multiplier: 2.592x` |
+| `menu.items.fame_votes` | verified | SBU 2026-12-14-menus | `Election Votes: 100` |
+| `menu.items.fame_per_cookie` | verified | SBU 2026-12-14-menus | `Per Cookie: +12,442 bits available` |
+| `chat.items.fame_rank_up` | observed | SkyHanni BitsApi.kt data.bits.chat.rankup.rank | `  FAME RANK UP Statesperson` |
+| `menu.items.bits_shop_title` | observed Community Shop, unverified Bits Shop | Skyblocker BitsHelper.java TITLE_PATTERN, no Bits Shop example | `Community Shop` |
+
 ### Bazaar quantities (#331)
 
 | Key | Confidence | Example |

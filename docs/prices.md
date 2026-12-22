@@ -2994,3 +2994,56 @@ None. This is a display aid.
 Record the five menus, including Create Auction, Create BIN Auction and the exact Sack of Sacks
 title on page 2 if it exists. Check co-op soulbound items in a co-op trade, the type suffix on
 dungeon and enriched accessories, and whether the Bazaar accepts clicks on any non-product.
+
+## Fame rank (#874, `items.fame`)
+
+Hover Fame Rank in `/boostercookie` or the Community Shop icon in Elizabeth's shop.
+The tooltip converts the remaining Fame into Bits, Gems (200 Fame each) and whole cookies
+of Bits, rounding up. It shows the next multiplier, Bits per cookie and any increase in
+election votes. Hold Shift for up to three more ranks. A rank alone gives just the next
+goal. Paragon gets no extra lines. There is no HUD card.
+
+The Booster Cookie lore supplies the account total, next goal, votes and current rates.
+The offline [rank table](game/economy-minions.md) supplies exact thresholds and future benefits.
+The recorded Councilor multiplier of 2.592 divided by the base 2.16 gives a Museum factor
+of 1.2. We keep that factor separately for up to ten profiles because Museum bonuses vary
+by profile. Minister then gives 4,800 × 2.2 × 1.2, or 12,672 Bits per cookie. Without a
+profile rate, Fame × shows the base multiplier. An implausible factor hides forecasts.
+
+A Bits purse drop in the Community Shop or Bits Shop, or within ten seconds of closing
+one, adds the difference to the last total. The first purse reading after activation,
+server change or profile change sets a baseline. An ≈ marks a lower bound because Gems
+and City Project contributions are missed. Reopening Booster Cookie replaces the estimate.
+A different rank alone invalidates the total.
+
+| Setting under `items.fame` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | on | Enable Fame guidance on every island |
+| `tooltip` | on | Append hover lines |
+| `ladder` | on | Show later ranks with Shift |
+| `track_spending` | on | Estimate progress from purchases |
+| `rank_up_line` | on | Show one three-second line on rank-up chat |
+| `state` | hidden | Save readings and profile factors when changed |
+
+Widgets can read `items.fame_` followed by `rank`, `total`, `estimated`, `next_rank`,
+`to_next`, `progress` (0–1 within this rank), `multiplier`, `next_multiplier`, `votes`
+or `next_votes` (only an increase). Unknown values are absent. Only rank-up chat fires
+`items.fame_rank_up` with `rank` and, when known, `next_rank`, `to_next` (the full gap
+between thresholds, before any excess Fame) and `multiplier`.
+
+The table loads once. Opening or updating either menu parses its contents. Hover compares
+the cached lore and returns prepared lines. Spending follows purse changes and chat uses
+a fixed anchor.
+
+### Not verified yet
+
+Record low ranks (k, decimals and other suffixes), Paragon (assumed to omit the bar
+and next rank), the Community Shop rank line, Bits Shop titles and the timing of purse
+drops. Capture rank-up chat with surrounding lines and check that the shown multiplier
+always includes Museum bonuses. For known ranks we prefer the table unless the bar
+differs by more than 1%, when the game wins. That fallback needs a live check.
+
+### Not done yet
+
+Gem spending and City Project Fame are untracked. Project and upgrade reminders and
+the mayor election vote-weight line are separate features.

@@ -210,6 +210,7 @@ when the kill is withdrawn. The value `sbu.paused` is true only during a pause a
 | [Chronomatron](prices.md#chronomatron-itemschronomatron) | Colour sequence, progress and bonus goal | `items.chronomatron.enabled`, `.panel`, `.mark_next`, `.look_ahead`, `.follow`, `.goal_line` |
 | [Ultrasequencer](prices.md#ultrasequencer-itemsultrasequencer) | Number positions, next two slots and bonus goal | `items.ultrasequencer.enabled`, `.numbers`, `.mark_next`, `.look_ahead`, `.follow`, `.panel`, `.goal_line` |
 | [Experiment profit and dry streaks](prices.md#experiment-profit-and-dry-streaks-566-itemsexperiment_profit) | Preview rewards, track claims, costs and rare wins | `items.experiment_profit.enabled`, `.panel`, `.hover`, `.claim_summary`, `.addon_summary`, `.rare_alert`, `.price`, `.count_bottles_bought`, `.count_bottles_used`, `.count_serum`, `.bits_as_coins`, `.alert_value` |
+| [Fame rank](prices.md#fame-rank-874-itemsfame) | Next goal, cookie rates and votes on hover, later ranks with Shift | `items.fame.enabled`, `.tooltip`, `.ladder`, `.track_spending`, `.rank_up_line` |
 | [Supercraft max](prices.md#supercraft-max-574-itemssupercraft_max) | Maximum crafts, limiting ingredient and cost of missing materials for one more craft | `items.supercraft_max.enabled`, `.tooltip`, `.panel`, `.shift_details`, `.sacks`, `.cost` |
 | [Craft plan](prices.md#craft-plans-itemssupercraft_presets) | Saved targets, materials, Bazaar cost, unlocks and checked craft amounts | `items.supercraft_presets.targets`, `.amounts`, `.hud_rows`, `.depth`, `.cost`, `.panel`, `.tooltip`, `.lore_minutes`, `.done_alert`, `.remember` |
 | [Anvil helper](prices.md#anvil-helper-610-itemsanvil) | Inventory tints, outcome card, cost and value in the Anvil | `items.anvil.enabled`, `.tint`, `.tooltip`, `.panel`, `.value` |
@@ -476,6 +477,8 @@ Rules can use `reforge.rolled`, `reforge.target_reached` and `reforge.stone_over
 
 Superpairs rules can use `items.superpairs_started`, `items.superpairs_match_ready`, `items.superpairs_powerup` and `items.superpairs_finished`.
 Experiment rules can use `items.experiment_claimed`, `items.experiment_rare_seen`, `items.experiment_dry_ended`, `items.experiment_valuable` and `items.experiment_bonus_charge`.
+Fame rules can use `items.fame_rank_up` on rank-up chat with `rank` and the known fields `next_rank`, `to_next` and `multiplier`. See [Fame rank](prices.md#fame-rank-874-itemsfame) for widget values.
+
 Supercraft rules can use `items.supercraft_read` and the values `items.supercraft_max`, `_max_items`, `_item`, `_limit`, `_short`, `_next_cost`, `_estimate` and `_locked`.
 Craft plan rules use the prefix `items.supercraft_` for values `targets`, `targets_ready`, `targets_done`, `next_target`, `missing_items`, `missing_cost`, `locked_targets`, `saved_recipes`, `crafted_session` and triggers `recipe_saved`, `plan_ready`, `target_done`, `crafted`.
 Anvil rules can use `items.anvil_ready` and `items.anvil_wasted` with the values `items.anvil_left`, `_right`, `_result`, `_useful`, `_warning`, `_cost_levels`, `_value_change` and `_preview`.

@@ -1120,6 +1120,28 @@
           "optional": true
         },
         {
+          "id": "fame",
+          "title": "Fame rank",
+          "where": "Anywhere (/boostercookie), Hub Community Shop",
+          "todo": [
+            "Open /boostercookie and hover Fame Rank",
+            "Hold Shift on Fame Rank",
+            "Open the Community Shop, hover its icon",
+            "Buy something cheap with Bits",
+            "Hover Fame Rank in /boostercookie again"
+          ],
+          "judge": [
+            "Fame left, Bits and Gems match the lore",
+            "Next multiplier and per cookie look right",
+            "Shift shows the ranks after the next",
+            "Fame rose by the Bits you spent",
+            "Note the Bits Shop menu titles"
+          ],
+          "features": ["qol-fame"],
+          "enable": ["items.fame"],
+          "optional": true
+        },
+        {
           "id": "anvil",
           "title": "Anvil helper",
           "where": "Your island or the Hub, an Anvil",

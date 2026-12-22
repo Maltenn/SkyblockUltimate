@@ -1,0 +1,27 @@
+# Fame ranks: fame needed, Fame Rank bits multiplier (without Museum), election votes.
+# Source: docs/game/economy-minions.md (community Fandom wiki "Fame Ranks/Table", 2026-12-14). Never copy from other mods.
+rank	fame	multiplier	votes
+New Player	0	1.0	1
+Settler	20000	1.1	1
+Citizen	80000	1.2	2
+Contributor	200000	1.3	3
+Philanthropist	400000	1.4	5
+Patron	800000	1.6	10
+Famous Player	1500000	1.8	20
+Attaché	3000000	1.9	25
+Ambassador	10000000	2.0	50
+Statesperson	20000000	2.04	75
+Senator	33000000	2.08	100
+Dignitary	50000000	2.12	100
+Councilor	72000000	2.16	100
+Minister	100000000	2.2	100
+Premier	135000000	2.22	100
+Chancellor	178000000	2.24	100
+Supreme	230000000	2.26	100
+Overseer	250000000	2.28	100
+Regent	290000000	2.3	100
+Viceroy	330000000	2.32	100
+Sovereign	370000000	2.34	100
+Archon	410000000	2.36	100
+Imperator	450000000	2.38	100
+Paragon	500000000	2.4	100
