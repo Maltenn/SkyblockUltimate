@@ -498,7 +498,7 @@ even during cooldown or with alerts off. Threshold events are `items.sack_watch_
 `items.sack_watch_total` and `items.sack_watch_stall`.
 
 [Fill](prices.md#bazaar-order-fill-estimate-498-itemsbazaar_fill) publishes `items.bazaar_fill_estimated`,
-`items.bazaar_fill_likely_filled`, `items.bazaar_fill_filling`, `items.bazaar_fill_queued`,
+`items.bazaar_fill_likely_filled`, `items.bazaar_fill_filling`, `items.bazaar_fill_queued`, `items.bazaar_fill_ahead`,
 `items.bazaar_fill_price_age_minutes`, `items.bazaar_fill_next_eta_minutes` and `items.bazaar_fill_text`.
 Rules receive `items.bazaar_fill_likely_filled` and `items.bazaar_fill_status` on state changes.
 

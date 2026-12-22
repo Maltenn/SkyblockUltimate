@@ -708,6 +708,18 @@ The matching Create Buy Order or Create Sell Offer button shows the queue ahead 
 fill for each open order with usable depth. Everything stays local. The feature makes
 no requests, sends no commands and never clicks, claims or cancels.
 
+### Where the queue comes from
+
+Between product page visits the queue ahead comes from `Prices.bazaarBook`, the public order
+book in the download we already make every five minutes (up to 30 price levels). The newer of
+that book and the levels last seen on the product page counts, and both obey `depth_max_hours`.
+A queued order shows the items before it: `~1.2k ahead`, `~300–320 ahead` when others share your
+price, `~95+ ahead` when your price lies below the listed levels. Levels older than 15 minutes
+carry their age. The book also proves fills: it lists every open order at your price, so with
+64 ordered and 40 listed at least 24 are gone, and with your price missing altogether the order
+is **Likely done**. Both need levels at least two minutes newer than the order and its last
+reading, since the feed can lag. What Hypixel's weekly fields count exactly still needs a live check.
+
 ### How the range is made
 
 - **Read** shows the exact amount while the reading is fresh and at least as new as the
@@ -724,6 +736,9 @@ no requests, sends no commands and never clicks, claims or cancels.
   is unknown. Only snapshots after placement and within the age limit count.
 - Two distinct Manage Orders readings at least five minutes apart give a rate when
   the fill increased. Scale it by the low and high factors and subtract the queue.
+  When the public book has weekly volumes, the market sets the pace: a week's instant sells
+  (for a buy) or instant buys (for an offer) divided by 168 hours. Your own readings can then
+  only widen the range, because the slower pace sets the low end and the faster the high end.
   Tied orders count time since the later of the reading and the first tied refresh.
   Queued orders keep the known fill as their lower bound. Without depth, assume at
   least one unit ahead when beaten and no guaranteed progress when tied. Without a
@@ -737,7 +752,8 @@ no requests, sends no commands and never clicks, claims or cancels.
 Under `items.bazaar_fill_`, `estimated` counts orders with a reading or estimate,
 `likely_filled`, `filling` and `queued` count those states, and `text` gives the first row.
 `price_age_minutes` waits for prices and `next_eta_minutes` is the shortest lower ETA
-when available. Counts and minutes are whole numbers. Turning Orders off clears them.
+when available. `ahead` counts items at better prices than the first queued order, while
+levels are known. Counts and minutes are whole numbers. Turning Orders off clears them.
 
 `items.bazaar_fill_likely_filled` carries `side`, `item`, `amount` and `price` on entry.
 `items.bazaar_fill_status` carries `side`, `item`, `from`, `to`, `low` and `high` (unit bounds)
@@ -764,9 +780,7 @@ reading and tune `rate_low_percent` and `rate_high_percent`.
 
 ### Not done yet
 
-`Prices.bazaarBook` is available. Switching BazaarFill to it for five-minute queue updates is a follow-up.
-
-Also deferred are marking individual top-order lines (the tooltip adds a summary), estimating co-op
+Deferred are marking individual top-order lines (the tooltip adds a summary), estimating co-op
 cancellations and a confidence score beyond the range.
 
 ## Best way to sell (284)

@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,6 +36,13 @@ final class DepthBook {
         }
 
         boolean covers(double price) { return gap(levels.getLast(), price) <= 0; }
+    }
+
+    static Optional<Depth> of(String id, boolean buy, BazaarBook book) {
+        var levels = (buy ? book.buyOrders() : book.sellOffers()).stream()
+                .map(l -> new Level(l.pricePerUnit(), l.amount(), l.orders())).toList();
+        long at = book.fetched().toEpochMilli();
+        return levels.isEmpty() || at < 0 ? Optional.empty() : Optional.of(new Depth(id, buy, levels, at));
     }
 
     static long sum(long a, long b) { return a > Long.MAX_VALUE - b ? Long.MAX_VALUE : a + b; }
