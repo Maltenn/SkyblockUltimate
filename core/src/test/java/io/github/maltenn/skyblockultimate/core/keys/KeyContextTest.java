@@ -28,4 +28,13 @@ class KeyContextTest {
         assertEquals(List.of("1 no", "2 yes → /warp hub", "3 yes", "otherwise /is"),
                 KeyContext.explain(plan, name -> name.equals("ctrl")));
     }
+    @Test
+    void gardenSetup() {
+        var plan = new KeyPlan(List.of(), "warp garden").with(
+                KeyVariant.parse("garden.pest_warp_pests > 0 do plottp {garden.pest_warp}"));
+        assertEquals("warp garden", plan.choose(n -> null).orElseThrow().command());
+        assertEquals("1 yes → /plottp 14", KeyContext.explain(plan, n -> n.endsWith("pests") ? 2L : "14").getFirst());
+        assertEquals("1 yes → /plottp {garden.pest_warp} (no value now)",
+                KeyContext.explain(plan, n -> n.endsWith("pests") ? 2L : null).getFirst());
+    }
 }

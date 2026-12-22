@@ -851,6 +851,19 @@ the command saved by `set` runs instead. Existing keys keep that command as thei
 /sbu key import cancel
 ```
 
+Put a value or alias in braces after the command name, such as `plottp {plot}`.
+The key fills it at press time. Both `list` and `test` preview the result.
+A missing or unsafe argument stops the chosen command without trying another.
+Shared keys may fill values only for `plottp`, `warp` and `viewrecipe`.
+Local keys can use them with any command.
+
+On a free key, go to pests when a target exists and otherwise return to Garden spawn.
+
+```
+/sbu key set 1 warp garden
+/sbu key when 1 garden.pest_warp_pests > 0 do plottp {garden.pest_warp}
+```
+
 For example, go to the Hub from Garden plot 3, open the wardrobe when holding Shift
 elsewhere, and warp to the Garden by default.
 

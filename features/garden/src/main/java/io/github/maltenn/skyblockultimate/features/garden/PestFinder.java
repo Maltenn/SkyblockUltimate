@@ -134,6 +134,10 @@ public final class PestFinder implements Feature {
     private ValuePublisher<Long> guessDistance;
     private ValuePublisher<String> guessKind;
     private ValuePublisher<String> layout;
+    record Plot(String tab, String learned, double distance, int pests, boolean exact, boolean standing) {}
+    record Route(List<Plot> plots, String here) {}
+    static final ValueKey<Route> ROUTE = ValueKey.of("garden.pest_route", Route.class);
+    private ValuePublisher<Route> snapshot;
 
     @Override
     public void activate(FeatureContext ctx) {
@@ -146,6 +150,7 @@ public final class PestFinder implements Feature {
         position = ctx.service(PlayerPosition.class);
         particles = ctx.service(Particles.class);
         shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        snapshot = ctx.own(values.publish(ROUTE));
         plot = ctx.own(values.publish(PLOT));
         plotPests = ctx.own(values.publish(PLOT_PESTS));
         infested = ctx.own(values.publish(INFESTED));
@@ -218,6 +223,7 @@ public final class PestFinder implements Feature {
     }
 
     private void stop() {
+        snapshot.clear();
         if (scanning != null) scanning.close();
         scanning = null;
         watches();
@@ -405,6 +411,17 @@ public final class PestFinder implements Feature {
         }
         var counts = PlotCounts.resolve(plots, total, standing, sidebarCount, seen, covered, readings, now);
         changes(plots, counts);
+        snapshot.set(new Route(counts.stream().map(count -> {
+            String tab = count.plot();
+            var cell = grid.cell(tab);
+            String learned = cell.flatMap(c -> {
+                Vec3 centre = grid.centre(tab, FLOOR_Y);
+                return grid.plotAt(centre.x(), centre.z());
+            }).filter(name -> !name.equals(tab)).orElse("");
+            double distance = player == null ? Double.POSITIVE_INFINITY
+                    : cell.map(c -> c.distance(player)).orElse(Double.POSITIVE_INFINITY);
+            return new Plot(tab, learned, distance, count.pests(), count.exact(), tab.equals(standing));
+        }).toList(), here));
         List<Target> route = new ArrayList<>();
         for (var count : counts) {
             grid.cell(count.plot()).ifPresent(cell -> route.add(new Target(count,

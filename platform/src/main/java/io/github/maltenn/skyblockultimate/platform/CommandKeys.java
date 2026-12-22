@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
 import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
+import io.github.maltenn.skyblockultimate.core.keys.KeyTemplate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -68,14 +69,22 @@ final class CommandKeys {
         if (first == 0 || client.player == null || client.gui.screen() != null) {
             return;
         }
-        var choice = book.plan(first).choose(lookup(client));
+        var lookup = lookup(client);
+        var choice = book.plan(first).choose(lookup);
         if (choice.isEmpty()) {
             if (settings.get(KeyBook.FEEDBACK)) {
                 alerts.line("Key " + first + ": nothing set for here", 2);
             }
         } else {
             var selected = choice.orElseThrow();
-            sender.send(selected.command(), "Command key " + first, " (variant " + selected.variant() + ")");
+            var filled = KeyTemplate.fill(selected.command(), lookup);
+            if (filled.missing() != null) {
+                if (settings.get(KeyBook.FEEDBACK)) {
+                    alerts.line("Key " + first + ": no " + filled.missing() + " now", 2);
+                }
+                return;
+            }
+            sender.send(filled.command(), "Command key " + first, " (variant " + selected.variant() + ")");
         }
     }
 

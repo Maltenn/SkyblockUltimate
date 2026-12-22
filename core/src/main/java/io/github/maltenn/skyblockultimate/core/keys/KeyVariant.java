@@ -27,6 +27,9 @@ public record KeyVariant(Expression condition, String command) {
         if (text.length() > 256) {
             throw new IllegalArgumentException("commands are at most 256 characters");
         }
+        if (KeyTemplate.hasValue(text.split(" ", 2)[0])) {
+            throw new IllegalArgumentException("write the command itself, values come after it");
+        }
         return text;
     }
 

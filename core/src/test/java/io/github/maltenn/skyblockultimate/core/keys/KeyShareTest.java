@@ -111,4 +111,13 @@ class KeyShareTest {
         }
         return KeyShare.PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(out.toByteArray());
     }
+    @Test
+    void restrictDynamicImportsOnly() {
+        for (String verb : List.of("plottp", "warp", "viewrecipe")) {
+            var plan = new KeyPlan(List.of(KeyVariant.parse("true do visit {plot}")), verb + " {plot}");
+            var decoded = KeyShare.read(KeyShare.export(Map.of(1, plan)));
+            assertEquals(plan.otherwise(), decoded.keys().get(1).otherwise());
+            assertEquals("fills in a value", decoded.skipped().getFirst().reason());
+        }
+    }
 }

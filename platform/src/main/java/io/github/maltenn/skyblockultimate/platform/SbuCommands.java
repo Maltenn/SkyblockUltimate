@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.core.custom.Template;
 import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
 import io.github.maltenn.skyblockultimate.core.keys.KeyPlan;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
+import io.github.maltenn.skyblockultimate.core.keys.KeyTemplate;
 import io.github.maltenn.skyblockultimate.core.keys.KeyVariant;
 import io.github.maltenn.skyblockultimate.core.world.IslandNames;
 import io.github.maltenn.skyblockultimate.core.world.RouteNames;
@@ -669,15 +670,16 @@ final class SbuCommands {
 
     private static void showKey(CommandContext<FabricClientCommandSource> ctx, CommandKeys keys,
                                 int n, KeyPlan plan, int chosen) {
+        var lookup = keys.lookup(Minecraft.getInstance());
         say(ctx, "Key " + n + " [" + keys.binding(n) + "]");
         int i = 0;
         for (var variant : plan.variants()) {
             i++;
             say(ctx, (chosen == i ? "* " : "  ") + i + ". if " + variant.condition().source()
-                    + " → /" + variant.command());
+                    + " → /" + KeyTemplate.preview(variant.command(), lookup));
         }
         say(ctx, (chosen == 0 ? "* " : "  ") + "otherwise "
-                + (plan.otherwise().isEmpty() ? "(none)" : "/" + plan.otherwise()));
+                + (plan.otherwise().isEmpty() ? "(none)" : "/" + KeyTemplate.preview(plan.otherwise(), lookup)));
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> soundCommands(SkyblockUltimateClient mod) {

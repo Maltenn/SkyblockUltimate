@@ -266,6 +266,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             roundTwo(context, mod);
             quickNav(context, world, mod, false);
+            pestWarpKey(context, mod);
             huntrapGuard(context, world, mod);
             signPrice(context, mod);
             priceHistory(context, world, mod);
@@ -2040,6 +2041,82 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(5);
         }
+    }
+
+    private void pestWarpKey(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        context.runOnClient(client -> {
+            var keys = mod.commandKeys();
+            var mapping = java.util.Arrays.stream(client.options.keyMappings)
+                    .filter(key -> key.getName().equals("key.skyblockultimate.command_1")).findFirst().orElseThrow();
+            var binding = InputConstants.getKey(mapping.saveString());
+            var testKey = InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_F20);
+            var saved = keys.book.plan(1);
+            var original = keys.sender.sink;
+            var sent = new ArrayList<String>();
+            var gap = io.github.maltenn.skyblockultimate.core.keys.KeyBook.MIN_GAP;
+            var settings = mod.kernel().settings();
+            long oldGap = settings.get(gap);
+            var screen = client.gui.screen();
+            Runnable press = () -> {
+                mapping.setDown(true);
+                net.minecraft.client.KeyMapping.click(testKey);
+                keys.tick(client);
+            };
+            Runnable release = () -> {
+                mapping.setDown(false);
+                keys.tick(client);
+            };
+            try {
+                keys.sender.sink = sent::add;
+                settings.set(gap, 0L);
+                client.gui.setScreen(null);
+                mapping.setKey(testKey);
+                net.minecraft.client.KeyMapping.resetMapping();
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "garden", "Garden"));
+                var template = new io.github.maltenn.skyblockultimate.core.keys.KeyPlan(
+                        List.of(), "plottp {garden.pest_warp}");
+                keys.book.put(1, template);
+                var spawn = new io.github.maltenn.skyblockultimate.domain.fact.Facts.Chat(
+                        io.github.maltenn.skyblockultimate.domain.fact.GameText.of(
+                                "GROSS! A  Pest has appeared in Plot - 14!"), false);
+                mod.session().accept(spawn);
+                press.run();
+                check("pest key fills once", sent.equals(List.of("plottp 14")));
+                press.run();
+                release.run();
+                check("holding the pest key does not repeat", sent.size() == 1);
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "hub", "Hub"));
+                press.run();
+                release.run();
+                check("missing pest destination sends nothing", sent.size() == 1);
+                client.getConnection().sendCommand("sbu key set 1 warp garden");
+                client.getConnection().sendCommand("sbu key when 1 garden.pest_warp_pests > 0 do plottp {garden.pest_warp}");
+                press.run();
+                release.run();
+                check("absent pest count chooses spawn", sent.equals(List.of("plottp 14", "warp garden")));
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "garden", "Garden"));
+                mod.session().accept(spawn);
+                client.gui.setScreen(new InventoryScreen(client.player));
+                press.run();
+                release.run();
+                check("open inventory blocks pest key", sent.size() == 2);
+                client.gui.setScreen(null);
+                press.run();
+                release.run();
+                check("conditional pest key", sent.equals(List.of("plottp 14", "warp garden", "plottp 14")));
+            } finally {
+                keys.sender.sink = original;
+                mapping.setDown(false);
+                mapping.setKey(binding);
+                net.minecraft.client.KeyMapping.resetMapping();
+                keys.book.put(1, saved);
+                settings.set(gap, oldGap);
+                client.gui.setScreen(screen);
+            }
+        });
     }
 
     /**

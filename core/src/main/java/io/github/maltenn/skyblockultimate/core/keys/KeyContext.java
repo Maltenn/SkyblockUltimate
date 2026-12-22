@@ -38,10 +38,10 @@ public final class KeyContext {
         for (KeyVariant variant : plan.variants()) {
             boolean yes = variant.condition().test(lookup);
             lines.add((lines.size() + 1) + (yes ? " yes" : " no")
-                    + (yes && !chosen ? " → /" + variant.command() : ""));
+                    + (yes && !chosen ? " → /" + KeyTemplate.preview(variant.command(), lookup) : ""));
             chosen |= yes;
         }
-        String fallback = plan.otherwise().isEmpty() ? "nothing" : "/" + plan.otherwise();
+        String fallback = plan.otherwise().isEmpty() ? "nothing" : "/" + KeyTemplate.preview(plan.otherwise(), lookup);
         lines.add("otherwise " + (chosen ? "" : "→ ") + fallback);
         return lines;
     }
