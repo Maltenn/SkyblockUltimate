@@ -5,11 +5,14 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
-import net.minecraft.client.Minecraft;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 
 /** The one look of the search boxes over chest menus. */
 public final class SearchBox {
     public static final int HEIGHT = 14;
+    /** The painter's own font, so the caret stands right behind the text. */
+    private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
     private SearchBox() {}
 
@@ -26,18 +29,17 @@ public final class SearchBox {
             painter.fillRect(x, y, width, HEIGHT, 4, theme.color(ThemeTokens.SURFACE));
             painter.strokeRect(x, y, width, HEIGHT, 1, 4, border);
         }
-        var font = Minecraft.getInstance().font;
         float textY = y + 3;
         if (text.isEmpty()) {
             painter.text(focused ? "" : placeholder, x + 5, textY, 1,
                     theme.color(ThemeTokens.TEXT_MUTED), false, TextShadow.NONE);
         } else {
             painter.text(text, x + 5, textY, 1, theme.color(ThemeTokens.TEXT), false, TextShadow.NONE);
-            painter.text(count, x + width - 5 - font.width(count), textY, 1, theme.color(ThemeTokens.ACCENT_TEXT),
+            painter.text(count, x + width - 5 - MEASURE.width(count, TextStyle.BODY), textY, 1, theme.color(ThemeTokens.ACCENT_TEXT),
                     false, TextShadow.NONE);
         }
         if (focused && (System.currentTimeMillis() / 500) % 2 == 0) {
-            painter.fillRect(x + 5 + font.width(text) + 1, y + 3, 1, 8, 0, theme.color(ThemeTokens.ACCENT));
+            painter.fillRect(x + 5 + MEASURE.width(text, TextStyle.BODY) + 1, y + 3, 1, 8, 0, theme.color(ThemeTokens.ACCENT));
         }
     }
 }

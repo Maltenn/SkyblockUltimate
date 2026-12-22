@@ -18,7 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.client.gui.screens.inventory.SignEditScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -28,7 +28,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.entity.SignTextSlot;
-import net.minecraft.world.phys.EntityHitResult;
 
 /** Rows beside a search sign, the recipe book's search box and drops, and the minion panels. */
 final class ItemsHelpGameTest {
@@ -170,9 +169,11 @@ final class ItemsHelpGameTest {
                 Id.of("gametest.minion"), EntityUsed.class, EventPriority.NORMAL, seen::add));
         context.runOnClient(c -> {
             var entity = c.level.getEntity(stand);
-            c.gameMode.interact(c.player, entity, new EntityHitResult(entity), InteractionHand.MAIN_HAND);
+            c.player.lookAt(EntityAnchorArgument.Anchor.EYES, entity.getEyePosition());
         });
-        context.waitTicks(2);
+        context.waitTicks(3);
+        context.getInput().pressKey(options -> options.keyUse);
+        context.waitTicks(3);
         context.runOnClient(c -> watch.close());
         check.accept("a right click on a minion names the chest beside it " + seen,
                 !seen.isEmpty() && seen.getFirst().beside().getFirst().equals("minecraft:chest"));

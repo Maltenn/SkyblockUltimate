@@ -25,7 +25,7 @@ final class MinionCards {
 
     private static void materials(List<Element> body, Requirement r, long sacks, OptionalDouble price, long purse) {
         if (r.remaining() == 0) body.add(Ui.row("Needs", "Ready to craft", Tone.SUCCESS));
-        else body.add(Ui.row("Needs", amount(r.remaining()) + " × " + r.itemName()));
+        else body.add(Ui.line(amount(r.remaining()) + " × " + r.itemName()));
         if (sacks > 0 && r.remaining() > 0) body.add(Ui.row("In sacks", amount(sacks),
                 sacks >= r.remaining() ? Tone.SUCCESS : Tone.NEUTRAL));
         body.add(Ui.row("Cost now", coins(price), price.orElse(0) > purse ? Tone.WARNING : Tone.NEUTRAL));
@@ -34,7 +34,7 @@ final class MinionCards {
     private static void materials(List<Element> body, Upgrade u, Function<String, String> names, long purse,
                                   boolean details) {
         for (var part : u.parts()) {
-            body.add(Ui.row("Needs", amount(part.need()) + " × " + names.apply(part.key())));
+            body.add(Ui.line(amount(part.need()) + " × " + names.apply(part.key())));
             if (part.have() > 0) body.add(Ui.row("Have", amount(part.have()),
                     part.have() >= part.need() ? Tone.SUCCESS : Tone.NEUTRAL));
         }
@@ -81,7 +81,7 @@ final class MinionCards {
         if (data.tier() == 11) rows.add(Ui.hint("Tier XII is an NPC exchange, not a craft"));
         if (rows.isEmpty()) return Element.EMPTY;
         if (r != null) rows.add(Ui.hint("Open again after crafting to refresh"));
-        return Ui.card(Ui.header("Next tier", Ui.value(data.name() + " " + Format.roman(data.tier() + 1))), rows);
+        return Ui.card(Ui.header("Next tier", Ui.value(Format.roman(data.tier() + 1))), rows);
     }
 
     /** Adds what a tier gains and returns the extra actions in percent. */

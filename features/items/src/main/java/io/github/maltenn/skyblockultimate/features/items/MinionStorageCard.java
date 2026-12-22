@@ -52,7 +52,7 @@ final class MinionStorageCard {
         }
         around.chest().ifPresent(chest -> rows.add(chestRow(chest)));
         if (around.unread()) rows.add(Ui.hint("Open its chest to count it"));
-        if (missing > 0) rows.add(Ui.hint(missing + (missing == 1 ? " item type" : " item types") + " not learned yet"));
+        if (missing > 0 && !xp.totals().isEmpty()) rows.add(Ui.hint(missing + (missing == 1 ? " item type" : " item types") + " not learned yet"));
         if (around.plain() && output.actionsPerHour() > 0) rows.add(Ui.hint("Tier speed, without fuel"));
         if (turbo) rows.add(Ui.hint("Derpy: output doubled"));
         return Ui.card(header, rows);
