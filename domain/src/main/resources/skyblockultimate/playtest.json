@@ -4863,6 +4863,28 @@
           "optional": true
         },
         {
+          "id": "diana_rates",
+          "title": "Diana odds",
+          "where": "Hub, while Diana is mayor, Griffin out",
+          "todo": [
+            "Open Stats & Equipment, hover Miscellaneous",
+            "Note Tracking there with and without Fleece",
+            "Dig burrows with the spade",
+            "Hold the HUD details key"
+          ],
+          "judge": [
+            "Tracking on the card matches the menu",
+            "Card shows only once you dig",
+            "King Minos only with a Mythic Griffin",
+            "MF matches your last drop line",
+            "Note if the menu Tracking counts Fleece",
+            "Note if the menu Tracking counts Huntress"
+          ],
+          "features": ["diana-rates"],
+          "enable": ["world.diana_rates", "world.diana_mobs", "world.diana_magic_find", "everyday.griffin_check"],
+          "optional": true
+        },
+        {
           "id": "hoppity",
           "title": "Chocolate Factory",
           "todo": [

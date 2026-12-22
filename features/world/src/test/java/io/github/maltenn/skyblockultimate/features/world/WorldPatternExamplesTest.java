@@ -23,6 +23,7 @@ class WorldPatternExamplesTest {
                 ShyPatterns.ALL.stream(),
                 SphinxPatterns.ALL.stream(),
                 DianaCrownPatterns.ALL.stream(),
+                DianaRatePatterns.ALL.stream(),
                 TimePatterns.ALL.stream(),
                 Stream.of(EffigyPatterns.TIME, EffigyPatterns.RESPAWN, EffigyPatterns.STANDING, EffigyPatterns.SIDEBAR,
                         EffigyPatterns.AREA,

@@ -4224,7 +4224,7 @@ the same line, the Manticore and King Minos requirements and the Late Spring 27 
 
 Separate work covers loot share (`diana-lootshare`), cocoon re-spawns (`combat-cocoon`), drops
 and profit (`diana-loot`), Magic Find (`diana-magic-find`), past-term charts and archives
-(`diana-history`) and spawn chances (`diana-rates`). This feature excludes rewriting or hiding
+(`diana-history`) and [spawn chances](#diana-odds-worlddiana_rates). This feature excludes rewriting or hiding
 chat, party commands and achievements. `world.diana_burrows` already counts burrows.
 
 ## Diana mob info (#440)
@@ -4575,6 +4575,71 @@ see them. NPC lines and reward wording also lack a recording.
 No clicks, commands, key binds, custom clickable lines, hiding, collapsing or
 recolouring. No name tag or question count reader, rewards (Myth the Fish),
 achievements, party call-outs, domain catalogue changes or API additions.
+
+## Diana odds (`world.diana_rates`)
+
+The Odds card appears in the Hub while holding the spade or for ten minutes after
+an own creature dig. It needs a Legendary or Mythic Griffin and hides when the
+ritual is known to be inactive. It shows Tracking and the chance per **creature dug**
+of an Inquisitor, Sphinx and, at Mythic, Manticore and King Minos. Hold HUD details
+for sources, dry streaks and drops per kill and per loot share. There are no alerts.
+
+**Inputs and settings.** Under `world.diana_rates`, `enabled`, `hud` and `streak`
+start on. Changes apply immediately. Open Stats & Equipment once on any island.
+The latest changed reading from Miscellaneous Stats or the Stats tab widget
+persists per profile, independently for each stat.
+
+- `tracking` (−1 to 500) uses the saved stat at −1, falling back to zero.
+  Add only missing bonuses through `burrow_tracking` (0 to 100, default 0).
+  No automatic Huntress bonus is added.
+- `griffin` defaults to `auto`. It checks Griffin Check, then the active Griffin's
+  pet rarity, then the profile's last Griffin across pet swaps. With no evidence
+  it assumes Legendary. Set `legendary` or `mythic` to compare tiers.
+- `magic_find` (−1 to 2000) defaults to −1 for the last own Diana drop's MF,
+  then the saved general stat, then zero. Details mark overrides as “set”.
+
+**Calculation.** The bundled `data/world/diana_rates.csv` uses the
+[Mythological Ritual wiki](https://hypixelskyblock.minecraft.wiki/w/Mythological_Ritual)
+weights and unlocks. Interpreting the 2025-11-04 Hypixel 0.23.6 changelog,
+multiply each unlocked Elusive weight by `1 + Tracking/100`, then divide by
+the sum of all adjusted unlocked weights. The 75% creature-burrow rate is
+irrelevant because the counter already counts creatures.
+
+| Griffin | Tracking | Inquisitor | King Minos |
+| --- | ---: | ---: | ---: |
+| Legendary | 0 | 75/5750 ≈ 1.304% | locked |
+| Mythic | 0 | 75/5780 ≈ 1.298% | 15/5780 ≈ 0.260% |
+| Mythic | 30 | 97.5/5834 ≈ 1.671% | 19.5/5834 ≈ 0.334% |
+
+For probability `p`, the card rounds `1/p` to the nearest creature. Only beyond
+that mean (`N > 1/p`) does it show the chance `(1-p)^N` of missing the creature
+for at least N digs, warning below 10%. This assumes independent draws.
+Per kill, multiply the base percent by `1 + MF/100` and cap at 100%.
+Wiki endpoints are supplemented by SBO's `DianaDropChances.kt` Legendary
+middle values for Stick and Relic. Those values and its one-fifth share rule
+are assumptions.
+
+**Values and cost.** `diana.rate_tracking`, `diana.rate_magic_find` and
+`diana.rate_griffin` follow the selected inputs everywhere. In the Hub,
+`diana.chance_<kind>` and `diana.dry_<kind>` are percentages for unlocked kinds
+(`minos_inquisitor`, `sphinx`, `manticore`, `king_minos`). Dry values require
+a longer-than-average streak. `diana.expected_<kind>_per_hour` multiplies p by
+a positive measured creature rate. `diana.drop_chance_<reward>` gives kill
+percentages for available rewards (`chimera`, `stick`, `relic`, `food`, `looting`,
+`stinger`, `core`, `greed`, `wool`). `diana.rates_card` exists while shown.
+Only matching menu and widget changes are parsed after activation. Odds are
+cached. A 20-tick timer checks expiry and reading age only while shown.
+
+**Not verified yet.** Record Tracking with and without Golden Fleece, Sphinx
+shards, Elusive Hunter, Ancient Earth and Huntress' Intuition. Capture both
+Stats tab lines, check drop-line MF coverage of Mythological bonuses and
+the share fraction, and compare a long session's `world.diana_mobs` shares
+against the renormalised model.
+
+**Not in this run.** Common drops need per-tier figures. Gear advice
+(`diana-gear`), profit (`diana-loot`), archives (`diana-history`) and live
+data-repo corrections are separate. The creature counter's Manticore and
+King Minos minimums still need a Mythic follow-up.
 
 ## Warp suggestions (`world.warp_suggest`, #464)
 

@@ -1,0 +1,24 @@
+# Mythological Ritual wiki (2026-12-22), Hypixel 0.23.6 (2025-11-04), SBO DianaDropChances.kt (Legendary middle values)
+# creature,name,weight,minimum Griffin,elusive
+creature,Minos Hunter,1000,common,false
+creature,Siamese Lynxes,1000,common,false
+creature,Stranded Nymph,800,uncommon,false
+creature,Cretan Bull,800,uncommon,false
+creature,Harpy,600,rare,false
+creature,Gaia Construct,600,rare,false
+creature,Minotaur,400,epic,false
+creature,Minos Champion,400,epic,false
+creature,Minos Inquisitor,75,legendary,true
+creature,Sphinx,75,legendary,true
+creature,Manticore,15,mythic,true
+creature,King Minos,15,mythic,true
+# drop,reward,creature,Epic %,Legendary %,Mythic %
+drop,chimera,Minos Inquisitor,,2,2.5
+drop,stick,Minotaur,0.3,0.35,0.4
+drop,relic,Minos Champion,0.05,0.1,0.15
+drop,food,Sphinx,,0.5,1
+drop,looting,Sphinx,,0.5,0.5
+drop,stinger,Manticore,,,1.5
+drop,core,Manticore,,,0.75
+drop,greed,King Minos,,,2.5
+drop,wool,King Minos,,,0.75

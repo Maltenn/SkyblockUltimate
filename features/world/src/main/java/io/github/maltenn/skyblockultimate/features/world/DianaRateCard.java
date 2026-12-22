@@ -1,0 +1,60 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import java.math.BigDecimal;
+import java.util.*;
+
+record DianaRateCard(DianaRateInputs inputs, DianaRateMath odds, Map<RareKind, Streak> streaks, String age) {
+    record Streak(long since, double probability) {
+        String text() {
+            long percent = Math.round(100 * probability);
+            return " · since " + since + " · " + (percent == 0 ? "<1" : percent) + "% get this dry";
+        }
+    }
+
+    static DianaRateCard preview() {
+        var sample = new DianaRateInputs(30, "menu", 0, 15, 312, "last drop", Rarity.MYTHIC, "");
+        return new DianaRateCard(sample, DianaRateMath.calculate(sample.griffin(), sample.tracking(), sample.mf()),
+                Map.of(), " 2h ago");
+    }
+
+    static String age(long now, long at) {
+        if (at <= 0) return "";
+        long minutes = Math.max(0, now - at) / 60_000;
+        if (minutes == 0) return " just now";
+        return " " + (minutes < 60 ? minutes + "m" : minutes / 60 + "h") + " ago";
+    }
+
+    private static String number(double value) {
+        return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+    }
+
+    String hint() {
+        String pet = inputs.griffin().name().charAt(0) + inputs.word().substring(1) + " Griffin";
+        if (!inputs.griffinSource().isEmpty()) pet += " " + inputs.griffinSource();
+        return "MF " + number(inputs.mf()) + " " + inputs.mfSource() + " · " + pet
+                + " · Tracking " + inputs.source() + age
+                + (inputs.burrow() > 0 ? " +" + number(inputs.burrow()) + " burrow" : "");
+    }
+
+    Element render(boolean expanded) {
+        var header = Ui.header("Odds", Ui.chip("Tracking " + number(inputs.tracking()), Tone.ACCENT));
+        var body = new ArrayList<Element>();
+        odds.rares().forEach((kind, chance) -> {
+            var streak = expanded ? streaks.get(kind) : null;
+            body.add(Ui.row(kind == RareKind.INQUISITOR ? "Inquisitor" : kind.word,
+                    DianaRateMath.odds(chance) + (streak == null ? "" : streak.text()),
+                    streak != null && streak.probability() < 0.1 ? Tone.WARNING : Tone.ACCENT));
+        });
+        if (expanded) {
+            odds.kills().forEach((reward, chance) -> body.add(Ui.row(
+                    reward == DianaMagicReward.LOOTING ? "Looting VII" : reward.title,
+                    DianaRateMath.odds(chance) + " per kill · share "
+                            + DianaRateMath.percent(DianaRateMath.share(chance)), Tone.ACCENT)));
+            body.add(Ui.hint(hint()));
+        }
+        // Keep the unlocked creatures together when the HUD folds the card.
+        return Ui.card(header, List.of(new Element.Flow(false, body, Ui.ROW_GAP, Align.STRETCH)));
+    }
+}

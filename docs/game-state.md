@@ -2204,6 +2204,18 @@ option with the given text. Surrounding spaces are allowed.
 | `q_junker_joel` / `a_junker_joel` | observed | What does Junker Joel collect? → `Junk` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
 | `q_titanoboa` / `a_titanoboa` | observed | Where is the Titanoboa found? → `Backwater Bayou` — SBO SphinxQuestions.kt and Skysoft DianaSphinxAnswerHighlighter.kt |
 
+## Diana odds
+
+`DianaRatePatterns` reads only Miscellaneous Stats in slot 25 of Stats & Equipment
+and the Stats tab widget. Both forms accept the stat glyph or its cleaned equivalent.
+
+| Key | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `menu.diana.stat_magic_find` | VERIFIED | 2026-12-14-menus, SkyHanni SkyblockStat.kt stats.menu.no-color.magic.find | `  Magic Find 68.9` |
+| `menu.diana.stat_tracking` | VERIFIED | 2026-12-14-menus, SkyHanni SkyblockStat.kt stats.menu.no-color.tracking | `  Tracking 17.5` |
+| `tab.diana.stat_magic_find` | OBSERVED | SkyHanni SkyblockStat.kt stats.tablist.no-color.magic.find | ` Magic Find: 68.9` |
+| `tab.diana.stat_tracking` | OBSERVED | SkyHanni SkyblockStat.kt stats.tablist.no-color.tracking | ` Tracking: 17.5` |
+
 ## Crown of Avarice
 
 The counter first reads the custom-data attribute `collected_coins` (SkyHanni
