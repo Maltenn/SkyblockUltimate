@@ -544,9 +544,55 @@ other players. Check names, rank tags and whether their recoveries are announced
 Superior appears, capture its spawn line and Dragon tab widget, including which arrives
 first, and check for a single Superior alert.
 
-**Not done yet.** Profit, loot, weight and eye costs belong to `combat-dragon`, and M7
-dragons to `dungeon-dragons`. This feature cannot identify recombobulated eyes. It sends
+**Not done yet.** [Dragon profit](#dragon-profit-combatdragon_profit) covers loot, weight and eye costs.
+M7 dragons belong to `dungeon-dragons`. This feature cannot identify recombobulated eyes. It sends
 no party messages or other chat.
+
+### Dragon profit (`combat.dragon_profit`)
+
+The card opens at spawn with your net eyes or when you deal damage. A dragon already up
+on arrival starts as late with no eye charge. The live minimum uses 10 base weight or 70
+once you deal at least one damage, plus 100 per eye. The first ten seconds after dragon
+death accept the leaderboard and your summary. The [wiki snapshot](game/combat-slayers.md)
+gives 300/250/200 for places 1–3 and a bonus of 100 times your share of first damage,
+rounded. Missing information leaves a lower bound. Qualified items can roll at that
+weight. The hover compares expected leftover fragments and pearls with measured counts.
+
+Pickups in the Dragon's Nest include Crystal Fragments and Remnants from spawn onward.
+After the kill, matching inventory gains and positive sack rows count at their value on
+receipt, including NPC valuation. Sacks may arrive outside the Nest. A Zealot kill stops
+further pearls and makes the result partial. The next own eye, spawn or Protector death
+ends collection early. Leaving or disabling saves partial progress quietly.
+One local chat line has the full breakdown. The card lingers for 20 seconds.
+
+Under `combat.dragon_profit.`, `enabled`, `card`, `chat`, `count_no_eyes` and `essence`
+default on. Turning off `count_no_eyes` keeps fight counts but excludes future no-eye
+profits and their time from averages. Essence is an estimate from SkyHanni DragonFeatures.kt
+(≈5, ≈10 for Superior). `eye_cost` freezes sell value at spawn or uses Bazaar buy with
+sell fallback. `loot_seconds` defaults to 45 (15–120). Unpriced items retain counts.
+The profile keeps ten recent results, records, kind totals and the own-eye split.
+Session profit per hour uses fight seconds only, starting at 20 seconds.
+
+| Values and triggers under `dragon.` | Contents |
+| --- | --- |
+| Live | `fight_damage`, `fight_weight_min`, `fight_eye_cost`, `card`, `profit_recent` |
+| Last booked | `last_place`, `last_weight`, `last_damage`, `last_loot`, `last_eye_cost`, `last_profit`, `last_kind` |
+| Book | `profit_session`, `profit_total`, `profit_per_fight`, `profit_per_hour`, `profit_fights`, `profit_eyes` (count), `best_weight`, `best_place` |
+| `result` | kind, place, damage, top_damage, weight, eyes, late |
+| `loot` | item, id, count, value, source (pickup, sack or essence) |
+| `profit` | kind, loot, eye_cost, profit, eyes, items, partial |
+
+**Cost.** End only. Sidebar checks the Dragon HP prefix and adjacent damage during a
+fight. Item IDs are filtered before pricing. Sack hovers are read only in the loot window.
+No entity scan or per-frame price lookup.
+
+**Not verified yet.** Record the order after DRAGON DOWN!, no-damage and NEW RECORD
+lines, the first three base weights against SkyHanni's 200/175/150, sack names such as
+Old Dragon Fragment, pearl and fragment routing, one Remnant per net eye, crystal
+pickups and the essence amount or chat line.
+
+**Not done yet.** Live place needs the player's own name. Ground items, M7 dragons,
+altar sacrifices, party messages and a reset command are outside this tracker.
 
 ### End Stone Protector (#562, `combat.end_protector`)
 
@@ -623,8 +669,8 @@ full summary including ranks, your damage and Zealots. Confirm all six spots as 
 
 #### Not done yet
 
-Loot and profit tracking (including Golem pets and Tier Boost Core), dragon weight and
-the dragon use of `EndFightPatterns` belong to later work. Live weight would need other
+Loot and profit tracking (including Golem pets and Tier Boost Core) belong to later work.
+Dragon profit now uses `EndFightPatterns` for dragon weight. Live weight would need other
 players’ damage before the summary. No body highlighting, party messages or chat sending.
 
 ### Broodmother (#567, `combat.broodmother`)
@@ -4224,7 +4270,7 @@ the same line, the Manticore and King Minos requirements and the Late Spring 27 
 
 Separate work covers loot share (`diana-lootshare`), cocoon re-spawns (`combat-cocoon`), drops
 and profit (`diana-loot`), Magic Find (`diana-magic-find`), past-term charts and archives
-(`diana-history`) and spawn chances (`diana-rates`). This feature excludes rewriting or hiding
+(`diana-history`) and [spawn chances](#diana-odds-worlddiana_rates). This feature excludes rewriting or hiding
 chat, party commands and achievements. `world.diana_burrows` already counts burrows.
 
 ## Diana mob info (#440)
@@ -4575,6 +4621,71 @@ see them. NPC lines and reward wording also lack a recording.
 No clicks, commands, key binds, custom clickable lines, hiding, collapsing or
 recolouring. No name tag or question count reader, rewards (Myth the Fish),
 achievements, party call-outs, domain catalogue changes or API additions.
+
+## Diana odds (`world.diana_rates`)
+
+The Odds card appears in the Hub while holding the spade or for ten minutes after
+an own creature dig. It needs a Legendary or Mythic Griffin and hides when the
+ritual is known to be inactive. It shows Tracking and the chance per **creature dug**
+of an Inquisitor, Sphinx and, at Mythic, Manticore and King Minos. Hold HUD details
+for sources, dry streaks and drops per kill and per loot share. There are no alerts.
+
+**Inputs and settings.** Under `world.diana_rates`, `enabled`, `hud` and `streak`
+start on. Changes apply immediately. Open Stats & Equipment once on any island.
+The latest changed reading from Miscellaneous Stats or the Stats tab widget
+persists per profile, independently for each stat.
+
+- `tracking` (−1 to 500) uses the saved stat at −1, falling back to zero.
+  Add only missing bonuses through `burrow_tracking` (0 to 100, default 0).
+  No automatic Huntress bonus is added.
+- `griffin` defaults to `auto`. It checks Griffin Check, then the active Griffin's
+  pet rarity, then the profile's last Griffin across pet swaps. With no evidence
+  it assumes Legendary. Set `legendary` or `mythic` to compare tiers.
+- `magic_find` (−1 to 2000) defaults to −1 for the last own Diana drop's MF,
+  then the saved general stat, then zero. Details mark overrides as “set”.
+
+**Calculation.** The bundled `data/world/diana_rates.csv` uses the
+[Mythological Ritual wiki](https://hypixelskyblock.minecraft.wiki/w/Mythological_Ritual)
+weights and unlocks. Interpreting the 2025-11-04 Hypixel 0.23.6 changelog,
+multiply each unlocked Elusive weight by `1 + Tracking/100`, then divide by
+the sum of all adjusted unlocked weights. The 75% creature-burrow rate is
+irrelevant because the counter already counts creatures.
+
+| Griffin | Tracking | Inquisitor | King Minos |
+| --- | ---: | ---: | ---: |
+| Legendary | 0 | 75/5750 ≈ 1.304% | locked |
+| Mythic | 0 | 75/5780 ≈ 1.298% | 15/5780 ≈ 0.260% |
+| Mythic | 30 | 97.5/5834 ≈ 1.671% | 19.5/5834 ≈ 0.334% |
+
+For probability `p`, the card rounds `1/p` to the nearest creature. Only beyond
+that mean (`N > 1/p`) does it show the chance `(1-p)^N` of missing the creature
+for at least N digs, warning below 10%. This assumes independent draws.
+Per kill, multiply the base percent by `1 + MF/100` and cap at 100%.
+Wiki endpoints are supplemented by SBO's `DianaDropChances.kt` Legendary
+middle values for Stick and Relic. Those values and its one-fifth share rule
+are assumptions.
+
+**Values and cost.** `diana.rate_tracking`, `diana.rate_magic_find` and
+`diana.rate_griffin` follow the selected inputs everywhere. In the Hub,
+`diana.chance_<kind>` and `diana.dry_<kind>` are percentages for unlocked kinds
+(`minos_inquisitor`, `sphinx`, `manticore`, `king_minos`). Dry values require
+a longer-than-average streak. `diana.expected_<kind>_per_hour` multiplies p by
+a positive measured creature rate. `diana.drop_chance_<reward>` gives kill
+percentages for available rewards (`chimera`, `stick`, `relic`, `food`, `looting`,
+`stinger`, `core`, `greed`, `wool`). `diana.rates_card` exists while shown.
+Only matching menu and widget changes are parsed after activation. Odds are
+cached. A 20-tick timer checks expiry and reading age only while shown.
+
+**Not verified yet.** Record Tracking with and without Golden Fleece, Sphinx
+shards, Elusive Hunter, Ancient Earth and Huntress' Intuition. Capture both
+Stats tab lines, check drop-line MF coverage of Mythological bonuses and
+the share fraction, and compare a long session's `world.diana_mobs` shares
+against the renormalised model.
+
+**Not in this run.** Common drops need per-tier figures. Gear advice
+(`diana-gear`), profit (`diana-loot`), archives (`diana-history`) and live
+data-repo corrections are separate. The creature counter's Manticore and
+King Minos minimums still need a Mythic follow-up.
 
 ## Warp suggestions (`world.warp_suggest`, #464)
 
@@ -5734,3 +5845,59 @@ checks cached values each frame.
 Nether-style Crimson Isle fog darkening, a custom colour picker, other islands
 (including Kuudra and private islands), changes to lava physics or bobbers,
 and hiding fire particles in lava.
+
+## Fishing hotspots (`fishing.hotspots`)
+
+Hold a rod or cast your own bobber to see nearby bonuses and distances. Guidance stays
+on for 60 seconds after the last bobber sighting. The card disappears when there is
+neither a hotspot nor a radar estimate. Hold the details key for other spots and the
+number of locations learned here.
+
+- A visible `HOTSPOT` stand gives the centre. The bonus can arrive on a second stand
+  one read later. Until then the label simply says Hotspot.
+- Water dust and Crimson Isle smoke give the median surface height. Eight votes for
+  the most common half-block radius bring up a pink ring. Before measurement the
+  inside check uses 5 blocks on Crimson Isle and Torrhus Canyon, 4 in the Hub,
+  Jerry's Workshop and Lotus Atoll, and 3 elsewhere.
+- Your bobber turns the ring green within a quarter block of the edge or anywhere
+  inside it, up to 3 blocks above or below the surface. The card warns when you miss
+  by up to 3 blocks. With a Hotspot Sinker it estimates double the displayed amount
+  on the card only.
+
+Using a Hotspot Radar starts a one-second flame sample. A cubic fit estimates the
+destination. Within 15 blocks a live tag wins, then a location you have seen on this
+island. Otherwise the beam carries ≈. Approach within 10 blocks, find the live spot,
+use the radar again or wait 90 seconds to clear it. No click changes or chat output.
+The local tracker stores up to 64 positions per island, merging sightings within
+6 blocks. It uses only your own sightings.
+
+Under `fishing.hotspots.`, `enabled`, `markers`, `ring`, `card`, `radar`, `learn`
+and `gone_line` start on. A spot fished within 30 seconds gets one quiet line after
+a second missing within 40 blocks. Server and island changes reset the watch.
+`spawn_line` starts off and covers only new tags within 32 blocks after the initial
+read. Set `wanted` to comma-separated parts of bonus names such as `sea creature,
+double hook` to dim others and filter spawn lines. Blank accepts all.
+
+Values under `fishing.hotspot_` include `count`, `in`, `bonus`, `stat`, `nearest_bonus`,
+`nearest_distance`, `guess_distance` (metres), `guess_source` (live, seen or guess)
+and `card`. The `entered` trigger carries stat and bonus. The `gone` and `seen` triggers
+accompany their lines and add x, y and z. Only `seen` adds distance.
+
+The feature requests mob scans while fishing or tracking radar and can use shared
+snapshots for values. Only nearby candidate lines need bonus matching. Dust and smoke
+watches run while tags are known, flames for 1.5 seconds per use. Client particles
+are a fallback without packet counts or spread. Unchanged markers reuse their shapes.
+
+### Not verified yet
+
+- Record both plain tags, raw glyphs or symbols, spaces, shard wording, stand offsets
+  and whether the server already doubles the bonus with a Hotspot Sinker.
+- Check dust count 0 and x spread 1, smoke counts 2 and 5, island radii and pet dust.
+- Measure flame count, spacing, duration and landing error against real hotspots.
+- Check lifetime and simultaneous hotspot counts per island. Wiki estimates disagree.
+
+### Not in this run
+
+Sharing by key or click through `fishing.share_key` and `{hotspot}`, reading party
+shares, pathfinding, hiding particles via RenderLimits, dust colour on ParticleSent
+and using `fishing.hotspot_in` in FishingAreas remain follow-ups.

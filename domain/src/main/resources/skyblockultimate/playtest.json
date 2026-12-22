@@ -1499,6 +1499,35 @@
           "optional": true
         },
         {
+          "id": "dragon_profit",
+          "title": "Dragon profit",
+          "where": "The End, Dragon's Nest",
+          "todo": [
+            "Place at least one Summoning Eye",
+            "Hit the dragon until it dies",
+            "Pick up your loot near the altar",
+            "Wait for the sacks message",
+            "Hold the HUD details key"
+          ],
+          "judge": [
+            "Card shows only once you place or hit",
+            "Place and damage match the chat summary",
+            "Loot matches what you picked up",
+            "Eye cost uses the eyes you placed",
+            "One summary line with a breakdown",
+            "Note the Dragon Essence you got",
+            "Note any line when you dealt no damage"
+          ],
+          "features": [
+            "combat-dragon"
+          ],
+          "enable": [
+            "combat.dragon_profit",
+            "combat.zealots"
+          ],
+          "optional": true
+        },
+        {
           "id": "protector",
           "title": "End Stone Protector",
           "where": "The End, Zealot area",
@@ -2370,6 +2399,34 @@
           ],
           "enable": [
             "fishing.thunder_sparks"
+          ],
+          "optional": true
+        },
+        {
+          "id": "hotspots",
+          "title": "Fishing hotspots",
+          "where": "Backwater Bayou or Hub, after talking to Hattie",
+          "todo": [
+            "Hold a rod near a hotspot",
+            "Cast inside the ring, then just outside it",
+            "Use a Hotspot Radar once",
+            "Fish in one until it disappears",
+            "Change island and come back"
+          ],
+          "judge": [
+            "Label names the right bonus",
+            "Ring matches the pink particles",
+            "Card says In only with the bobber inside",
+            "Radar beam points at a real hotspot",
+            "One small line when your hotspot is gone",
+            "No line after the island change",
+            "Note the HOTSPOT and bonus tag text"
+          ],
+          "features": [
+            "fish-hotspots"
+          ],
+          "enable": [
+            "fishing.hotspots"
           ],
           "optional": true
         }
@@ -4860,6 +4917,28 @@
           ],
           "features": ["diana-crown"],
           "enable": ["world.diana_crown"],
+          "optional": true
+        },
+        {
+          "id": "diana_rates",
+          "title": "Diana odds",
+          "where": "Hub, while Diana is mayor, Griffin out",
+          "todo": [
+            "Open Stats & Equipment, hover Miscellaneous",
+            "Note Tracking there with and without Fleece",
+            "Dig burrows with the spade",
+            "Hold the HUD details key"
+          ],
+          "judge": [
+            "Tracking on the card matches the menu",
+            "Card shows only once you dig",
+            "King Minos only with a Mythic Griffin",
+            "MF matches your last drop line",
+            "Note if the menu Tracking counts Fleece",
+            "Note if the menu Tracking counts Huntress"
+          ],
+          "features": ["diana-rates"],
+          "enable": ["world.diana_rates", "world.diana_mobs", "world.diana_magic_find", "everyday.griffin_check"],
           "optional": true
         },
         {
