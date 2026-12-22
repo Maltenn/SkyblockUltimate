@@ -35,6 +35,13 @@ public interface Mobs {
     @Experimental
     default Subscription watchArea(Vec3 min, Vec3 max) { return () -> {}; }
 
+    /** Request a 1x2x1 area at an integer corner in a loaded chunk at any distance while
+     * holding need(). Only for validating candidate burrow surfaces. Never display, list or
+     * reveal unseen blocks. At most 32 columns total, extras ignored. Unloaded columns are
+     * absent from areas(). Close to release. */
+    @Experimental
+    default Subscription watchColumn(Vec3 corner) { return () -> {}; }
+
     /** Latest reads of the requested areas. */
     @Experimental
     default List<BlockArea> areas() { return List.of(); }

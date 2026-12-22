@@ -56,7 +56,7 @@ public final class MobState implements Mobs {
     private final List<AreaRequest> requests = new ArrayList<>();
     private List<BlockArea> areas = List.of();
 
-    public record AreaRequest(Vec3 min, int x, int y, int z) {
+    public record AreaRequest(Vec3 min, int x, int y, int z, boolean far) {
         boolean matches(BlockArea area) {
             return min.equals(area.min()) && x == area.sizeX() && y == area.sizeY() && z == area.sizeZ();
         }
@@ -68,11 +68,23 @@ public final class MobState implements Mobs {
 
     @Override
     public Subscription watchArea(Vec3 min, Vec3 max) {
-        var box = new AreaRequest(min, length(min.x(), max.x()), length(min.y(), max.y()), length(min.z(), max.z()));
+        var box = new AreaRequest(min, length(min.x(), max.x()), length(min.y(), max.y()), length(min.z(), max.z()), false);
         int cells = box.x * box.y * box.z;
         if (cells == 0 || cells > 1024) return () -> {};
-        for (var other : requests) cells += other.x * other.y * other.z;
+        for (var other : requests) if (!other.far) cells += other.x * other.y * other.z;
         if (cells > 2048) return () -> {};
+        return request(box);
+    }
+
+    @Override
+    public Subscription watchColumn(Vec3 corner) {
+        if (corner.x() != (int) corner.x() || corner.y() != (int) corner.y()
+                || corner.z() != (int) corner.z() || corner.y() == Integer.MAX_VALUE
+                || requests.stream().filter(AreaRequest::far).count() >= 32) return () -> {};
+        return request(new AreaRequest(corner, 1, 2, 1, true));
+    }
+
+    private Subscription request(AreaRequest box) {
         requests.add(box);
         return () -> {
             if (requests.removeIf(item -> item == box) && !requests.contains(box)) {

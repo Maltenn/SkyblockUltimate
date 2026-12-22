@@ -62,6 +62,7 @@ public final class DianaBurrows implements Feature {
     public static final Setting<String> COLOR_TREASURE = Setting.text(PREFIX + "color_treasure", "");
     public static final Setting<String> COLOR_UNKNOWN = Setting.text(PREFIX + "color_unknown", "");
 
+    public static final Setting<Boolean> ARROW = Setting.toggle(PREFIX + "arrow", true);
     public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
     public static final Setting<String> GUESS_COLOR = Setting.text(PREFIX + "guess_color", "");
 
@@ -126,8 +127,12 @@ public final class DianaBurrows implements Feature {
         context.own(context.service(ChatPatterns.class).on(context.featureId(), BurrowPatterns.DUG, match -> {
             if (active()) position.feet().ifPresent(player -> {
                 flush(player);
-                if (guesser.dug(player)) refresh();
-                change(tracker.dug(player, clock.millis()), player);
+                long now = clock.millis();
+                Event event = tracker.dug(player, now);
+                boolean more = match.group("index") == null || match.number("index") < match.number("length");
+                guesser.dug(player, event == null ? null : event.burrow(), now, more && guessing() && settings.get(ARROW));
+                if (event == null) refresh();
+                else change(event, player);
             });
         }));
         context.own(values.observe(SkyblockValues.SERVER, ignored -> {
@@ -138,7 +143,7 @@ public final class DianaBurrows implements Feature {
         context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
         context.own(values.observe(RITUAL, ignored -> refresh()));
         for (var setting : List.of(OUTLINE, FILLED, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, THROUGH_WALLS,
-                MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, GUESS_COLOR))
+                MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN, GUESS, ARROW, GUESS_COLOR))
             context.own(settings.onChange(setting, ignored -> refresh()));
         refresh();
     }
@@ -155,7 +160,7 @@ public final class DianaBurrows implements Feature {
         if (!settings.get(ALERT) || now - lastNotice < 2000) return;
         lastNotice = now;
         Alerts alerts = context.service(Alerts.class);
-        alerts.line("Spade guess " + blocks + " m", 2);
+        alerts.line((guesser.arrow() ? "Arrow guess " : "Spade guess ") + blocks + " m", 2);
         if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
     }
 
@@ -208,9 +213,11 @@ public final class DianaBurrows implements Feature {
         }
         List<Burrow> all = tracker.burrows();
         Burrow guess = null;
+        if (!settings.get(ARROW)) guesser.disableArrow();
         if (guessing()) guess = guesser.refresh(all, player, since, now);
         else guesser.reset();
-        boolean needed = watch != null || !all.isEmpty() || guess != null || guesser.watching();
+        boolean failed = guesser.hint(now);
+        boolean needed = failed || watch != null || !all.isEmpty() || guess != null || guesser.watching();
         if (needed && timer == null) timer = context.scheduler().every(4, this::refresh);
         if (!needed && timer != null) {
             timer.close();
@@ -246,8 +253,8 @@ public final class DianaBurrows implements Feature {
             distance.set(Math.round(first.centre().distanceTo(player)));
         }
         draw(order, player);
-        updateWidget(settings.get(HUD) && (held || putAway >= 0 || !all.isEmpty()),
-                !available ? "Particles unavailable" : !held && all.isEmpty() ? "Hold the spade to scan" : "");
+        updateWidget(settings.get(HUD) && (failed || held || putAway >= 0 || !all.isEmpty()),
+                failed ? "Use the spade" : !available ? "Particles unavailable" : !held && all.isEmpty() ? "Hold the spade to scan" : "");
     }
 
     private void particle(ParticleSeen event) {
@@ -323,6 +330,7 @@ public final class DianaBurrows implements Feature {
                 output.add(new Shape.Beam(top, colour));
             if (settings.get(LABELS)) {
                 String label = (settings.get(NUMBERS) ? number + " · " : "") + b.kind().word;
+                if (guess) label += guesser.suffix();
                 if (radius > 0) label += " ~" + radius;
                 output.add(new Shape.Label(top.add(0, 1.5, 0), label, colour, walls, true));
             }

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
 import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.Set;
 
 /** Unverified registry ids and kind mapping, pending a ritual recording. */
@@ -25,6 +26,38 @@ public final class BurrowParticles {
     static boolean trail(ParticleSent packet) {
         return TREASURE.equals(packet.type()) && packet.count() == TRAIL_COUNT
                 && Math.abs(packet.speed() - TRAIL_SPEED) < 1e-4;
+    }
+
+    /** Source: ArrowGuessBurrow.kt and DianaArrowDistance.kt.
+     * OBSERVED (references: SkyHanni, SBO, Skysoft). Live check: playtest diana_arrow. */
+    static final String DUST = "minecraft:dust";
+    static final double ARROW_STEP = .1, ARROW_HEAD = .08, ARROW_TOLERANCE = .005;
+    static final int ARROW_POINTS = 20;
+
+    enum ArrowBand {
+        NEAR(0, 117), MID(112, 282), FAR(281, 600);
+
+        final int min, max;
+
+        ArrowBand(int min, int max) {
+            this.min = min;
+            this.max = max;
+        }
+    }
+
+    static ArrowBand band(Vec3 spread) {
+        if (!(Math.abs(spread.z()) < .001)) return null;
+        if (Math.abs(spread.x()) < .001 && Math.abs(spread.y() - 128) < .001) return ArrowBand.NEAR;
+        if (Math.abs(spread.x() - 255) < .001) {
+            if (Math.abs(spread.y() - 255) < .001) return ArrowBand.MID;
+            if (Math.abs(spread.y()) < .001) return ArrowBand.FAR;
+        }
+        return null;
+    }
+
+    static boolean arrow(ParticleSent p) {
+        return DUST.equals(p.type()) && p.count() == 0 && Math.abs(p.speed() - 1) < .0001
+                && band(p.spread()) != null;
     }
 
     static BurrowKind kind(String type) {

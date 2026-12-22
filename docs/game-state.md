@@ -1999,6 +1999,10 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 `minecraft:enchanted_hit` for Start, `minecraft:crit` for Mob,
 `minecraft:dripping_lava` for Treasure and `minecraft:large_smoke` for removal.
 
+| Particle | Confidence | Expected packet |
+| --- | --- | --- |
+| `minecraft:dust` | observed | SkyHanni and SBO ArrowGuessBurrow.kt, Skysoft DianaArrowDistance.kt. Count 0, speed 1, offsets (0,128,0), (255,255,0) or (255,0,0). Live check pending in `diana_arrow`. |
+
 ## Order terminal (#414)
 
 | Pattern | Confidence | Expected text or form |

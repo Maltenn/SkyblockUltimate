@@ -39,6 +39,21 @@ class MobStateAreaTest {
         first.close();
         assertTrue(state.areas().isEmpty());
         assertEquals(1, state.areaRequests().size());
+        state.watchColumn(p.add(.1, 0, 0));
+        var far = p.add(500, 0, 0);
+        var column = state.watchColumn(far);
+        for (int i = 1; i <= 32; i++) state.watchColumn(far.add(i, 0, 0));
+        state.watchArea(p.add(0, 1, 0), p.add(1023, 1, 0));
+        assertEquals(34, state.areaRequests().size());
+        assertEquals(32, state.areaRequests().stream().filter(MobState.AreaRequest::far).count());
+        var grass = new BlockArea(far, 1, 2, 1, List.of("minecraft:grass_block", "minecraft:air"));
+        state.accept(new Facts.Entities("A", 0, 0, 0, List.of(AreaFact.encode(grass))));
+        assertEquals(List.of(grass), state.areas());
+        column.close();
+        assertTrue(state.areas().isEmpty());
+        assertEquals(33, state.areaRequests().size());
+        state.watchColumn(far);
+        assertEquals(34, state.areaRequests().size());
         need.close();
     }
 }

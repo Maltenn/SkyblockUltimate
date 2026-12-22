@@ -4563,7 +4563,53 @@ gives whole blocks, `diana.guess_exact` indicates a unique match and
 `diana.guess_radius` is zero for exact matches. `diana.burrow_guessed` fires
 on placement and `diana.guess_cleared` on removal except silent resets.
 
+### Arrow guess
+
+After a non-final dig (or a dig with no step count), the existing dug message
+opens a four-second dust watch. The arrow starts two blocks above the dug block.
+If the tracker missed it, we accept a block-aligned start within six blocks of
+the player. We check 20 points spaced 0.1 block apart and two head points 0.08
+from the neck, all in one band, with a 0.005 block tolerance. Redraws of the same
+ray are ignored for 18 seconds. A final dig closes the watch.
+
+| Dust offsets | Distance in whole blocks |
+| --- | --- |
+| (0, 128, 0) | 0–117 |
+| (255, 255, 0) | 112–282 |
+| (255, 0, 0) | 281–600 |
+
+From the dug block centre, follow the shaft direction in 3D to the measured Hub
+boundary. Step by whole blocks along the shortest axis spanning at least a block.
+Keep in-band block centres within 0.00001 block of the line per block travelled.
+Only the nearest remaining candidate joins the route. **Guess 1/3** shows its
+position among alternatives. A unique candidate sets exact. All arrow stops have
+zero radius.
+
+Every four ticks we check the current candidate and up to 31 more. Unloaded
+columns stay possible. Loaded columns need a grass block with air, short or tall
+grass, fern, dandelion, spruce fence or leaves above. Invalid ground or an empty
+close scan advances the marker silently. Finding a burrow, digging or reaching
+the ten-minute expiry ends the prediction. Server changes reset it silently.
+
+A spade cast narrows the list to matching exact fits, even when several fit the
+trail. An area keeps candidates within its radius plus one block. A single match
+is exact. Disjoint ambiguous fits or areas leave the arrow alone. A conflicting
+unique spade block takes over.
+
+Under `world.diana_burrows`, `guess` enables guesses and `arrow` enables this source
+by default. Both use `guess_color`. With `alert` enabled, **Arrow guess N m** shares
+the two-second throttle and appears at most once per arrow. An empty result shows
+**Use the spade** on the card for ten seconds if no guess remains.
+`diana.guess_source` reports `arrow`, `spade` or `both`. Only multiple remaining
+options publish `diana.guess_candidates`. A move fires `diana.guess_cleared`
+(also `invalid` or `replaced`) before `diana.burrow_guessed` with `source` and
+one-based `candidate`.
+
 ### Not verified yet
+
+Run **Arrow guess** (`diana_arrow`) to check dust count, speed, offsets, rounding,
+head points, timing relative to chat and redraw frequency. Check cover above
+burrows and how often distant chunks are unloaded in the 281–600 band.
 
 Run the **Spade guess** playtest for all three spades. Check count 2, speed
 −0.5, spread, point count, ~100 ms intervals, first point one block from the eye,
