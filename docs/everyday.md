@@ -1670,7 +1670,7 @@ in their own features.
 Timers use real time, so lag and skipped ticks do not stretch a run. Repeats
 start at the previous deadline and catch up at most ten zero events per update.
 Runs continue across islands, servers, limbo and Hypixel lobbies. Leaving
-Hypixel, disabling the feature or restarting the game ends them. Bests persist.
+Hypixel for more than a minute, disabling the feature or restarting the game ends them. Bests persist.
 Everything is local. Timers send nothing to the server and draw nothing in the world.
 
 ### Controls

@@ -165,4 +165,21 @@ class GreatSpookTest {
         for (int i = 0; i < 1000; i++) assertTrue(filter(line).inserts().isEmpty());
         assertTrue(System.nanoTime() - start < 400_000_000L);
     }
+
+    @Test
+    void sameFearAfterAWarpIsNotActivity() {
+        tab("Fear: 20");
+        assertTrue(values.get(GreatSpook.CARD).isPresent());
+        now = now.plusSeconds(1000);
+        game.ticks(18000);
+        assertTrue(values.get(GreatSpook.CARD).isEmpty());
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        island("dynamic");
+        tab("Fear: 20");
+        assertTrue(values.get(GreatSpook.CARD).isEmpty());
+        assertEquals(20L, values.get(GreatSpook.FEAR).orElseThrow());
+        tab("Fear: 21");
+        assertTrue(values.get(GreatSpook.CARD).isPresent());
+    }
 }

@@ -60,8 +60,14 @@ public final class FullInventory implements Feature {
     private ValuePublisher<Long> empty, used;
     private ValuePublisher<Boolean> low, full;
     private ValuePublisher<Integer> card;
+    private static final class Kept {
+        SlotSpace space;
+        String profileId;
+    }
+
+    private static final AcrossWarps<Kept> KEPT = new AcrossWarps<>(Kept::new);
+    private Kept kept;
     private SlotSpace space;
-    private String profileId;
     private boolean skipped;
     private Subscription timer;
     private long due;
@@ -74,7 +80,11 @@ public final class FullInventory implements Feature {
         triggers = context.service(Triggers.class);
         clock = context.service(InstantSource.class);
         scheduler = context.scheduler();
-        space = new SlotSpace(config());
+        kept = KEPT.of(values);
+        if (kept.space == null) kept.space = new SlotSpace(config());
+        space = kept.space;
+        space.reconnect();
+        space.configure(config(), clock.millis());
         empty = context.own(values.publish(EMPTY_SLOTS));
         used = context.own(values.publish(USED_SLOTS));
         low = context.own(values.publish(LOW));
@@ -86,14 +96,15 @@ public final class FullInventory implements Feature {
                         Anchor.TOP_LEFT, Anchor.BOTTOM_RIGHT, -4, -4, 1))
                 .content(FullInventory::content).preview(CARD, 2).build()));
 
-        profileId = values.get(SkyblockValues.PROFILE_ID).orElse(null);
         context.on(ProfileChanged.class, change -> {
-            profileId = null;
+            // The first name after a warp is not a switch. The ID below tells.
+            if (change.previous().isEmpty()) return;
+            kept.profileId = null;
             reset();
         });
         context.own(values.observe(SkyblockValues.PROFILE_ID, next -> next.ifPresent(id -> {
-            if (profileId != null && !profileId.equals(id)) reset();
-            profileId = id;
+            if (kept.profileId != null && !kept.profileId.equals(id)) reset();
+            kept.profileId = id;
         })));
         filter();
         context.own(values.observe(SkyblockValues.ISLAND, next -> filter()));

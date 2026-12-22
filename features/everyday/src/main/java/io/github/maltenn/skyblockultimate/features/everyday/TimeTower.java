@@ -63,7 +63,8 @@ public final class TimeTower implements Feature {
     private Triggers triggers;
     private SkyblockState sky;
     private final Map<String, TowerClock> profiles = new HashMap<>();
-    private final Map<String, Long> fullReminders = new HashMap<>();
+    private static final AcrossWarps<Map<String, Long>> REMINDED = new AcrossWarps<>(HashMap::new);
+    private Map<String, Long> fullReminders;
     private TowerClock tower = new TowerClock();
     private String profile;
     private long baseline;
@@ -78,6 +79,7 @@ public final class TimeTower implements Feature {
         triggers = context.service(Triggers.class);
         sky = context.service(SkyblockState.class);
         Values values = context.service(Values.class);
+        fullReminders = REMINDED.of(values);
         charges = context.own(values.publish(CHARGES));
         max = context.own(values.publish(MAX));
         next = context.own(values.publish(NEXT_CHARGE));

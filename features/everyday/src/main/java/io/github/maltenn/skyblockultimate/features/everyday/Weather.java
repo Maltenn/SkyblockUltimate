@@ -69,7 +69,8 @@ public final class Weather implements Feature {
     private record TypeValues(ValuePublisher<Boolean> active, ValuePublisher<Long> seconds) {}
     private final Map<String, TypeValues> types = new HashMap<>();
     private final Set<String> wanted = new HashSet<>();
-    private final Map<String, Long> warned = new HashMap<>();
+    private static final AcrossWarps<Map<String, Long>> WARNED = new AcrossWarps<>(HashMap::new);
+    private Map<String, Long> warned;
     private final Map<String, List<Forecast>> forecasts = new HashMap<>();
     private FeatureContext context;
     private InstantSource clock;
@@ -100,6 +101,7 @@ public final class Weather implements Feature {
         clock = context.service(InstantSource.class);
         settings = context.service(Settings.class);
         values = context.service(Values.class);
+        warned = WARNED.of(values);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
         book = WeatherBook.decode(settings.get(LEARNED));
