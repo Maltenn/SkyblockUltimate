@@ -5019,6 +5019,29 @@
           ]
         },
         {
+          "id": "ashfang",
+          "title": "Ashfang",
+          "todo": [
+            "Go to the Ruins of Ashfang and wait next to Ashfang",
+            "Start the fight and punch a few Blazing Souls into him",
+            "Stand near a Gravity Orb once"
+          ],
+          "judge": [
+            "No card or marks before the fight starts",
+            "Souls and orbs marked, nearest soul brighter",
+            "Recall timer matches the pull-back",
+            "Freeze chip when Cryogenic Blast hits",
+            "Kill line with the fight time",
+            "Note the boss and minion name tags and the freeze line"
+          ],
+          "features": [
+            "crimson-ashfang"
+          ],
+          "enable": [
+            "combat.ashfang"
+          ]
+        },
+        {
           "id": "crimson_npcs",
           "title": "Pablo, Sirih and Avorius",
           "where": "Crimson Isle, both faction towns",
