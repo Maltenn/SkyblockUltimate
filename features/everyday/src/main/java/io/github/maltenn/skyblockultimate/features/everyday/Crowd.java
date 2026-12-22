@@ -21,6 +21,7 @@ final class Crowd {
         for (var body : bodies) {
             if (!body.type().equals(kind.bodyType())) continue;
             if (kind == DistanceEnchant.LEGION && !body.variant().equals("real")) continue;
+            if (kind == DistanceEnchant.BOBBIN && body.variant().equals("npc")) continue;
             if (!includeOwn && body.variant().equals("own")) continue;
             double limit = kind.radius() + (previous.contains(body.id()) ? 1 : 0);
             if (self.distanceTo(body.position()) <= limit) nearby.add(body.id());

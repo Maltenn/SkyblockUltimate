@@ -2837,6 +2837,31 @@
           "optional": true
         },
         {
+          "id": "chumcap",
+          "title": "Chumcap buckets",
+          "where": "A water fishing spot with other players",
+          "todo": [
+            "Turn on Chumcap in /sbu settings",
+            "Show the Nearby card in /sbu hud",
+            "Hold a rod and place a Chumcap Bucket",
+            "Walk 35 blocks away and come back",
+            "Swap to a weapon, then warp and return"
+          ],
+          "judge": [
+            "Row counts the Chumcap buckets, not Chum Buckets",
+            "Speed is 4 per bucket, at most 16",
+            "Row goes away when no bucket is near",
+            "Rods held by NPCs are not counted as bobbers"
+          ],
+          "features": [
+            "fish-crowd"
+          ],
+          "enable": [
+            "everyday.distance_enchants"
+          ],
+          "optional": true
+        },
+        {
           "id": "rare",
           "title": "Rare sea creature",
           "todo": [

@@ -1583,6 +1583,8 @@ Sack triggers (#260) work in all chat modes and below the chat threshold.
 
 Inventory triggers are `inventory.low` (`empty`, `threshold`), `inventory.full` (`empty` = 0) and `inventory.cleared` (`empty`).
 Legion fires `legion.cap_reached`, `legion.cap_lost` and `legion.changed` (`players`, `bonus`). Bobbin' Time fires `bobbin.cap_reached` (`bobbers`, `bonus`).
+
+Nearby also offers `everyday.distance_enchants.chumcap` (off by default) with the shared meter. While buckets are near, use `chumcap.buckets` (up to 4), `chumcap.buckets_seen` (uncapped), `chumcap.speed` (up to 16) and `chumcap.own` (Boolean). Both `chumcap.cap_reached` and `chumcap.cap_lost` provide `buckets` and `speed`. The first reading after a warp or pause sets the baseline.
 Party fires `party.joined`, `party.left`, `party.ended`, `party.leader_changed`, `party.member_out_of_range` and `party.all_in_range`.
 
 Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`; trackers in

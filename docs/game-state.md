@@ -1418,6 +1418,7 @@ Synthetic examples matched against plain item lore and checked against custom da
 
 | Key | Confidence | Source | Examples |
 | --- | --- | --- | --- |
+| `everyday.nearby.chumcap` | OBSERVED | SkyHanni features/fishing/ChumBucketHider.kt (suffix), Feesh features/overlays/NearbyEntitiesCounter.kt (substring). Names illustrative, full title needs recording. | `Sam's Chumcap Bucket`, `Alex_7's Chumcap Bucket` |
 | `items.enchant_entry` | observed | SkyHanni EnchantParser.kt · Item lore entry | `Sharpness VI`, `Ultimate Wise V`, `Bane of Arthropods 7`, `Compact VII 152,004`, `Champion IV 612.3k`, `Bobbin' Time III`, `Triple-Strike V` |
 | `items.enchant_line` | observed | SkyHanni EnchantParser.kt · Item lore line | `Ultimate Wise V, Champion VI, Cleave V`, `Critical VI, Ender Slayer VI, Execute V`, `Sharpness VII` |
 

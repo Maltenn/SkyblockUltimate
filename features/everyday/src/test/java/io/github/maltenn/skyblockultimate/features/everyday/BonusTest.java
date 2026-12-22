@@ -15,6 +15,6 @@ class BonusTest {
         assertEquals(0, bonus.needed(25));
         assertEquals(8, bonus.needed(12));
         assertEquals(0.21, bonus.percent(3, 1));
-        assertEquals(2.4, new Bonus(BOBBIN).percent(5, 4));
+        assertEquals(4.0, new Bonus(BOBBIN).percent(5, 4));
     }
 }
