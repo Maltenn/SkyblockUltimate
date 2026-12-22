@@ -1013,6 +1013,70 @@ those messages drive detection. Record a death and confirm reset time and zone.
 No exit route, profile API lookup, Perfume item or menu detection, price card,
 commands, clicks, camera movement or automatic actions.
 
+### Trevor hunts (`combat.trevor`)
+
+On the Farming Islands, Trevor's chat starts a hunt and gives its rarity and zone.
+The card below the vanilla sidebar shows where to go, when you arrive, the time
+left if known, and session pelts with a rate once measured. The sidebar balance
+is separate. A Trapper tab timer or sidebar location can restore a hunt silently
+after travel. Without a chat rarity the guide skips animal detection. Chat wins
+for five seconds, then the tab zone takes priority over the sidebar.
+
+The nearest boxed mob matching the rarity gets a depth-tested outline and label.
+Its ID stays selected for three missing reads, but the outline vanishes on the first.
+Same-rarity animals can still be confused. Only the first sighting and the end of
+a pending cooldown can give a small line. Reward, return and timeout messages end
+the hunt, as does losing the tab timer for ten seconds. Travel cancels reminders.
+
+Walking in one of the six hunt zones teaches a mean position from up to 200 samples.
+The zone beacon disappears on arrival or sighting. Until the first visit the card
+still names the destination. No positions ship. The CSV accepts only our own
+`RECORDED` rows, and learned positions take priority over those defaults.
+
+Talbot's Theodolite gives a height from your feet plus the signed height difference.
+The latest range is the absolute difference divided by the tangent of the elevation.
+Zero degrees and ranges above 500 blocks are ignored. Exact height draws no ring.
+The last two circles give candidate intersections or the midpoint of their closest
+edges. Up to six readings score the candidates by squared range error, with the
+zone anchor breaking ties. The likely spot is an estimate and can be ambiguous.
+
+| Setting under `combat.trevor.` | Default | Effect |
+| --- | --- | --- |
+| `enabled`, `hud` | on | Feature and hunt card |
+| `outline`, `zone` | on | Animal outline and label, zone pointer |
+| `rings`, `spot` | on | Latest range and estimated point |
+| `seen_line`, `ready_line` | on | Sighting and ready reminders |
+| `cooldown` | 20 | Estimated seconds from start, 0–120 |
+| `learn`, `bundled` | on | Sample positions and use recorded fallbacks |
+| `forget` | off | Choose all to erase learned anchors, then resets |
+| `color` | FFC8915A | ARGB for the world guide |
+| `zones` | empty | Hidden whole-block means and sample counts |
+
+Values under `combat.trevor_` are `active`, `rarity`, `zone`, `in_zone`, `animal`,
+`distance` (animal, spot, then zone in blocks), `height`, `time_left` and `ready_in`
+(seconds), `pelts`, `session_pelts` and `pelts_per_hour`. Triggers under the same
+prefix are `start` (rarity, zone), `seen` (rarity, animal, distance), `end` (rarity,
+zone, how, pelts, seconds) and `ready`. End reasons are `killed`, `died`, `returned`,
+`timeout` and `gone`. Only chat starts count toward hunts and rarity totals.
+
+Cost stays island-scoped. Position sampling runs every 40 ticks, distance every
+10 ticks during hunts. Chat uses anchors, sidebar reads skip duplicate lines and
+only Trapper tab changes matter. Mob demand lasts one hunt. The 48 ring segments
+are retained across frames and animal movement.
+
+#### Not verified yet
+
+Record all start rarities and zones including colours, bare or prefixed tab zones,
+the Time Left format, sidebar balance and location pair, animal level/name/health
+tags and other hunters' animals. Capture kill, random death, return and timeout
+ordering, all Theodolite replies including 0° and 90°, actual cooldown, busy and
+abort lines, and Finnegan Pelt-pocalypse species.
+
+#### Not done yet
+
+No blindness check, Trevor colouring or stand hiding. No commands, automatic
+acceptance, clickable prompts or between-hunt card.
+
 ### Rescue missions (`combat.rescue`)
 
 Talk to the Rescue Recruiter to show the card and a distance beam at the Undercover Agent.

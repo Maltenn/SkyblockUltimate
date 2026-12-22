@@ -1909,6 +1909,33 @@
             "combat.cocoon"
           ],
           "optional": true
+        },
+        {
+          "id": "trevor",
+          "title": "Trevor hunt",
+          "where": "Farming Islands, Trapper's Den",
+          "todo": [
+            "Take a hunt from Trevor",
+            "Walk to the zone he names",
+            "Use Talbot's Theodolite twice if you have it",
+            "Find and kill the animal",
+            "Wait by Trevor until he is ready again"
+          ],
+          "judge": [
+            "Card shows rarity and zone",
+            "Outline only on your animal, not through walls",
+            "Likely spot near the animal",
+            "Pelts counted, ready line once",
+            "Note the Trapper tab lines and Time Left format",
+            "Note the abort and busy lines and the cooldown"
+          ],
+          "features": [
+            "nav-trevor"
+          ],
+          "enable": [
+            "combat.trevor"
+          ],
+          "optional": true
         }
       ]
     },
