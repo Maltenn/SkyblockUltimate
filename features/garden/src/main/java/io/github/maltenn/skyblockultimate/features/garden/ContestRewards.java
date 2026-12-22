@@ -46,6 +46,8 @@ public final class ContestRewards implements Feature {
     private Tracker tracker;
     private InstantSource clock;
     private ContestBook book;
+    private boolean counted;
+    private final Map<ContestRead.Bracket, ValuePublisher<Long>> won = new EnumMap<>(ContestRead.Bracket.class);
     private ContestWindow window;
     private ContestClaims chat;
     private boolean identified;
@@ -76,6 +78,10 @@ public final class ContestRewards implements Feature {
         chat = new ContestClaims();
         window = new ContestWindow();
         outputs.clear();
+        for (var medal : List.of(ContestRead.Bracket.DIAMOND, ContestRead.Bracket.PLATINUM, ContestRead.Bracket.GOLD)) {
+            var key = ValueKey.of("garden.contest_won_" + medal.name().toLowerCase(Locale.ROOT), Long.class);
+            won.put(medal, ctx.own(values.publish(key)));
+        }
         publish(UNCLAIMED, ContestTally::count);
         publish(UNCLAIMED_BRACKETS, ContestTally::brackets);
         publish(WAITING_GOLD, t -> t.medals().gold());
@@ -135,6 +141,7 @@ public final class ContestRewards implements Feature {
             window = new ContestWindow();
         }
         identified = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        counted = identified && tracker.label("counted").isPresent();
         book = new ContestBook();
         if (identified) {
             var labels = new HashMap<String, String>();
@@ -319,6 +326,16 @@ public final class ContestRewards implements Feature {
         tally = ContestTally.from(book, settings.get(GUESS), clock.instant(),
                 key -> identified ? (long) tracker.total(key) : pendingCounters.getOrDefault(key, 0L));
         outputs.forEach(output -> output.accept(tally));
+        if (book.complete && !counted && identified) tracker.setLabel("counted", "true");
+        counted |= book.complete;
+        if (counted) {
+            var stats = book.stats().values();
+            won.forEach((medal, out) -> {
+                long all = stats.stream().mapToLong(s -> s.brackets().getOrDefault(medal, 0L)).sum();
+                long waiting = book.waiting.values().stream().filter(w -> w.bracket().orElse(null) == medal).count();
+                out.set(Math.max(0L, all - waiting));
+            });
+        } else won.values().forEach(ValuePublisher::clear);
         updateHud();
         closeViews();
         if (open == null || open.items().isEmpty()) return;

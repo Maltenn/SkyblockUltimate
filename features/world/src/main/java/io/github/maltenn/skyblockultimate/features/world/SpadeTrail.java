@@ -33,6 +33,10 @@ final class SpadeTrail {
     private final List<Vec3> points = new ArrayList<>(30);
     private long last;
     private SpadeCurve curve, alternate;
+    private List<SpadeCurve.Fit> fits = List.of();
+    List<SpadeCurve.Fit> fits() { return fits; }
+    int count() { return points.size(); }
+
     private SpadeGuess placed;
     private boolean answered;
 
@@ -74,6 +78,7 @@ final class SpadeTrail {
 
     /** Return only new placements. Ambiguity never replaces a visible guess. */
     SpadeGuess predict() {
+        fits = List.of();
         if (answered || points.size() < 2) return null;
         if (placed != null && placed.exact()) {
             var b = placed.stop;
@@ -99,6 +104,7 @@ final class SpadeTrail {
     }
 
     SpadeGuess place(List<SpadeCurve.Fit> fits) {
+        this.fits = List.copyOf(fits);
         if (fits.size() == 1) {
             placed = new SpadeGuess(fits.getFirst(), 0, points.size(), last);
             return placed;

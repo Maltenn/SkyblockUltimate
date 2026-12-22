@@ -47,7 +47,7 @@ final class BlockScan {
             var player = new Vec3(px, py, pz);
             boxes: for (var box : requests) {
                 var min = box.min();
-                if (min.add(box.x() * .5, box.y() * .5, box.z() * .5).distanceTo(player) > 40) continue;
+                if (!box.far() && min.add(box.x() * .5, box.y() * .5, box.z() * .5).distanceTo(player) > 40) continue;
                 int x = (int) min.x(), y = (int) min.y(), z = (int) min.z();
                 for (int cx = x >> 4; cx <= (x + box.x() - 1) >> 4; cx++) {
                     for (int cz = z >> 4; cz <= (z + box.z() - 1) >> 4; cz++) {

@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSent;
@@ -24,6 +25,8 @@ final class SpadeGuesser {
     static final ValueKey<Long> DISTANCE = ValueKey.of("diana.guess_distance", Long.class);
     static final ValueKey<Boolean> EXACT = ValueKey.of("diana.guess_exact", Boolean.class);
     static final ValueKey<Long> RADIUS = ValueKey.of("diana.guess_radius", Long.class);
+    static final ValueKey<String> SOURCE = ValueKey.of("diana.guess_source", String.class);
+    static final ValueKey<Long> CANDIDATES = ValueKey.of("diana.guess_candidates", Long.class);
     static final Id GUESSED = Id.of("diana.burrow_guessed");
     static final Id CLEARED = Id.of("diana.guess_cleared");
 
@@ -37,8 +40,17 @@ final class SpadeGuesser {
     private Vec3 previous;
     private Subscription watch;
     private SpadeGuess guess;
+    private final Mobs mobs;
+    private final ValuePublisher<String> source;
+    private final ValuePublisher<Long> candidates;
+    private ArrowShape shape;
+    private Subscription dust, need;
+    private long hintUntil;
 
     SpadeGuesser(FeatureContext context, Values values, Particles particles, PlayerPosition position) {
+        mobs = context.service(Mobs.class);
+        source = context.own(values.publish(SOURCE));
+        candidates = context.own(values.publish(CANDIDATES));
         this.particles = particles;
         this.position = position;
         distance = context.own(values.publish(DISTANCE));
@@ -54,7 +66,7 @@ final class SpadeGuesser {
         if (watch == null) watch = particles.watchSent(Set.of(BurrowParticles.TREASURE));
     }
 
-    boolean watching() { return watch != null; }
+    boolean watching() { return watch != null || dust != null; }
     boolean near(Burrow b) { return guess != null && guess.stop.centre().distanceTo(b.centre()) <= 3; }
     int radius() { return guess == null ? 0 : guess.radius; }
 
@@ -62,12 +74,39 @@ final class SpadeGuesser {
         return recent != null && BurrowParticles.TREASURE.equals(event.type()) && recent.contains(event.position(), event.atMillis());
     }
 
+    /** Null leaves the current stop untouched, including when only an area disagrees. */
+    static SpadeGuess combine(SpadeGuess current, SpadeGuess cast, List<SpadeCurve.Fit> fits, int points) {
+        if (current == null || current.chain == null || cast == null && fits.size() < 2) return cast;
+        ArrowChain narrowed = current.chain.intersect(fits, cast);
+        if (narrowed == null) return cast != null && cast.exact() ? cast : null;
+        if (narrowed == current.chain && current.source.equals("both")) return null;
+        return new SpadeGuess(narrowed, "both", points, current.stop.first());
+    }
+
     boolean sent(ParticleSent packet, BurrowTracker tracker, LongConsumer alert) {
+        if (dust != null && BurrowParticles.DUST.equals(packet.type())) {
+            var ray = shape.accept(packet);
+            if (ray == null) return false;
+            closeDust();
+            var blocks = ArrowLine.candidates(ray);
+            if (blocks.isEmpty()) {
+                if (guess == null) hintUntil = packet.atMillis() + 10_000;
+                return true;
+            }
+            if (guess != null) clear("replaced");
+            var next = new SpadeGuess(new ArrowChain(blocks), "arrow", shape.size(), packet.atMillis());
+            if (next.confirm(tracker.burrows()) == null) {
+                install(next);
+                announce(position.feet().orElse(ray.origin()), alert);
+            }
+            return true;
+        }
         if (trail == null || !trail.accept(packet)) return false;
         Vec3 feet = position.feet().orElse(null);
         if (feet == null) return false;
         boolean correction = guess != null && trail.owns(guess);
-        SpadeGuess next = trail.predict();
+        SpadeGuess cast = trail.predict();
+        SpadeGuess next = combine(guess, cast, trail.fits(), trail.count());
         if (next == null) return false;
         if (next.confirm(tracker.burrows()) != null) {
             trail.answer();
@@ -76,18 +115,31 @@ final class SpadeGuesser {
             return true;
         }
         if (guess != null && !correction) clear("replaced");
-        guess = next;
-        Burrow b = guess.stop;
-        long blocks = Math.round(feet.distanceTo(b.centre()));
-        if (!correction) {
-            triggers.fire(GUESSED, Map.of("x", b.x(), "y", b.y(), "z", b.z(), "exact", guess.exact(),
-                    "radius", guess.radius, "distance", blocks, "points", guess.points));
-            alert.accept(blocks);
-        }
+        install(next);
+        if (!correction) announce(feet, next.chain == null ? alert : null);
         return true;
     }
 
+    private void install(SpadeGuess next) {
+        hintUntil = 0;
+        guess = next;
+        if (next.chain != null) {
+            need = mobs.need();
+            next.chain.watch(mobs);
+        }
+    }
+
+    private void announce(Vec3 feet, LongConsumer alert) {
+        Burrow b = guess.stop;
+        long blocks = feet == null ? -1 : Math.round(feet.distanceTo(b.centre()));
+        triggers.fire(GUESSED, Map.of("x", b.x(), "y", b.y(), "z", b.z(), "exact", guess.exact(),
+                "radius", guess.radius, "distance", blocks, "points", guess.points, "source", guess.source,
+                "candidate", guess.chain == null ? 1 : guess.chain.index()));
+        if (alert != null) alert.accept(blocks);
+    }
+
     Burrow refresh(List<Burrow> known, Vec3 player, long since, long now) {
+        if (dust != null && shape.finished(now)) closeDust();
         if (trail != null && trail.finished(now)) close();
         previous = since < 0 ? null : position.look()
                 .map(view -> TrailFit.lookFromAngles(view.yaw(), view.pitch())).orElse(null);
@@ -95,10 +147,33 @@ final class SpadeGuesser {
         String reason = guess.confirm(known);
         if (reason == null) reason = guess.expire(now);
         if (reason == null) reason = guess.disprove(player, particles.available() ? since : -1, now);
+        ArrowChain chain = guess.chain;
+        if (chain != null && (reason == null || reason.equals("disproven"))) {
+            var first = chain.current();
+            if ("disproven".equals(reason)) chain.advance();
+            boolean pruned = chain.prune(mobs.areas());
+            if (chain.size() == 0 || first != chain.current()) {
+                SpadeGuess old = guess;
+                clear(reason == null ? "invalid" : reason);
+                if (chain.size() == 0) {
+                    hintUntil = now + 10_000;
+                    return null;
+                }
+                install(new SpadeGuess(chain, old.source, old.points, old.stop.first()));
+                announce(player, null);
+                reason = guess.confirm(known);
+            } else if (pruned) {
+                chain.close();
+                chain.watch(mobs);
+            }
+        }
         if (reason != null) {
             clear(reason);
             return null;
         }
+        source.set(guess.source);
+        if (chain != null && chain.size() > 1) candidates.set((long) chain.size());
+        else candidates.clear();
         exact.set(guess.exact());
         radius.set((long) guess.radius);
         if (player != null) distance.set(Math.round(player.distanceTo(guess.stop.centre())));
@@ -106,13 +181,47 @@ final class SpadeGuesser {
         return guess.stop;
     }
 
-    boolean dug(Vec3 player) {
-        if (guess == null || guess.dug(player) == null) return false;
-        clear("dug");
-        return true;
+    boolean hint(long now) { return guess == null && now < hintUntil; }
+    boolean arrow() { return guess != null && guess.chain != null; }
+
+    String suffix() {
+        if (!arrow() || guess.chain.size() <= 1) return "";
+        int index = guess.chain.index();
+        return " " + index + "/" + (index + guess.chain.size() - 1);
+    }
+
+    private void closeDust() {
+        if (dust != null) dust.close();
+        dust = null;
+    }
+
+    void disableArrow() {
+        closeDust();
+        shape = null;
+        hintUntil = 0;
+        if (arrow()) clear("reset");
+    }
+
+    void dug(Vec3 player, Burrow block, long now, boolean listen) {
+        closeDust();
+        hintUntil = 0;
+        if (trail != null) trail.answer();
+        if (listen) {
+            if (shape == null) shape = new ArrowShape();
+            shape.begin(block, player, now);
+            dust = particles.watchSent(Set.of(BurrowParticles.DUST));
+        }
+        if (guess != null && guess.dug(player) != null) clear("dug");
     }
 
     private void clear(String reason) {
+        if (guess.chain != null) {
+            guess.chain.close();
+            need.close();
+            need = null;
+        }
+        source.clear();
+        candidates.clear();
         if (trail != null && trail.owns(guess)) trail.answer();
         Burrow b = guess.stop;
         guess = null;
@@ -130,6 +239,7 @@ final class SpadeGuesser {
     }
 
     void reset() {
+        disableArrow();
         if (guess != null) clear("reset");
         close();
         previous = null;

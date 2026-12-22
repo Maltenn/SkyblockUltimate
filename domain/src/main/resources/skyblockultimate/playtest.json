@@ -4012,7 +4012,8 @@
             "BPS and crop rate are believable",
             "Milestone card = Crop Milestones",
             "Slot tiers show for Roman item names (Wheat XXIII)",
-            "Wrong tool warning fires"
+            "Wrong tool warning fires",
+            "Weight card total is close to elitebot.dev for this profile"
           ],
           "features": [
             "farm-rate",
@@ -4022,9 +4023,11 @@
             "farm-milestones",
             "farm-best-crop",
             "farm-speed",
-            "farm-tool"
+            "farm-tool",
+            "farm-weight"
           ],
           "enable": [
+            "garden.weight",
             "garden.farming",
             "garden.bps",
             "garden.best_crop",
@@ -5901,6 +5904,34 @@
           ],
           "features": ["diana-spade"],
           "enable": ["world.diana_burrows"],
+          "optional": true
+        },
+        {
+          "id": "diana_arrow",
+          "title": "Arrow guess",
+          "where": "Hub, while Diana is mayor",
+          "todo": [
+            "Record with /sbu record",
+            "Dig the first burrow of a chain without using the spade",
+            "Follow the Guess marker and dig",
+            "Dig a chain to its end",
+            "Use the spade once while an arrow guess shows"
+          ],
+          "judge": [
+            "Guess appears right after the dig",
+            "Guess marks the next burrow block within a few seconds",
+            "Guess turns into the burrow marker on arrival",
+            "No guess after the last burrow of a chain",
+            "Spade use makes the guess exact when they agree",
+            "Note whether arrow dust comes before or after the dug line",
+            "Note the three arrow colours and their distances"
+          ],
+          "features": [
+            "diana-arrow"
+          ],
+          "enable": [
+            "world.diana_burrows"
+          ],
           "optional": true
         },
         {

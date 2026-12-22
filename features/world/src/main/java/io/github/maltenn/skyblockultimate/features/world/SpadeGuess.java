@@ -6,18 +6,30 @@ import java.util.List;
 
 /** One route stop, independent of the source that predicted it. */
 final class SpadeGuess {
+    final String source;
+    final ArrowChain chain;
     final Burrow stop;
     final int radius, points;
     private long nearby = -1;
     private int consecutive = 1;
 
     SpadeGuess(SpadeCurve.Fit block, int radius, int points, long since) {
+        this(block, radius, points, since, "spade", null);
+    }
+
+    SpadeGuess(ArrowChain chain, String source, int points, long since) {
+        this(chain.current(), 0, points, since, source, chain);
+    }
+
+    private SpadeGuess(SpadeCurve.Fit block, int radius, int points, long since, String source, ArrowChain chain) {
+        this.source = source;
+        this.chain = chain;
         this.radius = radius;
         this.points = points;
         stop = new Burrow("guess", block.x(), block.y(), block.z(), BurrowKind.GUESS, block.top(), since, since);
     }
 
-    boolean exact() { return radius == 0; }
+    boolean exact() { return radius == 0 && (chain == null || chain.size() == 1); }
     boolean settled() { return exact() && consecutive >= 3; }
     void matched() { consecutive++; }
 

@@ -71,6 +71,18 @@ class ContestRewardsTest {
         game.accept(new Facts.MenuContents(1, List.of(items)));
     }
 
+    @Test void wonOnlyAfterAllPagesAndClaim() {
+        profile(1);
+        var key = io.github.maltenn.skyblockultimate.api.value.ValueKey.of("garden.contest_won_gold", Long.class);
+        open("(1/2) Your Contests", GOLD);
+        assertTrue(values.get(key).isEmpty());
+        open("(2/2) Your Contests", OLD);
+        assertEquals(0L, values.get(key).orElseThrow());
+        open("(1/2) Your Contests", item(10, "Early Spring 17th, Year 473", "Melon Slice Contest",
+                "Your score: 1,240,000", "You placed in the GOLD bracket!"));
+        assertEquals(1L, values.get(key).orElseThrow());
+    }
+
     private Menu menu() {
         return game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
     }

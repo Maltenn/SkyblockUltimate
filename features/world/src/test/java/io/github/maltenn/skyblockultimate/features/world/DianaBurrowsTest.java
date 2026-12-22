@@ -1,6 +1,11 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
 import static io.github.maltenn.skyblockultimate.features.world.DianaBurrows.*;
+import static io.github.maltenn.skyblockultimate.features.world.ArrowShapeTest.packets;
+import static io.github.maltenn.skyblockultimate.features.world.ArrowShapeTest.SLOPE;
+import static io.github.maltenn.skyblockultimate.features.world.ArrowShapeTest.FLAT;
+import static io.github.maltenn.skyblockultimate.features.world.ArrowShapeTest.GREEN;
+import static io.github.maltenn.skyblockultimate.features.world.ArrowShapeTest.RED;
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -21,6 +26,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.domain.world.AreaFact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -41,6 +47,7 @@ class DianaBurrowsTest {
     private Values values;
     private Settings settings;
     private ValuePublisher<SkyblockItem> held;
+    private int dust;
     private int opens, closes, sentOpens, sentCloses;
     private final List<Map<String, Object>> guesses = new ArrayList<>(), answers = new ArrayList<>();
     private boolean packets = true;
@@ -62,6 +69,10 @@ class DianaBurrowsTest {
             public boolean available() { return available; }
             public boolean sentAvailable() { return packets; }
             public Subscription watchSent(Set<String> types) {
+                if (types.equals(Set.of(BurrowParticles.DUST))) {
+                    dust++;
+                    return () -> dust--;
+                }
                 assertEquals(Set.of(BurrowParticles.TREASURE), types);
                 sentOpens++;
                 return () -> sentCloses++;
@@ -81,6 +92,169 @@ class DianaBurrowsTest {
         held = values.publish(SkyblockValues.HELD_ITEM);
         assertEquals(0, opens);
         equip();
+    }
+
+    private void dig() {
+        game.accept(new Facts.Chat(GameText.of("You dug out a Griffin Burrow! (1/4)"), false));
+    }
+
+    private void arrow(Vec3 direction, Vec3 band) {
+        for (var packet : packets(ArrowShapeTest.START, direction, band, now))
+            game.kernel().events().post(packet);
+    }
+
+    private void beginArrow() {
+        start(true);
+        feet = ArrowShapeTest.START.add(0, -1, 0);
+        dig();
+        assertEquals(1, dust);
+    }
+
+    @Test void arrowWindowAndIsland() {
+        start(true);
+        feet = ArrowShapeTest.START;
+        arrow(SLOPE, GREEN);
+        assertTrue(guesses.isEmpty());
+        game.accept(new Facts.Chat(GameText.of("You finished the Griffin Burrow chain! (4/4)"), false));
+        assertEquals(0, dust);
+        dig();
+        now += 4000;
+        game.ticks(4);
+        assertEquals(0, dust);
+        settings.set(ARROW, false);
+        dig();
+        assertEquals(0, dust);
+        settings.set(ARROW, true);
+        location("mini2B", "garden");
+        dig();
+        assertEquals(0, dust);
+    }
+
+    @Test void arrowJoinsRouteAndResetsSilently() {
+        beginArrow();
+        arrow(SLOPE, GREEN);
+        assertEquals(0, dust);
+        assertEquals("arrow", values.get(SpadeGuesser.SOURCE).orElseThrow());
+        assertEquals(2L, values.get(SpadeGuesser.CANDIDATES).orElseThrow());
+        assertTrue(shapes().toString().contains("Guess 1/2"));
+        assertEquals(60, guesses.getFirst().get("x"));
+        settings.set(ALERT, true);
+        location("mini2B", "hub");
+        location("mini1A", "hub");
+        arrow(SLOPE, GREEN);
+        assertEquals(1, guesses.size());
+        assertTrue(answers.isEmpty());
+        assertTrue(shapes().isEmpty());
+        assertTrue(values.get(SpadeGuesser.SOURCE).isEmpty());
+        assertTrue(game.session().mobs().areaRequests().isEmpty());
+        assertFalse(hud().contains("Arrow guess"));
+    }
+
+    @Test void failedArrowOnlyHints() {
+        beginArrow();
+        arrow(SLOPE, RED);
+        assertTrue(guesses.isEmpty());
+        assertTrue(hud().contains("Use the spade"));
+        assertFalse(hud().contains("Arrow guess"));
+        assertTrue(game.alerts().isEmpty());
+        now += 10_000;
+        game.ticks(4);
+        assertFalse(hud().contains("Use the spade"));
+    }
+
+    @Test void replayInvalidColumnsAndCap() {
+        beginArrow();
+        arrow(new Vec3(1, 0, 0), GREEN);
+        assertEquals(32, game.session().mobs().areaRequests().size());
+        var invalid = HubGroundTest.column(new Vec3(11, 72, 20), "stone", "air");
+        game.accept(new Facts.Entities("Me", 10, 73, 20, List.of(AreaFact.encode(invalid))));
+        game.ticks(4);
+        assertEquals("invalid", answers.getFirst().get("reason"));
+        assertEquals(12, guesses.getLast().get("x"));
+        assertEquals(32, game.session().mobs().areaRequests().size());
+        settings.set(ARROW, false);
+        assertTrue(game.session().mobs().areaRequests().isEmpty());
+    }
+
+    @Test void advanceWithoutAlertThenDig() {
+        beginArrow();
+        settings.set(ALERT, true);
+        settings.set(SOUND, true);
+        arrow(FLAT, new Vec3(255, 255, 0));
+        assertTrue(hud().contains("Arrow guess"));
+        feet = new Vec3(115.5, 73, 76.5);
+        game.ticks(4);
+        now += 3000;
+        game.ticks(4);
+        assertEquals("disproven", answers.getFirst().get("reason"));
+        assertEquals(2, guesses.getLast().get("candidate"));
+        assertEquals(130, guesses.getLast().get("x"));
+        assertEquals(1, game.alerts().size());
+        feet = new Vec3(130.5, 73, 84.5);
+        dig();
+        assertEquals("dug", answers.getLast().get("reason"));
+        assertTrue(values.get(SpadeGuesser.SOURCE).isEmpty());
+    }
+
+    @Test void narrowAmbiguousOrApproximateCasts() {
+        start(true);
+        var chain = new ArrowChain(ArrowLineTest.line(FLAT, BurrowParticles.ArrowBand.MID));
+        var current = new SpadeGuess(chain, "arrow", 22, now);
+        var goal = new SpadeCurve.Fit(160, 72, 100);
+        var other = new SpadeCurve.Fit(159, 72, 101);
+        var area = new SpadeGuess(other, 4, 8, now);
+        var ambiguous = SpadeGuesser.combine(current, null, List.of(goal, other), 2);
+        var approximate = SpadeGuesser.combine(current, area, List.of(), 8);
+        for (var narrowed : List.of(ambiguous, approximate)) {
+            assertEquals("both", narrowed.source);
+            assertTrue(narrowed.exact());
+            assertEquals(goal, narrowed.chain.current());
+            assertEquals(0, narrowed.radius);
+        }
+        var miss = new SpadeCurve.Fit(0, 72, 0);
+        assertNull(SpadeGuesser.combine(current, null, List.of(miss, other), 2));
+        assertNull(SpadeGuesser.combine(current, new SpadeGuess(miss, 4, 8, now), List.of(), 8));
+    }
+
+    @Test void knownDigRejectsForeignStartAndFindEndsChain() {
+        start(true);
+        feet = target = ArrowShapeTest.START.add(0, -1, 0);
+        game.ticks(4);
+        treasure();
+        assertEquals(1, found.size());
+        dig();
+        for (var packet : packets(ArrowShapeTest.START.add(2, 0, 0), SLOPE, GREEN, now))
+            game.kernel().events().post(packet);
+        assertTrue(guesses.isEmpty());
+        arrow(SLOPE, GREEN);
+        assertEquals(1, guesses.size());
+        feet = target = new Vec3(60.5, 74, -3.5);
+        game.ticks(4);
+        treasure();
+        assertEquals("found", answers.getFirst().get("reason"));
+        assertTrue(values.get(SpadeGuesser.SOURCE).isEmpty());
+        assertTrue(game.session().mobs().areaRequests().isEmpty());
+    }
+
+    @Test void exactCastIntersects() {
+        beginArrow();
+        arrow(SLOPE, GREEN);
+        target = new Vec3(110.5, 75, -29.5);
+        cast();
+        assertEquals("both", values.get(SpadeGuesser.SOURCE).orElseThrow());
+        assertTrue(values.get(SpadeGuesser.EXACT).orElseThrow());
+        assertTrue(values.get(SpadeGuesser.CANDIDATES).isEmpty());
+        assertEquals(110, guesses.getLast().get("x"));
+    }
+
+    @Test void exactCastElsewhereReplacesArrow() {
+        beginArrow();
+        arrow(SLOPE, GREEN);
+        target = feet.add(12, 0, 0);
+        cast();
+        assertEquals("spade", values.get(SpadeGuesser.SOURCE).orElseThrow());
+        assertEquals("replaced", answers.getFirst().get("reason"));
+        assertTrue(game.session().mobs().areaRequests().isEmpty());
     }
 
     private void equip() { held.set(SpadeCheckTest.item("ANCESTRAL_SPADE", "")); }

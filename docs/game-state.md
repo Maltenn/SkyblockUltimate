@@ -1999,6 +1999,10 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 `minecraft:enchanted_hit` for Start, `minecraft:crit` for Mob,
 `minecraft:dripping_lava` for Treasure and `minecraft:large_smoke` for removal.
 
+| Particle | Confidence | Expected packet |
+| --- | --- | --- |
+| `minecraft:dust` | observed | SkyHanni and SBO ArrowGuessBurrow.kt, Skysoft DianaArrowDistance.kt. Count 0, speed 1, offsets (0,128,0), (255,255,0) or (255,0,0). Live check pending in `diana_arrow`. |
+
 ## Order terminal (#414)
 
 | Pattern | Confidence | Expected text or form |
@@ -3585,3 +3589,19 @@ keys need recordings. The shared Time Left line is read only alongside a game ti
   disagreement needs a live check. No block or entity scan.
 - Reuses `chat.dungeon.start`, `chat.dungeon.boss_entry`, `sidebar.dungeon.floor` and
   `tab.dungeon.puzzle_status` through SplitCues, DungeonRun and PuzzleStatus. No new patterns.
+## Farming weight
+
+Plain whole-line feature patterns. The 2026-12-14 recording covers the menus except
+Garden bestiary. Numeric Farming and the Garden-specific bestiary layout need a recording.
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `menu.garden.weight_skill` | OBSERVED | SkyHanni SkillApi.kt skill.menu.name · `Farming LIV` |
+| `menu.garden.weight_counter` | OBSERVED | SkyHanni CollectionApi.kt counter.new · `3,511,280.1/5.5M` |
+| `menu.garden.weight_total` | OBSERVED | SkyHanni CollectionApi.kt singlecounter.new · `Total Collected: 1,371,960` |
+| `menu.garden.weight_coop` | OBSERVED | SkyHanni CollectionApi.kt · `Co-op Contributions:` |
+| `menu.garden.weight_member` | OBSERVED | SkyHanni CollectionApi.kt playercounter.new · `[MVP+] Steve: 1.4M` |
+| `menu.garden.weight_minion` | OBSERVED | SkyOcean MinionStorage.kt · `Wheat Minion` |
+| `menu.garden.weight_minion_tier` | OBSERVED | Skyblocker MinionWidget.java, SkyOcean MinionStorage.kt · `✔ Tier XII` |
+| `menu.garden.weight_pest` | OBSERVED | SkyHanni BestiaryApi.kt, PestType.kt · `Beetle` |
+| `menu.garden.weight_kills` | OBSERVED | SkyHanni BestiaryApi.kt · `Kills: 1,234` |
