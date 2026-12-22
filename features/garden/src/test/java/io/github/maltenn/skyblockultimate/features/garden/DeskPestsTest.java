@@ -44,6 +44,8 @@ class DeskPestsTest {
         game = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().settings();
+        // The plot map stands beside the inventory; here only this feature's own card is measured.
+        settings.set(Setting.toggle("garden.plot_map.enabled", true), false);
         values = game.session().values();
         state = game.kernel().services().get(SkyblockState.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));

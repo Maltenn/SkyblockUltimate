@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -58,7 +59,23 @@ final class PlotBook {
         }
     }
 
-    record PlotInfo(String number, String name, Optional<String> preset, State state) {}
+    /** @param icon the item the player gave the plot in Configure Plots, empty for the game's own pane */
+    record PlotInfo(String number, String name, Optional<String> preset, State state, Optional<String> icon) {
+        PlotInfo(String number, String name, Optional<String> preset, State state) {
+            this(number, name, preset, state, Optional.empty());
+        }
+    }
+
+    /** What the other plot features may read: every plot by its place on the grid. */
+    record Plots(Map<Cell, PlotInfo> byCell) {
+        Plots {
+            byCell = Map.copyOf(byCell);
+        }
+    }
+
+    /** Unpicked and locked plots in the 2026-12-14 menus recording, and heads, which need more than an id. */
+    private static final Set<String> NO_ICON = Set.of("minecraft:lime_stained_glass_pane", "minecraft:oak_button",
+            "minecraft:player_head");
     record Standing(Cell cell, PlotInfo info, double edge, Side side, Optional<String> across) {}
 
     private final PlotGrid grid = new PlotGrid();
@@ -88,7 +105,8 @@ final class PlotBook {
             }
             var old = info(cell);
             grid.learn(name, cell);
-            var next = describe(cell, preset, state);
+            var icon = Optional.of(item.itemId()).filter(PlotBook::icon);
+            var next = describe(cell, preset, state, state == State.LOCKED ? Optional.empty() : icon);
             plots.put(cell, next);
             if (!next.equals(old)) version++;
         }
@@ -115,15 +133,25 @@ final class PlotBook {
 
     PlotInfo info(Cell cell) {
         PlotInfo stored = plots.get(cell);
-        return stored == null ? describe(cell, Optional.empty(), State.UNKNOWN)
-                : describe(cell, stored.preset(), stored.state());
+        return stored == null ? describe(cell, Optional.empty(), State.UNKNOWN, Optional.empty())
+                : describe(cell, stored.preset(), stored.state(), stored.icon());
     }
 
-    private PlotInfo describe(Cell cell, Optional<String> preset, State state) {
+    Plots plots() {
+        var all = new HashMap<Cell, PlotInfo>();
+        for (Cell cell : PlotGrid.cells()) all.put(cell, info(cell));
+        return new Plots(all);
+    }
+
+    private static boolean icon(String itemId) {
+        return !NO_ICON.contains(itemId) && itemId.matches("minecraft:[a-z0-9_.-]+");
+    }
+
+    private PlotInfo describe(Cell cell, Optional<String> preset, State state, Optional<String> icon) {
         String table = PlotGrid.number(cell).orElseThrow();
         var centre = PlotGrid.bounds(cell, 0, 0).center();
         String name = grid.plotAt(centre.x(), centre.z()).orElse(table);
-        return new PlotInfo(numeric(name) ? name : table, name, preset, state);
+        return new PlotInfo(numeric(name) ? name : table, name, preset, state, icon);
     }
 
     private static boolean numeric(String name) {
@@ -157,7 +185,7 @@ final class PlotBook {
                 case "greenhouse" -> State.GREENHOUSE;
                 default -> State.UNKNOWN;
             };
-            plots.put(cell, describe(cell, preset, state));
+            plots.put(cell, describe(cell, preset, state, labels.apply("icon_" + n).filter(PlotBook::icon)));
         }
         version++;
     }
@@ -171,6 +199,8 @@ final class PlotBook {
             else remove.accept("name_" + n);
             if (plot.preset().isPresent()) put.accept("preset_" + n, plot.preset().get());
             else remove.accept("preset_" + n);
+            if (plot.icon().isPresent()) put.accept("icon_" + n, plot.icon().get());
+            else remove.accept("icon_" + n);
             if (plot.state() == State.UNKNOWN) remove.accept("state_" + n);
             else put.accept("state_" + n, plot.state().name().toLowerCase(Locale.ROOT));
         }

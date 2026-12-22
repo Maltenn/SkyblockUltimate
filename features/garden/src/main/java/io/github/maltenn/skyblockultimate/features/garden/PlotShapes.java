@@ -14,7 +14,17 @@ import java.util.Optional;
 
 final class PlotShapes {
     record View(String borders, long edgeBlocks, long height, String labels, boolean details,
-                boolean neighbour, boolean throughWalls, int color, int edgeColor, int lockedColor) {}
+                boolean neighbour, boolean throughWalls, int color, int edgeColor, int lockedColor, boolean buildLimit) {
+        View(String borders, long edgeBlocks, long height, String labels, boolean details, boolean neighbour,
+                boolean throughWalls, int color, int edgeColor, int lockedColor) {
+            this(borders, edgeBlocks, height, labels, details, neighbour, throughWalls, color, edgeColor, lockedColor,
+                    false);
+        }
+    }
+
+    /** Source: SkyHanni GardenPlotApi.renderPlot, 11 blocks above the lowest Garden block. Not measured by us. */
+    static final int BUILD_LIMIT = 11;
+    static final int LIMIT_COLOR = 0xFFFF5555;
 
     private static final List<Cell> CELLS = PlotGrid.cells();
     private static final Side[] SIDES = Side.values();
@@ -67,6 +77,9 @@ final class PlotShapes {
                 if (label) shapes.add(new Shape.Label(PlotGrid.bounds(cell, floor + 4, 0).center(),
                         title(info, view.details), color, through, !here));
             }
+        }
+        if (view.buildLimit && current != null && (view.borders.equals("current") || view.borders.equals("all"))) {
+            shapes.add(new Shape.Outline(PlotGrid.bounds(current, floor + BUILD_LIMIT, 0), LIMIT_COLOR, false, false));
         }
         if (standing.isPresent() && !view.borders.equals("off")) {
             Standing here = standing.get();

@@ -1,6 +1,9 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.FeatureKeyPressed;
+import io.github.maltenn.skyblockultimate.api.feature.AcrossWarps;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -39,6 +42,11 @@ public final class PlotBorders implements Feature {
     public static final ValueKey<String> ACROSS = ValueKey.of("garden.plot_across", String.class);
     public static final ValueKey<Long> UNLOCKED = ValueKey.of("garden.plots_unlocked", Long.class);
 
+    static final ValueKey<PlotBook.Plots> PLOTS = ValueKey.of("garden.plot_book", PlotBook.Plots.class);
+
+    /** The key press outlives a warp: whoever builds with borders on finds them on again. */
+    private static final AcrossWarps<boolean[]> PRESSED = new AcrossWarps<>(() -> new boolean[1]);
+
     private static final int FLOOR_Y = 66; // Unverified until a position recording.
     private static final String PREFIX = "garden.plots.";
     public static final Setting<String> BORDERS = Setting.choice(PREFIX + "borders", "edge", "edge", "current", "all", "off");
@@ -47,6 +55,7 @@ public final class PlotBorders implements Feature {
     public static final Setting<String> LABELS = Setting.choice(PREFIX + "labels", "off", "off", "current", "nearby", "all");
     public static final Setting<Boolean> DETAILS = Setting.toggle(PREFIX + "label_details", true);
     public static final Setting<Boolean> NEIGHBOUR = Setting.toggle(PREFIX + "neighbour_label", true);
+    public static final Setting<Boolean> BUILD_LIMIT = Setting.toggle(PREFIX + "build_limit", true);
     public static final Setting<Boolean> THROUGH = Setting.toggle(PREFIX + "through_walls", false);
     public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FF5599FF");
     public static final Setting<String> EDGE_COLOR = Setting.text(PREFIX + "edge_color", "FFFFAA00");
@@ -58,6 +67,8 @@ public final class PlotBorders implements Feature {
     private Triggers triggers;
     private WorldShapes.Handle shapes;
     private ValuePublisher<String> name, preset, side, across;
+    private ValuePublisher<PlotBook.Plots> plots;
+    private boolean[] pressed;
     private ValuePublisher<Long> number, edge, unlocked;
     private PlotBook book;
     private View view;
@@ -86,9 +97,19 @@ public final class PlotBorders implements Feature {
         side = ctx.own(values.publish(SIDE));
         across = ctx.own(values.publish(ACROSS));
         unlocked = ctx.own(values.publish(UNLOCKED));
+        plots = ctx.own(values.publish(PLOTS));
+        pressed = PRESSED.of(values);
+        var alerts = ctx.service(Alerts.class);
+        ctx.on(FeatureKeyPressed.class, e -> {
+            if (!e.feature().equals(ctx.featureId())) return;
+            pressed[0] = !pressed[0];
+            configure(settings);
+            alerts.line("Plot borders: " + view.borders(), 1.5);
+        });
         configure(settings);
+        ctx.own(settings.onChange(BORDERS, ignored -> pressed[0] = false)); // a new choice counts as chosen
         for (Setting<?> setting : List.of(BORDERS, EDGE_BLOCKS, HEIGHT, LABELS, DETAILS, NEIGHBOUR,
-                THROUGH, COLOR, EDGE_COLOR, LOCKED_COLOR)) {
+                BUILD_LIMIT, THROUGH, COLOR, EDGE_COLOR, LOCKED_COLOR)) {
             ctx.own(settings.onChange(setting, ignored -> configure(settings)));
         }
         profile();
@@ -109,10 +130,17 @@ public final class PlotBorders implements Feature {
     }
 
     private void configure(Settings s) {
-        view = new View(s.get(BORDERS), s.get(EDGE_BLOCKS), s.get(HEIGHT), s.get(LABELS),
+        view = new View(borders(s.get(BORDERS), pressed[0]), s.get(EDGE_BLOCKS), s.get(HEIGHT), s.get(LABELS),
                 s.get(DETAILS), s.get(NEIGHBOUR), s.get(THROUGH), color(s.get(COLOR), COLOR),
-                color(s.get(EDGE_COLOR), EDGE_COLOR), color(s.get(LOCKED_COLOR), LOCKED_COLOR));
+                color(s.get(EDGE_COLOR), EDGE_COLOR), color(s.get(LOCKED_COLOR), LOCKED_COLOR),
+                s.get(BUILD_LIMIT));
         settingsVersion++;
+    }
+
+    /** The key swaps between the chosen setting and a full outline of the plot you stand in, or none. */
+    static String borders(String chosen, boolean pressed) {
+        if (!pressed) return chosen;
+        return chosen.equals("edge") || chosen.equals("off") ? "current" : "off";
     }
 
     static int color(String text, Setting<String> setting) {
@@ -133,11 +161,13 @@ public final class PlotBorders implements Feature {
         clear();
         display(List.of());
         updateCount();
+        plots.set(book.plots());
     }
 
     private void save() {
         book.save(tracker::setLabel, tracker::removeLabel);
         updateCount();
+        plots.set(book.plots());
     }
 
     private void updateCount() {

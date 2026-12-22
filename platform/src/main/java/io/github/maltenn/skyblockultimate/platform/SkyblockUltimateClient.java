@@ -202,6 +202,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     MenuButtonsHost menuButtons;
     private ItemKeys itemKeys;
     private ShareKeys shareKeys;
+    private FeatureKeys featureKeys;
     private static final Id SHARE_FEATURE = Id.of("everyday.share");
     private ShareOfferKey shareOffer;
     private FishingWatch fishingWatch;
@@ -353,6 +354,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         itemKeys.register(keyCategory);
         CameraLock.install(services.cameraInput(), this, keyCategory);
         shareKeys = new ShareKeys(keyCategory);
+        featureKeys = new FeatureKeys(keyCategory, id -> session.context().onSkyblock()
+                && kernel.features().state(id) == FeatureState.ACTIVE, kernel.events()::post);
         shareOffer = new ShareOfferKey(keyCategory, services.shareOffers(), commandKeys.sender, services.alerts(),
                 () -> session.context().onSkyblock() && kernel.features().state(SHARE_FEATURE) == FeatureState.ACTIVE,
                 () -> hud.runtime().widgets().contains(SHARE_FEATURE) && hud.runtime().onScreen(SHARE_FEATURE));
@@ -687,6 +690,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         safely("notices", notices::tick);
         safely("command keys", () -> commandKeys.tick(client));
         safely("command wheel", () -> radial.tick(client));
+        safely("feature keys", () -> featureKeys.tick(client));
         safely("share keys", () -> shareKeys.tick(client, kernel, session));
         safely("share offer", () -> shareOffer.tick(client));
         safely("keys and screens", () -> tickKeysAndScreens(client));
