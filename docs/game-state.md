@@ -3199,3 +3199,12 @@ Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
 | `minecraft:firework`, `minecraft:happy_villager` | needs recording | SkyHanni RiftWiltedBerberisHelper.kt |
 | `minecraft:dead_bush` and `minecraft:air` transitions | needs recording | SkyHanni RiftWiltedBerberisHelper.kt for breaks, regrowth assumed |
 | `minecraft:entity.donkey.death`, `minecraft:entity.donkey.hurt` | needs recording | SkyHanni RiftWiltedBerberisHelper.kt |
+## Century Raffle menus
+
+| Key | Confidence | Source | Whole title or cleaned lore line |
+| --- | --- | --- | --- |
+| `menu.raffle.tasks_title` | OBSERVED | Skyblocker RaffleTaskHighlight.java, SkyHanni SkyblockGuideHighlightFeature.kt (century.inventory) | `Raffle Tasks` |
+| `menu.raffle.previous_title` | OBSERVED | Skyblocker RaffleRewardHighlight.java | `Previous Raffles` |
+| `lore.raffle.task_state` | OBSERVED | Skyblocker RaffleTaskHighlight.java, SkyHanni SkyblockGuideHighlightFeature.kt (century.condition) | `COMPLETE`, `INCOMPLETE` |
+| `lore.raffle.prize_claimed` | OBSERVED | Skyblocker RaffleRewardHighlight.java | `You claimed your prize!`, `You've claimed this raffle!` |
+| `lore.raffle.prize_waiting` | OBSERVED | Skyblocker RaffleRewardHighlight.java | `Click to reveal your prize!` |

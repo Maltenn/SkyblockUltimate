@@ -4951,6 +4951,31 @@
             "everyday.effects"
           ],
           "optional": true
+        },
+        {
+          "id": "raffle",
+          "title": "Century Raffle",
+          "where": "SkyBlock Menu, during a Century Raffle",
+          "todo": [
+            "Open Raffle of the Century from the SkyBlock Menu",
+            "Open Raffle Tasks",
+            "Open Previous Raffles",
+            "Reveal one prize if you have one"
+          ],
+          "judge": [
+            "Only unfinished tasks are tinted",
+            "Only unrevealed prizes are tinted",
+            "Panel count matches the tints",
+            "Note a task's lore lines word for word",
+            "Note lore of a prize you did not win"
+          ],
+          "features": [
+            "event-raffle"
+          ],
+          "enable": [
+            "everyday.raffle"
+          ],
+          "optional": true
         }
       ]
     }
