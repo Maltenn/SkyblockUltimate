@@ -47,6 +47,15 @@ public final class HudLayout {
         return revision;
     }
 
+    /** Held island, held everywhere, then the ordinary island and base placements. */
+    public Optional<WidgetLayout> effectiveHeld(Id widget, Id context, boolean replace) {
+        var held = at(HeldLayer.of(context), widget);
+        if (held.isEmpty() && context != null) held = at(HeldLayer.GLOBAL, widget);
+        if (held.isPresent()) return held;
+        var normal = effective(widget, context);
+        return replace ? normal.map(entry -> entry.withHidden(true)) : normal;
+    }
+
     /** The entry that applies in a context: its override, else the base, else empty. */
     public Optional<WidgetLayout> effective(Id widget, Id context) {
         if (context != null) {

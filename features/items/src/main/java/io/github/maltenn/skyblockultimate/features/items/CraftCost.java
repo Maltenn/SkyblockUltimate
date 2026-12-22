@@ -1,0 +1,140 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.util.*;
+
+@RegisterFeature(id = "items.craft_cost")
+public final class CraftCost implements Feature, Tooltips.ShiftProvider {
+    private static final String ID = "items.craft_cost";
+    public static final Setting<String> BUY = CraftCosts.BUY;
+    public static final Setting<Long> DEPTH = CraftCosts.DEPTH;
+    public static final Setting<Boolean> FORGE = CraftCosts.FORGE;
+    public static final Setting<Boolean> PROFIT = Setting.toggle(ID + ".profit", true);
+    public static final Setting<Long> MIN_SAVING = Setting.wholeNumber(ID + ".min_saving", 3, 0, 100);
+    public static final ValueKey<String> ITEM = ValueKey.of(ID + "_item", String.class);
+    public static final ValueKey<Double> LAST = ValueKey.of(ID + "_last", Double.class);
+    public static final ValueKey<Double> SAVING = ValueKey.of(ID + "_saving", Double.class);
+    public static final ValueKey<Double> GAIN = ValueKey.of(ID + "_profit", Double.class);
+    static final Id PROFITABLE = Id.of(ID + "_profitable");
+
+    private record Hover(String key, int count) {}
+    private record State(boolean profitable, long update) {}
+    private final Map<Hover, CraftCostLines.View> cache = new HashMap<>();
+    private final Map<String, State> states = new HashMap<>();
+    private CraftCosts graph;
+    private Settings settings;
+    private Prices prices;
+    private Triggers triggers;
+    private ValuePublisher<String> item;
+    private ValuePublisher<Double> last, saving, profit;
+    private long stamp = -1;
+    private long update;
+    private SkyblockItem previous;
+    private Hover hover;
+    private CraftCostLines.View view;
+
+    @Override public void activate(FeatureContext context) {
+        graph = context.service(CraftCosts.class);
+        settings = context.service(Settings.class);
+        prices = context.service(Prices.class);
+        triggers = context.service(Triggers.class);
+        var values = context.service(Values.class);
+        item = context.own(values.publish(ITEM));
+        last = context.own(values.publish(LAST));
+        saving = context.own(values.publish(SAVING));
+        profit = context.own(values.publish(GAIN));
+        reset();
+        context.on(ServerChanged.class, ignored -> reset());
+        context.on(GameContextChanged.class, ignored -> reset());
+        context.on(PricesUpdated.class, ignored -> update++);
+        context.own(settings.onChange(BUY, ignored -> reset()));
+        context.own(settings.onChange(DEPTH, ignored -> reset()));
+        context.own(settings.onChange(FORGE, ignored -> reset()));
+        context.own(settings.onChange(PROFIT, ignored -> reset()));
+        context.own(settings.onChange(MIN_SAVING, ignored -> reset()));
+        context.own(settings.onChange(SellMethod.TAX_PERCENT, ignored -> reset()));
+        context.own(settings.onChange(PriceTooltips.STACK, ignored -> reset()));
+        context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
+    }
+
+    private void reset() {
+        states.clear();
+        cache.clear();
+        previous = null;
+        hover = null;
+        item.clear();
+        last.clear();
+        saving.clear();
+        profit.clear();
+    }
+
+    @Override public List<TooltipLine> lines(SkyblockItem stack, boolean shift) {
+        long current = graph.version();
+        if (stamp != current) {
+            stamp = current;
+            cache.clear();
+            previous = null;
+            hover = null;
+        }
+        if (previous != stack) {
+            String key = prices.priceKey(stack);
+            int count = settings.get(PriceTooltips.STACK) ? Math.max(1, stack.count()) : 1;
+            if (hover == null || hover.count != count || !hover.key.equals(key)) {
+                hover = new Hover(key, count);
+                view = cache.computeIfAbsent(hover, this::evaluate);
+                publish(key);
+            }
+            previous = stack;
+        }
+        return shift ? view.shift() : view.normal();
+    }
+
+    private CraftCostLines.View evaluate(Hover request) {
+        String key = request.key;
+        var recipe = graph.production(key);
+        if (recipe.isEmpty()) return CraftCostLines.View.EMPTY;
+        var direct = graph.direct(key);
+        double buy = direct.isPresent() ? direct.get().unitCost() : 0;
+        double net = settings.get(PROFIT) && prices.valuation() != Valuation.NPC ? sale(key, request.count) : 0;
+        return CraftCostLines.build(recipe.get(), request.count, buy, net, settings.get(MIN_SAVING));
+    }
+
+    private double sale(String key, int count) {
+        var sell = prices.bazaarSell(key);
+        if (sell.isPresent()) return sell.getAsDouble() * count * (1 - settings.get(SellMethod.TAX_PERCENT) / 10000.0);
+        var clean = prices.cleanBin(key);
+        var bin = clean.isPresent() ? OptionalDouble.of(clean.get().coins()) : prices.lowestBin(key);
+        return ListingQuote.quote(bin, OptionalDouble.empty(), OptionalDouble.empty(),
+                count, true, false, "exact", 0).net();
+    }
+
+    private void publish(String key) {
+        if (view.cost() > 0) item.set(key);
+        else item.clear();
+        positive(last, view.cost());
+        positive(saving, view.saving());
+        positive(profit, view.profit());
+        // A missing sale is not evidence of an unprofitable market. Re-establish
+        // the baseline when both prices are known again.
+        if (view.cost() <= 0 || view.profit() <= -view.cost()) {
+            states.remove(key);
+            return;
+        }
+        boolean now = view.profit() > 0 && view.profit() * 100 >= settings.get(MIN_SAVING) * view.cost();
+        State before = states.put(key, new State(now, update));
+        if (now && before != null && !before.profitable && before.update != update)
+            triggers.fire(PROFITABLE, Map.of("item", key, "profit", view.profit(), "cost", view.cost()));
+    }
+
+    private static void positive(ValuePublisher<Double> output, double amount) {
+        if (amount > 0) output.set(amount);
+        else output.clear();
+    }
+}

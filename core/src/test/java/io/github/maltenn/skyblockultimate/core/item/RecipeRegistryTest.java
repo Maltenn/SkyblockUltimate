@@ -30,6 +30,8 @@ class RecipeRegistryTest {
         assertTrue(registry.producing("C").isEmpty());
         assertEquals(1, registry.size());
         assertEquals(1, registry.version());
+        assertFalse(registry.available());
+        assertThrows(IllegalStateException.class, () -> registry.load(List::of));
         var snapshot = registry.all();
         handle.close();
         handle.close();

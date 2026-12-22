@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.hud.editor;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.core.hud.HeldLayer;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
@@ -151,6 +152,7 @@ public final class EditorChrome {
                     "L|Lock in place",
                     "R|Reset (Shift: all)",
                     "E|This island only",
+                    "G|Held layer",
                     "P|Preview other screens",
                     "Ctrl+Z / Y|Undo / redo",
                     "Ctrl+A|Select all",
@@ -1327,6 +1329,8 @@ public final class EditorChrome {
 
     /** "island.garden" shows as "Garden". */
     public static String shortContext(Id context) {
+        if (HeldLayer.GLOBAL.equals(context)) return "Held";
+        if (HeldLayer.is(context)) return shortContext(HeldLayer.parent(context)) + " held";
         String v = context.value();
         int dot = v.lastIndexOf('.');
         String last = dot >= 0 ? v.substring(dot + 1) : v;

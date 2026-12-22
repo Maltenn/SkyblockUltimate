@@ -215,6 +215,15 @@ Saved in its own file, `hud_layout.json` (format 1, crash-safe write with backup
 skipped and reported, never the whole file). `LayoutCodec.toShareString` makes a compact
 `SBU-HUD1:` string (gzip + Base64) for chat or Discord; reading one is size-limited.
 
+### Held layer
+
+Reserve `held` for everywhere and `held.<context>` for an island. While shown, the first
+entry wins in this order — held island, held everywhere, ordinary island, base, widget default.
+A held entry wakes a When-active card with content. Empty cards still take no space. In replace
+mode, ordinary fallbacks keep their placement but are hidden. Alert cards and cards with live
+warnings keep their normal layout. These are ordinary format-1 contexts, so existing files and
+`SBU-HUD1:` shares need no migration.
+
 ## The editor
 
 `HudEditor` is the editor's whole behaviour without drawing; `HudEditorView` records how it looks.
@@ -231,6 +240,7 @@ skipped and reported, never the whole file). `LayoutCodec.toShareString` makes a
 | Undo / redo | Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z. Every action is one step, a whole drag included. Escape cancels a drag without a step |
 | Settings | Right-click a widget opens its settings link |
 | Per context | Choose "everywhere" (base) or a context; the editor warns when the chosen context is not the current one |
+| Held layer | **G** switches the edited scope to the held layer (everywhere or this island) |
 | Resolution preview | `ScreenProfile.PRESETS` (1080p at GUI 2/3/4, 1440p, ultrawide, 768p laptop, 4K): the simulated screen is drawn fitted into the real one and input is mapped into it |
 | Overlaps | Overlapping visible widgets are outlined in red |
 
@@ -257,7 +267,8 @@ id, also while that card is switched off. In the editor the canvas has one card 
 list hangs the parts under it (`HudEditor.face`, `toggleCard`); hiding it on the canvas hides them all.
 Use it only for cards that are never needed at the same moment.
 
-**Live HUD versus editor.** Density first: the live HUD lays a card out with `new
+**Live HUD versus editor.** Switching the held layer reuses the live enter, exit and glide motion, instant with reduced motion.
+Density first: the live HUD lays a card out with `new
 ElementLayout(measurer, widget.rows(), false)`, so it shows its first one or two lines and drops the
 rest without a hint (a `warning` line is kept ahead of a quiet one; a meter stays with its line).
 While the HUD details key is held (`HudRuntime.setExpanded`), it uses `new ElementLayout(measurer,

@@ -121,6 +121,7 @@ final class DiagnosticsGather {
         detail(result, "Recipe viewer", () -> RecipeAccess.viewer() + ", " + mod.services().recipes().size() + " recipes");
         flag(result, "Item guard", () -> ItemGuardHook.applied());
         flag(result, "Use guard", () -> ItemGuardHook.useHookApplied());
+        flag(result, "Held HUD key", () -> mod.services().hudLayer().available());
         flag(result, "Slot key", mod::slotKeyAvailable);
         flag(result, "Chat history", io.github.maltenn.skyblockultimate.platform.chat.ChatHistory::available);
         flag(result, "Block changes", () -> WorldSignals.blockHookApplied());

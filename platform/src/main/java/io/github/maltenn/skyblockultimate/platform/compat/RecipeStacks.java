@@ -39,7 +39,7 @@ public final class RecipeStacks {
 
     public static List<Recipe> lookup(RecipeKind kind, ItemStack stack, boolean uses) {
         String key = key(stack);
-        if (key == null) return List.of();
+        if (key == null || !RecipeAccess.recipes().visible(kind)) return List.of();
         var recipes = RecipeAccess.recipes();
         return (uses ? recipes.using(key) : recipes.producing(key)).stream()
                 .filter(r -> r.kind() == kind).toList();
@@ -50,7 +50,7 @@ public final class RecipeStacks {
     }
 
     public static List<Recipe> all(RecipeKind kind) {
-        if (!RecipeAccess.visible()) return List.of();
+        if (!RecipeAccess.visible() || !RecipeAccess.recipes().visible(kind)) return List.of();
         return RecipeAccess.recipes().byKind(kind);
     }
 

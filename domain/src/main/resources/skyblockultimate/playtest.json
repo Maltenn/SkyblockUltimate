@@ -44,6 +44,25 @@
           ]
         },
         {
+          "id": "craft_cost",
+          "title": "Craft cost and sale profit",
+          "todo": [
+            "Hover Enchanted Diamond Block and Super Compactor 3000",
+            "Hold Shift on each",
+            "Hover a non-craftable item with no shop recipe",
+            "Record pets, enchanted books, runes and shards",
+            "Optional on Ironman, try shop and market-only crafts"
+          ],
+          "judge": [
+            "Both costs appear and Shift routes and counts make sense",
+            "No line appears without a recipe",
+            "NEU and Hypixel price keys match for all four families",
+            "Ironman shows only complete NPC and crafting routes."
+          ],
+          "features": ["price-craft"],
+          "enable": ["items.craft_cost"]
+        },
+        {
           "id": "recipe_viewer",
           "title": "Recipe viewer",
           "optional": true,
@@ -1499,6 +1518,28 @@
           "optional": true,
           "features": ["qol-zoom"],
           "enable": ["everyday.zoom"]
+        },
+        {
+          "id": "hud_layer",
+          "title": "Held HUD layer",
+          "where": "Hub; key bound in Controls",
+          "todo": [
+            "Bind Held HUD layer in Controls",
+            "In /sbu hud press G, show a hidden card",
+            "Move another card, press G, Done",
+            "Hold the key, release it, then try toggle",
+            "Set mode to replace and hold again"
+          ],
+          "judge": [
+            "Cards fade and glide, nothing jumps",
+            "Held cards show only while the key is held",
+            "Opening a menu hides the held layer",
+            "Alerts stay visible in replace mode",
+            "No chat lines, normal HUD unchanged after"
+          ],
+          "optional": true,
+          "features": ["hud-tab-secondary"],
+          "enable": ["everyday.hud_layer"]
         },
         {
           "id": "radial",

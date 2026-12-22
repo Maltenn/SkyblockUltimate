@@ -2531,3 +2531,33 @@ chip positions once per opening or resize.
 ### Not done yet
 
 - Reshaping open Hypixel menus, nested rings, more than eight shortcuts and drag-and-drop editing.
+
+## Held HUD layer (`everyday.hud_layer`)
+
+Enabled everywhere. Bind **Held HUD layer** in Controls (initially unbound). In `/sbu hud`,
+choose the scope with **E**, then press **G** to edit its held layout. Select a card and press
+**H** to change visibility, or move and scale it. Press **G** again to compare, then Done.
+An island inherits held cards from everywhere unless you edit them for that island.
+
+- `key` defaults to `hold`. With `toggle`, press once to show and again to hide. Screens hide
+  the layer except chat in toggle mode. Changing islands keeps the latch. Disconnecting clears it.
+- `mode` defaults to `add`. Use `replace` for held cards alone. Alerts and cards with active
+  warnings keep their usual layout. Empty cards stay out of the way.
+- `/sbu hud held` latches or releases the layer in either mode. In hold mode, press and release
+  the key to dismiss a latch. The details key still expands cards independently.
+
+`everyday.hud_layer_available` reports key registration even before binding.
+`everyday.hud_layer_shown` reports visibility. After the initial reading, changes fire
+`everyday.hud_layer` with the boolean field `shown`. The layer itself stays silent.
+
+### Not verified yet
+
+- Check fades and glides at 60 fps and very high fps on full Garden and dungeon HUDs.
+- Check sharing the details binding (both should apply) and binding Tab. The vanilla player
+  list draws after our HUD and may cover cards.
+- Check replace mode during live dungeon warnings.
+
+### Not done yet
+
+- A visible editor control for the layer and a dedicated player-list hold option.
+- A synthetic `hud.held` value for card content and multiple held layers.

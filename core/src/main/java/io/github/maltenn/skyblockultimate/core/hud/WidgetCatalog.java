@@ -9,6 +9,8 @@ import java.util.List;
 
 /** What the HUD editor needs to know about the installed widgets. {@link HudRuntime} implements it. */
 public interface WidgetCatalog {
+    default boolean heldReplaces() { return false; }
+
     /** Every registered widget, in drawing order (later ones on top). */
     List<Id> widgets();
 

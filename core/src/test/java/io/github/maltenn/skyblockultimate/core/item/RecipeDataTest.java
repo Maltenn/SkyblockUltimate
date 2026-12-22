@@ -1,4 +1,4 @@
-package io.github.maltenn.skyblockultimate.features.items;
+package io.github.maltenn.skyblockultimate.core.item;
 
 import static org.junit.jupiter.api.Assertions.*;
 

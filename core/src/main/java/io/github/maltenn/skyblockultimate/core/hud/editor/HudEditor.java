@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.hud.editor;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.core.hud.HeldLayer;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
@@ -143,6 +144,10 @@ public final class HudEditor {
         resolvedRevision = -1;
     }
 
+    public void toggleHeld() {
+        setScope(HeldLayer.is(scope) ? HeldLayer.parent(scope) : HeldLayer.of(scope));
+    }
+
     public Id scope() {
         return scope;
     }
@@ -154,7 +159,8 @@ public final class HudEditor {
 
     /** True when edits apply to a context the player is not in right now. */
     public boolean editingElsewhere() {
-        return scope != null && !scope.equals(currentContext);
+        Id normal = HeldLayer.is(scope) ? HeldLayer.parent(scope) : scope;
+        return normal != null && !normal.equals(currentContext);
     }
 
     public void setSnapping(boolean value) {
@@ -224,6 +230,13 @@ public final class HudEditor {
 
     /** The entry that applies to a widget in the edited scope, falling back to its default. */
     public WidgetLayout entry(Id widget) {
+        if (HeldLayer.is(scope)) {
+            boolean replace = catalog.heldReplaces();
+            return layout.effectiveHeld(widget, HeldLayer.parent(scope), replace).orElseGet(() -> {
+                WidgetLayout fallback = catalog.defaultLayout(widget);
+                return replace ? fallback.withHidden(true) : fallback;
+            });
+        }
         return layout.effective(widget, scope).orElseGet(() -> catalog.defaultLayout(widget));
     }
 

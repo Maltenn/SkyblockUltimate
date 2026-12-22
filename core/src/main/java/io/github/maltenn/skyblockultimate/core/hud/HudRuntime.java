@@ -78,6 +78,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private final ElementLayout[] compactLayouts;
     /** While the details key is held: up to four lines and "+n more". */
     private final ElementLayout detailLayout;
+    private boolean held;
+    private boolean replaceHeld;
     private boolean expanded;
     /**
      * Focus (the guided playtest): only these cards show, in this order, opened fully and stacked in
@@ -266,6 +268,23 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.restretch();
         }
         placementsDirty = true;
+    }
+
+    public void setHeld(boolean shown, boolean replace) {
+        if (held == shown && replaceHeld == replace) return;
+        held = shown;
+        replaceHeld = replace;
+        placementsDirty = true;
+    }
+
+    public boolean held() { return held; }
+
+    @Override
+    public boolean heldReplaces() { return replaceHeld; }
+
+    public float presence(Id widget) {
+        Slot slot = slots.get(widget);
+        return slot == null ? 0 : presence(slot);
     }
 
     public boolean expanded() {
@@ -480,7 +499,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         if (focus != null && !alert(slot)) {
             return focused(slot);
         }
-        return slot.show == Show.ALWAYS || expanded || slot.alert || slot.happening || clock == null
+        return slot.show == Show.ALWAYS || expanded || (held && slot.fromHeld) || slot.alert || slot.happening || clock == null
                 || slot.widget.id().equals(hovered)
                 || now() - slot.activeAt < HudWidget.IDLE_SECONDS * 1000.0;
     }
@@ -707,7 +726,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         Set<Id> hidden = new HashSet<>();
         Map<Id, WidgetLayout> entries = new HashMap<>();
         for (Slot slot : order) {
-            WidgetLayout entry = entryFor(slot.widget, context);
+            slot.fromHeld = held && HeldLayer.fromHeld(layout, slot.widget.id(), context);
+            WidgetLayout entry = entryFor(slot.widget.id(), slot, context);
             entries.put(slot.widget.id(), entry);
             if (!entry.style().equals(slot.style)) {
                 slot.style = entry.style();
@@ -739,7 +759,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             }
             at.put(place, front);
             WidgetLayout own = entries.get(front.widget.id());
-            entries.put(place, own.withPlacement(placeLayout(place, context).placement()));
+            entries.put(place, own.withPlacement(entryFor(place, front, context).placement()));
             sizes.put(place, front.size);
             if (!none) {
                 hidden.remove(place);
@@ -899,13 +919,15 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
     }
 
-    /** The layout entry of a shared place, also while the card it is named after is switched off. */
-    private WidgetLayout placeLayout(Id place, Id context) {
-        return layout.effective(place, context).orElseGet(() -> defaultLayout(slot(place).widget));
-    }
-
-    private WidgetLayout entryFor(HudWidget widget, Id context) {
-        return layout.effective(widget.id(), context).orElseGet(() -> defaultLayout(widget));
+    /** Shared places use the front card for the warning exemption. */
+    private WidgetLayout entryFor(Id id, Slot owner, Id context) {
+        if (!held || alert(owner) || owner.alert) {
+            return layout.effective(id, context).orElseGet(() -> defaultLayout(id));
+        }
+        return layout.effectiveHeld(id, context, replaceHeld).orElseGet(() -> {
+            WidgetLayout fallback = defaultLayout(id);
+            return replaceHeld ? fallback.withHidden(true) : fallback;
+        });
     }
 
     /** Applies the user's style changes on top of the widget's own element tree. */
@@ -1102,6 +1124,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         Show show = Show.WHEN_ACTIVE;
         /** UI time of the last change of an activity value, or of the card appearing. */
         double activeAt = Double.NEGATIVE_INFINITY;
+        /** Cached during placement so idle checks never look up layout entries per frame. */
+        boolean fromHeld;
         /** The card shows a warning value, so it shows even when idle. */
         boolean alert;
         /** The widget's happening signal was true at the last rebuild. */
@@ -1198,7 +1222,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             boolean wasEmpty = content instanceof Element.Empty;
             // A screen-dependent warning (e.g. typing in Officer) must still respect the
             // card's chat visibility predicate and normal post-change idle timeout.
+            boolean warned = alert;
             alert = !(readsChatOpen && widget.happening() != null) && ElementLayout.warns(element);
+            if (held && warned != alert) placementsDirty = true;
             // A card without a happening signal treats appearing as its first change (a tracker's
             // first gain); one with a signal shows only while it is true (round 4: an idle player
             // sees an empty HUD even as island cards fill in).

@@ -1,4 +1,4 @@
-package io.github.maltenn.skyblockultimate.features.items;
+package io.github.maltenn.skyblockultimate.core.item;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
@@ -16,8 +16,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-record RecipeData(String notice, List<Recipe> recipes, int skipped) {
-    static RecipeData bundled() {
+public record RecipeData(String notice, List<Recipe> recipes, int skipped) {
+    private static final class Bundle {
+        static final RecipeData DATA = readBundle();
+    }
+
+    public static RecipeData bundled() { return Bundle.DATA; }
+
+    private static RecipeData readBundle() {
         try (var stream = RecipeData.class.getResourceAsStream("/skyblockultimate/recipes.json")) {
             if (stream != null) return parse(new InputStreamReader(stream, StandardCharsets.UTF_8));
         } catch (IOException ignored) {
@@ -26,7 +32,7 @@ record RecipeData(String notice, List<Recipe> recipes, int skipped) {
         return new RecipeData("", List.of(), 1);
     }
 
-    static RecipeData parse(Reader reader) {
+    public static RecipeData parse(Reader reader) {
         var rows = new ArrayList<Recipe>();
         var counts = new HashMap<String, Integer>();
         int skipped = 0;

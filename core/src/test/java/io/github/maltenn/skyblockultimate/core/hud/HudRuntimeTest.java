@@ -47,6 +47,103 @@ class HudRuntimeTest {
                 (owner, during, error) -> errors.add(owner + ": " + error.getMessage()), thread);
     }
 
+    @Test
+    void heldFadesWakeIdleContentAndReuseBuilds() {
+        var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        hud = withClock(clock);
+        Id id = Id.of("test.held");
+        hud.add(HudWidget.builder(id.value()).happening(v -> false).content(v -> Element.text("Held")).build());
+        WidgetLayout entry = hud.defaultLayout(id);
+        layout.put(null, id, entry.withHidden(true));
+        layout.put(HeldLayer.GLOBAL, id, entry);
+        frame(null);
+        assertTrue(hud.drawnRects().isEmpty());
+        hud.setHeld(true, false);
+        frame(null);
+        long builds = hud.builds();
+        long revision = layout.revision();
+        clock.advanceMillis(60);
+        hud.setHeld(true, false);
+        frame(null);
+        assertEquals(HudRuntime.ENTER.apply(.5f), hud.presence(id), .001);
+        assertTrue(hud.drawnRects().containsKey(id));
+        clock.advanceMillis(60);
+        frame(null);
+        assertEquals(1, hud.presence(id));
+        assertEquals(builds, hud.builds());
+        assertEquals(revision, layout.revision());
+        hud.setHeld(false, false);
+        frame(null);
+        clock.advanceMillis(40);
+        frame(null);
+        assertEquals(1 - HudRuntime.EXIT.apply(.5f), hud.presence(id), .001);
+        clock.advanceMillis(40);
+        frame(null);
+        assertTrue(hud.drawnRects().isEmpty());
+        clock.setReducedMotion(true);
+        hud.setHeld(true, false);
+        frame(null);
+        assertEquals(1, hud.presence(id));
+    }
+
+    @Test
+    void heldMovesGlideForTheSlowDuration() {
+        var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        hud = withClock(clock);
+        Id id = Id.of("test.slide");
+        hud.add(HudWidget.builder(id.value()).content(v -> Element.text("Move")).build());
+        layout.put(HeldLayer.GLOBAL, id, WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 90, 40)));
+        run(hud, clock, space, 500);
+        assertFalse(hud.animating());
+        hud.setHeld(true, false);
+        frame(null);
+        clock.advanceMillis(80);
+        frame(null);
+        assertTrue(hud.animating());
+        clock.advanceMillis(80);
+        frame(null);
+        assertFalse(hud.animating());
+        assertEquals(90, hud.drawnRects().get(id).x());
+    }
+
+    @Test
+    void replaceKeepsNormalWarningsEvenWhenOnlyTheirToneChanges() {
+        Id id = Id.of("test.status");
+        Id banner = Id.of("sbu.alert");
+        var signal = values.publish(PURSE);
+        signal.set(0L);
+        hud.add(HudWidget.builder(banner.value()).content(v -> Element.text("Alert")).build());
+        hud.add(HudWidget.builder(id.value()).content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.row(
+                "Level", "1", v.get(PURSE).orElseThrow() > 0
+                        ? io.github.maltenn.skyblockultimate.api.ui.Tone.WARNING
+                        : io.github.maltenn.skyblockultimate.api.ui.Tone.NEUTRAL)).build());
+        frame(null);
+        assertEquals(1, hud.presence(id));
+        hud.setHeld(true, true);
+        frame(null);
+        assertEquals(0, hud.presence(id));
+        assertEquals(1, hud.presence(banner));
+        signal.set(1L);
+        frame(null);
+        assertEquals(1, hud.presence(id));
+        signal.set(0L);
+        frame(null);
+        assertEquals(0, hud.presence(id));
+    }
+
+    @Test
+    void heldScopeMovesThePlaceEvenWhenAnotherCardHasItsTurn() {
+        Id place = Id.of("test.run");
+        Id boss = Id.of("test.boss");
+        hud.add(turn(place.value(), 0, PURSE, Placement.screen(Anchor.TOP_LEFT, 8, 8)));
+        hud.add(turn(boss.value(), 9, BITS, Placement.screen(Anchor.TOP_LEFT, 9, 9)));
+        values.publish(BITS).set(1L);
+        layout.put(HeldLayer.GLOBAL, place, WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 80, 50)));
+        hud.setHeld(true, false);
+        frame(null);
+        assertEquals(boss, hud.cardAt(82, 52).orElseThrow());
+    }
+
     private static HudWidget purseWidget() {
         return HudWidget.builder("test.purse")
                 .placement(Placement.screen(Anchor.TOP_RIGHT, -2, 2))

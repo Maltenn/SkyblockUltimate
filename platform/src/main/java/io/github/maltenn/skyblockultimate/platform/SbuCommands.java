@@ -159,7 +159,13 @@ final class SbuCommands {
                 .then(ClientCommands.literal("hud").executes(ctx -> {
                     mod.requestHudEditor();
                     return 1;
-                }))
+                }).then(ClientCommands.literal("held").executes(ctx -> {
+                    if (mod.kernel().features().state(Id.of("everyday.hud_layer")) != FeatureState.ACTIVE) {
+                        return reply(ctx, "Held HUD layer is off. Turn on everyday.hud_layer.");
+                    }
+                    mod.services().hudLayer().command();
+                    return 1;
+                })))
                 .then(ClientCommands.literal("tour").executes(ctx -> {
                     mod.requestTour();
                     return 1;

@@ -36,6 +36,40 @@ class HudEditorTest {
     private Id timer;
     private HudEditor editor;
 
+    @Test
+    void heldEditsStayInTheirScope() {
+        Id garden = Id.of("island.garden");
+        editor.setCurrentContext(garden);
+        editor.toggleHeld();
+        assertEquals(HeldLayer.GLOBAL, editor.scope());
+        assertEquals("Held", EditorChrome.shortContext(editor.scope()));
+        assertFalse(editor.editingElsewhere());
+        editor.select(purse);
+        editor.toggleHidden();
+        assertTrue(layout.at(editor.scope(), purse).orElseThrow().hidden());
+        assertTrue(layout.base().isEmpty());
+        editor.undo();
+        assertTrue(layout.overrides().isEmpty());
+        layout.put(null, purse, editor.entry(purse).withHidden(true));
+        editor.toggleHidden();
+        assertFalse(editor.entry(purse).hidden());
+        assertTrue(layout.base().get(purse).hidden());
+        editor.undo();
+        assertTrue(editor.entry(purse).hidden());
+        editor.toggleHeld();
+        assertNull(editor.scope());
+        editor.setScope(garden);
+        editor.toggleHeld();
+        assertEquals(HeldLayer.of(garden), editor.scope());
+        assertEquals("Garden held", EditorChrome.shortContext(editor.scope()));
+        assertFalse(editor.editingElsewhere());
+        editor.setCurrentContext(Id.of("island.hub"));
+        assertTrue(editor.editingElsewhere());
+        editor.toggleHeld();
+        assertEquals(garden, editor.scope());
+        assertEquals("Garden", EditorChrome.shortContext(editor.scope()));
+    }
+
     @BeforeEach
     void setUp() {
         purse = catalog.add("purse", 60, 10, Placement.screen(Anchor.TOP_LEFT, 10, 10));
