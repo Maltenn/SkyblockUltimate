@@ -371,6 +371,11 @@ Times are layout plus vertices and noisy, because other work ran on the machine:
 included, and it stays there over eight rounds. Our own start is about half a second. All features
 together take about 1.5 ms of every second of recorded play, drawing not included.
 
+| Feature | Work limit |
+| --- | --- |
+| Hoppity eggs | Literal chat anchors before matching. One clock refresh per second plus relevant changes. Publish changed cards only. Capture heads for up to two seconds per collection. Cache shapes until island, spot, readiness, share, setting or eight-block movement changes. Maximum 15 shapes. |
+
+
 ## Rules that keep it fast
 
 - **Text that repeats is read once.** Name tags, lore and tab lines come back several times a second

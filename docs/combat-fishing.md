@@ -3538,6 +3538,42 @@ shows real time during slow drain when the difference reaches ten seconds.
 `Left`, times over an hour, paused visibility and grey text, Gunther's race, the collapse line,
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
+## Hoppity eggs (`world.hoppity_eggs`)
+
+Safe, on by default. The Spring Hunt lasts 93 SkyBlock days. At 07:00, 14:00 and 21:00
+the game spawns Breakfast, Lunch and Dinner on odd days, Brunch, Déjeuner and Supper on even
+days. Each meal returns after 40 real minutes. Its final egg lasts until the Hunt ends.
+
+The card appears anywhere on SkyBlock once a meal is known ready. A spawn announcement confirms
+one meal. A find or repeat click confirms collection, and an empty Egglocator reply clears all six.
+After that first collection evidence, later scheduled spawns count as ready. The profile remembers
+finds and warnings across warps and restarts. Details show unknown meals as `?`, the next spawns,
+Hunt end, Hitman coverage and learned counts. A server rejection suspends the clock for this session.
+
+A ready egg about to be replaced gets one small line per cycle after the first ten seconds.
+Open Hitman slots suppress it. Missing slot data gives no assurance of cover. The last spawn
+of each meal has no replacement warning. Set `card`, `warn`, `warn_minutes` (3, range 1–15)
+and `warn_sound` (off).
+
+On eligible islands a find or repeat opens a two-second capture. A single matching nearby
+head gives its block plus two up. Otherwise the rounded player position is approximate.
+An exact observation within three blocks refines it. Positions are shared locally across profiles.
+Visits belong to one profile. While hunting a ready egg, unseen spots get a depth-tested outline
+and hint. Visited spots get only “Found here before” within eight blocks. Rule 3 applies throughout.
+No live stand becomes a marker. A chat share within 400 blocks can supply one guide destination
+for two minutes or until collection. Nothing is sent or clicked.
+
+Set `markers`, `marker_range` (48, range 16–128), `through_walls` (off), `shared`, `islands`,
+`textures`, `spots_per_island` (15) and [`learned`](game-state.md#hoppity-eggs).
+[Rule values and triggers](customization.md#hoppity-egg-rules) cover meal timers, progress,
+spawns, finds, replacement warnings and new locations.
+
+**Not verified yet.** Record the plain chat lines and prefixes, both Déjeune spellings, Skyblocker
+shares, the stand’s visibility, name, hash and offset before and after a repeat, the island list
+and 15-spot estimate, day parity and reset hours, a Hitman catch and its chat, and the off-season
+rejection. The bundled list starts empty.
+
+
 ## Enigma Souls (#382)
 
 `world.enigma_souls` is on by default in the Rift. Open each zone's Enigma Souls page in

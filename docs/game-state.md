@@ -1607,6 +1607,27 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 
 The import string and CSV are local formats defined by SBU.
 
+## Hoppity eggs
+
+| Pattern | Confidence | Source and plain example |
+| --- | --- | --- |
+| `chat.hoppity.egg_spawned` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.spawned and ChatFilter.kt hoppity-egg-appear · `HOPPITY'S HUNT A Chocolate Lunch Egg has appeared!` |
+| `chat.hoppity.egg_found` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.found · `HOPPITY'S HUNT You found a Chocolate Lunch Egg on a ledge next to the stairs up!` |
+| `chat.hoppity.egg_already` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.alreadycollected · `You have already collected this Chocolate Breakfast Egg! Try again when it respawns!` |
+| `chat.hoppity.no_eggs` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.noneleft · `There are no hidden Chocolate Rabbit Eggs nearby! Try again later!` |
+| `chat.hoppity.not_event` | OBSERVED | SkyHanni HoppityEggsManager.kt egg.notevent · `This only works during Hoppity's Hunt!` |
+| `chat.hoppity.hunt_begun` | OBSERVED | SkyHanni ChatFilter.kt hoppity-begin · `Hoppity's Hunt has begun! Help Hoppity find his Chocolate Rabbit Eggs across SkyBlock each day during the Spring!` |
+| `chat.hoppity.egg_shared_skyhanni` | OBSERVED | SkyHanni HoppityEggsShared.kt egg.shared · `CalMWolfs: [SkyHanni] Breakfast Chocolate Egg located at x: 142, y: 71, z: -453` |
+| `chat.hoppity.egg_shared_skyblocker` | UNVERIFIED | Skyblocker EggFinder.java shareLocation, no reference example · `Name: [Skyblocker] Chocolate Lunch Egg found at 12, 70, -40` |
+| `world.hoppity_eggs.textures` | UNVERIFIED | Skyblocker EggFinder.java EggType · comma-separated skin hashes for 07:00, 14:00, 21:00. Game data only. |
+
+Déjeune and Déjeuner identify the same meal. A found line retains the hint after “Egg”.
+Use `world.hoppity_eggs.learned` for local import and export. Each line has
+`island,x,y,z,name` with SBU island id and integer blocks. A leading `~` in the name marks
+an approximate find. Remaining commas belong to the name. Visits stay in the profile tracker.
+The separate attribution CSV uses `island,name,x,y,z,source,note`.
+
+
 ## Calculator signs (#383)
 
 Check lines 2–4. Require both the marker and a number prompt. Search prompts take priority.
