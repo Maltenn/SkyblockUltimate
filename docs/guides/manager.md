@@ -96,12 +96,32 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      `Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','G:\SkyblockUltimate\tools\manager\codex-worker.ps1','-Id','<id>','-PromptFile','G:\sbu-manager\briefs\<id>.md'`
    - Set the row to `codex` with the issue number.
 4. **Keep the queue full.** If fewer than 10 rows are `next`, promote the best `todo` rows
-   (value high first, then effort S/M) and say why in the run log.
+   (value high first, then effort S/M) and say why in the run log. When the backlog has few `todo`
+   rows left, add rows from open GitHub issues (`todo` label, unassigned, not `for-lucas`, not
+   progression or the visual overhaul) and from `docs/better-than.md` items that are still behind.
 5. **Usage limits.** If a worker's `err.txt` shows a Codex usage or rate limit, lower the slot
    count in parity.md by one and note when; raise it again (max 6) after two clean runs.
    `err.txt` is UTF-16, so a plain `grep` misses the message: strip the null bytes first
    (`tr -d '\0' < err.txt | grep -i 'try again'`), or read the last `rate_limits` entry
    (`used_percent`, `resets_at`) in the newest file under `~/.codex/sessions/`.
+   **Claude workers when Codex is out (Marc, 2026-12-22, before his Christmas trip):** when the weekly
+   Codex limit is spent (`used_percent` 100, or every new worker stops on the limit), do not fall back
+   to reviews and merges only. Keep building the queue with Claude workers until Codex resets
+   (`resets_at`; the 2026-12-22 window resets 2026-12-28 12:52), then go back to Codex. Each run:
+   - Pick up to 3 `next` rows (same module rule as step 3), make or claim their issues with
+     `--agent "Claude (manager)"`, and write their briefs as usual.
+   - Prepare each one without Codex:
+     `powershell -NoProfile -ExecutionPolicy Bypass -File tools\manager\codex-worker.ps1 -Id <id> -PromptFile G:\sbu-manager\briefs\<id>.md -PrepareOnly`
+     makes the worktree and branch `codex/<id>` and prints the path of `full-prompt.md`.
+   - Start one Agent per row in a single message (they run in parallel), model `opus`
+     (Opus 5.5; use Opus 5.6 once it is offered, Marc asked for it), and no `isolation`, since the
+     worktree already exists. Its prompt: "Work only in `G:\sbu-manager\wt\<id>`. Your instructions are
+     in `<full-prompt.md>`: read and follow them. Run Gradle there with `.\gradlew.bat` and
+     `-Dorg.gradle.java.home=G:\sbu-manager\jdk25`. Do not commit if git refuses; leave the work in the
+     tree. Never start Minecraft (`runClient`, `runClientGameTest`): the manager runs the game test."
+   - Wait for them in this run (the lock allows 3 hours), write each agent's final message to
+     `G:\sbu-manager\workers\<id>\result.md`, set its `status.json` state to `finished`, and harvest
+     them as in step 2, in this run or the next. Set the row to `claude` with the issue while it runs.
 6. **Write down and push.** Update parity.md (states, the Log section: one line per run with what
    landed and what started), `docs/better-than.md` rows that changed, CLAUDE.md Status when an area
    changes; commit to main (docs only) and push.
