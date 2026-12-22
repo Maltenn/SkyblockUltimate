@@ -11,11 +11,6 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
-import io.github.maltenn.skyblockultimate.api.setting.Setting;
-import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.value.ValueKey;
-import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
-import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -24,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
@@ -32,7 +26,7 @@ import java.util.function.LongSupplier;
  * Owns the lifecycle of every feature: decides which are active, creates and releases their
  * resources, and switches off a feature that keeps failing.
  */
-public final class FeatureManager implements ErrorSink {
+public final class FeatureManager implements ErrorSink, CallbackGuard {
     /** Errors after which a feature is switched off for the session. */
     public static final int MAX_ERRORS = 3;
 
@@ -49,6 +43,8 @@ public final class FeatureManager implements ErrorSink {
     private final List<Consumer<Id>> listeners = new ArrayList<>();
 
     private GameContext context = GameContext.NOWHERE;
+    /** The feature being activated or called back now: whose callbacks are registered. */
+    private ActiveContext running;
 
     public record LastError(String during, String type, String message) {}
     public record FeatureHealth(Id id, FeatureState state, int errors, Optional<LastError> lastError) {}
@@ -158,6 +154,12 @@ public final class FeatureManager implements ErrorSink {
         entries.values().stream().filter(e -> e.active != null).forEach(this::deactivate);
     }
 
+    /** Callbacks registered while no feature runs belong to the game side and stay as they are. */
+    @Override
+    public <T> Consumer<? super T> guard(String during, Consumer<? super T> callback) {
+        return running == null ? callback : running.<T>guarded(during, callback);
+    }
+
     /** Counts an error against its feature and switches the feature off when it keeps failing. */
     @Override
     public void report(Id owner, String during, Throwable error) {
@@ -201,6 +203,8 @@ public final class FeatureManager implements ErrorSink {
     private void activate(Entry entry) {
         ActiveContext active = new ActiveContext(entry.descriptor.id());
         entry.active = active;
+        ActiveContext outer = running;
+        running = active;
         try {
             Feature feature = Objects.requireNonNull(entry.descriptor.factory().get(), "factory returned null");
             feature.activate(active);
@@ -208,6 +212,8 @@ public final class FeatureManager implements ErrorSink {
             // A half-activated feature must not keep half of its listeners.
             errorLog.report(entry.descriptor.id(), "activation", e);
             recordError(entry, "activation", e, true);
+        } finally {
+            running = outer;
         }
     }
 
@@ -282,8 +288,6 @@ public final class FeatureManager implements ErrorSink {
         public <S> S service(Class<S> type) {
             S service = services.get(type);
             if (type == Alerts.class && service instanceof AlertCenter center) return type.cast(center.forFeature(id));
-            if (type == Values.class) return type.cast(new GuardedValues((Values) service));
-            if (type == Settings.class) return type.cast(new GuardedSettings((Settings) service));
             return service;
         }
 
@@ -297,78 +301,16 @@ public final class FeatureManager implements ErrorSink {
                 if (closed) {
                     return; // switched off by an earlier observer of the same change
                 }
+                ActiveContext outer = running;
+                running = this;
                 try {
                     callback.accept(value);
                 } catch (RuntimeException | LinkageError | AssertionError e) {
                     report(id, during, e);
+                } finally {
+                    running = outer;
                 }
             };
-        }
-
-        private final class GuardedValues implements Values {
-            private final Values values;
-
-            GuardedValues(Values values) {
-                this.values = values;
-            }
-
-            @Override
-            public <T> ValuePublisher<T> publish(ValueKey<T> key) {
-                return values.publish(key);
-            }
-
-            @Override
-            public <T> Optional<T> get(ValueKey<T> key) {
-                return values.get(key);
-            }
-
-            @Override
-            public Optional<Object> get(Id valueId) {
-                return values.get(valueId);
-            }
-
-            @Override
-            public <T> Subscription observe(ValueKey<T> key, Consumer<Optional<T>> observer) {
-                return values.observe(key, guarded("observing " + key.id(), observer));
-            }
-
-            @Override
-            public Subscription observe(Id valueId, Consumer<Optional<Object>> observer) {
-                return values.observe(valueId, guarded("observing " + valueId, observer));
-            }
-
-            @Override
-            public Set<Id> published() {
-                return values.published();
-            }
-        }
-
-        private final class GuardedSettings implements Settings {
-            private final Settings settings;
-
-            GuardedSettings(Settings settings) {
-                this.settings = settings;
-            }
-
-            @Override
-            public <T> T get(Setting<T> setting) {
-                return settings.get(setting);
-            }
-
-            @Override
-            public <T> void set(Setting<T> setting, T value) {
-                settings.set(setting, value);
-            }
-
-            @Override
-            public void reset(Setting<?> setting) {
-                settings.reset(setting);
-            }
-
-            @Override
-            public <T> Subscription onChange(Setting<T> setting, Consumer<? super T> listener) {
-                return settings.onChange(setting, ActiveContext.this.<T>guarded("setting " + setting.id(), listener));
-            }
         }
 
         @Override
