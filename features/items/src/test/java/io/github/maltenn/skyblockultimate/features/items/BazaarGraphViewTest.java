@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static io.github.maltenn.skyblockultimate.features.items.BazaarGraphView.*;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.maltenn.skyblockultimate.api.item.ItemTip;
 import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.BazaarBook.Level;
 import io.github.maltenn.skyblockultimate.api.price.PricePoint;
@@ -14,6 +15,8 @@ import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -38,22 +41,64 @@ class BazaarGraphViewTest {
         assertEquals("+10%", up.signed());
         assertEquals(Tone.SUCCESS, up.tone());
         assertTrue(up.gaps());
-        var columns = up.plot().children();
+        var tips = new IdentityHashMap<Element, ItemTip>();
+        var columns = up.plot(tips).children();
         assertInstanceOf(Element.Spacer.class, columns.get(20));
-        assertEquals(1, ((Element.Bar) columns.get(21)).height());
-        assertEquals(24, ((Element.Bar) columns.get(22)).height());
+        assertEquals(1, bar(columns.get(21)).height());
+        assertEquals(24, bar(columns.get(22)).height());
+        assertEquals(3, tips.size());
+        var tip = tips.get(columns.get(22));
+        assertEquals("§b1h 30m ago", tip.name());
+        assertEquals(List.of("Buy §f20", "Sell §f11"), tip.lore());
         var flat = chart(POINTS, DAY, true, NOW);
-        assertEquals(12, ((Element.Bar) flat.plot().children().get(22)).height());
+        assertEquals(12, bar(flat.plot(tips).children().get(22)).height());
         assertEquals("0%", flat.signed());
         var down = chart(List.of(point(4, 10), point(3, 9), point(1, 7)), DAY, false, NOW);
         assertEquals("-30%", down.signed());
         assertEquals(Tone.DANGER, down.tone());
     }
 
+    private static Element.Bar bar(Element column) {
+        return (Element.Bar) ((Element.Stack) column).children().get(1);
+    }
+
+    private static PricePoint traded(Duration ago, double bought, double sold) {
+        return new PricePoint(NOW.minus(ago), 20, 10, bought, sold);
+    }
+
+    @Test void volumeColumnsStartAtZero() {
+        var chart = chart(List.of(traded(Duration.ofHours(5), 700, 700), traded(Duration.ofHours(3), 1400, Double.NaN),
+                traded(Duration.ofHours(2), 2100, 700)), DAY, false, NOW);
+        var tips = new IdentityHashMap<Element, ItemTip>();
+        var columns = chart.volumePlot(tips).children();
+        assertEquals(6, bar(columns.get(19)).height());
+        assertEquals(12, bar(columns.get(22)).height());
+        assertEquals(List.of("Buy §f20", "Sell §f10", "Bought/day §f300", "Sold/day §f100",
+                "Average of the 7 days before"), tips.get(columns.get(22)).lore());
+        var rows = new ArrayList<Element>();
+        chart.append(rows, "24h", true, tips);
+        assertTrue(rows.toString().contains("400 · +100%"));
+        int all = rows.size();
+        rows.clear();
+        chart.append(rows, "24h", false, tips);
+        assertEquals(all - 2, rows.size());
+        rows.clear();
+        chart(POINTS, DAY, false, NOW).append(rows, "24h", true, tips);
+        assertFalse(rows.toString().contains("Traded/day"));
+    }
+
+    @Test void monthInDays() {
+        var month = chart(List.of(traded(Duration.ofDays(30), 7, 7), traded(Duration.ofDays(9), 7, 7),
+                traded(Duration.ofDays(1), 7, 7)), Duration.ofDays(30), false, NOW);
+        assertEquals(30, month.columns().length);
+        assertEquals("§b30d ago", month.details().getFirst().tip().name());
+        assertEquals("§b24h ago", month.details().getLast().tip().name());
+    }
+
     @Test void weeklyBucketsRejectSingleSpikes() {
         var week = chart(List.of(point(168, 8), point(167, 99999), point(166, 10),
                 point(13, 7), point(12, 6), point(11, 5)), Duration.ofDays(7), false, NOW);
-        assertEquals(40, week.columns().length);
+        assertEquals(36, week.columns().length);
         assertEquals(10, week.high());
         assertEquals(6, week.low());
     }

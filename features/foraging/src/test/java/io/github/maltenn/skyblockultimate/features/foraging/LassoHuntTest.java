@@ -180,6 +180,74 @@ class LassoHuntTest {
         assertTrue(values.get(LassoHunt.READY).orElseThrow());
     }
 
+    /** One mob with the player's leash at x = 5, and blank bars at the given places. */
+    private void leashed(double leash, double... bars) {
+        var rows = new ArrayList<SeenEntity>();
+        for (int i = 0; i < 2; i++) {
+            rows.add(new SeenEntity(1 + 10 * i, SeenEntity.MOB, "", 5 + 7 * i, 64, 0, 1, 2));
+            rows.add(new SeenEntity(2 + 10 * i, SeenEntity.NAME_TAG,
+                    "[Lv5] " + (i == 0 ? "Cinderbat" : "Birries") + " 10/10❤", 5 + 7 * i, 66, 0, 1, 2));
+        }
+        if (leash > 0) rows.add(new SeenEntity(50, SeenEntity.LEASH, "own", leash, 64, 0, 1, 1));
+        for (int i = 0; i < bars.length; i++) {
+            rows.add(new SeenEntity(30 + i, SeenEntity.NAME_TAG, " ".repeat(20), bars[i], 67, 0, 1, 2));
+        }
+        game.accept(new Facts.Entities("Me", 0, 64, 0, rows));
+    }
+
+    @Test void ownLeashSettlesCompetingBars() {
+        held.set(TOOL);
+        leashed(0);
+        click();
+        bar(30, 19);
+        now = now.plusMillis(100);
+        bar(31, 20);
+        assertTrue(values.get(LassoHunt.PROGRESS).isEmpty());
+        leashed(12, 5, 12);
+        assertEquals("Birries", values.get(LassoHunt.TARGET).orElseThrow());
+        assertEquals(0L, values.get(LassoHunt.PROGRESS).orElseThrow());
+        now = now.plusMillis(500);
+        bar(31, 12);
+        assertEquals(50L, values.get(LassoHunt.PROGRESS).orElseThrow());
+        bar(30, 3);
+        assertEquals(50L, values.get(LassoHunt.PROGRESS).orElseThrow());
+        bar(32, 20);
+        leashed(12, 5, 12, 13);
+        bar(32, 1);
+        assertEquals(50L, values.get(LassoHunt.PROGRESS).orElseThrow());
+        assertEquals(1L, values.get(LassoHunt.ATTEMPTS_SESSION).orElseThrow());
+    }
+
+    @Test void foreignBarIsNeverClaimed() {
+        held.set(TOOL);
+        leashed(5);
+        click();
+        bar(31, 20);
+        assertTrue(values.get(LassoHunt.PROGRESS).isEmpty());
+        leashed(5, 5, 12);
+        bar(31, 4);
+        assertTrue(values.get(LassoHunt.PROGRESS).isEmpty());
+        assertEquals(0L, values.get(LassoHunt.ATTEMPTS_SESSION).orElseThrow());
+        bar(30, 20);
+        now = now.plusMillis(200);
+        bar(30, 12);
+        leashed(5, 5, 12);
+        assertEquals(50L, values.get(LassoHunt.PROGRESS).orElseThrow());
+    }
+
+    @Test void unplacedBarFallsBackToTiming() {
+        held.set(TOOL);
+        leashed(5);
+        click();
+        bar(30, 20);
+        leashed(5);
+        assertTrue(values.get(LassoHunt.PROGRESS).isEmpty());
+        now = now.plusMillis(600);
+        bar(30, 12);
+        leashed(5);
+        assertEquals(50L, values.get(LassoHunt.PROGRESS).orElseThrow());
+    }
+
     @Test void earlyOnlyOnce() {
         hold();
         click();

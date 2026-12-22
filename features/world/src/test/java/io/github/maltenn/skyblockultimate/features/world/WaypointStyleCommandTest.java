@@ -31,7 +31,7 @@ class WaypointStyleCommandTest {
         assertEquals(new WaypointStyleCommand.Change<>(DIANA, null),
                 WaypointStyleCommand.run(settings, "diana reset").changes().getFirst());
         var reset = WaypointStyleCommand.run(settings, "all reset");
-        assertEquals(15, reset.changes().size());
+        assertEquals(18, reset.changes().size());
         assertTrue(reset.changes().stream().allMatch(c -> c.value() == null && c.setting() != DIANA));
         settings.set(DIANA, "bad=x");
         settings.set(ENABLED, false);

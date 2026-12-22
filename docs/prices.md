@@ -3416,8 +3416,12 @@ Open a Bazaar product on any island. Buy and Sell show instant prices. Spread sh
 in coins and as a percentage of Buy. The graph compares the first and last available prices.
 It appears after three points on the selected side. Each column represents the median of its time
 bucket, and High and Low use those medians. Blank columns show gaps. Points counts available
-samples when coverage is incomplete. Hold Shift on a Bazaar item elsewhere for its 24-hour move
+samples when coverage is incomplete. Hover a column for its time, both prices and the trade. Hold Shift on a Bazaar item elsewhere for its 24-hour move
 and range.
+
+Traded/day is a seventh of the units bought and sold instantly over the last seven days, with its
+change over the window. The columns under it start at zero. Hypixel publishes only this moving week,
+so a column is the average of the seven days before it, never one day's trade.
 
 Buy orders start with the highest bid and sell offers with the lowest ask. The order buttons'
 lore takes priority. A fresh feed can supply deeper levels. With no live readings the panel uses
@@ -3435,14 +3439,15 @@ The panel reuses the chart and ladder as seconds change. Warps preserve the down
 
 Core samples the existing keyless Hypixel download every five minutes while on SkyBlock, even
 with the feature disabled. Viewing a product sends nothing. The six-hour ring holds 72 slots.
-The seven-day ring holds 168 completed hourly medians per side. Only online time contributes.
-There is no interpolation. The rings use about 5 MB for 2,300 products. Core saves a compressed
+The seven-day ring holds 168 completed hourly medians and the 30-day ring 30 completed daily
+medians (UTC), each with both prices and both weekly volumes. Only online time contributes.
+There is no interpolation. The rings use up to 10 MB for 2,300 products. Core saves a compressed
 cache in `prices/bazaar_history.bin` on the background worker. Check `/sbu status` for coverage.
 
 ### Settings and values
 
 Under `items.bazaar_graph.`, `enabled`, `panel`, `refresh`, `history`, `own_orders`, `volume` and `tooltip`
-default on. Turn off `refresh` to hide only the countdown row. Choose `window` from 6h, 24h (default) or 7d, and `series` from sell (default) or buy.
+default on. Turn off `refresh` to hide only the countdown row. Choose `window` from 6h, 24h (default), 7d or 30d, and `series` from sell (default) or buy.
 `depth_rows` defaults to 5 per side (0 hides depth, maximum 10). `fresh_minutes` defaults to 15
 (range 1–60) for extending live levels.
 
@@ -3462,10 +3467,9 @@ Watch the Refresh row and check that the panel stays steady as seconds change.
 
 ### Not done yet
 
-- A SkyblockUltimate-Data hourly median job and core merge could fill offline gaps and reach 30 days.
+- A SkyblockUltimate-Data hourly median job and core merge could fill offline gaps and the time before install.
 - Fill can switch to the book for five-minute queue estimates.
-- A trade-volume chart needs moving-week deltas.
-- Point hover, a clickable window switch and an any-item screen (`/sbu bazaar <item>`) need interactive panel or screen support.
+- A clickable window switch and an any-item screen (`/sbu bazaar <item>`) need interactive panel or screen support.
 - Price-move alerts are a separate idea.
 
 ## Bazaar key (items.bazaar_key)

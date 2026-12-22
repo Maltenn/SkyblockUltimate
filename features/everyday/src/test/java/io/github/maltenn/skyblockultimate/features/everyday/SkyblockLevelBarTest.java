@@ -4,6 +4,7 @@ import static io.github.maltenn.skyblockultimate.features.everyday.SkyblockLevel
 import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.hud.XpBar;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -92,6 +93,29 @@ class SkyblockLevelBarTest {
         settings.set(Setting.toggle("everyday.skyblock_level_bar.enabled", true), false);
         game.kernel().features().refresh();
         empty();
+    }
+
+    @Test
+    void fillsTheGamesBarOnlyWhereItsExperienceIsNotNeeded() {
+        tab("Apple", "SB Level: [302] 45/100 XP");
+        assertTrue(values.get(XpBar.VALUE).isEmpty());
+        settings.set(SkyblockLevelBar.IN_XP_BAR, true);
+        var full = new XpBar(302, 0.45f);
+        assertEquals(full, values.get(XpBar.VALUE).orElseThrow());
+        settings.set(SkyblockLevelBar.HUD, false);
+        assertEquals(full, values.get(XpBar.VALUE).orElseThrow());
+        game.accept(new Facts.MenuOpened(1, GameText.of("Anvil"), 54));
+        game.accept(new Facts.MenuContents(1, List.of()));
+        assertTrue(values.get(XpBar.VALUE).isEmpty());
+        game.accept(new Facts.MenuClosed(1));
+        assertEquals(full, values.get(XpBar.VALUE).orElseThrow());
+        settings.set(SkyblockLevelBar.HIDE_RIFT_DUNGEONS, false);
+        island("rift");
+        assertTrue(values.get(XpBar.VALUE).isEmpty());
+        island("hub");
+        assertEquals(full, values.get(XpBar.VALUE).orElseThrow());
+        settings.set(SkyblockLevelBar.IN_XP_BAR, false);
+        assertTrue(values.get(XpBar.VALUE).isEmpty());
     }
 
     @Test

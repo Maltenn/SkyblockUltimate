@@ -34,4 +34,13 @@ class HealthLabelTest {
         assertEquals("1.2M", HealthLabel.number(1200000));
         assertEquals("2B", HealthLabel.number(2000000000));
     }
+
+    @Test
+    void numberBesideTheBar() {
+        var guess = new MaxHealthBook.Estimate(2000, false);
+        assertEquals("~25%", HealthLabel.beside(500, guess, "percent"));
+        assertEquals("500/~2k", HealthLabel.beside(500, guess, "health"));
+        assertEquals("", HealthLabel.beside(500, guess, "off"));
+        assertEquals("?", HealthLabel.beside(500, new MaxHealthBook.Estimate(0, false), "percent"));
+    }
 }

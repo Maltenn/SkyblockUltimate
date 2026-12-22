@@ -918,7 +918,8 @@
             "Quiver card counts arrows",
             "Check freeze timer and axe Strength gain",
             "Rings match the flames and where Gyro lands",
-            "Note the action bar text of each cast (Mana, CASTING)"
+            "Note the action bar text of each cast (Mana, CASTING)",
+            "Axe buff opens with the bar text, not before"
           ],
           "features": [
             "hud-cooldowns",
@@ -1153,10 +1154,32 @@
             "It fades in from 40 blocks, no pop",
             "Label stays readable at every distance",
             "Typo in a key is named, nothing changes",
-            "Reset brings back the normal look"
+            "Reset brings back the normal look",
+            "label_opacity fades the name only"
           ],
           "features": ["nav-style"],
           "enable": ["world.waypoint_style", "world.waypoints"],
+          "optional": true
+        },
+        {
+          "id": "key_bars",
+          "title": "Key combinations and bars",
+          "where": "Hub, then the Graveyard",
+          "todo": [
+            "Type /sbu key edit, give key 1 a command and ctrl+g",
+            "Close it and press Ctrl+G once",
+            "Hit a zombie, then walk around it",
+            "Turn on SkyBlock Level: in the XP bar",
+            "Open an Enchantment Table, then close it"
+          ],
+          "judge": [
+            "One press sends the command once",
+            "Health bar is readable by day and by night",
+            "XP bar shows your SkyBlock level and progress",
+            "Enchanting shows your real experience again"
+          ],
+          "features": ["qol-hotkey-context"],
+          "enable": ["combat.health", "everyday.skyblock_level_bar"],
           "optional": true
         },
         {
@@ -2911,7 +2934,8 @@
             "Label shows the right mob and a sane timer",
             "Hatch seconds near the measured value",
             "Note cocoon.texture from /sbu status or the widget",
-            "Others' cocoons show after the texture is learned"
+            "Others' cocoons show after the texture is learned",
+            "Own cocoon kills stay out of dig shares"
           ],
           "features": [
             "combat-cocoon"
@@ -2940,7 +2964,8 @@
             "Likely spot near the animal",
             "Pelts counted, ready line once",
             "Note the Trapper tab lines and Time Left format",
-            "Note the abort and busy lines and the cooldown"
+            "Note the abort and busy lines and the cooldown",
+            "Trevor shows Ready or the wait above him"
           ],
           "features": [
             "nav-trevor"
@@ -4460,7 +4485,8 @@
           ],
           "judge": [
             "Lasso card shows progress",
-            "Shards and box value right"
+            "Shards and box value right",
+            "In a crowd the card follows your own leash"
           ],
           "features": [
             "hunt-lasso",
@@ -7382,7 +7408,8 @@
             "Guess goes away after a dig",
             "No guess after a failed use",
             "Treasure burrows still show as Treasure",
-            "Note how many trail particles one use sends"
+            "Note how many trail particles one use sends",
+            "Cast hint names a warp that really helps"
           ],
           "features": ["diana-spade"],
           "enable": ["world.diana_burrows"],
@@ -7521,7 +7548,8 @@
             "No gain counted right after the warp",
             "Card hidden until the first gain",
             "Note whether lore updates after every gain",
-            "Note the Magic Find line under Coins Consumed"
+            "Note the Magic Find line under Coins Consumed",
+            "Session profit fits a full minus an empty crown"
           ],
           "features": ["diana-crown"],
           "enable": ["world.diana_crown"],

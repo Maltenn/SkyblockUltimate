@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.world.FramedItem;
 import io.github.maltenn.skyblockultimate.api.world.WornItem;
 import io.github.maltenn.skyblockultimate.api.world.ShownItem;
 import io.github.maltenn.skyblockultimate.api.world.HeadStand;
+import io.github.maltenn.skyblockultimate.api.world.LeashEnd;
 import io.github.maltenn.skyblockultimate.api.world.MapFrame;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.BodyDeath;
@@ -476,6 +477,24 @@ public final class MobState implements Mobs {
         }
     }
 
+    private List<LeashEnd> leashed = List.of();
+    private boolean leashesAvailable = true;
+    private final Map<Integer, Vec3> blankTags = new HashMap<>();
+
+    @Override public List<LeashEnd> leashed() { return leashed; }
+    @Override public boolean leashesAvailable() { return leashesAvailable; }
+
+    public void leashesAvailable(boolean available) {
+        leashesAvailable = available;
+        if (!available) leashed = List.of();
+    }
+
+    @Override
+    public Optional<Vec3> tagPosition(int entityId) {
+        Vec3 blank = blankTags.get(entityId);
+        return blank != null ? Optional.of(blank) : Mobs.super.tagPosition(entityId);
+    }
+
     private final Set<Integer> dying = new HashSet<>();
 
     private List<Facts.SeenEntity> latestRows = List.of();
@@ -504,6 +523,8 @@ public final class MobState implements Mobs {
         armor.clear();
         bodies = List.of();
         rides.clear();
+        leashed = List.of();
+        blankTags.clear();
         areas = List.of();
         blocks = List.of();
         frames = List.of();
@@ -570,6 +591,8 @@ public final class MobState implements Mobs {
         List<ShownItem> displays = null;
         var switches = new ArrayList<Vec3>();
         rides.clear();
+        blankTags.clear();
+        List<LeashEnd> ends = null;
         List<Facts.SeenEntity> deadBodies = null;
         List<BlockArea> reads = null;
         for (var e : seen.entities()) {
@@ -595,6 +618,16 @@ public final class MobState implements Mobs {
                 continue;
             }
             if (e.name() == null || e.name().isBlank()) {
+                if (e.name() != null && Facts.SeenEntity.NAME_TAG.equals(e.kind())) {
+                    blankTags.put(e.id(), new Vec3(e.x(), e.y(), e.z()));
+                }
+                continue;
+            }
+            if (Facts.SeenEntity.LEASH.equals(e.kind())) {
+                if (leashesAvailable) {
+                    if (ends == null) ends = new ArrayList<>();
+                    ends.add(new LeashEnd(e.id(), new Vec3(e.x(), e.y(), e.z())));
+                }
                 continue;
             }
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(e.kind())) {
@@ -677,6 +710,7 @@ public final class MobState implements Mobs {
                         new Vec3(e.x(), e.y(), e.z()), e.age() == null ? OptionalLong.empty() : OptionalLong.of(e.age())));
             }
         }
+        leashed = ends == null ? List.of() : List.copyOf(ends);
         frames = List.copyOf(maps);
         buttons = List.copyOf(switches);
         tags = List.copyOf(names);
@@ -744,7 +778,7 @@ public final class MobState implements Mobs {
         var present = new HashSet<Integer>();
         for (var entity : seen.entities()) {
             if ("lit".equals(entity.kind()) || "armor".equals(entity.kind())) continue;
-            if (Facts.SeenEntity.RIDE.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.RIDE.equals(entity.kind()) || Facts.SeenEntity.LEASH.equals(entity.kind())) continue;
             if (Facts.SeenEntity.BODY.equals(entity.kind())) continue;
             if (Facts.SeenEntity.PLAYER_PROFILE.equals(entity.kind())) continue;
             if (Facts.SeenEntity.NPC_NAME.equals(entity.kind())) continue;

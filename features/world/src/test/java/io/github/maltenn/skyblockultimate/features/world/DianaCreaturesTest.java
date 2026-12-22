@@ -228,4 +228,39 @@ class DianaCreaturesTest {
         assertEquals(announced.getFirst().get("kind"), streaks.getFirst().get("kind"));
         assertEquals(List.of("title Minos Inquisitor!", "sound MOB"), game.alerts());
     }
+
+    private void cocoon(String name) {
+        game.accept(new Facts.Chat(GameText.of("CAUGHT! You cocooned a " + name + "!"), false, List.of()));
+    }
+
+    @Test
+    void cocoonsCountYourOwnCreatureWithoutTouchingTheStreaks() {
+        start(false);
+        var hatched = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(HATCHED, hatched::add);
+        dig("Gaia Construct");
+        now += 1000;
+        dig("Empyrean Minos Inquisitor");
+        cocoon("Empyrean Minos Inquisitor");
+        cocoon("Gaia Construct");
+        cocoon("Crypt Ghoul");
+        assertEquals(3L, value("creatures_session"));
+        assertEquals(1L, value("creatures_cocooned"));
+        assertEquals(1, hatched.size());
+        assertEquals("minos_inquisitor", hatched.getFirst().get("species"));
+        assertEquals(0L, value("since_minos_inquisitor"));
+        assertEquals(2L, value("since_sphinx"));
+        assertEquals(1, streaks.size());
+        now += 1000;
+        dig("Minos Inquisitor");
+        assertEquals(true, streaks.getLast().get("back_to_back"));
+        now += 600_000;
+        cocoon("Minos Inquisitor");
+        settings.set(COCOONS, false);
+        now += 1000;
+        dig("Harpy");
+        cocoon("Harpy");
+        assertEquals(1, hatched.size());
+        assertEquals(1L, tracker.total("cocoon.minos_inquisitor"));
+    }
 }

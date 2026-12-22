@@ -27,6 +27,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class MobHealthTest {
+    /** The tag stands just above the body, so the label is lifted clear of it. */
+    private static final double CLEAR = 64 + 2.9 + 0.25;
     private Instant now = Instant.EPOCH;
     private ReplayHarness game;
     private Settings settings;
@@ -39,6 +41,7 @@ class MobHealthTest {
         values = game.kernel().services().get(Values.class);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         location("hub");
+        settings.set(MobHealth.STYLE, "percent");
     }
 
     private void location(String island) {
@@ -73,13 +76,36 @@ class MobHealthTest {
     }
 
     @Test
+    void drawsABarByDefault() {
+        settings.set(MobHealth.STYLE, MobHealth.STYLE.defaultValue());
+        entities(body(3), tag(3, "2k/2k"), body(6), tag(6, "500/2k"));
+        assertTrue(labels().isEmpty());
+        var bar = bars().getFirst();
+        assertEquals(1, bars().size());
+        assertEquals(0.25, bar.fill());
+        assertEquals("25%", bar.text());
+        assertEquals(6, bar.position().x());
+        assertFalse(bar.marked());
+        settings.set(MobHealth.NUMBER, "health");
+        entities(body(3), tag(3, "2k/2k"), body(6), tag(6, "400/2k"));
+        assertEquals("400/2k", bars().getFirst().text());
+        assertTrue(bars().getFirst().marked());
+        assertEquals(1L, values.get(MobHealth.HEALTH_BARS).orElseThrow());
+    }
+
+    private List<Shape.Bar> bars() {
+        return game.services().worldShapes().shapes().stream()
+                .filter(Shape.Bar.class::isInstance).map(Shape.Bar.class::cast).toList();
+    }
+
+    @Test
     void visibleDamagedOnlyAndTargetWinsCap() {
         entities(body(3), tag(3, "2k/2k"), body(6), tag(6, "1k/2k"), tag(10, "1k/2k"));
         assertEquals(1, labels().size());
         var label = labels().getFirst();
         assertFalse(label.throughWalls());
         assertFalse(label.showDistance());
-        assertEquals(new Vec3(6, 66.7, 0), label.position());
+        assertEquals(new Vec3(6, CLEAR, 0), label.position());
         settings.set(MobHealth.FULL, true);
         entities(body(3), tag(3, "2k/2k"), body(6), tag(6, "1k/2k"), body(20), tag(20, "1k/2k"));
         assertEquals(2L, values.get(MobHealth.HEALTH_BARS).orElseThrow());
@@ -95,16 +121,24 @@ class MobHealthTest {
     }
 
     @Test
+    void hangsUnderAHighTagAndNeverInsideTheBody() {
+        entities(body(3), new SeenEntity(103, SeenEntity.NAME_TAG, "[Lv90] Zombie 1k/2k❤", 3, 67.6, 0, 0.5, 2));
+        assertEquals(67.3, labels().getFirst().position().y(), 1e-9);
+        entities(body(3), new SeenEntity(103, SeenEntity.NAME_TAG, "[Lv90] Zombie 1k/2k❤", 3, 67, 0, 0.5, 2));
+        assertEquals(CLEAR, labels().getFirst().position().y(), 1e-9);
+    }
+
+    @Test
     void identicalTagsUseNearestBodyAndFollowNewPositionsAndStyle() {
         entities(body(3), body(6), tag(6, "1k/2k"), tag(3, "1k/2k"));
-        assertEquals(List.of(new Vec3(3, 66.7, 0), new Vec3(6, 66.7, 0)),
+        assertEquals(List.of(new Vec3(3, CLEAR, 0), new Vec3(6, CLEAR, 0)),
                 labels().stream().map(Shape.Label::position).toList());
         settings.set(MobHealth.STYLE, "bar");
         settings.set(MobHealth.COLOR_HIGH, "FF123456");
         entities(body(4), tag(4, "1k/2k"));
         assertEquals(1, labels().size());
         var label = labels().getFirst();
-        assertEquals(new Vec3(4, 66.7, 0), label.position());
+        assertEquals(new Vec3(4, CLEAR, 0), label.position());
         assertEquals(10, label.text().length());
         assertEquals(0xff123456, label.argb());
     }

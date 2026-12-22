@@ -265,6 +265,11 @@ public final class StandardServices {
             }
 
             @Override
+            public boolean blinded() {
+                return available() && position.blinded();
+            }
+
+            @Override
             public OptionalDouble walkSpeed() {
                 return available() ? position.walkSpeed() : OptionalDouble.empty();
             }

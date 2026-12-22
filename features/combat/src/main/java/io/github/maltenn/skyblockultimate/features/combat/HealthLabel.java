@@ -28,6 +28,15 @@ final class HealthLabel {
         };
     }
 
+    /** The number beside a drawn bar. An estimated maximum is marked as in the text styles. */
+    static String beside(long health, MaxHealthBook.Estimate max, String number) {
+        return switch (number) {
+            case "off" -> "";
+            case "health" -> number(health) + "/" + maximum(max);
+            default -> max.value() <= 0 ? "?" : (max.exact() ? "" : "~") + Math.round(percent(health, max)) + "%";
+        };
+    }
+
     static Tone tone(double percent) {
         return percent >= 50 ? Tone.SUCCESS : percent >= 25 ? Tone.WARNING : Tone.DANGER;
     }
