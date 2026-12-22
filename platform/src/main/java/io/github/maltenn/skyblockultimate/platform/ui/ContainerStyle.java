@@ -33,8 +33,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
+import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.inventory.SmithingScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
@@ -476,6 +480,21 @@ public final class ContainerStyle {
                 if (rarity != 0) {
                     ContainerLook.rarityFloor(painter, theme, widget.getX(), widget.getY(), rarity);
                 }
+            }
+            // The arrows the game's picture carries turn dark with its window; a light one lies on them.
+            float left = ((Frame) screen).sbuLeft();
+            float top = ((Frame) screen).sbuTop();
+            switch (screen) {
+                case CraftingScreen crafting -> ContainerLook.arrow(painter, theme, left + 91, top + 36, 20, 13);
+                case AbstractFurnaceScreen<?> furnace -> ContainerLook.arrow(painter, theme, left + 80, top + 36, 20, 13);
+                case SmithingScreen smithing -> ContainerLook.arrow(painter, theme, left + 68, top + 50, 20, 13);
+                case AnvilScreen anvil -> {
+                    ContainerLook.arrow(painter, theme, left + 103, top + 49, 20, 13);
+                    int color = theme.color(ThemeTokens.TEXT_MUTED);
+                    painter.fillRect(left + 55, top + 55, 7, 1, 0, color);
+                    painter.fillRect(left + 58, top + 52, 1, 7, 0, color);
+                }
+                default -> { }
             }
         } finally {
             painter.end();

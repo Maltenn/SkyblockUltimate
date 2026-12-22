@@ -40,11 +40,14 @@ public final class MenuSkin {
     private static final int WINDOW_GREY = 0xC6;
     /** The game's dark label colour on them. */
     private static final int LABEL_GREY = 0xFF404040;
+    /** The game's browns on the enchanting table's rows: a spell on offer, and one out of reach. */
+    private static final int SPELL = 0xFF685E4A;
+    private static final int SPELL_OFF = 0xFF342F25;
     /** The title colour of the game's light toasts. */
     private static final int TOAST_PURPLE = 0xFF500050;
     private static final List<String> SPRITES = List.of("container/creative_inventory/", "recipe_book/",
             "container/villager/scroller", "container/stonecutter/", "container/loom/", "container/cartography_table/",
-            "container/anvil/text_field", "container/beacon/button", "advancements/tab_", "friends/background");
+            "container/anvil/text_field", "container/enchanting_table/enchantment_slot", "container/beacon/button", "advancements/tab_", "friends/background");
     private static final List<String> TEXTURES = List.of("textures/gui/container/", "textures/gui/advancements/window",
             "textures/gui/recipe_book");
     private static final List<String> TOASTS = List.of("toast/advancement", "toast/recipe", "toast/system",
@@ -198,11 +201,14 @@ public final class MenuSkin {
 
     /** The game's dark labels, light on our dark panels. */
     public static int textColor(int color) {
-        if (color != LABEL_GREY) {
+        if (color != LABEL_GREY && color != SPELL && color != SPELL_OFF) {
             return color;
         }
         Mode now = mode();
-        return now == Mode.CONTAINER || now == Mode.MENU ? theme(now).color(ThemeTokens.TEXT_SECONDARY) : color;
+        if (now != Mode.CONTAINER && (now != Mode.MENU || color != LABEL_GREY)) {
+            return color;
+        }
+        return theme(now).color(color == SPELL_OFF ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT_SECONDARY);
     }
 
     /** The colour a whole texture is drawn in: tinted when it is one of the game's grey windows. */

@@ -66,6 +66,8 @@
     "skin.PlainTextButtonSkinMixin",
     "skin.RecipeToastSkinMixin",
     "skin.ScreenSkinMixin",
+    "skin.StringWidgetSkinMixin",
+    "skin.TextCollectorSkinMixin",
     "skin.TitleScreenSkinMixin",
     "skin.ToastSkinMixin"
   ],

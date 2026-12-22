@@ -812,7 +812,11 @@ public final class VanillaSkin {
         if (!active(Hook.TAB)) {
             return false;
         }
-        return run(Hook.TAB, graphics, (out, theme) -> out.fillRect(x, y + 1, w, 1, 0, theme.color(ThemeTokens.DIVIDER)));
+        return run(Hook.TAB, graphics, (out, theme) -> {
+            // The strip beside the tabs, which the game leaves open to the unblurred world.
+            out.fillRect(x, 0, w, y + 1, 0, Colors.withAlpha(theme.color(ThemeTokens.SURFACE), 0xB0));
+            out.fillRect(x, y + 1, w, 1, 0, theme.color(ThemeTokens.DIVIDER));
+        });
     }
 
     /**
