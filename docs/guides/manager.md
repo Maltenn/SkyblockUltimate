@@ -55,6 +55,10 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      `net.fabricmc` or `gametest`, ours included: other sessions run game tests on this PC too,
      and only one Minecraft may run at a time). Never stop or touch his game. A
      skipped game test holds back only the features that need it; the rest of the batch merges.
+     **A test game left hanging:** a game test started by our runs (its command line names a folder
+     under `G:\sbu-manager\wt\`) that has run for more than 45 minutes, or whose Gradle run already
+     ended, is stuck: stop that process by its id and say so in the run log. Never stop any other
+     Minecraft. Workers do not run the game test themselves (codex-worker.ps1 preamble, 2026-12-22).
    - Build in the worktree: `.\gradlew.bat build -PskipPlatform` (JDK: G:\sbu-manager\jdk25; add --no-daemon),
      plus `:platform:build` when platform changed.
      `BudgetTest` in it fails when a feature costs too much time or memory; make the feature cheaper
@@ -108,6 +112,12 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
    Codex limit is spent (`used_percent` 100, or every new worker stops on the limit), do not fall back
    to reviews and merges only. Keep building the queue with Claude workers until Codex resets
    (`resets_at`; the 2026-12-22 window resets 2026-12-28 12:52), then go back to Codex. Each run:
+   - First read the live limit (the last `rate_limits` entry under `~/.codex/sessions/`, or a small
+     test worker): a reset can come before `resets_at` (Marc expects one around Christmas), so go back
+     to Codex in the first run that finds `used_percent` below 100, not on a fixed date.
+   - Marc set Codex to allow a usage reset on request (2026-12-22). If the limit message or the Codex
+     CLI offers a free reset, take it and say so in the run log; never one that costs money or uses
+     paid credits. If it can only be requested in the Codex app, Claude workers cover the gap.
    - Pick up to 3 `next` rows (same module rule as step 3), make or claim their issues with
      `--agent "Claude (manager)"`, and write their briefs as usual.
    - Prepare each one without Codex:
