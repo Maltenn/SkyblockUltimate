@@ -52,6 +52,7 @@ Marc's decision (2026-12-14): keybinds that send a command are in scope; many mo
 This fits the rules as enforced: a macro is input without a matching button press. Our limits:
 one deliberate key press or click sends at most one command, no chains, no repeats while held, no
 timers or game events as the cause, a global rate limit, and nothing that clicks in menus.
+Under the same limits, a typed short command is replaced before sending so one Enter sends one command.
 
 ## 3. Public API policy (developer.hypixel.net)
 

@@ -74,6 +74,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
 import io.github.maltenn.skyblockultimate.platform.menu.CursorKeeper;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatHistory;
+import io.github.maltenn.skyblockultimate.platform.chat.AliasHost;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.Styles;
@@ -397,6 +398,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         valuationValue = session.values().publish(ValueKey.of("prices.valuation", String.class));
         valuationValue.set("market");
         kernel.services().register(Prices.class, prices);
+        AliasHost.register(session, services.commandAliases());
         new CommandCompletion(kernel, session, items, prices, () -> data == null ? GameData.EMPTY : data.data(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         kernel.services().register(ItemUpgrades.class, new CatalogItemUpgrades(items::catalog));

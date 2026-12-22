@@ -508,14 +508,16 @@
             "Clear, type /warp and a space, press Tab",
             "Right-click a message",
             "Run /warp nowhere, /ping, then /warp nowhere",
-            "If your guild has a Discord bot, set its name"
+            "If your guild has a Discord bot, set its name",
+            "Type /crypt, then /hub, then /sbu alias list"
           ],
           "judge": [
             "Answer 625,000 shows while typing",
             "Tab suggests /warp names",
             "Right-click copies the message",
             "The repeat is hidden; readers still fire",
-            "Bot lines read Guild > Discord [name]"
+            "Bot lines read Guild > Discord [name]",
+            "/crypt warps or says locked; /hub is untouched"
           ],
           "features": [
             "qol-calculator",
@@ -523,14 +525,16 @@
             "chat-copy",
             "chat-channel",
             "chat-repeat",
-            "chat-bridge"
+            "chat-bridge",
+            "qol-warp-alias"
           ],
           "enable": [
             "everyday.calculator",
             "everyday.chat_channel",
             "everyday.chat_filter",
             "everyday.chat_repeat",
-            "everyday.chat_bridge"
+            "everyday.chat_bridge",
+            "everyday.warp_alias"
           ]
         },
         {
