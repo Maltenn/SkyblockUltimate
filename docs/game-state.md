@@ -2180,6 +2180,17 @@ locally against the parsed mob name.
 | `sidebar.combat.trevor_location` | observed | SkyHanni ScoreboardPattern.kt and ScoreboardEventTrapper.kt | `Tracker Mob Location:` followed by `Mushroom Gorge` |
 | `mob.combat.trevor_animal` | observed | Skyblocker MushroomDesertGlowAdder.java and SkyHanni TrevorSolver.kt | `Elusive Horse` |
 
+## Barn clues
+
+| Pattern | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `chat.world.treasure_hunter_hint` | observed | Skyblocker TreasureHunter.java | `[NPC] Treasure Hunter: I saw some treasure by a cow skull near the village.` |
+| `chat.world.hungry_hiker_want` | observed | Skyblocker HungryHiker.java | `[NPC] Hungry Hiker: The food I want is from a cow.` |
+
+Both accept ✆ after the colon and trailing spaces. The Hiker can also remind
+you with `I asked for food that is made of wheat.` No reference reads either
+completion line.
+
 ## Matriarch (crimson-matriarch)
 
 | Pattern | Confidence | Expected text or form |
