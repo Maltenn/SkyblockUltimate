@@ -110,8 +110,9 @@
 ### Fishing (cap 50)
 
 - XP from catches (treasure, trophy fish) and from killing sea creatures; none for sea creatures
-  killed on the Private Island. Higher levels unlock creatures that give more XP. Per-catch
-  numbers are not on the readable part of the MCW page.
+  killed on the Private Island. Higher levels unlock creatures that give more XP: an average sea
+  creature is worth about 47 XP in the Hub, 87 in the Bayou, 522 at the Lotus Atoll and 1,860 to
+  2,360 in Crimson Isle lava (worked out in [fishing.md](fishing.md)).
 - **0.28:** each level gives +4% damage to sea creatures (+200% at 50), which replaced the Angler
   and Backwater set bonuses; base Fishing Speed of rods 5 to 20; Hub Fishing Speed capped at 100.
   Watermen's Encyclopedia now gives Fishing Wisdom on non-sea-creature catches.
@@ -223,8 +224,8 @@
    How much Mining XP do the Golemforge and Deep Caverns chapters give?
 4. **Garden XP multiplier:** skyresources says the Garden gives 3x Farming XP; nothing else
    supports it. Check in game.
-5. **Fishing XP per catch and per sea creature**, and Chronomatron/Ultrasequencer XP: not in the
-   readable part of the wiki. Needs Fandom or a recording.
+5. **Chronomatron and Ultrasequencer XP:** not in the readable part of the wiki. Needs Fandom or a
+   recording. (Fishing XP per sea creature is answered in [fishing.md](fishing.md) since 2026-12-22.)
 6. **Taming XP share:** the area file says pets get a quarter of skill XP; MCW only says a
    mismatched pet gives less. Exact fraction for matched and mismatched pets?
 7. No video and no Fandom read this run: needed before this guide can be `current`.
