@@ -2662,3 +2662,40 @@ No room recognition, party matches, Tomioka or Duncan alerts, or outgoing
 chat. Map reading or block scans need new API and platform support and our
 own room data. Skyblocker's room data derives from GPL-3.0 DungeonRoomsMod
 and cannot be included in this LGPL project. We use no Odin room data.
+
+## Party Finder (dungeons.party_finder)
+
+Safe and enabled by default. Open the Catacombs Gate in the Dungeon Hub to learn your
+selected class from slot 45. Then use `/pf` anywhere. Only Catacombs listings get marks,
+so Kuudra heads in the same menu stay untouched. The helper only draws. It never clicks,
+refreshes, joins, kicks, sends chat or looks up stats.
+
+The corner shows E, F1–F7 or M1–M7. A dot indicates room in the party. Hypixel's lock
+message takes priority and dims the slot. Green means your selected class is missing,
+there is space and all listed minimums are satisfied. Amber means your class is taken.
+Other parties stay neutral. Hover to see the roster, missing classes, how many of your
+class there would be with you, requirements, lock reason and note. A tick or cross
+compares the class minimum with your last observed level. Unknowns have no check.
+There is no own Catacombs level source, so a positive Cata minimum prevents green.
+
+The tracker saves the selection and each observed class level per profile. Only your
+own named listing and dungeon tab lines teach levels. No name or level is inferred from
+the leader, a party join or the selected class.
+
+Settings under `dungeons.party_finder.` are `tint`, `floor_label`, `panel`, `dim_blocked`
+and `mark_carries` (on), `mark_non_pug` (off) and `min_level` (0 disables warnings,
+1–50 warns below the threshold). Carry needs both price and carry wording. Non-pug
+marks permanent group or voice chat notes. Both marks can appear together.
+
+Rules read `dungeons.party_finder_open`, `dungeons.party_finder_matches`,
+`dungeons.selected_class` and `dungeons.class_level_<class>` (lowercase class id).
+`dungeons.party_finder_match` supplies `floor` and `leader` for a newly matching leader
+on refresh. Opening and island changes establish a quiet baseline. No default alert or sound.
+
+### Not verified yet
+
+The 2026-12-14-guide-1 capture confirms only the Party Finder title. Record complete
+heads including your own, Kuudra differences, exact Dungeon, Floor and Members lines,
+Empty slots, colours of lock lines and Catacombs Gate slot 45. Check the exact prefixes
+of Class Level Required and Dungeon Level Required against Skyblocker's trailing-number
+rule. `Floor: Entrance` is our variant of SkyHanni's line ending in Entrance.

@@ -1256,6 +1256,51 @@ abort lines, and Finnegan Pelt-pocalypse species.
 No blindness check, Trevor colouring or stand hiding. No commands, automatic
 acceptance, clickable prompts or between-hunt card.
 
+### Faction reputation and quests (`combat.crimson_quests`)
+
+SAFE, display only, on by default. Turn on Reputation and Faction Quests in /tab.
+The HUD editor shows the faction, reputation, gap to the next title and two sample
+quests below Ashfang. The live card keeps the full quest list and optional daily rows.
+It wakes on the Crimson Isle after a live reputation change,
+quest progress or a recognized Town Board page. It stays while quests are outstanding.
+On arrival or a profile switch, the first readings set a silent baseline.
+Only positive live changes count towards Rep today. The current faction determines
+the title, while the higher of the two saved counts determines Kuudra access.
+Friendly, Trusted, Honored and Hero share the Hot through Infernal gates.
+
+Tab supplies the list and checkmarks. Fetch adds inventory and known sack stock.
+Fishing uses rises in `fishing.trophy_total` and the fish in `fishing.trophy_last`.
+Dojo and Rescue can turn ready from completion chat. A miniboss kill counts
+once for daily reputation but can advance a quest twice across two kills.
+When Tab omits the amount, the first kill provisionally sets a target of two.
+Slot 22 on the Miniboss page can correct it. A category page with COMPLETE there
+marks a claim only in Community Center or Dragontail. Kuudra completion comes
+from `combat.kuudra_phase` and `combat.kuudra_tier` in the Hollow.
+
+A per-profile tracker label remembers counts, quests and daily marks.
+A nonempty replacement list sharing no quest names resets daily progress.
+The reset time, both board area names, Dojo and Kuudra wording, miniboss
+quantity and Hero widget still need recordings.
+
+All five switches under `combat.crimson_quests.` default on. Use `hud` for the card,
+`hide_claimed` to omit collected quests, `daily_rows` for remaining reputation
+sources, and `ready_line` and `title_line` for the two short alerts.
+
+| Values cleared off the Isle | Meaning |
+| --- | --- |
+| `combat.crimson_faction`, `combat.crimson_reputation`, `combat.crimson_title` | mage or barbarian, current count and title |
+| `combat.crimson_rep_to_next`, `combat.crimson_rep_today` | Remaining to next title (zero at Hero) and observed gains |
+| `combat.crimson_next_kuudra_tier`, `combat.crimson_rep_to_kuudra` | Next locked tier and remaining reputation, absent at Infernal |
+| `combat.crimson_quests_open`, `combat.crimson_quests_ready`, `combat.crimson_quests_claimed` | Counts by state |
+| `combat.crimson_daily_kuudra_left`, `combat.crimson_daily_minibosses_left` | Eligible tiers and bosses still worth reputation |
+| `combat.crimson_quests_card`, `combat.crimson_quests_recent` | Card content and 20-second activity signal |
+
+| Trigger | Fields |
+| --- | --- |
+| `combat.crimson_quest_ready`, `combat.crimson_quest_claimed` | `category`, `name`, `faction` |
+| `combat.crimson_title` | `faction`, `title`, `reputation` |
+| `combat.crimson_quests_new_day` | None |
+
 ### Rescue missions (`combat.rescue`)
 
 Talk to the Rescue Recruiter to show the card and a distance beam at the Undercover Agent.
@@ -5013,6 +5058,49 @@ against the renormalised model.
 (`diana-gear`), profit (`diana-loot`), archives (`diana-history`) and live
 data-repo corrections are separate. The creature counter's Manticore and
 King Minos minimums still need a Mythic follow-up.
+
+## Diana loot (`world.diana_loot`)
+
+SAFE, display only, enabled by default in the Hub unless Mythological Ritual is known
+to be off. Dig once this session to see the card. It stays current for ten minutes
+after the latest dig or drop. Hold details for all drops and term and profile profit.
+Rare chat drops need Chat alerts (`everyday.chat_alerts`). The details hint appears
+if it is disabled. Loot share and shards use `fishing.lootshare_received` and
+`foraging.shard_gained`. The rare drop log and mob counts stay with their owners.
+
+**Counting.** The burrow marker line starts a three-second pickup window. A Diana
+death or loot share opens five seconds. Sack hover rows require a Diana death in
+the last 30 seconds. Island, server and profile changes clear those windows.
+Matching chat quantities cancel the next inventory or sack arrival within ten
+seconds. Paired sack changes convert 160 tracked claws per enchanted claw.
+SBO DianaItemsData and Skysoft MythologicalRitualDropMapping inform the item list.
+Add comma-separated IDs to `extra_items` for new drops. Prices follow the profile's
+valuation and refresh with the price service. Unpriced items stay visible and
+contribute no estimate. LS marks shared items.
+
+**Settings** under `world.diana_loot` include `hud` (on), `rows` (6, range 1–15),
+`scope` (term by default, session or profile), and `pause_after` (2 minutes since
+activity). The session resets on restart or tracker reset. Term labels change at
+Late Spring 27 and retain past years. `loot_share`, `burrow_coins` and `scavenger`
+start on. Purse increases up to 10k within 1.5 seconds of a dig without a coin line
+or 150k within four seconds of a kill are estimates based on timing. Unrelated
+income can overlap. SkyHanni DianaProfitTracker.kt supplies the coin example.
+While the Crown tracker reports a filling Crown of Avarice, dug coins show as
+“into crown”. Only `crown_coins_profit` includes them in profit (off by default).
+`drop_line` starts off and uses `line_min` (1M). Set `goal` above zero for a
+once-per-session profit trigger.
+
+**Rules.** Values under `world.diana_loot_` are `profit`, `per_hour`, `per_burrow`,
+`burrows`, `coins`, `crown_coins`, `term_profit`, `profile_profit`, `last_item`,
+`last_value`, `card` and `recent`. Zero and unknown values are absent. Triggers
+with the same prefix are `drop` (item, id, count, value when priced, lootshare,
+source chat/sack/pickup/shard), `coins` (coins, kind dug/burrow/scavenger/crown)
+and `goal` (goal, profit).
+
+**Not verified yet.** Record decimal coins, Four-Eyed Fish purse timing, treasure
+delivery with and without chat, paired claw compaction, shards and Hub loot share.
+SBO Tracker.kt checks Myth the Fish and Mythological Dye without examples.
+Both local variants are unverified. Record exact wording in the events playtest.
 
 ## Warp suggestions (`world.warp_suggest`, #464)
 

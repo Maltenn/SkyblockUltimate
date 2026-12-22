@@ -1,0 +1,341 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import static io.github.maltenn.skyblockultimate.features.combat.FactionQuest.State.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.*;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.util.*;
+
+@RegisterFeature(id = "combat.crimson_quests", islands = {"crimson_isle", "kuudras_hollow", "kuudra"})
+public final class CrimsonQuests implements Feature {
+    private static final String ID = "combat.crimson_quests";
+    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    public static final Setting<Boolean> HIDE_CLAIMED = Setting.toggle(ID + ".hide_claimed", true);
+    public static final Setting<Boolean> READY_LINE = Setting.toggle(ID + ".ready_line", true);
+    public static final Setting<Boolean> TITLE_LINE = Setting.toggle(ID + ".title_line", true);
+    public static final Setting<Boolean> DAILY_ROWS = Setting.toggle(ID + ".daily_rows", true);
+
+    public static final ValueKey<String> FACTION = ValueKey.of("combat.crimson_faction", String.class);
+    public static final ValueKey<Long> REPUTATION = ValueKey.of("combat.crimson_reputation", Long.class);
+    public static final ValueKey<String> TITLE = ValueKey.of("combat.crimson_title", String.class);
+    public static final ValueKey<Long> REP_TO_NEXT = ValueKey.of("combat.crimson_rep_to_next", Long.class);
+    public static final ValueKey<Long> REP_TODAY = ValueKey.of("combat.crimson_rep_today", Long.class);
+    public static final ValueKey<String> NEXT_KUUDRA_TIER = ValueKey.of("combat.crimson_next_kuudra_tier", String.class);
+    public static final ValueKey<Long> REP_TO_KUUDRA = ValueKey.of("combat.crimson_rep_to_kuudra", Long.class);
+    public static final ValueKey<Long> QUESTS_OPEN = ValueKey.of("combat.crimson_quests_open", Long.class);
+    public static final ValueKey<Long> QUESTS_READY = ValueKey.of("combat.crimson_quests_ready", Long.class);
+    public static final ValueKey<Long> QUESTS_CLAIMED = ValueKey.of("combat.crimson_quests_claimed", Long.class);
+    public static final ValueKey<Long> DAILY_KUUDRA_LEFT = ValueKey.of("combat.crimson_daily_kuudra_left", Long.class);
+    public static final ValueKey<Long> DAILY_MINIBOSSES_LEFT = ValueKey.of("combat.crimson_daily_minibosses_left", Long.class);
+    public static final ValueKey<Element> CARD = ValueKey.of("combat.crimson_quests_card", Element.class);
+    public static final ValueKey<Boolean> RECENT = ValueKey.of("combat.crimson_quests_recent", Boolean.class);
+    static final ValueKey<Long> TOTAL = ValueKey.of("fishing.trophy_total", Long.class);
+    static final ValueKey<String> LAST = ValueKey.of("fishing.trophy_last", String.class);
+
+    private ValuePublisher<String> factionOut;
+    private ValuePublisher<Long> reputationOut;
+    private ValuePublisher<String> titleOut;
+    private ValuePublisher<Long> repToNextOut;
+    private ValuePublisher<Long> repTodayOut;
+    private ValuePublisher<String> nextKuudraTierOut;
+    private ValuePublisher<Long> repToKuudraOut;
+    private ValuePublisher<Long> questsOpenOut;
+    private ValuePublisher<Long> questsReadyOut;
+    private ValuePublisher<Long> questsClaimedOut;
+    private ValuePublisher<Long> dailyKuudraLeftOut;
+    private ValuePublisher<Long> dailyMinibossesLeftOut;
+    private ValuePublisher<Element> questsCardOut;
+    private ValuePublisher<Boolean> questsRecentOut;
+    private final Set<String> unknown = new HashSet<>();
+    private Values values;
+    private Settings settings;
+    private Tracker tracker;
+    private Alerts alerts;
+    private Triggers triggers;
+    private Scheduler scheduler;
+    private Subscription timer;
+    private FactionQuestBook book;
+    private boolean isle, hollow, active, questsSeen, profileKnown;
+    private KeyFaction baseline;
+    private Long total;
+    private Map<String, Long> inventory;
+    private List<String> previousLines;
+    private TabList lastTab;
+
+    @Override
+    public void activate(FeatureContext context) {
+        values = context.service(Values.class);
+        settings = context.service(Settings.class);
+        tracker = context.service(Trackers.class).tracker(context.featureId());
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        scheduler = context.scheduler();
+        factionOut = context.own(values.publish(FACTION));
+        reputationOut = context.own(values.publish(REPUTATION));
+        titleOut = context.own(values.publish(TITLE));
+        repToNextOut = context.own(values.publish(REP_TO_NEXT));
+        repTodayOut = context.own(values.publish(REP_TODAY));
+        nextKuudraTierOut = context.own(values.publish(NEXT_KUUDRA_TIER));
+        repToKuudraOut = context.own(values.publish(REP_TO_KUUDRA));
+        questsOpenOut = context.own(values.publish(QUESTS_OPEN));
+        questsReadyOut = context.own(values.publish(QUESTS_READY));
+        questsClaimedOut = context.own(values.publish(QUESTS_CLAIMED));
+        dailyKuudraLeftOut = context.own(values.publish(DAILY_KUUDRA_LEFT));
+        dailyMinibossesLeftOut = context.own(values.publish(DAILY_MINIBOSSES_LEFT));
+        questsCardOut = context.own(values.publish(CARD));
+        questsRecentOut = context.own(values.publish(RECENT));
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Faction quests")
+                .placement(Placement.below(Id.of("combat.ashfang"), 4)).show(Show.WHEN_ACTIVE)
+                .happening(r -> r.get(RECENT).orElse(false) || r.get(QUESTS_OPEN).orElse(0L) > 0
+                        || r.get(QUESTS_READY).orElse(0L) > 0)
+                .content(r -> r.get(CARD).orElse(Element.EMPTY))
+                .preview(CARD, FactionQuestCard.preview()).preview(RECENT, true).build()));
+        var state = context.service(SkyblockState.class);
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> arrive()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            boolean late = !profileKnown && id.isPresent() && isle && (questsSeen || baseline != null);
+            reload();
+            if (late) tab(state);
+        }));
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isPresent()) reload();
+        });
+        context.on(TabWidgetChanged.class, event -> {
+            if (isle && event.widget().isPresent() && (event.name().endsWith("Reputation")
+                    || event.name().equals("Faction Quests"))) tab(state);
+        });
+        context.on(InventorySnapshot.class, this::inventory);
+        context.own(values.observe(SackStock.STOCK, ignored -> stock(true)));
+        context.own(values.observe(TOTAL, value -> trophy(value.orElse(null))));
+        context.own(values.observe(KuudraSupplies.PHASE, ignored -> run()));
+        context.own(values.observe(KuudraHealth.TIER, ignored -> run()));
+        context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), RescuePatterns.DONE, m -> {
+            if (isle && questsSeen) change(() -> book.completed(m.group("type")));
+        }));
+        context.own(chat.on(context.featureId(), CrimsonPatterns.DOWN, m -> {
+            if (isle) CrimsonBoss.byName(m.group("name")).ifPresent(boss -> change(() -> book.kill(boss)));
+        }));
+        for (var setting : List.of(HUD, HIDE_CLAIMED, DAILY_ROWS))
+            context.own(settings.onChange(setting, ignored -> card()));
+        reload();
+        if (isle) tab(state);
+    }
+
+    private void reload() {
+        profileKnown = values.get(SkyblockValues.PROFILE_ID).isPresent();
+        book = FactionQuestBook.decode(tracker.label("book").orElse(""));
+        arrive();
+    }
+
+    private void arrive() {
+        String location = Islands.id(values.get(SkyblockValues.ISLAND).orElse(""));
+        isle = location.equals("crimson_isle");
+        hollow = location.equals("kuudras_hollow");
+        active = false;
+        questsSeen = false;
+        previousLines = null;
+        lastTab = null;
+        baseline = null;
+        inventory = null;
+        total = values.get(TOTAL).orElse(null);
+        if (timer != null) timer.close();
+        timer = null;
+        for (var publisher : List.of(
+                factionOut, reputationOut, titleOut, repToNextOut,
+                repTodayOut, nextKuudraTierOut, repToKuudraOut, questsOpenOut,
+                questsReadyOut, questsClaimedOut, dailyKuudraLeftOut, dailyMinibossesLeftOut,
+                questsCardOut, questsRecentOut)) publisher.clear();
+        if (isle && book.faction != null) publish();
+    }
+
+    private void tab(SkyblockState state) {
+        // TabState posts one event per changed widget, all with the same complete snapshot.
+        if (state.tabList() == lastTab) return;
+        lastTab = state.tabList();
+        var before = Map.copyOf(book.quests);
+        boolean live = questsSeen;
+        boolean reset = false;
+        KeyFaction side = null;
+        Long count = null;
+        for (var widget : lastTab.widgets()) {
+            var header = KuudraKeyPatterns.HEADER.compiled().matcher(widget.header());
+            if (header.matches()) {
+                side = KeyFaction.fromName(header.group("faction"));
+                count = KuudraKeyPatterns.reputation(widget.lines());
+            }
+            if (widget.name().equals("Faction Quests") && !widget.lines().equals(previousLines)) {
+                previousLines = widget.lines();
+                reset = book.tab(previousLines, name -> {
+                    if (unknown.add(name)) System.getLogger(getClass().getName())
+                            .log(System.Logger.Level.DEBUG, "Unrecognized faction quest {0}", name);
+                });
+                questsSeen |= !book.quests.isEmpty() && !previousLines.isEmpty();
+                fetch();
+            }
+        }
+        if (reset && live) triggers.fire(Id.of("combat.crimson_quests_new_day"), Map.of());
+        if (side != null) {
+            book.faction = side;
+            if (baseline != side) baseline = null;
+            if (count != null) {
+                Long old = book.reputation.put(side, count);
+                if (!reset && baseline == side && old != null && !old.equals(count)) reputation(old, count);
+                baseline = side;
+            }
+        }
+        if (live && !reset) transitions(before);
+        save();
+    }
+
+    private void reputation(long old, long count) {
+        wake();
+        book.today += Math.max(0, count - old);
+        String title = FactionTitles.title(count);
+        if (count > old && !title.equals(FactionTitles.title(old))) {
+            triggers.fire(Id.of("combat.crimson_title"), Map.of("title", title, "reputation", count, "faction", faction()));
+            if (settings.get(TITLE_LINE)) alerts.line("Now " + title + " with the " + book.side() + "s", 4);
+        }
+    }
+
+    private void inventory(InventorySnapshot snapshot) {
+        if (!isle) return;
+        var counts = new HashMap<String, Long>();
+        for (var item : snapshot.slots().values()) counts.merge(item.name(), (long) item.count(), Long::sum);
+        if (counts.equals(inventory)) return;
+        boolean live = inventory != null;
+        inventory = counts;
+        stock(live);
+    }
+
+    private void stock(boolean live) {
+        if (!isle || !questsSeen || book.quests.values().stream()
+                .noneMatch(q -> q.category() == FactionQuest.Category.Fetch && q.state() == TODO))
+            return;
+        if (live) change(this::fetch);
+        else {
+            fetch();
+            save();
+        }
+    }
+
+    private void fetch() {
+        if (inventory != null) book.fetch(inventory, values.get(SackStock.STOCK).orElse(new SackStock(List.of())));
+    }
+
+    private void trophy(Long next) {
+        Long old = total;
+        total = next;
+        if (!isle || !questsSeen) return;
+        if (old != null && next != null && next > old)
+            values.get(LAST).ifPresent(fish -> change(() -> book.caught(fish)));
+        else if (old == null || next == null) card();
+    }
+
+    private void run() {
+        if (!hollow || !"done".equals(values.get(KuudraSupplies.PHASE).orElse(""))) return;
+        var tier = KeyTier.byNumber(values.get(KuudraHealth.TIER).orElse(0L).intValue());
+        if (tier != null) change(() -> book.finish(tier));
+    }
+
+    private void menu(Menu menu) {
+        if (!isle || !questsSeen) return;
+        String area = values.get(SkyblockValues.AREA).orElse("");
+        if (!area.equals("Community Center") && !area.equals("Dragontail")) return;
+        menu.item(22).ifPresent(item -> {
+            var before = Map.copyOf(book.quests);
+            if (!book.board(menu.title(), item.lore())) return;
+            wake();
+            transitions(before);
+            save();
+        });
+    }
+
+    private void change(Runnable mutation) {
+        var before = Map.copyOf(book.quests);
+        int marks = book.runs.size() + book.kills.size();
+        mutation.run();
+        if (before.equals(book.quests) && marks == book.runs.size() + book.kills.size()) return;
+        if (questsSeen || hollow) transitions(before);
+        save();
+    }
+
+    private void transitions(Map<String, FactionQuest> before) {
+        for (var q : book.quests.values()) {
+            var old = before.get(q.name());
+            if (old == null || old.equals(q)) continue;
+            if (isle) wake();
+            if (book.faction == null || old.state() == q.state() || q.state() == TODO) continue;
+            boolean ready = q.state() == READY;
+            triggers.fire(Id.of(ready ? "combat.crimson_quest_ready" : "combat.crimson_quest_claimed"),
+                    Map.of("category", q.category().name().toLowerCase(Locale.ROOT), "name", q.name(), "faction", faction()));
+            if (ready && settings.get(READY_LINE)) alerts.line(q.category() + " quest ready: claim at the Town Board", 4);
+        }
+    }
+
+    private String faction() { return book.faction.name().toLowerCase(Locale.ROOT); }
+
+    private void wake() {
+        active = true;
+        questsRecentOut.set(true);
+        if (timer != null) timer.close();
+        timer = scheduler.after(400, () -> {
+            questsRecentOut.clear();
+            timer = null;
+            if (book.count(TODO) + book.count(READY) == 0) questsCardOut.clear();
+        });
+    }
+
+    private void save() {
+        tracker.setLabel("book", book.encode());
+        if (isle && book.faction != null) publish();
+    }
+
+    private static <T> void set(ValuePublisher<T> out, T value) {
+        if (value == null) out.clear();
+        else out.set(value);
+    }
+
+    private void publish() {
+        factionOut.set(faction());
+        Long rep = book.rep();
+        set(reputationOut, rep);
+        set(titleOut, rep == null ? null : FactionTitles.title(rep));
+        var next = rep == null ? null : FactionTitles.next(rep);
+        set(repToNextOut, rep == null ? null : next == null ? 0L : next.gate - rep);
+        repTodayOut.set(book.today);
+        var gate = book.reputation.isEmpty() ? null : FactionTitles.next(book.best());
+        set(nextKuudraTierOut, gate == null ? null : gate.label);
+        set(repToKuudraOut, gate == null ? null : gate.gate - book.best());
+        questsOpenOut.set(book.count(TODO));
+        questsReadyOut.set(book.count(READY));
+        questsClaimedOut.set(book.count(CLAIMED));
+        dailyKuudraLeftOut.set((long) book.remaining().size());
+        dailyMinibossesLeftOut.set((long) CrimsonBoss.values().length - book.kills.size());
+        card();
+    }
+
+    private void card() {
+        if (!isle || !active || !settings.get(HUD)
+                || timer == null && book.count(TODO) + book.count(READY) == 0) {
+            questsCardOut.clear();
+            return;
+        }
+        var content = FactionQuestCard.render(book, settings.get(HIDE_CLAIMED), settings.get(DAILY_ROWS),
+                total != null && values.get(LAST).isPresent(), inventory != null);
+        set(questsCardOut, content.equals(Element.EMPTY) ? null : content);
+    }
+}

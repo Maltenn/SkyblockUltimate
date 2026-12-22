@@ -26,6 +26,8 @@ public final class VisitorStock implements Feature {
     public static final Setting<String> WHERE = Setting.choice(ID + ".where", "garden_hub",
             "garden", "garden_hub", "everywhere");
     public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 6, 1, 12);
+    public static final Setting<Boolean> CRAFT = Setting.toggle(ID + ".craft", true);
+    public static final Setting<Long> DEPTH = Setting.wholeNumber(ID + ".craft_depth", 6, 1, 10);
     public static final Setting<Boolean> COST = Setting.toggle(ID + ".cost", true);
     public static final Setting<Boolean> INVENTORY = Setting.toggle(ID + ".count_inventory", true);
     public static final Setting<Long> HOURS = Setting.wholeNumber(ID + ".stale_hours", 24, 1, 720);
@@ -34,6 +36,9 @@ public final class VisitorStock implements Feature {
     public static final Setting<Boolean> SOUND = Setting.toggle(ID + ".sound", false);
 
     static final ValueKey<Long> MISSING = ValueKey.of(ID + "_missing", Long.class);
+    static final ValueKey<Long> CRAFTABLE = ValueKey.of(ID + "_craftable", Long.class);
+    static final ValueKey<Double> CRAFT_COST = ValueKey.of(ID + "_craft_cost", Double.class);
+    static final ValueKey<String> RAW = ValueKey.of(ID + "_raw_text", String.class);
     static final ValueKey<Long> ITEMS = ValueKey.of(ID + "_items", Long.class);
     static final ValueKey<Double> TOTAL = ValueKey.of(ID + "_cost", Double.class);
     static final ValueKey<Long> COVERED = ValueKey.of("garden.visitors_covered", Long.class);
@@ -57,6 +62,12 @@ public final class VisitorStock implements Feature {
     private Alerts alerts;
     private Triggers triggers;
     private Prices prices;
+    private Recipes recipes;
+    private boolean seenInventory, seenSacks;
+    private Map<String, VisitorStockBook.Visitor> previous = Map.of();
+    private ValuePublisher<Long> craftable;
+    private ValuePublisher<Double> craftCost;
+    private ValuePublisher<String> raw;
     private InstantSource clock;
     private ValuePublisher<Long> missing, items, covered, unread;
     private ValuePublisher<Double> total;
@@ -69,6 +80,10 @@ public final class VisitorStock implements Feature {
         settings = context.service(Settings.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
+        recipes = context.service(Recipes.class);
+        craftable = context.own(values.publish(CRAFTABLE));
+        craftCost = context.own(values.publish(CRAFT_COST));
+        raw = context.own(values.publish(RAW));
         prices = context.service(Prices.class);
         clock = context.service(InstantSource.class);
         missing = context.own(values.publish(MISSING));
@@ -94,29 +109,38 @@ public final class VisitorStock implements Feature {
         context.on(MenuChanged.class, event -> read(event.menu()));
         context.on(InventorySnapshot.class, event -> {
             inventory = VisitorStockBook.count(event);
-            if (!book.empty()) refresh();
+            if (!book.empty()) refresh(seenInventory);
+            seenInventory = true;
         });
-        context.on(PricesUpdated.class, ignored -> refresh());
+        context.on(PricesUpdated.class, ignored -> {
+            book.pricesChanged();
+            refresh();
+        });
         context.own(values.observe(Visitors.NAMES, names -> {
             book.names(names);
             refresh();
         }));
         context.own(values.observe(SackStock.STOCK, stock -> {
             sacks = stock.orElse(UNKNOWN);
+            refresh(seenSacks);
+            seenSacks = stock.isPresent();
+        }));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
+            seenInventory = seenSacks = false;
             refresh();
         }));
-        context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
         context.own(context.service(ChatPatterns.class).on(context.featureId(),
                 VisitorWorldPatterns.VISITOR_PARTIAL, match -> {
                     book.partial();
                     refresh();
                 }));
-        for (var key : List.of(PANEL, HUD, WHERE, ROWS, COST, INVENTORY, HOURS, SKIP, ALERT, SOUND,
+        for (var key : List.of(PANEL, HUD, WHERE, ROWS, COST, CRAFT, DEPTH, INVENTORY, HOURS, SKIP, ALERT, SOUND,
                 VisitorValue.PRICE_SOURCE)) context.own(settings.onChange(key, ignored -> refresh()));
         read(context.service(SkyblockState.class).menu());
     }
 
     private void reset() {
+        seenInventory = seenSacks = false;
         book = new VisitorStockBook();
         inventory = Map.of();
         sacks = UNKNOWN;
@@ -151,21 +175,26 @@ public final class VisitorStock implements Feature {
         }
     }
 
-    private void refresh() {
+    private void refresh() { refresh(false); }
+
+    private void refresh(boolean stockChanged) {
         if (book.empty()) {
+            previous = Map.of();
             closePanel();
             if (values.get(MISSING).isEmpty()) return;
-            for (var publisher : List.of(missing, items, total, covered, unread, text, next, card)) publisher.clear();
+            for (var publisher : List.of(missing, items, total, covered, unread, text, next, card,
+                    craftable, craftCost, raw)) publisher.clear();
             triggers.fire(Id.of(ID + "_changed"), Map.of("missing", 0L, "items", 0L, "cost", -1d));
             return;
         }
         var result = book.calculate(settings.get(INVENTORY) ? inventory : Map.of(), sacks, prices,
                 settings.get(VisitorValue.PRICE_SOURCE).equals("order"), clock.millis(),
-                settings.get(HOURS), settings.get(SKIP));
+                settings.get(HOURS), settings.get(SKIP), recipes,
+                settings.get(CRAFT) ? settings.get(DEPTH).intValue() : 0);
         int limit = settings.get(ROWS).intValue();
         String island = island();
         if (current != null && settings.get(PANEL) && island.equals("garden"))
-            showPanel(VisitorStockCard.panel(result.visitors().get(current), limit));
+            showPanel(VisitorStockCard.panel(result.visitors().get(current), limit, settings.get(COST)));
         else closePanel();
         boolean visible = switch (settings.get(WHERE)) {
             case "everywhere" -> true;
@@ -176,6 +205,15 @@ public final class VisitorStock implements Feature {
             card.set(VisitorStockCard.hud(result, limit, settings.get(COST)));
         else card.clear();
         publish(result);
+        var before = previous;
+        previous = result.visitors();
+        if (stockChanged && island.equals("garden")) {
+            previous.forEach((name, visitor) -> {
+                var old = before.get(name);
+                if (old != null && !old.craftable() && visitor.craftable())
+                    triggers.fire(Id.of("garden.visitor_craftable"), Map.of("name", name));
+            });
+        }
         for (String name : result.alerts()) {
             triggers.fire(Id.of("garden.visitor_covered"), Map.of("name", name));
             if (settings.get(ALERT)) {
@@ -196,6 +234,15 @@ public final class VisitorStock implements Feature {
         String list = result.shopping().stream().map(r -> r.name() + " x" + r.missing())
                 .collect(Collectors.joining(", "));
         boolean changed = !values.get(TEXT).equals(Optional.of(list)) || values.get(TOTAL).orElse(-1d) != cost;
+        if (settings.get(CRAFT) && recipes.size() > 0)
+            craftable.set(result.visitors().values().stream().filter(VisitorStockBook.Visitor::craftable).count());
+        else craftable.clear();
+        double planned = result.craftCost();
+        if (planned >= 0) craftCost.set(planned);
+        else craftCost.clear();
+        if (result.raw().isEmpty()) raw.clear();
+        else raw.set(result.raw().entrySet().stream().map(e -> e.getKey() + " x" + e.getValue())
+                .collect(Collectors.joining(", ")));
         missing.set(kinds);
         items.set(count);
         if (cost < 0) total.clear();

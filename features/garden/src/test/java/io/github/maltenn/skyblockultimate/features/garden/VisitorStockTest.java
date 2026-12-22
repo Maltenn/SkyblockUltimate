@@ -82,6 +82,36 @@ class VisitorStockTest {
         game.kernel().events().post(new InventorySnapshot(Map.of(0, item, 9, item)));
     }
 
+    private void wheat(long count) {
+        sacks.set(new SackStock(List.of(new SackStock.Entry("Wheat", Optional.of("WHEAT"), count, true, 0))));
+    }
+
+    @Test void craftableTransitionOnlyAfterBaselineOnEachIsland() {
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("garden.visitor_craftable"), events::add);
+        game.prices().name("ENCHANTED_HAY_BALE", "Enchanted Hay Bale")
+                .bazaar("ENCHANTED_HAY_BALE", 30000, 25000).bazaar("WHEAT", 1, 1);
+        open();
+        wheat(716799);
+        assertEquals("WHEAT x1", values.get(RAW).orElseThrow());
+        assertEquals(1d, values.get(CRAFT_COST).orElseThrow());
+        wheat(716800);
+        assertEquals(1L, values.get(CRAFTABLE).orElseThrow());
+        assertTrue(values.get(RAW).isEmpty());
+        assertEquals(List.of(Map.of("name", "Sam")), events);
+        location("hub");
+        wheat(1);
+        location("garden");
+        tab("Sam");
+        open();
+        wheat(716800);
+        wheat(716801);
+        assertEquals(1, events.size());
+        game.kernel().settings().set(CRAFT, false);
+        assertTrue(values.get(CRAFTABLE).isEmpty());
+        assertTrue(values.get(CRAFT_COST).isEmpty());
+    }
+
     @Test void stockAndSettingsFollowLiveInputs() {
         var settings = game.kernel().settings();
         inventory(2);

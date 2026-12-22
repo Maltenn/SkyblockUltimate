@@ -14,6 +14,12 @@ public interface Party {
      * Never sends chat or a command. */
     boolean refresh();
 
+    /** Local profile name, even when browsing alone without a party request. */
+    @Experimental
+    default Optional<String> localName() {
+        return Optional.empty();
+    }
+
     /** Name in the current lobby or instance. */
     Optional<String> name(String uuid);
 

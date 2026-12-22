@@ -23,6 +23,32 @@ class VisitorStockBookTest {
                 List.of(), 20));
     }
 
+    @Test void reservesRawWheatAcrossVisitorsAndCachesPlans() {
+        var recipes = new io.github.maltenn.skyblockultimate.core.item.RecipeRegistry(Runnable::run);
+        recipes.loadBundled();
+        prices.name("ENCHANTED_HAY_BALE", "Enchanted Hay Bale")
+                .bazaar("ENCHANTED_HAY_BALE", 30000, 25000).bazaar("WHEAT", 1, 1);
+        offer("Sam", 1);
+        offer("Duke", 1);
+        book.names(Optional.of("Duke, Sam"));
+        stock = new SackStock(List.of(new SackStock.Entry("Wheat", Optional.of("WHEAT"), 25600, true, 0)));
+        var inventory = Map.of("WHEAT", 50L);
+        var result = book.calculate(inventory, stock, prices, false, 0, 1, "", recipes, 6);
+        assertTrue(result.visitors().get("Duke").craftable());
+        assertFalse(result.visitors().get("Sam").craftable());
+        assertEquals(Map.of("WHEAT", 25550L), result.raw());
+        assertEquals(25550, result.craftCost());
+        var again = book.calculate(inventory, stock, prices, false, 1, 1, "", recipes, 6);
+        assertSame(result.visitors().get("Sam"), again.visitors().get("Sam"));
+        var old = book.calculate(inventory, stock, prices, false, 7200000, 1, "", recipes, 6);
+        assertFalse(old.visitors().get("Duke").craftable());
+        offer("Duke", 2);
+        stock = new SackStock(List.of(new SackStock.Entry("Enchanted Hay Bale",
+                Optional.of("ENCHANTED_HAY_BALE"), 1, false, 0)));
+        var uncertain = book.calculate(Map.of("WHEAT", 25600L), stock, prices, false, 1, 1, "", recipes, 6);
+        assertFalse(uncertain.visitors().get("Duke").craftable());
+    }
+
     @Test void queueWinsOverOpeningOrderAndAbsencePreservesIt() {
         offer("Sam", 3);
         offer("Duke", 4);

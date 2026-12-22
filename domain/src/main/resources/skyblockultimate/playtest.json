@@ -3947,6 +3947,7 @@
             "Right-click to see the offer",
             "Check missing item markers",
             "Open your sacks, then two visitor offers",
+            "Open an enchanted crop offer with raw crops in sacks",
             "Open the Bazaar: compare the shopping list",
             "Accept one offer, refuse another, wait 20 seconds",
             "Give only part of the items once if an offer allows it",
@@ -3956,6 +3957,7 @@
             "Offer shows cost and profit",
             "Stock panel have/need = sacks + inventory",
             "Shopping list shows only what is missing",
+            "Craft counts crops once and lists only missing ingredients",
             "Visitor log counts one accepted and one refused",
             "Logbook panel says when pages are missing",
             "Any chat line after refusing (text unknown)"
@@ -3964,6 +3966,7 @@
             "farm-visitor-value",
             "farm-visitor-alert",
             "farm-visitor-stock",
+            "farm-visitor-craft",
             "farm-visitor-log"
           ],
           "enable": [
@@ -4476,6 +4479,28 @@
             "dungeons.chest_profit",
             "dungeons.stats",
             "dungeons.rare_rewards"
+          ]
+        },
+        {
+          "id": "party_finder",
+          "title": "Party Finder",
+          "todo": [
+            "Open the Catacombs Gate once",
+            "Type /pf and pick Catacombs",
+            "Hover three parties, one Master Mode"
+          ],
+          "judge": [
+            "Floor label right on each head",
+            "Green only where your class is missing",
+            "Blocked parties dim",
+            "Panel levels match the lore",
+            "Nothing clicked for you"
+          ],
+          "features": [
+            "dungeon-party"
+          ],
+          "enable": [
+            "dungeons.party_finder"
           ]
         },
         {
@@ -5105,6 +5130,24 @@
           ],
           "features": ["crimson-rescue"],
           "enable": ["combat.rescue"],
+          "optional": true
+        },
+        {
+          "id": "crimson-quests",
+          "title": "Faction reputation and quests",
+          "todo": [
+            "Turn on Reputation and Faction Quests in /tab",
+            "Finish one quest and claim it at the Town Board",
+            "Hover the Miniboss page"
+          ],
+          "judge": [
+            "Faction, title and reputation match Tab",
+            "Quest rows and progress match the board",
+            "Ready line once, not after a warp",
+            "Note Town Board area name and Dojo and Kuudra quest lines"
+          ],
+          "features": ["crimson-reputation"],
+          "enable": ["combat.crimson_quests"],
           "optional": true
         },
         {
@@ -5749,6 +5792,26 @@
           ],
           "features": ["diana-rates"],
           "enable": ["world.diana_rates", "world.diana_mobs", "world.diana_magic_find", "everyday.griffin_check"],
+          "optional": true
+        },
+        {
+          "id": "diana_loot",
+          "title": "Diana loot",
+          "where": "Hub, while Diana is mayor, spade in hand",
+          "todo": [
+            "Dig 20 burrows",
+            "Kill the mobs you dig up",
+            "Note a coin burrow and a treasure item"
+          ],
+          "judge": [
+            "No card before the first dig",
+            "Burrows and coins match chat",
+            "Claws from sacks counted once",
+            "Profit per hour grows only while digging",
+            "Note the Myth the Fish and Dye lines if seen"
+          ],
+          "features": ["diana-loot"],
+          "enable": ["world.diana_loot", "everyday.chat_alerts", "world.diana_mobs"],
           "optional": true
         },
         {

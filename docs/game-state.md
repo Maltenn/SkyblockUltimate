@@ -1952,6 +1952,9 @@ they identify real members, leaving one outsider. All examples await a room reco
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `chat.diana.markers_dug` | observed | SkyHanni GriffinBurrowHelper.kt — `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain!` with optional `index` and `length`. |
+| `chat.diana.coins_dug` | observed | SkyHanni DianaProfitTracker.kt `diana.chat.coins.colorless` — `Wow! You dug out 1,000 coins!` |
+| `chat.diana.dye_found` | unverified | SBO Tracker.kt, no example strings. Check the player against the local name. |
+| `chat.diana.myth_fish` | unverified | SBO Tracker.kt, no example strings. Record the full prefix and punctuation. |
 | `item.diana.spade` | unverified | no reference — Name fallback for unknown spade IDs. |
 
 The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
@@ -3310,6 +3313,17 @@ Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment
 | `tab.combat.reputation_count` | observed | `19,130` or `635` · SkyHanni CrimsonIsleReputationApi.kt |
 
 Reuses `items.essence_cost_label` and `sidebar.combat.kuudra_tier`.
+
+## Faction quests
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `tab.combat.faction_quest` | observed | SkyHanni CrimsonIsleReputationHelper.kt · `✖ Rescue Mission`, `✔ Digested Mushrooms x20`, `✖ Slugfish x1` |
+| `tab.combat.faction_quest_kuudra` | observed | SkyHanni KuudraTier.kt · `Kill Kuudra Basic Tier`, `Kill Kuudra Fiery Tier` |
+| `menu.combat.faction_quest_page` | observed | SkyHanni QuestLoader.kt and QuestCategory.kt · Fishing, Rescue, Miniboss, Fetch, Dojo, Kuudra |
+| `menu.combat.faction_quest_complete` | observed | SkyHanni DailyQuestHelper.kt · `COMPLETE` |
+| `menu.combat.faction_quest_miniboss` | observed | SkyHanni DailyQuestHelper.kt · `Kill the Ashfang miniboss 2 times!`, `miniboss 1 time!` |
+
 ## Guardians
 
 | Key | Confidence | Source and examples |
@@ -3397,3 +3411,23 @@ slot 28 of `(2/6) Accessory Bag`. The Health glyph may disappear during cleaning
 | `menu.everyday.cake_chest` | OBSERVED | SkyHanni CakeTracker.kt cake.container | `Chest` |
 | `menu.everyday.baker_title` | OBSERVED | SkyHanni NewYearCakeReminder.kt | `Baker` |
 | `lore.everyday.cake_bag_bonus` | VERIFIED | SBU 2026-12-14-menus tick 12019 NEW_YEAR_CAKE_BAG | `Current Bonus: +51 Health` |
+
+## Dungeon Party Finder
+
+| Key | Confidence | Source |
+| --- | --- | --- |
+| `menu.dungeon.catacombs_gate` | observed | SkyHanni DungeonFinderFeatures.kt catacombs.gate |
+| `lore.dungeon.class_selector` | observed | SkyHanni detect.dungeon.class |
+| `lore.dungeon.selected_class` | observed | SkyHanni get.dungeon.class |
+| `menu.dungeon.pf_party` | observed | SkyHanni check.if.party |
+| `lore.dungeon.pf_dungeon` | observed | SkyHanni floor.dungeon and floor.mastermode |
+| `lore.dungeon.pf_floor` | observed | SkyHanni floor.number and entrance.colorless |
+| `lore.dungeon.pf_member` | observed | SkyHanni member.colorless |
+| `lore.dungeon.pf_requirement` | observed | Skyblocker PartyEntry.java trailing minimum |
+| `lore.dungeon.pf_note` | observed | SkyHanni note |
+| `lore.dungeon.pf_blocked` | observed | SkyHanni ineligible |
+| `lore.dungeon.pf_carry` | observed | SkyHanni carry |
+| `lore.dungeon.pf_price` | observed | SkyHanni price |
+| `lore.dungeon.pf_nonpug` | observed | SkyHanni nonpug |
+
+SkyHanni keys above refer to DungeonFinderFeatures.kt. See [recording checks](dungeons.md#party-finder-dungeonsparty_finder).
