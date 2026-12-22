@@ -49,11 +49,11 @@ on a profile switch, when the feature is turned off, or when the game closes.
 | Where | What went wrong at a warp | Now |
 | --- | --- | --- |
 | Bazaar flips | Open buys of the session were forgotten, so later sales had no cost. | The ledger continues. |
-| Bazaar reorder, order watch | Finished orders were announced again or lost their place. | Announced once. |
+| Bazaar order watch, reorder | The reminder of orders to claim came at every warp. Cancelled orders were no longer offered again. | Reminded once per game start. Cancelled orders kept. |
 | Sack watch, sack contents, sack changes, pinned items | Low stock warned again, counts vanished until the sacks were opened, session changes restarted. | All kept. |
 | Fuel, evolving items, minion storage | The first reading looked like news and the alert repeated. | One alert per event. |
-| Item, use, Quick Craft and slot protection | "Blocked" counts restarted at 0. | Session counts continue. |
-| Trade value, chocolate shop, salvage, Supercraft presets, auction search | Session totals or the last choice were lost. | Kept. |
+| Item, use and Quick Craft protection, slot locks | "Blocked" counts restarted at 0. | Session counts continue. |
+| Trade value, chocolate shop, salvage, Supercraft presets, auction search | Session counts restarted, and a craft plan could say "ready" twice. | Counts continue, one "ready". |
 | Shopping list | Goals typed in a lobby were overwritten by the next join. | They are saved to the profile that joins. |
 | Craft plan (left from pass one) | Leftovers of recipes that make several items were ignored. | Used elsewhere in the plan. |
 
