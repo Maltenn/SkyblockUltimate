@@ -8,7 +8,9 @@ work on the client thread, and how to keep it small. Issue #795.
 `./gradlew :bench:run` (about a minute, no Minecraft; add `-PskipPlatform` without Fabric access)
 replays the live recordings through every feature, wired as in the game, and prints the mean and
 worst time and the allocated bytes per kind of work. `-PsbuJfr` also writes `bench/build/bench.jfr`,
-a Java Flight Recorder file that shows which feature the time went to. The numbers depend on the
+a Java Flight Recorder file that shows which feature the time went to. It then replays once more with
+`CostMeter` on and lists the costliest features, HUD cards and chat patterns per kind of work, and
+prints how much memory is kept after each of eight more rounds with new players and mobs. The numbers depend on the
 machine: compare two runs on the same one, and never copy them as FPS claims.
 
 `./gradlew :platform:runClientGameTest -PsbuCost` (a few minutes, needs a display) puts the HUD,
@@ -16,6 +18,18 @@ pause menu, chat, a tooltip and a SkyBlock menu on screen in every look and writ
 `sbu-gametest.txt`: the time to sort the frame's elements into layers and to build their vertices,
 with the element, text and vertex counts. The counts do not depend on the machine, so compare those
 first. `-PsbuJfr` records the client game test with Java Flight Recorder.
+
+In the game, `/sbu cost` measures ten seconds of play and lists what our features and drawing took of
+every second.
+
+## The budget
+
+`BudgetTest` (in `:bench`, part of `./gradlew build`, about 25 seconds) fails when one feature costs
+more than its share per tick, frame, chat line, mob update, sidebar, tab list, menu, slot marks or
+tooltip. The limits are in `Budget`. Allocated bytes are the real check, since they hardly depend on
+the machine; the time limits are about ten times what is normal and only catch disasters. Over
+budget? Make the feature cheaper with the rules below. Raise a limit only when the work is really
+needed, and say why in the pull request.
 
 A frame at 144 FPS has 7 ms. Work that comes with a packet or a tick lands in one frame, so its
 worst case matters more than its average.
@@ -57,6 +71,10 @@ Times are layout plus vertices and noisy, because other work ran on the machine:
 - **Settings:** `SettingsStore.get` keeps the decoded value until any setting changes. It used to
   look up and decode the saved JSON on every read, about 2 % of drawing the interface.
 
+**Memory and startup (2026-12-22):** the features keep 71.7 MB on the test heap, the recordings
+included, and it stays there over eight rounds. Our own start is about half a second. All features
+together take about 1.5 ms of every second of recorded play, drawing not included.
+
 ## Rules that keep it fast
 
 - **Text that repeats is read once.** Name tags, lore and tab lines come back several times a second
@@ -72,3 +90,12 @@ Times are layout plus vertices and noisy, because other work ran on the machine:
 - **A nine-slice texture needs `"stretch_inner": true`** in its `.mcmeta`, unless its middle is a
   pattern that must repeat.
 - Never add `minecraft:default` as a reference in a font of ours.
+
+## Left alone on purpose
+
+- **Text edges.** In the Overhaul look a text is drawn up to nine times (shadow and outline), which makes
+  the scoreboard the costliest part in `/sbu cost`: 0.8 ms per frame in a cloud test with a cold JVM and
+  software rendering. A real PC was not measured. Merging the copies means replacing the game's own glyph
+  preparation and layer order, which can break with every Minecraft update. Do it only if `/sbu cost`
+  on a real PC shows the scoreboard above about 0.3 ms per frame.
+- **Features.** No single one stands out; all together are about 0.15 % of the time.

@@ -57,6 +57,8 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      skipped game test holds back only the features that need it; the rest of the batch merges.
    - Build in the worktree: `.\gradlew.bat build -PskipPlatform` (JDK: G:\sbu-manager\jdk25; add --no-daemon),
      plus `:platform:build` when platform changed.
+     `BudgetTest` in it fails when a feature costs too much time or memory; make the feature cheaper
+     ([own-cost.md](../own-cost.md)) rather than raising the limit.
    - Small problems: fix them yourself in the worktree. Bigger ones: relaunch the worker with a
      fix brief (same id reuses the worktree and branch). A second failure: set the row to
      `blocked` with the reason and move on.

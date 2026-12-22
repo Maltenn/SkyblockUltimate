@@ -1,5 +1,5 @@
 // What the mod costs without Minecraft: startup, each captured fact, each tick, each HUD frame.
-// `./gradlew :bench:run` prints a table (docs/performance.md, "Our own cost"). Not part of the mod.
+// `./gradlew :bench:run` prints a table (docs/own-cost.md). Not part of the mod.
 plugins {
     id 'application'
 }
@@ -22,4 +22,10 @@ tasks.named('run') {
     if (project.hasProperty('sbuJfr')) {
         jvmArgs "-XX:StartFlightRecording=filename=${layout.buildDirectory.get()}/bench.jfr,settings=profile"
     }
+}
+
+// BudgetTest: no feature may cost more than its share (docs/own-cost.md).
+tasks.named('test') {
+    systemProperty 'sbu.recordings', project(':testkit').file('src/test/resources/recordings/live')
+    inputs.dir project(':testkit').file('src/test/resources/recordings/live')
 }

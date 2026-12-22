@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -92,6 +93,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
 
     public Optional<SlotDecoration> playerSlotDecoration(int slot, Optional<SkyblockItem> item, SlotSurface surface) {
         for (PlayerEntry entry : players) {
+            Id before = CostMeter.enter(entry.owner());
             try {
                 var answer = entry.provider().decorate(slot, item, surface);
                 if (answer != null && answer.isPresent()) {
@@ -99,6 +101,8 @@ public final class SlotOverlayRegistry implements SlotOverlays {
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "player slot " + slot, e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
         return Optional.empty();
@@ -171,6 +175,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         }
         Optional<SlotDecoration> result = Optional.empty();
         for (var entry : List.copyOf(menuSlots)) {
+            Id before = CostMeter.enter(entry.owner());
             try {
                 var answer = entry.provider().decorate(item, menu);
                 if (answer != null && answer.isPresent()) {
@@ -179,6 +184,8 @@ public final class SlotOverlayRegistry implements SlotOverlays {
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "menu overlay for slot " + item.slot(), e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
         menuSlotCache.put(item, result);
@@ -225,6 +232,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         }
         Optional<SlotBackground> result = Optional.empty();
         for (BackgroundEntry entry : List.copyOf(backgrounds)) {
+            Id before = CostMeter.enter(entry.owner());
             try {
                 var answer = entry.provider().background(item, surface);
                 if (answer.isPresent()) {
@@ -233,6 +241,8 @@ public final class SlotOverlayRegistry implements SlotOverlays {
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "slot background for " + item.id(), e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
         if (answers.size() >= CACHE_SIZE) {
@@ -269,6 +279,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         }
         Optional<ItemBar> result = Optional.empty();
         for (BarEntry entry : List.copyOf(bars)) {
+            Id before = CostMeter.enter(entry.owner());
             try {
                 Optional<ItemBar> answer = entry.provider().bar(item);
                 if (answer.isPresent()) {
@@ -277,6 +288,8 @@ public final class SlotOverlayRegistry implements SlotOverlays {
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "item bar for " + item.id(), e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
         if (barCache.size() >= CACHE_SIZE) {
@@ -317,6 +330,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         }
         Optional<SlotDecoration> result = Optional.empty();
         for (IconEntry entry : List.copyOf(iconProviders)) {
+            Id before = CostMeter.enter(entry.owner());
             try {
                 Optional<SlotDecoration> decoration = entry.provider().decorate(name, lore, menu.get());
                 if (decoration != null && decoration.isPresent()) {
@@ -325,6 +339,8 @@ public final class SlotOverlayRegistry implements SlotOverlays {
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "icon overlay for " + name, e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
         iconCache.put(key, result);
@@ -360,6 +376,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         }
         Optional<SlotDecoration> result = Optional.empty();
         for (Entry entry : List.copyOf(providers)) {
+            Id before = CostMeter.enter(entry.owner());
             try {
                 Optional<SlotDecoration> decoration = entry.provider().decorate(item, menu);
                 if (decoration != null && decoration.isPresent()) {
@@ -368,6 +385,8 @@ public final class SlotOverlayRegistry implements SlotOverlays {
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "slot overlay for " + item.id(), e);
+            } finally {
+                CostMeter.leave(before);
             }
         }
         cache.put(item, result);

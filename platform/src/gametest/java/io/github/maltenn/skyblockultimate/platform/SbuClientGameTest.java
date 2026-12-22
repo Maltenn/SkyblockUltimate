@@ -553,6 +553,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             island(context, "garden", "Garden");
             context.runOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.LevelPlate.preview(new long[] {246, 64}));
             context.waitTicks(40);
+            if (COST) {
+                context.runOnClient(client -> client.getConnection().sendCommand("sbu cost"));
+                context.waitTicks(220);
+            }
             for (String look : List.of("vanilla", "classic", "lite", "overhaul")) {
                 boolean none = look.equals("vanilla");
                 context.runOnClient(client -> {

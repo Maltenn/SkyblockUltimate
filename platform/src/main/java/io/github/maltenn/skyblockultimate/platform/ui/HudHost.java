@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
 import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
@@ -33,6 +34,7 @@ import org.slf4j.LoggerFactory;
  * element placed after the vanilla HUD.
  */
 public final class HudHost {
+    private static final Id COST = Id.of("drawing.hud");
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
     public static final String FILE_NAME = "hud_layout.json";
 
@@ -150,6 +152,15 @@ public final class HudHost {
     }
 
     private void draw(GuiGraphicsExtractor graphics) {
+        Id before = CostMeter.enter(COST);
+        try {
+            drawMeasured(graphics);
+        } finally {
+            CostMeter.leave(before);
+        }
+    }
+
+    private void drawMeasured(GuiGraphicsExtractor graphics) {
         if (TabListStyle.open()) {
             return;
         }

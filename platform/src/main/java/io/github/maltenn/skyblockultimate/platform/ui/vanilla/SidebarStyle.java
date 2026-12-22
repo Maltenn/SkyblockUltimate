@@ -1,7 +1,9 @@
 package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.CostMeter;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.anim.Mover;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
@@ -35,6 +37,7 @@ import net.minecraft.world.scores.Scoreboard;
  * (rounds 12 and 13, Marc's picks; Receipt is the default in every look).
  */
 public final class SidebarStyle {
+    private static final Id COST = Id.of("drawing.scoreboard");
     private static final Comparator<PlayerScoreEntry> ORDER = Comparator.comparing(PlayerScoreEntry::value)
             .reversed()
             .thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER);
@@ -107,6 +110,15 @@ public final class SidebarStyle {
 
     /** Draws the scoreboard as our card and returns {@code true}, or {@code false} for the game to draw it. */
     public static boolean draw(GuiGraphicsExtractor graphics, Objective objective) {
+        Id before = CostMeter.enter(COST);
+        try {
+            return drawMeasured(graphics, objective);
+        } finally {
+            CostMeter.leave(before);
+        }
+    }
+
+    private static boolean drawMeasured(GuiGraphicsExtractor graphics, Objective objective) {
         if (!VanillaStyle.on(VanillaStyle.Area.SCOREBOARD)) {
             return false;
         }
