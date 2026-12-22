@@ -21,6 +21,9 @@ public final class ChatBridge implements Feature {
     public static final Setting<String> STYLE = Setting.choice(PREFIX + "style", "guild", "guild", "short");
     public static final Setting<String> LABEL = Setting.text(PREFIX + "label", "Discord");
 
+    public static final Setting<Boolean> COLOUR = Setting.toggle(PREFIX + "colour", true);
+    public static final Setting<Boolean> NAME_COLOURS = Setting.toggle(PREFIX + "name_colours", true);
+
     public static final ValueKey<String> LAST_NAME = ValueKey.of("chat.bridge_last_name", String.class);
     public static final ValueKey<String> LAST_MESSAGE = ValueKey.of("chat.bridge_last_message", String.class);
     public static final ValueKey<Long> COUNT = ValueKey.of("chat.bridge_count", Long.class);
@@ -54,7 +57,8 @@ public final class ChatBridge implements Feature {
                 count.set(++total);
                 triggers.fire(MESSAGE, Map.of("name", bridge.name(), "message", message,
                         "bot", bridge.bot(), "channel", bridge.channel()));
-                return Decision.replace(bridge.text());
+                return settings.get(COLOUR) ? Decision.styled(BridgeLook.spans(bridge, settings.get(NAME_COLOURS)), line)
+                        : Decision.replace(bridge.text());
             }
         }));
     }

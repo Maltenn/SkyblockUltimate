@@ -23,5 +23,9 @@ final class BridgePatterns {
             "Alex: hello", "Alex » hello", "Alex > hello", "Big Alex: hi there",
             "alex.dev: link https://example.com", "Alex: a: b");
 
-    static final List<TextPattern> ALL = List.of(GUILD_LINE, BODY);
+    /** Source: no reference (any web address); UNVERIFIED */
+    static final TextPattern LINK = TextPattern.of("chat.bridge.link", "https?://\\S+",
+            "https://example.com/a?b=c", "http://example.com");
+
+    static final List<TextPattern> ALL = List.of(GUILD_LINE, BODY, LINK);
 }

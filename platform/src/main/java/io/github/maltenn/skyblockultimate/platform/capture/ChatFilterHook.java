@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
@@ -50,14 +51,7 @@ public final class ChatFilterHook {
             if (decision.decorates() || !decision.spans().isEmpty()) {
                 try {
                     if (decision.decorates()) return decorate(message, lastPlain, decision);
-                    var line = Component.empty();
-                    for (var span : decision.spans()) {
-                        line.append(Component.literal(span.text()).withStyle(style ->
-                                style.withColor(span.rgb()).withBold(span.bold())));
-                    }
-                    decision.hover().ifPresent(text -> line.withStyle(style ->
-                            style.withHoverEvent(new HoverEvent.ShowText(Component.literal(text)))));
-                    return line;
+                    return styled(message, decision);
                 } catch (RuntimeException | LinkageError e) {
                     if (!failed) {
                         failed = true;
@@ -67,6 +61,29 @@ public final class ChatFilterHook {
             }
             return decision.replacement().<Component>map(Component::literal).orElse(message);
         });
+    }
+
+    /** A replacement in colour. A web address in it stays the link that the server made of it. */
+    static Component styled(Component message, ChatFilter.Decision decision) {
+        var line = Component.empty();
+        for (var span : decision.spans()) {
+            var link = span.text().startsWith("http") ? link(message, span.text()) : null;
+            line.append(Component.literal(span.text()).withStyle(style -> {
+                Style own = style.withColor(span.rgb()).withBold(span.bold());
+                return link == null ? own : own.withClickEvent(link).withUnderlined(true);
+            }));
+        }
+        decision.hover().ifPresent(text -> line.withStyle(style ->
+                style.withHoverEvent(new HoverEvent.ShowText(Component.literal(text)))));
+        return line;
+    }
+
+    /** The original line's own link for exactly this text, or null: a filter cannot make up a target. */
+    private static ClickEvent link(Component message, String text) {
+        return message.<ClickEvent>visitUnbounded((style, run) ->
+                style.getClickEvent() instanceof ClickEvent.OpenUrl url
+                        && run.replaceAll("§.", "").strip().equals(text) ? Optional.of(url) : Optional.empty(),
+                Style.EMPTY).orElse(null);
     }
 
     static Component decorate(Component message, String plain, ChatFilter.Decision decision) {
