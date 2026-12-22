@@ -6165,7 +6165,7 @@
             "Found/total matches the /cf button",
             "No trigger or line after the warp",
             "Note a rabbit's last lore line (a COMMON RABBIT line?)",
-            "Note the chat lines for a stray, a milestone and a Side Dish rabbit, and whether an egg line comes first"
+            "Note stray, milestone and Side Dish rabbit lines"
           ],
           "features": ["hoppity-collection"],
           "enable": ["everyday.hoppity_collection"],
