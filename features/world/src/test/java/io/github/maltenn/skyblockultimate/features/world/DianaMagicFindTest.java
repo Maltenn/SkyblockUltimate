@@ -226,4 +226,16 @@ class DianaMagicFindTest {
         game.kernel().features().refresh();
         assertEquals(500L, values.get(BEST).orElseThrow());
     }
+
+    @Test
+    void cardGoesTenMinutesAfterTheLastDrop() {
+        setup(false);
+        assertTrue(values.get(RECENT).isEmpty());
+        drop("Minos Relic", 483);
+        assertTrue(values.get(RECENT).orElseThrow());
+        now += 600_001;
+        game.ticks(200);
+        assertTrue(values.get(RECENT).isEmpty());
+        assertTrue(values.get(CARD).isPresent(), "the details key still shows it");
+    }
 }

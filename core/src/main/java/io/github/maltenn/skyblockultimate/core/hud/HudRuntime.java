@@ -115,6 +115,13 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private Map<VanillaElement, Rect> lastVanilla = Map.of();
     private long builds;
     private final AnimationClock clock;
+    /**
+     * Features start again on every island change, and their cards with them. For this long a card that was
+     * here before does not wake by itself: its values are the old session's, not news (playtest, 2026-12-21).
+     */
+    static final int SETTLE_SECONDS = 5;
+    /** Every card added since the start of the game, to tell a returning one from a new one. */
+    private final Set<Id> added = new HashSet<>();
     private final AlphaPainter fader = new AlphaPainter();
     /**
      * Stacks drawn as one card (round 3, "merge related cards"): HUD cards stacked straight on
@@ -164,7 +171,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         if (slots.containsKey(widget.id())) {
             throw new IllegalStateException("HUD widget " + widget.id() + " is already shown");
         }
-        Slot slot = new Slot(widget);
+        Slot slot = new Slot(widget, !added.add(widget.id()));
         slots.put(widget.id(), slot);
         order.add(slot);
         sharePlaces();
@@ -1106,8 +1113,19 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         /** Drawn without its own panel: it is part of a joined stack. */
         boolean bare;
 
-        Slot(HudWidget widget) {
+        /** Until when (UI time) this card's values are only the old ones coming back. */
+        final double settledAt;
+
+        Slot(HudWidget widget, boolean returning) {
             this.widget = widget;
+            this.settledAt = returning && clock != null ? now() + SETTLE_SECONDS * 1000.0 : Double.NEGATIVE_INFINITY;
+        }
+
+        /** A change of what the card shows, unless it is only being filled again after an island change. */
+        void changed() {
+            if (now() >= settledAt) {
+                activeAt = now();
+            }
         }
 
         void rebuild(Id context) {
@@ -1185,7 +1203,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             // first gain); one with a signal shows only while it is true (round 4: an idle player
             // sees an empty HUD even as island cards fill in).
             if (wasEmpty && !(element instanceof Element.Empty) && widget.happening() == null) {
-                activeAt = now();
+                changed();
             }
             Size before = natural;
             if (clock != null && !drawList.isEmpty()) {
@@ -1286,7 +1304,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                     dependencies.put(id, values.observe(id, v -> {
                         dirty = true;
                         if (wakes && had[0]) {
-                            activeAt = now();
+                            changed();
                         }
                         had[0] = widget.happening() == null || v.isPresent();
                     }));

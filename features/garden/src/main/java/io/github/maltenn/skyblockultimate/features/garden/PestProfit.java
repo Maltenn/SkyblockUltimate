@@ -483,7 +483,8 @@ public final class PestProfit implements Feature {
         }
         if (spray > 0) rows.add(amount("Spray cost", mark, -spray));
         rows.add(amount("Session profit", mark, values.get(PROFIT_SESSION).orElse(0L)));
-        rows.add(amount("Profit/h", mark, values.get(PROFIT_PER_HOUR).orElse(0L)));
+        values.get(PROFIT_PER_HOUR).filter(rate -> rate != 0)
+                .ifPresent(rate -> rows.add(amount("Profit/h", mark, rate)));
         values.get(PROFIT_PER_KILL).ifPresent(value -> rows.add(amount("Profit per kill", mark, value)));
         return Ui.card("Pest profit", rows.toArray(Element[]::new));
     }

@@ -4897,7 +4897,7 @@ prefix), `{grade}`, `{tier}`, `{count}` and `{ago}` (12s or 3m). Missing slots d
 
 ### Values and triggers
 
-`fishing.share_last` shows a summary such as `Thunder · mythic · 12s ago` until expiry.
+`fishing.share_last` shows a summary such as `Thunder · legendary · 12s ago` until expiry.
 `fishing.share_fills` counts local fills this session. `fishing.share_filled` fires
 once when the offered draft appears, with `kind` (catch or spot), `channel` and
 `name` (empty for a spot). It does not confirm delivery.

@@ -114,6 +114,19 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
   fire only when the player can act now, never for a state that already held before a world
   change; cards stay hidden until they have something to show (no "nothing yet" cards); minor
   news is a small line, not a banner. Every brief says so, and the review checks it.
+- **Card and alert checklist (audit of the features after PR 723, [report](../audits/2026-12-21-late.md)).**
+  Each of these was wrong in at least one merged feature:
+  - A feature starts again on every island change. The first inventory, sack, tab or menu reading after
+    that is the baseline: never announce it. Test it: reach the state, change island, send it again, no alert.
+  - `happening(CARD present)` only works when CARD goes away by itself. A card about results or stock needs a
+    separate signal that is true for a short while after an event (`BazaarFlip.RECENT`); the details key
+    still shows the rest.
+  - Everyone visits an island or a festival. Show the card once the player takes part, not on arrival.
+  - A tracker's `perHour` is 0 until it has measured: use `Ui.perHour(rate, text)`, never `rate + "/h"`.
+  - Leave out a row whose value is 0 or unknown ("Profit 0", "Chests 0", "0 breaks ago").
+  - Compare islands through `Islands.id`, never the raw mode.
+  - Search every reference mod, not one, before writing "no reference". Rarities and prices change with
+    updates: the patch notes win over a reference mod.
 - **New HUD cards and settings follow the merged visual overhaul** (PR 771,
   `docs/design/overhaul/design-language.md`): use its card looks and setting rows, do not invent
   styling.

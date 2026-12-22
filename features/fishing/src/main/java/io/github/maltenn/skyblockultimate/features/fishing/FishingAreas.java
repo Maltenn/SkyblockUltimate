@@ -305,9 +305,9 @@ public final class FishingAreas implements Feature {
         if (rows.since().isEmpty()) lines.add(Ui.row("Catches", Long.toString(view.catches())));
         else lines.add(Ui.row("Catches since", rows.since(), rows.warning() ? Tone.WARNING : Tone.NEUTRAL));
         if (view.coins() != null) lines.add(Ui.row("Profit", FishingProfit.compact(view.coins())
-                + " · " + FishingProfit.compact(view.coinRate()) + "/h"));
+                + Ui.perHour(view.coinRate(), FishingProfit.compact(view.coinRate()))));
         if (!rows.drops().isEmpty()) lines.add(Ui.row("Drops", rows.drops()));
         if (!rows.hint().isEmpty()) lines.add(Ui.hint(rows.hint()));
-        return Ui.card(Ui.header(view.name(), Ui.value(view.rate() + " catches/h")), lines);
+        return Ui.card(view.rate() > 0 ? Ui.header(view.name(), Ui.value(view.rate() + " catches/h")) : Ui.header(view.name()), lines);
     }
 }

@@ -402,7 +402,7 @@ public final class SlayerTracker implements Feature {
             values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Kill in", "~" + t + "s")));
         }
         rows.add(Ui.row("Bosses killed", Span.of(Long.toString(session), ThemeTokens.TEXT),
-                Span.of(" · " + rate + "/h", ThemeTokens.HUD_LABEL)));
+                Span.of(Ui.perHour(rate, Long.toString(rate)), ThemeTokens.HUD_LABEL)));
         boolean details = values.get(HudWidget.EXPANDED).orElse(false);
         String prefix = values.get(SlayerProfit.PROFIT_UNPRICED).orElse(false) ? "~" : "";
         String unit = details ? values.get(SlayerProfit.PROFIT_PER_BOSS)
@@ -415,7 +415,7 @@ public final class SlayerTracker implements Feature {
         average.ifPresent(a -> rows.add(Ui.row("Avg per boss", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
                 Span.of("m ", ThemeTokens.HUD_LABEL), Span.of(String.format(Locale.ROOT, "%02d", a % 60), ThemeTokens.TEXT),
                 Span.of("s", ThemeTokens.HUD_LABEL))));
-        profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).ifPresent(h -> rows.add(Ui.itemRow(COIN_ICON,
+        profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).filter(h -> h != 0).ifPresent(h -> rows.add(Ui.itemRow(COIN_ICON,
                 "Profit/h", new Span(prefix + SlayerProfit.signed(h),
                         h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER, true))));
         if (details && values.get(SlayerProfit.PROFIT_BREAKDOWN).orElse(true)) {

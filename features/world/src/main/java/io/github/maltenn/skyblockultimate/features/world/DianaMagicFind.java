@@ -33,6 +33,9 @@ public final class DianaMagicFind implements Feature {
     static final ValueKey<Long> BEST = ValueKey.of("diana.magic_find_best", Long.class);
     static final ValueKey<Double> AVERAGE = ValueKey.of("diana.magic_find_average", Double.class);
     static final ValueKey<DianaMagicCard> CARD = ValueKey.of("diana.magic_find_card", DianaMagicCard.class);
+    /** True for a while after a drop; the rest of the time the card waits for the details key. */
+    static final ValueKey<Boolean> RECENT = ValueKey.of("diana.magic_find_recent", Boolean.class);
+    private static final long RECENT_MS = 600_000;
     static final Id DROP = Id.of("diana.magic_find_drop");
 
     private final Map<DianaMagicReward, DianaMagicBook> books = new EnumMap<>(DianaMagicReward.class);
@@ -49,6 +52,7 @@ public final class DianaMagicFind implements Feature {
     private Output<String> reward;
     private Output<Double> average;
     private Output<DianaMagicCard> card;
+    private Output<Boolean> recent;
 
     private record Output<T>(Values values, ValueKey<T> key, ValuePublisher<T> publisher) {
         void set(T value) {
@@ -75,12 +79,13 @@ public final class DianaMagicFind implements Feature {
         reward = output(REWARD);
         average = output(AVERAGE);
         card = output(CARD);
+        recent = output(RECENT);
         context.own(context.service(Hud.class).add(HudWidget.builder("world.diana_magic_find")
                 .name("Diana Magic Find").placement(Placement.below(Id.of("world.diana_times"), 4))
-                .happening(r -> r.get(CARD).isPresent())
+                .happening(r -> r.get(RECENT).orElse(false))
                 .content(r -> r.get(CARD).map(c -> c.render(r.get(HudWidget.EXPANDED).orElse(false)))
                         .orElse(Element.EMPTY))
-                .preview(CARD, DianaMagicCard.preview()).build()));
+                .preview(CARD, DianaMagicCard.preview()).preview(RECENT, true).build()));
         context.own(triggers.listen(Id.of("drop.rare"), this::drop));
         for (var key : List.of(SkyblockValues.PROFILE, SkyblockValues.PROFILE_ID))
             context.own(values.observe(key, ignored -> load()));
@@ -137,6 +142,7 @@ public final class DianaMagicFind implements Feature {
         var next = before.add(now, sequence, count, mf, share);
         books.put(item, next);
         tracker.setLabel(item.key, next.label());
+        tracker.setLabel("last_drop_at", Long.toString(now.toEpochMilli()));
         var old = before.profile();
         boolean record = !share && old.samples() > 0 && mf > old.best();
         var stats = next.scope(profile());
@@ -164,8 +170,10 @@ public final class DianaMagicFind implements Feature {
         if (expiry != null) expiry.close();
         expiry = null;
         highlights.values().removeIf(until -> until <= now);
-        if (!highlights.isEmpty()) {
-            long delay = Collections.min(highlights.values()) - now;
+        long shownUntil = tracker.label("last_drop_at").map(Long::parseLong).orElse(0L) + RECENT_MS;
+        boolean fresh = now < shownUntil;
+        if (!highlights.isEmpty() || fresh) {
+            long delay = (highlights.isEmpty() ? shownUntil : Collections.min(highlights.values())) - now;
             expiry = context.scheduler().after(Math.clamp(Math.ceilDiv(delay, 50), 1, 200), this::refresh);
         }
 
@@ -195,5 +203,6 @@ public final class DianaMagicFind implements Feature {
         boolean disabled = !settings.get(RARE);
         card.set(active() && settings.get(HUD) && (disabled || !rows.isEmpty())
                 ? new DianaMagicCard(lifetime, disabled, rows.stream().limit(settings.get(ROWS)).toList()) : null);
+        recent.set(fresh && active() && settings.get(HUD) ? true : null);
     }
 }
