@@ -48,6 +48,8 @@ Skyblocker (LGPL-3.0-or-later, the same license as ours) lists the 28 Spider's D
 
 **Also:** may players share dungeon secrets they learned themselves (#1042), or import Odin packs? Until you answer, a share code holds placed marks only.
 
+**Also:** may the feature runs make small wiring edits in `platform/ui` (no styling), so the HUD editor can move the hotbar, XP bar, action bar, health and mana (`hud-vanilla-position`)? The brief is ready.
+
 ### 7. Two Hypixel rule calls
 
 *Marc · 5 min*
