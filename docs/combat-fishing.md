@@ -3208,8 +3208,8 @@ then kill crux mobs in two zones with the accessory in inventory and open its me
 - Confirm an unnamed body, a separate tag, tag offsets and swaps on the same stand.
   Measure all three textures, strike radius and charge duration. Listen for thunder and impact.
 
-See [Shy look-away](#shy-look-away-worldrift_shy) for warnings. Separate work covers Larva, Odonata and Blobbercyst
-highlights (`rift-creatures`), an accessory tooltip, bonus stats on the card; Motes values are in
+See [Shy look-away](#shy-look-away-worldrift_shy) for warnings and [Larva and Odonata marks](#larvas-and-odonatas-worldrift_creatures)
+(Blobbercysts still open). Separate work covers an accessory tooltip, bonus stats on the card; Motes values are in
 [Rift Motes](#rift-motes-474). Default textures await our own recording and a data repository update.
 
 ## Shy look-away (world.rift_shy)
@@ -3369,6 +3369,51 @@ and `vacuumed_mosquito` (Fly). Empty the bin and compare both sets of counters f
 Capture the Consumable Items title and arrow, burger lore and percentage via `/sblevels`.
 Record eating a burger and check whether `You have N Grubber Stacks` still appears.
 Collect several orbs each at 0, 3 and 5 stacks to check the proposed orb relationship.
+
+## Larvas and Odonatas (world.rift_creatures)
+
+This SAFE feature starts on in the Rift. Hold a Larva Hook to outline worn Larva heads in blue.
+The nearest within 4.5 blocks of your eyes stands out. Hold an Empty Odonata Bottle to outline
+recognised hand-held Odonata heads in purple. Look closely at one to see a timer above it.
+It turns green at 3.0s. This estimates your hold locally and cannot confirm a catch. Looking
+away, moving out of range, changing targets or putting the bottle away resets the timer.
+Without a look reading there is no timer.
+
+Marks respect walls. Putting the tool away removes them and releases the entity request.
+There is no card, alert, aiming, clicking or sending. Blobbercysts need the NPC player's
+profile name, which our entity read does not yet supply.
+
+### Settings
+
+Under `world.rift_creatures`, `larva`, `odonata`, `outline`, `hold_timer` and `learn` start on.
+Turning off `outline` hides all marks including the timer and keeps the values available.
+`range` defaults to 24 blocks (8–48), `max_marks` to the nearest 12 (1–32), `bottle_range`
+to 4 blocks (2–8) and `facing_degrees` to 15° (5–45).
+
+Use comma-separated hex skin hashes in `larva_textures` and `odonata_textures`. A hash in
+both lists matches neither. The Larva default comes from Skysoft mobs.json `LARVA_MONSTER`.
+Odonata starts empty. With the tool held, learning needs three distinct stands with the same
+unknown skin on each of three reads at least five seconds apart. For Odonatas one stand must
+move at least 0.3 blocks. A known Larva in range suppresses Larva learning. Paste a learned
+hash into its setting to keep it beyond this session or a profile change.
+
+### Values and triggers
+
+* `world.larvas_near` and `world.odonatas_near` count marks after the cap for the active tool.
+  `world.larva_distance` and `world.odonata_distance` give the nearest distance in blocks.
+  `world.odonata_hold` gives seconds to one decimal while facing an Odonata.
+* `world.larva_texture` and `world.odonata_texture` give the last learned hashes.
+  `world.creature_learned` supplies `kind` (`larva` or `odonata`) and `texture`.
+  `world.odonata_held` supplies `seconds` (3.0) once per timed Odonata.
+
+### Not verified yet
+
+Record both tools in the Wyld Woods. Check both hashes, catalogue item matches, stand size,
+visibility and names, and the box lifts (`HEAD_LIFT` 1.4 and `HAND_LIFT` 0.6 blocks).
+If Rift cocoons share the Larva skin, the hook will mark them too. Check Odonata speed,
+distance, centring and server timer resets against the local estimate. Capture any harvest
+or bottling chat lines for review. None are read. For the Blobbercyst follow-up, verify
+the player name, any tag and the Colosseum and Bacte context.
 
 ## Blood Effigies (#483)
 

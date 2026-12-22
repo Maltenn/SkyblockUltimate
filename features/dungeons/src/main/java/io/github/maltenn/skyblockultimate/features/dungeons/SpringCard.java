@@ -1,0 +1,22 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import java.util.ArrayList;
+import java.util.Locale;
+
+record SpringCard(int steps, Double blocks, float progress, boolean crystals) {
+    static final ValueKey<SpringCard> KEY = ValueKey.of("dungeon.spring_card", SpringCard.class);
+
+    static Element content(ValueReader values) {
+        var card = values.get(KEY).orElse(null);
+        if (card == null) return Element.EMPTY;
+        Tone tone = card.progress >= 1 ? Tone.SUCCESS : Tone.ACCENT;
+        var rows = new ArrayList<Element>();
+        if (card.blocks != null) rows.add(Ui.value(String.format(Locale.ROOT, "%.1f blocks", card.blocks), tone));
+        rows.add(Ui.meter(card.progress, tone));
+        if (card.crystals) rows.add(Ui.hint("Crystals"));
+        return Ui.card(Ui.header("Spring Boots", Ui.value("Charge " + card.steps, tone)), rows);
+    }
+}
