@@ -874,7 +874,8 @@ Values under `foraging.` include `queen_ant_active` (false when idle),
 `queen_ant_distance` in metres, `queen_ant_direction` (for example `6m ↗`) and
 `queen_ant_health` when shown. Divide `queen_ants_session` by `anthills_session`
 after the first break for your observed rate. Missed sightings can lower it.
-Counts reset on feature activation and when a different known profile appears.
+Counts survive a warp. They reset when the feature is turned off and when a different
+known profile appears.
 
 Triggers under `foraging.` are `anthill_destroyed`, `queen_ant_found` with
 `distance`, `seconds_after` to tenths and optional `health`, `queen_ant_missed`,

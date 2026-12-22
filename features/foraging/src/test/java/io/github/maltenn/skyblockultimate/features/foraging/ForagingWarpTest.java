@@ -1,0 +1,68 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Changes island and comes back, the way the game does it: with a new connection. */
+class ForagingWarpTest {
+    private static final String ONE = "00000000-0000-0000-0000-000000000001";
+    private static final String TWO = "00000000-0000-0000-0000-000000000002";
+    private static final String FUSED = "FUSION! You obtained a Bolt Shard!";
+
+    private Instant now = Instant.parse("2026-12-16T12:00:00Z");
+    private ReplayHarness game;
+    private Values values;
+
+    @BeforeEach void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        game.warp("mini1", "foraging_3", "Apple", ONE);
+    }
+
+    @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
+
+    private void chat(String text) { game.accept(new Facts.Chat(GameText.of(text), false, List.of())); }
+
+    private void tab(String... rows) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, Stream.concat(
+                Stream.of("               Info", "Area: Hub", " Server: mini1"), Stream.of(rows))
+                .map(GameText::of).toList()));
+    }
+
+    private void toggle(String feature) {
+        var enabled = Setting.toggle(feature + ".enabled", true);
+        game.kernel().settings().set(enabled, false);
+        game.kernel().features().refresh();
+        game.kernel().settings().set(enabled, true);
+        game.kernel().features().refresh();
+    }
+
+    @Test void anthillsOfTheSessionSurviveAWarp() {
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        chat("You destroyed an anthill, angering the ants inside!");
+        assertEquals(1L, values.get(QueenAnt.ANTHILLS).orElseThrow());
+        game.warp("mini2", "foraging_3", "Apple", ONE);
+        assertEquals(1L, values.get(QueenAnt.ANTHILLS).orElseThrow());
+        game.warp("mini3", "foraging_3", "Pear", TWO);
+        assertEquals(0L, values.get(QueenAnt.ANTHILLS).orElseThrow());
+    }
+
+}
