@@ -15,6 +15,8 @@ class SkillReadersTest {
         for (var p : ProfilePatterns.ALL) for (String example : p.examples()) {
             assertTrue(p.compiled().matcher(example).matches(), example);
             if (p.key().value().startsWith("tab.")) assertTrue(SkillReaders.tab(example).isPresent());
+            else if (p == NetWorthPatterns.SOULBOUND)
+                assertTrue(NetWorthPatterns.bound(NetWorthTest.item("A", null, List.of(example), Map.of())));
             else if (p == ProfilePatterns.MENU) menu(example);
             else if (p == ProfilePatterns.COUNTER) assertTrue(menu("Mining LIV", example).percent() > 0);
             else assertTrue(menu("Mining LIV", example).max());

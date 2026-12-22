@@ -99,6 +99,7 @@ final class SbuCommands {
         for (var pattern : ProfilePatterns.ALL) {
             if (!catalog.contains(pattern.key())) {
                 String source = pattern.key().value().endsWith("_counter") ? "SkyHanni CollectionApi.kt counter.new"
+                        : pattern.key().value().equals("everyday.networth.soulbound") ? "SkyHanni ItemUtils.kt isSoulbound"
                         : "SkyHanni SkillApi.kt" + (pattern.key().value().startsWith("tab.") ? ", Skyblocker SkillsWidget.java" : "");
                 catalog.observed(source, pattern);
             }

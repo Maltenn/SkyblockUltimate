@@ -449,6 +449,7 @@ also checks one decode over 100 ticks with a fixed picture.
 
 | Feature | Work on change | Idle work |
 | --- | --- | --- |
+| Profile viewer · Net worth | 400 stacks, 100 distinct keys, 100 warmups then 500 computations averaged 0.05–0.18 ms across two local runs. 75% cold hits, 100% warm hits. Prices and mode changes invalidate the cache. | No tick work or requests |
 | `everyday.profile` | Reads published changes and relevant snapshots. Prices changed holdings locally. Builds chest pages only while open. Saves dirty sheets after 600 ticks and on profile or lifecycle transitions. | No tick listener or network |
 
 ### Farming weight

@@ -17,6 +17,19 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | `profile.known_worth` | Long | Positive value of known items in coins, absent at zero |
 | `profile.profiles_known` | Long | Retained profiles including alpha |
 | `profile.open` | Boolean | The local viewer is open |
+| `profile.networth` | Long | Active profile estimate after exclusions |
+| `profile.networth_sellable` | Long | Estimated sellable portion including coins |
+| `profile.networth_soulbound` | Long | Bound portion even if excluded by the soulbound setting |
+| `profile.networth_coins` | Long | Purse plus approximate bank |
+| `profile.networth_categories` | Long | Known sources including separately shown museum |
+| `profile.networth_oldest_hours` | Double | Age of oldest source at computation |
+| `profile.networth_top` | String | Most valuable priced stack name when available |
+
+Net worth keys appear with local readings and reset on profile switches.
+`profile.networth_crossed` supplies `total` and the highest crossed `threshold` in coins.
+Set `everyday.profile.networth_step` above zero to choose the interval. The first reading
+after activation, join, transfer or profile change is silent. Price refreshes and settings
+changes do not fire it. There is no built-in alert.
 
 ### Item values
 

@@ -58,6 +58,26 @@
           "enable": ["everyday.profile"]
         },
         {
+          "id": "profile_networth",
+          "title": "Profile net worth",
+          "where": "Anywhere on SkyBlock",
+          "optional": true,
+          "todo": [
+            "Open /wardrobe, /pets and /accessories",
+            "Open your Ender Chest and one backpack",
+            "Run /sbu pv and open Net worth",
+            "Move an item from inventory to a backpack"
+          ],
+          "judge": [
+            "Each category shows when it was seen",
+            "Worn armor is not counted twice",
+            "Soulbound items are listed apart",
+            "Total moves only when items move"
+          ],
+          "features": ["qol-networth"],
+          "enable": ["everyday.profile"]
+        },
+        {
           "id": "hud",
           "title": "Everyday HUD values",
           "todo": [

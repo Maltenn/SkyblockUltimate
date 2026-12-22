@@ -3676,3 +3676,9 @@ Garden bestiary. Numeric Farming and the Garden-specific bestiary layout need a 
 | `menu.everyday.hoppity_boost` | VERIFIED | Recording 2026-12-14_09-51-05 · `+854 Chocolate per second` |
 | `menu.everyday.hoppity_rarity` | UNVERIFIED | no reference · `COMMON RABBIT` |
 | `menu.everyday.hoppity_milestones` | OBSERVED | SkyHanni HoppityApi.kt inventory.misc · `Chocolate Factory Milestones` |
+
+### Profile net worth
+
+| Pattern | Confidence | Source and examples |
+| --- | --- | --- |
+| `everyday.networth.soulbound` | OBSERVED | SkyHanni ItemUtils.kt (isSoulbound, isCoopSoulbound) · `* Soulbound *`, `* Co-op Soulbound *` |

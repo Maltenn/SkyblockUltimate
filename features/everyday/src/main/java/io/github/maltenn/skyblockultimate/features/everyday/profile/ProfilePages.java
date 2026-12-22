@@ -14,6 +14,7 @@ final class ProfilePages {
     }
 
     static String title(Page page) {
+        if (page == NETWORTH) return "Net worth";
         if (page == WARDROBE) return "Wardrobe & accessories";
         return page.name().charAt(0) + page.name().substring(1).toLowerCase(Locale.ROOT);
     }
@@ -29,7 +30,13 @@ final class ProfilePages {
     }
 
     static List<MenuItem> render(ProfileSheet sheet, List<ProfileSheet> profiles, Page page, long now) {
+        return render(sheet, profiles, page, now, null);
+    }
+
+    static List<MenuItem> render(ProfileSheet sheet, List<ProfileSheet> profiles, Page page, long now, NetWorthTracker net) {
         var items = new ArrayList<MenuItem>();
+        if (net != null) items.add(new MenuItem(8, ProfileIcons.id("networth"), Optional.empty(), 1,
+                title(NETWORTH), List.of(), page == NETWORTH));
         for (Page tab : known(sheet)) {
             items.add(new MenuItem(tab.ordinal(), ProfileIcons.id(tab.name()), Optional.empty(), 1,
                     title(tab), List.of(), tab == page));
@@ -37,6 +44,10 @@ final class ProfilePages {
         items.add(item(7, "profiles", "Profiles", sheet.label()));
         items.add(item(45, "back", "Back"));
         items.add(item(49, "close", "Close"));
+        if (page == NETWORTH && net != null) {
+            breakdown(items, net, now);
+            return items;
+        }
         int slot = 9;
         if (page == PROFILES) {
             for (var profile : profiles) {
@@ -73,6 +84,72 @@ final class ProfilePages {
             items.add(new MenuItem(index, ProfileIcons.id(r.icon()), Optional.empty(), r.count(), r.name(), lore));
         }
         return items;
+    }
+
+    static String shortCoins(long amount) {
+        long unit = 1;
+        int i = 0;
+        while (amount / unit >= 1000 && i < 4) {
+            unit *= 1000;
+            i++;
+        }
+        if (unit == 1) return Long.toString(amount);
+        return java.math.BigDecimal.valueOf(amount, 3 * i).setScale(2, java.math.RoundingMode.HALF_UP)
+                .stripTrailingZeros().toPlainString() + "kMBT".charAt(i - 1);
+    }
+
+    private static String age(NetWorthTracker net, long now, NetWorth.Part part) {
+        boolean stale = now - part.seen() > net.settings.get(ProfileViewer.STALE) * 3600000L;
+        return (stale ? "⚠ " : "") + seen(now, part.seen(), part.category().label);
+    }
+
+    private static void breakdown(List<MenuItem> items, NetWorthTracker net, long now) {
+        var sheet = net.sheet;
+        int slot = 9;
+        String mode = "Prices · " + net.pricer.label();
+        var oldest = sheet.parts().stream().min(Comparator.comparingLong(NetWorth.Part::seen)).orElseThrow();
+        if (sheet.total() > 0) items.add(item(slot++, "networth", "Net worth · " + shortCoins(sheet.total()),
+                coins(sheet.total()), mode, "Oldest · " + age(net, now, oldest)));
+        if (sheet.sellable() > 0) items.add(item(slot++, "worth", "Sellable · " + shortCoins(sheet.sellable()), mode));
+        if (sheet.soulbound() > 0) items.add(item(slot++, "gear", "Soulbound · " + shortCoins(sheet.soulbound()),
+                net.settings.get(ProfileViewer.SOULBOUND) ? "Included" : "Excluded", mode));
+        var unseen = EnumSet.allOf(NetWorth.Category.class);
+        var missing = new ArrayList<String>();
+        for (var part : sheet.parts()) {
+            var category = part.category();
+            unseen.remove(category);
+            if (part.value() <= 0) {
+                if (part.unpriced() > 0) missing.add(category.label + " · " + part.unpriced() + " unpriced");
+                continue;
+            }
+            var lines = new ArrayList<String>();
+            for (var rated : part.top()) {
+                lines.add(net.name(rated.stack()) + " · " + shortCoins(rated.value())
+                        + (rated.stack().soulbound() ? " · Soulbound" : ""));
+            }
+            if (part.unpriced() > 0) lines.add(part.unpriced() + " unpriced");
+            if (category == NetWorth.Category.MUSEUM && !net.settings.get(ProfileViewer.MUSEUM)) lines.add("Excluded");
+            lines.add(switch (category) {
+                case MUSEUM, STORAGE -> "Base estimate · prices.valuation";
+                case BANK, PURSE -> "Coins";
+                default -> mode;
+            });
+            lines.add(age(net, now, part));
+            String prefix = category == NetWorth.Category.BANK ? "≈" : "";
+            items.add(item(slot++, category.name(), category.label + " · " + prefix + shortCoins(part.value()),
+                    lines.toArray(String[]::new)));
+        }
+        if (!missing.isEmpty()) items.add(item(slot++, "inventory", "Missing prices", missing.toArray(String[]::new)));
+        if (!unseen.isEmpty()) {
+            var labels = unseen.stream().map(c -> c.label).toList();
+            var hints = new ArrayList<String>();
+            for (int i = 0; i < labels.size(); i += 3)
+                hints.add(String.join(", ", labels.subList(i, Math.min(i + 3, labels.size()))));
+            hints.add("Open /wardrobe, /pets, /accessories or /equipment");
+            hints.add("Check sacks, storage, museum and the tab list");
+            String title = labels.size() <= 3 ? "Not seen yet: " + hints.removeFirst() : "Not seen yet";
+            items.add(item(slot, "overview", title, hints.toArray(String[]::new)));
+        }
     }
 
     static String coins(long value) { return String.format(Locale.US, "%,d coins", value); }
