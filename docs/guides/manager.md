@@ -166,6 +166,10 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
   - A tracker's `perHour` is 0 until it has measured: use `Ui.perHour(rate, text)`, never `rate + "/h"`.
   - Leave out a row whose value is 0 or unknown ("Profit 0", "Chests 0", "0 breaks ago").
   - Compare islands through `Islands.id`, never the raw mode.
+  - A new card that shares its default place with another card uses `takesTurns`
+    ([design-system.md](../design-system.md)). Only the full client game test catches overlapping default
+    places, not the build or CI: Trevor's card sat on the slayer card and broke main until PR 990. A
+    batch that adds a card or moves a default place needs that game test before it merges.
   - Search every reference mod, not one, before writing "no reference". Rarities and prices change with
     updates: the patch notes win over a reference mod.
 - **New HUD cards and settings follow the merged visual overhaul** (PR 771,
