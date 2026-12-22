@@ -145,6 +145,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
+| [Item details](#item-details-itemsdetails) | Age, compact drill parts, Midas bonus, pet candy and egg progress | `details.*` |
 | [Enchantment lore](#enchantment-lore-345) | Level colours, compact lines, stacking progress and Shift upgrade cost | `enchant_lore.*` |
 | [Changed-line marks](#changed-line-marks) | A small star after rewritten lines and feature names on Shift | `modified_mark.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
@@ -196,6 +197,33 @@ Hold Shift for the last tray row. It names up to three features in display order
 then shows how many more contributed. Hold Ctrl too when an estimated price breakdown
 hides the tray. Turn off `added` to omit features that only appended lines, or
 `note` to hide the whole row. Both settings default to on.
+
+## Item details (`items.details`)
+
+On by default. Each setting below uses the `items.details.` prefix.
+
+- `obtained` defaults to `shift` in the card. Classic always shows detail lines.
+  Choose `always` for both or `off` to hide it. Epoch milliseconds use the system zone.
+  Legacy AM/PM dates are month first and 24-hour dates day first. Both retain the written date.
+  Age uses calendar units. Dates before 2019 or beyond tomorrow are hidden.
+- `drill` keeps the tank capacity, cooldown, engine stats and requirements together.
+  Missing parts share one line. Hold Shift for the full original paragraphs.
+- `midas` splits the winning bid and added coins, at the foot if no paid line appears.
+  A matching total unlocks the remaining amount or “Full bonus”. Skysoft's Greed lore
+  gives 50M for swords and 100M for staffs, rising to 250M and 500M for starred versions.
+- `pet_candy` restores a missing positive count above MAX LEVEL, including level 200 pets.
+- `egg` shows blocks walked and the next chance from the egg's own lore. Exact thresholds
+  count as passed. Without steps only the count appears. Without a count nothing is added.
+
+The four toggles default on. Held-item values are in [customization](customization.md).
+No history, alerts or triggers. Slot labels and changed-line marks remain independent.
+
+### Not verified yet
+
+Needs recording. Run the optional **Item details** playtest. Recordings omit custom data,
+so also compare the stack fields directly. Check the paid wording and sum, the key
+`additional_coins`, which maxed pets hide candy, current egg thresholds and whether
+`blocks_walked` exists before step one. The time zone of legacy text dates is unknown.
 
 ## Enchantment lore (#345)
 

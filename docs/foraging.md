@@ -12,6 +12,7 @@ for the measurements and workloads.
 | [Clean tree view](#clean-tree-view-foragingclean_trees) (`foraging.clean_trees`) | Galatea and Torrhus Canyon | Clears floating debris from the next cut |
 | [Wood](#wood-and-foraging-rates-323) (`foraging.wood_rate`) | Hub, The Park, private island, Galatea and Torrhus Canyon (including both raw modes) | Logs by wood, live and active rates, coins, Foraging XP and goal ETA |
 | [Heart of the Forest](#heart-of-the-forest-341) (`foraging.hotf`) | Any island | Perk levels, states, tokens, upgrade costs and affordable upgrades |
+| [Lottery](#lottery) (`foraging.lottery`) | All islands | Lottery on Sweep and Beekeeper on Honeyhives |
 | [Sweep](#sweep-349) (`foraging.sweep`) | Hub, The Park, Galatea, Torrhus Canyon (including both raw modes), Garden and private island | Expected logs, next log, penalties, session and perk |
 | [Moonglade Beacon](#moonglade-beacon-361) (`foraging.beacon`) | Galatea including raw mode `foraging_2` | Live dial guidance, cooldown and ready cue |
 | [Lasso](#lasso-374) (`foraging.lasso`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Target, progress to REEL, time left and catches |
@@ -169,9 +170,36 @@ Capture zero, mid and max ranks, a locked perk, a toggle on and off, each axe
 ability selected, Center, the Cost line and balance drop, reset confirmation chat
 and the Forest Whispers widget. Check bare levels, caps and Daily Wishes pricing.
 
-Separate follow-ups cover Lottery and Beekeeper rotations and reminders
-(`forage-lottery`), Early Bird trees remaining, whispers per hour, XP to the next
-tier and axe ability cooldowns.
+Separate follow-ups cover Early Bird trees remaining, whispers per hour,
+XP to the next tier and axe ability cooldowns.
+
+## Lottery
+
+Lottery reads both daily Heart of the Forest rolls in chat on any SkyBlock island.
+Open `/hotf` to refresh from **Your Current Effect**. A missing heading after switching
+trees keeps the last reading. Disabled and locked perks stay hidden. Rolls wait for
+the profile ID and persist separately across warps and restarts. Chat in the last
+90 seconds before midnight counts for the coming day, even if the menu still shows
+the previous effect.
+
+Hold an axe to see Lottery and its countdown on Sweep. Green means the bonus helps
+here. Fig and Mangrove apply on Galatea, Helix in Torrhus Canyon and Sweep on both
+and in The Park. The stat already includes the bonus. After a missed change the row
+says **New day · /hotf**. Honeyhives shows one Beekeeper hint for refill speed,
+faster Critters, extra Honeycomb or a second Critter. Only the original refill
+reader changes hive timers.
+
+Under `foraging.lottery.`, `enabled`, `hud` (Sweep row) and `beekeeper` (Honeyhives hint)
+default on. Turn on `arrival_line` for a three-second line the first time each SkyBlock
+day you reach an island helped by a roll received elsewhere. No sound or banner.
+See [customization](customization.md) for values and the change trigger.
+
+### Not verified yet
+
+Needs recording. Live chat confirmed the Lottery header, +10 Sweep and +50 Helix
+Fortune. Record Fig and Mangrove, all Beekeeper messages and both menu items including
+heading, bullet, wrapping, disabled and locked states. Check roll delivery in dungeons
+and the Rift, and whether Sweep helps in The Park.
 
 ## Sweep (#349)
 
@@ -822,7 +850,7 @@ Use `/sbu record` in Torrhus Canyon to check the following.
 
 Live fullness needs a platform API read of `bee_nest` `honey_level`. This feature has no shipped
 hive list, graph routing, click-to-warp or command execution. Honeycomb quantities, loot breakdowns
-and profit are outside this tracker. Other perk reminders belong to “Lottery and Beekeeper reminders”.
+and profit are outside this tracker.
 Critter Safari Honeybug hives belong to `hunt-safari`.
 
 

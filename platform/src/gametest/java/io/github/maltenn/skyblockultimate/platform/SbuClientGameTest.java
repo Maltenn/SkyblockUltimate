@@ -378,6 +378,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             activities(context, mod);
             hudEditor(context, mod);
             tabWidgets(context, mod);
+            islandSky(context, mod);
             context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
                     mod.hud().kernel(), mod.hud(), ""));
             context.waitTicks(10);
@@ -1446,6 +1447,46 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(3);
         check("Smooth font is back after reset", context.computeOnClient(client -> UiFonts.smooth()));
+    }
+
+    private void islandSky(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        var enabled = Setting.toggle("performance.sky.enabled", false);
+        var previous = context.computeOnClient(client -> mod.session().location().orElseThrow());
+        var clouds = context.computeOnClient(client -> client.options.cloudStatus().get());
+        float pitch = context.computeOnClient(client -> client.player.getXRot());
+        context.setScreen(() -> null);
+        try {
+            context.runOnClient(client -> {
+                client.options.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY);
+                client.player.setXRot(-65);
+                mod.session().accept(new Facts.Location("gametest", "SKYBLOCK", null, "mining_3", null));
+                settings.override(enabled, true);
+                mod.kernel().features().refresh();
+            });
+            context.waitTicks(10);
+            context.runOnClient(client -> {
+                var limits = mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.render.RenderLimits.class);
+                check("cloud hook fired", limits.cloudsAvailable());
+                check("sky fog mixin applied", limits.skyFogAvailable());
+                check("mines hide clouds", limits.current().sky().hideClouds());
+            });
+            context.takeScreenshot("sbu-sky-on");
+            context.runOnClient(client -> {
+                settings.override(enabled, false);
+                mod.kernel().features().refresh();
+            });
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-sky-off");
+        } finally {
+            context.runOnClient(client -> {
+                client.options.cloudStatus().set(clouds);
+                client.player.setXRot(pitch);
+                mod.session().accept(previous);
+                settings.clearOverride(enabled);
+                mod.kernel().features().refresh();
+            });
+        }
     }
 
     private void tabWidgets(ClientGameTestContext context, SkyblockUltimateClient mod) {

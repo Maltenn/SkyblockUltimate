@@ -14,11 +14,18 @@ import java.util.OptionalInt;
  * @param exp total pet XP
  * @param heldItem the pet item it holds, as a SkyBlock id
  * @param skin the applied skin id
+ * @param candyUsed number of candies fed to this pet
  */
 @Experimental
 public record PetInfo(String type, Rarity tier, OptionalInt level, double exp, Optional<String> heldItem,
-                      Optional<String> skin) {
+                      Optional<String> skin, int candyUsed) {
+    public PetInfo(String type, Rarity tier, OptionalInt level, double exp, Optional<String> heldItem,
+                   Optional<String> skin) {
+        this(type, tier, level, exp, heldItem, skin, 0);
+    }
+
     public PetInfo {
+        candyUsed = Math.max(0, candyUsed);
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(tier, "tier");
         Objects.requireNonNull(level, "level");

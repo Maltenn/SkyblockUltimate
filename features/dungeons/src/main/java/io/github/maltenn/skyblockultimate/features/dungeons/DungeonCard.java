@@ -31,6 +31,7 @@ final class DungeonCard {
     /** The parts, the most urgent first. A part returns {@link Element#EMPTY} when it has nothing to say. */
     private static final List<Function<ValueReader, Element>> PARTS = List.of(
             v -> v.get(LividFinder.CARD).map(LividFinder.Card::render).orElse(Element.EMPTY),
+            SpiritBear::part,
             v -> v.get(SimonSays.CARD).map(SimonSays.Card::render).orElse(Element.EMPTY),
             v -> v.get(ArrowAlign.CARD).map(ArrowAlign.Card::render).orElse(Element.EMPTY),
             v -> v.get(Devices.CARD).map(Devices.Card::render).orElse(Element.EMPTY),

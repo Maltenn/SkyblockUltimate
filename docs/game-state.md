@@ -1393,12 +1393,32 @@ Neither `Bronze Hunter Helmet` nor `Caught 3 / 18` is a tier line.
 Reuses `menu.fishing.trophy_tier` (OBSERVED for Odger in SkyHanni TrophyFishManager.kt).
 Its application to frog lore such as `Bronze ✔ (12)` and `Diamond ✖` is unverified.
 
+## Item details
+
+`ItemDetailPatterns` reads plain lore. Live examples come from the 2026-12-14 and
+2026-12-17 recordings. Installed modules are identified by position and custom data.
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `item.details.tank` | observed | live and SkyOcean DrillLoreModifier.kt | `Fuel Tank: Not Installed`, `Mithril-Infused Fuel Tank`, `Gemstone Fuel Tank`, `Perfectly-Cut Fuel Tank` |
+| `item.details.tank_size` | observed | live | `10,000 Max Fuel Capacity`, `100,000 Max Fuel Capacity` |
+| `item.details.tank_cooldown` | observed | live | `-2% Pickaxe Ability Cooldown`, `-10% Pickaxe Ability Cooldown` |
+| `item.details.engine` | observed | live and SkyOcean DrillLoreModifier.kt | `Drill Engine: Not Installed`, `Titanium Drill Engine`, `Amber-Polished Drill Engine` |
+| `item.details.engine_stat` | observed | live | `+600 Mining Speed`, `+100 Mining Fortune` |
+| `item.details.module_none` | observed | live | `Upgrade Module: Not Installed` |
+| `item.details.part_hint` | observed | live | `Apply Drill Parts to this Drill by` |
+| `item.details.pet_candy` | observed | live and SkyOcean PetCandy.kt | `(6/10) Pet Candy Used`, `(10/10) Pet Candy Used` |
+| `item.details.pet_max` | observed | live and SkyOcean PetCandy.kt | `MAX LEVEL` |
+| `item.details.egg_step` | observed | Skysoft data/item_list/items.json PREHISTORIC_EGG | `4,000: 50% for a Common Armadillo!`, `10,000: 50% for an Uncommon Armadillo!`, `100,000: 100% for a Legendary Armadillo!` |
+| `item.details.midas_paid` | observed | SkyOcean MidasPaidBreakdownModifier.kt (label only, amount unverified) | `Price paid: ` |
+
 ## Enchantment lore (#345)
 
 Synthetic examples matched against plain item lore and checked against custom data.
 
 | Key | Confidence | Source | Examples |
 | --- | --- | --- | --- |
+| `everyday.nearby.chumcap` | OBSERVED | SkyHanni features/fishing/ChumBucketHider.kt (suffix), Feesh features/overlays/NearbyEntitiesCounter.kt (substring). Names illustrative, full title needs recording. | `Sam's Chumcap Bucket`, `Alex_7's Chumcap Bucket` |
 | `items.enchant_entry` | observed | SkyHanni EnchantParser.kt · Item lore entry | `Sharpness VI`, `Ultimate Wise V`, `Bane of Arthropods 7`, `Compact VII 152,004`, `Champion IV 612.3k`, `Bobbin' Time III`, `Triple-Strike V` |
 | `items.enchant_line` | observed | SkyHanni EnchantParser.kt · Item lore line | `Ultimate Wise V, Champion VI, Cleave V`, `Critical VI, Ender Slayer VI, Execute V`, `Sharpness VII` |
 
@@ -1440,6 +1460,17 @@ server confirmation. See the [lane checks](garden.md#blocks-per-second-352-garde
 | Key or read | Confidence | Examples or interpretation |
 | --- | --- | --- |
 | `PlayerPosition.walkSpeed()` | unverified | Divide movement speed by the vanilla sprint multiplier when present, multiply by 1000 and round. Compare with menu Speed and boots caps 155 and 400. |
+
+## Lottery and Beekeeper
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `chat.foraging.daily_perk_new_day` | observed | Skyblocker LotteryFilter.java and BeekeeperFilter.java, SkyHanni ChatFilter.kt, live | New day! Your Lottery buff changed! |
+| `chat.foraging.daily_perk_buff` | observed | SkyHanni HotxPatterns.kt misc.hotx.perk.generic, live | New buff: Gain +10\uE023 Sweep. |
+| `foraging.lottery_kind` | observed | SkyHanni HotfApi.kt LotteryPerk, Skyblocker LotteryFilterTest.java | Gain +50☘ Mangrove Fortune. |
+| `foraging.beekeeper_kind` | observed | SkyHanni HotfApi.kt BeekeeperPerk | Honeyhives refill 20% faster. |
+| `menu.foraging.daily_perk_current` | observed | SkyHanni HotxPatterns.kt misc.hotx.perk.item.before | Your Current Effect |
+| `menu.foraging.daily_perk_bullet` | observed | SkyHanni HotxPatterns.kt misc.hotx.perk.generic | ■ Gain +5% ∮ Sweep. |
 
 ## Sweep (#349)
 
@@ -1803,6 +1834,9 @@ requires registration in the domain catalogue.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
+| `chat.rift.bacte_grow` | observed | SkyHanni BacteApi.kt, rift.colosseum.bacte.chat.name — `Bac is growing into Bact!` and `B is growing into Ba!` Only one letter at a time. |
+| `chat.rift.bacte_kill_zone` | observed | SkyHanni KillZoneWarning.kt, rift.colosseum.bacte.chat.kill-zone — `⚠ Get back in the arena or you will DIE! ⚠` The examples have 1, 3, 6 or 12 exclamation marks. |
+| `mob.rift.bacte` | observed | SkyHanni BacteApi.kt, rift.colosseum.bacte.name and IslandExceptions.kt — boss names B, Ba, Bac, Bact and Bacte after MobReader. |
 | `chat.rift.punchcard` | observed | SkyHanni PunchcardHighlight.kt — `PUNCHCARD! You punched [MVP+] ThorQOM and both regained +25 Rift Time!` Optional rank and optional ф, U+E020 or s after the amount. |
 | `chat.rift.punchcard_repeat` | observed | SkyHanni PunchcardHighlight.kt — `AWKWARD! This player has already been punched by you... somehow!` |
 | `chat.rift.punchcard_limit` | observed | SkyHanni PunchcardHighlight.kt — `UH OH! You reached the limit of 20 players you can punch in one session!` |
@@ -2562,6 +2596,7 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | --- | --- | --- |
 | `mob.dungeon.livid` | observed | SkyHanni DungeonLividFinder.kt — Livid alone or with decorative brackets and heart health, as in `﴾ Livid 7M❤ ﴿` |
 | `chat.dungeon.livid_intro` | observed | SkyHanni MobFinder.kt — Alternate entry beginning with `[BOSS] Livid: Oh my shadows!` |
+| `chat.dungeon.entered` | observed | SkyHanni DungeonCreationCooldown.kt (`dungeon.join`) and Odin DungeonQueue.kt (`enterRegex`). Dashed lines surround `[MVP+] Chissl entered MM The Catacombs, Floor I!` in one message. Rank and MM are optional. Captures player, master and floor including Entrance. Needs recording. |
 | `chat.dungeon.livid_found` | observed | SkyHanni MobFinder.kt — `[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!` with the first speaker word captured as `name` |
 | `chat.dungeon.livid_wrong` | unverified | no reference — `[BOSS] Azure Livid: Wrong one!` or `Keep looking!` after the same speaker form, capturing `name` |
 | `chat.saver.bonzo` | observed | SkyHanni HighlightBonzoMasks.kt — Your Bonzo's Mask saved your life! Optional star before the name |
@@ -2792,6 +2827,7 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `effects.prefix` | observed | SkyHanni EffectApi.kt |
 | `chat.diana.spade` | unverified | no reference |
 | `chat.diana.griffin` | observed | SBO PetReader.kt |
+| `pet.combat.extinguish_wisp` | observed | SkyHanni GeorgeHelper.kt needed-pet.loreline and Skysoft pets.json (Frost Wisp, Glacial Wisp, Subzero Wisp) |
 | `chat.prompt.invite` | unverified | no reference |
 | `chat.prompt.npc` | observed | SkyHanni GardenVisitorChat.kt |
 | `chat.prompt.player` | observed | SkyHanni PlayerChatManager.kt |

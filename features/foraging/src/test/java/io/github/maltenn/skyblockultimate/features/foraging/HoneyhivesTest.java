@@ -96,6 +96,27 @@ class HoneyhivesTest {
         game.ticks(20);
     }
 
+    @Test void rotatingPerkHintReplacesRefill() {
+        read(nest(1, "minecraft:air"));
+        collect(1);
+        chat("New buff: Honeyhives refill 20% faster.");
+        var label = values.publish(Lottery.BEE);
+        values.publish(Lottery.BEE_STATE).set("active");
+        var examples = LotteryPatterns.BEEKEEPER.examples();
+        var expected = List.of("Beekeeper +20%", "Critters 20% faster", "2x Honeycomb", "25% second Critter");
+        for (int i = 0; i < examples.size(); i++) {
+            var roll = LotteryPatterns.parse(examples.get(i), 1);
+            label.set(roll.text());
+            game.ticks(20);
+            String card = HiveCard.render(values).toString();
+            assertTrue(card.contains(expected.get(i)), card);
+            assertEquals(roll.kind().equals("refill"), card.contains("Beekeeper +20%"));
+        }
+        game.kernel().settings().set(Lottery.BEEKEEPER, false);
+        game.ticks(20);
+        assertFalse(HiveCard.render(values).toString().contains("second Critter"));
+    }
+
     @Test void scanAndCard() {
         assertEquals(Element.EMPTY, HiveCard.render(values));
         assertEquals(Set.of(Honeyhives.NEST), game.session().mobs().watchedBlocks());

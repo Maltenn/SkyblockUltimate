@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -72,6 +73,40 @@ class EverydayTest {
                     .filter(part -> !part.isEmpty()).collect(Collectors.joining(flow.horizontal() ? " " : "\n"));
             default -> "";
         };
+    }
+
+    @Test
+    void localClockFormatsMidnightNoonAndSpringForward() {
+        var utc = ZoneId.of("UTC");
+        var evening = Instant.parse("2026-12-14T22:41:07Z");
+        assertEquals("22:41", EventTimers.localTime(evening, utc, "24h", false));
+        assertEquals("22:41:07", EventTimers.localTime(evening, utc, "24h", true));
+        assertEquals("10:41 PM", EventTimers.localTime(evening, utc, "12h", false));
+        assertEquals("10:41:07 PM", EventTimers.localTime(evening, utc, "12h", true));
+        assertEquals("12:00 AM", EventTimers.localTime(Instant.EPOCH, utc, "12h", false));
+        assertEquals("12:00 PM", EventTimers.localTime(Instant.EPOCH.plusSeconds(43200), utc, "12h", false));
+        var eastern = ZoneId.of("America/New_York");
+        var before = Instant.parse("2026-03-08T06:59:59Z");
+        assertEquals("01:59:59", EventTimers.localTime(before, eastern, "24h", true));
+        assertEquals("03:00:00", EventTimers.localTime(before.plusSeconds(1), eastern, "24h", true));
+    }
+
+    @Test
+    void localClockValuesWorkWithHiddenCardAndReturnAfterWarp() {
+        start();
+        var zone = ZoneId.systemDefault();
+        var card = harness.hud().widget(Id.of("everyday.local_time"));
+        assertFalse(card.shownByDefault());
+        assertEquals(EventTimers.localTime(now, zone, "24h", false), values.get(EventTimers.LOCAL).orElseThrow());
+        harness.kernel().settings().set(EventTimers.LOCAL_FORMAT, "12h");
+        harness.kernel().settings().set(EventTimers.LOCAL_SECONDS, true);
+        seconds(1);
+        String expected = EventTimers.localTime(now, zone, "12h", true);
+        assertEquals(expected, values.get(EventTimers.LOCAL).orElseThrow());
+        assertEquals((long) now.atZone(zone).getHour(), values.get(EventTimers.LOCAL_HOUR).orElseThrow());
+        harness.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        assertEquals(expected, values.get(EventTimers.LOCAL).orElseThrow());
+        assertEquals((long) now.atZone(zone).getHour(), values.get(EventTimers.LOCAL_HOUR).orElseThrow());
     }
 
     @Test

@@ -12,6 +12,17 @@ import org.junit.jupiter.api.Test;
 
 class ItemReaderTest {
     @Test
+    void petCandyInBothEncodings() {
+        assertEquals(6, ItemReader.pet("""
+                {"type":"WITCH","tier":"LEGENDARY","candyUsed":6}
+                """, "").orElseThrow().candyUsed());
+        for (int count : List.of(-1, 10)) {
+            assertEquals(Math.max(0, count), ItemReader.pet(Map.of("type", "WITCH", "tier", "LEGENDARY",
+                    "candyUsed", (double) count), "").orElseThrow().candyUsed());
+        }
+    }
+
+    @Test
     void rarityIgnoresShinyPrefixAndShardId() {
         var armor = ItemReader.read(Map.of("id", "X"), "X",
                 List.of("a SHINY MYTHIC DUNGEON CHESTPLATE a"), 1).orElseThrow();
@@ -61,6 +72,7 @@ class ItemReaderTest {
                 .orElseThrow();
         var pet = item.pet().orElseThrow();
         assertEquals("ENDER_DRAGON", pet.type());
+        assertEquals(0, pet.candyUsed());
         assertEquals(Rarity.LEGENDARY, pet.tier());
         assertEquals(100, pet.level().getAsInt());
         assertEquals(2.5e7, pet.exp());

@@ -7,12 +7,12 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Rates: docs/game/items-gear.md (Fandom snapshot 2026-12-14); UNVERIFIED until the playtest.
- * We read the ambiguous Bobbin' Time 0.6% as level V, hence 0.6 / 5 per level.
+ * Legion awaits a recording. Silver Hunter Leggings (2026-12-17) show Bobbin' Time III
+ * granting 0.6% per bobber within 30 blocks, up to five.
  */
 enum DistanceEnchant {
-    LEGION("ultimate_legion", "Legion", "minecraft:player", 20, 0.07),
-    BOBBIN("ultimate_bobbin_time", "Bobbin' Time", "minecraft:fishing_bobber", 10, 0.12);
+    LEGION("ultimate_legion", "Legion", "minecraft:player", 20, 0.07, false),
+    BOBBIN("ultimate_bobbin_time", "Bobbin' Time", "minecraft:fishing_bobber", 5, 0.2, true);
 
     record Rate(int radius, int cap, double percent, boolean verified) {}
 
@@ -22,11 +22,11 @@ enum DistanceEnchant {
     private final Rate fallback;
     private static final Map<DistanceEnchant, Rate> TABLE = load(resource());
 
-    DistanceEnchant(String enchantId, String label, String bodyType, int cap, double percent) {
+    DistanceEnchant(String enchantId, String label, String bodyType, int cap, double percent, boolean verified) {
         this.enchantId = enchantId;
         this.label = label;
         this.bodyType = bodyType;
-        fallback = new Rate(30, cap, percent, false);
+        fallback = new Rate(30, cap, percent, verified);
     }
 
     String enchantId() { return enchantId; }

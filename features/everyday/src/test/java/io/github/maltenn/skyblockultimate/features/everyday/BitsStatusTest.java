@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
@@ -31,6 +32,8 @@ class BitsStatusTest {
     private ReplayHarness game;
     private Values values;
     private int window;
+    private final List<String> lines = new ArrayList<>();
+    private final List<Map<String, Object>> earned = new ArrayList<>();
     private final List<String> events = new ArrayList<>();
     private final List<Map<String, Object>> gains = new ArrayList<>();
 
@@ -39,8 +42,10 @@ class BitsStatusTest {
         game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         values = game.session().values();
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
         game.services().triggers().listenAll((id, fields) -> {
             if (id.value().startsWith("bits.")) events.add(id.value());
+            if (id.equals(Id.of("bits.gained"))) earned.add(fields);
             if (id.equals(Id.of("bits.pool_gained"))) gains.add(fields);
         });
         profile("Apple", 1);
@@ -88,6 +93,120 @@ class BitsStatusTest {
 
     private void row(String text, Tone tone) {
         assertEquals(Ui.card(Ui.itemRow("diamond", "Bits Available", text, tone)), BitsStatus.content(values));
+    }
+
+    @Test
+    void gainReportsRemainingPoolAndSession() {
+        pool(4850);
+        sidebar(100);
+        assertTrue(lines.isEmpty());
+        assertTrue(earned.isEmpty());
+        assertTrue(values.get(BitsStatus.LAST_GAIN).isEmpty());
+        sidebar(350);
+        assertEquals(List.of("+250 Bits · ~4.6k left to earn"), lines);
+        assertEquals(List.of(Map.of("amount", 250L, "available", 4600L)), earned);
+        assertEquals(250L, values.get(BitsStatus.LAST_GAIN).orElseThrow());
+        assertEquals(250L, values.get(BitsStatus.EARNED_SESSION).orElseThrow());
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void smallGainsAccumulateAcrossSpendingEvenWithoutBuffData() {
+        sidebar(10000);
+        sidebar(10040);
+        sidebar(500);
+        sidebar(540);
+        assertTrue(lines.isEmpty());
+        sidebar(580);
+        assertEquals(List.of("+120 Bits"), lines);
+        assertEquals(List.of(Map.of("amount", 40L), Map.of("amount", 40L), Map.of("amount", 40L)), earned);
+        assertTrue(values.get(BitsStatus.EARNED_SESSION).isEmpty());
+    }
+
+    @Test
+    void onlyTheBalanceCountsAndLargeJumpsRebase() {
+        game.kernel().settings().set(BitsStatus.GAIN_MIN, 0L);
+        sidebar(499);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Bits: 500 (+25)"))));
+        sidebar(5500);
+        sidebar(10501);
+        sidebar(10503);
+        assertEquals(List.of("+1 Bits", "+5000 Bits", "+2 Bits"), lines);
+        assertEquals(3, fired("gained"));
+    }
+
+    @Test
+    void unknownBuffLeavesExactPoolAloneAndExpiredBuffIsSilent() {
+        menu("Community Shop", button(1, "Bits", "Bits Available: 800"));
+        sidebar(0);
+        sidebar(200);
+        values.publish(ValueKey.of("cookie.seconds_left", Long.class)).set(0L);
+        sidebar(400);
+        assertEquals(List.of("+200 Bits · 800 left to earn"), lines);
+        assertEquals(1, fired("gained"));
+        assertEquals(800, count());
+    }
+
+    @Test
+    void emptyNoticeReplacesLineAndClearsPending() {
+        pool(120);
+        sidebar(0);
+        sidebar(60);
+        sidebar(120);
+        assertTrue(game.alerts().contains("title No Bits left to earn"));
+        assertTrue(lines.isEmpty());
+        pool(1000);
+        sidebar(180);
+        assertTrue(lines.isEmpty());
+        assertEquals(3, fired("gained"));
+    }
+
+    @Test
+    void disabledLineStillFiresWithoutSavingGains() {
+        game.kernel().settings().set(BitsStatus.GAIN_LINE, false);
+        sidebar(0);
+        sidebar(250);
+        game.kernel().settings().set(BitsStatus.GAIN_LINE, true);
+        sidebar(300);
+        assertTrue(lines.isEmpty());
+        assertEquals(2, fired("gained"));
+    }
+
+    @Test
+    void warpKeepsSumButRebasesBothUnchangedAndHigherBalances() {
+        sidebar(100);
+        sidebar(160);
+        game.warp("mini2", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        sidebar(160);
+        game.warp("mini3", "hub", "Apple", "00000000-0000-0000-0000-000000000001");
+        sidebar(410);
+        assertTrue(lines.isEmpty());
+        assertEquals(1, fired("gained"));
+        assertTrue(values.get(BitsStatus.LAST_GAIN).isEmpty());
+        sidebar(470);
+        assertEquals(List.of("+120 Bits"), lines);
+        assertEquals(2, fired("gained"));
+    }
+
+    @Test
+    void switchingProfileAndDisablingEachForgetPendingGains() {
+        sidebar(0);
+        sidebar(60);
+        profile("Banana", 2);
+        sidebar(500);
+        sidebar(560);
+        assertTrue(lines.isEmpty());
+        var enabled = Setting.toggle("everyday.bits.enabled", true);
+        game.kernel().settings().set(enabled, false);
+        game.kernel().features().refresh();
+        assertTrue(values.get(BitsStatus.LAST_GAIN).isEmpty());
+        game.kernel().settings().set(enabled, true);
+        game.kernel().features().refresh();
+        sidebar(560);
+        sidebar(620);
+        assertTrue(lines.isEmpty());
+        sidebar(660);
+        assertEquals(List.of("+100 Bits"), lines);
     }
 
     @Test

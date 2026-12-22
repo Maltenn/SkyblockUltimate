@@ -593,6 +593,26 @@ hours_left or −1), `bits.empty` (exact), `bits.drain_before_cookie` (hours_lef
 more than 24 hours of buff remaining at projected depletion), `bits.waiting_no_cookie`
 (available) and `bits.pool_gained` (amount, source of cookie, fame_rank or menu).
 
+With `everyday.bits.gain_line` on (default), a silent three-second line shows
+**+250 Bits · ~4.6k left to earn**. It leaves out the balance until the pool is known.
+Set `gain_min` to 0–5,000 (default 100, zero shows every gain). Three gains of 40 give one
+line for 120. Spending and warps preserve the sum. Changing profile or disabling the feature
+clears it. The empty-pool notice takes priority and clears the sum too.
+
+Each gain fires `bits.gained` with `amount` and, when known, the remaining `available`,
+even with the line off. Unknown buff time allows the line and trigger. Only a confirmed active
+buff updates the pool, session earnings and rate. An expired buff silences gains.
+
+**Not verified yet.** Record whether `Bits: 500 (+25)` appears before the balance changes,
+how much the half-hour payout gives, and whether dungeon and Kuudra sidebars show Bits.
+Only the balance counts. A payout hidden until the next warp baseline gets no announcement.
+
+## Local time
+
+Add **Local time** in `/sbu hud` to see your PC clock in SkyBlock, even between events.
+Under `everyday.event_timers`, choose `local_format` (24h by default or 12h) and turn on
+`local_seconds` for seconds. The clock follows system time zone changes on its next tick.
+
 ## Time Tower (#301)
 
 Open the Chocolate Factory with `/cf` on any SkyBlock island. Once the Time Tower's charge
@@ -2085,7 +2105,10 @@ bundled audio or audio downloads.
 
 The Nearby card shows each worn enchant's count, cap and estimated bonus. Legion also
 shows how many players you still need. A full set of Legion V gives +16.80% at 12 players
-and +28.00% at 20. Bobbin' Time estimates the bonus to fishing stats and Magic Find.
+and +28.00% at 20. Bobbin' Time gives 0.2% Fishing Stats per level per bobber, up to five
+bobbers. Five levels and four bobbers give +4.00%. The same amount applies as points
+of Tracking and Magic Find on Sea Creatures. Silver Hunter Leggings with Bobbin' Time III
+show +0.6 per hook in the 2026-12-17 recordings at 15-08-49 and 15-46-38.
 
 By default each row watches entities only while you wear that enchant. Both use a 30-block
 radius in three dimensions. Legion excludes you, invisible players and NPCs. It requires
@@ -2093,6 +2116,9 @@ a version 4 UUID and a player-list entry. Bobbin' Time counts live hooks includi
 by default. A body enters at 30 blocks or closer and stays counted through 31 blocks to
 avoid flicker. Island and profile changes clear this memory. If capture fails, the card
 says Unavailable and clears the readings.
+This applies to requested enchant rows only. Chumcap uses visible name tags independently.
+Bobbers with a known player owner whose UUID version is neither 4 nor 1 are skipped as NPC
+rods. Unknown owners still count.
 
 ### Settings
 
@@ -2101,9 +2127,16 @@ Under `everyday.distance_enchants`, `enabled`, `legion`, `bobbin`, `own_bobber` 
 counts without armor, with no percentage shown. Turn on `cap_alert` for a two-second
 Legion line at 20 players. It re-arms at 17 or fewer. Both options start off.
 
+Show **Nearby** in /sbu hud and turn on `chumcap` (grey, off by default). It shares
+`meter` and ignores armor and `always`. Outside the Crimson Isle, holding a rod or
+swapping away from one in the last 60 seconds enables the row. It disappears at zero.
+Each distinct Chumcap title stand counts, including other fishers' buckets, with the
+same 30/31-block range as the enchants. Plain Chum Buckets give no speed. Skysoft's
+EMPTY_CHUMCAP_BUCKET item lists +4 Fishing Speed per bucket up to +16.
+
 ### Values and rules
 
-- `legion.players` caps at 20 and `bobbin.bobbers` at 10. `legion.players_seen` and
+- `legion.players` caps at 20 and `bobbin.bobbers` at 5. `legion.players_seen` and
   `bobbin.bobbers_seen` retain the totals. `legion.needed` gives players left to cap.
 - Both prefixes provide `.levels` summed across worn pieces, `.bonus` in percent and
   `.bonus_max` at cap. Removing the enchant clears its values unless `always` keeps
@@ -2111,6 +2144,10 @@ Legion line at 20 players. It re-arms at 17 or fewer. Both options start off.
 - `legion.cap_reached`, `legion.cap_lost` and `legion.changed` carry `players` and
   `bonus`. The last reports capped count changes at most once a second. Use it with
   `players < 10` for a low-crowd rule. `bobbin.cap_reached` carries `bobbers` and `bonus`.
+- While buckets are near, `chumcap.buckets` caps at four, `chumcap.buckets_seen` keeps the
+  total, `chumcap.speed` gives the bonus and `chumcap.own` flags your bucket.
+  `chumcap.cap_reached` and `chumcap.cap_lost` carry `buckets` and `speed`. The first scan
+  after starting, changing islands or resuming is silent. No built-in alert or sound.
 
 ### Not verified yet
 
@@ -2120,9 +2157,13 @@ Watchdog bots and special Rift or Dungeon players. Check whether the server coun
 potion-invisible players, which the client skips. Compare hooks with rods in the water,
 test your own hook and verify all four armor values after a wardrobe swap.
 
-Check Bobbin' Time's rate and cap against the enchant lore. The [snapshot](game/items-gear.md)
-does not specify the level for 0.6%. We assume level V, or 0.12% per level per hook.
-Both rows in `data/everyday/distance_enchants.csv` remain unverified.
+Legion's rate still needs item lore. Its version 4 filter may miss nicked players
+with version 1 UUIDs, which Feesh accepts.
+
+**Chumcap needs recording.** Run the optional fishing step `chumcap`. Check the full
+placed title, one title stand per bucket and the speed radius (30 comes from Feesh).
+Check whether NPCs and Phantom Fisher have player owners with distinguishable UUID
+versions. No placed bucket or bobber appears in the available recordings.
 
 ### Not in this run
 

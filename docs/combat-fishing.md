@@ -1805,6 +1805,16 @@ The card below Fire Freeze shows the remaining burn time and separate visible mo
 counts. Gyro appears on the card when at least one mob is in range. Counts use the
 nearest point of each body or its feet when only a name tag is available.
 
+On the Crimson Isle, the three nearest Wisp pools in range get ground rings
+that respect walls. The nearest turns green and says **Heal** at or below the
+health threshold. Unknown health leaves the rings cyan. Step inside any pool
+to hide the label and dim that ring. No card, sound or automatic alert.
+
+The pet check reads the summoned name (`pet.combat.extinguish_wisp`, SkyHanni
+`GeorgeHelper.kt` and Skysoft `pets.json`). Frost, Glacial and Subzero Wisps
+have Extinguish. Droplet does not. Until the pet is known, detection stays on.
+Switching pets, dismissing one or warping clears the rings and partial bursts.
+
 #### Settings
 
 All keys use `combat.ability_areas.` and apply immediately.
@@ -1812,6 +1822,9 @@ All keys use `combat.ability_areas.` and apply immediately.
 | Setting | Default | Effect |
 | --- | --- | --- |
 | `veil`, `gyro` | on, on | Switch each preview independently |
+| `pool`, `pool_any_pet` | on, off | Show Wisp pools. The second switch allows another pet or no pet |
+| `pool_range`, `pool_low` | 24, 60 | Centre distance in blocks (8–48) and health percentage for **Heal** (0–100, zero disables it) |
+| `pool_color`, `pool_low_color` | FF55FFFF, FF55FF7F | Normal and highlighted ring colours, RGB or ARGB hex. Invalid colours fall back to defaults |
 | `veil_radius`, `veil_seconds`, `confirm_ms` | 3.5, 5.5, 1500 | Radius (1–10 blocks), duration (1–15 s) and confirmation window (0–5000 ms) |
 | `gyro_radius`, `gyro_reach` | 10, 24 | Radius (2–20 blocks) and aim range (4–48 blocks) |
 | `height`, `count`, `card` | 5, on, on | Maximum vertical gap (1–15 blocks), mob counting and HUD |
@@ -1829,12 +1842,27 @@ values disappear. Turning off counting also removes both counts.
 `combat.fire_veil_ended` carries `seconds` on expiry. Island, server and profile
 changes clear the preview silently.
 
+`combat.healing_pools` counts all pools in range (up to six), even when only
+three are drawn. `combat.healing_pool_distance` gives the nearest centre distance
+in blocks rounded to tenths. `combat.healing_pool_inside` is true within 1.5
+blocks horizontally and vertically of any centre. All three disappear when
+none are in range. `combat.healing_pool` carries `distance` once per new pool.
+`combat.healing_pool_entered` fires once per pool, even if you step back in.
+
 #### Not verified yet
 
 Record both radii, Fire Veil duration and the exact `Fire Veil` mana line
 (SkyHanni `ItemAbility.kt`, `FireVeilWandParticles.kt`). Check Gyro reach,
 whether it centres on a block or the surface hit, and whether a wall hit drops
 to the ground (Skyblocker `GyroOverlay.java`).
+
+**Wisp pools need a screen recording** of the optional Crimson Isle step.
+`/sbu record` omits particles. Skysoft `HealingPoolLine.kt` is the only packet
+reference. Check for 12 evenly spaced long-distance cloud packets at radius
+1.5, the actual healing edge, repeat interval and lifetime. We require ten
+distinct points in 150 ms and expire the ring one second after the last hit.
+Check whether this flickers, whether other effects match and whether another
+player's pool heals you before changing the any-pet default. No spawn countdown.
 
 #### Not in this run
 
@@ -4065,6 +4093,38 @@ glass colour, whether a block can replace anything besides air and its lifetime
 (`DEFENSE_MAX_SECONDS` 60 is a safety limit). Check whether hit Auto mobs appear
 as `npc` player bodies with health below maximum and how often several hurt
 mobs make ownership ambiguous.
+
+## Bacte
+
+`world.rift_bacte` is on by default. In Colosseum or Around Colosseum, approach within
+20 blocks or attack Bacte or a ground tentacle to join. The card shows phase, available
+health, ground tentacle count and nearest distance. A growth announcement can advance
+the phase immediately. After five seconds without a fresh reading the fight clears.
+Only a run that starts with B appearing after the initial scan gets a clock.
+A confirmed death of the final body counts once. Hold Details for profile kills and best
+time, stored in `world_rift_bacte` as `kills` and `best_ms`. Warping resets the fight.
+
+The nearest six ground tentacles get outlines, brightest first, hidden by walls.
+The lowest untagged slime in a stack must be 2 to 4.3 blocks wide and within three
+blocks of Bacte’s foot height, or yours if his body is missing. Labels use client
+health once it drops. Otherwise they count your attack attempts at most twice per
+second per body, against four hits, three in phase four and no target in phase five.
+A new NPC within six blocks of a tentacle lost in the last three seconds is a possible
+Blobbercyst. Other players’ attacks are unavailable.
+
+Anywhere in the Rift, the arena warning uses the remaining exclamation marks up to
+twelve and the median message gap (initially 250 ms, limited to 150–500 ms).
+Each line renews the title for 0.6 seconds. The first line and the last second can
+each sound once. The Arena outline uses a sample from one second before the warning
+when available. After 1.5 seconds of silence the episode ends.
+
+### Not verified yet
+
+Needs recording. Check both area names inside and outside, tag gaps, body changes,
+stacking, slime widths and heights, client health and hits per phase. Check the line
+rhythm and death at twelve marks, how Blobbercysts appear on the client and whether
+the final kill produces `BodyDeath`. Use the optional **Bacte fight** Rift playtest.
+
 
 ## Living Metal Snake (`world.rift_snake`)
 

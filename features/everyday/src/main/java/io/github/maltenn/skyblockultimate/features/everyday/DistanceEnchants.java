@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.*;
@@ -26,6 +27,7 @@ public final class DistanceEnchants implements Feature {
     public static final Setting<Boolean> ALWAYS = Setting.toggle(PREFIX + "always", false);
     public static final Setting<Boolean> LEGION = Setting.toggle(PREFIX + "legion", true);
     public static final Setting<Boolean> BOBBIN = Setting.toggle(PREFIX + "bobbin", true);
+    public static final Setting<Boolean> CHUMCAP = Setting.toggle(PREFIX + "chumcap", false);
     public static final Setting<Boolean> OWN = Setting.toggle(PREFIX + "own_bobber", true);
     public static final Setting<Boolean> METER = Setting.toggle(PREFIX + "meter", true);
     public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "cap_alert", false);
@@ -35,6 +37,11 @@ public final class DistanceEnchants implements Feature {
     private static final ValueKey<Boolean> UNAVAILABLE = ValueKey.of(PREFIX + "unavailable", Boolean.class);
     private static final ValueKey<Boolean> METERS = ValueKey.of(PREFIX + "meters", Boolean.class);
     private static final ValueKey<Long> NEEDED = ValueKey.of("legion.needed", Long.class);
+
+    private static final ValueKey<Long> BUCKETS = ValueKey.of("chumcap.buckets", Long.class);
+    private static final ValueKey<Long> SEEN = ValueKey.of("chumcap.buckets_seen", Long.class);
+    private static final ValueKey<Long> SPEED = ValueKey.of("chumcap.speed", Long.class);
+    private static final ValueKey<Boolean> MINE = ValueKey.of("chumcap.own", Boolean.class);
 
     private record Keys(ValueKey<Long> count, ValueKey<Long> seen, ValueKey<Long> levels,
                         ValueKey<Double> bonus, ValueKey<Double> max) {
@@ -58,6 +65,11 @@ public final class DistanceEnchants implements Feature {
     private ValuePublisher<Long> needed;
     private Tracker legion, bobbin;
     private Subscription need;
+    private Buckets buckets;
+    private boolean holdingRod;
+    private long rodUntil = Long.MIN_VALUE;
+    private boolean counting;
+    private boolean water;
 
     @Override
     public void activate(FeatureContext context) {
@@ -71,6 +83,7 @@ public final class DistanceEnchants implements Feature {
         unavailable = context.own(values.publish(UNAVAILABLE));
         meters = context.own(values.publish(METERS));
         needed = context.own(values.publish(NEEDED));
+        buckets = new Buckets(context);
         legion = new Tracker(context, DistanceEnchant.LEGION, PLAYERS);
         bobbin = new Tracker(context, DistanceEnchant.BOBBIN, HOOKS);
         context.own(context.service(Hud.class).add(widget()));
@@ -85,7 +98,19 @@ public final class DistanceEnchants implements Feature {
         }
         context.own(values.observe(SkyblockValues.ISLAND, ignored -> reset()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
-        context.on(MobsUpdated.class, ignored -> refresh(true));
+        context.own(settings.onChange(CHUMCAP, ignored -> demand()));
+        context.own(values.observe(SkyblockValues.HELD_ITEM, item -> held(item.map(SkyblockItem::id).orElse(""))));
+        context.on(MobsUpdated.class, event -> {
+            expire();
+            if (counting) {
+                var position = mobs.player().or(player::feet);
+                if (position.isEmpty() || event.self().isEmpty()) buckets.reset();
+                else buckets.update(position.get(), event.self());
+            }
+            refresh(true);
+        });
+        context.scheduler().every(20, this::expire);
+        reset();
         configure();
     }
 
@@ -93,26 +118,56 @@ public final class DistanceEnchants implements Feature {
         var wearing = Wearing.of(ARMOR.stream().map(key -> values.get(key).orElse(null)).toArray(SkyblockItem[]::new));
         legion.configure(wearing, settings.get(LEGION));
         bobbin.configure(wearing, settings.get(BOBBIN));
-        if (legion.watch != null || bobbin.watch != null) {
+        demand();
+        if (!mobs.bodiesAvailable() || mobs.player().isPresent()) refresh(false);
+    }
+
+    private void held(String id) {
+        boolean rod = id.equals("THE_SHREDDER") || id.startsWith("ROD_OF_") || id.endsWith("_ROD");
+        rod &= !id.equals("DIRT_ROD") && !id.endsWith("BLAZE_ROD");
+        if (holdingRod == rod) return;
+        holdingRod = rod;
+        rodUntil = rod ? Long.MIN_VALUE : clock.millis() + 60_000;
+        demand();
+    }
+
+    private void expire() {
+        if (counting && !holdingRod && clock.millis() > rodUntil) demand();
+    }
+
+    private boolean wantsBodies() {
+        return legion.watch != null || bobbin.watch != null;
+    }
+
+    private void demand() {
+        boolean active = water && settings.get(CHUMCAP) && (holdingRod || clock.millis() <= rodUntil);
+        if (counting && !active) buckets.reset();
+        counting = active;
+        if (!wantsBodies() && values.get(UNAVAILABLE).isPresent()) unavailable.clear();
+        if (wantsBodies() || counting) {
             if (need == null) need = mobs.need();
             set(METERS, meters, settings.get(METER));
         } else {
             if (need != null) need.close();
             need = null;
             meters.clear();
-            unavailable.clear();
         }
-        if (!mobs.bodiesAvailable() || mobs.player().isPresent()) refresh(false);
     }
 
     private void reset() {
         legion.reset();
         bobbin.reset();
         unavailable.clear();
+        buckets.reset();
+        water = !Islands.id(values.get(SkyblockValues.ISLAND).orElse("")).equals("crimson_isle");
+        rodUntil = Long.MIN_VALUE;
+        holdingRod = false;
+        held(values.get(SkyblockValues.HELD_ITEM).map(SkyblockItem::id).orElse(""));
+        demand();
     }
 
     private void refresh(boolean fresh) {
-        if (need == null) return;
+        if (!wantsBodies()) return;
         var self = mobs.player().or(player::feet);
         if (!mobs.bodiesAvailable() || self.isEmpty()) {
             if (values.get(UNAVAILABLE).isPresent()) return;
@@ -128,6 +183,53 @@ public final class DistanceEnchants implements Feature {
 
     private <T> void set(ValueKey<T> key, ValuePublisher<T> publisher, T next) {
         if (!next.equals(values.get(key).orElse(null))) publisher.set(next);
+    }
+
+    private final class Buckets {
+        private final ChumcapCount counter = new ChumcapCount();
+        private final ValuePublisher<Long> count, seen, speed;
+        private final ValuePublisher<Boolean> own;
+        private int previous = -1;
+
+        Buckets(FeatureContext context) {
+            count = context.own(values.publish(BUCKETS));
+            seen = context.own(values.publish(SEEN));
+            speed = context.own(values.publish(SPEED));
+            own = context.own(values.publish(MINE));
+        }
+
+        void reset() {
+            counter.reset();
+            clear();
+            previous = -1;
+        }
+
+        private void clear() {
+            if (previous <= 0) return;
+            count.clear();
+            seen.clear();
+            speed.clear();
+            own.clear();
+        }
+
+        void update(Vec3 position, String self) {
+            var result = counter.count(mobs.nameTags(), position, self);
+            int n = result.buckets();
+            long gain = (long) n * ChumcapCount.SPEED;
+            if (n == 0) clear();
+            else {
+                set(SEEN, seen, (long) result.seen());
+                set(SPEED, speed, gain);
+                set(MINE, own, result.own());
+                set(BUCKETS, count, (long) n);
+            }
+            boolean capped = n == ChumcapCount.CAP;
+            if (previous >= 0 && capped != (previous == ChumcapCount.CAP)) {
+                triggers.fire(Id.of(capped ? "chumcap.cap_reached" : "chumcap.cap_lost"),
+                        Map.of("buckets", (long) n, "speed", gain));
+            }
+            previous = n;
+        }
     }
 
     private final class Tracker {
@@ -221,20 +323,31 @@ public final class DistanceEnchants implements Feature {
 
     static HudWidget widget() {
         return HudWidget.builder("everyday.distance_enchants").hiddenByDefault().name("Nearby").rows(2)
-                .show(Show.WHEN_ACTIVE).activity(PLAYERS.count, HOOKS.count)
+                .show(Show.WHEN_ACTIVE).activity(PLAYERS.count, HOOKS.count, BUCKETS)
                 .happening(v -> v.get(PLAYERS.count).isPresent() || v.get(HOOKS.count).isPresent()
-                        || v.get(UNAVAILABLE).isPresent())
+                        || v.get(BUCKETS).isPresent() || v.get(UNAVAILABLE).isPresent())
                 .content(DistanceEnchants::content)
                 .preview(PLAYERS.count, 12L).preview(PLAYERS.levels, 20L).preview(PLAYERS.bonus, 16.8)
-                .preview(HOOKS.count, 4L).preview(HOOKS.levels, 5L).preview(HOOKS.bonus, 2.4).build();
+                .preview(HOOKS.count, 4L).preview(HOOKS.levels, 5L).preview(HOOKS.bonus, 4.0)
+                .preview(BUCKETS, 3L).preview(SPEED, 12L).build();
     }
 
     static Element content(ValueReader reader) {
-        if (reader.get(UNAVAILABLE).orElse(false)) return Ui.card("Nearby", Ui.value("Unavailable", Tone.NEUTRAL));
         var rows = new ArrayList<Element>();
+        if (reader.get(UNAVAILABLE).orElse(false)) rows.add(Ui.value("Unavailable", Tone.NEUTRAL));
         row(reader, rows, PLAYERS, DistanceEnchant.LEGION);
-        row(reader, rows, HOOKS, DistanceEnchant.BOBBIN);
-        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Nearby"), rows);
+        // HudWidget permits two top-level rows. Keep both fishing readings together when all three apply.
+        boolean groupFishing = !rows.isEmpty() && reader.get(HOOKS.count).isPresent() && reader.get(BUCKETS).isPresent();
+        var fishing = groupFishing ? new ArrayList<Element>() : rows;
+        row(reader, fishing, HOOKS, DistanceEnchant.BOBBIN);
+        reader.get(BUCKETS).ifPresent(n -> {
+            Tone tone = n == ChumcapCount.CAP ? Tone.SUCCESS : Tone.ACCENT;
+            fishing.add(Ui.row("Chumcap", n + "/" + ChumcapCount.CAP + " \u00b7 +"
+                    + reader.get(SPEED).orElseThrow() + " speed", tone));
+            if (reader.get(METERS).orElse(true)) fishing.add(Ui.meter((float) n / ChumcapCount.CAP, tone));
+        });
+        if (groupFishing) rows.add(new Element.Flow(false, fishing, Ui.ROW_GAP, Align.STRETCH));
+        return Ui.card(reader.get(BUCKETS).isPresent() || rows.isEmpty() ? Element.EMPTY : Ui.header("Nearby"), rows);
     }
 
     private static void row(ValueReader reader, List<Element> rows, Keys keys, DistanceEnchant kind) {

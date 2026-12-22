@@ -5,6 +5,9 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stale;
 import io.github.maltenn.skyblockultimate.core.render.StaleLinks;
 import io.github.maltenn.skyblockultimate.core.render.NightVisionRule;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.fog.FogRenderer;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Sky;
 import net.minecraft.world.effect.MobEffects;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Armor;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.EndScene;
@@ -251,6 +254,8 @@ public final class RenderLimitHook {
 
     public interface FireApplied {}
     public interface NightVisionApplied {}
+    public interface CloudsApplied {}
+    public interface SkyFogApplied {}
     public interface ArmorApplied {}
     public interface HeadsApplied {}
     public interface IconsApplied {}
@@ -342,6 +347,8 @@ public final class RenderLimitHook {
             boolean armorAvailable = armorHookApplied();
             int players = cacheArmor(client, inGame && armorAvailable ? registry.current().armor() : Armor.NONE);
             registry.reportArmor(armorAvailable, players);
+            cacheSky(inGame ? registry.current().sky() : Sky.NONE);
+            registry.reportSky(cloudsAvailable(), skyFogAvailable());
             cacheNightVision(inGame ? registry.current().nightVision() : NightVision.NONE);
             if (nightVisionShown >= 0 && !client.player.hasEffect(MobEffects.NIGHT_VISION)) nightVisionShown = -1;
             registry.reportNightVision(nightVisionHookApplied(), nightVisionShown);
@@ -814,6 +821,33 @@ public final class RenderLimitHook {
         registry.reportStatusIcons(available, shown, suppressed);
     }
 
+    private static boolean cloudsSeen;
+    private static boolean hideClouds;
+    private static float skyScale = 1;
+
+    private static void cacheSky(Sky rule) {
+        hideClouds = rule.hideClouds();
+        skyScale = rule.nightVisionPercent() / 100f;
+    }
+
+    public static boolean cloudsAvailable() {
+        return !failed && cloudsSeen && CloudsApplied.class.isAssignableFrom(LevelRenderer.class);
+    }
+
+    // The fog call can remain idle indefinitely without Night Vision.
+    public static boolean skyFogAvailable() {
+        return !failed && SkyFogApplied.class.isAssignableFrom(FogRenderer.class);
+    }
+
+    public static boolean clouds(boolean original) {
+        cloudsSeen = true;
+        return original && !hideClouds;
+    }
+
+    public static float skyFog(float original) {
+        return original * skyScale;
+    }
+
     private static NightVision vision = NightVision.NONE;
     private static int nightVisionShown = -1;
 
@@ -1075,6 +1109,7 @@ public final class RenderLimitHook {
         TREE_BLOCKS.clear();
         cacheLava(Lava.NONE); // Next client tick also rebuilds after failure.
         cacheFire(Fire.NONE);
+        cacheSky(Sky.NONE);
         cacheNightVision(NightVision.NONE);
         hideArmor = false;
         ARMOR_PLAYERS.clear();

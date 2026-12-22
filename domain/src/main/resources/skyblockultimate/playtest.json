@@ -8,6 +8,28 @@
       "minutes": 33,
       "steps": [
         {
+          "id": "bits_gain",
+          "title": "Bits gained and local time",
+          "where": "Hub, with a Booster Cookie active",
+          "todo": [
+            "Record with /sbu record before you start",
+            "Open the SkyBlock Menu once",
+            "Add the Local time card in /sbu hud",
+            "Finish a slayer or a dungeon run that pays Bits",
+            "Warp to another island and back",
+            "Buy something cheap with Bits"
+          ],
+          "judge": [
+            "One small line with the Bits you got",
+            "Small gains wait and come as one sum",
+            "No line after a warp or after buying",
+            "Local time matches your PC clock"
+          ],
+          "features": ["chat-bits", "hud-real-time"],
+          "enable": ["everyday.bits", "everyday.event_timers"],
+          "optional": true
+        },
+        {
           "id": "dark_auction",
           "title": "Dark Auction",
           "where": "Hub wilderness, Sirius, minute :55, 400k purse",
@@ -684,6 +706,35 @@
             "items.wardrobe",
             "items.loadouts"
           ]
+        },
+        {
+          "id": "item_details",
+          "title": "Item details",
+          "where": "Anywhere, Auction House for samples",
+          "todo": [
+            "Record with /sbu record before you start",
+            "Hover a drill with parts, then hold Shift",
+            "Hover an old item and hold Shift",
+            "Hover a Midas weapon with added coins",
+            "Hover a level 100 pet that ate candy",
+            "Hover a Prehistoric Egg, walk, hover it again"
+          ],
+          "judge": [
+            "Drill parts take one line each, Shift shows all text",
+            "Obtained date and age look right",
+            "Midas bid plus added equals the price paid",
+            "Pet candy line appears once, never twice",
+            "Egg count grows and the next step is right"
+          ],
+          "features": [
+            "item-obtained",
+            "item-lore-drill",
+            "item-midas",
+            "item-pet-candy",
+            "item-egg-walk"
+          ],
+          "enable": ["items.details"],
+          "optional": true
         },
         {
           "id": "tooltips",
@@ -2801,6 +2852,31 @@
           "optional": true
         },
         {
+          "id": "chumcap",
+          "title": "Chumcap buckets",
+          "where": "A water fishing spot with other players",
+          "todo": [
+            "Turn on Chumcap in /sbu settings",
+            "Show the Nearby card in /sbu hud",
+            "Hold a rod and place a Chumcap Bucket",
+            "Walk 35 blocks away and come back",
+            "Swap to a weapon, then warp and return"
+          ],
+          "judge": [
+            "Row counts the Chumcap buckets, not Chum Buckets",
+            "Speed is 4 per bucket, at most 16",
+            "Row goes away when no bucket is near",
+            "Rods held by NPCs are not counted as bobbers"
+          ],
+          "features": [
+            "fish-crowd"
+          ],
+          "enable": [
+            "everyday.distance_enchants"
+          ],
+          "optional": true
+        },
+        {
           "id": "rare",
           "title": "Rare sea creature",
           "todo": [
@@ -4048,6 +4124,33 @@
           "optional": true
         },
         {
+          "id": "lottery",
+          "title": "Lottery roll",
+          "where": "Galatea",
+          "todo": [
+            "Record with /sbu record before you start",
+            "Open /hotf, hover Lottery and Beekeeper",
+            "Hold an axe on Galatea and look at the Sweep card",
+            "Wait for the next SkyBlock day (up to 20 minutes)",
+            "Warp to Torrhus Canyon and hold the axe again"
+          ],
+          "judge": [
+            "The Lottery row matches the /hotf text",
+            "The row changes with the new day",
+            "Green only where the roll helps",
+            "Nothing pops up after a warp"
+          ],
+          "features": [
+            "forage-lottery"
+          ],
+          "enable": [
+            "foraging.lottery",
+            "foraging.sweep",
+            "foraging.honeyhive"
+          ],
+          "optional": true
+        },
+        {
           "id": "honeyhive",
           "title": "Honeyhives",
           "where": "Torrhus Canyon",
@@ -4958,6 +5061,45 @@
       "minutes": 35,
       "steps": [
         {
+          "id": "next_run",
+          "title": "Next dungeon timer",
+          "where": "Dungeon Hub",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record",
+            "Enter any floor, leave within 10 seconds",
+            "Wait in the Dungeon Hub",
+            "Try to enter again just before and after it ends"
+          ],
+          "judge": [
+            "Nothing extra on screen inside the dungeon",
+            "The time is right after you leave",
+            "One small ready line, not repeated after a warp",
+            "Entering works when it says ready"
+          ],
+          "features": ["dungeon-warp-cooldown"],
+          "enable": ["dungeons.next_run"]
+        },
+        {
+          "id": "spirit_bear",
+          "title": "Spirit Bear",
+          "where": "Floor 4 or Master 4 boss room",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record",
+            "Kill spirit animals until the bear comes",
+            "Kill the bear, then fill the ring again"
+          ],
+          "judge": [
+            "Kills match the lit lamps",
+            "The bear lands when the time runs out",
+            "Count starts again after the bear",
+            "Row goes when the fight ends"
+          ],
+          "features": ["dungeon-spirit-bear"],
+          "enable": ["dungeons.spirit_bear"]
+        },
+        {
           "id": "one-card",
           "title": "One dungeon card",
           "todo": [
@@ -5662,6 +5804,27 @@
       "minutes": 20,
       "steps": [
         {
+          "id": "sky",
+          "title": "Clouds and Crimson sky",
+          "where": "Dwarven Mines, then Crimson Isle",
+          "todo": [
+            "Turn clouds on in Video Settings",
+            "Look up in the Dwarven Mines, then warp to the Hub",
+            "Get Night Vision and warp to the Crimson Isle",
+            "Set night_brightness 0, 25, then 100",
+            "Let the Night Vision end"
+          ],
+          "judge": [
+            "No clouds in the mines, clouds back in the Hub",
+            "Sky is darker, blocks stay as bright",
+            "100 looks like vanilla",
+            "Sky fades without a jump"
+          ],
+          "features": ["qol-island-clouds", "crimson-sky"],
+          "enable": ["performance.sky"],
+          "optional": true
+        },
+        {
           "id": "volcano",
           "title": "Volcano and Gusher",
           "optional": true,
@@ -5721,6 +5884,26 @@
           "enable": [
             "combat.ashfang"
           ]
+        },
+        {
+          "id": "healing_pool",
+          "title": "Wisp healing pool",
+          "where": "Crimson Isle",
+          "todo": [
+            "Summon a Frost, Glacial or Subzero Wisp",
+            "Fight mobs for a minute and watch the ground",
+            "Drop below 60% health, then step into a pool",
+            "Swap to another pet and fight on"
+          ],
+          "judge": [
+            "Ring sits on the edge of the pool",
+            "Heal label only when hurt, gone once inside",
+            "Ring goes when the pool goes",
+            "No ring with the other pet out"
+          ],
+          "features": ["combat-healing-pool"],
+          "enable": ["combat.ability_areas"],
+          "optional": true
         },
         {
           "id": "crimson_npcs",
@@ -6188,6 +6371,28 @@
           "enable": [
             "world.rift_metal"
           ]
+        },
+        {
+          "id": "bacte",
+          "title": "Bacte fight",
+          "where": "Colosseum, Rift",
+          "optional": true,
+          "todo": [
+            "Record with /sbu record before the fight",
+            "Start Bacte and hit every tentacle you see",
+            "Step outside the arena once, then go back in",
+            "Finish the fight, leave the Rift and come back"
+          ],
+          "judge": [
+            "Chip follows his name from B to Bacte",
+            "Marks sit on ground tentacles only, none through walls",
+            "Hits match what a tentacle takes in each phase",
+            "Countdown fits, and stops once you are back",
+            "Blobbercysts are outlined, other NPCs are not",
+            "Nothing repeats after you come back"
+          ],
+          "features": ["rift-bacte"],
+          "enable": ["world.rift_bacte"]
         },
         {
           "id": "snake",

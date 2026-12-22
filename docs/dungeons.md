@@ -2920,3 +2920,39 @@ The first reading after changing islands stays quiet.
 
 Use `/sbu record` to capture the full lore, glyph, any recharge line, mining at
 zero, the chat response and the timing of lore updates during mining and refill.
+
+## Next dungeon
+
+`dungeons.next_run` is on by default across SkyBlock. Your three-line Catacombs entry
+message starts a 30-second wait. It follows you across warps and profiles. Without a
+local name we assume the entry is yours. Enable `party` to accept other players too.
+Turning the feature off forgets the wait.
+
+Outside a dungeon the card shows **Next dungeon · in 18s** after five seconds for the
+transfer. Enable `in_dungeon` to see it in the start room too. The ready line appears
+once where the timer is useful. Expiry during a transfer stays silent. Both `hud` and
+`ready_line` default on. Set `seconds` from 5 to 120. This never sends chat, requeues
+or blocks commands.
+
+**Not verified yet — needs recording.** Record entry and an early return to the Hub.
+Check the wording, separators, whether the message precedes the move, whether the
+wait is still 30 seconds and whether only the starter has to wait. No reference reads
+a Kuudra entry line, so Kuudra needs a recording before adding support.
+
+## Spirit Bear
+
+`dungeons.spirit_bear` is on by default. On F4 or M4, or after Thorn's greeting, it
+watches coal blocks turning into sea lanterns and back on the arena ring at Y 77.
+The dungeon card counts unique lit lamps. **14/25 kills** is progress toward a bear.
+**12+ kills** means the greeting or earlier lamps were missed. An unknown floor has
+no total. No lamp changes means no row.
+
+When the lamp at (7, 77, 34) lights, one small line announces the bear. The row counts
+down 68 server ticks, marking estimates with `~`, then says **up** until that lamp
+goes dark. Counting resumes from the remaining lamps. The fight clears on exit.
+The `hud` and `alert` switches default on, `sound` defaults off, and `spawn_ticks`
+accepts 20 to 200. Without block changes the feature stays quiet.
+
+**Not verified yet — needs recording.** Record two rounds on each difficulty to
+check block IDs, lamp order, the final lamp, spawn delay and ring reset. Odin uses
+25 kills on F4 and 30 on M4. [Game notes](game/dungeons.md) also cite 50 on Master.
