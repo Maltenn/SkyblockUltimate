@@ -46,6 +46,8 @@ Skyblocker (LGPL-3.0-or-later, the same license as ours) lists the 28 Spider's D
 
 **Recommended:** Allow it for LGPL-3.0-or-later, MIT and Apache-2.0 projects with the source named in the file, as rule 4 already allows for code.
 
+**Also:** may players share dungeon secrets they learned themselves (#1042), or import Odin packs? Until you answer, a share code holds placed marks only.
+
 ### 7. Two Hypixel rule calls
 
 *Marc · 5 min*
