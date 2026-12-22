@@ -95,7 +95,7 @@ public final class PriceService implements Prices {
                 new PriceTables.BazaarTable(Map.of(), Map.of()),
                 cacheDir.resolve("bazaar.json"), background, clock, BAZAAR_INTERVAL, RETRY_AFTER_FAILURE, MAX_BYTES);
         history = new BazaarHistory(cacheDir.resolve("bazaar_history.bin"), clock);
-        bazaar.sampling(history::load, (table, when) -> history.sample(table.prices(), when));
+        bazaar.sampling(history::load, (table, when) -> history.sample(table.prices(), table.books(), when));
         lowestBin = lowestBinSource
                 .map(source -> new PriceFeed<>("Lowest BIN", source.uri(), source.fetcher(), PriceTables::lowestBin,
                         Map.<String, Double>of(), cacheDir.resolve("lowest_bin.json"), background, clock,

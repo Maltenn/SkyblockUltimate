@@ -1,10 +1,12 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.item.ItemTip;
 import io.github.maltenn.skyblockultimate.api.price.BazaarBook;
 import io.github.maltenn.skyblockultimate.api.price.PricePoint;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.ui.Align;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -15,10 +17,13 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 record BazaarGraphView(String id, String title, List<Element> rows, boolean downloaded, Instant fetched,
-                       BazaarFreshness initial, Double change, Double spread, Long buyDepth, Long sellDepth) {
+                       BazaarFreshness initial, Double change, Double spread, Long buyDepth, Long sellDepth,
+                       Map<Element, ItemTip> tips) {
     Element panel() {
         return panel(initial.display(), true);
     }
@@ -39,38 +44,98 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
             return Duration.ofHours(switch (window) {
                 case "6h" -> 6;
                 case "7d" -> 168;
+                case "30d" -> 720;
                 default -> 24;
             });
         }
     }
 
-    record Chart(double first, double last, double low, double high, int points, boolean gaps, double[] columns) {
+    record Chart(double first, double last, double low, double high, int points, boolean gaps, double[] columns,
+                 List<Column> details) {
         double change() { return percent(last - first, first); }
         String signed() { return (change() > 0 ? "+" : "") + Format.shortNumber(change()) + "%"; }
         Tone tone() { return change() > 0 ? Tone.SUCCESS : change() < 0 ? Tone.DANGER : Tone.NEUTRAL; }
 
-        Element.Flow plot() {
-            var bars = new ArrayList<Element>();
-            int width = 160 / columns.length - 1;
-            for (double p : columns) {
-                if (Double.isNaN(p)) {
-                    bars.add(new Element.Spacer(width, 1));
-                } else {
-                    int height = high == low ? 12 : Math.max(1, (int) Math.round(24 * (p - low) / (high - low)));
-                    bars.add(new Element.Bar(1f, width, height, tone().color(), ThemeTokens.BAR_TRACK));
-                }
-            }
-            return new Element.Flow(true, bars, 1, Align.END);
+        Element.Flow plot(Map<Element, ItemTip> tips) {
+            double[] heights = new double[columns.length];
+            for (int i = 0; i < heights.length; i++)
+                heights[i] = high == low ? 12 : Math.max(1, 24 * (columns[i] - low) / (high - low));
+            return bars(heights, 24, tone(), tips);
         }
 
-        void append(List<Element> rows, String window) {
+        /** Units traded in the week before each column, from zero, so a column twice as high is twice the trade. */
+        Element.Flow volumePlot(Map<Element, ItemTip> tips) {
+            double most = details.stream().mapToDouble(Column::week).max().orElse(0);
+            double[] heights = details.stream()
+                    .mapToDouble(c -> c.week() > 0 ? Math.max(1, 12 * c.week() / most) : Double.NaN).toArray();
+            return bars(heights, 12, Tone.INFO, tips);
+        }
+
+        /** Every column answers over its whole height and its gap, so the pointer never falls between two. */
+        private Element.Flow bars(double[] heights, int full, Tone tone, Map<Element, ItemTip> tips) {
+            var cells = new ArrayList<Element>();
+            int width = 160 / heights.length;
+            for (int i = 0; i < heights.length; i++) {
+                var room = new Element.Spacer(width, full);
+                if (Double.isNaN(heights[i])) {
+                    cells.add(room);
+                    continue;
+                }
+                var cell = new Element.Stack(List.of(room, new Element.Bar(1f, width - 1, Math.round(heights[i]),
+                        tone.color(), ThemeTokens.BAR_TRACK)), Anchor.BOTTOM_LEFT);
+                tips.put(cell, details.get(i).tip());
+                cells.add(cell);
+            }
+            return new Element.Flow(true, cells, 0, Align.END);
+        }
+
+        void append(List<Element> rows, String window, boolean volume, Map<Element, ItemTip> tips) {
             rows.add(Ui.flat(Span.of(window + " · " + Format.coins(first) + " → " + Format.coins(last)
                     + " · " + signed(), tone().text())));
-            rows.add(plot());
+            rows.add(plot(tips));
             rows.add(Ui.row("High", Format.coins(high)));
             rows.add(Ui.row("Low", Format.coins(low)));
+            var weeks = details.stream().mapToDouble(Column::week).filter(w -> w > 0).toArray();
+            if (volume && weeks.length >= 3) {
+                double last = weeks[weeks.length - 1], move = percent(last - weeks[0], weeks[0]);
+                rows.add(Ui.row("Traded/day", Format.shortNumber(last / 7) + " · " + (move > 0 ? "+" : "")
+                        + Format.shortNumber(move) + "%"));
+                rows.add(volumePlot(tips));
+            }
             if (gaps) rows.add(Ui.hint("Points " + points));
         }
+    }
+
+    /** What one column stands for. Prices and week totals are medians, 0 when unknown. */
+    record Column(Duration ago, double buy, double sell, double bought, double sold) {
+        double week() { return bought + sold; }
+
+        ItemTip tip() {
+            var lines = new ArrayList<String>();
+            if (buy > 0) lines.add("Buy §f" + Format.coins(buy));
+            if (sell > 0) lines.add("Sell §f" + Format.coins(sell));
+            if (bought > 0) lines.add("Bought/day §f" + Format.shortNumber(bought / 7));
+            if (sold > 0) lines.add("Sold/day §f" + Format.shortNumber(sold / 7));
+            if (week() > 0) lines.add("Average of the 7 days before");
+            return new ItemTip("", "§b" + age(ago) + " ago", lines);
+        }
+
+        private static String age(Duration ago) {
+            if (ago.toDays() >= 2) return ago.toDays() + "d" + (ago.toHoursPart() > 0 ? " " + ago.toHoursPart() + "h" : "");
+            if (ago.toHours() >= 1) return ago.toHours() + "h" + (ago.toMinutesPart() > 0 ? " " + ago.toMinutesPart() + "m" : "");
+            return ago.toMinutes() + "m";
+        }
+    }
+
+    /** Middle of the positive samples in {@code [from, end)}, 0 without any. Sorts that part. */
+    private static double median(double[] samples, int from, int end) {
+        Arrays.sort(samples, from, end);
+        while (from < end && samples[from] == 0) from++;
+        return from == end ? 0 : (samples[(from + end - 1) / 2] + samples[(from + end) / 2]) / 2;
+    }
+
+    private static double known(double value) {
+        return Double.isFinite(value) && value > 0 ? value : 0;
     }
 
     private static double percent(double part, double base) {
@@ -80,16 +145,21 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
     /** Index by wall-clock slots so even leading and trailing offline time stays blank. */
     static Chart chart(List<PricePoint> points, Duration span, boolean buy, Instant now) {
         if (points.size() < 3) return null;
-        int step = span.toHours() == 6 ? 300 : 3600;
+        int step = span.toHours() == 6 ? 300 : span.toDays() > 7 ? 86400 : 3600;
         int slots = (int) (span.toSeconds() / step);
         long start = Math.floorDiv(now.getEpochSecond(), step) + (step == 300 ? 1 : 0) - slots;
         double[] samples = new double[slots];
+        double[][] all = new double[4][slots];
         double first = 0, last = 0;
         int count = 0;
         for (PricePoint point : points) {
             double price = buy ? point.buy() : point.sell();
             long index = Math.floorDiv(point.at().getEpochSecond(), step) - start;
             if (index < 0 || index >= slots || !Double.isFinite(price) || price <= 0) continue;
+            all[0][(int) index] = known(point.buy());
+            all[1][(int) index] = known(point.sell());
+            all[2][(int) index] = known(point.boughtWeek());
+            all[3][(int) index] = known(point.soldWeek());
             if (samples[(int) index] == 0) count++;
             samples[(int) index] = price;
             if (first == 0) first = price;
@@ -97,25 +167,28 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
         }
         if (count < 3) return null;
         double[] columns = new double[Math.min(40, slots)];
+        var details = new ArrayList<Column>();
         double low = Double.POSITIVE_INFINITY, high = 0;
         for (int i = 0; i < columns.length; i++) {
             int from = i * slots / columns.length, end = (i + 1) * slots / columns.length;
-            Arrays.sort(samples, from, end);
-            while (from < end && samples[from] == 0) from++;
-            if (from == end) {
+            long middle = Math.max(0, now.getEpochSecond() - (2 * start + from + end) * step / 2);
+            details.add(new Column(Duration.ofSeconds(middle), median(all[0], from, end), median(all[1], from, end),
+                    median(all[2], from, end), median(all[3], from, end)));
+            double median = median(samples, from, end);
+            if (median == 0) {
                 columns[i] = Double.NaN;
                 continue;
             }
-            double median = (samples[(from + end - 1) / 2] + samples[(from + end) / 2]) / 2;
             columns[i] = median;
             low = Math.min(low, median);
             high = Math.max(high, median);
         }
-        return new Chart(first, last, low, high, count, count < slots, columns);
+        return new Chart(first, last, low, high, count, count < slots, columns, details);
     }
 
     static BazaarGraphView build(Menu menu, String id, Prices prices, Options options, OrderBook own, Instant now) {
         var rows = new ArrayList<Element>();
+        var tips = new IdentityHashMap<Element, ItemTip>();
         double buy = prices.bazaarBuy(id).orElse(0);
         double sell = prices.bazaarSell(id).orElse(0);
         Double spread = null;
@@ -126,7 +199,7 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
             rows.add(Ui.row("Spread", Format.coins(buy - sell) + " · " + Format.shortNumber(spread) + "%"));
         }
         var chart = chart(prices.bazaarHistory(id, options.span()), options.span(), options.buy, now);
-        if (chart != null && options.history) chart.append(rows, options.window);
+        if (chart != null && options.history) chart.append(rows, options.window, options.volume, tips);
         BazaarBook book = prices.bazaarBook(id).orElse(null);
         Long buyDepth = book == null ? null : total(book.buyOrders());
         Long sellDepth = book == null ? null : total(book.sellOffers());
@@ -161,7 +234,7 @@ record BazaarGraphView(String id, String title, List<Element> rows, boolean down
         }
         var initial = BazaarFreshness.at(fetched, prices.bazaarRefresh().orElse(null), now);
         return new BazaarGraphView(id, menu.titleDetail().orElse(id), List.copyOf(rows), downloaded, fetched,
-                initial, chart == null ? null : chart.change(), spread, buyDepth, sellDepth);
+                initial, chart == null ? null : chart.change(), spread, buyDepth, sellDepth, tips);
     }
 
     private static long total(List<BazaarBook.Level> levels) {
