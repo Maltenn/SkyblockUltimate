@@ -38,7 +38,9 @@ public final class VacuumTracker implements Feature {
 
     private final VacuumBag bag = new VacuumBag();
     private PestBonus bonus;
+    private static final Kept<VacuumNotice> KEPT = new Kept<>(VacuumNotice::new);
     private VacuumNotice notice;
+    private Values values;
     private Settings settings;
     private Alerts alerts;
     private Triggers triggers;
@@ -53,7 +55,8 @@ public final class VacuumTracker implements Feature {
 
     @Override
     public void activate(FeatureContext context) {
-        var values = context.service(Values.class);
+        values = context.service(Values.class);
+        KEPT.open(context);
         clock = context.service(InstantSource.class);
         alerts = context.service(Alerts.class);
         triggers = context.service(Triggers.class);
@@ -94,7 +97,8 @@ public final class VacuumTracker implements Feature {
     private void reset() {
         bag.clear();
         bonus = PestBonus.UNKNOWN;
-        notice = new VacuumNotice(clock.millis());
+        notice = KEPT.of(values);
+        notice.arrived(clock.millis());
         fortune.clear();
         seconds.clear();
         refresh();

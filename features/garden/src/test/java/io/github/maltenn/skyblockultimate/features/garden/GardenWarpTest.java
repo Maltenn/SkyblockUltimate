@@ -183,4 +183,16 @@ class GardenWarpTest {
         assertTrue(game.alerts().getLast().equals("sound PING"), game.alerts().toString());
     }
 
+    @Test void vacuumReadyComesOnceUntilItIsUsed() {
+        game.kernel().settings().set(VacuumTracker.GOAL, 10L);
+        var ready = listen("garden.vacuum_ready");
+        for (int visit = 0; visit < 3; visit++) {
+            tab("Pests:", " Alive: 0", " Bonus: INACTIVE");
+            game.kernel().events().post(new InventorySnapshot(Map.of(9, VacuumReadTest.bag("b", 20))));
+            wait(6);
+            assertEquals(1, ready.size(), "visit " + visit);
+            hubAndBack();
+        }
+    }
+
 }
