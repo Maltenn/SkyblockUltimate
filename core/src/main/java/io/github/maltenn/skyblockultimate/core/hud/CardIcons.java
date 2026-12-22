@@ -74,6 +74,7 @@ public final class CardIcons {
             Map.entry("dungeons.boulder", new Icon("minecraft:cobblestone", 0xC9CDEA)),
             Map.entry("dungeons.class_milestone", new Icon("minecraft:experience_bottle", 0x7AA2F7)),
             Map.entry("dungeons.creeper", new Icon("minecraft:creeper_head", 0x7BE87B)),
+            Map.entry("dungeons.devices", new Icon("minecraft:bow", 0x9ECE6A)),
             Map.entry("dungeons.guardians", new Icon("minecraft:prismarine_shard", 0x5FD5C8)),
             Map.entry("dungeons.ice_fill", new Icon("minecraft:packed_ice", 0x6FD8FF)),
             Map.entry("dungeons.invincibility", new Icon("minecraft:totem_of_undying", 0xF0C541)),

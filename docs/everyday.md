@@ -2234,3 +2234,45 @@ command-tree check) and `everyday.warp_alias_last` (absent until first use).
 No special Garden handling for `/home`, `/barn` or `/tp <plot>`, locked-requirement hint,
 argument substitution, editor screen or data-repository updates. Command keys cover
 key shortcuts. Chat and game events cannot trigger a send.
+
+## Century Raffle (`everyday.raffle`)
+
+Open **Raffle of the Century** from the SkyBlock Menu on any island. In **Raffle Tasks**,
+pink marks unfinished tasks. In **Previous Raffles**, it marks prizes you can reveal.
+Finished items stay plain so the last few tasks stand out among 21 slots. The side panel
+shows how many tasks remain out of the recognized total or how many prizes await reveal.
+It disappears when none remain. There are no alerts.
+
+| Setting under `everyday.raffle.` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | On | Run the feature |
+| `tasks` | On | Tint unfinished tasks |
+| `prizes` | On | Tint unrevealed prizes |
+| `done` | Off | Tint completed tasks and claimed prizes green |
+| `panel` | On | Show the remaining count beside the menu |
+
+The Long values `everyday.raffle_tasks_left`, `everyday.raffle_tasks_done` and
+`everyday.raffle_prizes_waiting` retain each menu's latest count across travel this session.
+Zero and unknown counts are absent. Switching profiles or disabling the feature clears them.
+
+Rules can use `everyday.raffle_task_done` (`task`) and `everyday.raffle_prize_revealed`
+(`raffle`). Each compares the same item name on consecutive reads of its menu, including
+reopens. The first read after activation, travel or profile change sets a silent baseline.
+
+**Cost.** Other menus stop at the title check. Each changed raffle menu is read once,
+from the end of each slot's cleaned lore to the first matching whole line. Blank lines,
+footers and icon changes are harmless. Settings reuse the parsed slots. Drawing uses a
+cached slot lookup and a prebuilt card. There is no timer.
+
+### Not verified yet
+
+The event ran in Years 400 and 500, so a recording may have to wait another 100 SkyBlock
+years. Check exact titles for page counters or suffixes, the position of `COMPLETE` and
+`INCOMPLETE`, any progress or ticket lines, and lore for raffles lost or never entered.
+Check whether revealing a prize refreshes the menu contents.
+
+### Not done yet
+
+No reference reads progress, ticket totals, ticket rewards or losing entries. Unrecognized
+slots stay plain. The feature never clicks or claims and adds no HUD or sidebar countdown.
+Century Cakes, Party Invitations and the Dwarven Mines raffle are separate.

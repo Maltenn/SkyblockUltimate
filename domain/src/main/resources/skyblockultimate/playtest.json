@@ -4043,6 +4043,32 @@
           "optional": true
         },
         {
+          "id": "devices",
+          "title": "Target Practice and Lights On",
+          "where": "Floor 7 or Master 7, Goldor's room",
+          "todo": [
+            "Stand on the Target Practice plate and shoot",
+            "Step off once with a few hits, then finish it",
+            "Do the Lights On levers in section 2",
+            "Look at both devices before and after use"
+          ],
+          "judge": [
+            "Live target and hit marks match the blocks",
+            "Marks clear when you step off the plate",
+            "Only off levers are outlined, never through walls",
+            "Card shows only at the device, Done once",
+            "Note the lever count, lamps and the Active tags",
+            "Note any device chat besides the counter"
+          ],
+          "features": [
+            "dungeon-target"
+          ],
+          "enable": [
+            "dungeons.devices"
+          ],
+          "optional": true
+        },
+        {
           "id": "relics",
           "title": "King relics",
           "where": "Master Mode 7, Wither King phase",
@@ -4923,6 +4949,31 @@
           ],
           "enable": [
             "everyday.effects"
+          ],
+          "optional": true
+        },
+        {
+          "id": "raffle",
+          "title": "Century Raffle",
+          "where": "SkyBlock Menu, during a Century Raffle",
+          "todo": [
+            "Open Raffle of the Century from the SkyBlock Menu",
+            "Open Raffle Tasks",
+            "Open Previous Raffles",
+            "Reveal one prize if you have one"
+          ],
+          "judge": [
+            "Only unfinished tasks are tinted",
+            "Only unrevealed prizes are tinted",
+            "Panel count matches the tints",
+            "Note a task's lore lines word for word",
+            "Note lore of a prize you did not win"
+          ],
+          "features": [
+            "event-raffle"
+          ],
+          "enable": [
+            "everyday.raffle"
           ],
           "optional": true
         }

@@ -1527,7 +1527,8 @@ and possible left-click use. Confirm `chat.dungeon.p3_progress`, button-face ali
 the block change hook line in `/sbu status`.
 
 Outside #446 are blocking or cancelling wrong presses, automatic presses or other player
-actions, Lights, Arrow Path, Sharpshooter, block facts in `/sbu record`, teammate presses
+actions, Lights and Sharpshooter (see [Devices](#devices-dungeonsdevices-870)), Arrow Path,
+block facts in `/sbu record`, teammate presses
 (Hypixel sends no updates for them), party sharing and device timers or personal bests.
 
 ## Arrow Align (`dungeons.arrow_align`, #545)
@@ -2212,6 +2213,48 @@ No through-wall marks, beams, fixed places, numbered terminals, player positions
 Melody tracking, party messages, hidden names, changed titles or sounds, gate
 countdown or API changes. Times and the separate early-device issue in
 `TermSections` stay with `dungeons.term_times`.
+
+## Devices (`dungeons.devices`, #870)
+
+In F7/M7 phase 3, Storm's defeat or Goldor's greeting starts observation even before the floor
+is known. The progress counter also works on a confirmed seventh floor. The Core, run entry or
+end, travel and profile changes clear everything. The dungeon card and visible-only marks appear
+at one device at a time. No coordinates ship or persist.
+
+- **Target Practice** takes priority. On your light weighted plate, blue terracotta turning emerald
+  within 24 blocks starts the board. Distinct targets establish a constant x or z within six
+  blocks of the first. The live target is outlined green. Emerald returning to blue counts as
+  a hit and leaves a filled mark. Stepping off hides everything immediately. Hits still count
+  for under a second, and longer than a second away resets the attempt. If the change hook is
+  unavailable, a 24 horizontal by 12 vertical radius emerald scan estimates hits (shown with ~).
+- **Lights On** finds the nearest plane of four or more levers within eight blocks of standing
+  eye height (feet plus 1.62). It allows a span of five sideways and four vertically, excluding
+  levers within two blocks of Not Activated. The optional `Mobs.blockPowered` read uses the
+  BLOCK recording's maxHealth field because flips keep the same block id. Only known off levers
+  count and get outlines. Unknown readings alone give no guidance. One second with all known
+  levers powered completes the device.
+- Your device completion line or the nearby device tag becoming Active within 16 blocks also
+  finishes either board. Another player's line alone does nothing. An Active tag within two
+  seconds confirms it, as does the tag alone. Already Active on arrival stays silent. Done
+  lasts three seconds at the board, once per device per phase. No title, sound or chat.
+
+Settings under `dungeons.devices` are `enabled`, `hud`, `targets`, `lights`, `marks_hit` (all on),
+and `color_target`, `color_hit`, `color_lever` (RRGGBB or AARRGGBB, empty for defaults).
+Values under `dungeon.` are `device_at` (target_practice or lights_on), `device_state` (working
+or done), positive `target_hits`, `target_up` while live and known `lights_left`. Triggers under
+the same prefix are `target_hit` (hits, seconds), `device_done` (device, by_you, how, seconds,
+plus bow hits) and `device_reset` (device, hits, only after scoring). Only own chat confirms
+by_you. Watches and mob demand run only in phase. Mob updates supply proximity and state,
+one five-tick task handles board timeouts, and marks rebuild only on changes (16 bow or 8 lever).
+
+**Not verified yet.** Record both devices. Check emerald, blue terracotta and plate ids, hit
+versus reset transitions, plane, size, repeats and step-off timing. Check lever count, layout,
+lamps and whether off means flip. Verify single-block events and the hook line in `/sbu status`,
+Inactive and Active distances, both `completed a device! (n/m)` lines and any other device chat.
+Confirm sections (Lights On believed 2, Target Practice 4). Detection ignores section numbers.
+
+**Not done yet.** Lamp logic, teammate progress, party messages, personal bests and timers
+(see `dungeons.term_times`). Aim help, automated actions and input changes are excluded by rule.
 
 ## King relics (`dungeons.relics`)
 

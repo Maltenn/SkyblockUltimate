@@ -3002,6 +3002,7 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 | `chat.dungeon.f7.gate_destroyed` | observed | Skyblocker GoldorWaypointsManager.java, Odin TerminalsStatus.kt | The gate has been destroyed! |
 | `nametag.dungeon.f7.open_terminal` | observed | Odin TerminalsStatus.kt | Inactive Terminal |
 | `nametag.dungeon.f7.open_device` | observed | Odin TerminalsStatus.kt | Inactive |
+| `nametag.dungeon.f7.device_active` | observed | Odin ArrowsDevice.kt | Active |
 | `nametag.dungeon.f7.open_lever` | observed | Odin TerminalsStatus.kt | Not Activated |
 
 Reuses `chat.dungeon.p3_progress`, `chat.dungeon.phase.storm`, `chat.dungeon.f7.storm_defeated`, `chat.dungeon.phase.terminals`, `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
@@ -3198,3 +3199,12 @@ Reuses `chat.dungeon.boss_entry` and `chat.dungeon.run_end`.
 | `minecraft:firework`, `minecraft:happy_villager` | needs recording | SkyHanni RiftWiltedBerberisHelper.kt |
 | `minecraft:dead_bush` and `minecraft:air` transitions | needs recording | SkyHanni RiftWiltedBerberisHelper.kt for breaks, regrowth assumed |
 | `minecraft:entity.donkey.death`, `minecraft:entity.donkey.hurt` | needs recording | SkyHanni RiftWiltedBerberisHelper.kt |
+## Century Raffle menus
+
+| Key | Confidence | Source | Whole title or cleaned lore line |
+| --- | --- | --- | --- |
+| `menu.raffle.tasks_title` | OBSERVED | Skyblocker RaffleTaskHighlight.java, SkyHanni SkyblockGuideHighlightFeature.kt (century.inventory) | `Raffle Tasks` |
+| `menu.raffle.previous_title` | OBSERVED | Skyblocker RaffleRewardHighlight.java | `Previous Raffles` |
+| `lore.raffle.task_state` | OBSERVED | Skyblocker RaffleTaskHighlight.java, SkyHanni SkyblockGuideHighlightFeature.kt (century.condition) | `COMPLETE`, `INCOMPLETE` |
+| `lore.raffle.prize_claimed` | OBSERVED | Skyblocker RaffleRewardHighlight.java | `You claimed your prize!`, `You've claimed this raffle!` |
+| `lore.raffle.prize_waiting` | OBSERVED | Skyblocker RaffleRewardHighlight.java | `Click to reveal your prize!` |
